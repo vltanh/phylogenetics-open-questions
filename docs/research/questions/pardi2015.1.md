@@ -1,15 +1,21 @@
-# Identify an obstruction to equivalent networks with distinct path lengths
+# Indistinguishable weighted networks with different NELP status
 
-`pardi2015.1` · Methods, Uniqueness of the Canonical Form for Networks Satisfying the NELP Property, p. 20. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/pardi2015/paper.pdf#page=20) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/pardi2015/questions.toml#L4)
+The NELP conjecture of Pardi and Scornavacca is false. A funnel-free network with unique weighted path lengths for each pair of endpoints and a funnel-free network with a collision display exactly the same rooted weighted trees. The counterexample uses two taxa, edge values in {1, 2} and just one multivalued edge. The general family permits arbitrary positive stem, increment, branch and terminal lengths.
 
-Conjecture: a funnel-free network satisfying the NELP property cannot be indistinguishable from a funnel-free network violating the NELP property, so that networks with the NELP property have a unique canonical form among all networks.
+The shared tree set records the root and every branch length, with no multiplicities. The example disproves uniqueness among all canonical forms. The published uniqueness theorem within the NELP class still applies. NELP status is invariant when either network has tree topology.
 
-A draft on GitHub proves the conjecture when equal-length root-to-leaf paths to a common taxon separate openly. This covers every single-length-per-edge competitor. In the general finite multivalued model two paths can first differ in their length on the same edge, and that case remains open.
+[Paper](../../../answers/packages/pardi2015.1-two-taxon-reduction/docs/paper.pdf) · [Proof map](../../../answers/packages/pardi2015.1-two-taxon-reduction/docs/FORMAL_SCOPE.md) · [Exact example](../../../answers/packages/pardi2015.1-two-taxon-reduction/checks/counterexample.py)
 
-## Results and evidence
+## Path separation
 
-- **An open-separation consequence of NELP uniqueness** (partial answer). The proof covers every openly separating collision. Collisions that first differ only in their length on the same edge remain possible in the general finite multivalued model. [Answer](../../../answers/answer--pardi2015.1-open-separation.json) · [Scope record](../../../relationships/pardi2015.1--answer--pardi2015.1-open-separation.json)
+The [stem shift paper](../../../answers/packages/pardi2015.1-open-separation/docs/paper.pdf) characterizes the common shift needed for a mixed pair. The construction uses offsets zero and d. The potential violator needs an edge with more than one allowed length, by the open separation property in [Lemma 14 of the supplement](https://doi.org/10.1371/journal.pcbi.1004135.s001).
 
-Proofs and source comparisons are in [pardi2015.1-open-separation/README.md](../../../answers/packages/pardi2015.1-open-separation/README.md).
+[Conjecture and source](../../../questions/pardi2015.1.json) · [Companion proof map](../../../answers/packages/pardi2015.1-open-separation/README.md)
 
-Source-page evidence for this comparison: normalized full quotation found. Physical PDF page(s): 20.
+## Sharp size bound
+
+Among indistinguishable funnel-free networks with different NELP status on n ≥ 2 taxa, the least possible number of vertices on the NELP side is n + 5. The bound is attained with edge values in {1, 2}. An exact characterization of the edge lengths on the attaining topology gives a realizable common factor of the stem rows.
+
+The example and the size bound concern complete rooted weighted display sets. The common shift obstruction excludes generic assignments and single-valued violators. The finite search decides whether a fixed rational NELP network has any funnel-free competitor violating NELP.
+
+[Paper](../../../answers/packages/pardi2015.1-open-separation/docs/paper.pdf) · [Proof map](../../../answers/packages/pardi2015.1-open-separation/docs/FORMALIZATION.md) · [Exact search](../../../answers/packages/pardi2015.1-open-separation/decide.py)

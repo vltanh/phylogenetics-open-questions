@@ -1,7 +1,5 @@
 # Exact mathematical and formal scope
 
-**Source-reviewed, uncompiled.** No elaboration or kernel success is claimed.
-
 ## Objects and interpretation
 
 `Weight α` is a Euclidean vector indexed by all subsets of the finite non-anchor taxa `α`. The additional anchor taxon is retained. A split is its side away from that anchor. `IsTree` requires nonnegative weights, zero weight on the empty split, and a laminar nonzero support. Full-set clades encode the anchor's pendant edge; singleton clades encode other pendant edges. Nonbinary trees are included by allowing arbitrary laminar supports and zero lengths.
@@ -17,7 +15,7 @@ The standard split-orthant representation of unrooted graph trees is credited ba
 ## Main claims and targets
 
 | Paper | Independent Challenge / Solution target | Scope |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 1 | `chain_pruned_length_le` | All finite polygonal orthant paths, arbitrary topology changes |
 | Theorem 1 | `global_pruning_lipschitz`, `retained_pruning_lipschitz` | Ambient and intrinsic target path infima |
 | Theorem 1 sharpness | `sharp_family`, `sharp_factor` | Equality examples for every number of missing taxa; optimal universal factor |
@@ -44,4 +42,4 @@ All 24 independent statement headers match the library declarations, with only w
 
 `sync_challenge_defs.py --check` requires byte-identical copied definitions, normalized-identical library/Challenge/Solution headers, an exact Comparator target list, and no proof admissions. It does not parse or type-check Lean.
 
-The prospective enforcing `Audit.lean` examines library declarations and all Solution targets, rejecting axioms outside the standard whitelist. It has not been executed. Compilation and Comparator/NanoDa are still required before calling the formalization kernel-verified.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.

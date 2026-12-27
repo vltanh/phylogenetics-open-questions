@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: A sharp threshold for local maximum parsimony on equal-edge binary trees
+  description: Under the binary symmetric model the sharp common flip probability for strict expected preference
+    over every NNI on every finite tree is p∗ in (0.116412549225, 0.116412549226). The endpoint is included.
+    Every fixed p in (0,p∗) gives a positive uniform gap and a logarithmic local sample bound. For p∗ < p <
+    1/2 an NNI can strictly improve the expected score. For variable probabilities in [u,P] with u > 0, P ≤
+    1/64 and 16P² ≤ u, an NNI at an edge of flip probability q has expected gap at least q/2 and the simultaneous
+    error probability on m sites is at most 2(n−3) exp(−mu/8).
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60C05
+  - 92D15
+sources:
+- title: A sharp threshold for local maximum parsimony on equal-edge binary trees
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the local score identity, the variable-edge and interval estimates, the equal-edge criterion,
+    the threshold bracket, strict preference at the endpoint, a uniform subcritical tail and finite improving
+    witnesses above the threshold. The whole-tree reduction to fringe views, the union bound over the tree,
+    the statistical interpretation and the numerical depth example are outside the registered statements.
+- title: 'Phylogenetics: Challenges and Conjectures'
+  type: other
+  relationship: background
+  location: https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf
+- title: General inconsistency conditions for maximum parsimony
+  type: other
+  relationship: background
+  location: https://doi.org/10.1093/sysbio/45.3.363
+- title: On the correctness of maximum parsimony for data with few substitutions in the NNI neighborhood of
+    phylogenetic trees
+  type: other
+  relationship: background
+  location: https://doi.org/10.1007/s00026-024-00725-y
+- title: Distributions on bicoloured evolutionary trees, Corollary 7.29
+  type: other
+  relationship: background
+  location: https://mro.massey.ac.nz/server/api/core/bitstreams/3b02d86e-c511-48a1-9f44-bba96d6a7f81/content#page=153
+related_formalizations: []
+status:
+  scope: Lean proves the local score identity, the variable-edge and interval estimates, the equal-edge criterion,
+    the threshold bracket, strict preference at the endpoint, a uniform subcritical tail and finite improving
+    witnesses above the threshold. The whole-tree reduction to fringe views, the union bound over the tree,
+    the statistical interpretation and the numerical depth example are outside the registered statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Determine the equal-edge NNI threshold, including equality, and prove finite-sample estimates
+      from the site law.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the local score identity, the variable-edge and interval estimates, the equal-edge
+    criterion, the threshold bracket, strict preference at the endpoint, a uniform subcritical tail and finite
+    improving witnesses above the threshold. The whole-tree reduction to fringe views, the union bound over
+    the tree, the statistical interpretation and the numerical depth example are outside the registered statements.
+    The binary symmetric comparison covers every nearest-neighbour interchange (NNI). Global recovery for short
+    edges and the four-state question remain open.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: ParsimonyChallenge
+  statements:
+  - lean: ParsimonyChallenge.localFormula
+    module: Parsimony.Solution
+    status: lean-verified
+    source: Lemma 1, conditional singleton biases
+  - lean: ParsimonyChallenge.shortEdges
+    module: Parsimony.Solution
+    status: lean-verified
+    source: Theorem 2, mean and tail at a single NNI
+  - lean: ParsimonyChallenge.rowGap
+    module: Parsimony.Solution
+    status: lean-verified
+    source: Theorem 3, common rate intervals
+  - lean: ParsimonyChallenge.lengthTenth
+    module: Parsimony.Solution
+    status: lean-verified
+    source: Theorem 4, equal lengths through one tenth
+  - lean: ParsimonyChallenge.sharp
+    module: Parsimony.Solution
+    status: lean-verified
+    source: Theorem 4, exact criterion and a finite improving interchange
+  - lean: ParsimonyChallenge.threshold
+    module: Parsimony.Solution
+    status: lean-verified
+    source: Theorem 4, threshold bracket, endpoint, uniform gap, tail and converse
+  status: lean-verified

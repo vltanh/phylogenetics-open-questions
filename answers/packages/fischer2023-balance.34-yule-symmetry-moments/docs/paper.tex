@@ -34,8 +34,11 @@ and right copies of a new leaf are distinguished in the history, and
 the final shape forgets their orientation and all ranks.
 
 Holmgren and Janson's fringe formulas cover additive statistics on binary
-search trees \cite[Thm.~1.7, Cor.~1.15]{hj}. A Yule tree is obtained by
+search trees \cite[Thm.~1.4, Cor.~1.24 of the preprint]{hj}. A Yule tree is obtained by
 restoring the external leaves of a binary search tree on \(n-1\) keys.
+Insert independent continuous keys and retain only their ranks. Conditional
+on the previous relative order, the next rank is uniform over the available
+gaps, each of which corresponds to one external leaf.
 Ralaivaosaona and Wagner treat automorphisms of binary increasing trees
 and derive the finite fringe mean for an arbitrary toll (Section 4)
 in their general asymptotic framework \cite[Section 6.3 of the preprint]{rw}.
@@ -118,19 +121,22 @@ There is \(v\ge68/945\) such that \(\Var(I)/n\to v\) and
 \begin{proof}
 For \(k<n\) the expected number \(d_{n,k}\) of size-\(k\) fringes is
 \(2n/(k(k+1))\), with \(d_{k,k}=1\). This follows from the uniform root
-split by induction, or from \cite[Thm.~1.7]{hj} after subtracting one
+split by induction, or from \cite[Thm.~1.4 of the preprint]{hj} after subtracting one
 from both leaf counts. Conditional on its size, each fringe has the
 ordinary Yule law. Consequently
 \(\E[s]=t_n+n\sum_{2\le k<n}2t_k/(k(k+1))\).
 The bound \(t_k\le1/(k-1)\) implies that the tail of the series
 beyond \(K\ge2\) is at most \(1/(K(K+1))\), by telescoping. Taking
-\(K=n-1\) gives the asserted mean error. Evaluating through \(K=256\)
+\(K=n-1\) gives
+\(\lvert\E[I]-((1-\mu)n-1)\rvert\le 2/(n-1)\) for \(n\ge2\).
+The telescoping tail bound also holds at \(K=1\), since every
+summand then starts at \(k\ge2\). Evaluating through \(K=256\)
 with Theorem~\ref{thm:finite} gives the displayed rational enclosure.
 
 On the binary search tree on \(n-1\) internal nodes, use the root toll
 one if the two completed unordered child shapes agree, zero otherwise;
 two empty positions count as a match. Summing this bounded toll gives
-exactly \(s\). Corollary 1.15 of \cite{hj} yields the variance limit
+exactly \(s\). Corollary~1.24 of the preprint \cite{hj} yields the variance limit
 and the normal limit, allowing zero variance at this stage.
 
 Call a four-leaf fringe protected if every strict ancestor has unequal
@@ -159,23 +165,36 @@ Reflection preserves the centered Gaussian limit.
 \end{proof}
 
 As an application, classify a tree as Yule when \(I/n<2/3\) and as
-uniformly leaf-labelled otherwise. The latter model has limiting mean
-symmetry count per leaf \(h=F(1/4,1/4)<0.29\) by the equation of
-\cite{bf}: specifically \(F=\sum P_n(u)z^n\) there and
-\(P_n(1/4)\le P_n(1/2)\le2^{n-1}\); the first five terms plus the
-tail \(1/64\) give the bound. The mean slope follows by taking the
-first derivative of the analytic estimate in Theorem 2(ii) of \cite{bf}
-as in the companion note \cite{pda}. The two limiting index means
-straddle \(2/3\). Both variances are \(O(n)\), here by
-Theorem~\ref{thm:limits} and under the uniform model by \cite{pda}.
+uniformly leaf-labelled otherwise. For the uniform leaf-labelled model, B\'ona and Flajolet's generating
+function \(F(z,u)=\sum_T z^{|T|}u^{s(T)}\) gives the dominant singularity
+\(\rho(u)\) near \(u=1/2\). Its equation is
+\[
+ 1-2\rho(u)-(2u-1)F(\rho(u)^2,u^2)=0.
+\]
+At \(u=1/2\), \(\rho=1/2\) and differentiation gives
+\(\rho'(1/2)=-F(1/4,1/4)\). The limiting mean symmetry count per leaf
+is therefore \(-\rho'(1/2)/(2\rho(1/2))=F(1/4,1/4)\) by the
+uniform analytic estimate in \cite[Theorem 2(ii)]{bf}. For each size
+\(k\), \([z^k]F(z,1/4)\le[z^k]F(z,1/2)\le 2^{k-1}\).
+The exact first five terms plus the tail bound \(1/64\) give
+\(F(1/4,1/4)<0.29\). Thus the two limiting index means straddle
+\(2/3\). Both variances are \(O(n)\), by Theorem~\ref{thm:limits} for
+Yule and by the same uniform analytic estimate for leaf-labelled trees.
 Chebyshev's inequality gives error \(O(1/n)\) in each model.
 
-\paragraph{Checks.}
-Direct growth by every possible leaf choice independently verifies the
-powered tables at all sizes through 13 for \(q n\le64,\ k\le4\).
-All top-level masses through 256 agree with the factorial. At
-\(n=4\) the mean and variance of the index are \(4/3\) and \(8/9\).
-At \(n=256\) they round to \(157.835367099787\) and \(29.359979873288\).
+\section{Lean formalization}
+Lean verifies the unordered tree codes, the factorial count of literal
+histories, the exact mean and variance in terms of grouped history mass,
+the fuelled evaluator under the ranked-history recurrence, and the
+quadratic bound on weighted visits. It also verifies the equal-child
+binomial correction and the local symmetry identity at an unequal
+ancestor. The proof of the full ranked-history recurrence, the mean
+slope, the protected-fringe count and the distributional limit are given
+in the manuscript.
+
+\paragraph{Contributions.}
+The-Anh Vu-Le directed the research. OpenAI Codex contributed the
+mathematical arguments, implementation and Lean formalization.
 \begin{thebibliography}{9}
 \bibitem{survey} M.~Fischer, L.~Herbst, S.~Kersting, A.~L.~K\"uhn and K.~Wicke.
 \emph{Tree Balance Indices}, Springer, 2023,
@@ -183,7 +202,7 @@ At \(n=256\) they round to \(157.835367099787\) and \(29.359979873288\).
 \bibitem{hj} C.~Holmgren and S.~Janson. Limit laws for functions of fringe
 trees for binary search trees and random recursive trees.
 \emph{Electron.\ J.\ Probab.} 20 (2015), paper 4.
-\href{https://doi.org/10.1214/EJP.v20-3627}{Journal}.
+\href{https://doi.org/10.1214/EJP.v20-3627}{Journal}, \href{https://arxiv.org/abs/1406.6883}{author preprint}.
 \bibitem{rw} D.~Ralaivaosaona and S.~Wagner. A central limit theorem for
 additive functionals of increasing trees.
 \emph{Combin.\ Probab.\ Comput.} 28 (2019), 618--637.
@@ -192,8 +211,5 @@ additive functionals of increasing trees.
 \bibitem{bf} M.~B\'ona and P.~Flajolet. Isomorphism and symmetries in random phylogenetic
 trees. \emph{J.\ Appl.\ Probab.} 46 (2009), 1005--1019.
 \href{https://doi.org/10.1239/jap/1261670685}{Journal}.
-\bibitem{pda} T.-A.~Vu-Le. \emph{The variance of the symmetry nodes index on uniform
-phylogenetic trees}, draft (2026).
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/601}{PR 601}.
 \end{thebibliography}
 \end{document}

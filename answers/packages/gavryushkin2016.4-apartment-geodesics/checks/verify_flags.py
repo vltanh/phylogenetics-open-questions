@@ -2,7 +2,7 @@
 
 Projectors are computed from the original tree's threshold partitions, not
 from endpoint flag ranks.  Small partition-flat tests are checked against an
-independently enumerated catalogue of all partitions.  No Lean compilation.
+independently enumerated catalogue of all partitions.
 """
 from fractions import Fraction as Q
 from itertools import combinations
@@ -233,7 +233,7 @@ def main():
     assert not test["valid"] and test["dimension"] == 1 and test["class_count"] == 5
     counts["failed_retraction_counterexamples"] += 1
     result = {"status": "PASS", "arithmetic": "exact rational",
-              "counts": counts, "lean_compiled": False, "kernel_checked": False}
+              "counts": counts}
     print(json.dumps(result, indent=2))
 
 

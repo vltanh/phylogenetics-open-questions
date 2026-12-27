@@ -5,7 +5,7 @@ open FoldingGap
 
 theorem terminal_factor {V W S : Type*} [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] [Fintype S]
-    (F : Graph V S) (N : Graph W S) (hf : Valid F) (ht : Terminal F)
+    (F : FoldingGap.Graph V S) (N : FoldingGap.Graph W S) (hf : Valid F) (ht : Terminal F)
     (hp : 1 ≤ hybridCount N) :
     hybridCount F ≤ Fintype.card S * hybridCount N ∧
       hybridCount F - hybridCount N ≤ Fintype.card S - 1 := by
@@ -21,7 +21,7 @@ theorem sharp_terminal_gap (k : ℕ) :
     Valid (witness k) ∧ Binary (witness k) ∧
     PairReconciles (witness k) (copyTree k false) (copyTree k true) ∧
     hybridCount (witness k) = 1 ∧
-    (∀ {W : Type} [Fintype W] [DecidableEq W] (N : Graph W (Species k)),
+    (∀ {W : Type} [Fintype W] [DecidableEq W] (N : FoldingGap.Graph W (Species k)),
       Valid N → PairReconciles N (copyTree k false) (copyTree k true) → 1 ≤ hybridCount N) ∧
     hybridCount (folded k) - hybridCount (witness k) = k+2 := by
   exact FoldingGap.sharp_terminal_gap k

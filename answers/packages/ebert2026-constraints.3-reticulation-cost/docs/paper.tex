@@ -1,0 +1,575 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\ex}{\operatorname{exc}}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\RC}{\operatorname{ret}}
+\newcommand{\below}{\preceq}
+\title{Reticulation costs for required and forbidden LCA comparisons}
+\author{The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For partial comparisons of hardwired least common ancestors, how much
+reticulation can a realization require? For each forbidden mode of
+Ebert and Hellmuth, minimum reticulation excess in phylogenetic
+networks has a finite budget test. With at most $p$ distinct leaf
+pairs occurring in the comparisons, the worst feasible minimum is
+$\Theta(p^2/\log p)$. The upper bound shares paths among ancestors
+while preserving uniqueness and ambiguity of LCAs. The lower bound
+uses incompatible Boolean tables, each involving a single focal leaf.
+For layers of incomparable LCAs in strict succession we give exact
+costs for excess, capped indegrees, binary level and the extra leaves
+needed for tree-child and normal realizations.
+\end{abstract}
+
+\section{Model}
+
+Ebert and Hellmuth \cite[Section 7]{EH} ask how the structure of
+required and forbidden comparisons constrains the complexity of
+their realizations. Let $X$ be a finite nonempty set of labels.
+A network on $X$ is a finite simple directed acyclic graph with
+a unique root and leaves bijectively labelled by $X$. Write
+$u\below v$ when $v$ reaches $u$, including equality, and $\prec$
+for its strict part. A common ancestor of $a,b$ is minimal if no
+proper descendant is a common ancestor. The hardwired LCA $\lca(ab)$
+is defined when there is exactly one minimal common ancestor.
+Finiteness then makes it the least common ancestor, below every
+common ancestor. The notation $ab$ allows $a=b$, with $\lca(aa)=a$.
+
+An input $Q$ consists of the labels, relations $R,F$ on these
+unordered pairs, and a forbidden mode. Its support $P$ consists
+of all pairs appearing on either side of any row in $R$ or $F$.
+For a required row $(p,q)$, both LCAs must be defined.
+If $(q,p)$ belongs to the transitive closure of $R$, require
+$\lca(p)=\lca(q)$. Otherwise require $\lca(p)\prec\lca(q)$.
+A forbidden row disallows $\lca(p)\prec\lca(q)$ when both LCAs are
+defined in \emph{strict} mode. In \emph{weak} mode it disallows
+$\lca(p)\below\lca(q)$ when both are defined. In \emph{defined}
+mode both must be defined and the strict order is forbidden.
+These are the conventions of \cite[Definitions 3.2, 4.1, 5.1]{EH}.
+Singleton LCAs are automatic, including those mentioned by no row.
+
+A network is \emph{phylogenetic} in the sense of \cite[Section 2]{EH}
+if every vertex of outdegree one has indegree at least two.
+This permits shortcuts, reticulate leaves and vertices of both
+indegree and outdegree greater than one. A reticulation is a
+vertex of indegree at least two. Write $\RC(G)$ for their number and put
+\begin{align*}
+ \ex(G)&=\sum_{v\in V(G)}(\deg^-(v)-1)_+,\\
+ \opt(Q)&=\min\{\ex(G):G\text{ is a phylogenetic network realizing }Q\}.
+\end{align*}
+Put $\opt(Q)=\infty$ if the set is empty.
+This optimization uses networks with a unique root. In the
+source's more general DAG feasibility problem, a positive answer
+also admits a phylogenetic network \cite[Sections 4 and 5]{EH}.
+No equality of minimum costs between those classes is assumed.
+
+For \emph{binary} networks we use a root of outdegree two,
+tree vertices of degrees $(1,2)$, reticulations of degrees $(2,1)$
+and leaves of degrees $(1,0)$, listing indegree first.
+Then $\RC=\ex$. A network is \emph{tree-child} if each internal
+vertex has a child of indegree one. It is \emph{normal} if it is
+tree-child and has no shortcut, an arc whose endpoints are joined
+by a longer directed path. Binary level is the maximum number of
+reticulations in an undirected biconnected component
+\cite{JS}. A binary galled tree has vertex-disjoint undirected
+cycles.
+
+\section{Sharp costs for ordinal layers}
+
+Fix a focal leaf $x$, distinct marker leaves $a_{ij}$ for
+$1\le i\le h$ and $1\le j\le w_i$, and $g$ other labels.
+Assume $h\ge1$ and each $w_i\ge1$. Put $p_{ij}=xa_{ij}$.
+The \emph{native} input consists precisely of
+\begin{itemize}
+\item required rows $(p_{ij},p_{ij})$ and
+$(p_{i+1,k},p_{ij})$ for all adjacent layers and all their markers,
+\item forbidden rows $(a_{ij}a_{ij},p_{ik})$ for all $j\ne k$.
+\end{itemize}
+Reflexive rows force $u_{ij}=\lca(p_{ij})$ to exist.
+The adjacent comparisons are irreversible and hence strict.
+The forbidden endpoints are defined and unequal, with one a
+leaf and the other internal. Thus all modes require
+$a_{ij}\not\below u_{ik}$ for $j\ne k$. Since $x\below u_{ik}$,
+this exclusion is equivalent to $u_{ij}\not\below u_{ik}$.
+The vertices $u_{ij}$ in one layer therefore form an antichain,
+strictly above all subsequent layers.
+
+\begin{theorem}\label{thm:main}
+Put $B=\sum_i(w_i-1)$, $L=\max_i(w_i-1)$ and
+$H=\sum_i(w_i-2)_+$. For the native input,
+\begin{enumerate}
+\item The minimum binary reticulation count is $B$ and the
+minimum binary level is $L$. Both are attained together for
+every $g\ge0$. The minimum excess even without a degree bound is $B$.
+\item Binary tree-child realization and binary normal realization
+are each possible exactly when $g\ge H$. At every such $g$ a binary
+normal realization attains $B$ and $L$ simultaneously. In binary
+normal networks with $t$ leaves and $b$ reticulations the order
+is $2(t+b)-1$.
+\item Binary level at most one and binary galled-tree realization
+are each possible exactly when every $w_i\le2$.
+\end{enumerate}
+\end{theorem}
+
+We prove the bounds for a general indegree cap first.
+
+\section{Antichain bounds and indegree caps}
+
+For $d\ge2$ put
+\[
+ q_d(w)=\left\lceil\frac{(w-1)_+}{d-1}\right\rceil,\qquad
+ g_d(w)=(q_d(w)-1)_+.
+\]
+
+\begin{theorem}\label{thm:pack}
+In any finite DAG take a sequence of antichains $S_i$ and vertices
+$z_i$ below all members of $S_i$. Suppose that for $i<j$ and
+$a\in S_j$, $z_i\below a$ implies $z_i=a$. Then
+\[
+ \ex(G)\ge\sum_i(|S_i|-1)_+,\qquad
+ \RC(G)\ge\sum_i q_d(|S_i|)\quad\text{if all indegrees are at most }d.
+\]
+In particular, the ordinal layers defined above
+force these bounds with $|S_i|=w_i$. Under the same cap, tree-child
+realizations of those comparisons require $g\ge\sum_i g_d(w_i)$.
+\end{theorem}
+
+\begin{proof}
+For each nonempty $S_i$ consider
+$I_i=\{y\notin S_i:z_i\below y\below a\text{ for some }a\in S_i\}$.
+An overlap for $i<j$ gives $z_i\below y\below a$ with $a\in S_j$,
+whence $y=z_i=a$, excluded from $I_j$. On $S_i\cup I_i$ every
+vertex except $z_i$ has an arc toward $z_i$ with head in $I_i$.
+Indeed, a first step on a path to $z_i$ cannot hit a member of
+the antichain. Hence the sum of indegrees on $I_i$ is at least
+$|S_i|+|I_i|-1$. Subtracting at most $|I_i|$ gives the stated
+excess. Each reticulation contributes at most $d-1$, and
+disjointness permits summation. Empty antichains contribute zero.
+
+Take $S_i=\{u_{ij}:1\le j\le w_i\}$ for the ordinal case.
+Choose $z_i$ in the next layer, or $x$ in the last layer.
+When $j=i+1$, the antichain condition forces any member of $S_j$
+above $z_i$ to equal it. Later layers are strictly below $z_i$.
+Thus the intervals give the desired costs.
+
+For the leaf bound, choose instead a maximal common descendant
+$z_i$ of $S_i$ above or equal to $x$. The local indegree estimate
+gives at least $q_d(w_i)$ reticulations in $I_i$. Apart from $z_i$,
+each is a strict descendant of some but not all of $S_i$, by
+maximality. These partial mergers are disjoint across layers,
+since every descendant of a later layer is below all of $S_i$.
+
+Suppose the network is tree-child. From each partial merger $m$,
+follow a tree path to a leaf $t$,
+so every vertex after $m$ has indegree one \cite{treechild}.
+Reversing such a path from $t$ encounters $m$ as its first
+vertex with multiple parents. Thus distinct merges yield
+distinct leaves. The merge $m$ is strictly below some layer-$i$
+vertex, lies above $x$, and is unreachable from at least one
+layer-$i$ vertex by the choice of $z_i$. No layer-$i$ vertex
+can be below $m$. If all those vertices reached $t$, then
+the indegree-one suffix would force them all to reach $m$.
+This rules out $t=x$ and every marker of a later layer.
+If $t=a_{kj}$ with $k\le i$, then $u_{kj}\below m$ since $m$
+is a common ancestor of $x,t$, contradicting the strict
+interlayer order or the same-layer antichain. Consequently
+the partial mergers inject into the extra labels, yielding
+$g\ge\sum_i g_d(w_i)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Theorem~\ref{thm:pack} gives the excess bound $B$. For $d=2$,
+the reticulation bound becomes $B$ and the guard bound becomes $H$.
+
+For level, all ancestors of $x$ lie on directed paths from the
+root to $x$. Each such path follows the same route in the
+block-cut tree of the underlying graph. A detour would have
+to revisit an articulation. Vertices strictly in successive
+blocks are comparable via the intervening articulation, which
+is itself comparable to every vertex of these paths. Hence
+an antichain of size at least two lies in a single block. From
+its vertices follow paths to the block exit toward $x$, using
+$x$ if the block is last. At each strict ancestor of the exit in this block choose
+a single arc toward the exit. The paths from the $w_i$ vertices
+form a union with those sources, by incomparability. If the union
+has $m$ vertices then it has $m-1$ arcs, since only the exit has
+no outgoing arc. Subtracting $m-w_i$ from the total indegree
+gives excess $w_i-1$, forcing at least that many binary
+reticulations in the block. This proves the level bound.
+
+For attainment use a binary splitter in each layer with the
+$u_{ij}$ as its terminal vertices. A singleton splitter consists
+of its marker vertex. Give each marker its private leaf and a
+continuation. Merge the continuations in sequence, first joining
+two and then adjoining one fresh branch at each merge. The last
+continuation leads to the next splitter or to $x$. Private leaves
+give the specified LCAs and exclude all other markers in their
+layer. The merge parents are incomparable since each new branch
+is separate from the preceding branches. An alternative longer
+path to a child could only enter a reticulation, making its
+parents comparable. Hence there are no shortcuts. Interlayer
+arcs are bridges, so every nontrivial block lies within a layer.
+Each bridge has at most one reticulate endpoint. This achieves
+$B$ and $L$. When every width is at most two the resulting cycles
+are vertex-disjoint. Conversely a binary galled tree has level
+at most one, since each reticulation lies on a cycle through
+its incoming arcs and a block consisting of a cycle can have
+only one sink on it in a rooted binary network with disjoint
+cycles. Indeed the block is entered from the root side at a
+single vertex, and the two directions around the cycle must
+meet at a single sink.
+
+For normality subdivide the outgoing arc of each nonfinal
+merge by a tree vertex with one extra pendant leaf.
+The last merge has a child of indegree one. Every other
+internal vertex has such a child by construction, and no new
+shortcut arises. Unused labels can be attached as singleton
+layers below the last prescribed layer, or by a caterpillar
+above the first. Comparing sums of indegrees and outdegrees
+for binary networks gives the order formula.
+\end{proof}
+
+\paragraph{Attainment at general caps.}
+For the native rows the bounds of Theorem~\ref{thm:pack} are
+simultaneous minima in the normal class with cap $d$, allowing
+nonbinary degrees. Without a cap there is a normal realization
+using no extra labels, one reticulation per nonsingleton layer
+and excess $B$.
+
+Use the same splitters and merge the first $\min(w_i,d)$ continuations of a
+nonsingleton layer, then at most $d-1$ fresh ones at a time with
+the current output, filling every group except possibly the last.
+Put a pendant guard after each nonfinal merge as above.
+This uses $q_d(w_i)$ reticulations and $g_d(w_i)$ guards, with
+total excess $w_i-1$. The parents at each merge form an antichain,
+so the same normality proof applies. For $d\ge\max_i w_i$ there
+are no guards. Extra labels can again be attached outside the
+prescribed layers.
+
+For example, widths $3,1,4$ force excess five and binary level three.
+At indegree cap three the construction needs three reticulate
+vertices and one extra leaf. Binary normality requires five
+reticulations and three extra leaves. These costs apply to the
+native rows in every forbidden mode. Additional constraints may
+raise costs or preclude a realization.
+
+\section{Arbitrary supported comparisons}
+
+Let $t=|X|$, $p=|P|$ and $M=1+t+2p$. The following results apply
+in each forbidden mode, without imposing a common focal label or any
+special shape on $R$ or $F$.
+
+\begin{theorem}\label{thm:compact}
+If $Q$ has a network realization, it has a phylogenetic network
+realization on at most $M$ vertices. This network can be chosen
+with no vertex of outdegree one.
+\end{theorem}
+
+\begin{proof}
+Keep every leaf, and keep the root if $t>1$. For each pair in $P$
+keep its least common ancestor when defined. Otherwise keep two
+distinct minimal common ancestors, which exist since the root is a
+common ancestor. Use every strict comparability of the selected
+vertices as an arc in the downward direction.
+
+Reachability on the selected set is unchanged. Each selected minimal
+common ancestor remains minimal. A selected least common ancestor
+remains least, while the two witnesses of ambiguity remain distinct
+and minimal. Thus all rows have their original truth values. The root
+reaches all selected vertices. For $t=1$ the only selected vertex is
+the leaf itself, serving as root. Every selected nonleaf has at least
+two distinct leaf descendants, since a singleton's only minimal
+common ancestor is its leaf. Both descendants are direct children
+in the selected graph. This proves the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+A phylogenetic network on $t$ leaves with excess $b$ has at most
+$2(t+b)-1$ vertices. For any integer $K\ge0$, $\opt(Q)\le K$
+holds exactly when there is a phylogenetic network realizing $Q$
+with excess at most $K$ and order at most
+\[
+             2(t+\min\{K,M^2\})-1.
+\]
+If $Q$ has a network realization, there is a minimum $b\le M^2$
+and this bounded test succeeds precisely for $K\ge b$.
+\end{theorem}
+
+\begin{proof}
+With $n$ vertices there are $n-1+b$ arcs since exactly one vertex
+has indegree zero. At most $b$ vertices can have outdegree one by
+the phylogenetic condition. Summing outdegrees gives
+$n-1+b\ge2(n-t)-b$, proving the order bound. For $K\le M^2$ apply
+this bound to a witness. For larger budgets apply
+Theorem~\ref{thm:compact}, whose witness has at most $M^2$ arcs,
+and apply the same order bound to it. The reverse implication is
+immediate. Minimizing over budgets up to $M^2$ gives the last claim.
+\end{proof}
+
+For example, take $X=\{a,b\}$ and only the forbidden row
+$(ab,ab)$. In strict and defined mode a tree suffices. Weak mode
+requires ambiguity. Two incomparable minimal common ancestors
+above both leaves force excess at least two. To see this, take
+paths from each ancestor to each leaf. A first meeting of the
+two paths to $a$ cannot also lie above $b$, by minimality, and
+the corresponding meeting for $b$ is therefore distinct. A root
+with two children, both parents of both leaves, realizes the bound.
+
+The finite test can enumerate adjacency matrices in topological
+order and injections of labels into the vertices, checking root,
+degrees, reachability and rows. Its polynomial witness size gives
+membership of the budget decision problem in NP, including
+binary-encoded $K$. This argument gives no polynomial running time
+for finding an optimum. The compact model itself may have much
+larger excess than an optimum.
+
+\section{Worst-case cost of partial comparisons}
+
+Define $W(m)$ for integers $m\ge2$ by maximizing $\opt(Q)$ over
+feasible inputs with $M\le m$, in a fixed forbidden mode. The
+maximum exists by Theorem~\ref{thm:finite}. Write
+\begin{align*}
+ D(s)&=s+2\cdot2^s,\\
+ U(m,s)&=2m+(\lfloor m/s\rfloor+1)(D(s)^2+2m),\\
+ C(t,K)&=(2T+1)^{1+t+6T},\qquad T=t+K.
+\end{align*}
+
+\begin{theorem}\label{thm:ext}
+In each forbidden mode the following bounds hold.
+\begin{enumerate}
+\item If $Q$ has a network realization, then
+$\opt(Q)\le U(M,s)$ for every integer $s\ge1$. If $4^s\le M$,
+then $\opt(Q)\le\lfloor24M^2/s\rfloor$.
+\item A family on the same $t$ labels, with no common network
+realization for any two distinct members and each minimum at
+most $K$, has size at most $C(t,K)$. For every positive integer $r$
+there is a family of $2^{r^2}$ pairwise incompatible feasible
+inputs with $2r+1$ taxa and $2r$ supported pairs. If
+$C(2r+1,K)<2^{r^2}$, some member requires excess greater than $K$.
+For $r=4^s$ and $s\ge6$ some member satisfies
+\[
+   \left\lfloor\frac{r^2}{96s}\right\rfloor
+   <\opt(Q)\le \left\lfloor\frac{24(6r+2)^2}{s}\right\rfloor.
+\]
+\item For $m\ge 6\cdot4^6+2$ and $k=\lfloor\log_4 m\rfloor$,
+\[
+ \left\lfloor\frac{(m-2)^2}{55296k}\right\rfloor<W(m)
+ \le\left\lfloor\frac{24m^2}{k}\right\rfloor.
+\]
+\end{enumerate}
+Consequently $W(m)=\Theta(m^2/\log m)$ as $m\to\infty$.
+\end{theorem}
+
+\begin{proof}
+\emph{Construction.}
+Grouping repeated subpatterns of a Boolean incidence matrix is
+Lupanov's method for rectifier networks
+\cite[Section 2.1]{JL}. Here the routing must preserve LCAs among
+vertices that can themselves serve as intermediate ancestors.
+
+Use the compact network of Theorem~\ref{thm:compact} with $n\le M$
+vertices, called old vertices. Partition a topological numbering
+into consecutive blocks of at most $s$ vertices, using at most
+$\lfloor n/s\rfloor+1$ blocks. For a block $B$ and old target $x$
+write $P_B(x)=\{u\in B:x\prec u\}$. A nonempty subset $S$ is
+principal if it has a least member in the old reachability order.
+
+For every distinct nonempty nonprincipal $S=P_B(x)$ put two
+vertices called twins in block $B$. Assign to each twin the set
+$S$, and to each old vertex $u$ the singleton $\{u\}$. Write
+$A(a)$ for the set assigned to vertex $a$. Use the union of the
+following arcs.
+\begin{enumerate}
+\item Within a block put $a\to x$ for old $x$ if $x\prec u$
+for every $u\in A(a)$. Put $a\to b$ for twin $b$ if
+$A(a)\subsetneq A(b)$.
+\item For each block and old $x$, skip empty $P_B(x)$. In the
+principal case link its least member to $x$. Otherwise link both
+twins for $P_B(x)$ to $x$.
+\item For each old internal vertex retain arcs to two distinct old
+children.
+\end{enumerate}
+All arcs increase the lexicographic pair consisting of the largest
+old index in the assigned set and then its cardinality. In particular
+the graph is acyclic and twins are incomparable.
+
+\emph{Reachability.}
+Along a path to an old $x$, every member of the starting set is
+strictly above $x$ in the old order unless the path has length zero.
+This follows backwards along the path by strict ancestry at old
+targets and set inclusion at twin targets.
+
+Conversely suppose every member of $A(a)$ is strictly above $x$
+and $a$ is in block $B$. Then $A(a)\subseteq P_B(x)$. If $P_B(x)$
+has least member $u$, either $a=u$ or $u$ lies strictly below every
+member of $A(a)$. Indeed a twin's set containing $u$ would itself
+have a least member. Hence $a$ reaches $u$ within its block and
+then reaches $x$. If $P_B(x)$ has no least member, $a$ is either
+one of its twins or has a proper subset $A(a)\subsetneq P_B(x)$ and an arc to such a twin. This proves both preservation of old
+reachability and the exact rule for a twin to reach an old target.
+The old root reaches all twins via their assigned members. Each
+twin has at least two distinct incoming arcs from old members, and
+at least one outgoing link. An old leaf has no outgoing arc,
+since it cannot be strictly above any old target. Every old
+internal vertex has at least two children by the retained arcs.
+The graph is therefore phylogenetic, including when a twin has
+just one child.
+
+\emph{Preservation of LCAs.}
+Let $z$ be the least common ancestor of two old vertices in the old
+graph. For any twin reaching both, every member of its assigned set
+is above or equal to $z$. Equality would make $z$ a least member
+of the set. Hence the twin reaches $z$ by the strict rule, so
+$z$ remains least. Conversely a least old ancestor in the new graph
+must have been least before. No twin can be least, since the other
+twin is incomparable with it and reaches the same old targets.
+This preserves ambiguity as well as uniqueness, which is essential
+for the forbidden modes.
+
+\emph{Size.}
+Within a block there are at most $D(s)$ vertices. Counting possible
+internal arcs, at most two links per block per old target and the
+retained arcs gives at most $U(n,s)\le U(M,s)$ arcs and hence at
+most that much excess. When $4^s\le M$ we have $D(s)^2\le9M$ since
+$s\le2^s$. Also $s(\lfloor M/s\rfloor+1)\le2M$.
+It follows that $sU(M,s)\le 2M^2+22M^2$.
+
+\emph{Counting.}
+With $T=t+K$, the order bound in Theorem~\ref{thm:finite} gives
+at most $2T$ vertices and at most $3T$ arcs. Record the order $n$,
+the $t$ vertex indices of the labels, and an ordered list of $3T$
+endpoint pairs, padding unused entries by $(n,n)$ for indices
+starting at zero. Each symbol is in $\{0,\ldots,2T\}$. Equal records
+give the same numbered graph and labels, so choosing one witness
+per member of a pairwise incompatible family yields an injection
+into at most $C(t,K)$ records.
+
+To force many records, take labels $x,a_1,\ldots,a_r,b_1,\ldots,b_r$.
+For each Boolean square $A$ of order $r$ require the row
+$(xb_j,xa_i)$ if $A_{ij}=1$, and forbid that row otherwise.
+There are no other rows. A required row forces strict order since
+no required edge starts at $xa_i$. It also forces both LCAs to
+exist, excluding the corresponding forbidden row in every mode.
+Hence distinct matrices cannot share a realization.
+
+Every matrix is realizable. Put arcs from the root to $x$ and to
+vertices $u_i,v_j$. Give each $u_i$ children $a_i,x$ and each
+$v_j$ children $b_j,x$. Add $u_i\to v_j$ exactly at the ones of
+$A$. Private marker leaves force the LCAs
+$\lca(xa_i)=u_i$, $\lca(xb_j)=v_j$, and $u_i$ reaches $v_j$
+precisely at those entries. Thus the family is feasible with
+$M=6r+2$. If the records are too few, some member exceeds the
+budget, while the constructive upper bound applies to every member.
+
+For the explicit estimate put $r=4^s$, $s\ge6$ and
+$K=\lfloor r^2/(96s)\rfloor$. By induction $288s\le r$,
+so $96s(2r+1)\le r^2$ and $48sT\le r^2$. Then
+$2T+1\le4r^2\le2^{6s}$ and $1+t+6T<8T$. Consequently
+$C(t,K)<2^{48sT}\le2^{r^2}$. The upper estimate follows from
+$4^s\le M$.
+
+For $m\ge4$ take $k=\lfloor\log_4 m\rfloor$. Since $U(M,k)$
+increases weakly in $M$, each $M\le m$ gives
+$\opt(Q)\le U(m,k)\le24m^2/k$ using $4^k\le m$.
+For $m\ge6\cdot4^6+2$ put
+$s=\lfloor\log_4\lfloor(m-2)/6\rfloor\rfloor$ and $r=4^s$.
+Then $6\le s\le k$ and $6r+2\le m<24r+2$. The matrix family
+fits within the size bound and
+\[
+ \frac{(m-2)^2}{55296 k}<\frac{r^2}{96s}.
+\]
+Taking floors gives the lower estimate. Since $k=\Theta(\log m)$
+the estimates have the same asymptotic order.
+\end{proof}
+
+\paragraph{Support alone.}
+Maximizing over feasible inputs with at most $p$ supported pairs
+and arbitrarily many taxa gives $\Theta(p^2/\log p)$ as $p\to\infty$.
+If no pairs occur a tree suffices. Otherwise restrict any network
+realization to the ancestors of the labels occurring in those pairs,
+including the labels. Every path to an active label is retained,
+so the root, relevant common ancestors and all comparisons survive.
+The restricted network may have unary vertices, which are allowed
+on input to Theorem~\ref{thm:compact}. With at most $2p$ active
+labels the bound is $W(1+4p)$. If necessary attach the unused
+labels as pendant leaves at a new root above the resulting network.
+The old root gains one parent, no excess is added, and the old
+comparisons persist. For the reverse bound take the largest
+$4^s\le p/2$ in the matrix family.
+
+\paragraph{Scope.}
+The matrix family uses $r^2$ rows and $2r$ distinct supported
+pairs. The support estimate does not give a matching rate for
+an externally prescribed row count. It bounds a worst-case
+minimum. Individual optima can be zero even with large support,
+as with reflexive required rows alone. The results use the
+degree convention of Section~1. The block construction does
+not guarantee binary, normal or level-bounded realizations.
+
+\section{Verification}
+
+The Lean targets cover the native binary normal equivalence and
+attainment, counting and antichain lower bounds, compactness,
+the bounded test, and the finite upper and lower estimates of
+Theorem~\ref{thm:ext}. The layer-to-row equivalence, block argument
+for binary level, unrestricted binary and capped nonbinary
+constructions, complexity interpretation, growth notation
+and restriction to active labels are mathematical deductions here.
+The proof map identifies the target declarations and hypotheses.
+
+The executable checks construct ordinal witnesses, verify native
+rows, compute blocks and extract converging paths and private
+leaves. An independent small normal-network test reverses the
+cherry reductions and reticulated-cherry isolation of
+\cite[Lemmas 3.1 and 3.2]{BHMS}. Further checks compare the bounded
+search against edge enumeration, test preservation of ambiguity
+and uniqueness, and check the matrix encoding in every mode.
+These checks use finite synthetic examples.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declarations in \texttt{OrdinalLCA}\\
+\midrule
+Theorem~\ref{thm:main} &
+\texttt{native\_normal\_iff\_guards}, \texttt{normal\_sharp}, \texttt{binary\_lower}\\
+&\texttt{binary\_balance}, \texttt{guard\_budget}, \texttt{merge\_mass}\\
+&\texttt{adjacent\_interval\_endpoint}\\
+Theorem~\ref{thm:pack} &\texttt{packing\_costs}, \texttt{ordinal\_lower}, \texttt{capped\_guards}\\
+Theorem~\ref{thm:compact} &\texttt{compact\_network}, \texttt{small\_network}\\
+Theorem~\ref{thm:finite} &\texttt{phylo\_order}, \texttt{finite\_budget}, \texttt{minimum\_excess}\\
+Theorem~\ref{thm:ext} &\texttt{block\_upper}, \texttt{cost\_entropy}, \texttt{table\_realizable}, \texttt{table\_lower}\\
+&\texttt{support\_upper}, \texttt{support\_lower}, \texttt{scale\_upper}, \texttt{scale\_lower}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{EH} P. A. Ebert and M. Hellmuth.
+Inferring phylogenetic networks from required and forbidden
+LCA-constraints. \href{https://arxiv.org/abs/2605.03827v3}{arXiv:2605.03827v3}, 2026.
+\bibitem{JS} J. Jansson and W.-K. Sung.
+Inferring a level-1 phylogenetic network from a dense set of rooted
+triplets. \emph{Theoret. Comput. Sci.} 363, 60--68, 2006.
+\href{https://doi.org/10.1016/j.tcs.2006.06.022}{doi:10.1016/j.tcs.2006.06.022}.
+\bibitem{treechild} Y. Murakami, L. van Iersel, R. Janssen, M. Jones and V. Moulton.
+Reconstructing tree-child networks from reticulate-edge-deleted
+subnetworks. \emph{Bull. Math. Biol.}, 2019.
+\href{https://doi.org/10.1007/s11538-019-00641-w}{doi:10.1007/s11538-019-00641-w}.
+\bibitem{BHMS} M. Bordewich, K. T. Huber, V. Moulton and C. Semple.
+Recovering normal networks from shortest inter-taxa distance information.
+\emph{J. Math. Biol.} 77, 571--594, 2018.
+\href{https://doi.org/10.1007/s00285-018-1218-x}{doi:10.1007/s00285-018-1218-x}.
+\bibitem{JL} S. Jukna and I. Sergeev.
+\emph{Complexity of Linear Boolean Operators}, Section 2.1.
+\href{https://web.vu.lt/mif/s.jukna/Knizka/linear.pdf}{Author's version}.
+\end{thebibliography}
+\end{document}

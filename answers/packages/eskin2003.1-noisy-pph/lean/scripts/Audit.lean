@@ -1,0 +1,12 @@
+module
+
+import EskinNoisyPPH.Solution
+
+#print axioms EskinNoisyPPHChallenge.tree_iff_pair_tests
+#print axioms EskinNoisyPPHChallenge.formula_iff_feasible
+#print axioms EskinNoisyPPHChallenge.stopped_relaxation_is_optimal
+#print axioms EskinNoisyPPHChallenge.event_tree_normal_form
+#print axioms EskinNoisyPPHChallenge.copying_first_never_increases_cost
+#print axioms EskinNoisyPPHChallenge.placement_cost_by_counts
+#print axioms EskinNoisyPPHChallenge.rooted_homozygous_reduction
+#print axioms EskinNoisyPPHChallenge.free_ancestry_anchor_reduction

@@ -1,5 +1,5 @@
 module
-public import FastMulRFS.CounterexampleDefs
+public import FastMulRFS.CoverageDefs
 
 @[expose] public section
 
@@ -671,6 +671,91 @@ theorem no_absolute_adverse_threshold
       Tendsto (fun m => familyExpectation
         (List.replicate m (conditionedLaw (μ C) (accept C) (ha C)))
         (fun xs => indicator (select C xs = trueSplits))) atTop (𝓝 0) := by
+  sorry
+
+/-- Lemma 16. Sign of the filtered clade margin for every tip count. -/
+theorem marked_clade_margin (m : ℕ) (a b : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1)
+    (hb : 0 ≤ b) (hb' : b ≤ 2) :
+    (if m = 6 then 5 else 0 : ℝ) ≤
+    ((markedClade m 6 2 : ℝ) - markedClade m 6 3) +
+    a * ((markedClade m 4 2 : ℝ) - markedClade m 4 3) +
+    b * ((markedClade m 5 2 : ℝ) - markedClade m 5 3) := by
+  sorry
+
+/-- Lemma 16. Restricted candidate splits with the outgroup present. -/
+theorem coverage_restrictions (R : Finset Taxon) (hg : 6 ∈ R) :
+    (R ∉ informativeSets ∧ restricted rivalSplits R = restricted trueSplits R) ∨
+    ((R ∈ informativeSets ∨ (2 ∈ R ∧ 3 ∈ R ∧ (4 ∈ R ↔ 5 ∉ R))) ∧
+     restricted rivalSplits R \ restricted trueSplits R = {projectSplit R cladeTwo} ∧
+     restricted trueSplits R \ restricted rivalSplits R = {projectSplit R cladeThree}) := by
+  sorry
+
+open Finset
+
+/-- Theorem 15. Integrated margin in a thinned marked genealogy. -/
+theorem coverage_ideal_margin {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (seen marks : Ω → Finset Taxon)
+    (bad : Ω → Prop) (C : ℝ) (h : CoverageContract μ actual ideal seen marks bad C)
+    (keep : Finset Taxon → Prop) (hkeep : keep univ)
+    (hfactor : ∀ j, 0 ≤ cladeFactor C j) :
+    5 * cladeFactor C 5 ≤ ∑ x, μ.mass x * indicator (keep (marks x)) *
+      (scoreDifference (ideal x) : ℝ) := by
+  sorry
+
+/-- Theorem 15. Bounds for multi-species copies and missing species. -/
+theorem dense_defect_and_absence (C : ℝ) (hC : 1000000 ≤ C) :
+    defectProbability (denseBirth C) (denseSurvival C) 0 ≤ 15/C^2 ∧
+    geometricPGF (denseBirth C) (1-denseSurvival C) ≤ 1/C := by
+  sorry
+
+/-- Theorem 15. Bounds for the thinned geometric law. -/
+theorem dense_mass_bounds (C : ℝ) (hC : 1000000 ≤ C) :
+    (∀ j, 0 ≤ denseMass C j ∧ denseMass C j ≤ 1/C) ∧
+    1/(14*C) ≤ denseMass C 5 := by
+  sorry
+
+/-- Theorem 15. Summation of the visible split probability bound. -/
+theorem dense_visibility_bound (C : ℝ) (hC : 1000000 ≤ C) (v : ℕ → ℝ) (q : ℝ)
+    (mass : HasSum (fun j => denseMass C j * v j) q)
+    (envelope : ∀ j, v j ≤ 128 * (j+1) * (5/6 : ℝ)^(j+1)) :
+    q ≤ 3840/C := by
+  sorry
+
+/-- Theorem 15. Acceptance of complete families. -/
+theorem coverage_acceptance {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (seen marks : Ω → Finset Taxon)
+    (bad : Ω → Prop) (C : ℝ) (hC : 1000000 ≤ C)
+    (h : CoverageContract μ actual ideal seen marks bad C)
+    (keep : Finset Taxon → Prop) (hk : keep univ) :
+    1 - 7/C ≤ eventMass μ (fun x => keep (seen x)) ∧
+    0 < eventMass μ (fun x => keep (seen x)) := by
+  sorry
+
+/-- Theorem 15. Positive score difference under species filtering. -/
+theorem coverage_actual_margin {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (seen marks : Ω → Finset Taxon)
+    (bad : Ω → Prop) (C : ℝ) (hC : 1000000 ≤ C)
+    (h : CoverageContract μ actual ideal seen marks bad C)
+    (keep : Finset Taxon → Prop) (hk : keep univ) :
+    1/(20000*C) ≤ ∑ x, μ.mass x * indicator (keep (seen x)) *
+      (scoreDifference (actual x) : ℝ) := by
+  sorry
+
+/-- Theorem 15. Adverse probability and estimator exclusion under species filtering. -/
+theorem coverage_filtered_failure {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (seen marks : Ω → Finset Taxon)
+    (bad : Ω → Prop) (C : ℝ) (hC : 1000000 ≤ C)
+    (h : CoverageContract μ actual ideal seen marks bad C)
+    (keep : Finset Taxon → Prop) (hk : keep univ)
+    (ha : 0 < eventMass μ (fun x => keep (seen x)))
+    (select : List Ω → Finset Split)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (actual x)) →
+      listScore actual rivalSplits xs ≤ listScore actual (select xs) xs) :
+    eventMass (conditionedLaw μ (fun x => keep (seen x)) ha)
+        (fun x => ¬ Compatible trueSplits (actual x)) ≤ 4000/C ∧
+    Tendsto (fun m => familyExpectation (List.replicate m
+        (conditionedLaw μ (fun x => keep (seen x)) ha))
+      (fun xs => indicator (select xs = trueSplits))) atTop (𝓝 0) := by
   sorry
 
 end FastMulRFSChallenge

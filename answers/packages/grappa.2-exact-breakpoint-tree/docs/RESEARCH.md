@@ -1,0 +1,7 @@
+# Source comparison for grappa.2
+
+Moret et al. define the distance for signed linear or circular single-chromosome orders with one occurrence of each marker in §2. Section 5 describes strict iterated median improvements and asks for the global optimum on a supplied tree with more than three leaves. Its Condensation discussion describes the unanimous strips used by Grappa on the full input and during individual median calls. [Grappa paper](https://doi.org/10.1142/9789814447362_0056)
+
+Gramm and Niedermeier give an exact fixed-parameter algorithm for breakpoint medians and a heuristic for larger trees. Kováč, Brejová and Vinař use a finite-state tree recurrence in §3 to choose ancestral orders from a candidate neighborhood. The fixed-tree algorithm here uses the full compressed state space and a subset transform for child messages. [Gramm and Niedermeier](https://doi.org/10.1093/bioinformatics/18.suppl_2.S128) · [Kováč, Brejová and Vinař](https://doi.org/10.1007/978-3-642-23038-7_15)
+
+Liu, Tang and Moret study the quartet case in §3, pp. 65–67. Qedge describes paired ancestral tours with an internal-edge charge for differing adjacencies. Global minimization of that paired objective gives the quartet optimum. The section states a local edge-choice rule and leaves search completeness unspecified. The Qtsp weights in §3.1 sum pendant costs only. The manuscript gives a circular instance for which minimizing those weights forces a full score above the optimum. [Liu, Tang and Moret](https://doi.org/10.1007/11533719_9)

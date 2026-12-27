@@ -1,5 +1,5 @@
 # When does distance to a caterpillar measure rooted tree balance?
 
-Question `fischer2023-balance.5`. The answer depends on the metric. The Euclidean node-label histogram, rooted partition quotient and rooted triplet quotient all satisfy the balance criteria. The absolute-sum histogram and the root-suppressed split and quartet metrics do not. [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source and check report](docs/REPORT.md) · [Credits](docs/CREDITS.md).
+The Colijn and Plazzotta root-rank and Euclidean histogram distances, the rooted partition distance and the rooted triplet distance satisfy the balance criteria. The absolute-sum histogram has tied maximizers at eight leaves. The unrooted split and quartet distances lose the distinction between the perfect four-leaf tree and the rooted caterpillar. [Manuscript](docs/paper.pdf)
 
-Run `python checks/caterpillar.py` for exact arithmetic and independent relative-labelling searches. The Lean draft has twelve explicit implementation proof holes. Compilation is deferred.
+Run `python checks/caterpillar.py` for exact shape enumeration and relative-labelling searches. The verification report specifies the histogram bounds, binary height and triplet calculations, and root suppression checked in Lean. [Proof scope](docs/REPORT.md) · [Source archive](palomar-source.zip)

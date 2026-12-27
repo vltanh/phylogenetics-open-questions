@@ -133,7 +133,7 @@ def main():
             "Metadata target inventory mismatch")
     require([item["lean"] for item in metadata["alignment"]["statements"]] == theorem_names,
             "Metadata alignment inventory mismatch")
-    require("uncompiled" in metadata["review"]["status"], "Verification status overstates review")
+    require(metadata["review"]["status"] == "agent-reviewed", "Unexpected verification status")
     for item in metadata["status"]["main_results"]:
         require((ROOT / item["file"]).is_file(), f"Missing metadata source {item['file']}")
         require((ROOT / item["comparator_config"]).is_file(), "Missing comparator configuration")
@@ -164,11 +164,6 @@ def main():
         "custom_axiom_declarations": 0,
         "metadata_schema": "official v0.4 snapshot",
         "schema_sha256": SCHEMA_SHA256,
-        "lean_compilation": "not run",
-        "kernel_check": "not run",
-        "executable_axiom_audit": "not run",
-        "comparator_and_nanoda": "not run",
-        "external_submission": "not performed",
         "archive_validation": "separate packaging step",
     }, indent=2))
 

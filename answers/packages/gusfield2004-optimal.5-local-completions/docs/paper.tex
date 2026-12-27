@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\G}{G^{+}}
+\newcommand{\cost}{\gamma}
+\newcommand{\unk}{\mathord{?}}
+\title{Exact completion of galled trees and hardness with one gall}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A missing state at a biallelic site leaves a binary choice in an ordered haplotype matrix.
+Can the choices be made so that the completed data admit a galled tree?
+Even with a specified ancestral sequence, deciding feasibility is NP-complete.
+Hardness holds with a single allowed gall and a prescribed crossover.
+In the reduction, one site must conflict with all other sites.
+The common class of samples below the recombination determines a coloring of a directed graph.
+Strict inclusion of column supports rules out monochromatic cycles.
+For exact optimization, a graph of possible conflicts separates independent searches.
+We prove a projection bound directly on the complete-data criterion and use it to compress partial rows and ordered sites before enumeration.
+\end{abstract}
+
+\section{Observations and cost}
+Gusfield, Eddhu and Langley \cite[Section 11, p.~211]{gel} ask how to handle missing data in the sequence matrix.
+Write $U\in\{0,1,\unk\}^{n\times m}$ for ordered haploid observations.
+Each missing cell can be assigned either bit, independently of the others.
+A completion $X$ agrees with every observed bit.
+The primary problem fixes the full ancestral sequence $z$.
+Complementing each site with $z_i=1$ makes the root zero and leaves missing cells free.
+We want a completion admitting a galled tree, with the fewest possible galls.
+We also study whether some ancestor and completion work together.
+
+We use the model in \cite[Sections 1.1 and 2.1]{gel}.
+Each variable site mutates once, each recombination takes a prefix from one parent and a suffix from the other, and recombination cycles share no vertices.
+A column completed to the ancestral bit throughout may remain unmutated.
+The convention is immaterial if every site has an observed derived bit, as in our hardness construction.
+Sampled copies can be attached by arcs with no mutations.
+Ordered positions are distinct even when they carry identical columns.
+
+For complete normalized data $X$, put an edge $ij$ between sites with all of $01,10,11$ present.
+Equivalently, all four gametes occur after appending the root.
+Call a component nontrivial when it contains an edge. Impose the following conditions on each nontrivial component.
+\begin{enumerate}
+\item All intervals $(i,j)$ for edges $i<j$ in that component have a common point.
+In finite order this means $i<v$ for any two edges $i<j$ and $u<v$.
+\item There is a common nonempty class $Q$ of row indices.
+For each edge, $Q$ is the \emph{entire} class realizing one of $01,10,11$.
+The chosen pair of bits may depend on the edge.
+\end{enumerate}
+Call such data admissible if every component passes.
+Song's criterion \cite[Corollary 1]{song} identifies admissibility with existence of a galled tree.
+Its exclusion of the root from $Q$ is exactly the restriction to the indicated three classes.
+For admissible $X$, the number $\cost(X)$ of nontrivial components is the minimum gall count, and the complete-data algorithm constructs a realizing network \cite[Theorems 6 and 7, Sections 7 to 9]{gel}.
+The graph count is defined even on inadmissible inputs.
+These results apply to repeated rows by identifying identical samples during construction and copying the leaves afterwards.
+Every pattern class contains either all or none of the copies, so identification preserves both tests.
+Columns constant at the root have no incident edges and can be inserted without moving a breakpoint across a variable site.
+
+\section{A reduction with one forced crossover}
+Let $D=(V,E)$ be a nonempty finite loopless directed graph.
+Opposite arcs are allowed. We ask whether its vertices admit a coloring $c:V\to\{0,1\}$ such that each color induces an acyclic digraph.
+This is NP-complete \cite[Theorem 3.1]{bokal}.
+An isolated vertex can be supplied if needed.
+
+\begin{lemma}\label{ranking}
+Such a coloring exists exactly when there are $c$ and $r:V\to\mathbb N$ satisfying
+\[
+  x\to y,\quad c_x=c_y \quad\Longrightarrow\quad r_x<r_y .
+\]
+\end{lemma}
+\begin{proof}
+Within each color, take $r_x$ to be the number of vertices reaching $x$ by a nonempty directed path.
+Along a monochromatic arc the predecessor set increases strictly, since it gains at least the tail and cannot contain it at the tail itself.
+Conversely strict increase around a monochromatic cycle is impossible.
+\end{proof}
+
+Put one ordinary column $C_x$ per vertex, in arbitrary order, and a final column $H$.
+The partial matrix $U_D$ has an all-zero sample $o$, a data row $d_y$ per vertex and arm rows $a_{yb}$ for each $y\in V$ and $b\in\{0,1\}$.
+Table~\ref{matrix} gives the observations.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Sample & $C_x$ & $H$\\
+\midrule
+$o$ & $0$ & $0$\\
+$d_y$ & $1$ if $x=y$, $0$ if $x\to y$, $\unk$ otherwise & $0$\\
+$a_{yb}$ & $b$ if $x=y$, $\unk$ otherwise & $1$\\
+\bottomrule
+\end{tabular}
+\caption{A matrix with $3|V|+1$ samples and $|V|+1$ ordered sites.}
+\label{matrix}
+\end{table}
+
+\begin{lemma}\label{hub}
+Every completion of $U_D$ has graph count one for every ancestral sequence.
+\end{lemma}
+\begin{proof}
+The samples $o,d_x,a_{x0},a_{x1}$ realize all four pairs at $C_x,H$.
+Normalization by any ancestral sequence permutes those pairs.
+Thus the graph contains a spanning star.
+\end{proof}
+
+\begin{lemma}\label{build}
+For any coloring and ranks, the following rows are admissible with zero ancestor.
+On the ordinary sites set $o$ to zero and put
+\[
+ X(d_y,C_x)=[c_y=c_x\text{ and }r_y\le r_x],\qquad
+ X(a_{yb},C_x)=[(b=c_y)\ \Longleftrightarrow\ (c_x=1)] .
+\]
+Keep the observed final column.
+If the ranks increase along every monochromatic arc, these rows complete $U_D$.
+\end{lemma}
+\begin{proof}
+The data supports of columns of the same color are nested in rank order and their arm supports coincide.
+Columns of opposite colors have disjoint supports.
+Thus every conflict is incident to $H$, so the cut just before $H$ works.
+The nonempty set $\{a_{y,c_y}:y\in V\}$ is exactly the class $(c_x,1)$ at $C_x,H$ for every $x$.
+The prescribed entries of the arm rows and the diagonal of the data rows agree with the formula.
+For $x\to y$ the colors differ or $r_x<r_y$, giving the required zero.
+\end{proof}
+
+\begin{theorem}\label{hard}
+The following statements are equivalent.
+\begin{enumerate}
+\item The graph $D$ has a coloring by two acyclic classes.
+\item The matrix $U_D$ has an admissible completion with zero ancestor.
+\item The matrix $U_D$ has an admissible completion for some ancestor.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{ranking} and~\ref{build} give the forward construction.
+Any solution with zero ancestor also solves the free-ancestor problem.
+
+For the converse let $X$ be a completion with some admissible normalization.
+Work in the original, uncomplemented bits.
+Every $C_x,H$ realizes all four gametes on sampled rows.
+The interval condition forbids a conflict between ordinary sites $C_x<C_y$, since its interval misses $(C_y,H)$ and both edges would belong to the same component.
+Take a row $a$ in the common class $Q$ and let $c_x=X(a,C_x)$.
+Complementation preserves equality of pairs, so for every $x$ and sample $w$,
+\[
+ w\in Q\quad\Longleftrightarrow\quad
+ X(w,C_x)=c_x\quad\text{and}\quad X(w,H)=X(a,H).
+\]
+
+For a monochromatic arc $x\to y$, the pair of ordinary columns $C_x,C_y$ has $00$ at $o$ and $01$ at $d_y$.
+We claim it has $11$ as well.
+If $c_x=c_y=1$, use $a$.
+Otherwise both colors are zero.
+If $X(a,H)=0$, then $d_y$ belongs to $Q$ by column $C_x$ and fails membership by $C_y$, a contradiction.
+Hence $X(a,H)=1$.
+At $a_{x1}$ the bit in $C_x$ excludes membership in $Q$.
+The bit in $C_y$ must therefore be one.
+This proves the claim.
+
+A row with $10$ would complete all four gametes and force a conflict under every normalization.
+The support of $C_x$ in the sampled rows is therefore contained in that of $C_y$, strictly by $d_y$.
+Support cardinalities give the ranks in Lemma~\ref{ranking}.
+\end{proof}
+
+\paragraph{Complexity.}
+Theorem~\ref{hard} and Lemma~\ref{hub} give NP-hardness for unrestricted feasibility, for feasibility with at most one gall, and for the gall-budget problem.
+The construction is quadratic in $|V|$ and the supplied ancestral row can be the observed $o$.
+All feasible instances of the reduction have minimum cost one.
+The interval for the last ordinary site forces the breakpoint immediately before $H$.
+The construction uses this cut, so even specifying it as part of the one-gall instance preserves hardness.
+A completed matrix and, if needed, an ancestor form a polynomial certificate by the complete-data criterion.
+The designated-cut version uses the same criterion with that cut in every required interval, since Song's construction takes a common breakpoint there.
+Thus these decision problems are NP-complete.
+
+\section{Separation by possible conflicts}
+Return to normalized observations with a fixed root.
+Put $ij$ in $\G(U)$ if some completion, admissible or otherwise, makes $i,j$ conflict.
+
+\begin{lemma}\label{match}
+For distinct sites $i,j$, a possible edge is equivalent to matching $01,10,11$ to distinct rows that agree with their assigned pair wherever observed.
+\end{lemma}
+\begin{proof}
+Distinct realized patterns have distinct witnesses.
+Conversely place each assigned pair into its witness row and fill the remaining missing cells arbitrarily.
+Distinct sites and distinct witnesses ensure that the assignments are consistent.
+One can find the matching in $O(n)$ time by augmenting paths, since the pattern side has constant size.
+\end{proof}
+
+\begin{theorem}\label{blocks}
+Partition the sites into blocks so that no possible edge crosses blocks.
+A feasible completion exists exactly when it exists in every block with its inherited order.
+Gluing arbitrary optimal block solutions in the original row indices gives a global optimum, with cost equal to the sum of their costs.
+\end{theorem}
+\begin{proof}
+Every edge of every completion lies within a block.
+Consequently a path beginning in a block remains there, and the induced conflict graph on that block contains exactly the components meeting the block.
+For every edge the pattern classes are unchanged.
+The order comparisons for interval intersection are unchanged as well.
+Hence admissibility is equivalent to blockwise admissibility.
+Counting the least site of each nontrivial component gives the sum identity.
+Every combination of block completions respects the observations, and every global competitor restricts to competitors in the blocks.
+This proves both assertions.
+\end{proof}
+
+\section{Projection without an increase in cost}
+Deleting rows could split a general graph by removing edges.
+The common class condition controls this effect for conflict graphs.
+
+\begin{lemma}\label{projection}
+Let $X$ be admissible.
+Form $Y(t,d)=X(f(t),g(d))$ with an arbitrary row map $f$ and a nondecreasing site map $g$ between finite ordered sets.
+Then $Y$ is admissible and $\cost(Y)\le\cost(X)$.
+\end{lemma}
+\begin{proof}
+Each conflict maps to a conflict since every witnessing row has an image.
+The endpoints of a conflict have distinct images, in the same order.
+For edges in a common component, every left image is strictly below every right image, which implies the same strict inequalities before applying $g$.
+The inverse image under $f$ of a common class for the image component is a common class for the surviving edges.
+It is nonempty because each such edge still realizes every required pattern.
+
+We prove that two surviving edges whose images belong to the same component are connected.
+Append the root to $Y$, and take a sample $a$ in the shared class just obtained.
+For the first edge let $P,Q$ be the sets of rows agreeing with $a$ at its respective sites.
+For the second use $S,T$.
+These sets include the appended root whenever it agrees.
+The root cannot agree at both ends of either edge.
+Hence $P\cap Q=S\cap T$ and all four membership patterns occur for each of $(P,Q)$ and $(S,T)$.
+
+If $P\subseteq S$, the pair $(P,T)$ realizes all four patterns.
+Use $a$ for $11$, a row of $P\setminus Q$ for $10$, a row of $T\setminus S$ for $01$, and a row outside $S\cup T$ for $00$.
+If $S\subseteq P$, interchange the edges.
+Otherwise $(P,S)$ already realizes $11,10,01$.
+It realizes $00$ unless $P\cup S$ is the entire row set.
+In that remaining case use $(Q,T)$.
+A row in $Q\setminus P$ lies in $S$ and outside $T$, and one in $T\setminus S$ lies in $P$ and outside $Q$.
+A row outside $P\cup Q$ lies in $S$ and outside $T$, giving $00$.
+Together with $a$ these witness all four patterns.
+Agreement with $a$ only permutes the bits of a column.
+Thus in every case a conflict joins endpoints of the two edges.
+Mapping each nontrivial component of $Y$ to its image component in $X$ is injective, giving the bound.
+\end{proof}
+
+\begin{proposition}\label{rows}
+A partial row extends another when it contains all its specified bits with the same values.
+Keeping one representative of each maximal distinct row type preserves feasibility and minimum cost.
+An optimal completion extends by copying a retained extending row to each discarded position.
+\end{proposition}
+\begin{proof}
+Every row has a maximal extension among the finite input types.
+Restriction to retained positions and copying a chosen extension back both respect the observations.
+Apply Lemma~\ref{projection} in both directions.
+The opposite inequalities on the optimal values force equality for the lifted optimum.
+The representative map may differ from block to block.
+\end{proof}
+
+\begin{proposition}\label{sites}
+Keep a set of ordered sites and assign each original site to a retained site by a nondecreasing map.
+Suppose the assigned column extends the original column on every observed row.
+Restriction and copying back preserve feasibility and the optimum, including for adjacent identical runs.
+\end{proposition}
+\begin{proof}
+Restriction is an increasing coordinate map and copying back is a nondecreasing one.
+Both respect the input in their respective directions, so Lemma~\ref{projection} gives the required inequalities and feasibility implications.
+\end{proof}
+
+For example, the rows $0\unk 0$ and $\unk 11$ can be compressed to the final column.
+In contrast, the rows $000,010,101,111$ have identical outer columns.
+The conflicting pairs $(1,2)$ and $(2,3)$ are in the same component and their open intervals do not meet.
+Removing the last column would admit one gall.
+
+\section{Exact optimization}
+\begin{lemma}\label{search}
+A partial matrix with $d$ missing cells has exactly $2^d$ assignments, each giving a different completion.
+It is feasible precisely when an assignment realizes an admissible completion of least graph count among all admissible completions.
+\end{lemma}
+\begin{proof}
+Assignments are functions from the missing positions to the binary alphabet.
+Filling is inverted by restricting a completion to these positions.
+A nonempty set of attained counts has a least member.
+\end{proof}
+
+Normalize first.
+Scan columns from left to right, storing consecutive runs with their representatives and sizes.
+When two neighboring representatives are comparable by extension, combine the runs under the more specified representative.
+Compare again with the preceding run if its neighbor has changed.
+Transitivity of extension ensures each representative extends its whole run.
+Every merge reduces the number of runs, so the pass uses $O(nm)$ time.
+
+Use Lemma~\ref{match} to compute the components of $\G$ on the retained sites.
+In each component $B$ project the rows to those sites and keep the maximal distinct types.
+Enumerate the assignments of Lemma~\ref{search} on this reduced block, testing admissibility and recording a minimum.
+Stop with infeasibility if a block has no admissible assignment.
+Otherwise expand the local row maps, interleave blocks in the original positions and inflate the site runs.
+Propositions~\ref{rows} and~\ref{sites} and Theorem~\ref{blocks} give an optimal completion.
+Undo normalization and use the complete-data constructor with the given ancestor to obtain a minimum galled tree.
+
+For $n,m\ge1$ write $d_B$ for the number of missing cells of the retained types in $B$.
+Building the graph takes $O(nm^2)$ time, and pairwise row comparison over all blocks takes $O(n^2m)$.
+Let $P(n,m)$ be a nondecreasing polynomial bounding complete-data testing, counting, copying, and reconstruction.
+The total bound is
+\[
+ O\left(nm^2+n^2m+P(n,m)\left(1+\sum_B 2^{d_B}\right)\right).
+\]
+Thus the algorithm is fixed-parameter tractable in $\max_B d_B$.
+The empty site set has cost zero.
+For a family with unbounded total missingness, repeat blocks of two sites and supply local rows $01,10,11,\unk 1$ in each, with zeros elsewhere.
+Every block has a forced conflict, no cross-block pair can realize $11$, and the local missing pattern has a complete extension among the rows.
+All local exponents are zero.
+
+\paragraph{Scope.}
+With a known ancestor and zero galls the polynomial incomplete directed perfect phylogeny algorithm applies \cite[Theorem 11]{idp}.
+For an unknown root the compatibility of partial binary characters already gives hardness at zero galls \cite{steel}.
+Our star construction distinguishes that question from unrestricted feasibility.
+For complete data and an unknown ancestor see \cite{unknown}.
+The missing-data programs of \cite{gfb} include minimization of a recombination lower bound, which by itself does not enforce the galled-tree criterion.
+Phasing genotypes \cite{slides} couples choices between haplotypes.
+Here missing cells are independent and the objective is the gall count among feasible completions.
+
+\paragraph{Reproducibility.}
+The reference implementation returns a count and completed rows, or reports infeasibility.
+An independent test enumerates breakpoints and excludes the root class on each edge.
+It checks global fillings against the local solver on all ternary $3\times3$ inputs with zero root and on randomized larger inputs with arbitrary roots.
+Graph tests compare source elimination in color classes with completion, including every ancestral choice for the bidirected triangle.
+The proof map specifies the formal matrix results and the external graph-theoretic inputs.
+
+\begin{thebibliography}{9}
+\bibitem{bokal} D. Bokal, G. Fijav\v{z}, M. Juvan, P. M. Kayll, and B. Mohar. The circular chromatic number of a digraph. \emph{J. Graph Theory} 46, 227--240, 2004. \href{https://doi.org/10.1002/jgt.20003}{DOI}.
+\bibitem{gel} D. Gusfield, S. Eddhu, and C. Langley. Optimal, efficient reconstruction of phylogenetic networks with constrained recombination. \emph{J. Bioinform. Comput. Biol.} 2, 173--213, 2004. \href{https://doi.org/10.1142/S0219720004000521}{DOI}.
+\bibitem{song} Y.~S. Song. A concise necessary and sufficient condition for the existence of a galled-tree. \emph{IEEE/ACM Trans. Comput. Biol. Bioinf.} 3(2), 186--191, 2006. \href{https://doi.org/10.1109/TCBB.2006.15}{DOI}.
+\bibitem{idp} I. Pe'er, T. Pupko, R. Shamir, and R. Sharan. Incomplete directed perfect phylogeny. \emph{SIAM J. Comput.} 33, 590--607, 2004. \href{https://doi.org/10.1137/S0097539702406510}{DOI}.
+\bibitem{gfb} D. Gusfield, Y. Frid, and D. Brown. Integer programming formulations and computations solving phylogenetic and population genetic problems with missing or genotypic data. \emph{COCOON}, 2007. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/cocoon157a.pdf}{Author copy}.
+\bibitem{slides} D. Gusfield. Oxford ILP lecture slides, slides 26--27. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/oxfordilp.pdf}{Author copy}.
+\bibitem{steel} M. Steel. The complexity of reconstructing trees from qualitative characters and subtrees. \emph{J. Classification} 9, 91--116, 1992. \href{https://doi.org/10.1007/BF02618470}{DOI}.
+\bibitem{unknown} D. Gusfield. Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured recombination. \emph{J. Comput. Syst. Sci.} 70, 381--398, 2005. \href{https://doi.org/10.1016/j.jcss.2004.12.009}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,7 +1,7 @@
 module
 public import VisibleObstruction.Main
 
--- Audit commands are supplied but were not executed.
+
 #print axioms VisibleObstruction.witness_valid
 #print axioms VisibleObstruction.witness_reticulation_visible
 #print axioms VisibleObstruction.exactly_two_reticulations
@@ -23,3 +23,5 @@ public import VisibleObstruction.Main
 #print axioms VisibleObstruction.at_least_two_reticulations
 #print axioms VisibleObstruction.exact_network_optimum
 #print axioms VisibleObstruction.source_optimal_iff
+#print axioms VisibleObstruction.separated_optimum
+#print axioms VisibleObstruction.consensus_nearest

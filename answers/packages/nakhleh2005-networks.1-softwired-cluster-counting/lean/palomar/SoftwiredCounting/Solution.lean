@@ -1,7 +1,7 @@
 import SoftwiredCounting.Main
 
-/-! The independent Challenge's exact statements, proved by the source-reviewed
-library. No Challenge import and no additional axioms. Uncompiled draft. -/
+/-! Proofs of the independent Challenge statements.
+-/
 
 namespace SoftwiredCountingChallenge
 open SoftwiredCounting SoftwiredAmplification

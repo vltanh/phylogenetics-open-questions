@@ -14,7 +14,7 @@ import all LSHDependence.Solution
 # Prepared axiom and dependency audit
 
 Run with `lake env lean scripts/Audit.lean` after `lake build`.
-This script has not been executed for the uncompiled draft.
+
 
 For every paper target it prints the axioms reached by its proof, then checks all
 local library and Solution declarations. Any dependency outside `propext`,

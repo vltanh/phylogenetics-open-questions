@@ -32,18 +32,17 @@ theorem simultaneous_collision_bound {I L Ω : Type*} [Fintype I] [LinearOrder I
     eventMass μ (fun ω => ¬ Separated (X ω) b) ≤
       ((Fintype.card I).choose 2 : ℝ) * (momentCap θ z / z ^ b) := by
   classical
-  have heq : (fun ω => ¬ Separated (X ω) b) =
-      (fun ω => ∃ ij ∈ orderedPairs (I := I),
-        b ≤ (agreement (X ω ij.1) (X ω ij.2)).card) := by
-    funext ω
-    simp only [separation_iff_no_ordered_collision, not_forall, not_imp, not_lt]
-  rw [heq]
+  have hsub : ∀ ω, ¬ Separated (X ω) b → ∃ ij ∈ orderedPairs (I := I),
+      b ≤ (agreement (X ω ij.1) (X ω ij.2)).card := by
+    intro ω h
+    simpa only [separation_iff_no_ordered_collision, not_forall, exists_prop, not_lt] using h
+  have hmass := event_mass_mono μ hμ _ _ hsub
   have hU := finite_union_uniform μ hμ (orderedPairs (I := I))
     (fun ij ω => b ≤ (agreement (X ω ij.1) (X ω ij.2)).card)
     (momentCap θ z / z ^ b) (fun ij hij =>
       pair_collision_bound μ hμ X θ h0 h1 ij.1 ij.2
         (hpairs _ _ (ne_of_lt (Finset.mem_filter.mp hij).2)) b z hz)
-  simpa [ordered_pairs_card] using hU
+  simpa [ordered_pairs_card] using hmass.trans hU
 
 theorem separation_probability {I L Ω : Type*} [Fintype I] [LinearOrder I]
     [Fintype L] [DecidableEq L] [Fintype Ω]
@@ -107,6 +106,7 @@ theorem rational_balanced_separation {I L Ω : Type*} [Fintype I] [LinearOrder I
     (fun _ => by norm_num) (fun _ => by norm_num) hpairs m 2 (by norm_num)
   have hc : momentCap (fun _ : L => (1 / 3 : ℝ)) 2 = (4 / 3 : ℝ) ^ (2 * m) := by
     norm_num [momentCap, collisionCap, hL]
+    rw [← div_pow]
   rw [hc, rational_balanced_ratio] at hh
   exact hh
 

@@ -52,19 +52,17 @@ These bounds connect the regimes without claiming sharp joint dependence on `n` 
 ## Deliverables
 
 - `docs/paper.tex`, `docs/paper.pdf`: manuscript, complete mathematical arguments, and correspondence table.
-- `lean/BipartitionCover/`: proof-script drafts for finite weighted laws, the actual iid missing-target experiment, arithmetic, split collisions, and coupling bounds.
-- `lean/palomar/BipartitionCover/`: independent Challenge and Solution, 39 exactly synchronized targets, Comparator configuration and v0.4 metadata.
+- `lean/BipartitionCover/`: proofs for finite weighted laws, the actual iid missing-target experiment, arithmetic, split collisions, and coupling bounds.
+- `lean/palomar/BipartitionCover/`: independent Challenge and Solution, 39 verified targets, Comparator configuration and v0.4 metadata.
 - `bound.py`: conservative sample-cap calculator with exact rational probabilities and outward decimal rounding.
 - `checks/verify.py`: independent exact tree enumeration and arithmetic checks.
 - `checks/blocker_checks.py`: exact independent-bit arrays, local event laws, and wrong-pair exclusions on literal genealogies.
-- `checks/audit.py`: source/interface audit; it does not run Lean.
-- `RESEARCH.md`, `VERIFICATION.md`, `SUBMISSION.md`: source history, checked scope, and handoff.
+- `submission.zip` contains the standalone source. Run `python3 checks/build_submission.py` to reproduce the archive and its checksums.
 
 ```sh
 python3 bound.py 10 --delta 1/20
 python3 checks/verify.py
 python3 checks/blocker_checks.py
-python3 checks/audit.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
@@ -72,9 +70,9 @@ For ten taxa and failure tolerance `1/20`, the floor is `1/441`, and the conserv
 
 ## Verification boundary
 
-The mathematical proof and Lean sources have AI source review. **Lean compilation, elaboration, kernel verification, runtime axiom audits, Comparator and NanoDa were not run.** The library and Solution have no admitted proofs or added axioms; intentional holes occur only in the Challenge. A complete proof script is not a kernel-verified proof until replay succeeds.
+Lean, NanoDa and verified con-ron accepted all 39 original targets. The pinned project and standalone archive build with the provided Mathlib manifest.
 
-Formal targets prove the same finite probability and combinatorial statements used in the paper. Standard Kingman/MSC formulas, the previously published species-clade comparison, continuous-time realization, sampling consistency, and the central-binomial asymptotic are explicitly cited inputs. No human review, source-author endorsement, Palomar submission, or acceptance is claimed.
+The formal targets cover finite probability and combinatorial arguments. The manuscript identifies the cited inputs for Kingman and MSC formulas, continuous-time realization, sampling consistency and the central-binomial asymptotic.
 
 The original question remains **partial**: the branch-uniform and fixed-positive-length taxon orders are settled here, while sharp joint dependence on `n` and `f` remains open. Gene-tree estimation error and expanded ASTRAL search spaces are also outside this result.
 

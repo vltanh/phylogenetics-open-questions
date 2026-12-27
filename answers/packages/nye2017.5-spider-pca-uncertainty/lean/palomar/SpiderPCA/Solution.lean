@@ -3,7 +3,7 @@ import Mathlib
 noncomputable section
 namespace SpiderPCAChallenge
 section Defs
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 /-- Radius-zero representatives denote the same spine point. -/
 structure Point (α : Type*) where
@@ -80,7 +80,7 @@ def witnessRisk (i j : Fin 3) (a b : ℝ) : ℝ :=
 
 /-- Squared projection distance to the image of a parametrized locus.
 The parameter type is nonempty in every theorem using this definition. -/
-def locusLoss {X W : Type*} [PseudoMetricSpace X] (b : W → X) (x : X) : ℝ :=
+def locusLoss {X W : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X] (b : W → X) (x : X) : ℝ :=
   (Metric.infDist x (Set.range b)) ^ 2
 
 /-- A cell is retained when its empirical lower bound cannot be separated
@@ -94,13 +94,13 @@ def confidenceCells {Θ G : Type*} (near : Θ → G → Prop)
   {θ | ∃ g, near θ g ∧ RetainedCell lo hi t a g}
 
 /-- The centered empirical mean. Samples need not have a common mean. -/
-def centeredAverage {Ω : Type*} [MeasurableSpace Ω]
+def centeredAverage {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω) {n : ℕ} (Y : Fin n → Ω → ℝ) (ω : Ω) : ℝ :=
   (∑ i, (Y i ω - ∫ z, Y i z ∂μ)) / n
 end Defs
 
 section Geometry
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 lemma tail_le_sq {r a q : ℝ} (hr : 0 ≤ r) (ha : 0 ≤ a)
     (hq : 0 ≤ q) (hqa : q ≤ a) : (max (r-a) 0)^2 ≤ (r-q)^2 := by
@@ -131,15 +131,15 @@ theorem cross_projection (i j : α) (hij : i ≠ j) (a b : ℝ)
     · by_cases hxi : x.ray = i
       · simpa [crossResidual, squaredDistance, hy, hxi] using tail_le_sq hx ha hyr hya
       · by_cases hxj : x.ray = j
-        · simpa [crossResidual, squaredDistance, hy, hxi, hxj] using tail_le_other hx hb hyr
-        · simp only [crossResidual, hxi, hxj, if_false, squaredDistance, hy]
+        · simpa [crossResidual, squaredDistance, hy, hxi, hxj, hij, Ne.symm hij] using tail_le_other hx hb hyr
+        · simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_false, squaredDistance, hy]
           nlinarith [sq_nonneg y.radius, mul_nonneg hx hyr]
     · by_cases hxi : x.ray = i
       · have hxy : x.ray ≠ j := by simpa [hxi] using hij
-        simpa [crossResidual, squaredDistance, hy, hxi, hxy] using tail_le_other hx ha hyr
+        simpa [crossResidual, squaredDistance, hy, hxi, hxy, hij] using tail_le_other hx ha hyr
       · by_cases hxj : x.ray = j
-        · simpa [crossResidual, squaredDistance, hy, hxi, hxj] using tail_le_sq hx hb hyr hyb
-        · simp only [crossResidual, hxi, hxj, if_false, squaredDistance, hy]
+        · simpa [crossResidual, squaredDistance, hy, hxi, hxj, hij, Ne.symm hij] using tail_le_sq hx hb hyr hyb
+        · simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_false, squaredDistance, hy]
           nlinarith [sq_nonneg y.radius, mul_nonneg hx hyr]
   · by_cases hxi : x.ray = i
     · by_cases hxa : x.radius ≤ a
@@ -150,11 +150,11 @@ theorem cross_projection (i j : α) (hij : i ≠ j) (a b : ℝ)
     · by_cases hxj : x.ray = j
       · by_cases hxb : x.radius ≤ b
         · refine ⟨⟨j, x.radius⟩, Or.inr ⟨rfl, hx, hxb⟩, ?_⟩
-          simp [squaredDistance, crossResidual, hxi, hxj, max_eq_right (by linarith : x.radius-b ≤ 0)]
+          simp [squaredDistance, crossResidual, hxi, hxj, hij, Ne.symm hij, max_eq_right (by linarith : x.radius-b ≤ 0)]
         · refine ⟨⟨j, b⟩, Or.inr ⟨rfl, hb, le_rfl⟩, ?_⟩
-          simp [squaredDistance, crossResidual, hxi, hxj, max_eq_left (by linarith : 0 ≤ x.radius-b)]
+          simp [squaredDistance, crossResidual, hxi, hxj, hij, Ne.symm hij, max_eq_left (by linarith : 0 ≤ x.radius-b)]
       · refine ⟨⟨i, 0⟩, Or.inl ⟨rfl, le_rfl, ha⟩, ?_⟩
-        simp [squaredDistance, crossResidual, hxi, hxj]
+        simp [squaredDistance, crossResidual, hxi, hxj, hij, Ne.symm hij]
 
 lemma penalty_nonneg (D : List (Datum α)) (hD : Valid D) (i : α) (a : ℝ) :
     0 ≤ penalty D i a := by
@@ -174,14 +174,14 @@ theorem score_decomposition (D : List (Datum α)) (i j : α) (hij : i ≠ j) (a 
     by_cases hxi : x.point.ray = i
     · have hxj : x.point.ray ≠ j := by simpa [hxi] using hij
       simp only [crossLoss, total, score, penalty, List.map_cons, List.sum_cons] at *
-      simp only [crossResidual, hxi, hxj, if_true, if_false] at *
+      simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_true, if_false] at *
       linarith
     · by_cases hxj : x.point.ray = j
       · simp only [crossLoss, total, score, penalty, List.map_cons, List.sum_cons] at *
-        simp only [crossResidual, hxi, hxj, if_true, if_false] at *
+        simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_true, if_false] at *
         linarith
       · simp only [crossLoss, total, score, penalty, List.map_cons, List.sum_cons] at *
-        simp only [crossResidual, hxi, hxj, if_true, if_false] at *
+        simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_true, if_false] at *
         linarith
 
 lemma penalty_zero_iff (D : List (Datum α)) (hD : Valid D) (i : α) (a : ℝ) :
@@ -269,7 +269,7 @@ theorem loss_equality_iff (D : List (Datum α)) (hD : Valid D) (i j : α)
 end Geometry
 
 section Envelope
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 lemma envelope_nonneg (xs : List (Point α)) (j : α) : 0 ≤ envelope xs j := by
   induction xs with
@@ -354,7 +354,7 @@ theorem endpoint_band_misses (xs : List (Point α)) (j : α) (R : ℝ) (hR : 0 <
 
 open MeasureTheory
 /-- Exact zero coverage; sample size, dependence, and resample count are unrestricted. -/
-theorem zero_endpoint_coverage {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+theorem zero_endpoint_coverage {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω] (μ : Measure Ω)
     (xs : Ω → List (Point α)) (j : α) (R : ℝ) (hR : 0 < R)
     (hxs : ∀ᵐ ω ∂μ, ∀ x ∈ xs ω, x.ray = j → x.radius < R)
     (C : Ω → Set ℝ) (hC : ∀ ω, C ω ⊆ Set.Iic (envelope (xs ω) j)) :
@@ -366,7 +366,7 @@ theorem zero_endpoint_coverage {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
 
 /-- Calibrated upper endpoint: an exact maximum CDF gives an exact error probability.
 The CDF hypothesis, rather than an unproved iid-model bridge, is explicit. -/
-theorem calibrated_maximum_bound {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+theorem calibrated_maximum_bound {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω] (μ : Measure Ω)
     (M : Ω → ℝ) (R q : ℝ) (m : ℕ) (hR : 0 < R) (hq : 0 < q) (hq1 : q ≤ 1)
     (hCDF : ∀ t, 0 < t → t ≤ R → μ {ω | M ω < t} = (ENNReal.ofReal (t / R))^m) :
     μ {ω | M ω / q < R} = (ENNReal.ofReal q)^m := by
@@ -381,7 +381,7 @@ theorem calibrated_maximum_bound {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
 end Envelope
 
 section Scores
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 lemma score_nonneg (D : List (Datum α)) (hD : Valid D) (i : α) : 0 ≤ score D i := by
   apply List.sum_nonneg
@@ -425,7 +425,7 @@ theorem top_pair_iff (s : α → ℝ) (i j : α) (hij : i ≠ j) :
             linarith
 
 /-- A maximizing ray pair exists for every finite spider with at least two rays. -/
-theorem top_pair_exists [Fintype α] (s : α → ℝ) (i j : α) (hij : i ≠ j) :
+theorem top_pair_exists [instFintypeα : Fintype α] (s : α → ℝ) (i j : α) (hij : i ≠ j) :
     ∃ a b, TopPair s a b := by
   let pairs : Finset (α × α) := Finset.univ.filter fun p => p.1 ≠ p.2
   have hp : pairs.Nonempty := ⟨(i,j), by simp [pairs, hij]⟩
@@ -563,7 +563,8 @@ theorem witness_minimum (i j : Fin 3) (hij : i ≠ j) (a b : ℝ) :
   have ha := cube_max_nonneg a
   have hb := cube_max_nonneg b
   fin_cases i <;> fin_cases j <;>
-    norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at * <;> nlinarith
+    norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at hij <;>
+    norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] <;> nlinarith
 
 /-- Up to order, every minimizing pair uses rays 0 and 1 and reaches radius one. -/
 theorem witness_equality (i j : Fin 3) (hij : i ≠ j) (a b : ℝ) :
@@ -577,7 +578,9 @@ theorem witness_equality (i j : Fin 3) (hij : i ≠ j) (a b : ℝ) :
   · intro he
     have hp : (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) := by
       fin_cases i <;> fin_cases j <;>
-        norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at * <;> nlinarith
+        norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at hij <;>
+        norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at he <;>
+        norm_num <;> nlinarith
     have hz : (max (1-a) 0)^3 = 0 ∧ (max (1-b) 0)^3 = 0 := by
       rcases hp with ⟨hi, hj⟩ | ⟨hi, hj⟩
       · norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ, hi, hj] at he
@@ -593,8 +596,8 @@ end Witness
 
 section Locus
 /-- A directed matching between two parametrized sets controls their distance functions. -/
-theorem locus_residual_comparison {X W Z : Type*} [PseudoMetricSpace X]
-    [Nonempty W] [Nonempty Z] (b : W → X) (c : Z → X) (x : X) (ρ : ℝ)
+theorem locus_residual_comparison {X W Z : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
+    [instNonemptyW : Nonempty W] [instNonemptyZ : Nonempty Z] (b : W → X) (c : Z → X) (x : X) (ρ : ℝ)
     (hmatch : ∀ z, ∃ w, dist (c z) (b w) ≤ ρ) :
     Metric.infDist x (Set.range b) ≤ Metric.infDist x (Set.range c) + ρ := by
   have hne : (Set.range c).Nonempty := Set.range_nonempty c
@@ -608,7 +611,7 @@ theorem locus_residual_comparison {X W Z : Type*} [PseudoMetricSpace X]
   linarith
 
 /-- In particular, paired vertex perturbations inherited by barycenters control whole loci. -/
-theorem locus_hausdorff_bound {X W : Type*} [PseudoMetricSpace X]
+theorem locus_hausdorff_bound {X W : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (b c : W → X) {δ : ℝ} (hδ : 0 ≤ δ)
     (hmatch : ∀ w, dist (b w) (c w) ≤ δ) :
     Metric.hausdorffDist (Set.range b) (Set.range c) ≤ δ := by
@@ -629,8 +632,8 @@ lemma square_error_bound {a b D ρ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     _ = 2 * D * ρ := by ring
 
 /-- Projection-loss stability needs neither a unique projection nor a convex locus. -/
-theorem locus_loss_stability {X W Z : Type*} [PseudoMetricSpace X]
-    [Nonempty W] [Nonempty Z] (b : W → X) (c : Z → X) (x : X)
+theorem locus_loss_stability {X W Z : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
+    [instNonemptyW : Nonempty W] [instNonemptyZ : Nonempty Z] (b : W → X) (c : Z → X) (x : X)
     {D ρ : ℝ} (hρ : 0 ≤ ρ)
     (hb : ∀ w, dist x (b w) ≤ D) (hc : ∀ z, dist x (c z) ≤ D)
     (hbc : ∀ w, ∃ z, dist (b w) (c z) ≤ ρ)
@@ -640,15 +643,15 @@ theorem locus_loss_stability {X W Z : Type*} [PseudoMetricSpace X]
   have h₂ := locus_residual_comparison c b x ρ hbc
   have hbd : Metric.infDist x (Set.range b) ≤ D := by
     let w : W := Classical.choice inferInstance
-    exact (Metric.infDist_le_dist_of_mem ⟨w, rfl⟩).trans (hb w)
+    exact (Metric.infDist_le_dist_of_mem (x := x) (Set.mem_range_self w : b w ∈ Set.range b)).trans (hb w)
   have hcd : Metric.infDist x (Set.range c) ≤ D := by
     let z : Z := Classical.choice inferInstance
-    exact (Metric.infDist_le_dist_of_mem ⟨z, rfl⟩).trans (hc z)
+    exact (Metric.infDist_le_dist_of_mem (x := x) (Set.mem_range_self z : c z ∈ Set.range c)).trans (hc z)
   exact square_error_bound Metric.infDist_nonneg Metric.infDist_nonneg hbd hcd hρ
     (abs_le.mpr ⟨by linarith, by linarith⟩)
 
 /-- The weighted barycenter objective is 4S-Lipschitz on a ball of radius S. -/
-theorem weighted_objective_lipschitz {X I : Type*} [PseudoMetricSpace X] [Fintype I]
+theorem weighted_objective_lipschitz {X I : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X] [instFintypeI : Fintype I]
     (w : I → ℝ) (v : I → X) (o z y : X) {S : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1)
     (hv : ∀ i, dist (v i) o ≤ S) (hz : dist z o ≤ S) (hy : dist y o ≤ S) :
@@ -688,7 +691,7 @@ theorem weighted_objective_lipschitz {X I : Type*} [PseudoMetricSpace X] [Fintyp
 
 /-- A finite spatial minimization converts a Lipschitz objective error into a squared
 distance error using the CAT(0) barycenter variance inequality. -/
-theorem barycenter_net_certificate {X : Type*} [PseudoMetricSpace X]
+theorem barycenter_net_certificate {X : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (F : X → ℝ) (b near best : X) {L h β : ℝ} (hL : 0 ≤ L) (hβ : 0 ≤ β)
     (hvariance : dist best b ^ 2 ≤ F best - F b)
     (hnear : dist near b ≤ h) (hlip : F near - F b ≤ L * dist near b)
@@ -700,7 +703,7 @@ theorem barycenter_net_certificate {X : Type*} [PseudoMetricSpace X]
 
 /-- Combining a simplex net with certified approximate barycenters gives two-sided
 matching of the full locus and a finite set. -/
-theorem approximate_locus_matching {X W G : Type*} [PseudoMetricSpace X]
+theorem approximate_locus_matching {X W G : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (b : W → X) (weights : G → W) (approx : G → X) {κ β : ℝ}
     (hκ : 0 ≤ κ)
     (hnet : ∀ w, ∃ g, dist (b w) (b (weights g)) ≤ κ)
@@ -719,7 +722,7 @@ theorem approximate_locus_matching {X W G : Type*} [PseudoMetricSpace X]
     exact ⟨weights g, (happrox g).trans (by linarith)⟩
 
 /-- Shrinking a candidate to a subset which retains all projections preserves loss. -/
-theorem trimming_preserves_loss {X : Type*} [PseudoMetricSpace X]
+theorem trimming_preserves_loss {X : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (S T : Set X) (π : X → X) (x : X) (hsub : T ⊆ S)
     (hproj : π x ∈ T) (hnearest : dist x (π x) = Metric.infDist x S) :
     Metric.infDist x T = Metric.infDist x S := by
@@ -729,8 +732,8 @@ theorem trimming_preserves_loss {X : Type*} [PseudoMetricSpace X]
 
 /-- Bounded population risk and nonexpansive projection locate every projected support
 point in the ball of radius 3R. CAT(0) segment projection supplies the hypotheses. -/
-theorem projection_three_radius_bound {X : Type*} [PseudoMetricSpace X]
-    [MeasurableSpace X] (μ : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure μ]
+theorem projection_three_radius_bound {X : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
+    [instMeasurableSpaceX : MeasurableSpace X] (μ : MeasureTheory.Measure X) [instIsProbabilityMeasureμ : MeasureTheory.IsProbabilityMeasure μ]
     (S : Set X) (π : X → X) (o : X) {R : ℝ} (hR : 0 ≤ R)
     (hsupport : ∀ᵐ x ∂μ, dist x o ≤ R)
     (hint : MeasureTheory.Integrable (fun x => (Metric.infDist x S) ^ 2) μ)
@@ -762,7 +765,7 @@ theorem projection_three_radius_bound {X : Type*} [PseudoMetricSpace X]
   linarith
 
 /-- Compact reduction proves existence without assuming an unconstrained optimizer. -/
-theorem compact_reduction_attains {Θ : Type*} [TopologicalSpace Θ]
+theorem compact_reduction_attains {Θ : Type*} [instTopologicalSpaceΘ : TopologicalSpace Θ]
     (K : Set Θ) (F : Θ → ℝ) (hK : IsCompact K) (hne : K.Nonempty)
     (hF : ContinuousOn F K) (hreduce : ∀ θ, ∃ v ∈ K, F v ≤ F θ) :
     ∃ v ∈ K, ∀ θ, F v ≤ F θ := by
@@ -865,11 +868,12 @@ theorem confidence_cells_margin {Θ G : Type*} (P : Θ → ℝ) (θstar : Θ)
   have hr := hregret θ hθ
   linarith
 
+open scoped NNReal
 open MeasureTheory ProbabilityTheory
 
 /-- Two-sided sub-Gaussian tail bound, with the actual measure in the conclusion. -/
-theorem subgaussian_absolute_tail {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (Z : Ω → ℝ) {c : ℝ≥0}
+theorem subgaussian_absolute_tail {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
+    (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ] (Z : Ω → ℝ) {c : ℝ≥0}
     (hZ : HasSubgaussianMGF Z c μ) {t : ℝ} (ht : 0 ≤ t) :
     μ.real {ω | t < |Z ω|} ≤ 2 * Real.exp (-t ^ 2 / (2 * c)) := by
   have hsub : {ω | t < |Z ω|} ⊆ {ω | t ≤ Z ω} ∪ {ω | t ≤ (-Z) ω} := by
@@ -885,10 +889,10 @@ theorem subgaussian_absolute_tail {Ω : Type*} [MeasurableSpace Ω]
     _ ≤ μ.real {ω | t ≤ Z ω} + μ.real {ω | t ≤ (-Z) ω} := measureReal_union_le _ _
     _ ≤ 2 * Real.exp (-t ^ 2 / (2 * c)) := by linarith
 
-/-- Hoeffding's inequality for a centered bounded empirical average. It is proved using
-Mathlib's Hoeffding lemma and independent sub-Gaussian summation, not assumed. -/
-theorem bounded_average_tail {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n)
+set_option maxHeartbeats 500000 in
+/-- Hoeffding's inequality for a centered bounded empirical average. -/
+theorem bounded_average_tail {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
+    (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n)
     (Y : Fin n → Ω → ℝ) {B t : ℝ} (hB : 0 < B) (ht : 0 ≤ t)
     (hindep : iIndepFun Y μ) (hmeas : ∀ i, AEMeasurable (Y i) μ)
     (hbound : ∀ i, ∀ᵐ ω ∂μ, Y i ω ∈ Set.Icc 0 B) :
@@ -910,9 +914,15 @@ theorem bounded_average_tail {Ω : Type*} [MeasurableSpace Ω]
     simp [c, Real.norm_eq_abs, abs_of_pos hB]
   have htail' : μ.real {ω | t < |centeredAverage μ Y ω|} ≤
       2 * Real.exp (-t ^ 2 / (2 * ((1 / (n : ℝ)) ^ 2 * ((n : ℝ) * (c : ℝ))))) := by
-    simpa only [centeredAverage, one_div, div_eq_mul_inv, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, NNReal.coe_mul,
-      NNReal.coe_mk, NNReal.coe_natCast, mul_comm] using htail
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Finset.sum_apply] at htail
+    have hcN : (((n : ℝ≥0) : ℝ)) = n := by simp
+    have hp : ((⟨(1 / (n : ℝ)) ^ 2, sq_nonneg _⟩ * ((n : ℝ≥0) * c) : ℝ≥0) : ℝ) =
+        (1 / (n : ℝ)) ^ 2 * ((n : ℝ) * (c : ℝ)) := by
+      change (1 / (n : ℝ)) ^ 2 * (((n : ℝ≥0) : ℝ) * (c : ℝ)) = _
+      rw [hcN]
+    rw [hp] at htail
+    simpa only [centeredAverage, one_div, div_eq_mul_inv, mul_one, hcN, mul_comm] using htail
   calc
     μ.real {ω | t < |centeredAverage μ Y ω|} ≤
       2 * Real.exp (-t ^ 2 / (2 * ((1 / (n : ℝ)) ^ 2 * ((n : ℝ) * (c : ℝ))))) := htail'
@@ -924,7 +934,7 @@ theorem bounded_average_tail {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Centering by individual expectations equals empirical loss minus population risk
 when all sample coordinates have that population risk. -/
-theorem centered_average_common_mean {Ω : Type*} [MeasurableSpace Ω]
+theorem centered_average_common_mean {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
     (μ : Measure Ω) {n : ℕ} (hn : 0 < n) (Y : Fin n → Ω → ℝ) (m : ℝ)
     (hmean : ∀ i, (∫ z, Y i z ∂μ) = m) :
     ∀ ω, centeredAverage μ Y ω = (∑ i, Y i ω) / n - m := by
@@ -936,8 +946,8 @@ theorem centered_average_common_mean {Ω : Type*} [MeasurableSpace Ω]
   <;> ring
 
 /-- Finite union bound over all grid configurations, with no independence between them. -/
-theorem finite_grid_tail {Ω G : Type*} [MeasurableSpace Ω] [Fintype G]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (error : G → Ω → ℝ) (t b : ℝ)
+theorem finite_grid_tail {Ω G : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω] [instFintypeG : Fintype G]
+    (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ] (error : G → Ω → ℝ) (t b : ℝ)
     (htail : ∀ g, μ.real {ω | t < |error g ω|} ≤ b) :
     μ.real {ω | ∃ g, t < |error g ω|} ≤ Fintype.card G * b := by
   have hset : {ω | ∃ g, t < |error g ω|} = ⋃ g, {ω | t < |error g ω|} := by
@@ -953,7 +963,7 @@ theorem finite_grid_tail {Ω G : Type*} [MeasurableSpace Ω] [Fintype G]
 /-- The finite-grid event gives simultaneous coverage of every population minimizer,
 even when minimizers or numerical intervals depend nonuniquely on the data. -/
 theorem confidence_cells_coverage_probability {Ω Θ G : Type*}
-    [MeasurableSpace Ω] [Fintype G] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    [instMeasurableSpaceΩ : MeasurableSpace Ω] [instFintypeG : Fintype G] (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ]
     (P : Θ → ℝ) (E lo hi : Ω → G → ℝ) (center : G → Θ)
     (near : Θ → G → Prop) {a t b : ℝ}
     (hcover : ∀ θ, ∃ g, near θ g)
@@ -977,7 +987,7 @@ theorem confidence_cells_coverage_probability {Ω Θ G : Type*}
 /-- End-to-end finite-sample coverage: bounded independent observations, literal
 empirical averages, numerical intervals, and a geometric net imply the stated bound. -/
 theorem bounded_loss_confidence_coverage {Ω Θ G : Type*}
-    [MeasurableSpace Ω] [Fintype G] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    [instMeasurableSpaceΩ : MeasurableSpace Ω] [instFintypeG : Fintype G] (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ]
     {n : ℕ} (hn : 0 < n) (Y : G → Fin n → Ω → ℝ)
     (P : Θ → ℝ) (lo hi : Ω → G → ℝ) (center : G → Θ)
     (near : Θ → G → Prop) {a t B : ℝ} (hB : 0 < B) (ht : 0 ≤ t)

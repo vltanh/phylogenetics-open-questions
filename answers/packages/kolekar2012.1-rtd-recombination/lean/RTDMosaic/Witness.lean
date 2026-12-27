@@ -20,9 +20,9 @@ theorem family_single_crossover (K : ℕ) :
     familyR K = (familyP K).take (7*K+1) ++ (familyQ K).drop (7*K+1) := by
   obtain ⟨hp,hq,hr⟩ := family_splits K
   obtain ⟨_,_,_,hlp,hlq⟩ := family_lengths K
-  rw [hp,hq,hr,←hlp,List.take_append_length,←hlq,List.drop_append_length]
+  rw [hp,hq,hr,←hlp,List.take_append_length,hlp,←hlq,List.drop_append_length]
 
-theorem family_p_difference (K : ℕ) (hK : 1≤K) :
+theorem family_p_difference (K : ℕ) (hK : 1 ≤ K) :
     window (familyP K) (8*K+1) 1 = [Base.C] ∧
     window (familyR K) (8*K+1) 1 = [Base.A] := by
   have remove_three (tail : List ℕ) :
@@ -44,7 +44,7 @@ theorem family_p_difference (K : ℕ) (hK : 1≤K) :
       (by omega) (by omega)]
     rfl
 
-theorem family_q_difference (K : ℕ) (hK : 1≤K) :
+theorem family_q_difference (K : ℕ) (hK : 1 ≤ K) :
     window (familyQ K) (4*K) 1 = [Base.A] ∧
     window (familyR K) (4*K) 1 = [Base.C] := by
   constructor
@@ -60,7 +60,7 @@ theorem family_q_difference (K : ℕ) (hK : 1≤K) :
     rw [show 2*K-(K+K)=0 by omega, window_prefix_C K 1 _ hK]
     rfl
 
-theorem family_novel (K : ℕ) (hK : 1≤K) :
+theorem family_novel (K : ℕ) (hK : 1 ≤ K) :
     familyR K ≠ familyP K ∧ familyR K ≠ familyQ K := by
   constructor
   · intro h

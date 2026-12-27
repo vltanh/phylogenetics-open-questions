@@ -1,0 +1,21 @@
+# Manuscript and proof audit
+
+The [manuscript](paper.tex) answers the request on page 16 of [Pardi and Scornavacca](https://doi.org/10.1371/journal.pcbi.1004135) to reduce ambiguity by using site order. Exact ordered probabilities distinguish their weighted example and recover a class of networks with interacting reticulations. The tied triangle limits identification under these observations.
+
+## Paper and Lean conventions
+
+The [proof map](FORMALIZATION.md) follows the manuscript by label. [Challenge](../lean/palomar/OrderedDisplays/Challenge.lean) and [Solution](../lean/palomar/OrderedDisplays/Solution.lean) compare the same types, including the exponential support, bounded-depth hierarchy, matched Figure S10 determinant and deconvolution statements.
+
+* Each binary switch has positive stationary masses, a nonzero second eigenvalue of absolute value below one, and nonnegative transition probabilities. The proof allows a zero one-step return. At lag 3 the return is strictly positive, which permits division when reading child laws. The strict minimum of the exponential bases is a separate spectral statement.
+* `Chain.emission_lift` only needs normalized columns and injectivity of the one-step operator. Signed initial linear functionals permit subtraction on a disjoint union. Applications prove stationarity and the Markov power law separately. The identifiable process records emission vectors. Hidden states sharing a vector may remain indistinguishable.
+* A skeleton witness supplies maximum remaining distances and a natural level decreasing on each nonroot arc, with equal levels at equal heights. Ranking the finitely many heights gives such a level. `intrinsic_skeleton` compares graphs with occurrence profiles computed internally. `intrinsic_profiles` proves the profiles separate reachable vertices. `Net.Sound` requires registration under these names and an injective vertex tag map. `ordered_network` relates possibly different finite index types.
+* A display tests a pair of keys and a common-depth threshold directly. Suppressing nonroot unary vertices preserves this metric information. The display includes any root stem. Equality of marginal and joint laws is tested against arbitrary real functions and products of such functions. On finite support these include all indicators.
+* `network_sites` assumes a common decoder. `symmetric_network_sites` constructs it from reference correlations for any valid family of selected routes. `tracks_exist` applies when every taxon occurs. An unknown reference attenuation can be recovered when both compared skeleton roots have distinct children.
+* A tripod takes inner, outer and attachment attenuations in `(0,1)`. The correspondence to the edges in [Figure S10](https://doi.org/10.1371/journal.pcbi.1004135.s001) is a reading of the drawing. [The graph check](../checks/sites.py) instantiates those edge labels, evaluates the selected graphs before suppression and tests their emitted distributions against the tripod formulas. Lean proves the arm and inverse formulas under the full attenuation inequalities. Single-site moments calibrate contrasts that isolate the attachment label. Normalizing their lagged products gives a sharp three-site bound without known lengths.
+* `Triangle.same_view` compares the rooted displays in each state. `different_child` identifies the taxon changing its parent. `tied_paths` proves failure of route separation. Statewise equality implies equality of every word law for common transitions and display-dependent emissions.
+
+## Context and limits
+
+[Francis and Moulton](https://arxiv.org/abs/1712.04223) treat a specified tree-child class under their recombination and mutation model. [Alexandrovich, Holzmann and Leister](https://doi.org/10.1093/biomet/asw001) study full hidden Markov parameters with distinct state-dependent distributions. In this model unvisited switches give repeated emission vectors.
+
+The indicator test is pointwise consistent. Its deterministic perturbation bound is verified. The variance bound for finite windows and the use of Chebyshev's inequality are given in the manuscript. Correlated switch histories, unequal site spacing, individual lengths along collapsed stacks and the multispecies network coalescent lie outside the theorems.

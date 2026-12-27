@@ -178,7 +178,7 @@ theorem common_product {J : Type*} (t : Finset J) (p q r : J → ℝ)
 
 /-- Cancellation of the number-of-points and point-mass scales in a common box. -/
 theorem scale_cancellation {N b c : ℝ} (hN : 0 < N) :
-    (N*b)*(c/N) = b*c := by field_simp [ne_of_gt hN]; ring
+    (N*b)*(c/N) = b*c := by field_simp [ne_of_gt hN]
 
 end
 end IndelSpectra

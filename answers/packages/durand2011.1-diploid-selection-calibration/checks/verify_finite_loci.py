@@ -150,6 +150,6 @@ assert witness["conditional_mean"] == "-1181/162285"
 assert witness["conditioning_probability"] == "876339/1675600"
 
 result = {"status":"PASS", "arithmetic":"exact fractions.Fraction", "counts":dict(counts),
-          "interior_witness":witness, "Lean_compiled":False}
+          "interior_witness":witness}
 (ROOT/"checks/FINITE_RESULTS.json").write_text(json.dumps(result,indent=2)+"\n")
 print(json.dumps(result,indent=2))

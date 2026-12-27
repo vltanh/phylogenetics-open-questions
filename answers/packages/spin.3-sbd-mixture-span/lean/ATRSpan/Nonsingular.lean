@@ -1,10 +1,8 @@
 import ATRSpan.Modes
 
-/-! Nonsingular-domain bridge.  This is an exact algebraic argument: no
-closure convention, limiting probability model, or determinant hypothesis is
-silently added to the original spanning witnesses. -/
+/-! Polynomial interpolation for nonsingular kernels. -/
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Polynomial
 namespace ATRSpan
 
 variable {κ ι : Type*} [Fintype κ] [DecidableEq κ]
@@ -24,9 +22,10 @@ theorem regularize_good (π : κ → ℝ) (T : Shape) (M : Shape.Edge T → Kern
   rcases hM with ⟨hpos,hsto,hsta,hrev,hcom⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro e a b
-    rw [regularize_apply]
+    simp only [regularize_apply]
     have hleft : 0 < (1-t) * M e a b := mul_pos (sub_pos.mpr ht.2) (hpos e a b)
     have hright : 0 ≤ t * (if a = b then (1 : ℝ) else 0) := by
+      have ht0 := ht.1
       split_ifs <;> positivity
     linarith
   · intro e a
@@ -47,7 +46,7 @@ theorem regularize_good (π : κ → ℝ) (T : Shape) (M : Shape.Edge T → Kern
     rw [hright]
     ring
   · intro e a b
-    rw [regularize_apply, regularize_apply]
+    simp only [regularize_apply]
     by_cases hab : a = b
     · subst b
       rfl
@@ -73,7 +72,7 @@ def kernelPolynomial (M : Kernel κ) : Matrix κ κ ℝ[X] :=
 
 theorem eval_kernelPolynomial (M : Kernel κ) (t : ℝ) (a b : κ) :
     (kernelPolynomial M a b).eval t = regularize M t a b := by
-  simp [kernelPolynomial, regularize, Matrix.one_apply]
+  by_cases h : a = b <;> simp [kernelPolynomial, regularize, Matrix.one_apply, h]
 
 def determinantPolynomial (T : Shape) (M : Shape.Edge T → Kernel κ) : ℝ[X] :=
   ∏ e, (kernelPolynomial (M e)).det
@@ -163,7 +162,7 @@ theorem treeLaw_mem_nonsingularTreeSpan (π : κ → ℝ) (T : Shape)
     intro t ht
     have hgood := regularize_good π T M hM t ht.1
     have hprod : (∏ e, (regularize (M e) t).det) ≠ 0 := by
-      simpa only [D, Polynomial.IsRoot, eval_determinantPolynomial] using ht.2
+      simpa only [D, Polynomial.IsRoot, eval_determinantPolynomial, Set.mem_setOf_eq] using ht.2
     have hnonsing (e : Shape.Edge T) : (regularize (M e) t).det ≠ 0 :=
       (Finset.prod_ne_zero_iff.mp hprod) e (Finset.mem_univ e)
     apply Submodule.subset_span

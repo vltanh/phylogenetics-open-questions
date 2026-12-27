@@ -2,6 +2,8 @@ import Mathlib
 
 set_option autoImplicit false
 
+noncomputable section
+
 namespace RateThreshold
 
 abbrev Base := Fin 4

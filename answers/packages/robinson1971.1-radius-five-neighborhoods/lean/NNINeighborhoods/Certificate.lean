@@ -18,7 +18,7 @@ theorem certificate_constructs_walk (h : DistanceCertificate R origin label) (v 
   have aux : ∀ k, ∀ v, label v = k → WalkN R k v origin := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro v hv
       by_cases hk : k = 0
       · have hv0 : label v = 0 := hv.trans hk
@@ -50,7 +50,7 @@ theorem walk_append {a b c : V} {p q : ℕ}
   induction left with
   | refl v => simpa using right
   | @cons u v w k huv hvw ih =>
-      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using WalkN.cons huv ih
+      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using WalkN.cons huv (ih right)
 
 /-- For a nonempty list of changed components, local bounds 2s-1 add to
 at most 2m-1. This supplies the small-scaffold premise for m<=3. -/
@@ -61,7 +61,7 @@ theorem sum_component_bounds (sizes costs : List ℕ)
     costs.sum + sizes.length ≤ 2 * sizes.sum := by
   induction sizes generalizing costs with
   | nil =>
-      have hc : costs = [] := List.length_eq_zero.mp (by simpa using hlen.symm)
+      have hc : costs = [] := List.length_eq_zero_iff.mp (by simpa using hlen.symm)
       subst costs
       simp
   | cons s ss ih =>

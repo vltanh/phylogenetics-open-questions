@@ -29,7 +29,7 @@ theorem policy_potential_iff (A B : R → I → ℝ) (σ : R → I)
     have hr : r ∈ policyRows σ (σ r) := by simp [policyRows]
     have hn : (policyRows σ (σ r)).Nonempty := ⟨r, hr⟩
     have he := h k (σ r) hn
-    have ht := Finset.le_sup' (fun r => A r k - B r (σ r) + δ) hr
+    have ht := Finset.le_sup' (fun i => A i k - B i (σ r) + δ) hr
     simp only [policyWeight, dif_pos hn] at he
     exact ht.trans he
   · intro h k j hj
@@ -148,7 +148,7 @@ theorem policy_value_iff [Nonempty R] (A B : R → I → ℝ)
 
 theorem exact_matrix_optimum [Nonempty R] (A B : R → I → ℝ) (δ : ℝ) :
     (∃ x, MatrixMargin A B δ x) ↔ δ ≤ matrixOptimum A B := by
-  classical
+  letI : Fintype (R → I) := Fintype.ofFinite _
   rw [matrix_cycle_characterization]
   constructor
   · rintro ⟨σ, hσ⟩
@@ -188,6 +188,6 @@ theorem strict_iff_positive_optimum [Nonempty R] (A B : R → I → ℝ) :
     obtain ⟨x, hx⟩ := matrix_optimum_attained A B
     refine ⟨x, fun r => ?_⟩
     have hr := hx r
-    linarith
+    exact (lt_add_of_pos_right _ h).trans_le hr
 
 end CladeClosure

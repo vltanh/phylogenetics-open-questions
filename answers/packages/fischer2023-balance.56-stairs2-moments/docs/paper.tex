@@ -1,13 +1,13 @@
 \documentclass[10pt]{article}
 \usepackage[margin=.88in]{geometry}\usepackage{amsmath,amssymb,amsthm,hyperref}
 \newtheorem{theorem}{Theorem}\newcommand{\E}{\mathbb E}\newcommand{\Var}{\operatorname{Var}}
-\title{Fast split-toll moments and the two limits of stairs2}\author{Research draft}\date{}
+\title{Fast split-toll moments and the two limits of stairs2}\author{The-Anh Vu-Le}\date{}
 \begin{document}\maketitle
 \begin{abstract}
-For additive statistics on random binary trees, we reduce both finite moments to polynomial multiplication when the split toll is a short sum of separable functions on ordered daughter sizes. Colijn and Gardy's stairs2 is a rank-one example. Its Yule and uniform means tend respectively to $\pi^2/6-1$ and $3-8/\pi$, with nondegenerate Gaussian fluctuations in each model.
+For additive statistics on random binary trees, we reduce both finite moments to polynomial multiplication when the split toll is a short sum of separable functions on ordered daughter sizes. The stairs2 index is a rank-one example. Its Yule and uniform means tend respectively to $\pi^2/6-1$ and $3-8/\pi$, with nondegenerate Gaussian fluctuations in each model.
 \end{abstract}
 \section{Moment calculation}
-Fischer et al.\ \cite[pp.~317--318]{survey} ask for the mean and variance of stairs2 under Yule and uniform (PDA) sampling of distinctly labelled rooted binary trees. The index $S_n=F/(n-1)$, set to zero on a single leaf, sums $w(i,j)=\min(i,j)/\max(i,j)$ over forks with daughter leaf counts $i,j$ to form $F$. This is a mean of local ratios. Bauman and Rosenberg \cite[Table~2, Sec.~6, App.~A.29]{br} give the finite Yule mean in harmonic numbers and a finite Yule covariance calculation. Mart\'inez Coronado \cite[Lemma~1.31, pp.~44--45]{thesis} gives the finite first and second moment recursions of the raw sum in each model for every symmetric additive split toll. The general quadratic-time recursions and variance decomposition are also treated in \cite{general}. We give direct coefficient formulas and a faster algorithm for an entire class that contains stairs2.
+Fischer et al.\ \cite[pp.~317--318]{survey} ask for the mean and variance of stairs2 under Yule and uniform (PDA) sampling of distinctly labelled rooted binary trees. The index $S_n=F/(n-1)$, set to zero on a single leaf, sums $w(i,j)=\min(i,j)/\max(i,j)$ over forks with daughter leaf counts $i,j$ to form $F$. Norstr\"om et al.\ \cite{norstrom} introduced this mean of daughter-size ratios as a measure of staircase shape. Colijn and Gardy~\cite{cg} applied it, and Fischer et al.\ use the name stairs2. Bauman and Rosenberg \cite[Table~2, Sec.~6, App.~A.29]{br} give the finite Yule mean in harmonic numbers and a finite Yule covariance calculation. Mart\'inez Coronado \cite[Lemma~1.31, pp.~44--45]{thesis} gives the finite first and second moment recursions of the raw sum in each model for every symmetric additive split toll. The general quadratic-time recursions and variance decomposition are also treated in \cite{general}. We give direct coefficient formulas and a faster algorithm for an entire class that contains stairs2.
 
 For coefficient series $X,Y$ with no constant term, define
 \[
@@ -25,10 +25,10 @@ For any symmetric rational split toll, set $G=K(B_w(T,T))$ and
 \]
 with the model's $K$. For all $n\ge1$, $g=G_n/T_n$ and $h=H_n/T_n$ equal $\E F$ and $\E F^2$. Thus the finite stairs2 answers for $n\ge2$ are $g/(n-1)$ and $(h-g^2)/(n-1)^2$.
 
-Suppose $w(i,j)=\sum_{k=1}^r a_k(i)b_k(j)$ for $i\le j$, with the factor tables given through $N$. Both moments through $N$ cost $O(r^2 M(N)\log(2N))$ rational operations if $M(N)/N$ is nondecreasing, with $M(N)$ a polynomial multiplication bound. For stairs2 take $r=1$, $a(i)=i$, $b(j)=1/j$. Karatsuba multiplication gives the sharper bound $O(r^2 N^{\log_2 3})$.
+Suppose $w(i,j)=\sum_{k=1}^r a_k(i)b_k(j)$ for $i\le j$, with $r\ge1$ and factor tables given through $N$. Both moments through $N$ cost $O(r^2 M(N)\log(2N))$ rational operations if $M(N)/N$ is nondecreasing, with $M(N)$ a polynomial multiplication bound. For stairs2 take $r=1$, $a(i)=i$, $b(j)=1/j$. Karatsuba multiplication gives the sharper bound $O(r^2 N^{\log_2 3})$.
 \end{theorem}
 \begin{proof}
-Orient each tree at random. Under PDA all Catalan plane shapes of fixed size have the same probability. Daughters of an ordered $i,j$ split are independent. The first-moment equation after weighting by $T_n$ is $G=2TG+B_w(T,T)$; since $T=z+T^2$, division by $1-2T$ gives $K_U$. Squaring $F_L+F_R+w$ gives $H=2TH+2G^2+4B_w(G,T)+B_{w^2}(T,T)$ by symmetry, proving the second formula. Under Yule the ordered split is uniform on $1,\ldots,n-1$. Multiplication by $n-1$ gives $zG'-G=2TG+B_w(T,T)$ with $T=z/(1-z)$, and the same linear left-hand operator for $H$. For forcing $Q$ the solution with no linear term is $K_Y(Q)$ by direct differentiation. This establishes all moment identities.
+Orient the two daughters at each fork independently and uniformly. Under PDA every plane labelled tree has the same probability, and each plane shape has exactly $n!$ labellings. Daughters of an ordered $i,j$ split are independent. The first-moment equation after weighting by $T_n$ is $G=2TG+B_w(T,T)$; since $T=z+T^2$, division by $1-2T$ gives $K_U$. Squaring $F_L+F_R+w$ gives $H=2TH+2G^2+4B_w(G,T)+B_{w^2}(T,T)$ by symmetry, proving the second formula. Under Yule the ordered split is uniform on $1,\ldots,n-1$. Multiplication by $n-1$ gives $zG'-G=2TG+B_w(T,T)$ with $T=z/(1-z)$, and the same linear left-hand operator for $H$. For forcing $Q$ the solution with no linear term is $K_Y(Q)$ by direct differentiation. This establishes all moment identities.
 
 To evaluate one separable term for $i<j$, bisect $[1,N]$ recursively. At each interval multiply the low-half coefficient polynomial for $a(i)X_i$ by the high-half polynomial for $b(j)Y_j$. Shift their product by the sum of the two start indices. Each ordered pair occurs in exactly one sibling pair of intervals. Reversing $X,Y$ supplies $i>j$ and the diagonal is direct. With power-of-two padding, the cost at each level is $O(M(N))$ and there are $O(\log(2N))$ levels. For $M(N)=O(N^{\log_2 3})$ the level costs sum geometrically. The squared toll has at most $r^2$ summands, and the remaining operations are ordinary multiplications or linear passes (including binomial coefficients, integration and the rational prefactors). This counts exact field operations; bit complexity depends on the input fractions.
 \end{proof}
@@ -54,9 +54,27 @@ It remains to evaluate $2\E f(T)$. Conditional on a fork the two daughter intern
 \]
 Here and below $a,b\ge0$. The beta integral gives $d_b/(b+1)=(2/\pi)\int_0^1 x^{b-1/2}\sqrt{1-x}\,dx$. For the first sum use $\sum d_bx^b=(1-x)^{-1/2}$ under the integral, giving $4/\pi$. For the second use $\sum d_bx^b/(b+1)=2/(1+\sqrt{1-x})$. Substitution $x=\sin^2\theta$ yields $(8/\pi)\int_0^{\pi/2}\cos^2\theta/(1+\cos\theta)\,d\theta=16/\pi-4$. Together these give $3-8/\pi$. Since $3<\pi<22/7$, $a_U<1/2<a_Y$. Chebyshev's inequality now proves the risk bound.
 \end{proof}
+\paragraph{Source check (October 2026 preprint).} The preprint \cite[Table~2, Thm.~5.11, App.~A.29]{br} gives the exact harmonic-number Yule mean and daughter-count covariances for its finite variance. For a daughter-weight column $a$, the variance is $a^{\mathsf T}\Sigma a$ with $\Sigma$ from their Theorem~5.11, Eqs.~(5.22)--(5.25). The printed bounds of Eq.~(6.5) include diagonal indices again and omit some distinct pairs. Summing all ordered pairs in the quadratic form uses each entry with its correct multiplicity.
+
+\paragraph{Formalization.}
+Lean proves the two finite moment formulas and the triangular
+factorization in Theorem~\ref{alg}. It also proves stairs2 normalization
+and the variance and separation bounds in Theorem~\ref{lim}, including
+the classification bound given the moment limits. The manuscript
+establishes the complexity bound, explicit limiting centres and Gaussian
+laws using the cited fringe-tree results.
+
+The manuscript, reference implementation, and Lean proofs were developed
+with AI assistance under the direction of The-Anh Vu-Le.
+
 \begin{thebibliography}{9}
+\bibitem{norstrom} M.~M.~Norstr\"om et al.,
+\href{https://doi.org/10.4137/EBO.S9738}{PhyloTempo}, Evolutionary Bioinformatics 8 (2012), 261--271.
+\bibitem{cg} C.~Colijn and J.~Gardy,
+\href{https://doi.org/10.1093/emph/eou018}{Phylogenetic tree shapes resolve disease transmission patterns},
+Evolution, Medicine, and Public Health (2014), 96--108.
 \bibitem{survey} M.~Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Tree Balance Indices, Section 23.9} (2023).
-\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg, \href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg, \href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape}, unreviewed preprint (2026).
 \bibitem{thesis} T.~Mart\'inez Coronado, \href{https://portalinvestigacio.uib.es/documentos/618a15fb284ce15c8f46422f}{New results on old and new balance indices}, doctoral thesis (2020).
 \bibitem{general} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/616}{Exact moments for symmetric split tolls}, research draft, Theorems 1--2.
 \bibitem{hj} C.~Holmgren and S.~Janson, \href{https://doi.org/10.1214/EJP.v20-3627}{Limit laws for functions of fringe trees for binary search trees and random recursive trees}, EJP (2015).

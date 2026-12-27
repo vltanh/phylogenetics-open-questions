@@ -92,7 +92,7 @@ theorem hom_global_lower (g d : ℚ) (hg : 0 ≤ g) (hdg : d ≤ 2 * g)
     (ha : HasLength L a) (hb : HasLength L b) :
     d * L * (Fintype.card α : ℚ) * (Fintype.card β : ℚ) ≤ homScore g d a b := by
   have hp (z : α × β) : ((a z.1 ∩ b z.2).card : ℚ) ≤ (L : ℚ) := by
-    have h := (Finset.card_le_card (Finset.inter_subset_left (a z.1) (b z.2))).trans_eq (ha z.1)
+    have h := (Finset.card_le_card (show a z.1 ∩ b z.2 ⊆ a z.1 from Finset.inter_subset_left)).trans_eq (ha z.1)
     exact_mod_cast h
   have hm : homMatched a b ≤ (L : ℚ) * (Fintype.card α : ℚ) * (Fintype.card β : ℚ) := by
     have h := Finset.sum_le_sum (s := pairs α β) (fun z _ => hp z)
