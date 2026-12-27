@@ -1,4 +1,16 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+@[expose] public section
 
 open scoped BigOperators
 
