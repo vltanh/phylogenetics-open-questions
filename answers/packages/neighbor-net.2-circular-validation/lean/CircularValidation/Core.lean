@@ -1,4 +1,10 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Probability.Moments.SubGaussian
+
+set_option autoImplicit false
+@[expose] public section
 
 noncomputable section
 
@@ -83,3 +89,4 @@ def misorderedTree : Distance 5 :=
     3 * splitDistance (0, 3) (reordered i) (reordered j)
 
 end CircularValidation
+end
