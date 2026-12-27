@@ -1,317 +1,806 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Testing incompatible phylogenetic signal with bounded sites and circular split scores},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
 \newcommand{\mc}{\mathcal C}
-\title{Aggregating incompatible split scores on a fixed circle}
-\author{The-Anh Vu-Le\thanks{Research direction and supervision. OpenAI Codex developed the argument, exact checks, and draft Lean statements.}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\I}{\mathcal I}
+\title{Testing incompatible phylogenetic signal\\with bounded sites and circular split scores}
+\author{The-Anh Vu-Le}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a test that aggregates evidence across conflicting splits
-on a fixed circle. Independent Gaussian split scores give an exact
-worst-case null calibration as a binomial mixture of chi-square laws.
-A polygon dynamic program computes the score in cubic time. Along the
-submodel with a common positive split mean, the test has power tending
-to one whenever the mean times the number of taxa diverges. The
-exact-size test that requires a single incompatible pair to exceed a
-common threshold has bounded power in a range including this detection
-scale. Inverting off-tree tests and using independent branch intervals
-gives a compact confidence set of weighted trees.
+A quartet test can use all the sites for every distance and still
+select its witnesses after seeing the data. For independent sites
+with bounded observations, a single confidence region controls all
+weighted quartet averages subject to fixed limits on the contribution
+of each pair of taxa. It yields a finite-sample test of compatible
+split signal without fitting a tree. Circular weight intervals hold
+simultaneously across every order representing the population
+distance. In a separate Gaussian experiment on a fixed circle, a
+cubic algorithm fits the closest compatible support. A binomial
+mixture of chi-square laws gives exact worst-case calibration.
+For a common nonnegative mean the detection scale is $1/n$ on
+$n$ taxa. In a range where the aggregate test has power approaching
+one, a rule requiring an incompatible pair of large scores has
+limiting upper power at most $[-\log(1-\alpha)]^2/6$.
 \end{abstract}
 
-\section{Question and observation model}
+\section{A significance question about splits}
 
-Huson and Bryant \cite[pp.~254, 257--258, 263, 265]{HB} seek to
-improve the efficiency and power of their confidence networks and
-tree-likeness test. The network assigns a simultaneous interval to each
-split weight, assigning weight zero to a tree's absent splits. Their
-test rejects if no compatible tree lies in that network. In their
-implementation, a conflicting pair among the splits whose intervals
-exclude zero witnesses rejection. The Appendix reports low power.
-The statistical null here is the same compatibility condition on the
-positive split weights in a fixed family. Rejection identifies
-incompatible weight signal and by itself identifies no evolutionary cause.
+A split divides the taxa into nonempty parts. Its cut distance is one
+on separated pairs and zero elsewhere. Two splits are incompatible
+if all intersections of their parts are nonempty. The positive-weight
+splits of a tree are compatible. Huson and Bryant
+\cite[pp.~254, 257--258, 263, 265]{HB} ask how to improve the efficiency
+and power of confidence networks and tests of incompatible signal.
+Their confidence network represents intervals for split weights,
+including the zero weights of absent splits. In their implementation,
+a conflicting pair of intervals excluding zero witnesses rejection
+of tree-likeness. Their Appendix describes errors in coverage when
+weak splits disappear and reports low power.
 
-Fix a circular order of $n\ge4$ taxa. Let $D$ be all its nontrivial
-circular splits, represented by the diagonals of the polygon with
-vertices at the gaps between taxa. Diagonals cross in the polygon
-exactly when their splits are incompatible. Every noncrossing set
-extends to a triangulation, since each remaining region is a polygon
-and can be triangulated. Let $\mc$ be the triangulations, each
-represented by its $s=n-3$ diagonals. The numbers of diagonal coordinates
-and of off-tree coordinates are
+Here the hypotheses concern the population distance or the mean split
+scores. Rejection alone does not establish hybridization, recombination
+or any particular source of conflict. Two features of the observation
+law determine which calibration to use.
+
+\begin{itemize}
+\item For bounded independent site vectors, dependence among coordinates
+within each site is unrestricted. The confidence region and the
+quartet test use a single pass over the observations. Calibration
+requires no resampling and no chosen circular order.
+\item For split scores with an additive noise law, a geometric fit
+determines the statistic. Its worst-case null size has a formula for
+any fixed joint noise law. Independence and normality yield explicit
+critical values and a power comparison at the same worst-case size.
+\end{itemize}
+
+Holland and coauthors \cite{HH} summarize quartet geometry in
+distance data. Cherryh, Minh and Lanfear \cite{CML} use a tree
+proportion statistic and simulation to test tree-likeness. The
+catalogue results \cite{Pair,CI} give an exact calibration for
+thresholding incompatible pairs and balanced confidence intervals
+from independent blocks. Our site test controls selection through
+the contribution of each distance to a weighted average. The
+Gaussian comparison asks what is gained by accumulating weak evidence
+across the complement of a fitted topology.
+
+\section{One confidence region for bounded site data}
+
+Let $E$ be a finite coordinate set. Observe independent measurable
+vectors $X_1,\ldots,X_L$ with $L\ge1$, each in $[0,1]^E$ almost surely
+and each with expectation $\mu$. Write $x=L^{-1}\sum_i X_i$. For
+example $X_i(u,v)$ can record a mismatch of the observed states
+of taxa $u,v$ at site $i$. Then $\mu$ is the population mismatch
+matrix. Tree additivity of that matrix is a substantive null
+hypothesis. A substitution process on a tree need not have additive
+mismatch probabilities. Nonlinear distance corrections and
+site dependence require separate error control.
+
+Call a vector of nonnegative entries summing to one a weight vector.
+Fix such an $a$ on $E$ before examining the sites. For $t>0$ put
 \[
- m=|D|=n(n-3)/2,\qquad q=m-s=(n-2)(n-3)/2.
+ H_t(x,y)=\sum_{e\in E}a_e\bigl(e^{t(x_e-y_e)}+e^{-t(x_e-y_e)}\bigr).
 \]
-The classical split correspondence identifies compatible split support
-with tree support in this system \cite{HB,BH}. Trivial splits are
-compatible with everything and are omitted from the test.
+A zero entry of $a$ assigns no protection to that coordinate.
 
-Observe one score per split, $Y_e=\mu_e+Z_e$ for $e\in D$, where
-$\mu_e\ge0$. Under the null, the support of $\mu$ is contained in some
-$S\in\mc$. In the Gaussian specialization $Z_e$ are independent standard
-normal. The means and scores may already be divided by known positive
-standard errors. This preserves zero weights and split compatibility.
-The circular family is chosen in advance, or by a separate independent
-pilot. These hypotheses make no independence assertion about the
-usually correlated split estimates produced by NeighborNet, or about
-an ordering selected on the same alignment.
-
-Earlier catalogue drafts give exact null calibration for the
-thresholded incompatible-pair rule \cite{Pair} and a separate Gaussian
-method for simultaneous coordinate intervals \cite{CI}. Cherryh, Minh
-and Lanfear \cite{CML} compare the split weight shared by a supplied or inferred IQ-TREE
-topology with a NeighborNet network and use a fitted parametric
-bootstrap. Here the statistic optimizes over all compatible circular
-topologies in standardized split coordinates, and calibration follows
-from the additive score law. Bryant and Huson \cite{BH} improve circular
-split-weight estimation. The costs below begin after obtaining the
-scores in this statistical model.
-
-\section{Aggregate statistic and null calibration}
-
-Let $x_+=\max(x,0)$ and set $w_e=(Y_e)_+^2$. For each completion $S$,
-let $Q_S(Y)=\sum_{e\notin S} w_e$. Define
+\begin{theorem}\label{thm:ball}
+For $B>0$,
 \[
- T(Y)=\min_{S\in\mc}Q_S(Y)
-     =\sum_{e\in D}w_e-\max_{S\in\mc}\sum_{e\in S}w_e.
+ \Prb\{H_t(x,\mu)>B\}\le \frac{2}{B}\exp\!\left(\frac{t^2}{8L}\right).
 \]
-For independent Gaussian noise this is twice the log-likelihood ratio
-between the unrestricted nonnegative split model and the compatible
-support model. Indeed, both fits use $Y_{e,+}$ on their allowed
-coordinates. Setting a coordinate to zero instead increases its squared
-residual by $Y_e^2-(Y_e-Y_{e,+})^2=(Y_e)_+^2$.
-
-\begin{theorem}\label{thm:null}
-For any fixed joint law of the finite real vector $Z$, the exact null
-supremum at threshold $t$ is
+For any $x,y$ with $H_t(x,y)\le B$, if $C\ge0$ and
+$CB\le e^{tr}$, then simultaneously for every weight vector $b$
+with $b_e\le Ca_e$,
 \[
- \sup_{\mu:\ \mathrm{supp}(\mu)\subset S\ \text{for some } S\in\mc}
-      \Prb_\mu(T(Y)>t)
- =\max_{S\in\mc}\Prb\left(\sum_{e\notin S}(Z_e)_+^2>t\right).
+ \sum_e b_e|x_e-y_e|\le r .
 \]
-With independent standard normal coordinates, the variable on the right
-has the same law $W_q$ for every $S$, with
-\[
- \Prb(W_q\in A)=\sum_{j=0}^q 2^{-q}\binom qj\Prb(\chi_j^2\in A),
- \qquad \chi_0^2=0.
-\]
-Thus at every $0<\alpha<1-2^{-q}$ the upper $\alpha$ quantile of $W_q$
-is a nonrandomized exact-size critical value. The size is a supremum
-and can be approached along any compatible triangulation.
+For each linear contrast $M$ with $s=\sum_e |M_e|>0$ and
+$|M_e|\le sCa_e$, this gives $|M\cdot x-M\cdot y|\le sr$.
 \end{theorem}
-
 \begin{proof}
-For every true null support choose a completion $S$. Its complement
-has mean zero, so $T(Y)\le Q_S(Y)=Q_S(Z)$ pointwise. Conversely fix
-any $S$, and let the mean on each of its coordinates increase to $M$
-with all other means zero. For every fixed $Z$, each rival completion
-omits at least one coordinate of $S$. Its cost diverges, while
-$Q_S(Y)=Q_S(Z)$ does not change. There are only finitely many rival
-completions. Eventually the minimum is exactly $Q_S(Z)$. This gives
-convergence of the strict tail even if there is an atom, by bounded
-convergence. Taking the maximum of the limits proves equality.
-
-A standard normal has fair sign independent of its square. With $q$
-independent normals, condition on the number of positive signs. Their
-squares have the indicated chi-square law. The mixture has an atom
-$2^{-q}$ at zero and is continuous and strictly increasing over
-positive arguments.
+Hoeffding's lemma \cite{Hoeffding} on an interval of width one gives
+$\E e^{v(X_i(e)-\mu_e)}\le e^{v^2/8}$ for every real $v$. Multiply
+over independent sites at $v=\pm t/L$ and average over $a$.
+Markov's inequality gives the probability bound. Jensen's inequality
+and $b_e\le Ca_e$ give
+\[
+ \exp\!\left(t\sum_e b_e|x_e-y_e|\right)
+ \le\sum_e b_e e^{t|x_e-y_e|}\le C H_t(x,y)\le e^{tr}.
+\]
+For the last assertion take $b_e=|M_e|/s$ and apply the triangle
+inequality.
 \end{proof}
 
-The first formula also gives exact calibration for exchangeable noise,
-when all complements have the same law. For general dependent noise
-with a supplied simulator, there is a computable conservative reference:
-$T(Y)\le\max_S Q_S(Z)$ under the null, and the latter is total positive
-energy minus the \emph{minimum} retained energy. Both extrema are
-computable by the same dynamic program below. An independently simulated
-upper-tail rank with this reference is conservative. More explicitly,
-if $B$ draws have scores $V_b=\max_S Q_S(Z^{(b)})$, the quantity
-$(1+\#\{b:V_b\ge T(Y)\})/(B+1)$ is a conservative $p$-value by
-comparison with the rank of $\max_S Q_S(Z)$ among $B+1$ exchangeable
-draws. The simulation statement assumes the true joint noise law as
-input.
+Thus $\{y:H_t(x,y)\le B\}$ gives a confidence region. Any proposed
+weighted split system can be checked by substituting its distance
+matrix. For a prescribed $C\ge1$ and $0<\alpha<1$, use
+\[
+ r=\sqrt{\frac{\log(2C/\alpha)}{2L}},\qquad
+ t=4Lr,\qquad B=e^{tr}/C.
+\]
+The failure bound is $\alpha$. The choices of $a,C,t$ must be
+independent of the observations used here. The contrasts can depend
+on those observations.
+
+\subsection{Testing with adaptive quartet witnesses}
+
+For a tuple $I=(e_0,\ldots,e_5)$ define the directed four-point gap
+\[
+ g_I(x)=x_{e_0}+x_{e_1}-
+       \max\{x_{e_2}+x_{e_3},x_{e_4}+x_{e_5}\}.
+\]
+For taxa $a,b,c,d$ the tuple $(ab,cd,ac,bd,ad,bc)$ compares one
+matching against the others. Permuting the distinguished matching
+permits a test based on the largest sum minus the second largest.
+This gap is unnormalized, so it remains defined at a tie of all
+matching sums.
+
+\begin{lemma}\label{lem:cuts}
+If $\mu$ is a nonnegative linear combination of cut distances
+with compatible positive support, every directed quartet gap is
+nonpositive.
+\end{lemma}
+\begin{proof}
+If $ab+cd$ strictly exceeds $ac+bd$ in the weighted sum, some
+positive-weight cut has that strict inequality. For a cut this
+forces $a,c$ to lie together and $b,d$ together on the other side.
+If $ab+cd$ also exceeds $ad+bc$, another positive-weight cut
+groups $a,d$ against $b,c$. The quartet realizes every intersection
+of the parts, contradicting compatibility.
+\end{proof}
+
+Fix a finite list of allowed tuples $I_q$. Include all orientations
+that the procedure might choose. Given a weight vector $\omega$
+on that list, its pair contributions are
+\[
+ b_e(\omega)=\frac{1}{6}\sum_q\omega_q
+   \sum_{j=0}^5\ind\{I_q(j)=e\}.
+\]
+A witness is feasible if $b_e(\omega)\le Ca_e$ for every $e$. Define
+rejection by the existence of a feasible witness with
+$\sum_q\omega_q g_{I_q}(x)>6r$.
+
+\begin{theorem}\label{thm:quartet}
+For $t,C>0$ the probability of rejection when every population gap
+is nonpositive is at most
+\[
+ 2C\exp\!\left(t^2/(8L)-tr\right).
+\]
+If some feasible witness has population average gap greater than
+$12r$, the probability of failing to reject has the same upper bound.
+In particular, for $r>0$ the test of compatible split distances on
+any collection of ordered quartets has size at most $2Ce^{-2Lr^2}$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:ball} with $B=e^{tr}/C$. Outside the exceptional
+event, the following bound holds for every feasible $\omega$.
+For any tuple, the difference of the maxima in its definition
+is bounded in absolute value by the sum of the absolute errors of
+the corresponding coordinates. Hence
+\[
+ \left|\sum_q\omega_q(g_{I_q}(x)-g_{I_q}(\mu))\right|
+ \le 6\sum_e b_e(\omega)|x_e-\mu_e|\le6r,
+\]
+since $b(\omega)$ is a weight vector. This prevents rejection for
+nonpositive population gaps. It preserves a strict excess above
+$6r$ when the population average exceeds $12r$. Apply
+Lemma~\ref{lem:cuts} and set $t=4Lr$ for the size assertion.
+\end{proof}
+
+The witness search is a linear program with fixed feasible set.
+A procedure that reports any feasible witness above threshold
+retains the size bound. Its power depends on finding the witness.
+For symmetric distances one may use unordered coordinates and fix a
+panel of quartets with fixed weights. Take $a$ to be the corresponding
+pair contributions and $C=1$. Choosing the largest matching in each
+observed quartet preserves those contributions and maximizes the
+statistic over orientations with the given panel weights. The proof
+gives the same power guarantee for this restricted search if its
+population average exceeds $12r$. The threshold has no dependence
+on the panel size. With $p$ measured pairs and $K$ panel quartets,
+accumulating pair sums and evaluating that panel takes
+$O(Lp+K)$ operations and $O(p)$ working storage for streamed inputs.
+
+For a concrete example, let independent binary site patterns be
+$0101$ and $0110$ with equal probability on a quartet. The expected
+matching sums are $2,1,1$. At $L=512$, $C=1$ and $\alpha=0.05$,
+the population gap $1$ exceeds $12r$ and the rejection threshold
+$6r$ is below $0.37$. These are distances from a mixture of crossing
+cuts. The example does not require fitting a noise distribution to
+the estimated split weights.
+
+\subsection{Simultaneous circular weight intervals}
+
+Index $n\ge3$ positions by $0,\ldots,n-1$ and write $i^-$ for the cyclic
+predecessor. The split at gaps $i<j$ separates $[i,j)$ from its
+complement. Let $A_{ij}$ be its cut matrix. For a matrix $D$ set
+\[
+ B_{ij}(D)=\tfrac12(D_{ij}+D_{i^-j^-}-D_{ij^-}-D_{i^-j}).
+\]
+This is the circular inverse of Bryant and Huson
+\cite[Section~4.1.1]{BH}. The formula includes adjacent gaps,
+which represent pendant splits.
+
+\begin{lemma}\label{lem:inverse}
+For any real coefficients $b_{ab}$,
+$B_{ij}(\sum_{a<b} b_{ab}A_{ab})=b_{ij}$.
+\end{lemma}
+\begin{proof}
+Write $v_u=\ind\{a\le u<b\}$, so $A_{ab}(u,w)=v_u+v_w-2v_uv_w$.
+The contrast on this column is $-(v_i-v_{i^-})(v_j-v_{j^-})$.
+The jumps are $+1$ at $a$ and $-1$ at $b$. For ordered $i<j$ the
+contrast is one precisely at $(a,b)$ and zero elsewhere.
+Linearity gives the result.
+\end{proof}
+
+\begin{theorem}\label{thm:site}
+In the site model, for $t>0$,
+\[
+ \Prb\{\max_{e\in E}|x_e-\mu_e|>r\}\le
+    2|E|\exp(t^2/(8L)-tr).
+\]
+For the $n^2$ ordered pair coordinates take $r>0$. With probability at
+least $1-2n^2 e^{-2Lr^2}$ the following holds simultaneously.
+For every permutation $\pi$ for which the population distance in
+that order has representation $\mu^\pi=\sum_{i<j} b_{ij}A_{ij}$,
+\[
+ |B_{ij}(x^\pi)-b_{ij}|\le 2r\qquad(i<j).
+\]
+\end{theorem}
+\begin{proof}
+For each $e$ use the unit mass at $e$ for both weight vectors
+in Theorem~\ref{thm:ball} with $C=1$, $B=e^{tr}$. A union bound
+gives the first inequality. Take $t=4Lr$. Permutation preserves the
+entrywise error bound. Each circular contrast adds at most four
+errors of size $r$ and divides by two. Lemma~\ref{lem:inverse}
+identifies the center of the population contrast.
+\end{proof}
+
+For nonnegative weights one can clip both endpoints at zero.
+Computing the intervals for a supplied order takes quadratic time after
+accumulation. If an order inferred on the same data fails to represent
+$\mu$, the intervals still control the signed contrasts of $\mu$
+by the entrywise bound. Their interpretation as weights of a true
+network requires representation. Neither nonnegative least-squares
+refitting nor conditioning on a selected topology is part of this
+coverage statement.
+
+\section{A circular split score experiment}
+
+Fix an order of $n\ge4$ taxa. Identify each nontrivial circular split
+with its chord $(i,j)$, where $i+1<j<n$, excluding $(0,n-1)$. Let
+$D$ be this set of diagonals. A completion is a full triangulation
+represented by its internal diagonals. Denote their family by $\mc$.
+Write
+\[
+ m=n(n-3)/2,\qquad s=n-3,\qquad q=m-s=(n-2)(n-3)/2.
+\]
+Trivial splits can be omitted when testing compatibility.
+
+\begin{lemma}\label{lem:geometry}
+The set $D$ has size $m$. Diagonals cross exactly when their splits
+are incompatible. Every noncrossing set is contained in a completion
+and conversely. Each completion has size $s$ and every omitted
+diagonal crosses a member. The number of completions is at most
+$4^{n-2}$.
+\end{lemma}
+\begin{proof}
+There are $\sum_{i=0}^{n-3}(n-i-2)$ candidate chords before excluding
+the base $(0,n-1)$. This gives $m$ after exclusion. Half-open arcs
+overlap with neither containing the other precisely when their
+endpoints strictly interlace. In that case all intersections of
+the parts are nonempty, since the last position is outside both
+arcs. Otherwise one intersection is empty.
+
+For an interval $[i,j]$ define triangulations recursively. An adjacent
+interval contributes the empty set. Otherwise choose $i<k<j$,
+include $(i,j)$ and unite the triangulations on $[i,k]$ and $[k,j]$.
+This is the decomposition at the triangle incident with the base.
+The subintervals have disjoint chord sets and cannot cross each other
+or the base. Induction gives a noncrossing set of $j-i-1$ chords.
+The top base is discarded when passing to internal diagonals.
+
+For extension, in a nonadjacent interval take the largest $k<j$
+among $i+1$ and the endpoints of requested chords starting at $i$.
+A chord spanning $k$ is either the base or starts strictly after $i$,
+in which case it crosses $(i,k)$. The latter case is impossible,
+including when $k=i+1$. The remaining requests therefore belong to
+the subintervals, so induction supplies an extension. Adding a
+noncrossing omitted diagonal to a completion would give an extension
+of size greater than $s$. Finally the recursive choices have a binary
+tree shape with $n-2$ internal nodes. Its left subtree size determines
+the pivot at each step. The number of such shapes is the Catalan
+number $\binom{2n-4}{n-2}/(n-1)\le4^{n-2}$.
+\end{proof}
+
+Observe $Y_e=\mu_e+Z_e$ with $\mu_e\ge0$. The noise law does not
+depend on $\mu$. The null is $\supp(\mu)\subseteq S$ for some
+$S\in\mc$. In the Gaussian experiment the $Z_e$ are independent
+standard normals. The units may be known coordinate standard errors,
+since positive rescaling preserves support. The experiment requires
+a fixed circle or a circle chosen independently with the required
+model conditional on the choice. Correlated estimates from a
+distance matrix need not satisfy the Gaussian assumptions.
+
+Put $w(y)=(\max(0,y))^2$ and
+\[
+ Q_S(y)=\sum_{e\notin S} w(y_e),\qquad
+ T(y)=\min_{S\in\mc}Q_S(y).
+\]
+The positive square is the reduction in squared error when a
+zero coordinate is allowed a nonnegative fitted mean. For independent
+standard Gaussian noise, $T$ is twice the difference between the
+maximized log likelihoods in the nonnegative and compatible models.
 
 \begin{proposition}\label{prop:dp}
-The statistic and one optimally fitting topology can be computed using
-$O(n^3)$ arithmetic and comparison operations and $O(n^2)$ storage.
-For independent Gaussian scores, the null reference distribution uses
-only $q$ and requires no bootstrap or fitting on simulated trees.
-\end{proposition}
-
-\begin{proof}
-Number the polygon vertices $0,\ldots,n-1$. Set $w_{ij}=0$ on original
-boundary edges. For intervals $[i,j]$ let $A_{ij}$ be the best total
-retained weight including their side $(i,j)$. Use
+Assign arbitrary weights $v_{ij}$ to interval bases. The table
 \[
- A_{i,i+1}=0,\qquad A_{ij}=w_{ij}+
-   \max_{i<k<j}\{A_{ik}+A_{kj}\}\quad(j\ge i+2).
+ A_{i,i+1}=0,\qquad
+ A_{ij}=v_{ij}+\max_{i<k<j}(A_{ik}+A_{kj})\quad(j>i+1)
 \]
-The triangle incident to $(i,j)$ has third vertex $k$ and separates
-the remaining triangulation into the two subintervals. This proves
-the recurrence, and stored maximizing pivots give a witness.
-The value for the full polygon is $A_{0,n-1}$ since its base has weight
-zero. The operation count follows by charging one candidate to each
-triple and storage to each interval. The minimization case replaces
-max with min. This is the standard weighted polygon recurrence
-\cite[\S4.2]{MR}; an earlier catalogue proof uses its multiplicative
-version to calibrate a different statistic \cite{Pair}.
+exists and gives the largest attainable retained weight on every
+interval. With $v_{ij}=w(y_{ij})$ on internal diagonals and
+$v_{0,n-1}=0$,
+\[
+ T(y)=\sum_{e\in D}w(y_e)-A_{0,n-1}.
+\]
+\end{proposition}
+\begin{proof}
+Every interval admits a triangulation by Lemma~\ref{lem:geometry},
+and its feasible sets belong to the power set of a finite set.
+Take maxima. Combining optimal children realizes each candidate
+pivot value. Splitting an optimizer gives the reverse bound. For
+any table obeying the displayed equations, induction bounds the
+value of every triangulation by its entry. Joining attaining children
+at an attaining pivot realizes equality. The base has zero weight
+at the top, so subtraction from the total gives the minimum omitted
+weight.
 \end{proof}
 
-\section{Power for many weak conflicts}
+This is the classical polygon recurrence \cite[Section~4.2]{MR}.
+Filling by interval length uses $O(n^3)$ arithmetic and comparison
+operations, one candidate per triple, with $O(n^2)$ table storage.
+Recording the pivots gives an attaining topology. Negating weights
+computes the minimum retained weight. The incompatible-pair calibration
+in \cite{Pair} uses the corresponding multiplicative objective.
 
-\begin{theorem}\label{thm:power}
-Fix $0<\alpha<1/2$ and let $t_{q,\alpha}$ be the critical value from
-Theorem~\ref{thm:null}. For independent standard Gaussian noise and
-$0\le\mu_e\le1$, put $b_n=\sqrt{2/\pi}\sum_e\mu_e+s/2-22n-
-\sqrt{5q/(4\alpha)}$. If $b_n>0$, then
+\section{Null calibration and weighted trees}
+
+For the probability arguments $E$ can be any finite coordinate set and
+$\mc$ any nonempty finite family of subsets with no strict inclusion.
+The support null and $T$ use this family. When all members have size
+$s$ put $m=|E|$ and $q=m-s$.
+
+\begin{theorem}\label{thm:null}
+For every fixed joint noise law and every real $t$,
 \[
- \Prb_\mu(T(Y)>t_{q,\alpha})\ge
- 1-\exp[-(5/2)(1-\log 2)n]-32m/b_n^2.
+ \sup_{\mu\ \mathrm{null}}\Prb_\mu(T(Y)>t)=
+ \max_{S\in\mc}\Prb(Q_S(Z)>t).
 \]
-In particular, power tends to one if $\sum_e\mu_e/n\to\infty$.
-Along the common-mean alternative $\mu_e=\tau_n$, the test therefore
-has power tending to one for $n\tau_n\to\infty$ and $\tau_n\le1$.
-If $\tau_n=o(1/n)$, every test of level $\alpha$ has power at most
-$\alpha+o(1)$ on this submodel.
+For independent standard Gaussian noise and constant $s$ the right
+side is $\Prb(W_q>t)$ where $W_q=\sum_{i=1}^q w(Z_i)$.
 \end{theorem}
-
 \begin{proof}
-Since $\mathbb E Z_+^2=1/2$ and $\mathbb E Z_+^4=3/2$,
-$\mathbb E W_q=q/2$ and $\mathrm{Var}(W_q)=5q/4$. Chebyshev's inequality
-gives $t_{q,\alpha}\le q/2+\sqrt{5q/(4\alpha)}$. For $0\le\mu\le1$,
-convexity gives $(Z+\mu)_+^2\ge Z_+^2+2\mu Z_+$, hence
-$\mathbb E(Y_e)_+^2\ge1/2+\sqrt{2/\pi}\,\mu_e$. Its variance is at most
-$\mathbb E(|Z|+1)^4\le8(3+1)=32$.
-
-Each retained energy is at most $2\sum_{e\in S}Z_e^2+2s$. For a fixed
-$S$, the sum of squares is $\chi_s^2$ and Markov's inequality at
-moment parameter $1/4$ gives $\Prb(\chi_s^2>10n)\le2^{s/2}e^{-5n/2}$.
-The number of triangulations is the Catalan number $C_{n-2}$, at most
-$4^n$ by the usual root-triangle recurrence for Catalan numbers. Thus
-with probability at least $1-e^{-(5/2)(1-\log 2)n}$ every retained energy
-is at most $22n$. On this event, a total energy greater than
-$t_{q,\alpha}+22n$ ensures rejection. This threshold lies at least
-$b_n>0$ below the mean total energy. Independence, the variance bound,
-and Chebyshev give the stated probability.
-
-For the lower bound on the detection scale, the all-zero signal belongs
-to the null. The likelihood ratio of the common shift against this
-signal is $L=\exp(\tau_n\sum_e Y_e-m\tau_n^2/2)$, with
-$\mathbb E_0(L-1)^2=e^{m\tau_n^2}-1$. For any rejection probability
-function in $[0,1]$, Cauchy--Schwarz bounds the difference between its
-mean under the two models by $\sqrt{e^{m\tau_n^2}-1}$. This tends to
-zero when $\tau_n=o(1/n)$.
+If $S$ contains the true support, $T(Y)\le Q_S(Y)=Q_S(Z)$. Conversely
+assign mean $M$ on $S$ and zero elsewhere, with $M$ increasing through
+the nonnegative integers. Each rival misses at least one member of
+$S$. For every fixed noise vector its cost tends to infinity. The
+cost of $S$ stays fixed. Since the family is finite and $w$ is
+nondecreasing, the rejection events increase to $\{Q_S(Z)>t\}$.
+Continuity from below gives the equality, even at atoms. Restricting
+a product of standard normals to any $q$ coordinates gives the
+standard product law in dimension $q$.
 \end{proof}
 
-\begin{proposition}\label{prop:pair}
-Let the pair rule reject when two crossing diagonals both have
-$Y_e>u_n=\Phi^{-1}((1-\alpha)^{1/q})$. This common threshold has exact
-worst-case null size $\alpha$ in this model. Define
-$\lambda=-\log(1-\alpha)$. Under a common mean $\tau_n\ge0$ with
-$\tau_n\sqrt{\log n}\to0$, its power has upper limit at most
-$1-(1+\lambda)e^{-\lambda}<\alpha$.
-Thus for instance with $\tau_n=\log(n)/n$, aggregate-test power tends to
-one while the exact-size pair test has bounded power.
+\begin{proposition}\label{prop:simulation}
+Let $U(Z)\le V(Z)$ pointwise under the null with $V$ measurable.
+For arbitrary $U$ we interpret the bound in outer probability.
+For $B$ independent simulated vectors from the joint noise law,
+independent of the observed noise, put
+\[
+ p=\frac{1+\#\{b: V(Z_b)\ge U(Z_0)\}}{B+1}.
+\]
+Then $\Prb\{p\le k/(B+1)\}\le k/(B+1)$ for each integer $k\ge0$.
 \end{proposition}
-
 \begin{proof}
-The worst-case pair-rule size is the chance that at least one score
-off a completed topology exceeds the threshold. Every crossing pair
-contains a diagonal off any chosen completion, giving the upper bound.
-In the limit of all means on a completion increasing together, every
-off-tree diagonal crosses a selected one and that upper bound is
-attained in the limit. Independence gives $1-\Phi(u_n)^q=\alpha$,
-as in \cite{Pair}.
-
-We have $m\,\overline\Phi(u_n)\to\lambda$ and
-$u_n=O(\sqrt{\log n})$ by the Gaussian exponential tail bound. Also
-$u_n\to\infty$. For $x>0$, integration by parts yields
-$\phi(x)/\overline\Phi(x)\le x+1/x$. Integrating this bound over
-$[u_n-\tau_n,u_n]$ shows
-$\overline\Phi(u_n-\tau_n)/\overline\Phi(u_n)\to1$. The number of
-threshold exceedances therefore converges to a Poisson variable of
-mean $\lambda$ by the binomial limit. Any rejection needs at least two
-exceedances. The resulting bound equals $\alpha-\lambda(1-\alpha)$.
-The same bound holds for the larger familywise simultaneous threshold
-obtained by replacing $q$ by $m$. The comparison concerns this dense
-submodel and prespecified common thresholds.
+Rank a value by counting all values at least as large, including ties
+and itself. In every list the entries with rank at most $k$ number
+at most $k$, by considering their smallest value when nonempty.
+All positions in the list of $V$ values have equal probability of
+such a rank by permutation of the independent draws. Average the
+rank indicators. Substituting $U$ at the observed threshold can
+only increase the count. The rejection event is a subset of the
+measurable rank event, so the bound holds for outer probability.
 \end{proof}
 
-\section{A confidence set of weighted trees}
+For $U=T(Y)$ one can take $V=\max_{S\in\mc}Q_S(Z)$, computed on a
+circle by minimizing retained weight. A cheaper conservative choice
+is total positive energy, costing $O(m)$ per simulated draw. The
+reference requires the true joint noise law. A fitted bootstrap
+simulator needs its own justification.
+
+\begin{lemma}\label{lem:mixture}
+For any measurable $A$,
+\[
+ \Prb(W_q\in A)=\sum_{j=0}^q 2^{-q}\binom qj\Prb(\chi^2_j\in A),
+\]
+where $\chi^2_j$ denotes a sum of $j$ independent squared standard
+normals and $\chi^2_0=0$. The strict tail on $[0,\infty)$ is
+continuous, starts at $1-2^{-q}$ and tends to zero. For
+$0<\alpha<1-2^{-q}$ there exists $t>0$ with $\Prb(W_q>t)=\alpha$.
+\end{lemma}
+\begin{proof}
+Flip signs on a subset of coordinates. This preserves the Gaussian
+law. For a fixed vector, as the subset runs over all subsets, the
+positive-square sums run through the sums of squares over all subsets
+with multiplicity. The correspondence takes the symmetric difference
+with the original positive set. A zero coordinate contributes zero
+in either case. Integrating and grouping by cardinality proves the
+mixture. For $j>0$, fix the sum of the other squares. The remaining
+normal hits a prescribed total at at most two values, a null event.
+Independence and integration give atomlessness. Thus these components
+have continuous tails and put full mass on positive values. The
+$j=0$ tail vanishes throughout $[0,\infty)$. The tail tends to zero
+by finiteness of the law. Apply the intermediate value theorem.
+\end{proof}
+
+Consequently the size in Theorem~\ref{thm:null} is attained as a
+supremum at such a critical value. The calibration depends only on
+$q$. The executable uses the chi-square tail recurrence and bisection
+for numerical evaluation.
 
 \begin{proposition}\label{prop:confidence}
-Fix $0<\gamma<1-2^{-q}$ and $0<\eta<1$. Let $t_{q,\gamma}$ be the upper
-$\gamma$ quantile of $W_q$ and choose $c>0$ with
-$(2\Phi(c)-1)^s=1-\eta$. Use the intervals
+Assume independent standard Gaussian noise, constant $s>0$ and $q>0$.
+Fix $0<\gamma<1-2^{-q}$ and $0<\eta<1$. Take $t>0$ with
+$\Prb(W_q>t)=\gamma$. There exists $c>0$ with
+$(2\Phi(c)-1)^s=1-\eta$, where $\Phi$ is the standard normal
+distribution function. Form the intervals
 \[
  I_e=[\max(0,Y_e-c),\max(0,Y_e+c)].
 \]
-Output the weighted trees supported in triangulations $S$ that satisfy
-$Q_S(Y)\le t_{q,\gamma}$, assigning positive split weights only inside
-$S$ and requiring each included coordinate (possibly zero) to lie in
-$I_e$. The confidence set has exact coverage $(1-\gamma)(1-\eta)$ for
-any fixed true full circular topology with all internal weights
-positive, and at least that coverage for any circular tree with some
-internal weights zero. The set uses $O(n^2)$ storage and its emptiness
-is equivalent to rejection by the aggregate test at size $\gamma$.
+Include a vector $\theta$ when some $S\in\mc$ satisfies
+$Q_S(Y)\le t$, $\theta_e=0$ off $S$, and $\theta_e\in I_e$ on $S$.
+For a true null vector the coverage is at least $(1-\gamma)(1-\eta)$.
+It is exactly that value for support of size $s$.
+The set is nonempty precisely when $T(Y)\le t$.
 \end{proposition}
-
 \begin{proof}
-For a true completion $S$, the off-tree test sees $q$ independent
-zero-mean scores. The event that every inside coordinate is covered
-uses disjoint noise coordinates and is independent of that test. For
-positive weights, coverage by the clipped interval is equivalent to
-$|Z_e|\le c$. For a zero inside weight the interval contains zero
-whenever $Z_e\le c$, an event of at least that probability. A fully
-resolved topology fixes its unique completion. For an unresolved tree,
-acceptance in any fixed completion suffices, so the bound holds.
-The retained intervals are always nonempty, including a singleton
-zero when both raw endpoints are negative. Therefore any accepted
-completion permits a weighted tree. Store the scores, intervals and
-common threshold. Test emptiness by Proposition~\ref{prop:dp}; a single
-fully resolved candidate can be checked by subtracting its inside
-energy from the cached total and checking its $s$ intervals.
+The continuous function $(2\Phi(c)-1)^s$ starts at zero for $c=0$
+and tends to one as $c\to\infty$. Fix a completion $S$ containing
+the support. Its off-tree test uses $q$ independent standard
+normals and passes with probability $1-\gamma$. Independently, all
+$s$ inside errors are at most $c$ in absolute value with probability
+$(2\Phi(c)-1)^s$. This event suffices for coverage inside $S$.
+For a positive mean the interval condition is equivalent to this
+absolute error bound on that coordinate. For a zero mean it only
+requires $Z_e\le c$. When the support has size $s$ the completion is
+unique. Finally, if a completion passes, the vector taking its inside
+lower endpoints and zero outside is included. Existence of an
+included vector requires a passing completion by definition.
 \end{proof}
 
-The original confidence network assigns one interval per split and
-its containment rule is coordinatewise. This construction uses a
-further jointly calibrated condition on the complement of a candidate
-topology. It represents a family of weighted trees implicitly. Its
-inside intervals can be rescaled by the known standard errors and
-pendant intervals can be added using the same independent calculation.
-The incidence of tree support and the preassigned circle are part of
-its guarantee. Neither this representation nor the Gaussian power
-comparison supplies calibration for general adaptive site-bootstrap
-estimates of split weights.
+On the circle these are implicit confidence sets of weighted trees.
+Store $Y$, the intervals and the threshold. Emptiness uses the polygon
+recurrence. For a candidate with unresolved branches, require every
+positive coordinate and forbid every inside coordinate whose interval
+excludes its proposed value. Among triangulations avoiding forbidden
+edges, first maximize the number of required edges retained, then the
+retained positive-square weight. The same recurrence with lexicographic
+comparison works because both objectives are additive. Check that all
+required edges occur and compare the residual to $t$. This joint
+confidence set supplies an extra off-tree constraint beyond
+coordinatewise intervals.
 
-\paragraph{Acknowledgments.} Daniel H. Huson and David Bryant posed the
-question. OpenAI Codex assisted with the mathematics, source audit,
-exact checks and Lean draft.
+\section{How small a signal can the test detect?}
+
+All coordinates in this section have independent standard Gaussian
+errors. Write $c_0=\sqrt{2/\pi}$ and $h=(1+\sqrt2)/2$.
+
+\begin{lemma}\label{lem:moments}
+For $Z$ standard normal,
+\[
+ \E w(Z)=1/2,\quad \E w(Z)^2=3/2,\quad
+ 2\E Z_+=c_0,\quad \E e^{Z^2/4}=\sqrt2,\quad
+ \E e^{w(Z)/4}=h .
+\]
+\end{lemma}
+\begin{proof}
+The second moment is one. Differentiating $e^{v^2/2}$ four times
+at zero gives fourth moment three. Reflection halves both moments
+for the positive part. The integral of $z e^{-z^2/2}$ from zero
+to infinity is one, giving the first moment of $Z_+$. Multiplication
+of the density by $e^{z^2/4}$ leaves a constant times $e^{-z^2/4}$,
+giving the penultimate identity by the Gaussian integral. For the last
+identity, reflection averages that exponential with one.
+\end{proof}
+
+\begin{lemma}\label{lem:deviation}
+For a square integrable variable $X$ of variance at most $v$ and
+$b>0$, either one-sided deviation of at least $b$ from its mean has
+probability at most $v/(v+b^2)$. In particular, if $\alpha>0$ and
+$\Prb(W_q>t)=\alpha$, then
+\[
+ t\le q/2+\sqrt{5q(1-\alpha)/(4\alpha)}.
+\]
+\end{lemma}
+\begin{proof}
+Apply Markov's inequality to the square of the distance from the mean
+shifted by $v/b$ away from the event. The expectation is at most
+$v+(v/b)^2$ and the event requires a squared distance at least
+$(b+v/b)^2$. For $W_q$ the mean and variance are $q/2$ and $5q/4$
+by independence and Lemma~\ref{lem:moments}. If $t>q/2$, use the
+upper deviation bound at $b=t-q/2$ and rearrange. Otherwise the
+quantile inequality is immediate.
+\end{proof}
+
+\begin{theorem}\label{thm:power}
+Let $\mc$ be nonempty with all members of size $s$. Take any comparison
+signal $0\le\nu\le\mu$ coordinatewise, $r\ge0$, and $d$ with
+$\sum_{e\in S}\nu_e^2\le d$ for all $S\in\mc$. Suppose
+\[
+ v\ge3m+4\sum_e\nu_e^2,\qquad
+ 0<b\le m/2+c_0\sum_e\nu_e-t-r-2\sqrt{dr}.
+\]
+Then
+\[
+ \Prb_\mu(T>t)\ \ge\
+ 1-|\mc| h^s e^{-r/4}-\frac{v}{v+b^2}.
+\]
+On a circle with $n\ge4$, use $0\le\nu_e\le1$ and
+$\Prb(W_q>t)=\alpha>0$. For any
+\[
+ 0<b\le c_0\sum_e\nu_e+s/2-(10+2\sqrt{10})n
+      -\sqrt{5q(1-\alpha)/(4\alpha)}
+\]
+the power is at least
+\[
+ 1-e^{-(5/2)(1-\log 2)n}-\frac{7m}{7m+b^2}.
+\]
+In particular, for $\nu=\mu\le1$, $0<\alpha<1/2$ and
+$b_0=c_0\sum_e\mu_e+s/2-22n-\sqrt{5q/(4\alpha)}>0$, a weaker
+lower bound replaces the fraction by $32m/b_0^2$.
+\end{theorem}
+\begin{proof}
+Set $X_e=w(Z_e)+2\nu_e(Z_e)_+$. Pointwise
+$X_e\le w(\nu_e+Z_e)\le w(\mu_e+Z_e)$ by checking the sign of $Z_e$.
+By Lemma~\ref{lem:moments},
+\[
+ \E X_e=1/2+c_0\nu_e,\qquad
+ \Var(X_e)\le \E X_e^2\le 2\E w(Z_e)^2+8\nu_e^2\E w(Z_e)=3+4\nu_e^2.
+\]
+Independence bounds the variance of the sum by $v$. For each $S$,
+Markov's inequality applied to $\exp(\sum_{e\in S} w(Z_e)/4)$
+bounds the probability that this sum of positive squares exceeds
+$r$ by $h^s e^{-r/4}$. Take a union bound. On the remaining event
+the Cauchy--Schwarz inequality gives simultaneously
+\[
+ \sum_{e\in S}X_e\le r+2\sqrt{dr}.
+\]
+Apply this to a minimizing $S$. Failure to reject then implies
+$\sum_e X_e\le t+r+2\sqrt{dr}$, at least $b$ below the mean.
+Lemma~\ref{lem:deviation} gives the first result.
+
+For the polygon use $r=10n$, $d=n$, $v=7m$, $s\le n$, and
+$|\mc|\le4^n$. The bound $h\le\sqrt2$ gives the stated exponential
+term. Substitute the quantile bound and $m=q+s$. The smaller
+$b_0$ is admissible since $10+2\sqrt{10}\le22$. Finally
+$7m/(7m+b_0^2)\le32m/b_0^2$.
+\end{proof}
+
+The polygon specialization uses only the displayed dimensions and
+the upper bound on the size of the family, so it applies to any
+family with these parameters.
+
+\begin{theorem}\label{thm:scale}
+In the polygon experiment with a fixed $0<\alpha<1/2$, calibrate $t$
+by $\Prb(W_q>t)=\alpha$. If $\sum_e\nu_e/n\to\infty$ for some
+$0\le\nu\le\mu$ with $\nu_e\le1$, power tends to one. For a common
+nonnegative signal $\tau_n$, this holds whenever $n\tau_n\to\infty$.
+
+For any finite dimension, shift vector $u$ and measurable
+$0\le f\le1$,
+\[
+ |\E f(Z+u)-\E f(Z)|\le \tfrac12\sqrt{e^{\sum_i u_i^2}-1}.
+\]
+In particular the difference for a common shift $\tau$ is bounded
+by $\sqrt{e^{m\tau^2}-1}$. For a sequence of level-$\alpha$ tests
+and $\tau_n=o(1/n)$ the power on this ray is at most $\alpha+o(1)$.
+\end{theorem}
+\begin{proof}
+In Theorem~\ref{thm:power} one may take $b=na_n$ for sufficiently
+large $n$, where
+\[
+ a_n=c_0\sum_e\nu_e/n-(10+2\sqrt{10}+\sqrt{5/(4\alpha)}).
+\]
+Indeed $q\le n^2$. Then $a_n\to\infty$ and $7m/(7m+b^2)\le7/a_n^2$.
+The exponential error tends to zero since $\log2<1$. For a common
+mean use $\nu_e=\min(1,\tau_n)$ and $m\ge n^2/4$ for $n\ge6$.
+
+For the other direction divide the shifted density by the unshifted
+density in each coordinate. The joint ratio is
+$L(z)=\prod_i\exp(u_i z_i-u_i^2/2)$. Equality of the reweighted
+and shifted laws on rectangles follows by product integration and
+determines the measures. The normal moment generating function gives
+$\E L=1$ and $\E L^2=\exp(\sum_i u_i^2)$. For $g=2f-1$,
+\[
+ 4|\E f(Z+u)-\E f(Z)|^2
+ =|\E (L-1)g|^2\le \E[(L-1)^2g^2]\le\E(L-1)^2.
+\]
+Use $m\tau_n^2\le n^2\tau_n^2$ and continuity at zero. The all-zero
+mean belongs to the null.
+\end{proof}
+
+\section{Power of the incompatible-pair rule}
+
+Use independent standard Gaussian errors. Fix $0<\alpha<1/2$.
+A pair rule rejects when there exist distinct coordinates in conflict
+both exceeding the common threshold $u$. On the circle, conflict
+means crossing. We first isolate the role of threshold exceedances,
+then use the geometry of actual crossings.
+
+\begin{proposition}\label{prop:pair}
+Suppose each $S$ is conflict-free and each coordinate outside $S$
+conflicts with one inside it. Let all $S$ have size $s$, with
+$q=m-s>0$. The worst-case null size of the pair rule equals
+$1-\Phi(u)^q$. A positive $u$ with $\Phi(u)^q=1-\alpha$ exists.
+For any conflict relation, under a common shift $\tau$, put
+$a=\Phi(u-\tau)$. Pair-rule power is at most
+\[
+ 1-\{a^m+m(1-a)a^{m-1}\}.
+\]
+\end{proposition}
+\begin{proof}
+Every rejecting pair includes a coordinate outside a completion
+containing the null support. For the converse, increase all means on
+a fixed completion by the same amount, leaving outside means zero.
+If any outside coordinate exceeds $u$, an inside coordinate conflicting
+with it eventually exceeds $u$ too. Rejection thresholds are monotone
+in these means, so continuity from below gives the supremum. The
+off-tree coordinates are independent with non-exceedance probability
+$\Phi(u)$. The calibration follows as in \cite{Pair}. The continuous
+function $\Phi(u)^q$ starts at $2^{-q}$ for $u=0$ and tends to one.
+Finally, zero or one exceedance precludes rejection. The disjoint
+events specifying no exceedance or its unique position have total
+probability $a^m+m(1-a)a^{m-1}$.
+\end{proof}
+
+Write $\overline\Phi=1-\Phi$. For the polygon dimensions put
+\[
+ \lambda=-\log(1-\alpha),\qquad H=\exp(\tau\sqrt{6\log n}).
+\]
+
+\begin{lemma}\label{lem:trunc}
+For $\tau,R\ge0$,
+\[
+ \overline\Phi(u-\tau)
+   \le e^{\tau R}\bigl(\overline\Phi(u)+e^{-R^2/2}\bigr).
+\]
+In particular $q\overline\Phi(u-\tau)\le H(q\overline\Phi(u)+1/n)$
+for $n\ge4$.
+\end{lemma}
+\begin{proof}
+For a normal shifted by $\tau$, bound the upper tail by its mass in
+$(u,R]$ plus its mass above $R$. In the interval the density ratio
+is at most $e^{\tau R}$. For the second term, exponential Markov at
+parameter $R$ gives $e^{\tau R-R^2/2}$. Choose
+$R=\sqrt{6\log n}$ and use $q\le n^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:pair}
+Take $m=n(n-3)/2$, $s=n-3$, $q=m-s$, and $\Phi(u)^q=1-\alpha$.
+For any conflict relation and any common shift $\tau\ge0$ set
+$J=(1+4/n)H(\lambda+1/n)$. Then the pair rule has power at most
+\[
+ 1-(1+\lambda)(1-\alpha+\lambda-J).
+\]
+If $\tau=\tau_n$ and $\tau_n\sqrt{\log n}\to0$, the limiting upper
+power is at most $1-(1+\lambda)(1-\alpha)<\alpha$.
+\end{theorem}
+\begin{proof}
+Put $p=\Phi(u)$, $a=\Phi(u-\tau)$, so $0\le a\le p\le1$ and $p>0$.
+Using $\log x\le x-1$ at $p$ and $1/p$ gives
+\[
+ q(1-p)\le\lambda\le q(1-p)/p.
+\]
+Therefore $\lambda a\le m(1-a)$. The nonrejection probability in
+Proposition~\ref{prop:pair} is bounded below by $(1+\lambda)a^m$.
+
+For $0\le y\le x\le1$, $x^k-y^k\le k(x-y)$ by induction.
+Lemma~\ref{lem:trunc} gives
+\[
+ p^q-a^q\le q(p-a)\le(H-1)\lambda+H/n,
+ \qquad
+ 1-a^s\le s(1-a)\le(4/n)H(\lambda+1/n),
+\]
+since $s/q=2/(n-2)\le4/n$. Adding these losses bounds
+$p^q-a^m$ by $J-\lambda$. This proves the finite bound.
+In the given limit $H\to1$ and $J\to\lambda$.
+\end{proof}
+
+\begin{theorem}\label{thm:crossing}
+For the circle, under the same calibration and dimensions, pair
+power is at most
+\[
+ \binom n4\overline\Phi(u-\tau)^2
+ \le \frac{1+20/n}{6}\,[H(\lambda+1/n)]^2.
+\]
+Its limiting upper power for $\tau_n\sqrt{\log n}\to0$ is at most
+$\lambda^2/6$.
+\end{theorem}
+\begin{proof}
+Orient a crossing by the increasing first endpoints of its chords.
+Its four endpoints determine the crossing uniquely by strict
+interlacing. There are at most $\binom n4$ such pairs. Their two
+scores are independent. Sum their exceedance probabilities without
+assuming independence between pairs. The dimension formula gives
+\[
+ \frac{\binom n4}{q^2}
+ =\frac{n(n-1)}{6(n-2)(n-3)}\le\frac{1+20/n}{6},
+\]
+because $(n+20)(n-2)(n-3)-n^2(n-1)=2(n-4)(8n-15)\ge0$.
+Use Lemma~\ref{lem:trunc} and $q(1-\Phi(u))\le\lambda$ from the
+logarithm inequality. Let $H\to1$.
+\end{proof}
+
+For instance, take $\tau_n=(\log n)/n$. Theorems~\ref{thm:scale}
+and~\ref{thm:crossing} separate the powers of the tests at equal
+worst-case size. For a finite illustration, at $n=1024$, $\tau=0.1$
+and $\alpha=0.05$, evaluating the bounds in Theorems~\ref{thm:power}
+and~\ref{thm:crossing} gives aggregate power above $0.992$ and pair
+power below $0.0017$. This is a calculation from inequalities. It
+requires neither generating a network nor simulating the experiment.
+
+\section{Scope}
+
+The independent-site procedure gives conservative simultaneous
+coverage and an adaptive witness test for the specified population
+distances. Its size guarantee survives dependence of distances within
+sites. Strong power requires a sufficient average four-point violation
+in the allowed family. The Gaussian result gives an exact worst-case
+size and a sharp scale along a dense common-mean alternative. It
+does not imply uniform superiority against sparse conflicts.
+Inference for a refitted, data-selected split network outside the
+representing orders, or with a fitted bootstrap law of unknown
+accuracy, needs other assumptions.
 
 \begin{thebibliography}{9}
-\bibitem{HB} D. H. Huson and D. Bryant. Application of phylogenetic
-networks in evolutionary studies. \emph{Mol. Biol. Evol.} 23 (2006),
-254--267. \url{https://doi.org/10.1093/molbev/msj030}.
-\bibitem{BH} D. Bryant and D. H. Huson. NeighborNet: improved
-algorithms and implementation. \emph{Front. Bioinform.} 3 (2023),
-1178600. \url{https://doi.org/10.3389/fbinf.2023.1178600}.
-\bibitem{CML} C. Cherryh, B. Q. Minh, and R. Lanfear. A test statistic
-to quantify treelikeness in phylogenetics. bioRxiv preprint (2021),
-\url{https://doi.org/10.1101/2021.02.16.431544}.
-\bibitem{Pair} Formal Phylogenetics project. Exact calibration of
-incompatible-split tests. Catalogue draft for \texttt{huson2005.3}.
-\href{https://github.com/vltanh/phylogenetics-open-questions/blob/391453066c16688d241f17d9c879cf5f9dc73a67/answers/packages/huson2005.3-exact-incompatibility-tests/docs/paper.tex}{Pinned manuscript}.
-\bibitem{CI} Formal Phylogenetics project. Exact Gaussian split-weight
-confidence networks. Catalogue draft for \texttt{huson2005.2}.
-\href{https://github.com/vltanh/phylogenetics-open-questions/blob/2bab451273cab739d46dcfcdb52e9c2f330c1c67/answers/packages/huson2005.2-confidence-networks/docs/paper.tex}{Pinned manuscript}.
-\bibitem{MR} W. Mulzer and G. Rote. Minimum-weight triangulation is
-NP-hard. \emph{J. ACM} 55 (2008), Article 11. \S4.2, Proposition 4.2.
+\bibitem{HB} D. H. Huson and D. Bryant.
+Application of phylogenetic networks in evolutionary studies.
+\emph{Molecular Biology and Evolution} 23 (2006), 254--267.
+\url{https://doi.org/10.1093/molbev/msj030}.
+\bibitem{HH} B. R. Holland, K. T. Huber, A. Dress and V. Moulton.
+$\delta$ plots: A tool for analyzing phylogenetic distance data.
+\emph{Molecular Biology and Evolution} 19 (2002), 2051--2059.
+\url{https://doi.org/10.1093/oxfordjournals.molbev.a004030}.
+\bibitem{CML} C. Cherryh, B. Q. Minh and R. Lanfear.
+A test statistic to quantify treelikeness in phylogenetics.
+bioRxiv (2021). \url{https://doi.org/10.1101/2021.02.16.431544}.
+\bibitem{Pair} T.-A. Vu-Le. Exact calibration of incompatible-split
+tests via maximal compatible supports.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/ebb27db7ba7520e773b07e971ba868cc7ce8e6df/answers/packages/huson2005.3-exact-incompatibility-tests/docs/paper.tex}{Catalogue manuscript for \texttt{huson2005.3}}.
+\bibitem{CI} T.-A. Vu-Le. Balanced confidence networks from independent
+sites and Gaussian contrasts.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/3b76a575bdf8d7f45f852c1226213ee750611b47/answers/packages/huson2005.2-confidence-networks/docs/paper.tex}{Catalogue manuscript for \texttt{huson2005.2}}.
+\bibitem{Hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\url{https://doi.org/10.1080/01621459.1963.10500830}.
+\bibitem{BH} D. Bryant and D. H. Huson. NeighborNet: Improved algorithms and implementation.
+\emph{Frontiers in Bioinformatics} 3 (2023), 1178600.
+\url{https://doi.org/10.3389/fbinf.2023.1178600}.
+\bibitem{MR} W. Mulzer and G. Rote. Minimum-weight triangulation is NP-hard.
+\emph{Journal of the ACM} 55 (2008), Article 11.
 \url{https://arxiv.org/abs/cs/0601002}.
 \end{thebibliography}
 \end{document}
