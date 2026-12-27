@@ -1,1 +1,3 @@
-import FixedTierMixing.Main
+module
+
+public import FixedTierMixing.Main

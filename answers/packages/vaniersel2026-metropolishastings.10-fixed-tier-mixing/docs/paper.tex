@@ -1,104 +1,779 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[a4paper,margin=27mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\title{Polynomial mixing at fixed reticulation count via a local network walk}
-\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
-\date{December 4, 2026. Research draft}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Mix}{t_{\mathrm{mix}}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Tree}{\mathcal T}
+\newcommand{\Om}{\Omega}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\comp}{\operatorname{Comp}}
+\title{Mixing of symmetry-corrected walks on leaf-labelled phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We construct a lazy reversible walk with uniform stationary distribution on leaf-labelled rooted binary network multigraphs of fixed reticulation count. From each network, at most two local moves per reticulation reach a copy of rooted tree space in which the reticulations form serial parallel pairs on the stem. A Poincaré comparison with the Aldous chain on cladograms gives polynomial mixing in the number of leaves for each fixed reticulation count. Recording only visits to simple networks gives a uniform-topology chain on the simple tier, with at least the same spectral gap and polynomial expected cost per visit.
+Consider the Metropolis--Hastings chain that chooses a random endpoint of a random edge, proposes to move it to another random edge and corrects for topology symmetries. On simple rooted binary networks with \(n\) labelled leaves and \(r\) reticulations, its relaxation time for the uniform law is at most \(2^{O(r\log(r+2))}(n+r)^3\). The same dependence on \(r\) and \(n\) holds with insertion and deletion moves across all ranks through \(r\). Positive target laws cost a factor given by their largest to smallest mass ratio. At error one quarter the worst mixing time has a linear dependence on this ratio on each sufficiently large fixed tier. The proof bounds path congestion by recovering a tree word from a marked split. It moves reticulation endpoints to many possible pendant edges, balancing the number of incoming moves against the number of choices at each step.
 \end{abstract}
 
-\section{Question and conventions}
-Van Iersel et al.~\cite{source}, Section~4.2 (p.~23), ask for mixing-time results for sampling leaf-labelled network topologies. We restrict to the uniform law at fixed \(n\ge2\) leaves and \(r\ge0\) reticulations. We take their stem-rooted directed binary model (Definition~7), allowing parallel arcs for the auxiliary state space. The root has indegree zero and outdegree one; tree vertices have indegree one and outdegree two; reticulations have indegree two and outdegree one; distinct fixed labels mark the leaves, which have indegree one. There are no directed cycles. Degree counts include multiplicity. Write \(\Omega\) for all leaf-labelled isomorphism classes in this multigraph model, \(\Omega_s\) for the simple classes, \(\mathcal T_n\) for the stem-rooted trees, and \(m=2n+3r-1\) for the number of arcs.
+\section{Network model and result}
+Van Iersel et al.~\cite{source}, Section~4.2, ask for mixing results for chains on leaf-labelled network topologies. The target of interest here is a probability \(\pi\) on isomorphism classes, with every label fixed by isomorphisms. In particular, a topology with a nontrivial automorphism group receives the same mass as any other topology under the uniform law.
 
-\section{The move graph}
-We permit two types of transitions between distinct topologies. Test acyclicity after every proposed edit.
-\begin{enumerate}
-\item A tail move prunes one arc \(t\to b\) from a tree vertex \(t\), suppresses \(t\) on its remaining parent-to-child path, subdivides an available arc with \(t\), and reattaches \(t\to b\). It is the tail move of van Iersel et al.~\cite{source}, Definition~10, with parallel arcs allowed.
-\item For an arc \(t\to h\) from a tree vertex to a reticulation, remove one copy of this arc and suppress the two resulting degree-two vertices. The resulting smaller multigraph, with its arc occurrences distinguished for this edit, has a host arc for each of \(t,h\). If the two vertices lay on a chain immediately after removing the arc, they have a shared host. A reattachment subdivides each of two separate hosts and adds \(t\to h\). On a shared host \(p\to c\), reattachment inserts the chain \(p\to t\to h\to c\) with two copies of \(t\to h\). A transition changes one of the two hosts and leaves the other fixed.
-\end{enumerate}
-This second move uses the elementary vertical edits of Definitions~12--13 in \cite{source}, as an auxiliary representation of a single fixed-rank endpoint relocation. Suppression and reattachment preserve the vertex types and leaf set. In the distinct-host case, the two host slots can have the same endpoints but are separate occurrences. Reversible transitions follow by the same suppression and inverse reattachment. The degree of the move graph is at most \(\Delta=3m^2\): at most \(m\) arcs specify a tail prune and at most \(m\) an arc to detach in the second edit. There are at most \(m\) destinations in each of the three indicated move choices.
+Use the model of Definition~7 in \cite{source}. The root has indegree zero and outdegree one. The \(n\ge2\) labelled leaves have indegree one. Other vertices have indegree and outdegree \((1,2)\) at a tree vertex or \((2,1)\) at a reticulation. The graph is finite, simple and acyclic. A network in tier \(j\) has \(j\) reticulations, \(n+j-1\) tree vertices, \(2n+2j\) vertices in total and \(m_j=2n+3j-1\) arcs, by summing degrees. Every vertex is reachable from the root. The stem is the unique root arc. Write \(\Tree_n\) for the tier of trees, with the singleton stem and leaf allowed in \(\Tree_1\).
 
-For a vertex \(x\) of positive degree \(d(x)\), propose a uniform distinct neighbor and accept with probability \(\min(1,d(x)/d(y))\), with an additional one-half holding probability. Thus for distinct neighbors \(P(x,y)=1/(2\max(d(x),d(y)))\). If there is only one state, let it hold. The transition matrix is symmetric with the uniform stationary distribution on \(\Omega\), and each positive off-diagonal entry is at least \(1/(2\Delta)\).
+\paragraph{The chains.}
+At fixed tier \(r\), enable both tail and head proposals. On the union of tiers \(0,\ldots,r\), enable these and both vertical proposals. Choose a type with fixed positive probabilities. A proposal that fails its validity test or leaves the state space stays put. These choices implement Definitions~10--13 and Section~3.1.1 of \cite{source}.
 
-\begin{lemma}[Routes to trees]\label{lem:routes}
-For \(T\in\mathcal T_n\) put \(J(T)\) equal to \(T\) with \(r\) degree-correct parallel pairs in series on the stem. Every state reaches some \(J(T)\) in at most \(2r\) moves. Tail moves supported in the tree body realize rooted subtree prune-and-regraft moves of \(T\).
-\end{lemma}
-\begin{proof}
-Initially the body is the full network. Subsequently it is the subnetwork below the last parallel pair. That pair's reticulation supplies the single incoming stem arc of the body. Choose a first body reticulation \(h\) in a topological order. It has a tree parent \(t\): no body reticulation precedes \(h\), and the body stem cannot directly enter \(h\), since then reaching its second parent would require a path through \(h\). Detach the pair on \(t\to h\).
+\begin{itemize}
+\item For either horizontal type draw two arcs independently and uniformly, with replacement. Keep the first as a cross arc \(u\to v\). For a tail move, \(u\) must be a tree vertex. Replace its other incident path \(p\to u\to c\) by \(p\to c\), and subdivide the second arc with \(u\). For a head move, \(v\) must be a reticulation. Replace the path \(p\to v\to c\) through its other incoming arc and subdivide the second arc with \(v\). The destination must be distinct from all three arcs of the pruning operation in the original graph. Check simplicity and acyclicity of the result. Equal probabilities of tail and head give the random endpoint choice in rooted subtree prune-and-regraft (rSPR).
+\item A birth draws an ordered pair of arcs independently and uniformly. On distinct arcs insert a tree vertex on the first, a reticulation on the second and an arc from the former to the latter. A death draws a uniform arc, removes it and suppresses its endpoints when this is the reverse of a birth. The output must again be a network.
+\end{itemize}
 
-In the smaller body, move the tail host to its stem arc while holding the head host fixed. If the head host is elsewhere, the new cross arc leaves the stem subdivision and enters a descendant. If the head host is already the stem, the move gives the acyclic shared-host parallel pair. Move the head host to that same stem arc if necessary. This places one parallel pair at the top of the body, and the body below it is the smaller network. Repeat. The final body is a rooted tree. Tail moves within this body perform the ordinary prune-and-regraft operation, including reattachments on the body's stem.
-\end{proof}
-
-\section{Poincaré comparison}
-The undirected cladogram with \(n+1\) labelled leaves obtained by marking the tip of the stem with a new label \(*\) identifies \(\mathcal T_n\) with that cladogram space. Let \(K\) be the Aldous leaf prune-and-regraft chain on these cladograms \cite{aldous}. In particular \(K\) has uniform stationary measure, and \(\gamma_K^{-1}=O(n^2)\) by Schweinsberg \cite{schweinsberg}, Theorem~1. The recent full mixing-time bound of Féray and Teyssier \cite{feray}, Theorem~1.1, concerns the same unrooted chain. Only the relaxation bound is needed here.
-
-Updating a leaf other than \(*\) is one rooted leaf prune-and-regraft. Updating \(*\) preserves the unrooted tree obtained by removing the distinguished leaf and suppressing its neighbor. It changes only the root edge. Move the root along the unique path between the old and new root edges in that underlying tree. A step between incident root edges replaces \(((A,B),C)\) by \((A,(B,C))\) after choosing which direction to move. It is a rooted tail move: prune \(C\) from the root split and reattach it to the arc entering \(B\). Each of these paths has length at most \(2n-3\).
-
-\begin{lemma}[Comparison in the tree copy]\label{lem:tree}
-For a function \(f\) on \(\Omega\) and \(g(T)=f(J(T))\), let \(\mathcal E_P\) and \(\mathcal E_K\) be the Dirichlet forms for the two uniform stationary measures. Then
+Add the probabilities of \emph{all} draws giving the same output topology. Write \(Q\) for this proposal kernel. For distinct states \(x,y\), the Metropolis--Hastings kernel \(P\) has flow
 \[
- \mathcal E_K(g)\leq C\frac{|\Omega|}{|\mathcal T_n|}\Delta(n+1)\,\mathcal E_P(f)
+ \pi_x P_{xy}=\min\{\pi_x Q_{xy},\pi_y Q_{yx}\}.
 \]
-for a universal constant \(C\).
-\end{lemma}
-\begin{proof}
-A non-distinguished leaf update is a single move in the copy by Lemma~\ref{lem:routes}. Its weighted contribution per ordered tree pair is at most one. For distinguished-leaf updates, at each edge of a simulation path the unrooted tree with \(*\) removed is fixed. For that tree there are at most \((2n-3)^2\) ordered pairs of possible root edges. Each pair has transition weight \(1/((n+1)(2n-3))\) from choosing \(*\) and the new edge, and its path has length at most \(2n-3\). Expanding every squared difference along its path by Cauchy--Schwarz, the total weight charging a single master edge is therefore \(O(n+1)\), before stationary normalization. Dividing by \(|\mathcal T_n|\) and comparing with the master weight, at least \(1/(2\Delta|\Omega|)\), proves the inequality. The one-state tree space needs no comparison.
-\end{proof}
+For horizontal moves this is precisely the acceptance rule of \cite{source}, Theorem~3. For each type let \(c_{xy}\) count the successful arc choices out of one representative, and use the reverse type for \(c_{yx}\). Then
+\[
+ c_{xy}|\Aut(y)|=c_{yx}|\Aut(x)|.
+\]
+Indeed, pair a choice with a label-preserving isomorphism of its result onto a fixed representative of \(y\). Transport the inverse move by this isomorphism and identify its result with the fixed representative of \(x\). In a birth or death the ordered subdivision roles identify the introduced or removed vertices. The construction is involutive. Each horizontal type therefore has reverse to forward mass ratio \(|\Aut(y)|/|\Aut(x)|\), and so does their mixture. For a birth out of tier \(j\), multiply this ratio by \(m_j^2/(m_j+3)\) and the death to birth type-probability ratio. Use the reciprocal for the reverse transition. Equal vertical type probabilities give the vertical formulas of \cite{source}. This identity explains how to implement acceptance without listing the proposals.
 
-\begin{theorem}[Master-chain mixing]\label{thm:mixing}
-Define \(L=2r\) and \(D=\sum_{i=0}^L\Delta^i\). The master chain is irreducible. Its relaxation time and total variation mixing time at error \(0<\epsilon<1/2\) are bounded by
+\paragraph{Quantitative result.}
+Let \(p\) be the smallest enabled type probability after splitting rSPR into tail and head, \(\ell=\min_x\pi_x>0\) and \(\Gamma=\max_x\pi_x/\ell\). Put
 \begin{align*}
- \gamma_P^{-1}&=O\bigl(D\Delta(r+(n+1)^3)\bigr),\\
- t_{\rm mix,P}(\epsilon)&=
- O\bigl(D\Delta(r+(n+1)^3)(m\log(m+1)+\log(1/\epsilon))\bigr).
+ M&=2n+3r-1,\qquad d=4M^2,\qquad C_r=2048(r+1)^4,\\
+ R_*&=1+\frac{\Gamma M^2}{p}(4+2C_r)^{4r+2}
+       \bigl(1+12(n+2r)2^r\bigr).
 \end{align*}
-\end{theorem}
+For either state space, the chain is irreducible and reversible for \(\pi\), with inverse Poincaré gap at most \(2R_*\). For \(0<\epsilon<1/2\),
+\begin{equation}\label{eq:headline}
+ \Mix(\epsilon)\ \le\
+ \left\lceil\frac{3R_*}{p}\log\frac{1}{4\ell\epsilon^2}\right\rceil .
+\end{equation}
+A bound linear in $\Gamma$ at fixed state space and error is
+\begin{equation}\label{eq:ratio}
+ \Mix(\epsilon)\le
+ \left\lceil 6R_*/p\right\rceil+
+ \left\lceil(3R_*/p)\log\frac{1}{4\Gamma\ell\epsilon^2}\right\rceil.
+\end{equation}
+Indeed $1/(\Gamma\ell)\le|\Om|$. Theorem~\ref{thm:ratio} gives a
+matching linear lower dependence for the worst target with
+bounded mass ratio whenever every state lacks a neighbor.
+
+Here \(\Mix\) refers to worst-start total variation distance. The estimate applies to the simple-only proposal with its own holding probabilities. The fixed-tier bound holds for \(r=0\) as well. A one-state chain is stationary immediately.
+
+For fixed type probabilities, \(R_*\le 2^{O(r\log(r+2))}\Gamma(n+r)^3\). With \(\Om\) the state space, \(1/\ell\le \Gamma|\Om|\) and
+\[
+ |\Om|\le (r+1)(2n+2r)^{2M}.
+\]
+To see the latter inequality, assign fixed numbers to the root and labelled leaves, number the remaining vertices and list the arcs in each tier. Thus the power of \(n+r\) in the running time bound is independent of the reticulation parameter. For the uniform target the dependence on that parameter permits polynomial mixing even when \(r\log(r+2)=O(\log n)\). A target ratio polynomial in \(n\) preserves polynomial mixing in this regime. The dependence on the target matters, as Theorem~\ref{thm:slow} shows.
+
+The finite reduction in Theorem~\ref{thm:rotation} and its application in Sections~\ref{sec:word}--\ref{sec:apply} prove \eqref{eq:headline}. Section~\ref{sec:pure} treats pure horizontal types. Section~\ref{sec:aux} gives a different sampler that allows parallel arcs between visits to simple networks.
+
+\section{Finite comparison estimates}
+All sets in the comparison are finite. For a kernel \(P\) reversible for positive masses \(\mu\), define
+\[
+ e_P(x)=\sum_y\mu_x P_{xy}(f_y-f_x)^2,\qquad
+ E_P(f)=\sum_x e_P(x).
+\]
+Write
+\[
+ \comp(P,\mu,A)\ \Longleftrightarrow\
+ \forall f\ \exists c\ \sum_x\mu_x(f_x-c)^2\le A E_P(f).
+\]
+The energy is twice the usual Dirichlet form with these masses. Consequently the inverse gap is at most \(2A\). For the graph estimates \(\mu\) need not be normalized. For mixing it is a probability. The graph of allowed comparison edges is undirected, with neighbor sets \(N(x)\), degree bound \(d\) and edge flow at least \(b>0\) in each direction. Write \(B_l(x)\) for its radius-\(l\) ball and \(D_l=\sum_{i=0}^l d^i\).
+
+\begin{lemma}[Draws and topology masses]\label{lem:proposal}
+Suppose each state has a probability distribution on at most \(d\) elementary choices of mass at least \(\delta>0\) each. Assume every choice has a reverse choice at the resulting state, and self proposals have total mass at least \(h\). The aggregated proposal is stochastic. Its off-diagonal support is undirected with degree at most \(d\), each such entry is at least \(\delta\) and the diagonal is at least \(h\).
+\end{lemma}
 \begin{proof}
-The Aldous chain is connected. Its lifted paths connect all the tree copies, and the routes from Lemma~\ref{lem:routes} connect every state to this copy. This proves irreducibility.
-
-Fix a deterministic choice of one route (of length at most \(L\)) per state, with endpoint \(J(T_x)\). At most \(D\) states lie within distance \(L\) of any state by the degree bound. In particular each tree fiber \(\{x:T_x=T\}\) has size at most \(D\). At most \(2D\) starting states can use either direction of any given undirected edge, since each start is within distance \(L\) of an endpoint. Routes can be chosen without repeated edges. Thus
-\[
- \mathbb E_{\Omega}\bigl(f(x)-g(T_x)\bigr)^2
- \leq 4LD\Delta\,\mathcal E_P(f).
-\]
-Indeed Cauchy--Schwarz costs \(L\), the starts per edge cost at most \(2D\), and the master probability per edge is at least \(1/(2\Delta)\).
-
-Take the constant \(a=\mathbb E_{\mathcal T_n} g\). The variance of \(f\) is no greater than \(\mathbb E_{\Omega}(f-a)^2\), which is bounded by twice the preceding route term plus twice
-\[
- \mathbb E_{\Omega}(g(T_x)-a)^2
- \leq D\frac{|\mathcal T_n|}{|\Omega|}\operatorname{Var}_{\mathcal T_n}(g).
-\]
-Then apply \(\operatorname{Var}_{\mathcal T_n}(g)\leq\gamma_K^{-1}\mathcal E_K(g)\) and Lemma~\ref{lem:tree}. This gives the stated relaxation bound by the variational definition of the gap. The mixing bound follows by the usual spectral estimate for a reversible lazy chain \cite{lpw}. For the uniform law, \(\log(1/\pi_{\min})=\log|\Omega|=O(m\log(m+1))\), since a list of \(m\) ordered arcs on at most \(m+1\) numbered vertices, and leaf labels on a fixed subset, gives an upper bound of this order.
+Sum the elementary masses over fibers of the destination map. Each nonempty fiber contains a choice of the stated minimum mass. Reversing a choice supplies the opposite edge, and removing the source from the image can only decrease its size.
 \end{proof}
 
-\section{Uniform simple topologies}
-\begin{theorem}[The simple trace]\label{thm:trace}
-Record the master chain only at times it is in \(\Omega_s\), counting consecutive times there as separate visits. This is a lazy chain with uniform stationary distribution on \(\Omega_s\), and its spectral gap is at least \(\gamma_P\). Its initialization and expected cost per transition are polynomial in \(n\) for every fixed \(r\).
-\end{theorem}
+\begin{lemma}[Metropolis flow]\label{lem:mh}
+For any stochastic \(Q\), the off-diagonal flow rule with positive masses \(\mu\), completed by diagonal residuals, gives a reversible stochastic kernel. Its diagonal dominates that of \(Q\). If \(Q_{xy},Q_{yx}\ge\delta\ge0\) on a comparison edge and all masses are at least \(\ell\), its flow is at least \(\ell\delta\).
+\end{lemma}
 \begin{proof}
-The stationary measure of the induced chain is the conditioned uniform measure. Its spectral gap comparison is the induced-chain theorem of Levin and Peres \cite{lpw}, Theorem~13.16. In brief, harmonically extend a test function on \(\Omega_s\) by the expected value at the first hit. The master Dirichlet form of the extension equals \(p=|\Omega_s|/|\Omega|\) times the trace Dirichlet form, whereas its variance is at least \(p\) times the trace variance. The holding probability of the trace is at least that of the master at the same starting state.
-
-Each rooted tree can be injected into the simple tier with \(r\) reticulations. Choose two fixed distinct leaves and repeatedly insert a tree vertex on the first leaf's pendant arc and a reticulation on the second leaf's pendant arc, adding the cross arc from the former to the latter. The inserted tree and reticulation chains are read from the two labelled leaves. Removing the cross arcs and suppressing the inserted vertices restores the tree. This gives \(|\Omega_s|\geq |\mathcal T_n|\). The fiber bound in the preceding proof gives \(|\Omega|\leq D|\mathcal T_n|\), so \(p\geq 1/D\). After \(h=t_{\rm mix,P}(p/2)\) master steps from any point, the probability of being in \(\Omega_s\) is at least \(p/2\). The Markov property applied in blocks of \(h\) steps gives a worst-case expected time at most \(1+2h/p\) per trace transition. The one-state case has immediate returns.
-
-For enumeration of a master's neighbors, compute canonical codes by choosing one incoming arc per reticulation to cut and numbering the \(r\) choices. For each cut, replace the missing edge with a labelled tail marker and a labelled head marker, pendant to the corresponding vertices. The resulting rooted tree has \(n+2r\) distinct leaf labels. Deletion of the marked arcs gives every original vertex except the root one incoming arc, so acyclicity implies that they are still reachable. Adding both markers restores binary outdegrees, even if a reticulation is also a cut tail. The original multigraph is recovered by removing the markers and connecting each pair of hosts. Minimizing the unordered tree code over \(2^r r!\) cuts and numberings therefore distinguishes exactly the isomorphism classes, also when a parallel occurrence was removed. There are \(O(m^2)\) raw neighbors, so exact degree evaluation and each master transition take \(2^r r!\operatorname{poly}(m)\) operations. A simple seed is obtained by grafting onto a rooted caterpillar.
+The minimum is symmetric and is at most \(\mu_x Q_{xy}\). Sum over \(y\ne x\) for the holding bound. Both arguments of the minimum are at least \(\ell\delta\) on the given edge.
 \end{proof}
 
-The accompanying code certifies 553 states in six completely enumerated small tiers. It checks 3,052 staging steps, 312 root rotations and exact rational trace transitions in five tiers. The simple-tier totals match Yu and Zhang \cite{yu}, Table~1.
+\begin{lemma}[One-step contraction]\label{lem:decay}
+If \(P_{xx}\ge h\) for every \(x\), then \(\sum_x\mu_x(Pf)_x^2+hE_P(f)\le\sum_x\mu_x f_x^2\).
+\end{lemma}
+\begin{proof}
+Off-diagonal Cauchy--Schwarz gives
+\[
+ ((Pf)_x-f_x)^2\le (1-P_{xx})\sum_y P_{xy}(f_y-f_x)^2.
+\]
+Expanding and cancelling gives \((Pf)_x^2+h\sum_y P_{xy}(f_y-f_x)^2\le (P f^2)_x\). Sum with weights \(\mu_x\) and use stationarity.
+\end{proof}
 
-This construction uses a fixed-rank uniform-target transition with a trace through auxiliary multigraphs. The bounds apply to that sampler. They leave open the mixing of the source's original simple-only proposals and the dependence on nonuniform Bayesian posterior weights.
+\begin{theorem}[Total variation]\label{thm:decay}
+Suppose \(\mu\) is a probability, \(\comp(P,\mu,A)\) holds with \(A>0\), and \(P_{xx}\ge h\ge0\). Then
+\[
+  4\mu_x\|P^t(x,\cdot)-\mu\|_{\TV}^2\le \exp(-th/A).
+\]
+For \(h>0\) and \(\mu_x\ge\ell>0\), it suffices to take \(t\ge(A/h)\log(1/(4\ell\epsilon^2))\) for error \(\epsilon>0\).
+\end{theorem}
+\begin{proof}
+The density error \(g_t(y)=P^t(x,y)/\mu_y-1\) has mean zero and \(g_{t+1}=Pg_t\) by detailed balance. Its squared norm is at most \(A E_P(g_t)\), since subtracting a constant from a centered function only increases its squared norm. Lemma~\ref{lem:decay} bounds the next squared norm by \((1-h/A)\|g_t\|_2^2\), hence by \(e^{-h/A}\|g_t\|_2^2\). Initially the squared norm is \(1/\mu_x-1\). Cauchy--Schwarz gives \(2\|\cdot\|_{\TV}\le\|g_t\|_2\) for the distance in question. Take logarithms for the time bound.
+\end{proof}
+
+\subsection{A bound independent of the starting mass}
+
+For a normalized reversible chain let $H$ bound the largest
+stationary mass. Suppose for every $f$ some $c$ satisfies
+\begin{equation}\label{eq:counting}
+ H\sum_x(f_x-c)^2\le R E_P(f).
+\end{equation}
+This is the counting-measure estimate obtained before replacing
+the common coefficient by the individual masses.
+
+\begin{lemma}[Initial decay]\label{lem:warm}
+Suppose \eqref{eq:counting} holds with $H,R>0$ and the chain
+holds with probability at least $h>0$ at every state. From any
+start $x$, let $u_t=\sum_z\mu_z g_t(z)^2$, where
+$g_t(z)=P^t(x,z)/\mu_z-1$. If $s\ge2R/h$, then $H u_s\le1$.
+\end{lemma}
+\begin{proof}
+Write $d_z=P^t(x,z)$. For every $c$,
+$u_t=\sum_z(d_z-\mu_z)(g_t(z)-c)$, since the row has mass
+one. As $(d_z-\mu_z)^2\le d_z+\mu_z$, Cauchy--Schwarz gives
+$u_t^2\le2\sum_z(g_t(z)-c)^2$. Use \eqref{eq:counting} and
+Lemma~\ref{lem:decay} to obtain
+\[
+ u_{t+1}+\alpha u_t^2\le u_t,\qquad \alpha=hH/(2R).
+\]
+This implies $u_{t+1}(1+\alpha u_t)\le u_t$ by monotonicity.
+Inductively $t\alpha u_t\le1$. Indeed multiplying the desired
+next inequality by $1+\alpha u_t$ bounds the left side by
+$(t+1)\alpha u_t\le1+\alpha u_t$. At $s$ this gives the claim.
+\end{proof}
+
+\begin{theorem}[Mixing after the initial decay]\label{thm:warm}
+With these hypotheses and $\mu_z\le H$, the distance from
+any start at time $s+t$ is at most $\epsilon>0$ for
+\[
+ s\ge 2R/h,\qquad
+ t\ge (R/h)\log\frac{1}{4H\epsilon^2}.
+\]
+\end{theorem}
+\begin{proof}
+The bound \eqref{eq:counting} implies $\comp(P,\mu,R)$ term by
+term. Starting with Lemma~\ref{lem:warm}, apply the contraction
+from Lemma~\ref{lem:decay} to the centered density error.
+Each step multiplies the upper bound on its squared norm by
+$e^{-h/R}$, giving $4\|P^{s+t}(x,\cdot)-\mu\|_{\TV}^2
+\le e^{-th/R}/H$ by Cauchy--Schwarz.
+\end{proof}
+
+\begin{lemma}[Balls and paths]\label{lem:baseline}
+The ball size is at most \(D_l\), and along a path of length \(l\) the squared endpoint difference is at most \(l\) times the sum of squared increments. For a symmetric adjacency relation the off-diagonal weight \(1/(2\max(d_x,d_y))\) on edges, zero elsewhere, is symmetric. For \(n\ge2\), \(B=2n-3\) satisfies \(B^2 B/((n+1)B)\le4(n+1)\).
+\end{lemma}
+\begin{proof}
+Use \(D_0=1\) and \(D_{l+1}=1+dD_l\), taking the union of the smaller balls about neighbors. Telescope along the path and use Cauchy--Schwarz. Symmetry follows by commuting the maximum. Finally \(0<B\le2(n+1)\).
+\end{proof}
+
+\begin{lemma}[Localized path estimate]\label{lem:path}
+If some walk from \(x\) to \(y\) has length at most \(l\) and departs only from points in \(S\), then \(b(f_x-f_y)^2\le l\sum_{z\in S}e_P(z)\).
+\end{lemma}
+\begin{proof}
+Erase loops as follows. If the suffix after the first step returns to the start, retain the walk from that return. Otherwise the suffix has its departures in \(S\) with the start removed. Its contribution and the first edge can be charged to disjoint sets. For a first difference \(a\) and remaining difference \(c\), use
+\[
+ b(a+c)^2\le(l'+1)(E+H')
+ \quad\text{if}\quad ba^2\le E,\quad bc^2\le l'H',\quad l',H'\ge0.
+\]
+For \(l'>0\) this follows from \((l'a-c)^2\ge0\), and for \(l'=0\) one has \(c=0\). Induct on the length budget using \(E=e_P(x)\), the edge floor and the smaller departure set.
+\end{proof}
+
+\subsection{From product coordinates to comparison}
+A word has \(m\) independent coordinates, each ranging over a fixed finite set. A one-coordinate edit changes at most one entry. A display \(J\) maps words to states. It has multiplicity at most \(B\) if no state has more than \(B\) preimages. Require a walk of length at most three between the images of words differing in one coordinate.
+
+\begin{lemma}[Product variance]\label{lem:product}
+Let \(g,w\) be functions on the product and suppose \(b\ge0\). If
+\[
+ b(g_u-g_v)^2\le w_u+w_v
+\]
+for each one-coordinate edit, then for some \(c\),
+\[
+ b\sum_u(g_u-c)^2\le 2m\sum_u w_u .
+\]
+\end{lemma}
+\begin{proof}
+For every ordered pair \((u,v)\), let \(u_i\) take its first \(i\) coordinates from \(v\) and the rest from \(u\). Let \(u'\) be \(u\) with just coordinate \(i+1\) taken from \(v\). Exchanging coordinate \(i+1\) of the ordered pair sends \(u\) to \(u'\) and exchanges the roles of \(u_i,u_{i+1}\). Use the inequality
+\[
+ (a-z)^2+(d'-w')^2\le
+ (a-w')^2+(d'-z)^2+(a-d')^2+(w'-z)^2
+\]
+with \(a,d',w',z\) the values at \(u,u',u_i,u_{i+1}\). The slack is \((a+z-d'-w')^2\). Multiply by \(b\) and sum over pairs. Exchanging any fixed coordinate subset of a pair is a bijection. Thus the sum of \(b(g_u-g_{u_i})^2\) increases by at most \(2\sum_{u,v}w_u\) at each step. Start with zero and average the final estimate over \(v\). Some \(c=g_v\) works. The empty product space of words with an empty alphabet gives zero sums.
+\end{proof}
+
+\begin{lemma}[Injective display]\label{lem:portal}
+For an injective display some \(c\) satisfies
+\[
+ b\sum_u (f_{J(u)}-c)^2\le 6mD_1 E_P(f).
+\]
+\end{lemma}
+\begin{proof}
+A walk of length at most three between \(x\) and \(y\) departs only in \(B_1(x)\cup B_1(y)\). Lemma~\ref{lem:path} supplies the inequality of Lemma~\ref{lem:product} with \(w_u=3\sum_{z\in B_1(J(u))}e_P(z)\). Each \(z\) belongs to at most \(D_1\) such balls by symmetry, injectivity and Lemma~\ref{lem:baseline}.
+\end{proof}
+
+\begin{lemma}[Display with multiplicities]\label{lem:display}
+If the multiplicity is at most \(B\), then for some \(c\),
+\[
+ b\sum_{x\in\mathrm{im}(J)}(f_x-c)^2\le 6mB D_1 E_P(f).
+\]
+\end{lemma}
+\begin{proof}
+Use the same radius-one charge. Lemmas~\ref{lem:path} and \ref{lem:product} give the bound on words. The sum of the charges uses each center at most \(B\) times, and each vertex lies in at most \(D_1\) balls with distinct centers by Lemma~\ref{lem:baseline}. Counting each image only once on the left can only decrease it.
+\end{proof}
+
+\begin{theorem}[Short routes to an injective display]\label{thm:product}
+If every state reaches an injective display in at most \(L\) moves and \(\mu_x\le H\), then
+\[
+ \comp(P,\mu,2H D_L (L+6mD_1)/b).
+\]
+For Metropolis proposals of mass at least \(\delta\) on each comparison edge, holding at least \(h>0\), and normalized masses in \([\ell,H]\) with \(\ell>0\), the total variation time estimate of Theorem~\ref{thm:decay} holds with \(A=1+2H D_L (L+6mD_1)/(\ell\delta)\).
+\end{theorem}
+\begin{proof}
+Choose a route from \(x\) to \(j_x=J(u_x)\). Lemma~\ref{lem:path} with \(S=B_L(x)\), followed by Lemma~\ref{lem:baseline}, gives \(b\sum_x(f_x-f_{j_x})^2\le LD_LE_P(f)\). At most \(D_L\) starts have any given endpoint. Apply Lemma~\ref{lem:portal} to the endpoint term in
+\[
+ \sum_x\mu_x(f_x-c)^2\le 2H\sum_x\bigl((f_x-f_{j_x})^2+(f_{j_x}-c)^2\bigr).
+\]
+For the stochastic conclusion use Lemma~\ref{lem:mh} and Theorem~\ref{thm:decay}, allowing the extra unit to keep the constant strictly positive.
+\end{proof}
+
+\subsection{Many choices at each step}
+The factor \(D_L\) above grows like a power of the degree whose exponent depends on the route length. The next argument avoids it by retaining all available choices of designated forward moves.
+
+A step from \(S\) to \(T\) has incidence ratio at most \(C\) if every \(x\in S\setminus T\) has a set \(F_x\subseteq N(x)\cap T\) of at least \(k\) distinct successors for some common integer \(k\ge1\), and each \(y\in T\) occurs in at most \(Ck\) of these sets. The sets \(S,T\) need not be nested. A sequence of \(L\) such steps from \(S_0\) ends in \(U\) if \(S_L\subseteq U\).
+
+\begin{lemma}[Layer estimate]\label{lem:layers}
+For \(w_x=b(f_x-c)^2\), a sequence with ratio at most \(C\) gives
+\[
+ E_P(f)+\sum_{x\in S_0}w_x\le
+ (4+2C)^L\left(E_P(f)+\sum_{x\in U}w_x\right).
+\]
+\end{lemma}
+\begin{proof}
+For every \(x\in S\setminus T\), sum \(w_x\le 2b(f_x-f_y)^2+2w_y\) on \(F_x\). Distinctness gives \(k w_x\le2e_P(x)+2\sum_{y\in F_x}w_y\). Summing and dividing by \(k\) charges at most \(2E_P(f)\) and \(2C\sum_{y\in T}w_y\). The overlap \(S\cap T\) costs at most one more copy of the latter sum without the multiplier. Add \(E_P(f)\) to both sides and iterate.
+\end{proof}
+
+\begin{theorem}[Comparison through layers]\label{thm:layer}
+Suppose the sequence starts at the full space, ends in the image of a display of multiplicity at most \(B\), and \(\mu_x\le H\). Then \(\comp(P,\mu,A_0)\) holds with
+\[
+ A_0=\frac{H}{b}(4+2C)^L(1+6mB D_1).
+\]
+For the Metropolis kernel under the proposal and mass bounds above, set \(b=\ell\delta\) and \(A=1+A_0\). Then \(\comp(P,\mu,A)\) holds and the worst-start distance is at most \(\epsilon>0\) once \(t\ge(A/h)\log(1/(4\ell\epsilon^2))\).
+\end{theorem}
+\begin{proof}
+Choose \(c\) by Lemma~\ref{lem:display}, apply Lemma~\ref{lem:layers}, discard the left-hand energy term and multiply by \(H/b\). For the sampling bound apply Lemma~\ref{lem:mh} and Theorem~\ref{thm:decay}.
+\end{proof}
+
+\subsection{Staging conditions for network parameters}
+The following sufficient conditions specify the local checks needed for a step. The labels are numbered \(1,\ldots,n\).
+\begin{itemize}
+\item In a deterministic step every \(x\in S\setminus T\) has a designated neighbor in \(T\), each destination admitting at most \(C_r\) possible predecessors.
+\item In a pendant step \(r>0\) and \(n\ge8r^2\). Fix a block of at least \(\lfloor n/(2r)\rfloor\) labels. For each \(x\in S\setminus T\), at most \(2r\) labels are excluded. Every remaining label in this block specifies a move to \(T\). For every \(y\in T\), the label used must lie in a witness set of size at most \(2r\) depending only on \(y\). Its possible predecessors lie in a set of size at most \(4rM\).
+\end{itemize}
+
+\begin{lemma}[Pendant step]\label{lem:pendant}
+A pendant step has incidence ratio at most \(C_r\).
+\end{lemma}
+\begin{proof}
+The block has size \(s\ge4r\), with \(n<2r(s+1)\), so \(s-2r\ge n/(8r)\). At most \(2r\) choices produce any one topology. Thus each start has at least \(k=\lceil n/(16r^2)\rceil\) distinct successors. Since \(M\le3n\), the incoming bound \(4rM\le192r^3 k\le C_r k\) suffices.
+\end{proof}
+
+\begin{lemma}[Staging]\label{lem:staging}
+A sequence of deterministic and pendant steps meets the layer conditions with \(C=C_r\).
+\end{lemma}
+\begin{proof}
+Use \(k=1\) for deterministic steps and Lemma~\ref{lem:pendant} otherwise. Apply this to each successive pair of sets. A step from a set to itself is vacuous and permits padding.
+\end{proof}
+
+\begin{lemma}[Small tiers]\label{lem:small}
+When \(n\le8r^2\), a degree bound of \(4M^2\) and routes of length at most \(L\) to the display suffice for deterministic staging.
+\end{lemma}
+\begin{proof}
+At step \(i\) take the states within \(L-i\) moves of the display. Take a first edge toward the display for any state outside the next set. Its reverse is an incident edge. There are at most \(4M^2\le4(19(r+1)^2)^2\le C_r\) such edges at a destination.
+\end{proof}
+
+\begin{theorem}[Finite sampler]\label{thm:sampler}
+Suppose the draws satisfy the hypotheses of Lemma~\ref{lem:proposal}, with positive \(\delta,h\). Suppose the proposal support admits the display and a sequence of \(L\) deterministic and pendant steps from the full space to its image. With normalized masses in \([\ell,H]\), \(\ell>0\), the Metropolis kernel is reversible and the comparison and mixing bounds of Theorem~\ref{thm:layer} hold with \(C=C_r\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:proposal} gives the graph and proposal bounds. Lemma~\ref{lem:staging} supplies the layers. Apply Theorem~\ref{thm:layer}.
+\end{proof}
+
+\begin{theorem}[Network parameters]\label{thm:network}
+In the finite sampler take \(d=4M^2\), \(\delta=p/M^2\), \(h=p/3\), \(H=\Gamma\ell\), \(m=n+2r\), \(B=2^r\) and \(L=4r+2\). Under the draw, display and staging conditions the comparison and time estimates hold with the radius-one constant
+\[
+ R_{\mathrm{ball}}=1+\frac{\Gamma M^2}{p}(4+2C_r)^{4r+2}
+       \bigl(1+6(n+2r)2^r(1+d)\bigr)
+\]
+in place of \(R_*\) in \eqref{eq:headline}.
+\end{theorem}
+\begin{proof}
+Substitute these parameters into Theorem~\ref{thm:sampler} and cancel \(\ell\) from \(H/(\ell\delta)\). A display using fewer coordinates may be padded with singleton alphabets.
+\end{proof}
+
+\subsection{Counting the states used by each coordinate}
+
+A route for changing one coordinate need only use a small part
+of the balls about its endpoints. We record this part separately
+for each coordinate.
+
+\begin{lemma}[Coordinate charges]\label{lem:charges}
+Let $b\ge0$ and suppose that for words $x,y$ equal off coordinate
+$i$ one has $b(g_x-g_y)^2\le w_i(x)+w_i(y)$. Then some $c$ satisfies
+\[
+ b\sum_x(g_x-c)^2\le 2\sum_i\sum_x w_i(x).
+\]
+\end{lemma}
+\begin{proof}
+For an ordered pair $(x,y)$ let $x_i$ copy the first $i$
+coordinates of $y$ into $x$, and $x'$ copy coordinate $i+1$
+alone. Apply the square identity
+\[
+ (a-z)^2+(d'-w')^2 \le (a-w')^2+(d'-z)^2+(a-d')^2+(w'-z)^2
+\]
+to the values at $x,x',x_i,x_{i+1}$. The difference of the
+right and left sides is $(a+z-d'-w')^2$. Multiply by $b$ and
+sum over ordered pairs. Swapping coordinate $i+1$ interchanges
+the left terms and interchanges the first two terms on the
+right. Each of the last two terms is bounded in total by
+$2\sum_{x,y}w_{i+1}(x)$, since exchanging a fixed subset of
+coordinates is bijective. Thus the increment of
+$\sum_{x,y} b(g_x-g_{x_i})^2$ is at most
+$2\sum_{x,y}w_{i+1}(x)$. Telescope, then average over $y$ and
+take $c=g_y$ for a suitable $y$. Empty word spaces are immediate.
+\end{proof}
+
+For each coordinate $i$ and word $x$ choose a set $D_i(x)$ of
+states. For any $x,y$ equal off $i$ require a walk of length at
+most three from $J(x)$ to $J(y)$ with every departure in
+$D_i(x)\cup D_i(y)$. Say that the sets have load at most $K$
+if each state belongs to at most $K$ sets indexed by pairs $(i,x)$.
+
+\begin{lemma}[Restricted departures]\label{lem:sparse}
+For such a display and each function $f$ there exists $c$ with
+\[
+ b\sum_{z\in\mathrm{im}(J)} (f_z-c)^2\le 6K E_P(f).
+\]
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:path} with the specified union and
+Lemma~\ref{lem:charges} with $g_x=f_{J(x)}$ and
+$w_i(x)=3\sum_{v\in D_i(x)}e_P(v)$. Count each image at least
+once on the left and each local energy at most $K$ times
+in the double sum on the right.
+\end{proof}
+
+\begin{lemma}[Decoding a marked state]\label{lem:decode}
+Suppose $J$ has multiplicity at most $B$. For each word $y$
+and mark in a set of size $m$ let a decoder return at most one
+pair $(i,x)$. If each $v\in D_i(x)$ either equals $J(x)$ or
+equals some $J(y)$ with a mark decoding to $(i,x)$, then the
+load is at most $2mB$.
+\end{lemma}
+\begin{proof}
+For a given $v$, pair each word in its fibre with all coordinates
+to cover the first possibility. Pair the same words with all
+marks and apply the decoder to cover the second possibility.
+Each list has length at most $mB$.
+\end{proof}
+
+\begin{theorem}[Comparison with restricted departures]\label{thm:rotation}
+Use the network parameters with the draw and staging conditions
+and $K=2(n+2r)2^r$ in the restricted departure condition.
+Then the Metropolis kernel is reversible and the comparison holds
+with $R_*$, giving \eqref{eq:headline} and \eqref{eq:ratio}.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:proposal} and~\ref{lem:mh} give reversibility,
+holding at least $p/3$ and $b=\ell p/M^2$. Use
+Lemma~\ref{lem:staging} followed by Lemma~\ref{lem:layers}
+and the center supplied by Lemma~\ref{lem:sparse}. Multiplying
+by $\Gamma\ell/b$ gives the comparison with
+\[
+ \frac{\Gamma M^2}{p}(4+2C_r)^{4r+2}(1+6K).
+\]
+The same bound holds on the left of \eqref{eq:counting} with $H=\Gamma\ell$. Add one and apply Theorems~\ref{thm:decay} and~\ref{thm:warm}.
+\end{proof}
+
+\section{Rooted trees as a product}\label{sec:word}
+Rooted binary trees provide the large part of the display. Their coordinates must permit short paths for edits at \emph{any} insertion time, even after many subsequent insertions on the same branch.
+
+Start at the stem on the first label. For \(j=2,\ldots,s\), choose any current arc, subdivide it by \(t_j\) and add leaf \(j\) below \(t_j\). Index each arc by its \emph{child vertex}. Leaf \(j\) has number \(2j-1\), split \(t_j\) has number \(2j-2\), and the root has number zero. The available child numbers at step \(j\) are \(1,\ldots,2j-3\), independently of all earlier choices.
+
+\begin{lemma}[Transporting one insertion]\label{lem:growth}
+Suppose two insertions at the same stage choose different children \(c,d\), with all later choices of child number identical. The final trees are joined by at most three rooted tail edits.
+\end{lemma}
+\begin{proof}
+Let \(t\) be the split at the changed insertion. Write \(p\to c,q\to d\) for the alternatives. They may lie one above the other. In the absence of a later subdivision immediately above \(t\), the differing portion has the following form, with capitals indicating the upper endpoints of the surviving portions leading to the original children and to the new leaf.
+\[
+\begin{array}{c|cccc}
+ &\multicolumn{4}{c}{\text{arcs outside the common part}}\\ \hline
+ \text{first}&p\to t&t\to C&q\to D&t\to X\\
+ \text{second}&p\to C&q\to t&t\to D&t\to X
+\end{array}
+\]
+A single move of the tail of \(t\to X\) suffices.
+
+If later insertions have placed a path above \(t\), write \(U\leadsto v\) for the common part of this path, permitting \(U=v\). The following table describes both trees and the intermediate trees. In each row the common arcs, including this path, are omitted.
+\[
+\begin{array}{c|ccccc}
+ 0 & p\to U&v\to t&t\to C&t\to X&q\to D\\
+ 1 & p\to t&t\to U&t\to C&v\to X&q\to D\\
+ 2 & p\to C&q\to t&t\to U&v\to X&t\to D\\
+ 3 & p\to C&q\to U&v\to t&t\to D&t\to X
+\end{array}
+\]
+These descriptions persist by induction. To insert at child \(i\) with a new split \(z\), redirect the incoming edge of \(i\) to \(z\) and add the two edges from \(z\). For the entries \(C,D,X,U\), replace a matching child number by \(z\). If \(i=t\), create the common path with \(U=v=z\) in the first description, or extend it by \(v\to z\) and set \(v=z\) in the second. Subdividing an interior edge of the common path retains the path. Other common edges change identically. This argument uses no separation assumption on the original host edges.
+
+From row zero prune \(C\) at \(t\) and graft it above \(U\). From row one prune \(U\) at \(t\) and graft it above \(D\). Then prune \(D\) at \(t\) and graft it above \(X\). Rows one and two are trees. Indeed, the first move and the reverse of the last each move a split above its incoming path. They preserve both degree lists. To check reachability, in the rotated graph reaching \(t\) gives a path through \(U\) to \(v\), and reaching \(v\) requires first reaching \(t\) by uniqueness of incoming edges on this path. Thus every old reachable vertex is reachable after rotation. With a single stem and unique parents this implies acyclicity. The middle move has the two verified trees as endpoints.
+\end{proof}
+
+\begin{lemma}[Tree words]\label{lem:word}
+The insertion words describe \(\Tree_s\) bijectively. A body in which rooted tail edits act by a move or by equality admits this display with length at most three for each coordinate edit. The display is injective if equality of images implies labelled tree isomorphism.
+\end{lemma}
+\begin{proof}
+Every subdivision preserves reachability and creates the prescribed degrees. To invert the construction remove leaves in decreasing order of label and suppress each vacated parent, giving it the split number for that stage. When all vertices have been numbered, the other child at each removal is the chosen coordinate. In detail, a tree with its internal vertices numbered by the even numbers can first exchange the parent of the last leaf with the last split number. The parent cannot be the stem tip if there is another leaf. Suppression produces a smaller tree, since paths through the suppressed split contract to the restored edge. Induction gives a word for the smaller tree and a renaming supported on its vertex set. Append the number of the renamed child. Conversely a label-preserving isomorphism between coded trees must fix the last split, as parent of the last leaf. Removing it gives an isomorphism of the smaller trees, so inductively every earlier split and the last chosen child are fixed. Apply Lemma~\ref{lem:growth} at the first changed coordinate. Equality of successive images can be omitted.
+\end{proof}
+
+\paragraph{Recovering the word from a marked rotation.}
+For a tree word $x$ and the coordinate introducing leaf $j$,
+include the original tree in its departure set. If the insertion
+has a path $U\leadsto v$ above $t$ as in Lemma~\ref{lem:growth},
+include row one of that table as well. This rotation depends
+only on the starting word and $j$. Row two is the same rotation
+from the other endpoint word. The direct move in the absence of
+a path requires only the starting tree. An unchanged coordinate
+requires no moves.
+
+In the rotated tree mark $v$. This mark recovers $j$ and the
+entire starting word, even though the split numbers of the
+rotated tree have been forgotten. Indeed $X$ contains $j$
+and only later labels besides $j$. All branches off the path
+from $U$ down to $v$ and off $v$ away from $X$ were attached
+after stage $j$. Thus the minimum label below $v$ is $j$, and
+$X$ is the child toward that minimum. Ascend from $v$ to the
+first ancestor having a label smaller than $j$ below it.
+This is $t$, since $C$ contains a leaf of the tree just before
+stage $j$. The child of $t$ off the ascent path is $C$.
+Prune $C$ at $t$ and graft it on $v\to X$. This reverses the
+rotation, giving the original tree and hence the word by
+Lemma~\ref{lem:word}. The rule is unambiguous on all genuine
+marks. On other inputs it may return no pair. A split can be
+marked by its position in the canonical numbering of the
+rotated tree, so fewer than $n$ marks suffice on at most $n$
+leaves.
+
+For a display with pendant slots, recover the tree from the
+chosen display word before interpreting a mark. Keep the slots
+unchanged in the inverse. For a tree inside a ladder use only
+the tree body. Slot coordinates use only their endpoint states.
+Singleton coordinates can use empty sets. Lemma~\ref{lem:decode}
+therefore bounds the load by $2(n+2r)2^r$ whenever these displays
+have the stated multiplicity and lift the indicated moves.
+
+\section{Placing endpoints on simple networks}\label{sec:apply}
+The following checks instantiate Theorems~\ref{thm:network} and~\ref{thm:rotation}. They apply to the full simple space, including networks with triangles, reticulation stacks and nontrivial symmetries.
+
+\paragraph{Elementary choices.}
+There are \(2m_j^2\) horizontal draws and up to \(m_j^2+m_j\) vertical draws. Each has probability at least \(p/M^2\). An inverse uses the suppressed edge as destination, or the paired vertical operation. Invalid draws stay put. Among first arcs only \(2j\) enter reticulations, so head proposals alone supply a holding probability of at least \(p(1-2j/m_j)\ge p/3\). The resulting off-diagonal transitions need no additional laziness.
+
+\subsection{A display with pendant attachments}
+For \(r>0\) and \(n\ge8r^2\), partition the labels into \(2r\) blocks of sizes differing by at most one. Reserve blocks \(A_i,B_i\) for the tail and head of reticulation \(i\). Starting at a tree \(T\in\Tree_n\), choose an independent label \(a_i\in A_i\) and \(b_i\in B_i\). Insert \(t_i\) on the pendant edge of \(a_i\), \(h_i\) on that of \(b_i\), and the arc \(t_i\to h_i\). Here the \(t_i\) denote the attachment vertices, separate from the splits of the tree word. This gives a simple acyclic network because all selected leaves are distinct and \(h_i\) has just the leaf \(b_i\) below it.
+
+The product consists of the tree word and all the pendant choices. Each \(h_i\) can be identified by its child in \(B_i\). There are at most two choices of its incoming cross arc. Once these arcs have been specified, the \(a_i\) are determined, and removing the arcs and suppressing the endpoints recovers \(T\). Thus the multiplicity is at most \(2^r\). A change of one selected label is one move of the corresponding endpoint to an unused pendant edge. A tail edit of \(T\) lifts to one tail edit, using the incoming edge of the inserted vertex for a decorated pendant edge. The result is exactly the new tree with the same attachments. Cross arcs lead only to a reticulation with a leaf child, and the tree vertices being moved are distinct from all attachment vertices. Thus the edit creates neither a cycle nor a parallel arc. Lemma~\ref{lem:word} gives the display condition. For \(r=0\), use the tree word by itself.
+
+\subsection{The marked tree and protected vertices}
+From any tier-\(r\) network choose one incoming arc at each reticulation to cut. Give the cuts distinct indices \(i\). For a cut \(u_i\to h_i\) put pendant markers \(\alpha_i,\beta_i\) at \(u_i,h_i\), respectively. The marked graph is a rooted binary tree. Indeed the retained arcs give every nonroot vertex a unique parent, acyclicity gives reachability, and adding the markers restores binary outdegrees. This includes a reticulation whose outgoing arc was cut. Replacing each pair of markers by the arc from the parent of \(\alpha_i\) to the parent of \(\beta_i\) recovers the graph. Retained arcs will be called tree arcs in this description.
+
+A vertex is live if it reaches an ordinary leaf, allowing a path of length zero. Call a split protected if both its children are live. An ordinary leaf is safe if its parent is protected.
+
+\begin{lemma}[Excluded labels]\label{lem:hazards}
+At most \(2r\) ordinary leaves are unsafe.
+\end{lemma}
+\begin{proof}
+For each unsafe leaf choose a terminal marker below its nonlive sibling. There is such a terminal vertex by finiteness and acyclicity. If the same marker were chosen twice, its two sibling subtrees would be nested by uniqueness of parents. Strict nesting would put one of the ordinary leaves in the other's nonlive subtree. With equal subtree roots, the common parent has only one remaining child. This injects the unsafe leaves into the markers.
+\end{proof}
+
+\begin{lemma}[Protection]\label{lem:protected}
+Move a marker \(m\) from its parent \(t\) to the pendant edge of an ordinary leaf \(a\), suppressing \(t\) and reusing it for the subdivision. Every protected vertex stays protected.
+\end{lemma}
+\begin{proof}
+Write \(p\to t\to c\) for the path to suppress and \(q\to a\) for the destination, with all arcs distinct from the moved marker edge. The moving split \(t\) has a marker child and was unprotected. Paths to ordinary leaves from other surviving vertices can bypass \(t\) on \(p\to c\) and use \(q\to t\to a\) instead of \(q\to a\). If \(t\) was live, its ordinary descendant path had to go through \(c\), so the new child \(c\) of \(p\) is live. The new child \(t\) of \(q\) reaches \(a\). These are all changed child slots of formerly protected vertices.
+\end{proof}
+
+\begin{lemma}[A blocked branch]\label{lem:blocked}
+A split whose children are both markers cannot be a child of a protected split.
+\end{lemma}
+\begin{proof}
+Every positive-length path from it starts with one of the two marker edges, and a marker has no outgoing edge. The split cannot itself be an ordinary leaf.
+\end{proof}
+
+\begin{lemma}[Pendant edits]\label{lem:edits}
+Suppose the path \(p\to v\to c\) other than a fixed incoming arc \(u\to v\) of a reticulation is suppressed for a head move onto the pendant edge \(q\to b\). With distinct edit arcs, a free shortcut \(p\to c\) and \(u\ne q\), this is a legal reversible edit. For a tail move of \(u\to v\) where \(v\) has a single leaf child \(b\), the analogous suppression at \(u\) and reattachment above another leaf \(a\) is legal and reversible with a free shortcut. In both assertions the moved vertices are distinct from the other host vertices and the destination leaf.
+\end{lemma}
+\begin{proof}
+For the head move put aside the incident arcs and the target. The shortcut obeys the old topological order and is unique. Attach \(u\to v,q\to v\) and \(v\to b\) in this order. Each arc enters a sink when added and is new. In the tail case put aside the incident arcs, the destination edge \(q\to a\) and \(v\to b\). Insert the shortcut, then \(q\to u,u\to v,u\to a,v\to b\). The other incoming edge of \(v\) is retained. Again each addition enters a sink and creates no duplicate. A sink receiving an edge can be placed above all current ranks in the topological numbering. The head and tail multisets of the arcs agree before and after, so the binary degrees and root are preserved. Interchange the old and new hosts for the inverse.
+\end{proof}
+
+\subsection{Reaching the pendant display}
+Index the reticulations in reverse topological order in the starting network. Choose all placements from the designated blocks, excluding only the initially unsafe leaves. The choices can be made as the procedure runs. A selected leaf is fresh at its step since blocks are disjoint. Its original parent remains protected by Lemma~\ref{lem:protected}, hence can never be the moving parent of a marker. In particular its original pendant edge remains in place until that step.
+
+\paragraph{Head placements.}
+In index order move \(\beta_i\) to the pendant edge of \(b_i\). In network terms keep the current cross arc \(u_i\to h_i\) fixed at its tail and move its head. The other incoming arc is the tree arc. The target parent is different from \(u_i\) because \(u_i\) has the marker \(\alpha_i\) as child and the target parent is protected. After placement the marked children at \(h_i\) are \(\beta_i,b_i\). Its tree parent is protected, and this tree edge remains present. No later marker can be pruned there or at \(h_i\).
+
+Check the shortcut from the tree parent \(q\) of the old \(h_i\) to its network child \(d\). If an arc \(q\to d\) already existed then \(d\) would be a reticulation. It cannot be an unprocessed reticulation. Among the unprocessed vertices, descendant relationships can only be inherited from the original graph. In fact suppression contracts a path and the relocated head leads only to a leaf. A reticulation below \(h_i\) therefore has already been processed. Its uncut incoming edge is from a protected tree parent, so \(h_i\to d\) is its cross arc. Hence \(q\) is that protected parent and the old \(h_i\) has two marker children, \(\beta_i\) and the tail marker for \(d\). This contradicts Lemma~\ref{lem:blocked}. The shortcut is free. Lemma~\ref{lem:edits} applies. If \(d\) was reached by a cross arc, its tail becomes \(q\) on suppression, just as the corresponding marker becomes a child of \(q\) in the tree. This observation permits stacked reticulations.
+
+\paragraph{Tail placements.}
+After the head placements every reticulation has an ordinary leaf as child, and every tail marker has a tree vertex as parent. Move \(\alpha_i\) onto the edge of \(a_i\), keeping the cross head fixed. Write \(t\) for the current parent of \(\alpha_i\) and \(q\) for its tree parent. A blocked shortcut \(q\to d\) past \(t\) again requires a reticulation \(d\). The edge \(t\to d\) cannot be its uncut incoming edge, whose parent is protected. Thus the two children of \(t\) in the marked tree would be tail markers and \(q\) would be protected, again impossible. The new tail and its ordinary leaf cannot collide with a used head position. Apply Lemma~\ref{lem:edits}. Once placed, a tail has children \(\alpha_i,a_i\) in the marked tree, so no other marker move uses it as the pruned vertex. The originally protected parents of assigned head and tail leaves remain protected throughout.
+
+\paragraph{Incidences.}
+The operations on markers and the corresponding network edits agree at every step. The destination leaf is on a different pendant edge from the suppressed path. The suppressed split, its parent and the endpoint of the remaining branch are distinct by acyclicity. A destination parent may coincide with the old parent, which the edits permit. At the end the only inserted vertices on the marked skeleton are the splits above the chosen labels, each with its paired marker. Removing them restores an ordinary binary tree. The final state therefore lies in the display.
+
+Take \(S_i\) to consist of all states achievable after \(i\) placements, over starting states and allowed histories. For each \(x\in S_i\setminus S_{i+1}\), fix one witnessing history. Lemma~\ref{lem:hazards} excludes at most \(2r\) labels. Every other label in the next block gives a successor in \(S_{i+1}\), necessarily different from \(x\). For a head step its label must be a child of a reticulation in the resulting network. For a tail step it must be the other child of a parent of a reticulation. The corresponding witness sets have sizes at most \(r\) and \(2r\). To undo a placement, choose an arc entering a reticulation, an endpoint and an edge. At most \(2r\cdot2M\) distinct predecessor topologies result, even if histories or isomorphisms differ. This gives \(2r\) pendant steps on the fixed tier.
+
+For the bounded union, first take \(r\) deterministic steps with sets of ranks at least \(i\), starting at zero. On rank \(i<r\), birth on a fixed ordered pair of distinct pendant edges. This is always valid, and the inverse has at most \(2r\) possible arcs entering reticulations. The tier-\(r\) procedure then applies. This proves the staging requirements for \(n\ge8r^2\).
+
+\subsection{A short route for every number of leaves}\label{sec:ladder}
+A second construction works without any supply of spare labels. It gives a radius of \(3r+2\) in the fixed simple tier. This uses a ladder of the kind in Janssen~\cite{janssen}, Definition~13. A single label is reserved for one side, so no traversal of the eventual tree body is required.
+
+Fix a leaf \(a\). In the display the stem enters a split \(s\). Its left side is a path of tree vertices \(t_1,\ldots,t_r\) ending in \(a\). Its right side is a path of reticulations \(h_1,\ldots,h_r\) followed by an arbitrary tree on the other \(n-1\) leaves. Include all cross arcs \(t_i\to h_i\). For \(r=0\) the two sides start directly at \(a\) and at the other tree. This display is injective. The path to \(a\) identifies the left side and the cross arcs identify the right side. Rooted tail edits in the tree body include its stem, so Lemma~\ref{lem:word} supplies the product condition.
+
+\paragraph{Expose the leaf.}
+As long as the parent \(h\) of \(a\) is a reticulation, move the head of one of its incoming arcs to the pendant edge of another leaf \(b\). Keep the incoming arc whose tail differs from the parent of \(b\) as the cross arc. Such a choice exists since the two parents of \(h\) are distinct. The shortcut to \(a\) is free. The new \(h\) has only \(b\) below it. All remaining ancestors of \(a\) were old ancestors and \(h\) is lost, so this costs at most \(r\) moves.
+
+Let \(t\) be the resulting tree parent of \(a\), \(p\) its parent and \(c\) its other child. If \(t\) starts at the stem, the split is ready. Otherwise move the tail of \(t\to a\) to the stem. The only possible obstacle is an existing arc \(p\to c\), in which case \(p\) is a tree vertex and \(c\) is a reticulation.
+\begin{itemize}
+\item If \(p\) is below the top split, first move the tail of \(p\to c\) to the stem. Its suppression enters \(t\), which had only one parent. The new parent of \(t\) is different from both current parents of \(c\), so the move of \(t\to a\) to the stem is free.
+\item If \(p\) is the top split, all other leaves lie below \(c\). If the sole child of \(c\) is a leaf, the entire network is the desired ladder with \(n=2,r=1\). Otherwise move the head of \(t\to c\) to the pendant edge of another leaf. The shortcut from \(p\) to the old child of \(c\) is free, and the new pendant host is neither \(p\) nor \(t\). The move of \(t\to a\) to the stem is then valid.
+\end{itemize}
+Moving a tail to the stem leaves no path back from the moved branch to its new parent. The additional cost here is at most two moves.
+
+\paragraph{Build the ladder.}
+The stem split has a left side ending in \(a\) and a right side with a single entry to a remaining body. Suppose \(i\) rungs are complete. Allow one pending reticulation \(h\) in the body, with one parent \(t\) already placed on the left and a single remaining parent in the right part. Apart from this pending incoming edge all arcs of the remaining body are internal or the right entry. With the pending edge omitted, all body vertices are reachable from that entry. Indeed all have a parent within the body except its first vertex. This invariant starts with no pending edge.
+
+When none is pending and a body reticulation remains, choose in topological order the earliest body tree vertex \(t\) with a reticulation child \(h\). Such a tree vertex exists by taking a first body reticulation. The right entry cannot directly enter an ordinary two-parent body reticulation, since its second parent would have to be reached through it. Move the tail of \(t\to h\) onto the edge entering \(a\). A blocked shortcut past \(t\) would mean that its other child is a reticulation with another incoming edge from the parent of \(t\). That parent would be an earlier body tree vertex with a reticulation child. The boundary vertex cannot supply such an extra edge. The destination is on the separate left side and \(h\) cannot reach it. This creates a pending \(h\).
+
+For a pending \(h\), let \(q\to h\to d\) be the path through its right parent. Move the head of \(t\to h\) to the right entry, skipping the move if \(q\to h\) is already that entry. If \(q\to d\) would be parallel, \(q\) is a body tree vertex and \(d\) is a reticulation with parents \(q,h\). First move the tail of \(q\to d\) to the pendant edge of \(a\), appending the \emph{next} left vertex. Its suppression gives \(p\to h\) where \(p\) was the parent of \(q\). This arc is new because \(p\) differs from the left parent \(t\). Now \(d\) has parents \(h\) and the new left vertex, so \(p\to d\) is free. Complete \(h\) at the entry, again skipping an identity. This leaves \(d\) pending for the next rung.
+
+The head relocation has its cross tail on the left and its other incoming edge at the top of the right body. Neither a cycle nor a duplicate can arise there. After suppressing the old position, every remaining right vertex still has a right parent except at the entry. In the blocked case \(d\) has just one such parent. This verifies the invariant inductively. Every reticulation uses one tail placement and at most one head placement in this phase. At termination the remaining body is a tree, with total route length at most \(r+2+2r\).
+
+For a union of tiers, continue from this ladder by deleting its bottom cross arc and suppressing the endpoints, repeatedly. The two restored hosts are the distinct left and right edges below the previous rung or below the initial split. Each deletion is valid. This reaches a tree in at most \(4r+2\) moves starting from any tier through \(r\). Use the display of all trees on \(n\) labels in this case.
+
+\paragraph{Conclusion for the simple chains.}
+For \(n<8r^2\) apply Lemma~\ref{lem:small} to the short routes. For larger \(n\) use the pendant steps, with the deterministic birth steps for the union. The tree case needs no initial placements. All displays have at most \(n+2r\) coordinates and multiplicity at most \(2^r\). The marked rotation argument applies to each display. Theorem~\ref{thm:rotation} proves \eqref{eq:headline}. Irreducibility follows since the product display is connected, the stages connect all states to it, and all these edges have positive flow. Alternatively, a closed proper component would have an indicator of positive variance and zero energy. For any \(n,r\) the short routes and Theorem~\ref{thm:product} give another bound, which can be smaller for small \(r\).
+
+\section{Other horizontal proposals and target laws}\label{sec:pure}
+\begin{lemma}[Bounded simulations]\label{lem:simulation}
+Let a stochastic kernel \(K\) on the same state space satisfy \(\comp(K,\mu,A)\). If each positive transition of \(K\) can be simulated in at most \(s\) steps in the comparison graph of \(P\), with \(\mu_x\le H\), then
+\[
+ \comp(P,\mu,A H s D_s/b).
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:path} on \(B_s(x)\) bounds \(b(f_y-f_x)^2\) by \(s\) times the sum of the local energies there. Average over \(K(x,\cdot)\), multiply by \(\mu_x\le H\), and sum over starts. By Lemma~\ref{lem:baseline} each vertex is counted at most \(D_s\) times. This bounds \(b E_K(f)\) by \(HsD_sE_P(f)\). Use the given comparison.
+\end{proof}
+
+At a fixed positive rank, the pure head kernel simulates every rSPR move in at most \(s=15\) head moves by Janssen~\cite{janssen}, Theorem~2. For pure tail use \(s=16\) from Propositions~3 and 4 of \cite{janssen}, except for \(n=2,r=1\). Use the full rSPR Metropolis chain as \(K\), the pure type as \(P\) and \(d=M^2\) for the latter. In the pure chain \(b=\ell/M^2\) suffices, and identical edge draws give holding at least \(1/M\). Lemma~\ref{lem:simulation} and Theorem~\ref{thm:decay} give the comparison and time bounds with
+\[
+ A=R_*\,\Gamma M^2 s\sum_{i=0}^s M^{2i},\qquad h=1/M,
+\]
+where \(R_*\) uses \(p=1/2\). Thus these chains also have a polynomial dependence on the number of leaves with exponent independent of the rank. Tail moves on trees need no simulation. Head moves on trees are all invalid, so the pure head chain there stays at its start.
+
+For \(n=2,r=1\), the simple networks have a top split \(p\) with children \(t,h\), a split \(t\) with children \(h,a\), and the reticulation \(h\) with child \(b\). The two choices of \(b\) are distinct. A tail move of \(t\to a\) is blocked by \(p\to h\) except for restoration at that edge. Moving \(t\to h\) to the stem exchanges split roles, and reattachment below \(h\) or at its other incoming edge is invalid. Moving \(p\to t\) has no destination outside the descendants of \(t\) among the unused edges. Moving \(p\to h\) to the pendant edge of \(a\) just exchanges the split roles, and its other potential destinations are invalid. Pure tail therefore cannot switch the two topologies.
+
+\begin{theorem}[Two high-mass states]\label{thm:slow}
+Let \(Q\) be any stochastic proposal. If \(x\ne y\) and \(Q_{yx}=0\), for every integer \(T\ge0\) there is a full-support target \(\pi\) with \(\pi_x=\pi_y\) such that the Metropolis chain started at \(x\) has total variation distance at least \(3/8\) for every \(t\le T\).
+\end{theorem}
+\begin{proof}
+For any positive probability \(\pi\), Lemma~\ref{lem:mh} bounds the probability of leaving \(x\) in one step by \(\sum_{z\ne x}\pi_z Q_{zx}/\pi_x\). The probability of never leaving in \(t\) steps gives
+\[
+ \|P^t(x,\cdot)-\pi\|_{\TV}
+ \ge 1-\pi_x-t\sum_{z\ne x}\pi_z Q_{zx}/\pi_x .
+\]
+With \(N\) states put unnormalized weight one at \(x,y\), and \(1/(8(N+1)(T+1))\) elsewhere. Then \(\pi_x\le1/2\) and the exit contribution is at most \(1/8\).
+\end{proof}
+
+\begin{theorem}[Dependence on the mass ratio]\label{thm:ratio}
+On a nonempty space suppose every state $x$ has some $y\ne x$
+with $Q_{yx}=0$. For every $G\ge1$ there is a full-support
+target of mass ratio at most $G$ and a start from which the
+distance is at least $3/8$ for every $8t\le G$.
+\end{theorem}
+\begin{proof}
+Averaging the column sums yields an $x$ with
+$\sum_z Q_{zx}\le1$. Choose the corresponding $y$. Give $x,y$
+unnormalized weight $G$ and all other states weight one. Then
+$\pi_x\le1/2$ and
+\[
+ \sum_{z\ne x}\pi_z Q_{zx}/\pi_x
+    =G^{-1}\sum_{z\ne x,y}Q_{zx}\le G^{-1}.
+\]
+The pointwise estimate in Theorem~\ref{thm:slow} gives the result.
+\end{proof}
+
+For each fixed rank and all sufficiently large \(n\), the ladder injects \(\Tree_{n-1}\) into the simple tier. By Lemma~\ref{lem:word} its size is a product of consecutive odd integers and eventually exceeds the polynomial degree bound plus one. By symmetry of support every state then has a missing incoming neighbor. The same holds on the bounded union, which contains the tree tier. The obstruction concerns arbitrary positive topology weights. A specific posterior family may have more structure.
+
+\section{Tree comparison and an auxiliary trace}\label{sec:aux}
+A separate construction at fixed \(n,r\) permits parallel arcs. Its simple trace gives a sampler on the same target space with a different transition rule. The following comparison also applies when a reference tree chain is preferred to product coordinates.
+
+\begin{lemma}[Routes to a reference space]\label{lem:comparison}
+Let \(J\) embed a finite set \(F\) in the comparison graph, with every state within \(L\) moves of its image. Then \(|\Om|\le D_L |F|\). Suppose \(K\) on \(F\) satisfies \(\comp(K,1,A)\) for counting mass with \(A\ge0\), and
+\[
+ b E_K(f\circ J)\le C E_P(f).
+\]
+If \(\mu_x\le H\), then \(\comp(P,\mu,2H D_L (L+AC)/b)\).
+\end{lemma}
+\begin{proof}
+Choose a route to \(J(u_x)\) for each state. A fiber lies in a ball of radius \(L\), so Lemma~\ref{lem:baseline} gives the cardinality assertion. By Lemma~\ref{lem:path} each squared route difference times \(b\) costs at most \(L\) times the local energy in the ball about its start. Summation charges a vertex at most \(D_L\) times by symmetry. Split \(f_x-c\) at \(J(u_x)\) and use \((a+b')^2\le2a^2+2(b')^2\). Choose the center furnished by the comparison for \(K\). The endpoint sum is bounded by \(D_L A E_K(f\circ J)\), giving the result.
+
+For example, in normalized notation let \(N,T\) be the respective state counts, \(D=D_L\), \(v\) the master variance and \(u\) its route term. If
+\[
+ v\le2u+2(DT/N)v_K,\quad
+ u\le4LD\Delta\E_P,\quad
+ v_K\le G\E_K,\quad
+ \E_K\le c_0(N/T)\Delta(n+1)\E_P ,
+\]
+with \(G,D\ge0\), substitution gives \(v\le(8L+2c_0(n+1)G)D\Delta\E_P\). Here \(\E\) uses the conventional half-energy normalization.
+\end{proof}
+
+\begin{lemma}[Reference updates within a shape]\label{lem:tree}
+Suppose \(J\) is injective and a stochastic reference kernel \(K\) splits into a nonnegative direct part and a nonnegative part \(U\) of row mass at most \(\alpha\). Each distinct direct pair lifts to a comparison edge. For each start \(u\), assume a set \(S_u\) of at most \(B\) indices with symmetric membership, and paths of length at most \(B\) for positive \(U_{uv}\), departing inside \(J(S_u)\). Then, using counting mass on the reference space,
+\[
+ b E_K(f\circ J)\le (1+\alpha B^2)E_P(f).
+\]
+\end{lemma}
+\begin{proof}
+For a direct step, \(b\) times its squared increment is bounded by the local energy at \(J(u)\). For an update from \(U\), Lemma~\ref{lem:path} bounds this quantity by \(B\) times the energy in \(J(S_u)\). Average each part, using row masses at most one and \(\alpha\), respectively. Symmetric membership charges any reference index in at most \(B\) of the latter sums. Injectivity bounds the resulting sum of local energies by \(E_P(f)\).
+\end{proof}
+
+\begin{theorem}[Master comparison]\label{thm:mixing}
+Under the route, reference and update hypotheses of Lemmas~\ref{lem:comparison} and \ref{lem:tree}, the master chain satisfies
+\[
+ \comp\bigl(P,\mu,2H D_L (L+A(1+\alpha B^2))/b\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:tree} with \(C=1+\alpha B^2\) in Lemma~\ref{lem:comparison}.
+\end{proof}
+
+\begin{theorem}[Reference bound for proposals]\label{thm:source}
+For normalized masses in \([\ell,H]\), \(0<\ell\le H\), proposal mass at least \(\delta>0\) on each comparison edge in both directions, and holding at least \(h>0\), assume the same geometric conditions with \(A>0\). The Metropolis chain is reversible. Its comparison constant and sufficient time at error \(\epsilon>0\) are
+\[
+ R=\frac{2H D_L(L+A(1+\alpha B^2))}{\ell\delta},
+ \qquad
+ t\ge (R/h)\log(1/(4\ell\epsilon^2)).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:mh} supplies the required edge floor and holding bound. Use Theorem~\ref{thm:mixing} and then Theorem~\ref{thm:decay}.
+\end{proof}
+
+\subsection{The multigraph chain and its routes}\label{sec:routes}
+Take \(\Om\) here to consist of the leaf-labelled rooted binary \emph{multigraphs} of tier \(r\). Retain the stem, acyclicity and all degrees, counting multiplicity. Use distinct adjacent topologies from the following reversible edits.
+\begin{itemize}
+\item A tail prune suppresses its tree vertex and reattaches on an arc of the remaining graph. Parallel arcs are permitted.
+\item For an arc \(t\to h\) from a tree vertex to a reticulation, remove one copy and suppress both endpoints. In the smaller graph let the restored arcs be the hosts of the endpoints, distinguishing occurrences. If the remaining path went through both endpoints consecutively, use a single shared host. To attach at distinct hosts, subdivide them by \(t,h\) respectively and add \(t\to h\). On a shared host \(p\to c\), use \(p\to t\), two copies of \(t\to h\) and \(h\to c\). Change one host at a time.
+\end{itemize}
+Check acyclicity after each edit. Suppressing the same endpoint or pair supplies the inverse, even if distinct hosts had the same endpoints. There are at most \(\Delta=3M^2\) distinct neighbors, by choices of the moved arc, operation and destination. Hold with probability one half and otherwise propose a uniform distinct neighbor. Accept with probability \(\min(1,d_x/d_y)\) for degrees \(d_x,d_y\). At degree zero hold surely. The off-diagonal weights of Lemma~\ref{lem:baseline} give uniform stationarity and a positive-entry lower bound of \(1/(2\Delta)\).
+
+\paragraph{Routes to the tree copy.}
+Insert \(r\) shared-host parallel pairs in series on the stem of a tree \(T\) to define \(J(T)\). At any stage the remaining body has an incoming stem, from the root or the lowest completed reticulation. Choose a first body reticulation \(h\) in topological order. It has a tree parent \(t\) since no earlier body reticulation exists and the single stem cannot enter a two-parent vertex of the body. Detach the pair on \(t\to h\). In the smaller body change its tail host to the stem, keeping its head host. This places a cross arc from the stem subdivision to a descendant, or a parallel pair on the stem. Change its head host to that stem as needed. Both graphs are acyclic. Each repetition costs at most two moves, so \(L=2r\) suffices. Tail edits act freely in the final tree body.
+
+Theorem~\ref{thm:product} therefore gives a direct mixing bound with \(\delta=1/(2\Delta)\), \(h=1/2\) and \(m=n-1\). There is a useful alternative estimate uniform in the relative sizes of \(n,r\).
+
+\paragraph{Aldous comparison.}
+Mark the stem tip with \(*\), forget orientations and obtain an unrooted cladogram on \(n+1\) labels. The Aldous chain \(K\) removes a uniform leaf, suppresses its adjacent vertex and grafts the leaf onto a uniform remaining edge \cite{aldous}. It is reversible for the uniform law and has inverse gap \(O((n+1)^2)\) by Schweinsberg~\cite{schweinsberg}, Theorem~1. Hence \(\comp(K,1,A)\) holds with \(A=O((n+1)^2)\). Féray and Teyssier~\cite{feray} give a quadratic total variation bound for that unrooted chain.
+
+Updates away from \(*\) are direct rooted tail edits or identities. Updating \(*\) preserves the underlying unrooted tree obtained by deleting that leaf and suppressing its neighbor. For a fixed underlying tree the \(B=2n-3\) possible root edges form a shape class. Move the root along the path of incident edges between its positions. One step rotates \(((A',B'),C')\) to \((A',(B',C'))\) by pruning \(C'\) at the root split and grafting it above \(B'\). Each path has length at most \(B\). The total update mass is \(\alpha=1/(n+1)\), so \(\alpha B^2\le4(n+1)\). The one-state case needs no root transport.
+
+With \(D_L\) calculated using \(\Delta\), Theorems~\ref{thm:mixing} and \ref{thm:source} give
+\begin{align*}
+ \gamma_P^{-1}&=O\bigl(D_L\Delta(r+(n+1)^3)\bigr),\\
+ \Mix(\epsilon)&=O\bigl(D_L\Delta(r+(n+1)^3)(M\log(M+1)+\log(1/\epsilon))\bigr).
+\end{align*}
+An arc list with repeated entries gives the same logarithmic counting bound. The display is connected by the tree coordinates, and the routes connect every state to it. For uniform stationary laws these estimates also apply to the trace below, using the corresponding lower bound on the conditioned mass.
+
+\subsection{Hitting and return costs}
+\begin{lemma}[Harmonic equations]\label{lem:hitting}
+Let \(P\) be reversible with positive masses \(\mu\) and satisfy a finite comparison. For a nonempty subset \(S\), the equations
+\[
+ A(x,s)=\ind_{\{x=s\}}\ \ (x\in S),\qquad
+ A(x,s)=\sum_y P_{xy} A(y,s)\ \ (x\notin S)
+\]
+have a unique solution with nonnegative entries and unit row sums.
+\end{lemma}
+\begin{proof}
+For \(G(f,g)=\sum_x\mu_x g_x(f_x-(Pf)_x)\), detailed balance yields
+\[
+ 2G(f,g)=\sum_{x,y}\mu_x P_{xy}(f_x-f_y)(g_x-g_y).
+\]
+A homogeneous solution vanishes on \(S\) and is harmonic elsewhere. Its energy \(2G(f,f)\) is zero, so comparison makes it constant and the boundary forces zero. The square linear system is injective and hence invertible. For a column \(f\) of the solution let \(g=\min(f,0)\). Then \(E_P(g)\le2G(f,g)=0\) by the pointwise truncation inequality and the equations. Again \(g\) is constant and zero at the boundary. The sum of columns equals one by uniqueness.
+\end{proof}
+
+\begin{theorem}[Simple trace]\label{thm:trace}
+For the induced kernel \(K(x,s)=\sum_yP_{xy}A(y,s)\), \(x,s\in S\), the restricted masses are reversible, \(K(x,x)\ge P(x,x)\), and the comparison constant of the original chain is valid on the trace. Thus for a finite irreducible reversible chain the trace gap is at least its gap. For the multigraph chain with \(S\) the simple tier, the trace is lazy and uniform on simple topologies, and \(p_S=|S|/|\Om|\ge1/D_L\).
+\end{theorem}
+\begin{proof}
+For a function \(f\) on \(S\), write \(\widehat f=Af\). Lemma~\ref{lem:hitting} gives a stochastic hitting matrix, the induced row sums and the diagonal inequality. Its columns are the first-hit probabilities by first-step conditioning. Finite irreducibility ensures a hit almost surely, since from each state some bounded path has positive probability of hitting the set. The induced chain takes a step before testing the boundary, so consecutive visits both count.
+
+In the bilinear identity of Lemma~\ref{lem:hitting}, harmonicity cancels all terms outside \(S\). Hence
+\[
+ G_P(\widehat f,\widehat g)=G_K(f,g)
+\]
+with restricted, unnormalized masses on the right. Symmetry applied to point indicators gives detailed balance for \(K\), and taking \(g=f\) gives energy equality. The restricted second moment around any center is bounded by that of the extension. This transfers the comparison, in agreement with Levin and Peres~\cite{lpw}, Theorem~13.16. In normalized notation, if \(p_S V_K\le V_P\), \(\gamma V_P\le \E_P\) and \(\E_P=p_S\E_K\), division by \(p_S>0\) yields \(\gamma V_K\le\E_K\).
+
+For the density, inject every rooted tree into the simple tier. Repeatedly add a cross arc from the subdivision of a fixed leaf's pendant edge to the subdivision of a different fixed leaf's pendant edge. Read the inserted chains upward from the two leaves and undo them in reverse order. Thus \(|S|\ge|\Tree_n|\). The multigraph routes give \(|\Om|\le D_L|\Tree_n|\) by the ball count. Dividing gives the claimed density.
+\end{proof}
+
+\begin{lemma}[Cost per return]\label{lem:cost}
+For any finite Markov chain within total variation distance \(p_S/2\) of a probability giving \(S\) mass \(p_S>0\) from every start after \(s\ge1\) steps, the expected time of a positive-time visit to \(S\) is at most \(1+2s/p_S\).
+\end{lemma}
+\begin{proof}
+Let \(W_t\) be expected time to hit \(S\) truncated at \(t\), allowing time zero. Then \(W_0=0\) and \(W_{t+1}=\ind_{S^c}(1+PW_t)\). Ignoring early visits gives \(W_{t+s}\le s+P^s W_t\) by iteration. The outside mass after \(s\) steps is at most \(1-p_S/2\) by the event bound for total variation. Induction on the horizon gives \(W_t\le 2s/p_S\), starting with \(W_t\le t\) for \(t<s\). Take the supremum of \(1+PW_t\) over \(t\). This is the expected positive-time wait by monotone convergence.
+\end{proof}
+
+Start with a caterpillar and add the simple pairs at two labelled leaves. Choose \(s\) to be the first positive time at which the master chain has mixed to error \(p_S/2\). The preceding bounds give polynomial expected cost per trace transition at every fixed rank.
+
+\section{Implementation and scope}
+For exact equality testing, enumerate the \(2^r r!\) choices of cut occurrences and marker numberings. Encode the resulting unordered rooted trees by sorting the codes of the child branches recursively. Minimizing the code identifies precisely the topology because matching markers can be joined back uniquely. This also works with parallel edges, where the cut specifies an occurrence. For a simple network the automorphism group acts freely on numbered cuts yielding a given code. An automorphism fixing such a cut would fix every leaf of the corresponding binary tree and hence every vertex. Any two cuts with the same code are related by the isomorphism obtained by rejoining equal marker labels. The multiplicity of the minimum code is therefore the group order. One source proposal, or enumeration of the \(O(M^2)\) raw multigraph neighbors, costs \(2^r r!\operatorname{poly}(M)\) operations, apart from evaluating target weights. The time in \eqref{eq:headline} counts all proposals, including rejected ones.
+
+The accompanying programs enumerate small tiers independently by adding vertices in order of height above the root and enforcing all degree constraints. They check topology counts against Yu and Zhang~\cite{yu}, Table~1, proposal multiplicities against internal permutations, exact rational accepted flows, distances for pure move simulations and the short routes. Additional checks test insertion words, decoding of marked rotations, pendant placements on expanded networks, their exact inverse edits, stem rotations and rational first-return kernels obtained by eliminating outside states. The recorded cases and outcomes are in the accompanying results file.
+
+The bounds concern finite topology sampling. They do not assert fast mixing for chains with branch lengths, restricted subclasses of networks, or arbitrary posterior distributions. The estimates are worst-case sufficient times. An interesting next question is the sharp growth rate for the uniform simple tier of rank one.
 
 \begin{thebibliography}{9}
-\bibitem{source} L. van Iersel, R. Janssen, M. Jones, Y. Murakami, and C. Reichling, Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for Symmetries, \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}, 2026, Definitions~7 and 10--13 and Section~4.2 (p.~23).
-\bibitem{aldous} D. Aldous, Mixing time for a Markov chain on cladograms, \emph{Combinatorics, Probability and Computing} 9, 191--204 (2000).
-\bibitem{schweinsberg} J. Schweinsberg, An \(O(n^2)\) bound for the relaxation time of a Markov chain on cladograms, \emph{Random Structures \& Algorithms} 20, 59--70 (2002), Theorem~1. \href{https://doi.org/10.1002/rsa.1029}{doi:10.1002/rsa.1029}.
-\bibitem{feray} V. Féray and L. Teyssier, The Aldous chain on cladograms mixes in order \(n^2\) steps, \href{https://arxiv.org/abs/2609.16955v2}{arXiv:2609.16955v2}, 2026, Theorem~1.1.
-\bibitem{lpw} D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, \emph{Markov Chains and Mixing Times}, second edition, AMS (2017), Chapters~12--13. \href{https://doi.org/10.1090/mbk/107}{doi:10.1090/mbk/107}.
-\bibitem{yu} H. Yu and L. Zhang, Exact Counts of Binary Phylogenetic Networks with Four Reticulations, \href{https://arxiv.org/abs/2609.21772}{arXiv:2609.21772}, 2026, Table~1.
+\bibitem{source} L. van Iersel, R. Janssen, M. Jones, Y. Murakami and C. Reichling,
+Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for Symmetries,
+\href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430} (2026).
+\bibitem{janssen} R. Janssen, Heading in the right direction? Using head moves to traverse phylogenetic network space,
+\emph{Journal of Graph Algorithms and Applications} 25 (2021), 263--310.
+\href{https://doi.org/10.7155/jgaa.00559}{doi:10.7155/jgaa.00559}.
+\bibitem{aldous} D. Aldous, Mixing time for a Markov chain on cladograms,
+\emph{Combinatorics, Probability and Computing} 9 (2000), 191--204.
+\bibitem{schweinsberg} J. Schweinsberg, An \(O(n^2)\) bound for the relaxation time of a Markov chain on cladograms,
+\emph{Random Structures \& Algorithms} 20 (2002), 59--70.
+\href{https://doi.org/10.1002/rsa.1029}{doi:10.1002/rsa.1029}.
+\bibitem{feray} V. Féray and L. Teyssier, The Aldous chain on cladograms mixes in order \(n^2\) steps,
+\href{https://arxiv.org/abs/2609.16955v2}{arXiv:2609.16955v2} (2026).
+\bibitem{lpw} D. A. Levin and Y. Peres, with contributions by E. L. Wilmer,
+\emph{Markov Chains and Mixing Times}, second edition, AMS (2017).
+\href{https://doi.org/10.1090/mbk/107}{doi:10.1090/mbk/107}.
+\bibitem{yu} H. Yu and L. Zhang, Exact Counts of Binary Phylogenetic Networks with Four Reticulations,
+\href{https://arxiv.org/abs/2609.21772}{arXiv:2609.21772} (2026).
 \end{thebibliography}
 \end{document}

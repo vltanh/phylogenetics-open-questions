@@ -9,6 +9,9 @@ import sys
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
+from hubs import check_slots
+from growth import check_rotations
+from source_check import check_growth, check_tiers, random_routes
 from local_walk import (ROOT, TREE, RETIC, canonical, is_acyclic, neighborhoods,
                         neighbors, staged_path)
 
@@ -172,14 +175,23 @@ def root_groups(n):
 
 if __name__ == "__main__":
     reports = []
-    published = {(2, 0): 1, (3, 0): 3, (2, 1): 2, (2, 2): 18, (2, 3): 225, (3, 1): 21}
+    tiers = defaultdict(list)
+    published = {(2, 0): 1, (2, 1): 2, (2, 2): 18, (2, 3): 225,
+                 (3, 0): 3, (3, 1): 21, (3, 2): 279, (4, 0): 15, (4, 1): 228}
     for (n, r), total in published.items():
         states, kernel, checked = master_kernels(n, r)
         simple = {k for k, (_, arcs) in states.items() if len(arcs) == len(set(arcs))}
         assert len(simple) == total
+        assert len(tiers[n]) == r
+        tiers[n].append({k: states[k] for k in sorted(simple)})
         if len(states) <= 60:
             exact_trace(kernel, simple)
         reports.append({"leaves": n, "rank": r, "states": len(states), "simple": len(simple),
                         "staging_edges_checked": checked, "rational_trace_checked": len(states) <= 60})
     print(json.dumps({"network_tiers": reports,
+                      "simple_proposals": {n: check_tiers(t) for n, t in tiers.items()},
+                      "tree_edits": {n: check_growth(n) for n in range(1, 7)},
+                      "rotation_capacity": {n: check_rotations(n) for n in range(1, 8)},
+                      "random_routes": random_routes(),
+                      "slot_routes": check_slots(tiers),
                       "root_rotations_checked": sum(root_groups(n) for n in (3, 4, 5))}, indent=2))

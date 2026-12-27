@@ -1,6 +1,10 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace FixedTierMixing
 
