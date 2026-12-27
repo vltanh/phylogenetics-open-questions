@@ -1,0 +1,21 @@
+import TriangleCoordinates.Main
+import TriangleCoordinates.Solution
+
+#print axioms TriangleCoordinates.noninterval_example
+
+#print axioms TriangleCoordinates.stochastic_image
+#print axioms TriangleCoordinatesChallenge.stochastic_image
+#print axioms TriangleCoordinates.recover_stochastic
+#print axioms TriangleCoordinatesChallenge.recover_stochastic
+#print axioms TriangleCoordinates.observe_recover
+#print axioms TriangleCoordinatesChallenge.observe_recover
+#print axioms TriangleCoordinates.recover_observe
+#print axioms TriangleCoordinatesChallenge.recover_observe
+#print axioms TriangleCoordinates.fibre_characterization
+#print axioms TriangleCoordinatesChallenge.fibre_characterization
+#print axioms TriangleCoordinates.recover_injective
+#print axioms TriangleCoordinatesChallenge.recover_injective
+#print axioms TriangleCoordinates.feasible_signs
+#print axioms TriangleCoordinatesChallenge.feasible_signs
+#print axioms TriangleCoordinates.objective_values
+#print axioms TriangleCoordinatesChallenge.objective_values

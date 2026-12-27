@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Local alignment with the long-indel chop-zone likelihood}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the global long-indel alignment model of Mikl\'os, Lunter
+and Holmes to an unknown homologous interval pair surrounded by
+independent sequence. One forward and reverse calculation sums all
+interval placements and all hidden matchings, giving posterior
+probabilities for homology and both interval boundaries. The recurrence
+retains the source's distinct initial, interior, terminal, and no-match
+chop-zone weights. With arbitrary supplied tables, divide-and-conquer
+polynomial multiplication speeds up forward and backward inference.
+With finite support, a sparse recurrence also gives an exact local
+maximum and traceback. Bounds on the tables transfer to a certified
+error in the local posterior.
+\end{abstract}
+
+\section{A window inside each observed word}
+Mikl\'os, Lunter and Holmes \cite[Discussion, p.~537]{mlh}
+ask for a local version of their global long-indel algorithm.
+A global calculation aligns two supplied windows. In our local model
+the windows must be inferred, and residues outside them are drawn from
+an independent background. Lunter et al.\ \cite[Fig.~5]{lunter}
+use such padding around a local pair HMM, including mixtures
+of geometric lengths for emitted alignment gaps. Eddy
+\cite[Models of Local Sequence Alignment]{eddy} gives a related
+probabilistic definition of a local window. Our construction applies
+local placement to the actual four long-indel tables, keeping their
+potentially unbounded block emissions and distinct terminal conventions.
+SimBa-SAl \cite{simbal} estimates the table entries by simulation and
+uses a supplied pair of global windows. Table construction is
+separate from local inference.
+
+Write \(x_1,\ldots,x_M\) and \(y_1,\ldots,y_N\) for the observations.
+Generate prefix and suffix lengths independently, from specified
+proper laws for both rows. Within the core, draw the ancestral length
+\(h\) with probability \((1-\gamma)\gamma^h\) for \(0<\gamma<1\).
+Its residues have stationary law \(q\). The core evolves on one edge
+with substitution transition \(P_t\), stationary law \(q>0\), and
+the original long-indel chop-zone weights.
+The flanks and newly inserted core residues also have law \(q\).
+The resulting model has a single pair of core intervals, each of
+which may be empty. The model can require a surviving match by
+conditioning on that event. Its probability is assumed positive
+when conditioning. It is also possible to assign a separate mixture
+component in which all residues are independent background.
+
+The source \cite[Table~1 and Eq.~(13)]{mlh} writes \(L_{ab}\) and
+\(N_{ab}\) for a leading and internal region with \(a,b\) unmatched
+ancestral and descendant residues, ending at a match. It writes
+\(R_{ab}\) for the region after the last match and \(B_{ab}\) for
+a core with no match. Ezawa \cite[Result R8-1 and Supplement SA-3]{ezawa}
+derives factorization for the space-homogeneous long-indel law with
+terminal rate adjustments. The chop-zone recipe agrees for each local
+history class and requires complete enumeration for exact table entries.
+The inference below computes the alignment weights induced by the
+supplied entries. The certificate uses entry bounds that also cover
+histories omitted by finite-trajectory or simulation approximations.
+
+Let \(S_{ij}\) and \(T_{ij}\) be the products of the prefix and suffix
+length probabilities, indexed by their lengths. Define the raw
+likelihood divided by \(\prod_i q(x_i)\prod_j q(y_j)\).
+At a matched coordinate \((i,j)\), this division leaves the factor
+\(D_{ij}=P_t(x_i,y_j)/q(y_j)\). Assign \(D=0\) on the two coordinate
+axes, where matches are impossible. For all coordinates \(a,b\ge0\)
+put
+\[
+ A_{a+1,b+1}=\gamma^{a+1}L_{ab},\quad
+ K_{a+1,b+1}=\gamma^{a+1}N_{ab},\quad
+ E_{ab}=\gamma^a R_{ab},\quad
+ U_{ab}=\gamma^a B_{ab}.
+\]
+All other entries of \(A\) and \(K\) are zero.
+These powers account for the ancestral positions consumed by each
+chunk, including the right-hand match in \(A\) and \(K\).
+The factor \(1-\gamma\) is applied once. Empty flanks and any
+unmatched terminal residues are handled by the same formula.
+
+\section{Forward, reverse, and maximum likelihood computations}
+For arrays on indices \(0,\ldots,M\) and \(0,\ldots,N\), use causal
+convolution and reversal, respectively.
+\[
+ (H*J)_{ij}=\sum_{u=0}^i\sum_{v=0}^j H_{uv}J_{i-u,j-v},
+ \qquad \overline H_{ij}=H_{M-i,N-j}.
+\]
+We use the array inner product
+\[
+ \langle H,J\rangle=\sum_{i,j}H_{ij}J_{ij}.
+\]
+All computations below use this rectangle, because nonnegative
+emission lengths prevent any contribution from outside.
+
+\begin{theorem}[Local likelihood and marginals]\label{thm:local}
+The linear-order recurrences are
+\[
+ F=D\odot(S*A+F*K),\qquad G=\overline D\odot(T*E+G*K).
+\]
+The homology-containing and no-match components, before multiplication
+by \(1-\gamma\), are
+\[
+ H=\langle F,\overline{T*E}\rangle,\qquad
+ J=\langle S*U,\overline T\rangle.
+\]
+Write \(Z=H+J>0\). For the whole local model, the posterior probability
+that \((i,j)\) is a match is
+\[
+ \frac{F_{ij}\,\overline{(T*E+G*K)}_{ij}}{Z}.
+\]
+The posterior probabilities for the prefix cut and the core end,
+indexed by nonnegative cumulative lengths, are respectively
+\[
+ \frac{S\odot\overline{(G*A+T*U)}}{Z},\qquad
+ \frac{\overline T\odot(F*E+S*U)}{Z}.
+\]
+To condition on a match, use \(H>0\) as denominator and drop all
+terms containing \(U\).
+\end{theorem}
+\begin{proof}
+A partial path that ends in a match begins either at its prefix cut,
+taking an \(A\) step, or at an earlier match, taking a \(K\) step.
+Its last match gives the factor \(D\). The displacement in both
+coordinates is positive, so this decomposition determines \(F\)
+uniquely. In reverse, the first step can be from the right cut by
+an \(E\) block, or from a later match by a \(K\) block.
+This gives \(G\), with the reverse match factor at each match.
+Finishing a forward path at the last match by \(E\) and the suffix
+law gives \(H\); beginning and ending a match-free path by \(U\)
+gives \(J\). At a specified match, multiply its forward weight by
+the reverse continuation before application of its own match factor.
+One does not divide by \(D\), so zero emission probabilities cause
+no undefined computation. At a given cut, sum paths leaving the cut
+by the first-match block \(A\) or directly by \(U\) for the prefix.
+For the end, sum the incoming paths via \(E\) or \(U\). Dividing by
+the stated normalizer yields each posterior.
+\end{proof}
+
+\begin{proposition}[Conditional score and local maximum]\label{prop:score}
+The likelihood ratio for the local homologous-core alternative
+against independent background, conditional on the two observed
+lengths, is obtained by computing \(H/Z_{\rm length}\), where
+\(Z_{\rm length}\) is the same match-containing expression \(H\)
+with \(D=1\) at every positive coordinate. The unconditional-core
+alternative uses \(H+J\) in numerator and denominator.
+An exact maximum over latent cuts and matchings is obtained by
+replacing the sums over those choices in the forward likelihood
+by maxima, retaining a predecessor at each positive match and
+comparing the no-match alternatives separately.
+\end{proposition}
+\begin{proof}
+For likelihood, the raw probability factors into
+the background product and the divided likelihood.
+Summing over letters at fixed lengths reduces each match factor to
+one, because different matches use disjoint residues, and each match has
+unit expected divided weight.
+\[
+ \sum_a q(a)\sum_b q(b)\frac{P_t(a,b)}{q(b)}=1.
+\]
+The same calculation applies after
+restricting to histories with a match. Conditioning the null on the
+same lengths gives just the background product, which cancels.
+For the maximum, concatenate an optimal prefix ending in a match
+with a fixed continuation. The continuation weight depends only on
+the last match coordinates. Thus the maximum has the same recursion
+over individual predecessor choices and terminal cuts. The
+resulting traceback preserves both cuts and all retained matches.
+Each chop-zone entry already sums over histories inside that zone.
+\end{proof}
+
+\section{Convolution acceleration and error certificates}
+Let \(P(s)\) bound the arithmetic cost of multiplying polynomials
+of length at most \(s\) over the coefficient field.
+The forward or reverse recurrence for a rectangle with \(m=M+1\)
+rows and \(n=N+1\) columns can be solved by splitting its rows in half.
+First solve the lower-indexed half. This half's completed match
+weights contribute to the upper-indexed half by one polynomial
+convolution, cropped to the row interval and the whole column
+range. Then solve the upper half with these new contributions.
+At any split, only row displacements smaller than its height can
+occur between these halves.
+
+\begin{proposition}[Cost of local inference]\label{prop:cost}
+Computing all the likelihoods and marginals in Theorem~\ref{thm:local}
+uses \(O(P(Cmn)\log(2m)+mn\log(2m))\) arithmetic operations, provided
+\(P(s)/s\) is nondecreasing, for an absolute constant \(C\).
+The working storage is \(O(mn)\) besides the polynomial
+multiplication workspace. With \(c\) nonzero entries in the four
+kernels together, direct sparse forward, reverse and maximum
+calculations each take \(O(mn(1+c))\) arithmetic operations.
+\end{proposition}
+\begin{proof}
+The kernel has positive first displacement, so there is no dependency
+inside a single row. Every contribution between two different rows
+is added at the unique split separating them into opposite halves.
+For a height-\(h\) row interval, pack a two-variable polynomial into one
+variable with column stride \(2n-1\). All product column degrees fit
+strictly inside this stride. Multiplication represents the cropped
+convolution at cost \(P(C hn)\), plus \(O(hn)\) operations for array
+preparation and extraction. At a recursion depth the interval heights
+sum to at most \(m\). The cost bound follows from the monotonicity of
+\(P(s)/s\) and the logarithmic depth. The two work arrays have size
+\(mn\); each cross convolution can be discarded before the next
+recursive call. Boundary convolutions are a constant number of
+whole-rectangle polynomial products. Direct sparse computation
+instead tries each nonzero kernel offset at each grid coordinate.
+For traceback one records only the incoming step, followed by the
+chosen terminal cut.
+\end{proof}
+The supplied Python code uses nonnegative rational arithmetic and
+packs integer coefficients after clearing denominators. Digits use
+enough bits to hold the largest possible product coefficient, so
+each multiplication is exact. Bit size can depend on the denominator
+growth. The arithmetic complexity counts coefficient operations.
+The sparse computation avoids packing and common denominator
+construction.
+
+\begin{proposition}[Certificate from local table brackets]\label{prop:tv}
+Suppose nonnegative lower and upper tables bracket the true table
+entries, and the other input factors agree. Let \(W_-\) and \(W_+\)
+be the resulting divided likelihoods, using any common choice about
+conditioning on at least one match at the path level. The true
+unnormalized likelihood is bracketed by these weights.
+When \(0<W_-\le W_+\), the total variation distance between the
+normalized lower-table posterior and the true posterior is at most
+\(1-W_-/W_+\), also after projecting to cuts or matchings.
+\end{proposition}
+\begin{proof}
+Each state here is a choice of cuts and a homologous matching.
+Its path weight is a product of common nonnegative factors and table
+entries. Bounds transfer term by term and then by summation.
+The true weight of each state is the lower weight plus a
+nonnegative residual. After normalization the true law is a mixture
+of the lower-table law and the residual law, with residual mass
+\(1-W_-/W_{\rm true}\le 1-W_-/W_+\). Projecting cannot increase
+total variation. The bracket refers to the unnormalized match-containing
+contribution when a match is required. To bound the corresponding
+conditional score of Proposition~\ref{prop:score}, use separate
+bounds for its numerator and its length normalizer.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{mlh} I. Mikl\'os, G. A. Lunter and I. Holmes.
+A Long Indel model for evolutionary sequence alignment.
+\emph{Mol. Biol. Evol.} 21 (2004), 529--540.
+\href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{lunter} G. Lunter, A. Rocco, N. Mimouni, A. Heger, A. Caldeira and
+J. Hein. Uncertainty in homology inferences: assessing and improving genomic
+sequence alignment. \emph{Genome Res.} 18 (2008), 298--309.
+\href{https://doi.org/10.1101/gr.6725608}{doi:10.1101/gr.6725608}.
+\bibitem{eddy} S. R. Eddy. A probabilistic model of local sequence alignment
+that simplifies statistical significance estimation.
+\emph{PLoS Comput. Biol.} 4 (2008), e1000069.
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{doi:10.1371/journal.pcbi.1000069}.
+\bibitem{simbal} E. Levy Karin, H. Ashkenazy, J. Hein and T. Pupko.
+A simulation-based approach to statistical alignment.
+\emph{Syst. Biol.} 68 (2019), 252--266.
+\href{https://doi.org/10.1093/sysbio/syy059}{doi:10.1093/sysbio/syy059}.
+\bibitem{ezawa} K. Ezawa. General continuous-time Markov model of sequence
+evolution via insertions/deletions: are alignment probabilities factorable?
+\emph{BMC Bioinformatics} 17 (2016), 304.
+\href{https://doi.org/10.1186/s12859-016-1105-7}{doi:10.1186/s12859-016-1105-7}.
+\end{thebibliography}
+\end{document}

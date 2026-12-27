@@ -1,0 +1,31 @@
+import GeneralCycle.Main
+
+#print axioms GeneralCycle.middle_pair_inverse
+#print axioms GeneralCycle.middle_pair_unique
+#print axioms GeneralCycle.seven_scalar_positive
+#print axioms GeneralCycle.seven_scalar_quadratic
+#print axioms GeneralCycle.seven_scalar_unique
+#print axioms GeneralCycle.mixture_contrast
+#print axioms GeneralCycle.one_gap_nonnegative
+#print axioms GeneralCycle.one_gap_positive
+#print axioms GeneralCycle.coefficient_sum_positive
+#print axioms GeneralCycle.inheritance_recovery
+#print axioms GeneralCycle.endpoint_recovery
+#print axioms GeneralCycle.endpoint_uniqueness
+#print axioms GeneralCycle.weighted_recurrence
+#print axioms GeneralCycle.linear_cf_identity
+#print axioms GeneralCycle.interior_one
+#print axioms GeneralCycle.interior_two
+#print axioms GeneralCycle.interior_sum
+#print axioms GeneralCycle.wrap_one
+#print axioms GeneralCycle.wrap_two
+#print axioms GeneralCycle.wrap_lower
+#print axioms GeneralCycle.rectangle
+#print axioms GeneralCycle.rectangle_margin
+#print axioms GeneralCycle.crossing_bounds
+#print axioms GeneralCycle.chord_witness
+#print axioms GeneralCycle.noise_separation
+#print axioms GeneralCycle.parent_sum
+#print axioms GeneralCycle.middle_sum_seven
+#print axioms GeneralCycle.middle_sum_large
+#print axioms GeneralCycle.four_family

@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage{tikz}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{When integer grids miss optimal alignment regions}
+\author{}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+An integer parameter grid can miss nearly every optimality cell or visit
+them all, even at fixed input lengths and amino acid compositions.
+The examples use integer PAM250 plus eight in the square $[0,10]^2$
+and work with charged or free end gaps. Choosing between matched pairs
+of inputs, then choosing a cell uniformly, realizes every miss
+probability below one. Thus the scoring rule and compositions alone
+give no high-probability guarantee. For unit identity scores in a
+growing window we derive an exact generating function and exponential
+concentration under independent level selection. For general integer
+scores we give a grid scale sufficient to meet every cell.
+\end{abstract}
+
+\section{Which probability?}
+Gusfield and Stelling~\cite[pp.~487--489]{GS} report that the 121
+integer samples in a parameter square visited the interiors of only
+four of seventeen polygons. For a fixed input this is a deterministic
+count. The probability of a miss for a uniformly chosen polygon is
+$13/17$. A statement about new inputs requires a law on those inputs.
+The study supplies no such law. Theorem~\ref{th:pam} tests what the
+scoring scheme itself implies, including when length and composition
+are known. The examples are synthetic and give no estimate for a
+population of naturally occurring proteins.
+
+An alignment consists of columns consuming a letter from either
+or both input rows, in order. Each letter occurs in exactly one
+column. A pair of letters earns its substitution score, and a gap
+column earns zero. Subtract $\gamma$ per gap symbol and $\delta$ per
+maximal run of gaps in one row. Opposite gap types belong to different
+runs. With free ends, discard leading and trailing gap columns when
+charging penalties. The constructions have aligned ends in their
+attaining witnesses and the upper bounds allow free gaps at both
+ends of both rows. Hence they hold under the intermediate convention
+of freeing only terminal runs as well.
+
+A summary $(a,b,c)$ gives the affine value $a-b\gamma-c\delta$,
+where $a$ is total reward and $b,c$ are the charged counts. Work with
+the ordinary two-dimensional interiors of the maximal affine regions
+of the upper envelope clipped to the window. A point on the window
+border cannot count as a hit. Identical functions give one region
+even if several alignments realize them. A miss means that the entire
+integer grid misses the interior. This differs from drawing a grid
+point and asking whether it lies on a boundary.
+
+Parametric algorithms compute these decompositions~\cite{GNB}.
+Newton polytopes encode the summaries~\cite{PS}, and many regions
+can occur already for binary inputs with mismatch and space
+parameters~\cite{V}. Here the parameters count gap symbols and runs.
+
+\section{Separating the blocks}
+Use ordinary letters for the blocks and two other letters $C,Y$ for
+a common delimiter
+\[
+ D_U=(C^U Y)^{U+1}.
+\]
+Place it before, between and after the blocks in each row.
+Corresponding blocks have equal lengths. Denote the length of
+each input by $N$ and the number of equal-letter columns by $E$.
+
+\begin{lemma}\label{lem:sync}
+If $N-E\le U$, each delimiter contains a $Y$ paired to the $Y$ at
+the same position in the opposite input.
+\end{lemma}
+\begin{proof}
+The equal-letter columns form an increasing matching. The two
+positions of a matched pair exceed its matching rank by between
+zero and $N-E$, so they differ by at most $U$. At least one
+of the $U+1$ copies of $Y$ in each left delimiter must match.
+The closest $Y$ outside the corresponding right delimiter is at
+distance at least $U+1$ from any of its $Y$ positions, and different
+$Y$ positions inside have the same separation bound. This forces
+equality of the two indices.
+\end{proof}
+
+Cut at one such marker per delimiter. Between successive cuts the rows
+have identical delimiter padding and a single pair of ordinary blocks.
+The exposed gaps are internal since both cuts are aligned columns.
+A segment with $g$ gaps in one row has $g$ in the other.
+When $g>0$ it pays at least $2g\gamma+2\delta$ for
+$\gamma,\delta\ge0$. The cuts reset the gap type, so costs add.
+The segments at the ends contain only delimiter symbols.
+
+\section{PAM250 in the fixed square}
+Use the restriction of integer PAM250~\cite{PAM} plus eight to
+alanine, tryptophan, cysteine and tyrosine, in that order.
+The entries are
+\[
+\begin{array}{c|rrrr}
+ &A&W&C&Y\\\hline
+ A&10&2&6&5\\
+ W&2&25&0&8\\
+ C&6&0&20&8\\
+ Y&5&8&8&18
+\end{array}
+\]
+For a list $J$ of $m$ positive integers use the blocks
+$A^{5j}W^j$ and $W^jA^{5j}$, in list order. Set
+$U=62\sum_{j\in J}j$ and $G=(m+1)(U+1)(20U+18)$.
+Repeated levels contribute with multiplicity.
+
+\begin{theorem}\label{th:pam}
+For either end convention the optimum at nonnegative penalties is
+\[
+ G+\sum_{j\in J}\max\{44j,50j-2j\gamma-2\delta\}.
+\]
+If the distinct levels form a nonempty set $S$ with $\min S\ge10$,
+then $[0,10]^2$ contains $|S|+1$ cells, exactly two of which have
+interior integer points. For any $n\ge0$, inputs of identical letter
+multiplicities in all rows can give miss fractions $0$ and $n/(n+2)$.
+\end{theorem}
+\begin{proof}
+Align all delimiters identically. The direct block alignment pairs
+$4j$ alanines and earns $2$ at each of the $2j$ other positions.
+Shifting by $j$ pairs all $5j$ alanines and leaves opposite runs of
+$j$ gaps. These choices give the lower bound.
+
+Write $R$ for total reward before penalties and $s(a)$ for the
+diagonal score of $a$, with $s(\mathrm{gap})=0$. For each column
+the sum of its two diagonal scores covers twice its reward, with at
+least one unit to spare if the left position is a letter without
+an identical partner. Summation gives
+\[
+ 2R+N-E\le2\left(G+75\sum_{j\in J}j\right).
+\]
+Since the direct alignment earns $G+44\sum_j j$, any optimizer
+satisfies Lemma~\ref{lem:sync}.
+
+Charge half the diagonal score of each delimiter position to its
+column. This covers the full reward of every column touching a
+delimiter, even a delimiter paired with an ordinary letter, by
+inspection of the matrix. The total charge is $G$.
+Consider the ordinary pairs between consecutive cuts. Write
+$a,b,c,d$ for the counts of $AA,AW,WA,WW$. If $a=0$, the reward is
+at most $2(2j)+25j=29j$. If $a>0$, the reversed order of the runs
+forces $d=0$. Then $a+b,a+c\le5j$, so
+\[
+ 10a+2(b+c)\le20j+6a.
+\]
+Before the first $AA$ the right row has consumed the initial padding
+and all $j$ tryptophans. The left has consumed the same padding and
+at least $j-g$ alanines since the prefix displacement is at most $g$.
+Thus $a\le4j+\min(j,g)$. The reward is at most
+$44j+6\min(j,g)$. For $g=0$ this gives the direct bound.
+For $g>0$ subtract $2g\gamma+2\delta$. On $0<g\le j$ the result
+is affine in $g$, with limiting value at zero at most $44j$.
+On $g\ge j$ it is nonincreasing. The two displayed alternatives
+therefore suffice for every segment.
+
+A shift wins strictly when $\delta<j(3-\gamma)$. Away from ties the
+set of shifted levels is either empty or a suffix of $S$ in increasing
+order. Every suffix starting at $j$ occurs at
+$(3-2/(2j-1),1)$. The empty set occurs at $(3,1)$.
+Each strict pattern cuts out a convex open region. The coefficient
+of $\delta$ drops by twice the multiplicity of a level when it
+becomes active, so different suffixes give distinct affine pieces.
+Each dividing segment has $(3,0)$ in its closure. An interior
+integer point has $\gamma\le2$ or $\gamma\ge3$. In the former
+case every level shifts because $\delta\le9$, and in the latter
+case none shifts. The points $(2,1)$ and $(3,1)$ witness both cases.
+
+Finally compare $J=(10,12,\ldots,10+2n)$ with $n+1$ copies of
+$10+n$. Both lists have sum $(n+1)(n+10)$ and the same length.
+Hence all rows have the same numbers of each residue, including
+the delimiter residues. Their distinct level counts give the stated
+fractions.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.97cm,y=0.37cm, font=\small]
+  \begin{scope}
+    \clip (0.9,0) rectangle (3.65,10);
+    \fill[blue!10] (3,0) -- (2,10) -- (2.5,10) -- cycle;
+    \foreach \j in {10,12,14,16,18,20}{
+      \draw[blue!65!black,thick] (3,0) -- ({3-10/\j},10);
+    }
+    \foreach \i in {1,2,3}{
+      \foreach \j in {1,...,9}{\fill (\i,\j) circle (1.35pt);}
+    }
+  \end{scope}
+  \draw[->] (0.85,0) -- (3.75,0) node[right] {$\gamma$};
+  \draw[->] (0.85,0) -- (0.85,10.8) node[above] {$\delta$};
+  \draw[gray] (0.85,10) -- (3.65,10);
+  \foreach \i in {1,2,3}{\node[below] at (\i,0) {\i};}
+  \foreach \i in {5,10}{\node[left] at (0.85,\i) {\i};}
+  \fill[blue!65!black] (3,0) circle (2pt);
+  \node at (1.48,6) {all shift};
+  \node at (3.36,6) {none};
+  \begin{scope}[xshift=7.08cm]
+    \clip (0.9,0) rectangle (3.65,10);
+    \draw[blue!65!black,thick] (3,0) -- ({3-10/15},10);
+    \foreach \i in {1,2,3}{
+      \foreach \j in {1,...,9}{\fill (\i,\j) circle (1.35pt);}
+    }
+  \end{scope}
+  \begin{scope}[xshift=7.08cm]
+    \draw[->] (0.85,0) -- (3.75,0) node[right] {$\gamma$};
+    \draw[->] (0.85,0) -- (0.85,10.8) node[above] {$\delta$};
+    \draw[gray] (0.85,10) -- (3.65,10);
+    \foreach \i in {1,2,3}{\node[below] at (\i,0) {\i};}
+    \foreach \i in {5,10}{\node[left] at (0.85,\i) {\i};}
+    \fill[blue!65!black] (3,0) circle (2pt);
+    \node at (1.48,6) {all shift};
+    \node at (3.36,6) {none};
+  \end{scope}
+\end{tikzpicture}
+\caption{A detail of the square for $n=5$. The spread levels
+$10,12,\ldots,20$ give the shaded region of missed cells on the left.
+On the right all levels equal $15$. Black dots mark integer samples
+inside the square. The blue point $(3,0)$ lies on the border.
+The other interior grid columns lie to the right and shift no blocks.}
+\label{fig:fan}
+\end{figure}
+
+Figure~\ref{fig:fan} shows the comparison for $n=5$.
+For a prescribed $0\le p<1$, take a positive integer $n>2p/(1-p)$
+and draw the spread list with probability $q=p(n+2)/n$, using the
+constant list otherwise. Choosing a cell uniformly conditional on
+the input gives miss probability $qn/(n+2)=p$. Taking $q=1$ gives
+probabilities tending to one. In particular, even the full list of
+letter multiplicities and the presence of a lattice point on every
+internal boundary cannot imply a positive universal lower bound on
+miss probability. At fixed $n$ the possible mixture probabilities
+in this construction form the interval $[0,n/(n+2)]$.
+
+\section{An independent selection law}
+For the unit identity matrix a pair of identical letters earns one
+and every mismatch earns zero. Use ordinary letters $A,B$, take
+$U=\sum_{j\in J}(2j+1)$, and write $G=(m+1)(U+1)^2$.
+\begin{theorem}\label{th:id}
+The blocks $(AB)^j A$ and $(BA)^j B$ with the common delimiters
+have optimum
+\[
+ G+\sum_{j\in J}\max\{0,2(j-\gamma-\delta)\}
+\]
+under either end convention at all nonnegative parameters.
+\end{theorem}
+\begin{proof}
+The direct alignment earns $G$, while a shift of one in any chosen
+block matches $2j$ letters for two opposite unit gaps. Hence
+an optimizer has $E\ge G$ and $N-E\le U$. Use the synchronized
+cuts of Lemma~\ref{lem:sync}. No unshifted ordinary pair matches.
+There are at most $j$ matches of $A$ and at most $j$ of $B$ in each
+block, by their multiplicities. Any positive match count forces at
+least one gap in each row. Delimiter rewards total at most $G$.
+The attaining choices give equality.
+\end{proof}
+
+Let $M\ge2$. In $[0,M+6]^2$ take levels $3+i$ for $0\le i\le M$
+with selection bits $X_0=X_M=1$ and independent internal
+$\mathrm{Bernoulli}(p)$ bits. The score changes slope at each
+selected level of $\gamma+\delta$, so the cells are the open strips
+and the two outer regions. The latter contain $(1,1)$ and
+$(M+5,M+5)$. A strip between levels $a<b$ has an interior integer
+point exactly when $a+1<b$, witnessed by $(1,a)$. Thus the cell
+count is $C+2$ and the missed count is $Z$, where
+\[
+ C=1+\sum_{i=1}^{M-1}X_i,\qquad Z=\sum_{i=0}^{M-1}X_iX_{i+1}.
+\]
+
+\begin{theorem}\label{th:law}
+The joint probability generating function of $(C,Z)$ is
+\[
+ (0,u)\begin{pmatrix}1-p&pu\\1-p&puv\end{pmatrix}^{M-1}
+ \binom{1}{v}.
+\]
+One has $\mathbb E C=1+(M-1)p$ and $\mathbb E Z=2p+(M-2)p^2$.
+For $0<p\le1$ and $\varepsilon>0$ there exist $A,b>0$
+independent of $M$ such that
+\[
+ \Pr\left(\left|\frac Z{C+2}-p\right|\ge\varepsilon\right)
+ \le A e^{-bM}.
+\]
+\end{theorem}
+\begin{proof}
+Track the most recent bit in the row vector. An internal one
+contributes $u$ and an adjacent pair of ones contributes $v$.
+The initial one contributes $u$, while the fixed last bit contributes
+only the last adjacency factor. This gives the matrix formula.
+The expected value of each internal bit is $p$. An adjacency has
+expectation $p$ at either end and $p^2$ elsewhere.
+
+Put $n=M-1$, $K=\sum_{i=1}^n X_i$. For a sign $\sigma=\pm1$ use
+the statistic
+\[
+ D_\sigma=2p+\sigma\{Z-p(1+K)\}-\varepsilon K
+             +\varepsilon pn/2.
+\]
+Reveal each internal bit $b'$ following bit $a$. Its increment is
+\[
+ L_\sigma(a,b')=\sigma a(b'-p)-\varepsilon b'+\varepsilon p/2 .
+\]
+The initial constant is $2p$, and the terminal contribution is
+$\sigma X_n(1-p)$. For either value of $a$,
+\[
+ p e^{tL_\sigma(a,1)}+(1-p)e^{tL_\sigma(a,0)}
+\]
+equals one at $t=0$ and has derivative $-\varepsilon p/2$ there.
+A common sufficiently small $t>0$ makes each of these conditional
+moments less than one. Iterating over the bits and bounding the
+terminal contribution by one gives
+$\mathbb E e^{tD_\sigma}\le e^{t(1+2p)}$.
+On the deviation event some sign satisfies
+$\sigma(Z-p(3+K))\ge\varepsilon(3+K)$, hence
+$D_\sigma\ge\varepsilon pn/2$. Summing the two exponential bounds
+gives the assertion with $b=t\varepsilon p/2$ and
+$A=2e^{t(1+2p)+b}$.
+\end{proof}
+
+For $p=0$ every cell is hit. For $p=1$ the missed fraction is
+$M/(M+2)$. This family exhibits concentration of the fraction
+within a random input, whereas the fixed-square mixture prescribes
+the unconditional miss probability.
+
+\section{An interior mesh}
+For integer scoring, compare the summaries by integer inequalities
+and include the facets of a bounded integral window. Discard
+identical functions and tautologies. A nonempty full-dimensional
+cell has an interior described by strict inequalities. At scale
+$h\in\mathbb N_{>0}$, a row $ax+by<c$ holds at $(u/h,v/h)$ exactly
+when $au+bv\le hc-1$ for integer $u,v$. At fixed $u$ this supplies
+an upper bound on $v$ by floor division if $b>0$, a lower bound
+by ceiling division if $b<0$, or a direct check on $u$ if $b=0$.
+Intersect the integer intervals to test the column.
+The supporting line alone contains an integer point exactly when
+$\gcd(|a|,|b|)$ divides $c$, by B\'ezout's identity.
+
+\begin{theorem}\label{th:mesh}
+Suppose a bounded polygon with nonempty interior is given by
+finitely many integer inequalities $a_ix+b_iy\le c_i$ with nonzero
+normals, where $|a_i|,|b_i|\le B$ and $B\ge1$. Its interior contains
+a point $(u/Q,v/Q)$ with positive integer $Q\le6B^2$. Every integer
+scale $h>6B^3$ gives a grid containing an interior point.
+\end{theorem}
+\begin{proof}
+A ray from a feasible point in a nonzero direction first reaches
+a blocking row at the smallest ratio of slack to positive directional
+coefficient. Such a row exists by boundedness. The ratio can be zero.
+At the contact, move in both directions tangent to the blocking row
+until blocked again. Each endpoint is a corner since the new blocking
+normal has nonzero dot product with the tangent. Any strict row at
+the contact is strict at an endpoint, since in one tangent direction
+its left side cannot increase.
+
+Start at a strict point $P$, move horizontally to the right, and use
+one such endpoint $V_1$. From $P$ move in direction $P-V_1$ until
+blocked. Every row tight at $V_1$ decreases in this direction and is
+strict at this contact. Take its tangent endpoints $V_2,V_3$.
+Consequently no defining row is tight at all three corners.
+
+By Cramer's rule each corner has coordinates $(u_i/q_i,v_i/q_i)$
+with positive denominator equal to the absolute determinant of
+two independent active normals, at most $2B^2$. Put $Q=\sum_i q_i$,
+$u=\sum_i u_i$ and $v=\sum_i v_i$. Each row has
+$cQ-au-bv\ge1$ since the sum of the integer slacks is positive.
+Rounding both coordinates of $(u/Q,v/Q)$ to the nearest multiple
+of $1/h$ increases any left side by at most $B/h<1/Q$.
+\end{proof}
+
+For input lengths $n_1,n_2$, use $B=\max(1,n_1+n_2)$ in an
+integer-coordinate rectangle. Differences of charged gap counts
+and run counts have absolute value at most $n_1+n_2$, and rectangle
+facets have unit normals.
+
+\section{Verification scope}
+The Lean targets check both optimal scores on actual column lists,
+the PAM250 switching inequalities, strict sign patterns and lattice
+hits, equality of residue multiplicities, the mixture calculation,
+the strip and adjacency counts, the generating function, moments,
+exponential bound and polygon mesh theorem. The formal symbol codes
+$A,B,C,D$ represent $A,W,C,Y$ in the PAM250 example. The matrix
+transcription, the interpretation of strict patterns as maximal
+affine cells, and the application of the polygon bound to alignment
+summaries are arguments in the text. The numerical checks use
+dynamic programming and exact arithmetic separately.
+
+\begin{thebibliography}{9}
+\bibitem{GS} D. Gusfield and P. Stelling. Parametric and inverse-parametric
+sequence alignment with XPARAL. Methods in Enzymology 266 (1996),
+481--494. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/xparalinverse.pdf}{Article}.
+\bibitem{PAM} NCBI. \href{https://www.ncbi.nlm.nih.gov/IEB/ToolBox/CPP_DOC/doxyhtml/sm__pam250_8c_source.html}{PAM250 substitution table}.
+\bibitem{GNB} D. Gusfield, K. Balasubramanian and D. Naor.
+Parametric optimization of sequence alignment. Algorithmica 12 (1994),
+312--326. \href{https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Gusfield/Gusfield3.pdf}{Article}.
+\bibitem{PS} L. Pachter and B. Sturmfels. Parametric inference for
+biological sequence analysis. PNAS 101 (2004), 16138--16143.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC528961/}{Article}.
+\bibitem{V} C. Vinzant. Lower bounds for optimal alignments of binary
+sequences. Discrete Applied Mathematics 157 (2009), 3341--3346.
+\href{https://arxiv.org/abs/0807.0051}{Article}.
+\end{thebibliography}
+\end{document}

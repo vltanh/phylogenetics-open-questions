@@ -1,0 +1,122 @@
+version: "v0.4"
+
+project:
+  name: "Counting and pooling distinct quartet likelihood signatures"
+  description: >-
+    Claimed answer to kubatko2025.1 for rooted binary species trees in the source's
+    symbolic common-population clock model. The exact class count is binomial(m,2)
+    minus the sum of internal-node depths plus the sum of binomial(depth,2).
+    The source formalizes actual leaf choices and pruning, realization and
+    classification, the count formula and recurrence, a sharp cubic upper bound,
+    caterpillar attainment, and the four-slot product identity used in pooling.
+    All seven targets passed the pinned Lean build, axiom audit and default Lean Comparator. NanoDa remains pending.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "92D15"]
+
+sources:
+  - title: "Counting and pooling distinct quartet likelihood signatures"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The seven configured Lean targets cover the five highlighted results within their stated scope."
+  - title: "The promise of composite likelihood for species-level phylogenomic inference"
+    authors: ["Laura S. Kubatko", "Sungsik Kong", "Emerson Webb", "Zixuan Chen"]
+    id: "doi:10.1093/evolinnean/kzaf008"
+    type: article
+    location: "Evolutionary Journal of the Linnean Society 4 (2025), kzaf008"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Computational details asks for the arbitrary-shape unique-quartet count and efficient enumeration."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Seven statements covering all five numbered paper theorems. Actual Boolean
+    leaf subsets and a pruning/suppression map are defined, rather than assuming
+    the signature/selection correspondence. Complexity analysis, Python program
+    correctness, and the source statistical-model interpretation are not Lean
+    claims. The build, axiom audit and default Lean Comparator passed all seven targets.
+    Zero sorry count refers to the implementation and Solution, excluding the
+    intentional Challenge placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI ChatGPT"
+      tool_setup: "One primary agent developed the proof and code; another reviewed mathematics and Lean source against pinned Mathlib."
+      prompting_notes: "Choose untouched theoretical direct-sequence questions, strengthen results, and prepare one directory and PR per question. The integration independently replayed the pinned Lean build and default Comparator."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared execution environment"
+  notes: "The successful local replay used the default Lean kernel. NanoDa remains pending."
+
+fidelity:
+  divergences: >-
+    Theorem statements match the paper's discrete definitions and arguments.
+    The depth formula is written without natural-number subtraction. Four-slot
+    pooling uses the formally proved finite product identity; the Python parser,
+    traversal, output-complexity analysis, and statistical interpretation are not
+    formally verified. The original source uses rooted binary trees and named age
+    parameters; accidental numerical age coincidences are not merged.
+
+review:
+  status: self-assessed
+  reviewers: ["independent AI source review"]
+  notes: >-
+    Source-only review and exact Challenge/implementation/Solution alignment
+    check completed. Independent brute-force tests passed on all 192 unlabelled
+    binary shapes through ten leaves, plus specimen pattern aggregation checks.
+    All seven targets passed the pinned Lean build, axiom audit and default Lean Comparator.
+
+alignment:
+  namespace: "QuartetSignaturesChallenge"
+  statements:
+    - source: "Theorem 1(a): every symbolic signature has a four-leaf realization"
+      lean: "QuartetSignaturesChallenge.quartet_realization"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Passed pinned build, axiom audit and default Lean Comparator."
+    - source: "Theorem 1(b): every four-leaf selection has a signature"
+      lean: "QuartetSignaturesChallenge.quartet_classification"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Passed pinned build, axiom audit and default Lean Comparator."
+    - source: "Theorem 2: exact internal-depth formula"
+      lean: "QuartetSignaturesChallenge.quartet_depth_formula"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Subtraction-free equivalent statement; passed local kernel replay."
+    - source: "Theorem 3: root recurrence"
+      lean: "QuartetSignaturesChallenge.quartet_recursion"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Passed pinned build, axiom audit and default Lean Comparator."
+    - source: "Theorem 4(a): shape-independent upper bound"
+      lean: "QuartetSignaturesChallenge.quartet_upper_bound"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Passed pinned build, axiom audit and default Lean Comparator."
+    - source: "Theorem 4(b): caterpillar attainment"
+      lean: "QuartetSignaturesChallenge.caterpillar_quartets"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Passed pinned build, axiom audit and default Lean Comparator."
+    - source: "Theorem 5: four-slot aggregation identity"
+      lean: "QuartetSignaturesChallenge.four_slot_product"
+      module: "QuartetSignatures.Solution"
+      status: proved
+      note: "Finite algebraic identity used by the Python aggregation. The Lean target passed local kernel replay."
+
+acknowledgements: "Lean 4 and Mathlib."

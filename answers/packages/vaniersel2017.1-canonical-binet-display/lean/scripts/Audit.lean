@@ -1,0 +1,12 @@
+import CanonicalBinet.Solution
+
+#print axioms CanonicalBinet.rootAut_isPGroup
+#print axioms CanonicalBinetChallenge.rootAut_isPGroup
+#print axioms CanonicalBinet.binary_symmetries_necessary
+#print axioms CanonicalBinetChallenge.binary_symmetries_necessary
+#print axioms CanonicalBinet.three_taxon_obstruction
+#print axioms CanonicalBinetChallenge.three_taxon_obstruction
+#print axioms CanonicalBinet.odd_part_divides_orbits
+#print axioms CanonicalBinetChallenge.odd_part_divides_orbits
+#print axioms CanonicalBinet.least_orbit_of_sylow_display
+#print axioms CanonicalBinetChallenge.least_orbit_of_sylow_display
