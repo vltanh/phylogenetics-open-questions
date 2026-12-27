@@ -1,15 +1,41 @@
-# Hardness of fixed-tree augmentation for block parsimony
+# Fixed-tree parsimony with horizontal transfers
 
-[Question jin2007.1](../../../questions/jin2007.1.json) · [Manuscript PDF](docs/paper.pdf) · [TeX](docs/paper.tex) · [Standalone Palomar source](submission/palomar-source.zip)
+[Question jin2007.1](../../../questions/jin2007.1.json) · **Claimed** · **AI reviewed and Lean verified**
 
-The one-block fixed-tree maximum parsimony augmentation problem is NP-complete with a unary transfer budget. Hardness holds with a fixed padded caterpillar on each taxon count, a budget of $n-1$ for $n$ original taxa, and binary alignments. The reduction gives a time-compatible realization of every rooted candidate on the prescribed species tree. Taxon rows can be made pairwise distinct by adding singleton columns. For a single allowable transfer, an exact $O(n^2m)$ algorithm with $O(nm)$ storage evaluates all legal pairs for $n$ taxa, $m$ sites and any prescribed block partition.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Source and scope](SOURCE_AUDIT.md) · [Verification](VERIFICATION.md)
 
-Jin, Nakhleh, Snir and Tuller pose the question in Section 6 (p. e128) and refer in Section 4 to the augmentation problem in Nakhleh et al. 2005. We use the objective of the earlier source's Definitions 4–5. In that objective each equal-length block uses one common displayed tree, and a single block is permitted. The 2007 paper's Definition 1 gives a columnwise score for a fixed network. The hardness proof for one common block leaves unrestricted columnwise augmentation open. The one-transfer algorithm covers both objectives. [Original question](https://doi.org/10.1093/bioinformatics/btl313) · [Block definitions](https://www.cs.rice.edu/~nakhleh/Papers/CSB05.pdf)
+Choosing at most \(B\) transfers on a supplied species tree to meet a parsimony threshold is NP-complete. This holds for binary data with distinct taxon rows, for a common display, for a different display at every site and for any prescribed grouping in between. The species tree in the reduction depends only on the number of vertices of the input graph. The budget can be given in binary.
 
-The same 2007 paper proves hardness of scoring a supplied network. Kelk et al. prove hardness of finding the best tree within a supplied level-one network. Neither theorem chooses transfers on an input species tree. The current catalogue's Docker et al. package documents the earlier inconclusive FTMPPN scan. We checked the catalogue and open and closed PRs by stable question ID and by the problem name. The hardness reduction starts from binary tree parsimony. [Kelk et al., Theorem 1](https://doi.org/10.1007/s00285-018-1282-2) · [Earlier repository search](../docker2024-bounding.1-unrooted-block-parsimony/RESEARCH_LOG.md) · [Foulds and Graham](https://doi.org/10.1016/S0196-8858(82)80004-3)
+In the [reduction](checks/reduction.py) a graph with \(n\) vertices and \(q\) edges gives a species tree with \(6n+1\) tips and budget \(n\). Put \(M=q(4n+2)\) and \(H=n(M+1)+M\). The optimum is \(H\) minus the maximum cut size. Forcing sites restrict the branches containing recipients to one main tip per graph vertex. This choice persists across the alignment even when each site can choose a different switching. A single switching of a network with transfers immediately above tips attains the bound. Singleton columns separate the taxon rows at an additive cost of \(6n+1\).
 
-Run `python checks/verify.py` with Python 3. It checks 1,069 temporal grafts, 7,260 exact score agreements, 270 switchings against every binary pattern for their taxon count, and 5,790 one-transfer scores against explicit grafts. `checks/one_transfer.py` yields the scores and edges of all legal candidates, including the no-transfer baseline. It uses the Python standard library.
+The hardness argument covers every class between the indicated pendant witnesses admitting both clocks and arbitrary acyclic augmentations. The [proof map](docs/FORMALIZATION.md) gives the precise finite equivalences checked in Lean. The paper supplies the complexity deductions from Simple Max Cut, certificate sizes and operation counts.
 
-The Lean model uses labelled rooted finite graphs and explicit vertical and transfer arcs. The three main declarations cover the temporal graft, exact decision equivalence and score of one site after a graft. Each proof body remains unfinished. Lean and Comparator checks are deferred. The archive pins Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+## Exact search
 
-The-Anh Vu-Le directed the research. OpenAI Codex derived the reduction and algorithm and wrote the proof, code and Lean drafts. The manuscript credits the original question, parsimony objective and hardness theorem to their authors.
+For \(N\) taxa and \(m\ge1\) sites, [directed messages](checks/one_transfer.py) evaluate every legal single transfer and the baseline in \(O(N^2m)\) time and \(O(Nm)\) space. For general budgets the [dynamic program](checks/exact.py) enumerates event orders, donor states and switching masks. It is fixed-parameter tractable in \(B\) and the number of nonconstant sites, hence in \(B\) and the target score. The exponential dependence on alignment width makes this search most useful for narrow data.
+
+Use Python 3.10 or later with assertions enabled. The tree is a nested pair of subtrees with consecutive integer tip labels from zero. The alignment contains binary columns indexed by tip. Each block lists positions in the alignment.
+
+~~~sh
+PYTHONPATH=checks python3 -B - <<'PY'
+from direct import replay
+from exact import exact
+from one_transfer import candidate_scores
+tree = ((0, 1), (2, 3))
+columns = ((0, 1, 0, 1), (0, 1, 1, 0))
+blocks = [[0], [1]]
+print(min(candidate_scores(tree, columns, blocks), key=lambda x: x[1]))
+for model in ("both", "stacked", "coparent", "vertical"):
+    result = exact(tree, columns, blocks, 2, model)
+    replay(tree, columns, blocks, 2, model, result)
+    print(model, result)
+PY
+~~~
+
+The single-transfer minimum is 3. With budget 2, the reduced intersection of the clocks without adjacent reticulations (`both`) still costs 3. Allowing adjacent reticulations (`stacked`), imposing only the co-parent clock (`coparent`) or only the strict vertical clock (`vertical`) gives 2. Making the alignment one block forces cost 3 in all these models. The vertical optimum applies to both clocks when passive subdivision points are available as spacers. [Direct enumeration](checks/direct.py) accepts `paths` to enforce the path condition in Moret et al. literally.
+
+The result of `exact` gives the score, ordered endpoint lists on occupied edges and a tuple of selection masks. Event \(j\) has donor \(2j\) and recipient \(2j+1\). Bit \(i\) in its mask means that position \(i\) takes the transfer. [The checks](checks/verify.py) reconstruct the corresponding switchings and compare their scores to explicit enumeration.
+
+[Lean results](lean/FixedTreeParsimony/Main.lean) · [Challenge](lean/palomar/FixedTreeParsimony/Challenge.lean) · [Solution](lean/palomar/FixedTreeParsimony/Solution.lean) · [Comparator](lean/palomar/FixedTreeParsimony/comparator.json) · [Metadata](lean/palomar/FixedTreeParsimony/formalization.yaml) · [Source archive](submission/palomar-source.zip) · [Checksum](submission/SHA256SUMS)
+
+Guohua Jin, Luay Nakhleh, Sagi Snir and Tamir Tuller posed the complexity and algorithm question. The-Anh Vu-Le directed the work. OpenAI Codex assisted with the mathematics, proofs, manuscript and executable checks.

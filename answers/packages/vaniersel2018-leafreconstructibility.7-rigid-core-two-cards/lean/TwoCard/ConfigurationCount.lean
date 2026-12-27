@@ -1,9 +1,7 @@
 import TwoCard.StubChart
 import TwoCard.PairingCount
 
-/-! Exact configuration fibres and canonical cubic-core coordinates.
-The reduced pairing is the one constructed by actual deletion/suppression
-in Pairing and StubChart.  Its constant fibre size is proved, not assumed. -/
+/-! Configuration fibres under cubic reduction. -/
 
 namespace TwoCard
 open scoped BigOperators
@@ -18,7 +16,7 @@ abbrev ParentChoices (Internal Label : Type*) :=
 
 noncomputable def markedFibreEquiv {Core Label : Type*} (Q : Pairing Core) :
     {M : MarkedPairing Core Label // M.pairing=Q} ≃ FixedMarks Q Label where
-  toFun M := ⟨M.1.ends,by intro i; rw [← M.2]; exact M.1.paired i⟩
+  toFun M := ⟨M.1.ends,by intro i; have hi := M.1.paired i; rw [M.2] at hi; exact hi⟩
   invFun E := ⟨⟨Q,E.1,E.2⟩,rfl⟩
   left_inv M := by
     apply Subtype.ext
@@ -38,7 +36,7 @@ noncomputable def fixedReductionFibreEquiv {Internal Label : Type*}
     ((OriginalAt.regularEquiv p κ).trans (regularSpliceEquiv (StubCore p) Label))
     (fun _ => Iff.rfl)).trans (markedFibreEquiv Q)
 
-private noncomputable def finiteLinearOrder (S : Type*) [Fintype S] : LinearOrder S :=
+@[instance_reducible] private noncomputable def finiteLinearOrder (S : Type*) [Fintype S] : LinearOrder S :=
   LinearOrder.lift' (Fintype.equivFin S) (Fintype.equivFin S).injective
 
 theorem fixed_reduction_fibre_count {Internal Label : Type*}
@@ -47,7 +45,7 @@ theorem fixed_reduction_fibre_count {Internal Label : Type*}
     Nat.card {A : OriginalAt p κ // fixedReduction A=Q} =
       (Nat.card (StubCore p)/2).descFactorial (Nat.card Label)*2^(Nat.card Label) := by
   classical
-  letI : LinearOrder (StubCore p) := finiteLinearOrder (StubCore p)
+  let : LinearOrder (StubCore p) := finiteLinearOrder (StubCore p)
   exact (Nat.card_congr (fixedReductionFibreEquiv p κ Q)).trans (marked_edge_count Q)
 
 /-- Canonical relabelling is performed on whole cubic vertices and then
@@ -96,10 +94,12 @@ private noncomputable def productFibreEquiv {A Core Label : Type*} (Q : Pairing 
     ((markedFibreEquiv Q).symm v.2).2⟩
   left_inv v := by
     apply Subtype.ext
-    apply Prod.ext rfl
+    refine Prod.ext ?_ ?_
+    · rfl
     exact congrArg Subtype.val ((markedFibreEquiv Q).symm_apply_apply ⟨v.1.2,v.2⟩)
   right_inv v := by
-    apply Prod.ext rfl
+    refine Prod.ext ?_ ?_
+    · rfl
     exact (markedFibreEquiv Q).apply_symm_apply v.2
 
 noncomputable def canonicalReductionFibreEquiv (Internal Label : Type*)
@@ -124,7 +124,7 @@ theorem canonical_reduction_fibre_count (Internal Label : Type*)
         ((3*(Nat.card Internal-Nat.card Label)/2).descFactorial (Nat.card Label)*
           2^(Nat.card Label)) := by
   classical
-  letI : LinearOrder (CanonicalCore Internal Label) :=
+  let : LinearOrder (CanonicalCore Internal Label) :=
     finiteLinearOrder (CanonicalCore Internal Label)
   calc
     _ = Nat.card (ParentChoices Internal Label)*Nat.card (FixedMarks Q Label) := by
@@ -151,8 +151,8 @@ theorem marked_pairing_count (Core Label : Type*) [Fintype Core] [Fintype Label]
       Nat.card (Pairing Core)*
         ((Nat.card Core/2).descFactorial (Nat.card Label)*2^(Nat.card Label)) := by
   classical
-  letI : LinearOrder Core := finiteLinearOrder Core
-  letI : Fintype (Pairing Core) := Fintype.ofFinite _
+  let : LinearOrder Core := finiteLinearOrder Core
+  let : Fintype (Pairing Core) := Fintype.ofFinite _
   calc
     Nat.card (MarkedPairing Core Label)=
         ∑ Q : Pairing Core, Nat.card (FixedMarks Q Label) :=

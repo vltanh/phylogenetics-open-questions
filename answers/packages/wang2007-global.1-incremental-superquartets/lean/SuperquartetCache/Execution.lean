@@ -34,6 +34,7 @@ theorem actual_full_cost (U S : Finset α) (xs : List (Move α))
       rw [actualFullCost, ih (insert x.fresh U) (after S x) htail hc']
       simp only [quartets, Finset.card_powersetCard, hc0, List.length_cons,
         fullCalls, Finset.sum_range_succ]
+      rw [show xs.length + 1 + 4 = xs.length + 5 from rfl]
       omega
 
 theorem actual_new_cost (U S : Finset α) (xs : List (Move α))
@@ -76,8 +77,9 @@ theorem actual_death_cost (U S : Finset α) (xs : List (Move α))
       rw [hsub]
       have hdrop := destroyed_pascal_count (xs.length + 3)
       simp only [List.length_cons, deathCalls, Finset.sum_range_succ]
-      simp only [Nat.add_assoc] at hdrop
-      omega
+      change (xs.length + 5).choose 4 - (xs.length + 3).choose 4 =
+        (xs.length + 4).choose 3 + (xs.length + 3).choose 3 at hdrop
+      rw [hdrop, Nat.add_comm]
 
 theorem actual_recompute_cost (U S : Finset α) (xs : List (Move α))
     (h : LegalRun U S xs) (hc : S.card = xs.length + 4) :

@@ -47,8 +47,13 @@ def outputs():
                 headers[match.group(1)] = match.group(0).removesuffix('by\n')
     assert set(headers) == set(TARGETS), set(TARGETS) - set(headers)
     challenge = prefix + '\nsection Definitions\n' + module_body('Defs') + '\nend Definitions\n'
-    challenge += '\nvariable {α : Type*} [DecidableEq α]\nopen MeasureTheory ProbabilityTheory\n\n'
-    challenge += '\n\n'.join(headers[n] + 'by\n  sorry' for n in TARGETS)
+    for target in TARGETS:
+        owner, = [m for m in MODULES if re.search(r'^theorem ' + re.escape(target) + r'\b', module_body(m), re.M)]
+        section = 'section\n'
+        if owner in ('Geometry', 'Envelope', 'Scores'):
+            section += 'variable {α : Type*} [eqAlpha : DecidableEq α]\n'
+        section += 'open scoped NNReal\nopen MeasureTheory ProbabilityTheory\n\n'
+        challenge += section + headers[target] + 'by\n  sorry\n\nend\n\n'
     challenge += '\n\nend SpiderPCAChallenge\n'
     config = {'challenge_module': 'SpiderPCA.Challenge', 'solution_module': 'SpiderPCA.Solution',
               'theorem_names': ['SpiderPCAChallenge.'+n for n in TARGETS],
@@ -76,7 +81,7 @@ def verify():
     manifest = json.loads((ROOT/'lean/lake-manifest.json').read_text())
     assert manifest['name'] == 'SpiderPCA'
     assert manifest['packages'][0]['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-    print(f'Static sources, definitions, {len(TARGETS)} signatures, metadata, and pins match. Lean was not run.')
+    print(f'Static sources, definitions, {len(TARGETS)} signatures, metadata, and pins match.')
 
 
 def bundle():

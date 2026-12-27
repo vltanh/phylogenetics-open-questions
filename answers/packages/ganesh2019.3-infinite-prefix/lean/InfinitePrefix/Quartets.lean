@@ -1,10 +1,15 @@
 import InfinitePrefix.Clades
 
+set_option Elab.async false
+set_option maxRecDepth 500
+set_option maxHeartbeats 150000
+
 noncomputable section
 
 namespace InfinitePrefix
 open Law
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] step
 
 /-- `false` has clade split 01|23; `true` has split 02|13. -/
 def route (p s : ℝ) (h : ℕ) (twist : Bool) (a b c d : Word) : Law QuadData :=
@@ -45,7 +50,7 @@ theorem family_valid (p s : ℝ) (h : ℕ) (twist b : Bool)
   apply valid_bind _ _ (step_valid p s hp0 hp1 hs0 hs1 v)
   exact holds_all _ (fun e => route_valid p s h twist a c d e hp0 hp1 hs0 hs1)
 
-/-- A common component comes from six quiet top edges, with probability q^6, not q^12. -/
+/-- The common component has probability q^6 from the quiet top edges. -/
 theorem family_domination (p s : ℝ) (h : ℕ) (twist b : Bool) (f : QuadData → ℝ)
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (hf : ∀ a, 0 ≤ f a) :
@@ -98,9 +103,18 @@ theorem prefix_absorbs_tail (h k : ℕ) (a b : QuadData) (ha : Good h k a) :
 /-- Independent fair root sites, evolved by their literal genealogical families. -/
 def rootLaw (p s : ℝ) (h : ℕ) (twist : Bool) : ℕ → Law QuadData
   | 0 => .atom emptyData
-  | k+1 => .coin (1/2)
+  | k+1 => .coin (1 / ((2 : ℕ) : ℝ))
       (bind (family p s h twist false) fun a => map (catData a) (rootLaw p s h twist k))
       (bind (family p s h twist true) fun a => map (catData a) (rootLaw p s h twist k))
+
+theorem valid_cat_coin (F : Bool → Law QuadData) (D : Law QuadData)
+    (hf : ∀ b, Valid (F b)) (hd : Valid D) :
+    Valid (.coin (1/2)
+      (bind (F false) fun a => map (catData a) D)
+      (bind (F true) fun a => map (catData a) D)) := by
+  have hb (b : Bool) : Valid (bind (F b) fun a => map (catData a) D) :=
+    valid_bind _ _ (hf b) (holds_all _ (fun a => valid_map _ (catData a) hd))
+  exact ⟨by norm_num, by norm_num, hb false, hb true⟩
 
 theorem rootLaw_valid (p s : ℝ) (h : ℕ) (twist : Bool) (k : ℕ)
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
@@ -108,20 +122,14 @@ theorem rootLaw_valid (p s : ℝ) (h : ℕ) (twist : Bool) (k : ℕ)
   induction k with
   | zero => trivial
   | succ k ih =>
-    constructor
-    · norm_num
-    constructor
-    · norm_num
-    constructor
-    · apply valid_bind _ _ (family_valid p s h twist false hp0 hp1 hs0 hs1)
-      exact holds_all _ (fun a => valid_map _ _ ih)
-    · apply valid_bind _ _ (family_valid p s h twist true hp0 hp1 hs0 hs1)
-      exact holds_all _ (fun a => valid_map _ _ ih)
+    rw [rootLaw]
+    exact valid_cat_coin (family p s h twist) (rootLaw p s h twist k)
+      (fun b => family_valid p s h twist b hp0 hp1 hs0 hs1) ih
 
 /-- The observable common subexperiment: a fair first root bit, four independent clades,
 and retention only when all prefixes are inside that first family. -/
 def common (p s : ℝ) (h : ℕ) : Law QuadData :=
-  .coin (1/2) (fourClades p s h [false] [false] [false] [false])
+  .coin (1 / ((2 : ℕ) : ℝ)) (fourClades p s h [false] [false] [false] [false])
     (fourClades p s h [true] [true] [true] [true])
 
 def commonRestricted (p s : ℝ) (h k : ℕ) (f : Observation → ℝ) : ℝ :=
@@ -134,7 +142,18 @@ theorem common_valid (p s : ℝ) (h : ℕ)
     four_valid p s h _ _ _ _ hp0 hp1 hs0 hs1,
     four_valid p s h _ _ _ _ hp0 hp1 hs0 hs1⟩
 
-/-- Domination is proved for both actual tree laws, including every tail root site. -/
+theorem dom_coin_cat (F G : Bool → Law QuadData) (D : Law QuadData) (t : ℝ)
+    (f g : QuadData → ℝ)
+    (hb : ∀ b, t * expect (G b) g ≤
+      expect (F b) (fun a => expect D (fun z => f (catData a z)))) :
+    t * expect (.coin (1/2) (G false) (G true)) g ≤
+      expect (.coin (1/2)
+        (bind (F false) fun a => map (catData a) D)
+        (bind (F true) fun a => map (catData a) D)) f := by
+  simp only [expect_coin, expect_bind, expect_map]
+  linarith only [hb false, hb true]
+
+/-- The common subexperiment is dominated by each full tree law. -/
 theorem observed_domination (p s : ℝ) (h k : ℕ) (twist : Bool) (f : Observation → ℝ)
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (hf : ∀ x, 0 ≤ f x) :
@@ -165,12 +184,13 @@ theorem observed_domination (p s : ℝ) (h k : ℕ) (twist : Bool) (f : Observat
         rw [prefix_absorbs_tail h (k+1) a z hg]
       rw [he, expect_const]
     · simpa only [hg, if_false] using hn a
-  have hf0 := hb false
-  have hf1 := hb true
-  simp only [rootLaw, expect, expect_bind, expect_map, commonRestricted, common] at *
-  nlinarith
+  rw [rootLaw]
+  exact dom_coin_cat (family p s h twist)
+    (fun b => fourClades p s h [b] [b] [b] [b]) (rootLaw p s h twist k) (overlap p s)
+    (fun a => f (observe h (k+1) a))
+    (fun a => if Good h (k+1) a then f (observe h (k+1) a) else 0) hb
 
-/-- All observations are the full ordered prefixes, not k-mer or length summaries. -/
+/-- Observations consist of the full ordered prefixes. -/
 theorem common_mass_lower (p s : ℝ) (h k r : ℕ)
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     1-4*(k:ℝ)^r*(2*contraction p r)^h ≤ commonRestricted p s h k (fun _ => 1) := by
@@ -180,8 +200,8 @@ theorem common_mass_lower (p s : ℝ) (h k r : ℕ)
       (fun a => 1-(if Good h k a then (0:ℝ) else 1)) := by
     funext a
     split_ifs <;> norm_num
-  simp only [commonRestricted, common, expect, he, expect_sub, expect_const]
-  nlinarith
+  simp only [commonRestricted, common, expect_coin, he, expect_sub, expect_const]
+  linarith only [h0, h1]
 
 def risk (p s : ℝ) (h k : ℕ) (twist : Bool) (decision : Observation → ℝ) : ℝ :=
   expect (rootLaw p s h twist k) (fun a =>
@@ -212,6 +232,6 @@ theorem prefix_testing_bound (p s : ℝ) (h k r : ℕ) (decision : Observation �
   have hsumc := congrArg (fun x : ℝ => overlap p s * x) hsum
   simp only [mul_add] at hsumc
   simp only [risk, Bool.false_eq_true, ↓reduceIte] at hmax0 hmax1 ⊢
-  nlinarith [hsumc]
+  linarith only [h0,h1,hsumc,hm,hmax0,hmax1]
 
 end InfinitePrefix

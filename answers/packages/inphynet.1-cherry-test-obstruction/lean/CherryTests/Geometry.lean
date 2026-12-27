@@ -41,6 +41,7 @@ theorem distance_symmetric {α ι : Type*} [DecidableEq α] [Fintype ι]
   · subst b; rfl
   · simp [distance, h, Ne.symm h, sep, eq_comm, add_comm]
 
+open scoped Classical in
 theorem split_contrast {α : Type*} (s : Split α) (a b c d : α) :
     sep s a b + sep s c d - sep s a c - sep s b d =
       (if Displays s a c b d then 2 else 0) -
@@ -111,11 +112,12 @@ theorem contrast_negative_iff {α ι : Type*} [DecidableEq α] [Fintype ι]
     apply (quartetWeight_pos_iff s w hw a b c d).mp
     have hn := quartetWeight_nonneg s w (fun i => le_of_lt (hw i)) a c b d
     linarith
-  · rintro hs@⟨j, hj⟩
+  · intro hs
+    obtain ⟨j, hj⟩ := hs
     have hn (i : ι) : ¬ Displays (s i) a c b d :=
       fun hi => hc j i a b c d ⟨hj, hi⟩
     have hz : quartetWeight s w a c b d = 0 := by simp [quartetWeight, hn]
-    have hp := (quartetWeight_pos_iff s w hw a b c d).mpr hs
+    have hp := (quartetWeight_pos_iff s w hw a b c d).mpr ⟨j, hj⟩
     rw [hz]
     linarith
 
@@ -202,12 +204,12 @@ theorem original_tests_profile {α : Type*} [DecidableEq α]
     (h : OriginalTests D a b) (u v x y : α) (hd : FourDistinct u v x y)
     (hs : Displays (cherrySplit a b) u v x y) : Tests D u v x y := by
   rcases cherry_display_cases a b u v x y hd hs with hp | hp
-  · rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rcases hp with ⟨he, hf⟩ | ⟨he, hf⟩ <;> subst u <;> subst v
     · exact h x y hd
     · apply (tests_swap_left D hD a b x y).mp
       apply h x y
       unfold FourDistinct at *; aesop
-  · rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rcases hp with ⟨he, hf⟩ | ⟨he, hf⟩ <;> subst x <;> subst y
     · apply (tests_swap_pairs D hD a b u v).mp
       apply h u v
       unfold FourDistinct at *; aesop

@@ -1,11 +1,8 @@
 import NeighborConditioning.Core
 
 /-!
-An explicit complete unitary diagonalization of the inverse circular split
-matrix. The Fourier frequencies and their orthogonality are proved below;
-no spectral or singular-value formula is an input hypothesis.
-
-Source-reviewed draft, not compiled in this session.
+Unitary diagonalization of the inverse circular split matrix by antiperiodic
+Fourier modes.
 -/
 noncomputable section
 open scoped BigOperators Matrix.Norms.L2Operator
@@ -64,6 +61,7 @@ theorem secondCompound_mul {n : ℕ} (M N : Matrix (Fin n) (Fin n) ℂ) :
     secondCompound (M * N) p q = ∑ k : Fin n, ∑ l : Fin n, f k l := by
       simp only [secondCompound, Matrix.mul_apply, f, Finset.sum_mul,
         Finset.mul_sum, Finset.sum_sub_distrib]
+      exact congrArg₂ (· - ·) Finset.sum_comm Finset.sum_comm
     _ = ∑ r : Pair n, (f r.1.1 r.1.2 + f r.1.2 r.1.1) := sum_split_pairs f hf
     _ = (secondCompound M * secondCompound N) p q := by
       rw [Matrix.mul_apply]
@@ -101,7 +99,7 @@ theorem secondCompound_diagonal {n : ℕ} (d : Fin n → ℂ) :
       rintro ⟨h₁, h₂⟩
       rw [h₁, h₂] at hp
       exact (not_lt_of_ge hq.le) hp
-    simp only [secondCompound, Matrix.diagonal, h, if_false]
+    simp only [secondCompound, Matrix.diagonal_apply, h, ite_false]
     split_ifs <;> simp_all
 
 theorem secondCompound_one (n : ℕ) :
@@ -155,9 +153,8 @@ theorem frequency_norm {n : ℕ} (hn : 0 < n) (k : Fin n) : ‖frequency k‖ = 
 
 theorem frequency_star_mul {n : ℕ} (hn : 0 < n) (k : Fin n) :
     star (frequency k) * frequency k = 1 := by
-  change Complex.conj (frequency k) * frequency k = 1
-  rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
-    frequency_norm hn]
+  change (starRingEnd ℂ) (frequency k) * frequency k = 1
+  rw [Complex.conj_mul', frequency_norm hn]
   norm_num
 
 theorem frequency_mul_star {n : ℕ} (hn : 0 < n) (k : Fin n) :
@@ -171,7 +168,8 @@ theorem frequency_sum {n : ℕ} (hn : 0 < n) (k l : Fin n) :
   simp only [star_pow, ← mul_pow]
   by_cases hkl : k = l
   · subst l
-    simp [frequency_star_mul hn]
+    simp only [frequency_star_mul hn, one_pow]
+    simp
   · have hq : star (frequency k) * frequency l ≠ 1 := by
       intro h
       have hh := congrArg (fun z : ℂ => frequency k * z) h
@@ -182,7 +180,7 @@ theorem frequency_sum {n : ℕ} (hn : 0 < n) (k l : Fin n) :
       rw [mul_pow, ← star_pow, frequency_pow hn, frequency_pow hn]
       simp
     rw [if_neg hkl, Fin.sum_univ_eq_sum_range, geom_sum_eq hq]
-    simp [hpow]
+    rw [hpow, sub_self, zero_div]
 
 /-- Unnormalized antiperiodic discrete Fourier matrix. -/
 def fourier (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
@@ -277,9 +275,7 @@ theorem B_gram_diagonalization {n : ℕ} (hn : 0 < n) :
       rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
       congr 1
       funext p
-      change Complex.conj (eigenB p) * eigenB p = (‖eigenB p‖ ^ 2 : ℂ)
-      simp only [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
-        Complex.ofReal_pow]
+      exact Complex.conj_mul' (eigenB p)
 
 def theta (n : ℕ) : ℝ := Real.pi / (2 * (n : ℝ))
 

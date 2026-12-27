@@ -7,11 +7,6 @@ namespace LinearQuartets
 open Finset
 set_option autoImplicit false
 
-theorem trans_scope_injective {j k n : ℕ} (e : Scope k n)
-    {a b : Scope j k} (h : a.trans e = b.trans e) : a = b := by
-  ext i
-  exact e.injective (congrArg (fun f : Scope j n => f i) h)
-
 theorem add_point_scope {k n : ℕ} (e : Scope k n) (x : Fin n)
     (hx : x ∉ taxa e) :
     ∃ f : Scope (k+1) n, taxa f = insert x (taxa e) := by

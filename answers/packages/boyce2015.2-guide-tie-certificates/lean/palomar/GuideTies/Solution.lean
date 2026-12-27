@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Complete independent proof-source replay; not compiled. -/
+/-! Independent proof replay. -/
 
 /-! Literal UPGMA on finite blocks of labelled leaves.  No theorem is assumed
 about a clustering implementation: cluster distances are original-data means. -/
@@ -61,6 +61,59 @@ def clades : List Event → Finset Block
 /-- Unranked binary guide-hierarchy uniqueness, not equality of merge times. -/
 def UniqueOutput (d : Matrix) (P : Partition) (H : Finset Block) : Prop :=
   ∀ trace, Run d P trace → clades trace = H
+
+/-- An occupied cell records its row and the index of its residue.
+An absent row in a column is a gap. -/
+abbrev Column := Finset (ℕ × ℕ)
+abbrev Profile := List Column
+abbrev Profiles := Block → Profile
+abbrev MergeRule := Block → Block → Profile → Profile → Profile → Prop
+
+def keepRows (A : Block) (c : Column) : Column :=
+  c.filter fun x => x.1 ∈ A
+
+/-- Restriction discards columns that become empty. -/
+def projectRows (A : Block) : Profile → Profile
+  | [] => []
+  | c :: cs =>
+    if keepRows A c = ∅ then projectRows A cs
+    else keepRows A c :: projectRows A cs
+
+def Supported (P : Partition) (f : Profiles) : Prop :=
+  ∀ C ∈ P, projectRows C (f C) = f C
+
+/-- A rule may admit several outputs. Every merge preserves both child profiles. -/
+structure Progressive (M : MergeRule) : Prop where
+  total : ∀ A B x y, Disjoint A B → projectRows A x = x → projectRows B y = y →
+    ∃ z, M A B x y z
+  preserve : ∀ A B x y z, M A B x y z →
+    projectRows A z = x ∧ projectRows B z = y ∧ projectRows (A ∪ B) z = z
+
+def storeProfile (f : Profiles) (U : Block) (z : Profile) : Profiles :=
+  fun C => if C = U then z else f C
+
+/-- Reachability depends on distances alone. -/
+inductive Reach (d : Matrix) : Partition → Partition → Prop
+  | refl {P} : Reach d P P
+  | step {P Q A B} (hm : Minimum d P A B)
+      (rest : Reach d (join P A B) Q) : Reach d P Q
+
+inductive Aligned (d : Matrix) (M : MergeRule) : Partition → Profiles → List Event → Profile → Prop
+  | done {A f} : Aligned d M {A} f [] (f A)
+  | step {P f A B z y tail} (hm : Minimum d P A B) (hz : M A B (f A) (f B) z)
+      (rest : Aligned d M (join P A B) (storeProfile f (A ∪ B) z) tail y) :
+      Aligned d M P f ((A,B)::tail) y
+
+def LocalAgreement (d : Matrix) (M : MergeRule) (P : Partition) (y : Profile) : Prop :=
+  ∀ Q, Reach d P Q → ∀ A B, Minimum d Q A B →
+    ∀ z, M A B (projectRows A y) (projectRows B y) z → z = projectRows (A ∪ B) y
+
+def StableAlignment (d : Matrix) (M : MergeRule) (P : Partition) (f : Profiles)
+    (y : Profile) : Prop :=
+  ∀ t z, Aligned d M P f t z → z = y
+
+def DifferentGuides (d : Matrix) (M : MergeRule) (P : Partition) (f : Profiles) : Prop :=
+  ∃ s t x y, Aligned d M P f s x ∧ Aligned d M P f t y ∧ clades s ≠ clades t ∧ x ≠ y
 
 end GuideTiesChallenge
 
@@ -191,7 +244,7 @@ lemma join_card {P : Partition} (hP : WellFormed P)
       (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hu))
   have h1 := Finset.card_erase_add_one hA
   have h2 := Finset.card_erase_add_one hB'
-  rw [join, Finset.card_insert_of_not_mem hU]
+  rw [join, Finset.card_insert_of_notMem hU]
   omega
 
 lemma join_swap (P : Partition) (A B : Block) : join P A B = join P B A := by
@@ -374,7 +427,7 @@ theorem exists_run (d : Matrix) (P : Partition) (hP : WellFormed P) :
       ∃ trace, Run d Q trace := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro Q hcard hQ
       by_cases hsmall : Q.card ≤ 1
       · exact ⟨[], Run.done hsmall⟩
@@ -594,6 +647,196 @@ theorem audit_iff_unique {d : Matrix} {P : Partition} {trace : List Event}
           simpa only [clades, Finset.erase_insert hn1, Finset.erase_insert hn2] using herase
         exact StrictRun.cons ⟨hm, hs⟩ (ih hQ ht huQ)
 
+theorem project_twice {A B : Block} (hab : A ⊆ B) (y : Profile) :
+    projectRows A (projectRows B y) = projectRows A y := by
+  induction y with
+  | nil => rfl
+  | cons c cs ih =>
+    have hk : keepRows A (keepRows B c) = keepRows A c := by
+      ext x
+      simp only [keepRows, Finset.mem_filter]
+      exact ⟨fun h => ⟨h.1.1,h.2⟩,fun h => ⟨⟨h.1,hab h.2⟩,h.2⟩⟩
+    by_cases he : keepRows B c = ∅
+    · have ha : keepRows A c = ∅ := by rw [← hk, he]; simp [keepRows]
+      simp [projectRows, he, ha, ih]
+    · simp [projectRows, he, hk, ih]
+
+lemma support_step {P : Partition} {A B : Block} {z : Profile} {f : Profiles}
+    (h : Supported P f) (hz : projectRows (A ∪ B) z = z) :
+    Supported (join P A B) (storeProfile f (A ∪ B) z) := by
+  intro X hX
+  by_cases he : X = A ∪ B
+  · simpa [he,storeProfile] using hz
+  · have hx := ((mem_join _ _ _ _).mp hX).resolve_left he
+    simpa [storeProfile,he] using h X hx.1
+
+theorem align_trace {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    (hM : Progressive M) (hP : WellFormed P) (hne : P.Nonempty) (hf : Supported P f) :
+    ∀ trace, Run d P trace → ∃ y, Aligned d M P f trace y := by
+  intro trace ht
+  induction ht generalizing f with
+  | @done Q small =>
+    obtain ⟨A,rfl⟩ := Finset.card_eq_one.mp (show Q.card = 1 by
+      have := Finset.card_pos.mpr hne
+      omega)
+    exact ⟨_, Aligned.done⟩
+  | @cons Q A B tail hm _ ih =>
+    obtain ⟨z,hz⟩ := hM.total A B (f A) (f B)
+      (hP.2 A hm.1 B hm.2.1 hm.2.2.1) (hf _ hm.1) (hf _ hm.2.1)
+    have hs := (hM.preserve _ _ _ _ _ hz).2.2
+    obtain ⟨y,hy⟩ := ih (join_wellFormed hP hm.1 hm.2.1 hm.2.2.1)
+      ⟨_,joined_mem _ _ _⟩ (support_step hf hs)
+    exact ⟨y,Aligned.step hm hz hy⟩
+
+lemma align_exists {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    (hM : Progressive M) (hP : WellFormed P) (hne : P.Nonempty) (hf : Supported P f) :
+    ∃ t y, Aligned d M P f t y := by
+  obtain ⟨t,ht⟩ := exists_run d P hP
+  exact ⟨t,align_trace hM hP hne hf t ht⟩
+
+lemma guide_run {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles} {y : Profile}
+    {t : List Event} (h : Aligned d M P f t y) : Run d P t := by
+  induction h with
+  | done => exact Run.done (by simp)
+  | step hm _ _ ih => exact Run.cons hm ih
+
+theorem recover_profile {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} (hM : Progressive M) (hP : WellFormed P) (hf : Supported P f)
+    {t : List Event} (run : Aligned d M P f t y) : ∀ C ∈ P, projectRows C y = f C := by
+  induction run with
+  | @done A f =>
+    intro C hc
+    rw [Finset.mem_singleton.mp hc]
+    exact hf A (by simp)
+  | @step Q g A B z y t hm hz _ ih =>
+    obtain ⟨ha,hb,hs⟩ := hM.preserve _ _ _ _ _ hz
+    have h := ih (join_wellFormed hP hm.1 hm.2.1 hm.2.2.1) (support_step hf hs)
+    have hu : projectRows (A ∪ B) y = z := by
+      simpa [storeProfile] using h _ (joined_mem _ _ _)
+    intro C hc
+    by_cases hca : C = A
+    · subst C
+      rw [← project_twice (Finset.subset_union_left (s₁ := A) (s₂ := B)) y,hu,ha]
+    by_cases hcb : C = B
+    · subst C
+      rw [← project_twice (Finset.subset_union_right (s₁ := A) (s₂ := B)) y,hu,hb]
+    have hcu : C ≠ A ∪ B := fun e => union_not_mem hP hm.1 hm.2.1 hm.2.2.1 (e ▸ hc)
+    simpa [storeProfile,hcu] using h C (retained_mem Q A B C hc hca hcb)
+
+lemma joined_rows {d : Matrix} {P : Partition} {A B : Block} (hm : Minimum d P A B) :
+    (join P A B).biUnion id = P.biUnion id := by
+  ext x
+  simp only [Finset.mem_biUnion,id_eq,mem_join]
+  constructor
+  · rintro ⟨C,(rfl | ⟨hC,_,_⟩),hx⟩
+    · rcases Finset.mem_union.mp hx with ha|hb
+      · exact ⟨A,hm.1,ha⟩
+      · exact ⟨B,hm.2.1,hb⟩
+    · exact ⟨C,hC,hx⟩
+  · rintro ⟨C,hC,hx⟩
+    by_cases ha : C = A
+    · exact ⟨_, Or.inl rfl, Finset.mem_union_left B (ha ▸ hx)⟩
+    by_cases hb : C = B
+    · exact ⟨_, Or.inl rfl, Finset.mem_union_right A (hb ▸ hx)⟩
+    exact ⟨C,Or.inr ⟨hC,ha,hb⟩,hx⟩
+
+lemma final_rows {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles} {y : Profile}
+    (hM : Progressive M) (hf : Supported P f) {t : List Event} (run : Aligned d M P f t y) :
+    projectRows (P.biUnion id) y = y := by
+  induction run with
+  | @done A f => simpa using hf A (by simp)
+  | step hm hz _ ih =>
+    rw [← joined_rows hm]
+    exact ih (support_step hf (hM.preserve _ _ _ _ _ hz).2.2)
+
+lemma stable_next {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles} {y : Profile}
+    {A B : Block} {z : Profile} (h : StableAlignment d M P f y)
+    (hm : Minimum d P A B) (hz : M A B (f A) (f B) z) :
+    StableAlignment d M (join P A B) (storeProfile f (A ∪ B) z) y :=
+  fun _ w hw => h _ w (Aligned.step hm hz hw)
+
+lemma stable_implies_local {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} (hM : Progressive M) (hP : WellFormed P) (hf : Supported P f)
+    (h : StableAlignment d M P f y) : LocalAgreement d M P y := by
+  intro Q hq
+  induction hq generalizing f with
+  | @refl Q =>
+    intro A B hm z hz
+    obtain ⟨_,w,hw⟩ := align_exists (d := d) hM hP ⟨A,hm.1⟩ hf
+    have eq := recover_profile hM hP hf hw
+    rw [h _ w hw] at eq
+    rw [eq A hm.1,eq B hm.2.1] at hz
+    have hQ := join_wellFormed hP hm.1 hm.2.1 hm.2.2.1
+    have hF := support_step (A := A) (B := B) hf (hM.preserve _ _ _ _ _ hz).2.2
+    obtain ⟨_,v,hv⟩ := align_exists (d := d) hM hQ ⟨_,joined_mem _ _ _⟩ hF
+    have hvy := stable_next h hm hz _ v hv
+    have hex := recover_profile hM hQ hF hv _ (joined_mem _ _ _)
+    simpa [hvy, storeProfile] using hex.symm
+  | @step Q S A B hm _ ih =>
+    obtain ⟨z,hz⟩ := hM.total A B (f A) (f B)
+      (hP.2 A hm.1 B hm.2.1 hm.2.2.1) (hf _ hm.1) (hf _ hm.2.1)
+    exact ih (join_wellFormed hP hm.1 hm.2.1 hm.2.2.1)
+      (support_step hf (hM.preserve _ _ _ _ _ hz).2.2) (stable_next h hm hz)
+
+lemma local_forces_output {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y z : Profile} (h : LocalAgreement d M P y) (hr : projectRows (P.biUnion id) y = y)
+    (he : ∀ C ∈ P, projectRows C y = f C) {t : List Event} (run : Aligned d M P f t z) :
+    z = y := by
+  induction run with
+  | @done A f =>
+    have ha := he A (by simp)
+    simpa [ha] using hr
+  | @step Q g A B v w t hm hv _ ih =>
+    have hl : LocalAgreement d M (join Q A B) y :=
+      fun S hs => h S (Reach.step hm hs)
+    have ha := he A hm.1
+    have hb := he B hm.2.1
+    have hz := h Q Reach.refl A B hm v (by rw [ha,hb]; exact hv)
+    refine ih hl (by rw [joined_rows hm];exact hr) ?_
+    intro C hc
+    by_cases hu : C = A ∪ B
+    · simp [storeProfile,hu,hz]
+    · have hx := ((mem_join _ _ _ _).mp hc).resolve_left hu
+      simpa [storeProfile,hu] using he C hx.1
+
+/-- One reference output suffices. Only distance-reachable ordered pairs and
+the restrictions of that output occur on the right side. -/
+theorem alignment_iff_local {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} (hM : Progressive M) (hP : WellFormed P) (hf : Supported P f)
+    {t : List Event} (reference : Aligned d M P f t y) :
+    StableAlignment d M P f y ↔ LocalAgreement d M P y := by
+  refine ⟨stable_implies_local hM hP hf, ?_⟩
+  intro h _ z hz
+  exact local_forces_output h (final_rows hM hf reference) (recover_profile hM hP hf reference) hz
+
+/-- Distinct hierarchies can produce unequal labelled alignments exactly
+when both tests fail. Profile ties may also cause variation within a hierarchy. -/
+theorem guide_and_alignment {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} {t : List Event} (hM : Progressive M) (hP : WellFormed P)
+    (hf : Supported P f) (reference : Aligned d M P f t y) :
+    DifferentGuides d M P f ↔ ¬ StrictRun d P t ∧ ¬ LocalAgreement d M P y := by
+  rw [audit_iff_unique hP (guide_run reference), ← alignment_iff_local hM hP hf reference]
+  constructor
+  · rintro ⟨s,v,x,w,hx,hw,hs,ha⟩
+    exact ⟨fun h => hs ((h s (guide_run hx)).trans (h v (guide_run hw)).symm),
+      fun h => ha ((h s x hx).trans (h v w hw).symm)⟩
+  · rintro ⟨hg,hv⟩
+    unfold UniqueOutput at hg
+    unfold StableAlignment at hv
+    push Not at hg hv
+    obtain ⟨s,hs,hd⟩ := hg
+    obtain ⟨v,w,hw,hw'⟩ := hv
+    by_cases hst : clades v = clades t
+    · have hn : P.Nonempty := by
+        cases reference with
+        | done => simp
+        | step hm _ _ => exact ⟨_,hm.1⟩
+      obtain ⟨x,hx⟩ := align_trace hM hP hn hf s hs
+      by_cases hxy : x = y
+      · exact ⟨s,v,x,w,hx,hw,by rw [hst];exact hd,by rw [hxy];exact Ne.symm hw'⟩
+      · exact ⟨s,t,x,y,hx,reference,hd,hxy⟩
+    · exact ⟨v,t,w,y,hw,reference,hst,hw'⟩
+
 end GuideTiesChallenge
 
 namespace GuideTiesChallenge
@@ -652,11 +895,11 @@ theorem emergent_guides :
   · change Run emergentMatrix fourLeaves
       [({0}, {1}), ({0, 1}, {2}), ({0, 1, 2}, {3})]
     refine Run.cons ?_ (Run.cons ?_ (Run.cons ?_ (Run.done ?_)))
-    all_goals norm_num [Minimum, average, emergentMatrix, emergentEntry, fourLeaves, join]
+    all_goals first | (unfold Minimum; decide +kernel) | decide +kernel
   · change Run emergentMatrix fourLeaves
       [({0}, {1}), ({0, 1}, {3}), ({0, 1, 3}, {2})]
     refine Run.cons ?_ (Run.cons ?_ (Run.cons ?_ (Run.done ?_)))
-    all_goals norm_num [Minimum, average, emergentMatrix, emergentEntry, fourLeaves, join]
+    all_goals first | (unfold Minimum; decide +kernel) | decide +kernel
   · decide
 
 /-- Failure on any selected complete run has a complete counterexample run. -/
@@ -673,8 +916,8 @@ theorem failed_audit_witness {d : Matrix} {P : Partition} {trace : List Event}
 
 end GuideTiesChallenge
 
-/-! Literal finite profile-path witnesses. No compilation or kernel checking has
-been performed. Every finite certificate below uses `decide`, never native code.
+/-! Literal finite profile-path witnesses.
+Every finite certificate below uses `decide`, never native code.
 The alphabet, score, legal paths, and complete path enumeration are explicit. -/
 namespace GuideTiesChallenge.Witnesses
 
@@ -783,7 +1026,7 @@ def columns (rows : List (List Letter)) : Columns :=
 
 /-- Restore the original labels after merging a selected pair first. -/
 def reorder (order : List Nat) (cs : Columns) : Columns :=
-  cs.map fun c => order.map (fun i => c[i]?.getD gap)
+  cs.map fun c => order.map (fun i => List.getD c i gap)
 
 structure Case where
   first : List Letter
@@ -856,9 +1099,30 @@ def unstableCases : List Case :=
    ⟨word0, wordUnstable, word1, straight, straight, [0, 2, 1], unstableStraight⟩,
    ⟨word1, wordUnstable, word0, shiftedPair, shiftedFinal, [2, 0, 1], unstableShifted⟩]
 
-/-- All six guides have unique intermediate and final profile optima. -/
+private def pathRows : Nat → Nat → List Path :=
+  Nat.rec (motive := fun _ => Nat → List Path)
+    (Nat.rec (motive := fun _ => List Path) [[]] (fun _ xs => xs.map (right :: ·)))
+    (fun _ row => Nat.rec (motive := fun _ => List Path)
+      ((row 0).map (left :: ·))
+      (fun n ys => (row n).map (diagonal :: ·) ++
+        (row (n + 1)).map (left :: ·) ++ ys.map (right :: ·)))
+
+private theorem paths_eq_rows (m n : Nat) : paths m n = pathRows m n := by
+  induction m generalizing n with
+  | zero =>
+    induction n with
+    | zero => rw [paths]; rfl
+    | succ n ih => rw [paths, ih]; rfl
+  | succ m ih =>
+    induction n with
+    | zero => rw [paths, ih]; rfl
+    | succ n ihn => rw [paths, ih, ih, ihn]; rfl
+
+/-- Every guide has unique intermediate and final profile optima. -/
 theorem all_cases_checked : (stableCases ++ unstableCases).all checked = true := by
-  decide
+  unfold checked uniqueBest
+  simp only [paths_eq_rows]
+  decide +kernel
 
 def candidateScores (c : Case) : Int × Int :=
   (score 1 1 (singleton c.first) (singleton c.second) c.firstPath,
@@ -870,7 +1134,8 @@ theorem exact_candidate_scores :
   decide
 
 theorem literal_path_counts : (paths 5 5).length = 1683 ∧ (paths 6 5).length = 3653 := by
-  decide
+  simp only [paths_eq_rows]
+  decide +kernel
 
 theorem distinct_sequences :
     [word0, word1, wordStable].Nodup ∧ [word0, word1, wordUnstable].Nodup := by

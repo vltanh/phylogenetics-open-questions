@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A common stem shift obstruction to indistinguishable networks}
+\author{Partial result for \texttt{pardi2015.1}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a funnel-free network with distinct path lengths display exactly
+the same weighted trees as a funnel-free network with a path collision?
+We reduce this to a common additive factor in a family of stem lengths,
+with a realizability condition. A collision requires a branching vertex
+on the distinct-length side where every outgoing length is a signed sum
+of strictly lower lengths. The equations are independent. We also bound
+every competitor of a fixed distinct-length network and give a finite
+decision procedure for that instance. The unrestricted existence
+question remains open.
+\end{abstract}
+
+\section{Observations and the path map}
+Pardi and Scornavacca \cite[p.~20]{ps} ask whether the no equally long
+paths property (NELP) is invariant among indistinguishable funnel-free
+networks. Use their simple finite rooted directed acyclic graphs with
+distinct taxa at the leaves and a nonempty finite set of positive real
+lengths on each edge. A weighted path chooses one length on each edge.
+NELP requires distinct weighted paths with the same endpoints to have
+different total lengths. No nonroot vertex may have outdegree one.
+The root may have one child. Use at least two taxa. With just one,
+branching is impossible by the disjoint-path property below.
+
+Two networks are indistinguishable if their sets of displayed rooted
+leaf-labelled weighted trees agree. Suppression adds lengths and
+preserves the root, including any initial stem. We use the following
+results of the supplement \cite{s}.
+\begin{itemize}
+\item By Proposition 3 the observations determine the weakly displayed
+trees on every nonempty subset. In particular we know the path keys
+$(x,L)$, taxon and total root distance. A fork consists of two paths
+sharing a weighted prefix, then disjoint to different leaves. It records
+the common depth $h$ and the two labelled pendant lengths. A fork is
+a two-leaf wishbone in the source terminology.
+\item By Proposition 4 any two distinct nonroot vertices have
+vertex-disjoint paths to different leaves. In particular any two
+different children can be used for a fork, with arbitrary choices of
+the initial edge lengths.
+\item By Corollary 3 and Lemma 9, for indistinguishable networks $N,T$
+with $T$ NELP each path in $N$ from the root to a leaf has a unique
+image in $T$ with the same key. The map is onto. Every fork maps to
+a fork with the same common depth (Lemma 12). Any fork observed in
+$T$ has a realization in $N$ whose paths map to the specified paths
+in $T$, by uniqueness there.
+\item Lemma 14 says weighted common prefix length cannot decrease.
+If the first difference is a choice of different children (open
+separation), the images separate openly at the same depth. The result
+allows $N$ to violate NELP.
+\end{itemize}
+
+Consequently colliding paths cannot separate openly. This proves
+the conjecture when the potential violator has singleton length sets,
+since Lemma 9 supplies a collision to a common leaf. This direct
+consequence of \cite{s} is discussed in \cite{recognition}. A first
+difference of lengths on the same edge requires a separate argument.
+
+\section{Decomposition at the root}
+A cone at a vertex consists of that vertex and all its descendants
+with all edges below it, rooted there. For a cone $C$ record the weak
+displays on every nonempty subset of its leaves. For each rooted tree
+remove the initial stem, recording its length $h$ separately. Use
+$h=0$ if the root branches there. A single leaf has the full path
+length as stem, zero for the cone consisting of that leaf. The
+remaining labelled weighted tree is the row index $k$. Write $H_C(k)$
+for the set of available $h$ in this row, empty for absent rows.
+All rows have nonnegative entries. At least one row contains zero
+when the cone root is a leaf or branches. Cone roots below the
+original root always meet this condition.
+
+\begin{lemma}\label{block}
+The root children of $N$ and $T$ correspond bijectively under path
+matching. For corresponding children with cones $C,E$ and incoming
+length sets $A,B$, there is a surjection $f:A\to B$ with $f(a)\le a$.
+Every $b\in B$ belongs to $A$ and satisfies $f(b)=b$. Moreover
+\[
+ H_E(k)=D_b+H_C(k),\qquad
+ D_b=\{a-b:a\in A,\ f(a)=b\}
+ \tag{1}
+\]
+for every $b$ and every row, where addition is setwise.
+\end{lemma}
+\begin{proof}
+Classify each path in $N$ by its first child and also by the first
+child of its image. Different source children force different target
+children. If two different target children were used by paths from
+the same source child, choose a target fork through those children.
+Its lift has depth zero and so uses different source children. Yet
+all paths using a given target child must have the same source child,
+a contradiction. Surjectivity gives the bijection and equality of
+descendant taxon sets. This includes a unary root.
+
+For a given first edge and length $a$, all continuing images agree
+in weighted prefix for at least length $a$. Thus they use one first
+length $b=f(a)$. For a branching child choose a fork immediately there.
+Its image branches at depth $a$, so $b\le a$. For a leaf the target
+child is a leaf as well since otherwise it reaches distinct taxa,
+and $b=a$. Every $b$ occurs by surjectivity.
+
+Prepend $a$ to an embedding in $C$ with stem $x$. The weak display in
+$T$ must use precisely the matched paths, since the keys determine
+them there. They all start with length $b$ into $E$. Removing this
+first edge gives the same row with stem $a+x-b$. Conversely, prepend
+$b$ to a weak display in $E$ of stem $y$ and lift the observation to
+$N$. The lifted paths use a common first edge with some length $a$,
+because $b+y>0$ and the stem is retained. This holds for a singleton
+as well. The matched paths in $T$ are those originally used, so
+$f(a)=b$ and removing $a$ recovers the row with stem $x=b+y-a$.
+This proves (1). A zero entry in $E$ then gives $a-b=x=0$
+by nonnegativity. In particular $0\in D_b$.
+\end{proof}
+
+\section{A realizable factor}
+\begin{theorem}\label{factor}
+A counterexample exists if and only if there are funnel-free networks
+$C,E$ on the same leaves with branching roots, $E$ NELP, and a finite
+$D\subset[0,\infty)$ containing zero and some positive number, such
+that
+\[
+                 H_E(k)=D+H_C(k)\quad\text{for every row }k.
+ \tag{2}
+\]
+In the forward direction $E$ can be chosen as a cone strictly below
+the root in the given NELP network.
+\end{theorem}
+\begin{proof}
+Take colliding root paths of $N$. They begin with the same child.
+Apply Lemma~\ref{block} there. If some $D_b$ contains a positive
+shift, (1) gives (2). A leaf cone cannot have this property.
+Otherwise all $D_b=\{0\}$, the length sets agree, the map is the
+identity, and the cones give equal observations. The colliding paths
+must use the same first length, since their images coincide.
+Their suffixes therefore give a collision in $C$, while $E$ inherits
+NELP. Repeat in these smaller cones. Each step without a shift
+strictly shortens the colliding paths, so some step gives (2).
+
+Conversely attach new unary roots with length set $c+D$ above $C$
+and singleton length $c$ above $E$ for any $c>0$. Branching at the
+old roots ensures there are no funnels. The displays agree by (2).
+The network over $E$ is NELP since the new edge has fixed length.
+To show a collision over $C$, consider the graph of path keys in $E$
+with an edge for every observed fork joining its two endpoint keys.
+
+This graph is connected. Induct on the cone height. A leaf gives a
+singleton. The keys reached through a given first child and length
+form a connected set by translating its cone graph. Any two such
+sets using different children have an edge between them by disjoint
+tails. Sets for distinct lengths to the same child can therefore be
+linked via a different child.
+
+Color a key blue if realized in $C$ with no shift, red if obtained
+from a key of $C$ by a positive shift in $D$. Each color occurs by
+the singleton rows. Every edge has both ends in at least one common
+color, by applying (2) to its fork row. Connectivity then forces
+overlap. At such a key $(x,L)$, paths of lengths $L$ and $L-d$ in
+$C$ for $d>0$ give distinct paths of equal length $c+L$ after
+prepending $c$ and $c+d$. This proves the converse.
+\end{proof}
+
+\section{Tests on the NELP side}
+For any candidate cone $E$, each nonempty row $H=H_E(k)$ must have
+at least two entries. Moreover $D\subseteq H-\min H$, since
+$0=\min D$. Intersect these shifted rows, enumerate the subsets $D$
+containing zero and a positive value, and for each such $D$ test
+\[
+                H=D+\{x\in H:x+D\subseteq H\}.
+ \tag{3}
+\]
+Indeed if $H=D+S$, its inner set contains $S$ and adds nothing
+outside $H$ after translation. Conversely equality supplies an
+additive factorization for this row. One may restrict this test to
+the singleton and fork rows as a necessary test. Failure for every
+nonroot branching cone certifies exclusion of every mixed competitor.
+Even success on all rows leaves the requirement that some choice of
+residual rows be jointly realizable by a network. Theorem~\ref{factor}
+addresses global existence. Realizing a factor at a cone does not by
+itself allow substitution inside an arbitrary larger network.
+
+Each root fork of $E$ must recur at every positive depth $d\in D$
+with unchanged pendant lengths, since a zero entry must come from
+zero plus zero. In particular no such fork can have an arm of maximum
+root distance to its taxon. A root with a leaf child $x$ is excluded,
+since a longest path to any other leaf can be paired with the direct
+path to $x$.
+
+\begin{corollary}\label{linear}
+On a fixed simple funnel-free topology with prescribed length-set
+sizes, the NELP assignments admitting a mixed competitor are contained
+in a finite union of linear subspaces of codimension at least two.
+More precisely, at some nonroot branching vertex every outgoing
+length value is a signed sum of strictly lower lengths, using
+coefficients in $\{-1,0,1\}$.
+\end{corollary}
+\begin{proof}
+At the root $v$ of the cone from Theorem~\ref{factor}, each outgoing
+edge with any specified length $\lambda$ belongs to a root fork by
+Proposition 4 of \cite{s}. Write its arm length as $\lambda+L$.
+In a repeated fork at positive depth, the same arm has length $L'$
+from a strict descendant of $v$. Thus $\lambda=L'-L$.
+Each lower path uses each coordinate at most once and neither uses
+an edge out of $v$. The equations are independent by the identity
+matrix on the outgoing coordinates. There are finitely many path
+choices, vertices and assignments of indices to edge values. Every
+eligible vertex has at least two outgoing coordinates. This proves
+the assertion in the ambient space with one freely varying coordinate
+per length value, including when different edges happen to have the
+same numerical length.
+\end{proof}
+
+For example take a unary root with length one to $v$, edges $v x$
+of length two and $v w$ of length one, and $w x,w y$ of lengths two
+and one respectively. Root distances to $x$ are three and four, and
+to $y$ three, so NELP holds. The signed relations alone do not exclude
+$v$. Its fork at depth zero has pendant lengths $(2,2)$ whereas its
+only positive fork depth gives $(2,1)$. The other branching cone has
+leaf children. Thus the repeated-fork obstruction rules out a mixed
+competitor for this nonrectangular display set.
+
+\section{A finite search with a prescribed network}
+\begin{theorem}\label{bound}
+Fix the funnel-free NELP network $T$. For each key $k$ let $I_k$ be
+the internal depths on its unique path, excluding both endpoints, and
+$m_k=|I_k|$. In any indistinguishable funnel-free $N$, the number of
+paths with key $k$ is at most $2^{\max(0,m_k-1)}$. Consequently the
+number of edge-length choices, counted across all edges, is bounded by
+\[
+       B=\sum_k (m_k+1)\,2^{\max(0,m_k-1)}.
+\]
+There are at most $B+1$ vertices, and each length is a difference of
+depths on one of the paths of $T$, allowing its endpoints.
+\end{theorem}
+\begin{proof}
+Every proper internal vertex of a path in $N$ is branching. A path
+choosing another child there separates openly, forcing a vertex in
+the matched path at the same depth by Lemma 14 of \cite{s}. Hence
+the internal depths in $N$ form a subset of $I_k$. Ordered depths
+determine the lengths of successive steps. For paths with key $k$,
+equal initial depth sequences force equal initial weighted paths,
+since choosing different children first is impossible. Thus the
+whole internal list determines the path. A proper initial segment
+cannot occur as another such list, since the shorter list would next
+go directly to the leaf while the longer one goes to an internal
+vertex. That is again open separation.
+
+There are at most $2^{m_k}$ possible subsets. If $I_k$ is nonempty,
+deleting its greatest element from every subset remains injective.
+Indeed two subsets differing only there have sorted lists related by
+proper initial segment. This gives the claimed bound. Every edge
+with each length can be extended in both directions to a path counted
+here. Summing the bounds on step occurrences therefore suffices, and
+each nonroot vertex has an incoming edge. Consecutive depths give the
+last assertion.
+\end{proof}
+
+For rational lengths, these bounds give a terminating exact decision
+procedure for any supplied $T$, with no size or length restriction on
+the competitor. For each path key select a nonempty family of subsets
+of $I_k$ with no proper initial segments among their increasing lists.
+For a mixed pair some family has size greater than one. Identify
+internal occurrences by an arbitrary set partition, use a common root
+and common leaves by taxon, and read the edges and their lengths from
+these paths. Unite parallel choices by set union. Reject cycles and
+funnels. Recompute all paths and check the prescribed families,
+including multiplicities, since joining path pieces can create extra
+possibilities. Finally compare the full display sets.
+
+The resulting search is complete by Theorem~\ref{bound} using the
+partition induced by vertex identity in $N$. It is sound because it
+checks the paths and displays of the actual candidate. To compare
+displays, enumerate a path per leaf, allowing pairs that are disjoint
+after a common weighted prefix. Pairwise compatibility gives a rooted
+tree by uniqueness of each incoming step in the union. Record leaf
+totals and pairwise common depths. These determine the suppressed
+weighted tree since at each depth shared prefixes determine the
+clusters there. In particular the smallest pair depth records the
+initial stem. This search is expensive even for small inputs because
+it enumerates families of subsets and partitions.
+
+\section{Verification and scope}
+Lean proves the open-separation contradiction, the child correspondence
+from surjectivity and fork lifting, and the row equations from local
+path transfer. It proves descent when each shift is zero, recurrence
+at each allowed shift, the additive test, stem identity, connectivity
+induction step, overlap and collision arithmetic, signed relations and
+independence, and the depth-subset bounds. The sharper bound takes
+as input that lists agreeing below the greatest depth must agree on
+its membership, by the initial-segment argument above.
+The graph interpretations, transfer of weak displays, use of the
+supplement, finite union argument and correctness of the enumeration
+are manuscript arguments. The Python implementation and its tests are
+separate. These results leave open whether a realizable nontrivial
+factor in Theorem~\ref{factor} exists.
+
+\begin{thebibliography}{9}
+\bibitem{ps} F. Pardi and C. Scornavacca.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{Reconstructible
+phylogenetic networks: Do not distinguish the indistinguishable}.
+PLOS Computational Biology, 2015.
+\bibitem{s} F. Pardi and C. Scornavacca.
+\href{https://doi.org/10.1371/journal.pcbi.1004135.s001}{A mathematical
+theory of explicit phylogenetic networks with edge lengths}.
+Supporting information, 2015.
+\bibitem{recognition}
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/ac8888d3b73c1a37945d4674812e8393d2743736/answers/packages/pardi2015.2-nelp-recognition}{Recognizing the NELP certificate for canonical network inference}.
+Companion note on recognition.
+\end{thebibliography}
+\end{document}

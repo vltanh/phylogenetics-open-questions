@@ -7,16 +7,6 @@ variable {k : ℕ}
 
 /-- 0 denotes A, 1 denotes C, and i+2 denotes S_(i+1).
 The recursion inspects the source of the selected *literal graph arc*. -/
-def prefixExit (bits : Fin (k+1) → Bool) : (n : ℕ) → n ≤ k → ℕ
-  | 0, _ => match (selectedParentArc bits 0).src with
-    | .aNode => 0
-    | _ => 1
-  | n+1, hn =>
-    let i : Fin k := ⟨n, by omega⟩
-    match (selectedParentArc bits i.succ).src with
-    | .hybrid _ => prefixExit bits n (by omega)
-    | _ => n+2
-
 theorem prefixExit_zero (bits : Fin (k+1) → Bool) (h : 0 ≤ k) :
     prefixExit bits 0 h = if bits 0 then 0 else 1 := by
   cases hb : bits 0 <;>
@@ -29,8 +19,12 @@ theorem prefixExit_succ (bits : Fin (k+1) → Bool) (n : ℕ) (h : n+1 ≤ k) :
   have hi : i.succ = (⟨n+1, by omega⟩ : Fin (k+1)) := by
     apply Fin.ext
     rfl
-  cases hb : bits i.succ <;>
-    simp [prefixExit, selectedParentArc_succ, i, hi, hb] at *
+  rw [← hi]
+  change (match (selectedParentArc bits i.succ).src with
+    | .hybrid _ => prefixExit bits n (by omega)
+    | _ => n+2) = _
+  rw [selectedParentArc_succ]
+  cases hb : bits i.succ <;> simp [hb, Arc.src, CoreArc.src]
 
 theorem prefixExit_bound (bits : Fin (k+1) → Bool) (n : ℕ) (h : n ≤ k) :
     prefixExit bits n h ≤ n+1 := by
@@ -57,7 +51,7 @@ theorem prefixExit_eq_zero_iff (bits : Fin (k+1) → Bool) (n : ℕ) (h : n ≤ 
     rw [prefixExit_zero]
     constructor
     · intro hz i hi
-      have hi0 : i = 0 := by apply Fin.ext; simp; omega
+      have hi0 : i = 0 := Fin.ext (show i.val = 0 by omega)
       subst i
       cases hb : bits 0 <;> simp_all
     · intro hall
@@ -95,13 +89,6 @@ theorem terminalExit_eq_zero_iff (bits : Fin (k+1) → Bool) :
   · intro h i _
     exact h i
 
-def BackwardSelected (bits : Fin (k+1) → Bool) (u v : Vertex k) : Prop :=
-  ∃ i : Fin (k+1), u = .hybrid i ∧ v = (selectedParentArc bits i).src
-
-def ExitOf (q : ℕ) (v : Vertex k) : Prop :=
-  (q = 0 ∧ v = .aNode) ∨ (q = 1 ∧ v = .cNode) ∨
-    ∃ i : Fin k, q = i.val+2 ∧ v = .side i
-
 theorem backwardSelected_is_reversed_arc (bits : Fin (k+1) → Bool)
     (u v : Vertex k) (h : BackwardSelected bits u v) : Directed v u := by
   obtain ⟨i, rfl, rfl⟩ := h
@@ -125,12 +112,14 @@ theorem prefixExit_has_literal_trace (bits : Fin (k+1) → Bool) (n : ℕ) (h : 
     intro h
     let i : Fin k := ⟨n, by omega⟩
     cases hb : bits i.succ
-    · refine ⟨.side i, ?_, ?_⟩
-      · exact Or.inr (Or.inr ⟨i, by simp [prefixExit_succ, i, hb], rfl⟩)
+    · have hb' : bits ⟨n+1, by omega⟩ = false := hb
+      refine ⟨.side i, ?_, ?_⟩
+      · exact Or.inr (Or.inr ⟨i, by simp [prefixExit_succ, i, hb'], rfl⟩)
       · exact .single ⟨i.succ, by rfl, by simp [selectedParentArc_succ, hb]⟩
-    · obtain ⟨v, hv, path⟩ := ih (by omega)
+    · have hb' : bits ⟨n+1, by omega⟩ = true := hb
+      obtain ⟨v, hv, path⟩ := ih (by omega)
       refine ⟨v, ?_, ?_⟩
-      · simpa [prefixExit_succ, i, hb] using hv
+      · simpa [prefixExit_succ, hb'] using hv
       · have step : BackwardSelected bits (.hybrid i.succ) (.hybrid i.castSucc) :=
           ⟨i.succ, rfl, by simp [selectedParentArc_succ, hb]⟩
         exact (Reach.single step).trans path

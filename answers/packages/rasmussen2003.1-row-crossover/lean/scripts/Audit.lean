@@ -1,0 +1,9 @@
+module
+import RowCrossover.Solution
+
+#print axioms RowCrossoverChallenge.row_mask_characterization
+#print axioms RowCrossoverChallenge.complementary_masks_and_bounds
+#print axioms RowCrossoverChallenge.reachable_trap_has_counterexample
+#print axioms RowCrossoverChallenge.all_masks_end_iff_no_reachable_trap
+#print axioms RowCrossoverChallenge.deletion_preserves_traps
+#print axioms RowCrossoverChallenge.stable_deletion_is_greatest

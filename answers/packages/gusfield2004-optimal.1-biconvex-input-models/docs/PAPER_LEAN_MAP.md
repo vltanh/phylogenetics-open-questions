@@ -28,6 +28,6 @@ All theorem names below are in `BiconvexInput`; each has an identical independen
 
 ## Verification and catalogue status
 
-All ten original targets pass the pinned full build, NanoDa and the default Lean kernel. The enforcing audit checks all 235 public/private declarations of four library modules and Solution, with only the three standard permitted axioms. All 42 original theorem and lemma statements and Defs.lean bytes are preserved. Challenge alone has ten intentional holes.
+Entry queries reveal individual adjacency cells, with no degree, edge-count or ordering information. Randomized trees use finite seeds and per-input error bounds. The source question leaves the representation unspecified, so the catalogue answer remains partial.
 
-The oracle advance is verified. The catalogue contribution is **Partial**: the literal source does not specify its representation, and prior O(v+e) algorithms are not a proof of the original node-linear bound. The original PR remains open. The exact boundaries listed above are unchanged.
+AI review checked the chain graphs, the induced six-cycle obstruction, the transcript induction and the common-seed error bound. Lean verified the library and Solution using only standard axioms.

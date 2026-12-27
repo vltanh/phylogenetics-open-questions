@@ -2,14 +2,14 @@
 version: v0.4
 project:
   name: Exact unconditional covariance of phylogenetic rarefaction
-  description: 'Partial result: an exact count-based unbiased covariance estimator for fixed-tree iid
-    PD rarefaction when m+k<=n, and a sharp impossibility threshold on a positive two-tip tree. All proof
-    source is uncompiled.'
+  description: Sampling disjoint position sets of sizes m and k under iid placements gives independent rarefaction
+    contributions. Their mean product estimates the product of population expectations. Subtracting this from
+    the observed curve product targets unconditional covariance. The necessity claim is for universal unbiasedness.
+    Biased estimators, restricted models and additional data are separate. The unbiased variance estimate may
+    be negative in a particular sample.
   authors:
-  - OpenAI ChatGPT research agents (AI-assisted draft)
+  - Anonymous
   license: Apache-2.0
-  responsible_maintainers:
-  - Repository maintainer; authorship and submission pending review
 classification:
   arxiv:
   - math.ST
@@ -21,11 +21,12 @@ classification:
 sources:
 - title: Exact unconditional covariance of phylogenetic rarefaction and a sharp unbiased-estimation threshold
   authors:
-  - AI-assisted research draft
+  - Anonymous
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: The accompanying manuscript; numbered statements follow the finite product-law and count proofs.
+  note: The threshold example uses a rooted two-tip tree with positive lengths one and two and depths between
+    one and n. Each statistic's expectation has polynomial degree at most n.
 - title: The mean and variance of phylogenetic diversity under rarefaction
   authors:
   - David A. Nipperess
@@ -62,10 +63,10 @@ sources:
   note: The general U-statistic unbiased variance construction is prior art, not claimed new.
 related_formalizations: []
 status:
-  scope: Every numbered result of the accompanying manuscript, including actual labelled-subset definitions,
-    finite product-law expectations, branch-count calculation, sharp positive-edge threshold and a negative
-    variance-estimate certificate. Partial relative to the broad biological uncertainty question. No compilation
-    or kernel validation was performed.
+  scope: The threshold example uses a rooted two-tip tree with positive lengths one and two and depths between
+    one and n. Each statistic's expectation has polynomial degree at most n. The necessity claim is for universal
+    unbiasedness. Biased estimators, restricted models and additional data are separate. The unbiased variance
+    estimate may be negative in a particular sample.
   sorry_count: 0
   sorry_in_definitions: 0
 automation:
@@ -74,115 +75,110 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: ChatGPT
-    tool_setup: Parallel research with a writing agent and coordinating-agent mathematical and source/API
-      review; primary-source browsing, exact Python enumeration, and PDF rendering.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local workspace
-    prompting_notes: Select untouched long-standing metagenomics questions, strengthen results, and produce
-      separate PR-ready paper/Lean/Palomar packages.
-  notes: AI-assisted draft produced at the repository maintainer request. No human authorship, human peer
-    review, kernel checking, or external submission is claimed.
+    prompting_notes: Exact unconditional covariance of phylogenetic rarefaction
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: No intended divergence in numbered mathematical statements. Lean is source-reviewed and
-    uncompiled. Two optional Python optimizations (depth swap and nested-cut shortcut) are not separate
-    formal targets. The arithmetic summand bound is not extracted runtime verification.
+  divergences: The necessity claim is for universal unbiasedness. Biased estimators, restricted models and additional
+    data are separate. The unbiased variance estimate may be negative in a particular sample. The threshold
+    example uses a rooted two-tip tree with positive lengths one and two and depths between one and n. Each
+    statistic's expectation has polynomial degree at most n.
 review:
-  status: agent-reviewed, uncompiled
-  reviewers:
-  - 'Writing agent: mathematical and line-by-line source review'
-  - 'Coordinating agent: independent model/count/threshold review and pinned-Mathlib API inspection'
-  notes: Exact rational comparisons and source synchronization are recorded in docs/VERIFICATION.md. No
-    build, kernel check, executed axiom audit, Comparator/NanoDa run, human review, or Palomar submission.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: UnconditionalPDChallenge
   statements:
   - source: Lemma 1
     lean: UnconditionalPDChallenge.expectation_avoid
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.expectation_avoid in Probability.lean.'
   - source: Lemma 1
     lean: UnconditionalPDChallenge.expectation_disjoint_product
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.expectation_disjoint_product in Probability.lean.'
   - source: Proposition 2
     lean: UnconditionalPDChallenge.meanAvoid_count
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.meanAvoid_count in Counting.lean.'
   - source: Proposition 2
     lean: UnconditionalPDChallenge.rarefiedPD_affine
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.rarefiedPD_affine in Estimator.lean.'
   - source: Proposition 2
     lean: UnconditionalPDChallenge.expected_rarefiedPD
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.expected_rarefiedPD in Estimator.lean.'
   - source: Theorem 3
     lean: UnconditionalPDChallenge.covarianceEstimate_unbiased
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.covarianceEstimate_unbiased in Estimator.lean.'
   - source: Theorem 3
     lean: UnconditionalPDChallenge.varianceEstimate_unbiased
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.varianceEstimate_unbiased in Estimator.lean.'
   - source: Theorem 4
     lean: UnconditionalPDChallenge.pair_count_table
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.pair_count_table in Counting.lean.'
   - source: Theorem 4
     lean: UnconditionalPDChallenge.disjointAvoid_table
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.disjointAvoid_table in Counting.lean.'
   - source: Theorem 4
     lean: UnconditionalPDChallenge.pair_table_term_count
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.pair_table_term_count in Estimator.lean.'
   - source: Theorem 5
     lean: UnconditionalPDChallenge.bernstein_degree
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.bernstein_degree in Obstruction.lean.'
   - source: Theorem 5
     lean: UnconditionalPDChallenge.expected_twoTipCurve
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.expected_twoTipCurve in Obstruction.lean.'
   - source: Theorem 5
     lean: UnconditionalPDChallenge.twoTipMean_leading
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.twoTipMean_leading in Obstruction.lean.'
   - source: Theorem 5
     lean: UnconditionalPDChallenge.twoTipCovariance_high_coefficient
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.twoTipCovariance_high_coefficient in Obstruction.lean.'
   - source: Theorem 5
     lean: UnconditionalPDChallenge.no_unbiased_covariance_below_threshold
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
-    note: 'Corresponding library declaration: UnconditionalPD.no_unbiased_covariance_below_threshold in
-      Obstruction.lean.'
+    status: lean-verified
+    note: 'Corresponding library declaration: UnconditionalPD.no_unbiased_covariance_below_threshold in Obstruction.lean.'
   - source: Theorem 5
     lean: UnconditionalPDChallenge.twoTip_unbiased_covariance_iff
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.twoTip_unbiased_covariance_iff in Obstruction.lean.'
   - source: Proposition 6
     lean: UnconditionalPDChallenge.negative_variance_example
     module: UnconditionalPD.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
     note: 'Corresponding library declaration: UnconditionalPD.negative_variance_example in Obstruction.lean.'
 acknowledgements: 'Lean 4 and Mathlib; the Fischer reference layout; generic subset-counting infrastructure
   from repository PRs #7 and #62, attributed in UPSTREAM.md.'

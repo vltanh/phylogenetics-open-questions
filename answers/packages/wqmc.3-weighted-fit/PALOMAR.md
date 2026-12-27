@@ -11,15 +11,9 @@ The pinned Lean project is `lean/`. Its public submission interface follows the 
 | Matching interface metadata | `lean/palomar/WeightedFit/formalization.yaml` |
 | Main library | `lean/WeightedFit/Main.lean` |
 | Pinned environment | `lean/lean-toolchain`, `lean/lakefile.toml`, `lean/lake-manifest.json` |
-| Local axiom-inspection commands | `lean/scripts/Audit.lean` |
+| Library and Solution axiom audit | `lean/scripts/Audit.lean` |
 | Definition/signature synchronization | `lean/scripts/sync_challenge_defs.py` |
 
-The Challenge imports only Mathlib and includes independent definitions for all 15 target statements, including the entire seven-leaf metric tables. The Solution imports the proof library and does not import the Challenge. Its target headers are generated from the same source headers. All submitted Lean files use module headers; definition-bearing files use exposed public sections.
+The Challenge carries the independent definitions and target statements. The Solution imports the proof library. Comparator accepts the proofs with Lean, NanoDa and verified Con-Ron, and the project axiom audit covers the library and Solution.
 
-The pinned build and local axiom audit passed for all 15 targets. The
-independent Challenge carries the intentional proof placeholders. Comparator and
-NanoDa validation are pending. `PALOMAR.json` records the original source snapshot.
-The refreshed `palomar-submission.zip` contains the integrated project and its
-per-file checksum manifest. The archive checksum is recorded alongside it.
-
-The synchronization, build, and audit commands are in `VERIFICATION.md` and the README. Original metric-weight attribution is explicitly unresolved in the manuscript and source record; this does not alter the self-contained target definitions.
+The archive contains the standalone project and proof document. `PALOMAR.json` pins its source revision. The checksums verify the archive and its files.

@@ -1,39 +1,57 @@
-# A constant-alphabet lower bound for global multiple LCS
+# A constant-alphabet SETH lower bound for global multiple LCS
 
-For every fixed integer $k\ge 3$ and every $\epsilon>0$, a deterministic algorithm computing the exact longest common subsequence of $k$ explicit, equal-length strings on nine symbols in $O(n^{k/2-\epsilon})$ time would refute SETH. Here $n$ is the length of one string. Eight symbols suffice when strings may have unequal lengths bounded by $n$. The exponent in `abboud2015.2` is $k$. The reduction below loses a factor of two in that exponent. Its growing lower bound improves on simply padding a hard binary two-string instance with duplicate strings once $k\ge 5$.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Construction](reduction.py) · [Lean statements](lean/palomar/BinaryPad/Solution.lean)
 
-## Source and prior work
+For every fixed $k\ge3$ and every $\varepsilon>0$, a deterministic $O(n^{k-\varepsilon})$ algorithm deciding whether the global LCS length of $k$ length-$n$ strings over eight letters exceeds a given threshold would refute SETH. Seven letters suffice for lengths bounded by $n$.
 
-Abboud, Backurs and Vassilevska Williams ask whether a single alphabet size works for every fixed $k>2$ in their Theorem 2 (FOCS 2015, §I.B, p. 61). Their proof of Lemma 14 in the full version uses a separate selector symbol for each of $k-1$ strings. Their Theorem 11 works over a uniform constant alphabet and requires the witnesses to fit prescribed-length windows. Global LCS permits matches crossing those windows. The six-letter vector words from their §6.2 will be used below. [Conference paper](https://doi.org/10.1109/FOCS.2015.14) · [Full version, §6, Lemmas 11–14 and Claim 10](https://people.csail.mit.edu/virgi/LCS.pdf#page=23)
+[Abboud, Backurs and Vassilevska Williams](https://doi.org/10.1109/FOCS.2015.14) ask whether an alphabet independent of $k$ suffices for this bound. The construction uses binary padding whose periods depend on the row. For instance, periods 5, 3 and 2 give a common length of 62 at cell counts (12, 20, 30) and 63 at (12, 21, 30). This control of the score lets the lists shift to select any tuple. When a match crosses a block boundary, it consumes cells that would otherwise contribute to the padding score.
 
-Pietrzak proves binary multiple LCS is W[1]-hard in the number of strings. His proof repeats a list of vertex words to test different relative offsets (§4, Theorem 2). This technique motivates the cyclic lists below. The 2015 paper discusses the resulting ETH exclusion of an $n^{o(k)}$ algorithm in §1.1. Bringmann and Künnemann's binary quadratic SETH bound is for two strings (Theorem 1.2 with insertion and deletion costs 1, substitution cost 2 and match cost 0). Duplicating inputs transfers exponent 2 to every larger fixed $k$. [Pietrzak, Theorem 2 and §4](https://crypto.ethz.ch/publications/files/Pietrz03.pdf#page=11) · [Bringmann and Künnemann, Theorem 1.2](https://arxiv.org/pdf/1502.01063#page=3)
+## Example
 
-Jiang and Li's approximation hardness concerns a variable number of strings. Their fixed-alphabet average-case results assume independent random inputs. The compressed multi-string lower bound of *How Compression and Approximation Affect Efficiency in String Distance Measures*, Theorem 1.1, specifies alphabet size $\Theta(k)$. The binary alphabet reduction of Bhattacharya et al., Theorem 16, encodes a pair of strings at quasipolynomial length. None of those theorems supplies the requested exponent for the ordinary fixed-alphabet $k$-string problem. A search through PR 729 using the stable ID, the source authors, and LCS terms located related work on random LCS and arc-preserving subsequences in PRs 718, 693 and 721. They have different inputs or objectives. [Jiang and Li, pp. 1122–1123](https://discrete.prof.ninja/discuss/super.pdf#page=1) · [Compressed multi-string theorem and alphabet count](https://par.nsf.gov/servlets/purl/10314274#page=33) · [Bhattacharya et al., Theorems 5 and 16](https://doi.org/10.4230/LIPIcs.FSTTCS.2024.11)
+Use Python 3.10 or later. In `grouped_cnf` each signed integer is a literal on a variable numbered from 1. The groups receive variables in cyclic order. Each entry of the returned lists is a bit vector of covered clauses. The formula must have at least one clause. The periods grow rapidly with $k$, so use small instances for explicit strings.
 
-## A selector using two extra symbols
+```python
+from reduction import grouped_cnf, reduce_cover
 
-Suppose there are $k$ ordered lists of $N\ge 1$ words of maximum length $D\ge1$, and an integer $e\ge0$. For any tuple formed by taking one word from each list its LCS length is at least $e$. Call the tuple good when its LCS length exceeds $e$. We construct one global LCS instance that decides whether any good tuple exists.
+rows = grouped_cnf(3, 3, [[-1, 2], [3]])
+strings, threshold = reduce_cover(rows)
+```
 
-Write $s=N-1$, $B=kD$, $R=(k-1)sD+1$ and $L=RN$. Wrap each word $v$ as $g^B v h^B$ using two different fresh symbols. For the first input concatenate $R$ copies of its list of wrapped words. For each remaining input do the same and append the first $s$ wrapped words of its list. Let $H=L(2B+e)$. The exact decision threshold is $H+R$ in the sense that the LCS reaches it if and only if there is a good tuple.
+A common subsequence of length strictly greater than `threshold` exists exactly when the formula is satisfiable.
 
-**Completeness.** For a good tuple at list indices $a_1,\ldots,a_k$ (indices start at zero), align first-input block $j$ to block $j+((a_i-a_1)\bmod N)$ in input $i$. All $L$ such alignments fit because the offsets are at most $s$. They preserve the word order and select the good tuple once in each cycle. Matching all guards and an LCS inside each aligned tuple gives at least $H+R$.
+## Checks
 
-**Soundness.** Suppose every tuple has score $e$. Fix any common subsequence together with one embedding in each input. Call a first-input block intact if at least one of its prefix $g$'s and one of its suffix $h$'s participate. If $U$ first-input blocks fail this condition, first-input guard matches contribute at most $2BL-BU$.
+From the package directory, run the checks with assertions enabled. The [Python tests](check.py) compare the padding and clause scores with a subsequence search, enumerate assignments and construct full witnesses. The [C++ program](oracle.cpp) computes the exact LCS by prefix dynamic programming on the selector examples. Its expected scores are 769 and 768, with strict threshold 768.
 
-In another input $i$, assign to each intact block the closed interval of block indices from its first matched $g$ to its last matched $h$. These intervals are nonempty and pairwise disjoint. Indeed, a matched $h$ precedes the next intact block's matched $g$, and all $h$'s in an input block follow all its $g$'s. The $L-U$ intervals in input $i$ occupy at most $L+s$ blocks. At most $s+U$ of them can have length at least two. Therefore at most $(k-1)(s+U)$ intact first-input blocks have a nonsingleton interval in any other input.
+```sh
+python3 -B check.py
+g++ -std=c++17 -O3 -Wall -Wextra -pedantic oracle.cpp -o oracle
+python3 -B check.py --cases | ./oracle
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-For each remaining intact block, every matched payload letter comes from its chosen singleton block in every input. Its contribution is at most $e$. Each exceptional block, including a non-intact one, contributes at most $D$ payload letters. Relative to allowing $e$ payload matches per block the excess is thus at most $D[U+(k-1)(s+U)]$. Adding the guard bound and using $B=kD$ bounds the total by $H+(k-1)sD=H+R-1$. This count allows arbitrary partial guards, skipped blocks and alignments that change offsets.
+## Formal scope
 
-## From SAT to the selector
+Lean proves the existence of periods, the binary capacity bound and its attainment, the selector equivalence, clause coverage, the length bound and preservation of the threshold under equalization. The final theorem uses lists of local choices with a satisfaction predicate. The manuscript interprets these lists as assignments or vertices and derives the construction time and the SETH implication.
 
-For a fixed clause width and an instance with $m$ Boolean variables, split variables into $k$ groups of size at most $\lceil m/k\rceil$. List their partial assignments, padding lists by repetitions to $N=2^{\lceil m/k\rceil}$. Each partial assignment has a bit per clause, equal to 1 exactly when it satisfies no literal of that clause. A joint tuple satisfies the formula precisely when zero coordinates are 1 in every selected vector. To use the positive threshold $r$ in Definition 12 of the source, append one all-ones coordinate and take $r=1$. Repeated clauses may be eliminated, giving dimension $d=m^{O(1)}$ for each fixed width.
+The [independent challenge](lean/palomar/BinaryPad/Challenge.lean) contains placeholders for the target statements. The [solution](lean/palomar/BinaryPad/Solution.lean) imports the proof library. The [audit](lean/scripts/Audit.lean) checks the library and solution against the axiom list in the [comparator configuration](lean/palomar/BinaryPad/comparator.json).
 
-Lemma 11 and Claim 10 of Abboud, Backurs and Vassilevska Williams give unweighted words over $a,b,c,d',e',f$ for these vectors. For fixed $k$ their maximum length is $D=\operatorname{poly}_k(d)$. A tuple with common-one count at most $r$ has score at least $E_o$, and every other tuple has score exactly $E_n=E_o-1$. Use $e=E_n$ above. The construction time and maximum output length are $O_k(N^2 D^2)$, since there are $O_k(N^2D)$ blocks, each of length $O_k(D)$. For equal lengths pad shorter inputs to the maximum with a ninth fresh letter. A longest input contains none of it, so a common subsequence cannot use it.
-
-An $O(n^{k/2-\epsilon})$-time algorithm would now decide SAT in $O_k((N^2+N^{k-2\epsilon})\operatorname{poly}_k(d))$ time (it suffices to consider small positive $\epsilon$). For $k>2$ both exponents of $N$ are strictly less than $k$. The resulting saving in the exponent of $2^m$ is positive and independent of clause width, contradicting SETH. The full $k-\epsilon$ target would require a tighter reduction or another argument. In this construction the extra $N-1$ blocks permit a change of offset during a global alignment, and the repetitions separate the accumulated signal from the resulting excess.
-
-## Attribution and checks
-
-The vector words and their scoring lemma are due to Abboud, Backurs and Vassilevska Williams. The cyclic repetition has a precedent in Pietrzak's clique reduction. OpenAI Codex developed the two-guard counting argument and its SAT application in response to the user's research request using the Formal Phylogenetics catalogue for the question and PR history. The lower bound is a claim for mathematical review.
-
-Run `python3 check.py` in this directory for an exhaustive small-input check of the selector on one-letter payloads and two lists or three lists of size two. The check also includes a negative instance with longer payloads for which changing offsets beats the blockwise baseline by one. These tests exercise the new selector independently of the published vector construction.
+| Declaration in `BinaryPadChallenge` | Manuscript |
+|---|---|
+| `exists_tight` | Section 2, periods in (1) |
+| `one_slot` | Lemma 2, the replacement count for one run |
+| `tape_upper` | Lemma 2, arbitrary binary subsequences |
+| `allocation` | Lemma 2, attainment under (2) |
+| `reserve` | Lemma 3, disjoint intervals in (5) |
+| `extract` | Lemma 3, the anchor bound (4) |
+| `selection` | Lemma 3, both directions at (3) |
+| `code_upper` | Lemma 4, induction on the remaining slots |
+| `column_test` | Section 4, first covering row |
+| `payload_test` | Section 4, threshold for one tuple |
+| `list_test` | Section 4, existence of a covering tuple |
+| `linear_length` | Section 5, bound (6) |
+| `equalize_ok` | Section 5, longest row and fresh filler |
+| `global_test` | Sections 4 and 5, reduction on vectors |
+| `equal_test` | Section 5, equal lengths for grouped choices |

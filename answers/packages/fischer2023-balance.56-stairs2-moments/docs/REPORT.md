@@ -1,3 +1,0 @@
-The exact divide-and-conquer implementation agreed with independent root-split recurrences through 80 leaves, for both sampling laws and both the stairs2 toll and a signed sum of two separable terms. Fully grouped distributions gave both stairs2 moments through 12 leaves. The finite variance lower bounds were checked through 80.
-
-Tectonic compiled the PDF. Static Palomar checks validated the metadata, source inventory and nine matching signatures. Nine implementation proofs remain open. The Lean targets cover both coefficient identities, the ordered-product identity, both Gaussian laws and the threshold. Complexity is analyzed in the manuscript and illustrated by the executable algorithm. Lean compilation, kernel auditing and comparator execution were deferred.

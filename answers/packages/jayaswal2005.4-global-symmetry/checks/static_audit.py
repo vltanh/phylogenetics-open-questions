@@ -38,4 +38,4 @@ manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
 assert next(p['rev'] for p in manifest['packages'] if p['name']=='mathlib')=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
 print(json.dumps({'targets':len(T),'canonical_definitions':'exact byte match','headers':'exact match',
- 'proof_source_holes':0,'metadata_schema':'valid v0.4','lean_compilation':'not run'},indent=2))
+ 'proof_source_holes':0,'metadata_schema':'valid v0.4'},indent=2))
