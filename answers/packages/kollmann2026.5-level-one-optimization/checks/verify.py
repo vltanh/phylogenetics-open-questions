@@ -110,7 +110,107 @@ def new_tree(stem, size):
     return new_tree(stem, size - 1), f"{stem}{size - 1}"
 
 
+def restricted_trees(tree, v):
+    """All induced subtrees including the empty subtree, using child pairs."""
+    if v in tree.leaves:
+        return {None, v}
+    a, b = sorted(tree.children[v])
+    left = restricted_trees(tree, a)
+    right = restricted_trees(tree, b)
+    return left | right | {(x, y) for x in left if x is not None for y in right if y is not None}
+
+
+def misses(wanted, moves, winner):
+    """Replay below the root and then find the earliest remaining root cherry pick."""
+    from functools import cache
+
+    times = {}
+    for i, (x, y) in enumerate(moves, 1):
+        times.setdefault((x, y), []).append((i, y))
+        times.setdefault((y, x), []).append((i, y))
+
+    @cache
+    def finish(t):
+        if isinstance(t, str):
+            return 0, t
+        i, x = finish(t[0])
+        j, y = finish(t[1])
+        ready = max(i, j)
+        for when, survivor in times.get((x, y), ()):
+            if when > ready:
+                return when, survivor
+        return 0, None
+
+    result = set()
+    for tree in wanted:
+        _, x = finish(tree)
+        if x is None or (winner is not None and x != winner):
+            result.add(tree)
+    finish.cache_clear()
+    return result
+
+
+def check_rows(node, ordinary, survival):
+    net = to_network(node)
+    compiled = plan(decompose(net))
+    assert (compiled.ordinary, compiled.weight) == (ordinary, survival)
+    known = set()
+    for tree in net.restrictions(net.leaves):
+        known.update(restricted_trees(tree, tree.root))
+    known.discard(None)
+    for mode, limit in [(False, ordinary), (True, survival)]:
+        pending = known.copy()
+        seen = set()
+        for row in range(limit):
+            moves, winner = sequence(compiled, row, survival=mode)
+            current = net
+            assert syntactic_cps(moves) and tuple(moves) not in seen
+            seen.add(tuple(moves))
+            for move in moves:
+                nxt = current.pick(move)
+                assert nxt != current
+                current = nxt
+            assert current.leaves == {winner} and not current.arcs
+            pending = misses(pending, moves, winner if mode else None)
+        assert not pending, next(iter(pending), None)
+
+
+def check_diamonds():
+    def thick(prefix, x=2, y=2, z=2):
+        a, b, h = (new_tree(prefix + stem, size) for stem, size in zip("abh", (x, y, z)))
+        return Gall((a,), (b,), h)
+
+    left, right = thick("l"), thick("r")
+    check_rows((left, right), 96, 96)
+    check_rows(Gall((), (left,), right), 96, 106)
+    check_rows((thick("l", 2, 3), right), 136, 136)
+    check_rows((thick("l", 1, 3), right), 80, 80)
+    check_rows(Gall((left,), (("u", "v"),), ("j", "k")), 40, 42)
+    top = Gall((("u", "v"),), (("j", "k"),), left)
+    p = plan(top)
+    assert p.ordinary == 40 and p.weight is None
+    for thunk in (lambda: sequence(p, 0, survival=True), lambda: plan((top, "q")),
+                  lambda: plan((left, (right, "w")))):
+        try:
+            thunk()
+        except ValueError:
+            continue
+        raise AssertionError("unsupported case accepted")
+    from network import arcs
+    for malformed in (arcs("r", {"r": ["a"]}),
+                      arcs("r", {"r": ["a", "b"], "u": ["v", "t"], "v": ["u", "w"]}),
+                      arcs("r", {"r": ["p", "q"], "p": ["x", "y"], "q": ["x", "y"],
+                                 "x": ["a"], "y": ["b"]})):
+        try:
+            covering_number(malformed)
+        except ValueError:
+            continue
+        raise AssertionError("invalid network accepted")
+    print("Verified nested and paired diamond covers on all restricted switchings.")
+
+
 def main():
+    check_diamonds()
     examples = [new_tree("t", k) for k in range(1, 7)]
     for x, y, z in product(range(1, 4), repeat=3):
         if x+y+z > 6:
