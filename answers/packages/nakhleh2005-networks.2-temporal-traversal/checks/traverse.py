@@ -5,7 +5,7 @@ families in decreasing width. The reference implementation takes valid
 chains on singleton families or valid suffixes as input.
 """
 
-from collections import defaultdict, deque
+from functools import lru_cache
 from itertools import combinations
 
 TREE = 0
@@ -50,56 +50,181 @@ def reticulations(chain):
     return sum(successors(a)[b] for a, b in zip(chain, chain[1:]))
 
 
-def bridge_exits(family, desired_count, target_first):
-    """Map each other feasible first step to a deterministic exit witness."""
-    by_witness = defaultdict(list)
-    by_first = defaultdict(list)
-    for first, first_kind in successors(family).items():
-        for end, second_kind in successors(first).items():
-            cost = first_kind + second_kind
-            if feasible(len(end), desired_count - cost):
-                witness = (end, cost)
-                by_witness[witness].append(first)
-                by_first[first].append(witness)
+def family(order):
+    return tuple(sorted(order))
 
-    todo = deque([target_first])
-    found = {target_first}
-    visited_witnesses = set()
+
+def spine(order, count):
+    """Create the chain with the first pair of arms and the next count pivots."""
+    if not feasible(len(order), count) or not order:
+        raise ValueError("invalid spine")
+    out = [family(order)]
+    while len(order) > 1:
+        a, b = order[:2]
+        if count:
+            c = order[2]
+            order = (a | c, b | c) + order[3:]
+            count -= 1
+        else:
+            order = (a | b,) + order[2:]
+        out.append(family(order))
+    return tuple(out)
+
+
+def sweep(order, k):
+    """Exchange the first arm with the first pivot."""
+    a, b, c = order[:3]
+    yield spine(order, k)
+    if k > 1:
+        d = order[3]
+        for suffix in sweep((a | d, b | d, c) + order[4:], k - 1):
+            yield (family(order),) + suffix
+    yield spine((c, b, a) + order[3:], k)
+
+
+def exchange(order, k, i):
+    """Return the swapped order and a path including both endpoint chains."""
+    new = order[:i] + (order[i + 1], order[i]) + order[i + 2:]
+    if not i:
+        return new, [spine(order, k)]
+    if i == 1 and k:
+        return new, list(sweep((order[1], order[0]) + order[2:], k))
+    if k and i == k + 1:
+        a, b, c = order[:3]
+        if k > 1:
+            suffix = (a | c, b | c) + order[3:]
+            _, path = exchange(suffix, k - 1, i - 1)
+            return new, [(family(order),) + chain for chain in path]
+        d = order[3]
+        t = order[4:]
+        return new, [
+            spine(order, 1),
+            spine((c, b, a, d) + t, 1),
+            (family(order),) + spine((c | a, d, b | a) + t, 0),
+            (family(order),) + spine((d | a, c, b | a) + t, 0),
+            spine((d, b, a, c) + t, 1),
+            spine(new, 1),
+        ]
+    return new, [spine(order, k), spine(new, k)]
+
+
+def slide(order, k):
+    """Push the initial merge of a and d past the reticulations and arm merge."""
+    a, b = order[:2]
+    d = order[k + 2]
+    suffix = (a | d, b) + order[2:k + 2] + order[k + 3:]
+    yield (family(order),) + spine(suffix, k)
+    if k:
+        c = order[2]
+        for chain in slide((a | c, b | c) + order[3:], k - 1):
+            yield (family(order),) + chain
+    else:
+        yield spine(order, 0)
+
+
+def bridge(order, k, arms, pivot=None):
+    """Construct a path from the spine into a prescribed first-event fiber."""
+    path = [spine(order, k)]
+
+    def swap(i):
+        nonlocal order
+        order, segment = exchange(order, k, i)
+        assert path[-1] == segment[0]
+        path.extend(segment[1:])
+
+    for target, item in enumerate(arms + (() if pivot is None else (pivot,))):
+        for i in range(order.index(item) - 1, target - 1, -1):
+            swap(i)
+    a, b = arms
+    if pivot is not None:
+        suffix = (a | pivot, b | pivot) + order[3:]
+    elif not k:
+        suffix = (a | b,) + order[2:]
+    else:
+        suffix = (a | b,) + order[2:]
+        for i in range(1, k + 2):
+            swap(i)
+        segment = list(slide(order, k))
+        assert path[-1] == segment[-1]
+        path.extend(reversed(segment[:-1]))
+    assert path[-1] == (family(order),) + spine(suffix, k - int(pivot is not None))
+    assert len(path) - 1 <= 22 * len(order)
+    return suffix, path
+
+
+def first_events(order, k):
+    if feasible(len(order) - 1, k):
+        for pair in combinations(order, 2):
+            yield pair, None
+    if k:
+        for triple in combinations(order, 3):
+            for pivot in triple:
+                yield tuple(a for a in triple if a != pivot), pivot
+
+
+@lru_cache(maxsize=12)
+def guide(order, k):
+    """On overlapping bridges, prefer the shortest recorded prefix to the spine."""
     exits = {}
-    while todo:
-        toward_target = todo.popleft()
-        for witness in sorted(by_first[toward_target]):
-            if witness in visited_witnesses:
-                continue
-            visited_witnesses.add(witness)
-            end, cost = witness
-            for other_first in sorted(by_witness[witness]):
-                if other_first in found:
-                    continue
-                found.add(other_first)
-                exits[other_first] = (toward_target, end, cost)
-                todo.append(other_first)
-    return exits
+    parent = {}
+    for arms, pivot in first_events(order, k):
+        suffix, path = bridge(order, k, arms, pivot)
+        exits[family(suffix)] = (suffix, k - int(pivot is not None))
+        for i, chain in enumerate(path[1:], 1):
+            candidate = (i, path[i - 1])
+            if chain not in parent or candidate < parent[chain]:
+                parent[chain] = candidate
+    root = spine(order, k)
+    parent[root] = (0, None)
+    return exits, parent
+
+
+def toward_spine(chain, order, k):
+    exits, parent = guide(order, k)
+    if chain in parent:
+        return parent[chain][1]
+    suffix, residual = exits[chain[1]]
+    following = toward_spine(chain[1:], suffix, residual)
+    assert following is not None
+    return (chain[0],) + following
+
+
+def normalization(chain, k):
+    order = chain[0]
+    path = [chain]
+    while (chain := toward_spine(chain, order, k)) is not None:
+        path.append(chain)
+        assert len(path) - 1 <= 11 * len(order) * (len(order) + 1)
+    return path
+
+
+@lru_cache(maxsize=2)
+def reversed_edges(target, count):
+    path = normalization(target, count)
+    return dict(zip(path[1:], path))
 
 
 def next_move(chain, target, count):
-    """Return the next chain, or None at the target."""
+    """Reroot at the target by reversing its path to the common spine."""
     if chain == target:
         return None
-    family, first = chain[:2]
-    target_first = target[1]
-    first_cost = successors(family)[first]
-    if first == target_first:
-        step = next_move(chain[1:], target[1:], count - first_cost)
-        return (family,) + step
+    edges = reversed_edges(target, count)
+    if chain in edges:
+        return edges[chain]
+    return toward_spine(chain, chain[0], count)
 
-    toward_target, end, cost = bridge_exits(family, count, target_first)[first]
-    common = some_completion(end, count - cost)
-    exit_chain = (family, first) + common
-    if chain == exit_chain:
-        return (family, toward_target) + common
-    step = next_move(chain[1:], exit_chain[1:], count - first_cost)
-    return (family,) + step
+
+def monotone_path(source, target):
+    """Raise or lower the tier one unit at a time between the normalizations."""
+    if source[0] != target[0]:
+        raise ValueError("different initial families")
+    k, j = reticulations(source), reticulations(target)
+    yield from normalization(source, k)
+    if k != j:
+        sign = 1 if k < j else -1
+        for i in range(k + sign, j + sign, sign):
+            yield spine(source[0], i)
+    yield from reversed(normalization(target, j)[:-1])
 
 
 def neighbors(chain):

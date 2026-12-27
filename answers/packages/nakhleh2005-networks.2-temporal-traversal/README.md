@@ -1,30 +1,34 @@
-# Traversing fixed reticulation tiers of ranked tree-child networks
+# Quadratic routes and polynomial-delay enumeration of temporal phylogenetic networks
 
-This draft advances `nakhleh2005-networks.2`. It proves fixed-reticulation connectivity under Moulton and Spillner's rNNI* moves, which change one family in the ranked cluster chain. The same proof gives a target-directed local step computable in polynomial time. Reverse search enumerates a tier exactly once with polynomial delay and polynomial working space. Every move stays in the tier, and there are at most four moves between successive outputs.
+The ranked nearest-neighbour interchange graph of binary tree-child networks has diameter Θ(n²) in every feasible reticulation tier. A polynomial-time parent rule of quadratic depth gives duplicate-free enumeration with polynomial space and delay and at most three moves between outputs. Between tiers the count can vary monotonically. A greedy order gives polynomial-delay enumeration without repetitions of unranked binary temporal topologies, even allowing stacks when every branching vertex retains an ordinary child.
 
-For a feasible event-type profile, the intermediate family between a tree event and an immediately following reticulation event is invariant when the profile is held fixed. The tree–reticulation–tree profile on four labels has exactly six components of size three.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Standalone source](submission/palomar-source.zip) · [Comparator](lean/palomar/TemporalTraversal/comparator.json)
 
-[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Lean theorem map](docs/theorem-map.tsv) · [Standalone Palomar source](submission/palomar-source.zip)
+## Model and scope
 
-## Source and scope
+[Nakhleh and Wang](https://www.cs.rice.edu/~nakhleh/Papers/LNCS_TCSB05.pdf#page=17) ask for efficient network-space traversal in Section 7. For `nakhleh2005-networks.2`, the local moves are the rNNI* moves of [Moulton and Spillner](https://doi.org/10.1007/s00285-025-02265-2). A state is a full ranked chain. A move changes just one interior family. Fixing every event type can split the graph into components. For the tree, reticulation, tree profile on four labels, the first pair determines the component.
 
-Nakhleh and Wang ask for efficient network-space traversal in §7, p. 98. Their §3.2 describes time equality at reticulation arcs and strict time increase along tree arcs. The draft studies the binary temporal tree-child subclass under the modern convention that an indegree-one child can be a labelled leaf. A ranking of the strict event quotient makes those networks into states of the ranked model. [Original question](https://doi.org/10.1007/11567752_6)
+Unranked generation uses a temporal realization with equality along arcs entering reticulations and strict increase on ordinary arcs. A leaf can be the ordinary child of a branching vertex. The generator supports caps on the number of reticulations in each synchronous component. The inputs to `checks/unranked.py` are the leaf count, total reticulation budget and component cap. The default cap of one gives tree-child networks.
 
-Moulton and Spillner's Theorems 3.2 and 4.2 supply the chain encoding and connectivity in the full ranked model. Their proof can pass through networks with different reticulation counts. The fixed-tier graph, its parent rule and the fixed-profile obstruction are the draft results. Related published work gives rSPR and rNNI paths in the more general rooted binary class and SNPR paths in the tree-child class without requiring synchronization of intermediate networks. [Ranked networks](https://doi.org/10.1007/s00285-025-02265-2) · [General rooted rearrangements](https://doi.org/10.1371/journal.pcbi.1005611) · [Tree-child SNPR](https://doi.org/10.1016/j.jtbi.2017.03.032)
+The traversal uses the ranked moves of Moulton and Spillner and a separate unranked event generator. Lean verifies the cluster-chain bounds, parent existence, profile obstruction and greedy extension criterion for decorated events. The network correspondence, polynomial evaluation, delay and space bounds are manuscript arguments. No shortest-path or sampling guarantee is asserted.
 
-An all-state PR search found no PR for this exact question ID. PR #674 treats Hamming bounds, metric distortion and shortest paths in the ambient rNNI* graph. Our algorithm traverses a fixed tier and its total route length need not be optimal. The scope is ranked states, so forgetting ranks can repeat an unranked topology. The proof does not bound the total length of the target route by a polynomial. [Related PR #674](https://github.com/vltanh/phylogenetics-open-questions/pull/674)
+## Reproduction
 
-## Reproducing the checks
+Run from the package root with Python 3.10 or later and the pinned Lean toolchain.
 
-Run the Python 3 reference implementation and finite checks from this directory.
+```sh
+python3 -B checks/sync_palomar.py --check
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
+python3 -B checks/verify.py
+python3 -B checks/check_paths.py
+python3 -B checks/package.py
+sha256sum -c MANIFEST.sha256
+```
 
-    python checks/verify.py
-    python checks/package.py
+The declaration audit follows the library, including helpers, and Solution proofs transitively. The permitted axioms are propositional extensionality, quotient soundness and classical choice. Comparator checks exported statements and proofs with Lean, NanoDa and verified con-ron. Only the isolated Challenge contains proof placeholders. The TeX references in numbered proofs are compared with dependencies extracted from Lean.
 
-`checks/traverse.py` implements deterministic routing and stackless reverse search. The checks independently enumerate 328,435 maximal chains in 15 tiers on two through six labels; test 127 routes, full reverse walks through four labels, and exact move spacing between outputs; and confirm the six profile-preserving components on four labels.
+`checks/traverse.py` constructs the paths, polynomial-time parent and reverse walk. The executable checks compare components using deleted-rank signatures, test every parent toward a chosen target on small tiers and examine monotone changes of count. Unranked checks compare greedy outputs against all event orders by canonical vertex names computed from the resulting directed arcs and leaf labels.
 
-The Lean toolchain is pinned to `leanprover/lean4:v4.37.0-rc1` and Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Palomar v0.4 metadata follows schema revision `99c678e569c7c4c0772db297c5ddd5e4c9b6322e` with schema SHA-256 `25ff6b25ca4511635aff4443cf20480c15e59dddf19591c730950b442ea54fce`.
-
-The six Lean proof bodies are unfinished, and Lean and Comparator execution were deferred. The Lean statements model cluster chains, the first-step graph, tier reachability, existence of a convergent routing function and the profile invariant. The ranking bridge, algorithmic resource bounds, and reverse search are in the paper and reference code.
-
-Luay Nakhleh and Li-San Wang posed the original question. Vincent Moulton and Andreas Spillner introduced the ranked moves and the chain representation. The-Anh Vu-Le directed the work, and OpenAI Codex developed the proofs, exact checks, and draft Lean statements.
+Luay Nakhleh and Li-San Wang posed the question. Vincent Moulton and Andreas Spillner introduced the ranked moves and representation. The-Anh Vu-Le directed the work. OpenAI Codex assisted with the mathematics, formalization, implementation and self-review.

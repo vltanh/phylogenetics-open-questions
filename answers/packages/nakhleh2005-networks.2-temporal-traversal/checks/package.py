@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 source_paths = [ROOT / "README.md"]
 source_paths.extend((ROOT / "docs").glob("*"))
 source_paths.extend((ROOT / "checks").glob("*.py"))
+source_paths.extend((ROOT / "checks").glob("*.json"))
 source_paths.extend(path for path in (ROOT / "lean").rglob("*")
                     if path.is_file() and ".lake" not in path.relative_to(ROOT).parts)
 buffer = BytesIO()

@@ -1,6 +1,17 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.List.Count
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Push
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TemporalTraversal
 
