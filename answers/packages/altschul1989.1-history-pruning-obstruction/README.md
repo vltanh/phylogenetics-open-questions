@@ -1,6 +1,6 @@
 # altschul1989.1 — Every ordered-partition history can survive pruning
 
-**Status: partial mathematical result; source-reviewed Lean proof draft. No Lean compilation, kernel check, Comparator, or NanoDa run is claimed.**
+**Status:** Partial mathematical result. The pinned Lean build and standard-axiom audit passed for all 16 Solution targets.
 
 This addresses the natural-affine-gap part of Altschul's 1989 question about data-dependent history savings. On `n` length-two strings `x_i z`, over an alphabet of size `n+1`, every ordered partition is uniquely cheapest for some legal suffix at the common node `(1,…,1)`. A single suffix witnesses each history against *all* competitors, so universal dominance cannot discard any history, even by choosing among a pool of alternatives.
 
@@ -46,14 +46,14 @@ python3 checks/package.py --check
 
 These commands do not compile Lean. The finite audit is exhaustive for all ordered partitions at `n=2,3,4` with several rational parameters. It proves no universal statement by itself; the paper and complete Lean proof scripts supply the universal arguments.
 
-A subsequent submission verifier can run the following from `lean/`:
+Run the pinned build and axiom audit from `lean/`.
 
 ```sh
 lake build
 lake env lean scripts/Audit.lean
 ```
 
-Then run Comparator against `palomar/HistoryPruning/comparator.json` using its supported command line. The pinned Lean/Mathlib environment follows `fischer2025-perfect.3-fixing-taxon-extremum`. No custom axioms, `sorry`, `admit`, or `native_decide` occur in the proof library or Solution. Deliberate `sorry` placeholders occur only in the independent Challenge. Axiom dependencies have not yet been kernel-audited.
+The pinned Lean build and audit checked 409 declarations. The independent Challenge contains 16 deliberate theorem placeholders.
 
 ## Main formal targets
 

@@ -94,6 +94,7 @@ lemma source_agreement (t a b : ℕ) :
   classical
   have hd := (compatible_family t a b).2
   simp [agreement,hd,input_count]
+  ring
 
 /-- Any completion retaining the target split has the same exact score. -/
 theorem forced_agreement {t a b : ℕ} {E : Type*} (S : E → Taxon t a b → Bool)
@@ -114,7 +115,8 @@ theorem forced_agreement {t a b : ℕ} {E : Type*} (S : E → Taxon t a b → Bo
       Displays S (input (.inr (.inr (i,v,z)))) := by
     refine ⟨e,?_⟩
     simp [he,Satisfies,input,target,x0,x1,x2,x3,x4,x5]
-  simp [agreement,Fintype.sum_sum_type,Fintype.sum_prod_type,h0,h1,h2]
+  simp only [agreement,Record,Fintype.sum_sum_type,Fintype.sum_prod_type]
+  simp [h0,h1,h2]
   ring
 
 /-- Concrete compatibility, cardinality, thinness, activity, and forced loss for all n≥6. -/
@@ -134,7 +136,7 @@ theorem every_order (n : ℕ) (hn : 6 ≤ n) :
   · rw [input_count]; ring
   · rw [source_agreement]; ring
   · intro c hc
-    simpa using unique_ratio ht (by omega : 0 < (1:ℕ)) (by omega : 0 < (1:ℕ))
+    simpa [show (4 : ℝ) + 1 = 5 by norm_num] using unique_ratio ht (by omega : 0 < (1:ℕ)) (by omega : 0 < (1:ℕ))
       (by norm_num) c hc
   · intro E S hS he
     simpa using forced_agreement S hS he

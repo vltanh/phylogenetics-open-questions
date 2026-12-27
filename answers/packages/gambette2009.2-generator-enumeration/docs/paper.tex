@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\aut}{\operatorname{Aut}}
+\title{Counting bounded-level networks in the original generator convention}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Gambette, Berry and Paul ask whether their canonical generator decomposition leads to counting or exhaustive generation of rooted bounded-level networks. Their multigraph convention permits taxonless pieces, so even at level one a fixed label set admits infinitely many networks. We give an exact bivariate cycle-index computation by leaves and total reticulations, with polynomial coefficient complexity at fixed level. For the finite simple two-exit convention used in subsequent enumerative work, we compute the head series directly from the generator catalogue at every level. At level three the first six totals are $1,210,135888,146509248,221136275265,429134798234790$. We extract an explicit rational rank-three head series and evaluate the growth constants in the known fixed-level asymptotic.
+\end{abstract}
+
+\section{Which networks are being counted?}
+Gambette, Berry and Paul \cite[Sec.~3, p.~297]{gbp} propose counting or generating level-$k$ networks using their canonical generator tree. In their Section~2.1, the root has indegree zero and outdegree two, split vertices have degrees $(1,2)$, hybrid vertices have $(2,0)$ or $(2,1)$, and ordinary leaves have $(1,0)$ and distinct taxon labels. Parallel arcs are expressly allowed. A sink hybrid is a different vertex type from an ordinary labelled leaf. Their Definition~2.1, for example, treats leafless positive-rank generators themselves as networks. The level bound is the maximum number of hybrids in a nontrivial biconnected component. Barring a separately specified atom, the root has two outgoing arcs. Isomorphisms fix ordinary leaf labels; the ordering of copies of a parallel arc is immaterial. Let $r$ count all hybrids. We use the single taxon as a convenient atom for a component below a bridge. To demand root degree two at the top, remove this sole contribution at $(n,r)=(1,0)$.
+
+Under these conventions one may put an arbitrary chain of parallel-edge level-one generators above any fixed tree: each root of the new top piece has two parallel arcs to a hybrid, whose only outgoing bridge leads to the previous root. Thus a fixed positive taxon count and a positive level bound do not alone define a finite cardinality. In contrast, fixed $(n,r)$ gives finite counts: if $b$ of the $r$ hybrids are sinks, balancing indegrees and outdegrees gives $n+r+b-1$ split vertices including the root, and $2n+2r+b-1$ vertices in total. The label-free case is part of the recurrence.
+
+Bouvel, Gambette and Mansouri \cite[Secs.~5,7, Table~2]{bgm} enumerate a different simple directed class at levels one and two: every sink is an ordinary labelled leaf and each nontrivial blob has at least two outgoing bridges. Stufler \cite[Lem.~1.1, Eqs.~(2.1) and (3.1)]{stufler} proves the fixed-$k$ asymptotic in that convention, gives a composition equation in terms of the counts of simple heads and proposes a rational generator sum. The side-orbit calculation below accounts for symmetries of unoccupied sides and imposes the two-exit cutoff. The generator action code is reused from the related constrained enumeration for van Iersel et al.'s dense triplets \cite{dense}; that problem uses distinguishable nonempty taxon groups and requires three outgoing cut arcs per nontrivial blob.
+
+\section{Orbit formula in the source model}
+Let $\mathcal G_h$ be the finite catalogue of rooted, directed, biconnected rank-$h$ generators. Such a generator has directed arc sides $A$ (with parallel copies distinguished temporarily), and sink-hybrid vertex sides $D$. Write $\Gamma_G$ for the directed incidence automorphism group; it includes parallel-arc exchanges. Gambette et al. give their catalogue construction in Theorem~2.1, the bounds $|V|\le3h-1$ and $|A|\le4h-2$ in Proposition~2.3, and the attachment decomposition in Theorem~3.1.
+
+Let $F=F_k(x,u)$ be exponential in distinct taxon labels and ordinary in total hybrids, so that $n![x^nu^r]F$ is the count including the atom. Put
+\[
+   T_1=F(x,u),\qquad T_j=F(0,u^j)\quad(j\ge2).
+\]
+For $\sigma\in\Gamma_G$, write $A/\sigma$ and $D/\sigma$ for the cycles of its actions on these two side sets.
+\begin{theorem}\label{free}
+The exact bivariate series in the source convention is the unique zero-constant solution
+\begin{align*}
+ F={}&x+\tfrac12\bigl(F^2+F(0,u^2)\bigr)\\
+ &+\sum_{h=1}^k u^h \sum_{G\in\mathcal G_h}\frac1{|\Gamma_G|}\sum_{\sigma\in\Gamma_G}
+    \prod_{C\in A/\sigma}\frac1{1-T_{|C|}}
+    \prod_{C\in D/\sigma}(1+T_{|C|}).
+\end{align*}
+For fixed $k$ all coefficients through a given leaf and hybrid budget are computable in time polynomial in the budgets, including exact rational arithmetic. Strict level $k$ is obtained by subtracting the consecutive level bounds.
+\end{theorem}
+\begin{proof}
+Every vertex is reachable from the unique root, so each bridge points away from the root in the tree of components. In the underlying graph, distinct nontrivial blocks cannot share an articulation vertex: each would require at least two incident arcs there, while the vertex degree is at most three. Thus the nontrivial components after bridge removal are precisely the nontrivial blobs. If the root is an ordinary branching point separate from every nontrivial blob, it has an unordered pair of child components. Otherwise take its root blob. At every tree vertex on an arc of this blob at which an outgoing bridge is attached, record the subtree below that bridge. Removal of these branches and suppression of their degree-two attachment points recovers the generator. At an arc side of the generator the recorded children form a finite linear sequence in the direction of the arc. A sink-hybrid side either stays a hybrid sink, or has one bridge to a child component. These are different local choices. The pieces outside the root blob are vertex-disjoint, rooted as just described; with a single labelled atom this is an unambiguous decomposition modulo $\Gamma_G$. Conversely the sequences split each arc into its ordered positions and the designated bridge at each such position sprouts the selected child; the chosen sink sides receive their children. Since every added connection is a bridge, the decomposition is recovered on contraction. The root-split vertices and the order along a side correspond to \cite[Thm.~3.1, Fig.~6]{gbp}.
+
+Burnside's lemma for the unordered pair assigns $F^2$ to the identity. Under the swap, the two children must coincide. Since leaf labels are distinct and fixed, these two copies must be taxonless; this gives $F(0,u^2)$. The same reasoning applies to a side cycle of length $j>1$. The copies on its sides must be identical taxonless sequences, or identical optional taxonless children, with each hybrid replicated $j$ times. A fixed side has no restriction on its assigned labels and contributes its ordinary sequence or option on $F(x,u)$. Exponential series products choose disjoint label sets with their multinomial coefficients. This proves the equation including nonidentity actions that move unoccupied or taxonless parts. Multiplication by $u^h$ records the hybrids of this root blob.
+
+Every component has positive total size $n+r$. Every product of two nonempty components, every proper cycle substitution, and every term with a positive-rank head thus uses smaller total sizes to compute a positive-degree coefficient. This proves formal uniqueness and allows Picard iteration starting at zero, through total degree $n+r$. Truncate after the requested exponents in both variables. Products and geometric series of fixed numbers of variables require polynomially many coefficient operations; all side counts and group orders depend only on $k$. Bit lengths are polynomial: the vertex bound above and a labelled adjacency encoding bound the integer counts by $\exp(O((n+r)^2\log(n+r+2)))$. Factorials of the label counts, powers of bounded group orders in a size-bounded expansion, and intermediate ordered convolution counts also have polynomial bit length. Generator preprocessing is finite for each $k$. The total hybrid parameter is necessary for a finite count at fixed original leaf set, as the parallel chains show.
+\end{proof}
+
+\section{Finite counts by leaves in the two-exit convention}
+Now take simple networks, require every sink hybrid of a generator to receive a child, allow ordinary named leaves only, and require each positive-rank head to have at least two child attachments. Each child carries a nonempty set of labels. For a generator $G$ let $s=|D|$, and let $p$ be the number of unordered pairs of parallel arc copies. In a binary generator no parallel class has more than two members. For a side action $\sigma$ that fixes every sink side and fixes every parallel arc copy individually, let $a(\sigma)$ count its fixed nonparallel arcs. For any series in $z$ let $[\ge2]$ remove its constant and linear terms. Set
+\[
+ J_h(z)=[\ge2]\sum_{G\in\mathcal G_h}\frac1{|\Gamma_G|}
+     \sum_{\sigma\ \mathrm{as\ above}} z^s(1-z)^{-a(\sigma)}
+     \bigl((1-z)^{-2}-1\bigr)^p .
+\]
+\begin{theorem}\label{finite}
+The exact reduced series $Y$ at level bound $k$ and its labelled count are given by
+\begin{align*}
+   Y&=x+Y^2/2+\sum_{h=1}^k u^h J_h(Y),\\
+   n![x^n]Y&=(n-1)![z^{n-1}]
+             \left(1-z/2-\sum_{h=1}^k u^h J_h(z)/z\right)^{-n},\qquad n\ge1.
+\end{align*}
+Setting $u=1$ gives finite counts without a hybrid budget. Alternatively $[u^r]$ gives the refined counts and $r\le k(n-1)$ is automatic. The head terms specify the composition in Stufler's Eq.~(2.1).
+\end{theorem}
+\begin{proof}
+Distinct nonempty label sets prevent a moving side from carrying a child in any configuration fixed by $\sigma$. In particular every mandatory sink side is fixed. If a member of a parallel pair moves, its other member also moves: fixing an arc fixes its endpoints and the other copy between the same endpoints. The two resulting empty arcs would be parallel in the reconstructed network. Thus both must be fixed, and at least one must receive a nonempty sequence. Their joint contribution is $(1-z)^{-2}-1$. A single fixed nonparallel arc accepts any sequence, and a moved one is empty. The orbit formula follows. No other parallel edges can arise on expansion. The cutoff ensures at least two outgoing bridges. The zero-taxon child no longer exists, so the unordered binary split contributes just $Y^2/2$. Composition with $Y$ places a child network under each labelled attachment. Ordinary Lagrange inversion gives the coefficient formula. The tree of composite heads has $n$ leaves and at least two children at every internal node, so has at most $n-1$ such nodes. Each contributes at most $k$ hybrids. These observations justify the unrestricted specialization and distinguish it from the original convention.
+\end{proof}
+
+\paragraph{Comparison with the published head sum.}
+Stufler's Eq.~(3.1) counts generators with all nonparallel arcs distinctly
+labelled and divides by the factorial of their number
+\cite[Sec.~3]{stufler}. Unoccupied arcs can be moved by an automorphism
+of a decorated head. For example, take the strict rank-two generator
+whose root points to tree vertices $a,b$, each of which points to both
+sink hybrids $c,d$. The sink children carry distinct labels, and all
+six arc sequences are empty. The interchange of $a,b$ fixes the
+decoration. The contribution of this generator to $[z^2]J_2(z)$ is
+$1/2$, whereas Eq.~(3.1) gives $1/4$: the generator has automorphism
+group of order four, and the interchange fixes both assignments of
+the sink labels. More generally the labels in Eq.~(3.1) distinguish all
+nonparallel arcs and all sink sides. After the unordered parallel-pair
+factors are expanded, its contribution corresponds to the identity
+term of the side-action average. The full sum also retains any
+nonidentity action compatible with the decorations. The cutoff removes
+degree-one contributions, including those from strict rank two.
+The resulting coefficient $[z^2]J_2(z)=15/2$ gives the rooted level-at-most-two
+total $18$ on two labels, as in Bouvel et al.'s Table~2.
+The corrected head series still has nonnegative coefficients, is
+rational with radius one, and has derivative tending to infinity at
+one because it includes the rank-one contribution. These are the
+properties used in Stufler's asymptotic argument.
+
+\begin{corollary}\label{three}
+For strict rank-three root blobs the reduced head series is
+\[
+ \begin{aligned}
+ J_3(z)&=z^2 P(z)/(8(1-z)^{10}),\\
+ P(z)&=768-3124z+8210z^2-14425z^3+17298z^4-14249z^5\\
+     &\qquad +7892z^6-2730z^7+460z^8+20z^9-20z^{10}+2z^{11}.
+\end{aligned}
+\]
+For reduced level at most three the number of networks on $n$ fixed labels is asymptotic to $a_3 n^{-3/2}\rho_3^{-n}n!$, with $\rho_3^{-1}\approx431.23512629$ and $a_3\approx0.00127490270$.
+\end{corollary}
+\begin{proof}
+Enumerate the directed generators and their side actions as follows. If $h$ is the hybrid count and $b$ the number of sink hybrids, the root has two outgoing slots; apart from it there are $h+b-2$ tree vertices, $h-b$ through-hybrids and $b$ sink hybrids. In topological order choose each next type and one or two available parent slots, retaining multiplicities. Require all slots used, biconnectivity, and keep the lexicographically least directed arc multiset over all type-preserving vertex renamings. Enumerate the latter renamings preserving that arc multiset and, independently, all bijections on parallel copies compatible with the image ordered endpoint pairs. This exhausts exactly the group on generator vertices and incidence arcs. This yields $1,4,65$ catalogue elements through rank three, as in \cite[Secs.~2.2--2.4]{gbp}. Inserting the cycles into Theorem~\ref{finite} gives the displayed numerator; the executable code supplies the full finite summation. Similarly
+\[
+ J_1=\frac{z^2(2-z)}{2(1-z)^2},\qquad
+ J_2=\frac{z^2(z^2-3z+3)(z^4-7z^3+15z^2-14z+10)}{4(1-z)^6}.
+\]
+Write $B(t)=t^2/2+J_1(t)+J_2(t)+J_3(t)$. The known fixed-level square-root asymptotic \cite[Lem.~1.1 and Sec.~3]{stufler} applies. Its parameters are explicit here: the strictly increasing $B'$ reaches one at the unique $\tau\in(0,1)$, since all Taylor coefficients are nonnegative, $B'(0)=0$ and $B'(1^-)=\infty$. Inverting $x=t-B(t)$ around $\tau$ gives $\rho_3=\tau-B(\tau)$ and $a_3=\sqrt{\rho_3/(2\pi B''(\tau))}$. Evaluation gives $\tau\approx0.00457822948$. Substituting $u=1$ in Theorem~\ref{finite} gives the totals in the abstract.
+\end{proof}
+The coefficient checker tests the rank-marked specialization against the summed series and the published rooted totals in \cite[Table~2]{bgm}. A whole-network topological enumeration tests the multigraph convention including zero named leaves. An independent check expands small labelled heads to graphs and verifies the marked Lagrange formula against the fixed-point coefficients. The source model's first coefficients at level at most three are
+\[
+\begin{array}{r|rrrr}
+ n\backslash r&0&1&2&3\\\hline
+ 0&0&1&7&111\\1&1&3&43&1187\\2&1&14&378&15501\\3&3&96&4146&235146
+\end{array}
+\]
+with the single-atom convention. The Lean claim map identifies the degree bounds, finite side-action results and numerator identity over the signature table. The graph decomposition, general coefficient formulas and analytic argument are manuscript results.
+
+\begin{thebibliography}{9}
+\bibitem{gbp} P. Gambette, V. Berry and C. Paul. The structure of level-$k$ phylogenetic networks. \emph{CPM}, 2009, 289--300. \href{https://doi.org/10.1007/978-3-642-02441-2_26}{Article}.
+\bibitem{bgm} M. Bouvel, P. Gambette and M. Mansouri. Counting phylogenetic networks of level 1 and 2. \emph{J. Math. Biol.} 81 (2020), 1357--1395. \href{https://doi.org/10.1007/s00285-020-01543-5}{Article}.
+\bibitem{stufler} B. Stufler. A branching process approach to level-$k$ phylogenetic networks. \emph{Random Structures Algorithms} (2022). \href{https://doi.org/10.1002/rsa.21065}{Article}.
+\bibitem{dense} Formal Phylogenetics research project. Enumerating reduced networks from dense triplets, draft for vaniersel2009.9. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/644}{Companion manuscript and directed generator implementation}.
+\end{thebibliography}\end{document}

@@ -4,6 +4,7 @@ noncomputable section
 open scoped BigOperators Classical
 
 namespace YoungMixtures.Johnson
+set_option maxHeartbeats 3000000
 
 /-- The orbital valency is defined as an actual row sum; no formula is assumed. -/
 def rowSize (q : ℕ) (r : Fin 3) : ℝ :=
@@ -35,7 +36,7 @@ theorem rowSize_sum (q : ℕ) (r : Fin 3) (a : JState q) :
   calc
     _ = ∑ b, orbital (K := ℝ) r (g (edge q 0 1 (by decide))) (g b) := by
       rw [hga]
-      exact (g.sum_comp _).symm
+      exact (Equiv.sum_comp g _).symm
     _ = _ := by
       unfold rowSize
       apply Finset.sum_congr rfl
@@ -67,19 +68,32 @@ def starModel (q : ℕ) (t : Fin 27) : Model (JState q) (Fin 3) ℝ group where
   params_stochastic := fun i => ⟨stochasticOrbital_total q _,trivial⟩
 
 theorem starModel_nonnegative (q : ℕ) (t : Fin 27) : (starModel q t).Nonnegative := by
-  refine ⟨fun b => le_of_lt (uniform_pos b),?_⟩
-  intro i
-  refine ⟨?_,trivial⟩
-  intro a b
-  exact div_nonneg (orbital_nonnegative q _ a b) (le_of_lt (rowSize_positive q _))
+  constructor
+  · intro b
+    have hp : (0 : ℝ) < uniform b := uniform_pos b
+    simpa only [starModel] using le_of_lt hp
+  · intro i
+    refine ⟨?_, trivial⟩
+    intro a b
+    have hnum := orbital_nonnegative q (columns t i) a b
+    have hden := le_of_lt (rowSize_positive q (columns t i))
+    simpa only [starModel, stochasticOrbital] using div_nonneg hnum hden
 
 def starScale (q : ℕ) (t : Fin 27) : ℝ :=
   (Fintype.card (JState q) : ℝ)⁻¹ * ∏ i, (rowSize q (columns t i))⁻¹
 
-theorem starScale_positive (q : ℕ) (t : Fin 27) : 0 < starScale q t := by
+private theorem normalized_star_scale_positive (A : Type) [Fintype A] [Nonempty A]
+    (v : Fin 3 → ℝ) (h : ∀ i, 0 < v i) :
+    (0 : ℝ) < (Fintype.card A : ℝ)⁻¹ * ∏ i : Fin 3, (v i)⁻¹ := by
   apply mul_pos
   · exact inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
-  · exact Finset.prod_pos (fun i hi => inv_pos.mpr (rowSize_positive q _))
+  · exact Finset.prod_pos (fun i _ => inv_pos.mpr (h i))
+
+theorem starScale_positive (q : ℕ) (t : Fin 27) : (0 : ℝ) < starScale q t := by
+  unfold starScale
+  with_reducible
+    exact normalized_star_scale_positive (JState q)
+      (fun i => rowSize q (columns t i)) (fun i => rowSize_positive q (columns t i))
 
 theorem starModel_spectrum (q : ℕ) (t : Fin 27) :
     (starModel q t).spectrum = starScale q t • starColumn q t := by
@@ -88,7 +102,8 @@ theorem starModel_spectrum (q : ℕ) (t : Fin 27) :
     _ = ∑ h, (Fintype.card (JState q) : ℝ)⁻¹ *
         ∏ i, orbital (columns t i) h (x i) * (rowSize q (columns t i))⁻¹ := by
       simp [Model.spectrum,starModel,Tree.distribution,Tree.conditional,
-        starTree,starLabels,stochasticOrbital,uniform,div_eq_mul_inv,mul_ite]
+        starTree,starLabels,stochasticOrbital,uniform,div_eq_mul_inv,mul_ite,Function.comp_def]
+      <;> rfl
     _ = _ := by
       simp only [starScale,starColumn,Pi.smul_apply,smul_eq_mul,Finset.prod_mul_distrib]
       rw [Finset.mul_sum]
@@ -96,13 +111,21 @@ theorem starModel_spectrum (q : ℕ) (t : Fin 27) :
       intro h hh
       ring
 
+private theorem span_of_rescaled_model {B I : Type} [Fintype B] [Nonempty B] [Fintype I]
+    {G : Subgroup (Equiv.Perm B)} (M : Model B I ℝ G) (hM : M.Nonnegative)
+    (a : ℝ) (ha : 0 < a) (f : Tensor B I ℝ) (h : M.spectrum = a • f) :
+    f ∈ positiveSpan G := by
+  have hp := M.nonnegative_mem_positiveSpan hM
+  rw [h] at hp
+  have hscale := (positiveSpan (I := I) G).smul_mem a⁻¹ hp
+  simpa only [smul_smul, inv_mul_cancel₀ (ne_of_gt ha), one_smul] using hscale
+
 theorem starColumn_mem_positiveSpan (q : ℕ) (t : Fin 27) :
     starColumn (K := ℝ) q t ∈ positiveSpan group := by
-  have h := (starModel q t).nonnegative_mem_positiveSpan (starModel_nonnegative q t)
-  rw [starModel_spectrum] at h
-  have hh := (positiveSpan (I := Fin 3) (group (α := Ground q))).smul_mem
-    (starScale q t)⁻¹ h
-  simpa only [smul_smul,inv_mul_cancel₀ (ne_of_gt (starScale_positive q t)),one_smul] using hh
+  with_reducible
+    exact span_of_rescaled_model (B := JState q) (I := Fin 3)
+      (starModel q t) (starModel_nonnegative q t) (starScale q t) (starScale_positive q t)
+      (starColumn q t) (starModel_spectrum q t)
 
 /-- Restricting every root and edge parameter to be strictly positive leaves the span unchanged. -/
 theorem johnson_positiveSpan_eq_mixtureSpan (q : ℕ) :

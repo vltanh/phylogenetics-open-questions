@@ -56,7 +56,7 @@ theorem expected_category_regret
   rw [mean_sum]
   apply Finset.sum_le_sum
   intro c hc
-  rw [mean_pushforward w (fun ω ↦ sample ω c), hlaw c]
+  rw [mean_pushforward w (fun ω ↦ sample ω c) (fun u ↦ (n c : ℝ) * divergence (histogram u) (p c)), hlaw c]
   simpa only [Fintype.card_fin] using
     expected_saturated_regret (I := Fin (n c)) (hp c) (by simpa using hn c)
 
@@ -127,8 +127,8 @@ theorem simultaneous_marginal_risk
     have h2 := mul_le_mul_of_nonneg_right (hcov j) (sq_nonneg (l1 (P j) (Q ω j)))
     exact le_trans (le_trans h1 h2) h
   · have he : mean w (fun ω ↦ 16 * Z ω + 8 * η) = 16 * mean w Z + 8 * η := by
-      simp only [mean, mul_add, Finset.sum_add_distrib, Finset.sum_mul]
-      rw [hw.2]
+      simp only [mean, mul_add, Finset.sum_add_distrib]
+      rw [← Finset.sum_mul, hw.2]
       simp only [one_mul, Finset.mul_sum]
       congr 1
       apply Finset.sum_congr rfl
@@ -152,7 +152,8 @@ theorem risk_tends_to_zero {K η R : ℕ → ℝ} {D ε : ℝ}
       ((hi.const_mul (16 * D)).add (hηlim.const_mul 8)).div_const (ε ^ 2)
   apply squeeze_zero hR (fun n ↦ ?_) hb
   have hden : 0 < K n * ε ^ 2 := mul_pos (hK n) (sq_pos_of_pos hε)
-  have h := (le_div_iff₀ hden).2 (by simpa only [mul_comm] using hbound n)
+  have h : R n ≤ (16 * D + 8 * η n) / (K n * ε ^ 2) :=
+    (le_div_iff₀ hden).2 (by simpa only [mul_comm] using hbound n)
   have he : (16 * D + 8 * η n) / (K n * ε ^ 2) = b n := by
     dsimp [b]
     field_simp [ne_of_gt (hK n), ne_of_gt hε] <;> ring

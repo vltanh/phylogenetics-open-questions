@@ -74,6 +74,18 @@ class Status(unittest.TestCase):
         self.assertTrue(independent(d, check(d, rid, "r", "minor_discrepancy")))
         self.assertEqual(Derived(d).check[rid], "independently_checked")
 
+    def test_self_review_is_checked_without_independence(self):
+        d = catalogue()
+        rid = link(d, "d", "resolution")
+        review = check(d, rid, "r", "passed")
+        review["self_review"] = True
+        self.assertFalse(problems(d, PAPERS))
+        self.assertFalse(independent(d, review))
+        self.assertEqual(Derived(d).check[rid], "checked")
+        participant = check(d, rid, "ai", "passed")
+        participant["self_review"] = False
+        self.assertFalse(independent(d, participant))
+
     def test_display_text_leaves_checks_current(self):
         d = catalogue()
         rid = link(d, "d", "resolution")
@@ -96,16 +108,18 @@ class Index(unittest.TestCase):
 
 
 class Site(unittest.TestCase):
-    def test_answers_carry_credits_and_checks(self):
+    def test_answers_carry_scope_credits_and_checks(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location("site_data", Path(__file__).with_name("site.py"))
         site = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(site)
         d = catalogue()
         rid = link(d, "d", "resolution")
+        d["relationships"][rid]["scope"] = "Establishes the result for binary networks."
         check(d, rid, "r", "passed")
         prov = site.Provenance(d)
         entry = site.answer_entry(d["answers"]["d"], d["relationships"][rid], PAPERS, Derived(d), prov, [])
+        self.assertEqual(entry["scope"], "Establishes the result for binary networks.")
         self.assertEqual(entry["credits"], [{"name": "Agent", "role": "by", "type": "ai"},
                                             {"name": "Maintainer", "role": "directed by", "type": "human"}])
         (fit,) = entry["stages"]["fit"]

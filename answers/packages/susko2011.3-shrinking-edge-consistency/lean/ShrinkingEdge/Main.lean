@@ -7,7 +7,7 @@ import ShrinkingEdge.GeneralMain
 
 namespace ShrinkingEdge
 open scoped BigOperators
-open Filter
+open Filter Topology
 noncomputable section
 
 theorem wrong_quartet_separation (r : ℕ) (hr : 2 ≤ r) (a b y c d : ℝ)
@@ -69,7 +69,7 @@ theorem ml_wrong_probability_le_risk (r : ℕ) (hr : 0 < r) (a b y c d : ℝ)
   intro w
   by_cases ht : (est w).topology ≠ 0
   · have hw := wrong_maximum_implies_bad r a b y c d h n w (est w) (hest w) ht
-    simp only [if_pos ht, if_pos hw]
+    simp [ht, hw]
   · simp only [if_neg ht]
     split_ifs <;> norm_num
 

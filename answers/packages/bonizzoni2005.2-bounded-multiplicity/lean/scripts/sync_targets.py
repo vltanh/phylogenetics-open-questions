@@ -44,7 +44,7 @@ def header(source, name):
     m = re.search(r"\btheorem\s+" + re.escape(name) + r"\b[\s\S]*?\s*:=", source)
     if not m:
         raise AssertionError(f"missing theorem {name}")
-    return m.group(0)[:-2].rstrip()
+    return re.sub(r"(?<![.\w])Tree\b", "BoundedDup.Tree", m.group(0)[:-2].rstrip())
 
 
 def products():
@@ -95,7 +95,7 @@ def main():
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(content)
-    print(f"{len(TARGETS)} source-exact targets; shared definitions synchronized; Lean not invoked")
+    print(f"{len(TARGETS)} source-exact targets; shared definitions synchronized")
 
 
 if __name__ == "__main__":

@@ -25,9 +25,41 @@ def alignments(lengths):
     return list(go(0))
 
 
+def check_difference_blocks():
+    # A cycle with both consistent and inconsistent difference choices.
+    for shifts in product((-1, 0, 1), repeat=3):
+        pairs = [(0, 1), (0, 2), (1, 2)]
+        blocks = [(i, j, d, n) for n, ((i, j), d) in enumerate(zip(pairs, shifts), 1)]
+
+        def value(x):
+            return sum(w for i, j, d, w in blocks if x[i]-x[j] == d)
+
+        for q in (1, 2):
+            edges = [(i, max(d, 0)+h, j, max(-d, 0)+h, w)
+                     for i, j, d, w in blocks for h in range(q)]
+            for x in product(range(-2, 3), repeat=3):
+                t = [[p+max(x)-z for p in range(2*q)] for z in x]
+                assert score(t, edges) == q * value(x)
+        q = 1
+        edges = [(i, max(d, 0), j, max(-d, 0), w) for i, j, d, w in blocks]
+        x = max(product(range(2), repeat=3), key=value)
+        for t in alignments((2, 2, 2)):
+            assert score(t, edges) <= 4*q*value(x)
+            for c in set().union(*t):
+                y = [row.index(c) if c in row else old for row, old in zip(t, x)]
+                income = sum(w for i, a, j, b, w in edges if t[i][a] == t[j][b] == c)
+                kept = sum(w for i, j, d, w in blocks
+                           if c not in t[i] and c not in t[j] and x[i]-x[j] == d)
+                assert income + kept <= value(y) <= value(x)
+    for mass in product(range(5), repeat=4):
+        mode = max(range(len(mass)), key=mass.__getitem__)
+        for i, w in enumerate(mass):
+            assert 2*w - sum(mass) <= (w if i == mode else 0)
+
+
 def run():
     rng = Random(1993)
-    count = 0
+    check_difference_blocks()
     for lengths in ((1, 1, 2), (2, 2, 1), (2, 2, 2), (0, 1, 2), (3, 2, 1)):
         paths = alignments(lengths)
         all_edges = [
@@ -74,7 +106,6 @@ def run():
             assert len(lengths) * ans["score"] >= 2 * ans["pair_upper"]
             assert all(all(x < y for x, y in zip(r, r[1:])) for r in ans["columns"])
             assert 4 * (max(lengths) - 1) * ans["score"] >= W
-            count += 1
     assert trace([], [])["score"] == 0
     assert trace([1, 1], [(0, 0, 1, 0, 7)])["score"] == 7
     assert trace([8, 8], [(0, 0, 1, 7, 3), (0, 7, 1, 0, -3)])["score"] == 3
@@ -86,16 +117,13 @@ def run():
                 0, k - d
             )
     for p in alignments((2, 2, 2)):
-        # Three row pairs choose independently one of the four possible matches.
         pairs = [(0, 1), (1, 2), (0, 2)]
         expected_sum = sum(
             sum(p[i][x // 2] == p[j][x % 2] for (i, j), x in zip(pairs, pattern))
             for pattern in product(range(4), repeat=3)
         )
         assert 2 * expected_sum <= 3 * 64
-    print(
-        f"{count} weighted exhaustive alignments verified for both optima, derandomization and upper certificates."
-    )
+    print("Trace and difference-block checks passed.")
 
 
 if __name__ == "__main__":

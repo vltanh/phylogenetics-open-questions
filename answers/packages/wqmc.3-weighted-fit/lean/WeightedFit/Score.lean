@@ -6,7 +6,7 @@ open scoped BigOperators
 
 /-- The elementary score lemma is included to connect the metric theorems to wQfit;
     it is not claimed as a new kernel identity. -/
-lemma weightedFit_one_iff {Q : Type*} [Fintype Q] [Nonempty Q]
+lemma weightedFit_one_iff {Q : Type*} [finite : Fintype Q] [nonempty : Nonempty Q]
     (a b : Q → Fin 3) (u v : Q → ℝ)
     (hu : ∀ q, 0<u q) (hv : ∀ q, 0<v q) :
     weightedFit a b u v=1 ↔ ∀ q, a q=b q ∧ u q=v q := by
@@ -47,12 +47,12 @@ lemma weightedFit_one_iff {Q : Type*} [Fintype Q] [Nonempty Q]
     by_cases hab : a q=b q
     · refine ⟨hab,?_⟩
       dsimp [E] at he
-      rw [if_pos hab] at he
+      simp [hab] at he
       have hz : (u q-v q)^2=0 := by nlinarith [he]
       have hd : u q-v q=0 := (sq_eq_zero_iff).mp hz
       linarith
     · dsimp [E] at he
-      rw [if_neg hab] at he
+      simp [hab] at he
       have hp := mul_pos (hu q) (hv q)
       nlinarith [sq_nonneg (u q),sq_nonneg (v q)]
   · intro h

@@ -10,11 +10,11 @@ def min3 (x : Point) : ℝ := min (x 0) (min (x 1) (x 2))
 def dist (x y : Point) : ℝ := max3 (fun c => x c - y c) - min3 (fun c => x c - y c)
 
 noncomputable def combine {A : Type*} (S : Finset A) (hS : S.Nonempty)
-    (V : A → Point) (λ : A → ℝ) : Point :=
-  fun c => S.sup' hS (fun s => λ s + V s c)
+    (V : A → Point) (coeff : A → ℝ) : Point :=
+  fun c => S.sup' hS (fun s => coeff s + V s c)
 
 def InHull {A : Type*} (S : Finset A) (hS : S.Nonempty) (V : A → Point) (x : Point) : Prop :=
-  ∃ λ, x = combine S hS V λ
+  ∃ coeff, x = combine S hS V coeff
 
 def coefficients {A : Type*} (V : A → Point) (x : Point) (s : A) : ℝ :=
   min3 (fun c => x c - V s c)

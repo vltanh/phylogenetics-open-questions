@@ -1,6 +1,8 @@
 import Mathlib
 
 /-! Source-reviewed proof draft; deliberately not compiled in this session. -/
+noncomputable section
+
 namespace BoundedRate
 
 /-- `fork` identifies roots; multifurcations use any binary bracketing of forks.

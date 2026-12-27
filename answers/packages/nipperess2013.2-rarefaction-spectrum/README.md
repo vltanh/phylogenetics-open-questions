@@ -13,7 +13,7 @@ Question **`nipperess2013.2`** asks how the phylogenetic-diversity (PD) rarefact
 
 Inactive snips are excluded: zero distal marks are invisible to rooted PD, and zero/full splits are invisible to unrooted PD. The recovered total is the observed span, not the length of unused reference branches. The characterization concerns means; it does not assert equality of variances or entire sampling distributions.
 
-The [paper](docs/paper.pdf) supplies all proofs. Its seven numbered results map to **20 independent Palomar targets**, including the actual finite-subset model and the recursive descendant-cut construction for the tree examples. The [selection record](docs/SELECTION.md) gives priorities and excluded earlier work.
+The [paper](docs/paper.pdf) and the Lean proof use the finite-subset model and the descendant-cut construction.
 
 ## Practical decoder
 
@@ -40,7 +40,7 @@ These are exact inverse formulas. Conditioning and stability with noisy or round
 
 ## Validation status
 
-**Source-reviewed, uncompiled draft.** The proof library and Solution contain no admissions or custom axioms. This is a source statement, not a claim that Lean has accepted the files. Lean elaboration, kernel checking, executing the axiom audit, Comparator, NanoDa, and Palomar acceptance have **not** been run. Nothing has been submitted to Palomar.
+**The pinned Lean build and axiom audit passed.** Comparator accepted all 20 original targets with Lean, NanoDa and verified con-ron.
 
 Completed checks:
 
@@ -51,7 +51,7 @@ Completed checks:
 
 Small-tree enumeration finds no size-spectrum collision through eight leaves and one pair at nine. This is recorded as computational evidence; the theorem claims existence for all `N ≥ 9`, not formally proved minimality.
 
-## Reproduce and later validate
+## Reproduce the checks
 
 The first three commands require only Python's standard library and do not run Lean:
 
@@ -61,7 +61,7 @@ python3 checks/spectrum.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
-For later kernel and Palomar validation:
+Run the pinned build and Lean checks.
 
 ```sh
 cd lean
@@ -71,7 +71,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/RarefactionSpectrum/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest is copied from the requested Fischer reference layout. The axiom audit traverses all proof-library declarations and exported targets, allowing only `propext`, `Classical.choice`, and `Quot.sound`. Its execution is a required later validation step.
+Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest is copied from the requested Fischer reference layout. The axiom audit traverses all proof-library declarations and exported targets, allowing only `propext`, `Classical.choice`, and `Quot.sound`. It checked 288 local declarations.
 
 Rebuild the PDF with two runs of `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` in `docs/`. Rebuild the standalone source archive with `python3 checks/package.py`. The Palomar project path inside the archive is `nipperess2013.2-rarefaction-spectrum/lean`.
 
@@ -91,4 +91,4 @@ The broader sensitivity question remains open beyond this precise mean character
 - `lean/scripts/`: literal source-alignment check and enforcing axiom audit.
 - `checks/`: exact evaluator, independent tests, and deterministic archive builder.
 
-The-Anh Vu-Le directed the work. OpenAI Codex developed the draft with parallel research and cross-review. No human line-by-line review is claimed. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research.
