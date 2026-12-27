@@ -1,9 +1,10 @@
 module
 public import StemShift.Defs
+public import StemShift.RowDefs
 public section
 
 namespace StemShiftChallenge
-open StemShift Finset
+open StemShift StemShift.Example Finset
 open scoped Classical
 variable {S T K V : Type}
 
@@ -143,6 +144,25 @@ theorem shortBound (paths : Finset (List (ℝ × V))) (internal : Finset ℝ)
       (p.map Prod.fst).toFinset.erase m = (q.map Prod.fst).toFinset.erase m →
         (m ∈ (p.map Prod.fst).toFinset ↔ m ∈ (q.map Prod.fst).toFinset)) :
     paths.card ≤ 2^(internal.card-1) := by
+  sorry
+
+theorem smallCone (G : Cone) (hs : G.separated) (D : Finset ℝ)
+    (nonneg : ∀ t ∈ D, 0 ≤ t) (zero : 0 ∈ D) (d : ℝ) (pos : 0 < d) (hd : d ∈ D)
+    (s : ℝ × ℝ → Set ℝ) (nn : ∀ k x, x ∈ s k → 0 ≤ x) :
+    ¬ ∀ k, adds D (s k) (G.table k) := by
+  sorry
+
+theorem exactFactor (e : Edges) (D : Finset ℝ) (nn : ∀ t ∈ D, 0 ≤ t)
+    (zero : 0 ∈ D) (nontriv : ∃ t ∈ D, 0 < t) :
+    fits e D ↔ equalities e ∧ D = {0,e.d} := by
+  sorry
+
+theorem forkFactor (e : Edges) (h : equalities e) (p q : ℝ) :
+    adds {0,e.d} (base e p q) (row e p q) := by
+  sorry
+
+theorem leafFactor (e : Edges) (h : equalities e) (x y : ℝ) (hy : y = x) :
+    adds {0,e.d} {e.a+x,e.d+e.a+y} {e.a+x,e.d+e.b+y,e.d+e.c+x} := by
   sorry
 
 end StemShiftChallenge

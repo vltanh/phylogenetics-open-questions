@@ -1,9 +1,11 @@
 module
 public import StemShift.Finite
+public import StemShift.Lengths
+public import StemShift.Sharp
 public section
 
 namespace StemShiftChallenge
-open StemShift Finset
+open StemShift StemShift.Example Finset
 open scoped Classical
 variable {S T K V : Type}
 
@@ -144,5 +146,24 @@ theorem shortBound (paths : Finset (List (ℝ × V))) (internal : Finset ℝ)
         (m ∈ (p.map Prod.fst).toFinset ↔ m ∈ (q.map Prod.fst).toFinset)) :
     paths.card ≤ 2^(internal.card-1) :=
   StemShift.shortBound paths internal order sub same m last prefixFree
+
+theorem smallCone (G : Cone) (hs : G.separated) (D : Finset ℝ)
+    (nonneg : ∀ t ∈ D, 0 ≤ t) (zero : 0 ∈ D) (d : ℝ) (pos : 0 < d) (hd : d ∈ D)
+    (s : ℝ × ℝ → Set ℝ) (nn : ∀ k x, x ∈ s k → 0 ≤ x) :
+    ¬ ∀ k, adds D (s k) (G.table k) := by
+  exact StemShift.Cone.obstruction G hs D nonneg zero d pos hd s nn
+
+theorem exactFactor (e : Edges) (D : Finset ℝ) (nn : ∀ t ∈ D, 0 ≤ t)
+    (zero : 0 ∈ D) (nontriv : ∃ t ∈ D, 0 < t) :
+    fits e D ↔ equalities e ∧ D = {0,e.d} := by
+  exact StemShift.Example.characterize e D nn zero nontriv
+
+theorem forkFactor (e : Edges) (h : equalities e) (p q : ℝ) :
+    adds {0,e.d} (base e p q) (row e p q) := by
+  exact StemShift.Example.forkRows e h p q
+
+theorem leafFactor (e : Edges) (h : equalities e) (x y : ℝ) (hy : y = x) :
+    adds {0,e.d} {e.a+x,e.d+e.a+y} {e.a+x,e.d+e.b+y,e.d+e.c+x} := by
+  exact StemShift.Example.singleRows e h x y hy
 
 end StemShiftChallenge

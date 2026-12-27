@@ -6,7 +6,51 @@ from decide import (adds, decide, display, factors, partitions, paths, profiles,
                     realize, screen, validate)
 
 
+def test_attaining():
+    """Compare the length equations to factoring the full measured rows."""
+    for a, d, b, c, x, y, z, w in product((1, 2, 3), repeat=8):
+        g = {"r": {"o": {1}}, "o": {"t": {a}, "v": {d}},
+             "v": {"t": {c}, "u": {b}}, "t": {"X": {x}, "Y": {y}},
+             "u": {"X": {z}, "Y": {w}}}
+        expected = b == a and c == d+a and z == x and w == y
+        assert set(factors(profiles(g, "o"))) == ({(0, d)} if expected else set())
+        ps = list(paths(g))
+        if len(ps) != len({p[-1] for p in ps}):
+            assert not expected
+            continue
+        for extra in (False, True):
+            if extra:
+                g["r"].update({"Z": {2}, "W": {4}})
+            assert screen(g) == expected
+            n = decide(g)
+            assert (n is not None) == expected
+            if n is not None:
+                assert set(display(paths(n))) == set(display(paths(g)))
+                assert n["r"]["o"] == {1, 1+d}
+
+
+def test_small_cones():
+    choices = ({1}, {2}, {1, 2})
+    optional = (*choices, set())
+    for a, b, j, x, y, u, v in product(choices, choices, optional, choices,
+                                       optional, choices, choices):
+        if not j and not y:
+            continue
+        g = {"r": {"a": {1}}, "a": {"t": a, "u": b},
+             "t": {"X": x}, "u": {"X": u, "Y": v}}
+        if j:
+            g["t"]["u"] = j
+        if y:
+            g["t"]["Y"] = y
+        ps = list(paths(g))
+        if len(ps) == len({p[-1] for p in ps}):
+            assert not list(factors(profiles(g, "a", singletons=False)))
+            assert decide(g) is None
+
+
 def test():
+    test_attaining()
+    test_small_cones()
     assert [len(list(partitions(i))) for i in range(6)] == [1, 1, 2, 5, 15, 52]
     for bits in product([0, 1], repeat=6):
         row = {i for i, b in enumerate(bits) if b}

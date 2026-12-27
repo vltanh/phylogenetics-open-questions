@@ -2,25 +2,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
 \geometry{margin=1in}
+\hypersetup{hidelinks,pdftitle={A sharp size bound for indistinguishable networks with different NELP status},pdfauthor={The-Anh Vu-Le}}
 \setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\title{A common stem shift obstruction to indistinguishable networks}
-\author{Partial result for \texttt{pardi2015.1}}
+\title{A sharp size bound for indistinguishable networks with different NELP status}
+\author{The-Anh Vu-Le}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Can a funnel-free network with distinct path lengths display exactly
-the same weighted trees as a funnel-free network with a path collision?
-We reduce this to a common additive factor in a family of stem lengths,
-with a realizability condition. A collision requires a branching vertex
-on the distinct-length side where every outgoing length is a signed sum
-of strictly lower lengths. The equations are independent. We also bound
-every competitor of a fixed distinct-length network and give a finite
-decision procedure for that instance. The unrestricted existence
-question remains open.
+The no equally long paths property (NELP) can differ between
+funnel-free networks displaying the same rooted weighted trees.
+On $n\ge2$ taxa the least number of vertices on the NELP side
+of such a pair is $n+5$. A realizable common additive factor in
+the stem lengths characterizes the obstruction. We determine
+the edge-length conditions on an attaining topology. The NELP
+assignments admitting a mixed competitor lie in a finite union of
+subspaces of codimension at least two on each fixed topology with
+specified length-set sizes. A finite search decides each fixed
+rational NELP instance.
 \end{abstract}
 
 \section{Observations and the path map}
@@ -148,7 +150,7 @@ strictly shortens the colliding paths, so some step gives (2).
 
 Conversely attach new unary roots with length set $c+D$ above $C$
 and singleton length $c$ above $E$ for any $c>0$. Branching at the
-old roots ensures there are no funnels. The displays agree by (2).
+cone roots ensures there are no funnels. The displays agree by (2).
 The network over $E$ is NELP since the new edge has fixed length.
 To show a collision over $C$, consider the graph of path keys in $E$
 with an edge for every observed fork joining its two endpoint keys.
@@ -170,6 +172,19 @@ prepending $c$ and $c+d$. This proves the converse.
 \end{proof}
 
 \section{Tests on the NELP side}
+
+\begin{lemma}[Recurrence]\label{lem:rec}
+Suppose a table of stem rows factors as $H(k)=D+S(k)$,
+where the summands are nonnegative, $0\in D$ and $D$ contains
+a positive element. Each row containing zero contains all of $D$,
+and each nonempty row contains at least two distinct entries.
+\end{lemma}
+\begin{proof}
+An expression for zero forces the residual to be zero. Adding the
+elements of $D$ gives the first claim. In a nonempty row take any
+residual and add zero and a positive element of $D$.
+\end{proof}
+
 For any candidate cone $E$, each nonempty row $H=H_E(k)$ must have
 at least two entries. Moreover $D\subseteq H-\min H$, since
 $0=\min D$. Intersect these shifted rows, enumerate the subsets $D$
@@ -195,6 +210,9 @@ root distance to its taxon. A root with a leaf child $x$ is excluded,
 since a longest path to any other leaf can be paired with the direct
 path to $x$.
 
+By Theorem~\ref{factor}, the following constraint on cones with
+all root forks repeated at a common depth applies to the NELP side of any mixed pair.
+
 \begin{corollary}\label{linear}
 On a fixed simple funnel-free topology with prescribed length-set
 sizes, the NELP assignments admitting a mixed competitor are contained
@@ -204,7 +222,7 @@ length value is a signed sum of strictly lower lengths, using
 coefficients in $\{-1,0,1\}$.
 \end{corollary}
 \begin{proof}
-At the root $v$ of the cone from Theorem~\ref{factor}, each outgoing
+At the root $v$ of the cone with a common shift, each outgoing
 edge with any specified length $\lambda$ belongs to a root fork by
 Proposition 4 of \cite{s}. Write its arm length as $\lambda+L$.
 In a repeated fork at positive depth, the same arm has length $L'$
@@ -227,6 +245,137 @@ $v$. Its fork at depth zero has pendant lengths $(2,2)$ whereas its
 only positive fork depth gives $(2,1)$. The other branching cone has
 leaf children. Thus the repeated-fork obstruction rules out a mixed
 competitor for this nonrectangular display set.
+
+\section{The least size on the NELP side}
+
+In a mixed pair the NELP network on $n\ge2$ leaves has at least
+$n+5$ vertices. The bound is attained with lengths in $\{1,2\}$.
+We give the lower bound first and then characterize the admissible
+lengths on the topology attaining it.
+
+For a cone $E$ on two taxa $X,Y$, denote the row for the fork
+having arms $p,q$ by $H(p,q)$. Consider a branching root $a$
+whose only children are internal vertices $t,u$, ordered so that
+$u$ cannot reach $t$. Suppose these are the only internal vertices
+besides $a$. Let $A,B$ be the length sets of $at,au$. Vertex $u$
+has edges to $X,Y$ of length sets $U,V$. At $t$ write $L,R$ for
+the length sets to $X,Y$, and $J$ for that to $u$. An absent edge
+has empty length set. At least one of $L,R$ is nonempty, since $t$
+branches. Interchange taxon names if necessary so that $L$ is nonempty.
+
+\begin{lemma}[Small cones]\label{lem:small}
+If $E$ has NELP then the fork rows in this configuration cannot all
+factor as $H(p,q)=D+S(p,q)$ with nonnegative residuals, $0\in D$
+and $d\in D$ for some $d>0$, where $D$ is a finite set of nonnegative
+numbers.
+\end{lemma}
+\begin{proof}
+A fork at $a$ uses the direct leaf edge from $t$ on its arm through
+$t$, since its other arm visits $u$. A fork at $t$ uses at most one
+route through $u$. At $u$ both edges are direct. These are all
+possibilities, including when $J$ is empty.
+
+Fix $\alpha\in A$ and $\beta\in B$. Write $s=\max U$, $z=\max V$,
+$p=\beta+s$, $q=\beta+z$. Take $x=\max L$. The root fork with arms
+$(\alpha+x,q)$ recurs at depth $d$ by Lemma~\ref{lem:rec}.
+It cannot branch at $u$, because $q>z$. At $t$ the first arm is too
+long for a direct edge, so the second must be direct. Thus $d\in A$
+and $q\in R$. Use $y=\max R$ and apply the same argument to
+$(p,\alpha+y)$ to obtain $p\in L$.
+
+We claim $H(p,q)=A$. Both direct edges exist at $t$. The fork
+cannot branch at $u$, since $p>s$. Nor can it branch at the root,
+since the paths of lengths $p,q$ from $a$ through $u$ are the unique
+paths to their respective taxa of those lengths, by NELP.
+
+The root fork $(d+p,q)$ uses the edge $at$ of length $d$ and the
+direct edge of length $p$. It too recurs at depth $d$. Again it
+cannot branch at $u$, so a path of length $d+p$ runs from $t$ to
+$X$. Since $A=D+S(p,q)$ is nonempty, some $r\in S(p,q)$ gives
+$r,r+d\in A$. The paths to $X$ through $t$ with first lengths
+$r,r+d$ can continue with lengths $d+p,p$, respectively. The totals
+agree and the first lengths differ, contradicting NELP.
+\end{proof}
+
+\paragraph{From the cone to the network.}
+First suppose the mixed pair has two taxa. By Theorem~\ref{factor}
+the NELP network contains a proper branching cone $E$ with a
+nontrivial common shift. It has both leaves, by the disjoint tails
+from distinct children. A leaf child at its root is impossible
+by the maximum-distance test in Section~4. Hence the root has
+at least two internal children. If there are only two further
+internal vertices, the configuration is exactly the one excluded
+by Lemma~\ref{lem:small}. Thus the cone has at least four internal
+vertices, and the original root lies outside the cone.
+
+For $n$ taxa use the pair restriction of \cite[Corollary~6]{pair}.
+The mixed pair persists on some pair of taxa, and the reduced NELP
+network has at least seven vertices. Pruning removed at least $n-2$
+leaves and suppression never added vertices. This gives $n+5$.
+
+\section{A realization and all its edge parameters}
+
+Consider a cone with root $o$, internal vertices $v,t,u$ and leaves
+$X,Y$. Give each edge a single positive length as follows.
+\[
+\begin{array}{c|cccccccc}
+\text{edge}&ot&ov&vu&vt&tX&tY&uX&uY\\\hline
+\text{length}&a&d&b&c&x&y&z&w
+\end{array}
+\]
+The edges $ot,ov,vu,vt$ lead to the cherry parents, while
+$t$ and $u$ each reach both taxa. In particular the two routes to
+$t$ cannot appear together in one displayed tree.
+
+\begin{theorem}[Exact length conditions]\label{thm:exact}
+Let $D$ be a finite set of nonnegative reals containing zero and
+some positive number. Every fork row factors as $D$ plus a
+nonnegative set if and only if
+\[
+      b=a,\quad c=d+a,\quad z=x,\quad w=y,\quad D=\{0,d\}.
+\]
+In this case the factorization holds for every nonempty taxon
+subset and a single cone realizes all the residual rows.
+\end{theorem}
+\begin{proof}
+The fork with arms $(a+x,d+b+w)$ branches at the root. By
+Lemma~\ref{lem:rec} the same arms must occur at each positive depth
+in $D$. The first arm is too long for a fork at $t$, the second
+too long for one at $u$. Only $v$ remains, forcing $D=\{0,d\}$.
+At $v$ the second arm is too long to go through $u$, so the two
+assignments are exchanged. Hence
+\[
+ a+x=b+z,\qquad d+b+w=c+y.
+\]
+The row of $(z,w)$ contains $d+b$ from $u$. It has another entry
+by Lemma~\ref{lem:rec}. A fork at either $o$ or $v$ must have
+one arm through $u$ with a strictly positive initial segment,
+making that arm too long. Thus the other entry comes from $t$,
+giving $(z,w)=(x,y)$ and the remaining equalities.
+
+Conversely, form $C$ from a root with edges of lengths $a,d+a$
+to $t,u$, respectively. Each has the same direct arms $(x,y)$.
+In $C$ the root forks have arms $(a+x,d+a+y)$ or $(d+a+x,a+y)$.
+In $E$ each occurs at depths $0,d$, exactly the required translations.
+The row of $(x,y)$ changes from $\{a,d+a\}$ in $C$ to
+$\{a,d+a,2d+a\}$ in $E$. All other fork rows are empty.
+The singleton lengths have the same form with the corresponding
+terminal length added. This proves the assertion.
+\end{proof}
+
+\paragraph{Attainment and the conjecture.}
+For the indicated lengths the root distances in $E$ to either leaf
+are distinct, with increments $d$. Thus $E$ is NELP. Attach a root
+above $E$ with length $s>0$ and one above $C$ with lengths
+$\{s,s+d\}$. Theorem~\ref{thm:exact} gives equality of display sets.
+In the latter network the lengths $s+d+a+x$ through $t$ and
+$s+(d+a)+x$ through $u$ coincide. This is the mixed pair of
+\cite[Figure~1]{pair}. Taking $s=d=a=x=y=1$ uses only integer
+lengths one and two. The NELP network has seven vertices.
+For more leaves, add $n-2$ distinct leaves directly at each new
+root, all at length one. Every display acquires exactly the same
+pendant edges, and the paths to each new taxon are unique.
+This attains the bound at every $n\ge2$.
 
 \section{A finite search with a prescribed network}
 \begin{theorem}\label{bound}
@@ -288,6 +437,16 @@ clusters there. In particular the smallest pair depth records the
 initial stem. This search is expensive even for small inputs because
 it enumerates families of subsets and partitions.
 
+The implementation first excludes inputs with fewer than five
+internal vertices by the bound of Section~5. For the topology of
+Section~6 beneath a singleton stem, allowing additional leaves
+directly at the outer root, only the cone at $o$ can have a
+realizable common shift. Indeed, such a cone needs at least four internal
+vertices, as shown in Section~5. The program tests the length
+equalities of Theorem~\ref{thm:exact} in that case and constructs
+the competitor directly when they hold. It checks the collision
+and the full display equality before returning the witness.
+
 \section{Verification and scope}
 Lean proves the open-separation contradiction, the child correspondence
 from surjectivity and fork lifting, and the row equations from local
@@ -299,11 +458,19 @@ as input that lists agreeing below the greatest depth must agree on
 its membership, by the initial-segment argument above.
 The graph interpretations, transfer of weak displays, use of the
 supplement, finite union argument and correctness of the enumeration
-are manuscript arguments. The Python implementation and its tests are
-separate. These results leave open whether a realizable nontrivial
-factor in Theorem~\ref{factor} exists.
+are manuscript arguments. For the size bound Lean proves the obstruction on the explicit
+small-cone fork table and the necessary and sufficient length
+conditions on the attaining example, including the singleton
+factorization. The reduction from a graph to its table, the count
+of vertices under pair restriction and the addition of pendant
+leaves are manuscript arguments. The full two-taxon graph
+construction is formalized in \cite{pair}. The Python tests are separate.
 
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{pair} T.-A. Vu-Le.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/9718f18360344e29244d8cf3b94a25ce0728b6eb/answers/packages/pardi2015.1-two-taxon-reduction/docs/paper.pdf}{Indistinguishable weighted networks with different NELP status}.
+Research draft, 2026.
 \bibitem{ps} F. Pardi and C. Scornavacca.
 \href{https://doi.org/10.1371/journal.pcbi.1004135}{Reconstructible
 phylogenetic networks: Do not distinguish the indistinguishable}.

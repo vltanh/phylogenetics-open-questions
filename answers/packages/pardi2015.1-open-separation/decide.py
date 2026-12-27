@@ -91,11 +91,60 @@ def realize(rows, partition):
     return g
 
 
+def least_size_example(target):
+    """Resolve the attaining topology with a singleton stem and optional root leaves.
+
+    Return whether the topology applies and the violating competitor, if any.
+    """
+    internal = {u for u in target if target[u]}
+    if len(internal) != 5 or any(len(s) != 1 for out in target.values()
+                                for s in out.values()):
+        return False, None
+    stems = internal.intersection(target["r"])
+    if len(stems) != 1:
+        return False, None
+    o, = stems
+    if len(target[o]) != 2 or not set(target[o]) <= internal:
+        return False, None
+    branch = [a for a in target[o] if internal.intersection(target[a])]
+    if len(branch) != 1:
+        return False, None
+    v, = branch
+    t, = set(target[o]) - {v}
+    if len(target[v]) != 2 or t not in target[v] or not set(target[v]) <= internal:
+        return False, None
+    u, = set(target[v]) - {t}
+    leaves = set(target[t])
+    if (len(leaves) != 2 or leaves != set(target[u])
+            or leaves.intersection(internal) or leaves.intersection(target["r"])):
+        return False, None
+
+    def length(i, j):
+        return next(iter(target[i][j]))
+
+    d, a = length(o, v), length(o, t)
+    if length(v, u) != a or length(v, t) != d+a or target[t] != target[u]:
+        return True, None
+    g = {i: dict(target[i]) for i in ("r", o, t, u)}
+    g["r"][o] = {length("r", o), length("r", o)+d}
+    g[o] = {t: {a}, u: {d+a}}
+    validate(g)
+    result = list(paths(g))
+    assert len({p[-1] for p in result}) < len(result)
+    assert set(display(result)) == set(display(paths(target)))
+    return True, g
+
+
 def decide(target):
     validate(target)
     original = list(paths(target))
     if len({p[-1] for p in original}) != len(original):
         raise ValueError("target violates NELP")
+    if sum(bool(adj) for adj in target.values()) < 5:
+        return None
+    matched, witness = least_size_example(target)
+    if matched:
+        return witness
     trees = set(display(original))
     # Product over the path keys. A collision needs a nonsingleton group.
     for groups in product(*(options(p) for p in original)):
@@ -119,11 +168,12 @@ def decide(target):
     return None
 
 
-def profiles(g, u):
+def profiles(g, u, singletons=True):
     ps = list(paths(g, u))
     table = defaultdict(set)
-    for p in ps:
-        table[("single", p[-1][1])].add(p[-1][0])
+    if singletons:
+        for p in ps:
+            table[("single", p[-1][1])].add(p[-1][0])
     for p, q in combinations(ps, 2):
         if p[-1][1] == q[-1][1]:
             continue
@@ -152,6 +202,8 @@ def screen(g):
     ps = list(paths(g))
     if len({p[-1] for p in ps}) != len(ps):
         raise ValueError("target violates NELP")
+    if sum(bool(adj) for adj in g.values()) < 5:
+        return False
     return any(any(factors(profiles(g, u))) for u in g if u != "r" and g[u])
 
 
