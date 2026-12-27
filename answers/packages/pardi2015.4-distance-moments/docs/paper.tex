@@ -1,349 +1,781 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,microtype}
 \usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\hypersetup{pdftitle={Distance moments and Bayesian inference for weighted phylogenetic networks},
+  pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
 \newcommand{\cov}{\operatorname{Cov}}
 \newcommand{\var}{\operatorname{Var}}
-\newcommand{\E}{\mathbb E}
-\title{Reconstructing weighted level-1 network displays from joint distance moments}
-\author{Formal Phylogenetics}
-\date{3 December 2026}
+\newcommand{\abs}[1]{\left|#1\right|}
+\title{Distance moments and Bayesian inference\\for weighted phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Suppose each locus supplies one weighted displayed-tree distance matrix
-from a positive binary semidirected level-1 network with cycles of length
-at least four. We recover the complete probability law of the weighted
-unrooted displays from a scan of quartet moments through order four.
-The procedure works at every interior inheritance probability, including
-one half. Together with the mean-distance theorem of Xu and An\'e, these
-moments identify the semidirected network and its lengths up to one
-explicit length transfer per hybrid. The recovery extends to independent
-additive Gaussian measurement error of known covariance.
+At each locus, suppose the distances between all leaf pairs come from
+one randomly chosen display of a weighted network. For binary networks
+with disjoint cycles of length at least four, we reconstruct the graph,
+hybrid vertices and inheritance probabilities from joint distance
+moments through order four. A recovered response vector orders the
+attachments of a cycle. Subtracting its contribution from the mean,
+with a correction at the hybrid, leaves a positive tree metric on
+the contracted graph. This gives a direct reconstruction and identifies
+the entire length ambiguity. We derive corrections for independent
+measurement error and stability criteria for the scan. For finite lists
+of weighted networks, including other topologies, we give a distance
+score and a Bayesian posterior on coded observations, with explicit
+finite-sample error bounds.
 \end{abstract}
 
-\section{Distances and switches}
+\section{The inference problem}
 
-Pardi and Scornavacca ask on p.~4 for edge-length-sensitive approaches to
-network inference \cite{pardi}. Their Fig.~2 explains why the same set
-of tree topologies can support different conclusions once lengths enter
-the analysis. Here the observations are matrices from individual displays.
-Every pair in one matrix comes from the same display, so joint moments
-across pairs are available. The model gives each locus a single display
-with its network-induced lengths. Within-display gene coalescence and
-locus-specific rate multipliers are outside this model.
+Networks that display the same tree topologies can predict different
+joint distances. Pardi and Scornavacca illustrate this in their Figure~2
+and propose distance-based and Bayesian fitting with edge lengths
+\cite[p.~4]{pardi}. We study both fits. The observation at a locus
+is a matrix of distances in a common unit, for instance expected
+substitutions per site. Every entry uses the same choice of parental
+edges at that locus. Averaging the entries across loci before analysis
+would discard information used in the reconstruction.
 
-Let \(X\) be a labelled set of \(n\ge4\) leaves. The underlying graph is
-binary, with vertices of degree one or three, and its cycles are simple
-and pairwise vertex disjoint. Every cycle has at least four vertices. Each
-cycle \(i\) has a designated hybrid vertex \(h_i\), whose two incoming
-edges are its incident cycle edges. The third edge at \(h_i\) is a bridge.
-We use networks that admit a rooted phylogenetic representation, with
-the root suppressed in the semidirected graph. All edge lengths are
-strictly positive. To sample a displayed tree, keep one incoming edge
-at each hybrid independently, with respective probabilities \(p_i\) and
-\(1-p_i\), where \(0<p_i<1\). Give the corresponding switch value 1
-or 0. Delete the unchosen edge at each hybrid and suppress all vertices
-of degree two by summing lengths. Put \(D=\mathbb R^{\binom X2}\).
-Our random vector \(Z\in D\) records all leaf-to-leaf path lengths.
-The same display convention is used by Xu and An\'e
-\cite[Definition~10 and Proposition~14]{xu}.
+Our model describes random displayed trees with network-induced path
+lengths. It does not address incomplete lineage sorting, inference
+of locus distances from sequences, or arbitrary locus-specific rate
+multipliers. The moment method gives a population inverse on a specified
+network class. The comparison method takes a finite list of candidates
+including their numerical parameters. It uses the probabilities of
+distance reports and permits comparison across topology classes.
 
-\begin{lemma}[Independent distance responses and isolated contrasts]
-Write \(B_i\) for the independent Bernoulli switches. There exist
-\(b,u_1,\ldots,u_k\in D\) with
+\paragraph{Prior work.}
+Bastide et al.\ \cite{bastide} calibrate times on supplied networks from
+mean genetic distances. Xu and An\'e \cite[Theorem~12 and the following
+paragraph]{xu} show that mean distances identify a mixed representation
+of certain semidirected level-1 networks. In the binary class here this
+retains the unrooted topology. Their Proposition~14 relates the mean to
+paths in random displayed trees. Their least-squares work \cite{xuls}
+studies calibration in the presence of rate variation. Bayesian
+sequence methods such as SpeciesNetwork \cite{zhang} fit species networks
+and embedded gene trees under a network coalescent. Such data models
+have their own distinguishability questions \cite{zhu}. The results below
+use only the law of displayed distances. The topology proof uses a
+construction from response vectors and a residual tree metric.
+
+\section{Graph, switches and path costs}
+
+Let \(X\) be a set of leaf labels. The underlying graph is connected
+and simple, with finitely many edges. The labelled tips have degree
+one and all other vertices have degree three. The simple cycles,
+indexed by \(i\in H\), are vertex-disjoint and each has at least four
+edges. We call this graph a binary cactus. Each cycle has a designated
+hybrid \(h_i\). Its incident cycle edges \(e_i^0,e_i^1\) are the
+incoming edges. Its other incident edge \(b_i\) is a bridge.
+Use lengths \(\ell_e>0\). A semidirected level-1 network with the
+corresponding assumptions gives such an object after suppression of
+the root. The proofs work directly on the specified graph. In
+particular, root placement plays no role. The graph definition even
+allows a bridge incident to hybrids at both ends.
+
+A switch \(s\in\{0,1\}^H\) retains \(e_i^{s_i}\) and deletes
+\(e_i^{1-s_i}\) at each cycle. Let \(Z_s(a,b)\) be the sum of lengths
+on a retained simple path between labelled tips. Summing lengths
+through suppressed degree-two vertices gives the same distances.
+We use matrices on \(X\times X\), with coordinatewise operations.
+Independent Bernoulli choices \(B_i\) give switch probability
 \[
- Z=b+\sum_{i=1}^k B_i u_i.
+ w_p(s)=\prod_i p_i^{s_i}(1-p_i)^{1-s_i},\qquad 0<p_i<1.
 \]
-For every \(i\) there is a difference \(L_i\) of two quartet pair sums
-with \(L_i(u_i)\ne0\) and \(L_i(u_j)=0\) for every \(j\ne i\).
-Consequently the vectors \(u_i\) are linearly independent.
+Write \(Z=Z_B\) and \(\mu=\E Z\).
+
+\begin{lemma}[Retained paths]\label{lem:display}
+Every switch admits a retained simple path for each pair. The distance
+matrix is independent of the choice of paths.
 \end{lemma}
 \begin{proof}
-Contract each cycle to a node, obtaining a tree. A path
-between two leaves has a fixed route through this tree. Each traversed
-cycle contributes the path length between its fixed entry and exit vertices
-in the opened cycle. Only that cycle's switch affects the contribution.
-
-Removal of the contracted node of cycle \(i\) leaves one component
-at each vertex of the original cycle. Each contains a leaf: the
-contracted tree has degree one precisely at its labelled leaves.
-Choose one leaf in each of four distinct components, at the hybrid,
-its two cycle neighbors, and any fourth vertex. Opening the cycle
-in the two ways yields different splits on these four leaves. In cyclic
-order \(h,a,c,b\), the splits are \(ha\mid cb\) and \(hb\mid ca\).
-The leaf-to-leaf path within each selected component contributes a
-pendant length to the quartet. Switches other than \(i\) can affect only
-these pendant contributions. Every difference of pair sums cancels all
-four pendant contributions. For each induced tree the pairing
-corresponding to its split is smaller than each other pairing by twice
-the positive internal quartet length. Subtracting the pair sums for the
-two possible splits therefore distinguishes the two openings.
+A cut cannot cross a simple cycle just once, as traversal returns
+to the starting side. For any vertex, its retained reachability
+set has no crossing retained edge. If an edge crossed, it would be the
+unique deleted edge of its cycle, the only possible crossing there.
+Hence the set is the whole connected graph. Erasing loops gives
+simple paths. No retained simple cycle remains, since each original
+cycle loses an edge. Two distinct simple paths between the same ends
+would contain a simple cycle. Equivalently each retained edge is the
+unique possible crossing of a cut in the retained graph. Its membership
+in a simple path is decided by the sides of the endpoints.
 \end{proof}
 
-\section{The quartet scan}
+\paragraph{Cuts and attachments.}
+Deleting a bridge gives an edge cut. Removing two distinct edges of one
+cycle also separates the ends of either of them. Otherwise an avoiding
+simple path closed by that edge would give a different cycle through
+the same edge. The cut given by one reachable side crosses both deleted
+edges by the cycle observation in the preceding proof. On a retained
+path the deleted incoming edge is absent. Thus for a retained cycle
+edge \(e\), the cut of \(e\) and the deleted edge of that cycle tests
+membership of \(e\) by endpoint separation, independently of all other
+switches.
 
-Let \(\mu=\E Z\). For four distinct leaves \(a,b,c,d\), use the
-three pair sums \(Z_{ab}+Z_{cd}, Z_{ac}+Z_{bd}, Z_{ad}+Z_{bc}\).
-Form each difference of two of them, in an arbitrary fixed order.
-For each such linear functional \(L\), set \(Y=L(Z-\mu)\) and compute
+The \emph{port} of a leaf at cycle \(i\) is the first cycle vertex
+reachable from it without using edges of that cycle. It exists by
+connectivity and is unique. A path outside a cycle joining distinct
+vertices of it would produce a second cycle meeting the first. Each
+cycle vertex has a unique exterior bridge, and the leaves on its far
+side form that port's group. Indeed, a path from the vertex to a leaf
+avoiding the cycle starts with this bridge. Conversely the far side of
+the bridge contains no vertex of the cycle. Every such group contains
+a leaf. To see this, keep an arbitrary switch and extend a simple
+path away from the cycle starting with the bridge. Every original
+internal vertex retains degree at least two, so an endpoint that cannot
+extend is a tip. Finiteness and acyclicity ensure termination.
+
+\begin{theorem}[Isolating responses]\label{thm:responses}
+Write \(u_i=Z_{\mathbf e_i}-Z_{\mathbf 0}\), where \(\mathbf e_i\)
+has only switch \(i\) set to one. Then
+\[
+ Z_s=Z_{\mathbf 0}+\sum_i s_i u_i .
+\]
+For each \(i\) there are distinct labels \(a,b,c,d\) such that
+\(Q(D)=D_{ab}+D_{cd}-D_{ac}-D_{bd}\) has \(Q(u_i)\ne0\)
+and \(Q(u_j)=0\) for all \(j\ne i\). We say \(Q\) isolates \(i\).
+\end{theorem}
+\begin{proof}
+The cut tests express each path cost as the sum of the separating
+bridge lengths and the local path lengths in the opened cycles. For
+cycle \(i\) write \(C_i^s(x,y)\) for the local length between its ports
+\(x,y\) when its bit is \(s\). Each cut used in this term has all its
+crossings in this cycle, so the leaf and its port are on the same
+side. Only bit \(i\) affects this term. Hence the response between any
+two leaves is the difference \(C_i^1-C_i^0\) at their ports,
+which gives the affine expression.
+
+For one cycle suppress subscripts. Removing its hybrid \(h\) leaves
+a chain from \(x_0\), the other end of \(e^0\), to \(x_1\), the other
+end of \(e^1\). Its total length is \(S>0\). Write
+\(K=\ell_{e^1}-\ell_{e^0}\). Nonhybrid pairs have zero response.
+For a nonhybrid port \(x\) at chain distance \(d(x)\) from \(x_0\),
+the response to the hybrid port is
+\[
+ r(x)=K+S-2d(x).
+ \tag{1}
+\]
+Indeed the local lengths are \(\ell_{e^0}+d(x)\) and
+\(\ell_{e^1}+S-d(x)\). Equivalently the separating cuts for each
+chain edge agree on nonhybrid pairs for both settings and are
+complementary on a pair containing the hybrid.
+
+Choose \(a,b,c,d\) at \(h,x_0,x_1\) and a further chain vertex.
+Then \(Q(u_i)=r(x_0)-r(x_1)=2S\). Any cut used by another
+cycle has a common side for all vertices of this cycle. At most
+one selected leaf can lie across it. Otherwise paths from two
+ports to their first cut crossings, joined within the other cycle,
+connect distinct ports outside this cycle. A cut isolating at most
+one of the four leaves contributes zero to \(Q\).
+\end{proof}
+
+\begin{corollary}[Independence]\label{cor:independent}
+For any affine switch model with an isolating contrast for each bit,
+the responses are linearly independent and distinct switches have
+distinct matrices.
+\end{corollary}
+\begin{proof}
+Apply a contrast isolating \(i\) to any zero linear combination.
+Only the coefficient at \(i\) survives and it must vanish. Apply
+this to the difference of two affine expressions.
+\end{proof}
+
+\section{Recovering the law}
+
+For each ordered quartet contrast \(Q\), form \(Y=Q(Z-\mu)\) and
 \[
  v=\E Y^2,\qquad t=\E Y^3,\qquad q=\E Y^4,\qquad
  g=\E[(Z-\mu)Y].
 \]
-When \(v>0\), define \(R=q-v^2-t^2/v\).
+The scan uses only these scalar moments, the cross-covariance matrix
+\(g\) for each contrast, and the mean. For symmetric matrices one can
+take the three contrasts between different pair sums per unordered
+quartet, choosing either sign for each.
 
-\begin{theorem}[Exact recovery from moments]\label{thm:recovery}
-Use only contrasts with \(v>0\) and \(R=0\). For each of these set
+\begin{theorem}[Moment scan]\label{thm:scan}
+Suppose \(Z_s=Z_{\mathbf0}+\sum_i s_i u_i\), the switches are
+independent and interior, and each has an isolating quartet.
+Accept a contrast if \(v>0\) and \(q-v^2-t^2/v=0\).
+Acceptance is equivalent to isolation of a switch. For an accepted
+contrast set
 \[
  A=\sqrt{(t/v)^2+4v},\qquad
- p=\tfrac12\left(1-\frac{t}{vA}\right),\qquad u=\frac{A}{v}\,g.
- \tag{1}
-\]
-Keep one pair \((p,u)\) per vector line spanned by \(u\).
-The resulting list gives exactly the original switch probabilities and
-response vectors, up to permutation and independent exchanges
-\((p_i,u_i)\mapsto(1-p_i,-u_i)\). In particular it recovers the law of
-\(Z\) as the distribution of \(\mu+\sum_i(B_i-p_i)u_i\).
-\end{theorem}
-\begin{proof}
-The residual satisfies
-\[
- R=\E\big[(Y^2-v-(t/v)Y)^2\big].
-\]
-For \(v>0\), it is zero precisely when the support of \(Y\) consists
-of two values. The forward implication follows from the quadratic
-equation and the variance. For the reverse implication, \(Y^2\) is
-affine in \(Y\) on a two-point support, and the least-squares affine
-coefficients are \(v,t/v\).
-
-By the lemma, \(Y\) is a sum of centered independent binary variables,
-with coefficients \(L(u_i)\). Because every switch configuration
-has positive probability, each coefficient can be made positive by
-relabeling its switch. If two or more coefficients are nonzero, we
-obtain distinct minimum, maximum, and intermediate values by selecting
-none, all, or one of them. One nonzero coefficient yields two values.
-Thus an accepted \(L\) isolates a single switch. Relabel it so that
-\(Y=A(B-p)\) with \(A>0\). Independence gives
-\(v=A^2p(1-p)\), \(t/v=A(1-2p)\), and
-\(g=Ap(1-p)u\). Solving yields (1), including when \(t=0\).
-Each cycle contributes an accepted contrast by the lemma, and
-independence of the response vectors makes their lines distinct.
-\end{proof}
-
-The list of contrasts has \(3\binom n4\) entries. With \(m\) observed
-matrices the scalar moments can be computed in \(O(mn^4)\) arithmetic
-operations, including centering. Cross-covariances can be read from
-the empirical covariance or computed only for accepted contrasts.
-Even computing them for every contrast and comparing every pair of
-output lines takes polynomial time. The recovered list has \(k\)
-vectors of dimension \(\binom n2\). It represents the \(2^k\) displays
-and probabilities without listing them. All these displays have
-distinct vectors by the lemma. Each display vector determines its
-weighted unrooted tree, by uniqueness of positive additive tree
-metrics \cite{buneman}. For an exact tree metric this can also be
-seen by recovering each internal split from its quartets and then
-using their four-point gaps for the internal lengths. The pendant
-length at \(a\) is the minimum of
-\((D_{ab}+D_{ac}-D_{bc})/2\) over pairs \(b,c\ne a\).
-
-\section{What the moments identify in the network}
-
-An allowed length transfer at hybrid \(h\) subtracts a real number
-\(s_h\) from each of its two incoming lengths and adds \(s_h\) to its
-incident bridge. Transfers at different hybrids are added, with final
-lengths required to be positive. These are the display-preserving
-transfers described by Pardi and Scornavacca \cite{pardi}, also
-discussed by Xu and An\'e in their section on zipping up
-\cite[Sect.~2.1, Fig.~6]{xu}. The next result characterizes their
-entire role in the class considered here.
-
-\begin{theorem}[Topology, inheritance and length fibers]\label{thm:fiber}
-Within the stated class the moments in Theorem~\ref{thm:recovery}
-identify the binary semidirected graph and the probability of retaining
-each incoming edge. Two positive length assignments on that graph
-with those probabilities give the same moments if and only if they
-differ by allowed length transfers.
-\end{theorem}
-\begin{proof}
-The expectation of \(Z\) is the average distance of Xu and An\'e by
-their Proposition~14. Theorem~12 and the paragraph immediately after
-it recover the undirected graph in this binary class: the excluded
-2- and 3-cycles and degree-two vertices are absent, internal tree
-edges are positive, and there is no adjacent polytomy to resolve.
-Once the undirected graph is known, the line for each cycle can be
-matched to it using a quartet with leaves from four distinct attachment
-components. Enumerate all such quartets and their pair-sum contrasts
-for that cycle. Other cycles contribute only pendant lengths to them.
-One contrast is nonzero on the desired line by the lemma, regardless
-of which vertex is the hybrid.
-
-Fix a cycle and omit the hybrid vertex. Its other vertices form a
-chain \(x_1,\ldots,x_{r-1}\), with the two incoming hybrid edges
-attached at the ends. For the \(i\)-th response, distances between
-two leaves from nonhybrid components are unchanged, as are distances
-within the hybrid component. For selected leaves \(z\) in the hybrid
-component and \(a_j\) at \(x_j\), flipping from the incoming edge
-at \(x_1\) to the edge at \(x_{r-1}\) changes the distance by
-\[
- u_{z,a_j}=\ell(hx_{r-1})-\ell(hx_1)
-             +\operatorname{dist}(x_j,x_{r-1})
-              -\operatorname{dist}(x_1,x_j).
+ \widehat p=\frac{1-t/(vA)}2,\qquad
+ \widehat u=\frac A v g .
  \tag{2}
 \]
-These values strictly decrease along the chain. At most one is zero
-and \(r-1\ge3\). Hence among pairs of attachment components with a
-nonzero response there are at least two distinct pairs, and their
-unique common endpoint is the hybrid component. This identifies
-the hybrid vertex. Equation (2) also matches the sign of the response
-to the retained end by strict monotonicity, identifying the two
-retention probabilities. Consecutive differences in (2) identify
-twice each chain edge length. Its known chain length sum then
-identifies the incoming length difference.
+If it isolates \(i\), this gives \((p_i,u_i)\) or
+\((1-p_i,-u_i)\). For every switch
+\(Z_s=\mu+\sum_i(s_i-p_i)u_i\).
+\end{theorem}
+\begin{proof}
+The weights factor and sum to one. Averaging the affine expression
+gives the centered formula and \(Y=\sum_i Q(u_i)(B_i-p_i)\).
+For \(v>0\), expansion gives
+\[
+ q-v^2-t^2/v=\E[(Y^2-(t/v)Y-v)^2].
+\]
+At zero residual the quadratic vanishes at every switch, since
+each has positive weight. Take its alternating sum on the square
+formed by flipping bits \(i,j\) individually and together. Constants
+and linear terms cancel, leaving \(2Q(u_i)Q(u_j)=0\).
+The positive variance requires at least one nonzero coefficient.
 
-The remaining lengths are the bridges. For each bridge select a
-display in which its nonhybrid endpoints of degree three stay of
-degree three. At a neighboring cycle parent this is done by
-retaining the incident hybrid edge, and other nonhybrid endpoints
-already keep their degrees. Choices at the two bridge ends do not
-conflict, since a bridge does not join two vertices of one cycle.
-In the resulting weighted tree the bridge is an edge, possibly
-combined with the retained incoming edge at a hybrid endpoint.
-Its split of \(X\) is induced by the bridge in the network, so its
-length is known. If two assignments agree in the moments, let
-\(-s_h\) be the difference of their incoming lengths at hybrid \(h\);
-the two differences coincide by (2). The combined edge just described
-then forces the difference of the bridge length to equal the sum
-of \(s_h\) over its hybrid endpoints. These are exactly the stated
-transfers. Conversely every display contains exactly one incoming
-edge at \(h\) and suppresses \(h\). Each observed path therefore
-includes both the retained edge and the bridge, or includes neither.
-The transfers leave all display distances unchanged.
+Conversely put \(k=Q(u_i)\ne0\) for an isolated bit and
+\(b=p_i(1-p_i)\). Then \(Y=k(B_i-p_i)\). The identity
+\((B_i-p_i)^2=(1-2p_i)(B_i-p_i)+b\) gives
+\(v=k^2b\), \(t/v=k(1-2p_i)\) and the vanishing quadratic.
+Independence gives \(g=kb u_i\).
+Thus \(A=|k|\), giving (2) with the sign determined by \(k\).
+This includes \(p_i=1/2\).
 \end{proof}
 
-The length fiber can be represented by a linear system using the
-known graph and \(k+1\) recovered displays, one base choice and its
-single-switch neighbors. Each row is the path incidence vector
-of one leaf pair in one display. The affine expression in the lemma
-gives all remaining constraints from those rows. Intersect this
-linear fiber with the strict positivity conditions. The argument uses
-unrooted distances and does not identify a root. Xu and An\'e
-\cite[Sect.~2.1, Fig.~6]{xu} also describe a second, expectation-only
-length slide at each hybrid. It generally changes the incoming length
-difference in (2) and hence changes the law recovered here.
+\begin{theorem}[Equality of laws]\label{thm:law}
+For two such affine models on the same labels, with possibly
+different switch sets, equality of the means and the contrast
+statistics for every quartet is equivalent to equality of the
+displayed metric laws.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:scan}, every bit has a matching bit in the
+other model with the same parameters up to complementation. Apply the
+same argument in reverse. Matching is transitive, and no two distinct
+bits within either model match, as a contrast isolating one vanishes
+on the other. This gives a bijection. Reindex switches and complement
+the matched bits as required. This preserves the product weights and
+all centered contributions. The means agree, so the matrices agree.
+In the reverse direction, equality of laws gives equality of
+expectations for every real function of the matrix, including
+all the stated statistics.
+\end{proof}
 
-\section{Known Gaussian errors and consistency}
+For \(n\) labels and \(m\) loci the scalar scan costs
+\(O(mn^4)\) arithmetic operations. Direct computation of every
+cross-covariance is polynomial as well. One representative per
+response line gives a list of vectors that encodes the distribution
+without listing its \(2^{|H|}\) matrices. Empty switch sets give the
+point mass at the mean.
 
-\begin{proposition}[Measurement error]\label{prop:noise}
-Let \(W=Z+\varepsilon\), with \(\varepsilon\) centered Gaussian,
-independent of \(Z\), and of known covariance \(\Sigma\).
-The same conclusions follow from the moments of \(W\) through order
-four used in the scan. For independent copies of \(W\) at a fixed
-network, a threshold version of the scan consistently estimates
-the number of response lines, their vectors and probabilities
-up to their symmetries, and the compact displayed metric law.
+\section{Identifying the graph and its lengths}
+
+A transfer of size \(s_i\) subtracts \(s_i\) from each incoming
+length at \(h_i\) and adds \(s_i\) to its incident bridge. In
+total the change at edge \(e\) is
+\[
+ T_s(e)=\sum_i s_i\left(\ind_{\{e=b_i\}}-
+                    \ind_{\{e=e_i^0\text{ or }e=e_i^1\}}\right).
+ \tag{3}
+\]
+The resulting lengths must remain positive. This is the ambiguity
+associated with moving length through a hybrid in the displayed-tree
+model \cite{pardi,xu}. At a hybrid a simple retained path with leaf
+endpoints traverses the bridge and the retained incoming edge
+together or uses neither. This proves invariance, including at a
+bridge with two hybrid endpoints.
+
+\begin{theorem}[Common skeleton]\label{thm:fiber}
+Suppose two binary cacti on common vertex, edge and cycle sets have
+the same edge incidences, leaf labelling and cycle edge sets. Their
+means and all their contrast statistics agree exactly when the
+hybrids agree, each incoming edge has the same retention probability,
+and the lengths differ by (3). The incoming-edge order at a cycle
+may be reversed together with its bit.
+\end{theorem}
+\begin{proof}
+On a given cycle use the quartet at the hybrid, both parents and
+another port for the first network. It isolates that cycle. In the
+other network every other cycle contributes zero to that contrast,
+since the attachment groups are identical. The scan recovers the
+same signed response and probability up to complementation. Indeed
+the positive variance and zero residual enforce a single contributing
+bit, and (2) depends only on the common data.
+
+The nonzero port pairs of this response have a unique common
+endpoint. By (1) the values at nonhybrid ports are strictly decreasing
+along the chain and at least two are nonzero. Hence the hybrid agrees.
+The larger endpoint response is at the zero parent. Reversing the
+chain if needed fixes the sign and matches the edge probabilities.
+Adjacent differences in (1) give twice the chain edge lengths and
+the average of the extreme responses is \(K\). Consequently the
+length changes at the two incoming edges agree.
+
+Take \(s_i\) to be the negative of this common change and subtract
+the corresponding transfer from the length differences. The
+resulting signed assignment vanishes on the cycles. Reindexing
+switches preserves both probabilities and paths. Transfer invariance
+and equality of means imply zero signed bridge distance between
+every pair of labelled leaves. After contracting the cycles, the
+bridge tree has no unlabelled vertex of degree below three.
+For any internal vertex \(x\) and tip \(a\), choose tips \(b,c\) in
+distinct branches there, both away from \(a\). Writing \(D\)
+for signed path sums, we have
+\[
+ 2D(x,a)=D(a,b)+D(a,c)-D(b,c)=0 .
+\]
+Thus every vertex-to-tip sum vanishes. The difference of such sums
+to a tip on one side of an edge recovers its signed length, which
+therefore vanishes. This proves necessity. Conversely matched choices
+and transfers preserve each path cost and each display probability,
+hence the statistics.
+\end{proof}
+
+\begin{theorem}[Unknown topology]\label{thm:network}
+Consider binary cacti on the same labelled tips, with arbitrary
+vertex, edge and cycle sets. Their means and all their contrast
+statistics agree if and only if there are bijections on vertices,
+edges and cycles that preserve incidence, leaf labels, cycle edge sets,
+hybrids and their incident bridges, match incoming edges with their
+retention probabilities, and carry the lengths into one another
+up to (3).
+\end{theorem}
+\begin{proof}
+Theorems~\ref{thm:responses} and~\ref{thm:scan} match the bits across
+the models. Explicitly, matching \((p,u)\) up to \((1-p,-u)\)
+is transitive. Isolation gives a match for each bit in either
+direction and prevents two distinct bits from matching the same one.
+We describe the inverse directly on the matched responses.
+
+\paragraph{Recovering a cycle from its rows.}
+For a matched response \(u\), the rows containing at least two
+distinct nonzero values are precisely the leaves at the hybrid
+port. A nonhybrid row can have only its single value \(r(x)\)
+against hybrid leaves, with zeros elsewhere. A hybrid row has all
+the values in (1). Since there are at least three nonhybrid ports,
+at least two of those values are distinct and nonzero. Equal rows
+are exactly the same port. In particular, a nonhybrid port with
+response zero is unambiguous. Read the chain by sorting the
+values against a hybrid leaf in decreasing order. Reversing the
+sign reverses that order and complements the bit. We recover the
+edges of the cycle, the chain lengths and the two incoming
+probabilities relative to the chosen orientation.
+
+For a cut formulation of the ordering, use the opened cycle with
+bit one. For each chain edge \(e\), let \(I_e(x)\) indicate
+separation of \(x\) from the hybrid by its cut. The cuts are
+nested in this order. In fact, each separates the two parents.
+A reversed pair of separations on \(x,y\) would give all four
+intersections of the two cuts, using the parents as the other
+witnesses. In a retained tree, one cut cannot cross both sides of
+another, since its single crossing edge would have to lie on
+both sides. Thus
+\(\abs{r(x)-r(y)}=2\sum_e\ell_e\abs{I_e(x)-I_e(y)}\).
+This gives the same order up to sign and detects consecutive ports
+by the absence of an intermediate one.
+
+\paragraph{Removing cycle contributions.}
+For cycle \(i\) let \(C_i=\tfrac12\sum_{e\in i}\ell_e\).
+For each pair of leaves let \(x,y\) be their ports and compute
+\[
+ B_i(x,y)=
+ \begin{cases}
+  0 & x=y=h_i,\\
+  (p_i-\tfrac12)r(z) & \text{one port is }h_i\text{ and the other is }z\ne h_i,\\
+  \tfrac12|r(x)-r(y)| & x,y\ne h_i .
+ \end{cases}
+ \tag{4}
+\]
+The expression is invariant under sign reversal and bit exchange.
+For two nonhybrid ports it equals the common local path length.
+For a hybrid and another port the two path lengths add to \(2C_i\)
+and differ by \(r(z)\), so their mean is \(C_i+B_i(x,y)\).
+The term \(C_i\) appears precisely when the pair crosses \(b_i\).
+Consequently
+\[
+ D(a,b)=\mu(a,b)-\sum_i B_i(x_i(a),x_i(b))
+\]
+is the tree distance after contracting cycles, with positive
+bridge lengths
+\[
+ d_e=\ell_e+\sum_{i:\,b_i=e} C_i .
+ \tag{5}
+\]
+Though an individual \(C_i\) need not be known, \(D\) is known.
+
+\paragraph{Identifying the contracted nodes.}
+Here are details of the tree inverse, including the locations of
+the cycle nodes. A node is a class of vertices on the same side of
+every bridge cut. Distinct vertices in one class are on the same
+cycle. A simple path between them uses no bridges, and cycles are
+vertex-disjoint. Conversely no bridge separates two vertices of a
+cycle. This quotient is a tree, since any cycle through a bridge
+would contradict its separation property.
+
+A node \(x\) has profile \(d_x(t)=D(x,t)\) on the tips. These
+profiles are determined from \(D\). Include the tip rows. For any
+triple of tips \(a,b,c\), the median \(x\) lies on all three
+pairwise routes. It can be found as the last shared node of the
+routes from \(a\) to \(b\) and \(c\). Set
+\[
+ d_x(a)=\tfrac12(D(a,b)+D(a,c)-D(b,c))
+\]
+and cyclically for \(b,c\). Then
+\[
+ d_x(t)=\max_{z\in\{a,b,c\}}\bigl(D(z,t)-d_x(z)\bigr).
+ \tag{6}
+\]
+The triangle inequality gives the upper bound and at least one
+route from \(t\) to a member of the triple passes through \(x\).
+Every internal node is such a median by taking tips in distinct
+branches. In particular a cycle node is the median of any three
+leaves at distinct ports.
+
+The distance between profiles equals
+\(\max_t|d_x(t)-d_y(t)|\). Choose a tip beyond one endpoint
+away from the other for equality. Positive edge lengths imply that
+different nodes have different profiles. Distinct nodes are adjacent
+exactly when no third profile lies metrically between them. This
+recovers the bridge tree and its lengths. At a cycle node \(x\), a
+neighbor \(y\) has \(d_y(t)<d_x(t)\) precisely for tips lying
+beyond that bridge. Those tips form a single recovered port group,
+so they specify the endpoint of the bridge on the original cycle.
+The argument applies separately at both ends. Restoring the cycles
+in their recovered order identifies all vertices and edges. The
+graph is simple, so the resulting incidence map gives the desired
+bijections.
+
+\paragraph{Resolving the remaining lengths.}
+In a common orientation of a matched cycle, (1) gives
+\[
+ C_i-\ell_{e_i^0}=r(x_0)/2,\qquad
+ C_i-\ell_{e_i^1}=-r(x_1)/2 .
+\]
+Thus taking \(s_i\) to be the first network's \(C_i\) minus the
+second network's \(C_i\) gives exactly the required incoming changes.
+Equation (5) gives the bridge changes in (3). All chain lengths
+agree. Conversely the asserted bijections and bit exchanges
+pair the switches with identical weights. The retained paths correspond
+under the edge map and the transfer costs vanish at every leaf
+pair, proving equality of the statistics.
+\end{proof}
+
+\paragraph{Choosing positive representatives.}
+For implementation, the unknown \(C_i\) must exceed
+\(m_i=(S_i+|K_i|)/2\). For each bridge subtract \(\sum_{i:b_i=e}m_i\)
+from its adjusted length (5). A positive remainder can be shared
+equally between the actual bridge length and the quantities \(C_i-m_i\)
+at its incident hybrids. The incoming lengths are then
+\(C_i-S_i/2\mp K_i/2\), in bit order. This implements a positive
+representative of the fiber without optimizing over all edges.
+The choice of representative has no bearing on the inferred law.
+
+\section{Measurement error and estimation}
+
+\begin{proposition}[Correcting the scan]\label{prop:noise}
+Let \(W=Z+\varepsilon\) with independent centered additive error.
+For a contrast \(Q\) let \(U=Q(\varepsilon)\),
+\(e_j=\E U^j\) for \(j=2,3,4\), and
+\(b=\E[\varepsilon U]\). Assume integrability of the error entries,
+these powers and these products. With these error moments known,
+compute \(v_W,t_W,q_W,g_W\) as for \(Z\), using the mean of \(W\).
+Then
+\[
+ \mu=\E W,\quad v=v_W-e_2,\quad t=t_W-e_3,\quad
+ q=q_W-6ve_2-e_4,\quad g=g_W-b .
+\]
 \end{proposition}
 \begin{proof}
-For the contrast \(L\), write \(Y_W=L(W-\E W)\) and
-\(\sigma_L^2=L\Sigma L^\top\). Independence and the centered normal
-moments give
+Condition on the switch, using the same error distribution for
+each setting. Centering the errors leaves the mean unchanged.
+The observed centered contrast is \(Y+U\). Integrating at each
+fixed \(Y\) gives second, third and fourth moments
 \[
- \mu=\E W,\quad v=\E Y_W^2-\sigma_L^2,\quad
- t=\E Y_W^3,\quad
- q=\E Y_W^4-6v\sigma_L^2-3\sigma_L^4,\quad
- g=(\cov W-\Sigma)L^\top.
+ Y^2+e_2,\quad Y^3+3Ye_2+e_3,\quad
+ Y^4+6Y^2e_2+4Ye_3+e_4 .
 \]
-These formulas restore the inputs to the exact scan. For a sample
-of size \(m\), each estimated moment error is \(O_{\mathbb P}(m^{-1/2})\)
-at the fixed network, by finite eighth moments and polynomial
-centering. Keep a contrast if its corrected variance exceeds
-\(m^{-1/4}\) and its estimated \(|R|\) is at most \(m^{-1/4}\).
-Zero variances are excluded with probability tending to one, and
-at each strictly positive variance the residual is a smooth function
-of the moments. The accepted set is therefore correct with probability
-tending to one. With nonzero vectors from this set, compare the smaller
-Euclidean distance between their normalized directions with the two
-choices of relative sign. Group distances at most \(m^{-1/4}\)
-using connected components. Each true line's estimates converge at
-rate \(O_{\mathbb P}(m^{-1/2})\), and distinct lines have positive
-separation. The grouping is correct with probability tending to one.
-Choose the first contrast in a fixed order from each group. Formula
-(1) estimates its consistently oriented parameters and the resulting
-finite supported law converges weakly.
+Averaging uses \(\E Y=0\). The cross product of \(W-\mu\)
+and \(Y+U\) has conditional expectation \((Z-\mu)Y+b\).
 \end{proof}
 
-\section{Relation to prior fitting methods}
+For centered Gaussian errors of known covariance \(\Sigma\), the
+normal moment identities give \(e_2=Q\Sigma Q^\top\), \(e_3=0\),
+\(e_4=3e_2^2\), \(b=\Sigma Q^\top\), regarding \(Q\) as a row
+on vectorized entries. Independence between different entries of
+one error matrix is unnecessary.
 
-The distance-based calibration in Bastide et al.\ \cite[Network
-calibration]{bastide} minimizes a least-squares fit between observed
-mean genetic distances and network mean displayed-tree path lengths.
-Their candidate topology and inheritance probabilities are supplied
-before calibration, and the optimization is over divergence times
-on a time-consistent network. Xu and An\'e \cite[Theorem~12]{xu}
-show what the mean alone can identify without the topology supplied.
-Their later least-squares preprint \cite{xuls} takes known topology
-and treats across-gene and lineage rate variation under different
-hypotheses. Shortest-path and path-multiset reconstruction
-\cite{vm} uses distinct input from either the mean matrix or the joint
-moments of sampled display metrics. Quartet-frequency approaches such
-as NANUQ \cite{nanuq} instead use quartet topologies from gene trees.
+Write \(m=(v,t,q,g)\) and \(D_m=v(q-v^2)-t^2\). Use a tolerance
+\(\tau\) and pass an estimated record \(m'\) when
+\(v'>\tau\) and \(|D_{m'}|\le\tau\). This form does not divide by
+a noisy variance.
 
-Published Bayesian sequence-based network fits include SpeciesNetwork
-\cite[Eq.~5]{zhang} and the MCMC\_SEQ method
-\cite[Eqs.~1--4]{wen}. Species network times and associated lengths
-enter through the density of timed embedded gene trees and thereby
-the likelihood of the data. These methods use the multispecies
-network coalescent, whose likelihood can distinguish networks
-with the same set of weighted displays \cite{zhu}. The present
-distance method applies to the displayed-tree distance and error
-models above. It does not model a coalescent genealogy within each
-display or the full sampling error in sequence-based distance estimates.
+\begin{proposition}[Decision margins]\label{prop:threshold}
+Suppose \(|v-v'|,|D_m-D_{m'}|\le\tau\). If \(v>0\) implies
+\(v>2\tau\) and \(D_m\ne0\) implies \(|D_m|>2\tau\), the
+estimated record passes exactly when the true record is accepted.
+\end{proposition}
+\begin{proof}
+The variance comparison passes precisely for positive variance.
+The determinant comparison passes precisely at a true zero by the
+triangle inequality. When \(v>0\) the determinant is \(v\) times
+the residual.
+\end{proof}
 
-\section*{Attribution}
-Fabio Pardi and C\'eline Scornavacca posed the direction developed
-here. Xu and An\'e supply the mean-distance theorem used in
-Theorem~\ref{thm:fiber}. The-Anh Vu-Le directed this research for
-Formal Phylogenetics. OpenAI Codex developed the moment method,
-worked out the proofs, verified examples and prepared this draft and
-the accompanying Lean statements. Lean compilation was deferred.
+\begin{proposition}[Grouping the accepted contrasts]\label{prop:groups}
+In an affine model as above, suppose \(Q,T\) isolate \(i,j\)
+respectively. Let \(g_T\) be the true cross-covariance at \(T\).
+If \(|Q(g_T)-Q(g'_T)|\le\tau\) and a nonzero \(Q(g_T)\)
+has magnitude above \(2\tau\), then
+\[
+ |Q(g'_T)|>\tau \quad\Longleftrightarrow\quad i=j .
+\]
+\end{proposition}
+\begin{proof}
+Independence in the centered affine sum gives
+\(Q(g_T)=T(u_j)p_j(1-p_j)Q(u_j)\). This vanishes exactly when
+the isolated switches differ. Apply the stated margin.
+\end{proof}
+
+\begin{theorem}[Stability of the decoder]\label{thm:stable}
+Along any filter of estimates, let \(\tau\to0\) and suppose that
+eventually \(|v-v'|,|D_m-D_{m'}|\le\tau\).
+Suppose \(v',t',g'\) converge coordinatewise to their true values.
+The pass decision is eventually correct. At positive variance the
+estimates in (2) converge coordinatewise to their population values.
+\end{theorem}
+\begin{proof}
+Every required strictly positive margin in
+Proposition~\ref{prop:threshold} eventually exceeds \(2\tau\).
+For the estimates use continuity of arithmetic and the square
+root. At \(v>0\) the limiting \(A\) is strictly positive, so
+both denominators have nonzero limits.
+\end{proof}
+
+\begin{corollary}[Stability of grouping]\label{cor:stablegroup}
+For any two isolating contrasts, if \(\tau\to0\) and eventually
+\(|Q(g_T)-Q(g'_T)|\le\tau\), their estimated grouping decision is
+eventually correct.
+\end{corollary}
+\begin{proof}
+The required nonzero margin in Proposition~\ref{prop:groups} is
+fixed, so the test applies eventually.
+\end{proof}
+
+\paragraph{Using empirical moments.}
+The filter formulation permits deterministic limits or convergence
+in probability. For the latter, take events in the sample spaces at
+successive sample sizes whose failure probabilities tend to zero.
+They form a filter by the union bound. For fixed finite labels, the
+tests can be imposed simultaneously by finite intersection. Choose
+the first accepted contrast in each group under a fixed order. The
+chosen orientations are then stable, including at balanced switches.
+
+For independent identically distributed matrices with finite eighth
+moments, standard Chebyshev bounds give raw moment errors through order
+four of \(O_{\Prb}(m^{-1/2})\) at sample size \(m\). Centering,
+the known-error corrections, the determinant and the cross-covariance
+tests use polynomials in finitely many such moments, so their errors
+have the same order at fixed parameters. Thus \(\tau=m^{-1/4}\)
+meets the stated tolerances with probability tending to one.
+These conditions give pointwise consistency for the switch count
+and parameters and hence for the compact law, in the sense of
+convergence against bounded continuous test functions on the
+finite-dimensional distance space. The latter interpretation uses a
+finite sum over switches once grouping succeeds. Near zero signal
+there is no uniform separation assumption.
+
+\section{Distance and Bayesian fitting on a finite list}
+
+A candidate includes its topology, positive lengths and switch
+probabilities. At each switch its matrix is the set of path sums on
+the labelled pairs. Here the switches need only describe a finite
+table of paths. For example, candidate topologies can have overlapping
+cycles provided their display paths have been specified.
+The algebra allows different edge and switch sets for different
+candidates.
+
+Let \(c\) be a common coding of matrices into a finite alphabet
+\(\mathcal A\). For exact coding a decoder must satisfy
+\(d(c(Z_s))=Z_s\) for every candidate display. Rounding is possible,
+but can identify distinct matrices.
+
+\begin{lemma}[Exact alphabet]\label{lem:code}
+For any nonempty candidate list one can code all its displays
+exactly using the disjoint union of the candidate switch sets
+as alphabet. In particular, it is finite for a finite list of
+finite models.
+\end{lemma}
+\begin{proof}
+Decode a candidate and switch by its matrix. For each matrix in
+the image choose one preimage. Assign any one code to matrices
+outside the image.
+\end{proof}
+
+\begin{proposition}[Contaminated reports]\label{prop:reports}
+Let \(C(a)=\Prb[c(Z)=a]\) for an interior switch model, with
+\(Z\) any matrix table. Let \(B\) be a strictly positive probability
+mass on \(\mathcal A\). For \(0<\eta<1\), the report law
+\[
+ P(a)=(1-\eta)C(a)+\eta B(a)
+\]
+is a strictly positive probability mass.
+\end{proposition}
+\begin{proof}
+Each switch weight is nonnegative and the weights sum to one by
+factorization. Each switch contributes to exactly one code. Hence
+\(C\) sums to one. The background contributes a strictly positive
+amount everywhere, and the mixture sums to one.
+\end{proof}
+
+This observation channel replaces a coded display with a draw from
+the common background with probability \(\eta\). It is a separate
+sampling model from additive measurement error.
+
+\begin{corollary}[Equivalence under exact coding]\label{cor:alias}
+With a common background, common \(\eta<1\) and exact coding,
+equality of report laws for the positive binary cacti is equivalent
+to the graph and parameter correspondence of
+Theorem~\ref{thm:network}.
+\end{corollary}
+\begin{proof}
+The background cancels, and \(1-\eta\ne0\). Thus equal reports give
+equal clean code masses. Decoding gives equal expectations of
+every real function of the matrix and hence equal statistics.
+Apply Theorem~\ref{thm:network}. Conversely the correspondence
+preserves weighted displays under bit reindexing, hence also their
+codes and the report masses.
+\end{proof}
+
+For a proposed report distribution \(Q\), write the squared loss
+and its population risk under truth \(P\) as
+\[
+ \ell_Q(a)=\sum_b (Q(b)-\ind_{\{a=b\}})^2,\qquad
+ R(P,Q)=\sum_a P(a)\ell_Q(a).
+\]
+Minimizing its sum over observations amounts to minimizing
+squared distance to the empirical code frequencies.
+
+\begin{theorem}[Distance risk]\label{thm:risk}
+For a positive probability mass \(P\),
+\(R(P,Q)-R(P,P)=\sum_b (Q(b)-P(b))^2\).
+In particular \(P\) is the unique minimizer.
+\end{theorem}
+\begin{proof}
+For each \(b\) the expected loss difference is
+\(Q(b)^2-P(b)^2-2P(b)(Q(b)-P(b))\), by summing first over
+reports. This is the indicated square. A differing coordinate
+gives strict positivity.
+\end{proof}
+
+\begin{theorem}[Empirical score bound]\label{thm:sample}
+For \(P\ne Q\) put \(\delta=R(P,Q)-R(P,P)\) and
+\(V=\E_P[(\ell_Q-\ell_P-\delta)^2]\). Under \(n>0\)
+independent reports from \(P\), the probability that \(Q\)
+ties or beats \(P\) is at most \(V/(n\delta^2)\).
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:risk}, \(\delta>0\). The sum of the
+centered loss differences has second moment \(nV\). Each diagonal
+term contributes \(V\) and cross terms vanish by independence
+and centering. On the stated event its square is at least
+\(n^2\delta^2\). Integrating this pointwise bound proves the claim.
+\end{proof}
+
+For Bayesian comparison give each candidate \(i\) a positive
+prior weight \(\pi_i\). For an ordered sample \(x\) of size \(n\),
+the likelihood and posterior are
+\[
+ L_i(x)=\prod_{t=1}^n P_i(x_t),\qquad
+ \Pi_i(x)=\frac{\pi_i L_i(x)}{\sum_j\pi_j L_j(x)} .
+\]
+Equal matrices from different switches contribute their combined
+weight to the clean code mass. In particular, network edge lengths
+enter the likelihood through the entire vectors of path sums.
+Write \(\rho(P,Q)=\sum_a\sqrt{P(a)}\sqrt{Q(a)}\).
+
+\begin{theorem}[Bayesian comparison]\label{thm:bayes}
+For a finite list of strictly positive report laws, each likelihood
+is a positive probability mass on samples and the posterior is a
+positive probability mass on the candidates. Equal report laws imply
+\(\Pi_j/\Pi_i=\pi_j/\pi_i\) for every sample. For
+\(P_i\ne P_j\), one has \(\rho(P_i,P_j)<1\) and
+\[
+ \E_i\Pi_j\le \sqrt{\pi_j/\pi_i}\,\rho(P_i,P_j)^n .
+\]
+\end{theorem}
+\begin{proof}
+Likelihood normalization follows by multiplying the single-report
+sums, and posterior normalization by the common positive denominator.
+For equal laws the likelihoods cancel. In general,
+\(\Pi_j\le1\) and \(\Pi_j\le\pi_j L_j/(\pi_i L_i)\).
+Multiplying gives
+\(L_i\Pi_j\le\sqrt{\pi_j/\pi_i}\sqrt{L_i}\sqrt{L_j}\).
+Sum over all samples and factor the product to obtain the bound.
+The identity
+\(2-2\rho(P_i,P_j)=\sum_a(\sqrt{P_i(a)}-\sqrt{P_j(a)})^2\)
+gives strict inequality when the laws differ.
+\end{proof}
+
+\begin{theorem}[Weighted network selection]\label{thm:selection}
+For a finite list of weighted switch tables, use exact coding,
+a common positive background, \(0<\eta<1\) and positive prior
+weights. If candidate \(i\) is true, a candidate \(j\) with the
+same displayed metric law ties its population distance score and
+retains the prior odds against it for every sample. Every candidate
+with a different metric law has strictly larger risk and satisfies
+the preceding exponential bound with affinity strictly below one.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:reports} each candidate has a positive
+report mass. Equality of metric laws implies equality of clean code
+masses by testing each code indicator. Conversely equal report
+masses give equal clean masses by subtraction and division,
+and exact decoding restores the matrix law. The conclusions follow
+from Theorems~\ref{thm:risk} and~\ref{thm:bayes}.
+\end{proof}
+
+The empirical guarantee in Theorem~\ref{thm:sample} applies to
+each distinguishable competitor. A finite union bound controls
+selection of any such competitor. For the posterior, summing the
+individual bounds controls expected total mass outside the true
+equivalence class. Aggregating posterior weights by topology gives
+a topology comparison on the supplied list. Coarse coding retains
+the guarantees at the level of report laws. A match at that level
+alone need not imply equality of metric laws.
+
+\section{Use and limits}
+
+For population data the quartet scan can work directly with moments.
+The direct comparison algorithm can enumerate
+all switches of every candidate, pool codes and multiply the resulting
+single-report probabilities across loci. This can be expensive for
+large switch sets. The guarantee presumes a correctly specified
+candidate on the list. It makes no assertion about a continuum of
+branch lengths or a misspecified list. Topological recovery from
+moments uses the binary cactus hypotheses. The scores and likelihoods
+do not give universal identifiability for other graph classes.
 
 \begin{thebibliography}{99}
+\raggedright
 \bibitem{pardi} F.~Pardi and C.~Scornavacca.
-  Phylogenetic networks: what can be reconstructed out of genetic data?
-  \emph{PLoS Comput. Biol.}\ 11 (2015), e1004135.
+  Reconstructible phylogenetic networks: do not distinguish the
+  indistinguishable. \emph{PLoS Comput. Biol.}\ 11 (2015), e1004135.
   \href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
 \bibitem{xu} J.~Xu and C.~An\'e.
   Identifiability of local and global features of phylogenetic networks
   from average distances. \emph{J. Math. Biol.}\ 86 (2023), 12.
   \href{https://doi.org/10.1007/s00285-022-01847-8}{doi:10.1007/s00285-022-01847-8}.
-\bibitem{buneman} P.~Buneman. The recovery of trees from measures of
-  dissimilarity. In \emph{Mathematics in the Archaeological and
-  Historical Sciences}, Edinburgh University Press (1971), 387--395.
-\bibitem{bastide} P.~Bastide, C.~Sol\'is-Lemus, R.~Kriebel, K.~W.~Sparks,
+\bibitem{bastide} P.~Bastide, C.~Sol\'is-Lemus, R.~Kriebel, K.~W.~Sparks
   and C.~An\'e. Phylogenetic comparative methods on phylogenetic
   networks with reticulations. \emph{Syst. Biol.}\ 67 (2018), 800--820.
   \href{https://doi.org/10.1093/sysbio/syy033}{doi:10.1093/sysbio/syy033}.
 \bibitem{xuls} J.~Xu and C.~An\'e. A consistent least-squares criterion
   for calibrating edge lengths in phylogenetic networks.
   \href{https://arxiv.org/abs/2407.19343}{arXiv:2407.19343} (2024).
-\bibitem{vm} L.~van Iersel, V.~Moulton and Y.~Murakami.
-  Reconstructibility of unrooted level-\(k\) phylogenetic networks
-  from distances. \href{https://arxiv.org/abs/1910.13853}{arXiv:1910.13853}.
-\bibitem{nanuq} E.~S.~Allman, H.~Ba\~nos and J.~A.~Rhodes.
-  NANUQ: a method for inferring species networks from gene trees under
-  the coalescent model. \emph{Algorithms Mol. Biol.}\ 14 (2019), 24.
-  \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
 \bibitem{zhang} C.~Zhang, H.~A.~Ogilvie, A.~J.~Drummond and T.~Stadler.
   Bayesian inference of species networks from multilocus sequence data.
   \emph{Mol. Biol. Evol.}\ 35 (2018), 504--517.
   \href{https://doi.org/10.1093/molbev/msx307}{doi:10.1093/molbev/msx307}.
-\bibitem{wen} D.~Wen and L.~Nakhleh.
-  Coestimating reticulate phylogenies and gene trees from multilocus
-  sequence data. \emph{Syst. Biol.}\ 67 (2018), 439--457.
-  \href{https://doi.org/10.1093/sysbio/syx085}{doi:10.1093/sysbio/syx085}.
 \bibitem{zhu} S.~Zhu and J.~H.~Degnan. Displayed trees do not determine
   distinguishability under the network multispecies coalescent.
   \emph{Syst. Biol.}\ 66 (2017), 283--298.

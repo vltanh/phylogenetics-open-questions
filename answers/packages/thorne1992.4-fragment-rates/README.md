@@ -1,31 +1,64 @@
-# Joint likelihood and site-rate evidence on a fragment tree
+# Detecting inherited rate variation from unaligned sequences
 
-Thorne, Kishino and Felsenstein (1992) ask whether a joint analysis of more than two sequences can give evidence of rate heterogeneity when fragments are short, and possibly distinguish fast and slow sites. In their model an indivisible fragment has length distribution $h(d)=(1-r)r^{d-1}$, $d\ge1$. A fragment draws one slow or fast class at creation, and homologous copies inherit it. The substitution rate is multiplied by a common factor within a fast fragment. Indel dynamics and the fragment length distribution are the same in both classes. Thus $r=0$ gives one-base fragments. [Source, Eq. (3), §§2.3, 4.2 and Appendix B](https://doi.org/10.1007/BF00163848)
+**Draft resolution of `thorne1992.4`.** For every $0\le r<1$ in the inherited TKF92 model, a fragment recursion computes joint likelihoods and class posteriors on a supplied tree. At known positive time, unaligned star samples consistently recover a hidden finite root, its fragment boundaries and realized rates. Replicated sister pairs with shared stems distinguish a homogeneous process from a genuine rate mixture, even for an empty root. The test estimates the indel and substitution parameters it needs. A private insertion prevents uniform recovery of individual modern classes.
 
-## Joint inference at fixed parameters
+[Mathematical note](docs/paper.pdf) · [TeX](docs/paper.tex) · [Exact calculations](check.py) · [Lean statements](lean/palomar/FragmentRates/Solution.lean)
 
-Use the ordinary TKF91 tree history automaton at the **fragment** level. Its birth and death rates are the rates per link of the original fragment model. Lunter et al. describe the fixed-fragment extension to several tips in §1.4.1 of their author manuscript. Fragmentation in that construction is shared across descendants. The alternative described in the same section redraws boundaries across branches, which changes the likelihood. [Lunter et al., §1.4.1, pp. 12–14](https://alexeidrummond.org/assets/publications/2005-lunter-statistical.pdf#page=12) · [Hein, Jensen and Pedersen, tree recursion](https://doi.org/10.1073/pnas.2036252100)
+## Which sites carry information?
 
-For a visible fragment with descendants in tip set $D$, enumerate its length from 1 up to the smallest remaining sequence length among those tips. Consume that many consecutive bases from each of them. For column offset $j$ and class $c$, let $L_{j,c}$ be the nucleotide likelihood on the fragment's surviving genealogy, computed by ordinary tree pruning with the class-specific substitution matrix and stationary base distribution. The emission weight for these substrings is
+[Thorne, Kishino and Felsenstein](https://doi.org/10.1007/BF00163848) ask whether several sequences can reveal rate variation when inherited fragments are short. On a supplied tree the [link recursion](https://doi.org/10.1073/pnas.2036252100) with [fixed fragments](https://alexeidrummond.org/assets/publications/2005-lunter-statistical.pdf#page=12) draws one class per homology. For a fragment of length $d$, sum over classes **after** multiplying the class-specific pruning probabilities for all offsets. Restricting the covering emission gives a posterior for an observed residue.
 
-$$
- h(d)\sum_{c\in\{s,f\}}p_c\prod_{j=1}^{d} L_{j,c}.
-$$
+For a fixed hidden ancestor, the length law reveals the fragment count. A statistic recording a centered base indicator by its distances from both ends of the observed word recovers the last fragment, then each preceding fragment. This works for singletons as well as longer fragments. The estimator needs the sampling times. Numerical stability depends on the parameters and root length.
 
-This follows by conditioning first on fragment length and class, then on the independent nucleotide histories within the fragment. Class and length are drawn once per homology, regardless of how many leaves share it. An invisible fragment integrates to one in its emission law. Its indel-history probability still enters the automaton's usual silent-transition sum. Summing the transition and emission products by the forward algorithm gives the joint likelihood for unaligned tip strings. Constraining the class in the emission that covers a specified residue of an observed tip gives the joint probability of the strings and that residue's class. Division by the unrestricted likelihood gives the site's posterior class probability. Summing over every possible covering emission handles unknown homology and boundaries. At fixed tree, rates and class proportions this is a finite observation-index recursion after the ordinary silent-state elimination. The table has one sequence index per taxon and grows rapidly with their number.
+A star cannot reveal a class absent from the root. For replicated sister pairs, a birth before a split can leave a signal in both daughters. The test subtracts the contribution of the surviving ancestral sites and takes the variance of the inferred substitution factors. A birth after the split can instead be private, so additional tips need not yield consistent classification of a modern site.
 
-The likelihood can be evaluated under either equal or distinct class rates for a model comparison. The null has redundant mixture parameters. A test calibrated to fixed parameters can be obtained by sampling the entire tree model under that null. Calibration with parameters fitted to the data requires separate treatment.
+## Verification
 
-## A case in which more sequences distinguish one site's rate
+Lean checks finite emission and posterior identities, the link polynomial, uniqueness of the pole, the numerator and indel parameter comparisons, stationary frequency extraction from the cleared identity, and ordered recovery from the normalized observables and empty probability. It checks the variance sum, sister-pair moment identities and risk inequalities under their stated hypotheses. The probability model, tree recursion, derivation of the expected moments, within-group letter recovery and statistical consistency are in the manuscript.
 
-Consider a star with an observed ancestral reference sequence consisting of a single specified base $a$, and $m$ descendants at the same positive time $t$. Equivalently the reference is a tip on a zero-length edge from the center. The reference contains one fragment for every $0\le r<1$. Assume known indel and substitution parameters, positive finite TKF rates $0<\lambda<\mu$, and symmetric Jukes–Cantor substitution with distinct positive slow and fast speeds. The independent descendants are unaligned. For each, record whether its **entire** sequence equals the one-base string $a$.
+The exact calculations use Python 3.10 or later with assertions enabled. They construct length probabilities and marked coefficients by concatenating independent runs of new fragments. The inverse uses supplied pole and indel parameters and checks the recovered composition and ordered contrasts. The examples include a degree drop at $r=0$ and a positive extension probability of $1/100$. Finite enumeration at a split checks the mixture calculation.
 
-Let $S>0$ be the probability that the reference fragment survives and no other fragment is present at the tip. No indel anywhere on the edge is one positive-probability way this happens. Let $B$ be the probability that the original fragment is lost and the observed string is $a$. By independence of indels from class, and the common stationary nucleotide frequencies at births, $S$ and $B$ are the same for the two reference classes. If the reference survives with another fragment present, the observed sequence has length at least two. The Bernoulli probabilities for the recorded indicators are therefore $q_c=B+S P_c(a,a;t)$.
+```sh
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-Under Jukes–Cantor, $P_c(a,a;t)=1/4+(3/4)\exp(-4 u_c t/3)$ for total substitution rate $u_c$. Thus $\delta=q_s-q_f>0$. Conditional on the reference and its class the $m$ indicators are independent. Classify as slow when their mean exceeds $(q_s+q_f)/2$. Hoeffding's inequality bounds the conditional error under either class by $\exp(-m\delta^2/2)$. In particular the single site's class is consistently distinguishable even at $r=0$, with unobserved indel histories and positive indel rates. On general trees, adding tips cannot increase the *optimal expected* classification error for the same observed residue, since ignoring the new tips remains an available decision rule. A uniform strict improvement across tree shapes, and high power in jointly fitting unknown rates from ordinary finite data, do not follow.
+The [Challenge](lean/palomar/FragmentRates/Challenge.lean) gives independent statement placeholders for the [comparator](lean/palomar/FragmentRates/comparator.json). The audit covers the library and Solution. The formal list is in reverse fragment order and indices within a fragment count from the right.
 
-## Prior work and attribution
-
-The 2014 protein alignment model of Herman et al. shares the TKF92 name but redraws fragmentations on daughter branches. BigFoot infers slow and fast regions jointly across species using a different regional process. PRs 158, 254 and 421 study pairwise fitting or reversal. None gives this site-class result in the inherited-fragment model. [Herman et al., indel model following Eq. (2)](https://doi.org/10.1093/molbev/msu184) · [BigFoot](https://pmc.ncbi.nlm.nih.gov/articles/PMC2744684/) · [PR 158](https://github.com/vltanh/phylogenetics-open-questions/pull/158) · [PR 254](https://github.com/vltanh/phylogenetics-open-questions/pull/254) · [PR 421](https://github.com/vltanh/phylogenetics-open-questions/pull/421)
-
-The model and its two classes are due to Thorne, Kishino and Felsenstein. The tree recursion and fixed-fragment construction are credited above. OpenAI Codex used the Formal Phylogenetics catalogue to locate the question, worked out the class-conditioned emission, posterior query and star argument, and checked the original pages and prior records. The scope includes a joint multi-tip computation and a positive example of the proposed gain. Empirical performance on typical trees at small $r$ remains unquantified.
+| Declaration in `FragmentRatesChallenge` | Mathematical note |
+|---|---|
+| `letter_at` | Section 4, contrast at a right offset |
+| `mark_eq` | Section 4, evaluation at the pole |
+| `identify` | Section 4, ordered inverse by induction |
+| `one_link` | Section 3, denominator of a link |
+| `pole` | Section 3, positive pole |
+| `positive` | Section 3, noncancellation |
+| `ancestral` | Section 4, inverse from the cleared polynomials |
+| `rate_base` | Section 4, rate and group from the contrast |
+| `class_sum` | Section 2, sum over class assignments |
+| `covering` | Section 2, covering emission constraint |
+| `posterior` | Section 2, posterior normalization |
+| `terminal` | Section 7, private insertion risk |
+| `reference` | Section 7, ordering of reference probabilities |
+| `concentration` | Section 5, summing covariance bounds |
+| `eval_length` | Section 4, clearing the normalized length function |
+| `eval_mark` | Section 4, clearing the normalized marked function |
+| `observed` | Section 4, identification on an infinite grid with known link parameters |
+| `log_bounds` | Section 3, logarithmic secant bounds |
+| `death_order` | Section 3, survival monotonicity |
+| `leading_order` | Section 3, strict leading magnitude comparison |
+| `unique_pole` | Section 3, pole and multiplicity in a reduced rational function |
+| `background` | Section 3, stationary probability from the pole identity |
+| `link_top` | Section 3, degree of each link numerator |
+| `numerator` | Section 3, degree and leading magnitude for positive extension |
+| `singletons` | Section 3, degree bound at zero extension |
+| `parameters` | Section 3, parameter uniqueness from pole, empty mass and leading statistic |
+| `centered` | Section 6, root diagonal term |
+| `inserted` | Section 6, diagonal sum for new bases |
+| `cherry` | Section 6, normalization of the pair moment |
+| `variance` | Section 6, mixture variance identity |
+| `detect` | Section 6, strict variance criterion |
+| `mixture` | Section 6, inversion of moments |
+| `double_time` | Section 6, empty root with doubled time |

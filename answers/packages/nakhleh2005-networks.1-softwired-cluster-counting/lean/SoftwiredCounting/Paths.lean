@@ -46,7 +46,9 @@ theorem desc_step {u v : Vertex n m} (h : Step G a q u v) (l : Label n m) :
   cases h with
   | rootTop b => simp [Desc]
   | topNext b i =>
-      cases l <;> simp only [Desc, Fin.val_succ, Fin.val_castSucc] <;> omega
+      cases l <;> simp only [Desc, Fin.val_succ, Fin.val_castSucc]
+      · exact id
+      all_goals exact fun h => ⟨le_trans (Nat.le_succ _) h.1, h.2⟩
   | topSelector i =>
       cases l with
       | anchor b => simp [Desc]
@@ -58,7 +60,10 @@ theorem desc_step {u v : Vertex n m} (h : Step G a q u v) (l : Label n m) :
   | selectorTrack i =>
       cases l <;> simp [Desc]
   | trackNext i e =>
-      cases l <;> simp only [Desc, Fin.val_succ, Fin.val_castSucc] <;> omega
+      cases l <;> simp only [Desc, Fin.val_succ, Fin.val_castSucc]
+      · exact id
+      · exact id
+      · exact fun h => ⟨le_trans (Nat.le_succ _) h.1, h.2⟩
   | trackJoin e =>
       cases l with
       | anchor b => simp [Desc]

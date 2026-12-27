@@ -1,9 +1,71 @@
 [
   {
+    "name": "edge_reorder",
+    "module": "Main",
+    "label": "Theorems 12 and 13",
+    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S]",
+    "header": "theorem edge_reorder (P : Kernel S) (xs ys : List S) (h : xs.Perm ys)\n    (f : Multiset S \u2192 \u211d) :\n    passEdge P xs f = passEdge P ys f",
+    "args": [
+      "P",
+      "xs",
+      "ys",
+      "h",
+      "f"
+    ]
+  },
+  {
+    "name": "edge_histogram",
+    "module": "Main",
+    "label": "Theorems 12 and 13",
+    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S]",
+    "header": "theorem edge_histogram (p : Law \u03a9) (X : \u03a9 \u2192 S) (P : Kernel S) (n : \u2115)\n    (f : RepSpace \u03a9 n \u2192 Multiset S \u2192 \u211d) :\n    mean (repeatLaw (extendLaw p X P) n)\n      (fun h => f (historyPart n h) (repList Prod.snd n h)) =\n    mean (repeatLaw p n)\n      (fun h => passEdge P (repList X n h) (f h))",
+    "args": [
+      "p",
+      "X",
+      "P",
+      "n",
+      "f"
+    ]
+  },
+  {
+    "name": "compressed_step",
+    "module": "Main",
+    "label": "Theorems 12 and 13",
+    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S]",
+    "header": "theorem compressed_step {T : Type*} (p : Law \u03a9) (X : \u03a9 \u2192 S) (P : Kernel S) (n : \u2115)\n    (record : RepSpace \u03a9 n \u2192 T) (parent : T \u2192 Multiset S)\n    (run : (T \u2192 \u211d) \u2192 \u211d)\n    (hp : \u2200 h, parent (record h) = (repList X n h : Multiset S))\n    (hr : \u2200 g, run g = mean (repeatLaw p n) (fun h => g (record h)))\n    (f : T \u2192 Multiset S \u2192 \u211d) :\n    run (fun t => passEdge P (parent t).toList (f t)) =\n    mean (repeatLaw (extendLaw p X P) n)\n      (fun h => f (record (historyPart n h)) (repList Prod.snd n h))",
+    "args": [
+      "p",
+      "X",
+      "P",
+      "n",
+      "record",
+      "parent",
+      "run",
+      "hp",
+      "hr",
+      "f"
+    ]
+  },
+  {
+    "name": "support_accuracy",
+    "module": "Main",
+    "label": "Theorems 12 and 13",
+    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S]",
+    "header": "theorem support_accuracy (p : Law \u03a9) (d : \u03a9 \u2192 Bool) (n : \u2115) (hn : 0 < n)\n    (\u03b5 : \u211d) (he : 0 < \u03b5) :\n    mean (repeatLaw p n) (repeatedAverage (hit d) n) = mean p (hit d) \u2227\n    mean (repeatLaw p n) (fun x =>\n      if \u03b5 \u2264 |repeatedAverage (hit d) n x - mean p (hit d)| then (1 : \u211d) else 0)\n      \u2264 1 / (4 * n * \u03b5^2)",
+    "args": [
+      "p",
+      "d",
+      "n",
+      "hn",
+      "\u03b5",
+      "he"
+    ]
+  },
+  {
     "name": "extend_old_mean",
     "module": "Source",
     "label": "Lemma 1",
-    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S] [DecidableEq S]",
+    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S]",
     "header": "theorem extend_old_mean (p : Law \u03a9) (X : \u03a9 \u2192 S) (P : Kernel S) (f : \u03a9 \u2192 \u211d) :\n    mean (extendLaw p X P) (fun x => f x.1) = mean p f",
     "args": [
       "p",
@@ -43,7 +105,7 @@
     "name": "extend_old_covariance",
     "module": "Source",
     "label": "Lemma 1",
-    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S] [DecidableEq S]",
+    "variables": "variable {\u03a9 S : Type*} [Fintype \u03a9] [Fintype S]",
     "header": "theorem extend_old_covariance (p : Law \u03a9) (X : \u03a9 \u2192 S) (P : Kernel S)\n    (f g : \u03a9 \u2192 \u211d) :\n    covariance (extendLaw p X P) (fun x => f x.1) (fun x => g x.1) =\n      covariance p f g",
     "args": [
       "p",
@@ -84,7 +146,7 @@
   {
     "name": "root_factor",
     "module": "Factor",
-    "label": "Lemmas 2; Theorems 3-4",
+    "label": "Lemma 2 and Theorems 3 and 4",
     "variables": "variable {\u03a9 V Z S : Type*} [Fintype \u03a9] [Fintype Z] [Fintype S] [DecidableEq S]",
     "header": "theorem root_factor (p : Law S) :\n    IsStateFactor p (fun (_ : Unit) x => x) (fun _ => rootFactor p)",
     "args": [
@@ -94,7 +156,7 @@
   {
     "name": "innovation_gram",
     "module": "Factor",
-    "label": "Lemmas 2; Theorems 3-4",
+    "label": "Lemma 2 and Theorems 3 and 4",
     "variables": "variable {\u03a9 V Z S : Type*} [Fintype \u03a9] [Fintype Z] [Fintype S] [DecidableEq S]",
     "header": "theorem innovation_gram (m : S \u2192 \u211d) (hm : \u2200 a, 0 \u2264 m a)\n    (P : Kernel S) (b d : S) :\n    (\u2211 z : S \u00d7 S, innovation m P b z * innovation m P d z) =\n      delta b d * nextMass m P b - \u2211 a, m a * P.entry a b * P.entry a d",
     "args": [
@@ -108,7 +170,7 @@
   {
     "name": "extend_factor",
     "module": "Factor",
-    "label": "Lemmas 2; Theorems 3-4",
+    "label": "Lemma 2 and Theorems 3 and 4",
     "variables": "variable {\u03a9 V Z S : Type*} [Fintype \u03a9] [Fintype Z] [Fintype S] [DecidableEq S]",
     "header": "theorem extend_factor (p : Law \u03a9) (X : V \u2192 \u03a9 \u2192 S) (parent : V) (P : Kernel S)\n    (F : V \u2192 S \u2192 Z \u2192 \u211d) (hF : IsStateFactor p X F) :\n    IsStateFactor (extendLaw p (X parent) P) (extendStates X)\n      (extendFactor p X parent P F)",
     "args": [
@@ -123,7 +185,7 @@
   {
     "name": "score_factor",
     "module": "Factor",
-    "label": "Lemmas 2; Theorems 3-4",
+    "label": "Lemma 2 and Theorems 3 and 4",
     "variables": "variable {\u03a9 V Z S : Type*} [Fintype \u03a9] [Fintype Z] [Fintype S] [DecidableEq S]",
     "header": "theorem score_factor (p : Law \u03a9) (X : V \u2192 \u03a9 \u2192 S)\n    (F : V \u2192 S \u2192 Z \u2192 \u211d) (hF : IsStateFactor p X F) (f : V \u2192 S \u2192 \u211d) (v w : V) :\n    covariance p (fun x => f v (X v x)) (fun x => f w (X w x)) =\n      \u2211 z, scoreFactor F f v z * scoreFactor F f w z",
     "args": [
@@ -139,7 +201,7 @@
   {
     "name": "mixture_mean",
     "module": "Mixture",
-    "label": "Lemma 5; Theorem 6; Corollary 7; Proposition 8",
+    "label": "Lemma 5, Theorem 6, Corollary 7 and Proposition 8",
     "variables": "variable {\u03a9 C Z I S : Type*} [Fintype \u03a9] [Fintype C] [Fintype Z]",
     "header": "theorem mixture_mean (w : Law C) (p : C \u2192 Law \u03a9) (f : C \u2192 \u03a9 \u2192 \u211d) :\n    mean (mixtureLaw w p) (fun x => f x.1 x.2) =\n      \u2211 c, w.mass c * mean (p c) (f c)",
     "args": [
@@ -151,7 +213,7 @@
   {
     "name": "mixture_covariance",
     "module": "Mixture",
-    "label": "Lemma 5; Theorem 6; Corollary 7; Proposition 8",
+    "label": "Lemma 5, Theorem 6, Corollary 7 and Proposition 8",
     "variables": "variable {\u03a9 C Z I S : Type*} [Fintype \u03a9] [Fintype C] [Fintype Z]",
     "header": "theorem mixture_covariance (w : Law C) (p : C \u2192 Law \u03a9)\n    (f : C \u2192 I \u2192 \u03a9 \u2192 \u211d) (i j : I) :\n    covariance (mixtureLaw w p) (fun x => f x.1 i x.2) (fun x => f x.1 j x.2) =\n      (\u2211 c, w.mass c * covariance (p c) (f c i) (f c j)) +\n      \u2211 c, w.mass c * (mean (p c) (f c i) - mixtureMean w p f i) *\n        (mean (p c) (f c j) - mixtureMean w p f j)",
     "args": [
@@ -165,7 +227,7 @@
   {
     "name": "mixture_factor",
     "module": "Mixture",
-    "label": "Lemma 5; Theorem 6; Corollary 7; Proposition 8",
+    "label": "Lemma 5, Theorem 6, Corollary 7 and Proposition 8",
     "variables": "variable {\u03a9 C Z I S : Type*} [Fintype \u03a9] [Fintype C] [Fintype Z]",
     "header": "theorem mixture_factor (w : Law C) (p : C \u2192 Law \u03a9) (f : C \u2192 I \u2192 \u03a9 \u2192 \u211d)\n    (F : C \u2192 I \u2192 Z \u2192 \u211d)\n    (hF : \u2200 c i j, covariance (p c) (f c i) (f c j) = \u2211 z, F c i z * F c j z)\n    (i j : I) :\n    covariance (mixtureLaw w p) (fun x => f x.1 i x.2) (fun x => f x.1 j x.2) =\n      \u2211 z : C \u00d7 (Z \u2295 Unit), mixtureFactor w p f F i z * mixtureFactor w p f F j z",
     "args": [
@@ -181,7 +243,7 @@
   {
     "name": "gram_nonnegative",
     "module": "Mixture",
-    "label": "Lemma 5; Theorem 6; Corollary 7; Proposition 8",
+    "label": "Lemma 5, Theorem 6, Corollary 7 and Proposition 8",
     "variables": "variable {\u03a9 C Z I S : Type*} [Fintype \u03a9] [Fintype C] [Fintype Z]",
     "header": "theorem gram_nonnegative [Fintype I] (F : I \u2192 Z \u2192 \u211d) (a : I \u2192 \u211d) :\n    0 \u2264 \u2211 i, \u2211 j, a i * a j * (\u2211 z, F i z * F j z)",
     "args": [
@@ -192,7 +254,7 @@
   {
     "name": "scaled_gram",
     "module": "Mixture",
-    "label": "Lemma 5; Theorem 6; Corollary 7; Proposition 8",
+    "label": "Lemma 5, Theorem 6, Corollary 7 and Proposition 8",
     "variables": "variable {\u03a9 C Z I S : Type*} [Fintype \u03a9] [Fintype C] [Fintype Z]",
     "header": "theorem scaled_gram (F : I \u2192 Z \u2192 \u211d) (s : I \u2192 \u211d) (i j : I) :\n    (\u2211 z, (s i * F i z) * (s j * F j z)) =\n      s i * s j * (\u2211 z, F i z * F j z)",
     "args": [
@@ -205,7 +267,7 @@
   {
     "name": "innovation_aggregate",
     "module": "Mixture",
-    "label": "Lemma 5; Theorem 6; Corollary 7; Proposition 8",
+    "label": "Lemma 5, Theorem 6, Corollary 7 and Proposition 8",
     "variables": "variable {\u03a9 C Z I S : Type*} [Fintype \u03a9] [Fintype C] [Fintype Z]",
     "header": "theorem innovation_aggregate [Fintype S] [DecidableEq S]\n    (m : S \u2192 \u211d) (P : Kernel S) (z : S \u00d7 S \u2192 \u211d) (b : S) :\n    (\u2211 t : S \u00d7 S, innovation m P b t * z t) =\n      (\u2211 a, Real.sqrt (m a * P.entry a b) * z (a,b)) -\n      \u2211 a, P.entry a b * (\u2211 c, Real.sqrt (m a * P.entry a c) * z (a,c))",
     "args": [

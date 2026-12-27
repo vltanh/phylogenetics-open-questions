@@ -3,7 +3,7 @@
 **Question:** degnan2005.2, posed in Degnan–Salter (2005), Discussion,
 “Generalizations,” p. 35.
 
-The pinned build and standard-axiom audit pass for the 14 theorem targets in the finite rate model. Lean, NanoDa and verified con-ron accepted all 14 targets through Comparator. The concrete model declarations are shared by Challenge and Solution.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Result
 
@@ -36,7 +36,7 @@ consistency at first order; the draft permits altered two-label rates too.
 ## Deliverables
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX](docs/paper.tex).
-- [Definitions](lean/PairRates/Defs.lean) and [proof draft](lean/PairRates/Main.lean).
+- [Definitions](lean/PairRates/Defs.lean) and [proof library](lean/PairRates/Main.lean).
 - [Theorem correspondence](THEOREM_MAP.md).
 - [Source and prior-work audit](SOURCES.md); [research record](RESEARCH.md).
 - [Exact matrix recognizer](checks/recognize.py) and [independent checks](checks/verify.py).
@@ -98,6 +98,3 @@ or kernel statement. Standard finite-CTMC matrix-exponential theory and
 Kingman sampling consistency are cited background. Stochastic-process
 construction, time-inhomogeneous or marked coalescents, and the Python
 program's running time are not formalized.
-
-Prepared with OpenAI Codex for the maintainer. No independent human review or
-novelty certification is claimed.

@@ -1,44 +1,51 @@
 module
 public import SShape.Main
 public noncomputable section
+
 namespace SShapeChallenge
-open SShape Filter Topology
+open SShape
 open scoped BigOperators
 
-theorem hook_identity (t : Tree) : t.score=Real.log t.hook := by
-  apply SShape.hook_identity <;> assumption
+theorem hook_identity (t : Tree) : t.score=Real.log t.hook :=
+  SShape.hook_identity t
 
 theorem yule_probability (t : Tree) :
-    (t.weight .yule : ℝ)/total .yule t.size=Real.exp (-t.score) := by
-  apply SShape.yule_probability <;> assumption
+    (t.weight .yule : ℝ)/total .yule t.size=Real.exp (-t.score) :=
+  SShape.yule_probability t
 
-theorem finite_mean (M : Model) (n : ℕ) (hn : 1≤n) : mean M n=mu M n := by
-  apply SShape.finite_mean <;> assumption
+theorem finite_mean (M : Model) (n : ℕ) (hn : 1≤n) : mean M n=mu M n :=
+  SShape.finite_mean M n hn
 
 theorem finite_variance (M : Model) (n : ℕ) (hn : 1≤n) :
-    variance M n=∑ k ∈ Finset.Icc 2 n, clade M n k*rootVar M k := by
-  apply SShape.finite_variance <;> assumption
+    variance M n=∑ k ∈ Finset.Icc 2 n, clade M n k*rootVar M k :=
+  SShape.finite_variance M n hn
 
-theorem uniform_mean_expansion : ∃ C : ℝ, ∀ n : ℕ, 1≤n →
-    |mean .uniform n-muConstant*n+2*Real.sqrt (Real.pi*(n-1 : ℕ))|≤C := by
-  apply SShape.uniform_mean_expansion <;> assumption
+theorem externalTree_skeleton (t : Tree) : t.skeleton.externalTree = t :=
+  SShape.externalTree_skeleton t
 
-theorem uniform_variance_limit :
-    Tendsto (fun n : ℕ => variance .uniform n/((n : ℝ)*Real.log n)) atTop
-      (𝓝 (8*(1-Real.log 2))) := by
-  apply SShape.uniform_variance_limit <;> assumption
+theorem skeleton_externalTree (s : Skeleton) : s.externalTree.skeleton = s :=
+  SShape.skeleton_externalTree s
 
-theorem standardized_limits (M : Model) (x : ℝ) :
-    Tendsto (fun n : ℕ => standardizedCDF M n x) atTop (𝓝 (normalCDF x)) := by
-  apply SShape.standardized_limits <;> assumption
+theorem skeleton_key_count (t : Tree) : t.skeleton.keys = t.size-1 :=
+  SShape.skeleton_key_count t
 
-theorem plane_cherries (n j : ℕ) (hn : 2≤n) (hj : 1≤j ∧ 2*j≤n) :
-    ((allTrees n).filter (fun t => t.cherries=j)).card =
-      cat (j-1)*(n-2).choose (2*j-2)*2^(n-2*j) := by
-  apply SShape.plane_cherries <;> assumption
+theorem skeleton_score (t : Tree) : t.skeleton.shape = t.score :=
+  SShape.skeleton_score t
 
-theorem exponential_test :
-    ∃ A c : ℝ, 0<A ∧ 0<c ∧ ∀ M n, 1≤n →
-      error M n ≤ A*Real.exp (-c*n) := by
-  apply SShape.exponential_test <;> assumption
+theorem uniform_probability (t : Tree) :
+    (t.weight .uniform : ℝ) / total .uniform t.size = 1 / cat (t.size-1) :=
+  SShape.uniform_probability t
+
+theorem likelihood_optimal (n : ℕ) (classifyYule : Tree → Bool) :
+    error .yule n + error .uniform n ≤
+      average .yule n (fun t => if classifyYule t then 0 else 1) +
+        average .uniform n (fun t => if classifyYule t then 1 else 0) :=
+  SShape.likelihood_optimal n classifyYule
+
+theorem add_errors_transfer (n : ℕ) (classifyYule : Tree → Bool) (bound : ℝ)
+    (hY : average .yule n (fun t => if classifyYule t then 0 else 1) ≤ bound)
+    (hU : average .uniform n (fun t => if classifyYule t then 1 else 0) ≤ bound) :
+    ∀ M, error M n ≤ 2*bound :=
+  SShape.add_errors_transfer n classifyYule bound hY hU
+
 end SShapeChallenge

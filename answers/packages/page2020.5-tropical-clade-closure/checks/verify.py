@@ -170,10 +170,8 @@ def main():
     counts["simultaneous_obstruction_event_points"] = len(ts)
 
     report = {"status": "PASS", "arithmetic": "exact rational", "checks": counts,
-              "lean": "Source-reviewed draft; not compiled.",
               "scope": "Finite checks support the general proofs and do not establish novelty."}
     print(json.dumps(report, indent=2))
-    Path(__file__).with_name("results.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

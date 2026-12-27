@@ -1,0 +1,9 @@
+# Source audit
+
+Bauman and Rosenberg ask for the joint distribution of larger clade counts in Section 7.1. The ordered Yule subtree on (n) leaves has the same shape as a random-permutation binary search tree on (n-1) keys when its external leaves are treated as empty children. A Yule (m)-clade is a binary search tree fringe subtree on (m-1) keys. Theorem 5.3 gives the Yule mean (2n/[m(m+1)]) for (n>m). [Bauman and Rosenberg, arXiv v1](https://arxiv.org/abs/2610.40894v1).
+
+Dennert and Grübel give the vector weak limit in Theorem 2.2, and Holmgren and Janson give the joint normal approximation in Theorem 1.22 together with overlap-based covariance formulas. Disanto and Wiehe and Wu and Choi give exact joint laws for cherries and pitchforks. [Dennert and Grübel](https://doi.org/10.1017/S0963548309990630), [Holmgren and Janson](https://doi.org/10.1214/EJP.v20-3627), [Disanto and Wiehe](https://pubmed.ncbi.nlm.nih.gov/23396093/), [Wu and Choi](https://arxiv.org/abs/1508.03139).
+
+Flajolet, Gourdon and Martínez use the Riccati and dominant-pole method for patterns and establish the binary search tree leaf local law in Theorem 6. Their Lemma 4 specifies a torus condition for a single pattern. Fuchs proves a univariate local limit theorem for the size profile in Theorem 4(ii). Hwang gives the general univariate saddlepoint method. [Flajolet, Gourdon and Martínez](https://www.cs.upc.edu/~conrado/research/papers/rsa-fgm97.pdf), [Fuchs](https://doi.org/10.1017/S0963548308009243), [Hwang](https://doi.org/10.1214/aoap/1027961038).
+
+The manuscript gives the finite joint law and mixed cumulants for fixed marked sets, aperiodicity of the tilted block law by rotations, and the resulting multivariate point-probability estimates. The uniform complex estimate uses the analytic logarithm normalized at zero. The method gives the lattice factor for any fixed integer linear score. The asymptotic estimates have fixed-dimensional scope.

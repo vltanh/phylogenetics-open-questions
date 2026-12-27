@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\EE}{\mathbb E}
+\title{When does class-weighted alignment accuracy define a metric?}
+\author{The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schwartz proposed weighting the elements in an alignment according to fixed
+classes while retaining the metric underlying alignment metric accuracy
+(AMA). We characterize precisely which signed match and gap weights preserve
+a metric on global pairwise alignments. With nonnegative weights the
+minimum distance between distinct alignments is half the cheapest
+alternating path with ordered endpoints. A prefix-minimum recurrence
+finds this minimum and a witness using \(O(nm)\) arithmetic operations. The metric condition
+supports linear constraints for selecting shared class weights. We also
+give an exact decoder from pairwise match probabilities and characterize
+the weights for which weighted match and gap agreement itself is a metric
+utility up to a fixed additive constant.
+\end{abstract}
+
+\section{Source and definitions}
+Schwartz~\cite[Chapter 6, p.~109]{thesis} asks for a metric utility that
+can give less weight to structural loop positions, or use part-of-speech
+and entity classes for word alignment. His equations (3.1)--(3.3) identify
+an alignment with its homology pairs, treating the order of independent
+insertion and deletion columns as irrelevant. Equation (3.11) and
+Proposition 2 give a distance that counts the number of residues whose
+partners or gap assignments differ. Equations (3.13)--(3.14) extend it
+to multiple alignments by taking projections. The AMAP
+decoder uses match and gap posterior marginals~\cite{amap}. Later methods
+such as FSA~\cite{fsa} also use expected correct match and gap assignments.
+Edgar~\cite{edgar} discusses structural classes in benchmark scoring,
+where exclusion and coverage are important. We retain the homology
+equivalence and allow fixed match and gap weights based on a declared
+class map. These weights are supplied before comparing alignments. The
+model covers word alignments with one-to-one matching; the many-to-many
+word-alignment model of Chapter 5 requires separate analysis.
+
+Write \(L_1,\ldots,L_n\) and \(R_1,\ldots,R_m\) for the two sets of
+positions. A pairwise alignment is an increasing partial matching: its
+edges \((i,j)\) have distinct left and right indices, and \(i<i'\) implies
+\(j<j'\) for any two edges in the matching. A gap feature at a position is
+present exactly when the position is unmatched. Let \(F(A)\) be the
+disjoint union of the match and gap features of alignment \(A\).
+For fixed real match weights \(w_{ij}\) and gap weights \(u_i,v_j\), put
+\begin{equation}\label{eq:metric}
+   d(A,B)=\tfrac12\sum_{f\in F(A)\mathbin\triangle F(B)}w_f ,
+   \qquad
+   w_f\in\{w_{ij},u_i,v_j\}\ \text{according to the feature.}
+\end{equation}
+These definitions work for per-position weights or class weights.
+For example, \(u_i=g(c(L_i))\), \(v_j=g(c(R_j))\), and \(w_{ij}=h(c(L_i),c(R_j))\).
+If row exchange must preserve the score, use a symmetric class match
+function \(h\). Constant gap weights 1 and match weights 2 reproduce AMA
+exactly. The factor \(1/2\) sets this distance scale.
+
+\section{Which weights are admissible?}
+\begin{theorem}[Classification with signed weights]\label{thm:class}
+For \(n,m\ge2\), \(d\) is a pseudometric if and only if every weight is
+nonnegative. In this case it is a metric if and only if the minimum
+between distinct alignments in Theorem~\ref{thm:path} is positive.
+For \(n=1<m\), define spokes \(u_1\) and \(w_{1j}+v_j\) for \(1\le j\le m\).
+Then \(d\) is a metric if and only if every spoke is nonnegative and at
+most one equals zero. The case \(m=1<n\) is symmetric. For \(n=m=1\) the
+condition is \(u_1+v_1+w_{11}>0\). An empty row has just one admissible
+alignment.
+\end{theorem}
+\begin{proof}
+Nonnegative weights give a sum of discrete indicator pseudometrics.
+For necessity, the triangle slack on \(A,B,C\) is the sum of the weights
+of features whose bits agree in \(A,C\) and differ in \(B\).
+Take \(A=\{(i,j)\}\), \(C=\{(i,k)\}\) and \(B=\varnothing\), with \(j\ne k\).
+The only such feature is the gap at \(L_i\), so \(u_i\ge0\).
+Make the analogous construction for \(v_j\). To isolate \(w_{ij}\),
+take \(A=\{(i,k)\}\), \(B=\{(i,j)\}\), \(C=\{(l,j)\}\), with \(l\ne i\)
+and \(k\ne j\). Each has one edge and the only counted feature is
+\((i,j)\). Thus \(w_{ij}\ge0\).
+For one left position, the alignments correspond to the empty match and
+the \(m\) possible partners. Twice their distance is the sum of the two
+distinct spokes named in the theorem. There are at least three options.
+The three-point triangle slack isolates any individual spoke.
+Strict separation requires the sum of every two spokes to be positive.
+For one-by-one inputs there is a single nontrivial distance and its
+positivity suffices.
+\end{proof}
+
+\section{Exact metric separation}
+For nonnegative weights, let \(\mu=\min_{A\ne B}d(A,B)\).
+A path in the complete bipartite graph of residue positions is called
+increasing if indices on each side increase strictly as the path is
+traversed, ignoring the steps on the other side. The path uses at least
+one edge. Its cost is the sum of its edge weights plus the two endpoint
+gap weights.
+\begin{theorem}[Minimum separation]\label{thm:path}
+When both rows are nonempty and the weights are nonnegative,
+\(2\mu\) equals the minimum cost of an increasing path. A cheapest path
+gives an attaining pair of distinct alignments by putting alternating
+edges in the two alignments. The value can be computed in \(O(nm)\)
+arithmetic operations and \(O(m)\) working memory. An \(O(nm)\)
+predecessor table recovers the path.
+\end{theorem}
+\begin{proof}
+The symmetric difference of the two sets of matching edges consists of
+alternating paths and cycles, each vertex having degree at most two.
+An alternating cycle would match exactly the same two sets of positions
+by each color. The unique increasing bijection between those sets
+matches them in sorted order, so the colors would use the same edges.
+Therefore every nonempty component is a path. Along a path with at least
+three edges, each consecutive pair of same-side comparisons has the
+same direction: the two same-color edges enforce that an increasing
+pair of indices on one side corresponds to an increasing pair on the
+other side. Induct along the path, reversing its orientation if needed.
+The statement also holds for paths of one or two edges. Every path
+contributes its matching edge weights and the gap weights at its endpoints.
+A vertex internal to a path is matched in both alignments. Nonnegativity
+gives a lower bound by the cheapest component. Conversely, alternating
+edges of an increasing path separately form increasing matchings.
+Their distance has exactly the path's contribution.
+
+Let \(P_{ij}\) be the least cost, before paying the final gap weight,
+of a path ending at \(L_i\) immediately after \(R_j\), and \(Q_{ij}\) the
+dual path ending at \(R_j\). These values include the initial gap weight
+and the most recent match weight. They satisfy
+\[
+\begin{aligned}
+ P_{ij}&=w_{ij}+\min\bigl(v_j,\min_{k<i}Q_{kj}\bigr),\\
+ Q_{ij}&=w_{ij}+\min\bigl(u_i,\min_{\ell<j}P_{i\ell}\bigr).
+\end{aligned}
+\]
+The inner empty minimum is \(+\infty\). A path of one edge starts with
+the first option in each formula. Longer ones must make their next
+index larger on that side. Scan rows, keeping a prefix minimum of
+\(Q\) per column and a running row minimum of \(P\). Minimize
+\(P_{ij}+u_i\) and \(Q_{ij}+v_j\) across the grid.
+\end{proof}
+
+In particular, zero-weight edges are allowed. Positive separation fails
+exactly when there is a nonempty increasing path of zero-weight edges
+between zero-weight gap endpoints. The witness can be long. For two rows
+of length \(k\ge 2\), make the edges \((i,i)\) and \((i+1,i)\) zero, and all
+other edges positive. Make only \(L_1\) and \(R_k\) have zero gap weight.
+The entire \(2k-1\) edge staircase is needed for a zero distance.
+Every comparison of the empty alignment with a single match has positive
+distance in this example.
+
+\paragraph{Selecting class weights with a prescribed separation.}
+Each path gives a linear inequality in the weights for a desired
+\(\mu\ge\epsilon\). For nonnegative weights a violated one can be found
+in \(O(nm)\). A compact extended linear system follows from the recurrence.
+Use one vertex for each \(P,Q\), each column or row prefix, and a source
+and sink. A prefix recurrence is a two-way minimum with zero edge costs.
+Starting an edge adds the appropriate initial gap weight, and reaching
+the sink adds the final one. This graph has \(O(nm)\) arcs and source-to-sink
+shortest length \(2\mu\). Put a potential \(z\) on its nodes, with source
+potential zero, \(z(b)\le z(a)+\operatorname{cost}(a,b)\) for each arc,
+and sink potential at least \(2\epsilon\). These constraints imply that
+every path length is at least \(2\epsilon\). Conversely shortest distances
+give feasible potentials whenever that bound holds. Substituting prescribed
+class weight variables keeps the constraints linear. In practice a separate
+scale constraint can be imposed when fitting weights.
+
+\section{Agreement and posterior decoding}
+Let \(W(A)=\sum_{f\in F(A)}w_f\) and
+\(U(A,B)=\sum_{f\in F(A)\cap F(B)}w_f\).
+Always \(d(A,B)=\tfrac12(W(A)+W(B))-U(A,B)\).
+\begin{theorem}[Endpoint-additive agreement]\label{thm:endpoints}
+Weighted agreement is a fixed constant minus \(d\) for all alignments if
+and only if \(w_{ij}=u_i+v_j\) for every match. In that case
+\(W(A)=\sum_i u_i+\sum_j v_j\). For nonnegative endpoint weights,
+\(d\) counts the total weight of residues whose partners or gap statuses
+differ, and \(\mu=\min_i u_i+\min_j v_j\) when both rows are nonempty.
+\end{theorem}
+\begin{proof}
+If the feature weight is constant then compare the empty alignment to
+each single-match alignment. That match inserts \(w_{ij}\) and removes
+\(u_i+v_j\). Conversely these replacements preserve the total. The
+agreement \(U\) counts each unchanged endpoint exactly once, whether
+matched or gapped. For an alternating path the edge terms pay the
+weight of each internal vertex twice and of each endpoint once. Adding the
+endpoint gap weights pays every vertex twice. Nonnegativity makes a cheapest
+single edge optimal, giving the stated minimum.
+\end{proof}
+
+For endpoint-additive weights divide \(U\) by the total endpoint weight to
+get a weighted AMA when that total is positive. Giving loop residues zero
+weight still preserves the metric if the opposite sequence has all weights
+positive. Zeros on both sides destroy separation in this additive case.
+For independent positive feature weights a score based on \(d\) can be
+normalized by a common diameter bound, for example \(\max_A W(A)\), because
+\(0\le d(A,B)\le\max_A W(A)\) for nonnegative weights.
+
+\begin{theorem}[Exact expected-distance decoder]\label{thm:bayes}
+Let \(B\) have any distribution on alignments of the two fixed rows, and
+let \(p_{ij},p^L_i,p^R_j\) be its match and unmatched marginals.
+An alignment minimizing \(\EE[d(A,B)]\) maximizes the sum of gains
+\[
+ w_{ij}(2p_{ij}-1)-u_i(2p^L_i-1)-v_j(2p^R_j-1)
+\]
+over its increasing match edges. A standard two-row prefix dynamic program
+takes \(O(nm)\) arithmetic operations given the marginals.
+\end{theorem}
+\begin{proof}
+An expected indicator mismatch for feature \(f\) is \(p_f\) if it is
+absent and \(1-p_f\) if it is present. The optimization is therefore the
+maximization of \(\sum_{f\in F(A)}w_f(2p_f-1)\), after removing the
+constant term and factor \(1/2\). Start with all positions unmatched and
+replace the contributions of the two endpoints for each match. The prefix
+recurrence takes the maximum of dropping the last left position, dropping
+the last right position, or using their final match and adding its gain.
+Every increasing matching falls into at least one of these three cases.
+This is an instance of the classical alignment grid~\cite{nw}.
+\end{proof}
+
+For multiple sequences, sum the projected distances on fixed row pairs
+as in the original AMA. The domain is the homology equivalence of multiple
+alignments, so the pair projections together determine the equivalence
+class. A metric on every projection suffices for a metric on that class.
+In fact for nonnegative projected pseudometrics, this condition is
+necessary when unconstrained global alignments are allowed. If a pair
+fails to separate two of its matchings, extend both by placing all other
+rows in separate singleton columns. Every other pair projection has zero
+distance. The expected multiple score sums the same projected objectives.
+Exact pair decoding does not optimize the joint multiple alignment,
+whose projected matchings must jointly form a valid homology alignment.
+
+\section{Checks}
+For two rows of length two give the empty, four singleton, and diagonal
+matchings posterior masses \(1,1,1,4,2,4\) in lexicographic singleton
+order, normalized by 13. With all endpoint weights one, the unique decoder
+keeps only \((2,2)\), with risk \(29/13\) versus \(30/13\) for the full
+diagonal. With endpoints \((1,4)\) and \((4,1)\), the diagonal is uniquely
+optimal, at \(75/13\) versus \(77/13\). Both weight choices preserve
+separation. The archive exercises small signed grids exhaustively, checks growing
+staircase examples and enumerates alignment risks under synthetic posterior
+distributions. The result is
+about optimizing an explicitly class-weighted distance; selecting weights
+that improve downstream biological or linguistic performance remains
+an empirical question.
+
+\begin{thebibliography}{9}
+\bibitem{thesis} A. S. Schwartz. \emph{Posterior Decoding Methods for Optimization
+and Accuracy Control of Multiple Alignments}. EECS-2007-39, University of California, Berkeley, 2007.
+\href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}{Report}.
+\bibitem{amap} A. S. Schwartz and L. Pachter. Multiple alignment by sequence
+annealing. \emph{Bioinformatics} 23:e24--e29, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btl311}{DOI}.
+\bibitem{fsa} R. K. Bradley et al. Fast statistical alignment.
+\emph{PLoS Comput. Biol.} 5:e1000392, 2009.
+\href{https://doi.org/10.1371/journal.pcbi.1000392}{DOI}.
+\bibitem{edgar} R. C. Edgar. Quality measures for protein alignment benchmarks.
+\emph{Nucleic Acids Res.} 38:2145--2153, 2010.
+\href{https://doi.org/10.1093/nar/gkp1196}{DOI}.
+\bibitem{nw} S. B. Needleman and C. D. Wunsch. A general method applicable to the
+search for similarities in the amino acid sequence of two proteins.
+\emph{J. Mol. Biol.} 48:443--453, 1970.
+\href{https://doi.org/10.1016/0022-2836(70)90057-4}{DOI}.
+\end{thebibliography}
+\end{document}

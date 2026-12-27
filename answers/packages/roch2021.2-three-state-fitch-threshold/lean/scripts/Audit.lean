@@ -26,3 +26,5 @@ import ThreeStateFitch.Strengthened
 #print axioms ThreeStateFitch.rational_reconstruction
 #print axioms ThreeStateFitch.linear_boundary_not_necessary
 #print axioms ThreeStateFitch.critical_accuracy
+#print axioms ThreeStateFitch.decay_estimate
+#print axioms ThreeStateFitch.accuracy_limit

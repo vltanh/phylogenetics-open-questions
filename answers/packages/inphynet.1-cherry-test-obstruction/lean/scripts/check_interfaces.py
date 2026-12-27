@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static definition/header alignment; this does not invoke the Lean kernel."""
+"""Static definition/header alignment."""
 from pathlib import Path
 import json
 import re
@@ -38,5 +38,4 @@ assert 'v4.37.0-rc1' in (ROOT / 'lean-toolchain').read_text()
 manifest = json.loads((ROOT / 'lake-manifest.json').read_text())
 mathlib = next(x for x in manifest['packages'] if x['name'] == 'mathlib')
 assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-print(f'PASS: shared definitions, {len(config["theorem_names"])} identical target headers, '
-      'no proof admissions/custom axioms, exact dependency pin; Lean compilation pending.')
+print("Shared definitions, target headers and dependency pins passed.")

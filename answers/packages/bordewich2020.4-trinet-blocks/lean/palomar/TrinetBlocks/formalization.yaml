@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Constructing level-1 networks from sparse trinets at bounded treewidth
-  description: Exact weighted display and reconstruction of binary level-1 networks
-    at bounded taxon co-occurrence treewidth.
+  description: Exact weighted display and reconstruction of binary level-1 networks at bounded taxon co-occurrence
+    treewidth.
   authors:
   - Formal Phylogenetics project
   responsible_maintainers:
@@ -30,10 +31,10 @@ sources:
   - Simone Linz
   - Rolf Niedermeier
   note: Section 5.1, question 3, p. 150, posed by Leo van Iersel.
-  relationship: background
+  relationship: formalizes
   author_endorsement: not-contacted
-- title: Reconstructing phylogenetic level-1 networks from nondense binet and trinet
-    sets
+  location: https://doi.org/10.4230/DagRep.9.10.134
+- title: Reconstructing phylogenetic level-1 networks from nondense binet and trinet sets
   type: article
   id: doi:10.1007/s00453-015-0069-8
   authors:
@@ -42,8 +43,7 @@ sources:
   - Vincent Moulton
   - Céline Scornavacca
   - Taoyang Wu
-  note: Section 2 gives exact restriction and Theorems 2–4 give the earlier algorithms
-    and general hardness.
+  note: Section 2 gives exact restriction and Theorems 2–4 give the earlier algorithms and general hardness.
   relationship: background
   author_endorsement: not-contacted
 - title: A c^k n 5-approximation algorithm for treewidth
@@ -67,130 +67,113 @@ sources:
   - Peter Jonsson
   - Sebastian Ordyniak
   - George Osipov
-  note: Theorem 6 gives a general bounded-treewidth decision framework. Proposition
-    22 treats ternary relations on rooted binary trees.
+  note: Theorem 6 gives a general bounded-treewidth decision framework. Proposition 22 treats ternary relations
+    on rooted binary trees.
   relationship: background
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Draft uncompiled. 21 theorem targets and 13 explicit proof obligations.
-  sorry_count: 13
+  scope: Traces and decoding, structural keys, the equal-binet obstruction, small separator extensions,
+    the weighted recurrence under the general separator lemma, and incidence width.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: One coordinating agent and one research agent using the formalize-math-paper
-      skill.
-    cost:
-      wall_time: not tracked by phase
-      spend_usd: not tracked
-      hardware: local machine
-    prompting_notes: Prioritize old theoretical catalogue questions, search primary
-      literature, write the full mathematics and a faithful Lean draft.
-  spend_usd: not tracked
-  notes: One research agent drafted the work with independent coordinating-agent mathematical
-    review. No Lean compilation.
+  notes: Lean, NanoDa, and verified Con-Ron accepted the 19 listed targets.
 fidelity:
-  divergences: The targets include graph and term semantics, amalgamation, the incompatible
-    pair, the exact supplied-decomposition recurrence and its optimizing witness,
-    state-count growth and the conversion of incidence bags. Total bit-operation accounting
-    and the cited decomposition algorithm belong to the manuscript. No Lean build
-    or kernel verification.
+  divergences: The witness and feasibility proofs assume the general decorated separator extension, and
+    the graph-restriction transfer assumes correctness of ordinary network restriction. The manuscript proves
+    those bridges and the directed-network representation and state enumeration bounds. Lean proves the
+    unconditional small-separator cases, the syntactic equality criterion for network keys, and the equal-binet
+    obstruction.
 review:
-  status: self-assessed
+  status: source reviewed and kernel verified
   reviewers:
-  - Codex coordinating agent
-  - Codex research agent
-  notes: Mathematical and source review. No Lean build or kernel replay.
+  - OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted the 19 listed targets.
 alignment:
   namespace: TrinetBlocksChallenge
   statements:
   - source: Lemma 1
     lean: TrinetBlocksChallenge.trace_state
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Section 2, trace composition
     lean: TrinetBlocksChallenge.trace_comp
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: TrinetBlocksChallenge.decode_ordinary
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: TrinetBlocksChallenge.ordinary_code
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Section 2, root decomposition
-    lean: TrinetBlocksChallenge.level_one_grammar
+    status: proved
+  - source: Recursive network coding and key equality modulo allowed orientations
+    lean: TrinetBlocksChallenge.key_eq_codeIso
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Section 2, network isomorphism
-    lean: TrinetBlocksChallenge.network_key
-    module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Lemma 1
-    lean: TrinetBlocksChallenge.graph_restriction
-    module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: TrinetBlocksChallenge.decode_trace
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Lemma 1
-    lean: TrinetBlocksChallenge.decoded_graph_trace
+    status: proved
+  - source: Lemma 1, graph restriction transfer under the ordinary case
+    lean: TrinetBlocksChallenge.decoded_graph_trace_of_ordinary_restriction
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: TrinetBlocksChallenge.amalgamate_exists
+    status: proved
+  - source: Theorem 2, necessity of shared traces
+    lean: TrinetBlocksChallenge.separator_necessary
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: TrinetBlocksChallenge.amalgamate_iff
+    status: proved
+  - source: Theorem 2, extension over an empty separator
+    lean: TrinetBlocksChallenge.separator_extension_disjoint
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
+  - source: Theorem 2, extension over one shared taxon
+    lean: TrinetBlocksChallenge.separator_extension_singleton
+    module: TrinetBlocks.Solution
+    status: proved
   - source: Lemma 3
     lean: TrinetBlocksChallenge.shared_binet
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Lemma 3
     lean: TrinetBlocksChallenge.opposite_orders
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, recurrence
-    lean: TrinetBlocksChallenge.bag_optimum
+    status: proved
+  - source: Theorem 4, exact weighted bag recurrence under separator extension
+    lean: TrinetBlocksChallenge.bag_optimum_of_separator_extension
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, enumeration
-    lean: TrinetBlocksChallenge.state_count
+    status: proved
+  - source: Theorem 4, attaining witness under separator extension
+    lean: TrinetBlocksChallenge.weighted_witness_of_separator_extension
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, witness
-    lean: TrinetBlocksChallenge.weighted_witness
-    module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Theorem 4, time bound
     lean: TrinetBlocksChallenge.edge_comparisons
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Corollary on incidence treewidth
     lean: TrinetBlocksChallenge.incidence_bag_size
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Corollary on incidence treewidth
     lean: TrinetBlocksChallenge.incidence_decomposition
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Theorem 4, parameter dependence
     lean: TrinetBlocksChallenge.state_growth
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, feasibility with positive constraint weights
-    lean: TrinetBlocksChallenge.feasible_iff
+    status: proved
+  - source: Theorem 4, positive-weight feasibility under separator extension
+    lean: TrinetBlocksChallenge.feasible_iff_of_separator_extension
     module: TrinetBlocks.Solution
-    status: draft-uncompiled
+    status: proved
 acknowledgements: Lean 4 and Mathlib.

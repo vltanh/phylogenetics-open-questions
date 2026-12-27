@@ -1,6 +1,6 @@
 # Paper and Lean correspondence
 
-This is a **partial formalization of the paper**, not a kernel-verified formalization of every application. All Lean files are uncompiled drafts.
+The radius, ball and exact sphere results for split systems take a three-split small-scaffold condition as a hypothesis. The graph interpretation of compatible splits, cutting and gluing common scaffolds, completeness of the tree insertion procedure, shape orbits and Prüfer enumeration are paper arguments.
 
 | Paper core | Lean targets | Exact boundary |
 |---|---|---|

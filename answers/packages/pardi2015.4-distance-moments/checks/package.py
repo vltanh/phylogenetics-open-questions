@@ -7,7 +7,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-source_paths = [ROOT / "README.md"]
+source_paths = [ROOT / "README.md", ROOT / "VERIFICATION.md"]
+source_paths.extend((ROOT / "src").glob("*.py"))
+source_paths.extend((ROOT / "checks").glob("*.json"))
 source_paths.extend((ROOT / "docs").glob("*"))
 source_paths.extend((ROOT / "checks").glob("*.py"))
 source_paths.extend(path for path in (ROOT / "lean").rglob("*")
@@ -31,4 +33,4 @@ if parser.parse_args().write:
     checksum.write_text(digest)
 elif payload != target.read_bytes() or digest != checksum.read_text():
     raise SystemExit("archive or checksum differs from the standalone sources")
-print(f"Verified {len(source_paths)} source files with SHA-256 {digest.split()[0]}.")
+print(f"Source archive verified with SHA-256 {digest.split()[0]}.")

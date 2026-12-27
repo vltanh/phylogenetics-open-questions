@@ -1,4 +1,4 @@
-import CompleteHistory.Main
+import CompleteHistory.Prior
 
 namespace CompleteHistoryChallenge
 
@@ -174,12 +174,12 @@ theorem flip_tends_zero_of_scale {ι : Type*} {l : Filter ι}
 theorem accuracy_consistency_iff (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 1) ↔
-      Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 0) := by
+      Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 0) := by
   exact CompleteHistory.accuracy_consistency_iff p hp hpHalf
 
 theorem accuracy_tends_zero_of_scale_top (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2)
-    (hscale : Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop) :
+    (hscale : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 0) := by
   exact CompleteHistory.accuracy_tends_zero_of_scale_top p hp hpHalf hscale
 
@@ -191,25 +191,25 @@ theorem accuracy_global_log_lower (p : ℝ) (hp : 0 ≤ p)
 theorem accuracy_vanishing_iff (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 0) ↔
-      Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop := by
+      Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop := by
   exact CompleteHistory.accuracy_vanishing_iff p hp hpHalf
 
 theorem flip_tends_zero_of_finite_scale (p : ℕ → ℝ) (lam : ℝ)
     (hp : ∀ n, 0 ≤ p n)
-    (hscale : Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 lam)) :
+    (hscale : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 lam)) :
     Tendsto p atTop (𝓝 0) := by
   exact CompleteHistory.flip_tends_zero_of_finite_scale p lam hp hscale
 
 theorem accuracy_sequence_window (p : ℕ → ℝ) (lam : ℝ)
     (hp : ∀ n, 0 ≤ p n)
-    (hscale : Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 lam)) :
+    (hscale : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 lam)) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 (Real.exp (-5 * lam))) := by
   exact CompleteHistory.accuracy_sequence_window p lam hp hscale
 
 theorem tree_critical_window (p : ℕ → ℝ) (lam : ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2)
     (T : ℕ → Tree) (hn : ∀ n, leaves (T n) = n + 1)
-    (hscale : Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 lam)) :
+    (hscale : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 lam)) :
     Tendsto (fun n => bayesValue (p n) (T n)) atTop (𝓝 (Real.exp (-5 * lam))) := by
   exact CompleteHistory.tree_critical_window p lam hp hpHalf T hn hscale
 
@@ -217,14 +217,131 @@ theorem tree_consistency_iff (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2)
     (T : ℕ → Tree) (hn : ∀ n, leaves (T n) = n + 1) :
     Tendsto (fun n => bayesValue (p n) (T n)) atTop (𝓝 1) ↔
-      Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 0) := by
+      Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 0) := by
   exact CompleteHistory.tree_consistency_iff p hp hpHalf T hn
 
 theorem tree_vanishing_iff (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2)
     (T : ℕ → Tree) (hn : ∀ n, leaves (T n) = n + 1) :
     Tendsto (fun n => bayesValue (p n) (T n)) atTop (𝓝 0) ↔
-      Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop := by
+      Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop := by
   exact CompleteHistory.tree_vanishing_iff p hp hpHalf T hn
+
+theorem priorCombine_sym (t : ℝ) (L R : PriorHist)
+    (hL : L.negTwo = L.posTwo ∧ L.negOne = L.posOne)
+    (hR : R.negTwo = R.posTwo ∧ R.negOne = R.posOne) :
+    (priorCombine t L R).negTwo = (priorCombine t L R).posTwo ∧
+    (priorCombine t L R).negOne = (priorCombine t L R).posOne := by
+  exact CompleteHistory.priorCombine_sym t L R hL hR
+
+theorem priorHist_sym (t : ℝ) (T : Tree) :
+    (priorHist t T).negTwo = (priorHist t T).posTwo ∧
+    (priorHist t T).negOne = (priorHist t T).posOne := by
+  exact CompleteHistory.priorHist_sym t T
+
+theorem priorHist_nonnegative (t : ℝ) (ht : 0 ≤ t) (T : Tree) :
+    0 ≤ (priorHist t T).negTwo ∧
+    0 ≤ (priorHist t T).negOne ∧
+    0 ≤ (priorHist t T).zero ∧
+    0 ≤ (priorHist t T).posOne ∧
+    0 ≤ (priorHist t T).posTwo := by
+  exact CompleteHistory.priorHist_nonnegative t ht T
+
+theorem priorHist_tie_bound (t : ℝ) (ht : 0 ≤ t) (T : Tree) :
+    (priorHist t T).zero ≤ 2 * t * (priorHist t T).positive := by
+  exact CompleteHistory.priorHist_tie_bound t ht T
+
+theorem parent_optimum (T : Tree) (o : Obs T) (b : Bool) :
+    (∀ h : Ext T, withParent T o b ≤ changes T o h + different b (rootState T o h)) ∧
+    ∃ h : Ext T, withParent T o b = changes T o h + different b (rootState T o h) := by
+  exact CompleteHistory.parent_optimum T o b
+
+theorem prior_pointwise (p a : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2)
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (T : Tree) (o : Obs T) :
+    (∀ h : Ext T, priorMass p a T o h ≤ priorBest p a T o) ∧
+    ∃ h : Ext T, priorMass p a T o h = priorBest p a T o := by
+  exact CompleteHistory.prior_pointwise p a hp hp' ha ha' T o
+
+theorem prior_pair (t : ℝ) (T : Tree) :
+    (priorHist t T).positive = (pairPower t (leaves T)).1 ∧
+    (priorHist t T).zero = (pairPower t (leaves T)).2 := by
+  exact CompleteHistory.prior_pair t T
+
+theorem prior_negative (t : ℝ) (T : Tree) :
+    (priorHist t T).negative = (priorHist t T).positive := by
+  exact CompleteHistory.prior_negative t T
+
+theorem prior_sum (p a : ℝ) (ht : 0 ≤ p/(1-p)) (T : Tree) :
+    (∑ o, priorBest p a T o) = priorHistogramAccuracy p a T := by
+  exact CompleteHistory.prior_sum p a ht T
+
+theorem prior_optimal (p a : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2)
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (T : Tree) :
+    (∀ d : Obs T → Ext T, (∑ o, priorMass p a T o (d o)) ≤ priorHistogramAccuracy p a T) ∧
+    ∃ d : Obs T → Ext T, (∑ o, priorMass p a T o (d o)) = priorHistogramAccuracy p a T := by
+  exact CompleteHistory.prior_optimal p a hp hp' ha ha' T
+
+theorem gain_identity (a u : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1)
+    (_hu : 0 ≤ u) (hu' : u ≤ 1) :
+    max (a*u) (1-a) + max a ((1-a)*u) = pairGain a u := by
+  exact CompleteHistory.gain_identity a u ha ha' _hu hu'
+
+theorem prior_expansion (p a : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2)
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (T : Tree) (hT : T ≠ .leaf) :
+    let t := p/(1-p)
+    let H := priorHist t T
+    priorHistogramAccuracy p a T = (1-p)^edgeCount T *
+      (H.posOne * pairGain a t + H.posTwo * pairGain a (t^2) + H.zero * max a (1-a)) := by
+  exact CompleteHistory.prior_expansion p a hp hp' ha ha' T hT
+
+theorem split_formula (p a : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2)
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (l r : Tree) :
+    let t := p/(1-p)
+    let v := pairPower t (leaves l + leaves r)
+    let w := (pairPower t (leaves l)).1 * (pairPower t (leaves r)).1
+    priorHistogramAccuracy p a (.fork l r) = (1-p)^(2*(leaves l+leaves r-1)) *
+      (v.1 * pairGain a t + v.2 * max a (1-a) - w * (pairGain a t - pairGain a (t^2))) := by
+  exact CompleteHistory.split_formula p a hp hp' ha ha' l r
+
+theorem gain_strict (a t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    pairGain a (t^2) < pairGain a t ↔ 0 < t ∧ t < 1 ∧ 1 < max a (1-a) * (1+t) := by
+  exact CompleteHistory.gain_strict a t ht ht'
+
+theorem size_bounds (t : ℝ) (ht : 0 ≤ t) (m n : ℕ) :
+    (pairPower t (m+n+2)).1 ≤ (pairPower t (m+2)).1 * (pairPower t (n+2)).1 ∧
+    (pairPower t (m+1)).1 * (pairPower t (n+1)).1 ≤ (pairPower t (m+n+1)).1 := by
+  exact CompleteHistory.size_bounds t ht m n
+
+theorem size_separation (t : ℝ) (ht : 0 < t) (m : ℕ) :
+    (pairPower t (m+2)).1 < (pairPower t (m+3)).1 := by
+  exact CompleteHistory.size_separation t ht m
+
+theorem prior_bounds (p a : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2)
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (T : Tree) :
+    accuracy p (leaves T - 1) ≤ priorHistogramAccuracy p a T ∧
+    priorHistogramAccuracy p a T ≤ (1+2*(p/(1-p))) * accuracy p (leaves T - 1) := by
+  exact CompleteHistory.prior_bounds p a hp hp' ha ha' T
+
+theorem prior_error (p a : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2)
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (T : Tree) (k : ℕ) (hn : leaves T = k + 1) :
+    0 ≤ priorHistogramAccuracy p a T - accuracy p k ∧
+    priorHistogramAccuracy p a T - accuracy p k ≤ 4 * Real.sqrt (1 / ((k:ℝ)+1)) := by
+  exact CompleteHistory.prior_error p a hp hp' ha ha' T k hn
+
+theorem prior_limits (p a : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hp' : ∀ i, p i ≤ 1/2)
+    (ha : ∀ i, 0 ≤ a i) (ha' : ∀ i, a i ≤ 1) (T : ℕ → Tree)
+    (hn : ∀ i, leaves (T i) = i + 1) (c : ℝ) :
+    Tendsto (fun i => priorHistogramAccuracy (p i) (a i) (T i)) atTop (𝓝 c) ↔
+    Tendsto (fun i => accuracy (p i) i) atTop (𝓝 c) := by
+  exact CompleteHistory.prior_limits p a hp hp' ha ha' T hn c
+
+theorem rounding_bounds (r : ℝ) (hr : 0 ≤ r) (hr' : r ≤ 1) (n : ℕ) (x y : ℝ)
+    (h : Envelope r n x y) : 0 ≤ x ∧ r^n*x ≤ y ∧ y ≤ x := by
+  exact CompleteHistory.rounding_bounds r hr hr' n x y h
+
+theorem relative_error (e : ℝ) (he : 0 ≤ e) (he' : e ≤ 1) (n : ℕ)
+    (hn : 0 < n) (x y : ℝ) (h : Envelope (1-e/n) n x y) :
+    (1-e)*x ≤ y ∧ y ≤ x := by
+  exact CompleteHistory.relative_error e he he' n hn x y h
 
 end CompleteHistoryChallenge

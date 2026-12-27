@@ -41,32 +41,36 @@ theorem right_subset (r s : ℕ) :
 /-- Erasing unoccupied columns gives every anchor interleaving, exactly. -/
 theorem mergeWords_eq_traces (a b : List Bool) :
     mergeWords a b = traces (ones a) (ones b) := by
+  have hf : emit false false = id := by funext w; rfl
+  have hr : emit false true = List.cons .right := by funext w; rfl
+  have hl : emit true false = List.cons .left := by funext w; rfl
+  have hb : emit true true = List.cons .both := by funext w; rfl
   induction a generalizing b with
   | nil =>
       induction b with
-      | nil => rfl
+      | nil => simp [mergeWords, traces, ones]
       | cons b bs ih =>
-          cases b <;> simp [mergeWords, emit, ones, ih, traces, prepend]
+          cases b <;> simp [mergeWords, hf, hr, hl, hb, ones, ih, traces, prepend]
   | cons a as iha =>
       induction b with
       | nil =>
-          cases a <;> simp [mergeWords, emit, ones, iha, traces, prepend]
+          cases a <;> simp [mergeWords, hf, hr, hl, hb, ones, iha, traces, prepend]
       | cons b bs ihb =>
           cases a <;> cases b
-          · simp [mergeWords, emit, ones, iha, ihb]
-          · simp only [mergeWords, emit, ones, iha, ihb, Finset.image_id]
+          · simp [mergeWords, hf, hr, hl, hb, ones, iha, ihb]
+          · simp only [mergeWords, hf, hr, hl, hb, ones, iha, ihb, Finset.image_id]
             change (traces (ones as) (ones bs + 1) ∪
                 prepend .right (traces (ones as) (ones bs))) ∪
                 prepend .right (traces (ones as) (ones bs)) = _
             rw [Finset.union_eq_left.mpr (right_subset _ _),
               Finset.union_eq_left.mpr (right_subset _ _)]
-          · simp only [mergeWords, emit, ones, iha, ihb, Finset.image_id]
+          · simp only [mergeWords, hf, hr, hl, hb, ones, iha, ihb, Finset.image_id]
             change (prepend .left (traces (ones as) (ones bs)) ∪
                 traces (ones as + 1) (ones bs)) ∪
                 prepend .left (traces (ones as) (ones bs)) = _
             rw [Finset.union_eq_right.mpr (left_subset _ _),
               Finset.union_eq_left.mpr (left_subset _ _)]
-          · simp only [mergeWords, emit, ones, iha, ihb]
+          · simp only [mergeWords, hf, hr, hl, hb, ones, iha, ihb]
             change (prepend .left (traces (ones as) (ones bs + 1)) ∪
                 prepend .right (traces (ones as + 1) (ones bs))) ∪
                 prepend .both (traces (ones as) (ones bs)) =
@@ -76,9 +80,9 @@ theorem mergeWords_eq_traces (a b : List Bool) :
 /-- The three possible first block types are disjoint. -/
 theorem card_traces (r s : ℕ) : (traces r s).card = delannoy r s := by
   induction r using Nat.strong_induction_on generalizing s with
-  | h r ihr =>
+  | ind r ihr =>
       induction s using Nat.strong_induction_on with
-      | h s ihs =>
+      | ind s ihs =>
           cases r with
           | zero =>
               cases s with
@@ -90,7 +94,7 @@ theorem card_traces (r s : ℕ) : (traces r s).card = delannoy r s := by
               cases s with
               | zero =>
                   rw [traces, card_prepend, ihr r (by omega) 0]
-                  simp [delannoy]
+                  cases r <;> simp [delannoy]
               | succ s =>
                   rw [traces, Finset.card_union_of_disjoint
                     (Finset.disjoint_union_left.mpr
@@ -100,7 +104,7 @@ theorem card_traces (r s : ℕ) : (traces r s).card = delannoy r s := by
                   simp only [card_prepend]
                   rw [ihr r (by omega) (s + 1), ihs s (by omega),
                     ihr r (by omega) s]
-                  rfl
+                  rw [delannoy]
 
 /-- Exact count for actual column-merge outputs in anchor-word form. -/
 theorem raw_shape_count (a b : List Bool) :
@@ -134,9 +138,9 @@ theorem delannoy_le_product (r s : ℕ) (x y : ℝ)
   have hx0 : 0 ≤ x := le_trans (by norm_num) hx
   have hy0 : 0 ≤ y := le_trans (by norm_num) hy
   induction r using Nat.strong_induction_on generalizing s with
-  | h r ihr =>
+  | ind r ihr =>
       induction s using Nat.strong_induction_on with
-      | h s ihs =>
+      | ind s ihs =>
           cases r with
           | zero => simpa [delannoy] using (one_le_pow₀ hy : 1 ≤ y ^ s)
           | succ r =>
@@ -179,9 +183,9 @@ theorem all_anchor_sharp (r s : ℕ) :
 theorem trace_uses (r s : ℕ) {w : Word} (hw : w ∈ traces r s) :
     leftUses w = r ∧ rightUses w = s := by
   induction r using Nat.strong_induction_on generalizing s w with
-  | h r ihr =>
+  | ind r ihr =>
       induction s using Nat.strong_induction_on generalizing w with
-      | h s ihs =>
+      | ind s ihs =>
           cases r with
           | zero =>
               cases s with
@@ -345,6 +349,7 @@ theorem ones_membership_mask {α : Type*} [DecidableEq α]
   have hcount :
       ones (cols.map (fun c => decide (c ∈ selected))) =
         cols.countP (fun c => decide (c ∈ selected)) := by
+    clear hn hc
     induction cols with
     | nil => rfl
     | cons c cs ih =>
