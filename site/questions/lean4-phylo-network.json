@@ -786,15 +786,113 @@
    "text": "Include known topology constraints on the network (such as fixed polytomies for multiple individuals per species) in the search to reduce the computational burden when phylogenetic relationships are known.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion (Network model and assumptions), p. 16",
-   "answer": "SNaQ.jl enforces fixed within-species groups in its repeated-allele quartet workflow. PhyloNetworks provides individual stars and constraint-aware move primitives, and SNaQ can fit a supplied full topology. A general partial-constraint search and a constraint-specific runtime comparison remain open.",
+   "answer": "SNaQ.jl enforces fixed within-species groups in its repeated-allele quartet workflow. PhyloNetworks provides individual stars and constraint-aware move primitives, and SNaQ can fit a supplied full topology. On a binary level-one species network, display of a split on any subset of the taxa is constant or depends on one parental choice. A reference tree and one flip per reticulation decide whether a single switching displays every required split and avoids every forbidden split. The test returns a switching or a conflict of size at most two. A Julia implementation screens SNaQ proposals before numerical fitting. On a fixed test list, fitting the surviving eighth gives the same feasible scores and minimizers as fitting first.",
    "by": [
     {
+     "relation": "resolution",
+     "scope": "The rules describe unrooted partial splits on named species. They may overlap. The algorithm also tests individual display in some, every or no switching. The comparison of minima assumes the same candidate list and scores. The local search is heuristic. The implementation supports the SNaQ repeated-allele workflow and does not fit arbitrary unresolved individual stars.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Joint split constraints in level-one quartet searches",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/snaq.2-constrained-search",
+       "shows": "On a binary level-one species network, display of a split on any subset of the taxa is constant or depends on one parental choice. A reference tree and one flip per reticulation decide whether a single switching displays every required split and avoids every forbidden split. The test returns a switching or a conflict of size at most two. A Julia implementation screens SNaQ proposals before numerical fitting. On a fixed test list, fitting the surviving eighth gives the same feasible scores and minimizers as fitting first.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "ConstrainedSearch",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/snaq.2-constrained-search/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-27",
+          "note": "The network statements require rooted binary switchings, unique parents, disjoint parent-cycle supports and named sinks. The final test is about reachability, with no table certificate assumed. The minimizer theorem fixes the cost function. Validation of the graph representation, the time bound and software performance are outside Lean.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/ConstrainedSearch/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/palomar/ConstrainedSearch/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 8067713b620be746682e10af817369fd8ce44834750197d547e9482a2ba86b70.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/palomar/ConstrainedSearch/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/palomar/ConstrainedSearch/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-27",
+          "note": "Path changes yield an influence bound. Certified rows are exact by rank induction. Minimality, the binary bound and laminarity yield the crossing and exclusion lemmas. Combining witnesses forces a literal. Single changes then determine the restrictions on each bit. The pair criterion includes diagonal pairs, and the finite product sums the independent choices. The paper citations agree with proof dependencies.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/ConstrainedSearch/Cactus.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/ConstrainedSearch/Splits.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/ConstrainedSearch/Literal.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/ConstrainedSearch/Filter.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/lean/palomar/ConstrainedSearch/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-27",
+        "note": "A lost descendant requires a vertex separating the parents of the changed reticulation. Disjoint cycles make the row depend on one bit. A minimal failed side gives a crossing quartet. Positive and crossing witnesses cannot coexist, so nonconstant display has opposite values on the same bit. Explicit path distances reproduce the split tests, counts, witness or conflict and independent weights.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://doi.org/10.1371/journal.pgen.1005896", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/checks/verify.jl"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-27",
+        "note": "The question asks for known relationships in a search. A common switching satisfies all signed partial splits, while the single-rule options quantify independently. The search checks native proposals before fitting and validates the fitted networks. The paired fixed-list experiment uses the same feasible scores. It does not establish uniform speedup, arbitrary multifurcation fitting or global search optimality.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://doi.org/10.1371/journal.pgen.1005896", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/constraints.jl", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/checks/verify.jl"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
      "relation": "partial_answer",
-     "scope": "The published software implements the original within-species grouping example for aggregated quartet CFs. A repeated species uses two temporary sister tips with a common nonhybrid neighbor. Reticulation above the group is allowed. The proposal guard can skip full fitting of an invalid candidate, but proposals and candidate copying still occur. The manual reports slower analysis when the additional within-species quartet information is included. A supplied compatible full topology can be optimized numerically, and the outgroup option reroots only after the search. General prespecified relationships across species lack an end-to-end constrained SNaQ search, and the audited studies have no constraint-specific runtime comparison.",
+     "scope": "The published software implements the original within-species grouping example for aggregated quartet CFs. A repeated species uses two temporary sister tips with a common nonhybrid neighbor. Reticulation above the group is allowed. The proposal guard can skip full fitting of an invalid candidate, but proposals and candidate copying still occur. The manual reports slower analysis when the additional within-species quartet information is included. A supplied compatible full topology can be optimized numerically, and the outgroup option reroots only after the search. The released SNaQ.jl routine lacks a general input for partial splits across species. The cited studies do not compare fitting times with and without such a constraint.",
      "publication": "published",
-     "check": "independently_checked",
+     "check": "checked",
      "works": [
       {
        "title": "Inferring Phylogenetic Networks with Maximum Pseudolikelihood under Incomplete Lineage Sorting",
@@ -806,12 +904,12 @@
       {
        "title": "SNaQ.jl v1.2.1 multiple-alleles workflow",
        "url": "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/multiplealleles.md",
-       "shows": "Documents pooling and exclusion of quartets with at least three copies of one species, star representation by a two-allele cherry for retained patterns, validation of all six ordinary proposal types, restoration after invalid moves and species-level output. The public search signature has no arbitrary topology-constraint argument."
+       "shows": "Documents pooling and exclusion of quartets with at least three copies of one species, star representation by a two-allele cherry for retained patterns, validation of all ordinary proposal types, restoration after invalid moves and species-level output. The public search signature has no arbitrary topology-constraint argument."
       },
       {
        "title": "PhyloNetworks.jl v1.5.0 semidirected move implementation",
        "url": "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/moves_semidirected.jl",
-       "shows": "Builds fixed stars with arbitrary group size and stores species or rooted major-tree groups. The NNI entry point rejects a move focused on a stored stem; general clade revalidation is commented out. Hybrid insertion accepts only species constraints and skips attempts using a pendant edge of an imposed star, through a parent-at-crown check. The displayed-tree clade type is unimplemented."
+       "shows": "Builds fixed stars with arbitrary group size and stores species or rooted major-tree groups. The NNI entry point rejects a move focused on a stored stem. General clade revalidation is commented out. Hybrid insertion accepts only species constraints and skips attempts using a pendant edge of an imposed star, through a parent-at-crown check. The displayed-tree clade type is unimplemented."
       },
       {
        "title": "SNaQ.jl: Improved Scalability for Level-1 Phylogenetic Network Inference",
@@ -827,14 +925,34 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "The repeated-allele expansion and proposal guard preserve the temporary grouping. The fixed-network fitter optimizes numerical parameters. The separate PhyloNetworks move checks have narrower applicability than an arbitrary displayed split constraint. The pinned repeated-species fixture exercises expansion and fitting.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/multipleAlleles.jl", "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/moves_semidirected.jl", "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/addHybrid.jl", "https://github.com/vltanh/phylogenetics-open-questions/blob/839daa343d13cc35e869e03c60c684aee470978c/answers/packages/snaq.2-constrained-search/checks/verify.jl"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "At the pinned revision checkTop4multAllele rejects a hybrid parent and requires the other allele as a leaf at that same neighbor. The proposal check precedes branch optimization and mergeLeaves! collapses the pair at output. A reticulation above the common neighbor is consistent with this local test.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://doi.org/10.1371/journal.pgen.1005896", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/multiplealleles.md", "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/moves_semidirected.jl", "https://doi.org/10.1093/bioinformatics/btag289", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl#L1154-L1188", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl#L1373-L1425", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/multipleAlleles.jl#L303-L361"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-27",
+        "note": "The software sources address the multiple-individual example through aggregation and temporary sister tips. They do not implement the general common-switching filter. The performance results in the cited software paper measure other changes to the method.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://doi.org/10.1371/journal.pgen.1005896", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/multiplealleles.md", "https://doi.org/10.1093/bioinformatics/btag289"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -843,7 +961,7 @@
         "note": "This enforces the within-species example for pooled quartets retaining two alleles. The search still constructs proposals. Neither constraint-aware primitives in PhyloNetworks nor optimization of a fully supplied topology implements arbitrary interspecies constraints throughout SNaQ search.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1202", "https://doi.org/10.1371/journal.pgen.1005896", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/multiplealleles.md", "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/moves_semidirected.jl", "https://doi.org/10.1093/bioinformatics/btag289", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl#L1154-L1188", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl#L1373-L1425", "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/multipleAlleles.jl#L303-L361"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
