@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\newcommand{\bits}[1]{\mathtt{#1}}
+\newcommand{\lc}{\operatorname{LCS}}
+\newcommand{\pre}{\preccurlyeq}
+\title{A constant-alphabet SETH lower bound for global multiple LCS}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every fixed $k\ge3$, the Strong Exponential Time Hypothesis rules out an
+$O(n^{k-\varepsilon})$ deterministic exact algorithm for longest common subsequence
+on $k$ equal-length strings over eight symbols, for every $\varepsilon>0$.
+Seven symbols suffice for lengths bounded by $n$.
+The reduction selects a tuple from lists of words by surrounding the lists with
+binary strings. Each row has its own period. The maximum common length available
+from the binary strings equals the sum of their cell counts throughout a range
+of independent offsets. This makes it possible to charge for a match that crosses
+a word boundary without a separate letter for each row.
+\end{abstract}
+
+\section{Problem and result}
+
+Write $u\pre v$ when deleting positions of $v$ can give $u$.
+For strings $S_i$, $0\le i<k$, let $\lc(S)$ be the largest length of a word
+$w$ with $w\pre S_i$ for every $i$. All positions have unit weight.
+There is no restriction on how far apart the matched positions may be.
+Abboud, Backurs and Vassilevska Williams \cite{abv} ask in Section~I.B
+whether their exponent for global $k$-LCS holds on an alphabet of constant
+size independent of $k$. Their Theorem~2 uses $O(k)$ letters.
+Their constant-alphabet Theorem~11 in the full version concerns a local
+problem with a window constraint.
+
+\begin{theorem}\label{thm:lcs}
+Fix $k\ge3$ and $\varepsilon>0$. If a deterministic algorithm decides
+$\lc(S)>H$ in $O(n^{k-\varepsilon})$ time for $k$ explicit length-$n$
+strings over $\{\bits0,\bits1,\bits{<},\bits{>},\bits m,\bits x,\bits f,\bits\#\}$
+and an integer threshold $H$ in $[0,n]$, then SETH is false.
+The same implication holds for strings of length at most $n$ without
+$\bits\#$. In particular it holds for computing the exact length.
+\end{theorem}
+
+The binary result for $k=2$ follows from Bringmann and K\"unnemann
+\cite{bk} by using unit insertion and deletion costs and substitution cost
+two. The distance then equals the sum of the lengths minus twice the LCS
+length. The proof below concerns $k\ge3$.
+The grouping of assignments and the use of a common low score are related
+to Section~6 of \cite{abv}. The use of cyclic shifts has a precedent in
+Pietrzak's parameterized reduction \cite{p}. Here an entire list can shift
+relative to another list at no loss in score. A change of offset
+\emph{within} the selected portion can bring extra matches, and the proof
+must bound their contribution.
+
+\section{Binary strings with additive capacities}\label{sec:capacity}
+
+Choose integers $a_i>1$, $v_i>0$ and $L>0$ such that
+\begin{equation}\label{eq:frame}
+ a_i v_i=L,\qquad a_i\mid v_j\quad(i\ne j),\qquad \sum_i v_i=L+1 .
+\end{equation}
+Start with the list $(2)$ and product $P=2$. Until the list has $k-1$
+terms, prepend $P+1$ and replace $P$ by $P(P+1)$. The reciprocal sum
+stays $1-1/P$, since $1/P-1/(P+1)=1/(P(P+1))$.
+Finally prepend $P-1$ and set $L=P(P-1)$. This gives reciprocal sum
+$1+1/L$. The final period is greater than one since $P\ge6$. Taking
+$v_i=L/a_i$ proves \eqref{eq:frame}, since $L$ is the product of the periods.
+
+In row $i$ a \emph{cell} is $\bits0^{a_i}\bits1$. Let $A_i(b)$ be the
+concatenation of $b$ such cells. All counts below are nonnegative integers.
+
+\begin{lemma}\label{lem:tape}
+For any capacities $b_i$, the length of a common subsequence of the
+$A_i(b_i)$ is at most $\sum_i b_i$. Equality holds whenever
+\begin{equation}\label{eq:room}
+ b_i=T v_i+z_i,\qquad \sum_i (a_i-1)z_i\le T .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Split a common word after every $\bits1$. For a piece $\bits0^r\bits1$,
+count in row $i$ the $c_i$ cells after the preceding matched $\bits1$
+(or the beginning) through the cell of the present matched $\bits1$.
+Then $c_i\ge1$ and $a_i c_i\ge r$. For $r>0$,
+$\sum_i c_i\ge r\sum_i 1/a_i>r$.
+Thus $\sum_i c_i\ge r+1$ even when $r=0$. For final zeros alone,
+the remaining cells have total count at least the length of that suffix
+by the same reciprocal bound. The pieces use disjoint cells in each row.
+
+For attainability, the piece $\bits0^L\bits1$ fits in $v_j$ cells of row
+$j$, using the last $\bits1$. Its length equals the sum of those counts.
+For each $i$, set $r_i=L-v_i$. Equation~\eqref{eq:frame} gives
+$a_j\mid r_i$ for $j\ne i$ and $a_i\mid r_i+1$ because
+$r_i+1=\sum_{j\ne i}v_j$. Put $c_{ij}=(r_i+[j=i])/a_j$, where brackets
+denote the indicator. Then
+\[
+ a_i c_{ij}=(a_i-1)v_j+[j=i],\qquad \sum_j c_{ij}=r_i+1 .
+\]
+The first identity follows by multiplying by $a_j$, and summing the
+first identity gives the second. The piece $\bits0^{r_i}\bits1$ fits in
+$c_{ij}$ cells of every row $j$.
+
+Start with $T$ ordinary pieces $\bits0^L\bits1$. For each of the $z_i$
+extra cells desired in row $i$, replace $a_i-1$ ordinary pieces with
+$a_i$ copies of $\bits0^{r_i}\bits1$. The first identity adds exactly one
+cell to row $i$ and leaves every other count unchanged. The second ensures
+that the length still equals the total cell count. Condition~\eqref{eq:room}
+gives enough disjoint groups of ordinary pieces for all replacements.
+\end{proof}
+
+For example, $k=3$ gives $a=(5,3,2)$, $L=30$ and $v=(6,10,15)$.
+Two ordinary pieces take $(12,20,30)$ cells. Three copies of
+$\bits0^{20}\bits1$ take $(12,21,30)$ cells, increasing the common
+length from $62$ to $63$.
+
+\section{Selecting a tuple}\label{sec:select}
+
+In each row $i$ let $\mathcal L_i$ be a list of $N\ge1$ words of length
+at most $D$, with $D\ge1$, over $\{\bits m,\bits x,\bits f\}$.
+Suppose the same word $F$ of length $e$ occurs as a subsequence of
+every listed word. A word \emph{fits} a list if it is a subsequence of
+some entry. Ask whether a word of length greater than $e$ fits every list.
+
+Row 0 is the anchor. Use its list once and every other list three times in
+succession. Set $s_0=d_0=0$ and, for $i>0$, set $s_i=2N$ and $d_i=D$.
+Thus row $i$ has $N+s_i$ entries. Put
+\[
+ B=(k+1)D,\qquad T=\sum_i(a_i-1)D s_i.
+\]
+Replace each entry $v$ in row $i$ by the block
+\[
+ \bits{<}^B\,A_i(d_i)\,v\,\bits{>}^B .
+\]
+Place $A_i(Tv_i)$ before and after the concatenated blocks to obtain
+$S_i$. Define
+\begin{equation}\label{eq:threshold}
+ H=\sum_i(2Tv_i+D s_i)+(2B+e)N .
+\end{equation}
+
+\begin{lemma}\label{lem:selection}
+The inequality $\lc(S)>H$ holds if and only if a word longer than $e$
+fits every list.
+\end{lemma}
+\begin{proof}
+Suppose $w$ is such a word and choose a witnessing entry $j_i$ in
+each list, numbering from zero. Use all $N$ anchor blocks. In every
+other row take a window of $N$ consecutive blocks beginning after
+$p_i=N+j_i-j_0$ blocks. Its position $j_0$ holds the chosen entry in
+the middle copy. Put $p_0=0$ and $q_i=s_i-p_i$.
+Match both guards in full at every window position. Between them match
+$w$ at position $j_0$ and $F$ elsewhere.
+
+Before these windows, projecting onto the binary letters gives
+$A_i(Tv_i+D p_i)$ in each row. After the windows it gives
+$A_i(Tv_i+D q_i)$. Both sets of capacities satisfy \eqref{eq:room}
+since $0\le p_i,q_i\le s_i$. Apply Lemma~\ref{lem:tape} separately to
+both ends. Their combined length is $\sum_i(2Tv_i+D s_i)$, so the
+whole common word exceeds $H$.
+
+Conversely, suppose no such $w$ exists. Fix arbitrary embeddings of a
+common word. Its anchor embedding divides it into $xuy$, with $x,y$
+from the outer binary strings and $u$ from the blocks.
+Call an anchor block intact if at least one copy of each of its guards
+participates. Write $m$ for the number intact and $U=N-m$.
+For the intact blocks in order, let $z_j$ be the matched part of the
+entry between its guards. A block missing a guard contributes at most
+$B+D$. Hence
+\begin{equation}\label{eq:extraction}
+ \len u\le (B+D)U+2Bm+\sum_j\len{z_j} .
+\end{equation}
+
+Keep $x,y$ and just $\bits{<}\,z_j\,\bits{>}$ for each intact block.
+In row $i$, put $\tau_{ij}=1$ if $z_j$ fits $\mathcal L_i$ and
+$\tau_{ij}=2$ otherwise. In this row consider the closed interval of blocks
+from the retained left guard to the retained right guard of fragment $j$.
+The intervals are disjoint, since a right guard precedes the next left
+guard in the retained word and within any block all left guards precede
+all right guards. An interval of one block requires $z_j$ to fit that
+entry, as its letters are disjoint from the binary and guard alphabets.
+Each interval therefore occupies at least $\tau_{ij}$ blocks.
+
+In a nonanchor row all the cells of those blocks lie between the
+corresponding guards. None can contribute to $x$ or $y$. Deleting these
+cells and projecting the rest onto binary letters shows $xy\pre A_i(b_i)$
+for some $b_i$ satisfying
+\begin{equation}\label{eq:reserve}
+ b_i+D\sum_j\tau_{ij}\le 2Tv_i+D(N+s_i) .
+\end{equation}
+In the anchor take $b_0=2Tv_0$ and use $\tau_{0j}=1$. This argument
+also allows $m=0$. Applying Lemma~\ref{lem:tape} to $xy$ bounds
+$\len x+\len y$ by $\sum_i b_i$.
+
+If $\len{z_j}>e$, the fragment must fail to fit some list, whence
+$\sum_i\tau_{ij}\ge k+1$. Since $\len{z_j}\le D$, in all cases
+\[
+ \len{z_j}\le e+D\left(\sum_i\tau_{ij}-k\right).
+\]
+Summing cancels the interval costs in \eqref{eq:reserve}. With
+\eqref{eq:extraction} this yields
+\begin{align*}
+ \len{xuy}
+ &\le \sum_i(2Tv_i+D s_i)+kD(N-m)+(B+D)U+(2B+e)m\\
+ &=H+\bigl((k+1)D-B-e\bigr)U\le H .
+\end{align*}
+This bound permits arbitrary changes of offset in every embedding.
+\end{proof}
+
+\section{Encoding clause coverage}\label{sec:coverage}
+
+Let each of $k$ groups have $N$ choices. Each choice specifies a Boolean
+vector on $d\ge1$ clauses. A tuple covers the clauses if at each coordinate
+some selected bit is one. We construct an entry per choice so that a
+common word longer than the fallback exists exactly for covering tuples.
+
+Set $M=kd$. Use $M$ slots in order of clause $c$ and then row index $j$.
+A slot consists of an optional $\bits x$ followed by $\bits m^M$.
+For row $i$ with bit $b$ at $c$, include $\bits x$ precisely when
+\[
+ (i<j\ \text{and}\ b=0)\quad\text{or}\quad
+ (i=j\ \text{and}\ b=1)\quad\text{or}\quad i>j .
+\]
+Call the concatenation the raw word. For a fixed tuple, a slot offers
+$\bits x$ in every row exactly when $j$ is the first row covering $c$.
+Thus the number of such universal slots is the number of covered clauses.
+
+\begin{lemma}\label{lem:slots}
+If the tuple covers $h$ clauses, the raw words have LCS length $M^2+h$.
+\end{lemma}
+\begin{proof}
+Use every mark $\bits m$ and the $\bits x$ of each universal slot.
+For the upper bound consider any suffix of $s\le M$ whole slots in
+each row. We prove by induction that any common word has length at most
+$sM$ plus the number of universal slots there. This is immediate for $s=0$
+or the empty word. In the universal first-slot case, drop the first
+$M+1$ letters of the word, or the whole word if shorter. The remainder
+is common to all tails, since the first slot of each row has length at
+most $M+1$. Induction gives the bound.
+
+If the first slot is nonuniversal and the word begins with $\bits x$,
+a row lacking that $\bits x$ must embed the entire word in its tail.
+Its length is at most $(s-1)(M+1)\le sM$. Otherwise the word begins with
+$\bits m$. No initial $\bits x$ of the first slots can participate.
+Dropping the first $M$ letters therefore leaves a word common to all tails,
+and induction applies. Taking $s=M$ proves the claim.
+\end{proof}
+
+Put $e=M^2+d-1$, $F=\bits f^e$ and $D=M^2+M+e$.
+Prepend $F$ to the anchor raw word and append $F$ to each other raw word.
+Every resulting entry has length at most $D$. A common subsequence of a
+tuple cannot mix $\bits f$ with a raw letter since their order is reversed
+between rows. The score is therefore $\max(e,M^2+h)$, which is $e+1$
+for a covering tuple and $e$ otherwise. In particular the same $F$ works
+for every choice. Lemma~\ref{lem:selection} reduces the existence of a
+covering tuple to the strict threshold \eqref{eq:threshold}.
+
+\section{Size and running time}\label{sec:size}
+
+Write $T_0=2\sum_{i>0}(a_i-1)$, so $T=T_0ND$. The two outer strings
+have combined length $2Tv_i(a_i+1)$ in row $i$. Each row has at most
+$3N$ blocks of length at most $2B+D(a_i+1)+D$. Thus
+\begin{equation}\label{eq:size}
+ \len{S_i}\le \left[2T_0v_i(a_i+1)+3\bigl(2(k+1)+(a_i+1)+1\bigr)\right]ND .
+\end{equation}
+The coefficient can be very large but depends only on $k$. The strings
+so far use seven letters. For equal lengths, append enough copies of
+$\bits\#$ to each shorter row to match the maximum length $n$. A longest
+row contains no $\bits\#$, so this preserves every common subsequence.
+If $H\ge n$ the decision is immediate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lcs}]
+Use the formulation of SETH that for every $\delta>0$ some fixed clause
+width precludes a deterministic $O(2^{(1-\delta)r}\operatorname{poly}(\ell))$
+algorithm for satisfiability on $r$ variables and input length $\ell$.
+Use the same computation model for SAT and LCS, with ordinary indexing
+and arithmetic on words of logarithmic size in the string length.
+Take $\eta=\min(\varepsilon,1/2)$.
+
+For any fixed width, take a CNF formula with $d$ clauses. An empty
+conjunction is true. Otherwise partition the variables into $k$ disjoint
+groups of size at most $\lceil r/k\rceil$. Add unused bits to give each
+group $N=2^{\lceil r/k\rceil}$ choices. For each local assignment record a
+one for a clause if a literal of that group satisfies it. Every tuple of
+local assignments induces a global assignment and every global assignment
+is represented. A clause is true precisely when it is covered.
+The constructed strings therefore give the SAT answer by comparing the
+global LCS with $H$.
+
+For fixed $k$, generating the vectors, writing the strings and computing
+$H$ take $O_k(N\operatorname{poly}(\ell))$ time. In particular $D=O_k(d^2)$,
+the periods are constants, and the strings can be written in order by
+nested loops over cells, guards and entries. By \eqref{eq:size}, the
+total time including the assumed algorithm is
+\[
+ O_k\bigl((N+N^{k-\eta})\operatorname{poly}(\ell)\bigr)
+ = O_k\bigl(2^{(1-\eta/k)r}\operatorname{poly}(\ell)\bigr).
+\]
+The saving $\eta/k$ is independent of clause width, contradicting SETH.
+\end{proof}
+
+\paragraph{A direct graph application.}
+For domination in a nonempty graph with $p$ vertices, give each group
+the same $p$ choices. The vector for vertex $v$ indicates its closed
+neighbourhood. A covering tuple exists exactly when there is a dominating
+set of size at most $k$, because choices may repeat. This yields $k$
+equal-length strings of length $O_k(p^3)$ for $k\ge3$. The displayed
+coefficient in \eqref{eq:size} is computable and the exponent of $p$
+is independent of $k$. This gives a parameterized reduction from
+Dominating Set with the number of strings as parameter, in the setting
+of Theorem~3 of \cite{abv}. Smaller parameter values can be decided
+directly.
+
+\section{Scope of the formal proof}
+
+In the Lean library, words are lists over an inductive alphabet and
+$\pre$ is \texttt{List.Sublist}. The statement \texttt{selection} allows
+larger $B$ and $T$ than the displayed choices. The predicate
+\texttt{Lonely} says every word fitting all lists has length at most $e$.
+The statement \texttt{global\_test} specializes the selector to vectors
+and gives \eqref{eq:size} together with absence of the filler.
+The statement \texttt{equal\_test} takes arbitrary lists of local choices
+of the same length and a predicate for local satisfaction. It proves
+the threshold equivalence and size bound for the padded strings.
+The interpretation of local choices as assignments or vertices, the
+construction time, and the consequence under SETH are mathematical
+arguments outside Lean.
+
+\begin{thebibliography}{9}
+\bibitem{abv}
+A.~Abboud, A.~Backurs and V.~Vassilevska Williams.
+\href{https://doi.org/10.1109/FOCS.2015.14}{Tight hardness results for LCS and other sequence similarity measures}.
+FOCS, 2015. \href{https://people.csail.mit.edu/virgi/LCS.pdf}{Full version}, Section~6.
+\bibitem{bk}
+K.~Bringmann and M.~K\"unnemann.
+\href{https://arxiv.org/abs/1502.01063}{Quadratic conditional lower bounds for string problems and dynamic time warping}.
+FOCS, 2015.
+\bibitem{p}
+K.~Pietrzak.
+\href{https://doi.org/10.1016/S0022-0000(03)00078-3}{On the parameterized complexity of the fixed alphabet shortest common supersequence and longest common subsequence problems}.
+Journal of Computer and System Sciences, 2003.
+\end{thebibliography}
+\end{document}

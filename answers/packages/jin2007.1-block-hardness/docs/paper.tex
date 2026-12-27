@@ -1,0 +1,793 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=24mm,vmargin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}[1]{[#1]}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\ham}{\operatorname{Ham}}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\given}{\mid}
+\title{Fixed-tree parsimony with horizontal transfers\\
+  \large Hardness for every block partition and exact search algorithms}
+\author{The-Anh Vu-Le}
+\date{}
+\hypersetup{pdftitle={Fixed-tree parsimony with horizontal transfers},pdfauthor={The-Anh Vu-Le}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Choosing transfer arcs to minimize parsimony on a given species tree is
+NP-complete in decision form. The same binary instance works for every
+prescribed partition of the alignment, from one common displayed tree
+to a separate tree at each site. A reduction from Simple Max Cut records
+a Boolean assignment in the original branches that contain recipients.
+This assignment persists when sites use different switchings. A single
+switching on a network with pendant transfers attains the matching upper
+bound. The shape of the species tree depends only on the number of graph
+vertices. For a budget of one, directed tree messages find an optimum
+in $O(N^2m)$ time on $N$ taxa and $m\ge1$ sites. For general budgets,
+a dynamic program is fixed-parameter tractable in the budget and the
+number of nonconstant sites.
+\end{abstract}
+
+\section{The choice of a network}
+
+Jin, Nakhleh, Snir and Tuller ask for the complexity of fixed-tree
+maximum parsimony on phylogenetic networks (FTMPPN) and efficient
+solutions~\cite[\S6, p.~e128]{jin}. Their Section~4 refers to the
+augmentation problem of Nakhleh et al.~\cite[Definitions~4 and~5]{nak}.
+That formulation chooses one tree per equal-length block of sites.
+Definition~1 of~\cite{jin} scores a network site by site. In particular,
+the selected trees can differ from one column to the next.
+We address both conventions and allow arbitrary prescribed blocks.
+Hardness of scoring a supplied network~\cite[\S3]{jin}, including
+results about choosing one display in a supplied level-one
+network~\cite[Theorem~1]{kelk}, concerns a different input.
+
+\paragraph{Tree and transfers.}
+The input is a rooted binary species tree $T$ on $N$ labelled taxa, an
+explicit alignment of $m$ sites, and a budget $B$. Subdivide vertical
+edges and add at most $B$ directed arcs from donors to recipients.
+Each event uses fresh subdivision points as endpoints, each point
+belongs to one event, and the graph is acyclic. Several points may
+occur on a branch. A switching keeps exactly one incoming arc of every
+nonroot vertex. Choosing the transfer at a recipient removes its
+incoming vertical arc. The resulting arborescence spans all vertices.
+A unary vertex can be suppressed since a path costs at least the
+distance between its endpoints and can attain that cost. An unlabelled
+dead end can copy its parent's state and can be pruned.
+
+\paragraph{Score.}
+Let $\calP$ be a partition of the positions and $c_j$ the observed site
+at $j$. For a switching $a$ and assignment $\sigma$ extending $c_j$
+to all vertices, let $d(a,\sigma)$ count arcs with unlike endpoints.
+The score of an augmentation $G$ is
+\[
+   \sum_{I\in\calP}\min_{a\text{ switching of }G}
+      \sum_{j\in I}\min_{\sigma\text{ extending }c_j}d(a,\sigma).
+\]
+We ask whether some admissible $G$ has score at most a given threshold.
+We use binary states and unit substitutions. If a larger alphabet is
+available, mapping unobserved symbols to an observed one cannot increase
+the cost of a binary instance. The hardness results thus apply to
+larger alphabets too.
+
+\paragraph{Time conventions.}
+A \emph{co-parent clock} gives equal times to both parents and their
+recipient and increases strictly on arcs whose head is a tree vertex.
+This uses the edge convention of Moret et al.~\cite[Definitions~1 to~4]{moret}
+and Nakhleh et al.~\cite[\S2]{nak}. It certifies their path-based
+coexistence condition. A positive-time path contains a tree edge and
+strictly increases the clock. A jump between co-parents preserves it.
+A sequence of such paths and jumps cannot join co-parents of the same
+reticulation. A \emph{vertical clock} increases strictly on every
+vertical arc and gives equal times to the two endpoints of a transfer.
+A network satisfying both tests may use a different clock for each.
+A reduced augmentation uses every subdivision point as a transfer
+endpoint. In the reduced co-parent model we exclude adjacent
+reticulations as in~\cite[Definition~4]{moret}. When requiring
+both clocks, we consider both choices about adjacency. We refer to
+the positive-path prohibition and degree restrictions of that
+definition as the \emph{path test}. Our arguments do not require
+a converse from the path test to a clock. We discuss optional
+unlabelled unary subdivision points separately.
+
+\section{Information shared by all columns}
+
+When different sites can choose different trees, a particular display
+need not explain the full alignment. The vertical branches on which a
+switching \emph{could} cut the tree are common to every site.
+
+\begin{lemma}\label{lem:screen}
+Let $G$ be any acyclic augmentation with at most $B$ extra arcs on a
+subdivision of $T$. There is a set $D$ of at most $B$ original branches
+such that every site assignment on every switching induces an assignment
+on $T$ with at most its switching cost in changes outside $D$.
+Every nonconstant site costs at least one on a switching.
+\end{lemma}
+\begin{proof}
+Mark an original branch if a vertical arc in its subdivision path has
+the same head as an extra arc. Distinct subdivision paths have disjoint
+sets of arc heads, since their internal vertices are disjoint and each
+original child has one parent. Charging a marked branch to an extra arc
+therefore gives the bound on $|D|$. Every arc of an unmarked path must
+survive. Restrict the assignment to the embedded original vertices.
+If the endpoints of an unmarked path differ, some arc of that path
+changes. These charges are distinct. Finally, following predecessors
+in the acyclic switching reaches the root, so an assignment with no
+changes is constant on all observed leaves.
+\end{proof}
+
+\section{A fixed species tree for Max Cut}
+
+Take a graph on $\{0,\ldots,n-1\}$ with $n\ge1$ and edge list $E$ of
+length $q$. Orient each edge arbitrarily for indexing. For a bit
+assignment $f$, write
+\[
+   \cut_E(f)=\sum_{(u,v)\in E}\ind{f(u)\ne f(v)}.
+\]
+The construction even permits loops and repeated edges. For each vertex
+$i$ there are two limbs $b\in\{0,1\}$. A limb has topology
+$((x_{ib},g_{ib}),h_{ib})$. Its main taxon is $x_{ib}$, with guards
+$g_{ib},h_{ib}$. Join the two limb roots under a vertex $P_i$.
+The species tree $T_0$ is the anchor leaf $0$, and $T_{i+1}$ has
+children $P_i$ and $T_i$. Set the budget to $n$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.91cm,y=.84cm,thick,
+  point/.style={circle,fill,inner sep=1.65pt},every node/.style={font=\small}]
+\node[point,label=above:{$T_{i+1}$}] (s) at (0,4) {};
+\node[point,label=left:{$T_i$}] (a) at (-1,3.2) {};
+\node[point,label=above right:{$P_i$}] (p) at (2.5,3.2) {};
+\draw (s)--(a) (s)--(p);
+\foreach \b/\sign/\xx in {0/1/0,1/-1/5}{
+ \node[point] (u\b) at (\xx,2.3) {};
+ \node[point] (v\b) at (\xx+.4*\sign,1.45) {};
+ \node[point,label=below:{$x_{i\b}$}] (x\b) at (\xx+1.1*\sign,0) {};
+ \node[point,label=below:{$g_{i\b}$}] (g\b) at (\xx-.25*\sign,0) {};
+ \node[point,label=below:{$h_{i\b}$}] (h\b) at (\xx-1.1*\sign,0) {};
+ \node[point,fill=blue!65!black] (e\b) at (\xx+.75*\sign,.725) {};
+ \draw (p)--(u\b) (u\b)--(v\b) (u\b)--(h\b) (v\b)--(g\b) (v\b)--(x\b);
+}
+\draw[blue!65!black,->,very thick] (e0)--node[above] {$f(i)=1$} (e1);
+\draw[red!70!black,very thick] (4.24,1.14)--(4.56,1.00);
+\end{tikzpicture}
+\caption{One row of $T_n$. The transfer points towards the selected limb.
+The short crossbar marks the incoming vertical arc omitted in the
+common switching.}
+\end{figure}
+
+Use the following site patterns. All set the anchor to zero.
+\begin{itemize}
+\item The forcing column $F_i$ is one precisely at $x_{i0},x_{i1}$.
+\item For $e=(u,v)$ and $p\in\{0,1\}$, the test $C_{ep}$ designates
+$(u,p)$ and $(v,1-p)$. All main taxa are one. The guard pair
+$(g_{ib},h_{ib})$ is $(0,1)$ in a designated limb and $(1,0)$ otherwise.
+\end{itemize}
+Put
+\[
+ M=q(4n+2), \qquad W=M+1,\qquad H=nW+M.
+\]
+The alignment $A$ contains $W$ copies of $F_i$ for each $i$, followed
+by both tests for each edge. We will obtain the exact optimum
+$H-\max_f\cut_E(f)$.
+
+\begin{lemma}\label{lem:encoding}
+The tree $T_n$ has $6n+1$ distinct taxa. The alignment has $nW+2q$
+columns. The edges of $T_n$ partition into rows, each consisting of the
+two edges out of the root of $T_{i+1}$ and the two limbs below $P_i$,
+including their incoming edges.
+\end{lemma}
+\begin{proof}
+Assign consecutive labels $6i+3b+1+j$, $j=0,1,2$, to $x,g,h$
+in limb $(i,b)$. They are disjoint from label zero and exhaust the
+stated range. Each step from $T_i$ to $T_{i+1}$ adds just the edges in
+one row. In an address code with left bit zero, the root of that row
+has $n-i-1$ initial right steps. Its left child leads to $P_i$ and
+its right child leads to $T_i$. The column count follows by summing
+the forcing runs and the test pairs.
+\end{proof}
+
+\begin{lemma}\label{lem:force}
+Suppose the total is at most $H$. The marked branches are precisely
+one main pendant branch per row. In particular they define an assignment
+$f$ by selecting $x_{i,f(i)}$.
+\end{lemma}
+\begin{proof}
+Use the mask in Lemma~\ref{lem:screen}. Every forcing column costs at
+least one. If for some $i$ no switching achieves one, all $W$ copies
+of $F_i$ cost at least two. The total would be at least $nW+W>H$.
+For each $i$, take any assignment of cost one for $F_i$.
+
+In each limb the paths $x$ to $g$ and $x$ to $h$ have opposite endpoint
+states. If neither of the two $x$ to $g$ paths in the row met $D$,
+they would give two disjoint changes. The same holds for the two
+$x$ to $h$ paths. Thus the union of the first pair of paths and the
+union of the second pair must each meet $D$. The rows are disjoint by
+Lemma~\ref{lem:encoding}, so the budget permits exactly one mark in
+each row. That mark must lie in the intersection of the two unions.
+Only the two main pendant edges lie there.
+\end{proof}
+
+\begin{lemma}\label{lem:tests}
+For a mask selecting $x_{i,f(i)}$ in every row, any assignment of
+$C_{ep}$ costs outside the mask at least
+\[
+  2n+\epsilon_{ep},\qquad
+  \epsilon_{ep}=\ind{(f(u),f(v))\ne(p,1-p)}.
+\]
+The sum of these lower bounds over the tests is $M-\cut_E(f)$.
+\end{lemma}
+\begin{proof}
+In each limb the path between the guards remains intact and has
+opposite states at the ends. These paths are disjoint. If the total is
+$2n$, each consumes one change, with none on the spine, on its links
+to the $P_i$, or on the edges from $P_i$ to the limb roots. By the row
+decomposition of Lemma~\ref{lem:encoding}, the anchor then forces
+every limb root to zero.
+
+In a designated limb whose main pendant edge is unmarked, the path
+$x$ to $g$ costs at least one and the edge from the limb root to $h$
+costs another. Thus equality requires both designated limbs to be
+selected. For a crossing edge exactly one orientation test has both
+designations selected. For a noncrossing edge neither does. Equivalently,
+$\epsilon_{e0}+\epsilon_{e1}+\ind{f(u)\ne f(v)}=2$.
+\end{proof}
+
+\begin{lemma}\label{lem:floor}
+For any acyclic augmentation in the budget, let $L$ be the sum of
+arbitrary feasible site costs, allowing a fresh switching at each site.
+Some assignment $f$ satisfies $H\le L+\cut_E(f)$.
+\end{lemma}
+\begin{proof}
+For repeated columns one can first use the cheapest feasible cost
+each time, since this can only decrease $L$. If $L>H$, any assignment
+suffices. Otherwise Lemma~\ref{lem:force}
+gives the common mask and assignment. The forcing runs contribute
+at least $nW$. Apply Lemma~\ref{lem:screen} separately to each test
+and sum Lemma~\ref{lem:tests} for the same $f$.
+\end{proof}
+
+\begin{lemma}\label{lem:pendant}
+For every $f$ there is a reduced augmentation with $n$ transfers
+between pendant branches, admitting both clocks, and a common switching
+of cost at most $H-\cut_E(f)$.
+\end{lemma}
+\begin{proof}
+In row $i$ place the donor on the unselected main pendant edge and
+the recipient on the selected main pendant edge. These arcs form a
+matching. Put spine vertices at times $1,\ldots,n$ from top to
+bottom, the $P_i$ at $n+1$, limb roots at $n+2$, the inner cherry
+parents at $n+3$, events at $n+4$, and tips at $n+5$. This is a
+vertical clock. For the co-parent clock move only the inner cherry
+parents on the selected side to $n+4$. Breaking vertical-clock ties
+by putting recipients after donors gives an acyclic order.
+
+Select every transfer. On $F_i$ put the main tip states on the event
+points and zero on all other internal vertices. The one change enters
+the donor for row $i$. On $C_{ep}$ give every event point state one,
+and all spine vertices, $P_i$ and limb roots state $\epsilon_{ep}$
+from Lemma~\ref{lem:tests}. The edge to the anchor costs
+$\epsilon_{ep}$. At the inner cherry parent on the selected side use
+the state of $g$. At its counterpart use one. The following costs
+account for all edges from each limb root downwards.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Limb & Inner parent & Cost within limb \\
+\midrule
+Selected & $g$ & $\ind{\epsilon_{ep}\ne g}+\ind{\epsilon_{ep}\ne h}=1$\\
+Unselected, ordinary & $1$ & $\ind{\epsilon_{ep}\ne 1}+\ind{\epsilon_{ep}\ne 0}=1$\\
+Unselected, designated & $1$ & $1$ on the edge to $g$, since $\epsilon_{ep}=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both endpoints of each transfer agree. This realizes the test
+bounds simultaneously and gives the stated sum.
+\end{proof}
+
+\begin{theorem}\label{thm:choice}
+Let $\calA$ be any family containing all reduced augmentations
+of $T_n$ with at most $n$ transfers, both clocks and all endpoints
+immediately above tips. Suppose $\calA$ is contained in the acyclic
+augmentations of $T_n$ with at most
+$n$ extra arcs. For every prescribed partition of $A$ and every
+$0\le k\le q$, there is a cut of size at least $k$ if and only if
+an augmentation in $\calA$ attains at most $H-k$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:pendant} for a cut reaching $k$. Its single
+switching works for every partition. Conversely the cost of any
+feasible collection of block switchings is at least the sum of
+the independent site minima. Lemma~\ref{lem:floor} gives the
+required cut. Only equality constraints on switching choices were
+used, so an arbitrary relation on positions gives the same conclusion.
+\end{proof}
+
+\begin{corollary}\label{cor:cut}
+The optimum in the model admitting both clocks is $H-\max_f\cut_E(f)$
+for columnwise scoring and for one common block.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:choice} with the equality and universal
+relations. The extremal bounds in its proof give equality of values,
+including when every edge crosses.
+\end{proof}
+
+\begin{corollary}\label{cor:rows}
+For $n\ge1$ one can require pairwise distinct observed rows. The same
+decision equivalence holds after appending singleton columns and
+increasing the threshold by $6n+1$.
+\end{corollary}
+\begin{proof}
+For each taxon of Lemma~\ref{lem:encoding} append a column that is
+one there and zero elsewhere. These columns separate all rows.
+Each costs at least one by Lemma~\ref{lem:screen}. Apply
+Lemma~\ref{lem:floor} on the original positions. Conversely every
+singleton costs one on the switching of Lemma~\ref{lem:pendant}
+by changing just the incoming edge of the observed tip.
+\end{proof}
+
+\section{A separate reduction preserving ordinary tree scores}
+
+The Max Cut construction handles a changing display. A different
+construction preserves the optimum of an arbitrary binary tree
+parsimony instance when all sites share one display.
+
+Let $X=\{0,\dots,t-1\}$ with $t\ge2$ and use $0$ as anchor.
+Take a rooted caterpillar ending at $0$, with side leaves
+$1,\ldots,t-1$ in that order from the root. Replace each side leaf $x$
+by a cherry on $x$ and a dummy $x'=t+x-1$. Call the resulting tree
+$S_t$. For a rooted binary tree $R$ on $X$, let $R^+$ attach the dummy
+leaves along a spine above $R$ in that same order.
+
+\begin{lemma}\label{lem:graft}
+For every $R$, a reduced augmentation of $S_t$ with $t-1$ transfers
+admits both clocks. Its switching taking every transfer is a
+subdivision of $R^+$.
+\end{lemma}
+\begin{proof}
+Give the root of $R$ representative $0$. At each fork pass its
+representative $a$ to the child containing $a$ and choose a descendant
+label $b$ of the other child as its representative. Place a transfer
+from the pendant lineage of $a$ to that of $b$ with fresh endpoints.
+Order the events along each lineage with ancestors first.
+
+Every non-anchor label has a unique incoming transfer. Its first
+appearance as a representative occurs on the other side of exactly
+one fork, and it then continues down a single path to its leaf.
+The recipient is therefore the first point on that pendant branch.
+Subsequent events there use donors. On the anchor branch there are
+only donors. In the switching, a donor becomes a fork whose continuing
+child follows the $a$ strand and whose other child follows the $b$
+strand through its unary recipient. Induction down $R$ accounts for
+all vertices and arcs on these strands. Each cherry parent for $x\ne0$
+loses the arc to its recipient and becomes a unary vertex above $x'$.
+The remaining spine ends at the root of the copy of $R$. This
+description reverses as well. Restoring the arc from each cherry
+parent to its recipient and deleting the corresponding transfer
+recovers all pendant strands of the original tree.
+
+Give spine vertices increasing times $1,\ldots,t-1$. Use time
+$t+2+$ depth of the represented vertex in $R$ for each donor, for its
+recipient and for real tips at their own depths. Give each cherry
+parent the time of its recipient minus one, and the corresponding
+dummy a later time than the event. Every vertical arc increases
+strictly. For the co-parent clock raise each cherry parent to its
+event time. No reticulations are adjacent. As before, ordering
+recipients after their donors within a vertical time gives acyclicity.
+\end{proof}
+
+\begin{lemma}\label{lem:resolve}
+Let a finite connected graph carry binary words on its vertices and
+labelled terminals with specified words. For a chosen start vertex
+with word $s$, some rooted binary tree on the nonempty terminal list
+has cost plus the distance from its root word to $s$ at most the
+total graph edge cost. Moreover a word assignment on a tree extends
+to a subdivision without increasing its cost.
+\end{lemma}
+\begin{proof}
+Grow a connected set from the start, charging one crossing edge for
+each added vertex. Keep the following statement about any nonempty
+list of rooted trees attached to visited vertices. The trees can be
+joined to one tree with all their leaves, with cost including the
+link to $s$ bounded by the charged edges, the initial tree costs and
+their attachment distances. At the start alone, merge by binary forks
+of word $s$.
+
+When adding $v$ along $uv$, first merge all trees at $v$ with forks
+of word $s_v$. If there are none, use the earlier statement directly.
+Otherwise present the resulting tree at $u$. Its attachment cost rises
+by at most $\ham(s_u,s_v)$ by the triangle inequality. This proves
+the statement by induction. Start each terminal as a single leaf
+at its vertex, with attachment cost zero. The total charged is at
+most the total graph cost. On subdividing an edge, assign all new
+internal points the tail word. Only the final step can change.
+\end{proof}
+
+\begin{theorem}\label{thm:ordinary}
+For an alignment on $X$ let each dummy copy the anchor word. There is
+a rooted binary tree on $X$ of cost at most $K$ if and only if
+$S_t$ admits an augmentation with budget $t-1$ and a common switching
+of cost at most $K$ for the padded alignment.
+\end{theorem}
+\begin{proof}
+Start with a feasible ordinary tree and apply Lemma~\ref{lem:resolve}
+from the anchor vertex. Give the new ancestral spine the anchor word.
+The only possible new charge, at the connection to the resolved root,
+is covered by the distance term. Lemma~\ref{lem:graft} and the
+subdivision extension realize the resulting tree. Conversely apply
+the resolution lemma to the connected switching, keeping just the
+original terminals and dropping the nonnegative root distance.
+\end{proof}
+
+This gives an independent one-block reduction from binary tree
+parsimony~\cite{fg}. A hypercube Steiner tree can carry its terminals
+on labelled leaves by copying words at no cost. Binary resolution
+and rooting preserve that cost. Conversely each edge between words
+can be expanded to a shortest hypercube path.
+
+\section{Certificate size and decision complexity}
+
+Use the explicit graph encoding of Simple Max Cut, including the
+vertex set. Writing $A$ and $T_n$ uses
+polynomial time by Lemma~\ref{lem:encoding}. Theorem~\ref{thm:choice}
+and Corollary~\ref{cor:cut}, together with the NP-completeness
+of Simple Max Cut~\cite[Theorem~1.2]{gjs}, give NP-hardness. The
+pendant witnesses have no passive subdivision points, no repeated
+subdivision of a branch, and no adjacent reticulations. Their
+switching leaves no unlabelled dead ends. Every internal vertex of
+the network has a child with indegree one. Thus the lower bound holds
+even with those restrictions, and holds for the larger source
+families satisfying the assumptions of Theorem~\ref{thm:choice}.
+Corollary~\ref{cor:rows} supplies the distinct-row variant.
+
+For a unary budget, a reduced network is a polynomial certificate.
+Supply the branch subdivisions in order, the event pairs, switching
+choices per block and states per site. Check degrees, acyclicity and
+cost directly. Contract the equalities of a clock and test the
+strict inequalities for acyclicity. For the path coexistence test,
+compute reachability by paths using at least one tree edge, alternate
+that relation with jumps between co-parents and check the forbidden
+pairs. These tests are polynomial. For binary budgets, the following
+bounds avoid any assumption on the bit length of a useful event list.
+
+\begin{lemma}\label{lem:budget}
+Every reduced augmentation of an $N$-taxon rooted binary tree
+admitting both clocks has at most $(N-1)(2N-2)$ transfers.
+\end{lemma}
+\begin{proof}
+Fix a co-parent time at which some transfer occurs. Among its events
+choose one minimizing the vertical time of the recipient. Its vertical
+parent has the same co-parent time and a strictly earlier vertical time.
+If that parent participated in an event, both endpoints of that
+event would have its two times, contradicting minimality. Since the
+augmentation is reduced, this parent is an original branching vertex.
+There are at most $N-1$ such times.
+
+At one such time at most one donor lies on any original branch.
+Co-parent time never decreases down its subdivision path and strictly
+increases on each arc entering a donor. Charging each event to its
+time and original donor branch gives the bound.
+\end{proof}
+
+\paragraph{Independent displays with large budgets.}
+For each of $h$ blocks take an optimal ordinary tree on the observed
+taxa. The sum of these ordinary minima is a lower bound by
+Lemma~\ref{lem:resolve}. They can all be displayed by consecutive
+layers on the pendant branches, starting one layer per block, in
+the following models. In each layer perform the representative
+construction of Lemma~\ref{lem:graft} on the desired target, using
+fresh points in ancestor-first order. At the layer for a given block
+take its prescribed transfers and use the vertical choices everywhere
+else. All strands outside the active layer continue vertically.
+Only the anchor strand enters the displayed target from above.
+The abandoned parts of the species tree can copy their attaching
+states at zero cost. The construction is existential, so computing
+ordinary optima is unnecessary for verification.
+
+\begin{itemize}
+\item For the vertical clock alone, order all events after the
+species branching points, using at most $h(N-1)$ transfers. If passive
+unary vertices are allowed and both clocks are required, put a spacer
+on the vertical input of each recipient. Give it the event time on
+the co-parent clock and a slightly earlier time on the vertical clock.
+Time gaps can be scaled to keep integer labels.
+\item For the reduced co-parent clock alone, replace an event
+$a\to b$ by a donor followed by a recipient on each of the two
+strands. Add both cross transfers, one from each donor to the
+opposite recipient. All four points have the same co-parent time.
+Order the donors before the recipients in a topological ordering.
+Consecutive events have strictly increasing times, and the resulting
+network has no adjacent reticulations. For the active event take the
+transfer into the $b$ recipient and the vertical input on $a$. The
+$a$ donor branches into the required two strands. The $b$ donor has
+no surviving child and can copy its parent. This costs at most
+$2h(N-1)$ transfers in total and certifies the path condition as well.
+\end{itemize}
+
+For a smaller budget a reduced certificate already has polynomial
+size. In the passive model suppress consecutive passive points down
+to at most one between successive original or event vertices. Such
+suppression preserves feasibility by retaining the last point before
+a recipient if there was one. All other compressed vertical segments
+still increase strictly in both clocks. The score cannot increase.
+If $N=1$ there is no branch to subdivide. These bounds use the
+switching score with unlabelled dead ends free, as in the definition
+above. The two-way event construction uses the co-parent convention
+alone. Lemma~\ref{lem:budget} supplies the separate bound for reduced
+networks with both clocks.
+
+\paragraph{Conclusion for FTMPPN.}
+The decision problem is NP-complete for binary or unary budgets under
+the reduced co-parent model, the path test, the reduced
+intersection of the two clock tests (with or without adjacent
+reticulations), and the vertical or passive models just described.
+This holds for singleton blocks and for one common block. A prescribed
+partition can be given as part of the input, including an equal-length
+partition. The reduction works regardless of which partition is
+specified. In particular the optimization problem is NP-hard.
+
+\section{Local costs and one-transfer search}
+
+\begin{lemma}\label{lem:billing}
+A choice of transfer bits, constant on each block, gives exactly the
+switching choices for a network with distinct event endpoints.
+For a fixed vertex assignment, sum over transfers the changes at
+positions where they are chosen. Add the changes on each vertical arc
+at positions where no chosen transfer enters its head. The result
+equals the switching cost summed over the alignment.
+\end{lemma}
+\begin{proof}
+Each nonroot vertex originally has one incoming vertical arc. At a
+recipient the selected bit keeps precisely one incoming arc. At all
+other vertices the original arc remains. Conversely the chosen
+transfers determine every incoming arc of a switching. The vertical
+and transfer arc sets are disjoint. Interchanging the sums over
+positions and retained arcs gives the formula.
+\end{proof}
+
+\begin{lemma}\label{lem:switch}
+When $B\le1$, the only possible switching edge sets are the vertical
+tree and the switching selecting every transfer.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:billing} a switching is specified by its subset of
+transfers. The subset is empty or full. Both choices are legal.
+\end{proof}
+
+With a single transfer, remove the recipient subtree $A$ and write
+$U$ for the remainder. On the grafted tree the root of $A$ attaches
+to a new point of a donor edge $uv$ of $U$. At one site let
+$L(x),R(y),M(z)$ be the conditional minima on the components of
+$U-uv$ rooted at $u,v$ and on $A$ rooted at its top.
+
+\begin{lemma}\label{lem:star}
+For any finite conditional costs, write
+\[
+    D_F(b)=\min_{x\in\{0,1\}}\bigl(F(x)+\ind{x\ne b}\bigr).
+\]
+The grafted value is $\min_b(D_L(b)+D_R(b)+D_M(b))$.
+\end{lemma}
+\begin{proof}
+Fix the state $b$ at the graft. The endpoint states can be chosen
+independently. Each component contributes its conditional minimum
+and the indicator of disagreement with $b$. Each of the three minima
+is attained, so minimizing the sum over $b$ is exact.
+\end{proof}
+
+\begin{lemma}\label{lem:messages}
+For a candidate pair let $p_j$ denote the vertical site cost and
+$q_j$ the grafted value. Its score is
+\[
+    \sum_{I\in\calP}\min\left\{\sum_{j\in I}p_j,\sum_{j\in I}q_j\right\}.
+\]
+\end{lemma}
+\begin{proof}
+For the graft choice, Lemma~\ref{lem:star} gives an attainable minimum
+at every position. Each block may choose the lower total among the
+two alternatives. Conversely every choice of one alternative per
+block and endpoint states per position costs at least this sum.
+\end{proof}
+
+\paragraph{Algorithm.}
+Compute the vertical costs once. For each recipient edge $pr$, where
+$r$ is the root of $A$, test each donor edge $uv$ by ancestry intervals.
+The subdivision points must be incomparable in the vertical model.
+This excludes edges whose heads $v,r$ are comparable, including
+equality. For the reduced co-parent model the donor point must in
+addition be incomparable with $p$. Indeed both parents have equal
+time, and an ancestral path between them must increase time.
+Conversely for incomparable donor point and $p$, identifying their
+times with the recipient time creates no strict cycle. With one
+transfer, a donor strictly above the recipient would precede $p$,
+or coincide with its immediate vertical predecessor and duplicate
+the incoming arc. A donor below the recipient gives a cycle.
+For the path test, a path between the two parents uses a tree edge
+and is forbidden, whereas the co-parent clock certifies legality
+in the incomparable case. Thus the same check suffices for the
+path test, the co-parent clock and the intersection of the clocks.
+With optional passive points the vertical test suffices by inserting
+a spacer.
+
+For each recipient and each site run a bottom-up pass on $A$. On $U$
+compute both directed conditional costs on every edge. A message from
+$u$ towards $v$ excludes the $v$ side. At state $b$ it sums
+$D_F(b)$ over messages from the other neighbors. Observed tips fix
+their states. A finite penalty larger than the edge count of the
+grafted tree can replace a forbidden state, since any feasible
+assignment costs less. Equivalently the computation may use infinity.
+A pass towards a root and a pass away from it suffice, or the directed
+messages may be memoized. All degrees are bounded. Lemmas
+\ref{lem:switch} and \ref{lem:messages} give the score of every
+candidate from these tables. Include the baseline and retain a
+minimizer. For $m\ge1$ this takes $O(Nm)$ time per recipient, hence
+$O(N^2m)$ time and $O(Nm)$ working space, including the block sums
+for the current recipient.
+
+\section{Exact search at larger budgets}
+
+At a fixed budget, name the events, assign their endpoints to
+branches, and order the endpoints within each branch. For $b$ events
+on a tree with $2N-2$ edges, there are at most
+$(2N-2)^{2b}(2b)!$ such descriptions. Test each description and score
+the $2^b$ switchings by tree dynamic programming, taking the minimum
+for each block. This is polynomial for fixed $B$, including for
+the path test. The next algorithm for clock constraints avoids an
+input-size exponent depending on $B$ by using the width of the data
+as a second parameter.
+
+\begin{lemma}\label{lem:bands}
+Suppose a finite system of event times has strict constraints
+$u<v$ following a given bounded depth function and equalities with
+at least one endpoint in a specified set $S$. It is feasible exactly
+when each vertex can be given a band in $\{0,\ldots,2|S|\}$ such that
+\begin{itemize}
+\item members of $S$ have odd bands and equalities respect the bands,
+\item strict constraints either increase the band or stay inside
+the same even band.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Given a clock, let $E'$ be the distinct times of $S$. Map time $x$
+to twice the number of members of $E'$ below $x$, plus
+$\ind{x\in E'}$. Odd bands mark exact event times. Even bands describe
+gaps. Conversely, if depth is at most $d$, multiply each band by
+$d+1$ and add depth only in even bands. This preserves every equality
+since it touches an odd band. Every strict constraint increases the
+result.
+\end{proof}
+
+\paragraph{Guesses.}
+Delete constant columns at no cost and drop empty blocks.
+Let $w$ be the number of remaining sites. For each $0\le b\le B$ name
+the $2b$ event endpoints and enumerate the following data.
+\begin{itemize}
+\item Guess a weak order of the events for each required clock.
+Use the endpoints as $S$ in Lemma~\ref{lem:bands}. Each donor and
+its recipient occupy the same odd band in the clock. Vertical strict
+arcs follow subdivision depth, and a co-parent equality on a vertical
+arc always touches a recipient. Distinct event classes can use
+consecutive odd bands. Vertical-clock ties between different events
+can be separated by taking a linear extension after contracting the
+transfer equalities. In the vertical model this lets the event names
+specify the strict order.
+\item For each event $j$ guess its donor word $z_j$ of $w$ bits and
+a mask $U_j$ selecting the blocks using that transfer. Expand the mask
+to the corresponding sites, so it is a $w$-bit word.
+\end{itemize}
+
+\paragraph{The cost of a branch.}
+Start at the original parent word $s$. Read the ordered list of
+event points on that edge and maintain the current word. At a donor
+$j$ pay $\ham(s,z_j)$ and set $s=z_j$. At a recipient $j$ copy $z_j$
+on $U_j$ and keep the other bits of $s$, paying zero. Finally pay
+the Hamming distance from the current word to the original child
+word. By Lemma~\ref{lem:billing}, a chosen transfer cancels the
+corresponding vertical inputs. At each position a recipient has
+one surviving parent and at most one surviving child. It can copy
+the surviving parent's state without increasing the cost, by the
+triangle inequality. Doing this from ancestors to descendants gives
+the stated branch calculation. A recipient with no surviving child
+can copy the parent at zero cost. The guesses therefore allow exact
+optimization over all remaining vertex states.
+
+\paragraph{Tables.}
+At each original vertex $v$ store the minimum cost in the subtree for
+each subset of endpoint names placed strictly below $v$, each word at
+$v$, and each tuple of clock bands at $v$. A leaf starts with its
+observed word and the empty subset at cost zero. All missing entries
+have infinite cost. For each child table, try every ordered list of
+unused endpoint names on the branch from the parent. Check the band
+conditions on its consecutive steps and the prescribed equalities
+on entry to a recipient for the co-parent clock. Disallow consecutive recipients when the model excludes adjacent
+reticulations. Reject a vertical
+step duplicating a transfer. A vertical clock certifies acyclicity
+by ordering donors before recipients within ties. Under the reduced
+co-parent rule a cycle would consist entirely of arcs entering
+reticulations, which is impossible without adjacent reticulations.
+
+Add the branch cost and index the extended table by the enlarged
+subset and the parent word and bands. Combine children with equal
+parent data and disjoint subsets, taking the minimum of summed costs
+for each union. At the root require the full set. An endpoint list
+and child subsets are uniquely read from any feasible placement.
+Conversely disjoint subsets and legal branch lists realize a vertical
+subdivision. The guessed event words, masks and time classes enforce
+the cross-branch conditions. Induction on the species tree proves
+the table invariant. Back pointers give the placement and block
+choices. In the passive dual-clock convention one can search with
+the vertical clock alone. Subdivide just above each recipient to
+supply a spacer with the event time in the co-parent clock. Suppression
+in the opposite direction preserves the strict vertical clock and
+optimal cost.
+
+\paragraph{Work bound.}
+The number of weak orders and the number of endpoint lists are each
+$2^{O(b\log(b+1))}$. Donor words and switch masks have at most
+$2^{2bw}$ possibilities, and each table has at most
+$2^{2b+w}(4b+1)^2$ entries. Even direct pairwise combination therefore
+uses
+\[
+ O(Nm)+N\,2^{O(B\log(B+1)+(B+1)w)}
+\]
+elementary operations, including the scan for constant columns.
+A nonconstant position costs at least one by Lemma~\ref{lem:screen}.
+Thus at threshold $K$ one may reject immediately for $w>K$,
+giving fixed-parameter tractability in $(B,K)$ as well.
+
+\section{Scope of verification}
+
+The Lean statements give exact finite reductions on labelled binary
+trees, with explicit subdivision paths, clocks, switching edge sets
+and assignments. They include the transfer bound for reduced
+networks with both clocks, the band equivalence, the arc and block
+cost identities and the one-transfer switching characterization.
+The complexity classification also uses the cited NP-completeness
+results, the input-size and certificate arguments and the algorithmic
+work bounds. Those arguments, the universal layer construction and
+the execution of the search algorithms are mathematical or executable
+checks outside the Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{jin}
+G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Efficient parsimony-based methods for phylogenetic network reconstruction.
+\emph{Bioinformatics} 23 (2007), e123--e128.
+\href{https://doi.org/10.1093/bioinformatics/btl313}{DOI}.
+\bibitem{nak}
+L. Nakhleh, G. Jin, F. Zhao and J. Mellor-Crummey.
+Reconstructing phylogenetic networks using maximum parsimony.
+\emph{IEEE CSB} (2005), 93--102.
+\href{https://doi.org/10.1109/CSB.2005.47}{DOI}.
+\href{https://www.cs.rice.edu/~nakhleh/Papers/CSB05.pdf}{Author copy}.
+\bibitem{moret}
+B. M. E. Moret et al.
+Phylogenetic networks: modeling, reconstructibility, and accuracy.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 1 (2004), 13--23.
+\href{https://doi.org/10.1109/TCBB.2004.10}{DOI}.
+\bibitem{kelk}
+S. Kelk, F. Pardi, C. Scornavacca and L. van Iersel.
+Finding the most parsimonious or likely tree in a network with respect
+to an alignment. \emph{J. Math. Biol.} 78 (2019), 527--547.
+\href{https://doi.org/10.1007/s00285-018-1282-2}{DOI}.
+\bibitem{gjs}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\emph{Theoret. Comput. Sci.} 1 (1976), 237--267.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{DOI}.
+\bibitem{fg}
+L. R. Foulds and R. L. Graham.
+The Steiner problem in phylogeny is NP-complete.
+\emph{Advances in Applied Mathematics} 3 (1982), 43--49.
+\href{https://doi.org/10.1016/S0196-8858(82)80004-3}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,15 @@
+import EqualInputContractions.Main
+
+#print axioms EqualInputContractions.star_gap
+#print axioms EqualInputContractions.star_positive
+#print axioms EqualInputContractions.law_injective
+#print axioms EqualInputContractions.law_injective_unequal
+#print axioms EqualInputContractions.admissible_intervals
+#print axioms EqualInputContractions.split_iff_admissible
+#print axioms EqualInputContractions.reconstruction_correct
+#print axioms EqualInputContractions.reconstruction_inverse
+#print axioms EqualInputContractions.mass_fibre
+#print axioms EqualInputContractions.equal_input_mimicking
+#print axioms EqualInputContractions.observable_fibre
+#print axioms EqualInputContractions.single_contraction_impossible
+#print axioms EqualInputContractions.attach_mixture
