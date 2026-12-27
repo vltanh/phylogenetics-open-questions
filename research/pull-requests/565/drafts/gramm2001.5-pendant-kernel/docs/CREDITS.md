@@ -1,7 +1,0 @@
-# Literature and provenance
-
-The catalogue explicitly records the kernel consequence of global edge cleaning and polynomial low-error reconstruction. Wu, You and Lin's algorithm supports every fixed error-to-leaf ratio. Applying it above a size threshold gives the kernel's arbitrary fixed linear coefficient. Gramm and Niedermeier originally asked about preprocessing the search instance. [Gramm and Niedermeier (2001)](https://doi.org/10.1007/3-540-48194-x_23) · [Wu, You and Lin (2006)](https://doi.org/10.1016/j.ipl.2006.05.013).
-
-We searched the catalogue and all-state PRs, exact quartet inconsistency and low-error quartet cleaning, the Q* method for strongly supported splits, quartet editing, rooted triplet kernels and common pendant subtree reductions for agreement forests. These sources concern related inputs or different objectives. The joint weighted quotient proof uses all three stated certificate conditions on a single, possibly inconsistent, complete quartet table. The standard subtree reduction for rearrangement distances concerns a subtree common to given full trees. [Berry and Gascuel's Q* method](https://doi.org/10.1016/S0304-3975(99)00235-2) · [Common subtree reduction for agreement forests](https://doi.org/10.1007/s10479-021-04352-1) · [Lin's exact MQI algorithm](https://arxiv.org/abs/2611.01569).
-
-The research agent prepared the paper, implementation and draft benchmark. No human peer review or Lean verification is recorded.

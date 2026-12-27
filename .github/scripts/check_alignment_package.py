@@ -8,7 +8,7 @@ root = Path(sys.argv[1]).resolve()
 lean = root / 'lean'
 tomllib.loads((lean / 'lakefile.toml').read_text())
 json.loads((lean / 'lake-manifest.json').read_text())
-sources = [p for p in root.rglob('*.lean') if '.lake' not in p.parts]
+sources = [p for p in lean.rglob('*.lean') if '.lake' not in p.parts]
 assert sources, 'No Lean sources'
 for source in sources:
     assert not source.is_symlink(), source

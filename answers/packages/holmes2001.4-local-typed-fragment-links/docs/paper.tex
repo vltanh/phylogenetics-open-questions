@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\G}{\mathcal G}
+\newcommand{\I}{\mathcal I}
+\title{Local alignment with inherited rates and affine gaps in the links model}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Question and scope}
+Holmes and Bruno \cite[\S4.2 and \S5, pp.~817--818]{holmes} motivate local alignment, affine gaps and profiling or rate heterogeneity by the performance of Handel on BAliBASE. They point to the fast and slow regions and indivisible multi-residue links of Thorne, Kishino and Felsenstein \cite[\S2.3 and Appendix, p.~16]{thorne}. We give one normalized model combining the three features. It uses a single inherited-rate fragment core with two local ends at every observed tip. Substitution classes vary along the core. Background ends contain no shared links. Their boundaries, alignments, fragment lengths and classes are summed out.
+
+Thorne et al. specify inherited rate classes and geometric lengths in a global pair model. Their pair recursion is quadratic in the sequence lengths and already uses class-specific one-column continuation for matched fragments. The catalogue draft \cite{inherited} evaluates the global raw-word likelihood on a fixed tree by summing possible lengths separately at each fragment. Rivas and Eddy \cite[Figs.~11--13 and Discussion]{rivas} implement local pairwise TKF92 with geometric backgrounds and give affine evolutionary models compatible with position-specific profiles. Their benchmarks use rates trained on a separate alignment collection and a common substitution model. They leave position-specific rate learning for future work. Here one finite-state machine combines inherited classes, a fixed multitip tree, and independently generated flanks around a single core. Each step emits one column. The corresponding homogeneous pair states are described by Lunter et al. \cite[Fig.~1.7 and Table~1.1]{lunter}.
+
+\section{Core and local observation law}
+Fix a finite rooted binary phylogeny with supplied edge times, a finite alphabet, and positive stationary frequencies \(\pi\). Run the TKF91 link process on indivisible fragments, at rates \(0<\lambda<\mu\) including an immortal link. Start the core in its stationary distribution. Take a finite set of rate classes with weights \(w_c\ge 0\) and \(\sum_c w_c=1\). Each fragment at the root or at birth independently draws a class \(C\) with these weights and an independent length \(D\) with
+\[
+     \Pr(D=d)=(1-\rho)\rho^{d-1},\qquad d=1,2,\ldots,\qquad 0\le\rho<1.
+\]
+The class and length persist in surviving copies. A fragment starts with \(D\) independent \(\pi\) letters. Its letters substitute independently using the generator \(Q_c\) while carrying class \(c\). All \(Q_c\) have common equilibrium \(\pi\). Birth and death rates ignore class and fragment length. A deletion removes the whole fragment.
+
+A stationary marked word of \(m\) fragments \(f_1,\ldots,f_m\) has mass \((1-\kappa)\kappa^m\prod_i \nu(f_i)\), with \(\kappa=\lambda/\mu\) and \(\nu\) the law at birth. To verify stationarity, compare a birth of mark \(f\) at a specified slot to the deletion of that same fragment, since \(\lambda\nu(f)=\kappa\nu(f)\mu\). If distinct slots lead to identical words, sum the paired rates. The fragment count has the ordinary nonexplosive TKF91 law, and each draw adds finitely many letters. On every finite edge, the total number of letters ever present is therefore finite almost surely. Conditional substitutions preserve \(\nu\). If all \(Q_c\) are reversible, the marked process is reversible as well. The unmarked residue sequences are obtained by concatenating the surviving fragments. Subdividing an edge uses the same marked process and passes on its fragment boundaries and classes.
+
+Independently at every leaf prepend and append unrelated words. In flank \(\pm\) at leaf \(i\), generate \(j\) independent \(\eta_i^\pm\) letters with probability \((1-\gamma_i^\pm)(\gamma_i^\pm)^j\), \(j\ge0\), \(0\le\gamma_i^\pm<1\). This yields a probability law for the complete observations and a local alignment for the core. Some core fragments, or even the whole core, can be invisible in the sampled leaves. The foreground uses literal links. The background is modeled by independent letters, as in the local wrapper of Rivas and Eddy \cite[Fig.~12]{rivas}. It is a different option from the finite-rate flank processes considered for the neighboring fast-zone question \cite{fast}.
+
+\section{One-step emissions for whole fragments}
+Hein, Jensen and Pedersen's first recursion \cite[Eqs.~(15)--(22)]{hein} lists each TKF91 homology column in a finite tree HMM. Regard its links as fragment tokens and retain its transitions, summing invisible-token transitions in its silent closure. Let \(P(x,y)\) be the resulting kernel on visible token states with initial state \(B\) and terminal state \(E\). State \(x\) specifies the nonempty set \(S_x\) of leaves where its token survives. Different visible states can have the same leaf set. Removing silent states at the token level is valid here because an invisible fragment has no observed letters and its independent marks integrate to one.
+
+For \(S\ne\varnothing\), let \(g_{S,c}\) be a joint letter distribution on the induced subtree joining \(S\), using \(Q_c\), the original branch times and stationary root \(\pi\). Under a token history which reaches all of \(S\), every path from the common ancestor of \(S\) to these tips carries the token. Marginalizing letters above that ancestor leaves law \(\pi\), regardless of where or when the token was born. Conditional on that history and class, columns at offsets \(1,\ldots,d\) of its fragment are independent with laws \(g_{S,c}\). This independence uses mark-independent birth and death. In particular \(g_{\{i\},c}(a)=\pi_a\) for every class. Thus a visible fragment at state \(x\) emits \(d\) columns \(a_1,\ldots,a_d\), all on the same leaf set, with weight
+\begin{equation}
+ (1-\rho)\rho^{d-1}\sum_c w_c\prod_{j=1}^{d}g_{S_x,c}(a_j).
+ \label{eq:block}
+\end{equation}
+
+\begin{theorem}[Finite-state likelihood]\label{thm:finite}
+The local marked-fragment model has a finite leaf-output HMM. At fixed tree and parameters, the exact raw-word likelihood takes \(O(\prod_i(L_i+1))\) arithmetic operations in leaf lengths \(L_i\), including \(O((m+1)(n+1))\) for a pair. For observations of positive likelihood, the same recurrence gives marginal posterior flank boundaries and fragment classes. Each step emits one column or takes a silent phase transition.
+\end{theorem}
+\begin{proof}
+Use states \((x,c)\) that emit a single column by \(g_{S_x,c}\). The transition from a current emitting state after one column to a subsequent emitting state has two terms,
+\begin{equation}
+ \rho\,\mathbf{1}_{x=y,\ c=d}+(1-\rho)P(x,y)w_d.
+ \label{eq:transition}
+\end{equation}
+The first continues the current fragment. The second completes it and enters the next token with a fresh class. End a fragment and the core with probability \((1-\rho)P(x,E)\). On entering the core, use \(P(B,x)w_c\), and allow an empty core with probability \(P(B,E)\). Summing along the \(d-1\) internal continuations of a completed fragment gives \eqref{eq:block}; running through the token automaton gives precisely the product of the conditional fragment laws. A singleton state may collapse all its classes because its letter law and continuation probability are common. Keep the two terms of \eqref{eq:transition} tagged if a posterior fragment boundary is desired.
+
+Place one geometric left phase per leaf before the core and one right phase per leaf after it, in a fixed leaf order. Each such phase emits at only its own tip, can emit zero letters, and has a single silent exit. This arbitrary ordering of independent phases counts each set of flank lengths once. The resulting silent transitions move forward through phases and can be processed in a fixed order at each grid point. Keeping the phase exits and entrances tagged counts a boundary even for a zero-length flank or an empty core. Each emitting step advances by \(\mathbf 1_{S_x}\), or by a unit vector for a flank. A forward recurrence on the corresponding leaf-prefix grid sums all compatible paths and matches the raw-word likelihood. Backward values give the probability of each tagged step when multiplied by its forward value and transition-emission weight and divided by the total. Use the exit of each left phase and the entrance of each right phase to obtain the corresponding core boundaries. Each such arc is used once even when its phase emits nothing. Summing the posterior of the covering core emission in state \((x,c)\) gives that residue's joint posterior for core membership and class. For a collapsed singleton state split its class mass in proportions \(w_c\). At fixed tree and parameters every grid point has a bounded number of states, transitions and costs.
+\end{proof}
+
+The state constant can grow rapidly with the number of leaves, as in the unexpanded TKF tree HMM. For a pair the optimization and posterior computation have the ordinary two prefix coordinates. Taking a maximum over expanded paths would choose a fragmentation as part of the answer. For residue homology inference, use the summed posterior column probabilities.
+
+\section{Affine gap law and its converse}
+A one-sided core gap of the reduced stationary pair token HMM is a maximal run of a single insert or delete state. The three-state token formulation is given by Lunter et al. \cite[Fig.~1.7b and Table~1.1]{lunter}. For a run, fix its incoming and outgoing states. Write \(a,b,c\) for entry, self-loop and exit weights with \(0\le b<1\). A run of \(k\) tokens then has transition weight \(ab^{k-1}c\). A stationary reversible marked core can use the pair token HMM at the total path length between the two focal tips. Detailed balance on the marked links reverses the path to their common ancestor before continuing down to the other tip. The foreground gap statement below concerns this pair core, with other tips marginalized. More generally it applies to any single one-sided state with the stated geometric token run.
+
+\begin{theorem}[Exact affine one-sided gaps]\label{thm:affine}
+For a gap of \(\ell\ge1\) letters in that state, summing the hidden fragment boundaries and classes gives the weight
+\begin{equation}
+    ac(1-\rho)[\rho+(1-\rho)b]^{\ell-1}
+                \prod_{j=1}^{\ell}\pi_{a_j}.
+    \label{eq:gap}
+\end{equation}
+Expressed relative to the same stationary background, the log weight has one opening term and one extension term per additional letter, wherever it is positive. If \(\rho=b=0\), longer gaps have probability zero. Local background emissions have their separate length and letter parameters.
+\end{theorem}
+\begin{proof}
+A singleton fragment has the iid \(\pi\) letter law even when its class is shared across its letters, because the class does not affect that stationary law. Given \(k\) fragments totaling \(\ell\) letters, there are \(\binom{\ell-1}{k-1}\) positive compositions. Each has length weight \((1-\rho)^k\rho^{\ell-k}\). Therefore after removing the common letter product the sum is
+\[
+ ac(1-\rho)\sum_{k=1}^{\ell}
+ \binom{\ell-1}{k-1}\bigl((1-\rho)b\bigr)^{k-1}\rho^{\ell-k},
+\]
+which is \eqref{eq:gap} by the binomial theorem.
+\end{proof}
+
+For the converse, let the fragment lengths be independent draws from a common positive-integer law with generating function \(H(s)\), independent of the token run. Conditional on entry and exit of the gap with positive mass, the number of tokens is geometric with continuation \(b\). Hence the gap-length generating function is \(G(s)=(1-b)H(s)/(1-bH(s))\).
+\begin{proposition}[Affine gaps characterize geometric fragmentation in this run model]\label{thm:converse}
+The one-sided length law is geometric on the positive integers if and only if the common fragment length law is geometric. If the observed continuation is \(\alpha\), the fragment continuation is \((\alpha-b)/(1-b)\).
+\end{proposition}
+\begin{proof}
+Solving for \(H\) gives \(H=G/(1-b+bG)\). Substituting the geometric \(G(s)=(1-\alpha)s/(1-\alpha s)\) gives \(H(s)=(1-\rho)s/(1-\rho s)\) with \(\rho=(\alpha-b)/(1-b)\). Its coefficient of \(s^2\) must be nonnegative and \(1-\rho>0\), so \(\alpha\ge b\). Equality of coefficients identifies the fragment law. The converse is Theorem~\ref{thm:affine}.
+\end{proof}
+
+The gap identity conditions on a one-sided core run and its neighboring states. The full local likelihood also averages over flank boundaries, alignments and core homology, and can place a terminal letter in either a flank or the core. The result does not assign one universal affine score to that mixture, to a run comprising several different leaf subsets, or to gaps created by overlapping indels.
+
+\section{A signal of real rate heterogeneity}
+\begin{proposition}[Within-fragment dependence]\label{prop:covariance}
+For a pair of sites from the same homologous fragment, conditional on a known fragment and its class \(c\), their match indicators are iid Bernoulli with mean \(h_c\). After summing the shared class their covariance is \(\operatorname{Var}_{w}(h_c)\). For sites in distinct fragments it is zero conditional on the homologous fragment partition. For example take a reversible two-state chain with equal stationary frequencies and a symmetric flip rate \(u_c>0\) in class \(c\). At pair distance \(t>0\), \(h_c=(1+\exp(-2u_ct))/2\) is strictly decreasing in \(u_c\). Thus two distinct rates of positive class weight give a positive within-fragment covariance. Averaging the class separately at each site removes this signal.
+\end{proposition}
+
+The inference result assumes supplied parameters and does not estimate the rates or promise a BAliBASE score improvement.
+
+The reference implementation uses exact rational inputs and compares the single-column machine with explicit enumeration of local boundaries and positive fragment lengths. It agrees on 189 raw-word likelihoods and their boundary posteriors, including a stationary TKF91 pair transition matrix and a synthetic three-tip token automaton, and on 72 pair gap identities. The reversible binary fixture gives covariance \(1/72\).
+
+\begin{thebibliography}{9}
+\bibitem{holmes} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17 (2001), 803--820. \href{https://doi.org/10.1093/bioinformatics/17.9.803}{DOI}.
+\bibitem{thorne} J. L. Thorne, H. Kishino, and J. Felsenstein. Inching toward reality: an improved likelihood model of sequence evolution. \emph{J. Mol. Evol.} 34 (1992), 3--16. \href{https://doi.org/10.1007/BF00163848}{DOI}.
+\bibitem{hein} J. Hein, J. L. Jensen, and C. N. S. Pedersen. Recursions for statistical multiple alignment. \emph{PNAS} 100 (2003), 14960--14965. \href{https://doi.org/10.1073/pnas.2036252100}{DOI}.
+\bibitem{lunter} G. Lunter, A. J. Drummond, I. Mikl\'os, and J. Hein. Statistical alignment: recent progress, new applications, and challenges. In \emph{Statistical Methods in Molecular Evolution}, 2005. \href{https://doi.org/10.1007/0-387-27733-1_14}{DOI}.
+\bibitem{rivas} E. Rivas and S. R. Eddy. Parameterizing sequence alignment with an explicit evolutionary model. \emph{BMC Bioinformatics} 16 (2015), 406. \href{https://doi.org/10.1186/s12859-015-0832-5}{DOI}.
+\bibitem{inherited} Formal Phylogenetics project. Joint likelihood and site-rate evidence on a fragment tree. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/thorne1992.4-fragment-rates/README.md}{Pinned catalogue draft}.
+\bibitem{fast} Formal Phylogenetics project. Local TKF91 alignment with finite-time fast flanks. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1011}{Catalogue PR 1011}.
+\end{thebibliography}
+\end{document}

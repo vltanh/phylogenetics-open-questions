@@ -1,8 +1,0 @@
-# Contributions and review
-
-The-Anh Vu-Le directed the investigation. An OpenAI Codex research agent read the original LogDet paper and the primary sources on joining regions and convergence rates, developed the finite-sample estimates and quartet lower bound, and wrote the Lean and Python implementations. The coordinating agent reviewed the treatment of four-taxon structural ties, pendant shifts, fixed-level certification and the two-law lower bound.
-
-Lockhart and colleagues posed the convergence-rate question. Atteson proved the neighbor-joining safety radius for additive trees. Eickmeyer and colleagues studied joining cones, and Daskalakis, Mossel and Roch derived finite-sample concentration of LogDet distances under a tree model. The cited researchers did not review this manuscript.
-
-
-On 1 December 2026, an OpenAI Codex agent (GPT-6) completed the original signed concentration proof and refreshed this package during the ongoing repository integration. The formalize-math-paper skill, version 4.8.1, guided source, statement, proof-route and packaging checks. The proof retains the manuscript's random-permutation/disjoint-block/Jensen argument. All seventeen targets, three configured kernels and the enforcing 168-declaration audit pass. All 32 original theorem/lemma headers are preserved; the original definitions, Challenge, Solution and comparator configuration are unchanged. The author remains The-Anh Vu-Le; AI assistance is not authorship. No human specialist review, source-author endorsement or registry acceptance is claimed. Token use, cost and elapsed work time were not measured for this package and are not estimated.

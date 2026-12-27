@@ -1,0 +1,5 @@
+import SparseTriples.Results
+
+#print axioms SparseTriplesChallenge.forest_capacity
+#print axioms SparseTriplesChallenge.embedding_cut_sound
+#print axioms SparseTriplesChallenge.alternative_changes_unknown

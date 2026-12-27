@@ -1,0 +1,144 @@
+version: v0.4
+project:
+  name: Smallest generators of full LCA orders in phylogenetic networks
+  description: The full-order decision problem is NP-complete. Minimizing the generator size is APX-hard. The reduction
+    from cubic vertex cover has exact cost 4m + tau on a phylogenetic network of height two. Rooted trees and pair-cluster
+    networks admit explicit minima.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - cs.DM
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 92D15
+sources:
+- title: Smallest generators of full LCA orders in phylogenetic networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  author_endorsement: n/a
+  note: The full-order decision problem is NP-complete. Minimizing the generator size is APX-hard. The reduction
+    from cubic vertex cover has exact cost 4m + tau on a phylogenetic network of height two. Rooted trees and pair-cluster
+    networks admit explicit minima.
+- title: Inferring DAGs and phylogenetic networks from least common ancestors
+  authors:
+  - Anna Lindeberg
+  - Anton Alfonsson
+  - Vincent Moulton
+  - Guillaume E. Scholz
+  - Marc Hellmuth
+  id: doi:10.1016/j.tcs.2026.116114
+  type: paper
+  location: Sections 2 and 9, Definitions 4, 12, 13 and 40, Theorems 16 and 44, Proposition 21
+  relationship: background
+  author_endorsement: not-contacted
+- title: Face Covers and the Genus Problem for Apex Graphs
+  authors:
+  - Bojan Mohar
+  id: doi:10.1006/jctb.2000.2026
+  type: paper
+  location: Theorem 4.1(a)
+  relationship: background
+  author_endorsement: not-contacted
+- title: Some APX-completeness results for cubic graphs
+  authors:
+  - Paola Alimonti
+  - Viggo Kann
+  id: doi:10.1016/S0304-3975(98)00158-3
+  type: paper
+  location: Section 3, including page 129
+  relationship: background
+  author_endorsement: not-contacted
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: An exact reduction from cubic vertex cover holds for full LCA orders, including the missing diagonal of
+    each undefined pair. The proof gives the classical DAG closure criterion, shallow network witnesses, projection
+    and lifting bounds, the 4/3 circuit and 19/18 cubic guarantees and exact optima for rooted trees and pair-cluster networks.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake project, local Comparator with Lean, NanoDa and verified Con-Ron, all-module transitive
+      axiom audit, finite graph and tree checks and manuscript route comparison.
+    prompting_notes: Compare the original problem and its definitions with the reduction and constructions. Verify
+      the full graph relation, all closure conditions and the quantitative bounds.
+  notes: The Challenge contains statement placeholders. The proof modules and Solution are checked without placeholders.
+fidelity:
+  divergences: The proof uses a decreasing natural rank for acyclicity and a nonempty trap test for feedback sets.
+    The manuscript explains cycle hitting, attainment of height two, graph encoding, the polynomial running times
+    and the complexity conclusions using published hardness of cubic vertex cover. Those external complexity results
+    and the Python implementations are outside the Lean targets.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical self-review
+  notes: The review checks raw return paths, singleton labels, undefined pair semantics, network height, projection
+    of arbitrary generators, small tree exceptions and reticulate support. The build, transitive axiom audit, local
+    Comparator and strict route comparison passed.
+alignment:
+  namespace: FullTreeClosureDraft
+  verification_status: Lean verified
+  statements:
+  - source: lem:semantic
+    lean:
+    - least_iff_unique
+    - profile_network
+    - profile_shallow
+    - network_recognition
+    - classical_iff_plus
+    - represents_iff
+  - source: lem:lower
+    lean:
+    - masks_iff
+    - column_bound
+    - wide_label_requires_nontrivial_incoming
+    - closure_from_full_masks
+  - source: lem:mandatory
+    lean:
+    - forced_comparisons
+  - source: thm:circuit
+    lean:
+    - decode_circuit
+    - encode_circuit
+    - circuit_shallow
+    - circuit_antisymm
+    - circuit_disjoint
+  - source: thm:hard
+    lean:
+    - cover_lower
+    - cover_upper
+    - cubic_reduction
+    - full_cubic
+  - source: cor:gap
+    lean:
+    - cover_gap
+    - circuit_approx
+    - cubic_approx
+  - source: thm:tree
+    lean:
+    - full_tree_generator_lower_bound
+    - full_tree_generator_exists
+    - tree_minimum
+    - rooted_tree_minimum
+  - source: thm:network
+    lean:
+    - pair_cluster_generator_lower_bound
+    - pair_cluster_generator_exists
+    - pair_minimum

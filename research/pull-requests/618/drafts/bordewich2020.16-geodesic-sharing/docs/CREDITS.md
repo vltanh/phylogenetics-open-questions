@@ -1,1 +1,0 @@
-Dress posed the metric realization question. Its totally split-decomposable formulation appears in Moulton's Dagstuhl list. The manuscript credits the underlying-graph criterion, Buneman median structure, two-dimensional optimal-realization theorem and tight-span block decomposition to their respective authors.

@@ -1,0 +1,436 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\D}{\mathcal D}
+\newcommand{\PS}{\operatorname{PS}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{Weighted softwired parsimony:\\exact penalties and a uniform-weight reversal}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an explicit fixed-weight interpretation of the weighted-parsimony conjecture
+of Bryant, Fischer, Linz and Semple. For a displayed tree of parsimony score $p$
+and positive prescribed weight $w$, the exact adjusted cost is
+$p-\log_r w$. The characterization preserves all ties, permits arbitrary
+site-dependent distributions and zero weights, and extends to independent
+sitewise choices. Uniform probabilities assigned separately within each network
+produce the additional penalty $m\log_r|\D(N)|$ for $m$ characters.
+A binary four-taxon network with one reticulation and two characters gives a
+strict reversal between ordinary softwired parsimony and this uniformly weighted
+likelihood. We also quantify the error from maximizing over individual
+switchings instead of aggregating their probabilities by displayed tree, and show
+why unrestricted sitewise optimization of the weights removes the penalty.
+The logarithmic transformation and the classical tree profile are background
+facts; the contribution is their precise application to the stated network
+criterion, its normalization boundary, and explicit witnesses. The accompanying
+Lean development is a source-reviewed proof draft; compilation and independent
+kernel replay have not been run.
+\end{abstract}
+
+\section{The precise objective and its classical input}
+
+Bryant et al.~\cite{BFLS} use a weighted softwired criterion that maximizes
+$w_i(T)P(\chi_i\mid T)$ over displayed trees. Their concluding question asks for
+a corresponding weighted parsimony criterion. We keep the weights fixed during
+substitution-parameter optimization, allow them to depend on the character, and
+use the maximum-over-trees objective. A marginal likelihood that sums over trees
+is a different objective.
+
+Write $p_i(T)=\PS(\chi_i,T)$. For the symmetric $r$-state model with no common
+mechanism, the classical Tuffley--Steel profile is
+\[
+  \max_{\theta}P(\chi_i\mid T,\theta)=r^{-(p_i(T)+1)}.
+\]
+This is a cited input, not a new result or a theorem reproved in the present
+Lean files~\cite{TS}. The network restriction used in the source permits the
+profile of any one displayed tree to be attained: on each subdivided tree edge,
+put its parameter on one edge of the corresponding path and zero on the other
+edges. The ordinary symmetric-model composition rule preserves that parameter.
+Only one displayed tree must attain its profile at a time. The following
+abstract statement records exactly the hypotheses of this application, so the
+formal development does not silently assume a simultaneous optimizer for all
+displayed trees.
+
+\begin{proposition}[Transfer of an attained tree profile]\label{prop:transfer}
+Let $S$ be a finite candidate set, $w_t\geq0$, $p_t\in\NN$, and let
+$L_t(\theta)$ be functions on a common parameter space. Suppose that, for
+each $t\in S$, every value is at most $r^{-(p_t+1)}$ and some parameter
+attains that bound. If $a\in S$ maximizes $w_t r^{-(p_t+1)}$, then
+\[
+ w_t L_t(\theta)\leq w_a r^{-(p_a+1)}
+ \quad(t\in S,\ \theta),
+\]
+and equality is attained for $t=a$ and some parameter.
+\end{proposition}
+\begin{proof}
+Multiply the upper bound for $L_t$ by $w_t\geq0$, then use the defining
+inequality for $a$. An attaining parameter for $L_a$ gives equality.
+\end{proof}
+
+All results below are finite score-table statements. This permits arbitrary
+network classes, indegrees and numbers of taxa when applying the cited tree
+profile; it is not a new algorithm for enumerating displayed trees. In
+particular, the formal transfer proposition makes the analytic-model boundary
+explicit instead of introducing the Tuffley--Steel theorem as a Lean axiom.
+
+\section{An exact weighted criterion}
+
+For $r>1$, $p\in\NN$ and $w>0$, define
+\[
+ A_r(w,p)=\frac{w}{r^{p+1}},\qquad
+ C_r(w,p)=p-\frac{\log w}{\log r}.
+\]
+For nonnegative weights on a finite set $S$, write
+$S_+=\{t\in S:w_t>0\}$. Zero weights are excluded from the cost minimization;
+they are not assigned the real-valued total-function value of $\log 0$.
+
+\begin{theorem}[Fixed-weight equivalence, including support and ties]\label{thm:weighted}
+For $u,v>0$ and $p,q\in\NN$,
+\[
+ A_r(u,p)\leq A_r(v,q)
+ \quad\Longleftrightarrow\quad
+ C_r(v,q)\leq C_r(u,p).
+\]
+If $S$ is finite, $w_t\geq0$, and $\sum_{t\in S}w_t>0$, then
+\[
+ \argmax_{t\in S} A_r(w_t,p_t)
+ =\argmin_{t\in S_+} C_r(w_t,p_t),
+\]
+and both sides are nonempty.
+
+More generally, let $I$ be a finite set of sites, of size $m$. For any selected
+positive weights $u_i$ and scores $s_i$, put $Q=\sum_{i\in I}C_r(u_i,s_i)$.
+Then
+\[
+ \prod_{i\in I} A_r(u_i,s_i)
+ =\exp\bigl(-(Q+m)\log r\bigr).
+\]
+Products for two such selections are ordered in the reverse order of their
+cost sums. If a choice at each site maximizes its factor among a finite set
+of candidates with nonnegative weights, the product of those choices is at
+least the product of any other sitewise choices. Consequently, taking a
+minimum cost independently at each site gives exactly the maximum
+fixed-weight no-common-mechanism profile for the alignment.
+\end{theorem}
+\begin{proof}
+The logarithm of a factor is
+\[
+ \log A_r(w,p)=\log w-(p+1)\log r
+             =-(C_r(w,p)+1)\log r.
+\]
+The logarithm is strictly increasing on positive values, and $\log r>0$;
+this proves the comparison, including equality. The positive total weight
+ensures a positive-weight candidate. Its likelihood is positive, so no
+zero-weight candidate can maximize. A finite maximum exists, giving the
+support and attainment claims.
+
+Taking the logarithm of a finite product gives the sum of these identities.
+Exponentiation proves the product formula, also for the empty set of sites.
+The same strict monotonicity proves its comparison statement. Finally, a
+sitewise maximum bounds every other factor, and all factors are nonnegative,
+so multiplying the inequalities proves the independent-choice claim.
+\end{proof}
+
+For a network $N$, this identifies the adjusted score as
+\[
+ Q(N)=\sum_{i\in I}\min_{T\in\D(N):\,w_i(T)>0}
+       \bigl\{p_i(T)-\log_r w_i(T)\bigr\}.
+\]
+By Proposition~\ref{prop:transfer} and the cited classical profile,
+maximizing the source's profiled fixed-weight criterion is equivalent to
+minimizing $Q(N)$. No bound on the number of trees, taxa or sites is imposed.
+The weights may be different at every site.
+
+\begin{proposition}[Uniform normalization and the multiplier obstruction]\label{prop:uniform}
+When each of $q\geq1$ candidates has weight $1/q$,
+\[
+ C_r(1/q,p)=p+\log_r q.
+\]
+For $m$ selected site scores, their adjusted sum is
+$\sum_i p_i+m\log_r q$. Thus a network with a separately uniform
+distribution on its displayed trees has adjusted score
+\[
+ Q(N)=\PS_{\rm soft}(N)+m\log_r|\D(N)|.
+\]
+In particular, equal displayed-tree cardinality makes this correction common
+to all compared networks. Uniformity within each network alone does not do so.
+
+For $r>0$ and two positive unequal weights $u<v$, there are no real constants
+$a,b$ such that, for every $p,q\in\NN$,
+\[
+ ap\leq bq\quad\Longleftrightarrow\quad A_r(v,q)\leq A_r(u,p).
+\]
+\end{proposition}
+\begin{proof}
+Use $\log(1/q)=-\log q$, then sum the identical per-site offset.
+For the second assertion take $p=q=0$. The scaled mutation counts both
+equal zero, whereas $u/r<v/r$. This also occurs for constant phylogenetic
+characters. Therefore a weight-dependent multiplier of the unshifted mutation
+count cannot preserve all component rankings; the additive logarithmic
+correction does. This assertion does not concern data-dependent multipliers
+or uniqueness of all possible ranking-preserving transformations.
+\end{proof}
+
+\section{A strict reversal on a binary level-1 network}
+
+The distinction in Proposition~\ref{prop:uniform} matters even with one
+reticulation. Figure~\ref{fig:network} gives the entire example.
+The display set is defined as the set of leaf-labelled trees obtained by
+choosing one incoming edge at each reticulation and suppressing unary
+vertices, the standard switching characterization used in the source.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.95,
+  internal/.style={circle,draw,inner sep=1.5pt,minimum size=5mm},
+  leaf/.style={font=\small}]
+\node[internal] (r) at (0,3) {$r$};
+\node[internal] (u) at (-2,2) {$u$};
+\node[internal] (v) at (2,2) {$v$};
+\node[internal] (w) at (1.1,1) {$w$};
+\node[internal,fill=gray!20] (h) at (-0.6,0.7) {$h$};
+\node[leaf] (a) at (-2,0) {$1$};
+\node[leaf] (b) at (1.1,-0.2) {$2$};
+\node[leaf] (c) at (3,0) {$3$};
+\node[leaf] (d) at (-0.6,-0.6) {$4$};
+\foreach \x/\y in {r/u,r/v,u/a,v/c,v/w,w/b,h/d}
+  \draw[->] (\x)--(\y);
+\draw[->,thick] (u)--(h);
+\draw[->,thick] (w)--(h);
+\end{tikzpicture}
+\caption{A binary network with the sole reticulation $h$. Each of the two
+incoming edges at $h$ has weight $1/2$.}
+\label{fig:network}
+\end{figure}
+
+\begin{proposition}[Binary graph witness and repetitions]\label{prop:example}
+Let the vertex list be
+$(r,u,v,w,h,1,2,3,4)$, numbered $0,\ldots,8$, and let the edge set be
+\[
+ \{ru,rv,u1,uh,v3,vw,w2,wh,h4\}.
+\]
+It is a rooted binary network with exactly one reticulation, namely $h$.
+Its two switchings are rooted trees. Suppressing $w,h$ in the switching
+that keeps $uh$, and $u,h$ in the switching that keeps $wh$, gives
+\[
+ T_0=((1,4),(2,3)),\qquad T_1=(1,(3,(2,4))).
+\]
+The suppressions preserve all four labels and their parsimony minima for
+every binary character; the two reduced rooted trees are nonisomorphic,
+even without requiring each leaf label to be fixed individually.
+
+For the characters
+$\chi=(0,1,1,0)$ and $\psi=(1,0,1,0)$, the score table is
+\[
+\begin{array}{c|cc}
+ &T_0&T_1\\\hline
+\chi&1&2\\
+\psi&2&1
+\end{array}.
+\]
+On the two-character alignment, the network has ordinary softwired score
+$2$, while the standalone tree $T_0$ has score $3$. With $r=2$ and uniform
+displayed-tree weights, their profiled weighted likelihoods are respectively
+$1/64$ and $1/32$. For every integer $k\geq1$, repeating the two-character
+block $k$ times gives scores $2k<3k$ and likelihoods
+$(1/64)^k<(1/32)^k$.
+\end{proposition}
+\begin{proof}
+Every listed edge increases the vertex number. The root has degrees $(0,2)$,
+each labelled leaf $(1,0)$, $u,v,w$ have $(1,2)$, and $h$ has $(2,1)$.
+Every nonroot vertex has a parent, so this acyclic graph has a unique source
+and is rooted. A single reticulation also makes it level-1.
+There are precisely two incoming-edge choices. The stated unary suppressions
+give the two explicit trees and preserve the labelled leaves.
+In $T_0$ the root has no leaf child, whereas in $T_1$ it has one; hence no
+root- and leaf-set-preserving isomorphism exists.
+
+One can minimize the number of state changes over the $32$ assignments to
+the five raw internal vertices and, independently, over the eight assignments
+to the three reduced internal vertices. For both switchings the minima agree
+for all $16$ binary patterns. For the displayed patterns this gives the
+table. Equivalently, $\chi$ separates the two cherries of $T_0$ by one change,
+whereas the mixed cherry and the remaining leaf of $T_1$ require two; $\psi$
+reverses the scores. Each network site has weighted profile
+$(1/2)2^{-2}=1/8$. On $T_0$ the two site profiles are $1/4$ and $1/8$.
+Multiplication gives the stated values. Repetition multiplies scores and
+raises the positive likelihoods to the $k$th power.
+\end{proof}
+
+The source's uniform-weight observation is correct for comparisons of trees
+within a fixed display set. If interpreted as a claim about distributions
+normalized separately in networks with different display-set sizes, the
+additional cardinality term is necessary, and Proposition~\ref{prop:example}
+gives a strict counterexample. It does not contradict the safe case of a
+common weight across all compared candidates.
+
+\section{Switching probabilities and freely fitted weights}
+
+An inheritance model often assigns probabilities to switchings first. Several
+switchings may produce the same displayed tree. The pushforward rule is
+standard; network software also treats duplicate displayed trees explicitly
+\cite{NetRAX}. We state a finite quotient bound for the source's
+maximum-over-trees profile.
+
+\begin{theorem}[Aggregation and its sharp multiplicity bound]\label{thm:aggregation}
+Let $\Omega$ be a finite set of switchings, $d:\Omega\to S$ a map to trees,
+and $w_\omega\geq0$. Define
+\[
+ W_t=\sum_{\omega:\,d(\omega)=t}w_\omega.
+\]
+Then $\sum_{t\in d(\Omega)}W_t=\sum_{\omega\in\Omega}w_\omega$.
+For nonnegative factors $v_t$, let $a$ maximize
+$w_\omega v_{d(\omega)}$ and let $t_*$ maximize $W_t v_t$. If every fibre
+has at most $M$ members, then
+\[
+ w_a v_{d(a)}\leq W_{t_*}v_{t_*}\leq M w_a v_{d(a)}.
+\]
+The factor $M$ is sharp over finite quotients: take $M\geq1$ switchings,
+one tree, $w_\omega=1/M$ and $v=1$.
+\end{theorem}
+\begin{proof}
+Interchange the two finite sums to prove preservation of total mass.
+A tree's weight includes each of its individual switching weights, giving
+the lower bound after maximization. For the upper bound,
+\[
+ W_t v_t=\sum_{\omega:\,d(\omega)=t}w_\omega v_{d(\omega)}
+ \leq |d^{-1}(t)|\,w_a v_{d(a)}
+ \leq M w_a v_{d(a)}.
+\]
+For the sharp example, the two maxima are $1/M$ and $1$.
+\end{proof}
+
+After no-common-mechanism profiling, $v_t=r^{-(p_t+1)}$ depends only on the
+tree and the character, so the theorem applies. It does not authorize
+grouping embeddings with different likelihood factors before profiling;
+shared network branch lengths can make their factors different. The
+sharpness statement is for arbitrary finite quotients, not a realization
+claim for every network class and every value of $M$.
+
+For example, switching weights $3/10,3/10,2/5$ mapping respectively to
+$A,A,B$, with equal tree factors, make the best individual switching choose
+$B$ while the correctly aggregated criterion chooses $A$. An additive
+sum of inheritance-edge penalties for a single switching therefore need
+not compute the displayed-tree objective.
+
+\begin{proposition}[Collapse when weights are freely optimized]\label{prop:free}
+Let $S$ be finite and let $a\in S$ maximize $A_r(1,p_t)$, with $r>0$.
+For every nonnegative weight vector on $S$ of total mass one and every
+$t\in S$,
+\[
+ A_r(w_t,p_t)\leq A_r(1,p_a).
+\]
+The point mass at $a$ is a normalized nonnegative weight vector and attains
+equality at $a$.
+\end{proposition}
+\begin{proof}
+Every coordinate of such a vector is at most one, so
+$A_r(w_t,p_t)\leq A_r(1,p_t)\leq A_r(1,p_a)$.
+The point mass proves attainment.
+\end{proof}
+
+Thus freely optimizing a separate full-simplex distribution at each site
+recovers the unweighted optimum. A constrained inheritance model or a
+distribution shared across sites need not permit these point masses
+independently; no collapse assertion is made for those constrained models.
+
+\section{Formal correspondence, executable scoring and status}
+
+All numbered statements above have explicit counterparts in the accompanying
+Lean draft. The Challenge imports only Mathlib and contains literal copies
+of the canonical definitions. The Solution restates each of its 23 targets
+word for word and provides a proof from the library. The finite graph checks
+use ordinary \code{decide}, not native evaluation or an additional axiom.
+The general results quantify arbitrary finite sets; the four-taxon example
+is a counterexample, not a restriction on the weighted-equivalence theorem.
+
+\small
+\begin{longtable}{@{}p{0.22\linewidth}p{0.73\linewidth}@{}}
+\toprule
+Paper statement & Lean declarations in namespace \code{WeightedSoftwired}\\
+\midrule
+\endhead
+Proposition~\ref{prop:transfer} & \code{profile_transfer}\\
+Theorem~\ref{thm:weighted} & \code{weighted_order}, \code{weighted_best_iff},
+\code{weighted_best_exists}, \code{sequence_identity},
+\code{sequence_selection_optimal}, \code{sequence_order}\\
+Proposition~\ref{prop:uniform} & \code{uniform_cost}, \code{uniform_sequence_cost},
+\code{no_multiplicative_scaling}\\
+Proposition~\ref{prop:example} & \code{example_network_shape},
+\code{example_switching_shape}, \code{example_reduced_shape},
+\code{example_suppression}, \code{example_nonisomorphic},
+\code{example_parsimony_reduction}, \code{example_score_table},
+\code{example_reversal}, \code{example_reversal_all_lengths}\\
+Theorem~\ref{thm:aggregation} & \code{treeWeight_total},
+\code{aggregation_bound}, \code{constant_fibre_sharp}\\
+Proposition~\ref{prop:free} & \code{free_weights_collapse}\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+The exact rational reference scorer accepts supplied sitewise tables,
+aggregates duplicate tree labels, rejects inconsistent scores or invalid
+probabilities, and retains every likelihood-maximizing tie. It does not
+enumerate displayed trees, estimate the inheritance model, or implement
+an unrestricted network search. Its implementation is checked separately
+and is not a Lean extraction.
+
+Independent checks compare both switchings on all 16 binary characters,
+and calculate each reduced-tree likelihood directly by ancestral-state
+summation for all 64 endpoint edge-parameter assignments. They also check
+exact rational weight profiles, quotient bounds and repeated alignments.
+These checks support the finite example; they do not replace the general
+proof or a kernel replay.
+
+\paragraph{Verification and novelty boundary.}
+The mathematical arguments and Lean source have been reviewed by agents.
+No Lean compilation, \texttt{\#print axioms} execution, Comparator run or
+NanoDa check has been performed for this draft, as requested. The Palomar
+files and replay commands are prepared; no external submission is claimed.
+The tree-profile theorem is cited background and is not an axiom or a
+reproved result in this development. The log transformation and probability
+pushforward are elementary existing tools. This note applies them to the
+specific fixed-weight conjecture, gives the binary normalization
+counterexample and explicit bounds, and does not claim a new general
+likelihood principle or a statistical consistency theorem. A targeted
+literature search did not locate an explicit later resolution of this
+conjecture; publication priority still requires independent review.
+
+\begin{thebibliography}{9}
+\bibitem{BFLS}
+C.~Bryant, M.~Fischer, S.~Linz and C.~Semple.
+On the quirks of maximum parsimony and likelihood on phylogenetic networks.
+\emph{Journal of Theoretical Biology} 417 (2017), 100--108.
+\href{https://doi.org/10.1016/j.jtbi.2017.01.013}{doi:10.1016/j.jtbi.2017.01.013}.
+Author manuscript:
+\url{https://www.math.canterbury.ac.nz/~c.semple/papers/BFLS17.pdf},
+Sections 4.1 and 5, accessed November 29, 2026.
+
+\bibitem{TS}
+C.~Tuffley and M.~Steel.
+Links between maximum likelihood and maximum parsimony under a simple
+model of site substitution.
+\emph{Bulletin of Mathematical Biology} 59 (1997), 581--607.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+
+\bibitem{NetRAX}
+S.~Lutteropp, C.~Scornavacca, A.~M. Kozlov, B.~Morel and A.~Stamatakis.
+NetRAX: accurate and fast maximum likelihood phylogenetic network inference.
+\emph{Bioinformatics} 38 (2022), 3725--3733.
+\href{https://doi.org/10.1093/bioinformatics/btac396}{doi:10.1093/bioinformatics/btac396}.
+\end{thebibliography}
+\end{document}
