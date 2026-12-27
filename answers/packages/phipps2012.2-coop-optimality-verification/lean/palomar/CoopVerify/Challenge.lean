@@ -1,49 +1,16 @@
-import Mathlib
+module
 
-/-!
-# Verifying minimum-face realizations with small plane cores
--/
+public import CoopVerify.Statements
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace CoopVerify
 
-open scoped NNReal BigOperators
+open Finset
+open scoped NNReal BigOperators Classical
 
-noncomputable section
-
-attribute [local instance] Classical.propDecidable
-
-abbrev Vertex := ℕ
-
-structure Edge where
-  left : Vertex
-  right : Vertex
-  length : ℝ≥0
-  deriving DecidableEq
-
-abbrev Graph := List Edge
-
-def Graph.edgesAt (G : Graph) (v : Vertex) : Graph :=
-  G.filter fun e => e.left = v ∨ e.right = v
-
-def degree (G : Graph) (v : Vertex) : ℕ :=
-  (G.filter fun e => e.left = v).length + (G.filter fun e => e.right = v).length
-
-def vertices (G : Graph) : Finset Vertex :=
-  (G.flatMap fun e => [e.left, e.right]).toFinset
-
-def Link (G : Graph) (x y : Vertex) (w : ℝ≥0) : Prop :=
-  ∃ e ∈ G, e.length = w ∧
-    ((e.left = x ∧ e.right = y) ∨ (e.left = y ∧ e.right = x))
-
-inductive PathWeight (G : Graph) : Vertex → Vertex → ℝ≥0 → Prop
-  | nil (v : Vertex) : PathWeight G v v 0
-  | cons {x y z : Vertex} {w w' : ℝ≥0} :
-      Link G x y w → PathWeight G y z w' → PathWeight G x z (w + w')
-
-def IsDistance (G : Graph) (x y : Vertex) (d : ℝ≥0) : Prop :=
-  IsLeast {w | PathWeight G x y w} d
-
-/-- Lemma 1, an outer terminal leaf uses at most the neighboring singleton coefficient. -/
 theorem singleton_bound (G : Graph) {t v a b : Vertex} {e : Edge}
     (htv : G.edgesAt t = [e]) (hEnds : e.left = t ∧ e.right = v)
     (ha : a ≠ t) (hb : b ≠ t) {x y z : ℝ≥0}
@@ -51,7 +18,6 @@ theorem singleton_bound (G : Graph) {t v a b : Vertex} {e : Edge}
     z + 2 * e.length ≤ x + y := by
   sorry
 
-/-- Lemma 1, the pre-suppression leaf count bounds the core via degree excess. -/
 theorem kernel_size_bound (G : Graph) (f h : ℕ)
     (hRank : G.length + 1 = (vertices G).card + f)
     (hDegree : ∀ v ∈ vertices G, degree G v = 1 ∨ 3 ≤ degree G v)
@@ -59,25 +25,6 @@ theorem kernel_size_bound (G : Graph) (f h : ℕ)
     (vertices G).card + 2 ≤ 2 * f + 2 * h ∧ G.length + 3 ≤ 3 * f + 2 * h := by
   sorry
 
-def Connected (G : Graph) (x y : Vertex) : Prop := ∃ w, PathWeight G x y w
-
-def IsBridge (G : Graph) (e : Edge) : Prop :=
-  e ∈ G ∧ ¬ Connected (G.filter (· ≠ e)) e.left e.right
-
-/-- A sequence from one endpoint of a bridge path to the other. -/
-structure BridgeChain (G : Graph) where
-  points : List Vertex
-  distinct : points.Nodup
-  size : 2 ≤ points.length
-  steps : ∀ i : ℕ, ∀ (hi : i + 1 < points.length),
-    ∃ e ∈ G, IsBridge G e ∧ 0 < e.length ∧
-      let u := points.get ⟨i, by omega⟩
-      let v := points.get ⟨i + 1, hi⟩
-      (e.left = u ∧ e.right = v) ∨ (e.left = v ∧ e.right = u)
-  degreeTwo : ∀ i : ℕ, ∀ (hi : i + 1 < points.length),
-    0 < i → degree G (points.get ⟨i, by omega⟩) = 2
-
-/-- Lemma 2, distance sorting recovers the placement order up to reversal. -/
 theorem bridge_order (G : Graph) (C : BridgeChain G) (a : Vertex)
     (ha : a ∉ C.points)
     (d : Vertex → ℝ≥0) (hd : ∀ v ∈ C.points, IsDistance G a v (d v)) :
@@ -85,10 +32,6 @@ theorem bridge_order (G : Graph) (C : BridgeChain G) (a : Vertex)
     (∀ i j : Fin C.points.length, i < j → d (C.points.get j) < d (C.points.get i)) := by
   sorry
 
-def Repels {α : Type} (D : α → α → ℝ≥0) (s t u v : α) : Prop :=
-  D s t + D u v < max (D s u + D t v) (D s v + D t u)
-
-/-- The repelling constraint follows by switching at a shared vertex. -/
 theorem repelling_paths_disjoint (G : Graph) (D : Vertex → Vertex → ℝ≥0)
     {s t u v z : Vertex} {p q r k : ℝ≥0}
     (h : Repels D s t u v)
@@ -100,71 +43,11 @@ theorem repelling_paths_disjoint (G : Graph) (D : Vertex → Vertex → ℝ≥0)
     False := by
   sorry
 
-def data : Fin 9 → Fin 9 → ℕ :=
-  ![![0,14,32,44,44,38,30,24,6],
-    ![14,0,18,30,30,24,22,16,20],
-    ![32,18,0,12,34,30,40,34,38],
-    ![44,30,12,0,22,28,50,46,50],
-    ![44,30,34,22,0,6,28,34,50],
-    ![38,24,30,28,6,0,22,28,44],
-    ![30,22,40,50,28,22,0,6,24],
-    ![24,16,34,46,34,28,6,0,18],
-    ![6,20,38,50,50,44,24,18,0]]
-
-def referenceTaxon : Fin 9 → Vertex := ![0, 1, 3, 4, 5, 6, 7, 8, 9]
-
-def cyclePairs (word : List Vertex) : List (Vertex × Vertex) :=
-  word.zip (word.tail ++ word.take 1)
-
-def reference : Graph :=
-  ((cyclePairs (List.range 10)).zip
-      ([14, 6, 12, 12, 22, 6, 22, 6, 18, 6] : List ℝ≥0)).map
-      (fun ((x, y), w) => ⟨x, y, w⟩) ++ [⟨1, 8, 16⟩, ⟨2, 6, 18⟩]
-
-/-- The comparison graph has the target distances and Euler face count three. -/
 theorem three_face_upper :
     reference.length + 1 = (vertices reference).card + 3 ∧
     ∀ i j : Fin 9, IsDistance reference (referenceTaxon i) (referenceTaxon j) (data i j) := by
   sorry
 
-abbrev Unweighted := List (Vertex × Vertex)
-
-def OnEdges (G : Unweighted) (path : List Vertex) : Prop :=
-  ∀ edge ∈ List.zip path path.tail, edge ∈ G ∨ (edge.2, edge.1) ∈ G
-
-def ValidPath (G : Unweighted) (path : List Vertex) (u v : Vertex) : Prop :=
-  path.Nodup ∧ path.head? = some u ∧ path.getLast? = some v ∧ OnEdges G path
-
-def disjointPaths (p q : List Vertex) : Prop := Disjoint p.toFinset q.toFinset
-
-def HasRepellingSelection (G : Unweighted) : Prop :=
-  ∃ paths : Fin 9 → Fin 9 → List Vertex,
-    (∀ i j, ValidPath G (paths i j) i.val j.val) ∧
-    ∀ s t u v,
-      Repels (fun i j => (data i j : ℝ≥0)) s t u v →
-      disjointPaths (paths s t) (paths u v)
-
-def endpoint (slot fallback : ℕ) : ℕ :=
-  if slot % 2 = 0 then slot / 2 else fallback
-
-/-- The exterior cycle with the two possible added attachment vertices. -/
-def thetaCore (i j : ℕ) : Unweighted :=
-  let a := endpoint i 9
-  let b := endpoint j 10
-  let word := (List.range 9).flatMap fun x =>
-    [x] ++ (if i = 2 * x + 1 then [a] else []) ++ (if j = 2 * x + 1 then [b] else [])
-  cyclePairs word ++ [(a, b)]
-
-def rotated (r : ℕ) : List Vertex := (List.range 9).map fun k => (r + k) % 9
-
-def figureEight (r k : ℕ) (labeled : Bool) : Unweighted :=
-  let word := rotated r
-  if labeled then
-    cyclePairs (word.take (k + 1)) ++ cyclePairs (r % 9 :: word.drop (k + 1))
-  else
-    cyclePairs (9 :: word.take k) ++ cyclePairs (9 :: word.drop k)
-
-/-- The finite certificate rules out the cycle, theta, and figure-eight placements. -/
 theorem no_low_face_selection :
     ¬ HasRepellingSelection (cyclePairs (List.range 9)) ∧
     (∀ i j, i ≤ j → j < 18 → (i = j → i % 2 = 1) →
@@ -173,6 +56,174 @@ theorem no_low_face_selection :
     (∀ r k, r < 9 → 0 < k → k < 8 → ¬ HasRepellingSelection (figureEight r k true)) := by
   sorry
 
-end
+theorem fan_inequality {α : Type} {k : ℕ} (D : α → α → ℝ≥0) (G : Graph)
+    (f : α → Vertex) (h : Fits G f D) (g : OneComponent G)
+    (W : FanWitness D k) (pos : 0 < k) : (vertices G).card + k ≤ G.length + 2 := by
+  sorry
+
+theorem three_face_minimum :
+    (∀ i j, data i j = splitMetric i j) ∧
+    (OneComponent reference ∧ Fits reference referenceTaxon metric ∧
+      reference.length + 1 = (vertices reference).card + 3) ∧
+    ∀ G : Graph, ∀ f : Fin 9 → Vertex, OneComponent G →
+      (∀ i j, IsDistance G (f i) (f j) (data i j)) →
+      (vertices G).card + 3 ≤ G.length + 1 := by
+  sorry
+
+theorem fixed_route_certificate {G : IntegralGraph} {p : List ℕ} {x y w : ℕ}
+    {route : List (ℕ × ℕ)} (h : distanceCertificate G p x y w route) :
+    IsDistance (realize G) x y w := by
+  sorry
+
+theorem singleton_identity {α β : Type} [Fintype β] (s : β → α → Bool) (w : β → ℝ≥0)
+    (x a b : α) :
+    splitSum s w x a + splitSum s w x b = splitSum s w a b +
+      2 * (∑ i, if Isolates (s i) x a b then w i else 0) := by
+  sorry
+
+theorem circular_difference {α β : Type} [Fintype β] (s : β → α → Bool) (w : β → ℝ≥0)
+    (x y u v : α) (h : ∀ i, NotAlternating (s i) x y u v) :
+    splitSum s w x u + splitSum s w y v = splitSum s w x v + splitSum s w y u +
+      2 * (∑ i, if contribution (s i) x y u v then w i else 0) := by
+  sorry
+
+theorem parity_cut_bound {α β ι : Type} [Fintype β] [Fintype ι] (s : β → α → Bool)
+    (w : β → ℝ≥0) (a b : ι → α) (cross : β → Bool)
+    (switches : ∀ d, cross d → Odd ((∑ i, (s d (a i)).toNat) + ∑ i, (s d (b i)).toNat)) :
+    (∑ d, if cross d then w d else 0) ≤ ∑ i, splitSum s w (a i) (b i) := by
+  sorry
+
+theorem reweight_by_support {V E D I P : Type}
+    [Fintype E] [DecidableEq E] [Fintype D] [Fintype P]
+    (H : Supply V E) (T : Requests V D I) (w : D → ℝ≥0) (L : E → ℝ≥0)
+    (m : D → P → ℝ≥0) (r : D → P → List E)
+    (pos : ∀ d, 0 < w d) (full : ∀ d, ∑ p, m d p = w d)
+    (admissible : ∀ e, load m r e ≤ L e)
+    (routes : ∀ d p, 0 < m d p → Journey H (T.src d) (r d p) (T.dst d))
+    (exactly : RealizesCuts H T w L) :
+    ∃ pick : D → P, (∀ d, 0 < m d (pick d)) ∧
+      Tight H T (fun d => r d (pick d)) ∧
+      ∀ w', RealizesCuts H T w' (cost w' (fun d => r d (pick d))) := by
+  sorry
+
+theorem integral_loads {D E : Type} [Fintype D] [DecidableEq E]
+    (w : D → ℕ) (r : D → List E) (e : E) :
+    cost (fun d => (w d : ℝ≥0)) r e = ((∑ d, w d * List.count e (r d) : ℕ) : ℝ≥0) := by
+  sorry
+
+theorem shared_geodesic_vertex {α : Type} {G : Graph} {f : α → Vertex} {D : α → α → ℝ≥0}
+    {x a b c d : α} {z : Vertex} {A B : Set α}
+    (h : Fits G f D) (g : Positive G) (u : Across D x A B)
+    (p : SideRoute D x A a b) (q : SideRoute D x B c d)
+    (r : Via G (f a) (f b) (D a b) z) (s : Via G (f c) (f d) (D c d) z) :
+    z = f x := by
+  sorry
+
+theorem rank_gluing (G : Graph) (X Y : Finset Vertex) (R T : Finset Edge)
+    (g : OneComponent G) (sub : X ∪ Y ⊆ vertices G) (one : (X ∩ Y).card = 1)
+    (p : R ⊆ internal G X) (q : T ⊆ internal G Y) (d : Disjoint R T) :
+    R.card + T.card + (vertices G).card + 1 ≤ G.length + X.card + Y.card := by
+  sorry
+
+theorem bounded_core_prices {V E D I : Type} [Fintype I]
+    (H : Supply V E) (Q : CoreQuery V D I) :
+    (∃ r, Q.ok H r) ↔
+      Q.available H ∧ ∃ w : E → ℕ, (∀ e, w e ≤ Fintype.card I) ∧
+       ∀ pick : V → V → List E,
+        (∀ x y, (∃ p, Journey H x p y) → Best H w x y (pick x y)) →
+        Q.ok H (fun d => pick (Q.first d) (Q.last d)) := by
+  sorry
+
+theorem route_collision {V E D I : Type} {Q : CoreQuery V D I} {H : Supply V E}
+    {r : D → List E} (h : Q.ok H r) (a b : D) (i : I)
+    (x : Q.first a = Q.first b) (p : Q.left i a = Q.right i a)
+    (q : Q.left i b = Q.right i b) : Q.left i a = Q.left i b := by
+  sorry
+
+theorem aligned_ladders {n b : ℕ} (R : Runs n b) :
+    (univ.image R.key).card ≤ b * (b * 2) ∧
+    (∀ i j k, i < j → j < k → R.key i = R.key k → R.key i = R.key j) ∧
+    (∀ i j, i < j → R.key i = R.key j → R.mate i < R.mate j) ∧
+    ∀ a, (R.block a).image R.mate = R.block (opposite a) := by
+  sorry
+
+theorem event_limit {masks es : List Bits} (h : es ∈ profile masks) : es.length ≤ 2 := by
+  sorry
+
+theorem prefix_profile (a : Bits) (l es : List Bits) :
+    es ∈ profile (a :: l) ↔ es ∈ profile l ∨
+     ∃ e ys, allowed a e ∧ e ≠ idle ∧ ys ∈ profile l ∧ effort (e :: ys) ≤ 2 ∧ e :: ys = es := by
+  sorry
+
+theorem panel_equivalence {M : Type} (w w' : M → List Bits)
+    (eq : ∀ j, profile (w j) = profile (w' j))
+    (join extend : (M → Reading) → Prop) :
+    Panel w join extend ↔ Panel w' join extend := by
+  sorry
+
+theorem compressed_search {M V E I : Type} [Fintype I] (Q : Layout V M)
+    (H : Supply V E) (w v : M → List Bits) (code : I → M → Reading)
+    (eq : ∀ j, profile (w j) = profile (v j)) (h : Sample v Q.join code) :
+    (∃ r, Q.fits w H r) ↔
+      (∀ j, ∃ p, Journey H (Q.first j) p (Q.last j)) ∧
+      ∃ weight : E → ℕ, (∀ e, weight e ≤ Fintype.card I) ∧
+        ∀ pick : V → V → List E,
+          (∀ x y, (∃ p, Journey H x p y) → Best H weight x y (pick x y)) →
+          Q.fits v H (fun j => pick (Q.first j) (Q.last j)) := by
+  sorry
+
+theorem event_painting (S : Set Chord) (k : ℕ) : Paint S k ↔ Covers S k := by
+  sorry
+
+theorem bounded_face_coloring {V E : Type} {H : Supply V E} {S : Set Chord} {k : ℕ}
+    (r : DiskRoutes H S k) : Paint S k := by
+  sorry
+
+theorem maximal_incident_cliques {S : Set Chord} (h : S.Finite) (color : Paint S 2) :
+    ∃ A B, A ⊆ S ∧ B ⊆ S ∧ Gates A B ∧
+      ∀ x ∈ S, ∀ y ∈ S, Interlace x y → x ∈ A ∧ y ∈ A ∨ x ∈ B ∧ y ∈ B := by
+  sorry
+
+theorem exclusive_chord {A B : Set Chord} {x : Chord} (h : Gates A B)
+    (p : x ∈ A \ B) : ∃ y ∈ B \ A, ¬ Meet x y := by
+  sorry
+
+theorem sector_threshold {A B : Set Chord} {x y : Chord}
+    (h : Gates A B) (xA : x ∈ A \ B) (yB : y ∈ B \ A) (order : x.hi < y.lo) :
+    ∃ cut : ℕ, x.hi ≤ cut ∧ cut ≤ y.lo ∧
+      (∀ p ∈ A \ B, ∀ r, (r = p.lo ∨ r = p.hi) → r ≤ y.lo → r ≤ cut) ∧
+      (∀ q ∈ B \ A, ∀ l, (l = q.lo ∨ l = q.hi) → x.hi ≤ l → cut ≤ l) := by
+  sorry
+
+theorem two_hub_extension {n s : ℕ} {c : ℕ → Bool} {L R Z : Set Chord}
+    (arc : ArcBits n c) (h : StarPlan n s L R Z) : ∃ a b, StarCheck c L R Z a b := by
+  sorry
+
+theorem odd_cycle_obstruction : ¬ Paint (NineSupport splitGaps) 2 := by
+  sorry
+
+theorem ordered_copies {ι : Type} [LinearOrder ι] [Nonempty ι] (n : ℕ) (c : ℕ → Bool)
+    (arc : ArcBits n c) (L R : ι → ℕ) (l : Monotone L) (r : Monotone R)
+    (sep : ∀ i j, L i ≤ R j) (ends : ∀ i, R i ≤ n) :
+    ∃ i j, ∀ u v : Bool, ∀ d : ℕ,
+      delta (c (L i)) u + d + delta v (c (R j)) = delta (c (L i)) (c (R j)) →
+      ∀ k, delta (c (L k)) u + d + delta v (c (R k)) = delta (c (L k)) (c (R k)) := by
+  sorry
+
+theorem ladder_shape {n : ℕ} (a b : Fin (n+1) → ℕ) (ma : Monotone a) (mb : Monotone b) :
+    (∃ i, a 0 < a i ∧ a i < a (Fin.last n) ∧ b 0 < b i ∧ b i < b (Fin.last n)) ∨
+    ∃ t : ℕ, t ≤ n+1 ∧
+      ((∀ i : Fin (n+1), i.val < t → a i = a 0) ∨
+       (∀ i : Fin (n+1), i.val < t → b i = b 0)) ∧
+      ((∀ i : Fin (n+1), t ≤ i.val → a i = a (Fin.last n)) ∨
+       (∀ i : Fin (n+1), t ≤ i.val → b i = b (Fin.last n))) := by
+  sorry
+
+theorem compressed_size {ι : Type} [Fintype ι] (F : ℕ) (f q h : ι → ℕ)
+    (budget : ∑ i, f i ≤ F) (pos : ∀ i, 0 < f i)
+    (runs : ∀ i, q i ≤ 2 * max 1 (3 * f i - 3) + 1)
+    (support : ∀ i, h i ≤ 6 * (q i) ^ 2) :
+    ∑ i, h i ≤ 216 * F ^ 2 := by
+  sorry
 
 end CoopVerify

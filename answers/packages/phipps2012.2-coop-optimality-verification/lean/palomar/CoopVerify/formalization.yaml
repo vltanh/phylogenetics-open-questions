@@ -1,118 +1,365 @@
-{
-  "version": "v0.4",
-  "project": {
-    "name": "Verifying minimum-face realizations with small plane cores",
-    "description": "Plane-core size and bridge ordering, with an exact low-face certificate.",
-    "authors": [
-      "The-Anh Vu-Le (project direction)",
-      "OpenAI Codex (AI-assisted research and drafting)"
-    ],
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ],
-    "license": "Apache-2.0"
-  },
-  "classification": {
-    "arxiv": [
-      "math.CO",
-      "cs.DS",
-      "q-bio.PE"
-    ],
-    "msc2020": [
-      "05C10",
-      "05C85",
-      "92D15"
-    ]
-  },
-  "sources": [
-    {
-      "title": "Verifying minimum-face realizations with small plane cores",
-      "authors": [
-        "The-Anh Vu-Le",
-        "OpenAI Codex"
-      ],
-      "type": "original-proof",
-      "location": "docs/paper.pdf",
-      "relationship": "formalizes"
-    },
-    {
-      "title": "Optimizing Phylogenetic Networks for Circular Split Systems",
-      "authors": [
-        "Paul Phipps",
-        "Sergey Bereg"
-      ],
-      "type": "paper",
-      "id": "doi:10.1109/TCBB.2011.109",
-      "location": "Section 6, p. 546",
-      "relationship": "background"
-    }
-  ],
-  "status": {
-    "scope": "Finite graph statements for the kernel, bridge order and example certificate.",
-    "sorry_count": 3,
-    "sorry_in_definitions": 0,
-    "axioms": [],
-    "axiom_audit_status": "Proof placeholders remain in the library."
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "OpenAI Codex"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "Primary-source and exact repelling-path checks, plus TeX."
-      }
-    ],
-    "notes": "OpenAI Codex worked under The-Anh Vu-Le's direction."
-  },
-  "review": {
-    "status": "draft",
-    "notes": "Bridge ordering and the finite example certificates contain proof placeholders."
-  },
-  "fidelity": {
-    "divergences": "Lean models the finite graph degree and distance lemmas, the bridge monotonicity claim, and the upper and lower finite certificates. Embedded core enumeration, the polynomial fixed-embedding subroutine, bit complexity and the coNP proof are in the paper. Bridge ordering and the finite example certificates contain proof placeholders."
-  },
-  "alignment": {
-    "namespace": "CoopVerify",
-    "statements": [
-      {
-        "source": "Lemma 1, singleton split weight bounds a pendant edge",
-        "lean": "CoopVerify.singleton_bound",
-        "module": "CoopVerify.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Lemma 1, core bounds from Euler and terminal leaves",
-        "lean": "CoopVerify.kernel_size_bound",
-        "module": "CoopVerify.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Lemma 2, ordering bridge subdivisions by metric distance",
-        "lean": "CoopVerify.bridge_order",
-        "module": "CoopVerify.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 4, vertex disjointness of repelling geodesics",
-        "lean": "CoopVerify.repelling_paths_disjoint",
-        "module": "CoopVerify.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 4, exact metric and three-face graph",
-        "lean": "CoopVerify.three_face_upper",
-        "module": "CoopVerify.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 4, exclusion of all one- and two-face placements",
-        "lean": "CoopVerify.no_low_face_selection",
-        "module": "CoopVerify.Solution",
-        "status": "draft"
-      }
-    ]
-  }
-}
+version: v0.4
+project:
+  name: Verifying minimum-face realizations of circular split metrics
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  description: Fixed-order COOP optimality with nonnegative lengths. The paper gives an exact algorithm
+    parameterized by bounded-face count, a quadratic reduction of the support, coNP membership, an event-graph
+    test through two faces and a nine-taxon example optimal even without planarity. Unrestricted polynomial
+    verification and coNP-hardness remain open.
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C10
+  - 05C85
+  - 92D15
+sources:
+- title: Verifying minimum-face realizations of circular split metrics
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Fixed-order COOP optimality with nonnegative lengths. The paper gives an exact algorithm parameterized
+    by bounded-face count, a quadratic reduction of the support, coNP membership, an event-graph test
+    through two faces and a nine-taxon example optimal even without planarity. Unrestricted polynomial
+    verification and coNP-hardness remain open.
+- title: Optimizing phylogenetic networks for circular split systems
+  authors:
+  - Paul Phipps
+  - Sergey Bereg
+  id: doi:10.1109/TCBB.2011.109
+  type: article
+  location: Sections 1, 2 and 6, p. 546
+  relationship: background
+  author_endorsement: not-contacted
+- title: Multicommodity flows in planar graphs
+  authors:
+  - H. Okamura
+  - P. D. Seymour
+  id: doi:10.1016/S0095-8956(81)80012-3
+  type: article
+  location: Fractional routing under the cut condition
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'Paths and Intersections: Repelling Pairs'
+  authors:
+  - Yu Chen
+  - Pavlo Pylyavskyy
+  - Zihan Tan
+  id: arXiv:2607.02883v2
+  type: preprint
+  location: Sections 1 and 2
+  relationship: background
+  author_endorsement: not-contacted
+- title: Algorithm A2 can realize a circular split metric with excess faces
+  authors:
+  - The-Anh Vu-Le
+  type: draft
+  id: https://github.com/vltanh/phylogenetics-open-questions/pull/1908
+  location: The split data and comparison graph
+  relationship: background
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean graph and finite routing proofs, exact kernel checks of numerical witnesses, proof
+      dependency comparison and an all-module axiom audit.
+status:
+  question_status: Partial
+  result_status: Partial
+  scope: Fixed-order COOP optimality with nonnegative lengths. The paper gives an exact algorithm parameterized
+    by bounded-face count, a quadratic reduction of the support, coNP membership, an event-graph test
+    through two faces and a nine-taxon example optimal even without planarity. Unrestricted polynomial
+    verification and coNP-hardness remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: CoopVerify.singleton_bound
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.kernel_size_bound
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.bridge_order
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.repelling_paths_disjoint
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.three_face_upper
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.no_low_face_selection
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.fan_inequality
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.three_face_minimum
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.fixed_route_certificate
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.singleton_identity
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.circular_difference
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.parity_cut_bound
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.reweight_by_support
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.integral_loads
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.shared_geodesic_vertex
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.rank_gluing
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.bounded_core_prices
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.route_collision
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.aligned_ladders
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.event_limit
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.prefix_profile
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.panel_equivalence
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.compressed_search
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.event_painting
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.bounded_face_coloring
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.maximal_incident_cliques
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.exclusive_chord
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.sector_threshold
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.two_hub_extension
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.odd_cycle_obstruction
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.ordered_copies
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.ladder_shape
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+  - declaration: CoopVerify.compressed_size
+    file: palomar/CoopVerify/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CoopVerify/comparator.json
+review:
+  status: AI reviewed and Lean verified
+  notes: The concrete optimum and graph lower bound are Lean theorems. The proof map identifies the geometric
+    and algorithmic arguments in prose. Independent checks use integral certificates, support enumeration,
+    uncompressed placements and direct path search.
+fidelity:
+  divergences: Fractional routing, planar crossing behavior, ordered runs, sector placements and sample
+    coverage are explicit inputs to the corresponding formal criteria. Disk duality, the Okamura-Seymour
+    existence theorem, disk surgery for ordered copies, complexity bounds and Python code are outside
+    Lean.
+alignment:
+  namespace: CoopVerify
+  statements:
+  - lean: CoopVerify.singleton_bound
+    source: lem:core
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.kernel_size_bound
+    source: lem:core
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.bridge_order
+    source: lem:bridge
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.repelling_paths_disjoint
+    source: thm:fan
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.three_face_upper
+    source: thm:example
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.no_low_face_selection
+    source: prop:selection
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.fan_inequality
+    source: thm:fan
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.three_face_minimum
+    source: thm:example
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.fixed_route_certificate
+    source: thm:example
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.singleton_identity
+    source: lem:weights
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.circular_difference
+    source: lem:weights
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.parity_cut_bound
+    source: lem:flow
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.reweight_by_support
+    source: thm:route
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.integral_loads
+    source: thm:route
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.shared_geodesic_vertex
+    source: lem:sum
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.rank_gluing
+    source: lem:sum
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.bounded_core_prices
+    source: lem:prices
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.route_collision
+    source: lem:runs
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.aligned_ladders
+    source: lem:runs
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.event_limit
+    source: lem:profiles
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.prefix_profile
+    source: lem:profiles
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.panel_equivalence
+    source: lem:profiles
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.compressed_search
+    source: thm:search
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.event_painting
+    source: lem:paint
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.bounded_face_coloring
+    source: lem:paint
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.maximal_incident_cliques
+    source: thm:hubs
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.exclusive_chord
+    source: lem:gate
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.sector_threshold
+    source: lem:gate
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.two_hub_extension
+    source: thm:hubs
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.odd_cycle_obstruction
+    source: thm:example
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.ordered_copies
+    source: lem:copies
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.ladder_shape
+    source: lem:fans
+    module: CoopVerify.Solution
+    status: lean-verified
+  - lean: CoopVerify.compressed_size
+    source: thm:compact
+    module: CoopVerify.Solution
+    status: lean-verified

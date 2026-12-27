@@ -1,18 +1,41 @@
-# Verifying minimum-face realizations with small plane cores
+# Verifying minimum-face realizations of circular split metrics
 
-Question [phipps2012.2](../../../questions/phipps2012.2.json) asks how to verify that a specific realization minimizes the number of bounded faces. For rational circular split metrics, exact verification uses enumeration of reduced plane cores and a polynomial fixed-embedding test. With a cap \(F\), \(h\) positive singleton split weights, \(n\) taxa and input bit length \(L\), the running time is \((n+F+h)^{O(F+h)}\operatorname{poly}(L)\). Taxa assigned to both appearances of a bridge are ordered by distance from an outside terminal. [Original question, §6](https://doi.org/10.1109/TCBB.2011.109) · [Fixed-embedding Theorems 1 and 23](https://arxiv.org/abs/2607.02883v2)
+[phipps2012.2](../../../questions/phipps2012.2.json) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Source review](SOURCE_AUDIT.md) · [Verification](VERIFICATION.md)
 
-The nine-taxon example has a three-face optimum. An exact repelling-path calculation excludes the lower-face placements, and the replay checks realizable controls. For a supplied graph, nonoptimality has a polynomial-size rational certificate, putting optimality verification in coNP. Unrestricted polynomial solvability and coNP-hardness remain open. [Nine-taxon A2 example](https://github.com/vltanh/phylogenetics-open-questions/pull/1908)
+**Partial.** For a valid fixed-order COOP realization of rank \(F\), one can decide optimality in \(2^{O(F\log(F+2))}\operatorname{poly}(L)\) time for binary input length \(L\). Singleton splits do not affect the optimum. Nonoptimality has a short rational witness, placing optimality in coNP. Unrestricted polynomial-time verification and coNP-hardness remain open.
 
-- [Draft PDF](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Exact Python low-face verifier](checks/verify.py)
-- [Lean statements](lean/CoopVerify/Main.lean) and [Palomar descriptor](lean/palomar/CoopVerify/formalization.yaml). The singleton inequality, degree bound and repelling-path lemma have proofs. Bridge ordering and the finite example certificates contain placeholders.
-- [Standalone Palomar source archive](submission/palomar-submission.tar.gz) and [SHA-256](submission/SHA256SUMS). Pins Lean v4.37.0-rc1 and Mathlib at 31ce06eaadf4a200c0e1407c5f10953cf606b8f8, including transitive Lake dependencies.
+Two circular splits are incident if they cross or share an endpoint. Form a conflict graph on crossing pairs of positive splits. Join two pairs when their union contains nonincident splits. **At most two faces suffice exactly when the conflict graph is bipartite.** Its chromatic number is a lower bound at every rank. For the [nine-taxon instance](checks/examples/three_faces.json), a triangle forces three faces. A stronger certificate using two geodesic fans proves the same rank lower bound even without planarity.
 
-The checks use Python 3.11 or newer and its standard library.
+## Check a candidate
 
-    python3 checks/verify.py
-    python3 checks/package_submission.py
-    (cd submission && sha256sum -c SHA256SUMS)
+Run from the package root with Python 3.11 or newer. The verifier and tests use the standard library.
 
-Paul Phipps and Sergey Bereg posed the question. The-Anh Vu-Le directed this contribution with OpenAI Codex assistance in research, checking, and drafting.
+~~~sh
+python3 -B checks/verify_network.py checks/examples/three_faces.json
+python3 -B checks/verify_network.py checks/examples/four_faces.json
+~~~
+
+The first candidate has minimum cost three. The second realizes the same metric with four faces. The verifier returns `faces`, `minimum` and `optimal`. Invalid inputs produce an error.
+
+| JSON field | Meaning |
+| --- | --- |
+| `matrix` | Ordered terminal distances, as integers or quoted rational numbers. |
+| `edges` | Triples `[u, v, length]` using vertex identifiers from zero. |
+| `rotation` | One cyclic list of outgoing darts per vertex. Edge number \(i\) gives dart \(2i\) at its first endpoint and \(2i+1\) at its second. |
+| `leaves` | Distinct degree-one vertices in matrix order, starting anywhere on one face. The mirror orientation is allowed. |
+
+A terminal on a polygon vertex uses a zero pendant. To require positive lengths throughout, pass `--strict`. The supplied examples use the zero-pendant convention.
+
+[The support reduction](checks/ports.py) copies one route across ordered endpoint blocks. For a face budget \(F\), `decision.kernel(matrix, F)` either rejects by a rank lower bound or returns unit-weight instances with additive optima, each represented by its order size and gap pairs. The total support has size at most \(216F^2\). A returned list may still exceed the budget in optimum cost. An empty list means cost zero.
+
+For a matrix without a candidate, `decision.minimum(matrix, cap)` in [decision.py](checks/decision.py) returns the optimum if it lies within the cap and `None` otherwise. Its `direct=True` control tries every positive placement composition and bypasses the support reduction and event bounds. Both searches are intended for small face counts. [events.py](checks/events.py) supplies a polynomial lower and upper bound with exact tests through two faces.
+
+## Formal scope
+
+[Lean](lean/CoopVerify/Main.lean) proves the rank inequalities, concrete minimum, support reweighting from fractional routes, conflict and sector lemmas, hub extensions, the ordered-copy coloring lemma, the quadratic size calculation and the compressed search criterion. The [proof map](docs/FORMALIZATION.md) specifies where the argument uses planar constructions and the fractional Okamura–Seymour theorem outside Lean. The running-time analysis and Python implementation are separate from the kernel proofs.
+
+[Challenge](lean/palomar/CoopVerify/Challenge.lean) · [Solution](lean/palomar/CoopVerify/Solution.lean) · [Comparator](lean/palomar/CoopVerify/comparator.json) · [Metadata](lean/palomar/CoopVerify/formalization.yaml) · [Standalone archive](submission/palomar-submission.tar.gz) · [Checksum](submission/SHA256SUMS)
+
+Paul Phipps and Sergey Bereg posed the question. The-Anh Vu-Le directed the work. OpenAI Codex assisted with the mathematical argument, formal proofs, manuscript and checks.
+
+[Apache-2.0](LICENSE)
