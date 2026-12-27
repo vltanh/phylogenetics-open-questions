@@ -1,168 +1,14 @@
 module
 
-public import Mathlib
-
-/-! Networks are finite directed arc sets with numbered leaf labels.
-A minimal sequence changes the network at every step. A displayed tree is encoded
-by the hierarchy of its labelled leaf clusters after restriction to its leaf set. -/
+public import LevelOneCover.ExampleDefs
 
 set_option autoImplicit false
 
 @[expose] public section
 
-namespace LevelOneCover
-
-abbrev Arc := ℕ × ℕ
-abbrev Pair := ℕ × ℕ
-
-structure Network where
-  root : ℕ
-  arcs : Finset Arc
-  deriving DecidableEq
-
-def Network.nodes (N : Network) : Finset ℕ :=
-  insert N.root ((N.arcs.image Prod.fst) ∪ (N.arcs.image Prod.snd))
-
-def Network.parents (N : Network) (v : ℕ) : Finset ℕ :=
-  (N.arcs.filter fun e => e.2 = v).image Prod.fst
-
-def Network.children (N : Network) (v : ℕ) : Finset ℕ :=
-  (N.arcs.filter fun e => e.1 = v).image Prod.snd
-
-def Network.inDegree (N : Network) (v : ℕ) : ℕ := (N.parents v).card
-
-def Network.outDegree (N : Network) (v : ℕ) : ℕ := (N.children v).card
-
-def Network.leaves (N : Network) : Finset ℕ :=
-  N.nodes.filter fun v => N.outDegree v = 0
-
-def Network.reticulations (N : Network) : Finset ℕ :=
-  N.nodes.filter fun v => N.inDegree v = 2
-
-def arcRel (A : Finset Arc) (u v : ℕ) : Prop := (u, v) ∈ A
-
-def Network.Binary (N : Network) : Prop :=
-  N.inDegree N.root = 0 ∧
-  (N.outDegree N.root = 2 ∨ N.nodes = {N.root}) ∧
-  (∀ v, ¬ Relation.TransGen (arcRel N.arcs) v v) ∧
-  (∀ v ∈ N.nodes, v ≠ N.root →
-    (N.inDegree v = 1 ∧ (N.outDegree v = 0 ∨ N.outDegree v = 2)) ∨
-      (N.inDegree v = 2 ∧ N.outDegree v = 1))
-
-def Network.TreeChild (N : Network) : Prop :=
-  N.Binary ∧
-    ∀ v ∈ N.nodes, N.outDegree v ≠ 0 →
-      ∃ w ∈ N.children v, N.inDegree w = 1
-
-def Network.Normal (N : Network) : Prop :=
-  N.TreeChild ∧
-    ∀ e ∈ N.arcs, ¬ Relation.TransGen (arcRel (N.arcs.erase e)) e.1 e.2
-
-def Network.Tree (T : Network) : Prop := T.Binary ∧ T.reticulations = ∅
-
-def Network.Switching (N : Network) (A : Finset Arc) : Prop :=
-  A ⊆ N.arcs ∧
-    (∀ e ∈ N.arcs, N.inDegree e.2 ≠ 2 → e ∈ A) ∧
-    (∀ v ∈ N.reticulations, (A.filter fun e => e.2 = v).card = 1)
-
-noncomputable def Network.hierarchy (N : Network) (A : Finset Arc) (Y : Finset ℕ) :
-    Finset (Finset ℕ) := by
-  classical
-  exact (N.nodes.image fun u =>
-    Y.filter (Relation.ReflTransGen (arcRel A) u)).erase ∅
-
-def Network.Displays (N T : Network) : Prop :=
-  T.Tree ∧ T.leaves ⊆ N.leaves ∧
-    ∃ A, N.Switching A ∧
-      N.hierarchy A T.leaves = T.hierarchy T.arcs T.leaves
-
-noncomputable def Network.suppress : ℕ → Network → Network
-  | 0, N => N
-  | k + 1, N =>
-    match (N.children N.root).toList with
-    | [v] => Network.suppress k ⟨v, N.arcs.erase (N.root, v)⟩
-    | _ =>
-      match (N.nodes.filter fun v => N.inDegree v = 1 ∧ N.outDegree v = 1).toList with
-      | [] => N
-      | v :: _ =>
-        let u := (N.parents v).toList.headD N.root
-        let w := (N.children v).toList.headD N.root
-        Network.suppress k ⟨N.root, insert (u, w) ((N.arcs.erase (u, v)).erase (v, w))⟩
-
-noncomputable def Network.pick (N : Network) (p : Pair) : Network :=
-  let (x, y) := p
-  if x = y ∨ x ∉ N.leaves ∨ y ∉ N.leaves then N else
-    match (N.parents x).toList, (N.parents y).toList with
-    | [u], [v] =>
-      if u = v then
-        Network.suppress N.nodes.card ⟨N.root, N.arcs.erase (u, x)⟩
-      else if N.inDegree u = 2 ∧ (v, u) ∈ N.arcs then
-        Network.suppress N.nodes.card ⟨N.root, N.arcs.erase (v, u)⟩
-      else N
-    | _, _ => N
-
-noncomputable def Network.reduce (N : Network) (S : List Pair) : Network :=
-  S.foldl Network.pick N
-
-def sequenceCondition : List Pair → Prop
-  | [] => True
-  | p :: tail =>
-    ((tail.getLast?.map Prod.snd).getD p.2 = p.2 ∨ ∃ q ∈ tail, q.1 = p.2) ∧
-      sequenceCondition tail
-
-def CPS (X : Finset ℕ) (S : List Pair) : Prop :=
-  (∀ p ∈ S, p.1 ≠ p.2 ∧ p.1 ∈ X ∧ p.2 ∈ X) ∧ sequenceCondition S
-
-def Effective : Network → List Pair → Prop
-  | _, [] => True
-  | N, p :: tail => N.pick p ≠ N ∧ Effective (N.pick p) tail
-
-def CommonReduction (N T : Network) (S : List Pair) : Prop :=
-  CPS N.leaves S ∧ (N.reduce S).arcs = ∅ ∧ (T.reduce S).arcs = ∅
-
-def CommonMinimal (N T : Network) : Prop :=
-  ∃ S, CommonReduction N T S ∧ Effective N S
-
-def undirected (A : Finset Arc) (u v : ℕ) : Prop :=
-  (u,v) ∈ A ∨ (v,u) ∈ A
-
-def Bridge (N : Network) (e : Arc) : Prop :=
-  e ∈ N.arcs ∧ ¬Relation.TransGen (undirected (N.arcs.erase e)) e.1 e.2
-
-noncomputable def cycleArcs (N : Network) : Finset Arc := by
-  classical
-  exact N.arcs.filter fun e => ¬Bridge N e
-
-def LevelOne (N : Network) : Prop :=
-  N.Binary ∧
-    ∀ x ∈ N.reticulations, ∀ y ∈ N.reticulations, x ≠ y →
-      ¬Relation.TransGen (undirected (cycleArcs N)) x y
-
-def LongShortcut (N : Network) : Prop :=
-  ∃ (e : Arc) (path : List ℕ), e ∈ N.arcs ∧
-    path.head? = some e.1 ∧ path.getLast? = some e.2 ∧ 5 ≤ path.length ∧
-    path.Nodup ∧ path.IsChain (arcRel (N.arcs.erase e))
-
-def MinimalReduction (N : Network) (S : List Pair) : Prop :=
-  CPS N.leaves S ∧ Effective N S ∧ (N.reduce S).arcs = ∅
-
-def FiniteCover (N : Network) : Prop :=
-  ∃ cover : Finset (List Pair),
-    (∀ S ∈ cover, MinimalReduction N S) ∧
-    ∀ T : Network, N.Displays T → ∃ S ∈ cover, (T.reduce S).arcs = ∅
-
-def TripleCover (N : Network) : Prop :=
-  ∀ T : Network, N.Displays T → T.leaves.card = 3 → CommonMinimal N T
-
-def CommonSurvives (N T : Network) : Prop :=
-  ∃ S : List Pair, MinimalReduction N S ∧ (T.reduce S).arcs = ∅ ∧
-    (N.reduce S).root = (T.reduce S).root
-
-end LevelOneCover
-
 namespace LevelOneCoverChallenge
 
-open LevelOneCover
+open LevelOneCover LevelOneCover.Network
 
 theorem tree_common_survivor (N T : Network) (htree : N.Tree) (hdisplay : N.Displays T) :
     CommonSurvives N T := by
@@ -184,6 +30,228 @@ theorem short_galls_common_survivor (N T : Network) (hlevel : LevelOne N)
 
 theorem level_one_finite_cover (N : Network) (hlevel : LevelOne N) :
     (FiniteCover N ↔ ¬LongShortcut N) ∧ (TripleCover N ↔ FiniteCover N) := by
+  sorry
+
+theorem display_representatives (N T : Network) (h : N.Phylo) :
+    (T ∈ N.byRouting ↔ N.TreeDisplay T) ∧
+      (T ∈ N.localTrees ↔ N.TreeDisplay T) ∧ (T ∈ N.residuals ↔ N.Display T) := by
+  sorry
+
+theorem display_transitive (N M T : Network) (a : N.Display M) (d : M.Display T) :
+    N.Display T := by
+  sorry
+
+theorem row_length (b : Bool) (N : Network) (S : List Pair) (h : N.Phylo)
+    (s : effective b N S) :
+    S.length + (advanceAll b N S).arcs.card ≤ N.arcs.card ∧
+      ((advanceAll b N S).arcs = ∅ → Row b N S) := by
+  sorry
+
+theorem prescribe_leaf (b : Bool) (N : Network) (S : List Pair) (x : ℕ)
+    (h : N.Phylo) (s : Row b N S) (l : x ∈ N.leaves) :
+    ∃ I, Row b N I ∧ (advanceAll b N I).root = x := by
+  sorry
+
+theorem survivor_alignment (b : Bool) (N T : Network) (h : N.Phylo) (t : T.Phylo)
+    (m : T.leaves ⊆ N.leaves) :
+    (∃ S, Row b N S ∧ (advanceAll b T S).arcs = ∅) ↔ Aligned b N T := by
+  sorry
+
+theorem small_targets (b : Bool) (N T : Network) (h : N.Phylo) (t : T.Phylo)
+    (o : T.OneParent) (m : T.leaves ⊆ N.leaves) (q : T.leaves.card ≤ 2)
+    (r : ∃ S, Row b N S) : Aligned b N T := by
+  sorry
+
+theorem tree_mark (b : Bool) (T : Network) (p : Pair) (h : T.Phylo) (o : T.OneParent) :
+    (advance b T p).leaves = T.mark T.leaves p := by
+  sorry
+
+theorem survivor_cover_bound (b : Bool) (N : Network) (h : N.Phylo)
+    (f : FiniteOrchardCover b N) :
+    ∃ F : Finset (List Pair), F.card ≤ N.routings.card * (2 ^ N.leaves.card - 1) ∧
+      (∀ S ∈ F, Row b N S) ∧ ∀ T, N.Shows T → ∃ S ∈ F,
+        (advanceAll b T S).arcs = ∅ ∧ (advanceAll b N S).root = (advanceAll b T S).root := by
+  sorry
+
+theorem shared_survivor (b : Bool) (N : Network) (S : List Pair) (x : ℕ)
+    (h : N.Phylo) (s : Row b N S) (m : x ∈ N.leaves) :
+    ∃ I, Row b N I ∧ (advanceAll b N I).root = x ∧
+      ∀ T : Network, T.Phylo → (advanceAll b T S).arcs = ∅ → (advanceAll b T S).root = x →
+        (advanceAll b T I).arcs = ∅ ∧ (advanceAll b T I).root = x := by
+  sorry
+
+theorem aligned_size (b : Bool) (N : Network) (h : N.Phylo)
+    (F : Finset (List Pair)) (r : ∀ S ∈ F, Row b N S)
+    (f : ∀ T, N.Shows T → ∃ S ∈ F, (advanceAll b T S).arcs = ∅) :
+    ∃ G : Finset (List Pair), G.card ≤ F.card * N.leaves.card ∧
+      (∀ I ∈ G, Row b N I) ∧ ∀ T, N.Shows T → ∃ I ∈ G,
+        (advanceAll b T I).arcs = ∅ ∧ (advanceAll b N I).root = (advanceAll b T I).root := by
+  sorry
+
+theorem aligned_lower (b : Bool) (N : Network) (h : N.Phylo)
+    (G : Finset (List Pair)) (f : ∀ T, N.Shows T → ∃ I ∈ G,
+      (advanceAll b T I).arcs = ∅ ∧ (advanceAll b N I).root = (advanceAll b T I).root) :
+    N.leaves.card ≤ G.card := by
+  sorry
+
+theorem finite_iff_trap_free (b : Bool) (N : Network) (h : N.Phylo) :
+    FiniteOrchardCover b N ↔ ¬Obstructed b N := by
+  sorry
+
+theorem mask_decision (b : Bool) (N : Network) (h : N.Phylo) :
+    (maskTest b N = true ↔ FiniteOrchardCover b N) ∧
+      (routedTest b N = true ↔ FiniteOrchardCover b N) ∧
+      (coverTest b N = true ↔ FiniteOrchardCover b N) := by
+  sorry
+
+theorem state_count (N : Network) :
+    N.routings.card * N.residuals.card * N.leaves.powerset.card ≤
+      2 ^ (N.ambiguous.card + N.arcs.card + N.leaves.card) := by
+  sorry
+
+theorem cut_factorization (b : Bool) (B H : Network) (x : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x) :
+    FiniteOrchardCover b (B.fill x H) ↔ FiniteOrchardCover b B ∧ FiniteOrchardCover true H := by
+  sorry
+
+theorem bounded_cut_factorization (b : Bool) (B H : Network) (x k : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x) :
+    TestedThrough b (B.fill x H) k ↔ TestedThrough b B k ∧ TestedThrough true H k := by
+  sorry
+
+theorem orchard_characterization (b : Bool) (N : Network) :
+    Assembled b N ↔ N.Phylo ∧ FiniteOrchardCover b N := by
+  sorry
+
+theorem obstruction_width (b : Bool) (N : Network) (k : ℕ)
+    (a : Width k N) : TestedThrough b N k ↔ FiniteOrchardCover b N := by
+  sorry
+
+theorem failure_interval (b : Bool) (N : Network) (k : ℕ) (a : Width k N)
+    (r : ∃ S, Row b N S) (f : ¬FiniteOrchardCover b N) :
+    ∃ T, N.Shows T ∧ 3 ≤ T.leaves.card ∧ T.leaves.card ≤ k ∧
+      ∀ S, Row b N S → (advanceAll b T S).arcs ≠ ∅ := by
+  sorry
+
+theorem phylogenetic_tree_cover (b : Bool) (N : Network) (h : N.Phylo) (o : N.OneParent) :
+    FiniteOrchardCover b N ∧ ∀ T, N.Shows T → Aligned b N T := by
+  sorry
+
+theorem reachable_switchings (b : Bool) (N : Network) (h : N.Phylo)
+    (a : ∀ A ∈ N.routings, ∃ S, effective b N S ∧ advanceAll b N S = N.readout A N.leaves) :
+    FiniteOrchardCover b N := by
+  sorry
+
+theorem binary_conventions (N : Network) (b : Bool) (h : N.Binary) :
+    N.Phylo ∧ (∀ p, advance b N p = N.pick p) ∧
+      (FiniteOrchardCover b N ↔ FiniteCover N) := by
+  sorry
+
+theorem binary_cover_test (N : Network) (h : N.Binary) :
+    (N.localTest = true ↔ FiniteCover N) ∧
+      (N.Generated ↔ FiniteCover N) := by
+  sorry
+
+theorem simultaneous_test (N T : Network) (h : N.Binary) (t : T.Binary)
+    (d : T.leaves ⊆ N.leaves) :
+    (pairTest N.arcs.card N T = true ↔ CommonMinimal N T) ∧
+      (CommonMinimal N T ↔ CommonSurvives N T) := by
+  sorry
+
+theorem binary_small (N T : Network) (S : List Pair) (h : N.Binary)
+    (a : MinimalReduction N S) (t : T.Tree) (d : T.leaves ⊆ N.leaves)
+    (m : T.leaves.card ≤ 2) : CommonSurvives N T := by
+  sorry
+
+theorem binary_substitution (B H : Network) (x k : ℕ)
+    (l : B.Link x H) (h : B.Binary) (g : H.Binary) :
+    (FiniteCover (B.fill x H) ↔ FiniteCover B ∧ FiniteCover H) ∧
+      (BoundedCover (B.fill x H) k ↔ BoundedCover B k ∧ BoundedCover H k) := by
+  sorry
+
+theorem stacked_quartet :
+    Counter.stack.Binary ∧ Counter.stack.reticulations.card = 2 ∧
+    (∃ S, MinimalReduction Counter.stack S) ∧ ¬LevelOne Counter.stack ∧
+    TripleCover Counter.stack ∧
+    (∀ T, Counter.stack.Displays T → T.leaves = Counter.stack.leaves →
+      CommonMinimal Counter.stack T) ∧
+    Counter.stack.Displays Counter.quartet ∧ Counter.quartet.leaves.card = 4 ∧
+    ¬CommonMinimal Counter.stack Counter.quartet ∧ ¬FiniteCover Counter.stack := by
+  sorry
+
+theorem unique_bad_shape (T : Network) (d : Counter.stack.Displays T) :
+    ¬CommonMinimal Counter.stack T ↔ T.leaves = Counter.quartet.leaves ∧
+      T.hierarchy T.arcs T.leaves =
+        Counter.quartet.hierarchy Counter.quartet.arcs Counter.quartet.leaves := by
+  sorry
+
+theorem root_convention_matters :
+    Counter.fan.Phylo ∧ Counter.fan.outDegree Counter.fan.root = 3 ∧
+    (∃ S, Row false Counter.fan S) ∧
+    ¬FiniteOrchardCover false Counter.fan ∧ FiniteOrchardCover true Counter.fan := by
+  sorry
+
+theorem projection_of_display (B H M : Network) (x : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) :
+    (B.fill x H).TreeDisplay M ↔
+      (B.TreeDisplay M ∧ x ∉ M.leaves) ∨
+      ∃ T U, B.TreeDisplay T ∧ H.TreeDisplay U ∧ x ∈ T.leaves ∧ M = T.fill x U := by
+  sorry
+
+theorem occupied_cut (b : Bool) (B H T U : Network) (x : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x)
+    (t : B.TreeDisplay T) (u : H.TreeDisplay U) (m : x ∈ T.leaves) :
+    Joint b (B.fill x H) (T.fill x U) ↔ Joint b B T ∧ Joint true H U := by
+  sorry
+
+theorem orchard_cut (b : Bool) (B H : Network) (x : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x) :
+    (∃ S, Row b (B.fill x H) S) ↔ (∃ S, Row b B S) ∧ (∃ S, Row true H S) := by
+  sorry
+
+theorem vacant_cut (b : Bool) (B H T : Network) (x : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x)
+    (t : B.TreeDisplay T) (m : x ∉ T.leaves) :
+    Joint b (B.fill x H) T ↔ Joint b B T ∧ (∃ S, Row true H S) := by
+  sorry
+
+theorem least_failure_projection (b : Bool) (B H T U : Network) (x : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x)
+    (t : B.TreeDisplay T) (u : H.TreeDisplay U) (m : x ∈ T.leaves)
+    (f : ¬ Joint b (B.fill x H) (T.fill x U))
+    (q : TestedThrough b (B.fill x H) ((T.fill x U).leaves.card - 1)) :
+    (U.leaves.card = 1 ∧ ¬ Joint b B T) ∨ (T.leaves.card = 1 ∧ ¬ Joint true H U) := by
+  sorry
+
+theorem failed_mask (b : Bool) (N : Network) (A : Finset Arc) (Y : Finset ℕ)
+    (h : N.Phylo) (a : A ∈ N.routings) (m : Y ∈ N.leaves.powerset.erase ∅) :
+    ¬Joint b N (N.readout A Y) ↔
+      ∃ F, Trap b N (N.readout A N.leaves) Y F ∧
+        F.card ≤ 2 ^ (N.arcs.card + N.leaves.card) := by
+  sorry
+
+theorem certificate_form (b : Bool) (N : Network) (h : N.Phylo) :
+    FiniteOrchardCover b N ↔ ∀ A ∈ N.routings, ∀ Y ∈ N.leaves.powerset.erase ∅,
+      ∃ S, S.length ≤ N.arcs.card ∧ effective b N S ∧
+        (advanceAll b N S).arcs = ∅ ∧ (advanceAll b (N.readout A Y) S).arcs = ∅ := by
+  sorry
+
+theorem first_failure_at_cut (b : Bool) (B H : Network) (x k : ℕ)
+    (l : B.Link x H) (h : B.Phylo) (g : H.Phylo) (r : B.root ≠ x) :
+    (TestedThrough b (B.fill x H) (k - 1) ∧ ¬TestedThrough b (B.fill x H) k) ↔
+      (TestedThrough b B (k - 1) ∧ TestedThrough true H (k - 1)) ∧
+      (¬TestedThrough b B k ∨ ¬TestedThrough true H k) := by
+  sorry
+
+theorem hierarchy_iso (T U : Network) (t : T.Phylo) (o : T.OneParent) (u : U.Phylo) (p : U.OneParent) :
+    T.hierarchy T.arcs T.leaves = U.hierarchy U.arcs U.leaves ↔ IsoOnLeaves T U := by
+  sorry
+
+theorem displayed_tree_iso (N T : Network) (h : N.Phylo) :
+    N.Shows T ↔ ∃ U ∈ N.byRouting, IsoOnLeaves U T := by
+  sorry
+
+theorem binary_displays (N T : Network) (h : N.Binary) : N.Displays T ↔ N.Shows T := by
   sorry
 
 end LevelOneCoverChallenge

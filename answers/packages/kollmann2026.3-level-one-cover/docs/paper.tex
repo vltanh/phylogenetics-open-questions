@@ -1,66 +1,450 @@
 \documentclass[11pt]{article}
 \usepackage[margin=25mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,tikz}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\DeclareMathOperator{\cover}{c_{\mathrm{or}}}
-\title{Finite orchard covering for rooted binary level-one networks}
-\author{Formal Phylogenetics research draft\\Mathematical derivation and checks by OpenAI Codex, directed by vltanh}
-\date{December 4, 2026}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\co}{c_{\rm or}}
+\newcommand{\nf}{\operatorname{nf}}
+\newcommand{\leaf}{L}
+\newcommand{\tip}{\operatorname{tip}}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\markop}{\mu}
+\newcommand{\graft}[3]{#1[#2\leftarrow #3]}
+\newcommand{\ok}{\mathsf{Hit}}
+\newcommand{\pass}{\mathsf{Pass}}
+\newcommand{\good}{\mathsf{Fin}}
+\newcommand{\row}{\mathsf{Orch}}
+\title{A cut-arc characterization of finite orchard covering}
+\author{The-Anh Vu-Le}
+\hypersetup{pdftitle={A cut-arc characterization of finite orchard covering},pdfauthor={The-Anh Vu-Le}}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-A rooted binary level-one network has finite orchard covering number exactly when it has no shortcut cycle of rooted length at least five. In this criterion a shortcut cycle has an arc directly from its source to its hybrid vertex. Every failing network has an uncovered displayed rooted triple. On the finite side we construct, for every displayed subtree, a minimal cherry-picking sequence that reduces both the network and that subtree to the same leaf. The characterization yields linear-time recognition on rooted binary level-one inputs.
+A minimal cherry-picking sequence of an orchard network may fail on a tree displayed by that network. We characterize when a finite family of such sequences covers all displayed trees on all nonempty subsets of the labels. Split the network at its cut arcs, retaining a leaf for each outgoing attachment. In each resulting piece, a switching gives a hierarchy of clusters. The forbidden object is a forward-closed set of normalized subgraphs marked by subsets of the leaves, with a prescribed start and no successful terminal. The test uses only the arcs and clusters of the piece. It applies at arbitrary level and allows multifurcations and reticulations of arbitrary indegree. A smallest failed target comes from a single piece, with one leaf substituted at each selected attachment. For binary level one the criterion reduces to excluding a shortcut whose alternative arm has at least three internal vertices. Here a rooted triple always witnesses failure. A binary example with two reticulations passes all triple and full-label tests but misses exactly one rooted quartet.
 \end{abstract}
 
-\section{Definitions and the cycle criterion}
-Kollmann, Murakami and Suzuki's \S7 and Appendix A ask which orchard networks have finite covering number \cite{kms}. A minimal cherry-picking sequence (CPS) must change the current full network at every pick, while the same ordered pair can have no effect on a target subtree. The target may have any nonempty subset of leaf labels. An ordinary cherry pick \((x,y)\) deletes \(x\) if \(x,y\) share a parent. A reticulated cherry pick deletes \(p_y\to p_x\) if \(p_x\) is a reticulation and \(p_y\) is its tree parent. The operations suppress unary vertices. For an orchard network \(N\), \(\cover(N)\) is the least number of its minimal CPSs covering all these displayed subtrees. Source trees are identified up to leaf-fixing isomorphism, so the set of target trees is finite. The covering number is finite exactly when every target admits some common minimal reduction. The prior four-leaf witness in the companion draft for \texttt{kollmann2026.4} is the smallest instance of the obstruction below \cite{common}.
+\section{The question and the model}
 
-We use simple rooted binary networks with an outdegree-two root (or a single leaf). Each tree vertex has indegree one and outdegree two, and each reticulation has indegree two and outdegree one. On a rooted binary level-one network, every nontrivial biconnected component is an undirected cycle and contains one reticulation. Its arcs form two directed arms from a source \(s\) to a hybrid \(h\). Along the open arms the interior vertices have side attachments, and \(h\) has one child attachment. All these attached subnetworks have disjoint leaf sets and attach by cut arcs. This is the usual gall decomposition \cite{galls}. A shortcut means one arm has no interior vertex, so the arc \(s\to h\) exists. The other arm's \(q\) interior vertices give a rooted cycle of length \(q+2\). Here the root is not suppressed when counting cycle vertices.
+Kollmann, Murakami and Suzuki \cite[\S7 and Appendix A]{kms} ask which orchard networks have finite orchard covering number. Two quantifiers matter. Each displayed tree may use its own sequence, and the tree may omit taxa. Janssen and Murakami \cite[Theorem 4]{jm} exhibit failure even for a tree using every label. Their positive tree-child containment result \cite[Corollary 3]{jm} uses a common label set and tree-child sequences. Here we allow all minimal cherry-picking sequences. The minimum size of a finite cover is a separate optimization question.
 
-\begin{theorem}\label{thm:main}
-Let \(N\) be a rooted binary level-one network. The following are equivalent.
-\begin{enumerate}
-\item No cycle has a direct source--hybrid arc whose other arm has at least three interior vertices.
-\item \(\cover(N)<\infty\).
-\item Every displayed rooted triple is reduced by some minimal CPS of \(N\).
-\end{enumerate}
-Moreover, under condition 1 each displayed subtree admits a minimal CPS of \(N\) which reduces \(N\) and the subtree to the same leaf.
+Our answer is a class generated by leaf substitution from pieces satisfying a finite obstruction test (Theorem~\ref{thm:classification}). The test uses marked subgraphs in place of sequences. Any given cover can be made survivor-aligned with a factor of at most the number of labels in its size (Theorem~\ref{thm:batch}). The exponential factor in the recognition bound depends only on the largest piece. The cut rule gives both projection of success for a specified target and lifting of failure without increasing the number of labels (Theorems~\ref{thm:pointwise} and~\ref{thm:bridge}). A linear-time criterion is available at binary level one (Theorem~\ref{thm:main}).
+
+\paragraph{Networks.}
+Work with finite simple acyclic digraphs. A network has a unique root of indegree zero and outdegree at least two. All other vertices are leaves of degrees $(1,0)$, tree vertices of degrees $(1,d)$ with $d\ge2$, or reticulations of degrees $(d,1)$ with $d\ge2$, listing indegree first. The singleton $\tip(x)$ is allowed. Identify leaves with their distinct labels. Write $X=\leaf(N)$ for the labels and $E(N)$ for the arcs of $N$. Following parents back proves reachability from the root. A tree has no reticulation. In a binary network all the indicated $d$ equal two.
+
+A suppression replaces $u\to v\to w$ by $u\to w$ at a vertex $v$ of degrees $(1,1)$, or deletes a root of outdegree one and makes its child the root. Coincident arcs count once. Write $\nf$ for suppression to exhaustion. We use the normalized root even when a restriction keeps only one leaf.
+
+\paragraph{Targets.}
+A switching $A$ keeps exactly one incoming arc per nonroot, so at indegree one the incoming arc is mandatory. Denote the set of switchings by $\mathcal A(N)$. For $\varnothing\ne Y\subseteq X$, retain the union of the paths in $A$ from the root to $Y$ and normalize. Write $T_A(Y)$ for the resulting tree. A \emph{displayed subtree} is a tree isomorphic to such an output by an isomorphism fixing the labels. This uses the exact subdivision interpretation of subtree, including all restrictions of all full switchings. There is no additional contraction of branching edges. A subdivision beginning below the root can be extended upwards by a root path. It meets the subdivision first at its top by acyclicity.
+
+For an arc set $A\subseteq E(N)$ put
+\[
+ \cc_A(Y)=\big\{\{z\in Y:u\leadsto_A z\}:u\in V(N)\big\}\setminus\{\varnothing\},
+\]
+where reachability includes the empty path. For a tree $T$ write $\cc_T(Y)$ using its own vertex and arc sets. The hierarchy records descendant labels without reference to the names of internal vertices.
+
+\paragraph{Picks and covers.}
+For distinct current leaves $x,y$ let $u,v$ be their respective parents. An ordinary cherry pick $(x,y)$ deletes $u\to x$ if $u=v$. A reticulated cherry pick deletes $v\to u$ if $u$ is a reticulation and $v$ is a tree vertex with child $u$. We retain a flag $b\in\{0,1\}$. The strict convention $b=0$ follows the distinction between root and tree vertex in \cite[\S2 and Appendix A]{kms}. With $b=1$ the root may also play the role of $v$ in a reticulated cherry. An ordinary cherry at the root is valid under both conventions. Normalize after deletion. In every other case, including missing labels, the pick has no effect.
+
+A cherry-picking sequence (CPS) on $X$ is a list of ordered pairs of distinct elements of $X$ such that each second coordinate occurs later as a first coordinate or equals the last second coordinate. The empty list is allowed. A \emph{row} of $N$ is a CPS reducing $N$ to a singleton in which each pick is effective on the current reference network, as required by minimality in \cite[Appendix A]{kms}. Write $\row_b(N)$ for existence of a row. Write $\ok_b(N,T)$ if a row of $N$ reduces $T$ to a singleton. Picks may be ineffective on $T$. Call a hit \emph{aligned} if both surviving labels agree. A single remaining label in a network with arcs does not establish success.
+
+Let $\good_b(N)$ mean that some finite set of rows hits every displayed subtree. On orchard networks this is $\co(N)<\infty$ under the chosen convention. Let $\pass_b(N,k)$ mean that each displayed subtree on at most $k$ labels admits a hit. We use these predicates also on networks without a row.
+
+\section{A finite graph of subgraphs}
+
+A \emph{part} of $N$ consists of the original root and a subset of its arcs, using just the endpoints and the root as vertices. Require reachability from the root and require every sink to be a leaf of $N$. The set $\rr(N)$ consists of the normal forms of all parts. Denote by $\dd(N)$ the normal forms of those parts with at most one incoming arc at each vertex. The indegree test is imposed before normalization. We keep actual vertex names for these finite sets.
+
+\begin{lemma}[Representatives]\label{lem:setup}
+For a network $N$, each member of $\rr(N)$ is a network. The set $\dd(N)$ is exactly the set of $T_A(Y)$ over switchings and nonempty masks $Y\subseteq X$. These trees have hierarchy $\cc_A(Y)$ on $Y$. Normalized trees have equal hierarchies exactly when they are isomorphic fixing the labels. Thus the switching hierarchy test recognizes all and only the leaf-preserving copies of $\dd(N)$. Both sets can be generated by scanning subsets of $E(N)$, testing for a parent at every nonroot and checking the sinks, with the extra indegree test for $\dd(N)$.
+\end{lemma}
+\begin{proof}
+The parent test implies reachability by acyclicity. To justify the normal form, view each suppression as deleting the outgoing arc of the suppressed vertex and redirecting incoming arcs to its child, changing the root if necessary. Paths between remaining vertices expand or compress, the graph stays rooted and acyclic, and the sinks are unchanged. In particular, the sole child of a unary root cannot have any other parent. Neither degree of a remaining vertex increases.
+
+Each suppression removes a vertex. If two distinct vertices can be suppressed, each can still be suppressed after the other. For consecutive vertices the redirected path skips both, advancing the root if necessary. Otherwise redirecting to the respective children commutes, including a shared child, since the resulting arcs form a set. Both orders give the same graph. Induction on the remaining vertex count therefore gives a unique normal form. One can always suppress the largest eligible vertex under any numbering and stop after at most $|V(N)|$ steps. In a normal form, a vertex with several parents was a reticulation in $N$. It retains at most one child, and has a child by the sink condition. Stability excludes every unary vertex with fewer than two parents. These are precisely the required degrees.
+
+Tracing a switching backwards from $Y$ gives a part with at most one parent per vertex. Conversely, keep the represented parent at each nonroot of such a part and choose an arbitrary parent at every missing vertex of $N$. In the resulting switching the ancestor paths of the sinks of the part stay in the part. Every arc of the part occurs on one of these paths since every branch ends in a sink. This proves equality even before normalization. The backward trace can be computed by adjoining all current predecessors until stable, in at most $|V(N)|$ rounds. Pruning discards only empty clusters and suppression removes duplicate clusters. This gives the stated hierarchy of $T_A(Y)$.
+
+For the isomorphism assertion each vertex has a nonempty cluster by tracing a branch to a leaf. An ancestor contains the cluster of each descendant. Conversely if one nonempty cluster contains another, a shared leaf puts their vertices on one ancestor path by uniqueness of parents. The higher of two distinct vertices has a strictly larger cluster, since a sibling branch off that path contributes a leaf missing below. Thus containment is exactly ancestry and distinct vertices have distinct clusters. Given equal hierarchies, match each vertex with the unique vertex carrying its cluster. This bijection matches roots by the full cluster, leaves by singletons and arcs by immediate strict inclusion. Conversely a leaf-preserving isomorphism transports all paths and fixes the clusters.
+\end{proof}
+
+\begin{lemma}[Transitivity]\label{lem:residuals}
+If $M\in\rr(N)$ and $Q\in\rr(M)$, then $Q\in\rr(N)$.
+\end{lemma}
+\begin{proof}
+Pull the part representing $Q$ backwards over each suppression that produced $M$. At a suppressed root restore its stem. For a suppression of $u\to v\to w$, restore the two arcs through $v$ precisely when the chosen part contains $u\to w$, keeping the direct arc too if it existed in the graph before suppression. All other selected arcs persist. This restores reachability, preserves the sinks and normalizes back to the selected graph, including when the direct arc coalesces with a redirected arc. Finally a part of a part is a part by inclusion of arcs and of sink sets.
+\end{proof}
+
+On normalized graphs put $M\xrightarrow{(x,y)}_b Q$ when the local degree and adjacency tests for an effective pick select an arc $e$ in $M$ and $Q=\nf(M-e)$. We use this relation on $\rr(N)$.
+
+\begin{lemma}[Effectivity]\label{lem:effective}
+An effective prefix $S$ from $N$ to $M$ satisfies $|S|+|E(M)|\le |E(N)|$. A complete effective reduction is a row.
+\end{lemma}
+\begin{proof}
+Deleting the selected arc leaves a part of the current network. Its tail keeps a child and the head is either the deleted leaf or a reticulation retaining another parent. Normalizing gives a network by the degree argument above. Each step loses at least one arc. The leaves can only decrease and only a first coordinate can disappear. Each second coordinate survives its own pick. If it never occurs later as a first coordinate it survives to the end, as does the last second coordinate. They then coincide. All pairs involve current distinct labels, so the syntactic CPS conditions follow.
+\end{proof}
+
+Discarding ineffective steps from any successful reduction therefore produces a row. In particular $\row_b$ characterizes orchard networks, including the singleton.
+
+\begin{lemma}[Survivors]\label{lem:survivor}
+If $N$ has a row, any leaf of $N$ can be its survivor. For any network $T$ with $\leaf(T)\subseteq X$, a hit on $T$ exists exactly when an aligned hit exists. Throughout an aligned hit the current target labels remain a subset of the current reference labels.
+\end{lemma}
+\begin{proof}
+Permuting names commutes with picks, since the tests are local and the suppressed graph is unique. Induct on a completing row, following its first pick if the desired leaf $x$ survives. If it disappears, the pick is an ordinary cherry $(x,y)$. By induction complete the remainder keeping $y$, then interchange $x$ and $y$ throughout the resulting row, including the first pair. The starting graph is invariant under this swap. Lemma~\ref{lem:effective} ensures that the resulting complete reduction is a row.
+
+Suppose the target still has arcs but contains a label absent from the reference. No later effective reference pick can mention that label. It survives on the target, as does the second coordinate of the last effective target pick, a different label. Success is impossible. If a hit first makes the target a singleton at a pick, the second coordinate at that pick survives in both graphs. Use the first assertion to complete the reference preserving that label. For a target already a singleton do this from the start. In an aligned hit, even after the target is a singleton its remaining label must stay in the reference because it survives to the end.
+\end{proof}
+
+\begin{lemma}[Small targets]\label{lem:small}
+If $N$ is orchard, every tree on at most two of its labels admits an aligned hit.
+\end{lemma}
+\begin{proof}
+Induct on the reference arc count using a completing row. Preserve containment of the target labels at its first pick. The only danger is an ordinary deletion of $x$ when $x$ survives on the target. Its partner $y$ must be absent from the target, since both labels together would form a cherry. Interchange them in the row as in Lemma~\ref{lem:survivor}. This deletes $y$ instead and keeps containment. The successor still admits a completion and has fewer arcs by Lemma~\ref{lem:effective}. At an edgeless reference containment forces the same singleton in the target.
+\end{proof}
+
+\section{A forbidden set of marked subgraphs}
+
+Fix a full switching tree $D=T_A(X)$ and its hierarchy $\cc=\cc_D(X)$. A mask $Y\subseteq X$ records the target labels. Say that $p=(x,y)$ is \emph{exposed} on $Y$ if $x,y\in Y$ are distinct and
+\[
+  \forall C\in\cc,\qquad |C\cap Y|\ge2 \ \Longrightarrow\
+             (x\in C\ \Longleftrightarrow\ y\in C).
+\]
+Put $\markop_{\cc}(Y,p)=Y\setminus\{x\}$ when exposed and $Y$ otherwise. This uses the full hierarchy even after many changes of mask.
+
+\begin{lemma}[Mask update]\label{lem:markers}
+For a tree with labels $Y$ and clusters $\cc_D(Y)$, a pick $p$ leaves exactly the labels $\markop_{\cc}(Y,p)$ and the restriction of $\cc$ to those labels. Consequently any two representatives of the same restriction have identical success and surviving label under every list of picks.
+\end{lemma}
+\begin{proof}
+Restricting a hierarchy intersects each cluster with the mask and discards empty sets. Two distinct leaves are siblings exactly when every nonsingleton cluster contains both or neither. Indeed, siblings have identical proper ancestors. If the parents differ, the parent of one leaf lies outside the other leaf's ancestor path, choosing the lower parent when they are comparable. Its cluster contains at least two leaves by branching. This proves the exposed-pair test, including for a multifurcation. Deletion of a leaf does not change paths to surviving leaves, and suppression only removes duplicate clusters. Induct on the list. A normalized tree has no arcs exactly when its leaf set is a singleton, which also identifies its survivor.
+\end{proof}
+
+\begin{lemma}[Finite choice]\label{lem:choice}
+The property $\good_b(N)$ is equivalent to a hit for each member of $\dd(N)$, or equivalently for every $T_A(Y)$. When it holds, there is a cover of size at most
+\[
+ |\mathcal A(N)|(2^{|X|}-1)
+\]
+in which every target admits an aligned hit.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:setup} gives the representatives and Lemma~\ref{lem:markers} transfers hits, including their final labels. One direction follows from membership in a cover. In the other direction each representative has a successful row of length at most $|E(N)|$ by Lemma~\ref{lem:effective}. Choose one aligned row per representative using Lemma~\ref{lem:survivor}. The image of this finite choice has at most the stated size, since switchings and nonempty masks index all representatives.
+\end{proof}
+
+\begin{theorem}[Aligning a cover]\label{thm:batch}
+Fix a row $S$ of $N$ and a label $x\in X$. There exists a row $I$ of $N$ with survivor $x$ that reduces to $\tip(x)$ every network reduced to $\tip(x)$ by $S$.
+Consequently a cover of size $c$ gives an aligned cover of size at most $c|X|$, and every aligned cover has size at least $|X|$.
 \end{theorem}
+\begin{proof}
+Follow $S$ until just before it would delete $x$ from the reference. If it never does, keep $S$. Otherwise this is an ordinary pick $(x,y)$. Every target in the statement must already be $\tip(x)$ at that point. Indeed, $x$ cannot disappear from such a target, and if the target still had arcs after this pick, the loss of $x$ from the reference would prevent success by the missing-label argument of Lemma~\ref{lem:survivor}. If this pick first completed the target, its survivor would be $y$, which is distinct from $x$.
 
-A rooted binary level-one network is orchard. Indeed, working up from its lowest attachments, each gall can be reduced to a tree once a reticulation pick at a nonempty arm can be made, and ordinary cherries then reduce the tree. The proof below constructs a compatible sequence even when a target is supplied.
+On the remaining reference, replace the suffix beginning at $(x,y)$ by any completing row preserving $x$, as in Lemma~\ref{lem:survivor}. This choice depends only on the reference, the row and $x$. It leaves all those singleton targets unchanged and gives a row by Lemma~\ref{lem:effective}. Taking the image of the original cover times $X$ under this construction proves the upper bound. For the lower bound, every $\tip(x)$ is a displayed tree by Lemma~\ref{lem:setup}. It can only have an aligned hit by a row whose reference survivor is $x$.
+\end{proof}
 
-\section{A bad cycle obstructs a rooted triple}
-Use a shortcut cycle with \(q\ge3\). Number the interior vertices of its long arm \(v_1,\ldots,v_q\) from the source to the hybrid, with side attachments \(A_1,\ldots,A_q\). Let \(H\) be the hybrid child attachment. Choose distinct labels \(a\in A_1\), \(b\in A_2\), and \(x\in H\). The display choosing the long incoming arc contains the rooted triple \(bx\mid a\).
+For the fixed switching, mark a subgraph $M\in\rr(N)$ by a mask $Y\subseteq X$. A \emph{trap} for $A$ and a nonempty starting mask $Z$ is a subset $F\subseteq\rr(N)\times 2^X$ satisfying
+\begin{align*}
+  &(N,Z)\in F,\\
+  &(M,Y)\in F \text{ and } E(M)=\varnothing \quad\Longrightarrow\quad |Y|\ne1,\\
+  &(M,Y)\in F \text{ and } M\xrightarrow{p}_b Q
+          \quad\Longrightarrow\quad (Q,\markop_{\cc}(Y,p))\in F.
+\end{align*}
+In particular the last condition concerns \emph{every} outgoing arrow, including those leaving the mask unchanged. No condition is imposed that the mask be contained in the current leaves of $M$. A nonempty graph with no outgoing arrow is an allowable dead end. A network is \emph{trap-free} in mode $b$ if there is no such $A,Z,F$.
 
-Two facts control any sequence. First, if a leaf label of an unresolved target disappears from the full network before the target is a singleton, the continuation cannot reduce that target. Later effective steps are pairs of current full-network leaf labels. The missing label will remain in the target, and the final reduction from two leaves would need to use it. Second, if a pair is reducible in a network, some displayed tree has that pair as an ordinary cherry. For an ordinary cherry this holds in every display retaining the two labels. For a reticulated cherry choose the incoming arc joining the parent of the ordinary leaf to the reticulation. After deleting its other incoming arc and suppressing it, the two leaves become siblings.
+\begin{theorem}[Obstruction test]\label{thm:trap}
+The test $\ok_b(N,T_A(Z))$ fails exactly when there is a trap for $A,Z$, which can be taken of size at most $2^{|E(N)|+|X|}$. In particular $N$ has $\good_b(N)$ if and only if it is trap-free in mode $b$.
+\end{theorem}
+\begin{proof}
+The reference stays in $\rr(N)$ by Lemmas~\ref{lem:setup} and~\ref{lem:residuals}, since the deletion in any arrow leaves a part. Every effective pick gives exactly its arrow and every arrow is effective by Lemma~\ref{lem:effective}. The tree initially equal to $T_A(Z)$ is a restriction of $D$, by intersection of the switching clusters with $Z$. By Lemma~\ref{lem:markers} its current labels follow the mask. Closure of a trap forces a purported hit to end in the trap at an edgeless reference with a singleton mask, a contradiction.
 
-Consider a minimal sequence that could reduce the target \(bx\mid a\). Before the first pick at the bad cycle, each of its side attachments still has a leaf and every interior arm vertex still has two children. An operation inside an attachment cannot delete its last leaf. No pair between two attachments is an ordinary cherry at this stage. The only reticulation pick at the cycle must delete the last arc on its long arm, using leaves from \(H\) and \(A_q\). The direct arc cannot be picked since its source has the first long-arm vertex as its other child, and that vertex is not a leaf. Equivalently, the internal arm vertices and attachments persist until a first local pick, and these degree conditions enumerate its legal pairs.
+Conversely, for a failed $T_A(Z)$ collect all pairs $(M,Y)$ in the indicated product with $Y$ nonempty for which $M$ has no hit on the restriction of $D$ to $Y$. The start belongs, and at a successful terminal the empty row gives a hit. A hit from any successor could be prefixed by its arrow, since the mask update is exact and a complete effective list satisfies the CPS condition. Hence the collection is closed. Each element is determined by a choice of normalized part and mask, so there are at most $2^{|E(N)|}2^{|X|}$ possibilities. Apply Lemma~\ref{lem:choice}.
+\end{proof}
 
-The target has just one leaf per occupied attachment. All earlier picks leave it unchanged, and the first cycle pick uses the label of an unoccupied target attachment \(A_q\), so also leaves it unchanged. The three target labels must have survived in the full network if the sequence is to work. After this pick, every display restricted to those labels has topology \(ab\mid x\), because the direct incoming arc was retained. Subsequent reductions can only delete choices and suppress paths, so while those labels remain, every display still has that topology on them. The target's first effective pair would need to be \((b,x)\) or \((x,b)\). Neither can be reducible in the full network, by the displayed-cherry fact. This proves \(3\Rightarrow1\) in Theorem~\ref{thm:main}; \(2\Rightarrow3\) is immediate.
+\begin{theorem}[Decision and state bound]\label{thm:dp}
+For a fixed switching put $W(M,Y)=[|Y|=1]$ at edgeless $M$. Otherwise set
+\[
+ W(M,Y)=\bigvee_{M\xrightarrow{p}_b Q} W(Q,\markop_{\cc}(Y,p)),
+ \qquad \bigvee\varnothing=0.
+\]
+Then $\good_b(N)$ is equivalent to all initial entries $W(N,Z)$ being true for every switching and nonempty $Z$. Equivalently for each switching and nonempty mask there must exist an effective list of at most $|E(N)|$ pairs ending with both graphs edgeless. One may test these actual target trees by simultaneous picks, enumerating them by switchings or by one-parent parts. If $n=|X|$, $m=|E(N)|$ and $h$ counts the arcs entering reticulations, the number of possible table entries satisfies
+\[
+  |\mathcal A(N)|\,|\rr(N)|\,2^n\le 2^{h+m+n}.
+\]
+\end{theorem}
+\begin{proof}
+Order entries by increasing reference arc count. Lemma~\ref{lem:effective} makes the recurrence well founded and bounds the recursion depth by $m$. At an edgeless reference only the empty row is possible. At any other reference a successful row begins with an effective pick followed by a successful suffix. Conversely prepend the indicated pick to a successful suffix. This proves by induction the simultaneous test and, by Lemma~\ref{lem:markers}, the mask test. Lemmas~\ref{lem:setup} and~\ref{lem:choice} justify both initial enumerations. Each switching is determined by a subset of the $h$ optional arcs, and every residual is obtained from a subset of the $m$ arcs. Multiplication gives the bound.
+\end{proof}
 
-\section{Constructing common surviving reductions}
-We first record a tree fact. If a binary tree displays a nonempty target subtree, it has a CPS reducing both to the same leaf. Choose a target leaf to preserve. At each full-tree cherry, if only one label is in the current target, keep that one. If both are present they also form a target cherry, because restriction preserves a represented cherry. Choose the direction to preserve the specified leaf whenever it is involved. This maintains target containment and finishes with the same survivor. It is the constructive survival property considered for trees in \cite[\S3]{kms}.
+A true entry can store a witnessing pick. From a false start all reachable marked states form a trap. The mathematical table can share entries across masks and different histories. The executable Lean recurrence uses a decreasing budget and can recompute an entry. The Python search memoizes it. The Boolean statement and the state count are independent of a choice of storage.
 
-Assume now that all cycles satisfy condition 1. We induct over the rooted decomposition into leaves, binary forks and cycle blocks. Fix a displayed target and choose a switching of the full network whose restriction gives it. A topological embedding of a displayed tree extends to such a switching by choosing its used incoming arcs and making remaining choices arbitrarily. For each pendant attachment having target leaves, the restriction of the target to that attachment is a displayed subtree of that attachment. It is pendant in the target whenever represented. By induction, reduce each attachment to one leaf while reducing its target restriction to the same representative. For an attachment absent from the target, reduce it arbitrarily. The picks are effective in the full network and have the stated effect on the target because they lie inside their attachments. The remaining target has at most one representative per attachment, and its placement across the attachments is unchanged.
+\section{Projection through a cut arc}
 
-If the top block is a binary fork, this leaves a tree with one ordinary cherry, so the tree fact finishes. If the top block is a cycle with two nonempty arms, both incoming arcs to its hybrid can now be picked. Cut the one absent in the chosen target display. The target stays displayed by the resulting tree, either unchanged or with a cherry deleted if that pick also has an effect on it. Apply the tree fact to finish.
+Let $B$ have a leaf $x$ called a port, and let $H$ be disjoint from $B$ except possibly for $x$. The substitution $N=\graft BxH$ replaces $x$ by the root of $H$, redirecting its incoming arc and retaining the arcs of $H$. If $B=\tip(x)$ the result is $H$. Write $T[\,x\leftarrow U\,]$ similarly for a target. A port in the upper graph is a label there even when its name identifies a vertex of the lower graph.
 
-If the top block has a shortcut, only the last arc of the long arm can be picked. Denote the hybrid representative by \(x\) and the representative on the deepest long-arm side attachment by \(y\). Cut the long incoming arc with \((x,y)\). We only need to consider the case in which the target's chosen display kept that arc. If the long arm has at most one interior vertex, the two displays on the representatives have the same topology. With two interior vertices, the two displays can differ only on all three labels together. A target with at most two labels is displayed after the cut, even if \((x,y)\) removes one from it. A three-label target on the long display has cherry \(x,y\), so the pick removes \(x\), leaving a displayed two-label tree. In every case the tree fact finishes with a common survivor.
+\begin{theorem}[Pointwise projection]\label{thm:pointwise}
+The members of $\dd(N)$ are precisely
+\begin{enumerate}
+\item $T\in\dd(B)$ omitting $x$, and
+\item $\graft TxU$ with $T\in\dd(B)$ containing $x$ and $U\in\dd(H)$.
+\end{enumerate}
+If $x$ differs from the root of $B$, the following equivalences hold in the respective cases and for the reference.
+\begin{align*}
+ \ok_b(N,T)&\ \Longleftrightarrow\ \ok_b(B,T)\ \land\ \row_1(H),\\
+ \ok_b(N,\graft TxU)&\ \Longleftrightarrow\ \ok_b(B,T)\ \land\ \ok_1(H,U),\\
+ \row_b(N)&\ \Longleftrightarrow\ \row_b(B)\ \land\ \row_1(H).
+\end{align*}
+\end{theorem}
+\begin{proof}
+Split a one-parent part at the attachment. If no path reaches the lower graph it is an upper part missing $x$. Otherwise replace its lower graph by $x$. The lower part is rooted at the attachment, the upper part ends there in the port, and all remaining sinks are inherited. Conversely gluing such parts preserves the one-parent property, since the lower root gets at most one incoming arc. The lower suppressions can be performed in place, a unary root becoming an ordinary unary vertex if attached. Then the upper suppressions can be performed with the new lower root in place of $x$. The resulting graft is stable, so uniqueness of normalization proves the display assertion. This includes the case of an upper part normalizing to the port alone.
 
-All picks are effective in the full network. In our binary model the resulting sequence has length \(|X|-1+r\), where \(r\) is the number of reticulations, since each pick deletes a leaf or removes one reticulation. It also satisfies the usual CPS syntactic condition: each second label is either the final survivor or is deleted as a first label at a later ordinary cherry step. Thus the sequence is a valid minimal CPS in either formulation of minimality used in the cited work. We have proved \(1\Rightarrow2\) and the extra survivor statement.
+For the occupied case use aligned hits by Lemma~\ref{lem:survivor}. While the lower reference has arcs, its root has at least two children. Every effective pair is either wholly inside the lower graph or wholly outside it, avoiding the port. Indeed the single entering arc has a nonleaf, nonreticulate head. An exterior leaf cannot have a common parent with an interior leaf. In a mixed reticulated cherry the arc between the parents would have to cross the boundary into a reticulation or leave the lower graph. Neither is possible.
 
-\section{Algorithmic consequences}
-Compute the undirected bridges and the cycle blocks in linear time. The binary level-one blocks have disjoint cycle vertices, so locating the source, identifying a direct source-to-hybrid arc, and counting the other arm's interior vertices are linear in the graph size. A failing block gives a negative certificate using one leaf in \(H\) and one in each of \(A_1,A_2\). A passing block structure gives the constructive induction above. The supplied Python routine decomposes the network and outputs a common surviving reduction for a displayed target. It works from a target tree, without a supplied switching: after shrinking the attachments, each local cycle has only two displays, and the implementation checks feasible local reticulation picks. Its clarity-oriented representation uses repeated graph traversals. The linear bound refers to the structural decision and negative witness, not to that implementation's complete sequence construction.
+An inner pair acts only on the lower reference and on the lower target, where it may have no effect. The lower reference root counts as a tree vertex in the whole network, so its flag is $1$, even when $b=0$. As a target $U$ is a tree, its flag does not matter. An outer pair acts on the upper graphs with flag $b$ and avoids $x$. In each case the local deletion and suppressions give precisely the graft of the updated factors. For an outer move the port remains a leaf of the upper graph, and the second label of the pick is a different surviving leaf. Thus the upper reference cannot shrink to the port alone while the inner reference is unresolved. The same commutation on the target follows from the one-parent condition, even when its upper part is reduced to the port.
 
-For arbitrary binary orchard networks, one can decide finiteness by a universal--existential test in the polynomial hierarchy. Universally specify one incoming arc at every reticulation and a nonempty label subset. This defines a displayed subtree after suppression. Existentially supply a sequence of \(|X|-1+r\) pairs and verify in polynomial time that all picks are effective in the network and that both reductions reach a singleton. This gives a \(\Pi_2^{\mathrm P}\) upper bound for the binary finiteness decision problem, without asserting a lower bound. The structural equivalence in Theorem~\ref{thm:main} is restricted to level one. Higher-level normal networks can fail without the shortcut pattern, as shown in the companion draft \cite{common}. The value of the minimum cover size, even when it is finite, is a separate question.
+Project an aligned hit by taking these cases successively, inducting on the sum of the reference arc counts, which decreases by Lemma~\ref{lem:effective}. When the lower reference becomes $\tip(y)$, containment of the surviving target labels forces the lower target to be $\tip(y)$ too. Indeed it is a nonempty tree and none of its labels is an exterior label. Rename $y$ back to $x$ in the remaining upper reduction. We obtain aligned hits on both factors. Conversely perform an aligned lower hit first, then an aligned upper hit with $x$ renamed to the common lower survivor. Equivariance under renaming and the preceding commutation prove success. Complete effective reductions are rows.
+
+Taking the upper target $\tip(x)$ and the lower target any singleton from $H$ in the occupied equivalence gives the reference equivalence, since every row hits a singleton. In the omitted case the inner picks have no effect on the target. Project as above for the upper hit and use the reference equivalence for the lower row. Conversely, reduce $H$ by any row and follow an aligned upper hit with the port renamed to that survivor.
+\end{proof}
+
+\begin{theorem}[Cut rule]\label{thm:bridge}
+For $N=\graft BxH$ with $x$ distinct from the root of $B$ and every $k\ge0$,
+\begin{align*}
+ \pass_b(N,k)&\ \Longleftrightarrow\ \pass_b(B,k)\land\pass_1(H,k),\\
+ \good_b(N)&\ \Longleftrightarrow\ \good_b(B)\land\good_1(H).
+\end{align*}
+In the binary model the flags can be omitted, and both formulas hold also when $B=\tip(x)$.
+\end{theorem}
+\begin{proof}
+The bounded equivalence is vacuous for $k=0$, so take $k\ge1$. By Lemmas~\ref{lem:setup} and~\ref{lem:markers} it suffices to test representatives, and Lemma~\ref{lem:survivor} allows aligned rows for each. Apply Theorem~\ref{thm:pointwise}. For necessity, an omitted upper test is already a test of $N$. For an occupied upper test fill its port by any singleton displayed by $H$. For a lower test use the upper singleton $\tip(x)$. These lifts preserve cardinality. Conversely, in a combined test,
+\[
+  |\leaf(\graft TxU)|+1=|\leaf(T)|+|\leaf(U)|,
+\]
+so both nonempty projections have at most the original number of leaves. For an omitted test some lower row exists since $k\ge1$ includes a lower singleton. This proves the first formula. Taking $k=|\leaf(N)|$ and using Lemma~\ref{lem:choice} gives the second. The same projection and composition with the binary pick rule have no root flag. A singleton upper reference has a row and passes every test, and filling its port returns $H$.
+\end{proof}
+
+\begin{corollary}[Shape of a smallest failure]\label{cor:least}
+At a nontrivial substitution as above, if an occupied representative $\graft TxU$ fails and every smaller target succeeds, then either $T$ fails above and $U$ is a singleton, or $U$ fails below and $T$ is a singleton. The least size of a failing subtree, with value $\infty$ for no failure, is the minimum of the two local values.
+\end{corollary}
+\begin{proof}
+At least one projection fails by Theorem~\ref{thm:pointwise}. If the other had more than one leaf, the failed projection would have strictly smaller size and would be a displayed test by Lemma~\ref{lem:setup}. This contradicts Theorem~\ref{thm:bridge} at the preceding size, which is positive in this case. For each $k\ge1$, the first failure is at $k$ exactly when both pieces pass through $k-1$ and at least one fails through $k$. This gives the minimum formula including the case of no failure.
+\end{proof}
+
+\section{The class of networks with a finite cover}
+
+A cut arc is a bridge of the underlying undirected graph. Call a network an \emph{atom} when the head of every cut arc is a leaf. This includes the singleton and a star. When a cut arc leads to a nonleaf, put a port at its head in the upper network and use the same vertex as the root of the lower network. Continue until the resulting pieces are atoms.
+
+Define classes $\mathcal G_0,\mathcal G_1$ by the following generation rules, taking the least classes satisfying them.
+\begin{enumerate}
+\item An atom trap-free in mode $b$ belongs to $\mathcal G_b$.
+\item If $B\in\mathcal G_b$, $H\in\mathcal G_1$ and $x$ is a nonroot leaf of $B$, then $\graft BxH\in\mathcal G_b$ with the disjointness convention above.
+\end{enumerate}
+This specification uses only subgraphs, incidence tests, cluster masks and substitution. In particular there is no quantification over covering families in either rule.
+
+\begin{theorem}[Characterization]\label{thm:classification}
+For each mode $b$, $\mathcal G_b$ consists exactly of the networks with $\good_b(N)$. In any decomposition at nonpendant cut arcs, test the atom containing the original root in mode $b$ and all lower atoms in mode $1$. Finiteness is equivalent to the absence of a trap at every tested atom.
+\end{theorem}
+\begin{proof}
+A substitution at a nonroot leaf gives a valid network. The entering arc changes the root of the inserted network to a tree vertex or leaf. No path can leave the inserted part. By Lemma~\ref{lem:choice}, the representative and labelled formulations of finiteness agree. Theorem~\ref{thm:trap} gives finiteness at a generating atom, and Theorem~\ref{thm:bridge} preserves it under substitution.
+
+For the converse suppose $u\to v$ is a cut arc with $v$ internal. The descendants of $v$, including $v$, form a set with no outgoing arc. Any further incoming arc would give a path around the bridge, by a root path to its tail and a reversed descendant path to $v$. Conversely a unique crossing makes the arc a bridge. Thus $v$ has indegree one and branches. The graph above with the descendants replaced by the leaf $v$, and the graph below rooted at $v$, both satisfy the degree and reachability conditions. They reassemble to $N$ and each has strictly fewer arcs. The cut rule transfers finiteness to both. Induct on arc count, stopping at atoms where the obstruction test applies. The argument works at any available nonpendant cut arc.
+\end{proof}
+
+\begin{corollary}[A local witness bound]\label{cor:width}
+Suppose every atom of a decomposition has at most $k$ leaves counting ports. Thus $k\ge1$. Then $\pass_b(N,k)$ is equivalent to $\good_b(N)$. If $N$ is orchard but fails, it has an uncovered tree on between $3$ and $k$ labels.
+\end{corollary}
+\begin{proof}
+For bounded tests use Lemmas~\ref{lem:setup}, \ref{lem:markers} and~\ref{lem:survivor} to pass between labelled trees and aligned tests on the representatives. On each atom all masks have size at most $k$, so Lemma~\ref{lem:choice} gives the equivalence. Induct up the decomposition by Theorem~\ref{thm:bridge}. Lemma~\ref{lem:small} rules out every smaller witness of size one or two.
+\end{proof}
+
+A failed local tree gives a global one by using any single descendant label at each selected port and omitting the other attachments. The cut rule and its pointwise proof justify each lift. Choosing a local failure of minimum size over the atoms gives a globally smallest failure. Conversely, in an orchard network an omitted lower part always has a row by projection of orchardness. Following a smallest failed representative down the cuts therefore locates it at a single atom, with every occupied off-path attachment represented by just one label.
+
+\paragraph{Cost of recognition.}
+Write $s$ for the largest atom arc count. At an atom of $m$ arcs there are at most $m+1$ vertices. Generate parts by scanning arc subsets, perform reachability tests, and normalize in polynomial time per subset. A table entry needs only the local ordered pairs, their adjacency tests and suppressions, and intersections with the clusters. Using a dictionary of normalized named graphs and masks takes a polynomial factor per operation, since even the logarithm of the table size is linear in $m+1$. The state bound in Theorem~\ref{thm:dp} gives a decision procedure in $2^{O(s)}\operatorname{poly}(|N|)$ time, since the decomposition has polynomial size. This parameter counts arcs, so large atoms with few reticulations can still be expensive. Independently the decision problem lies in $\Pi_2^{\mathrm P}$. Universally specify a switching and nonempty mask, accepting invalid encodings automatically. Existentially specify a list of at most $|E(N)|$ picks. Construction of the tree and simulation of both reductions, including effectivity on the reference, take polynomial time. These are implementation bounds for the described algorithms.
+
+\section{Trees, switchings and the root}
+
+\begin{lemma}[Trees]\label{lem:alltrees}
+Every phylogenetic tree has finite covering number and every displayed subtree admits an aligned hit, with arbitrary branching allowed.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:setup} the only switching gives restrictions of the tree. At a deepest internal vertex choose two leaf children. Orient the cherry to retain a represented label if just one is present. If both are present, the pair is exposed on the target, by Lemma~\ref{lem:markers}. In all cases the updated target is a restriction of the updated reference. Induct by Lemma~\ref{lem:effective} until both are the same singleton, with the terminal alignment as in Lemma~\ref{lem:survivor}. Apply Lemma~\ref{lem:choice}.
+\end{proof}
+
+\begin{corollary}[Realizable switchings]\label{cor:realize}
+If every full $T_A(X)$ is the result of an effective prefix on $N$ in mode $b$, then $\good_b(N)$ holds.
+\end{corollary}
+\begin{proof}
+Take the prefix for a target's switching from Lemma~\ref{lem:setup}. Every pick on the target leaves it a restriction of the same full tree, by Lemma~\ref{lem:markers}. Once the reference becomes that tree, finish by Lemma~\ref{lem:alltrees}. This is a row by Lemma~\ref{lem:effective}, and Lemma~\ref{lem:choice} gives finiteness.
+\end{proof}
+
+\begin{proposition}[The root can matter]\label{prop:root}
+There is an orchard network with root outdegree three for which $\good_0$ fails and $\good_1$ holds.
+\end{proposition}
+\begin{proof}
+Take the following child lists, using $r$ as root and $a,b,c,d,e$ as labels.
+\[
+\begin{array}{c|ccccc}
+\text{parent}&r&p&q&u&h\\\hline
+\text{children}&d,p,h&a,q&b,u&e,h&c
+\end{array}
+\]
+In mode $1$ the cuts $(c,d)$ and $(c,e)$ realize the two full switchings, so Corollary~\ref{cor:realize} applies. In mode $0$ the only initial move is $(c,e)$, giving the tree with root children $d,c,(a,(b,e))$. Ordinary cherries finish a row by Lemma~\ref{lem:effective}. The switching deleting $r\to h$ displays $bc\mid a$ on $\{a,b,c\}$, where $bc$ denotes the cherry. This target is unchanged at the forced cut.
+
+An aligned hit must retain its active labels by Lemma~\ref{lem:survivor}. The only further picks respecting containment are $(e,b)$ and $(d,c)$ in either order. They leave $a,b$ as siblings on the reference and the target still unchanged. Deleting either loses a required label, while $b,c$ cannot yet meet. This rules out a hit and hence a cover by Lemma~\ref{lem:choice}. Equivalently the finite test that allows any effective prefix of up to four steps while preserving label containment, stopping early only at an edgeless reference, fails at depth four.
+\end{proof}
+
+Attaching this network at a leaf of a fork makes its root a tree vertex. The lower flag in the cut rule accounts for the resulting change in the answer.
+
+\section{Binary networks and the level-one criterion}
+
+\begin{lemma}[Binary formulations]\label{lem:binary}
+For binary networks both root conventions give the same pick, reduction and finite-cover predicate. The binary switching and general displayed-tree definitions coincide. For a binary reference and binary target with nested initial label sets, a simultaneous search to depth $|E(N)|$ decides existence of a hit and equivalently of an aligned hit. The search can reject an unresolved target missing a label on the reference. Testing all one-parent representatives decides finiteness. Equivalently, the finite class is generated by substitution from binary atoms passing this test. Every tree on at most two reference labels admits an aligned hit when a row exists.
+\end{lemma}
+\begin{proof}
+A binary root having both a leaf child and a reticulation child could not reach the other parent of that reticulation without creating a directed cycle. Thus the flag is immaterial. Suppression after an ordinary deletion removes its unary parent, or replaces the root by its other child. After a reticulation deletion the reticulation and the tail of the cut become unary. Their retained children are distinct leaves, so redirecting the entering arcs does not merge them. These moves preserve binarity and agree with the binary rule of deleting the indicated arc and suppressing to exhaustion. Switchings coincide because nonroot indegree is one or two. Each normalized switching restriction is binary by the degree bounds. Lemma~\ref{lem:setup} transfers the display predicate to arbitrary internal names.
+
+Each effective step decreases arc count. Search the effective reference pairs only, accepting at an edgeless reference exactly if the target too has no arcs. The missing-label rejection and alignment are justified by Lemma~\ref{lem:survivor}. The small-target argument is direct in this model. At a reference cherry deleting the only represented member, reverse it and permute the suffix by the sibling swap. If both are represented they are siblings on the small tree. This preserves containment until the common singleton. Lemma~\ref{lem:choice} gives the representative test. Splitting recursively at cut arcs as above and applying Theorem~\ref{thm:bridge} proves the binary generation rule.
+\end{proof}
+
+\begin{lemma}[Binary tree restriction]\label{lem:trees}
+If a binary tree displays a nonempty tree, there is a row reducing both to the same label.
+\end{lemma}
+\begin{proof}
+In the binary hierarchy a cherry is precisely a two-element cluster. A deepest internal vertex supplies one. If both labels occur on the target, their pair is still a cluster there. Delete the same label in both. Otherwise orient the cherry to delete a label absent from the target. In either case intersecting clusters with the surviving target labels preserves the restriction relation. Induct on the reference arc count, stopping at the common singleton. Every second coordinate survives until a later first occurrence or until the end, so this effective reduction is a CPS.
+\end{proof}
+
+\paragraph{Galls.}
+A binary network is level one if deleting all bridges of its underlying graph separates every pair of distinct reticulations. Equivalently each cyclic block contains at most one reticulation. Indeed, the underlying graph has maximum degree three, so two distinct cyclic blocks cannot share a vertex, which would need two edges from each block. This is the usual gall setting, with the root retained when counting vertices \cite[\S\S2.1 and 4.2]{ltl}.
+
+At a cut, cycles are confined to one side, so level one passes to both factors. In a level-one atom, every path to a nonleaf uses only nonbridges. Hence all reticulations lie in the root's nonbridge component and there is at most one. A tree atom is a singleton or a fork. If there is a reticulation $h$, the root paths to its two parents followed by the incoming arcs give two directed arms from their last common vertex to $h$. There can be no other cycle. Indeed, every acyclic orientation of a cycle has a sink on that cycle, which must be $h$, and prior to $h$ every vertex has a unique incoming path from the root. Thus the common vertex is the root, since an entering stem would be a bridge to a nonleaf. Each arm interior vertex has one side leaf and $h$ has a leaf child, since all remaining edges are bridges. We call this atom a gall.
+
+A \emph{long shortcut} consists of an arc and a second directed path between its endpoints with at least three interior vertices. In a level-one atom this must be the direct source-to-reticulation arc and its opposite arm. In the whole graph the pattern lies on a cycle and is therefore confined to one atom. Its cycle has at least five vertices, counting the source.
+
+\begin{lemma}[Orchardness]\label{lem:orchard}
+Every binary level-one network has a row.
+\end{lemma}
+\begin{proof}
+A tree reduces by successive deepest cherries. In a gall at least one arm has an interior vertex since the graph is simple. The reticulation child and the side leaf on the last vertex of that arm allow deletion of its incoming arc at the reticulation. The result is a tree. For a cut, first reduce the lower network, then perform an upper row renaming the port to the surviving leaf. This gives effective picks throughout, with each second label surviving to the end or appearing later as a first label.
+\end{proof}
+
+\begin{theorem}[Long shortcut obstruction]\label{thm:obstruct}
+A binary level-one network containing a long shortcut displays a rooted triple that no row hits.
+\end{theorem}
+\begin{proof}
+In the gall atom write $v_1,\ldots,v_q$ for the interior vertices of the long arm from top to bottom, $q\ge3$. Let $a,b,y$ be the side leaves at $v_1,v_2,v_q$ and $x$ the child of the reticulation. Retaining the long arm displays $bx\mid a$. There is no ordinary cherry. The source has no leaf child, so $(x,y)$ is forced. It misses the target and leaves a tree restricting to $ab\mid x$.
+
+By Lemma~\ref{lem:survivor} all target labels must remain until the first effective target pick. The restricted reference hierarchy on them stays unchanged under the intervening tree picks. That first meeting would therefore require a two-element cluster common to both triples. A tree hierarchy on three leaves has at most one such cluster since intersecting clusters are nested. The displayed pairs disagree. Finally apply Theorem~\ref{thm:pointwise} at the cuts. For an upper obstruction using a port, fill it with any lower singleton. An omitted port needs no substitution, and a lower obstruction is selected with the upper singleton at the port. No lift changes the size or creates a hit.
+\end{proof}
+
+\begin{theorem}[Short galls]\label{thm:short}
+In a binary level-one network without a long shortcut, every displayed tree admits an aligned hit.
+\end{theorem}
+\begin{proof}
+Use induction at cut arcs and the aligned composition in the proof of Theorem~\ref{thm:bridge}. At a tree apply Lemma~\ref{lem:trees}. For a gall choose a switching representing the target. If its deleted arc enters the reticulation from a nonroot vertex, delete that arc by a reticulated cherry. The target is still a restriction of the resulting reference tree, since its own pick either does nothing or deletes a cherry leaf. Finish by the tree lemma.
+
+The remaining case deletes the direct arc in the chosen switching. The nonempty arm has at most two internal vertices. Use the forced cut $(x,y)$ from the child of the reticulation and the bottom side leaf. There are at most three labels. If the target uses three then in its chosen switching $x,y$ are siblings, so the cut deletes $x$ on the target. In every case the target has at most two leaves after the cut, and is a restriction of the tree left on the reference. The same tree construction finishes.
+\end{proof}
+
+\begin{theorem}[Binary level one]\label{thm:main}
+For a binary level-one network, finiteness of orchard covering, absence of long shortcuts, and the existence of a hit for each displayed rooted triple are equivalent.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:short} gives aligned hits without long shortcuts. By Lemmas~\ref{lem:survivor} and~\ref{lem:choice} the individual criterion gives a finite cover. A finite cover hits each triple, and Theorem~\ref{thm:obstruct} precludes any long shortcut under this condition.
+\end{proof}
+
+A depth-first bridge search and traversal of the resulting cycles suffice for linear-time recognition on binary level-one inputs. Each cyclic vertex is visited a bounded number of times to locate the source, test for a direct arc and count the opposite arm. One can store a descendant label per attachment in a bottom-up traversal to report the failed triple. This time bound concerns recognition and a negative witness. A common row for a specified displayed tree can be constructed by the inductive argument.
+
+\section{The triple test fails at the next level}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.67cm,
+  branch/.style={circle,draw,fill=black,inner sep=1.35pt},
+  hybrid/.style={circle,draw,very thick,inner sep=2.2pt},
+  arc/.style={->,line width=.55pt},every label/.style={font=\small}]
+\node[branch,label=above:$r$] (r) at (2,6) {};
+\node[branch,label=left:$p$] (p) at (0,5) {};
+\node[branch,label=right:$q$] (q) at (4,5) {};
+\node[branch,label=left:$s$] (s) at (3,4) {};
+\node[branch,label=right:$t$] (t) at (5,4) {};
+\node[branch,label=right:$u$] (u) at (2,3) {};
+\node[hybrid,label=left:$h$] (h) at (1,2) {};
+\node[hybrid,label=right:$k$] (k) at (3.3,1) {};
+\node (a) at (2.45,2) {$a$};
+\node (b) at (3.8,3) {$b$};
+\node (c) at (3.3,0) {$c$};
+\node (d) at (-.55,4) {$d$};
+\node (e) at (5.55,3) {$e$};
+\foreach \i/\j in {r/p,r/q,p/d,p/h,q/s,q/t,s/b,s/u,u/a,u/h,t/e,t/k,h/k,k/c}
+  \draw[arc] (\i) to (\j);
+\begin{scope}[xshift=7.1cm]
+\node[branch] (v) at (1,5) {};
+\node[branch] (w) at (.15,3.8) {};
+\node[branch] (z) at (-.65,2.6) {};
+\node (d2) at (2,3.8) {$d$};
+\node (c2) at (.95,2.6) {$c$};
+\node (a2) at (-1.4,1.4) {$a$};
+\node (b2) at (.1,1.4) {$b$};
+\foreach \i/\j in {v/w,v/d2,w/z,w/c2,z/a2,z/b2}
+  \draw[arc] (\i) to (\j);
+\node at (.35,.45) {$Q$};
+\end{scope}
+\end{tikzpicture}
+\caption{The reticulations $h,k$ are joined by an arc. Omitting $e$ reveals the only uncovered tree $Q$, up to leaf-preserving isomorphism.}
+\label{fig:stack}
+\end{figure}
+
+\begin{theorem}[Unique missed quartet]\label{thm:quartet}
+The binary network in Figure~\ref{fig:stack} is orchard and has two reticulations. Among all displayed subtrees, precisely the trees with the labels and hierarchy of $Q=(((a,b),c),d)$ fail. In particular every triple and every full-label tree has a hit, the covering number is infinite, and the network is not level one.
+\end{theorem}
+\begin{proof}
+The child lists are
+\[
+\begin{array}{c|cccccccc}
+\text{parent}&r&p&q&s&u&t&h&k\\\hline
+\text{children}&p,q&d,h&s,t&b,u&a,h&e,k&k&c .
+\end{array}
+\]
+Their degrees give a binary network, with precisely $h,k$ reticulate. Inspecting the selected parents, the full trees from Lemma~\ref{lem:setup} are
+\[
+\begin{array}{ll}
+ L=((c,d),((a,b),e)) & \text{if } k \text{ uses } h \text{ and } h \text{ uses } p,\\
+ R=(d,(((a,c),b),e)) & \text{if } k \text{ uses } h \text{ and } h \text{ uses } u,\\
+ C=(d,((a,b),(c,e))) & \text{if } k \text{ uses } t.
+\end{array}
+\]
+In the last case the unused branch into $h$ disappears. Restricting $C$ to $a,b,c,d$ gives $Q$.
+
+The only first pick is $(c,e)$. Then $(c,a)$ produces $L$, or $(c,d)$ produces $R$, and there is no other effective choice. In particular a row exists. Neither prefix changes $Q$. On $a,b,c,d$ the tree $R$ has only the cherry $ac$, incompatible with the only cherry $ab$ of $Q$. On those labels $L$ has cherries $ab$ and $cd$. The only possible common first meeting is $ab$. With its survivor denoted by $z$, the restrictions become $cd\mid z$ and $zc\mid d$. This too is impossible. Indeed, until a common cherry is picked no active target label can disappear by Lemma~\ref{lem:survivor}, and deleting unrepresented leaves preserves the restriction. Equivalently the simultaneous test of Lemma~\ref{lem:binary} returns false on these explicit graphs. The proof by this test uses an arc budget of $14$.
+
+For the converse each restriction of $L$ or $R$ remains such a restriction after its corresponding prefix, since each target pick merely deletes a cherry leaf or does nothing. Lemma~\ref{lem:trees} supplies the suffix. For a restriction of $C$, let $Y$ be its remaining labels after the first pick $(c,e)$. The labels $c,e$ cannot both remain since they are siblings whenever both are present. The following agreements give a successful continuation on every indicated mask.
+\[
+\begin{array}{c|c}
+\text{condition}&\text{tree agreeing with } C\text{ on }Y\\\hline
+ c\notin Y& L\\
+ e\notin Y,\ a\notin Y& R\\
+ e\notin Y,\ b\notin Y& R\\
+ e\notin Y,\ d\notin Y& L
+\end{array}
+\]
+The remaining possibility is $Y=\{a,b,c,d\}$. As $c$ survived, the first pick did nothing, so this is exactly $Q$. These are hierarchy equalities and apply to any internal names. Lemma~\ref{lem:choice} gives the covering conclusion. The triple criterion of Theorem~\ref{thm:main} rules out level one.
+\end{proof}
+
+The obstruction in this example depends on an omitted label. Full-switching coverage alone cannot certify finiteness even when supplemented by all triples. The cut rule explains how such an obstruction persists when the five leaves are replaced by larger orchard attachments.
 
 \begin{thebibliography}{9}
-\bibitem{kms} B. Kollmann, Y. Murakami and T. Suzuki. How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree? \href{https://arxiv.org/abs/2608.19916v2}{arXiv:2608.19916v2}, \S7 and Appendix A.
-\bibitem{galls} K. Landry, O. Tremblay-Savard and M. Lafond. Finding agreement cherry-reduced subnetworks in level-1 networks. \href{https://arxiv.org/abs/2305.00033}{arXiv:2305.00033}, \S\S2.1 and 4.2.
-\bibitem{common} Formal Phylogenetics draft. Minimal common cherry-picking sequences for tree-child networks. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1848}{PR 1848}, covering-number interpretation and sharp witnesses.
+\small\raggedright
+\bibitem{kms} B. Kollmann, Y. Murakami and T. Suzuki.
+How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree?
+\href{https://arxiv.org/abs/2608.19916v2}{arXiv:2608.19916v2}, 2026.
+\bibitem{jm} R. Janssen and Y. Murakami.
+On cherry-picking and network containment.
+\href{https://arxiv.org/abs/1812.08065v2}{arXiv:1812.08065v2}, 2020.
+\bibitem{ltl} K. Landry, O. Tremblay-Savard and M. Lafond.
+Finding agreement cherry-reduced subnetworks in level-1 networks.
+\href{https://arxiv.org/abs/2305.00033}{arXiv:2305.00033}, 2023.
 \end{thebibliography}
 \end{document}

@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import Mathlib.Tactic
 
 set_option autoImplicit false
 
@@ -154,4 +154,98 @@ def CommonSurvives (N T : Network) : Prop :=
   ∃ S : List Pair, MinimalReduction N S ∧ (T.reduce S).arcs = ∅ ∧
     (N.reduce S).root = (T.reduce S).root
 
+def TreeChildSequence : List Pair → Prop
+  | [] => True
+  | p :: tail => (∀ q ∈ tail, q.2 ≠ p.1) ∧ TreeChildSequence tail
+
+def Network.PartialSwitching (N : Network) (A : Finset Arc) : Prop :=
+  A ⊆ N.arcs ∧
+    (∀ e ∈ N.arcs, e.2 ∉ N.reticulations → e ∈ A) ∧
+    (∀ h ∈ N.reticulations, 1 ≤ (A.filter fun e => e.2 = h).card)
+
+noncomputable def Network.prune (N : Network) (A : Finset Arc) (Y : Finset ℕ) : Network := by
+  classical
+  let B := A.filter fun e => ∃ y ∈ Y, Relation.ReflTransGen (arcRel A) e.2 y
+  exact Network.suppress N.nodes.card ⟨N.root, B⟩
+
+def IsoOnLeaves (N M : Network) : Prop :=
+  ∃ f : ℕ → ℕ, f N.root = M.root ∧
+    (∀ x ∈ N.nodes, ∀ y ∈ N.nodes, f x = f y → x = y) ∧
+    (∀ x ∈ N.leaves, f x = x) ∧
+    N.nodes.image f = M.nodes ∧
+    (N.arcs.image fun e => (f e.1, f e.2)) = M.arcs
+
+def Reduced (N M : Network) (S : List Pair) (survival : Bool) : Prop :=
+  (M.reduce S).arcs = ∅ ∧ (survival = true → (N.reduce S).root = (M.reduce S).root)
+
+end LevelOneCover
+
+namespace LevelOneCover
+open Finset Relation
+
+noncomputable section
+open scoped Classical
+
+namespace Network
+
+abbrev E (N : Network) := arcRel N.arcs
+
+abbrev Reaches (N : Network) := ReflTransGen N.E
+
+abbrev Before (N : Network) := TransGen N.E
+
+structure Clean (N : Network) : Prop where
+  root (v : ℕ) : ¬ N.E v N.root
+  acyc (v : ℕ) : ¬ N.Before v v
+
+def remap (x y v : ℕ) := if v = x then y else v
+
+def splice (N : Network) (x y : ℕ) : Network :=
+  ⟨remap x y N.root, (N.arcs.filter (fun a => a.1 ≠ x)).image fun a => (a.1, remap x y a.2)⟩
+
+structure Can (N : Network) (x y : ℕ) : Prop where
+  out : N.children x = {y}
+  incoming : x = N.root ∨ N.inDegree x = 1
+
+structure Rooted (N : Network) : Prop extends N.Clean where
+  conn (v : ℕ) : v ∈ N.nodes → N.Reaches N.root v
+
+def Step (N M : Network) : Prop := N.Rooted ∧ ∃ x y, N.Can x y ∧ M = N.splice x y
+
+abbrev Moves (N M : Network) := ReflTransGen Step N M
+
+def Stable (N : Network) : Prop := ∀ x y, ¬N.Can x y
+
+def Below (N M : Network) : Prop := N.root = M.root ∧ N.arcs ⊆ M.arcs
+
+def trim (N : Network) (p : Arc) : Network := ⟨N.root,N.arcs.erase p⟩
+
+structure Part (N P : Network) : Prop where
+  below : P.Below N
+  reach : P.Rooted
+  leaves : P.leaves ⊆ N.leaves
+
+def Display (N M : Network) : Prop := M.Stable ∧ ∃ P, N.Part P ∧ P.Moves M
+
+/-- Substitute a network for the leaf x. The root of H may change during a reduction. -/
+def fill (B : Network) (x : ℕ) (H : Network) : Network :=
+  ⟨remap x H.root B.root, (B.arcs.image fun e => (e.1,remap x H.root e.2)) ∪ H.arcs⟩
+
+/-- The attachment vertex is the only allowed overlap. -/
+structure Link (B : Network) (x : ℕ) (H : Network) : Prop where
+  hole : x ∈ B.leaves
+  apart (u : ℕ) : u ∈ B.nodes → u ∈ H.nodes → u = x
+
+def words (X : Finset ℕ) : ℕ → Finset (List Pair)
+  | 0 => {[]}
+  | k+1 => insert [] ((X ×ˢ X).biUnion fun p => (words X k).image (p :: ·))
+
+def SequenceOK (N : Network) (tc : Bool) (S : List Pair) :=
+  MinimalReduction N S ∧ (tc = true → TreeChildSequence S)
+
+def candidates (N : Network) (tc : Bool) :=
+  (words N.leaves N.arcs.card).filter (SequenceOK N tc)
+
+end Network
+end
 end LevelOneCover
