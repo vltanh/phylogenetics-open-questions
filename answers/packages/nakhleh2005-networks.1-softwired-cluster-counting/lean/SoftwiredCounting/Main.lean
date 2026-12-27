@@ -5,7 +5,7 @@ import SoftwiredCounting.Counting
 import SoftwiredCounting.Reduction
 
 /-!
-Main source-reviewed targets:
+Main targets
 
 * `SoftwiredCounting.reaches_iff_desc`: literal switched paths.
 * `SoftwiredCounting.properClusters_eq_image`: complete classification with no duplicate codes.

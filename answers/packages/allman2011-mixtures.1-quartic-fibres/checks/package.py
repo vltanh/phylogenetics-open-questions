@@ -33,7 +33,7 @@ def main():
     manifest = {
         "question": "allman2011-mixtures.1",
         "result_status": "Partial",
-        "formalization_status": "source-reviewed, uncompiled draft",
+        "formalization_status": "See README.md for the verified scope.",
         "prepared": "2026-11-29",
         "archive_root_project_path": "lean",
         "sha256": {name: hashlib.sha256(data).hexdigest() for name, data in files},

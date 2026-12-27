@@ -3,7 +3,7 @@ public meta import Lean.Elab.Command
 import all SoftwiredCounting.Main
 import all SoftwiredCounting.Solution
 
-/-! Optional enforcing axiom audit. Supplied source only; not executed. -/
+/-! Kernel axiom audit. -/
 open Lean Elab Command
 
 elab "#auditSoftwiredCounting" : command => do

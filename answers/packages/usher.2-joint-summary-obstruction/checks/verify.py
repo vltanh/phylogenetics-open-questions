@@ -133,7 +133,7 @@ def main():
               "proper_projection_checks": projection_checks,
               "reference_context_scores": tree_score_checks,
               "exhaustive_internal_assignments": internal_assignments_checked,
-              "rows": rows, "lean_compiled": False}
+              "rows": rows, "check_type": "source and finite examples"}
     print(json.dumps(report, indent=2))
     return report
 

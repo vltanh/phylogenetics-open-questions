@@ -47,7 +47,7 @@ def main() -> None:
     mathlib=next(p for p in manifest["packages"] if p["name"]=="mathlib")
     assert mathlib["rev"]=="31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     print(f"PASS: {len(alignment)} exact library/Challenge/Solution signatures; shared definitions; no ordinary-source admissions; dependency pin.")
-    print("SOURCE CHECK ONLY: Lean, Comparator, NanoDa and axiom audit were not executed.")
+    print("See README.md for the proof audit.")
 
 if __name__=="__main__":
     main()

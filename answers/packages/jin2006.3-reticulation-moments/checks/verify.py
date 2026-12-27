@@ -95,9 +95,55 @@ def check_correlated_recovery():
         assert recovered == exact
 
 
+def check_boundaries():
+    assert eliminate([], {}, []) == (1, 0)
+    assert eliminate([Factor((), {(): Q(2, 3)})], {0: {Q(0): 1}}, [0]) == (Q(2, 3), 0)
+    for bad in (Factor((0, 0), {}), Factor((1,), {}), Factor((0,), {(1,): 1})):
+        try:
+            eliminate([bad], {0: {Q(0): 1}}, [0])
+        except ValueError:
+            continue
+        raise AssertionError("invalid factor")
+    # Full grid versus a finite singular marginal mixed with a continuous marginal.
+    scope = (0, 1)
+    joint = Factor(scope, {bits: Q(1+bits[0]+2*bits[1], 5) for bits in product((0, 1), repeat=2)})
+    local = Factor((0,), {(0,): Q(1, 4), (1,): Q(3, 5)})
+    factors = [joint]*3 + [local]*4
+    fixed = {Q(1, 5): Q(1, 4), Q(3, 5): Q(3, 4)}
+    beta = {Q(1, 3): Q(1, 2), Q(2, 3): Q(1, 2)}
+    direct = Q(0)
+    for a, w in fixed.items():
+        for bits in product((0, 1), repeat=3):
+            direct += (w * bernoulli_factor((0,), local.table, {0: a})**4 *
+                       prod((1-a)*joint.table[0, b]+a*joint.table[1, b] for b in bits) *
+                       beta_switch_moment(4, 4, sum(bits), 3-sum(bits)))
+    for order in ((0, 1), (1, 0)):
+        assert eliminate(factors, {0: fixed, 1: beta}, order) == (direct, 2)
+
+
+def check_best_score():
+    values = {bits: Q(1 + 2*bits[0] + 3*bits[1], 7) for bits in product((0, 1), repeat=2)}
+    means = (Q(1, 4), Q(2, 3))
+
+    def best(point):
+        return max(v * prod(x if bit else 1-x for x, bit in zip(point, bits, strict=True))
+                   for bits, v in values.items())
+
+    def integrated(rules):
+        return sum(best(z) * rules[0][z[0]] * rules[1][z[1]] for z in product(*rules))
+
+    fixed = [{x: Q(1)} for x in means]
+    extreme = [{Q(0): 1-x, Q(1): x} for x in means]
+    middle = [{x/2: 1-x, (1+x)/2: x} for x in means]
+    assert integrated(fixed) == best(means)
+    assert integrated(extreme) == bernoulli_factor((0, 1), values, means)
+    assert integrated(fixed) < integrated(middle) < integrated(extreme)
+
+
 if __name__ == "__main__":
     check_integration()
     check_two_site_gap()
     check_correlated_recovery()
-    print("Exact quadrature, six sparse factor chains, and the two-site accuracy gap verified.")
-    print("Recovered all 27 rectangular moments of a correlated three-variable law.")
+    check_boundaries()
+    check_best_score()
+    print("Moment inversion, local integration, variation and best-score bounds verified.")

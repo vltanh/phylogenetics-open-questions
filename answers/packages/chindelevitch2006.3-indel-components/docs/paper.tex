@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{result}{Theorem}
+\newtheorem{proposition}[result]{Proposition}
+\newtheorem{corollary}[result]{Corollary}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Decomposing affine indel parsimony by alignment cuts}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chindelevitch, Li, Blais and Blanchette ask for more sophisticated
+decompositions of the Indel Parsimony Problem. Across an alignment cut, the
+interaction between the two blocks consists of credits for indel openings
+paid on both sides. We characterize additive cuts and bound the loss from
+solving the two blocks independently. An exact algorithm on a tree with
+\(N\) vertices and \(L\) columns takes \(O(NL4^w)\) arithmetic operations,
+where \(w\) is the maximum number of positive-cost opening flags that can
+vary on both sides of a cut. Two binary-tree families exhibit a strict gain
+over the original cut criterion and a near-sharp loss from ignoring cut
+credits, respectively.
+\end{abstract}
+
+\section{Original model}
+The question is posed in \cite[Section 10, p.\ 735]{original}. Their
+Section 8, Theorem 4, solves components of a dependency graph on
+branch--column pairs. It connects consecutive columns on a branch when
+neither column is forced to be an anchor there. Their Section 8.1,
+Theorem 5 bounds the unit-cost loss from setting an optional ancestral
+run to zero at a vertex of degree at most three. We use the mismatch directions and
+feasible columns to determine which interactions actually cross a cut.
+
+Fix a finite rooted tree \(T\) with directed edge set \(E\). A binary
+labeling in each column extends the observed leaf labels. Section 3,
+Definitions 1--4 of \cite{original}, require that every path between
+observed present leaves consist of present vertices. Call this
+\emph{weak feasibility}. A stronger condition requires all present
+vertices to be connected whenever the support is nonempty. We use the
+stronger condition with empty support when all observed leaves are absent.
+Moutet, Rivals and Pardi use connected presence and study the restriction
+to deletions \cite[Definitions 3--6 and Section 7]{deletion}.
+
+For an edge \(e\), the statuses of its endpoints give \(11\) (anchor),
+\(01\) (insertion), \(10\) (deletion) or \(00\). Write \(d\in\{01,10\}\)
+for the mismatch direction. Between consecutive anchors, a nonzero count
+\(k\) of direction \(d\) incurs \(b_{ed}+a_{ed}k\). The cost for zero count
+is zero. The opening weights \(b_{ed}\) and length weights \(a_{ed}\) are
+arbitrary nonnegative numbers, as in \cite[Section 3, Definitions
+2--3]{original}. The all-present sentinel columns supply the initial and
+terminal anchors. We omit them from blocks and use them as virtual
+boundaries whenever scoring a block by itself. Write \(C(P)\) for that
+normal cost of the labeled block \(P\).
+
+\begin{result}[Trimming]\label{thm:trim}
+Every weakly feasible alignment has a feasible alignment with connected
+presence and empty support on all-absent leaf columns, at no greater cost.
+For a nonempty observed support in a column, such an alignment is
+characterized by fixing the hull of the present leaves to one, fixing
+the remaining observed leaves to zero, and requiring the bits to be
+nonincreasing along each edge directed away from the hull.
+\end{result}
+\begin{proof}
+In each column retain the component of present vertices that contains the
+present leaves, or make the whole column absent if there are none. Weak
+feasibility places all present leaves in the same component. An old
+\(11\) stays \(11\) or becomes \(00\), since its endpoints share a
+component. An old mismatch keeps its direction or becomes \(00\), and an
+old \(00\) stays \(00\). Hence anchors can only be removed and directional
+mismatch sets can only shrink. Each remaining gap interval with a given
+direction must contain a mismatch in a former gap interval of that
+direction. Distinct remaining intervals correspond to distinct former
+intervals. Neither openings nor total mismatch lengths can increase.
+
+The fixed hull and the edge inequalities follow from connectivity of
+the support on a tree. Conversely, every vertex labeled one is joined
+to the hull by ones under those inequalities. All leaf labels obey the
+fixed assignments.
+\end{proof}
+
+These constraints also give exact attainable edge categories. Check
+the endpoint constraints and the allowed ordered pair on the edge
+itself. If its endpoints pass, the union of the hull and the paths to its
+endpoints labeled one extends the pair. When an endpoint prescribed
+zero lies on the path to its neighbor prescribed one, the pair violates
+the edge inequality and has already been discarded. No zero leaf can be
+an interior vertex of any such path. All-absent columns use only \(00\).
+The hull and the orientation away from it can be found in \(O(N)\) time
+per column by pruning branches without observed present leaves and
+traversing outwards from the hull. This orientation is used solely for
+feasibility. Insertion and deletion keep their directions in the rooted
+phylogeny.
+
+\section{A cut identity}
+Let \(P\) and \(Q\) be the labeled prefix and suffix at a fixed column cut.
+Write \(\ell_{ed}(P)\) for the indicator that \(P\) has a mismatch of
+direction \(d\) after its last anchor on edge \(e\), and \(r_{ed}(Q)\) for
+the indicator that \(Q\) has such a mismatch before its first anchor.
+An empty block has flags zero. A block with no anchor uses its virtual
+boundary to define the flag.
+
+\begin{proposition}[Boundary credits]\label{prop:cut}
+For every pair of labeled blocks,
+\[
+ C(PQ)=C(P)+C(Q)-D(P,Q),\qquad
+ D(P,Q)=\sum_{e,d} b_{ed}\ell_{ed}(P)r_{ed}(Q).
+\]
+\end{proposition}
+\begin{proof}
+Across the cut the terminal interval of \(P\) and initial interval of
+\(Q\) on each edge join. The linear length terms are additive. The joined
+interval has one fewer direction-\(d\) opening exactly when that
+direction occurs in both intervals. Every other opening is unchanged.
+\end{proof}
+
+The feasible sets of blocks \(\mathcal P\) and \(\mathcal Q\) form a
+Cartesian product, since all feasibility constraints are within columns.
+Compute the cut budget
+\[
+ W=\sum_{e,d:\ \exists P\in\mathcal P\ \ell_{ed}(P)=1,\
+                    \exists Q\in\mathcal Q\ r_{ed}(Q)=1} b_{ed}.
+\]
+Call a positive-opening coordinate \((e,d)\) \emph{live} at the cut if
+its left flag varies over \(\mathcal P\) and its right flag varies over
+\(\mathcal Q\). The following statements apply to the trimmed feasible
+sets and also to the weakly feasible sets when their own flags are used.
+
+\begin{corollary}[Independent subproblems and loss bound]\label{cor:split}
+The ordinary block costs add for all feasible pairs exactly when \(W=0\).
+There exist modified additive block costs exactly when
+\[
+ \sum_{e,d} b_{ed}
+ (\ell_{ed}(P)-\ell_{ed}(P'))(r_{ed}(Q)-r_{ed}(Q'))=0
+ \quad\text{for all }P,P'\in\mathcal P,\ Q,Q'\in\mathcal Q.
+\]
+In particular, a cut with no live coordinates admits independent
+optimization with boundary credits assigned to the corresponding blocks.
+In general
+\[
+ \OPT_P+\OPT_Q-W\ \leq\ \OPT\ \leq\ \OPT_P+\OPT_Q,
+\]
+and any pair of ordinary block minimizers has joined score at most
+\(\OPT+W\).
+\end{corollary}
+\begin{proof}
+The nonnegative discount vanishes identically exactly when none of its
+positive terms can be one on both sides. A sum of separate functions of
+\(P\) and of \(Q\) has zero mixed difference. Conversely, a zero mixed
+difference gives
+\(D(P,Q)=D(P,Q_0)+D(P_0,Q)-D(P_0,Q_0)\) for any reference pair.
+This gives modified block costs directly. If no coordinate is live,
+each positive summand has a constant factor on one side, so all mixed
+differences vanish. The bounds follow from \(0\le D(P,Q)\le W\) and
+evaluating the cut identity at a pair of ordinary block minimizers.
+\end{proof}
+
+Equivalently, the spans of the left and right differences are orthogonal
+under the pairing with diagonal weights \(b_{ed}\). This criterion
+allows cancellation between directions or branches. The absence of live
+coordinates is a simpler sufficient test and supplies an algorithmic
+parameter.
+
+\section{Exact algorithm for cuts with few live flags}
+Both flags can be scanned using one bit per branch and direction. An
+anchor resets the bit, a relevant mismatch sets it, and the other
+statuses leave it in place. Exact marginal domains follow by scanning
+the attainable statuses for each column forward and backward. These
+scans are exact for individual flags because every attainable status at
+a column has an extension and column labelings may be chosen
+independently. No independence of different flags in a column is needed.
+The scans take \(O(NL)\) time and determine \(W\), the live coordinates,
+and the right flags constant at one at every cut.
+
+At a fixed cut define the corrected prefix score
+\[
+ C^*(P)=C(P)-\sum_{(e,d):\, r_{ed}\equiv 1} b_{ed}\ell_{ed}(P).
+\]
+Among prefixes with the same values on the live coordinates, retain one
+prefix attaining the smallest \(C^*\), together with all its actual
+flags and the uncorrected score. The ranking is valid for every feasible
+continuation. Indeed, zero right flags contribute nothing, right flags
+constant at one are fully accounted for by \(C^*\), and varying right
+flags of positive cost have identical left flags on two such prefixes
+(either the left flag is constant or the coordinate is live).
+
+\begin{result}[Exact cut dynamic program]\label{thm:dp}
+Let \(w\) be the maximum number of live coordinates over all alignment
+cuts in the trimmed model. An optimal reconstruction under the
+original nonnegative affine model can be computed in
+\(O(NL4^w)\) arithmetic operations. The score-only frontier uses
+\(O(N2^w)\) space, in addition to \(O(NL)\) space for the input and
+precomputed constraints. Storing traceback takes \(O(NL2^w)\) space.
+\end{result}
+\begin{proof}
+Start with the empty prefix, whose flags and score are zero. From each
+retained incoming representative, consider each candidate outgoing live
+key, including keys that may turn out to be infeasible. For each
+edge and each of its possible current statuses, update the incoming
+flags and rule out statuses that disagree with the prescribed outgoing
+live values on that edge. The edge's contribution to the objective of
+this transition consists of its length terms, its opening weights on
+directions whose flags have just been set, and the negative cut credit
+from its updated flags for directions with right flag constant at one.
+An anchor resets flags and incurs no opening. The sum of the local
+contributions plus the incoming raw score is precisely the outgoing
+corrected score.
+
+For completeness, let \(g_{uv}(s,t)\) be the contribution of an edge
+from a parent \(u\) with bit \(s\) to a child \(v\) with bit \(t\), with
+cost \(+\infty\) on forbidden pairs. Let \(F_u(s)\) be \(+\infty\) if
+\(s\) violates a fixed vertex state. Otherwise compute it in postorder
+as
+\[
+ F_u(s)=\sum_{v\text{ child of }u}\min_{t\in\{0,1\}}
+                 \bigl(g_{uv}(s,t)+F_v(t)\bigr).
+\]
+The two possible parent states and independence of the disjoint child
+subtrees give this recurrence and recovery of a best column in
+\(O(N)\) time. Thus an incoming/outgoing key pair, including local
+feasibility and recovery of the updated raw score and flags, costs
+\(O(N)\).
+
+To prove exactness, take a globally optimal full extension and proceed
+left to right. If the already processed part is represented on the
+incoming frontier, use the next column of that extension to identify
+one candidate outgoing key. Its transition considers a column of at
+most its corrected cost. The continuation comparison above permits
+replacing that candidate with the retained representative without
+increasing the completed score. Inductively a globally optimal
+completion is available after every cut. All representatives are
+actual feasible prefixes. When the suffix is empty, the corrected
+score equals the raw score and one empty-key optimum remains.
+There are at most \(2^w\) keys on each side of a transition. The
+algorithm stores flags for two frontiers, and reconstruction can retain
+the predecessor key and current column for each saved entry. Apply
+Theorem~\ref{thm:trim} to compare with all weakly feasible alignments.
+\end{proof}
+
+The distinction from the tree-HMM approach of
+Diallo, Makarenkov and Blanchette is the objective and the reduced
+frontier. Their Viterbi recurrence runs over single-base ancestral
+scenarios for their probabilistic transition model
+\cite[Section 4]{likelihood}. Here the edge-specific opening flags and
+tree minimization yield a bound independent of the number of optional
+internal bits in one column when \(w\) is fixed.
+
+\section{Binary examples}
+\begin{proposition}[A split beyond forced anchors]\label{prop:binarysplit}
+Take a rooted full binary tree and cut an edge \(e\) whose endpoints
+both have undirected degree three. Let two columns have disjoint
+present-leaf sets consisting of all leaves on the respective sides of
+\(e\). The ordinary column optima can be joined at zero loss. The
+dependency graph of \cite[Section 8]{original} connects the two
+branch--column pairs for \(e\).
+\end{proposition}
+\begin{proof}
+Every edge within one side of \(T-e\) belongs to the hull of that
+side's leaves. Indeed, removing such an edge from that side leaves
+an original leaf in each new component. An endpoint of \(e\) has
+degree two within its side, so creates no new terminal vertex there.
+All other internal vertices also have degree at least two.
+Thus every branch other than \(e\) is anchored in at least one column.
+On \(e\), the hull fixes the endpoint in its own side to one, and the
+other endpoint can be zero or one. A mismatch on \(e\) therefore has
+opposite directions in the two columns. These observations give \(W=0\)
+in Corollary~\ref{cor:split}. Neither column forces \(11\) on \(e\);
+setting the optional endpoint to zero gives a feasible witness.
+Consequently the original dependency graph has the edge across
+these two columns. Either side may have arbitrarily many internal
+vertices.
+\end{proof}
+
+\begin{proposition}[Ordinary independent minimizers can fail]\label{prop:fixture}
+There is a four-leaf unit-cost binary instance with no live coordinates
+at its first cut in which ordinary block minimizers join at score \(5\)
+and the optimum is \(4\). Under nonnegative weighted opening costs,
+the loss can be \(B\) with budget \(W=B+1\), for any integer \(B\ge2\).
+\end{proposition}
+\begin{proof}
+Let the root \(r\) have children \(u,v\), with respective leaf pairs
+\(x,y\) and \(z,t\). In order \(x,y,z,t\), the columns are
+\(0101,0001,1010\), and the cut follows the first. The outer two columns
+force all three internal nodes to one. In the middle column the
+connected choices for \((r,u,v)\) and their unit scores are
+\[
+\begin{array}{c|rrrr}
+ (r,u,v)&000&001&101&111\\\hline
+ C(Q)&3&4&4&4\\
+ C(PQ)&5&5&5&4
+\end{array}
+\]
+The first column has score \(2\). Its flags are constant, so there are
+no live coordinates. For a direct check of the weak model, the
+additional middle columns \(010,011,100,110\) have respective
+\((C(Q),C(PQ))\) pairs \((5,6),(6,6),(5,7),(5,6)\). The table follows by
+charging each direction once on each edge until its next anchor.
+
+For the weighted family give deletion on \(ux\) and insertion on
+\(vt\) weight \(B\), insertion on \(rv\) and deletion on \(ru\)
+weight \(B+2\), every other opening weight \(1\), and every length
+weight zero. The right-block scores on the four connected columns
+are \(B+2,B+5,B+5,B+3\). The only possible joined credits are
+deletions on \(ux\) and \(vz\), of weights \(B\) and \(1\).
+In the displayed order the credits are \(0,1,1,B+1\); the
+left-block score is \(B+1\). The best full score is \(B+3\) at
+middle labeling \(111\), whereas \(000\) gives \(2B+3\).
+The optimum in the weak model has the same value by trimming.
+Thus the coefficient \(1\) in the loss bound cannot be decreased
+uniformly over weighted affine instances.
+\end{proof}
+
+\section{Compressing identical consecutive leaf columns}
+Hubisz et al.\ use compression of runs of identical leaf columns
+when all indels have equal cost \cite[Methods, Indel imputation]{hubisz}. Diallo et al.\ also use wider
+alignment regions in their likelihood model \cite[Section 5]{likelihood}.
+The affine parsimony rule leaves the opening cost unchanged and
+weights the slope by the original run length.
+
+\begin{proposition}[Affine run compression]\label{prop:run}
+If a consecutive nonempty run of columns has identical observed leaf
+labels, some optimal extension uses the same full labeling throughout
+the run. The run can be replaced by a single column with length
+weights multiplied by its multiplicity.
+\end{proposition}
+\begin{proof}
+In any feasible solution choose a run column minimizing the sum of
+linear length charges over all edges and directions. Repeat its full
+labeling throughout the run. This preserves the leaf data and the
+per-column feasibility conditions and cannot increase the sum of
+length charges.
+
+Fix an edge. If the chosen status is an anchor, the run becomes all
+anchors. Its two outer intervals were already separated by the
+chosen column's anchor, and any surviving mismatch is outside the
+run. Distinct surviving intervals carrying a given direction can be
+assigned to distinct original intervals carrying that direction.
+If the chosen status is a nonanchor, no anchors are inserted.
+Each new interval with a mismatch of a given direction either has
+an old mismatch outside the run or has the chosen column as an
+original witness. Distinct new intervals still use distinct original
+ones, because every surviving anchor was original. Openings therefore
+cannot increase. An optimum with a constant run exists by applying this
+replacement to an optimum. A single column and its repeated copies
+have the same effect on opening flags, so the multiplication of the
+slope accounts for the entire run.
+\end{proof}
+
+\paragraph{Attribution.}
+Leonid Chindelevitch, Zhentao Li, Eric Blais and Mathieu Blanchette
+formulated the question and the earlier exact and approximate
+decompositions.
+
+\begin{thebibliography}{9}
+\bibitem{original}
+L. Chindelevitch, Z. Li, E. Blais and M. Blanchette.
+On the inference of parsimonious indel evolutionary scenarios.
+\emph{Journal of Bioinformatics and Computational Biology}
+4(3):721--744, 2006.
+\href{https://doi.org/10.1142/S0219720006002168}{doi:10.1142/S0219720006002168}.
+\bibitem{deletion}
+J. Moutet, E. Rivals and F. Pardi.
+Algorithms to reconstruct past indels: The deletion-only parsimony problem.
+\emph{PLOS Computational Biology} 21(7):e1012585, 2025.
+\href{https://doi.org/10.1371/journal.pcbi.1012585}{doi:10.1371/journal.pcbi.1012585}.
+\bibitem{likelihood}
+A. B. Diallo, V. Makarenkov and M. Blanchette.
+Exact and heuristic algorithms for the Indel Maximum Likelihood Problem.
+\emph{Journal of Computational Biology} 14(4):446--461, 2007.
+\href{https://doi.org/10.1089/cmb.2007.A006}{doi:10.1089/cmb.2007.A006}.
+\bibitem{hubisz}
+M. J. Hubisz, M. F. Lin, M. Kellis and A. Siepel.
+Error and Error Mitigation in Low-Coverage Genome Assemblies.
+\emph{PLOS ONE} 6(2):e17034, 2011.
+\href{https://doi.org/10.1371/journal.pone.0017034}{doi:10.1371/journal.pone.0017034}.
+\end{thebibliography}
+\end{document}

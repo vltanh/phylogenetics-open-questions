@@ -4,7 +4,7 @@
 \newtheorem{theorem}{Theorem}
 \newcommand{\E}{\mathbb E}\newcommand{\Var}{\operatorname{Var}}
 \title{Exact coefficient formulas and limit laws for Rogers' index}
-\author{Research draft}\date{}
+\author{The-Anh Vu-Le}\date{}
 \begin{document}\maketitle
 \begin{abstract}
 Rogers' index counts unequal-size forks in a binary tree. We express its finite mean and variance under Yule and uniform sampling by a constant number of power-series products. This gives all sizes through $N$ at the cost of polynomial multiplication. The limiting fractions of unequal forks are respectively $2-2\log 2$ and $2-4/\pi$, each with positive Gaussian fluctuations.
@@ -30,7 +30,7 @@ For $n\ge1$ put $(g,h)=([z^n]G_U,[z^n]H_U)/c_n$ under PDA and $(g,h)=([z^{n-1}]G
 The stairs1 mean and variance are these quantities divided by $n-1$ and $(n-1)^2$ for $n\ge2$. All four moment tables through size $N$ cost $O(M(N)+N)$ rational operations, where $M(N)$ is the cost of multiplying two degree-$N$ polynomials over the rationals.
 \end{theorem}
 \begin{proof}
-Under PDA, orient forks at random, obtaining uniform plane full binary trees. Give each tree weight $z^n u^B$ and sum to form $T$. If $P_i(u)=[z^i]T$ then
+Under PDA, orient each fork independently and uniformly. Each plane labelled tree has the same probability, and every plane shape has exactly $n!$ labellings. The resulting plane shape is uniform. Give each tree weight $z^n u^B$ and sum to form $T$. If $P_i(u)=[z^i]T$ then
 \[
  T=z+T^2+(u-1)\sum_{i\ge1}P_i(u)^2z^{2i}.
 \]
@@ -51,7 +51,7 @@ For either model $M$ there is $v_M>0$ with
  \E J_n=n a_M+o(\sqrt n),\qquad
  \Var J_n/n\to v_M,\qquad (J_n-na_M)/\sqrt n\ \xrightarrow{d}\ N(0,v_M).
 \]
-For $n\ge4$, $\Var J_n/n\ge4/45$ under Yule and $\Var J_n/n\ge1/20$ under PDA. In particular the variances of stairs1 are asymptotic to $v_M/n$ and its corresponding centered Gaussian limits have scale $\sqrt n$. Thresholding stairs1 at $2/3$ distinguishes the laws with error $O(1/n)$ under each.
+For $n\ge4$, $\Var J_n/n\ge4/45$ under Yule and $\Var J_n/n\ge1/20$ under PDA. In particular the variances of stairs1 are asymptotic to $v_M/n$ and its corresponding centered Gaussian limits have scale $\sqrt n$. Assigning stairs1 values at or below $2/3$ to Yule and larger values to PDA gives error $O(1/n)$ under each law.
 \end{theorem}
 \begin{proof}
 On a four-leaf clade $J$ takes 0 or 2 with probabilities $q$ and $1-q$, where $q=1/3$ for Yule and $1/5$ for PDA. The clade-sum variance identity \cite[Thms.~1--2]{general} retains $4q(1-q)$ times the expected number of four-leaf clades. Its lower bounds are $n/10$ and $5n/64$ respectively, giving the asserted finite inequalities.
@@ -67,10 +67,25 @@ Conditional on a fork of $T$, its two daughters have independent internal-node c
 \]
 Thus $1-2\E f(T)=2-4/\pi$. The inequalities $\log2>2/3$ (strict convexity of $1/x$) and $\pi>3$ put $a_Y<2/3<a_U$. The mean separation and variance equivalent give the final bound by Chebyshev's inequality.
 \end{proof}
+\paragraph{Source check (October 2026 preprint).} The unreviewed preprint \cite[Table~2, Thm.~5.11, App.~A.17, A.28]{br} supplies the Yule expectation of $J$ and exact daughter-count covariance entries for its variance. In the odd-$n$ stairs1 row of Table~2 the final term must be $-2/(n-1)$ by Appendix~A.28 and the $J$ row. At $n=3$ the printed $-2$ gives $-1/2$, while every tree has stairs1 $1/2$. For a daughter-weight column $a$, the variance is $a^{\mathsf T}\Sigma a$ with $\Sigma$ from their Theorem~5.11, Eqs.~(5.23)--(5.25). The printed bounds of Eq.~(6.5) include diagonal indices again and omit some distinct pairs. Summing all ordered pairs in the quadratic form uses each entry with its correct multiplicity.
+
+\paragraph{Formalization.}
+Lean verifies the finite coefficient formulas in Theorem~\ref{mom} for
+both laws. It derives the first two factorial moment recurrences from
+the ordered split laws and solves the recurrences with formal power series.
+It also verifies the stairs1 normalization, the finite variance bounds,
+the separation at $2/3$, and the limiting variance and classification
+consequences of the moment limits. Theorem~\ref{lim} establishes the
+moment limits and Gaussian laws using the cited fringe-tree theorems.
+
+The construction and formalization were developed with AI assistance under
+the direction of The-Anh Vu-Le. The Lean proofs of the ordered split laws
+and clade sums adapt the companion split-toll formalization \cite{general}.
+
 \begin{thebibliography}{9}
 \bibitem{survey} M.~Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_19}{Tree Balance Indices, Chapter 19} and \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Section 23.8} (2023).
 \bibitem{ro} J.~S.~Rogers, \href{https://doi.org/10.1093/sysbio/45.1.99}{Central moments and probability distributions of three measures of phylogenetic tree imbalance}, Systematic Biology 45 (1996), 99--110.
-\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg, \href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg, \href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape}, unreviewed preprint (2026).
 \bibitem{general} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/616}{Exact moments for symmetric split tolls}, companion research draft, Thms.~1--2.
 \bibitem{hj} C.~Holmgren and S.~Janson, \href{https://doi.org/10.1214/EJP.v20-3627}{Limit laws for functions of fringe trees for binary search trees and random recursive trees}, EJP (2015).
 \bibitem{ja} S.~Janson, \href{https://arxiv.org/abs/1312.1211}{Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton--Watson trees} (2016).

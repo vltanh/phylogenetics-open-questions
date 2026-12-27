@@ -1,8 +1,11 @@
 import GlobalSymmetry.Defs
 
+noncomputable section
+
+open scoped Classical
+
 namespace GlobalSymmetry
 open scoped BigOperators
-noncomputable section
 
 variable {A V E H L : Type} [Fintype A] [Fintype V] [Fintype E]
 
@@ -15,9 +18,9 @@ theorem asymmetry_zero_iff (Q : A → A → ℚ) : asymmetry Q = 0 ↔ symmetric
   constructor
   · intro h i j
     have h1 : (Q i j - Q j i)^2 ≤ ∑ b, (Q i b - Q b i)^2 :=
-      Finset.single_le_sum (fun b hb => sq_nonneg _) (Finset.mem_univ j)
+      Finset.single_le_sum (f := fun b => (Q i b - Q b i)^2) (fun b hb => sq_nonneg _) (Finset.mem_univ j)
     have h2 : (∑ b, (Q i b - Q b i)^2) ≤ asymmetry Q := by
-      apply Finset.single_le_sum
+      apply Finset.single_le_sum (f := fun a => ∑ b, (Q a b - Q b a)^2) (a := i)
       · intro a ha
         exact Finset.sum_nonneg (fun b hb => sq_nonneg _)
       · exact Finset.mem_univ i
@@ -65,13 +68,19 @@ theorem orbit_feasibility (ends : E → V × V) (Q : E → A → A → ℚ)
   · rintro ⟨g, hg, hz⟩
     refine ⟨fun v => (g v).trans (h v).symm, ?_, ?_⟩
     · intro v hv
+      dsimp only
       rw [hg v hv, hh v hv]
       rfl
     · rw [orbit_energy]
-      simpa using hz
+      have hinv : (fun v => ((g v).trans (h v).symm).trans (h v)) = g := by
+        funext v
+        ext i
+        simp
+      rwa [hinv]
   · rintro ⟨g, hg, hz⟩
     refine ⟨fun v => (g v).trans (h v), ?_, ?_⟩
     · intro v hv
+      dsimp only
       rw [hg v hv, hh v hv]
       rfl
     · simpa only [orbit_energy] using hz
@@ -97,17 +106,24 @@ theorem orbit_scores (ends : E → V × V) (Q : E → A → A → ℚ)
   · rintro ⟨g, hg, hz⟩
     refine ⟨fun v => (g v).trans (h v).symm, ?_, ?_⟩
     · intro v hv
+      dsimp only
       rw [hg v hv, hh v hv]
       rfl
     · rw [orbit_energy]
-      simpa using hz
+      have hinv : (fun v => ((g v).trans (h v).symm).trans (h v)) = g := by
+        funext v
+        ext i
+        simp
+      rwa [hinv]
   · rintro ⟨g, hg, hz⟩
     refine ⟨fun v => (g v).trans (h v), ?_, ?_⟩
     · intro v hv
+      dsimp only
       rw [hg v hv, hh v hv]
       rfl
     · simpa only [orbit_energy] using hz
 
+omit [Fintype V] in
 /-- Product-form general Markov law written directly in compatible joint
 edge matrices: each oriented edge contributes Q(parent,child)/pi(parent). -/
 theorem joint_weight_relabel (root : V) (ends : E → V × V)
@@ -118,7 +134,6 @@ theorem joint_weight_relabel (root : V) (ends : E → V × V)
     jointWeight root ends pi Q (fun v => g v (x v)) := by
   rfl
 
-/-- Actual full observed-leaf law for the product-form tree parameters. -/
 /-- Hidden-gauge invariance instantiated for the literal tree-product law. -/
 theorem tree_leaf_law_invariant [Fintype H]
     (root : L ⊕ H) (ends : E → (L ⊕ H) × (L ⊕ H))

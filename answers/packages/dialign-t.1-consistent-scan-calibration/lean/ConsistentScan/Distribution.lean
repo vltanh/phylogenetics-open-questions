@@ -16,7 +16,13 @@ noncomputable def scorePGF (w : Ω → ℚ) (score : Ω → ℕ) : Polynomial �
 theorem scorePGF_coeff (w : Ω → ℚ) (score : Ω → ℕ) (t : ℕ) :
     (scorePGF w score).coeff t = eventMass w (fun x => score x = t) := by
   classical
-  simp [scorePGF, eventMass, Polynomial.coeff_monomial, eq_comm]
+  simp only [scorePGF, eventMass, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [Finsupp.single_apply]
+  by_cases h : score x = t
+  · simp [h]
+  · simp [h, Ne.symm h]
 
 /-- A finite product of weighted monomials adds their scores and multiplies
 probabilities. This is the actual column-convolution rule. -/
@@ -58,7 +64,13 @@ theorem tail_from_coefficients (w : Ω → ℚ) (score : Ω → ℕ)
             if score x = s ∧ t ≤ s then w x else 0 := by
           apply Finset.sum_congr rfl
           intro s _
-          by_cases h : t ≤ s <;> simp [scorePGF_coeff, eventMass, h]
+          by_cases h : t ≤ s
+          · rw [if_pos h, scorePGF_coeff]
+            unfold eventMass
+            apply Finset.sum_congr rfl
+            intro x _
+            by_cases he : score x = s <;> simp [he, h]
+          · simp [h]
     _ = ∑ x, ∑ s ∈ Finset.range (B + 1),
           if score x = s ∧ t ≤ s then w x else 0 := by rw [Finset.sum_comm]
     _ = eventMass w (fun x => t ≤ score x) := by
@@ -84,7 +96,13 @@ theorem integer_tail_from_coefficients (w : Ω → ℚ) (score : Ω → ℕ)
         if score x = s ∧ t ≤ (s : ℤ) then w x else 0 := by
       apply Finset.sum_congr rfl
       intro s _
-      by_cases h : t ≤ (s : ℤ) <;> simp [scorePGF_coeff, eventMass, h]
+      by_cases h : t ≤ (s : ℤ)
+      · rw [if_pos h, scorePGF_coeff]
+        unfold eventMass
+        apply Finset.sum_congr rfl
+        intro x _
+        by_cases he : score x = s <;> simp [he, h]
+      · simp [h]
     _ = ∑ x, ∑ s ∈ Finset.range (B + 1),
         if score x = s ∧ t ≤ (s : ℤ) then w x else 0 := by rw [Finset.sum_comm]
     _ = eventMass w (fun x => t ≤ (score x : ℤ)) := by
@@ -105,7 +123,7 @@ def convolution (a b : ℕ → ℚ) (n : ℕ) : ℚ :=
 theorem coefficient_convolution (p q : Polynomial ℚ) (n : ℕ) :
     (p * q).coeff n = convolution p.coeff q.coeff n := by
   rw [Polynomial.coeff_mul]
-  simp only [convolution, Nat.sum_antidiagonal_eq_sum_range_succ]
+  simp only [convolution, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
 
 /-- Bucket elimination is valid over any commutative semiring, in particular
 polynomial tables. Factors not involving the eliminated variable are kept

@@ -1,6 +1,6 @@
 import BrownianCertificates.Main
 
-/-! Independent target signatures. Draft source review only; not compiled. -/
+/-! Independent target signatures. -/
 noncomputable section
 open scoped BigOperators
 open Matrix

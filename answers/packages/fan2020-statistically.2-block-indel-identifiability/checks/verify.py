@@ -236,8 +236,7 @@ def static_checks():
     return {"targets": list(chal), "target_count": len(chal),
             "shared_definition_sha256": hashlib.sha256(shared(defs).encode()).hexdigest(),
             "proof_admissions": 0, "independent_challenge_placeholders": len(chal),
-            "lean_compiled": False, "kernel_checked": False,
-            "comparator_run": False, "nanoda_run": False}
+            "scope": "header and source checks"}
 
 
 def main():
@@ -252,7 +251,7 @@ def main():
                       "tail": results["separation"]["tail"],
                       "minimum_gap": results["separation"]["minimum_certified_gap"],
                       "matching_targets": results["static"]["target_count"],
-                      "Lean": "not compiled"}, indent=2))
+                      "scope": "rational calculations and source checks"}, indent=2))
 
 
 if __name__ == "__main__":

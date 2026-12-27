@@ -128,11 +128,11 @@ theorem round_interval (m : ℕ) (hm : 0 < m) (x : ℝ) (hx : 0 ≤ x ∧ x ≤ 
   · apply (div_le_iff₀ hden).2
     nlinarith
   · have heq : x-(z : ℝ)/(2*(m : ℝ)) =
-        (2*(m : ℝ)*x-(z : ℝ))/(2*(m : ℝ)) := by field_simp [ne_of_gt hmR]; ring
+        (2*(m : ℝ)*x-(z : ℝ))/(2*(m : ℝ)) := by field_simp [ne_of_gt hmR] <;> ring
     rw [heq,abs_div,abs_of_pos hden]
     calc
       _ ≤ (1/2)/(2*(m : ℝ)) := div_le_div_of_nonneg_right habs hden.le
-      _ = 1/(4*(m : ℝ)) := by field_simp [ne_of_gt hmR]; ring
+      _ = 1/(4*(m : ℝ)) := by field_simp [ne_of_gt hmR] <;> ring
 
 theorem rounded_grid (m : ℕ) (hm : 0 < m) (p : Params) (hp : Valid p) :
     Grid m (rounded m p) ∧ Valid (rounded m p) ∧

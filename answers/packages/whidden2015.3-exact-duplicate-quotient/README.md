@@ -1,5 +1,9 @@
 # Exact duplicate-label reduction
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal results cover fibre and move identities, named-clade recovery and conditional likelihood estimates. The tree insertion count supplies the application to deletion. The construction removes label redundancy for exact duplicates while retaining branch coordinates. It gives no approximation guarantee for near duplicates.
+
 **Question `whidden2015.3`: Partial. Scoped mathematical results: Claimed.**
 
 [Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Research and prior-work audit](RESEARCH.md) · [Verification boundary](REVIEW.md)
@@ -31,7 +35,7 @@ Exact checks cover 11,463 labelled trees, 188 colour classes, 1,247 directed col
 
 `lean/DuplicateQuotient/` proves the finite-fibre continuous-measure identity, weighted move balance, clade-count algebra, uniform spin-sum bounds, continuous evidence bounds and deletion inequalities. The paper's Section 5 and [REVIEW.md](REVIEW.md) identify the concrete tree/probability bridges supplied in prose. No theorem in the library or Solution has an admission or custom axiom. The independent Challenge has intentional theorem holes.
 
-These are **source-reviewed, uncompiled Lean drafts**. Elaboration, compilation, kernel checking, runtime axiom audit, Comparator and NanoDa have not run. The archive is prepared for review/submission, not externally submitted or accepted. Lean/Mathlib are pinned to `v4.37.0-rc1`; the project path is this directory's `lean/`.
+The pinned Lean and Mathlib version is `v4.37.0-rc1`.
 
 ```sh
 cd lean

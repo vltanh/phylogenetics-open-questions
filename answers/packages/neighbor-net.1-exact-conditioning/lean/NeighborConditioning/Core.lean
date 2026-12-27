@@ -52,7 +52,7 @@ theorem splitDistance_is_separation {n : ℕ} (s : Pair n) (x y : Fin n) :
       if (s.1.1 < x ∧ x ≤ s.1.2) ↔ (s.1.1 < y ∧ y ≤ s.1.2) then 0 else 1 := by
   classical
   unfold splitDistance splitSign
-  split_ifs <;> norm_num at * <;> tauto
+  split_ifs <;> norm_num <;> first | ring1 | tauto
 
 @[simp] theorem splitDistance_self {n : ℕ} (s : Pair n) (x : Fin n) :
     splitDistance s x x = 0 := by
@@ -72,8 +72,10 @@ theorem splitSign_jump {n : ℕ} (hn : 0 < n) (s : Pair n) (i : Fin n) :
   have hi := i.2
   have ha := s.1.1.2
   have hb := s.1.2.2
-  unfold splitSign next
-  split_ifs <;> norm_num at * <;> omega
+  unfold next
+  change s.1.1.val < s.1.2.val at hs
+  split <;> simp only [splitSign, Fin.lt_def, Fin.le_def, Fin.ext_iff, Fin.val_mk]
+    <;> split_ifs <;> norm_num <;> omega
 
 theorem mixed_split_factor {n : ℕ} (hn : 0 < n) (s p : Pair n) :
     mixed hn (splitDistance s) p =
@@ -90,7 +92,7 @@ theorem mixed_split {n : ℕ} (hn : 0 < n) (s p : Pair n) :
   have hp := p.2
   by_cases h : p = s
   · subst p
-    simp [ne_of_lt hs, ne_of_gt hs]
+    simp [ne_of_lt hs, ne_of_gt hs] <;> norm_num
   · have hcoord : ¬ (p.1.1 = s.1.1 ∧ p.1.2 = s.1.2) := by
       rintro ⟨h₁, h₂⟩
       apply h
@@ -131,7 +133,8 @@ theorem C_row_wrap {n : ℕ} (hn : 0 < n) (i x : Fin n)
     constructor
     · intro h; exact Fin.ext h
     · intro h; simpa using congrArg Fin.val h
-  simp [C, delta, next, hi, hlt, hne, hzero, eq_comm]
+  have hx : n ≠ x.val := ne_of_gt x.isLt
+  simp [C, delta, next, hi, hlt, hne, hzero, eq_comm, hx]
 
 theorem B_eq_mixed_basis {n : ℕ} (hn : 0 < n) (p q : Pair n) :
     B n p q = mixed hn (pairBasis q) p := by
@@ -152,8 +155,9 @@ theorem B_eq_mixed_basis {n : ℕ} (hn : 0 < n) (p q : Pair n) :
       simp only [next, dif_pos hjb]
       change p.1.1.val ≤ p.1.2.val + 1
       omega
-    unfold B secondCompound mixed
-    simp only [Matrix.smul_apply, smul_eq_mul,
+    rw [B, Matrix.smul_apply, smul_eq_mul]
+    unfold secondCompound mixed
+    simp only [
       C_row_nonwrap hn _ _ hib, C_row_nonwrap hn _ _ hjb,
       pairBasis_eq_alternating q _ _ hil,
       pairBasis_eq_alternating q _ _ hnn,
@@ -170,8 +174,9 @@ theorem B_eq_mixed_basis {n : ℕ} (hn : 0 < n) (p q : Pair n) :
       simp only [next, dif_neg hjb, dif_pos hib]
       change (0 : ℕ) ≤ p.1.1.val + 1
       omega
-    unfold B secondCompound mixed
-    simp only [Matrix.smul_apply, smul_eq_mul,
+    rw [B, Matrix.smul_apply, smul_eq_mul]
+    unfold secondCompound mixed
+    simp only [
       C_row_nonwrap hn _ _ hib, C_row_wrap hn _ _ hjlast,
       pairBasis_eq_alternating q _ _ hil,
       pairBasis_eq_neg_alternating q _ _ hnn,
@@ -190,7 +195,7 @@ theorem pairBasis_at_ordered {n : ℕ} (p q : Pair n) :
     · intro h; subst q; exact ⟨rfl, rfl⟩
     · rintro ⟨h₁,h₂⟩; exact Subtype.ext (Prod.ext h₁ h₂)
   unfold pairBasis delta
-  rw [heq]
+  simp only [heq]
   split_ifs <;> norm_num at * <;> omega
 
 theorem pairBasis_symm {n : ℕ} (p : Pair n) (x y : Fin n) :
@@ -229,7 +234,7 @@ theorem B_mul_A {n : ℕ} (hn : 0 < n) : B n * A n = 1 := by
     (∑ q : Pair n, mixed hn (pairBasis q) p * A n q s) =
         mixed hn (fun x y => ∑ q : Pair n, pairBasis q x y * A n q s) p := by
       simp only [mixed, add_mul, sub_mul, div_mul_eq_mul_div,
-        Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        ← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     _ = mixed hn (splitDistance s) p := by
       congr 1
       funext x y
@@ -259,7 +264,8 @@ def realA (n : ℕ) : Matrix (Pair n) (Pair n) ℝ := fun p s =>
 @[simp] theorem ofReal_realC (n : ℕ) (i j : Fin n) :
     (realC n i j : ℂ) = C n i j := by
   classical
-  simp [realC, C, apply_ite]
+  unfold realC C
+  split_ifs <;> norm_num
 
 @[simp] theorem ofReal_realB (n : ℕ) (p q : Pair n) :
     (realB n p q : ℂ) = B n p q := by

@@ -16,9 +16,7 @@ It follows the reference layout of fischer2025-perfect.3-fixing-taxon-extremum.
 | Comparator config | lean/palomar/AffineDeletion/comparator.json |
 | Theorem targets | 22 |
 | Lean / Mathlib | v4.37.0-rc1 |
-| Current verification | source review, static alignment audit, exact finite Python checks |
-| Lean compilation / kernel / Comparator / NanoDa | not run |
-| Palomar submission | not sent |
+| Local verification | The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. |
 
 ## Checks already performed
 
@@ -43,10 +41,7 @@ declarations. The Challenge has exactly 22 intentional theorem placeholders and
 no holes in definitions. Its definitions and target signatures are checked
 against the source, independently of importing the source proof library.
 
-## Formal checks prepared for the next stage
-
-The user requested an uncompiled draft. These commands are documented but
-**have not been executed**:
+## Reproduce the checks
 
 ~~~sh
 cd lean

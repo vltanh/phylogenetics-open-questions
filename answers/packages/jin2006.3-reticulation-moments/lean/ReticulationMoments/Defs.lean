@@ -1,4 +1,16 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.Dual
+
+set_option autoImplicit false
+
+@[expose] public section
 
 open scoped BigOperators
 open MeasureTheory
@@ -12,6 +24,8 @@ abbrev Law (R : Type) := ProbabilityMeasure (Point R)
 structure Model (R I : Type) (X : I → Type) where
   scope : I → Finset R
   emission : (i : I) → X i → ((r : R) → r ∈ scope i → Bool) → ℝ
+
+section
 
 variable {R I : Type} {X : I → Type}
 variable [Fintype R] [Fintype I] [DecidableEq R] [∀ i, Fintype (X i)]
@@ -91,6 +105,14 @@ def tv {A : Type} [Fintype A] (p q : A → ℝ) : ℝ :=
 
 abbrev Rest (κ : R → Type) (r : R) :=
   (t : {t : R // t ≠ r}) → κ t.val
+
+end
+
+end
+
+noncomputable section
+
+variable {R : Type}
 
 def fill {κ : R → Type} [DecidableEq R] (r : R) (v : κ r) (rest : Rest κ r)
     (t : R) : κ t :=
