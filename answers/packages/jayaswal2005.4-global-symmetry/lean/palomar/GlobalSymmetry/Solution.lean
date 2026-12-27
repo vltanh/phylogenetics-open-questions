@@ -1,9 +1,12 @@
 import GlobalSymmetry.Main
 
+noncomputable section
+
+open scoped Classical
+
 namespace GlobalSymmetryChallenge
 open GlobalSymmetry
 open scoped BigOperators
-noncomputable section
 variable {S A V E H L : Type} [DecidableEq S] [Fintype A] [Fintype V] [Fintype E]
 
 /-- Theorem 3: lower bound. -/

@@ -1,4 +1,8 @@
-import GallConsensus.Defs
+module
+
+public import GallConsensus.Defs
+
+@[expose] public section
 
 namespace GallConsensus
 open Finset
@@ -63,7 +67,7 @@ theorem residualCap_lt_square (m M : ℕ) :
   unfold residualCap cloneSize
   nlinarith [h]
 
-/-- Integer gaps, not an asymptotic limit, separate Kemeny scores. -/
+/-- The integer threshold separates Kemeny scores. -/
 theorem amplified_threshold_iff (K A E R B : ℕ) (hE : E ≤ R) (hR : R < K * K) :
     K * K * A + E ≤ K * K * B + R ↔ A ≤ B := by
   constructor

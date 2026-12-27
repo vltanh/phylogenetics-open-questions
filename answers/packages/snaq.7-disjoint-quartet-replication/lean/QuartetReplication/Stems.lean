@@ -66,8 +66,8 @@ theorem quartet_disjoint (m : ℕ) (j k : Fin m) (hjk : j ≠ k) :
     Disjoint (quartet m j) (quartet m k) := by
   apply Finset.disjoint_left.mpr
   intro a ha hb
-  have haj : a.2 = j := by simpa [quartet] using ha
-  have hak : a.2 = k := by simpa [quartet] using hb
+  have haj : a.2 = j := by simpa using (Finset.mem_product.mp ha).2
+  have hak : a.2 = k := by simpa using (Finset.mem_product.mp hb).2
   exact hjk (haj.symm.trans hak)
 
 theorem prune_graft {α β : Type*} (t : BTree α) (g : α → BTree β)

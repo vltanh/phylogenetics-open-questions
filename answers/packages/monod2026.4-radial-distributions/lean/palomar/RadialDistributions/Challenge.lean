@@ -2,7 +2,7 @@ import Mathlib
 
 noncomputable section
 open scoped BigOperators ENNReal
-open MeasureTheory Set Filter
+open MeasureTheory Set Filter Topology
 
 namespace RadialDistributionsChallenge
 

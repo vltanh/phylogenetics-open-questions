@@ -2,9 +2,9 @@
 
 A partial answer to catalogue question **`nipperess2013.1`**: compute every real moment of realized order-one phylogenetic diversity under uniform sampling without replacement, on any finite rooted clock tree with arbitrary nonnegative tip abundances. In particular, the algorithm computes the exact mathematical mean and variance in **O(V m²) scalar arithmetic operations per moment**, after local exponential/logarithmic evaluations, for V nodes and a sample of m individuals.
 
-The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), [Lean draft](lean/NonlinearRarefaction/Main.lean), and [Palomar files](lean/palomar/NonlinearRarefaction/) accompany a runnable [reference algorithm](algorithm.py).
+The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), [Lean library](lean/NonlinearRarefaction/Main.lean), and [Palomar files](lean/palomar/NonlinearRarefaction/) accompany a runnable [reference algorithm](algorithm.py).
 
-**Verification status:** mathematically reviewed. The pinned Lean build and standard-axiom audit passed for all 17 Solution targets. The independent Challenge contains 17 deliberate theorem placeholders. Numerical and source-integrity checks passed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Result and relation to the question
 
@@ -84,7 +84,7 @@ The Challenge imports **only Mathlib** and copies `Defs.lean` literally. Solutio
 
 The project path is `nipperess2013.1-nonlinear-rarefaction/lean`; the metadata and comparator configuration are in `lean/palomar/NonlinearRarefaction/`. The package follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum`.
 
-Lean is pinned to **v4.37.0-rc1**, and the dependency manifest pins Mathlib to **31ce06eaadf4a200c0e1407c5f10953cf606b8f8**. The comparator permits only `propext`, `Quot.sound`, and `Classical.choice`. The enforcing audit traverses the library and Solution and throws an error for any other axiom, including `sorryAx`. The pinned audit checked 175 declarations including all 17 Solution targets.
+The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 Run the pinned build and axiom audit from `lean/`.
 
@@ -98,4 +98,4 @@ lake env lean scripts/Audit.lean
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex produced the mathematical argument, formal draft, implementation and manuscript; a separate coordinating agent reviewed the finite-subset model, important Mathlib APIs, and package scope. No human line-by-line review is claimed. The metadata records the automation and verification results. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

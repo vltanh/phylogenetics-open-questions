@@ -2,12 +2,10 @@ module
 
 public import Mathlib
 
-/-! Exact rooted-forest transitions under independent lineage inheritance.
-The shared block is copied verbatim to the independent Palomar Challenge. -/
+/-! Exact rooted-forest transitions under independent lineage inheritance. -/
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace TwoCycleChains
 noncomputable section
 open scoped BigOperators
@@ -17,8 +15,8 @@ abbrev Kernel (n : ℕ) := Fin n → Fin n → ℝ
 def mulK {n : ℕ} (P Q : Kernel n) : Kernel n :=
   fun i j => ∑ k, P i k * Q k j
 
-/-- States: three singletons; the three possible single mergers;
-then the three possible completed rooted triples, remembering the first merger. -/
+/-- Distinguish singletons, each possible first merger and completed rooted triples
+classified by that merger. -/
 def kernel3 (a b : ℝ) : Kernel 7 := fun i j =>
   match i.val, j.val with
   | 0, 0 => b
@@ -38,7 +36,7 @@ def survive3 (g x y : ℝ) : ℝ :=
   g^3*x^3 + (1-g)^3*y^3 + 3*g^2*(1-g)*x + 3*g*(1-g)^2*y
 
 /-- A specified pair merges, the third lineage remains separate. The first two
-terms route all three lineages together; the last two route the pair separately. -/
+terms route all three lineages together. The last two route the pair separately. -/
 def routedPair (g x y : ℝ) : ℝ :=
   g^3*x*(1-x)*(1+x)/2 + (1-g)^3*y*(1-y)*(1+y)/2 +
   g^2*(1-g)*(1-x) + g*(1-g)^2*(1-y)
@@ -79,9 +77,8 @@ def cancellationRoot : ℝ := Real.sqrt (53/156)
 def cancellationX : ℝ := (1+cancellationRoot)/2
 def cancellationY : ℝ := (1-cancellationRoot)/2
 
-/-- Four-lineage shape states: four singles; one pair and two singles;
-two pairs; a rooted triple and a singleton; completed balanced;
-completed caterpillar. -/
+/-- The four-lineage shape states distinguish singles, a single pair, two pairs,
+a rooted triple with a singleton, and balanced or caterpillar completions. -/
 def edgeRow4 (x : ℝ) : Fin 6 → ℝ := fun j =>
   match j.val with
   | 0 => x^6
@@ -244,6 +241,35 @@ def middleWeightRat (i : Fin 6) : ℚ :=
   | 2 | 4 => 1
   | _ => 0
 
+abbrev ManyInput (k : ℕ) := (Fin (k+1) → Fin 3 → ℝ) × (Fin k → ℝ)
+
+def positiveMany {k : ℕ} (p : ManyInput k) : Prop :=
+  (∀ i j, 0 < p.1 i j ∧ p.1 i j < 1) ∧
+  (∀ i, 0 < p.2 i ∧ p.2 i < 1)
+
+def manyA {k : ℕ} (p : ManyInput k) : ℝ :=
+  (∏ i, survive2 (p.1 i 0) (p.1 i 1) (p.1 i 2)) * ∏ i, p.2 i
+
+def manyB {k : ℕ} (p : ManyInput k) : ℝ :=
+  (∏ i, survive3 (p.1 i 0) (p.1 i 1) (p.1 i 2)) * (∏ i, p.2 i)^3
+
+/-- Commutation permits listing the cycle factors before their spacers. -/
+def manyPairs {k : ℕ} (p : ManyInput k) : List (ℝ × ℝ) :=
+  List.ofFn (fun i => (survive2 (p.1 i 0) (p.1 i 1) (p.1 i 2),
+    survive3 (p.1 i 0) (p.1 i 1) (p.1 i 2))) ++
+  List.ofFn (fun i => (p.2 i, (p.2 i)^3))
+
+def manyKernel {k : ℕ} (p : ManyInput k) : Kernel 7 := chain3 (manyPairs p)
+
+def manyRegion (k : ℕ) : Set (ManyInput k) :=
+  {p | positiveMany p ∧ HalfInterior (manyA p) (manyB p)}
+
+/-- At epsilon=0 the first cycle is an asymmetric positive tree mimic.
+The other cycles and all spacers are identity transitions. Positive epsilon
+moves every padded factor into the positive finite parameter domain. -/
+def paddedMany (k : ℕ) (epsilon : ℝ) : ManyInput k :=
+  (Fin.cases ![1/2, 131/155, 119/155]
+    (fun _ => ![1/2, 1-epsilon, 1-epsilon]), fun _ => 1-epsilon)
+
 end
 end TwoCycleChains
--- END SHARED DEFINITIONS

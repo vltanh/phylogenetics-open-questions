@@ -52,7 +52,7 @@ theorem atom_prefix_zero (a : Atom) : a.prefix 0 = a.mass 0 := by
   unfold Atom.prefix Atom.mass
   by_cases h : a.edge = 0
   · simp [h]
-  · simp [h, Nat.pos_of_ne_zero h]
+  · simp [h, Ne.symm h, Nat.pos_of_ne_zero h]
 
 theorem atom_prefix_end (a : Atom) (n : ℕ) (hn : a.edge < n) :
     a.prefix (n - 1) = a.weight - a.mass n := by
@@ -80,13 +80,13 @@ theorem atom_potential_step (t : ℕ → ℝ) (ht : StrictMono t) (a : Atom) (j 
   have h0 := knot_step t ht a.edge j
   have h1 := knot_step t ht (a.edge + 1) j
   unfold Atom.potential Atom.prefix Atom.weight
-  split_ifs at * <;> nlinarith
+  split_ifs at * <;> linear_combination a.left * h0 + a.right * h1
 
 theorem slope_formula {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (ht : StrictMono t)
     (c : ℝ) (A : ι → Atom) (j : ℕ) :
-    slope t c A j = 2 * prefix A j - weight A := by
+    slope t c A j = 2 * «prefix» A j - weight A := by
   have hg : t (j + 1) - t j ≠ 0 := ne_of_gt (sub_pos.mpr (ht (by omega)))
-  unfold slope profile potential prefix weight
+  unfold slope profile potential «prefix» weight
   simp only [add_sub_add_left_eq_sub]
   rw [← Finset.sum_sub_distrib]
   simp_rw [atom_potential_step t ht]
@@ -98,8 +98,8 @@ theorem recover_first {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (ht : StrictMo
     (c : ℝ) (A : ι → Atom) :
     mass A 0 = (weight A + slope t c A 0) / 2 := by
   rw [slope_formula t ht]
-  have h : prefix A 0 = mass A 0 := by
-    unfold prefix mass
+  have h : «prefix» A 0 = mass A 0 := by
+    unfold «prefix» mass
     apply Finset.sum_congr rfl
     intro i _
     exact atom_prefix_zero (A i)
@@ -110,8 +110,8 @@ theorem recover_internal {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (ht : Stric
     (c : ℝ) (A : ι → Atom) (j : ℕ) :
     mass A (j + 1) = (slope t c A (j + 1) - slope t c A j) / 2 := by
   rw [slope_formula t ht, slope_formula t ht]
-  have h : prefix A (j + 1) - prefix A j = mass A (j + 1) := by
-    unfold prefix mass
+  have h : «prefix» A (j + 1) - «prefix» A j = mass A (j + 1) := by
+    unfold «prefix» mass
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro i _
@@ -122,8 +122,8 @@ theorem recover_last {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (ht : StrictMon
     (c : ℝ) (A : ι → Atom) (n : ℕ) (hn : ∀ i, (A i).edge < n) :
     mass A n = (weight A - slope t c A (n - 1)) / 2 := by
   rw [slope_formula t ht]
-  have h : prefix A (n - 1) = weight A - mass A n := by
-    unfold prefix weight mass
+  have h : «prefix» A (n - 1) = weight A - mass A n := by
+    unfold «prefix» weight mass
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro i _
@@ -166,8 +166,8 @@ theorem potential_from_mass {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (A : ι 
   intro i _
   unfold Atom.potential Atom.mass
   simp only [add_mul, Finset.sum_add_distrib]
-  have hi : (A i).edge < n + 1 := by omega
-  have hi1 : (A i).edge + 1 < n + 1 := by omega
+  have hi : (A i).edge < n + 1 := Nat.lt_succ_of_lt (hn i)
+  have hi1 : (A i).edge + 1 < n + 1 := Nat.succ_lt_succ (hn i)
   simp [hi, hi1]
 
 theorem same_profile_iff {ι κ : Type*} [Fintype ι] [Fintype κ] (t : ℕ → ℝ) (ht : StrictMono t)

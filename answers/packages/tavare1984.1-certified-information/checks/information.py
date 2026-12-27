@@ -2,7 +2,7 @@
 """Exact information intervals for the constant-size Kingman infinite-sites model.
 
 The joint count recurrence is Griffiths (1982), in the form of
-Griffiths--Tavare (1996), equation (9). The error certificate is derived
+Griffiths and Tavaré (1996), equation (9). The error certificate is derived
 in docs/paper.tex. Arithmetic is exact; reported decimal strings are
 for display and the rational endpoints are authoritative.
 """
@@ -102,6 +102,51 @@ def allele_information(n: int, theta: F) -> F:
     return sum((F(j) / (theta * (theta + j)**2) for j in range(1, n)), F(0))
 
 
+def strict_bounds(n: int, theta: F) -> dict:
+    """Positive rational witnesses in the linked Kingman model.
+
+    The witness row can be far into the tail. Its denominator can be much
+    larger than the one required for a moderate absolute tolerance.
+    """
+    from math import factorial, prod
+
+    theta = F(theta)
+    if n < 1 or theta <= 0:
+        raise ValueError("require n>=1 and theta>0")
+    d = n-1
+    zero_mass = prod((j/(theta+j) for j in range(1,n)), start=F(1))
+    distinct = F(factorial(n), n**d)
+    allele_gain = zero_mass*(theta/(theta+d))**d*distinct*(d/(theta+d))**2
+    if n <= 2:
+        return {"gain_over_sites": F(0), "gain_over_alleles": allele_gain}
+    y = 1+1/(2*(theta+1))
+    g, score, p0 = F(1), F(1), F(1)
+    for j in range(2,n):
+        ratio = (theta+1)/(theta+j)
+        coefficient = 1/(theta+1)-1/(theta+j)
+        g *= (1-ratio)/(1-y*ratio)
+        score += 1/(theta+j) + coefficient*y*ratio/(1-y*ratio)
+        p0 *= 1-ratio
+    r = (theta+1)/(theta+d)
+    slope = 1/(theta+1)-1/(theta+d)
+    lower = slope*d*distinct*p0*(1-r)*r**d/2
+    target = min(F(1,2),lower/8)
+    raw = g*score
+    lo, hi = 0, 1
+    while raw > target*y**hi:
+        lo, hi = hi, hi*2
+    while hi-lo > 1:
+        mid = (lo+hi)//2
+        if raw <= target*y**mid:
+            hi = mid
+        else:
+            lo = mid
+    row_mass = zero_mass*(theta/(theta+1))**hi
+    return {"gain_over_sites": row_mass*(lower/4)**2,
+            "gain_over_alleles": allele_gain, "row": hi,
+            "conditional_derivative": lower/4, "tilt_tail": raw/y**hi}
+
+
 def certified_information(n: int, theta: F, cap: int) -> dict:
     if cap < 0:
         raise ValueError("cap must be nonnegative")
@@ -160,6 +205,8 @@ def main() -> None:
     parser.add_argument("--cap", type=int, default=50)
     parser.add_argument("--tolerance", type=F)
     parser.add_argument("--full-rationals", action="store_true")
+    parser.add_argument("--strict", action="store_true",
+                        help="include analytic lower bounds and a high-count witness row")
     args = parser.parse_args()
     cap = args.cap
     if args.tolerance is not None:
@@ -171,6 +218,16 @@ def main() -> None:
             cap += 1
             error /= z
     result = certified_information(args.n, args.theta, cap)
+    if args.strict:
+        if args.n < 3:
+            result["gain_over_sites"] = (F(0), F(0))
+        if args.n == 1:
+            result["gain_over_alleles"] = (F(0), F(0))
+        witness = strict_bounds(args.n, args.theta)
+        for name in ("gain_over_sites", "gain_over_alleles"):
+            lower, upper = result[name]
+            result[name] = (max(witness[name], lower), upper)
+        result["strict_bounds"] = witness
     if args.full_rationals:
         print(json.dumps(display(result), indent=2))
     else:

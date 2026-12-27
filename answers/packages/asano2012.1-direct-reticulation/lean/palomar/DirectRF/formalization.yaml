@@ -1,0 +1,139 @@
+version: v0.4
+project:
+  name: Direct hardwired Robinson–Foulds distance by forest leaf groups
+  description: Let $M,E$ count vertices and arcs across the inputs. Cut all arcs entering vertices with multiple
+    parents. Let $g$ count components containing labelled sinks across both forests, including an extra group
+    on each side with missing labels. On an address-sized word RAM with $w=\Theta(\log(M+E+2))$ and word-sized
+    labels, exact multiset RF takes deterministic $O((M+E)(1+g/w))$ time and $O(M+E)$ words without building the
+    cluster collections. A reduction from Orthogonal Vectors gives a conditional obstruction to a truly subquadratic
+    general algorithm.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W01
+  - 68R10
+  - 92D15
+sources:
+- title: Direct hardwired Robinson–Foulds distance by forest leaf groups
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the reachability lemmas, deletion property under scan-order conditions, split detection criterion,
+    interval moment test, cross-network key equivalence, multiplicity and distance identities and Boolean criterion
+    for orthogonality. The paper constructs the forests, orders and packed operations, proves the running time
+    and gives the graph reduction. The Python program is a reference implementation.
+- title: Faster computation of the Robinson–Foulds distance between phylogenetic networks
+  type: article
+  relationship: background
+  location: https://doi.org/10.1016/j.ins.2012.01.038
+- title: 'Scan-First Search and Sparse Certificates: An Improved Parallel Algorithm for k-Vertex Connectivity'
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/0222013
+- title: An Equivalence Class for Orthogonal Vectors
+  type: article
+  relationship: background
+  location: https://arxiv.org/abs/1811.12017
+related_formalizations: []
+status:
+  scope: Lean proves the reachability lemmas, deletion property under scan-order conditions, split detection criterion,
+    interval moment test, cross-network key equivalence, multiplicity and distance identities and Boolean criterion
+    for orthogonality. The paper constructs the forests, orders and packed operations, proves the running time
+    and gives the graph reduction. The Python program is a reference implementation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check component entry, residual forest deletion, split detection, interval separation and
+      multiplicities.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the reachability lemmas, deletion property under scan-order conditions, split detection
+    criterion, interval moment test, cross-network key equivalence, multiplicity and distance identities and Boolean
+    criterion for orthogonality. The paper constructs the forests, orders and packed operations, proves the running
+    time and gives the graph reduction. The Python program is a reference implementation.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: DirectRFChallenge.entry
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 2, reaching a different tree through its root
+  - lean: DirectRFChallenge.inside
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 2, paths within a tree
+  - lean: DirectRFChallenge.propagate
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 3, color of an unremoved residual neighbor
+  - lean: DirectRFChallenge.certificate
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 3, preservation after vertex deletion
+  - lean: DirectRFChallenge.marks
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 4, completeness of the tests outside a possible marked group
+  - lean: DirectRFChallenge.marked
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 4, soundness of a mismatch
+  - lean: DirectRFChallenge.unique
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 5, uniqueness of a split identifier
+  - lean: DirectRFChallenge.away
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 5, agreement outside a split group
+  - lean: DirectRFChallenge.expand
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 5, separating polynomial in terms of moments
+  - lean: DirectRFChallenge.interval
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 5, unique minimizing subset
+  - lean: DirectRFChallenge.compare
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 5, equivalence of keys and rows
+  - lean: DirectRFChallenge.discard
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Lemma 4, rejection for distinct split groups
+  - lean: DirectRFChallenge.refine
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Section 5, joint class refinement
+  - lean: DirectRFChallenge.multiplicity
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Section 4, multiplicity of a shared key
+  - lean: DirectRFChallenge.distance
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Section 1, multiset symmetric difference
+  - lean: DirectRFChallenge.orthogonal
+    module: DirectRF.Solution
+    status: lean-verified
+    source: Proposition 6, Boolean criterion from coordinate paths

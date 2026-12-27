@@ -1,8 +1,7 @@
 import TwoCard.Full
 
 /-! Simultaneous labelled insertions on distinct literal generator edges.
-The isomorphism descent is the already proved `insertionDescend`, not an
-assumed extraction or reconstruction map. -/
+The isomorphism descends along each insertion by `insertionDescend`. -/
 namespace TwoCard
 open scoped BigOperators
 
@@ -35,7 +34,6 @@ theorem decorate_insert (C : Graph) (S : Finset ℕ) (a b p : ℕ → ℕ)
   apply Graph.ext
   · ext v
     simp [decorate, insertEdge]
-    aesop
   · intro u v
     simp only [decorate, insertEdge, Finset.sum_insert hx]
     ring
@@ -51,7 +49,7 @@ theorem decorate_reinsert (C : Graph) (S : Finset ℕ) (a b p : ℕ → ℕ)
 theorem mem_decorate (C : Graph) (S : Finset ℕ) (a b p : ℕ → ℕ) (v : ℕ) :
     v∈(decorate C S a b p).vertices ↔
       v∈C.vertices ∨ v∈S ∨ ∃ x∈S, p x=v := by
-  simp [decorate, or_assoc]
+  simp [decorate]
 
 theorem core_mem_decorate {C : Graph} {S : Finset ℕ} {a b p : ℕ → ℕ}
     {v : ℕ} (hv : v∈C.vertices) : v∈(decorate C S a b p).vertices :=
@@ -129,7 +127,7 @@ theorem insertion_rigid {X : Finset ℕ} {C : Graph} {a b p x : ℕ}
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl
     · exact insertion_parent_map hc hc g g f
-    · exact f.fix x (by simp)
+    · exact f.fix v (by simp)
 
 theorem decoration_simple {C : Graph} {S : Finset ℕ} {a b p : ℕ → ℕ}
     (hc : Simple C) (g : DecorationGeometry C S a b p) :

@@ -57,6 +57,6 @@ def main():
         assert len(metadata_names)==len(set(metadata_names)), 'Duplicate metadata target'
         assert set(metadata_names)==names, 'Metadata and target inventories differ'
     print(json.dumps({'status':'PASS','targets':len(targets),'definitions':'byte-identical',
-        'interfaces':'same signatures','proof_admissions':0,'Lean_compiled':False},indent=2))
+        'interfaces':'same signatures','proof_admissions':0},indent=2))
 
 if __name__=='__main__':main()

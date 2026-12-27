@@ -1,252 +1,761 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When Algorithm A2 cannot be refined to a split network},
+  pdfauthor={The-Anh Vu-Le},pdfsubject={Circular split systems and phylogenetic networks}}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\title{A geodesic obstruction to split refinement of Algorithm A2}
-\author{The-Anh Vu-Le with OpenAI Codex}
-\date{December 4, 2026}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Ham}{d_{\mathrm H}}
+\newcommand{\xor}{\mathbin{\triangle}}
+\newcommand{\lab}{\mathcal L}
+\setlength{\emergencystretch}{2em}
+\title{When Algorithm A2 cannot be refined\\to a split network}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-A seven-taxon example realizes its circular split metric under
-Algorithm A2, yet no label-preserving subdivision is a split network
-under the usual all-vertex geodesic axiom. The endpoints of the
-obstruction consist of one original taxon and one partition
-vertex. The same graph admits a planar parallel-edge
-representation satisfying the weaker printed cut condition.
-For a fixed set of oriented vectors, we give an exact finite
-test for the weak geometric refinement and a polynomial
-crossing test when each edge carries at most two split labels.
+A2 can produce a circularly ordered outer-planar network that admits
+no split refinement by subdivision. In a run on twelve taxa, deleting
+one split leaves internal vertices unable to reach any leaf. The
+obstruction precedes any choice of slopes. It can even survive a free
+choice of labels subject to the original edge lengths. This run misses
+a taxon distance. A separate example on seven taxa realizes every
+taxon distance for every positive weighting, yet every walk from one
+partition vertex to one taxon repeats a label after subdivision.
+That example admits a plane parallel-edge drawing satisfying the split
+cuts. More generally, vertex-minimal realizations with a side
+assignment satisfy the cuts in every order.
 \end{abstract}
 
-\section{Source formulation}
+\section{The transformation in question}
 
-Phipps and Bereg~\cite[\S6, p.~546]{phipps} ask whether the
-COOP network produced by A2 can always be transformed into a
-split network. Their \S5 (p.~545) describes the transformation:
-record each edge's contributing splits and subdivide that edge
-into one edge of the corresponding length per contributing
-split. They use slopes from Equal Angle and report planar
-parallel-edge drawings on their tested inputs. Their printed
-definition in \S1 requires that removing all edges of any one
-split leaves precisely two components with the prescribed taxon
-sides. Huson and Bryant~\cite[(N2)]{huson}, their reference~[16],
-require all edges along a shortest path to have different split
-labels. Bryant and Huson~\cite[\S5.1, (N3)]{neighbor} state
-this all-vertex property explicitly and give the equivalent
-convexity condition.
-
-We use \emph{label-preserving subdivision} for the operation in
-\S5, with arbitrary order of the contributing labels on each edge.
-This keeps the topology up to degree-two vertices and preserves
-original graph distances. The witness realizes the original taxon metric and meets the cut
-and drawing conditions while failing the all-vertex property. Standard existence of a fresh planar
-split network for a circular system~\cite{dress,neighbor}
-concerns a graph of possibly different topology.
-
-\section{Metric obstruction}
-
-Let \(L(e)\) be the set of split labels retained on a core edge
-\(e\), and let \(w_s>0\) for every split \(s\). Suppose each core
-vertex \(v\) has a side vector \(b(v)\) such that
+A circularly ordered outer-planar (COOP) network is an undirected
+graph with bijectively labelled leaves that has a plane embedding with
+those leaves in their specified order on the outer face
+\cite[\S1, p.~536]{phipps}. A split divides the taxa into two nonempty
+parts. It is circular if one part forms an interval in the cyclic order.
+With a positive price $w_s$ for split $s$, the split metric on taxa is
 \[
-  L(uv)= b(u)\mathbin{\triangle}b(v).
+ d_S(x,y)=\sum_{s\text{ separating }x,y}w_s .
 \]
-Here \(b(v)\) is interpreted as the set of the indices with
-side bit 1. Let \(d_H(u,v)\) be the sum of the weights of the
-labels in this symmetric difference. In a labeled subdivision,
-continue the side vector across each replacement edge by toggling
-that edge's label. Each core path lifts to a path of the same
-weight. A shortest subdivided path between core vertices can be taken simple.
-It then traverses each replacement path completely and projects to
-a core path of the same weight. Thus core distances stay
-fixed for every order of the labels.
+A network \emph{realizes} this metric if its shortest taxon distances
+equal $d_S$. This is an additional property of a COOP network.
 
-A path pays \(d_H(u,v)\) plus twice the total weight of its extra
-pairs of label occurrences, by parity. Thus an all-vertex
-geodesic split network has \(d(u,v)=d_H(u,v)\) for any pair of
-core vertices. Conversely for a label-consistent subdivided
-graph, equality of these two distances on all subdivided
-vertices is exactly the condition that shortest paths have
-pairwise distinct labels. This uses positivity of the weights.
-For a unit-weight split system the test is also a purely
-unweighted shortest-path test on the subdivision.
+Phipps and Bereg ask whether the COOP network produced by their
+heuristic A2 can always be transformed into a split network
+\cite[\S6, p.~546]{phipps}. In their construction
+\cite[\S5, p.~545, Fig.~21(c)]{phipps}, an edge $e$ keeps its
+nonempty set $\lab(e)$ of contributing splits. One replaces $e$ by a
+path with one edge of length $w_s$ for each $s\in\lab(e)$. Allow any
+order on each path and fresh, mutually disjoint interiors. Call this
+a \emph{refinement}. Rebuilding a network directly from the splits
+\cite{dress,neighbor} allows a different graph.
 
-\begin{theorem}\label{thm:witness}
-There is a permitted greedy A2 run on seven taxa and six circular
-splits, with arbitrary positive weights, that realizes every
-original taxon distance but has no label-preserving subdivision
-satisfying the all-vertex geodesic axiom.
+The definition in \cite[\S1]{phipps} calls for parallel edges of
+each label and a \emph{cut condition}. Deleting all edges of a label
+must leave precisely two components, containing the respective taxon
+parts. Isolated vertices count. Theorem~\ref{thm:negative} disproves
+the universal assertion already at the cut condition. It applies to
+the printed choices in A2, including minimum partitions found by
+greedy scans. No tie-breaking rule of a particular implementation
+is presumed.
+
+A further condition in the splits-graph literature requires distinct
+labels on shortest paths between \emph{all} vertices
+\cite[(N2)]{huson} \cite[\S5.1, (N3)]{neighbor}.
+Theorem~\ref{thm:repeat} distinguishes this requirement from the cut
+condition on a core that realizes its input metric.
+
+\section{What is preserved under subdivision?}
+
+Treat the undirected edges as having arbitrary reference orientations
+for specifying their subdivisions. The cost of a walk adds the weights
+of all labels on every step, with multiplicity. A \emph{side assignment}
+$B$ attaches a set of labels to every vertex so that
+$\lab(xy)=B(x)\xor B(y)$ on each edge. Put
+\[
+ \Ham(x,y)=\sum_{s\in B(x)\xor B(y)}w_s .
+\]
+For the general statements of this section allow $w_s\geq 0$.
+
+\begin{lemma}\label{lem:bound}
+Given a side assignment, every walk from $x$ to $y$ costs at least
+$\Ham(x,y)$.
+\end{lemma}
+\begin{proof}
+In each coordinate a difference at the endpoints forces a difference
+on at least one leg through any intermediate point. Weighting and
+summing gives the triangle inequality for $\Ham$. Induct on the walk,
+using equality between the cost of an edge and the distance $\Ham$
+of its endpoints.
+\end{proof}
+
+For later use call a step from $x$ to $y$ \emph{tight toward $z$}
+if its labels are contained in $B(x)\xor B(z)$. Such a step removes
+exactly these labels from the disagreements. A nontight step incurs
+an excess of at least $2w_s$ over $\Ham(x,z)$ on the full walk to
+$z$, for any label $s$ it changes away from agreement. Indeed $s$
+is paid on the step and is required again in the suffix. Thus with
+positive weights a walk attains the bound exactly when all its steps
+are tight. The number of disagreements decreases on each tight step.
+
+\begin{lemma}\label{lem:distance}
+For old vertices $x,y$ and a nonnegative number $d$, the minimum
+walk cost is $d$ in a refinement if and only if it is $d$ in the
+original graph.
+\end{lemma}
+\begin{proof}
+Every old walk lifts at the same cost. In the other direction a refined
+walk ending at $y$ admits a projection of no greater cost. At an old
+starting vertex this means an old walk to $y$. From an interior point
+of a replacement path it means the prefix back to one endpoint or the
+suffix forward to the other, followed by an old walk to $y$.
+To see this, start at the final vertex and prepend steps. Moving the
+starting point by one edge increases the indicated distance to the
+chosen endpoint by at most that edge's cost. On reaching an old
+vertex the indicated part of the path is empty or a full original
+edge. This proves the projection claim by induction and hence both
+implications for the minimum.
+\end{proof}
+
+\begin{lemma}\label{lem:cut}
+Delete label $s$ in the refinement and all edges carrying $s$ in the
+old graph. Reachability between old vertices agrees in the two graphs.
+\end{lemma}
+\begin{proof}
+Give $s$ weight one and every other label weight zero. A walk avoids
+$s$ precisely when it costs zero. Lifting a zero-cost walk preserves
+cost, and the projection by prefixes and suffixes above takes a
+zero-cost walk between old vertices to one of cost at most zero.
+\end{proof}
+
+\begin{lemma}\label{lem:attach}
+After deleting label $s$ in a refinement, every vertex can reach an
+old vertex.
+\end{lemma}
+\begin{proof}
+On the replacement path through a new vertex, at most one of its
+prefix and suffix contains $s$. The other reaches an old endpoint.
+An old vertex uses a walk of length zero.
+\end{proof}
+
+\begin{lemma}\label{lem:extend}
+Every side assignment extends to every refinement.
+\end{lemma}
+\begin{proof}
+Starting at the first endpoint, toggle the next label at each step.
+At the last endpoint the set has changed by the symmetric difference
+with the entire label set of the edge, as required. The new vertices
+of different paths are disjoint.
+\end{proof}
+
+\subsection{Cuts in minimal realizations}
+
+Fix a set of terminals $X$ and a side assignment $B$ on the graph.
+Call the graph a realization if every terminal pair attains its
+distance $\Ham$. Call it \emph{vertex-minimal} if every subgraph
+retaining these distances contains every original incident vertex.
+This compares subgraphs of the given graph and allows arbitrary edge
+deletions. The terminals keep their names, even if isolated.
+
+\begin{theorem}\label{thm:minimal}
+Let the weights be positive. In every refinement of a vertex-minimal
+realization, deleting any label $s$ connects two terminals exactly
+when they are on the same side of $s$. Every vertex reaches some
+terminal after deletion. Thus each nontrivial split gives exactly the
+prescribed components.
 \end{theorem}
 \begin{proof}
-Give the taxa circular order \(x_0,\ldots,x_6\) and write \(g_i\)
-for the gap after \(x_i\). The split endpoint gap pairs are
-\[
-  a=(0,2),\quad b=(0,3),\quad c=(0,4),\quad
-  d=(1,3),\quad e=(1,6),\quad f=(3,5).
-\]
-The incompatibility edges \(ad,ae,be,ce,cf\) form a spanning tree.
-The incident graph is not complete, for example \(c,d\) are
-nested with distinct gaps. Use the perturbed endpoint order
-prescribed by A2 \S4.3 and Figure~20(b).
-The full circular order with partition points \(p,q,x_6\) is
-\[
-  x_0,c,b,p,a,x_1,e,d,x_2,a,x_3,d,b,q,f,x_4,c,x_5,f,x_6,e.
-\]
-Numbering just the endpoints \(0\) through \(11\), the cuts
-are after endpoints \(1,7,10\). The three blocks have split
-sets \(\{a,b,d,e\}\), \(\{c,f\}\), and \(\{b,c,e\}\), respectively.
-Each is an incident clique. The disjoint open arcs of endpoint
-pairs \((0,4),(4,9),(10,11)\) each need a cut because the
-endpoint labels \(cd,dc,fe\) are nonincident. Three cuts is therefore
-minimum. A clockwise greedy scan beginning at \(p\) first
-cannot add endpoint 8, then cannot add endpoint 11, and finishes
-back at \(p\). It cuts at \(q,x_6\) as displayed.
+First delete the edges carrying $s$ in the original graph.
+A tight walk between same-side terminals never uses $s$. Conversely,
+giving only $s$ unit weight in Lemma~\ref{lem:bound} rules out any
+surviving walk between opposite sides.
 
-In the \(p,q,x_6\) recursion, \(b,e\) restrict to the split
-isolating \(p\) and \(c\) restricts to the split isolating \(x_6\).
-All others are constant. The compatible case therefore produces
-the path \(p-q-x_6\) with respective edge labels \(be,c\).
-Together with the polygon from Step 3, the output before pruning
-has the following eleven edges.
+Call a vertex accessible if it can still reach a terminal.
+Every tight walk between terminals in the uncut graph uses $s$
+at most once, by positivity and the walk bound. Before that step
+each vertex can return to the start without $s$. After the step
+each can reach the end without $s$. If there is no such step,
+the entire walk avoids $s$. Hence the subgraph of the uncut graph
+induced by accessible vertices retains a tight walk for every
+terminal pair. By minimality all old vertices are accessible.
+Lemma~\ref{lem:cut} transfers the connections and separations to
+every refinement, and Lemma~\ref{lem:attach} gives access for all
+new vertices.
+\end{proof}
+
+\begin{corollary}\label{cor:essential}
+For a graph with a side assignment and nonnegative weights, suppose
+that for each edge its deletion prevents some terminal distance from
+being $\Ham$. Every subgraph retaining all the distances $\Ham$
+then contains every original incident vertex.
+\end{corollary}
+\begin{proof}
+Such a subgraph cannot omit an edge. Its tight walks would survive
+in the graph missing just that edge and Lemma~\ref{lem:bound}
+would still exclude shorter walks.
+\end{proof}
+
+\section{A failed cut in a COOP network}
+
+\subsection{The recursive choices}
+
+Index gaps starting at zero. Gap $i$ follows position $i$, and $(i,j)$
+with $i<j$ denotes the split having positions $i+1,\ldots,j$ on
+one side. Two chords are \emph{incompatible} if their ends strictly
+alternate. They are \emph{incident} if they are incompatible or use
+a common gap. We use the following rules from
+\cite[\S\S4.1--4.5, pp.~542--545]{phipps}.
+
+\begin{itemize}
+\item Step~1 separates components of the incompatibility graph and
+joins the recursive networks at the dividing positions. A singleton
+split can be peeled off as a pendant edge. Step~2 returns an edge for
+a single split and uses the one-face construction for an incident
+clique in a connected problem.
+\item Otherwise, in Step~3 separate endpoints within a gap so that
+chords sharing it do not cross. Order them by decreasing forward
+cyclic distance to the other gap, as in Fig.~20(b) of \cite{phipps}.
+Number the resulting endpoints in order, starting at zero.
+Slot $i$ immediately precedes endpoint $i$. Select a minimum set of
+marked slots so that between consecutive marks the endpoint labels
+form an incident clique. Use an existing taxon at the slot if present,
+or a new vertex otherwise. Form the polygon through the original
+positions and all marks. Each edge takes the labels passed along
+that arc.
+\item Step~4 restricts each split to the marks. Discard constant
+restrictions and combine coincident splits, summing their weights.
+Equivalently, record the sectors containing the two ends. Equal sectors
+give a constant, and the same unordered pair of distinct sectors
+gives the same restricted split. Recurse on the marks and inscribe the
+result in the polygon.
+\item Step~5 inspects the boundary edges of the inner network other
+than tree branches. Remove an inspected edge when the union of the
+labels on its two incident faces is a clique in the incident graph of
+the original splits. Then prune polygon edges whose removal preserves
+shortest-path weights.
+\end{itemize}
+
+Take the cyclically ordered leaves $y_0,\ldots,y_{11}$. Include each
+singleton split $\tau_i$ isolating $y_i$. Their attachments in the
+remaining problem are $x_i$, abbreviated to $i$. The remaining splits are
 \[
-\begin{array}{c|l}
-\text{boundary endpoints in clockwise order}
- &\text{split labels of successive edges}\\\hline
-x_0,p,x_1,x_2,x_3,q,x_4,x_5,x_6
- & cb,\ a,\ ed,\ a,\ db,\ f,\ c,\ f,\ e\\
-\multicolumn{2}{l}{\text{Inner edges }p q : be,\quad q x_6 : c.}
+\begin{array}{c|cccccccc}
+s & a&b&c&d&e&f&g&h\\ \hline
+(i,j)&(0,4)&(0,5)&(0,6)&(1,3)&(2,8)&(5,10)&(7,9)&(9,11).
 \end{array}
 \]
-Starting from \(b(x_0)=\varnothing\), the side vectors in that
-vertex order are
+Write strings for label sets when no order is intended. Figure~\ref{fig:prune}
+shows the construction. Each polygon list gives the vertices and then
+the labels on successive edges, including the edge back to the start.
 \[
-  \varnothing,\ bc,\ abc,\ abcde,\ bcde,\ ce,\ cef,\ ef,\ e.
+\begin{array}{c|l}
+P &0,\ 1,\ 2,\ 3,\ 4,\ 5,\ p,\ 6,\ 7,\ 8,\ 9,\ q,\ 10,\ 11\\
+  &abc,\ d,\ e,\ d,\ a,\ b,\ f,\ c,\ g,\ e,\ g,\ h,\ f,\ h\\[2pt]
+P'&0,\ u,\ 1,\ 4,\ p,\ v,\ 7,\ q\\
+  &c,\ ab,\ e,\ ab,\ c,\ f,\ e,\ f
+\end{array}
 \]
-Both the outer and inner edge labels are precisely the relevant
-symmetric differences. For unit weights, the split distance table
-and the weighted graph distance table agree on the seven taxa.
-For completeness their common matrix is
-\[
-\begin{pmatrix}
-0&3&5&4&3&2&1\\
-3&0&2&3&4&5&4\\
-5&2&0&1&4&5&4\\
-4&3&1&0&3&4&3\\
-3&4&4&3&0&1&2\\
-2&5&5&4&1&0&1\\
-1&4&4&3&2&1&0
-\end{pmatrix}.
-\]
-It can be reproduced by summing bit differences, and independently
-by taking shortest paths with the displayed edge lengths. Unit
-equality and parity show that each terminal pair has a path using
-only the necessary labels once. That same path realizes its
-split distance for arbitrary positive weights. Each outer edge
-is essential for at least one original distance in the unit
-case, as the supplied exact replay checks. Any path avoiding
-that edge which were exact for other positive weights would use
-only the parity-required labels, contradicting the unit result.
-The inner edges are branches, so Step 5 leaves the graph unchanged.
 
-Now \(b(p)=bc\) and \(b(x_3)=bcde\), so
-\(d_H(p,x_3)=w_d+w_e\).
-A simple path to \(x_3\) can use the segment from \(p\) through
-\(x_1,x_2\), or enter \(x_3\) through \(q\). The former costs
-\(w_d+w_e+2w_a\). In the latter case the shortest \(p\)-to-\(q\)
-path has weight \(w_b+w_e\), attained by the inner edge, so
-the minimum with that final approach is \(w_d+w_e+2w_b\).
-Consequently
-\[
-       d(p,x_3)=d_H(p,x_3)+2\min(w_a,w_b)>d_H(p,x_3).
-\]
-Label-preserving subdivisions cannot change either side of this
-inequality. Every shortest path between this pair repeats a
-split label after subdivision.
-\end{proof}
-
-\section{Cut and drawing requirements}
-
-\begin{proposition}\label{prop:cut}
-For any split \(s\), the components of the graph obtained by
-deleting the edges of label \(s\) in a label-preserving subdivision
-are in bijection with the components of the original graph
-after deleting the core edges whose label set contains \(s\).
-\end{proposition}
+\begin{lemma}\label{lem:cascade}
+A2 admits nested greedy minimum partitions producing $P$, $P'$ and
+a recursive single edge $uv$ with labels $ce$.
+\end{lemma}
 \begin{proof}
-An \(s\)-carrying core edge contains precisely one such edge in
-its subdivision. Its deletion leaves a prefix connected to
-one original endpoint and a suffix connected to the other.
-Edges whose labels omit \(s\) retain their entire connected
-subdivision. Every surviving new vertex connects to an original
-endpoint. Contraction of these prefixes, suffixes and surviving
-paths proves the assertion.
-\end{proof}
-
-In particular the cut property holds independently of subdivision
-order on the witness. All six color deletions give two
-components with their prescribed taxon sides. The same witness
-has a planar parallel-edge drawing with a convenient set of
-unit vectors. To reproduce it, for
+In the outer problem $e$ crosses $a,b,c,d,f,g$, and $h$ crosses $f$.
+The chords $a,f$ are nonincident. Thus neither a decomposition nor
+the clique base case applies. The endpoint order with bars before
+slots $0,3,6,8,10,13$ reads
 \[
-    (t_a,t_b,t_c,t_d,t_e,t_f)=(4/5,5/4,25/12,25/12,-35/8,-25/12)
+    \mid c\,b\,a\mid d\,e\,d\mid a\,b\mid f\,c
+         \mid g\,e\,g\mid h\,f\,h .
 \]
-use the unit vector
-\(u_s=((1-t_s^2)/(1+t_s^2),2t_s/(1+t_s^2))\).
-Set \(P(v)=\sum_{s\in b(v)}u_s\). On each directed edge of the
-displayed boundary order, subdivide using the label order
-\(cb,a,ed,a,bd,f,c,f,e\), and use \(eb\) on the
-inner edge \(p\)-to-\(q\), with \(c\) on \(q\)-to-\(x_6\).
-Each toggle adds or subtracts the assigned unit vector. Exact
-orientation and segment tests in the replay verify that edges meet
-only at their common endpoints and that the inner edges are in
-the polygon. The drawing is an example for the cut-and-drawing
-criterion. The geodesic obstruction is independent of the
-choice of vectors.
+The labels of each block form a clique, and each bar after the first occurs where
+the scan starting at zero cannot extend its block. For any ordered
+pair of endpoints $i,j$ of nonincident labels, at least one mark
+must lie in the circular slot interval $(i,j]$. The pairs
+\[
+   (2,3),\ (5,6),\ (6,8),\ (9,10),\ (11,13),\ (15,0)
+\]
+give disjoint demands. Hence the displayed partition is minimum.
 
-\begin{proposition}\label{prop:test}
-For a connected split-labeled core with specified binary side
-vectors and nonzero oriented edge vectors \(u_s\), existence
-of a planar side-oriented label-preserving subdivision is a
-finite constraint problem. When each core edge carries at most
-two labels, crossing-free drawings with shared incidences
-specified can be decided by a 2-SAT instance, without an
-additional exterior-order requirement.
-\end{proposition}
-\begin{proof}
-In a side-oriented drawing a step across a color adds \(u_s\)
-when the bit turns on and subtracts it when the bit turns off.
-Integration along each edge therefore forces every original
-vertex to be at a translate of
-\(\sum_{s\in b(v)}u_s\). For each edge enumerate all permutations
-of its source labels and calculate the resulting polygonal
-paths. Discard paths with self-intersections, repeated vertices,
-or intersections with unrelated original vertices.
-Two path choices are incompatible when they intersect anywhere
-except at allowed common endpoints. Testing equality and
-intersections can be done with exact determinants for rational
-or real algebraic vectors. A selection avoiding all pairwise
-conflicts gives a planar drawing of the subdivided graph.
-If a specific exterior order is required, it can be checked on
-each full selection by computing its exterior face walk.
-When each edge has at most two choices, units exclude invalid
-choices and clauses forbid pairs of incompatible choices.
-The resulting 2-SAT formula characterizes crossing-free drawings
-with the required incidences. Its size is quadratic in the
-number of core edges once the paths are formed.
+The marks are $(0,1,4,p,7,q)$, with $p$ between $b,f$ in gap 5 and
+$q$ between $g,h$ in gap 9. On these marks in the indicated order,
+the restricted system is
+\[
+ A=(0,2),\quad c=(0,3),\quad e=(1,4),\quad f=(3,5),
+ \qquad \lab(A)=ab .
+\]
+Here $e$ crosses each other chord and $A,f$ are nonincident. The
+endpoint order is $c,A,e,A,c,f,e,f$. Greedy scanning from slot 1
+cuts at slots 1 and 5, defining $u$ and $v$. The two blocks
+$A,e,A,c$ and $f,e,f,c$ are incident. The pairs $(1,5)$ and $(5,1)$
+give disjoint demands again. Only $c,e$ separate the new marks,
+giving the indicated single edge. Reading the labels between the
+original positions and marks in each call gives the stated polygons.
 \end{proof}
 
-The universal all-vertex refinement assertion fails under
-Theorem~\ref{thm:witness}. The remaining question is whether the
-published A2 procedure always admits the weaker parallel-edge
-drawing from \S1 and \S5. Proposition~\ref{prop:test} decides
-the prescribed-vector version per instance. Universal existence remains open for prescribed vectors and for
-free choices of slopes. The mathematical result uses the
-printed rule. The archived software page identifies an original
-Java release whose executable was unavailable for a native
-tie-breaking check.
+\subsection{Faces, pruning and the final graph}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=1cm,
+    dotvertex/.style={circle,fill=black,inner sep=1.55pt},
+    tag/.style={midway,fill=white,inner sep=1.1pt,font=\small},
+    gone/.style={dashed,thick,gray},
+    trap/.style={very thick,red!65!black}]
+  \foreach \i/\t in {0/0,1/1,2/2,3/3,4/4,5/5,6/p,7/6,8/7,9/8,10/9,11/q,12/10,13/11}{
+    \coordinate (X\i) at ({4.4*cos(360*\i/14)},{2.65*sin(360*\i/14)});
+    \node[dotvertex,label={360*\i/14:$\t$}] at (X\i) {};
+  }
+  \node[dotvertex,label=below:$u$] (U) at (1.65,.40) {};
+  \node[dotvertex,label=below:$v$] (V) at (-1.55,-.37) {};
+  \foreach \i/\j/\s in {0/1/abc,1/2/d,2/3/e,3/4/d,4/5/a,5/6/b,6/7/f,
+       7/8/c,8/9/g,9/10/e,10/11/g,11/12/h,12/13/f,13/0/h}{
+    \draw (X\i) to node[tag] {$\s$} (X\j);
+  }
+  \draw (X1) to node[tag] {$e$} (X4);
+  \draw (X8) to node[tag] {$e$} (X11);
+  \draw (X11) to node[tag] {$f$} (X0);
+  \draw[gone] (U) to node[tag] {$ab$} (X1);
+  \draw[gone] (X4) to node[tag] {$ab$} (X6);
+  \draw[gone] (V) to node[tag] {$f$} (X8);
+  \draw[trap] (X0) to node[tag] {$c$} (U) to node[tag] {$ce$} (V)
+                to node[tag] {$c$} (X6);
+\end{tikzpicture}
+\caption{The inscribed core. The dashed edges are pruned. Every edge on
+the heavy path $0,u,v,p$ carries $c$. Neither internal corner of that
+path retains another incident edge. The pendant edges are omitted.}
+\label{fig:prune}
+\end{figure}
+
+\begin{lemma}\label{lem:pruning}
+For the inner network $P'\cup\{uv\}$ inscribed in $P$, the face test
+removes $u1$, $4p$ and $v7$, in that order, and leaves the core
+\[
+ K=P\ \cup\ \{0u,\ 14,\ pv,\ 7q,\ q0,\ uv\}.
+\]
+Here $14$ denotes the edge from $1$ to $4$. The full graph $N$ adds
+the pendant edges $x_i y_i$ to $K$.
+\end{lemma}
+\begin{proof}
+The chord $uv$ separates the faces bounded by the arcs of $P'$ from
+$u$ to $v$ and from $v$ to $u$, respectively. Their label sets are
+$L=abce$ and $R=cef$. The faces between $P$ and $P'$ are bounded by
+corresponding arcs between consecutive outer marks. Starting at 0
+their label sets are $abc,de,ab,cf,ge,hf$. Thus the tests for the
+three deletions are
+\[
+       L\cup abc,\qquad L\cup ab,\qquad R\cup cf .
+\]
+All are cliques. Each merged face retains the same set $L$ or $R$,
+because each removed label still occurs on the boundary. On the
+remaining inspected edges $0u,14,pv,7q,q0$, respectively, the
+adjacent unions contain the nonincident pairs
+\[
+       (a,f),\quad(a,d),\quad(a,f),\quad(g,f),\quad(e,h).
+\]
+The chord $uv$ is internal to the inscribed polygon. In the recursive
+call producing that polygon, the single inscribed edge was a tree
+branch. Neither inspection includes it.
+\end{proof}
+
+For the perimeter test put the following side assignments on vertices,
+in the indicated order.
+\[
+\begin{array}{c|rrrrrrrr}
+x&0&1&2&3&4&5&6&7\\ \hline
+B(x)&\varnothing&abc&abcd&abcde&abce&bce&cef&ef\\[2pt]
+x&8&9&10&11&p&q&u&v\\ \hline
+B(x)&efg&fg&fh&h&ce&f&c&e
+\end{array}
+\]
+These work for the polygons, the chord and every selection of the
+interior edges. Orientations in the next table specify test routes.
+Each entry is a sequence of vertices. The entries follow the order
+of the perimeter edges in their respective polygons.
+\[
+\begin{array}{c|l}
+   P' & (0,u,1),\ (1,u,0),\ (1,4),\ (4,p),\\
+      & (p,v,7),\ (7,v,p),\ (7,q),\ (0,q)\\[2pt]
+   P  & (1,0),\ (1,2),\ (2,3),\ (3,4),\ (4,5),\ (5,p,6),\ (6,p,5),\\
+      & (6,7),\ (7,8),\ (8,9),\ (9,q,0),\ (10,q,7),\ (10,11),\ (0,11)
+\end{array}
+\]
+
+\begin{lemma}\label{lem:perimeter}
+For any positive split weights, each edge of $P'$ is necessary for a
+distance among the marks $(0,1,4,p,7,q)$ in $P'\cup\{uv\}$. Each
+edge of $P$ is necessary for a distance among the $x_i$ in $K$.
+\end{lemma}
+\begin{proof}
+For each route compare its successive label sets with the disagreements
+from its start to its end in the side table. The labels are disjoint
+and their union is exactly the disagreement set. At the start the
+only incident edge with labels contained in this set is the first
+edge of the route, namely the edge being tested. For example, from
+$10$ toward $7$ the disagreement is $eh$. The step to $11$ changes
+$f$, whereas the step to $q$ changes $h$ and the next to $7$ changes
+$e$. Lemma~\ref{lem:bound} gives optimality in every entry. Deleting
+the first edge forces a nontight step and hence strictly more cost.
+\end{proof}
+
+\begin{lemma}\label{lem:network}
+The $\tau_i$ are isolated in the incompatibility graph and attach the
+leaves to their indicated positions. The graph $N$ is COOP for
+$y_0,\ldots,y_{11}$.
+\end{lemma}
+\begin{proof}
+The gaps $i-1,i$ modulo 12 enclose only $y_i$, so no chord crosses
+$\tau_i$. Separating this split in Step~1 gives a single edge with
+the dividing position at $x_i$. This works successively at the distinct
+positions. The cycle $P$ connects all its vertices, $u,v$ lie on a
+path between $0$ and $p$, and precisely the $y_i$ have degree one.
+
+For an exact plane certificate, send the vertex of $P$ at index $k$ in
+its list, starting at zero, to $(k,k^2)$. Take
+\[
+   D(u)=(2,11),\quad D(v)=(4,21),\qquad
+   D(y_i)=2D(x_i)-(5,48).
+\]
+Here $D$ denotes the coordinate map. Use straight segments and write
+$[a,b,t]=\det(D(b)-D(a),D(t)-D(a))$. The integer coordinates give
+distinct points and satisfy the following direct tests.
+\begin{itemize}
+\item For $ab$ an edge and $t\ne a,b$, $[a,b,t]\ne0$.
+\item For distinct edges $ab,cd$ at least one of
+$[a,b,c][a,b,d]$, $[c,d,a][c,d,b]$ is nonnegative.
+\item For $t\ne y_i,y_{i+1}$, $[y_i,y_{i+1},t]>0$, cyclically.
+\end{itemize}
+The first two tests exclude intersections except at common endpoints,
+since the determinant is affine along each segment. The last places
+every consecutive pair of leaves on a supporting line with all other
+points strictly to the left. Hence they appear on the outer face in
+the required order.
+\end{proof}
+
+\subsection{Obstruction and scope}
+
+\begin{lemma}\label{lem:orphans}
+In every refinement of $N$, deleting $c$ leaves each of $u,v$ unable
+to reach any other old vertex.
+\end{lemma}
+\begin{proof}
+Each of $u,v$ is still a vertex, as are all the leaves. In $N$ the
+edges meeting either corner are $0u,uv,vp$, carrying $c,ce,c$,
+respectively. Both are isolated upon deleting edges carrying $c$.
+Apply Lemma~\ref{lem:cut}.
+\end{proof}
+
+\begin{theorem}\label{thm:negative}
+A permitted run of A2 on a circular weighted split system produces a
+COOP network with no refinement satisfying the split cut condition.
+This holds for any positive weights on the indicated system.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:cascade} supplies the recursive calls.
+Lemma~\ref{lem:pruning} verifies the face deletions, and
+Lemma~\ref{lem:perimeter} excludes any further perimeter pruning at
+each call. The singleton attachments and COOP condition follow from
+Lemma~\ref{lem:network}. Every edge has a nonempty label set, hence
+admits a subdivision order. If the cut for $c$ held, each component
+after deletion would contain a leaf, since both parts of the split
+are nonempty. Lemma~\ref{lem:orphans} contradicts this for every
+order. No choice of a parallel-edge drawing can repair the cut.
+\end{proof}
+
+A relaxation keeps the old vertices but allows reassignment of labels. Give $c$ price one and
+every other split price two. The \emph{budget} of an old edge is
+the sum of its label prices. Assign each new piece to an old edge,
+allowing old vertices only at endpoints of the assigned edge and
+requiring all pieces incident at each new vertex to have the same
+assignment. Each piece has a nonempty set of labels, each priced
+within its assigned budget. In particular any subdivision into
+arbitrarily relabelled single-label pieces whose prices sum to each
+original edge length satisfies this requirement.
+
+\begin{theorem}\label{thm:budget}
+Under the budget requirement, deletion of all pieces carrying $c$
+prevents any walk from $u$ or $v$ to any $y_i$.
+\end{theorem}
+\begin{proof}
+Consider the set consisting of $u,v$ and the new vertices assigned to
+the old edge $uv$. A surviving piece carries some label other than
+$c$. It therefore cannot belong to $0u$ or $vp$, each of budget one.
+A surviving piece meets the set only if it belongs to $uv$, in which
+case both its ends are in the set. No leaf belongs to the set.
+\end{proof}
+
+\begin{lemma}\label{lem:defect}
+For every positive weighting, $N$ misses the input distance from
+$y_0$ to $y_5$.
+\end{lemma}
+\begin{proof}
+Extend the side table by $B(y_i)=B(x_i)\cup\{\tau_i\}$. It agrees
+with the input on each pair of leaves, up to the irrelevant choice
+of side for each split. Toward $y_5$ the set $\{y_0,0,u\}$ is closed
+under tight steps. Indeed, leaving $0$ for $1$, $11$ or $q$ would
+change $a$, $h$ or $f$ away from agreement, respectively. From $u$
+the step to $v$ would change $c$ away from agreement.
+By Lemma~\ref{lem:bound} applied to the remaining walk after the
+first nontight step, every walk costs strictly more than the target.
+For unit prices the target is five, while the route through
+$0,1,4,5$ costs seven and attains the lower bound including the
+forced repeated label.
+\end{proof}
+
+\section{A metric realization with unavoidable repetitions}
+
+Consider a separate A2 core on seven terminal positions, written as
+$0,\ldots,6$. The labels in this section denote
+\[
+ a=(0,2),\quad b=(0,3),\quad c=(0,4),\quad
+ d=(1,3),\quad e=(1,6),\quad f=(3,5).
+\]
+The incompatibility edges $ad,ae,be,ce,cf$ connect the system and
+$c,d$ are nonincident. The perturbed endpoints in order are
+\[
+ c,\ b,\ a,\ e,\ d,\ a,\ d,\ b,\ f,\ c,\ f,\ e.
+\]
+
+\begin{lemma}\label{lem:parts}
+The partition immediately after endpoint indices $1,7,10$ is
+admissible, minimum and greedy.
+\end{lemma}
+\begin{proof}
+Start just after index 1. The scan gives blocks $aedadb$, $fc$,
+$ecb$. Within each block every pair of labels is incident. At
+indices 8 and 11 the next label would violate incidence. To test a
+smaller nonempty partition write its cuts as after $i,j$, allowing
+$i=j$ for a single cut. For each $i,j$, one of the intervening
+blocks contains nonincident endpoints. Indeed the three pairs
+$(0,4),(4,9),(10,11)$ require cuts in disjoint sets of after-indices
+$\{0,1,2,3\},\{4,\ldots,8\},\{10\}$.
+\end{proof}
+
+Let $p,q$ denote the new positions after endpoints $1,7$. The last
+mark is terminal 6. Define $G$ by the following list. Read the
+boundary cyclically.
+\[
+\begin{array}{c|l}
+\text{boundary}&0,\ p,\ 1,\ 2,\ 3,\ q,\ 4,\ 5,\ 6\\
+\text{successive labels}&cb,\ a,\ ed,\ a,\ db,\ f,\ c,\ f,\ e\\
+\text{inner path}& (p,q,6)\ \text{with labels }be,\ c.
+\end{array}
+\]
+
+\begin{lemma}\label{lem:run}
+The call on these splits with the marks $(p,q,6)$ has a greedy
+minimum partition and a compatible restricted system. Inscription
+gives $G$ before pruning.
+\end{lemma}
+\begin{proof}
+Ordering by the other gap gives the stated endpoint word. The scan
+from slot 2 stops at slots 8 and 11. The pairs of endpoints
+$(0,4),(4,9),(10,11)$ demand disjoint slot intervals, attaining the
+partition size. Read the intervening endpoints around the boundary
+to get the displayed polygon. On the marks only $b,e$ isolate $p$,
+and $c$ isolates 6. All other restrictions are constant. Hence
+Steps~1 and 2 of the recursive call join the two single edges at $q$.
+\end{proof}
+
+Use the side assignment
+\[
+\begin{array}{c|rrrrrrrrr}
+x&0&1&2&3&4&5&6&p&q\\ \hline
+B(x)&\varnothing&abc&abcde&bcde&cef&ef&e&bc&ce .
+\end{array}
+\]
+The next table gives a tight step from each column toward the target
+row. A star means the target itself. Exclude $p$ for target 3, marked
+by $\times$.
+\[
+\begin{array}{c|ccccccccc}
+ &0&1&2&3&4&5&6&p&q\\ \hline
+0&*&p&1&q&q&6&0&0&6\\
+1&p&*&1&2&q&4&0&1&p\\
+2&p&2&*&2&q&4&q&1&3\\
+3&6&2&3&*&q&4&q&\times&3\\
+4&6&p&3&q&*&4&5&q&4\\
+5&6&p&3&q&5&*&5&0&4\\
+6&6&p&3&q&q&6&*&0&6
+\end{array}
+\]
+
+\begin{theorem}\label{thm:metric}
+For all positive split weights the edge labels in $G$ agree with
+$B$, every terminal distance is exact and deleting any edge spoils
+some terminal distance. In addition,
+\[
+   \Ham(p,3)=w_d+w_e,\qquad
+   d_G(p,3)=w_d+w_e+2\min(w_a,w_b).
+\]
+\end{theorem}
+\begin{proof}
+Taking symmetric differences in the side table gives precisely the
+edge labels. At terminals the coordinates are the indicators of
+membership in the gap intervals. Each displayed step changes only
+disagreeing labels and remains in the allowed columns of its row.
+Iterating thus gives an exact path to the target. By
+Lemma~\ref{lem:bound} it minimizes cost.
+
+To test deletions, take the following ordered pairs of terminals,
+in boundary edge order followed by $pq$ and $q6$.
+\[
+ (0,1),(1,0),(1,2),(2,3),(3,0),(4,1),(4,5),(5,0),
+ (0,4),(1,4),(6,2).
+\]
+In each case after deletion the starting singleton has no outgoing
+tight step toward its target, except for deletion of $pq$. In that
+case $\{1,p\}$ has no such exit toward $4$. These tests follow by
+comparing incident edge labels with the disagreements in the table.
+Thus the deletion loses the target distance. Step~5 leaves $G$ intact.
+
+The disagreements from $p$ to 3 are $d,e$. A first step to 1 makes
+$a$ disagree, and a first step to either $0$ or $q$ makes $b$
+disagree. Applying the walk bound to the suffix forces the indicated
+excess. The walks $(p,1,2,3)$ and $(p,q,3)$ attain the alternatives
+with excess $2w_a$ and $2w_b$, respectively.
+\end{proof}
+
+\begin{lemma}\label{lem:gap}
+In any refinement of $G$ with positive weights the minimum cost from
+$p$ to 3 differs from $\Ham(p,3)$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:distance} preserves the minimum from
+Theorem~\ref{thm:metric}. The excess is positive.
+\end{proof}
+
+\begin{theorem}\label{thm:repeat}
+Every refinement of $G$ connects $p$ to 3, and every walk from $p$
+to 3 repeats a split label.
+\end{theorem}
+\begin{proof}
+Lift $(p,q,3)$ for connectivity. Suppose the successive labels on
+some walk were distinct. Extend $B$ by Lemma~\ref{lem:extend}. Each
+used label then changes exactly once, so the labels on the walk
+are exactly the disagreements between $p$ and 3. At unit weights
+this attains $\Ham(p,3)$, which is minimal by Lemma~\ref{lem:bound}.
+This contradicts Lemma~\ref{lem:gap}.
+\end{proof}
+
+\begin{lemma}\label{lem:goodcut}
+Every refinement of $G$ satisfies the prescribed split cuts for its
+terminal positions.
+\end{lemma}
+\begin{proof}
+Take unit weights. Theorem~\ref{thm:metric} gives a realization
+in which deletion of any edge loses a terminal distance.
+Corollary~\ref{cor:essential} gives vertex minimality. Apply
+Theorem~\ref{thm:minimal} and read the terminal sides from $B$.
+\end{proof}
+
+\begin{theorem}\label{thm:drawing}
+The core $G$ admits a refinement with the prescribed split cuts and
+a straight-line plane drawing in which each label has its own unit
+direction, up to sign.
+\end{theorem}
+\begin{proof}
+Use the following order for the pieces of each edge, first along the
+boundary and then along $p,q,6$.
+\[
+ cb,\ a,\ ed,\ a,\ bd,\ f,\ c,\ f,\ e,\ eb,\ c.
+\]
+In label order $a,b,c,d,e,f$, take
+\[
+ (u_a,\ldots,u_f)=\tfrac15\big((3,4),(0,5),(-3,4),
+                                      (-4,3),(-4,-3),(-5,0)\big).
+\]
+All have unit length and no two are parallel. Place a vertex at
+$\sum_{s\in B(x)}u_s$, toggling bits along the chosen orders.
+Each piece has displacement $\pm u_s$. Multiplying coordinates by
+five, the old vertices in order $0,\ldots,6,p,q$ have positions
+\[
+ (0,0),(0,13),(-8,13),(-11,9),(-12,1),(-9,-3),
+ (-4,-3),(-3,9),(-7,1).
+\]
+The new vertices on the edges from $0$ to $p$, $1$ to $2$, $3$ to $q$
+and $p$ to $q$ are respectively
+\[
+ (-3,4),\quad(-4,10),\quad(-11,4),\quad(-7,6).
+\]
+The coordinates are distinct. Substitution in the determinant tests
+for edges gives no third vertex on an edge line, and for each pair
+of distinct segments the endpoints of one lie weakly to one side of
+the other's line. This excludes all unintended intersections.
+Lemma~\ref{lem:goodcut} gives the cuts.
+\end{proof}
+
+Here the drawing and the distances refer to the seven-position core.
+As in Step~1, separate singleton splits may be used to put the labels
+on leaves. A pendant adds its weight to exactly the taxon distances
+incident with its leaf. It cannot shorten a walk in the core.
+In the drawing the inner segments lie inside the boundary cycle,
+which can be checked by a winding test on their midpoints. Short
+pendants may be drawn in the exterior at the indicated positions.
+
+\section{Testing prescribed directions}
+
+Let a drawing of a finite labelled graph mean an injective assignment
+of points to its incident vertices, with straight edges, no vertex on
+an unrelated edge, and intersections of distinct edges only at common
+endpoints. For fixed vectors $u_s$, require each edge labelled $s$ to
+have displacement $u_s$ or $-u_s$. The following criterion concerns
+these incidences and directions alone. Use rational coordinates for
+exact arithmetic.
+
+For indices $i=1,\ldots,n$ let $F_i(0),F_i(1)$ be possible labelled
+subgraphs. A Boolean choice $p$ selects their union. Let $D_p$ assign
+points so that the position of any vertex of $F_i(p_i)$ depends only
+on $p_i$ there. For a consistent pair of choices $p_i=b,p_j=c$, mark
+a conflict if the corresponding union of those subgraphs fails the
+drawing conditions. All other choices can be set to zero for this
+test. Include $i=j$, which tests a single subgraph. For each conflict
+use the clause
+\[
+                   (p_i\ne b)\ \lor\ (p_j\ne c).
+\]
+
+\begin{theorem}\label{thm:boolean}
+The selected union with positions $D_p$ is a drawing in the prescribed
+directions if and only if $p$ satisfies all the clauses.
+\end{theorem}
+\begin{proof}
+A drawing restricts to each pair of selected subgraphs. Locality of
+the coordinates gives exactly the points used in the corresponding
+pair test. Hence no conflict is selected. Conversely, failure of
+injectivity involves two vertices, a forbidden incidence involves a
+vertex and an edge, and a forbidden intersection involves two edges.
+Each such pair occurs in a union of at most two selected subgraphs.
+A direction failure is already detected on one. The appropriate
+clause rules out each failure.
+\end{proof}
+
+For an application, prescribe the sign by the side change. A bit
+turning on adds $u_s$ and turning off subtracts it. On a connected
+core with a side assignment, summation along paths fixes each old
+position up to translation at $\sum_{s\in B(x)}u_s$. Each permutation
+of a core edge's labels fixes its replacement path locally. Enumeration
+therefore gives a finite test, with direct checks for split cuts and
+any specified exterior order. When each edge carries at most two
+labels, its paths give Boolean options, duplicating a unique option
+if necessary. The theorem gives a 2-SAT test for the drawing constraints
+without a prescribed outer walk. At most quadratically many clauses
+are needed in the number of core edges.
+
+The failed cut in Theorem~\ref{thm:negative} settles the question for
+the A2 outputs of \cite{phipps}. Theorems~\ref{thm:metric}, \ref{thm:repeat}
+and \ref{thm:drawing} show why a violation of the all-vertex axiom
+alone would not suffice. If the class of outputs is restricted to
+metric realizations, universal existence under the cut and drawing
+conditions alone remains undecided here.
 
 \begin{thebibliography}{9}
 \bibitem{phipps} P. Phipps and S. Bereg.

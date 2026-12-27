@@ -35,8 +35,8 @@ def separator(block):
 
 
 targets, helpers = [], []
-challenge = "import Mathlib\n\nnamespace EnsembleCoverageChallenge\n"
-solution = "import Mathlib\n\nnamespace EnsembleCoverageChallenge\n"
+challenge = "module\n\npublic import Mathlib\n\n@[expose] public section\n\nnamespace EnsembleCoverageChallenge\n"
+solution = "module\n\npublic import Mathlib\n\n@[expose] public section\n\nnamespace EnsembleCoverageChallenge\n"
 for module in SOURCES:
     text = (ROOT / NS / (module + ".lean")).read_text()
     body = text.split("namespace " + NS + "\n", 1)[1].rsplit("end " + NS, 1)[0]
@@ -80,12 +80,35 @@ assert len({t["name"] for t in targets}) == len(targets)
 assert {t["name"] for t in helpers} == HELPERS
 
 config = {"challenge_module": NS + ".Challenge", "solution_module": NS + ".Solution",
-          "theorem_names": [NS + "Challenge." + t["name"] for t in targets],
+          "theorem_names": [NS + "Challenge." + t["name"] for t in targets + helpers],
           "definition_names": [],
           "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
           "enable_nanoda": True}
-audit = "import EnsembleCoverage.Main\n\n" + "".join(
-    "#print axioms EnsembleCoverage." + t["name"] + "\n" for t in targets + helpers)
+audit = """module
+
+public meta import Lean.Elab.Command
+import all EnsembleCoverage.Defs
+import all EnsembleCoverage.Validation
+import all EnsembleCoverage.Adaptive
+import all EnsembleCoverage.Termination
+import all EnsembleCoverage.Counterexample
+import all EnsembleCoverage.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if (`EnsembleCoverage).isPrefixOf m && m != `EnsembleCoverage.Challenge then
+      for c in d.constNames do
+        for ax in (← liftCoreM <| Lean.collectAxioms c) do
+          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
+        checked := checked + 1
+  unless checked > 0 do throwError "No package declarations found"
+  logInfo m!"Audited {checked} declarations in the library and its Solution."
+"""
 outputs = {
     ROOT / "palomar" / NS / "Challenge.lean": challenge,
     ROOT / "palomar" / NS / "Solution.lean": solution,
@@ -108,5 +131,5 @@ assert len(re.findall(r"\bsorry\b", challenge)) == len(targets)
 assert "import EnsembleCoverage." not in challenge + solution
 print(json.dumps({"targets": len(targets), "proved_construction_helpers": len(helpers),
                   "headers": "exact source copies", "definitions": "independent copies",
-                  "solution": "actual copied proof scripts", "lean_compiled": False,
+                  "solution": "actual copied proof scripts",
                   "mode": "check" if check else "write"}))

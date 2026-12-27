@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace Furnas
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -52,23 +52,26 @@ def Tree.rank : Tree → ℕ
     let y := r.rank
     let a := min x y
     let n := i+j
-    if i<j then offset n i + (x-1)*W j + y
-    else if j<i then offset n j + (y-1)*W i + x
+    if i < j then offset n i + (x-1)*W j + y
+    else if j < i then offset n j + (y-1)*W i + x
     else offset n i + (a-1)*W i - a*(a-1)/2 + max x y
 
 def cat (i : ℕ) : ℝ := (((2*i).choose i : ℕ) : ℝ)/(i+1)
 def p (M : Model) (i a : ℕ) : ℝ := average M i (fun t => if t.rank=a then 1 else 0)
-def split (M : Model) (n i : ℕ) : ℝ :=
-  (if 2*i=n then 1 else 2) * (match M with
+def prob (M : Model) (n i : ℕ) : ℝ :=
+  match M with
   | .yule => (1 : ℝ)/(n-1 : ℕ)
-  | .uniform => cat (i-1)*cat (n-i-1)/cat (n-1))
+  | .uniform => cat (i-1)*cat (n-i-1)/cat (n-1)
+
+def split (M : Model) (n i : ℕ) : ℝ :=
+  (if 2*i=n then 1 else 2) * prob M n i
 def m (M : Model) (n k : ℕ) : ℝ := average M n (fun t => (t.rank : ℝ)^k)
 def pre (M : Model) (n a d : ℕ) : ℝ :=
   ∑ b ∈ Finset.Ioc a (W n), (b : ℝ)^d*p M n b
 def block (M : Model) (n i k : ℕ) : ℝ :=
   let j := n-i
   let off : ℝ := offset n i
-  if i<j then
+  if i < j then
     ∑ a ∈ Finset.range (k+1), ∑ b ∈ Finset.range (k-a+1),
       (k.choose a : ℝ)*((k-a).choose b : ℝ)*(off-W j)^(k-a-b)*(W j : ℝ)^a*m M i a*m M j b
   else ∑ a ∈ Finset.Icc 1 (W i),
@@ -97,39 +100,72 @@ def fixed (ρ : ℝ) (μ : Measure ℝ) : Prop :=
 def center (ρ : ℝ) : ℝ := symbols (U ρ)/(1-symbols (fun i _ => ρ^i))
 def spread (ρ : ℝ) : ℝ :=
   symbols (fun i k => (U ρ i k+ρ^i*center ρ-center ρ)^2)/(1-symbols (fun i _ => ρ^(2*i)))
+def mass (M : Model) (n : ℕ) (u : Tree) : ℝ :=
+  (u.weight M : ℝ) / total M n
+
 end Furnas
 
 namespace FurnasChallenge
-open Furnas Filter Topology
+open Furnas
 open scoped BigOperators
 
-theorem finiteMoments (M : Model) (n k : ℕ) (hn : 2≤n) (hk : k=1 ∨ k=2) : m M n k = ∑ i ∈ Finset.Icc 1 (n/2), split M n i*block M n i k := by
+theorem cat_eq (n : ℕ) : cat n = (catalan n : ℝ) := by
   sorry
 
-theorem singleton (M : Model) : m M 1 1=1 ∧ m M 1 2=1 := by
+theorem root_probability (M : Model) (n : ℕ) (i : Fin (n+1)) :
+    prob M (n+2) (i.val+1) =
+      (branchWeight M (n+2) (i.val+1) : ℝ) * total M (i.val+1) *
+        total M (n+1-i.val) / total M (n+2) := by
   sorry
 
-theorem enumerationConstants : ∃ ρ c : ℝ, Constants ρ c := by
+theorem singleton (M : Model) : m M 1 1 = 1 ∧ m M 1 2 = 1 := by
   sorry
 
-theorem yuleCDF (ρ c : ℝ) (hc : Constants ρ c) (x : ℝ) : Tendsto (fun n => dcdf n x) atTop (𝓝 (if x<0 then 0 else x/Real.sqrt (x^2+16*c^2))) := by
+theorem rank_unequal_real (l r : Tree) (h : l.size < r.size) :
+    ((l.fork r).rank : ℝ) = (offset (l.size + r.size) l.size : ℝ) - (W r.size : ℝ) +
+      (W r.size : ℝ) * (l.rank : ℝ) + (r.rank : ℝ) := by
   sorry
 
-theorem yuleMean (ρ c : ℝ) (hc : Constants ρ c) : Tendsto (fun n : ℕ => Real.sqrt n*(1-fmean .yule n)) atTop (𝓝 (4*c)) := by
+theorem fractional_unequal (l r : Tree) (h : l.size < r.size) :
+    fractional (l.fork r) = (offset (l.size + r.size) l.size : ℝ) / W (l.size + r.size) +
+      (W r.size : ℝ) / W (l.size + r.size) * ((l.rank : ℝ) - 1 + fractional r) := by
   sorry
 
-theorem yuleVariance (ρ c : ℝ) (hc : Constants ρ c) : Tendsto (fun n : ℕ => n*fvar .yule n/Real.log n) atTop (𝓝 (8*c^2)) := by
+theorem split_rank_moment (M : Model) (n k : ℕ) (hn : 2 ≤ n) :
+    m M n k = ∑ i ∈ Finset.Icc 1 (n/2),
+      split M n i * average M i (fun l => average M (n-i) (fun r => ((l.fork r).rank : ℝ)^k)) := by
   sorry
 
-theorem pdaLimit (ρ c : ℝ) (hc : Constants ρ c) : ∃! μ : Measure ℝ, fixed ρ μ := by
+theorem rank_equal_real (l r : Tree) (he : l.size = r.size) (hW : l.rank ≤ W l.size) :
+    let a := min l.rank r.rank
+    ((l.fork r).rank : ℝ) = (offset (l.size + r.size) l.size : ℝ) +
+      (↑(a-1) : ℝ) * W l.size - (a : ℝ) * (↑(a-1) : ℝ) / 2 + max (l.rank : ℝ) (r.rank : ℝ) := by
   sorry
 
-theorem pdaConvergence (ρ c : ℝ) (hc : Constants ρ c) (μ : Measure ℝ) (hμ : fixed ρ μ) (f : ℝ → ℝ) (hf : Continuous f) : Tendsto (fun n => average .uniform n (fun t => f (fractional t))) atTop (𝓝 (∫ x, f x ∂μ)) := by
+theorem equal_block_moment (M : Model) (i k : ℕ)
+    (h : ∀ t ∈ allTrees i, t.rank ∈ Finset.Icc 1 (W i)) :
+    average M i (fun l => average M i (fun r => ((l.fork r).rank : ℝ)^k)) = block M (2*i) i k := by
   sorry
 
-theorem pdaType (ρ c : ℝ) (hc : Constants ρ c) (μ : Measure ℝ) (hμ : fixed ρ μ) : (∀ x : ℝ, μ {x}=0) ∧ (∀ a b : ℝ, 0≤a → a<b → b≤1 → 0<μ (Set.Ioo a b)) ∧ ∃ E : Set ℝ, MeasurableSet E ∧ volume E=0 ∧ μ E=1 := by
+theorem unequal_block_moment (M : Model) (n i k : ℕ)
+    (hi : 0 < i) (hlt : i < n-i) (hk : k = 1 ∨ k = 2) :
+    average M i (fun l => average M (n-i) (fun r => ((l.fork r).rank : ℝ)^k)) =
+      block M n i k := by
   sorry
 
-theorem pdaMoments (ρ c : ℝ) (hc : Constants ρ c) : 0<center ρ ∧ 0<spread ρ ∧ Tendsto (fmean .uniform) atTop (𝓝 (center ρ)) ∧ Tendsto (fvar .uniform) atTop (𝓝 (spread ρ)) := by
+theorem finite_moments_of_rank_support (M : Model) (n k : ℕ)
+    (hn : 2 ≤ n) (hk : k = 1 ∨ k = 2)
+    (support : ∀ i, 2*i = n → ∀ t ∈ allTrees i, t.rank ∈ Finset.Icc 1 (W i)) :
+    m M n k = ∑ i ∈ Finset.Icc 1 (n/2), split M n i * block M n i k := by
   sorry
+
+theorem yule_deficit_threshold (c v x : ℝ)
+    (hc : 0 < c) (hv : 0 ≤ v) (hv1 : v < 1) (hx : 0 ≤ x) :
+    4*c*v / Real.sqrt (1-v^2) ≤ x ↔ v ≤ x / Real.sqrt (x^2+16*c^2) := by
+  sorry
+
+theorem first_cylinder_discrepancy (ρ c : ℝ) (hc : Constants ρ c) :
+    U ρ 1 1 = 0 ∧ q 1 = 1/2 ∧ ρ < q 1 := by
+  sorry
+
 end FurnasChallenge

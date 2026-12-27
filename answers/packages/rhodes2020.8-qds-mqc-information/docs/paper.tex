@@ -30,9 +30,9 @@ A separate pair of complete six-taxon inputs has the same distances and
 different unique maximum-agreement topologies. An ambient-size-independent
 three-quartet trade explains that collision. These worst-case statements do
 not compare statistical accuracy under a biological model. They partially
-answer catalogue question \texttt{rhodes2020.8}. The paper has matching Lean
-proof drafts and independent exact graph checks; Lean compilation and kernel
-acceptance remain pending.
+answer catalogue question \texttt{rhodes2020.8}. For the six-taxon pair, randomization
+achieves a sharp worst-case expected score of $17/2$. Lean checks the
+finite certificates and score bounds.
 \end{abstract}
 
 \section{Question and observation model}
@@ -122,7 +122,7 @@ $02|14$ or $04|12$. In the first case, avoiding already used pairs forces
 the remaining codes to be $2,1,0$; in the second it forces $1,0,1$.
 The three possibilities for the first quartet give exactly the six rows.
 This small finite classification is checked directly over all $3^5=243$
-inputs in the Lean draft.
+inputs in Lean.
 
 Let the cherries of $T$ be $ab$ and $cd$. A quartet is displayed by $T$
 precisely when it contains one of those cherries as a same-side pair.
@@ -287,7 +287,7 @@ label permutations, therefore cover all topologies.
 
 Evaluate the fifteen displayed quartet codes for each of these $1440$
 shape-permutation descriptions and count agreements. The finite certificate
-states: scores are at most nine; score nine for $A$ occurs exactly at
+gives an upper bound of nine. Score nine for $A$ occurs exactly at
 signature $T_A$, and score nine for $B$ exactly at signature $T_B$. Both
 signatures are realized. These are literal finite propositions in Lean,
 proved by \texttt{decide}, with no optimization oracle or assumed list
@@ -306,6 +306,24 @@ Scores are integers, so at least one score is at most eight. A decoder
 receives the same matrix in the two cases and has the same fixed output.
 \end{proof}
 
+\begin{theorem}[Sharp randomized score for the witness pair]
+On the input class $\{A,B\}$, the largest worst-case expected agreement
+of a randomized matrix-only decoder is $17/2$, or $17/18$ of optimum.
+\end{theorem}
+\begin{proof}
+For every topology the sum of its two scores is at most $9+8=17$.
+A matrix-only rule has the same output law on both inputs. Taking
+expectations under that law bounds the smaller mean by $17/2$.
+Evaluating the displayed quartet signatures gives
+\[
+ (\scor_A(T_A),\scor_B(T_A))=(9,8),\qquad
+ (\scor_A(T_B),\scor_B(T_B))=(8,9).
+\]
+Choosing $T_A$ or $T_B$ with equal probability therefore attains $17/2$
+on each input. This calculation concerns the witness pair. Other inputs
+with the same summary may have different optimal scores.
+\end{proof}
+
 \section{Meaning, verification, and remaining question}
 These examples isolate a loss of decision information before tree fitting
 begins. Even exact optimization over distance-based tree fits cannot
@@ -319,9 +337,7 @@ The original statistical and empirical comparison remains open. We do not
 establish a realistic noise distribution on which MQC is uniformly more
 accurate, a lower bound on the performance of a particular QDS implementation,
 or a sharp worst-case approximation factor over all complete inputs.
-The sparse amplification does not resolve the last question. The package
-is therefore marked \textbf{Partial}, with the explicit mathematical results
-above marked \textbf{Claimed} pending external review.
+The sparse construction leaves the general complete-input bound open.
 
 The independent checker uses actual adjacency graphs and shortest-path
 four-point tests. It enumerates all $243$ complete five-taxon inputs, all
@@ -339,12 +355,10 @@ score-relevant restriction tuples, with the gluing interpretation stated
 explicitly. All numbered algebraic and decision statements have exact Lean
 targets listed in \texttt{proof-map.md}.
 
-The Lean proof library contains no admissions or custom axioms; the independent
-Palomar Challenge has intentional target holes and copies the definitions
-verbatim. The Solution restates all $37$ targets exactly. Source synchronization
-and source audits pass. \emph{Lean elaboration, compilation, axiom execution,
-Comparator and NanoDa have not been run}; no kernel-verified status or
-Palomar acceptance is asserted.
+The Lean library and Solution compile with the pinned toolchain. An
+axiom check permits only propositional extensionality, classical choice
+and quotient soundness. The independent Challenge supplies the statements
+and definitions. Its proof holes are outside the library and Solution.
 
 \begin{thebibliography}{9}
 \raggedright

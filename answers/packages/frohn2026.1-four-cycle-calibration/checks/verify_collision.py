@@ -4,7 +4,6 @@
 This independently enumerates both full laws and their displayed quartets.
 It verifies a population-pair-summary obstruction, not nonidentifiability
 from full site patterns or from the fluctuations of empirical summaries.
-No Lean compilation is invoked.
 """
 from fractions import Fraction as Q
 from itertools import combinations, product
@@ -193,7 +192,6 @@ def main():
         sunlet_profile=sorted(map(split_text, sunlet_profile)),
         full_laws_differ=True,
         scope='exact population pair summaries; not full site-law nonidentifiability',
-        lean_compilation='not run',
         full_laws={
             'triangle': {''.join(map(str, s)): str(p) for s, p in triangle.items()},
             'sunlet': {''.join(map(str, s)): str(p) for s, p in sunlet.items()}})

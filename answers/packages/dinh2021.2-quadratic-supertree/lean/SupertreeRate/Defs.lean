@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-Canonical definitions for the source-reviewed draft. No proof is contained here.
+Definitions for the likelihood and geometry results.
 `hellKernel` uses the squared Hellinger convention without a factor of one half.
 -/
 

@@ -17,7 +17,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "lean/scripts/sync_interfaces.py"), "--check"], check=True)
     checked = 0
     for path in (ROOT / "lean").rglob("*.lean"):
-        if path.name == "Challenge.lean":
+        if ".lake" in path.parts or path.name == "Challenge.lean":
             continue
         text = re.sub(r"/-.*?-/", "", path.read_text(), flags=re.S)
         text = re.sub(r"--[^\n]*", "", text)

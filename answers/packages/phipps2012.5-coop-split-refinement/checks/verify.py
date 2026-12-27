@@ -1,8 +1,11 @@
-"""Exact replay of the A2 refinement obstruction and a weak planar drawing."""
+"""Run exact checks for A2, its subdivisions and plane drawings."""
 
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product
 from random import Random
+
+from cascade import check_cascade
+from choices import check_choices
 
 INPUT = {"a": (0, 2), "b": (0, 3), "c": (0, 4), "d": (1, 3), "e": (1, 6), "f": (3, 5)}
 TAXA = tuple(f"x{i}" for i in range(7))
@@ -51,12 +54,10 @@ def check_a2():
     required = [(0, 4), (4, 9), (10, 11)]
     assert all(not incident(endpoint_word[i], endpoint_word[j]) for i, j in required)
     assert sum(j - i for i, j in required) == len({k for i, j in required for k in range(i, j)})
-    shorter = 0
     for count in (1, 2):
         for smaller in combinations(range(len(endpoint_word)), count):
             assert any(any(not incident(a, b) for a, b in combinations(block, 2))
                        for block in block_labels(endpoint_word, smaller))
-            shorter += 1
     greedy, block = [1], set()
     for k in range(2, 14):
         label = endpoint_word[k % 12]
@@ -85,7 +86,6 @@ def check_a2():
         "b": {"p"}, "e": {"p"}, "c": {"x6"},
     }
     assert all(set(tags) == BITS[x] ^ BITS[y] for (x, y), tags in zip(ORDERED_EDGES, CORE_LABELS))
-    return shorter
 
 
 def all_distances(vertices, edges):
@@ -106,6 +106,7 @@ def taxa_target(i, j, weights):
 def check_distances():
     rng = Random(310)
     vectors = [dict.fromkeys(INPUT, 1)] + [{s: rng.randint(1, 100) for s in INPUT} for _ in range(66)]
+    vectors.append({s: Q(i + 1, 2*i + 3) for i, s in enumerate(INPUT)})
     for weights in vectors:
         edges = [(a, b, sum(weights[s] for s in tags))
                  for (a, b), tags in zip(ORDERED_EDGES, CORE_LABELS)]
@@ -117,7 +118,6 @@ def check_distances():
         for edge in edges:
             pruned = all_distances(VERTICES, [e for e in edges if e != edge])
             assert any(pruned[x, y] > dist[x, y] for x, y in combinations(TAXA, 2))
-    return len(vectors)
 
 
 def refine(orders):
@@ -155,18 +155,31 @@ def check_cut_conditions(positions, pieces):
             groups.append(set(group))
         a, b = INPUT[split]
         expected = frozenset(TAXA[a + 1:b + 1])
+        assert len(groups) == 2 and all(g.intersection(TAXA) for g in groups)
         assert {frozenset(g & set(TAXA)) for g in groups} == {expected, frozenset(TAXA) - expected}
 
 
 def check_all_subdivisions():
-    checks = 0
+    weights = [dict.fromkeys(INPUT, 1), dict.fromkeys(INPUT, 0),
+               {s: Q(i, i + 1) for i, s in enumerate(INPUT)}]
+    def coarse(w):
+        return all_distances(VERTICES, [(a, b, sum(w[s] for s in tags))
+                                       for (a, b), tags in zip(ORDERED_EDGES, CORE_LABELS)])
+    expected = [(w, coarse(w)) for w in weights]
     for order in product(*(permutations(tags) for tags in CORE_LABELS)):
         positions, parts = refine(order)
         check_cut_conditions(positions, parts)
-        dist = all_distances(positions, [(a, b, 1) for _, a, b, s in parts])
-        assert dist["p", "x3"] == 4 and len(positions["p"] ^ positions["x3"]) == 2
-        checks += 1
-    return checks
+        for w, d in expected:
+            dist = all_distances(positions, [(a, b, w[s]) for _, a, b, s in parts])
+            assert all(dist[key] == value for key, value in d.items())
+        assert expected[0][1]["p", "x3"] == 4 and len(positions["p"] ^ positions["x3"]) == 2
+        # Enumerate walks with no repeated label, regardless of cost.
+        queue = [("p", frozenset())]
+        for vertex, used in queue:
+            assert vertex != "x3"
+            for _, a, b, s in parts:
+                if vertex in (a, b) and s not in used:
+                    queue.append((b if vertex == a else a, used | {s}))
 
 
 def turn(a, b, c):
@@ -189,14 +202,20 @@ def inside(point, cycle):
 
 
 def check_drawing():
-    parameters = (Q(4, 5), Q(5, 4), Q(25, 12), Q(25, 12), Q(-35, 8), Q(-25, 12))
-    vectors = {s: ((1 - t * t) / (1 + t * t), 2 * t / (1 + t * t))
-               for s, t in zip(INPUT, parameters)}
+    numerators = [(3, 4), (0, 5), (-3, 4), (-4, 3), (-4, -3), (-5, 0)]
+    vectors = {s: (Q(a, 5), Q(b, 5)) for s, (a, b) in zip(INPUT, numerators)}
+    assert all(turn((0, 0), x, y) != 0 for x, y in combinations(vectors.values(), 2))
     assert all(x * x + y * y == 1 for x, y in vectors.values())
     positions, pieces = refine(STANDARD_ORDER)
     locations = {v: tuple(sum(vectors[s][i] for s in profile) for i in range(2))
                  for v, profile in positions.items()}
+    ids = list(TAXA) + ["p", "q", (0, 1), (2, 1), (4, 1), (9, 1)]
+    assert [(5*locations[v][0], 5*locations[v][1]) for v in ids] == [
+        (0, 0), (0, 13), (-8, 13), (-11, 9), (-12, 1), (-9, -3), (-4, -3),
+        (-3, 9), (-7, 1), (-3, 4), (-4, 10), (-11, 4), (-7, 6)]
     assert len(set(locations.values())) == len(positions)
+    for _, a, b, _ in pieces:
+        assert all(turn(locations[a], locations[b], pt) for v, pt in locations.items() if v not in (a, b))
     segments = [(i, locations[a], locations[b]) for i, a, b, _ in pieces]
     for (_, a, b), (_, c, d) in combinations(segments, 2):
         assert not any(strictly_between(x, y, p) for x, y, p in
@@ -206,11 +225,46 @@ def check_drawing():
     for i, a, b in segments:
         if i >= 9:
             assert inside(tuple((a[j] + b[j]) / 2 for j in range(2)), cycle)
-    return len(segments)
+    check_choices(BITS, ORDERED_EDGES, CORE_LABELS, vectors, STANDARD_ORDER)
+    check_choices(BITS, ORDERED_EDGES, CORE_LABELS, dict.fromkeys(INPUT, (1, 0)))
+
+
+def check_steps():
+    pairs = [(0, 1), (1, 0), (1, 2), (2, 3), (3, 0), (4, 1),
+             (4, 5), (5, 0), (0, 4), (1, 4), (6, 2)]
+
+    def steps(x, target, skip=None):
+        for i, ((a, b), labels) in enumerate(zip(ORDERED_EDGES, CORE_LABELS)):
+            if i != skip and x in (a, b) and set(labels) <= BITS[x] ^ BITS[target]:
+                yield b if x == a else a
+
+    rows = ["*p1qq6006", "p*12q401p", "p2*2q4q13", "623*q4qX3",
+            "6p3q*45q4", "6p3q5*504", "6p3qq6*06"]
+    for target, row in zip(TAXA, rows):
+        allowed = VERTICES - ({"p"} if target == "x3" else set())
+        for x, k in zip(TAXA + ("p", "q"), row):
+            if x == target:
+                assert k == "*"
+            elif x in allowed:
+                y = TAXA[int(k)] if k.isdigit() else k
+                assert y in allowed and y in steps(x, target)
+            else:
+                assert k == "X"
+    for i, (a, b) in enumerate(pairs):
+        region = {TAXA[a], "p"} if i == 9 else {TAXA[a]}
+        assert TAXA[b] not in region
+        assert all(set(steps(x, TAXA[b], i)) <= region for x in region)
 
 
 if __name__ == "__main__":
-    print("All smaller partitions ruled out:", check_a2())
-    print("Positive weight vectors with unchanged pruning:", check_distances())
-    print("Exact label-preserving subdivisions checked:", check_all_subdivisions())
-    print("Segments in the rational parallel-edge drawing:", check_drawing())
+    if not __debug__:
+        raise RuntimeError("Run without -O so Python assertions are active.")
+    check_cascade()
+    print("Nested A2 call, face tests, perimeter, leaves, distances and failed cuts verified.")
+    check_a2()
+    check_steps()
+    check_distances()
+    check_all_subdivisions()
+    print("Metric realization, pruning, exact excess and split components verified.")
+    check_drawing()
+    print("Planar unit drawing and Boolean conflict criterion verified.")

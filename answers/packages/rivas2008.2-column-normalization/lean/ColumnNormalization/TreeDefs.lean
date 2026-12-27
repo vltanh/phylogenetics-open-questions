@@ -1,6 +1,8 @@
-import ColumnNormalization.Defs
+module
 
-noncomputable section
+public import ColumnNormalization.Defs
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization
@@ -30,7 +32,7 @@ def TreeColumn {α : Type*} : InsertionTree α → Type _
 
 instance treeColumnFintype {α : Type*} [Fintype α] :
     (t : InsertionTree α) → Fintype (TreeColumn t)
-  | .leaf => inferInstance
+  | .leaf => (show Fintype (Option α) from inferInstance)
   | .fork _ _ l r => @instFintypeProd _ _ (treeColumnFintype l) (treeColumnFintype r)
 
 def treeGap {α : Type*} : (t : InsertionTree α) → TreeColumn t

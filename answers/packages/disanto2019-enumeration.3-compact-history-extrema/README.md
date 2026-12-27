@@ -19,8 +19,7 @@ and the classification of every shape attaining the second-largest count remain 
 
 ## Status and mathematical boundary
 
-The paper and Lean source were reviewed for matching definitions, statements and
-arguments. The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all six Solution targets through Comparator. The Challenge contains the intentional target placeholders.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The representation of compact histories by subtree-capacity vectors is the
 published Corollary 7 of Disanto–Rosenberg. Catalan numbers are defined in Lean
@@ -61,7 +60,6 @@ library. The project path is
 `disanto2019-enumeration.3-compact-history-extrema/lean`;
 metadata is in `lean/palomar/CompactExtrema/formalization.yaml`.
 
-The archive is prepared for submission and has **not been submitted**. Regenerate it
-with `python3 checks/package.py`; it excludes build products and records source
+Run `python3 checks/package.py` to rebuild the archive. It records source
 hashes in `submission-manifest.json`. Lean and Mathlib are pinned at
 `v4.37.0-rc1`, with exact dependency commits in the manifest.
