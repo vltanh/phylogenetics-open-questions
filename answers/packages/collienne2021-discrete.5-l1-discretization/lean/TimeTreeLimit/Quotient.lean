@@ -70,8 +70,8 @@ theorem zero_refinement_invariance {N : ℕ} {C : Type*}
     distance Adj l1 x y = distance Adj l1 x' y' := by
   let rx := reverseWalk symm px
   let ry := reverseWalk symm py
-  have hrx : walkCost l1 rx = 0 := by rw [rx,reverseWalk_l1_cost,hx]
-  have hry : walkCost l1 ry = 0 := by rw [ry,reverseWalk_l1_cost,hy]
+  have hrx : walkCost l1 rx = 0 := by exact (reverseWalk_l1_cost symm px).trans hx
+  have hry : walkCost l1 ry = 0 := by exact (reverseWalk_l1_cost symm py).trans hy
   have pxy : Nonempty (Walk Adj x y) := by
     rcases paths with ⟨w⟩
     exact ⟨appendWalk px (appendWalk w ry)⟩

@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Exact selection of DIALIGN fragments by constraint separators}
+\author{The-Anh Vu-Le\\\small Research and formalization drafted with OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact algorithm for the fixed-library DIALIGN objective.
+A residue has a column rank and a fragment has a Boolean selection
+variable. The resulting constraint graph supports a dynamic program
+on a tree decomposition with \(w\) vertices per bag, taking
+\(2^{O(w\log(w+1))}\) times the expanded constraint and decomposition
+size. A bag stores only the relative column order of its residues,
+including ties, and the selected fragments in that bag.
+For fragments lying in a shifted band of width \(d\), an explicit
+path decomposition has bag size at most \(k(d+2)+J\), where \(k\)
+is the number of active rows and \(J\) is the largest number of
+fragment spans intersecting any one position. The bound is independent
+of the length of the sequences away from candidate fragments.
+\end{abstract}
+
+\section{Source objective and prior algorithms}
+Subramanian, Kaufmann, and Morgenstern \cite[\S5, p.~10]{tx} ask how
+to improve the optimization algorithms for DIALIGN and which alternatives
+can be applied to the segment-based objective. Section~2 defines
+a fragment as a gap-free alignment of equal-length contiguous segments
+in two rows. It asks to maximize the sum of the weights of selected
+fragments that can all be realized by one alignment and expressly
+forbids overlap within the same row pair. Fragments for different pairs
+may overlap along a common row. The source first gives the full library
+\(\mathcal F\), then limits the initial search to \(\mathcal F'\) drawn
+from optimal pairwise alignments and a length cap. Its progressive
+heuristic compares fragments between existing subalignments, approximates
+a weighted vertex cover in a graph of pair conflicts, performs an
+additional consistency check, and later fills unused regions.
+We optimize the global selection objective for any explicit fixed
+library, including either \(\mathcal F\) or \(\mathcal F'\).
+
+Lenhof, Morgenstern, and Reinert \cite[Theorem~1 and pp.~205--209]{lmr}
+give exact branch-and-cut by Generalized Maximum Trace and report
+objective improvements over greedy on fixed sparse DIALIGN libraries.
+Subramanian's dissertation \cite[\S4.1, Theorems~4.4--4.5]{thesis}
+gives an exact plane sweep for a layered fragment graph, parameterized
+by the number of rows and maximum conflict-cycle width. Its graph
+assumes segments are disjoint or coincident. Theorem~4.5 relaxes
+pairwise chain consistency. Chapter~5 then allows groups of edges to
+carry a single original fragment's weight, restoring partial segment
+overlap in a more general framework. Here the separator size is
+measured directly on residue and fragment variables. One Boolean
+per original fragment retains its full weight without redistributing
+scores over split fragments.
+Corel, Pitschi, and Morgenstern \cite[\S\S3--5, Table~3]{cpm} use
+min-cut to recover partial alignment columns and supply these to
+DIALIGN as anchors. Their BAliBASE comparison reported lower native
+fragment scores than DIALIGN 2.2 in four of six reference sets despite
+improved reference recovery. Exact optimization of short separators
+gives ground truth for the numerical objective. Reference recovery
+remains an empirical property of the objective and the fragment
+library.
+
+The general use of agreeing constraint states on tree-decomposition
+bags has been studied for infinite-domain constraint satisfaction.
+In particular, Dabrowski et al. \cite[Theorem~6 and Proposition~19]{d}
+give feasibility algorithms based on gluing compatible qualitative
+orders. Berkemer, H\"oner zu Siederdissen, and Stadler
+\cite[Sections~3 and 5]{composition} study composition of alignments by their
+order-preserving maps. The results here give
+a fragment selection encoding with all-or-nothing weights, an explicit
+band width certificate, and an exact selection algorithm for the
+DIALIGN objective.
+
+\section{Variables and constraints}
+
+Let \(F\) be the supplied library and \(X\) the set of \emph{active}
+residues, those used in at least one fragment. Each position is
+represented by its row and its original coordinate. Assign a column
+rank \(z_x\) to each \(x\in X\). Each fragment \(f\) has a bit \(b_f\),
+and its list of aligned residue pairs is \(E_f\).
+Use three kinds of local constraints.
+\begin{enumerate}
+\item Consecutive active residues \(x,y\) of the same row in input
+order satisfy \(z_x<z_y\).
+\item For every \((x,y)\in E_f\), impose \(b_f=1\Rightarrow z_x=z_y\).
+\item When \(f,g\) use the same two rows and their spans intersect
+on either row, impose \(b_f+b_g\le 1\).
+\end{enumerate}
+The objective is \(\sum_f w(f)b_f\) with fixed real weights. The \emph{constraint graph}
+has one vertex for every residue variable and fragment bit. Join
+variables that occur together in a constraint. In particular each
+selection implication adds a triangle on \(\{b_f,z_x,z_y\}\).
+The objective is a sum of unary terms on the bit vertices.
+
+\begin{lemma}[Exact encoding]
+\label{lem:encoding}
+The feasible selections of this system are exactly the consistent
+non-overlapping selections of the original fragment library, with the
+same weights.
+\end{lemma}
+\begin{proof}
+Restrict any witnessing multiple alignment to active residues and use
+its column ranks. All three constraints follow. Conversely, sort the
+ranks of active residues, making a column for each distinct rank.
+Strict consecutive order gives the correct order and no repetitions
+within a row. Each selected fragment is realized by its enforced
+equalities. Insert each inactive residue as a new one-row column
+between its two successive active neighbors in its own row, using the
+corresponding unbounded end interval when a neighbor is missing.
+Inactive residues within each such interval retain their row order.
+This preserves every existing equality. In the resulting projection
+onto the two rows of a selected fragment, every specified segment
+column contains a residue of both rows and all its successive positions
+are consecutive in those rows. The overlap exclusions give exactly
+the additional condition in the source, and the objective charges
+each selected fragment just once.
+\end{proof}
+
+\section{Exact optimization on a tree decomposition}
+A tree decomposition gives bags of graph vertices covering all vertices
+and edges. The bags containing a given vertex form a connected
+subtree. Every constraint scope lies in a bag, since it is a clique in
+the constraint graph. For each scope and each unary objective term
+choose its highest containing bag in a rooted decomposition. Use
+\(B_t\) for the bag of node \(t\), and \(S_t\) for its intersection
+with its parent's bag, with \(S_t=\varnothing\) at the root.
+
+A state on a bag is an ordered partition of its residue vertices into
+column classes, plus a Boolean assignment to its fragment vertices.
+The state on a subset is obtained by restricting every column class,
+deleting empty classes, and restricting the bits. The absolute ranks
+are immaterial. We may restrict enumeration to states with strictly
+increasing columns within each row represented in the bag, since any
+global feasible assignment has this property.
+
+\begin{lemma}[Gluing states]
+\label{lem:glue}
+Two states on finite vertex sets \(U,V\) can be extended to one
+state on \(U\cup V\) exactly when their restrictions to \(U\cap V\)
+coincide.
+\end{lemma}
+\begin{proof}
+A common state necessarily gives the same restriction. For sufficiency,
+identify the ordered column classes of the shared residue vertices.
+In each input order, a class meeting the shared set maps to the
+corresponding identified class. Combine the two classes at each such
+position. The remaining classes from the two inputs lie in intervals
+between shared classes, or outside the first and last. In each interval
+concatenate the remaining classes from \(U\) and \(V\) in their
+respective orders. This retains every comparison in each state.
+Take the union of the agreeing Boolean assignments.
+\end{proof}
+
+\begin{theorem}[Tree-decomposition optimization]
+\label{thm:dp}
+Given a decomposition of the constraint graph of maximum bag size \(w\),
+the fragment objective can be optimized exactly in
+\[
+2^{O(w\log(w+1))}\bigl(|T|+|X|+|F|+Q+D\bigr)
+\]
+arithmetic and comparison operations after building the graph.
+Here \(|T|\) is the number of bags, \(Q=\sum_f |E_f|\), and \(D\)
+is the number of distinct excluded pairs of fragments.
+\end{theorem}
+\begin{proof}
+For each node \(t\), a table \(M_t(\sigma)\) records the best weight
+earned by its subtree with state \(\sigma\) at \(S_t\). For a
+candidate bag state \(\eta\), test all constraints owned by \(t\).
+If these hold, add the weight of the selected fragments whose unary
+terms are owned by \(t\) and the table entries
+\(M_c(\eta|_{S_c})\) of its children \(c\). A missing child entry
+makes \(\eta\) infeasible. Maximize this sum among states restricting
+to \(\sigma\). The optimum is the root's entry on the empty state.
+Recording which bag state obtained each maximum recovers a maximizing
+set of selected flags.
+
+For a child, the intersection of all its subtree variables with
+variables outside its subtree is exactly its separator. This follows
+from the connected occurrence set of each vertex. Thus each child's
+attaining assignment glues to the parent state by Lemma~\ref{lem:glue}.
+Gluing different children preserves their shared state on the parent
+bag. Every constraint and objective value is accounted for at just
+one bag, so this process realizes the table value. The reverse inequality
+follows by restricting any feasible assignment to all the bags.
+
+For \(r\le w\) residues, an ordered partition is determined by
+assigning consecutive ranks to its \(r\) labeled elements and
+has at most \((r+1)^r\) possibilities, including the empty case.
+The at most \(w-r\) remaining bits give at most \(2^{w-r}\)
+Boolean assignments. Enumerating partitions, restricting states
+and accessing a comparison-based table take only a
+\(2^{O(w\log(w+1))}\) factor per validation, bag, or child edge.
+For ownership, record the highest occurrence of each vertex.
+When a scope has a common bag, the deepest of its vertices'
+highest occurrences belongs to every one of their occurrence
+subtrees. This assigns a scope in time linear in its arity
+after bag scanning. Summing the operations gives the bound.
+\end{proof}
+
+\paragraph{Graph construction.}
+Collect and sort the active coordinates per row and add the \(Q\)
+selection triangles. For each row pair sweep the starts and ends
+in each of its two projections, reporting all intersecting
+intervals and deduplicating pairs. Using sorting and balanced maps
+takes \(O((|X|+|F|+Q+D)\log(|X|+|F|+Q+D+2))\)
+time. Coordinates and interval operations are exact.
+Dense overlapping libraries can have large \(D\) and large width.
+
+\section{An explicit path decomposition for shifted bands}
+Choose an integer shift for each row. Write \(p(x)\) for a residue's
+coordinate plus its row shift. Let \(d\) be a nonnegative integer
+such that \(|p(x)-p(y)|\le d\) for every \((x,y)\in E_f\).
+Give each active residue \(x\) the interval
+\[
+ I_x=[p(x),\,\max\{p(x)+d,\ p(x^+)\}],
+\]
+where \(x^+\) is the next active residue in its row. Use \(p(x)\)
+in place of \(p(x^+)\) when there is no successor. Give each flag
+\(b_f\) the interval between the minimum and maximum shifted
+coordinates of all residues in its fragment. Let \(J\) be the
+maximum number of flag intervals containing any one coordinate.
+The construction permits negative shifts.
+
+\begin{theorem}[Band certificate]
+\label{thm:band}
+The sets of intervals containing successive endpoint coordinates
+give a path decomposition of maximum bag size \(k(d+2)+J\)
+or less, where \(k\) counts rows with active residues. This
+decomposition can be constructed by sorting and sweeping the interval
+endpoints.
+\end{theorem}
+\begin{proof}
+An interval occurs in consecutive endpoint bags. The row-order edge
+\(x,x^+\) is covered at \(p(x^+)\). For a selection implication
+use \(t=\max\{p(x),p(y)\}\). The band bound makes both residue
+intervals contain \(t\), and the flag contains it by definition.
+For two fragments overlapping in the same row pair, any shared
+coordinate on an overlapping row is in both flag intervals.
+In particular every constraint scope is covered at an endpoint
+or, equivalently, at the largest start time of its intervals.
+At time \(t\), in each row there are at most \(d+1\) residues
+with positions in \([t-d,t]\). A residue with an earlier position
+can remain present only if its successor is at or after \(t\).
+Only the last active residue before \(t\) can meet that condition.
+Together with the \(J\) flags this bounds the bag size.
+\end{proof}
+The path has at most \(2(|X|+|F|)\) endpoint times. At fixed \(k,d,J\),
+each additional library constraint adds only a bounded amount
+of table work, up to graph construction and endpoint sorting.
+In particular long stretches with no candidate endpoints do not
+create additional states. If the supplied fragment coordinates
+are sparse, no array indexed by the full sequence length is needed.
+
+\section{Four rows and a higher-order conflict}
+Take two coordinates \(0,1\) on each of rows \(A,B,C,D\).
+There are five fragments of length one. The weight-three fragment
+sets \(A_0=B_1\). The remaining four fragments each have weight
+two and set
+\[
+ B_0=C_1,\qquad C_0=A_1,\qquad B_0=D_1,\qquad D_0=A_1.
+\]
+Each row pair supplies at most one candidate. Every two fragments
+are consistent. With the weight-three fragment the two constraints
+through \(C\) would force \(A_0<A_1=C_0<C_1=B_0<B_1=A_0\).
+The same applies to the constraints through \(D\). Therefore at
+most two weight-two fragments can be kept with the weight-three
+fragment, for score at most seven. Direct descending-weight greedy
+attains seven by keeping one from each branch. All four weight-two
+fragments are consistent with columns
+\(\{C_0,D_0,A_1\}\) and \(\{C_1,D_1,B_0\}\) in that order,
+and the remaining singleton residues can be inserted by row order.
+They give the optimum eight. The example shows why even an exact
+pair-conflict vertex cover on a fixed library is insufficient for
+the full selection objective. The native DIALIGN-TX algorithm
+addresses higher-order conflicts with a later consistency pass.
+
+\section{Checks and scope}
+The reference solver compares its selections to independent exhaustive
+subset search on 120 seeded synthetic libraries. The exhaustive
+verifier contracts selected residue pairs, checks strict row order
+by directed acyclicity, and checks same-pair overlaps directly.
+Separate checks cover the four-row example, a same-pair overlap
+despite realizability by an alignment, and a branching decomposition.
+On 80 two-residue fragments at trillion-spaced coordinates the maximum
+bag size is five and the optimizer retains all 80 fragments.
+
+The method optimizes a supplied library under the exact source
+objective when its constraint width permits a feasible run. Application
+to the sequence-dependent library generation and downstream benchmarks
+of the full DIALIGN-TX pipeline remains to be measured.
+
+\paragraph{Draft Lean correspondence.}
+\sloppy
+\texttt{encodingExact} states Lemma~\ref{lem:encoding}.
+\texttt{glueOrders} states the agreement property of
+Lemma~\ref{lem:glue}. \texttt{decompositionExact} states the
+global assignment equivalence used by
+Theorem~\ref{thm:dp}.
+\texttt{bandCertificate} states the endpoint coverage and bag
+bound in Theorem~\ref{thm:band}. \texttt{greedyWitness}
+states the five-fragment example. Table evaluation, traceback
+and operation counts are described and proved in the manuscript.
+All five Lean proofs are unfinished.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{tx} A. R. Subramanian, M. Kaufmann, and B. Morgenstern.
+DIALIGN-TX: greedy and progressive approaches for segment-based
+multiple sequence alignment. \emph{Algorithms Mol. Biol.} 3 (2008), 6.
+\href{https://doi.org/10.1186/1748-7188-3-6}{doi:10.1186/1748-7188-3-6}.
+\bibitem{lmr} H.-P. Lenhof, B. Morgenstern, and K. Reinert.
+An exact solution for the segment-to-segment multiple sequence
+alignment problem. \emph{Bioinformatics} 15 (1999), 203--210.
+\href{https://doi.org/10.1093/bioinformatics/15.3.203}{doi:10.1093/bioinformatics/15.3.203}.
+\bibitem{thesis} A. R. Subramanian.
+\emph{Segment-based Multiple Sequence Alignment}.
+Doctoral dissertation, Eberhard Karls University of T\"ubingen, 2009.
+\href{https://d-nb.info/993197809/34}{German National Library copy}.
+\bibitem{cpm} E. Corel, F. Pitschi, and B. Morgenstern.
+A min-cut algorithm for the consistency problem in multiple sequence alignment.
+\emph{Bioinformatics} 26 (2010), 1015--1021.
+\href{https://doi.org/10.1093/bioinformatics/btq082}{doi:10.1093/bioinformatics/btq082}.
+\bibitem{d} K. K. Dabrowski, P. Jonsson, S. Ordyniak, and G. Osipov.
+Solving infinite-domain CSPs using the patchwork property.
+\emph{Artificial Intelligence} 317 (2023), 103880.
+\href{https://doi.org/10.1016/j.artint.2023.103880}{doi:10.1016/j.artint.2023.103880}.
+\bibitem{composition} S. J. Berkemer, C. H\"oner zu Siederdissen, and P. F. Stadler.
+Compositional properties of alignments. \emph{Math. Comput. Sci.} 15 (2021), 609--630.
+\href{https://doi.org/10.1007/s11786-020-00496-8}{doi:10.1007/s11786-020-00496-8}.
+\end{thebibliography}
+\end{document}

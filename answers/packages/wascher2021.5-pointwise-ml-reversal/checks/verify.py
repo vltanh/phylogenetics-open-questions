@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent exact algebra/history checks and a numerical full-MSC experiment.
 
-No Lean compiler is invoked. Exact checks use rational arithmetic and symbolic
+Exact checks use rational arithmetic and symbolic
 identities. The final experiment independently obtains all 256 JC69 site-pattern
 probabilities from a coalescent partition process and is supplementary evidence.
 """
@@ -233,4 +233,3 @@ if __name__=='__main__':
     (ROOT/'checks/results.json').write_text(text)
     print(text)
     print('Exact algebra/history checks passed; CTMC numerical checks supplementary.')
-    print('Lean compilation, kernel validation and Palomar submission were not run.')

@@ -40,7 +40,69 @@ def check_one(n, edges):
     return len(ps), len(fibers)
 
 
+def check_recalibration():
+    from forest_prior import recalibrate, glue
+
+    def rejected(call):
+        try:
+            call()
+        except ValueError:
+            return
+        raise AssertionError("invalid law accepted")
+
+    states = list(partitions(4))
+    edges = list(combinations(range(4), 2))
+    for mask in product((False, True), repeat=len(edges)):
+        def project(x):
+            return tuple(x[i] == x[j] for (i, j), keep in zip(edges, mask) if keep)
+        base = {x: Fraction(i, 7) for i, x in enumerate(states)}
+        observed = {project(x) for x in states if base[x]}
+        law = {a: Fraction(1, len(observed)) for a in observed}
+        calibrated = recalibrate(base, project, law)
+        assert sum(calibrated.values()) == 1 and calibrated[states[0]] == 0
+        for a in observed:
+            fiber = [x for x in states if project(x) == a]
+            assert sum(calibrated[x] for x in fiber) == law[a]
+            for x, y in combinations(fiber, 2):
+                assert calibrated[x] * base[y] == calibrated[y] * base[x]
+    rejected(lambda: recalibrate(base, project, {project(states[0]): 1}))
+    rejected(lambda: recalibrate(base, project, {(True, False, False, True, False, False): 1}))
+    rejected(lambda: recalibrate({0: -1}, str, {"0": 1}))
+    rejected(lambda: recalibrate({0: 1}, str, {"0": 2}))
+
+    def restrict(p, bag):
+        return frozenset(b & bag for b in p if b & bag)
+
+    def push(law, bag):
+        weights = Counter()
+        for p, mass in law.items():
+            weights[restrict(p, bag)] += mass
+        return dict(weights)
+
+    def blocks(x):
+        return frozenset(frozenset(i for i, c in enumerate(x) if c == j) for j in set(x))
+
+    pts = [blocks(x) for x in partitions(5)]
+    total = sum(range(1, len(pts) + 1))
+    law = {p: Fraction(i, total) for i, p in enumerate(pts, 1)}
+    bags = [set(comb) for i in range(6) for comb in combinations(range(5), i)]
+    for l in bags:
+        for r in bags:
+            left, right = push(law, l), push(law, r)
+            result = glue(left, right)
+            assert sum(result.values()) == 1
+            assert push(result, l) == left and push(result, r) == right
+    # Pair marginals alone on the intersection need not determine its law.
+    split = {blocks([0, 0, 0]): Fraction(1, 3), blocks([0, 1, 2]): Fraction(2, 3)}
+    pairs = {blocks(x): Fraction(1, 3) for x in [(0, 0, 1), (0, 1, 0), (1, 0, 0)]}
+    assert all(push(split, set(e)) == push(pairs, set(e)) for e in combinations(range(3), 2))
+    rejected(lambda: glue(split, pairs))
+    rejected(lambda: glue({}, pairs))
+    rejected(lambda: glue({frozenset([frozenset()]): 1}, pairs))
+
+
 def main():
+    check_recalibration()
     graphs = forests = partition_count = fiber_count = 0
     for n in range(1, 5):
         all_edges = list(combinations(range(n), 2))

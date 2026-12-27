@@ -139,8 +139,7 @@ def recover(labels, matrix, threshold):
         tree = reconstruct_tree(short, leaf_set, next_node)
         forest.update(expand_tree(tree, next_node))
 
-    # Rooting each component at each of its terminals gives exact distances
-    # and paths for placing labels of old short chains.
+    # Terminal paths locate the retained markers between their bracketing pairs.
     walks = {leaf: tree_walk(forest, leaf) for leaf in terminals}
     location = {}
     for port in set(visible.values()) - long_vertices:

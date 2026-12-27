@@ -1,7 +1,0 @@
-# Primary sources and status
-
-- Dagstuhl report 19443, §5.1 item 9 on p. 150, asks for construction for four binary trees in c^k times polynomial input length. Item 10 states the common-leaf-set convention. [Original formulation](https://doi.org/10.4230/DagRep.9.10.134)
-- Van Iersel, Kelk, Lekić, Whidden and Zeh prove the three-binary-tree EPT result. Lemma 2 supplies candidate deletion forests; Lemma 3 uses the three-colour hypothesis to eliminate fake splits. Lemmas 4–6 and §6 explain tight reconstruction and the four-colour routing obstruction. The present paper reproves the reconstruction on a tight four-colour witness and gives conditional bounds using marker taxa. [Published article](https://doi.org/10.1137/15M1036579) and [full preprint](https://arxiv.org/abs/1402.2136)
-- Van Iersel and Linz, Theorem 1, give the quadratic kernel on equal-leaf binary trees. The subtree and chain constructions lift budget-feasible witnesses. [Full primary source](https://arxiv.org/abs/1203.4067)
-
-The search covered the exact catalog ID, all-state PRs, EPT, single-exponential hybridization, the cited three-input paper, and later exact algorithms for multiple trees. No published construction giving the specified c^k polynomial bound for arbitrary four binary trees was located. The nonbinary and overlapping-input companion manuscripts address different parameter requests. [PR 620](https://github.com/vltanh/phylogenetics-open-questions/pull/620) and [PR 627](https://github.com/vltanh/phylogenetics-open-questions/pull/627)

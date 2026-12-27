@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Combining row and column bounds in pure parsimony haplotyping}
+\author{Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We use both heterozygosity bounds in a deterministic approximation
+for pure parsimony haplotyping. For at most \(k\) heterozygous sites
+per row and \(\ell\) per column, rounding complementary pairs and
+repairing unresolved rows gives an approximation ratio
+\(O(2^{(k-1)/2}\sqrt{\log(\ell+1)})\), in time polynomial in the
+explicit pair catalogue. The ratio is below \(3.366\) on the
+published APX-hard \((4,3)\) class. A second algorithm also improves
+the published column-only guarantee when row ambiguity is large.
+It groups mutually compatible genotypes and can use an exact
+maximum-clique search parameterized by the column bound.
+\end{abstract}
+
+\section{Problem and earlier bounds}
+A genotype is a vector in \(\{0,1,2\}^m\) and a haplotype is a
+vector in \(\{0,1\}^m\). A pair explains a row if its two bits
+match every specified bit and differ at every \(2\). Pure
+parsimony haplotyping (PH) asks for a smallest set of haplotypes
+containing a pair for every row. Write \(k\) for the maximum
+number of \(2\)'s in a row and \(\ell\) for the corresponding
+maximum in a column. Repeated genotypes can be discarded.
+Call a row nontrivial if it contains a \(2\). Write \(n\) for
+the number of distinct nontrivial rows and \(t\) for the number
+of distinct trivial rows. The latter force \(t\) separate
+haplotypes. The case \(n=0\) is exact, so assume \(n>0\),
+\(k,\ell\ge1\), and write \(\OPT\) for the full PH optimum.
+
+Van Iersel et al.\ ask whether one can use the two bounds together
+to obtain stronger approximation ratios
+\cite[Section 5, p.\ 311]{iks}. Lancia, Pinotti and Rizzi round
+a linear relaxation at threshold \(2^{-(k-1)}\) to obtain ratio
+\(2^{k-1}\) in time polynomial in the explicit pair list
+\cite[Section 5]{lpr}. Lancia and Rizzi also obtain that ratio by
+a vertex-cover construction \cite[Section 3.2]{lr}. The
+compatibility matching of van Iersel et al.\ has ratio
+\[
+ c(\ell)=\tfrac34\ell+\tfrac74-\frac{3}{2(\ell+1)}
+ \quad\text{on nontrivial inputs for }\ell\ge1,\qquad
+ d(\ell)=\tfrac32\ell+\tfrac12
+ \quad\text{on general inputs for }\ell\ge2
+\]
+\cite[Theorems 7--8]{iks}. Returning the smaller solution
+gives the minimum of the two applicable bounds. The combined analysis uses the column-based density bound
+to pay for repairs after rounding the pair relaxation.
+
+We use the following consequence of \cite[Lemma 8]{iks}:
+\begin{equation}\label{eq:density}
+ \frac{n}{\OPT}\le B_\ell,\qquad
+ B_\ell=\frac{\ell(\ell+3)}{2(\ell+1)}.
+\end{equation}
+Indeed, Lemma 8 gives the stronger bound
+\((n+\ell)/B_\ell\) on the optimum for the nontrivial rows.
+Any solution of the full problem solves that subinstance.
+In particular \eqref{eq:density} can be used even in the
+presence of forced trivial haplotypes.
+
+\section{Rounding and repair}
+For each nontrivial row \(g\), its explaining pairs form a
+matching \(\mathcal E_g\) on haplotypes consistent with it.
+In fact a consistent haplotype has exactly one mate, obtained
+by complementing the bits at the \(2\)'s. The matching has
+\(2^{k_g-1}\) edges, where \(k_g\) is the row's number of \(2\)'s.
+Set \(M=2^{k-1}\).
+
+Use the relaxation of \cite{lpr} with a variable \(x_h\in[0,1]\)
+for each candidate haplotype, and local pair weights
+\(y_{g,e}\ge0\) for \(e\in\mathcal E_g\). Impose
+\[
+ \sum_{e\in\mathcal E_g}y_{g,e}=1,\qquad
+ y_{g,\{u,v\}}\le x_u,\quad y_{g,\{u,v\}}\le x_v
+\]
+and set \(x_h=1\) for the \(t\) forced haplotypes. Minimize
+\(\sum_h x_h\), with optimal value \(L\le\OPT\). Each forced
+haplotype is included even if it does not occur in a nontrivial
+pair.
+
+Given a rational scale \(a\ge1\), initially select each
+haplotype independently with probability \(p_h=\min(1,a x_h)\).
+Resolve each remaining row by adding the mate of any already
+selected consistent haplotype if there is one, or adding a
+whole explaining pair otherwise. A potential bounding the
+number of haplotypes after the repair is
+\[
+ |S|+\#\{\text{unresolved nontrivial rows in }S\}
+     +\#\{\text{nontrivial rows with no consistent haplotype in }S\}.
+\]
+The bound follows by paying zero for an already resolved row,
+one when a mate can be added, and two otherwise. The repair can
+only increase \(S\), so later rows can become cheaper.
+
+\begin{lemma}[Failure probabilities]\label{lem:probability}
+For each nontrivial row and \(1\le a\le M\), the probabilities
+of being unresolved and having no consistent haplotype after
+selection are at most
+\[
+ (1-(a/M)^2)^M,\qquad (1-a/M)^{2M},
+\]
+respectively. They are zero if \(a\ge M\).
+\end{lemma}
+\begin{proof}
+For pair \(e=\{u,v\}\) put \(y_e=y_{g,e}\). If any \(a y_e\ge1\)
+then both endpoints are selected certainly. Otherwise the row
+matching makes the failure probability a product
+\(\prod_e(1-p_up_v)\le\prod_e(1-a^2y_e^2)\).
+Pad the pair weights with zeros to get \(M\) terms. By
+Cauchy--Schwarz and the arithmetic--geometric mean inequality,
+\[
+ \prod_e(1-a^2y_e^2)
+ \le \left(1-\frac{a^2}{M}\sum_e y_e^2\right)^M
+ \le (1-(a/M)^2)^M.
+\]
+The probability that no endpoint is selected is bounded by
+\(\prod_e(1-a y_e)^2\le(1-a/M)^{2M}\), also by the
+arithmetic--geometric mean inequality. If \(a\ge M\), some
+\(y_e\ge 1/M\) guarantees success. The two probability bounds
+are attained for one matching with equal pair weights and
+\(x_h=1/M\) at all its endpoints.
+\end{proof}
+
+\begin{theorem}[Combined deterministic bound]\label{thm:combined}
+Define
+\[
+ \Phi_M(a)=(1-(a/M)^2)^M+(1-a/M)^{2M}\quad (1\le a\le M),
+ \qquad \Phi_M(a)=0\quad(a\ge M).
+\]
+In time polynomial in the explicitly enumerated candidates
+and the bit length of \(a\), one can produce a PH solution of
+size at most
+\[
+ t+a(L-t)+n\Phi_M(a).
+\]
+In particular the factor is at most \(a+B_\ell\Phi_M(a)\).
+\end{theorem}
+\begin{proof}
+The expected initial size is at most \(t+a(L-t)\). The expected
+repair potential is bounded by Lemma~\ref{lem:probability} and
+linearity of expectation. To find a deterministic solution,
+fix one initial selection bit at a time so that the conditional
+expected potential does not increase. The expectations of the
+two row indicators are products over the row matching, with
+each fixed probability replaced by zero or one. They can be
+computed exactly using rational arithmetic. A rational optimum
+of the relaxation can be found in polynomial time in the size
+of the explicit list. All products, comparisons and repairs
+are polynomial in that size as well. At the end the actual
+potential bounds the repaired size. Substituting \(L\le\OPT\)
+and \eqref{eq:density} proves the factor.
+\end{proof}
+
+\begin{corollary}[Improved regimes]\label{cor:rates}
+For \(k\le4,\ell\le3\), choosing \(a=2,M=8\) gives an approximation ratio
+\[
+ \frac{28906587241}{8589934592}<3.366 .
+\]
+The method also gives
+\(O(2^{(k-1)/2}\sqrt{\log(\ell+1)})\) in the
+explicit-list model.
+\end{corollary}
+\begin{proof}
+Use \(B_3=9/4\) in Theorem~\ref{thm:combined}. For \(M=8,a=2\),
+the probability sum is \((15/16)^8+(3/4)^{16}\), giving the
+fraction displayed. It improves the published row factor \(8\)
+and column factors \(29/8\) and \(5\) at \((4,3)\), an APX-hard
+class \cite[Corollary 1]{shi}. For the asymptotic bound, while
+\(a\le M\) we have
+\(\Phi_M(a)\le e^{-a^2/M}+e^{-2a}\le2e^{-a^2/M}\).
+An integer scale of order
+\(\sqrt{M\log(2B_\ell+2)}\) makes the additive repair term
+constant, or can be replaced by \(M\) if the scale exceeds it.
+\end{proof}
+
+The list has at most \(n\,2^k+t\) haplotypes before
+deduplication. The algorithm is polynomial for fixed \(k\)
+or \(k=O(\log S)\), with \(S\) the input size. For example,
+if \(\ell\) grows as \(2^{3k/4}\) and the candidates are
+polynomially enumerable, the combined bound is
+\(O(2^{k/2}\sqrt{k})\), whereas the better of the two
+row and column benchmarks is of order \(2^{3k/4}\).
+
+\section{Compatibility groups when rows have many ambiguous sites}
+Rows are compatible if they have no opposite specified bits
+in any column. A pairwise compatible group has a
+common haplotype because each column has at most one specified
+value across the group. A column with no specified value can
+use either bit. To resolve a group of size \(s\),
+take this common haplotype and its individual mates, at
+cost at most \(s+1\).
+
+Choose an integer \(T\ge1\). On the remaining nontrivial
+rows, repeatedly take any \(T\)-clique in the compatibility
+graph until none is left. Proceed through group sizes
+\(T-1,\ldots,1\). Include the forced haplotypes as well.
+
+\begin{theorem}[Descending group sizes]\label{thm:groups}
+Write \(H_T=\sum_{s=1}^T1/s\). The grouping algorithm
+has factor at most
+\[
+ \left(1+\frac1T\right)B_\ell+\frac{H_T-1}{2}+\frac{t}{\OPT}.
+\]
+For fixed \(T\) it is polynomial with unrestricted \(k,\ell\).
+With \(T=2\) and \(t=0\) the bound equals \(c(\ell)\).
+For \(T=3\) and \(t=0\) it is strictly smaller for all \(\ell\ge2\).
+\end{theorem}
+\begin{proof}
+Let \(r_s\) be the number of unassigned rows after processing
+groups of size \(s\), and let \(r_{T+1}=n\), \(r_1=0\).
+The remaining rows after size \(s\) have clique number at most
+\(s-1\). Any optimum haplotype that explains such a row must
+be consistent with it, and all rows consistent with a fixed
+haplotype form a clique. Each nontrivial row uses two distinct
+haplotypes. Choosing one explaining pair for each remaining
+row therefore gives \(2r_s\le(s-1)\OPT\). The number of groups
+is
+\[
+ \sum_{s=1}^T \frac{r_{s+1}-r_s}{s}
+   =\frac nT+\sum_{s=2}^T\frac{r_s}{s(s-1)}
+   \le \frac nT+\frac{\OPT}{2}(H_T-1).
+\]
+The total cost is at most \(t+n\) plus the group count. For
+fixed \(T\) one can find the groups by testing all subsets of
+the requested size. For \(t=0\) moving from \(T=2\) to \(T=3\)
+changes the bound by \((1-B_\ell)/6<0\) when \(\ell\ge2\).
+\end{proof}
+
+\begin{proposition}[Exact maximum compatible group]\label{prop:clique}
+A largest compatible group of \(n\) genotypes can be found in
+\(2^{O(\ell)}\operatorname{poly}(n,m)\) time, without a bound
+on \(k\).
+\end{proposition}
+\begin{proof}
+If the current set of rows is a clique, return it. For sets of
+size at most \(\ell+1\), enumerate all subsets. Otherwise choose
+a column with both specified alleles. The two subproblems
+keep the \(2\)-rows and one specified allele, respectively.
+Every clique is in at least one of them. Let \(s,s_0,s_1\)
+be the parent and child sizes. Both child sizes are smaller
+than \(s\), and \(s_0+s_1\le s+\ell\). Use the measure
+\(\max(1,s-\ell)\). If both children are larger than \(\ell\)
+their measures sum to at most \(s-\ell\). If one is small,
+its measure one is covered by the decrease in the other,
+or both measures are one and \(s-\ell\ge2\).
+Thus the number of recursion leaves is at most \(n\), each
+with either a detected clique or a search over at most
+\(\ell+1\) rows. Checking compatibility is polynomial.
+\end{proof}
+
+With this oracle, the best integer \(T\) in
+Theorem~\ref{thm:groups} can be chosen as
+\(\lceil 2B_\ell\rceil\). The difference between the bounds at
+\(s+1\) and \(s\) is
+\((1/2-B_\ell/s)/(s+1)\). This gives
+\(B_\ell+O(\log(\ell+1))\), with polynomial time if
+\(\ell=O(\log S)\), even with unbounded row ambiguity. On nontrivial inputs with
+\(\ell=3\), the choice \(T=5\) gives \(401/120<3.342\).
+The clique oracle can also be implemented by enumerating
+candidate haplotypes and counting their compatible rows.
+
+Both algorithms use the PH objective. A haplotype set obtained
+by repairing rows or grouping cliques can violate the four-gamete
+criterion; a perfect-phylogeny feasibility routine does not
+follow from these arguments.
+
+\paragraph{Attribution.}
+Leo van Iersel, Judith Keijsper, Steven Kelk and Leen Stougie
+formulated the question and proved the column bound and
+compatibility matching guarantees. Giuseppe Lancia, Maria
+Cristina Pinotti and Romeo Rizzi developed the row-based
+rounding.
+
+\begin{thebibliography}{9}
+\bibitem{iks} L. van Iersel, J. Keijsper, S. Kelk and L. Stougie.
+Shorelines of islands of tractability: algorithms for parsimony
+and minimum perfect phylogeny haplotyping problems.
+\emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 5(2):301--312, 2008.
+\href{https://doi.org/10.1109/TCBB.2007.70232}{doi:10.1109/TCBB.2007.70232}.
+\bibitem{lpr} G. Lancia, M. C. Pinotti and R. Rizzi.
+Haplotyping populations by pure parsimony: complexity of exact
+and approximation algorithms. \emph{INFORMS Journal on Computing}
+16(4):348--359, 2004.
+\href{https://doi.org/10.1287/ijoc.1040.0085}{doi:10.1287/ijoc.1040.0085}.
+\bibitem{lr} G. Lancia and R. Rizzi.
+A polynomial case of the parsimony haplotyping problem.
+\emph{Operations Research Letters} 34(3):289--295, 2006.
+\href{https://doi.org/10.1016/j.orl.2005.05.007}{doi:10.1016/j.orl.2005.05.007}.
+\bibitem{shi} R. Sharan, B. V. Halld\'orsson and S. Istrail.
+Islands of tractability for parsimony haplotyping.
+\emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 3(3):303--311, 2006.
+\href{https://doi.org/10.1109/TCBB.2006.40}{doi:10.1109/TCBB.2006.40}.
+\end{thebibliography}
+\end{document}

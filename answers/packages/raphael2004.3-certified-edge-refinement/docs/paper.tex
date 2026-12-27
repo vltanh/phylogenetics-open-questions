@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\begin{document}
+\title{Certified local realignment and rethreading for A-Bruijn alignment}
+\author{OpenAI Codex\thanks{AI-assisted draft. Benjamin Raphael, Degui Zhi, Haixu Tang and Pavel Pevzner posed the ABA refinement question. Project direction by The-Anh Vu-Le.}}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+Raphael et al. propose realigning the occurrences of important ABA
+edges, rethreading the input sequences and repeating. We give exact
+score differences for a coordinate-labelled graph with a fixed,
+signed residue affinity objective. Contracting the exterior graph
+gives an exact local optimization problem. Dynamic programming
+applies when each exterior class meets an edge's windows at most
+once. With only one shared exterior class, exact refinement is
+NP-complete even for occurrences of an initially simple chain.
+Disjoint exterior supports permit parallel scoring, and accepting
+strict gains gives a finite refinement loop and a local certificate.
+\end{abstract}
+
+\section{An explicit refinement objective}
+
+Raphael et al.~\cite{aba}, Applications and extensions, p.~2344,
+propose identifying important edges in an initial ABA graph,
+refining each edge's alignment and rethreading before the next
+iteration. Methods pp.~2344--2345 distinguish the raw A-Bruijn
+quotient, short-cycle removal, contraction of chains, important-edge
+selection and final threading. We model one refinement step on
+supplied important-edge occurrences and retain the coordinate
+identities needed for rethreading. The original description leaves the
+objective for selecting among local replacements open.
+
+Let \(V\) be the residue positions, with each input sequence a
+directed path on its own positions. A set \(E\) of undirected glues
+identifies aligned positions. The A-Bruijn graph contracts each
+component of \((V,E)\) and preserves each directed path step as
+a distinct edge occurrence. We include separate virtual ends as
+in the source. Input sequence order always determines its directed
+walk, even if the quotient has directed cycles.
+
+Fix a symmetric rational affinity \(w_{pq}\) for each unordered
+pair of distinct residues, with zero default. The objective is
+\begin{equation}
+ S(E)=\sum_{\{p,q\}\subseteq V}
+        w_{pq}\,\mathbf 1[p\text{ and }q\text{ lie in the same component of }E].
+ \label{eq:score}
+\end{equation}
+Weights may encode bonuses for proposed relations and costs for
+unsupported or contradictory ones. A posterior source of affinity
+or a substitution score can supply evidence. We study the
+optimization guarantee for fixed weights. Weight calibration,
+girth constraints and biological accuracy require additional work.
+
+One local block consists of several nonoverlapping contiguous
+windows from the input rows, each representing one occurrence of the
+edge to refine. Repeated occurrences in one sequence count as
+separate windows. A candidate is an ordered matrix alignment of
+these windows that consumes each window in its own order.
+Each nonempty replacement column glues all residues it contains.
+An incumbent block owns its glues, while all other input evidence
+and blocks supply an exterior glue set \(E_0\). If the same equality
+is supported by an exterior owner, it persists in \(E_0\).
+A block update replaces only its own glues. The paper gives an
+exact wrapper for alignment proposals rather than specifying a
+particular package for generating them.
+
+Gotoh~\cite{gotoh} develops iterative group-to-group alignment for
+conventional collinear MSA. Kececioglu~\cite{trace} uses weighted
+traces for collinear alignment, with acyclicity characterizing
+consistent glues. Equation~\eqref{eq:score} instead credits all
+pairs in the residue-component closure and allows the cyclic
+quotient needed by ABA. Cactus~\cite{cactus} refines its graph
+locally using the cactus decomposition and alignment dynamic
+programming. Its decomposition and optimization criteria differ
+from the explicit comparison of two ABA glue sets here.
+
+\section{The exact interface score}
+
+Contract the components of \(E_0\). Let \(\mathcal I\) be those
+components that meet a window. For distinct \(A,B\in\mathcal I\),
+precompute the aggregate weight
+\[
+ W(A,B)=\sum_{p\in A,\,q\in B} w_{pq}.
+\]
+Component members outside the windows contribute to this sum.
+For a candidate alignment \(L\), let \(K_L\) be the graph on
+\(\mathcal I\) with glues induced by its columns and write
+\(A\sim_L B\) for connectivity in that graph.
+
+\begin{theorem}[Exterior contraction]\label{thm:interface}
+The candidate score relative to the exterior score is
+\begin{equation}
+ S(E_0\cup E(L))-S(E_0)
+     =\sum_{\{A,B\}\subseteq\mathcal I}W(A,B)\mathbf 1[A\sim_L B].
+ \label{eq:interface}
+\end{equation}
+The exact gain of replacing an incumbent is the difference of
+the two interface scores. The quotient and thread paths can be
+reconstructed by assigning the new label to every residue in each
+merged exterior class and reading the colours along the input paths.
+\end{theorem}
+\begin{proof}
+A path in \(E_0\cup E(L)\) projects to a walk in \(K_L\)
+after dropping exterior edges, and a walk in \(K_L\) lifts by
+connecting its consecutive retained edges within the appropriate
+exterior components. Components disjoint from the windows
+cannot merge. Pairs within the same exterior component remain
+joined regardless of \(L\). Between two different exterior
+components either all cross pairs are joined or none are. Summing
+those changed terms proves \eqref{eq:interface}. Rethreading
+uses the same literal sequence adjacencies, with the quotient
+labels at their endpoints. Virtual ends still have their own labels.
+\end{proof}
+
+To compute the interface, union the exterior glues, mark each
+component having a window position, and scan the sparse input
+weights once to accumulate the \(W\)'s. Per candidate, union its
+columns on the marked components and scan the aggregate weights.
+This avoids rescoring the original positions for each proposal.
+It also accounts for a pair outside the replacement windows when
+the two residues are carried by different merged exterior classes.
+
+\begin{proposition}[Exact ordinary alignment in an injective interface]
+\label{prop:dp}
+If each exterior component contains at most one window position,
+the gain over the exterior is the sum, over replacement columns,
+of \(\sum_{\{A,B\}\subseteq\mathrm{col}} W(A,B)\).
+The exact block optimum is given by grid dynamic programming
+in time \(O(k^2(2^k-1)\prod_{i=1}^k(n_i+1))\), after
+aggregation, for \(k\) windows of lengths \(n_i\).
+\end{proposition}
+\begin{proof}
+A window position appears once in a replacement, and injectivity
+ensures that its exterior class also appears at most once. Thus
+nontrivial components of \(K_L\) lie in individual columns.
+Equation~\eqref{eq:interface} becomes a column sum. At a grid
+state specifying the consumed prefix of each window, choose a
+nonempty subset of non-exhausted windows and advance each by one.
+Pay the column sum for their advanced positions. Every alignment
+is a path of these moves, and each move increases the total
+consumed length. The stated bound enumerates the moves and sums
+at most \(\binom{k}{2}\) terms per move.
+\end{proof}
+
+The hypothesis permits exterior components to contain additional
+residues outside the windows. With repeated interface classes a
+column score may overcount duplicate merges and miss new pairs
+joined by transitivity. For example let two different window
+positions lie in class \(H\), and let two others belong to \(X\)
+and \(Y\). Columns joining \(H\) to \(X\) and \(H\) to \(Y\)
+have a separate score of two if both rewards are one.
+With \(W(X,Y)=-3\) their true gain is negative one.
+
+\section{Hardness with one repeated exterior class}
+
+\begin{theorem}[Repeated interface classes]\label{thm:hard}
+With signed integer affinities, deciding whether a replacement
+has score at least a prescribed threshold is NP-complete.
+Hardness holds when all windows are occurrences of one old simple
+chain, all windows have a common fixed length \(\ell\ge2\),
+exactly one exterior class meets more than one window position,
+and every nonzero residue affinity joins two different input
+rows.
+\end{theorem}
+\begin{proof}
+A replacement alignment has at most as many columns as input
+residues in its windows, and its score is computable from
+connected components. This gives membership in NP.
+
+Given an undirected graph \(D\) on \(n\ge2\) vertices, use \(2n\)
+windows, each a whole input row of length \(\ell\). In the first
+\(n\) rows let the first positions be hub occurrences, identified
+in the exterior as a single class \(H\), and let the remaining
+positions be fillers. In the other \(n\) rows denote the second
+position of row \(i\) by \(V_i\); all remaining positions
+are fillers. Every exterior class other than \(H\) is a singleton.
+The incumbent alignment joins positions by their common column
+index, giving a chain of \(\ell\) distinct quotient vertices and
+adjacency multiplicity \(2n\) between consecutive vertices.
+The virtual endpoints leave this as an internal chain of the
+given multiplicity. Padding \(\ell\) allows any fixed length
+threshold.
+
+Give each \(V_i\) affinity one to a designated hub occurrence.
+Give \(V_i,V_j\) affinity \(-(n+1)\) when \(ij\) is an edge of
+\(D\). All other affinities vanish. The designated hub lies
+on a different row from each \(V_i\), and all \(V_i\)'s have
+different rows. Let \(U\) be the set of \(V_i\)'s joined to
+\(H\) by a candidate. Its score is at most
+\[
+ |U|-(n+1)|E(D[U])|.
+\]
+The only other nonzero terms are conflict penalties among
+vertices outside \(U\). Any set \(U\) attains this upper bound:
+emit the first-position filler of each private row, align its
+\(V_i\) to the first position of a distinct hub row if it is
+selected, and emit all unused residues in singleton columns
+in their own order. This aligns exactly the chosen \(V_i\)'s
+to \(H\), with no other conflict penalties. A non-independent
+\(U\) has negative value, while independent sets have value
+\(|U|\). Thus the optimum equals the independence number of
+\(D\), yielding the claimed reduction.
+\end{proof}
+
+The problem is therefore already hard in the number of short
+occurrences with a single repeated class. The result uses
+negative affinities. It concerns the stated graph score and a
+local matrix candidate, with no constraint that the candidate
+quotient remain acyclic. The original ABA graph allows cycles.
+
+\section{Safe batches and finite refinement}
+
+Suppose a batch compares replacements for several blocks,
+removing all their old glues to form a common exterior.
+For each block let its support be the set of exterior components
+that contain its window positions.
+
+\begin{proposition}[Batch condition]\label{prop:batch}
+If the block supports are pairwise disjoint, the total gain
+of applying the batch equals the sum of per-block gains on
+the common exterior. If supports intersect, two gains of one
+can instead give a combined gain of negative one, even when
+the windows share no residue positions.
+\end{proposition}
+\begin{proof}
+With disjoint supports no union in one block can connect
+components in another block's support. Equation~\eqref{eq:interface}
+then has separate contributions. The conclusion applies both to
+the old blocks and to the replacements. For the counterexample
+take separate occurrences of \(H\) in the two blocks. The first
+proposal joins its occurrence to \(X\), the second joins its
+occurrence to \(Y\), and the incumbent blocks add no glues.
+Use \(W(H,X)=W(H,Y)=1\) and \(W(X,Y)=-3\).
+Each individual proposal scores one. Together they join all
+three, yielding \(-1\).
+\end{proof}
+
+\begin{proposition}[Termination and local certificate]\label{prop:stop}
+With fixed weights and finite input residues, accept only
+positive gain under \eqref{eq:interface}. Every accepted move
+changes the coordinate-labelled quotient, and only finitely many
+moves can be accepted. On integer weights, at most
+\(\sum_{p<q}|w_{pq}|\) moves are accepted. A sweep with no
+accepted move, using an exact optimizer for every specified
+eligible block at that state, certifies that none of those
+single-block moves improves the score.
+\end{proposition}
+\begin{proof}
+The score depends on the partition of a finite set, and
+every accepted move strictly increases it. For integer
+weights each gain is at least one and all scores lie between
+the sum of negative weights and the sum of positive weights.
+Two coordinate-labelled quotients with the same per-residue
+membership have the same score. Updating the partition
+therefore changes the labelled quotient after every acceptance.
+In a sweep with no acceptance the same state was used in
+all comparisons. Exact optimization and rejection imply
+that the incumbent score is maximal for every compared
+neighborhood.
+\end{proof}
+
+A procedure can score proposals sequentially against the current
+exterior and rethread after every accepted change. It can also
+select a batch through Proposition~\ref{prop:batch}. If a new
+important-edge menu is selected after rethreading, the fixed-score
+termination result still holds. A certificate requires an
+exhaustive final comparison on the final chosen menu. A heuristic
+proposal callback instead certifies only its accepted gains.
+We treat relabeling without a partition change as the same state.
+The score must include any extra cleanup if it is to certify
+a gain for the entire resulting update. Automatic block extraction,
+MSLG reruns and empirical accuracy of the score are beyond the
+current implementation.
+
+\paragraph{Checks.}
+The reference implementation uses literal quotient graphs to check
+22,220 candidate scores. It selects the exact grid optimizer in
+158 injective instances and compares each result with enumeration.
+The independent-set construction is evaluated on all 75 graphs
+on one to four labelled vertices. A rethreading example has
+accepted scores \((0,2,10)\) and a checked certificate for all its
+single-block moves. The unsafe batch is also tested. These are
+checks of the specific fixed-affinity refinement, without biological
+benchmark claims.
+
+\begin{thebibliography}{9}
+\bibitem{aba} B. Raphael, D. Zhi, H. Tang and P. Pevzner.
+A novel method for multiple alignment of sequences with repeated
+and shuffled elements. \emph{Genome Res.} 14:2336--2346, 2004.
+DOI \href{https://doi.org/10.1101/gr.2657504}{10.1101/gr.2657504}.
+\bibitem{gotoh} O. Gotoh. Optimal alignment between groups of
+sequences and its application to multiple sequence alignment.
+\emph{Comput. Appl. Biosci.} 9:361--370, 1993.
+DOI \href{https://doi.org/10.1093/bioinformatics/9.3.361}{10.1093/bioinformatics/9.3.361}.
+\bibitem{trace} J. Kececioglu. The maximum weight trace problem in
+multiple sequence alignment. \emph{CPM}, LNCS 684:106--119, 1993.
+DOI \href{https://doi.org/10.1007/BFb0029800}{10.1007/BFb0029800}.
+\bibitem{cactus} B. Paten et al. Cactus: Algorithms for genome multiple
+sequence alignment. \emph{Genome Res.} 21:1512--1528, 2011.
+DOI \href{https://doi.org/10.1101/gr.123356.111}{10.1101/gr.123356.111}.
+\end{thebibliography}
+\end{document}

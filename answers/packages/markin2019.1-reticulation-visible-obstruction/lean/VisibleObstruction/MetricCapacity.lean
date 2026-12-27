@@ -4,7 +4,7 @@ public import VisibleObstruction.Defs
 @[expose] public section
 
 /-!
-Source-reviewed, uncompiled draft.  This file is deliberately independent of
+This file is independent of
 network graph lemmas.  A binary network with k reticulations supplies a map F
 from its k switching bits to clade families; no validity/cardinality assumption
 on those clade families is needed for the lower bound.

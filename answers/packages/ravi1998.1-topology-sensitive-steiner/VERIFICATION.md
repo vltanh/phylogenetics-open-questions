@@ -1,70 +1,15 @@
-# Verification record
+# Verification
 
-**Date:** 2026-11-29 (America/Chicago). **Research status:** Partial.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-## Mathematical and source review
+## Scope
 
-The manuscript and Lean draft were reviewed against the literal source
-candidate algorithm: fixed exact medians of actual input-leaf subsets,
-distinct occurrence identifiers, and the original tree objective.
-`FORMAL_SCOPE.md` maps the numbered paper statements to their declarations and
-records every external boundary. `INDEPENDENT_REVIEW.md` records the separate
-mathematical and primary-source review.
+The Lean statements use actual leaf occurrences, arbitrary reference labels and a fixed exact median selector in a pseudometric space. Theorem 4.2 and Corollary 4.3 impose no degree cap. They give admissible witnesses, the weighted cost bound and a factor strictly below two for each finite tree. The star obstruction is a separate cited theorem. The exact subset-median algorithm admits a topology-dependent approximation guarantee on arbitrary trees. The ratio can depend on the tree. The matching lower bound uses a growing alphabet and supplied metric scoring table. Sharp factors for individual topologies and a fixed biological scoring table remain separate questions.
 
-The review checked the constructed finite sampling law, representative
-distinctness, candidate membership, local median estimate, boundary-potential
-induction, witness extraction, degree and depth consequences, and removal of
-the auxiliary root on an original edge. The finite-leaf baseline
-`2(1-1/k)` is credited to prior literature and is not a new formal theorem.
+## Argument
 
-The independent Challenge/Solution interfaces have **12 target statements**.
-Their source definitions and signatures are generated from the canonical
-modules. Challenge placeholders are intentional. The canonical proofs and
-Solution contain no intentional admissions or custom axioms.
+Child witnesses are chosen at the outgoing coefficient computed before labeling the vertex. The median branch averages the final representative choice over distinct child identifiers. The leaf branch cancels the label penalty and charges the minimum child distance at most its mean. Splitting distances at the child references closes the induction. A dummy root on an edge has coefficient one and the triangle inequality removes its label. Exact arithmetic checks compare every root position with independent candidate and unrestricted dynamic programs.
 
-**Lean was not compiled, elaborated, or kernel-checked.** The official Comparator,
-NanoDa and executable axiom audit were not run. Static synchronization and
-mathematical source review do not imply that Lean accepts the files. No human
-peer review or external Palomar submission is claimed.
+The rational checker enumerates finite sampling outcomes on trees within the budget. For arbitrary branching it constructs the deterministic labeling and compares the potential against the weighted recursion at every vertex. For each root position it computes both dynamic programs on finite metrics. It includes repeated labels, tied choices, zero costs, star trees and high-degree fans. See [results](checks/results.json).
 
-## Independent exact computations
-
-`checks/verify.py` constructs finite shortest-path metrics, calculates exact
-subset medians, enumerates the finite sampling construction, and compares
-independent unrestricted and candidate tree dynamic programs. Its recorded
-output is `checks/results.json`.
-
-| Check | Completed cases |
-| --- | ---: |
-| Sampled labelings | 6,399 |
-| Boundary potentials | 864 |
-| Exact candidate/unrestricted dynamic programs | 216 |
-| Finite-depth bounds | 189 |
-| Root-position invariance | 224 |
-| Candidate subsets | 7,908 |
-
-The independent review checked the worked irregular-tree examples. The
-12-leaf tree with internal degrees 5-6-5 has topology certificate 8/5 at budget
-5 and 3/2 at budget 6; the credited finite-leaf baseline is 11/6. The paper
-also retains an example where the topology certificate is weaker than that
-baseline. Finite computations are supporting evidence, not an unrestricted
-proof or an implementation refinement to Lean.
-
-## Manuscript and package
-
-LaTeX builds the six-page manuscript. All six rendered pages were visually
-inspected, and the final build has no overfull boxes or undefined references.
-
-`checks/package.py` validates the v0.4 metadata schema, ordered target list,
-dependency pins, project identity, PDF and source replay. It builds a
-deterministic archive with a SHA-256 manifest. `--check` verifies exact payload
-bytes, source hashes and archive integrity; `submission.sha256` records the
-archive checksum.
-
-Reproduce the non-Lean checks with:
-
-```sh
-python3 checks/verify.py
-python3 lean/scripts/sync_interfaces.py --check
-python3 checks/package.py --check
-```
+The companion package for [ravi1998.2](../ravi1998.2-small-subset-median-barrier/README.md) builds with the same pinned toolchain. Its separate library and Solution axiom audit passes. The argument relating the star construction to the fixed selector uses subset inclusion, as described in the manuscript.

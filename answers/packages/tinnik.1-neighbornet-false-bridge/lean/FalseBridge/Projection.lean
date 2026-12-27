@@ -7,18 +7,21 @@ namespace FalseBridge
 
 open scoped BigOperators
 
-theorem design_entries : ∀ i j : Fin 15, design i j = designMatrix i j := by decide
+theorem design_entries : ∀ i j : Fin 15, design i j = designMatrix i j := by decide +kernel
 
 theorem projection_certificate :
     (∀ j, 0 ≤ weights j) ∧
     (∀ j, (∑ i, design i j*(linear weights i-datum i)) = gradient j) ∧
     (∀ j, 0 ≤ gradient j) ∧
-    (∑ j, weights j*gradient j) = 0 ∧ objective weights = 9 := by decide
+    (∑ j, weights j*gradient j) = 0 ∧ objective weights = 9 := by decide +kernel
+
+private theorem datum_values (i : Fin 15) : datum i = ![8, 18, 19, 18, 17, 18, 19, 18, 17, 13, 13, 18, 16, 13, 15] i := by
+  have h : ∀ j : Fin 15, datum j = ![8, 18, 19, 18, 17, 18, 19, 18, 17, 13, 13, 18, 16, 13, 15] j := by decide +kernel
+  exact h i
 
 theorem projection_value_real : realObjective realWeights = 9 := by
   norm_num [realObjective, realLinear, realWeights, weights, design_entries,
-    designMatrix, datum, d0, distanceTable, observedPair, boundary, boundaryPairs,
-    pairs, Fin.sum_univ_succ]
+    designMatrix, datum_values, Fin.sum_univ_succ]
 
 /-- Exact left inverse of the circular split design; no rank assumption. -/
 theorem inverse_roundtrip (x : Fin 15 → ℝ) : realRecover (realLinear x) = x := by
@@ -29,8 +32,7 @@ theorem inverse_roundtrip (x : Fin 15 → ℝ) : realRecover (realLinear x) = x 
 /-- A rational sum-of-squares identity certifying the global projection. -/
 theorem objective_gap (x : Fin 15 → ℝ) :
     realObjective x-9 = (∑ i, (realLinear (fun j => x j-realWeights j) i)^2)+6*x 10 := by
-  norm_num [realObjective, realLinear, design_entries, designMatrix, datum, d0,
-    distanceTable, observedPair, boundary, boundaryPairs, pairs, realWeights, weights,
+  norm_num [realObjective, realLinear, design_entries, designMatrix, datum_values, realWeights, weights,
     Fin.sum_univ_succ]
   ring
 
@@ -68,14 +70,19 @@ theorem projection_unique (x : Fin 15 → ℝ) (hx : ∀ j, 0 ≤ x j)
 
 theorem projection_bridges :
     bridgeIndices = {8,13} ∧ interval 13 = {2,4} ∧ interval 8 = {2,3,4,5} ∧
-    weights 13 = 1/4 := by decide
+    weights 13 = 1/4 := by decide +kernel
 
 /-- The false bridge crosses the blob quartet a,c,d,e two against two.
 The existing quartet input therefore witnesses the projection artefact. -/
-theorem input_conflict : twoByTwo 13 6 ∧ guardedBridges = {8} := by decide
+theorem input_conflict : twoByTwo 13 6 ∧ guardedBridges = {8} := by decide +kernel
 
 /-- No taxon permutation satisfies the circular-metric inequalities. -/
 theorem noncircular_certificate :
-    ((List.range 6).permutations).all (fun o => !kalmanson o) = true := by decide
+    ((List.range 6).permutations).all (fun o => !kalmanson o) = true := by
+  have h : (List.range 6).permutations'.all (fun o => !kalmanson o) = true := by
+    decide +kernel
+  apply List.all_eq_true.mpr
+  intro o ho
+  exact List.all_eq_true.mp h o ((List.permutations_perm_permutations' _).mem_iff.mp ho)
 
 end FalseBridge

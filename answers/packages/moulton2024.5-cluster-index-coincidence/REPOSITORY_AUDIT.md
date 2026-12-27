@@ -69,5 +69,3 @@ separate literature audit states what its sources actually establish.
 `Claimed` denotes a mathematical claim to resolve the stated question, pending
 review; it does not mean externally accepted or kernel-verified. `Partial`
 denotes a precise narrower result with the original remaining question stated.
-Lean drafts are source-reviewed but uncompiled, as compilation is not required
-in this task. Prepared Palomar packages have not been externally submitted.

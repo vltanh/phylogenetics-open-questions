@@ -121,10 +121,10 @@ theorem optimal_over_star_union {ι : Type*} [Nonempty ι] [DecidableEq ι]
       ∀ u, StarBent κ R u → score u ≤ score (fits rbest) := by
   sorry
 
-theorem glue_first_piece {R S λ x y c z : ℝ} (hR : 0 < R) (hS : 0 < S)
-    (hλ : 0 ≤ λ) (hc : (S * x + R * y) / (R + S) ≤ c)
-    (hz : (1 - λ * (R + S) / R) * x + (λ * (R + S) / R) * c ≤ z) :
-    (1 - λ) * x + λ * y ≤ z := by
+theorem glue_first_piece {R S lam x y c z : ℝ} (hR : 0 < R) (hS : 0 < S)
+    (hlam : 0 ≤ lam) (hc : (S * x + R * y) / (R + S) ≤ c)
+    (hz : (1 - lam * (R + S) / R) * x + (lam * (R + S) / R) * c ≤ z) :
+    (1 - lam) * x + lam * y ≤ z := by
   sorry
 
 theorem affine_star_iff {ι : Type*} (κ c : ℝ) (a : ι → ℝ) :

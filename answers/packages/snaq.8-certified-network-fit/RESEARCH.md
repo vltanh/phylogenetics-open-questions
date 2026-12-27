@@ -1,11 +1,8 @@
 # Selection, prior work, and retained scope
 
-## Repository audit — November 29, 2026
+## Repository audit (November 29, 2026)
 
-Initial audit inspected `main` at `0960bcc7ac47dc7e28b8be676aaefecac5665507`, all 308 remote
-refs then present, directory names, named commits, and all-state PR searches. The final root-agent
-refresh checked **323 remote refs** and the text of all distinct relevant blobs. There was no
-pre-existing original result directory for `snaq.8`. Its existing appearances were literature
+The audit inspected `main` at `0960bcc7ac47dc7e28b8be676aaefecac5665507`, remote refs, directory names, named commits, PRs in all states and relevant blobs. Earlier mentions of `snaq.8` occurred in literature
 screens in the `snaq.7` notes, including their Palomar-layout snapshot. The `kolbow2026`
 screens concern the other selected question IDs, not `snaq.8`.
 
@@ -15,23 +12,13 @@ algorithm is already substantially covered by the 2015 FPT, 2022 treewidth, and 
 polytope literature, and the repository has related parsimony packages. No new directory for it
 was created in this task.
 
-The exact selection criterion was an untouched original question with a concrete, independently
-checkable useful extension. A literature-resolution note alone was not represented as a new
-solution. `snaq.8` is marked **Partial** for the finite-sample extension and pending practical
-general coupled model-fitting work; the 2016 request itself already has a published network-GOF answer.
+The published answer to the 2016 question provides a network goodness-of-fit test. The finite-sample extension remains **Partial** because general coupled model fitting remains open.
 
-## Continuation audit — November 30, 2026
+## Continuation audit (November 30, 2026)
 
-The fresh root audit covered **402 remote refs**. The only `snaq.8` result directory is this
-package, published as [PR #308](https://github.com/vltanh/phylogenetics-open-questions/pull/308).
-The continuation strengthens that existing question/PR rather than opening a duplicate directory.
-A cross-ref text search of Markdown, LaTeX, Lean and Python for four-cycle/quartet combinations
-with `pooling`, `wedge`, or `continuous ... profil` completed without errors: 13 distinct matching
-lines concerned other rate-calibration, sequence, affiliation-motif, or pooling models. It found
-no existing NMSC four-cycle likelihood-wedge optimizer. This supplements, rather than replaces,
-the targeted prior-package and primary-literature comparisons.
+The remote-ref audit identified [PR #308](https://github.com/vltanh/phylogenetics-open-questions/pull/308) as the result package for `snaq.8`. A cross-ref search of Markdown, LaTeX, Lean and Python for four-cycle or quartet combinations with `pooling`, `wedge` or `continuous ... profil` found matches in other rate-calibration, sequence, affiliation-motif or pooling models. It did not locate an existing NMSC four-cycle likelihood-wedge optimizer.
 
-Two especially relevant existing packages were read and compared:
+The following comparisons concern closely related questions.
 
 - `frohn2026.1-four-cycle-calibration` concerns the CFN sequence-site model, correlation products,
   classification failures and moment certificates. It explicitly excludes ILS. Its four-cycle
@@ -77,7 +64,7 @@ clearance. No publication-priority claim is needed for the proved application.
 
 ## Retained direction
 
-The concrete extension is a source-reviewed finite-probability treatment of a **shared fitted CF
+The concrete extension is a finite-probability treatment of a **shared fitted CF
 model**, together with an exact row-envelope scorer and a correct solver certificate direction.
 The statistical ingredients, scalar binomial maximizer, and convex-combination arguments are
 standard and credited. Their combination is presented as an application/formalization package.
@@ -104,17 +91,8 @@ continuous profile only for its stated local model.
 
 ## Review and remaining work
 
-The root agent checked prior art and certificate direction. A second agent independently checked
-the finite-law argument, iid projection, predictive/count identity, tree-ray maximum including
-boundary cases, and nested error event. Its requested positivity/closure, finite-mixture, prespecified
-major-category, and alpha assumptions were incorporated. No human endorsement is claimed.
+The independent review checks prior art, the direction of the certificate inequality, the finite-law argument, iid projection, predictive/count identity, tree-ray maximum including boundary cases, and nested error event. The null model specifies positivity, the closure used for profiling, finite mixtures where applicable, a prespecified major category and the significance level.
 
-The continuation's independent exact checks cover parameter round trips, strict approximations
-to boundary points, every pooling region, a separate closed-face candidate enumerator, rational
-wedge grids, full-simplex saturation, and exact null rejection sums. The formal proof establishes
-an actual least upper bound over all positive finite local parameters, not merely domination on
-a numerical grid. Mathematical and source review remain distinct from Lean compilation.
+Exact checks cover parameter round trips, strict approximations to boundary points, pooling regions, a separate closed-face enumerator, rational wedge grids, full-simplex saturation and exact null rejection sums. The formal proof establishes a least upper bound over all positive finite local parameters.
 
-Next: run the pinned Lean build/axiom audit/Comparator; conduct publication-priority and practical
-power review; implement certified coupled multi-quartet CF-image optimization; model gene-tree
-error and informative missingness. These are pending, not treated as settled by finite checks.
+Research questions include practical power, certified coupled multi-quartet CF-image optimization and models for gene-tree error and informative missingness.

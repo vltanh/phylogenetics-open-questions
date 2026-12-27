@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Independent path enumeration, exact training, selection and operation checks.
 
-Run from any directory. This does not invoke Lean or a Palomar verifier.
+Run from any directory.
 """
 from __future__ import annotations
 
 from fractions import Fraction as F
 from itertools import product
-from pathlib import Path
 import json
 import random
 import time
+import statistics
 
 from selector import (
     Automaton, DNA, build_index, envelope, exhaustive_top_k, family_rows,
@@ -19,7 +19,7 @@ from selector import (
 
 
 def enumerate_paths(model: Automaton, word: str) -> F:
-    """Independent exhaustive sum; no dynamic programming or envelope code."""
+    """Exhaustive sum over state sequences."""
     weights = {(u, v, a): w for u, v, a, w in model.transitions}
     ans = F(0)
     for states in product(range(len(model.start)), repeat=len(word) + 1):
@@ -106,7 +106,7 @@ def main() -> dict:
     for trial in range(60):
         states = 2 + trial % 2
         n = 2 + trial % 8
-        models = [random_model(rng, states, f"h{i}") for i in range(n)]
+        models = [random_model(rng, 1 + (states+i) % 3, f"h{i}") for i in range(n)]
         word = "".join(rng.choice("AC") for _ in range(trial % 5))
         for model in models[:2]:
             assert model.score(word) == enumerate_paths(model, word)
@@ -122,7 +122,9 @@ def main() -> dict:
         for k in {1, n, max(1, n // 2)}:
             result = top_k(index, word, k)
             assert result.ranked == exhaustive_top_k(models, word, k)
-            assert result.envelope_evaluations <= 2 * n - 1
+            assert result.envelope_evaluations == 1 + 2 * result.expanded_nodes <= 2 * n - 1
+            if result.frontier_upper is not None:
+                assert result.frontier_upper <= result.ranked[-1][1]
             counts["random_top_k_cases"] += 1
 
     # Ties, empty words, zero paths and nontrivial model-ID order.
@@ -132,6 +134,13 @@ def main() -> dict:
             index = build_index(tie_models, reversed(range(17)))
             assert top_k(index, word, k).ranked == exhaustive_top_k(tie_models, word, k)
             counts["random_top_k_cases"] += 1
+
+    for invalid in [0, -1, 18, True, 1.5]:
+        try:
+            top_k(index, "ACAC", invalid)
+        except ValueError:
+            continue
+        raise AssertionError("invalid k accepted")
 
     formula_bases = [F(559, 2352), F(425, 1936), F(437, 1936),
                      F(4, 9), F(5, 144), F(5, 24), F(5, 24)]
@@ -172,34 +181,43 @@ def main() -> dict:
 
     fixed_k = []
     for k in (1, 2, 3, 10, 16):
-        t = 6 * k
-        models, hidden, run_search = expanded_family(k, t)
-        assert len(hidden) == k
-        value = 20 * F(4, 9) ** t
-        for i in hidden:
-            assert models[i].score("AC" * t) == value
-        for stop in (False, True):
-            visited, best = run_search(stop)
-            assert not (set(hidden) & visited)
-            assert best <= 80 * k * F(1, 4) ** t < value
-            counts["fixed_k_search_checks"] += 1
-        fixed_k.append({"k": k, "motifs": t, "query_length": 2*t,
-                        "candidate_models": len(models), "hidden_winners_at_least": k})
+        for R in (1, 3, 100):
+            t = 0
+            while 16**t <= 4*k*R*9**t:
+                t += 1
+            assert t <= 2 * (4*k*R).bit_length()
+            models, hidden, run_search = expanded_family(k, t)
+            assert len(hidden) == k
+            value = 20 * F(4, 9) ** t
+            word = "AC" * t
+            for i in hidden:
+                assert models[i].score(word) == value
+            exact = exhaustive_top_k(models, word, k)
+            assert top_k(build_index(models), word, k).ranked == exact
+            winners = {i for i, _ in exact}
+            for stop in (False, True):
+                visited, best = run_search(stop)
+                assert not (set(hidden) & visited) and not (winners & visited)
+                assert R * best <= R * 80 * k * F(1, 4) ** t < value
+                counts["fixed_k_search_checks"] += 1
+            fixed_k.append({"k": k, "factor": R, "motifs": t, "query_length": 2*t,
+                            "candidate_models": len(models), "hidden_winners_at_least": k})
 
-    # A controlled separated-profile example: index build is excluded from
-    # query times, because the index is reusable. This is not biological data.
+    def timed(action):
+        samples = []
+        for _ in range(5):
+            start = time.perf_counter()
+            result = action()
+            samples.append(time.perf_counter() - start)
+        return result, statistics.median(samples)
+
+    # The same index serves each query with the same candidate collection.
     models = [code_profile(f"{i:010b}", f"code{i}") for i in range(1024)]
-    start = time.perf_counter()
-    index = build_index(models)
-    build_seconds = time.perf_counter() - start
+    index, build_seconds = timed(lambda: build_index(models))
     operation_examples = []
     for k in (1, 10):
-        start = time.perf_counter()
-        result = top_k(index, "A" * 10, k)
-        selector_seconds = time.perf_counter() - start
-        start = time.perf_counter()
-        exhaustive = exhaustive_top_k(models, "A" * 10, k)
-        exhaustive_seconds = time.perf_counter() - start
+        result, selector_seconds = timed(lambda: top_k(index, "A" * 10, k))
+        exhaustive, exhaustive_seconds = timed(lambda: exhaustive_top_k(models, "A" * 10, k))
         assert result.ranked == exhaustive
         operation_examples.append({
             "case": "separated_positive_profiles", "models": len(models), "k": k,
@@ -210,24 +228,26 @@ def main() -> dict:
             "exhaustive_seconds": exhaustive_seconds,
         })
     # Every internal envelope can be strictly overoptimistic. Here all internal
-    # nodes must be expanded before any leaf is emitted: exactly 2H-1 calls.
+    # nodes must be expanded before any leaf is emitted, giving 2H-1 calls.
     h = 16
     models = [code_profile("0" * i + "1" + "0" * (h-i-1), str(i)) for i in range(h)]
-    result = top_k(build_index(models), "A" * h, 1)
-    assert result.ranked == exhaustive_top_k(models, "A" * h, 1)
+    index, loose_build = timed(lambda: build_index(models))
+    result, loose_select = timed(lambda: top_k(index, "A" * h, 1))
+    exhaustive, loose_exact = timed(lambda: exhaustive_top_k(models, "A" * h, 1))
+    assert result.ranked == exhaustive
     assert result.envelope_evaluations == 2 * h - 1
     operation_examples.append({"case": "loose_envelope_worst_case", "models": h, "k": 1,
                                "forward_evaluations": result.envelope_evaluations,
-                               "exhaustive_forward_evaluations": h})
+                               "exhaustive_forward_evaluations": h,
+                               "selector_seconds": loose_select, "exhaustive_seconds": loose_exact,
+                               "index_build_seconds": loose_build})
     return {"status": "all exact checks passed", "seed": 20261129,
-            "lean_compiled": False, "counts": counts, "seven_node_examples": examples,
+            "timing_statistic": "median of five runs in seconds", "counts": counts, "seven_node_examples": examples,
             "fixed_k_examples": fixed_k, "operation_examples": operation_examples,
             "index_build_seconds_for_1024": build_seconds,
-            "scope": "Exact rational prototype and synthetic models; no HMMER integration or biological accuracy claim."}
+            "scope": "Exact rational prototype and synthetic models."}
 
 
 if __name__ == "__main__":
     result = main()
-    path = Path(__file__).with_name("results.json")
-    path.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

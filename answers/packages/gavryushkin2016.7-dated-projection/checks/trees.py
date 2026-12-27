@@ -1,6 +1,5 @@
 """Tree utilities adapted from repository PR307 (gavryushkin2016.4).
 
-Included locally for a self-contained dated-projection package.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -13,9 +12,13 @@ class Node:
     children: tuple
 
 def leaves(t):
-    if isinstance(t, int):
-        return frozenset([t])
-    return frozenset().union(*(leaves(c) for c in t.children))
+    def walk(v):
+        if isinstance(v,int):
+            yield v
+        else:
+            for child in v.children:
+                yield from walk(child)
+    return frozenset(walk(t))
 
 def normalize(t):
     """Suppress equal-time parent-child refinements of a quotient time tree."""

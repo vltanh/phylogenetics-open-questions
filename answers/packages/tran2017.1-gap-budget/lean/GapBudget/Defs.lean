@@ -1,11 +1,5 @@
 import Mathlib
 
-/-!
-Concrete arithmetic for Tran--Wallinga Algorithms 9/10 and a replacement
-gap-slot interpolation. All parameters are rational: p/d, with d > 0.
-No source algorithm, probability law, or optimization conclusion is assumed.
--/
-
 namespace GapBudget
 
 def PositiveRuns (a : List ℕ) : Prop := ∀ x ∈ a, 0 < x
@@ -60,7 +54,7 @@ def interpolate (a b : List ℕ) (p d : ℕ) : List ℕ :=
 
 def widthBlend (w v p d : ℕ) : ℕ := ((d - p) * w + p * v) / d
 
-/-- Missing slots mean zero; any terminal extra slots are concatenated.
+/-- Missing slots mean zero. Any terminal extra slots are concatenated.
 For valid row encodings there are exactly word.length + 1 slots. -/
 def render {α : Type*} : List α → List ℕ → List (Option α)
   | [], gs => List.replicate gs.sum none
@@ -75,12 +69,35 @@ def swarmWidth (w personal global p₁ d₁ p₂ d₂ pc dc : ℕ) : ℕ :=
     (widthBlend w global p₂ d₂) pc dc
 
 /-- All widths obtainable from initial particles by finite corrected mappings.
-Selecting an archived state introduces no new width; all three update stages
+Selecting an archived state introduces no new width. All three update stages
 are applications of the blend constructor. -/
 inductive GeneratedWidth (initial : List ℕ) : ℕ → Prop
   | seed (w : ℕ) (hw : w ∈ initial) : GeneratedWidth initial w
   | blend {w v : ℕ} (p d : ℕ) (hd : 0 < d) (hp : p ≤ d)
       (hw : GeneratedWidth initial w) (hv : GeneratedWidth initial v) :
       GeneratedWidth initial (widthBlend w v p d)
+
+def rowChoices {α : Type*} : ℕ → List α → List (List (Option α))
+  | 0, [] => [[]]
+  | 0, _ :: _ => []
+  | w+1, [] => [List.replicate (w+1) none]
+  | w+1, x :: xs =>
+    (rowChoices w xs).map (List.cons (some x)) ++
+    (rowChoices w (x :: xs)).map (List.cons none)
+
+def layouts {α : Type*} (w : ℕ) : List (List α) → List (List (List (Option α)))
+  | [] => [[]]
+  | x :: xs => (rowChoices w x).flatMap fun r => (layouts w xs).map (List.cons r)
+
+def sweep {α : Type*} (cap : ℕ) (xs : List (List α)) :=
+  (List.range (cap+1)).flatMap fun w => (layouts w xs).map (Prod.mk w)
+
+def admissible {α : Type*} (cap : ℕ) (xs : List (List α))
+    (z : ℕ × List (List (Option α))) : Prop :=
+  z.1 ≤ cap ∧ z.2.map ungap = xs ∧ ∀ r ∈ z.2, r.length = z.1
+
+def best {β : Type*} {S : Type*} [LinearOrder S] (f : β → S) (b : β) : List β → β
+  | [] => b
+  | x :: xs => best f (if f b < f x then x else b) xs
 
 end GapBudget

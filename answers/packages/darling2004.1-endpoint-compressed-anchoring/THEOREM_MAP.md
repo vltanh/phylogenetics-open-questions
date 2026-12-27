@@ -28,4 +28,4 @@ The standard representation of breakpoint LCBs by hull-disjoint strip covers is 
 
 Theorem 3's implementation claim is supported by the proved recurrence/uniqueness and the explicit loop index counts. No machine instruction-cost semantics, rational bit-cost model, memory model, or proof of Python-to-Lean refinement is claimed. The binary-model file exporter and branch-and-bound code are checked reference implementations. Existing split-interval approximation analysis is background; `approximation_transfer` proves the exact conditional transfer, without assuming that external analysis as a new Lean axiom.
 
-These boundaries are the same in the manuscript, README, metadata, and submission instructions. All proof sources are uncompiled.
+See [verification](VERIFICATION.md) for the proof scope.

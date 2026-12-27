@@ -1,14 +1,60 @@
-# Shortest-distance reconstruction after cutting leaf chains
+# Distances, quartets and embedded quarnets of cuttable networks
 
-Work on [vaniersel2026-class.2](../../../questions/vaniersel2026-class.2.json).
+For every positive integer $q$, different binary $q$-cuttable networks can
+have the same **unit shortest leaf distances**. A permutation of strings
+gives alternative paths short enough to hide a change to the central
+quartet. A separate construction on $4\max(q,2)$ leaves preserves both
+the displayed quartets and shortest leaf distances under positive integer
+edge weights. These statements compare graphs up to label-preserving
+isomorphism.
 
-The prototype reconstructs unit-length networks when deleting long leaf-adjacent chains leaves forest components covered by observable triplet distances. It also places shorter chains using observed distances to already reconstructed endpoints. The class includes 5-cuttable single-blob networks of arbitrarily large level with empty generator sides. For every cuttable parameter, a pair of distinct networks displays precisely the same quartets and has identical shortest leaf distances under positive edge weights.
+The positive distance result uses a promise. Cut long chains of vertices
+carrying leaves. Eligible short distances in the remaining forest must
+cover its branch points and locate its retained markers.
 
-The separate literature record connects cuttability with Huber et al.'s shortest-distance classification at level at most two and with a published induced-quarnet convention at level at most three.
+For **embedded quarnets** the observation consists of every simple binary
+network on each four-leaf subset displayed by subdivision, without a
+level bound. For at least four leaves, the paper derives reconstruction
+for every positive $q$ against arbitrary binary competitors. The
+recursively induced quarnets suffice in the convention requiring
+nonempty distinct bridge splits, including every 2-cuttable input.
+Lean proves reconstruction from the resulting
+branch, length, order and placement data. Extracting those data from raw
+display sets is a graph argument in the paper. This distinction matters
+when a reduction discards blobs with two incident bridges. The
+[restriction tests](checks/induced.py) exercise deletion order and
+unlabelled branches.
 
-- [Draft manuscript PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Source and scope review](docs/RESEARCH.md)
-- [Reconstruction code](src/shortest_reconstruction.py) and [synthetic checker](checks/verify.py)
-- [Lean draft](lean/README.md) and [Palomar source archive](CuttableEncoding-source.tar.gz)
+- [Catalogue question](../../../questions/vaniersel2026-class.2.json)
+  and [source review](docs/RESEARCH.md)
+- [Paper](docs/paper.pdf) and [TeX](docs/paper.tex)
+- [Proof map and scope](docs/FORMALIZATION.md), [Lean project](lean/README.md)
+  and [comparison targets](lean/palomar/CuttableEncoding/comparator.json)
+- [Archive contents and checks](SUBMISSION.md)
 
-Run `python -B checks/verify.py` from this directory. The three Lean proofs are unfinished, and Lean compilation and Comparator were deferred.
+## Reproduce the examples
+
+Run the synthetic checks with Python 3.10 or later from this directory.
+
+```sh
+python3 -B checks/verify.py
+```
+
+[The reconstruction program](src/shortest_reconstruction.py) exposes
+`recover(labels, matrix, threshold)`. Labels are distinct integers and
+the matrix is a dictionary mapping each sorted pair of different labels
+to its unit shortest distance. Supply the promised threshold $L\ge2$ in
+edges. The output is an undirected edge set with the same leaf labels
+and fresh integer names for internal vertices. The routine assumes
+the conditions of Theorem 2, including distinct leaf neighbors. It does
+not recognize the promise.
+
+[The examples](checks/verify.py) compare reconstructed graphs by exact
+adjacency after matching vertices, enumerate displayed quartets and
+compute shortest distances directly. [The unit checks](checks/unit.py)
+exercise the word construction and a finite field example with actual
+binary trees, labelled tips and shortest paths. [The restriction
+checks](checks/quarnets.py) compare graph reductions with word
+restrictions and expansions. [The kernel checks](checks/kernels.py)
+recompute the walk convolution and align the ends of marked edges in
+connected and disconnected forests.
