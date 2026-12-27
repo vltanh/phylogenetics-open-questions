@@ -1,398 +1,1088 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Recovering temporal phylogenetic networks from clusters recorded together},
+  pdfauthor={The-Anh Vu-Le},
+  pdfsubject={Phylogenetic network reconstruction}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\DeclareMathOperator{\supp}{supp}
-\title{Recovering a normal phylogenetic network from sampled display information}
-\author{Formal Phylogenetics}
-\date{December 3, 2026}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\D}{\mathsf D}
+\newcommand{\trip}[3]{#1#2\mid #3}
+\newcommand{\Risk}{\mathsf R}
+\setlength{\emergencystretch}{2em}
+\title{Recovering temporal phylogenetic networks\\from clusters recorded together}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-A binary normal network can be reconstructed from its complete sets of
-displayed rooted triples and four-leaf caterpillars. We give a finite-sample
-recovery guarantee when the observations are randomly switched trees.
-Each restriction to three or four taxa depends on the choices in at most one
-biconnected component. This yields logarithmic dependence on the number of
-taxa at fixed level and fixed positive local switching probabilities.
-For networks without near reticulations, the same approach works with pooled
-softwired clusters, even if clusters are missed independently between
-observations. A family of level-one networks gives a matching order of
-sample complexity for full tree observations at level one.
+Which parts of a network survive observation of its displayed trees?
+In a temporal binary network with a tree edge out of every branching
+vertex, two networks display the same trees exactly when suppressing
+their reticulation chains gives isomorphic labelled graphs. We recover
+this graph from pairs of nested clusters observed in individual trees.
+It suffices to observe the pairs of full descendant sets at the endpoints
+of each arc. Consecutive reticulations can hide the binary resolution,
+and pooling clusters can lose information even without such chains.
+For temporal tree-child networks we give a separate reconstruction by
+cherries and terminal reticulations from restrictions to three and four labels.
+At fixed level and fixed positive local observation probabilities,
+a logarithmic number of independent records suffices. The bounds allow
+correlated switching choices within a record and adaptive replacement
+of whole records. For level-one tree-child networks on $3g$ leaves, with local
+probability at least $\eta$, the minimax error under at most $b$
+replacements among $m$ full trees is of order
+$\min\{1,g\Prob(\mathrm{Binomial}(m,\eta)\le 2b)\}$.
 \end{abstract}
 
-\section{The question and the observations}
+\section{What can be reconstructed?}
 
-Nakhleh and Wang \cite[Section 7, p.~98]{nw} ask for accurate network
-reconstruction from sets of clusters and trees. Their switching chooses
-one incoming edge at each reticulation, and a cluster is induced when it
-occurs in one of the resulting trees
-\cite[Section 3.3, p.~88]{nw}. These are softwired clusters.
-We study exact labelled topology recovery for a binary normal network, given
-independent observations derived from switchings of the same network.
+Nakhleh and Wang \cite[Section 7, p.~98]{nw} ask for accurate
+reconstruction from sets of clusters and trees. Their inheritance
+profiles induce trees, and the clusters of these trees are the induced
+clusters \cite[Section 3.3, p.~88]{nw}. We consider exact labelled
+topology. The input may be a display set, a collection of clusters
+with their same-tree associations, or a pool of clusters. For sampled
+inputs we bound the probability of an incorrect answer.
 
-Let $X$ have $n\geq 3$ labels. A binary network is a rooted, simple acyclic
-digraph in which all vertices are reachable from the root. The root has
-indegree zero and outdegree two. Leaves have indegree one and are bijectively
-labelled by $X$. Other vertices have degree pair $(1,2)$ (tree vertices) or
-$(2,1)$ (reticulations). A network is \emph{tree-child} if every nonleaf has a
-child of indegree one, and is \emph{normal} if it is tree-child and no arc
-has an alternative directed path with the same endpoints. The level is
-the maximum number of reticulations in a biconnected component of the
-underlying undirected graph. We call a component containing a cycle a blob.
-A switching $s$ keeps one incoming arc at every reticulation and all other
-arcs. Its directed arborescence yields the displayed tree $T_s$ after
-suppressing unary vertices, including a unary root. The tree-child
-condition preserves a child at every nonleaf before suppression.
-Write $T_s|S$ for the rooted restriction to a nonempty subset $S$ of $X$.
-Write $\mathcal C(T_s)$ for the nonempty proper descendant leaf sets of
-$T_s$ and $\mathcal C(N)$ for their union over all switchings.
+Let $N$ be a finite simple directed acyclic graph on vertex set $V$.
+The root has degree pair $(0,2)$, all vertices are reachable from it,
+and the leaves have degree pair $(1,0)$ and distinct labels forming
+a set $X$ of size $n$. Other vertices have degree pair $(1,2)$ or
+$(2,1)$. The latter are \emph{reticulations}. Call the remaining
+vertices, including root and leaves, \emph{ordinary}. A tree edge
+enters a vertex of indegree one. We require every vertex of outdegree
+two to have a tree edge to a child. A network is \emph{tree-child}
+if every nonleaf has such a child. This further condition rules out
+consecutive reticulations. A normal network is tree-child with no arc
+parallel to a longer directed path.
 
-A displayed rooted binary subtree on a subset of $X$ in the embedding
-sense is also a restriction $T_s|S$. Its embedded arcs entering a
-reticulation choose at most one parent. Extend these choices arbitrarily
-where the embedding makes no choice and keep the other arcs. The resulting
-arborescence contains the embedded subtree, whose branching vertices and
-paths give its restriction to $S$. Conversely each restriction has an
-embedding. In particular Linz and Semple's algorithm \cite[Theorem 2,
-arXiv Theorem 1.2]{ls} reconstructs $N$ from all triples $T_s|S$ on three
-taxa and all caterpillars $T_s|S$ on four taxa. The full display set can
-also be tested for exact realizability and, if so, reconstructed in binary
-normal networks \cite[Theorem 3.4]{bls}. Willson \cite[Theorem 3.1 and
-Corollary 3.2]{willson} proves reconstruction within regular networks given
-the complete display set.
+A \emph{temporal} network admits a time assignment strictly increasing
+along tree edges and constant on arcs entering reticulations. Integer
+times suffice by ranking the finitely many distinct times. On a
+tree-child network, this excludes shortcuts. The only possible head
+of a shortcut is a reticulation and both its parents are ordinary.
+A nonempty path from one parent to the other would increase time.
+The times themselves are absent from the data.
 
-The input convention matters. Kelk and Scornavacca \cite[Theorem 3.2]{ks}
-decide whether all input clusters occur in some network of bounded level
-and construct one if it exists. Additional induced clusters are allowed.
-Gambette and Huber \cite[Theorem 1]{gh} characterize when a level-one
-network is identified within the level-one class by the complete display
-set or the complete softwired cluster set. Their condition excludes
-four-vertex blobs. Francis and Semple
-\cite[Theorem 1.3 and Sections 5--6]{fs} give reconstruction within binary
-normal networks without near reticulations from the complete set of
-displayed triples. This class includes every binary normal level-one
-network. A near-sibling pair consists of reticulations $u,v$ and a tree
-vertex with children $v$ and a tree parent of $u$. A near-stack pair
-consists of reticulations $u,v$ such that the child of $u$ is a tree
-vertex that parents $v$ \cite[Section 2]{fs}.
-In broader classes, even the complete set of displayed trees
-can leave the topology ambiguous \cite[Figure 3]{ls}. The algorithms here
-use completeness of a small collection of local patterns through a
-sampling guarantee.
+These conventions use the binary and time assumptions of
+\cite[Section 3.2, pp.~85--87]{nw}. We read the condition on a child
+of a branching vertex as allowing a leaf at the end of a tree edge.
+A requirement of an internal tree child at every internal tree vertex
+would force an infinite path. In the temporal model even the root
+cannot have a reticulation child. Such a child would have root time,
+but a topologically first reticulation of root time would need two
+distinct parents of root time, with only the root available.
+The connections in \cite[Section 4.2, Lemma 2]{nw} can contain paths
+of reticulations. We allow these in the main result.
 
-\section{Local switching information}
-
-\begin{lemma}[Dependence on blob switchings]\label{lemma:blob}
-Contract each blob of a binary tree-child network to one vertex, keeping
-the bridges. This gives a fixed rooted tree $B$, with leaves $X$. In the
-subtree of $B$ spanned by $S$, let $J(S)$ consist of blob vertices with
-at least three outgoing child groups meeting $S$. Then $T_s|S$ is
-determined by the local switchings in the blobs of $J(S)$, and
+A \emph{switching} $s$ keeps one incoming arc at each reticulation
+and all tree edges. The retained graph has a unique path from the root
+to each vertex. Write $D_s(v)$ for the labels reachable from $v$ in
+it and $H(v)$ for those reachable before switching. Reachability
+includes paths of length zero. The displayed tree $T_s$ retains the
+paths to labelled leaves and suppresses unary vertices. Thus an
+unused branch of a reticulation chain has no effect, as in the
+reduced inheritance profiles of \cite[Section 5, Proposition 6]{nw}.
+The tree is represented by its cluster family
 \[
-  |J(S)|\leq \left\lfloor \frac{|S|-1}{2}\right\rfloor.
+ \RR_s=\{D_s(v):v\in V,\ D_s(v)\ne\varnothing\}.
 \]
-If $N$ has level at most $k$, the number of possible restrictions on $S$
-is at most $2^{k\lfloor(|S|-1)/2\rfloor}$.
-Each $C\in\mathcal C(N)$ occurs in every switching consistent with
-some one blob switching, or occurs in every displayed tree.
-In particular, $|\mathcal C(N)|\leq |V(N)|2^k$.
+The full set $X$ is known and can be adjoined to every record. Removing
+$X$ gives the proper clusters. Singleton clusters are included. A rooted
+tree without unary vertices is determined by these clusters, by joining
+each proper cluster to the smallest strictly larger one. The display
+set $\TT(N)$ consists of the distinct $T_s$. The pooled softwired
+support is $\CC(N)=\bigcup_s(\RR_s\setminus\{X\})$.
+Use $\HH(N)=\{H(v):v\in V\}$ for the hardwired family. This family
+can contain overlapping, incomparable sets.
+
+\paragraph{Relation to earlier work.}
+Willson \cite[Theorem 3.1 and Corollary 3.2]{willson} reconstructs regular
+networks from all displayed trees by a maximal proper child procedure
+using paths of clusters. Pardi and Scornavacca \cite{ps} explain the
+loss of the order of consecutive reticulations in tree-based inference.
+Our criterion uses local pairs, dispenses with the ancestral context
+of a cluster in its displaying tree, and identifies the exact ambiguity
+in the temporal model. Linz and Semple \cite[Theorem 2]{ls} reconstruct
+binary normal networks from triples and four-leaf caterpillars.
+Francis and Semple \cite[Theorem 1.3]{fs} use just the triples in the
+absence of near reticulations. The argument below for temporal
+tree-child networks uses all four-label shapes, including the balanced
+ones, and recognizes a reticulation together with both parental sides.
+
+\section{A decoder for pairs of clusters}
+
+Let $K(N)$ be the graph on ordinary vertices with an arc $u\to v$
+for each nonempty path from $u$ to $v$ whose internal vertices are
+reticulations. It keeps the original root and leaf labels. Every
+reticulation has a unique chain down to a first ordinary vertex, its
+\emph{exit}. A child $y$ of an ordinary vertex has exit $v=y$ if it
+is ordinary. Otherwise $H(y)=H(v)$ because every intermediate
+reticulation has a unique child. In particular the ordinary vertices
+already realize all of $\HH(N)$.
+
+Define the relations
+\[
+ \begin{aligned}
+ Q_{\rm req}(N)&=\{(H(u),H(v)):u\to v\text{ in }N\},\\
+ Q_{\rm pos}(N)&=\{(C,D):\exists s,\ C,D\in\RR_s\}.
+ \end{aligned}
+\]
+Equal pairs are allowed. For a relation $Q$, start at $X$. At each
+reached $C$, follow every inclusion-maximal $D$ among the proper
+subsets of $C$ with $(C,D)\in Q$. Denote the reached family by
+$\D(Q)$. The search ignores equal and incomparable pairs. For cluster
+sets represented by bit vectors, grouping the pairs by first component
+and comparing subsets directly costs $O(n(1+|Q|)^2)$ elementary bit
+tests.
+
+\paragraph{Structure of the compressed graph.}
+For an ordinary vertex $v$ a path from $v$ following only tree edges
+can be continued to a leaf $i$. Every path to $i$ either starts on
+this path or reaches $v$ first, by uniqueness of the incoming edges.
+Call $i$ a visible label at $v$. This observation applies to both
+original and switched paths.
+
+If $u\to v$ in $K(N)$, the last edge of its path is a tree edge
+whose tail has time $\tau(u)$. Thus an ordinary vertex strictly below
+$u$ that reaches $v$ must equal $v$. Otherwise its time would be
+strictly greater than $\tau(u)$ and at most $\tau(u)$. The children
+of $u$ in $N$ have distinct exits. One child is reached directly by
+a tree edge, so reaching it from the other would require returning to
+$u$. The exits are therefore incomparable. A visible label at either
+exit is absent from the hardwired set of the other.
+
+Consequently $H$ decreases strictly along paths between distinct
+ordinary vertices. In fact the first edge of such a path loses the
+visible label from the other side. Conversely if $H(v)\subseteq H(u)$
+for ordinary $u,v$, take a visible label at $v$. A path to it from
+$u$ either passes through $v$, or starts strictly below $v$, which
+would give the opposite strict inclusion. Thus $u$ reaches $v$.
+The ordinary vertices have distinct hardwired sets and the arcs of
+$K(N)$ are exactly the covers in the inclusion order, directed from
+larger sets to smaller ones. Indeed an intermediate ordinary vertex
+rules out a cover, and an arc of $K(N)$ admits no such vertex by
+the time argument.
+
+\begin{theorem}\label{thm:decode}
+For a temporal network in the stated binary model,
+$Q_{\rm req}(N)\subseteq Q_{\rm pos}(N)$. Whenever
+$Q_{\rm req}(N)\subseteq Q\subseteq Q_{\rm pos}(N)$,
+the decoder returns $\D(Q)=\HH(N)$.
+\end{theorem}
+\begin{proof}
+First consider a vertex $v$ below $u$. At each reticulation choose
+a parent below or equal to $v$ if possible, otherwise one below or
+equal to $u$ if possible. Complete the remaining choices arbitrarily.
+Each strict descendant of $v$ retains a parent in its descendant
+region, and each strict descendant of $u$ does likewise. Tracing
+parents back proves $D_s(v)=H(v)$ and $D_s(u)=H(u)$ simultaneously.
+This proves the first inclusion.
+
+We need to locate a reported cluster equal to $H(v)$ for an ordinary
+$v$. Suppose $D_s(w)=H(v)$. A visible label at $v$ gives either a
+retained path $v$ to $w$ or a retained path $w$ to $v$. In the first
+case $H(v)=D_s(w)\subseteq D_s(v)\subseteq H(v)$. In the second case,
+suppose some labelled path from $w$ leaves the path to $v$ before
+reaching $v$. Let $x$ be the branching point and $z$ the exit of
+the departing child. The departure reaches a label, so the entire
+path to $z$ survives. A visible label at $z$ belongs to
+$D_s(w)=H(v)$. Either $v$ reaches $z$ in the network or $z$ reaches
+$v$ by tree edges. The former forces $v=z$, since $x\to z$ in
+$K(N)$ and $v$ lies strictly below $x$. In both cases the departing
+branch reaches $v$ in the switching, violating uniqueness of the
+path to $v$. This proves $D_s(v)=H(v)$ in every case.
+
+Take a reached $C=H(u)$ for ordinary $u$. If $D\subsetneq C$
+co-occurs with $C$, choose a vertex displaying $D$ in that switching.
+It lies strictly below $u$ there. Indeed both vertices reach a common
+leaf, and the other ordering would give $C\subseteq D$. Thus $D$
+lies in $H(y)$ for a child $y$ of $u$. This child set is a proper
+subset of $C$ and the pair $(C,H(y))$ is required. These child sets
+are exactly the covers below $C$ in the hardwired family. They are
+precisely the maximal candidates. Starting at $X$ the procedure
+therefore visits only hardwired sets and reaches every one of them.
+Along an arc with reticulation tail the hardwired set stays constant,
+so traversing all original root paths misses none.
+\end{proof}
+
+\begin{theorem}\label{thm:skeleton}
+Temporal networks in the binary model with the same hardwired family
+have isomorphic compressed graphs, preserving the root and every label.
+\end{theorem}
+\begin{proof}
+Match each ordinary vertex by its hardwired set. The order description
+above makes this a bijection preserving arcs in both directions.
+The root corresponds to $X$ and leaf $i$ to $\{i\}$.
+\end{proof}
+
+\begin{theorem}\label{thm:equivalence}
+For temporal binary networks $N,M$ on $X$ under the branching
+condition,
+\[
+     \TT(N)=\TT(M)\quad\Longleftrightarrow\quad K(N)\cong K(M).
+\]
+\end{theorem}
+\begin{proof}
+Equal display sets give equal possible pair relations. Applying
+Theorem~\ref{thm:decode} to this common relation gives equal hardwired
+families, hence the forward implication by Theorem~\ref{thm:skeleton}.
+
+For the converse, trace the incoming path at each ordinary nonroot
+vertex in a switching of $N$ to the preceding ordinary vertex. This
+selects a unique parent in $K(N)$. Transfer the selections across the
+isomorphism. They can all be realized simultaneously in $M$. In detail,
+a reticulation on a path realizing a selection must have as exit the
+head of that selection. All demands at the reticulation thus prescribe
+the same starting ordinary vertex. Choose an incoming arc from a
+predecessor reachable from that start with only reticulations after
+the start. Such an arc exists by the path witnessing the selection.
+At unneeded reticulations choose either parent. Tracing the chosen
+arcs backwards stays within the required paths until reaching the
+prescribed start, by acyclicity.
+
+The selected ordinary parent map determines all retained
+reachabilities between ordinary vertices by induction from the root.
+Each nonempty cluster at a reticulation equals the cluster at its
+exit, since a retained path to a labelled leaf must pass through it.
+The transferred switching therefore gives the same tree. Reverse the
+isomorphism to obtain the other inclusion.
+\end{proof}
+
+This characterizes the unresolved binary choices. Each connected
+group of successive reticulations points to one exit and has the
+shape of a binary merging tree. Its incoming ordinary parents are
+distinct because each such parent has a tree child. The parent set
+at the exit in $K(N)$ specifies these inputs. Any binary bracketing
+of the same inputs can be used for the merging tree. They have the
+same time, and all the inserted reticulations can have that time.
+With no consecutive reticulations the lift is unique. Insert a
+reticulation immediately above each indegree-two vertex of $K(N)$,
+redirect its two incoming arcs there, and attach it to that vertex.
+
+\section{Where information is lost}
+
+\begin{theorem}\label{thm:stack}
+There are nonisomorphic temporal binary networks on five labels,
+each with $15$ vertices, with identical full display sets and
+identical pooled cluster sets.
+\end{theorem}
+\begin{proof}
+Let the root have children $u,v$, with $u$ parenting $p,q$ and
+$v$ parenting $r,s$. Attach leaves $a,b,c,d$ to $p,q,r,s$
+respectively. In one network let $p,q$ feed reticulation $h$ and
+$r,s$ feed $k$. In the other let $p,r$ feed $h$ and $q,s$ feed $k$.
+In both, $h,k$ feed $l$ and $l$ has leaf child $e$. Assign time zero
+to the root, one to $u,v$, two to $p,q,r,s,h,k,l$ and three to
+the leaves. These are binary networks with a tree edge at each
+branch. The parents of $a,b$ have a common child only in the first
+network. Compression gives the same graph in both cases, with all
+four ordinary parents incident to $e$. Theorem~\ref{thm:equivalence}
+gives equality of displays and their unions of proper clusters.
+\end{proof}
+
+Even independent fair choices at each reticulation give the same
+tree distribution in this example. Each input is selected for $e$
+with probability $1/4$.
+
+\begin{theorem}\label{thm:pooled}
+There are nonisomorphic temporal binary tree-child networks on
+four labels with equal pooled cluster sets and unequal full display sets.
+\end{theorem}
+\begin{proof}
+Use leaves $a,x,b,y$, root $o$, branching vertices $P,Q,p,q$,
+and reticulations $R,h$. In both graphs $o$ has children $P,Q$,
+$R$ has parents $P,Q$, and $h$ has parents $p,q$. The remaining
+children are as follows.
+\[
+\begin{array}{c|cccccc}
+ &P&Q&R&p&q&h\\ \hline
+ I  & a&q&p&x&y&b\\
+ II & p&y&q&a&b&x
+\end{array}
+\]
+The successive times are $0$ at $o$, $1$ at $P,Q,R$, $2$ at
+$p,q,h$ and $3$ at the leaves. Each nonleaf has a tree child,
+allowing a leaf. The parent of $b$ has indegree two in $I$ and
+one in $II$. Writing label sets by concatenation, the nonsingleton
+proper clusters in each switched tree are
+\[
+\begin{array}{c|cc}
+(\text{parent of }R,\text{parent of }h)& I & II\\ \hline
+(P,p)& abx,\ bx & abx,\ ax\\
+(P,q)& ax,\ by & abx,\ bx\\
+(Q,p)& bx,\ bxy & ax,\ by\\
+(Q,q)& by,\ bxy & bx,\ bxy
+\end{array}
+\]
+The individual clusters have the same union. The pair $by,bxy$
+occurs only in the first graph.
+\end{proof}
+
+For instance, in $I$ the maximal proper sets paired with $X$ are
+$abx$ and $bxy$. Below $abx$ the maximal sets are $a$ and $bx$,
+whereas below $bxy$ they are $bx$ and $by$. The shared vertex $bx$
+has children $b,x$. In $II$ the top sets agree, but $abx$ gives
+$ax,bx$ and $bxy$ gives $bx,y$. Pairing distinguishes which
+apparent containments actually occur together.
+
+\section{A reconstruction using small restrictions}
+
+For nonempty $S\subseteq X$, represent $T_s|S$ by its nonempty
+proper clusters, the sets $D_s(v)\cap S$ other than $\varnothing,S$.
+This is the ordinary rooted restriction because deleting unselected
+leaves and suppressing unary vertices changes only empty, repeated or
+full sets in this representation. Let $\PP_s$ consist of the pairs
+$(S,T_s|S)$ with $3\leq |S|\leq4$ and put $\PP(N)=\bigcup_s\PP_s$.
+A triple $\trip{x}{a}{b}$ holds in a switching when some retained
+vertex reaches $x,a$ and misses $b$. Call $x,a$ a pair in that
+switching on the active set $S$ when $\trip{x}{a}{y}$ holds for
+every $y\in S\setminus\{x,a\}$. For two labels this is vacuous.
+For distinct $a,b$ the pairs $x,a$ and $x,b$ cannot both hold in
+one switching, since the two required rooted triples conflict.
+
+\begin{theorem}\label{thm:temporal}
+The support $\PP(N)$ determines a temporal binary tree-child
+network $N$ up to root- and label-preserving isomorphism.
+\end{theorem}
+\begin{proof}
+Maintain a set $S$ of active labels and an upper subgraph containing
+all ancestors of its vertices. Its terminals are distinct representatives
+of the labels in $S$. Each representative has indegree one or is the
+root and has a path of tree edges to its original leaf. Every
+nonterminal in the subgraph retains all its original children. Initially
+all vertices and labels are active. At each step, the triple tests use
+only the original data on active labels.
+
+Indeed a common retained ancestor of two original active leaves
+must reach both representatives. Otherwise the uniqueness of the
+incoming tree edges would put the ancestor below one representative,
+forcing the representatives to be comparable. A vertex witnessing
+a triple on representatives likewise witnesses it on the original
+leaves. Reaching a missing third leaf would entail reaching its
+representative by the same common-ancestor argument. These facts
+apply simultaneously to all triples in one switching.
+
+There are two terminal configurations of interest.
+\begin{itemize}
+\item An ordinary cherry has the terminals $x,a$ as children of a
+common vertex $p$.
+\item A terminal reticulation has child $x$ and parents $p,q$
+whose other children are terminals $a,b$ respectively.
+\end{itemize}
+If the upper subgraph has a nonterminal, take one of latest time.
+Any tree child of such a vertex is terminal. A reticulation child
+has the same latest time and so do both its parents. The child
+of a reticulation and both parental tree children must then be
+terminal. This proves existence of a configuration. Representatives
+cannot be reticulations.
+
+\paragraph{Tests.}
+For a cherry require $x,a$ to be a pair in every switching.
+For a terminal reticulation with child $x$ and sides $a,b$, use the
+following conditions.
+\begin{enumerate}
+\item In each switching $x$ forms a pair with $a$ or with $b$.
+Both choices occur.
+\item For every other active $y$, existence of $\trip{a}{y}{b}$
+implies existence of $\trip{x}{y}{b}$. Likewise existence of
+$\trip{b}{y}{a}$ implies existence of $\trip{x}{y}{a}$.
+\end{enumerate}
+The second condition compares supports. It does not require the two
+triples to occur in the same switching. It holds at a terminal
+reticulation since the parent of the reticulation can be changed to
+pair $x$ with the desired side without changing paths to other active
+terminals. The pair conditions follow directly from the arcs.
+
+The first condition can be read from $\PP(N)$. On $x,a,b$ the
+possible triples must be exactly $\trip{x}{a}{b},\trip{x}{b}{a}$.
+For each fourth label $y$, require in each supported restriction that
+the first orientation implies $\trip{x}{a}{y}$ and the second
+implies $\trip{x}{b}{y}$. In any whole switching the orientation
+on $x,a,b$ is fixed, so the tests for varying $y$ give the same
+partner throughout. The cherry test uses just supported triples.
+
+\paragraph{Classifying an apparent pair.}
+Suppose $x$ always has some partner. In a switching where $x$ is
+attached directly at $p$ or through a selected reticulation with
+sole child $x$, every common ancestor of $x$ and any other active
+terminal reaches $p$. Thus if $x$ forms a pair with $a$, any terminal
+other than $x$ below $p$ must be $a$.
+
+In particular a tree child on the other side cannot be an internal
+branching vertex $u$. One could select both children of $u$ and
+follow tree edges from each to a terminal. These terminals are
+distinct by uniqueness of retained incoming paths. Both would lie
+below $p$ with $x$. The choices are compatible with the attachment
+of $x$ at $p$. For an attachment through a reticulation the time of
+$u$ exceeds that of the reticulation, which thus cannot be a child of
+$u$. A tree edge to $x$ is always retained.
+
+If the parent of $x$ is a reticulation, this argument applies to both
+sides and gives a terminal reticulation. If $x$ has an ordinary
+parent $p$ with another tree child, it gives an ordinary cherry.
+The remaining possibility is an ordinary parent $p$ of $x$ whose
+other child is a reticulation $h$. Its unique child must be a
+terminal $a$. Indeed if that child were internal, select $p$ at $h$
+and both branches at that child. Acyclicity prevents a conflict of
+choices at $h$. This would again expose two other terminals below
+$p$. We must exclude this last possibility from both tests.
+
+\paragraph{Excluding the wrong side.}
+Write $q$ for the other parent of $h$. The two parents are incomparable
+by temporality. Follow the other tree edge of $q$ and then tree edges
+to an active terminal $y$. Selecting $q$ at $h$ puts $a,y$ below
+$q$ with $x$ outside. These are distinct terminals. Selecting $p$
+pairs $x$ with $a$. Thus a fixed partner for $x$ is impossible.
+
+Suppose the terminal-reticulation test passes with $x$ as the proposed
+child. One side must be $a$ by uniqueness of the partner when $p$
+is selected. Call the other $b$. With $q$ selected, $x$ must form a
+pair with $b$. Then $q$ cannot reach $b$. Otherwise a common ancestor
+of $x,b$ missing $a$ would be comparable to $q$ along the retained
+path to $b$. Either it reaches $a$ or $q$ reaches $x$, both impossible.
+It follows that $y\ne b$ and $\trip{a}{y}{b}$ holds. The transfer
+test gives a switching with $\trip{x}{y}{b}$. Change the choice at
+$h$ to $q$. This affects only the active label $a$, so
+$\trip{x}{y}{b}$ persists, contradicting the obligatory pair $x,b$.
+This excludes the last possibility. The classification and uniqueness
+of a partner in a fixed switching prove that the tests recognize
+exactly the stated configurations with the given label roles.
+
+\paragraph{Reduction and restoration.}
+In a cherry remove the representatives of $x,a$ and let $p$
+represent $a$. In the reticulation case remove the representatives
+of $x,a,b$ and the reticulation, and let $p,q$ represent $a,b$.
+In either case erase $x$ from $S$. All removed vertices have only
+removed children within the subgraph. The affected parents have no
+remaining children and the new representatives connect to the old
+ones by tree edges. Hence all invariants persist.
+
+Networks with equal support pass the same tests at each step.
+With a single active label no branching event can remain by the
+latest-time argument. Starting with these singletons, extend a
+label-preserving isomorphism in reverse order. The representatives
+pin the corresponding parents. Add the deleted reticulation, when
+present, at its specified parents, then the deleted terminals at
+their specified parents. Each addition matches the full set of
+incoming arcs of a new sink. This gives the required bijection on
+vertices and arcs and preserves the unique root.
+\end{proof}
+
+For an explicit implementation, index the supported shapes by their
+label sets and scan candidates in a fixed label order. A test costs
+$O(n)$ table lookups since a label set of size at most four has
+boundedly many shapes. There are $O(n^3)$ candidates per stage and
+at most $n-1$ reductions. The resulting $O(n^5)$ lookup bound excludes
+the cost of forming the support. Invalid data can be rejected if no
+test succeeds. The reconstruction guarantee concerns valid data.
+
+\begin{theorem}\label{thm:compatible}
+If the same relation $Q$ lies between the required and possible
+relations of two temporal binary tree-child networks, those networks
+are isomorphic.
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{thm:decode} and~\ref{thm:skeleton} they have identical
+hardwired families and isomorphic compressed graphs. By
+Theorem~\ref{thm:equivalence} their full display sets coincide. Taking
+intersections with each small label set and discarding empty and full
+intersections gives identical small supports. Apply
+Theorem~\ref{thm:temporal}.
+\end{proof}
+
+\section{Locality of switching choices}
+
+For the locality arguments the times can be omitted.
+Call an arc a bridge if deleting its underlying edge disconnects its
+endpoints in the undirected graph. The connected components of the
+nonbridge edges, including isolated vertices, are the \emph{blocks}.
+The nonsingleton blocks are the blobs. This agrees with the usual
+cyclic biconnected components here. Every nonbridge edge lies on
+a cycle, and two such components sharing a vertex would require
+undirected degree at least four. The \emph{level} is the largest
+number of reticulations in a block. An outlet of $B$ is a bridge
+$u\to v$ with $u\in B$. For $S\subseteq X$, select the outlets
+with $H(v)\cap S\ne\varnothing$. Write $J(S)$ for the blobs with
+at least three selected outlets.
+
+\paragraph{Bridge facts.}
+Deleting a bridge $u\to v$ leaves the root on the side of $u$,
+because a root path to $u$ cannot traverse that edge. Every vertex on
+the side of $v$ is reached from the root through the bridge, in the
+original graph and in every switching. In particular $v$ has no other
+parent, the bridge survives, and $D_s(v)=H(v)$. Both incoming arcs of
+a reticulation consequently lie in its block. A leaf is a singleton
+block since its only incident arc is a bridge.
+
+A directed path between vertices of a block cannot leave and re-enter
+it. Doing so would require crossing a bridge in both directions.
+Choose a vertex $z$ in the block minimizing the number of its ancestors.
+If it is not the root, any incoming arc comes from outside the block
+and is a bridge. All vertices of the block are on the side entered
+by this bridge. Thus $z$ reaches the entire block in every switching.
+Call such a $z$ its entry.
+
+For any vertex $u$, agreement of the switching choices in its block
+fixes its descendant set. For a path to a leaf inside the block the
+whole path is retained under the same choices. A path leaving the
+block first crosses an outlet. Reachability to the outlet tail uses
+only the block, and the labels below its head are fixed. These facts
+hold also with consecutive reticulations.
+
+\begin{lemma}\label{lem:local}
+For a binary tree-child network and nonempty $S$, agreement on the
+choices in $J(S)$ implies equality of the restricted trees on $S$.
 \end{lemma}
-
 \begin{proof}
-Both arcs into a reticulation lie on one undirected cycle. Take directed
-root-to-parent paths, use their final common vertex, and follow the
-two disjoint suffixes and the two incoming arcs to obtain a cycle.
-One suffix can be empty if one parent lies on the other's path.
-Two distinct blobs could share a vertex only if it had at least four
-incident undirected edges, so the blobs are vertex-disjoint.
-All edges outside the blobs are bridges. Contracting the blobs gives a
-tree, whose arcs point away from the root because every vertex in $N$
-is reachable from the root. Thus a nonroot blob has a unique incoming
-bridge. All bridge arcs survive every switching. A bridge's descendant
-component has a fixed leaf set, since the switched graph preserves reachability
-from the root and the bridge is the only connection to that component.
-Every internal vertex has a path to a labelled leaf in every switching
-by the tree-child condition. Consequently the contraction has no
-unlabelled leaves. Within a blob the switching wires its entry to the
-outgoing bridges as a rooted tree with a distinct terminal per bridge.
-These local trees graft along the fixed bridge tree: a path in the
-arborescence cannot leave a blob along a bridge and re-enter it.
-
-For $T_s|S$, keep only bridge terminals whose descendant leaf groups
-meet $S$. When there are zero, one or two surviving terminals at a blob,
-the local rooted restriction after suppression is determined by the
-terminals alone. Hence only $J(S)$ can affect the result. In the rooted
-tree obtained by pruning $B$ to $S$ and suppressing unary vertices,
-the sum of $d^+(v)-1$ over internal vertices is $|S|-1$.
-Each of the vertices of $J(S)$ contributes at least two. The bound on
-the number of restrictions follows because each blob has at most $2^k$
-switchings.
-
-For a softwired cluster $C$ choose a witnessing switching and a vertex
-$v$ of its arborescence with descendant set $C$. If $v$ is in a blob,
-its descendant set is the union of the leaf sets of the outgoing bridge
-groups reachable from $v$ in the local switching. Those groups are fixed;
-only the choices in that blob determine which groups are reachable.
-Outside blobs, all children are incident by bridges and the descendant
-set is fixed. If suppression removes $v$, following its unique child
-until a surviving vertex preserves its descendant set. This applies
-also to a unary root, whose descendant set is $X$ anyway. Counting at
-most $2^k$ possible descendant sets per vertex proves the bound.
-The localization of a cluster to a blob uses the same bridge
-decomposition as Kelk and Scornavacca's cluster bound
-\cite[Proposition 3]{ks}.
+Take a nonempty proper restricted cluster $C=D_s(u)\cap S$.
+If the block of $u$ is active, the path argument above applies.
+A singleton block has no reticulation and requires no choices.
+In any remaining block $B$ there are at most two selected outlets.
+The labels of $C$ form the union of the selected groups reached
+from $u$. If this is the entire selected union for $B$, the entry
+realizes that union under any other switching. Otherwise at least
+one selected outlet is not reached, so $C$ is the group of just one
+outlet. Its head realizes that group under the other switching.
+This gives inclusion of the restricted cluster families in both
+directions.
 \end{proof}
 
-\section{Recovery with independent observations}
-
-Independently for each observation, draw a switching, allowing the law
-to vary between observations. Assume each configuration of the
-reticulations within each blob has marginal probability at least
-$\beta$ in each draw, where $0<\beta\leq 1$. Different blobs may have correlated switchings
-within a draw. At level at most $k$, independence of the reticulations
-within each blob with both parental probabilities at least $\eta$ suffices
-with $\beta=\eta^k$.
-
-\begin{theorem}[Full trees]\label{thm:trees}
-Let $N$ be binary normal and suppose the $m$ observations are full
-displayed trees. Let
+\begin{lemma}\label{lem:count}
+For a binary tree-child network of level at most $k$ and nonempty $S$,
 \[
-   H=1+\sum_{\text{blobs }B}2^{r_B},\qquad
-   P=3\binom{n}{3}+12\binom{n}{4},\qquad M=\min(H,P),
+ |J(S)|\leq \left\lfloor\frac{|S|-1}{2}\right\rfloor,\qquad
+ |\{T_s|S:s\text{ a switching}\}|
+   \leq 2^{k\lfloor(|S|-1)/2\rfloor}.
 \]
-where $r_B$ is the number of reticulations in the blob $B$.
-Taking the union of the triples and four-leaf caterpillars in the observed
-trees and using Linz and Semple's algorithm recovers $N$ except with
-probability at most $M e^{-m\beta}$. For level at most $k$ one can take
-$H\leq 1+(n-1)2^k$ in the bound.
-
-Suppose instead that an adversary may replace at most $b$ of the $m$
-tree records after seeing the clean observations. Retain a pattern only
-if it appears in more than $b$ records. If $m\beta>2b$, the failure
-probability is at most
-\[
-      M\exp\left(-\frac{(m\beta-2b)^2}{2m\beta}\right).
-\]
-In particular $b\leq m\beta/4$ gives the bound $M e^{-m\beta/8}$.
-\end{theorem}
-
-\begin{proof}
-Each supported pattern has a witness consisting of one blob
-configuration or no configuration at all, by Lemma~\ref{lemma:blob}.
-There are at most $P$ candidate patterns. Moreover the same witness can
-be used for arbitrarily many patterns. Taking all blob configurations
-and the certain event gives at most $H$ witnesses. Any one of the
-witnesses is absent from all $m$ observations with probability at most
-$(1-\beta)^m\leq e^{-m\beta}$. Apply the union bound either to the
-patterns directly or to the witnesses.
-
-For the replacement case unsupported patterns can appear at most $b$
-times. If a supported pattern or its witness occurs more than $2b$
-times in the clean records, then the pattern still occurs more than
-$b$ times after replacement. The indicator count for a fixed pattern
-or witness is a sum of independent Bernoulli variables, with mean
-$\mu\geq m\beta$. The multiplicative Chernoff bound gives probability
-at most $\exp(-(\mu-2b)^2/(2\mu))$ of count at most $2b$. For $\mu>2b$,
-the exponent's magnitude is increasing in $\mu$. Apply either union
-bound again. On the event of complete support recovery, the
-reconstruction theorem applies. The algorithm can return failure if it
-cannot reconstruct from the observed support, using its polynomial
-running time on valid inputs as a time bound.
-
-Finally, write $r$ for the number of reticulations. The degree counts give
-$n+r-1$ tree vertices when the root is included. The $n+2r-1$ nonleaves
-can each choose an indegree-one child, and these children are distinct.
-There are $2n+r-2$ indegree-one vertices, so $r\leq n-1$. There are at least
-as many reticulations as blobs. Indeed a cycle in the underlying graph
-has a sink in its acyclic orientation around the cycle, and that sink
-is a reticulation. This proves the claimed bound on $H$.
-\end{proof}
-
-All preprocessing is polynomial. For example, precompute the descendant
-clusters of each sample tree and store them as bitsets. For each triple or
-four-taxon set, intersect with each cluster and keep the distinct nonempty
-proper intersections. These are the clusters of the restricted tree.
-For each group of four leaves one can recognize caterpillars directly
-from their two nontrivial, nested clusters.
-
-\begin{lemma}[Projecting pooled clusters]\label{lemma:triple}
-For any binary tree-child network $N$ and distinct $a,b,c\in X$, the
-rooted triple $ab\mid c$ is supported exactly when there is a
-$C\in\mathcal C(N)$ with $C\cap\{a,b,c\}=\{a,b\}$.
 \end{lemma}
-
 \begin{proof}
-In a single rooted tree the triple has shape $ab\mid c$ exactly when
-the most recent common ancestor of $a,b$ is strictly below the common
-ancestor of $a,b,c$. In that case its descendant cluster witnesses the
-claim. In the reverse direction any such cluster is rooted at a
-vertex above $a,b$ that is not above $c$. Take the union over switchings.
+Fix a switching. Call a vertex live if it reaches a label in $S$.
+In each block count the retained arcs from that block into live
+vertices. The sum is the number of live vertices less one, since
+only the root lacks a retained incoming arc. Every live vertex other
+than a selected leaf has at least one retained child that is live.
+This gives a baseline count for each block and leaves total surplus
+$|S|-1$.
+
+In a block in $J(S)$ all live vertices except possibly the entry
+receive an arc from the same block, by the entry property. Each
+selected outlet contributes another retained arc into a live vertex.
+These outlet heads are distinct and outside the block. There are no
+leaves in the block, so its surplus is at least $-1+3=2$.
+This proves the first bound. By Lemma~\ref{lem:local}, specifying
+at most $k|J(S)|$ binary choices fixes the restriction. One bit per
+reticulation, recording agreement with a fixed parent choice, gives
+the second bound.
 \end{proof}
 
-\begin{theorem}[Cluster observations]\label{thm:clusters}
-In each observation a switching is drawn as above and a subset
-of the clusters of its displayed tree is reported. Conditional on a
-switching, assume each cluster it contains is retained with probability
-at least $\alpha$, where $0<\alpha\leq 1$. The records remain independent between observations.
-Then the entire softwired cluster support is recovered by the union of
-reported clusters except with probability at most
-\[
-      (4n-3)2^k e^{-m\alpha\beta}.
-\]
-If $N$ is binary normal without near reticulations, the same model gives
-network recovery by projecting to triples and reconstructing with
-Francis and Semple \cite[Theorem 1.3 and Sections 5--6]{fs}. Its failure
-probability is at most $L e^{-m\alpha\beta}$, with
-$L=\min\{3\binom{n}{3},(4n-3)2^k\}$. For this union-based algorithm the
-clusters may be pooled without record labels.
+\begin{lemma}\label{lem:cluster}
+In a binary tree-child network, a supported proper cluster occurs
+in every switching or in every switching extending one specified
+configuration of a single blob.
+\end{lemma}
+\begin{proof}
+Take a vertex realizing the cluster in a witnessing switching. By
+the block path argument its descendant set depends only on the
+choices in its block. A singleton block has no such choices.
+\end{proof}
 
-If record labels are available and up to $b$ records are replaced,
-use counts per record and accept a cluster (or a triple in the
-projected reconstruction) only if its count exceeds $b$. The
-respective bounds hold with $e^{-m\alpha\beta}$ replaced by
-$\exp(-(m\alpha\beta-2b)^2/(2m\alpha\beta))$ when $m\alpha\beta>2b$.
+\begin{lemma}\label{lem:triple}
+For distinct $a,b,c$ in a binary tree-child network,
+$\trip{a}{b}{c}$ occurs in some switching if and only if some
+$C\in\CC(N)$ has $C\cap\{a,b,c\}=\{a,b\}$.
+\end{lemma}
+\begin{proof}
+A vertex showing the triple has a full descendant set in that
+switching containing $a,b$ and missing $c$. This is a nonempty
+proper cluster. Conversely the vertex displaying any such cluster
+realizes the triple when projected to the three labels.
+\end{proof}
+
+\paragraph{Degree counts.}
+Let $r$ denote the number of reticulations and $t$ the number of
+branching vertices including the root. Summing indegrees and
+outdegrees yields
+\[
+  t=n+r-1,\quad |V|=2n+2r-1,\quad |E|=2n+3r-2.
+\]
+There are $2n+r-2$ vertices of indegree one. Each branching vertex
+and each reticulation with ordinary child can choose an indegree-one
+child. All choices are distinct. Thus at most $n-1$ reticulations
+have ordinary children. In the tree-child case this gives
+$r\leq n-1$. With consecutive reticulations each reticulation
+leads along reticulation arcs to one with an ordinary child in the
+same block. At level at most $k$ this gives $r\leq k(n-1)$ and
+$|E|\leq(2+3k)(n-1)$.
+
+\section{Independent records and adversarial replacements}
+
+For record $i$ take a finite outcome space with nonnegative weights
+$w_i$ summing to one. A common space $\Omega$ can be used by padding
+with zero weights. The law on the $m$ outcomes is the product
+$\prod_i w_i$. All random choices within a record can be included
+in its outcome. Each record reports a set of items, so an item
+counts at most once in that record. Denote by $U_b$ the set of
+items appearing in strictly more than $b$ records. In particular
+$U_0$ is their union. For $0<\gamma\leq1$ set
+\[
+ \Risk(m,\gamma,b)
+   =\exp\left(-\frac{(m\gamma-2b)^2}{2m\gamma}\right)
+ \quad (m\gamma>2b).
+\]
+
+\begin{theorem}\label{thm:witness}
+Suppose each clean record is contained in a finite target $P$.
+There is a finite set $A$ of witnesses with events $E_{zi}$ of
+probability at least $\gamma$ in each record $i$. For every item
+of $P$ some witness $z\in A$ guarantees its presence whenever
+$E_{zi}$ occurs. Then
+$\Prob(U_0\ne P)\leq |A|\exp(-m\gamma)$.
 \end{theorem}
-
 \begin{proof}
-By Lemma~\ref{lemma:blob}, every true cluster is present with probability
-at least $\beta$ and is reported with probability at least
-$\alpha\beta$. Unsupported clusters never occur in clean records.
-The counts in Theorem~\ref{thm:trees} give $|V(N)|=2n+2r-1\leq 4n-3$.
-Each supported triple has a witnessing cluster by
-Lemma~\ref{lemma:triple}, so it too is observed in each projected
-record with probability at least $\alpha\beta$. Use the appropriate
-union bound over clusters or triples. Every supported triple is
-obtained on the event of complete cluster recovery as well. In the
-replacement model, projecting each record counts any triple at most
-once per record. The two Chernoff arguments from
-Theorem~\ref{thm:trees} now use $\alpha\beta$. The union of per-record
-projections is also the projection of the pooled union of clusters.
+Failure implies that some witness never occurs. For fixed $z$,
+sum the product weights over the samples avoiding every $E_{zi}$.
+Factoring this sum over the coordinates gives a product of
+probabilities at most $1-\gamma\leq e^{-\gamma}$. Sum over $z$.
 \end{proof}
 
-The cluster guarantee requires the stated retention probability. If
-one reports a uniformly sampled proper cluster from a displayed binary
-tree, then $\alpha=1/(2n-2)$. If one reports all clusters, $\alpha=1$.
-The theorem permits retaining dependent sets of clusters within each
-record. For the promised level-one class, exact realizability of an
-arbitrary complete cluster set can also be tested in polynomial time.
-Project the set to triples and run the Francis--Semple reconstruction,
-with a polynomial time bound from its promised-input recursion. At each
-step their proof recognizes a cherry or a reticulated cherry and its
-visibility set, recurses on one fewer taxon and identifies the unique
-reattachment by testing reachability in the reconstructed smaller network.
-Candidate-set recognition is polynomial by their Section 6. Check that
-the result is binary normal of level at most one and that its full
-softwired cluster set equals the input. By Lemma~\ref{lemma:blob}, the
-latter can be calculated by enumerating the at most two switchings
-of each blob with all other states fixed, along with the deterministic
-tree if there are no blobs. A candidate that passes the equality test
-realizes the input. For any realizable input the projected triples
-are exact and the candidate equals the realizing network within the class.
-This check can also be done for a stipulated larger level $k$ by
-enumerating at most $2^k$ choices per blob, within the Francis--Semple
-class.
-
-\section{A lower bound at level one}
-
-\begin{theorem}[Independent pendant blobs]\label{thm:lower}
-Fix an integer $g\geq1$ and $0<\eta\leq 1/2$.
-There is a family of $2^g$ labelled binary normal level-one networks on
-$3g$ leaves with independent reticulation choices of probabilities
-$\eta,1-\eta$, for which any estimator based on $m$ full displayed
-trees has success probability on some family member at most
+\begin{theorem}\label{thm:replacement}
+In the same witness model an adversary may change at most $b$
+records after seeing the entire sample. For $m\gamma>2b$ the
+altered records satisfy
+$\Prob(U_b\ne P)\leq |A|\Risk(m,\gamma,b)$.
+\end{theorem}
+\begin{proof}
+An item outside $P$ can occur at most $b$ times. A witness with
+more than $2b$ hits leaves more than $b$ sightings of each item it
+guarantees, because at most $b$ hits can be lost. Fix a witness,
+write $Y_i$ for its indicator and $Y=\sum_i Y_i$. Put
+$\mu=m\gamma$ and $t=(\mu-2b)/\mu>0$.
+For $t\geq0$, $e^{-t}\leq1-t+t^2/2$ follows by differentiating
+the difference, whose derivative is $-1+t+e^{-t}\geq0$.
+If $p_i=\Prob(Y_i=1)$ then
 \[
-          \left(1-\frac{(1-\eta)^m}{2}\right)^g.
+ \EE e^{-tY_i}=1+(e^{-t}-1)p_i
+   \leq 1+(-t+t^2/2)\gamma
+   \leq \exp((-t+t^2/2)\gamma).
 \]
-In particular, a uniform $1-\delta$ success guarantee for
-$0<\delta\leq 1/4$ requires
+On $Y\leq2b$, the factor $\exp(t(2b-Y))$ is at least one. Summing
+the weighted product and factoring over records bounds this event by
+$\exp(2bt+\mu(-t+t^2/2))=\Risk(m,\gamma,b)$. Sum over the witnesses.
+\end{proof}
+
+The proofs also apply when it suffices to have
+$P_{\rm low}\subseteq U_b\subseteq P_{\rm high}$. In that case
+clean records must lie in the upper set, and only lower-set items
+need witnesses. For $b\leq m\gamma/4$ and $m\gamma>0$ the replacement
+factor is at most $e^{-m\gamma/8}$.
+
+\subsection{From local probabilities to reconstruction}
+
+Each clean record draws a legal switching. For each blob, every
+local choice of parents has probability at least $\beta>0$ in each
+record, with $\beta\leq1$. The law may vary across records. The
+choices of different blobs within one record may be dependent.
+At level at most $k$, independence of reticulation choices within
+each blob, with both parental probabilities at least $\eta$, suffices
+for $\beta=\eta^k$.
+
+For incomplete observations, a retention rate $\alpha>0$ means
+that the record is a subset of its source items and that the
+probability of reporting each item is at least $\alpha$ times its
+probability of being in the source. A conditional bound given each
+switching is sufficient. For a pair of clusters this is a
+\emph{joint} retention requirement. Individual marginal bounds alone
+need not give a positive joint bound. With full reporting take
+$\alpha=1$.
+
+\begin{theorem}\label{thm:joint}
+For a temporal binary network of level at most $k$, including
+networks with consecutive reticulations, take source items
+$\RR_s\times\RR_s$ and suppose pairs have retention rate $\alpha$.
+Write $B=(2+3k)(n-1)$ and $\gamma=\alpha\beta$. On clean records,
 \[
-  m\ \geq\ \frac{\log(3g/(8\delta))}{-\log(1-\eta)}
-            \ \geq\ \frac{1}{2\eta}\log\frac{3g}{8\delta}.
+  \Prob(\D(U_0)\ne\HH(N))\leq B e^{-m\gamma}.
+\]
+After at most $b$ replacements and for $m\gamma>2b$,
+$\Prob(\D(U_b)\ne\HH(N))\leq B\Risk(m,\gamma,b)$.
+\end{theorem}
+\begin{proof}
+For an arc $u\to v$, choose a switching realizing both $H(u)$ and
+$H(v)$ as in Theorem~\ref{thm:decode}. Fix the choices of the block
+of $u$. If the arc is a nonbridge this fixes both descendant sets,
+as the endpoints are in the same block. If it is a bridge, $H(v)$
+occurs at $v$ for every switching. A singleton block needs no choices.
+The pair thus occurs with probability at least $\beta$ and is reported
+with probability at least $\gamma$. There are at most $|E|\leq B$
+required pairs. All clean reports lie in $Q_{\rm pos}$. The clean
+product estimate and the exponential estimate for at most $2b$ hits
+give the respective bounds for any failure of
+$Q_{\rm req}\subseteq U_b\subseteq Q_{\rm pos}$. On this inclusion,
+Theorem~\ref{thm:decode} applies.
+\end{proof}
+
+A sharper version uses a binomial tail. For $0<\gamma\le1$ write
+\[
+ F(m,\gamma,b)=
+ \Prob\{\mathrm{Binomial}(m,\gamma)\le 2b\}
+ =\sum_{j=0}^{\min(m,2b)}{m\choose j}\gamma^j(1-\gamma)^{m-j}.
+\]
+This equals the sum of the product weights of Boolean columns with
+at most $2b$ ones. It includes $m=0$ and $2b\ge m$.
+
+\begin{theorem}\label{thm:tail}
+In the pair model with $0<\alpha,\beta\le1$, write
+$B=(2+3k)(n-1)$ and $\gamma=\alpha\beta$. For every budget $b$,
+after at most $b$ adaptive whole-record replacements,
+\[
+    \Prob(\D(U_b)\ne\HH(N))\le B F(m,\gamma,b).
 \]
 \end{theorem}
-
 \begin{proof}
-A three-leaf pendant network has a root $u$ with tree children $p,q$,
-a reticulation $h$ with parents $p,q$, one leaf child at each of
-$p,q,h$, and no further vertices. For bit zero assign the leaf labels
-$(a,b,c)$ to the children of $(p,q,h)$, respectively. Use the arc from
-$q$ with probability $1-\eta$. The resulting trees are $bc\mid a$
-with probability $1-\eta$ and $ac\mid b$ with probability $\eta$.
-For bit one assign $(a,c,b)$ to the children of $(p,q,h)$ and use the
-same arc probabilities. This gives the same common tree and rare
-tree $ab\mid c$. The network is tree-child and has no alternative path
-parallel to an arc. The reticulation has different labelled child in
-the two cases.
-
-Graft $g$ copies at the leaves of a fixed binary tree with $g$ leaves,
-using distinct labels across copies. For $g=1$ take the single copy.
-The graft arcs are bridges and preserve normality. The full displayed
-tree is determined by the local restricted triples, and each local
-triple is obtainable from the full tree. Put independent uniform
-prior bits on the $g$ choices. At each copy, a rare triple reveals the
-bit and common triples alone leave its conditional distribution
-uniform. The posterior bits at copies with no rare triple are
-independent because both the prior and the observations factor over
-copies. Conditional on $U$ copies with no rare observation, the
-success probability of any estimator is at most $2^{-U}$. With
-$p=(1-\eta)^m$, $U$ is binomial with parameters $g,p$, so that
-$\mathbb E\,2^{-U}=(1-p/2)^g$. The bound on average success gives a
-family member with at most this success probability.
-
-If this bound is at least $1-\delta$ then
-$p\leq 2[1-(1-\delta)^{1/g}]\leq 8\delta/(3g)$, using
-$1-e^{-x}\leq x$ and $-\log(1-\delta)\leq 4\delta/3$.
-Taking logs and using $-\log(1-\eta)\leq 2\eta$ proves the claim.
+For a required pair let $p_i$ be its clean reporting probability.
+The simultaneous choice on the block of the tail of its arc,
+followed by joint retention, gives $p_i\ge\gamma$ as above.
+Independently for each record, mark a report of the pair with
+probability $\gamma/p_i$. Give an outcome $x$ in this event
+marked mass $w_i(x)\gamma/p_i$ and leave all its other mass
+unmarked. Outcomes outside the event have zero marked mass.
+The marked column has independent Bernoulli entries of parameter
+$\gamma$, and the number marked is at most the clean count.
+Hence the chance that the clean count is at most $2b$ is at most
+$F(m,\gamma,b)$. A union bound over the required pairs costs at most
+$B$. Otherwise each required pair survives the strict threshold
+and no impossible pair can pass. Apply Theorem~\ref{thm:decode}.
 \end{proof}
 
-The bound applies also to observations derived from the full displayed
-trees, including pooled softwired clusters. At level one, with full
-trees or all clusters at each draw, Theorems~\ref{thm:trees}
-and \ref{thm:clusters} give matching order
-$\eta^{-1}\log(n/\delta)$ on this family. The statistical model conditions
-on observations from actual switchings of the network. Its conclusions
-concern topology and do not account for data uncertainty from
-unrestricted gene-tree processes, tree estimation errors beyond the
-replacement model, or absent positive switching probability.
+The decoded hardwired family determines the compressed labelled
+topology. For a temporal tree-child network the lift recovers the
+original network. In this case $|E|\leq5(n-1)$ can be used in the
+pair estimate. One may discard nonnested pairs during implementation
+because the decoder uses only strict containment. For a clean target
+error $\delta\in(0,1)$, $m\geq\log(B/\delta)/\gamma$ suffices.
 
-\paragraph{Credits.}
-The-Anh Vu-Le directed the work. OpenAI Codex developed the draft proofs,
-finite checks and Lean statements. Nakhleh and Wang posed the research
-question. The reconstruction algorithms and prior cluster analysis are
-due to the cited authors.
+\begin{theorem}\label{thm:trees}
+For full tree observations of a binary tree-child network of level
+at most $k$, take the items to be $\PP_s$. Put
+\[
+ M=\min\!\left\{|\PP(N)|,\,
+  1+\left\lfloor\frac{n-1}{2}\right\rfloor 2^k\right\}.
+\]
+Then $\Prob(U_0\ne\PP(N))\leq M e^{-m\beta}$. After at most
+$b$ replacements and for $m\beta>2b$,
+$\Prob(U_b\ne\PP(N))\leq M\Risk(m,\beta,b)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:count} at most one blob is active on any three
+or four labels. A blob active there is active on $X$. Choose a
+switching displaying each supported pattern. By
+Lemma~\ref{lem:local}, either the pattern is certain or the
+configuration of that single active blob guarantees the pattern.
+These events have probability at least $\beta$. Use the distinct
+witnesses assigned to the supported patterns. The number used is
+bounded both by the support size and by one plus the total number
+of configurations of the blobs in $J(X)$. The latter is at most
+$1+\lfloor(n-1)/2\rfloor2^k$ by Lemma~\ref{lem:count}, since each
+blob requires at most $k$ bits. No unsupported pattern occurs
+in clean records. Apply Theorems~\ref{thm:witness}
+and~\ref{thm:replacement}.
+\end{proof}
 
-\begin{thebibliography}{10}
+For temporal tree-child networks Theorem~\ref{thm:temporal} turns
+the support bound into a topology bound. The support has at most
+$3\binom n3+15\binom n4$ items, by the rooted binary shapes on
+each subset. For normal networks without the time condition, the
+published algorithm in \cite[Theorem 2]{ls} only needs the triples
+and four-leaf caterpillars. Discarding balanced shapes in the
+witness argument permits $3\binom n3+12\binom n4$ as the first
+bound inside the minimum. The embedding convention there agrees
+with the restrictions used here. Each embedded tree selects at
+most one incoming edge at any reticulation it traverses. Extending
+those choices gives a switching containing the embedding. Unique
+paths in the switched arborescence give the stated restriction.
+Conversely a restriction gives an embedding. These applications
+of external algorithms use their published input promises.
+
+\begin{theorem}\label{thm:pooledsample}
+For a binary tree-child network of level at most $k$, suppose
+proper clusters of each switched tree have retention rate $\alpha$.
+Let $L=(4n-3)2^k$ and $\gamma=\alpha\beta$.
+Then $\Prob(U_0\ne\CC(N))\leq L e^{-m\gamma}$. With record
+boundaries available after at most $b$ replacements and with
+$m\gamma>2b$, $\Prob(U_b\ne\CC(N))\leq L\Risk(m,\gamma,b)$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:cluster} gives each supported cluster probability
+at least $\beta$ of being present, hence at least $\gamma$ of being
+reported. A vertex has at most $2^k$ possible descendant sets by
+the block path argument. The degree counts give
+$|V|\leq4n-3$, so the union has size at most $L$. Apply the clean
+product estimate and the exponential estimate for at most $2b$
+hits to each supported item. Unsupported items have clean count
+zero and cannot pass the threshold.
+\end{proof}
+
+For clean records the union can be pooled before decoding. The
+cluster count uses locality within a blob, related to the
+decomposition methods for softwired clusters in \cite{ks}.
+For example, reporting just one uniformly chosen proper cluster
+from each tree gives $\alpha=1/(2n-2)$. When the clusters are
+pooled, Theorem~\ref{thm:pooled} prevents a universal topology
+conclusion even under full reporting.
+
+\paragraph{A restricted application to pooled data.}
+In the normal class without near reticulations,
+\cite[Theorem 1.3 and Sections 5--6]{fs} gives reconstruction from
+all displayed triples. This class excludes a tree vertex with
+one reticulation child and a tree child parenting another
+reticulation. It also excludes a reticulation with a tree child
+parenting a reticulation. It includes binary normal level-one
+networks. In either forbidden configuration, the arcs into both
+reticulations share a block with the intervening arc. For example,
+one can reach the other parent of the lower reticulation from
+the root without using the intervening arc, by incomparability of
+the lower parents. Hence that arc cannot be a bridge.
+Lemma~\ref{lem:triple} lets each reported cluster witness triples.
+Each supported triple has a fixed witnessing cluster, so a second
+union bound over the triples uses $3\binom n3$ in place of $L$.
+In the replacement setting, project each record separately and
+count at most once per triple per record. Every accepted cluster
+certifying a triple guarantees acceptance of the triple at the
+same threshold. This gives the smaller of the two bounds for the
+triple decoder.
+
+For exact realizability within this restricted class and a specified
+level bound, form the triple set, run the promised reconstruction
+with its polynomial step bound, and verify the output. Test its
+degrees, root and labels, normality, the excluded configurations and
+the level. Recompute the full cluster set by taking one arbitrary
+baseline switching and varying each blob separately through its
+states. The single-blob witness property ensures that this enumerates
+every cluster. Accept exactly on equality with the input. A realizing
+network in the class is returned on promised inputs, and explicit
+equality testing ensures soundness on the others. This is polynomial
+for fixed $k$. The test differs from cluster containment, where
+additional clusters can be permitted.
+
+\section{A lower bound for observing full trees}
+
+\begin{theorem}\label{thm:bits}
+Let $m,g\geq0$ be integers and $0<\eta\leq1/2$.
+A fixed unknown word $r\in\{0,1\}^g$ is observed in $m$ independent
+rows. At each coordinate of each row an independent flag of
+probability $\eta$ reveals the bit. Otherwise the entry is blank.
+For any estimator there exists a word on which its success probability
+is at most
+\[
+           \left(1-\frac{(1-\eta)^m}{2}\right)^g.
+\]
+\end{theorem}
+\begin{proof}
+For fixed flags encode a word by replacing never-revealed bits
+by zero. On the set of words decoded correctly this encoding is
+injective. Equal encodings produce identical observations and the
+same estimator output. Thus the number of successes for these flags
+is at most the product over columns of a factor equal to one for
+a silent column and two otherwise. Sum over flags with their
+product weights. Interchanging row and column indices factors the
+sum over columns. The weights of all columns of length $m$ sum to
+one and the silent column has weight $(1-\eta)^m$. Hence the sum
+of success probabilities over words is at most
+$(2-(1-\eta)^m)^g$. Divide by $2^g$ and use the average.
+\end{proof}
+
+\begin{theorem}\label{thm:galls}
+For each $g\geq1$ there is a family indexed by binary words of
+length $g$ of pairwise nonisomorphic temporal binary tree-child
+networks of level at most one on $3g$ leaves. Each network has
+one reticulation per coordinate. Under independent choices with
+parental probabilities $\eta,1-\eta$, $0<\eta\leq 1/2$, any estimator
+from $m$ full sampled trees succeeds on some member with probability
+at most $(1-(1-\eta)^m/2)^g$.
+\end{theorem}
+\begin{proof}
+For coordinate $j$ form a gall with root $u$, children $p,q$
+and reticulation $h$ with parents $p,q$. Give $p,q,h$ one leaf
+each in that order, labelled $(a_j,b_j,c_j)$ when $r_j=0$ and
+$(a_j,c_j,b_j)$ when $r_j=1$. Choose $p$ with probability $\eta$.
+The common tree on the three leaves is $\trip{b_j}{c_j}{a_j}$.
+The rare tree is $\trip{a_j}{c_j}{b_j}$ for bit zero and
+$\trip{a_j}{b_j}{c_j}$ for bit one.
+
+Join the gall roots by a fixed binary caterpillar. For $g>1$
+its successive branching vertices are numbered from $0$ to $g-2$.
+Vertex $i$ has as children gall root $i$ and the next branching
+vertex, using gall root $g-1$ in the last position. For $g=1$
+use the single gall. The branching vertices have times their
+indices. Assign each gall root time $g$, its parents of $h$ and $h$
+time $g+1$, and its leaves time $g+2$. In a topological ordering
+put $h$ after its two parents. The degree rules and tree-child
+condition hold at every vertex. Each attachment edge is the only
+edge between its gall and the rest, so no block contains two
+reticulations. Changing a bit changes which leaf has a reticulation
+parent, precluding labelled isomorphism.
+
+Use the flags of Theorem~\ref{thm:bits} for the rare parent choices.
+Each row determines the entire displayed tree. At an unrevealed
+coordinate one may put the bit equal to zero. Both leaves whose
+labels might interchange are then under $q$ in the switched tree.
+Every vertex seeing at least two labels sees both of these leaves
+or neither. Singletons occur regardless of the assignment. At a
+revealed coordinate the true bit is known. Thus composing a tree
+estimator with this construction gives an estimator in the flag
+experiment with the same success probability for every word.
+The claimed bound follows.
+\end{proof}
+
+\begin{theorem}\label{thm:log}
+For $g\geq1$, $0<\eta\leq1/2$ and $0<\delta\leq1/4$, if
+$1-\delta\leq (1-(1-\eta)^m/2)^g$ then
+\[
+ m\ \geq\
+ \frac{\log(3g/(8\delta))}{-\log(1-\eta)}
+ \ \geq\ \frac{1}{2\eta}\log\frac{3g}{8\delta}.
+\]
+\end{theorem}
+\begin{proof}
+Put $p=(1-\eta)^m$. From $1-\delta\leq e^{-gp/2}$ and
+$1+gp/2\leq e^{gp/2}$ we obtain
+$(1+gp/2)(1-\delta)\leq1$. Since $1-\delta\geq3/4$,
+$p\leq8\delta/(3g)$. Take logarithms for the first inequality.
+For the other use
+$-\log(1-\eta)\leq(1-\eta)^{-1}-1\leq2\eta$
+and $3g/(8\delta)>1$.
+\end{proof}
+
+A topology estimator on the gall family yields a word estimator
+by reading which leaf has a reticulation parent, with an arbitrary
+default outside the family. Hence the necessary order
+$\eta^{-1}\log(n/\delta)$ matches the clean upper order at level
+one for full trees. The lower bound applies to deterministic
+summaries of those trees as well. The observation laws here concern
+actual switchings. Arbitrary gene-tree distributions, branch lengths
+and unmodelled errors in inferred trees require further assumptions.
+
+\section{Minimax risk under record replacement}
+
+A replacement changes one entire reported tree. A randomized decoder
+uses private randomness after the reported sample is fixed.
+For a true word $r$ and a sample $y$ let $\ell(r,y)$ denote its
+conditional probability of error. Distinct words correspond to
+distinct labelled networks, so
+$\ell(r,y)+\ell(s,y)\ge 1$ whenever $r\ne s$. This remains true for
+decoders that can output a topology outside the family.
+
+\begin{theorem}\label{thm:adversary}
+For $g\ge1$, $0<\eta\le1/2$, and any $m,b\ge0$, there is a
+level-one temporal tree-child family on $3g$ leaves with independent
+parent choices of probabilities $\eta,1-\eta$ such that every
+decoder has error at least
+\[
+               \frac{1-(1-F(m,\eta,b))^g}{2}
+\]
+on some member under an attack replacing at most $b$ records.
+The attacker can use a fixed function of the unaltered sample.
+Every new row is a full tree displayed by a member of the family.
+The conclusion holds for any nonnegative loss with the stated
+pairwise inequality.
+\end{theorem}
+\begin{proof}
+Use the pendant galls described above. Their attachment bridges
+separate the reticulations. The identity of the label below each
+reticulation distinguishes the words. A row depends only on its
+flags and the bits at flagged coordinates. Fix a word $r$. At
+each clean sample choose a permitted replacement maximizing
+$\ell(r,\cdot)$. A maximum exists because the set is finite and
+includes the unaltered sample. This defines a function on observed
+samples without requiring access to hidden flags or decoder randomness.
+
+Fix a flag array. If some column has at most $2b$ flags, choose
+one such column $j$, the same for every word. Pair $r$ with the
+word $s$ formed by flipping bit $j$. Their samples differ in at most
+$2b$ rows. There is a common admissible sample within $b$ replacements
+of both. Indeed, among the differing rows take up to $b$ rows from
+the second sample and the rest from the first, retaining all common
+rows. At that common sample the two losses sum to at least one. The
+separately maximized losses can only be larger. The flip is a
+fixed-point-free involution, so the mean loss over words is at least
+$1/2$ for this array. On all other arrays it is nonnegative.
+
+By independence, the probability that some column has at most $2b$
+flags is $1-(1-F(m,\eta,b))^g$. Average over the arrays and choose a
+word with at least the mean loss. The maximizing function for this
+word is the asserted attack.
+\end{proof}
+
+\begin{theorem}\label{thm:scale}
+For $p=F(m,\eta,b)$ and $0<\eta\le 1/2$,
+\[
+              \tfrac14\min\{1,gp\}\le \tfrac12(1-(1-p)^g).
+\]
+\end{theorem}
+\begin{proof}
+The Boolean column probabilities sum to one, so $0\le p\le 1$.
+With $x=gp$, $(1-p)^g(1+x)\le e^{-x}e^x=1$. Thus the right side
+is at least $x/(2(1+x))$, which gives the claim separately for
+$x\le1$ and $x\ge1$.
+\end{proof}
+
+For $n=3g$, consider the worst probability of incorrect topology
+recovery over temporal binary tree-child networks of level at most
+one, independent full tree records with every local configuration
+of probability at least $\eta$, and adaptive attacks of budget $b$.
+Let $R^*$ be the infimum of this risk over randomized decoders.
+The lower family belongs to this model. For the upper bound form all
+pairs separately in each reported tree and use the threshold decoder,
+then the unique tree-child lift. Invalid outputs can be replaced by a
+fixed tree. Theorems~\ref{thm:tail}, \ref{thm:adversary}
+and~\ref{thm:scale} therefore give
+\[
+ \tfrac14\min\{1,gp\}\ \le\ R^*\ \le\
+             \min\{1,5(3g-1)p\}.
+\]
+In particular vanishing worst-case error is equivalent to
+$gF(m,\eta,b)\to0$. The criterion applies also when the budget and
+the parental lower bound depend on sample size. With $b=0$ the
+relevant factor is exactly $(1-\eta)^m$.
+
+\begin{thebibliography}{99}
+\raggedright
 \bibitem{nw} L. Nakhleh and L.-S. Wang.
 Phylogenetic networks: properties and relationship to trees and clusters.
-\emph{Lecture Notes in Computer Science} 3678, 82--99, 2005.
+\emph{Transactions on Computational Systems Biology II}, 82--99, 2005.
 \href{https://doi.org/10.1007/11567752_6}{doi:10.1007/11567752\_6}.
-\bibitem{ls} S. Linz and C. Semple.
-Caterpillars on three and four leaves are sufficient to reconstruct binary normal networks.
-\emph{Journal of Mathematical Biology} 81, 961--980, 2020.
-\href{https://doi.org/10.1007/s00285-020-01533-7}{doi:10.1007/s00285-020-01533-7}.
-\bibitem{bls} M. Bordewich, S. Linz and C. Semple.
-When is a set of phylogenetic trees displayed by a normal network?
-\emph{Journal of Computer and System Sciences} 160, 103811, 2026.
-\href{https://doi.org/10.1016/j.jcss.2026.103811}{doi:10.1016/j.jcss.2026.103811}.
 \bibitem{willson} S. J. Willson.
 Regular networks can be uniquely constructed from their trees.
 \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
 8, 785--796, 2011.
 \href{https://doi.org/10.1109/TCBB.2010.69}{doi:10.1109/TCBB.2010.69}.
-\bibitem{ks} S. Kelk and C. Scornavacca.
-Constructing minimal phylogenetic networks from softwired clusters is fixed parameter tractable.
-\emph{Algorithmica} 68, 886--915, 2014.
-\href{https://doi.org/10.1007/s00453-012-9708-5}{doi:10.1007/s00453-012-9708-5}.
-\bibitem{gh} P. Gambette and K. T. Huber.
-On encodings of phylogenetic networks of bounded level.
-\emph{Journal of Mathematical Biology} 65, 157--180, 2012.
-\href{https://doi.org/10.1007/s00285-011-0456-y}{doi:10.1007/s00285-011-0456-y}.
+\bibitem{ps} F. Pardi and C. Scornavacca.
+Reconstructible phylogenetic networks: do not distinguish the indistinguishable.
+\emph{PLoS Computational Biology} 11, e1004135, 2015.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
+\bibitem{ls} S. Linz and C. Semple.
+Caterpillars on three and four leaves are sufficient to reconstruct binary normal networks.
+\emph{Journal of Mathematical Biology} 81, 961--980, 2020.
+\href{https://doi.org/10.1007/s00285-020-01533-7}{doi:10.1007/s00285-020-01533-7}.
 \bibitem{fs} A. Francis and C. Semple.
 Binary normal networks without near reticulations can be reconstructed from their rooted triples.
 \emph{Journal of Mathematical Biology} 93, 69, 2026.
 \href{https://doi.org/10.1007/s00285-026-02483-2}{doi:10.1007/s00285-026-02483-2}.
+\bibitem{ks} S. Kelk and C. Scornavacca.
+Constructing minimal phylogenetic networks from softwired clusters is fixed parameter tractable.
+\emph{Algorithmica} 68, 886--915, 2014.
+\href{https://doi.org/10.1007/s00453-012-9708-5}{doi:10.1007/s00453-012-9708-5}.
 \end{thebibliography}
 \end{document}
