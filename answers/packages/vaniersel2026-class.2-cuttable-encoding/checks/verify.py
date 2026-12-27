@@ -7,6 +7,11 @@ from itertools import combinations, count
 from pathlib import Path
 import sys
 
+import induced
+import kernels
+import quarnets
+import unit
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from shortest_reconstruction import adjacency, edge, recover
 
@@ -122,21 +127,35 @@ def published_alt_path(swapped):
 
 
 def weighted_pairs(q):
-    new = count(6)
+    new = count(4)
     outer = set()
     labels = set()
-    # Four common attachment points on a visible outer cycle.
     for a in range(4):
         b = (a + 1) % 4
         p, s = next(new), next(new)
         outer |= {edge(a, p), edge(s, b)}
         add_path(p, s, max(q, 2), new, labels, outer)
     weight = {e: 1 for e in outer}
-    large = len(outer) + 1
-    first = weight | {edge(x, y): large for x, y in ((0, 4), (1, 4), (4, 5),
-                                                    (2, 5), (3, 5))}
-    second = weight | {edge(x, y): large for x, y in ((0, 4), (3, 4), (4, 5),
-                                                     (1, 5), (2, 5))}
+    shortcut = max(q, 2) + 1
+    first = weight | {edge(x, y): shortcut for x, y in ((0, 1), (2, 3))}
+    second = weight | {edge(x, y): shortcut for x, y in ((0, 3), (1, 2))}
+    # Peeling from fixed leaves determines each port and then every hub.
+    vertices = set(v for e in first for v in e)
+    assert len(labels) == 4 * max(q, 2)
+    graphs = [adjacency(w, vertices) for w in (first, second)]
+    for graph in graphs:
+        assert all(len(ns) == (1 if u in labels else 3) for u, ns in graph.items())
+    pinned = set(labels)
+    seen = set()
+    while seen != pinned:
+        seen = pinned.copy()
+        for x in seen:
+            left, right = [set(g[x]) - seen for g in graphs]
+            if len(left) == 1:
+                assert left == right
+                pinned.update(left)
+    assert pinned == vertices
+    assert set(first) != set(second)
     return labels, first, second
 
 
@@ -189,3 +208,7 @@ def run():
 
 if __name__ == "__main__":
     run()
+    unit.run()
+    quarnets.run()
+    kernels.run()
+    induced.run()

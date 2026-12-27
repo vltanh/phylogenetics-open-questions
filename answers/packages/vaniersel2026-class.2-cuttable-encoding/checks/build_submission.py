@@ -1,79 +1,120 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle without compiling Lean."""
+"""Package the pinned Lean sources and the companion manuscript deterministically."""
+
+from argparse import ArgumentParser
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import gzip
-import hashlib
 import json
-import re
+import subprocess
+import sys
 import tarfile
-import zipfile
+
 
 ROOT = Path(__file__).resolve().parents[1]
-standalone = ROOT / 'CuttableEncoding-source.tar.gz'
-with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb',
-                                               mtime=0) as compressed:
-    with tarfile.open(fileobj=compressed, mode='w') as archive:
-        for path in sorted((ROOT / 'lean').rglob('*')):
-            if not path.is_file() or {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts):
-                continue
-            info = archive.gettarinfo(str(path), str(Path('CuttableEncoding') / path.relative_to(ROOT / 'lean')))
-            info.mtime = 0
-            info.uid = info.gid = 0
-            info.uname = info.gname = ''
-            info.mode = 0o644
-            with path.open('rb') as file:
-                archive.addfile(info, file)
-with tarfile.open(standalone) as archive:
-    for entry in archive.getmembers():
-        path = ROOT / 'lean' / Path(entry.name).relative_to('CuttableEncoding')
-        assert archive.extractfile(entry).read() == path.read_bytes()
+SOURCE = "CuttableEncoding-source.tar.gz"
+BUNDLE = "submission.zip"
+MANIFEST = "MANIFEST.json"
+CHECKSUM = BUNDLE + ".sha256"
+SKIP = {".lake", ".git", ".venv", "__pycache__", "rendered", "tmp"}
+SUFFIXES = (".pyc", ".aux", ".log", ".out", ".fls", ".fdb_latexmk", ".synctex.gz")
 
-GENERATED = {'submission.zip', 'submission.zip.sha256', 'MANIFEST.json'}
-SKIP_PARTS = {'.git', '.lake', '__pycache__', 'rendered', 'tmp'}
-SKIP_SUFFIXES = {'.pyc', '.aux', '.log', '.out', '.fls', '.fdb_latexmk', '.synctex.gz'}
 
-def payload_files():
-    return sorted(p for p in ROOT.rglob('*') if p.is_file()
-                  and p.name not in GENERATED
-                  and not any(x in SKIP_PARTS for x in p.relative_to(ROOT).parts)
-                  and p.suffix not in SKIP_SUFFIXES)
+def payload():
+    paths = [ROOT / p for p in ("LICENSE", "README.md", "SUBMISSION.md")]
+    for folder in ("checks", "docs", "lean", "src"):
+        paths.extend(p for p in (ROOT / folder).rglob("*")
+                     if not SKIP.intersection(p.relative_to(ROOT).parts)
+                     and p.is_file() and not p.name.endswith(SUFFIXES))
+    data = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in sorted(paths)}
+    for member in ("docs/paper.pdf", "docs/paper.tex", "docs/RESEARCH.md",
+                   "docs/FORMALIZATION.md", "checks/verify.py", "lean/lean-toolchain",
+                   "lean/lakefile.toml", "lean/lake-manifest.json",
+                   "lean/palomar/CuttableEncoding/formalization.yaml"):
+        if not data.get(member):
+            raise SystemExit("Missing or empty " + member)
+    subprocess.run([sys.executable, "-B", "lean/scripts/sync_targets.py", "--check"],
+                   cwd=ROOT, check=True)
+    return data
 
-files = payload_files()
-required = ['README.md', 'docs/RESEARCH.md', 'SUBMISSION.md', 'docs/paper.tex',
-            'docs/paper.pdf', 'checks/verify.py', 'lean/lakefile.toml', 'lean/lake-manifest.json',
-            'lean/lean-toolchain']
-for path in required:
-    if not (ROOT/path).is_file():
-        raise SystemExit(f'Missing required deliverable: {path}')
-palomar = ROOT / 'lean/palomar/CuttableEncoding'
-config = json.loads((palomar / 'comparator.json').read_text())
-interfaces = []
-for module in ('Challenge', 'Solution'):
-    source = (palomar / (module + '.lean')).read_text()
-    signatures = re.findall(r'(?ms)^theorem (\w+)(.*?) := by', source)
-    interfaces.append(signatures)
-assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
-assert ['CuttableEncodingChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean draft with proof placeholders',
-            'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
-                      'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
-                     for p in files]}
-manifest_path = ROOT/'MANIFEST.json'
-manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False)+'\n')
-files.append(manifest_path)
-with zipfile.ZipFile(ROOT/'submission.zip', 'w', zipfile.ZIP_DEFLATED,
-                     compresslevel=9) as archive:
-    for path in sorted(files):
-        info = zipfile.ZipInfo(path.relative_to(ROOT).as_posix(), (2026,12,4,0,0,0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        info.external_attr = 0o100644 << 16
-        archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED,
-                         compresslevel=9)
-digest = hashlib.sha256((ROOT/'submission.zip').read_bytes()).hexdigest()
-(ROOT/'submission.zip.sha256').write_text(digest+'  submission.zip\n')
-with zipfile.ZipFile(ROOT/'submission.zip') as archive:
-    assert archive.testzip() is None
-    for f in manifest['files']:
-        assert hashlib.sha256(archive.read(f['path'])).hexdigest() == f['sha256']
-print(f'PASS: {len(files)} archive entries, all payload hashes verified; SHA-256 {digest}')
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def source_members(data):
+    return {"CuttableEncoding/" + name.removeprefix("lean/"): value
+            for name, value in data.items() if name.startswith("lean/")}
+
+
+def source_archive(members):
+    buf = BytesIO()
+    with gzip.GzipFile(filename="", fileobj=buf, mode="wb", mtime=0) as out:
+        with tarfile.open(fileobj=out, mode="w") as archive:
+            for name, content in members.items():
+                entry = tarfile.TarInfo(name)
+                entry.size = len(content)
+                entry.mode = 0o644
+                archive.addfile(entry, BytesIO(content))
+    return buf.getvalue()
+
+
+def manifest(data):
+    result = {
+        "format": 1,
+        "verification": ("Lean proofs of covered core reconstruction, quartet and weighted "
+                         "distance collisions, unit distance collisions, and reconstruction "
+                         "from normalized quarnet observations. See docs/FORMALIZATION.md."),
+        "files": [{"path": name, "bytes": len(content), "sha256": digest(content)}
+                  for name, content in sorted(data.items())],
+    }
+    return (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def write_zip(data):
+    with ZipFile(ROOT / BUNDLE, "w") as archive:
+        for name, content in sorted(data.items()):
+            stamp = ZipInfo(name, (2026, 12, 4, 0, 0, 0))
+            stamp.create_system = 3
+            stamp.external_attr = 0o100644 << 16
+            archive.writestr(stamp, content, compress_type=ZIP_DEFLATED, compresslevel=9)
+
+
+def build(verify):
+    data = payload()
+    members = source_members(data)
+    if not verify:
+        (ROOT / SOURCE).write_bytes(source_archive(members))
+    with tarfile.open(ROOT / SOURCE, "r:gz") as archive:
+        if archive.getnames() != list(members):
+            raise SystemExit("Standalone source paths differ")
+        for entry in archive.getmembers():
+            if not entry.isfile() or archive.extractfile(entry).read() != members[entry.name]:
+                raise SystemExit("Standalone source differs at " + entry.name)
+    data[SOURCE] = (ROOT / SOURCE).read_bytes()
+    data[MANIFEST] = manifest(data)
+    if not verify:
+        (ROOT / MANIFEST).write_bytes(data[MANIFEST])
+        write_zip(data)
+    if (ROOT / MANIFEST).read_bytes() != data[MANIFEST]:
+        raise SystemExit("Manifest mismatch")
+    with ZipFile(ROOT / BUNDLE) as archive:
+        if archive.namelist() != sorted(data):
+            raise SystemExit("Submission paths differ")
+        for name, content in data.items():
+            if archive.read(name) != content:
+                raise SystemExit("Submission differs at " + name)
+    checksum = digest((ROOT / BUNDLE).read_bytes()) + "  " + BUNDLE + "\n"
+    if not verify:
+        (ROOT / CHECKSUM).write_text(checksum)
+    if (ROOT / CHECKSUM).read_text() != checksum:
+        raise SystemExit("Checksum mismatch")
+    print(checksum, end="")
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify without writing")
+    build(parser.parse_args().check)

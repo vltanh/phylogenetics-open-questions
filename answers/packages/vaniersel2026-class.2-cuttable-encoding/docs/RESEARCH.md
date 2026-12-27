@@ -1,15 +1,65 @@
-# Research review for vaniersel2026-class.2
+# Scope of the encoding question
 
-Section 6, p. 20 asks about encoding q-cuttable graphs by distances, quartets, or quarnets. Its unrooted binary network is a simple connected graph with distinct labels on all degree-one vertices and degree three elsewhere. Cuttability requires a path of q bridge-incident vertices on each cycle, counting vertices. The paper neither selects a branch-length model nor defines a canonical quarnet reduction in §6. [Original question and definitions](https://arxiv.org/pdf/2603.07000)
+[Van Iersel, Jones, Linz and Zeh](https://arxiv.org/pdf/2603.07000#page=20)
+ask in Section 6 about inter-taxon distances, embedded trees and
+embedded networks on four leaves. Their Definition 1 counts consecutive
+bridge-incident **vertices** on each cycle. The network is a finite
+simple connected undirected graph, with a bijection of the taxa onto
+the degree-one vertices and degree three elsewhere. The question
+leaves the length model and a possible reduction convention unspecified.
 
-## Published scopes
+## Distance observations
 
-- Huber et al. (2022), §2 excludes redundant and two-cut-edge blobs, Theorem 1 handles networks with a leaf on every generator side, and Corollary 4 gives the level-2 shortest-distance characterization by excluding alt-path structures. Every blob in a 2-cuttable network has at least three bridges. Every alt-path structure contains a cycle with no pair of adjacent ports, so 2-cuttable level-at-most-two networks satisfy the hypotheses. Figure 1 gives a label-preserving collision in the 1-cuttable class. [Published characterization and Figure 1](https://doi.org/10.1016/j.dam.2021.09.026)
-- Van Iersel and Moulton (2018), Definition 8.1 and Corollary 8.7, recover level-at-most-three networks from their recursively restricted phylogenetic four-leaf decks. This deck suppresses degree-two vertices, parallel edges and blobs with two incident bridges during reduction. The unique-split convention of that paper holds for 2-cuttable inputs by the same bridge argument. The cited result requires that particular induced-quarnet convention. [Published quarnet theorem](https://doi.org/10.1137/17M1111930)
-- Erdős, van Iersel and Jones (2019) construct binary networks sharing their one-leaf-deletion data. Their general counterexamples have no cuttable promise. Methods for semidirected networks retain reticulation directions and use a different restriction. Neither supplies the unrestricted undirected result asked here. [Undirected deck obstruction](https://doi.org/10.1007/s00285-019-01405-9) · [Semidirected encoding](https://doi.org/10.1007/s11538-025-01510-5)
+The paper compares shortest path lengths in the unit model and under
+positive integer weights. Section 4 proves the unit obstruction at
+arbitrary cuttability. Section 3 gives a separate obstruction even
+if every displayed quartet accompanies the weighted distances. These
+results do not address data containing every simple path length.
 
-## Draft scope
+The forest promise of Section 2 is sufficient for reconstruction in the
+unit model. The underlying triplet-cover principle appears in
+[Grünewald, Huber, Moulton and Steel, Theorem 2.1 and Proposition 2.2](https://doi.org/10.1016/j.aam.2018.04.002).
+The direct proof compares two forests by matching medians and
+transferring observed distances when removing a cherry. It requires
+the retained internal markers to have observable bracketing pairs.
+Subdivided joins on a caterpillar give examples of unbounded level.
 
-The original theorem cuts long paths of vertices adjacent to actual taxa. The recovered short distances in the remaining forest must contain a triplet cover, and each retained internal port must have short distances to a pair of terminals that bracket it. The triplet-cover reconstruction is from Grünewald, Huber, Moulton and Steel, Theorem 2.1 and Proposition 2.2. The reduction extends to networks with long hidden forest components, empty generator sides and unbounded level. The same pair of networks gives a displayed-quartet collision at every cuttable parameter and, using arbitrary positive integer lengths, a shortest-distance collision. The general unweighted shortest-distance and embedded-quarnet encodings remain open. [Triplet-cover theorem](https://doi.org/10.1016/j.aam.2018.04.002)
+[Huber et al., Figure 1, Theorems 1 and 4 and Corollary 4](https://doi.org/10.1016/j.dam.2021.09.026)
+give a low-level collision, the case of a leaf on every generator
+side, and the level-two shortest-distance characterization. Their
+network convention requires distinct bridges to give distinct splits.
+A blob with exactly two bridge attachments in a 1-cuttable graph is
+a diamond. It fails 2-cuttability. Each alt-path structure in their
+Section 5.1 contains a cycle with no adjacent potential ports. This
+gives the low-level implication for 2-cuttable graphs in Section 9
+of the manuscript. The executable checks include the exchange of a
+pendant theta and a pendant cycle in their Figure 1.
 
-The all-state repository search found no exact earlier package. The query matched #1865 in context, which handles the source's separate first question on tractable orientation and support trees. The synthetic checker covers six reconstructed networks, including a short retained port and a level-20 blob, and checks the published unit collision and the positive-weight family. For four cuttable parameter values it tests every four-leaf subset of the planar quartet collision.
+## Four-leaf observations
+
+The displayed quartet test asks for disjoint paths between the two
+specified pairs. The quarnet data consist of all simple binary
+four-leaf networks displayed as subdivisions, with no restriction on
+their level. The argument uses a greatest display among those whose
+bridges separate selected labels. Suppression and duplicate-edge
+removal can leave a simple blob with just two occupied ports.
+
+[Van Iersel and Moulton, Definition 8.1 and Corollary 8.7](https://doi.org/10.1137/17M1111930)
+use recursively induced restrictions, including collapse of a blob
+with two bridge attachments. Their result covers level at most three
+under that convention. [Erdős, van Iersel and Jones](https://doi.org/10.1007/s00285-019-01405-9)
+establish non-reconstructibility from the single-leaf-deletion deck
+in general. The present argument uses the forest obtained when all
+marked edges are removed from a folded kernel. A cycle left there
+would violate 1-cuttability.
+
+[The proof map](FORMALIZATION.md) distinguishes the machine-checked
+reconstruction from normalized observations from the manuscript's
+derivation of those observations. The graph conclusion assumes at
+least four taxa. In the full deck, maximum-size displays detect an
+extra branch without taxa. In the recursively induced convention,
+all original bridge splits are nonempty and distinct. The exposed
+branches then give the same local observations without any length
+measurements. The pair reduction is performed inside a blob exposed
+by three directions. This applies to 2-cuttable inputs of unrestricted
+level. Only the reference network needs the cuttability hypothesis.

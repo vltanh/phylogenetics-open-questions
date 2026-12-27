@@ -1,10 +1,20 @@
-import Mathlib
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.List.Chain
+public import Mathlib.Tactic.FinCases
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace CuttableEncoding
 
 structure Graph (V : Type) where
   Adj : V → V → Prop
-  symmetric : Symmetric Adj
+  symmetric : ∀ ⦃u v⦄, Adj u v → Adj v u
   loopless : ∀ v, ¬Adj v v
 
 variable {V X : Type}
@@ -77,7 +87,7 @@ def SameCore {W : Type} (R : V → V → Prop) (S : W → W → Prop)
     ∀ x, f (label x) = other x
 
 def CoreBinary (R : V → V → Prop) (label : X ↪ V) : Prop :=
-  (∃ x : X, True) ∧ Connected R ∧
+  (∃ _x : X, True) ∧ Connected R ∧
     (∀ v, Marked label v → Degree R v 2) ∧
     (∀ v, ¬ Marked label v → Degree R v 3)
 

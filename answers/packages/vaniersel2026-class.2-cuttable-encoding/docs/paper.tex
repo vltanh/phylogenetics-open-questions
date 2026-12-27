@@ -1,303 +1,1289 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Distances, quartets and embedded quarnets of cuttable networks},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\title{Shortest-distance reconstruction after cutting leaf chains}
-\author{Formal Phylogenetics project}
-\date{4 December 2026}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\med}{\operatorname{med}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\nil}{\varnothing}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\sig}{\operatorname{sig}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\barb}[1]{\overline{#1}}
+\title{Distances, quartets and embedded quarnets of cuttable networks}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We reconstruct an unrooted binary network from its unweighted shortest
-leaf distances when deleting long leaf-adjacent chains gives a forest
-whose observable short distances contain a triplet cover in each
-component. The algorithm also places retained leaf-adjacent vertices
-of degree two using distances that locate them on reconstructed paths.
-The class includes 5-cuttable single-blob networks of unbounded level
-with empty generator sides. On level at most two, a bridge to the
-published classification of Huber et al. shows that 2-cuttability is
-sufficient and sharp for shortest-distance identifiability. For every cuttable parameter, one pair of networks
-shares its entire set of displayed quartets and admits positive weights
-giving identical shortest leaf distances.
+No fixed cuttability threshold makes unit shortest leaf distances
+injective. A triangular array of Latin squares gives routes around a
+central quartet, short enough to hide its split even when every cycle
+has an arbitrarily long chain of bridge attachments. Displayed quartets
+also fail at every threshold, even when accompanied by shortest
+distances for positive integer lengths. A sufficient condition for
+unit-distance reconstruction is a triplet cover in a forest obtained
+by cutting long chains. For four-leaf networks we use the full
+subdivision display relation, with no level bound. We give a
+normalization of this observation and prove reconstruction from the
+resulting data. The main alignment argument recovers a marked kernel
+from local placements by counting walks stopped at their first marked
+edge and comparing distances in a forest. The Lean results cover
+the distance and quartet statements and the reconstruction from
+normalized cards. Only the reference network needs to be cuttable.
+For binary networks with distinct nonempty bridge splits, the
+recursively induced quarnets suffice as well. The passage from arbitrary displayed subgraphs to
+those cards is a graph argument in the text.
 \end{abstract}
 
-\section{Observed ports and lengths}
-Van Iersel, Jones, Linz and Zeh~\cite[Section~6]{class} ask whether
-$q$-cuttable networks are encoded by leaf distances, displayed quartets,
-or quarnets. We use their connected simple unrooted graphs with distinctly
-labelled degree-one vertices and degree three at all other vertices.
-A bridge is a cut edge. Removing bridges gives the cycle-containing
-components, called blobs, and singleton vertices. The level is the
-largest cycle rank of a blob. A graph is $q$-cuttable if every cycle
-contains a consecutive path of at least $q$ vertices, each incident to a
-bridge. Here leaves have distinct neighbors except where expressly
-allowed, and all lengths are one until Section~\ref{sec:weighted}.
+\section{Observations}
 
-Let $X$ be the label set and $D(x,y)$ the observed shortest path length.
-Remove the leaves to obtain the graph $K$. Write $p_x$ for the vertex
-formerly adjacent to $x$, and $P=\{p_x:x\in X\}$. These vertices are
-labelled by their corresponding leaves. The other vertices are unlabelled
-and have degree three in $K$. Each $p_x$ has degree two. For distinct
-labels the port distance is
+Van Iersel, Jones, Linz and Zeh~\cite[Definition~1 and Section~6]{class}
+ask about encoding $q$-cuttable networks by inter-taxon distances,
+quartets or quarnets. A network on $X$ is a finite, simple, connected
+undirected graph with degree-one vertices bijectively labelled by $X$
+and every other vertex of degree three. Isomorphisms preserve the
+labels. A bridge is a cut edge. The nontrivial components left on
+deleting bridges are the \emph{blobs}. Their maximum cycle rank is the
+level. At a vertex in a blob at most one bridge is incident. Such
+vertices with a bridge are its \emph{ports}. For $q\ge1$ the
+cuttable condition requires, on each cycle, a path of at least $q$
+consecutive \emph{vertices} incident to bridges.
+
+Distances here are lengths of shortest paths. A displayed quartet
+$ab\mid cd$ has vertex-disjoint paths joining $a$ to $b$ and $c$ to
+$d$. Indeed, a shortest connection between two disjoint paths
+joins them to a subdivision of this four-leaf tree. Conversely the
+two paths in the subdivision are disjoint. For a four-element
+$A\subseteq X$ an embedded quarnet is any binary network on $A$
+whose subdivision occurs as a subgraph, respecting labels. We take
+the set of all such isomorphism classes, separately for each $A$.
+This meaning of embedding extends the source's display definition.
+The question does not specify a rule for induced restrictions.
+We assume $\card X\ge4$ for reconstruction from four-leaf data.
+
+Theorem~\ref{thm:weighted} gives a joint obstruction for quartets and
+positive lengths. Theorem~\ref{thm:unit} treats unit lengths, using
+different graphs. Sections~\ref{sec:reduce} through~\ref{sec:assemble}
+address the full embedded-quarnet observation and a recursive
+induced convention. They use only
+$1$-cuttability and so apply across the positive parameter range.
+
+\section{Short distances that survive cutting chains}
+
+For the sufficient condition in this section suppose that different
+leaves have different neighbors. Remove the leaves to obtain the
+\emph{core} $K$. The neighbor $p_x$ of leaf $x$ has degree two in $K$.
+Call these vertices marked, with marker set $P=\{p_x:x\in X\}$.
+All other vertices have degree three. Given the unit leaf matrix $D$,
+the distances $d$ on $P$ satisfy
 \[
- d(p_x,p_y)=D(x,y)-2.
+ d(p_x,p_y)=D(x,y)-2\quad(x\ne y),\qquad d(p_x,p_x)=0.
 \]
-Consequently the labelled induced graph $K[P]$ is observed, since
-distinct ports are adjacent if and only if their distance is one.
-Its components are paths, isolated vertices and cycles. If it has a
-cycle, that cycle is the whole of $K$ by connectedness, and there is
-nothing further to reconstruct.
+Thus $K[P]$ is observable by the test $d=1$. Its components are
+isolated vertices, paths or cycles. A cycle accounts for the whole
+connected core, in which case the observation suffices.
 
-Fix an integer $L\ge2$ and call each path component of $K[P]$ of at
-least $L$ edges a long path. Delete its interior vertices and all its
-edges, retaining both endpoints. Let $F$ be the resulting graph and
-$B$ the set of long-path endpoints. We assume $F$ is a forest, a
-condition which holds if every cycle has a consecutive run of at least
-$L+1$ leaf-adjacent vertices. Conversely, under this forest condition
-every cycle uses an entire long path, so the network is $(L+1)$-cuttable.
-The degree-one vertices of $F$ are precisely $B$. Every other vertex
-has degree two (a retained port) or degree three. Write $d_F$ for distance
-within one component of $F$, and set $d_F(x,y)=\infty$ on pairs in
-different components.
+Fix $L\ge2$. A long path is a path component of $K[P]$ of at least
+$L$ edges. Delete its edges and interior vertices, for each such path.
+Call the remaining graph $F$, with retained vertices including the
+long-path endpoints $B$. Keeping the deleted interior vertices as
+isolated vertices and ignoring them has the same effect. A pair of
+distinct retained markers $x,y$ is \emph{eligible} if $d(x,y)<L$, or
+if $d(x,y)=L$ and no long path of exactly $L$ edges has ends $x,y$.
 
-A pair of distinct retained ports is eligible if $d(x,y)<L$, or if
-$d(x,y)=L$ and the pair is not the pair of endpoints of a long path of
-length exactly $L$. These pairs, their distances, and the excluded pairs
-are observable from $D$. In the hypotheses below a triplet cover of a
-binary tree is a set of pairs such that each degree-three vertex has
-three leaves, one in each branch, with all three pairs in the set.
+\begin{lemma}\label{lem:eligible}
+In a binary core the distance of every eligible pair in $F$ equals
+its core distance.
+\end{lemma}
+\begin{proof}
+A shortest walk is simple. If it meets a deleted interior vertex, it
+uses both incident edges there, since neither endpoint is deleted.
+Propagating in both directions gives the entire long path. Each
+deleted edge meets a deleted interior vertex because $L\ge2$.
+The shortest walk would have length at least $L$. Equality would force
+the walk to be exactly the long path on that pair, which the definition
+excludes. The walk therefore survives, and deleting edges cannot lower
+a distance.
+\end{proof}
 
-\section{Reconstructing the forest}
 \begin{theorem}\label{thm:reconstruct}
-Suppose $F$ is a forest. Assume that in every component with at least
-three terminals in $B$, the eligible terminal pairs form a triplet
-cover of the tree obtained by suppressing degree-two vertices.
-For a two-terminal component assume its terminal pair is eligible.
-Finally, for each retained port outside $B$, assume it lies on the path
-between two terminals $a,b$, with both of its pairs to $a,b$ eligible.
-
-Then the unit shortest leaf distance matrix determines the network
-up to leaf-preserving isomorphism among networks satisfying these
-conditions at $L$. The conditions and algorithm allow unrestricted
-level. Given $D$ and $L$, the algorithm below takes $O(|X|^4)$ time
-and $O(|X|^2)$ space under the promise.
+Consider connected binary cores with a common nonempty marker set.
+In each core assume either that every vertex is marked or that $F$ is
+a forest with the following properties.
+\begin{enumerate}
+\item Every degree-three vertex of $F$ lies on all three paths
+between some three distinct terminals in $B$ whose pairs are eligible.
+\item In each component of $F$ with precisely two terminals, their
+pair is eligible.
+\item Each retained marker outside $B$ lies on the path between
+two distinct terminals to which its two pairs are eligible.
+\end{enumerate}
+Within this class at the same $L$, the unit marker distances determine
+the core up to marker-preserving isomorphism.
 \end{theorem}
 \begin{proof}
-Every simple path with retained endpoints that uses a deleted chain
-traverses it from end to end. It then has length at least $L$.
-Equality is possible only when the path consists solely of a deleted
-chain of length $L$. Every shortest connection of an eligible pair
-therefore lies in $F$. In particular, such a pair belongs to one
-component and its observed $d$ agrees with $d_F$.
+Compare two realizations. The long paths, including their orders up
+to reversal, the retained markers, $B$, and eligibility agree.
+If all vertices of one core are marked, its observed cycle exhausts
+the other by the degree bounds. Otherwise the degree-one vertices of
+the retained forest are exactly $B$. Its degree-three vertices are
+unmarked and its degree-two vertices are retained markers. Use
+Lemma~\ref{lem:eligible} to obtain equal forest distances on eligible
+pairs.
 
-Build the graph of eligible pairs on $B$. Its connected components
-are exactly the terminal sets of the trees of $F$. To see the
-nontrivial direction, suppose that the terminals of one tree are
-partitioned into $k$ connected components of the eligible-pair graph.
-For at least three terminals, each appears in a supporting triple
-because its neighbor in the suppressed tree has degree three.
-All three pairs of a triple are eligible, so each of the $k$ sets
-has at least three terminals. The minimal subtree connecting $s$
-terminals has $s-2$ vertices of degree three. Every degree-three
-vertex of the suppressed tree must have degree three in one of these
-subtrees. Thus $|B_0|-2\le\sum_i(|B_i|-2)=|B_0|-2k$ for the terminal
-set $B_0$ of this component, proving $k=1$. The two-terminal case is
-immediate from its eligible pair.
+Here is a direct comparison version of triplet-cover reconstruction
+as in Gr\"unewald et al.~\cite[Theorem~2.1 and Proposition~2.2]{triplet}.
+Call a terminal pair seen if it is connected in both forests and its
+two distances agree. For distinct connected triples of terminals the
+three paths have a common median. One way to find it is to minimize
+the sum of the three distances. Two paths leaving the minimizer by the
+same edge would allow a step decreasing this sum. A terminal cannot be
+the minimizer, since its sole edge leads toward both other terminals.
+Distinct initial edges imply additivity through the minimizer by
+uniqueness of paths in a forest.
 
-Within a component, treat the suppressed edges as positive integer
-lengths. Apply Gr\"unewald, Huber, Moulton and Steel~\cite[Theorem~2.1
-and Proposition~2.2]{triplet}: the triplet-cover distances give the
-unique tree and edge weights. For algorithmic detail, the pendant
-length at a terminal $a$ is the minimum of
+Keep an active subset of $B$, initially all terminals. In each forest
+require that every median of an active triple is the median of an
+active triple with all pairs seen. Also require that each active
+terminal connected to another active terminal has a seen active
+partner. The first requirement holds initially by the cover.
+For the second, a two-terminal component has its prescribed pair.
+With more terminals, take a median nearest the given terminal $a$
+among triples through $a$. No other active terminal is in the
+direction of $a$ from that median. Otherwise the triple formed by
+$a$, that other terminal and a terminal in another direction has
+a nearer median. A supporting triple there therefore contains $a$.
+
+If there is an active triple, fix one terminal $r$ in such a component
+and take a median $v$ farthest from $r$ among triples $a,b,r$.
+The directions of $a$ and $b$ each contain just that active terminal.
+An extra terminal in either direction would give a farther median
+with $r$. Thus $a,b$ form a cherry in the tree spanned by the active
+terminals with degree-two vertices suppressed. A supporting seen
+triple must contain both $a,b$, say with $z$.
+
+The pendant length for $a$ is the minimum distance from $a$ to a
+median of an active triple through $a$. A nearest median has a
+supporting seen triple through $a$ by the direction argument above.
+Conversely, having $a$ alone in its direction forces the median to
+attain this minimum, by additivity to the other terminals. For any
+seen triple $a,x,y$ the distance to its median is
 \[
- \tfrac12\bigl(d_F(a,b)+d_F(a,c)-d_F(b,c)\bigr)
+ \tfrac12\bigl(d_F(a,x)+d_F(a,y)-d_F(x,y)\bigr).
 \]
-over triangles of current known pairs through $a$. A supporting
-triple at the neighbor of $a$ attains this minimum, while other
-triangles place the median at least this far from $a$. A known pair is
-a cherry precisely if its length is the sum of the two pendant
-lengths. Delete one leaf of a cherry, transfer its known pairs to its
-partner with the pendant-length adjustment, then suppress their old
-neighbor. This preserves the triplet-cover property. At three leaves
-the triangle gives all edge lengths. Reversing the deletions
-reconstructs the earlier tree. A two-terminal component is just a
-weighted path and its eligible pair gives its length.
+Thus the minima agree in the two forests, as do the lengths at the
+median of $a,b,z$. Both $a$ and $b$ attain their minima there in
+the other forest. They form a cherry there too.
 
-Expand every integer-weighted edge into a unit path. For any retained
-port $p\notin B$ search eligible pairs $pa,pb$ with terminals
-of one component satisfying
-\[
- d_F(a,b)=d(p,a)+d(p,b).
-\]
-By assumption such a pair exists. The path from $a$ to $b$ in the
-reconstructed component contains $p$ at distance $d(p,a)$ from $a$.
-All candidate pairs give the same location because the equalities
-are exact in a tree. Mark this vertex by $p$.
-Finally reattach the observed long paths in their known labelled
-orders, and attach the leaf $x$ to each $p_x$. Every step uses the
-input data and the threshold.
+Remove $a$ from the active set. Every seen $a,x$ with $x\ne a,b$
+gives a seen $b,x$ by subtracting the pendant length of $a$ and
+adding that of $b$. Terminal $b$ still has partner $z$. A median of
+a remaining triple cannot be the former cherry median or lie along
+either pendant branch. At any such remaining median, $a,b$ occupy
+the same direction. A supporting seen triple using $a$ can therefore
+replace it by $b$. This preserves both requirements. Inducting and
+restoring the deleted terminal by the same distance adjustment gives
+agreement on every connected terminal pair. When no active triple
+exists, the partner requirement alone proves the assertion for each
+connected active pair. Applying the argument in both directions
+also gives the same terminal components.
 
-Enumerating triangles for pendant lengths costs $O(|X|^3)$ per deletion,
-with at most $|X|$ deletions. The forest has $O(|X|)$ vertices: its
-degree-three vertices number at most its terminals and its degree-two
-vertices are labelled ports. Tree distances and paths can be precomputed
-from each terminal, then searching for a supporting pair for each
-retained port costs $O(|X|^3)$ in total. The matrices and walks use
-$O(|X|^2)$ space.
+For a vertex $v$ on a terminal path $ab$, its distances to the two
+ends determine its entire terminal distance vector. Within its
+component, for any terminal $x$,
+\begin{equation}\label{eq:far}
+ d_F(v,x)=\max\{d_F(x,a)-d_F(v,a),d_F(x,b)-d_F(v,b)\}.
+\end{equation}
+One of the paths to $a,b$ from $x$ goes through $v$.
+Use infinity outside the component. Match each unmarked vertex
+by the median of a supporting triple in the other forest. The median
+is unmarked by degree and has the same vector. A retained marker off
+$B$ has its prescribed bracketing pair in both forests, since
+additivity to the pair transfers. Its vector therefore agrees too.
+
+For two vertices on terminal paths the vectors determine mutual
+distance. The triangle inequality bounds each absolute coordinate
+difference by their distance, and a path through one vertex to a
+terminal attains the bound by the same argument as~\eqref{eq:far}.
+This gives uniqueness and, by symmetry, a bijection recovering
+adjacency in the retained forest. All edges between markers are read
+directly. Every edge meeting an unmarked vertex survives in $F$.
+Restoring the ordered chains completes the isomorphism.
 \end{proof}
 
-\begin{proposition}\label{prop:family}
-At $L=4$, Theorem~\ref{thm:reconstruct} applies to a family of
-5-cuttable networks of unbounded level with empty generator sides
-and unbounded forest diameter.
-\end{proposition}
-\begin{proof}
-Take a binary caterpillar with an even number $n\ge8$ of terminal
-tips, ordered along the spine (ordering the two tips at either end
-arbitrarily). Join tip $i$ to tip $i+n/2$ by a fresh path on five
-vertices for $1\le i\le n/2$. Put a new labelled leaf at every vertex
-of each such path, including at both tips. These tip vertices now
-have degree three. The paths are the components of $K[P]$. Removing
-them gives exactly the starting caterpillar. Each spine vertex has
-a branch triple with one tip in each direction at distance at most
-two, and all three tips are at indices differing by at most three.
-Its three distances are at most four, and none are excluded
-length-four path endpoint pairs because those indices differ by
-$n/2\ge4$. These triples give the required cover.
+\paragraph{Reconstruction in practice.}
+Eligible terminal pairs separate the forest into its components.
+Indeed, the proof with seen pairs works with an explicit list of
+known pairs, first eligible and then enlarged by the cherry transfer.
+Every transferred pair stays within an original connected class of
+the list. Thus no connected terminal pair can lie across two such
+classes. The program tests known triangles for pendant minima,
+deletes a cherry when its known length equals the sum of the minima,
+and reverses the deletions. It places a bracketed marker by walking
+along its terminal path. With the cover promise, enumerating triangles
+costs $O(\card X^3)$ per deletion. The retained forest has linear
+size since its degree-two vertices are marked and its degree-three
+vertices are bounded by its tips. The implementation uses
+$O(\card X^4)$ time and $O(\card X^2)$ space.
 
-Every caterpillar edge partitions the tips so that some matching
-path crosses the partition: for a spine edge the split is a proper
-prefix versus suffix, and for a pendant edge it is a singleton.
-Hence every original edge lies on a cycle. The newly added paths
-also lie on cycles using the original tree. The network has one blob
-of cycle rank $n/2$. The spine edges have no port and remain empty
-generator sides after suppressing degree-two vertices in $K$.
-\end{proof}
+For example, order the tips of a binary caterpillar along its spine,
+with an even number $n\ge8$ of tips. Join opposite halves in order by
+new paths of four edges, placing distinct leaves on every path vertex
+including the tips. Cutting at $L=4$ leaves the caterpillar. At each
+spine vertex choose nearest tips in its three directions, at distances
+at most two. Their indices differ by at most three, so none is an
+excluded opposite pair. Every tree edge separates some opposite pair,
+and each new path closes a cycle. The resulting blob has rank $n/2$,
+has bare spine edges and is $5$-cuttable. The example illustrates why
+a local cover can be useful with large forest diameter.
 
-\section{The sharp level-two threshold}
-\begin{proposition}\label{prop:lowlevel}
-For unweighted networks of level at most two, shortest leaf distances
-are injective within the 2-cuttable class. They are not injective within
-the 1-cuttable class.
-\end{proposition}
-\begin{proof}
-A blob of a 2-cuttable network has at least three incident bridges.
-With two or fewer port vertices, 2-cuttability would require exactly
-two adjacent ports and every cycle would use their common edge.
-Removing that edge leaves a tree, giving cycle rank one. Such a
-bridgeless subcubic component is a simple cycle, and every one of
-its at least three vertices has a third incident edge that is a
-bridge. Distinct ports always have distinct bridges. The tree of
-blobs and bridges thus has exactly the labelled leaves and no
-degree-two vertices. Every bridge induces a distinct split, as
-required in~\cite[Section~2]{distance}.
+\section{A common obstruction for quartets and weighted distances}
 
-Huber et al.~\cite[Section~5.1 and Corollary~4]{distance} prove that
-level-2 networks in their setting without an alt-path structure are
-encoded by shortest distances. An alt-path structure replaces the
-black vertices of a properly two-colored tree. A black leaf is
-replaced by a pendant theta blob with two paths without labelled
-leaves. These paths form a triangle with at most one possible port,
-at the attachment point. A black internal vertex is replaced by
-a theta with three internally one-subdivided sides. Any of its
-four-cycles has two possible ports, opposite in the cycle. These
-obstructions persist when the structure is a subgraph: each other
-vertex of the indicated cycle already has all three incident edges
-inside the theta and its two in-cycle sides are nonbridges. In
-particular no represented cycle contains adjacent ports. If a
-2-cuttable network contained such a structure, it would contain a
-forbidden cycle. The published characterization applies.
-
-Their Figure~1 gives two distinct networks on four labels with
-identical shortest distances. Each has a pendant cycle joined by a
-bridge to a pendant theta. In the theta, the triangle contains
-the bridge attachment as a port, and the remaining cycles contain
-ports from its leaf chain. In the pendant simple cycle every vertex
-is a port. Both networks are thus 1-cuttable, with the two labelled
-leaf pairs exchanged between the blobs. The cycle ranks distinguish
-the two sides, giving a nonisomorphic pair.
-\end{proof}
-
-\section{Displayed quartets and arbitrary positive weights}\label{sec:weighted}
 \begin{theorem}\label{thm:weighted}
-For each $q\ge1$ there are nonisomorphic $q$-cuttable binary networks
-on the same labelled leaves which display exactly the same quartets
-and have identical shortest leaf distances under positive edge weights.
+For every $q\ge1$ there are nonisomorphic $q$-cuttable binary
+networks on $4\max(q,2)$ common leaves displaying identical quartets
+and admitting positive integer edge weights with identical shortest
+leaf distances.
 \end{theorem}
 \begin{proof}
-Use a fixed cycle on four boundary vertices $a,b,c,d$. Subdivide each
-of its four edges with $\max(q,2)$ new vertices and put a distinct
-labelled leaf at every new vertex. Attach to $a,b,c,d$ one unrooted
-quartet tree with these four vertices as its tips. Compare the
-quartet $ab|cd$ with $ad|bc$. The resulting graphs are simple and
-binary. Every cycle uses a subdivided outer edge since the quartet
-tree is acyclic. Its subdivision vertices give the required
-$q$ consecutive ports. The cycle and all four attachment vertices
-are pinned by the labelled leaves and adjacencies along the long
-chains, and the attached quartet splits differ.
+Put hubs $0,1,2,3$ around a cycle in that order. Each intervening
+side has $s=\max(q,2)$ interior vertices, each carrying its own
+labelled leaf. Add a matching on the hubs, using $01,23$ in one
+graph and $03,12$ in the other. These simple connected graphs have
+the required degrees. Every cycle uses a side, hence traverses all
+its $s$ ports. Fixing the leaves fixes every port and then each hub,
+which is the remaining neighbor of a first port after fixing the
+leaf and next port. The matchings differ.
 
-Both quartets can be drawn inside the outer cycle with the specified
-cyclic order of the four attachment vertices. Draw the pendant labels
-around the boundary of a disk in their common cyclic order. Take any
-four labels in that order, $x_1,x_2,x_3,x_4$. The split $x_1x_3|x_2x_4$
-would require vertex-disjoint paths joining the two interleaving pairs,
-which is impossible inside the disk by the Jordan curve theorem.
-The two other splits occur using just the observed cycle: break it
-in the gap from $x_4$ to $x_1$ or from $x_1$ to $x_2$ and keep the
-four pendant spokes. Choosing the corresponding minimal subtree and
-suppressing degree-two vertices gives the required quartet. The
-labelled networks therefore display exactly the same quartets for
-every four-leaf set.
+Let $R$ be the common graph before adding the matching. A pair of
+disjoint paths in either graph can be routed in $R$. Keep one path
+$P$ fixed. For any matching edge of the other path the endpoints
+are consecutive hubs avoided by $P$. The interior of the intervening
+side and its leaves are separated from the rest by those hubs.
+Thus $P$ either avoids that interior or lies entirely there.
+Replace the edge by the intervening side in the first case and the
+complementary arc of the cycle in the second. Erase loops in the
+resulting walk. Repeat for $P$ with the new path fixed. This
+preserves disjointness and proves equality of the displayed quartets.
 
-Give the outer cycle and all leaf edges weight one. Give every
-quartet edge a weight larger than the total number of unit outer
-and leaf edges. Therefore every shortest path between labels lies
-in the common outer subgraph, so all observed distances coincide.
+Assign each edge $uv$ the distance from $u$ to $v$ in $R$. These
+weights are positive and integral. The triangle inequality bounds
+every walk below by the corresponding distance in $R$, attained on
+an $R$-geodesic. This holds in both networks.
 \end{proof}
 
-\section{Scope and attribution}
+\section{An obstruction with all lengths one}
+
+\begin{theorem}\label{thm:unit}
+For every $q\ge1$ there exist two nonisomorphic $q$-cuttable binary
+networks on a common label set of size at least four with identical
+unit shortest leaf distances.
+\end{theorem}
+
+\begin{proof}
+The central part of each network joins four rooted trees according
+to a quartet split. A route outside the center will be shorter than
+any passage through it. First we construct a permutation giving
+enough such routes at once.
+
+\paragraph{A permutation of words.}
+Fix $k\ge1$, set $A=\mathbb Z/(2^k)$, and index words from zero.
+For a suitable $D$ there is a permutation $f$ of $A^D$ with the
+following property. For every $x,y\in A^D$ there exist $a,b\in A^D$
+and $t,u\ge0$ with $t+u<D$ such that
+\begin{equation}\label{eq:splice}
+ \begin{aligned}
+ a_i &=x_i &&(i\ge t),\\
+ f(b)_i&=y_i &&(i\ge u),\\
+ a_i&=b_i &&(i\le t+u).
+ \end{aligned}
+\end{equation}
+The overlap by one letter in these conditions pays for the long
+chains used below.
+
+Take permutations $\pi_{r,i}$ of $A$ and form the triangular array
+of a word $x$ by
+\[
+ R_0(x)_i=x_i,\qquad
+ R_{r+1}(x)_i=\pi_{r,i}\bigl(R_r(x)_i\bigr)+R_r(x)_{i+1}
+ \qquad (r+1+i<D).
+\]
+The left boundary $f(x)_r=R_r(x)_0$ determines $x$. Knowing a column
+and its entry one row below determines the entry immediately to the
+right. Inductively, the first $m$ boundary entries determine the
+first $m$ input letters. The converse follows by the recurrence.
+In particular $f$ is a permutation for every choice of the table.
+
+\paragraph{Choosing the table.}
+Let $B=\card A^4$, $M=(4k+1)B$, and $D=2M$. Choose the operations
+at $0\le r,i<M$ in row order. Fix arbitrary permutations outside
+this square. A surviving ordered word pair disagrees at all cells
+in the input row and every completed row, and at all entries filled
+so far in the current output row. Complete the unused suffix of each
+row when its square positions are finished.
+
+At the next cell a surviving pair presents inputs $(a,b)$ and
+$(c,d)$ with $a\ne c$ and $b\ne d$. There are at most $B$ patterns.
+For the most frequent one send $a$ to $a$ and $c$ to $a+b-d$
+by a permutation. The two images are distinct, and the two outputs
+agree. If $N$ pairs survived before the choice and $N'$ after it,
+then
+\[
+ BN'+N\le BN .
+\]
+When there are no survivors the remaining choices are arbitrary.
+Summing over a batch of $B$ choices and bounding intermediate
+counts below by the last one shows that a batch at least halves
+the count. Initially there are at most $2^{2kD}$ pairs, and
+\[
+ M^2 \ge (2kD+1)B.
+\]
+Consequently every pair agrees somewhere in the triangle. Entries
+of the square fit since $(M-1)+1+(M-1)<D$.
+
+\paragraph{Splicing at an agreement.}
+Apply this property to $x$ and $z=f^{-1}(y)$, with a matching cell
+$R_u(x)_t=R_u(z)_t$. Keep the suffix of $x$ from $t$ onwards and
+choose its earlier letters to give $R_u(a)_i=R_u(z)_i$ for
+$i<t$. Indeed at row $u$ keep the suffix of $R_u(x)$ and prescribe
+this prefix. To pass up a row keep the same suffix positions of the
+row of $x$, then solve right to left at $i=t-1,\ldots,0$ by inverting
+$\pi_{r,i}$. This gives the word $a$. The match at $t$ implies
+that the left boundaries agree on $u,\ldots,u+t$. Take $f(b)$ to be
+$f(a)$ below index $u$ and $y$ from $u$ onwards. The two boundaries
+agree through $u+t$. Prefix recovery proves~\eqref{eq:splice}.
+
+\paragraph{The graphs.}
+Set $s=q$, $k=s+5$ and use the permutation just constructed. Write
+$h=Dk$ and $H=h+3$. Choose a bijection between letters and bit
+strings of length $k$. The hubs form $\mathcal H=\{0,1\}^2$.
+For each hub build a main and an auxiliary complete binary tree,
+each of height $H$. Join the four main roots to a central pair of
+adjacent vertices. A root joins the vertex indicated by its first
+hub bit in one network and by its second hub bit in the other.
+Pair the auxiliary roots by an edge between hubs that differ in
+their first bit alone.
+
+For every ordered pair $i,j\in\mathcal H$, including $i=j$, and
+every word $z$, the table lists the tips to join. Addresses read
+the bits from root to tip. Let $R(z)$ concatenate the encodings of
+$z_{D-1},\ldots,z_0$ and let $C(z)$ reverse the full bit string
+$R(z)$. Thus $C(z)$ starts with the letters in increasing order,
+each encoded in reverse bit order.
+\[
+\begin{array}{cc|cc}
+\text{main hub}&\text{address}&\text{auxiliary hub}&\text{address}\\
+\hline
+ i&R(z)\,j\,0&i&j\,C(z)\,0\\
+ j&R(f(z))\,i\,1&i&j\,C(z)\,1
+\end{array}
+\]
+Within each hub tag write the second bit before the first. The bijection $f$
+ensures that each tip appears exactly once. Replace each indicated join by a
+fresh chain of $s+1$ edges including its two tips. At every vertex
+of every chain, including both ends, attach a fresh labelled leaf,
+using the same labels in the two graphs.
+
+This gives connected simple graphs with precisely the prescribed
+degrees. The main trees communicate through the center, and every
+auxiliary tree joins the main trees by chains. The central vertices
+and all trees with their root connections form a forest. Every cycle
+therefore enters a chain, and it must traverse that chain in full
+since each inner vertex has just two non-leaf neighbors. This gives
+$s+2\ge q$ consecutive vertices with pendant bridges on the cycle.
+Any isomorphism fixing labels fixes the chains pointwise. It fixes
+every parent of a tip and inductively every higher parent, since
+at each step the remaining neighbor of a fixed child is determined.
+The two groupings of the fixed main roots differ.
+
+\paragraph{The detour.}
+For any main tips at hubs $i,j$, ignore their final three address
+bits and let their words be $x,y$. Use~\eqref{eq:splice}. Move in the
+first main tree to tip $R(a)\,j\,0$ and in the second to tip
+$R(f(b))\,i\,1$. These moves cost at most $2(kt+3)$ and $2(ku+3)$
+by the common suffixes of letters. The chosen tips reach auxiliary
+tips $j\,C(a)\,0$ and $j\,C(b)\,1$ in the same tree. There the
+common root prefix has length at least $2+k(t+u+1)$. Including
+both chains, the resulting walk between the original tips has
+length at most
+\[
+ 2(kt+3)+2(ku+3)+2\bigl(k(D-t-u-1)+1\bigr)+2(s+1)
+ =2(h-k+s+8)<2(H+1).
+\]
+
+Give the central vertices height zero, the main tree vertices at
+depth $d$ height $d+1$ including their tips, and every other vertex
+height $H+2$. Heights change by at most one on each edge. Any
+leaf-to-leaf geodesic passing through height zero has a segment
+from height $H+1$ to height $H+1$ through zero, costing at least
+$2(H+1)$. Its ends are main tips. The detour strictly shortens this
+segment, an impossibility even if the resulting walk repeats
+vertices. Every leaf geodesic avoids the center. The other edges
+are common, which proves the equality of the unit distances.
+\end{proof}
+
+\paragraph{A finite test.}
+The general construction uses a large sufficient table.
+An independent test uses the field of order four, words of length
+five and a single final tag bit. Split the hubs into two left and
+two right hubs. Both central choices pair left to right, in
+opposite orders. Only the four left-right transfers vary. One
+auxiliary tree per such pair suffices, with the same address rule
+omitting its fixed channel prefix. The trees have height eleven
+and each chain is a single edge with labelled leaves at both ends.
+The row operations are $a+b$ except in the step from row two to
+row three, where the two operations are $\alpha a+b$ and
+$\alpha^2 a+b$ for a generator $\alpha$ of the nonzero field
+elements. The program checks a zero entry for every difference word,
+constructs the graphs and tests all tip pairs within a channel.
+The maximum length measured in that subgraph is $24$, the smaller
+central transfer length. Equality suffices for replacing every
+transfer that could change. This test concerns a finite example
+and plays no role in Theorem~\ref{thm:unit}.
+
+\section{Reading normalized quarnets}\label{sec:reduce}
+
+This section describes how the graph observation supplies the
+coordinates used below. The normalization retains every simple
+two-port blob that survives degree-two suppression and duplicate-edge
+removal. This detail matters when several bridges give the same
+split. The input to the formal reconstruction theorems consists of
+the resulting local observations. The normalization argument itself
+uses the subdivision definition.
+
+\subsection{The maximal essential display}
+
+Call a display \emph{essential} if each of its bridges separates
+labels in its leaf set. Essentiality is a property of the displayed
+object, so these displays can be selected from the full observation.
+
+In a $1$-cuttable network a blob on $p$ ports has rank at most $p$.
+Deleting all the ports leaves a forest, and deleting a vertex of
+current degree at most two lowers cycle rank by at most one.
+A nontrivial bridgeless subcubic component has only degree-two
+and degree-three vertices. If it has $r$ as cycle rank it has
+$2r-2$ degree-three vertices by the degree sum. At rank one it is
+a simple cycle with at least three ports. Thus every blob has at
+least two ports. At exactly two ports its rank must be two and it
+has four vertices. The unique possibility is $K_4$ minus an edge,
+with the two degree-two vertices as ports. We call this a diamond.
+Contracting all blobs gives a tree of bridges. Its tips are exactly
+the original leaves, since neither a blob nor a degree-three
+singleton is a tip. In particular the full network is essential.
+
+For a selected label set $A$ with at least two elements take the
+minimal subtree joining those labels in the tree of bridges.
+Restore the blobs on this subtree, keeping every edge internal to
+such a blob. Discard everything else. Repeatedly suppress unlabelled
+degree-two vertices and replace parallel edges by a single edge.
+Write $R_A$ for the resulting graph.
+
+Here are details justifying the operations. Every retained blob has
+at least two occupied ports, meaning ports at which selected
+directions attach. In its core, edges are initially on cycles.
+Smoothing a degree-two vertex preserves this property, allowing
+parallel pairs as cycles of length two. A loop could only arise in
+a component hanging from a vertex with a single exit, which would
+make that exit a bridge, or in a cycle with a single retained vertex.
+The latter cannot occur with two occupied ports. If a parallel
+bundle has no further path between its ends outside the bundle,
+any remaining internal edge out of either end would be a bridge
+by the degree bound. Thus such a bundle is the whole component,
+with just two occupied ports, and reduces to a connection.
+Otherwise merging it leaves a cycle through the retained edge,
+and all other edges stay on cycles by using that edge in place of
+a deleted copy. In particular a blob with at least three occupied
+ports remains a blob. The output is simple, essential and binary,
+possibly the single edge for two labels.
+
+Any essential display on $A$ is confined to the restored subtree.
+Entering a discarded branch would use a bridge with no selected
+label on its far side. In a subdivision of an essential graph each
+bridge also has selected labels on both sides. A degree-two vertex
+used by the subdivision must be traversed. In a pair of parallel
+edges at most one can be used, since the resulting two-edge cycle
+cannot be a subdivision of a cycle of a simple graph. The two
+operations therefore preserve all essential displays on $A$.
+Conversely $R_A$ itself is displayed, by undoing the suppressions
+and choosing one copy at each merge. It is a greatest element under
+subdivision display, unique up to labelled isomorphism. Indeed
+mutual display forces equal vertex and edge counts and thus
+isomorphism. This reasoning also proves independence of reduction
+order.
+
+The observed quarnets give $R_A$ on every four-element set.
+For smaller sets $A'\subseteq A$ of size at least two the same
+procedure on $R_A$ gives $R_{A'}$. An essential display on $A'$
+cannot use a discarded branch for $A$, and the suppression and
+parallel arguments apply unchanged. Only degree-two vertices and
+duplicates are suppressed in the blob step. A diamond with two
+occupied ports is retained.
+
+\subsection{Recovering the tree and the two-port pieces}
+
+Suppress the degree-two vertices in the tree of bridges. These were
+diamonds. For each branching vertex write $P$ for the partition
+of $X$ by the directions from it and write $P(x,y)$ for membership
+in one part. A triple $a,b,c$ \emph{exposes} $P$ if it meets three
+different parts. Equivalently, this vertex is its median.
+Every branching vertex is exposed and a triple has at most one
+such vertex. Distinct branching vertices therefore have distinct
+partitions.
+
+The tree of $R_A$, with degree-two vertices suppressed, is the
+restriction of this tree to $A$. Indeed a branching vertex with at
+least three occupied directions survives as a branch, while one
+with just two contributes a connection, possibly with a two-port
+blob on it. In particular from at most four labels one can read
+whether $a,b,c$ and $a,b,d$ expose the same vertex. A repeated
+third label is allowed. One can also distinguish an ordinary
+degree-three junction from a branching blob.
+
+A direction containing just one label is a pendant position. Two
+branch partitions $P,Q$ are neighbors if one direction of $P$ and
+one of $Q$ are complements. These are precisely the adjacent
+branches in the suppressed tree. An intervening branch would have
+a third nonempty direction, preventing complementarity. Record
+on each tree edge the number of original bridges, so an edge with
+$r$ intervening diamonds has length $r+1$. Use zero for absent
+edges. At a pendant position read this length by exposing the
+incident branch using the leaf and two other directions. For
+neighboring branches choose two other directions at each end.
+The exposed vertices are the actual ends of that edge. All interior
+diamonds keep both ports, so the length is read exactly there.
+
+\begin{theorem}\label{thm:bridge}
+The family of branch partitions and the lengths are determined by
+the common-exposure tests and the lengths at exposed pendant and
+neighboring positions.
+\end{theorem}
+\begin{proof}
+For a partition $P$ of the first tree choose an exposing triple
+$a,b,c$. The corresponding triple exposes a unique $Q$ in the
+second tree. Any replacement of one label preserving exposure
+at $P$ also preserves exposure at $Q$, by the common-exposure
+test on the union.
+
+For arbitrary $x$, choose two of $a,b,c$ in different directions
+from $x$. The triple of $x$ and these two exposes both $P$ and $Q$.
+If $y$ is in a different $P$-part from $x$, at least one of those
+two is outside the $P$-part of $y$. Keep it and $x$, and insert $y$.
+This replacement shows that $x,y$ are in different $Q$-parts.
+Interchange the trees for the converse. Thus $P=Q$, and symmetry
+gives equality of the families. Singleton and complementary
+directions coincide. Each supplies the exposing choices described
+above, so lengths agree on all edges and both systems assign zero
+elsewhere.
+\end{proof}
+
+\subsection{Local observations at a branching blob}
+
+At a branching blob take a separate label for each port, namely
+its incident direction in the tree. To see a subset of three or
+four port labels, select one actual leaf in each of those directions.
+In the maximal essential display their common branching position
+is identified by its exposing triples. Extract the corresponding
+blob with one stub for each selected direction. The operation
+depends only on the occupied ports. For a pair of ports, first
+expose the blob with a third direction, then reduce the extracted
+blob locally to the pair. Reducing inside this identified blob
+avoids confusing it with other two-port pieces on a path.
+Thus the data used for a branching blob are its reduced marked
+graphs on at most four selected ports.
+
+\section{Series and parallel structure inside a blob}\label{sec:words}
+
+Drop the external stubs, keeping their labels on the ports.
+An oriented edge decoration is a word of atoms. A letter $x$
+inserts the marked degree-two vertex $x$. A fork $[U,V]$ inserts
+a split vertex and a join vertex with two paths between them
+decorated recursively by $U,V$. The children are unordered.
+A word connects consecutive atoms by edges and connects the
+extreme atoms to its external ends. An empty word is one bare edge.
+At least one child of each fork is nonempty. Reversal reverses the
+order in each word and exchanges split with join. It leaves the children unordered.
+
+\paragraph{Parsing the marked graph.}
+Suppress the ports while storing their letters in order. A pure
+cycle is handled as a circular word. Otherwise the remaining
+multigraph is bridgeless and cubic. It cannot have a loop, whose
+only outgoing edge would be a bridge. Whenever two vertices
+$p,q$ are joined by two parallel edges and the component is not
+a triple of parallel edges, each has one outside edge. Their
+external neighbors are distinct, since a common neighbor would
+have just one remaining edge, a bridge. Replace the pair and the
+two outside edges by an edge between the outside neighbors.
+Along it concatenate the entering word, a fork on the two parallel
+words read from $p$ to $q$, and the departing word. The result
+is still bridgeless and cubic. Both parallel words cannot be empty,
+initially by simplicity and thereafter because every replacement
+inserts a fork.
+
+Stop at a simple cubic \emph{kernel}, or at a triple of parallel
+edges. The triple gives a circular word by travelling along one
+word and returning through the fork made from the other two.
+It has a nonempty fork by simplicity. Call this and the pure-cycle
+case the empty-kernel case. For the nonempty case the decorated
+kernel is independent of fold order. To check this, two available
+double pairs have disjoint end vertices. If separated, their
+replacements commute. If joined by one edge, doing both inserts
+the two forks in the same order with that edge's word between
+them. If joined by two edges they exhaust the connected cubic
+graph and either choice gives the terminal triple. These cases
+and induction on the decreasing vertex count give the assertion.
+
+\paragraph{Restriction of words.}
+Keep only selected letters and discard forks whose two children
+become empty, recursively. This is exactly the effect of
+suppression and parallel removal within each decorated edge.
+Indeed two empty arms become duplicate edges, and after merging
+them the two poles can be suppressed. A surviving fork still has
+a marked descendant on at least one arm. At a simple kernel the
+resulting expansion is simple and its parse has that same kernel.
+In particular the labels on the same kernel edge are recognized
+by their pair reductions. On each such nonempty edge we give its
+set of labels a common index $i$, called a marker of the kernel.
+A kernel cycle avoiding the marked edges would be a cycle of
+the original blob containing no port. Hence deleting the marked
+edges leaves a forest.
+
+\paragraph{Opening at a port.}
+In the empty-kernel case fix one port $x$ as an anchor. Cutting
+the circle there yields a word between the two sides of $x$, up
+to reversal. If $x$ is inside a fork, write the circuit as
+$[U,V]W$ with $x$ in $U$. The same circuit can be read as
+$U[\barb V,W]$, where the bar reverses the word. This moves
+$x$ out one level. A simultaneous empty $V,W$ would give two bare
+parallel edges in the full graph, impossible. Continue until $x$
+is on the outside. Equivalently cut at $x$ first, keep the two
+free ends distinct, then fold double pairs. There is a reduction
+to one decorated edge by the word just exhibited. All maximal
+folds give this parse. The commutation check above applies with
+two fixed external ends, and a terminal triple cannot form in
+their connected component. This gives uniqueness up to swapping
+the ends.
+
+Restricting while keeping $x$ therefore restricts the open word.
+If closing a single surviving letter with the anchor gives a
+two-edge cycle, the pair reduction is the plain connection.
+It represents the one-letter word, since any surviving fork
+would leave a simple cycle on at least three vertices. An anchored
+restriction with a fork and a retained letter in that fork has
+distinct poles and a return path through $x$.
+
+\paragraph{Pair data.}
+The depth of a letter is the number of enclosing forks. For $a,b$
+let $s(a,b)$ count their common descents through the same fork
+into the same child. In particular $s(a,a)$ is the depth of $a$.
+In the resulting common word the letters either lie in different
+atoms or occupy opposite children of the same fork, or coincide.
+For different atoms record $\ord(a,b)$ as the side of $a$ on
+which $b$ lies, using $0$ for left and $1$ for right. Otherwise
+record $\nil$. Say that $a,b$ are comparable in the first case.
+These data are preserved on restriction to the retained letters,
+since no fork above a retained letter vanishes. Reversal flips
+all nonempty order bits and preserves everything else. Call this
+information the pair trace.
+
+In an open word any three letters together with $x$ give their
+traces up to one reversal. There is one more test using no anchor.
+Suppose $a,b$ and $c,d$ are comparable pairs with no comparison
+across the pairs. Then
+\begin{equation}\label{eq:arms}
+ ac\mid bd \text{ is displayed locally}
+ \quad\Longleftrightarrow\quad \ord(a,b)=\ord(c,d).
+\end{equation}
+To see this, descend through common children until the pairs
+separate. At a word they must all occupy the same atom, since
+every cross comparison is absent. At a fork each pair must stay
+in one child because it is comparable. Thus at the separation
+they enter opposite arms. In either arm a comparable pair lies
+in serial order between the poles, possibly inside more forks.
+Two disjoint connections to different poles must respect that
+order. At the separating series step the edge between consecutive
+atoms in the gap separates the earlier and later letters.
+Reversed connections would both cross it. At an enclosing fork
+both exits from the chosen arm must be used separately. A path
+using the other arm to exchange poles would occupy both exits.
+This propagates the order to the separation fork. Conversely
+one can follow a simple pole-to-pole path through the two letters
+in their order, choosing appropriate branches at each fork.
+Truncating these paths at the two letters on each arm gives the
+two required disjoint paths through their corresponding poles.
+An exterior return cannot change the result, because the paths
+across the arms must use distinct poles. This proves~\eqref{eq:arms}.
+
+\begin{lemma}\label{lem:open}
+The three-letter traces up to reversal and the tests
+\eqref{eq:arms} determine the full pair traces of an open word
+up to a single reversal.
+\end{lemma}
+\begin{proof}
+All unsigned data and the domain of the order bits follow from
+pair restrictions. If an order bit exists, fix its orientation.
+Comparisons with a shared letter have their relative signs fixed
+by a triple. For two disjoint comparisons, any cross comparison
+links them through two such triples. If there is none,
+\eqref{eq:arms} fixes their relative sign. If there are no order
+bits, the unsigned data suffice.
+\end{proof}
+
+\section{Aligning a marked kernel}\label{sec:align}
+
+In a nonempty kernel subdivide \emph{every} edge once. A midpoint
+$m_i$ on a marked edge receives its index $i$. Other midpoints are
+anonymous. In particular a local isomorphism carrying the selected
+edges need not preserve the unselected markers. It extends to an
+isomorphism of the uniformly subdivided graphs. Subdividing only
+the selected or only the marked edges would obstruct this step.
+
+The following abstract statement includes this situation. Let $T$
+be a finite forest on $V$, with pairs of vertices $p_i^0,p_i^1$,
+$i\in I$, called pins. The pins of a pair are distinct but pins
+of different pairs may coincide. Assume every vertex which is not
+a pin has at least two neighbors. Let $G$ be obtained by adding
+one vertex $m_i$ for each pair, adjacent precisely to that pair.
+In the application $T$ is what remains of the subdivided kernel
+when the marked midpoints are deleted. It is acyclic by the
+cuttable condition, and non-pins have degree two or three.
+
+Designate some pairs as ordered. For two such systems $G,G'$ on
+the same index set with the same designation, the local observation
+is the following placement property. For any $a,b,c,d\in I$,
+allowing repetitions, there is a graph isomorphism $G\to G'$
+sending each of their midpoints to its counterpart and carrying
+the corresponding pins as unordered pairs. If $a=b$ and that
+pair is ordered it must preserve its order. The same applies to
+$c=d$. No condition is imposed on the other markers.
+
+\begin{theorem}\label{thm:align}
+Under the placement property there is a single isomorphism
+$T\to T'$ carrying all pin pairs simultaneously and respecting every
+designated order.
+\end{theorem}
+\begin{proof}
+Let $R_n(x,y)$ count length-$n$ walks in $G$ and $K_n(x,y)$ count
+them in $T$. The count at zero is the Kronecker delta.
+Reversing a walk shows symmetry. Put
+\[
+ A_t(x,i)=K_t(x,p_i^0)+K_t(x,p_i^1).
+\]
+Split walks at their first visit to a marked midpoint. For $x,y\in V$
+the exact equations are
+\begin{align}
+ R_n(x,y)&=K_n(x,y)+
+   \sum_{t<n}\sum_i A_t(x,i) R_{n-1-t}(m_i,y),
+     \label{eq:killed}\\
+ R_{n+1}(x,m_j)&=A_n(x,j)+
+   \sum_{t<n}\sum_i A_t(x,i) R_{n-t}(m_i,m_j).
+     \label{eq:arrivals}
+\end{align}
+Before the visit the walk is entirely in $T$. The step entering the
+midpoint uses one of its two incident edges. The remaining walk is
+unrestricted. Equivalently, induction using the first edge of the
+walk gives the equations by shifting the summation index.
+In~\eqref{eq:arrivals} the term at $t=n$ contributes only for $i=j$.
+Thus all $A_t(x,i)$ are determined recursively from the walk counts
+from $x$ to midpoints and between midpoints. Equation~\eqref{eq:killed}
+then determines $K_n(x,y)$ given the two endpoint rows to the
+midpoints and the raw $R_n(x,y)$. The least length with positive
+count is $\dist_T(x,y)$, with infinity for no such length.
+
+\paragraph{What can be read together.}
+Call an index $i$ flexible when it is unordered and
+\[
+ R_n(p_i^0,m_j)=R_n(p_i^1,m_j)
+ \quad\text{for every } j,n.
+\]
+Call all others fixed. Counts between any two midpoints agree
+under the placement property. At an ordered index prescribe the
+order match. At a fixed unordered index choose a witness $j$ at
+which the two pin rows differ. A placement of $i,j$ fixes which
+pin corresponds to which, since the unequal entries force that
+choice under every such placement. Either certificate uses at
+most two slots, $i,i$ in the ordered case and $i,j$ in the other
+case. With a further arbitrary marker, the full pin rows to all
+midpoints thus agree in these orders. At a flexible index either
+pin match works for those rows, since both entries to each midpoint
+agree. The placement of the index together with that midpoint
+gives both equal entries on the other side as well.
+
+Let $D_{ij}$ be the two-by-two matrix with entries
+$\dist_T(p_i^a,p_j^b)$. Any two such indexed pairs can be matched
+so that their matrix agrees in the two forests, respecting the
+prescribed matches for fixed indices. Indeed the two certificates
+fit into four slots, using one slot for a flexible index. The
+placement gives the raw counts for that matrix, and the endpoint
+rows just established give the corrections in~\eqref{eq:killed}.
+Similarly any two flexible indices and one further index can have
+all their mutual matrices matched simultaneously. Repeated
+indices are allowed. In particular the distance between the two
+pins at an index agrees between forests, since the zero diagonal
+distinguishes the two distinct pins.
+
+\paragraph{The forest geometry.}
+On a connected component the distance $d$ in a tree satisfies
+\begin{equation}\label{eq:four}
+ d(a,b)+d(c,d')\ \le\
+ \max\{d(a,c)+d(b,d'), d(a,d')+d(b,c)\}.
+\end{equation}
+For a direct proof, a median of $a,b,c$ lies on the three paths.
+It can be an endpoint. As in the minimum-sum argument for
+Theorem~\ref{thm:reconstruct}, two common initial steps toward
+two of the three vertices would lower the sum. At least one path
+from $d'$ to $a$ or $b$ goes through the median. Additivity on
+that path and the triangle inequality from $d'$ to $c$ give
+\eqref{eq:four}.
+
+Write $x$ on the $a$-side of a pair $a,b$ if
+$d(a,x)<d(b,x)$, using infinite distance across components.
+For vertices $x,y$ each strictly on a side, whether they are
+on the same side is determined by their distances to the pair
+\emph{up to independent swaps}, together with $d(a,b)$ and
+$d(x,y)$. If $a,b$ are disconnected, the sides agree precisely
+when $x,y$ are connected. Otherwise all four vertices are
+connected. When both prefer $a$, \eqref{eq:four} gives
+\[
+ d(a,b)+d(x,y)<d(b,x)+d(b,y).
+\]
+For opposite preferences, say $x$ for $a$ and $y$ for $b$,
+two applications of~\eqref{eq:four} give
+\[
+ d(a,b)+d(x,y)=d(b,x)+d(a,y).
+\]
+Thus strict inequality against the sum of the \emph{farther}
+distances detects equal sides. This test requires only one
+strictly placed pin from each of two other pairs.
+
+\paragraph{Flexible pairs.}
+Say $j$ is active at $i$ if at least one pin of $j$ is strictly
+on a side of the pin pair at $i$. In particular $i$ is active at
+itself. At a flexible index $i$, equation~\eqref{eq:arrivals}
+gives $A_t(p_i^0,j)=A_t(p_i^1,j)$ for every $t,j$. For flexible
+$i,j$, the matrix of walk counts in $T$ between their pins has
+equal row sums, and by symmetry equal column sums, at each length.
+Consequently its diagonal entries agree and its off-diagonal
+entries agree. Passing to first positive lengths gives
+\begin{equation}\label{eq:mirror}
+ D_{ij}(a,b)=D_{ij}(1-a,1-b).
+\end{equation}
+
+If flexible $i,j$ are active together, their sets of active
+indices are identical. To prove this, name the pins of $i$ as
+$a,b$ and those of $j$ as $c,d'$ so that
+\[
+ d(a,c)=d(b,d')<d(b,c)=d(a,d').
+\]
+A vertex $x$ strictly preferring $a$ over $b$ prefers $c$ over
+$d'$. This is immediate for disconnected $a,b$. Otherwise
+\[
+\begin{aligned}
+ d(a,b)+d(x,d')&=d(b,x)+d(a,d'),\\
+ d(a,b)+d(x,c)&\le
+ \max\{d(a,c)+d(b,x),d(a,x)+d(b,c)\}.
+\end{aligned}
+\]
+The second right side is strictly smaller. Exchange both pairs
+of names to treat the other preference, and exchange the roles
+of $i,j$ for the converse. This proves equality of the active sets.
+
+\paragraph{Choosing all orders.}
+For each distinct active set of a flexible index choose one
+representative index in the set, preferring a fixed one whenever
+available. At a flexible representative prescribe an arbitrary
+pin match, the same choice wherever that set occurs.
+For each flexible $i$ choose its match to agree with this
+representative on their matrix. Such a choice exists by pair
+placement and, when both are flexible, by simultaneous reversal
+in~\eqref{eq:mirror}. It is unique because the two rows differ
+on at least one column.
+
+The choice agrees with every other active fixed index $j$.
+The representative in this case is fixed. Take a strictly placed
+pin from it and one from $j$. Their mutual distance agrees by
+fixed-pair placement. The same-side test shows that the matches
+of $i$ required by the two fixed indices coincide. This argument
+does not assume that both pins of $j$ are strictly placed.
+For two active flexible indices, their representative is common.
+Use the triple placement with that representative. If it is
+flexible, reverse all three matches together if necessary by
+\eqref{eq:mirror}. The chosen matches of the first two are then
+forced and hence respect their mutual matrix. At any inactive
+column pair the two rows of the flexible index are equal, so
+its choice cannot affect that matrix. Thus all matrices agree
+under a single system of matches.
+
+\paragraph{Extending the metric.}
+Every vertex of $T$ lies between pins, allowing a repeated pin
+for a singleton. Indeed from any start $a$ extend a path through
+$b$ as far as possible in the tree. If the last vertex is not
+a pin it has at least two neighbors, allowing a further step.
+First use $a=b$ to find a pin and then start at that pin and
+extend through the given vertex. Do the same in $T'$.
+For a vertex on a pin path take the point at the same integer
+distance along the corresponding path. Formula~\eqref{eq:far}
+gives the identical distance vector to every pin, with the
+same components. These vectors determine mutual distances and
+separate vertices, again by~\eqref{eq:far}. The correspondence
+is independent of the path, onto by symmetry, and preserves
+adjacency and all indexed pins. This proves the theorem.
+\end{proof}
+
+\section{Orientation, expansion and assembly}\label{sec:assemble}
+
+For a nonempty kernel let $\tau(x)$ be the index of the edge
+carrying letter $x$. Every index carries a letter. The partition
+into these fibers is read by the pair tests of
+Section~\ref{sec:words}. Index a fiber by its label set so the
+two presentations have the same $\tau$.
+The local observation for $a,b,c,d$, possibly repeated, is
+an isomorphism of the uniformly subdivided kernels placing
+the midpoints and pins for the selected fibers and matching
+the traces of selected letters on each fiber in the same pin
+orientation. This is exactly what the decorated parse of a
+reduced card supplies. A singleton test can use any larger
+exposed set and ignore the extra placements.
+
+\begin{lemma}\label{lem:decorated}
+Suppose each residual forest satisfies the hypotheses of
+Theorem~\ref{thm:align}. The local observations for letters
+give an isomorphism of the forests placing all pin pairs and
+matching every trace on every fiber with the induced orientations.
+\end{lemma}
+\begin{proof}
+Order each fiber containing a comparable pair by one specified
+such pair, using its order bit to orient the ends. Its comparable
+status is detected by its trace. Use the same pair in both
+presentations. Leave the other fibers unordered. Select a
+representative letter in each fiber, choosing the first letter
+of the specified pair when one exists. To satisfy a placement
+request $i,j,k,l$ in Theorem~\ref{thm:align}, select representatives.
+For a requested repeated ordered index in either pair of slots
+select both letters of its specified pair. The placement
+hypothesis follows, so the theorem gives a global match.
+
+For any two letters of one fiber, request them together with its
+specified pair. The latter forces the same order as the global
+match. On a fiber without such a pair, all order entries are empty,
+so either orientation matches every trace.
+\end{proof}
+
+\begin{proposition}\label{prop:expand}
+Matching open-word traces up to reversal yields an isomorphism of
+the expanded marked blob fixing its anchor. A matched decorated
+kernel as in Lemma~\ref{lem:decorated} likewise gives an isomorphism
+of the expanded graphs preserving all marks, with the anonymous
+midpoints on bare edges retained.
+\end{proposition}
+\begin{proof}
+The following description builds the graph directly from the
+traces. The atom containing $x$ at depth $d$ is $x$ itself at
+$d=\operatorname{depth}(x)$. At smaller $d$ it is a fork, whose
+two poles are indexed by its edge, depth and support, with a side
+bit for the individual pole. Its support within this edge is
+\[
+ \{y:s(x,y)>d\}\ \cup\
+ \{y:s(x,y)=d,\ \ord(x,y)=\nil,\
+       \operatorname{depth}(y)>d\}.
+\]
+These are exactly the descendants in the same or the opposite
+child. A letter uses its marked vertex for both sides.
+Different atoms of a common word at depth $d$ are recognized by
+$s(x,y)=d$ and a nonempty order bit. Join facing sides of consecutive
+atoms, where consecutiveness means no intervening atom by this
+test. An extreme side of a word joins the corresponding side of
+its parent fork or the external pin at depth zero. If no letter
+appears in the opposite child of a fork, put a bare edge between
+its poles. Together with the residual forest these are all edges.
+For the open word the two external pins are the same anchor vertex.
+
+Under a match, take each base vertex to its image, fix each marked
+letter and take every fork pole to the pole on the identical
+support and depth with side bit flipped precisely when that edge
+is reversed. All the edge rules commute with the map. The inverse
+has the same description. For an open word apply
+Lemma~\ref{lem:open} at its anchor. For a nonempty kernel use
+Lemma~\ref{lem:decorated}.
+\end{proof}
+
+\begin{lemma}[Detecting the residual forest]\label{lem:transfer}
+In the placement problem suppose only the first residual graph is
+known to be a forest. In the second graph assume that pins in a pair
+are distinct, each non-pin has at least two neighbors and each
+component contains a pin. Then the second residual graph is a forest.
+\end{lemma}
+\begin{proof}
+Use $T,T'$ for the residual graphs, allowing cycles in $T'$.
+Neither the first-visit equations nor the pin-row certificates use
+acyclicity. In particular, choose for each $i$ the match given by its
+certificate, using any order at a flexible pair. The matched pins
+have identical walk rows to all marked midpoints.
+
+For a component $C$ write $J(C)$ for the set of indices of pins in
+it, counting an index once regardless of how many of its pins it
+contains. For a pin $x$ in $C$, membership of $j$ in $J(C)$ is
+equivalent to $A_t(x,j)>0$ for some $t$. This follows by walking to
+a pin of $j$ and stepping to its midpoint. Equation~\eqref{eq:arrivals}
+therefore gives identical sets at matched pins. Moreover the pins
+of a fixed index are connected in $T$ if and only if they are
+connected in $T'$. To see this, place the index with its certificate,
+use the matched rows at both ends and correct the raw walks between
+the two pins by~\eqref{eq:killed}. Swapping their order does not
+affect connectivity.
+
+Map each component of $T'$ into the components of $T$ as follows.
+Choose an index from its nonempty $J(C)$ by a rule depending only
+on this set. Take any pin of that index in the component and use
+the component of its certificate match. Equal images imply equal
+sets $J(C)$ and hence equal chosen indices. If different pins were
+used, their images are connected, so those two pins were connected
+already. The component map is injective. This argument needs no
+simultaneous choice of orientations preserving all distances.
+
+A placement preserves the whole graph size. Subtracting one vertex
+and two edges per index gives equal vertex and edge counts for
+$T,T'$. If the index set is empty the second graph is empty by
+hypothesis. Otherwise
+\[
+ |E(T')|+\#\mathrm{components}(T')
+ \le |E(T)|+\#\mathrm{components}(T)=|V(T')|.
+\]
+A spanning forest in $T'$ attains equality using all vertices and
+the same components. There can be no edge outside it.
+\end{proof}
+
+\begin{theorem}\label{thm:assembly}
+In the normalized representation, suppose the bridge observations
+of Theorem~\ref{thm:bridge} agree. At corresponding branching blobs
+suppose the open-word observations of Lemma~\ref{lem:open} or the
+decorated-kernel observations of Lemma~\ref{lem:decorated} agree,
+as appropriate. At a nonempty kernel only the first residual graph
+must be a forest, provided that in the second every component meets
+a pin, each pair has distinct pins and non-pins have degree at least
+two. The graphs assembled with the same rule for
+connecting ports according to the recovered bridge data are
+label-preservingly isomorphic. The conclusion holds after removing
+the auxiliary midpoints on bare edges.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:bridge} identifies the partitions and lengths.
+At a nonempty kernel choose one letter per marker to obtain
+the placements with no prescribed orders. Lemma~\ref{lem:transfer}
+gives acyclicity on the second side.
+The port-preserving maps of Proposition~\ref{prop:expand} act on
+disjoint local graphs. Extend their union by the identity on the
+other vertices, which represent leaves, ordinary junctions and
+the intervening diamonds. Every connecting edge is preserved
+because its endpoints are identified ports or vertices fixed by
+this extension. The reverse map has the same property.
+
+In the assembly, the auxiliary midpoints are the unlabelled
+degree-two vertices. They are pairwise nonadjacent. Delete them
+and join their two neighbors. Equivalently, between retained
+vertices use adjacency or a path through one deleted vertex.
+The isomorphism preserves labels and degrees, and therefore this
+rule as well.
+\end{proof}
+
+\begin{theorem}[Unit bridge lengths]\label{thm:induced}
+Suppose the two normalized representations assign length one to
+every pendant and neighboring position, and zero off these positions.
+Common-exposure tests and the local blob observations suffice for
+label-preserving isomorphism after smoothing, without any length data.
+\end{theorem}
+\begin{proof}
+Whenever both exposed positions are pendant their lengths are one.
+Likewise the two lengths read across neighboring exposed branches
+are one. These give the length comparisons required in
+Theorem~\ref{thm:assembly}, which supplies the smoothed isomorphism.
+\end{proof}
+
+\paragraph{The full embedded deck.}
+For a $1$-cuttable graph on at least four labels, the set of all
+simple embedded quarnets determines the graph among all binary
+networks in the source convention. First compare against
+\emph{any essential} binary network. All its blobs have at least
+two ports. The greatest essential display argument uses only this
+condition. An original two-port blob in the competitor need not
+initially be a diamond. But along a recovered pendant or neighboring
+edge, every intervening blob retains both ports in the exposing
+card. That card displays its entire internal graph. Equality therefore
+forces exactly the same sequence of diamonds along this edge.
+
+The other reductions in Section~\ref{sec:reduce} identify the branching
+positions and local cards. A surviving simple cubic kernel is
+recognizable even with only three occupied ports. In the empty
+case choose the same anchor direction by its label set. The traces
+and the disjoint-comparison test follow from Section~\ref{sec:words}.
+In the nonempty case uniform subdivision gives the local placements.
+The residual graph in the first presentation is a forest. In the
+second, every component contains a pin since the whole kernel is
+connected and at least one edge is marked. The non-pin degrees
+satisfy the hypothesis as well. Thus the one-sided condition of
+Theorem~\ref{thm:assembly} applies. A branching junction has no blob
+to parse. Put a bridge for each length-one edge and a chain of $r-1$
+diamonds for length $r$. A diamond admits an exchange of its ports.
+This gives a common wiring rule and determines the essential graph.
+
+\paragraph{Excluding a hidden branch.}
+For an arbitrary competitor, restore the subtree spanning \emph{all}
+labels and reduce as for $R_A$. This essential graph has the same
+essential four-leaf displays as the competitor by the confinement
+and suppression arguments. It is therefore isomorphic to the
+original network. It remains to rule out a discarded branch. Here
+we use the full observation, including nonessential displays.
+
+In any essential binary graph on at least four labels, every edge
+occurs in a subdivision of some display of maximum vertex count
+on some four-element label set. For a bridge choose labels on both
+sides. For an edge internal to a blob, choose labels in at least
+two different directions of the blob. Start with a maximum display
+on those labels and a subdivision witnessing it. Restore all edges
+of the blob inside that subdivision. At least two incident bridges
+are in use. Reduce the blob relative to \emph{all} the incident
+bridges in use, including bridges leading to unlabelled parts of
+the display. The reduction within this blob is valid because it
+has at least two occupied ports. Outside it only subdivisions of
+the original display need smoothing. In the case of just a connection,
+the two exterior sides are separated by bridges, so joining them
+creates no duplicate edge. The resulting simple binary display
+still contains a subdivision of the starting display. Indeed at
+each suppression the starting subdivision, if present there, traverses
+the vertex, and at a parallel merge it uses at most one copy.
+Maximality forces isomorphism. The reduced display can be lifted
+through any specified edge of the restored blob. Track that edge
+forward through each suppression or merge to its successor. On
+reversing the operations, at each parallel choice take the copy
+carrying the tracked edge. This proves the assertion.
+
+If any branch was discarded in passing from the competitor to its
+essential graph, choose its first bridge at the retained subtree.
+Its attachment vertex has degree two in that subtree. Track an
+incident retained edge through the reductions and choose a maximum
+display through the resulting edge of the essential graph as above.
+Lift the display back through the attachment vertex. It is an
+interior point of a subdivided edge. Adding the discarded bridge
+and its entire far side there gives a simple binary display on the
+same four labels with strictly more vertices. The far side contains
+no labels and all its vertices regain degree three. This contradicts
+equality of the full decks. Thus even a competitor with no prior
+cuttable or essentiality promise is excluded unless isomorphic.
+
+\paragraph{Recursively induced quarnets.}
+Under the convention of van Iersel and Moulton~\cite[Definitions~2.2
+and 8.1]{deck}, contracting blobs must give a phylogenetic tree.
+For binary inputs this means that the network is essential and
+there are no two-port blobs. This holds for every $2$-cuttable
+network, since the only possible two-port blob at cuttability one
+is a diamond and its triangles lack two consecutive ports.
+In this class the recursively induced quarnets of a $1$-cuttable
+network determine it among all binary competitors in the same
+convention, even without a cuttability promise on the competitor.
+
+Indeed, in a recursive deletion keep track of the directions still
+occupied at each original branch of the tree of bridges.
+Deleting a leaf removes its pendant direction at the incident
+branch. An ordinary junction left with two directions is suppressed.
+At a blob the port losing its stub is suppressed, with any subsequent
+parallel merges and suppressions. With at least three surviving
+directions it stays a blob by the reduction argument above. With
+two it is bypassed, either directly or by the prescribed collapse
+of a two-port blob. No other branch changes its internal graph.
+This also shows by induction that the result on a fixed set of four
+labels is independent of deletion order. Occupancy only decreases,
+so a collapsed branch could never be required again as a branching
+position. At each surviving blob the successive restrictions give
+the same reduction as restricting directly to the occupied directions.
+
+Consequently the tree still gives every common-exposure test.
+At any original branching blob choose three or four port directions
+and take one label from each. For triples, if needed extend to four
+labels and then delete the extra leaf. The exposed blob retains
+its full local reduction. Tests involving just a pair of its ports
+are computed \emph{inside this extracted blob} by the reduction of
+Section~\ref{sec:reduce}, with no two-port collapse. This supplies
+all the local data used in Theorem~\ref{thm:induced}. The original
+bridge lengths are one. Thus even this smaller observation suffices
+in the stated convention, with no bound on level.
+
+\section{Scope and comparison with earlier results}
+
+For a restricted comparison, Huber et al.~\cite[Theorem~1]{distance}
+give shortest-distance reconstruction with a leaf on every
+generator side. Their Theorem~4 and Corollary~4 characterize
+level-two reconstruction by excluding alt-path structures. The
+latter criterion applies to $2$-cuttable inputs of level at most
+two. The diamond has a cycle with no adjacent ports and is therefore
+absent, so distinct bridges have distinct splits as required in that
+paper. In their Section~5.1 a black internal vertex of the defining
+tree contributes a theta with three once-subdivided paths, giving a
+cycle whose only potential ports are opposite. A black leaf
+contributes a pendant theta with a triangle having at most one
+potential port. At the other vertices of these cycles all incidences
+are already occupied by nonbridges, even when the structure is
+embedded in a larger graph. The obstruction therefore violates
+$2$-cuttability. In the $1$-cuttable collision of their Figure~1,
+the pendant cycle and the pendant theta exchange the two leaf
+pairs. The covers of Theorem~\ref{thm:reconstruct} and the
+obstruction of Theorem~\ref{thm:unit} have no level bound.
+
 Van Iersel and Moulton~\cite[Definition~8.1 and Corollary~8.7]{deck}
-obtain an encoding at level at most three from recursively induced
-quarnets, under their own reduction of parallel edges and blobs
-with two incident bridges. The argument in Proposition~\ref{prop:lowlevel}
-shows that 2-cuttable networks satisfy their unique-split convention.
-The induced encoding uses this reduction rule. Theorem~\ref{thm:weighted}
-uses only displayed four-leaf trees. Erd\H{o}s, van
-Iersel and Jones~\cite{counter} give counterexamples to reconstructibility
-from a single-leaf-deletion deck on general networks, without a
-cuttability guarantee. The general unit shortest-distance and embedded-quarnet questions
-on unrestricted-level $q$-cuttable networks remain open here.
-The displayed-quartet counterexample applies at every $q$.
+use recursively induced quarnets and obtain reconstruction at level
+at most three. Their reduction collapses a blob with two incident
+bridges. The full embedded deck retains such
+blobs. The unit-length argument applies to the recursively
+induced data under the original distinct-split assumption. Erd\H{o}s, van Iersel and Jones~\cite{counter} exhibit
+non-reconstructibility from the single-leaf-deletion deck in
+general. The forest in Theorem~\ref{thm:align} depends critically
+on the cuttable condition in our application. The result requires a cuttable reference network. We make no
+assertion for a bounded-level subset of the embedded quarnets or
+for data consisting of all path lengths.
 
-The Python checks use synthetic examples. The-Anh Vu-Le directed
-the research. The Lean targets contain proof placeholders.
+\paragraph{Verification boundary.}
+The formal statements concern the labelled core, graph collisions,
+bridge observations, open traces, local placements, expansion and
+assembly with the given normalized cards. They allow arbitrary
+finite kernel systems satisfying the stated forest and pin
+conditions. The graph normalization from subdivision displays, the maximum
+display argument for hidden branches, recursive leaf deletion,
+the low-level literature comparison, running-time estimates and
+examples are outside the formal statements. The accompanying
+programs check finite constructions, reductions and walk counts.
 
+\begingroup
+\small
 \begin{thebibliography}{9}
-\bibitem{class} Leo van Iersel, Mark Jones, Simone Linz, and Norbert Zeh.
+\raggedright
+\bibitem{class} Leo van Iersel, Mark Jones, Simone Linz and Norbert Zeh.
 A class of unrooted phylogenetic networks inspired by the properties of
-rooted tree-child networks. \emph{Discrete Applied Mathematics} 398
-(2027), 76--96. \href{https://arxiv.org/abs/2603.07000}{arXiv:2603.07000}
-and \href{https://doi.org/10.1016/j.dam.2026.10.022}{journal DOI}.
+rooted tree-child networks.
+\href{https://arxiv.org/abs/2603.07000}{arXiv:2603.07000} (2026).
 \bibitem{distance} Katharina T. Huber, Leo van Iersel, Remie Janssen,
-Mark Jones, Vincent Moulton, and Yukihiro Murakami.
+Mark Jones, Vincent Moulton and Yukihiro Murakami.
 Level-2 networks from shortest and longest distances.
 \emph{Discrete Applied Mathematics} 306 (2022), 138--165.
 \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
 \bibitem{triplet} Stefan Gr\"unewald, Katharina T. Huber,
-Vincent Moulton, and Mike Steel.
+Vincent Moulton and Mike Steel.
 Combinatorial properties of triplet covers for binary trees.
 \emph{Advances in Applied Mathematics} 99 (2018), 59--82.
 \href{https://doi.org/10.1016/j.aam.2018.04.002}{doi:10.1016/j.aam.2018.04.002}.
 \bibitem{deck} Leo van Iersel and Vincent Moulton.
 Leaf-reconstructibility of phylogenetic networks.
-\emph{SIAM Journal on Discrete Mathematics} 32 (2018), 2045--2066.
+\emph{SIAM Journal on Discrete Mathematics} 32 (2018), 2047--2066.
 \href{https://doi.org/10.1137/17M1111930}{doi:10.1137/17M1111930}.
-\bibitem{counter} P\'eter L. Erd\H{o}s, Leo van Iersel, and Mark Jones.
+\bibitem{counter} P\'eter L. Erd\H{o}s, Leo van Iersel and Mark Jones.
 Not all phylogenetic networks are leaf-reconstructible.
 \emph{Journal of Mathematical Biology} 79 (2019), 1623--1638.
 \href{https://doi.org/10.1007/s00285-019-01405-9}{doi:10.1007/s00285-019-01405-9}.
 \end{thebibliography}
+\endgroup
 \end{document}
