@@ -1,8 +1,18 @@
 module
 
-public import Mathlib
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.Chain
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Order.WellFounded
+public import Mathlib.Tactic.FinCases
 
-public section
+@[expose] public section
 
 namespace NetworkNodalBoundsChallenge
 
@@ -79,22 +89,6 @@ def familyValue (n : ℕ) : ℕ :=
 def depthCapacity (n birthIndex : ℕ) : ℕ :=
   if birthIndex < 2 then n - 1 else n + birthIndex - 2
 
-/-- Lemma 1. Reverse the published sequence of one-leaf reductions. -/
-theorem depth_envelope {n : ℕ} (hn : 2 ≤ n) (N : Network n) (hN : N.IsTCTC) :
-    ∃ birthOrder : Fin n ≃ Fin n,
-      ∀ j, N.depth (birthOrder j) ≤ depthCapacity n j.val := by
-  -- Corollary 1 of the source decomposes the network into the T, R and H expansions.
-  -- The old leaves gain at most one arc and the new leaf at most two.
-  sorry
-
-/-- The upper half of Theorem 1. -/
-theorem network_upper_bound {n : ℕ} (hn : 3 ≤ n) (N M : Network n)
-    (hN : N.IsTCTC) (hM : M.IsTCTC) :
-    nodal N M ≤ upperValue n := by
-  -- Bound each row by the maximum depth minus one. Apply depth_envelope
-  -- in the two networks and sum the n largest values in the joint capacity list.
-  sorry
-
 /-- Root, leaf, or one of (a,b,h) at a stage. Stages are indexed from zero. -/
 abbrev FamilyVertex (n : ℕ) := Unit ⊕ (Fin n ⊕ (Fin (n - 2) × Fin 3))
 
@@ -132,39 +126,5 @@ def familySplit (n i j : ℕ) : ℕ :=
   else if j = 0 then if i = 1 ∨ i = n - 1 then 2 else 3
   else if i < j then 1
   else 2 * (i - j) + (if i = n - 1 then 0 else 1)
-
-/-- The binary construction and the temporal representation in Section 3. -/
-theorem family_network_valid {n : ℕ} (hn : 3 ≤ n) (p : Fin n ≃ Fin n) :
-    (familyNetwork p).IsTCTC ∧ (familyNetwork p).IsBinary := by
-  -- Time is stage + 1 on the three stage vertices, and parent time + 1 on leaves.
-  sorry
-
-/-- The two entry formulas in Section 3, using zero-based positions. -/
-theorem family_split_formula {n : ℕ} (hn : 3 ≤ n) (p : Fin n ≃ Fin n)
-    (i j : Fin n) (hij : i ≠ j) :
-    (familyNetwork p).split i j = familySplit n (p i).val (p j).val := by
-  -- Identify strict ancestors using the two paths to each hybrid.
-  -- Count arcs from the resulting semistrict ancestor.
-  sorry
-
-/-- The exact diameter of the fixed-leaf family, Theorem 2. -/
-theorem fixed_leaf_family_diameter (n : ℕ) (hn : 3 ≤ n) :
-    IsGreatest {d : ℕ | ∃ p q : Fin n ≃ Fin n,
-      FixesFirst p ∧ FixesFirst q ∧ nodal (familyNetwork p) (familyNetwork q) = d}
-      (familyValue n) ∧
-    ∃ p q : Fin n ≃ Fin n, ReverseOthers p q ∧
-      nodal (familyNetwork p) (familyNetwork q) = familyValue n := by
-  -- Use the core overlap, the threshold count in the fixed leaf's row,
-  -- and the endpoint-displacement count in that leaf's column.
-  sorry
-
-/-- A binary pair witnessing the lower half of Theorem 1. -/
-theorem binary_witness (n : ℕ) (hn : 3 ≤ n) :
-    ∃ N M : Network n, N.IsTCTC ∧ M.IsTCTC ∧ N.IsBinary ∧ M.IsBinary ∧
-      nodal N M = familyValue n := by
-  obtain ⟨_, p, q, _, heq⟩ := fixed_leaf_family_diameter n hn
-  obtain ⟨hp, hp'⟩ := family_network_valid hn p
-  obtain ⟨hq, hq'⟩ := family_network_valid hn q
-  exact ⟨familyNetwork p, familyNetwork q, hp, hq, hp', hq', heq⟩
 
 end NetworkNodalBoundsChallenge

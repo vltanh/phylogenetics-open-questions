@@ -1,248 +1,732 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{hyperref}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newcommand{\dist}{d_\ell}
-\title{Bounds on the split nodal diameter of tree-child time-consistent networks}
-\author{Formal Phylogenetics research draft}
-\date{2 December 2026}
-
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\T}{\mathrm{TCTC}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\title{A finite formula for the nodal diameter of\\ tree-child time-consistent networks}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-Cardona, Llabr\'es, Rossell\'o, and Valiente ask for the diameter
-\(D_n\) of tree-child time-consistent networks under the ordered split
-nodal distance. A pair of binary networks gives a lower bound with
-leading coefficient \(2/3\) in \(n^3\). It attains the exact diameter
-of a family of binary networks with a distinguished fixed leaf.
-A bound from individual longest root-to-leaf paths gives an upper
-bound with leading coefficient \(7/4\), improving the coefficient
-\(2\) in the original general bound.
+Each tree-child time-consistent network can be described by the birth
+times of its leaf lines and the sets of older lines feeding them.
+A bounded Boolean recurrence on these data gives the directed split
+lengths. We express the full nodal diameter by a sum of products
+and an integer logarithm. This formula is exponential in the square
+of the leaf count. A separate computation using relabelling symmetry
+gives diameters \(88,152,242\) for six, seven and eight leaves.
+A row estimate based on which lines reach a leaf gives the upper
+bound \((4946/3375)n^3+O(n^2)\). Reversal in an explicit binary
+family gives a lower bound of \((2/3)n^3+O(n^2)\) and attains
+that family's exact diameter.
 \end{abstract}
 
-\section{Network class and bounds}
+\section{The diameter problem}
 
-We use the class \(\mathrm{TCTC}_n\) of \cite[Secs.~2--4]{part2}.
-A phylogenetic network is a finite rooted acyclic digraph with leaves
-bijectively labelled by \([n]\). A tree vertex has indegree at most one
-and never has outdegree one. A hybrid vertex has indegree at least
-two and a single child, which is a tree vertex. Every internal vertex
-has a tree child. Time consistency means that an integer time assignment
-increases on edges entering tree vertices and stays constant on
-edges entering hybrid vertices. The networks and distances are unweighted.
+Cardona, Llabr\'es, Rossell\'o and Valiente ask for a formula for the
+diameter \(D_n\) of \(\T_n\) under the nodal distance
+\cite[Sec.~4, p.~460]{cardona}. They report \(6,20,45\) on
+three, four and five leaves and prove a cubic upper bound.
+Theorems~\ref{thm:diameter} and~\ref{thm:arithmetic} give exact finite
+expressions for every \(n\ge2\). The arithmetic expression contains
+no maximization. It sums over arrays of integers and bits whose ranges
+depend only on \(n\). Its size leaves open the search for a simpler
+expression and the sharp asymptotic constant.
 
-An ancestor of \(i\) is strict if it appears on every root-to-\(i\)
-path. The least common semistrict ancestor \([i,j]\) is the lowest
-common ancestor that is strict for at least one of \(i,j\).
-The entry \(\ell_N(i,j)\) is the length of a shortest directed
-path from \([i,j]\) to \(i\), and
+Let \(X=\{0,\ldots,n-1\}\), \(n\ge2\), and
+\(O=\{(i,j)\in X^2:i\ne j\}\). Use the full model of
+\cite[Sec.~2]{cardona}. A network is a finite simple directed acyclic
+graph with a root reaching every vertex and leaves labelled bijectively
+by \(X\). Tree vertices have indegree at most one and outdegree different
+from one. Hybrids have indegree at least two and exactly one child,
+a tree vertex. Every internal vertex has a tree child. There are
+natural times increasing strictly on arcs into tree vertices and
+equal at the ends of each arc into a hybrid. In the binary subclass
+both degrees are at most two.
+
+Reachability includes equality. A vertex dominates a leaf if it lies
+on every path from the root to that leaf. A common semistrict
+ancestor of \(i,j\) reaches both and dominates at least one.
+Their least common semistrict ancestor \(c(i,j)\) is reached from
+every such ancestor and is itself one. Write \(\ell_N(i,j)\) for the
+\emph{shortest} length in arcs from \(c(i,j)\) to \(i\) in \(N\).
+The order matters. We study
 \[
- \dist(N,N')=\sum_{i\ne j}|\ell_N(i,j)-\ell_{N'}(i,j)|
+ d(N,M)=\sum_{(i,j)\in O}|\ell_N(i,j)-\ell_M(i,j)|,\qquad
+ D_n=\max_{N,M\in\T_n}d(N,M).
 \]
-uses ordered pairs as in \cite[Sec.~4, Corollary~2]{part2}.
-Let \(D_n\) be its diameter on \(\mathrm{TCTC}_n\).
-The question is immediately before Proposition~4 on p.~460,
-which gives an upper bound \(2n(n-1)(n-2)\).
-The authors compute \(D_3=6,D_4=20,D_5=45\).
 
-\begin{theorem}\label{thm:bounds}
-For \(n\ge3\) and \(m=n-1\),
+\begin{lemma}\label{lem:path}
+The common semistrict ancestors form a nonempty chain under reachability.
+The least one exists uniquely. The directed split length is attained
+by a path and for \(i\ne j\) it lies between one and the longest
+root-to-\(i\) distance.
+\end{lemma}
+\begin{proof}
+The root belongs to the set. For any two members, one dominates a
+leaf reached from the other. A path through the latter to that leaf
+contains both, so they are comparable. Acyclicity and finiteness
+give a unique last member and a shortest path from it. A leaf cannot
+reach a distinct leaf. Prefixing the shortest path by any root path
+gives the upper estimate.
+\end{proof}
+
+\section{Events on leaf lines}
+
+Let \(\A_n\) consist of triples \(p=(r,b,P)\). The distinguished
+index \(r\) belongs to \(X\), each \(b_i\) belongs to \(X\), and each
+\(P_j\) is a subset of \(X\). Require
 \[
- \frac{2(m^3-m)}3-2(m-1)+\left\lfloor\frac{m^2}{2}\right\rfloor
- \;\le\; D_n \;\le\;
- (n-1)\left(n(2n-4)-\left\lfloor\frac{(n-1)^2}{4}\right\rfloor\right).
+ b_r=0,\quad P_r=\varnothing,\qquad
+ \varnothing\ne P_j\subseteq\{i:b_i<b_j\}\quad(j\ne r).
 \]
-The lower bound is attained by a pair of binary networks. Consequently
-both the full diameter and the diameter restricted to binary networks
-are of order \(n^3\).
+For \(i\in X\) form a line with slots at the distinct times
+\[
+ T_i=\{n\}\cup\{b_j:i\in P_j\}\cup
+ \begin{cases}\{b_i\}&|P_i|\ge2,\\
+ \varnothing&|P_i|\le1.\end{cases}
+\]
+The tip \(z_i=(i,n)\) has label \(i\). Write \(f_i=(i,\min T_i)\).
+The links \(x\to y\) are consecutive slots in increasing order on one
+line, and
+\[
+ (i,b_j)\longrightarrow f_j\qquad(i\in P_j).
+\]
+Coincident births using the same line as a parent share its branch
+slot. Thus one event may have many inputs and one branch may feed
+many births. For instance, \(P_0=\varnothing,\ P_1=\{0\},\
+P_2=P_3=\{0,1\}\) at times \(0,1,2,2\) gives two branches of
+outdegree three, each feeding the same two hybrids.
+
+\begin{theorem}\label{thm:events}
+Every \(p\in\A_n\) gives a network in \(\T_n\) with root \(f_r\).
 \end{theorem}
+\begin{proof}
+Slots other than the first on a line have one incoming link, from
+the preceding slot. The first has indegree \(|P_i|\). Only \(f_r\)
+has indegree zero. A first slot at a multiple-parent birth is a
+hybrid with a single continuation. Every branch has a continuation
+and at least one side link. The continuation is a tree child.
+Exactly the tips are leaves. The slot time is a temporal representation.
+Indeed a side link enters a hybrid at its own time, or a tree vertex
+at a strictly later time. The integer \(t+b_i\) increases on every
+link from \((i,t)\), including those with tied times. Thus there are
+no cycles and tracing parents always leads back to \(f_r\).
+\end{proof}
 
-\section{A universal upper bound}
+\begin{lemma}\label{lem:wires}
+Given a network in \(\T_n\), choose one outgoing tree arc at every
+internal vertex. The chosen arcs partition the vertices into paths
+ending at the distinct leaves. There is a legal array with a bijection
+from the vertices to its slots preserving each path's order on its line.
+\end{lemma}
+\begin{proof}
+Each chosen child has just one parent. Thus the chosen arcs form
+disjoint paths, including singletons, ending at leaves. Index a path
+by its terminal label. Any arc outside the paths enters a first
+vertex, since every later vertex has a unique parent. Its source is a
+tree vertex since a hybrid uses its only outgoing arc on its path.
 
-For a leaf \(i\), write \(h_N(i)\) for the longest directed
-root-to-\(i\) path length. Any directed path from \([i,j]\) to \(i\)
-can be prefixed by a root-to-\([i,j]\) path. Acyclicity ensures that
-the concatenation is a path. Thus for \(i\ne j\),
+Take \(r\) to be the line starting at the root and \(P_j\) to be the
+lines sending arcs into the first vertex of line \(j\). Let \(\tau\)
+be a temporal representation. Set \(s_r=0\) and otherwise let
+\(s_j=\tau(u)+1\) for any such parent \(u\). The time is independent
+of the parent, by uniqueness or the hybrid equality rule. Distinct
+parents lie on distinct lines since time increases along a chosen path.
+For any tree vertex \(v\) on line \(i\), \(s_i\le\tau(v)\).
+This follows from the tree arc into its first vertex or, for a hybrid
+start, the first subsequent tree arc. Hence \(s_i<s_j\) for \(i\in P_j\).
+
+Compress times by \(g(t)=|\{i:s_i<t\}|\) and put \(b_i=g(s_i)\).
+The function is strictly increasing on the realized values \(s_i\).
+Each internal \(v\) has \(\tau(v)+1=s_j\) for some \(j\). A tree
+vertex sends at least one side arc, and a hybrid starts its own line.
+Send \(v\) to time \(g(\tau(v)+1)\) on its line and leaves to time
+\(n\). This map is strictly increasing on each chosen path. Its
+images are exactly the prescribed slots. Every feed specifies its
+source branch, and multiple parents specify the hybrid at the head
+of their common target line.
+\end{proof}
+
+\begin{theorem}\label{thm:recover}
+Every network in \(\T_n\) is isomorphic, preserving labels and root,
+to the link graph of some \(p\in\A_n\).
+\end{theorem}
+\begin{proof}
+Under the bijection of Lemma~\ref{lem:wires}, chosen arcs correspond
+exactly to consecutive slots on a line. Any remaining arc is sent
+to its prescribed side link. Conversely \(i\in P_j\) comes from an arc
+into the first vertex on \(j\) whose source on \(i\) must be at
+\(b_j\). The bijection fixes the specified root and tips.
+\end{proof}
+
+\section{Finite expressions for the full diameter}
+
+For a permitted set of slots \(U\) and budget \(k\), form Boolean arrays
 \[
- 1\le \ell_N(i,j)\le h_N(i).
+ \begin{aligned}
+ R^U_0(x,y)&=[x=y\text{ and }x\in U],\\
+ R^U_{k+1}(x,y)&=R^U_k(x,y)\ \lor\
+    \left([x\in U]\land\bigvee_{x\to z}R^U_k(z,y)\right).
+ \end{aligned}
+\]
+Write \(V\) for the set of all slots. Mark \(x\) for \(i,j\) when
+\(R^V_{2n}(x,z_i)\) and \(R^V_{2n}(x,z_j)\) hold, and at least one of
+\(R^{V\setminus\{x\}}_{2n}(f_r,z_i)\),
+\(R^{V\setminus\{x\}}_{2n}(f_r,z_j)\) fails.
+Pick the marked \(x\) with \(R^V_{2n}(y,x)\) true for every marked \(y\).
+Define
+\[
+ L_p(i,j)=\sum_{k=0}^{2n-1}[\,\neg R^V_k(x,z_i)\,].
 \]
 
-\begin{lemma}\label{lem:envelope}
-For any \(N\in\mathrm{TCTC}_n\) with \(n\ge2\), there is an order
-\(x_1,\ldots,x_n\) of its leaf labels such that
+\begin{lemma}\label{lem:travel}
+The selected slot exists uniquely. The number \(L_p(i,j)\) is the
+directed split length in the link graph and in any isomorphic network.
+All entries are at most \(2n\).
+\end{lemma}
+\begin{proof}
+By induction on \(k\), the recurrence tests existence of a path
+of length at most \(k\) staying in \(U\). The increasing quantity
+\(t+b_i\) in Theorem~\ref{thm:events} is bounded by \(2n-1\), so
+budget \(2n\) suffices even after a deletion. A failed deletion test
+means that every root path to the given tip passes through \(x\).
+Lemma~\ref{lem:path} identifies the selected slot. Precisely the
+budgets below the shortest length fail. An isomorphism transports
+paths in both directions preserving lengths and membership.
+\end{proof}
+
+For \(S\subseteq X^2\), write \(\bar S=X^2\setminus S\) and set
 \[
- h_N(x_1),h_N(x_2)\le n-1,\qquad
- h_N(x_j)\le n+j-3 \quad(3\le j\le n).
+ w_p(S)=\sum_{(i,j)\in O}
+ \begin{cases}
+ L_p(i,j)&(i,j)\in S,\\
+ 2n-L_p(i,j)&(i,j)\notin S,
+ \end{cases}
+ \qquad M(S)=\max_{p\in\A_n} w_p(S).
+\]
+Put \(C=2n^2(n-1)\). The diagonal bits do not affect the score.
+
+\begin{theorem}\label{thm:diameter}
+For every \(n\ge2\),
+\[
+ D_n=\max_{S\subseteq X^2}\{M(S)+M(\bar S)\}-C.
+\]
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{thm:events} and~\ref{thm:recover} and
+Lemma~\ref{lem:travel}, the array profiles account exactly for the
+attainable split matrices. The array set is nonempty, for example
+by feeding every other line from \(r\) at time one.
+For a fixed pair \(p,q\), the sum \(w_p(S)+w_q(\bar S)\) contributes
+\(2n\) plus either \(L_p(i,j)-L_q(i,j)\) or its opposite at each
+off-diagonal coordinate. Choosing the nonnegative sign everywhere
+gives precisely the distance plus \(C\). For a fixed \(S\) the two
+arrays can be chosen independently. The finite maxima are attained
+and can be taken in either order.
+\end{proof}
+
+For the arithmetic version let
+\[
+ A=n\,n^n 2^{n^2},\qquad B=2^{n^2}A^2+2,\qquad
+ Z(S)=\sum_{p\in\A_n} B^{w_p(S)} .
+\]
+The array sum can run over one index, \(n\) times and an \(n\)-by-\(n\)
+bit table, assigning zero to illegal choices.
+
+\begin{theorem}\label{thm:arithmetic}
+For every \(n\ge2\),
+\[
+ \boxed{\displaystyle D_n=
+ \left\lfloor\log_B\!\left(\sum_{S\subseteq X^2} Z(S)Z(\bar S)\right)
+ \right\rfloor-C.}
+\]
+\end{theorem}
+\begin{proof}
+The largest exponent in the expanded sum is \(D_n+C\) by
+Theorem~\ref{thm:diameter}. There is at least one term at that
+exponent, and at most \(2^{n^2}A^2<B\) terms in all. The sum
+therefore lies in \([B^{D_n+C},B^{D_n+C+1})\). Repeated descriptions
+of the same matrix require no correction.
+\end{proof}
+
+There are at most \(n(n+1)\) slots. The Boolean recurrence takes
+polynomial work per array. Each exponent is \(O(n^3)\), the bit
+length of \(B\) is \(O(n^2)\), and even the full integer sum has
+\(O(n^5)\) bits. The integer logarithm uses comparisons with powers
+of \(B\). Thus direct evaluation uses \(2^{O(n^2)}\) bit operations
+and can use polynomial space by iterating over \(S\) and the arrays.
+
+\section{Uniform estimates from birth order}
+
+Write \(m=n-1\) and \(x_+=\max(x,0)\). Fix an array.
+Order the lines lexicographically by \((b_i,i)\). For a subset \(U\)
+of lines let \(r_U(i)\) count the members of \(U\) earlier than \(i\).
+Write \(r(i)=r_X(i)\).
+A set is closed if \(P_j\subseteq U\) whenever \(j\in U\).
+For a slot \(x=(i,t)\) define
+\[
+ a(t)=|\{j:b_j<t\}|,\qquad
+ F_U(x)=a(t)+\pos{r_U(i)-1}.
+\]
+
+\begin{lemma}\label{lem:credit}
+If \(U\) is closed and a path ends on a line in \(U\), the whole
+path lies on lines in \(U\). For a path from \(x\) to \(y\) of length
+\(d\) with this property,
+\[
+ 1\le F_U(x)\le F_U(y)-d.
+\]
+In particular the longest root-to-\(i\) path has length at most
+\(n-1+\pos{r(i)-1}\).
+\end{lemma}
+\begin{proof}
+Every slot has positive time and \(b_r=0\). For the links of
+Theorem~\ref{thm:events}, membership propagates backwards by closure.
+The rank term never decreases. Whenever time increases, the old time
+is a realized birth, so \(a\) increases strictly. When time is tied,
+the target starts a line with at least two earlier parents in \(U\).
+Its rank is at least two and strictly exceeds the source rank.
+Hence the truncated rank term increases strictly even in this case.
+Sum along the path. Take \(U=X\) and use \(a(n)=n\) for the last claim.
+\end{proof}
+
+\begin{lemma}\label{lem:depth}
+The leaves of any network in \(\T_n\) admit an ordering in which
+the longest path to the leaf in position \(r\), starting at zero,
+has length at most \(n-1+\pos{r-1}\).
+\end{lemma}
+\begin{proof}
+Use Theorems~\ref{thm:recover} and~\ref{thm:events} to pass to a
+legal array. Paths and their lengths transport as in
+Lemma~\ref{lem:travel}. Apply Lemma~\ref{lem:credit} in birth order.
+\end{proof}
+
+\begin{theorem}\label{thm:ordinary}
+For \(n\ge3\),
+\[
+ D_n\le m\left(n(2n-4)-\left\lfloor m^2/4\right\rfloor\right).
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:path}, the difference in an entry is at most
+the larger of the two row depths minus one. Put
+\(c=\lfloor(n-2)/2\rfloor\). At ranks \(r,s\) in the orders of
+Lemma~\ref{lem:depth} this difference is at most
+\[
+ n-2+c+\pos{r-1-c}+\pos{s-1-c}.
+\]
+Summing over rows and multiplying by \(m\) gives
+\(m[n(n-2+c)+(n-2-c)(n-1-c)]\). Substituting \(n=2c+2\)
+or \(n=2c+3\) yields the stated expression.
+\end{proof}
+
+For row \(i\), let \(A_i\) contain every line having a slot that
+reaches \(z_i\), and write \(e_i=\pos{r_{A_i}(i)-1}\).
+Thus \(0\le e_i\le\pos{r(i)-1}\).
+
+\begin{lemma}\label{lem:penalty}
+For \(J\subseteq X\setminus\{i\}\), \(k=|J|\), one has
+\[
+ \sum_{j\in J}(\ell(i,j)-1)+\pos{k+e_i-m}^{\,2}
+ \le k(n-2+e_i).
 \]
 \end{lemma}
-
 \begin{proof}
-The reductions of \cite[Sec.~3, Proposition~2 and Corollary~1]{part2}
-give a sequence of one-leaf expansions from the unique two-leaf
-tree to \(N\). Order the labels by their first appearance, breaking
-the initial tie arbitrarily. Both initial leaves have longest
-root-path length one. Under any one-leaf expansion the longest
-root-path length to a retained label increases by at most one.
-Indeed, the \(T^{-1}\) expansion adds a sibling, the \(R^{-1}\)
-expansion extends the chosen old label by one arc, and the \(H^{-1}\)
-expansion extends each of its chosen old labels by at most one arc.
-New arcs in these operations can only lead to newly created vertices.
+By the links of Theorem~\ref{thm:events} the set \(A_i\) is closed.
+Indeed the first slot of any member reaches the tip \(z_i\), and
+each incoming feed reaches that first slot.
+Suppose \(j\in A_i\), \(j\ne i\). Some tree slot \(x=(j,t)\) reaches
+\(z_i\). If the initial witness is a hybrid, take its unique child.
+The continuation from \(x\) to \(z_j\) has no alternative incoming
+arcs after \(x\). Thus \(x\) dominates \(z_j\) and is a common
+semistrict ancestor. As \(t>b_j\),
+\[
+ a(t)\ge r_{A_i}(j)+1,\qquad
+ F_{A_i}(x)\ge2r_{A_i}(j).
+\]
+By Lemmas~\ref{lem:path} and~\ref{lem:credit}, the value of
+\(F_{A_i}\) at the least common semistrict ancestor is at least this
+large and at least one. At the tip it equals \(n+e_i\).
+Consequently
+\[
+ \ell(i,j)-1+\ind_{\{j\in A_i\}}\pos{2r_{A_i}(j)-1}
+ \le n-2+e_i .
+\]
+For \(j\notin A_i\) only the lower bound one was needed.
 
-In an expansion from \(j-1\) to \(j\ge3\) leaves, the longest
-root-path length to the added label is at most two more than
-the preceding maximum over the leaves. This holds for
-\(T^{-1}\) and \(R^{-1}\) directly. For \(H^{-1}\), the
-new leaf is reached from an old leaf vertex or an old leaf
-parent via an arc entering the new hybrid and an arc leaving it.
-The old root-path length to any such parent is at most the previous
-maximum, by extending to its old leaf child. Starting with maximum
-one, the new label at step \(j\) therefore has longest length at most
-\(2j-3\) when introduced. Subsequent expansions increase it by at
-most \(n-j\), proving the bounds.
+Let \(h=|J\cap A_i|\). The \(h\) distinct ranks contribute at
+least \(\sum_{a=0}^{h-1}\pos{2a-1}=\pos{h-1}^2\).
+If \(e_i>0\), then \(|A_i|\ge e_i+2\) and
+\(h\ge k+|A_i|-n\). Hence \(\pos{h-1}\ge\pos{k+e_i-m}\).
+For \(e_i=0\) the right side is zero.
 \end{proof}
 
-For \(N,N'\), each of the \(n-1\) entries in row \(i\) contributes
-at most \(\max(h_N(i),h_{N'}(i))-1\) to \(\dist\). This
-selects one depth per label from a multiset of \(2n\) depths. By
-Lemma~\ref{lem:envelope}, each network's depths can be matched to
-a capacity list
+Put \(v_m(r)=\pos{8m-3\pos{5\pos{r-1}-m}}\).
+\begin{lemma}\label{lem:balance}
+For nonnegative integers \(m,k,r,e\) with \(e\le\pos{r-1}\),
 \[
- c_1=c_2=n-1,\qquad c_j=n+j-3 \quad(3\le j\le n).
+ 300ke+v_m(r)^2\le 60mk+64m^2+300\pos{k+e-m}^2 .
 \]
-The sum of the \(n\) chosen capacities is bounded by the sum of the
-\(n\) largest entries of two copies of this list. In decreasing order,
-those \(n\) entries are \(2n-3-\lfloor r/2\rfloor\) for
-\(r=0,\ldots,n-1\). The sum of the \(\lfloor r/2\rfloor\) terms
-is \(\lfloor(n-1)^2/4\rfloor\). Subtract one for each row and
-multiply by \(n-1\) to obtain the upper bound in
-Theorem~\ref{thm:bounds}.
+\end{lemma}
+\begin{proof}
+If \(5e\le m\), use \(v_m(r)\le8m\).
+Otherwise put \(u=5e-m\), \(t=\pos{k+e-m}\).
+Then \(5k+u\le4m+5t\) and \(v_m(r)\le\pos{8m-3u}\).
+Multiplying the first inequality by \(12u\) gives
+\(60ku\le48mu+60tu-12u^2\). Use
+\[
+ 60tu\le300t^2+3u^2,\qquad
+ v_m(r)^2+48mu\le64m^2+9u^2
+\]
+from \((10t-u)^2\ge0\) and \(\pos{8m-3u}^2\le(8m-3u)^2\).
+Adding \(60mk\) gives the result.
+\end{proof}
 
-\section{An exact diameter for a family of binary networks}
-
-For \(n\ge3\), define \(P_n\) from the two-leaf tree by the
-\(H^{-1}\) expansion of \cite[Sec.~3.3]{part2} at each step
-\(k=3,\ldots,n\), introducing leaf \(k\) with old leaves \(1,k-1\)
-in its first list and the second list empty. Equivalently,
-there is a root \(r\), and each stage \(k\) has two tree vertices
-\(a_k,b_k\) and a hybrid \(h_k\). The root has children \(a_3,b_3\).
-The vertices \(a_k,b_k\) are both parents of \(h_k\), and \(b_k\)
-also has the leaf child \(k-1\). For \(k<n\), \(a_k\) has
-tree child \(a_{k+1}\) and \(h_k\) has tree child \(b_{k+1}\).
-At stage \(n\), \(a_n\) has leaf child \(1\) and \(h_n\) has leaf
-child \(n\). The three internal vertices at stage \(k\) can take
-time \(k-2\), with root time zero and each leaf one time unit
-after its parent. Hence \(P_n\) is binary and belongs to
-\(\mathrm{TCTC}_n\). Fix the label \(1\) and let \(\mathcal P_n\)
-be the family of all networks obtained by permuting the other labels.
-
-The strict ancestors of leaf \(1\), other than itself, are the root and
-the \(a\)-line. Those of leaf \(2\) are \(r,b_3\). For \(3\le i\le n\),
-they are \(r,h_i\) and, if \(i<n\), \(b_{i+1}\). To see that list is
-complete, there are paths to \(h_i\) via the \(a\)-line and via the
-main line that only meet at their endpoints.
-For \(2\le i<j\le n\), the node \([i,j]\) is \(b_{i+1}\).
-It is the parent of \(i\), and its main descendant line reaches \(j\).
-The nonroot strict ancestors of \(j\) cannot reach \(i\).
-From \(b_{i+1}\) the path to \(j\) follows the sequence
-of hybrids and their \(b\)-children, since there are no arcs from
-this line back to the \(a\)-line. For \(\{1,j\}\) with \(j\ge3\),
-the least common semistrict ancestor is \(a_j\). Later vertices
-on the \(a\)-line do not reach \(j\). The deepest strict ancestors
-of \(j\) on the main line do not reach leaf \(1\), and no strict
-ancestor of \(j\) lies between \(a_j\) and \(j\) on the \(a\)-line.
-For \(\{1,2\}\) the least common semistrict ancestor is the root.
-Counting arcs gives the entries
-\begin{align}
- \ell_{P_n}(i,j)&=1,
- &\ell_{P_n}(j,i)&=2(j-i)+1-\mathbf1_{\{j=n\}}
-        &&(2\le i<j\le n),\label{eq:core}\\
- \ell_{P_n}(1,j)&=n-j+1,
- &\ell_{P_n}(j,1)&=
-   \begin{cases}2&j\in\{2,n\},\\3&2<j<n\end{cases}
-        &&(2\le j\le n).\label{eq:sentinel}
-\end{align}
-
-\begin{theorem}\label{thm:family}
-The diameter of \(\mathcal P_n\) is the lower bound in
-Theorem~\ref{thm:bounds}. It is attained by reversing the order
-of \(2,\ldots,n\) while fixing \(1\).
+\begin{theorem}\label{thm:bound}
+For \(n\ge2\),
+\[
+ D_n\le
+ \left\lfloor
+ \frac{n\left(m(300(n-2)+60m)+128m^2\right)
+       -2\sum_{r=0}^{n-1}v_m(r)^2}{300}
+ \right\rfloor .
+\]
 \end{theorem}
-
 \begin{proof}
-On the ordered pairs with neither label \(1\), subtract the baseline
-one from each entry. The total remaining sum, independent
-of the order, is
+Take the arrays of Theorems~\ref{thm:recover} and~\ref{thm:events}.
+Their entries agree with the given networks by Lemma~\ref{lem:travel}.
+In each row split the other labels into those where the first array's
+entry is at least as large and the complement. By
+Lemma~\ref{lem:path}, each contribution to the distance is at most
+the larger entry minus one. On a part of size \(k\), the corresponding
+array with row rank \(r\) therefore contributes at most
 \[
- S=2\sum_{1\le p<q\le m}(q-p)-(m-1)
-   =\frac{m^3-m}{3}-(m-1),
- \qquad m=n-1,
+ \frac{k(300(n-2)+60m)+64m^2-v_m(r)^2}{300}
 \]
-using \eqref{eq:core}. For any two orders the distance on these
-entries is \(2S-2O\), where \(O\) sums the smaller of the two
-baseline-subtracted entries over those ordered pairs.
-Every pair of labels that is ordered the same way in both orders
-contributes at least one to \(O\), and oppositely ordered pairs
-contribute zero. In particular reversal attains \(2S\).
-
-In the row for \(1\), the \(m\) entries are \(m,m-1,\ldots,1\)
-in the core order. Their total absolute difference against a permutation
-is at most \(\lfloor m^2/2\rfloor\), attained by reversal. Indeed,
-each threshold \(t\) between consecutive values is crossed by at most
-\(2\min(t,m-t)\) matched entries, and reversal attains each such bound.
-Summing over thresholds gives the formula.
-
-In the column for \(1\), exactly the two core endpoints have entry
-\(2\), and the interior entries are \(3\). Let \(s\) be the number
-of first-order endpoints that are interior in the second order.
-The two column vectors then differ at \(2s\) labels. Each first-order
-first label that becomes interior has a label after it in the second
-order, yielding an agreeing comparison. Each first-order last label
-that becomes interior has a label before it in the second order,
-yielding another agreeing comparison. When both become interior, these
-comparisons can be chosen distinct. If the first-order first label
-comes after the first-order last label in the second order, each
-witness avoids the other endpoint. If it comes before the last
-label, at least one witness can be chosen outside the endpoint
-pair because there is a label before the earlier of the two
-interior endpoints. Thus \(O\ge s\). The column gain \(2s\)
-is bounded by the core loss \(2O\). Reversal preserves the endpoints
-as a set and achieves both the core and row maxima, giving
-\(2S+\lfloor m^2/2\rfloor\).
+by Lemmas~\ref{lem:penalty} and~\ref{lem:balance}. The two part sizes
+sum to \(m\) and each network uses every rank once. Sum and round down.
 \end{proof}
 
-\section{Remaining scope}
+The leading coefficient in the depth estimate is \(7/4\).
+For the refined estimate use
+\[
+ \frac1{n^3}\sum_{r<n}v_m(r)^2
+  =\int_0^1 \pos{8-3\pos{5x-1}}^2\,dx+O(n^{-1})
+  =\frac{64}{5}+\frac{512}{45}+O(n^{-1}).
+\]
+Indeed the scaled summand differs uniformly by \(O(1/n)\) from a
+Lipschitz function, constant through \(1/5\), quadratic until \(11/15\)
+and zero thereafter. Thus the refined upper bound is
+\((4946/3375)n^3+O(n^2)\).
 
-Both bounds use the directed lengths in the ordered split matrix.
-The symmetric leaf-path encoding discussed in
-\cite[Sec.~4, Remark~3]{part2} gives a different comparison.
-Alberich et al.\ supply finite split nodal distributions for
-leaf-labelled trees in their online supplement \cite{algebraic}.
-The larger network class includes hybrid paths such as
-\eqref{eq:core}, and the binary-tree extremal formula does not
-bound that class. The two bounds above leave a gap between the
-leading coefficients \(2/3\) and \(7/4\). The exact diameter of
-\(\mathrm{TCTC}_n\) remains open here.
+\section{A binary family with an exact diameter}
 
-\paragraph{Credits.}
-Cardona, Llabr\'es, Rossell\'o, and Valiente posed the question.
-The-Anh Vu-Le directed the Formal Phylogenetics investigation.
-OpenAI Codex developed the argument and prepared the manuscript,
-computational check and draft Lean source.
+Use positions \(0,\ldots,m\), \(m=n-1\), and suppose \(n\ge3\).
+There are a root \(o\), tips \(z_i\), and stages
+\(0\le k\le n-3\) with vertices \(a_k,b_k,h_k\).
+The root has children \(a_0,b_0\). Both \(a_k,b_k\) feed \(h_k\),
+and \(b_k\) has child \(z_{k+1}\). The other child of \(a_k\) is
+\(a_{k+1}\), and the child of \(h_k\) is \(b_{k+1}\), with the
+terminal conventions \(a_{n-2}=z_0\), \(b_{n-2}=z_m\).
+For a permutation \(p\) the leaf with label \(i\) occupies position
+\(p(i)\). Call the result \(G_p\).
+
+\begin{lemma}\label{lem:family}
+Every \(G_p\) is a binary member of \(\T_n\).
+\end{lemma}
+\begin{proof}
+The root and the \(a,b\) vertices have two children, including a
+tree child. Only the \(h\) vertices have two parents, and their
+unique children are tree vertices. Each nonroot has a parent.
+Assign time zero at the root, \(k+1\) throughout stage \(k\)
+and \(n\) at the tips. This satisfies the time rules. Twice the
+assigned time plus the hybrid indicator increases strictly along
+arcs, so all vertices trace back to the root.
+\end{proof}
+
+\begin{lemma}\label{lem:parents}
+The dominators of \(a_k\) are \(o\) and \(a_l\) for \(l\le k\).
+Those of \(h_k\) are \(o,h_k\), and those of \(b_k\) are \(o,b_k\)
+and, when \(k>0\), \(h_{k-1}\). Each tip has itself and the dominators
+of its unique parent.
+\end{lemma}
+\begin{proof}
+A nonroot vertex has itself and the intersection of its parents'
+dominator sets. This gives the \(a\)-chain directly. At stage zero
+the parent sets of \(a_0,b_0\) consist of the root. At each stage
+the two branches have only the root as a common dominator, giving
+the assertion for \(h_k\), then for the next \(b\) vertex. The
+same rule gives the tip assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:paths}
+Write \(\delta_j=[j\ne m]\). The reachable tip positions and
+shortest distances to them are given by
+\[
+\begin{array}{ccl}
+\toprule
+\text{start}&\text{position}&\text{length}\\
+\midrule
+o & 0,\ 1,\ j\ge2 & n-1,\ 2,\ j+1+\delta_j\ \text{respectively}\\
+a_k & 0 & n-2-k\\
+a_k & j\ge k+2 & j-k+\delta_j\\
+b_k & j\ge k+1 & 2(j-k-1)+\delta_j\\
+h_k & j\ge k+2 & 2(j-k-1)-1+\delta_j\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+A tip reaches only itself at cost zero. For each other vertex the
+displayed set is the union of the child sets. For any child reaching
+\(j\), substituting the entries shows the parent's cost is at most
+one plus the child's. Equality is attained as follows.
+From \(a_k\) continue on the \(a\)-line for \(j=0\) or \(j>k+2\),
+and take \(h_k\) for \(j=k+2\). From \(b_k\) take the direct tip
+for \(j=k+1\), otherwise take \(h_k\). Each hybrid has only one choice.
+From \(o\) use \(b_0\) for position one and \(a_0\) elsewhere.
+Following these equality steps decreases cost until the target is
+reached. The endpoint correction \(\delta_m=0\) accounts for
+\(h_{n-3}\) leading directly to \(z_m\).
+\end{proof}
+
+\begin{lemma}\label{lem:splits}
+For distinct positions the split lengths \(\ell\) are
+\[
+\begin{aligned}
+ \ell(i,j)&=1,& \ell(j,i)&=2(j-i)+\delta_j
+      &&(1\le i<j\le m),\\
+ \ell(0,j)&=n-j,& \ell(j,0)&=3-[j\in\{1,m\}]
+      &&(1\le j\le m).
+\end{aligned}
+\]
+For \(G_p\), substitute the respective label positions in these formulas.
+\end{lemma}
+\begin{proof}
+In the graph of Lemma~\ref{lem:family} apply the common ancestor
+criterion of Lemma~\ref{lem:path}. By Lemmas~\ref{lem:parents}
+and~\ref{lem:paths}, for \(i<j\) the only dominator of \(z_j\)
+reaching \(z_i\) is the root. For \(i>0\), the parent \(b_{i-1}\)
+of \(z_i\) reaches \(z_j\) and is below every other eligible vertex.
+For \(i=0,j\ge2\), the last \(a\)-vertex reaching \(z_j\) is
+\(a_{j-2}\). For \(i=0,j=1\) only the root qualifies.
+Reading off the shortest lengths gives the result.
+\end{proof}
+
+Fix position zero, that is, take \(p(0)=q(0)=0\).
+Call \(1,\ldots,m\) the core.
+\begin{lemma}\label{lem:mass}
+Subtract one from each off-diagonal core entry and extend by zero
+on the diagonal and at position zero. Let \(W_p\) be the resulting
+matrix in label order. Its total mass is
+\[
+ S=\frac{m^3-m}{3}-(m-1).
+\]
+Write \(I=\sum_{i,j}|W_p(i,j)-W_q(i,j)|\). Then
+\[
+ d(G_p,G_q)=I+\sum_i |p(i)-q(i)|+
+ \sum_i |[p(i)\in\{1,m\}]-[q(i)\in\{1,m\}]|.
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:splits}, at positive positions \(a,b\) the weight is
+zero unless \(a>b\), when it is \(2(a-b)-[a=m]\).
+Its row sum is \(a(a-1)-[a=m](m-1)\), giving \(S\) upon summation.
+Position zero contributes a displacement in its row and a change
+of endpoint status in its column.
+\end{proof}
+
+\begin{lemma}\label{lem:column}
+The sum of \(I\) and the change of endpoint status is at most \(2S\).
+\end{lemma}
+\begin{proof}
+Let \(s\) count the labels at endpoints under \(p\) that are interior
+under \(q\). Since the two endpoint sets have equal size, the change
+of status sums to \(2s\). By Lemma~\ref{lem:mass},
+\[
+ I=2S-2\sum_{i,j}\min(W_p(i,j),W_q(i,j)).
+\]
+
+For a displaced first label \(u\), use \((q^{-1}(m),u)\).
+Both matrices put the first member of this pair later in the core,
+so both weights are at least one. For a displaced last label \(v\)
+use \((v,q^{-1}(1))\) for the same reason.
+If both occur these pairs are distinct since \(q(v)\ne m\).
+The sum of minima is at least \(s\), proving the inequality.
+\end{proof}
+
+\begin{lemma}\label{lem:motion}
+The displacement sum is at most \(\lfloor m^2/2\rfloor\).
+Equality holds if \(p(i)+q(i)=n\) for every positive label \(i\).
+\end{lemma}
+\begin{proof}
+With \(c=\lfloor n/2\rfloor\), use the triangle inequality through
+\(c\) on the core. The bound is
+\(2\sum_{a=1}^m|a-c|=c(c-1)+(m-c)(m-c+1)=\lfloor m^2/2\rfloor\).
+In reverse order \(c\) lies between each pair of matched positions.
+\end{proof}
+
+\begin{theorem}\label{thm:reverse}
+The diameter of the family fixing position zero is
+\[
+ F_n=\frac{2(m^3-m)}{3}-2(m-1)+\left\lfloor m^2/2\right\rfloor.
+\]
+Every pair of reverse core orders attains it.
+\end{theorem}
+\begin{proof}
+Combine Lemmas~\ref{lem:mass}, \ref{lem:column} and~\ref{lem:motion}.
+Reversal leaves endpoint status unchanged and makes the positive
+supports of the two core matrices disjoint, so \(I=2S\).
+One may take the identity and the permutation fixing zero and
+sending each positive \(i\) to \(n-i\).
+\end{proof}
+
+\begin{corollary}\label{cor:witness}
+There are binary networks in \(\T_n\) at distance \(F_n\).
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:family} to the pair in Theorem~\ref{thm:reverse}.
+\end{proof}
+
+In particular the binary and full diameters are both of cubic order.
+The lower estimate has leading coefficient \(2/3\).
+
+\section{Evaluation for small leaf sets}
+
+The formulas and uniform estimates above have Lean proofs.
+The following numerical evaluation is a separate exhaustive
+computation. The files \texttt{checks/events.py},
+\texttt{stream.cpp} and \texttt{relative.cpp} give
+\[
+\begin{array}{c|rrrrrrr}
+ n&2&3&4&5&6&7&8\\
+ \hline
+ D_n&0&6&20&45&88&152&242\\
+ F_n&\text{n/a}&4&16&42&84&148&236
+\end{array}
+\]
+Each computed maximum has a binary witness. Hence the binary subclass
+has the same computed values in this range.
+
+\paragraph{Enumeration.}
+Up to relabelling, order the lines by birth. Compress each time to the
+number of strictly older lines, which preserves all link relations.
+In a block born after \(u\) lines, each new line chooses a nonempty
+subset of the first \(u\). Write such a subset as a bit mask with
+bit \(i\) for line \(i\). Within a tied block assign line indices in
+order of masks, since their later uses can be renamed accordingly.
+Include equal masks. The number \(H_n\) of schedules visited satisfies
+\[
+ H_1=1,\qquad
+ H_n=\sum_{u=1}^{n-1}H_u\binom{2^u+n-u-2}{n-u}.
+\]
+This counts the choices for the last block as multisets. Different
+schedules may give the same profile.
+
+\paragraph{Incremental split lengths.}
+For each current tip keep the sets of branch slots reaching it and
+dominating it, together with distances from reaching slots.
+It suffices to retain branch slots. A hybrid common semistrict ancestor
+has a unique child that is also a common semistrict ancestor for the
+same distinct tips.
+
+Start with one tip. On adding a line, subdivide the old tip on each
+feeding line the first time it is used in the current block. That is,
+give its old position to the new branch and attach a fresh tip below.
+The new branch reaches and dominates its own tip at distance one.
+This increases by one every earlier distance to that tip and every
+off-diagonal entry of its row, since no common ancestor of two old
+tips changes. For the new tip take the union of feeding tips'
+reachability sets and intersection of their dominator sets. A path
+via a contributing branch replaces its final tip arc by an arc to
+the new tip, or by two arcs through its hybrid. Thus for each branch
+take the minimum distance to a feeding tip, ignoring unavailable
+paths, and add one precisely for a hybrid birth. This rule includes
+repeated use of a branch in one block. Branch creation order is
+topological, so the last eligible branch gives the split lengths for
+each new pair. The stream stores at most \(\binom n2\) branch slots,
+as every new branch occurs at a feed from an older to a younger line.
+
+\paragraph{Relabelling.}
+For each position \(i\), sort the pairs \((L(i,j),L(j,i))\)
+for \(j\ne i\). Sort the positions by these signatures, try every
+ordering inside ties and keep the lexicographically least matrix.
+Equal keys mean equality up to a simultaneous permutation of rows
+and columns. The number of tied orderings attaining the minimum
+is the size of the stabilizer. For a pair of keys it suffices to
+permute one matrix through all relative orders, including when
+the keys coincide.
+
+\paragraph{Distance bounds in the computation.}
+Let \(U_c(L)=\sum_{i\ne j}|L(i,j)-c|\).
+By the triangle inequality any relative distance between \(L\)
+and \(K\) is at most \(U_c(L)+U_c(K)\). The stream measures maxima
+of \(U_2,U_3\) over \emph{all} schedules and retains the schedules
+where both values reach the stated thresholds.
+\[
+\begin{array}{c|cc|cc|c}
+ n&\max U_2&\max U_3&\min U_2\text{ kept}&\min U_3\text{ kept}
+    &\text{omitted pair bound}\\
+ \hline
+ 7&86&86&67&67&152\\
+ 8&145&139&98&104&242
+\end{array}
+\]
+For example, an omitted eight-leaf matrix pairs to distance at most
+\(\max(97+145,103+139)=242\). The retained search attains this bound.
+
+To prune a pair of retained matrices, use the triangle bound at
+every integer center from \(1\) to \(2n-1\). Another bound comes
+from writing the absolute difference of two entries as the number
+of thresholds \(t\) at which their indicators of being \(>t\) differ.
+For a row with \(a,b\) ones in the respective indicator matrices,
+the number of differences is at most \(m-|a+b-m|\). To maximize
+the sum of these estimates, pair the rows in opposite order of
+counts. Indeed matching \(a\) to \(m-b\) in sorted order minimizes
+total absolute differences by uncrossing. Apply the same argument
+to columns. Sum the smaller bound at each threshold. A pair whose
+bound cannot improve the attained value needs no permutation search.
+
+\paragraph{Reproducibility.}
+For the maxima on six through eight leaves the following records
+give masks and label-to-line permutations. All births have time
+equal to the line index, starting at zero.
+\[
+\begin{array}{c|l|l}
+ n& (P_i)\text{ in mask form}&\text{line for each label}\\
+ \hline
+6&0,1,3,5,12,12&0,1,2,3,5,4\\
+ &0,1,3,4,12,16&4,5,2,3,0,1\\
+7&0,1,3,5,12,12,12&6,0,5,4,2,3,1\\
+ &0,1,3,5,9,17,33&0,5,4,3,2,1,6\\
+8&0,1,3,5,12,12,12,12&7,0,6,5,4,2,3,1\\
+ &0,1,3,5,9,17,33,65&0,6,5,4,3,2,1,7
+\end{array}
+\]
+Direct graph traversal checks all retained profiles. Through six
+leaves the Boolean recurrence and the inverse reductions of
+\cite[Sec.~3]{cardona} give the same profile inventory.
+At \(n=6\) the orbit sizes sum to \(2\,533\,628\), the value
+reported in \cite[p.~460]{cardona}. For \(n\le4\) the computation
+also tests the arithmetic sum using all legal arrays, including
+uncompressed times, and compares against an unpruned permutation
+search. The output \texttt{checks/diameters.json} includes witness
+records and digests of the sorted profile lists.
 
 \begin{thebibliography}{9}
-\bibitem{part2}
-G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+\bibitem{cardona}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o and G.~Valiente.
 Metrics for phylogenetic networks II: Nodal and triplets metrics.
-\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}, 6(3):454--469,
-2009. \href{https://doi.org/10.1109/TCBB.2008.127}{doi:10.1109/TCBB.2008.127}.
-\bibitem{algebraic}
-R.~Alberich, G.~Cardona, F.~Rossell\'o, and G.~Valiente.
-An algebraic metric for phylogenetic trees.
-\emph{Appl. Math. Lett.}, 22(9):1320--1324, 2009.
-\href{https://doi.org/10.1016/j.aml.2009.03.003}{doi:10.1016/j.aml.2009.03.003}.
-\href{https://bioinfo.uib.es/~recerca/phylotrees/transdist/}{Supplementary distributions}.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+6(3), 454--469, 2009.
+\href{https://doi.org/10.1109/TCBB.2008.127}{doi:10.1109/TCBB.2008.127}.
 \end{thebibliography}
 \end{document}

@@ -1,41 +1,179 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "Bounds on the split nodal diameter of tree-child time-consistent networks"
-  description: >-
-    An upper bound on the full class, a binary network witness for the
-    lower bound, and the exact diameter of the fixed-leaf family.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: A finite formula for the nodal diameter of tree-child time-consistent networks
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  description: Finite formulas give the exact ordered split nodal diameter for all n >= 2 in the full
+    tree-child time-consistent class. Event arrays describe every network up to isomorphism. The formulas
+    take exponential work. A rank estimate gives a cubic upper bound, and reversal gives the exact diameter
+    in a fixed-leaf binary family. A simpler closed form and sharp asymptotics remain open.
+repository:
+  role: substantive-development
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
-  msc2020: ["05C12", "92D15"]
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C12
+  - 05C20
+  - 92D15
 sources:
-  - title: "Metrics for Phylogenetic Networks II: Nodal and Triplets Metrics"
-    authors: ["Gabriel Cardona", "Mercè Llabrés", "Francesc Rosselló", "Gabriel Valiente"]
-    id: "doi:10.1109/TCBB.2008.127"
-    type: article
-    location: "Sections 2–4, pp. 455–460, especially Corollaries 1 and 2 and Proposition 4"
-    relationship: background
-related_formalizations: []
-status:
-  scope: "The exact-source network class and the three main statements are drafted. Five proof obligations are unfinished."
-  sorry_count: 5
-  sorry_in_definitions: 0
-  axioms: []
+- title: A finite formula for the nodal diameter of tree-child time-consistent networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Finite formulas give the exact ordered split nodal diameter for all n >= 2 in the full tree-child
+    time-consistent class. Event arrays describe every network up to isomorphism. The formulas take exponential
+    work. A rank estimate gives a cubic upper bound, and reversal gives the exact diameter in a fixed-leaf
+    binary family. A simpler closed form and sharp asymptotics remain open.
+- title: 'Metrics for Phylogenetic Networks II: Nodal and Triplets Metrics'
+  authors:
+  - Gabriel Cardona
+  - Mercè Llabrés
+  - Francesc Rosselló
+  - Gabriel Valiente
+  id: doi:10.1109/TCBB.2008.127
+  type: article
+  location: Sections 2 and 4, especially the question on page 460
+  relationship: background
+  author_endorsement: not-contacted
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: "Codex checked the sources, prepared the manuscript and finite checks, and drafted the Lean formalization under the maintainer's direction."
+  - method: agent
+    tool_setup: Lean on finite acyclic graphs with list paths, isomorphisms and a bounded Boolean path
+      recurrence. The library and Solution audit checks axiom use and extracts manuscript dependencies.
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Finite formulas give the exact ordered split nodal diameter for all n >= 2 in the full tree-child
+    time-consistent class. Event arrays describe every network up to isomorphism. The formulas take exponential
+    work. A rank estimate gives a cubic upper bound, and reversal gives the exact diameter in a fixed-leaf
+    binary family. A simpler closed form and sharp asymptotics remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: NetworkNodalBoundsChallenge.program_valid
+    file: NetworkNodalBounds/Formula.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.program_complete
+    file: NetworkNodalBounds/Formula.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.split_recurrence
+    file: NetworkNodalBounds/Formula.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.exact_diameter
+    file: NetworkNodalBounds/Formula.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.arithmetic_diameter
+    file: NetworkNodalBounds/Generating.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.depth_envelope
+    file: NetworkNodalBounds/Envelope.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.network_upper_bound
+    file: NetworkNodalBounds/Envelope.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.refined_upper
+    file: NetworkNodalBounds/Rows.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.family_network_valid
+    file: NetworkNodalBounds/RailValid.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.family_split_formula
+    file: NetworkNodalBounds/RailCommon.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.reverse_attains
+    file: NetworkNodalBounds/RailReverse.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.fixed_leaf_family_diameter
+    file: NetworkNodalBounds/RailReverse.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
+  - declaration: NetworkNodalBoundsChallenge.binary_witness
+    file: NetworkNodalBounds/RailReverse.lean
+    sorry_count: 0
+    comparator_config: palomar/NetworkNodalBounds/comparator.json
 review:
-  status: self-assessed
-  notes: "A directed-graph computation checks all fixed-leaf permutations through size nine and reproduces the full-class diameters at sizes three and four. Lean elaboration, kernel verification and Comparator execution are deferred."
+  status: AI reviewed and Lean verified
+  notes: Executable checks compare event arrays against inverse reductions, test both diameter formulas
+    on small inputs, and recover binary witnesses by relative permutations.
+fidelity:
+  divergences: Lean proves the event representation, exact support and integer logarithm formulas, finite
+    upper bounds and sharp fixed-leaf family diameter. The complexity estimate, asymptotic coefficients
+    and numerical diameters from exhaustive computation are outside Lean.
 alignment:
-  namespace: "NetworkNodalBoundsChallenge"
+  namespace: NetworkNodalBoundsChallenge
   statements:
-    - {source: "Theorem 1, upper bound", lean: "NetworkNodalBoundsChallenge.network_upper_bound", status: draft}
-    - {source: "Theorem 1, binary lower-bound witness", lean: "NetworkNodalBoundsChallenge.binary_witness", status: draft}
-    - {source: "Theorem 2, fixed-leaf family", lean: "NetworkNodalBoundsChallenge.fixed_leaf_family_diameter", status: draft}
+  - lean: NetworkNodalBoundsChallenge.program_valid
+    source: thm:events
+    module: NetworkNodalBounds.Formula
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.program_complete
+    source: thm:recover
+    module: NetworkNodalBounds.Formula
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.split_recurrence
+    source: lem:travel
+    module: NetworkNodalBounds.Formula
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.exact_diameter
+    source: thm:diameter
+    module: NetworkNodalBounds.Formula
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.arithmetic_diameter
+    source: thm:arithmetic
+    module: NetworkNodalBounds.Generating
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.depth_envelope
+    source: lem:depth
+    module: NetworkNodalBounds.Envelope
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.network_upper_bound
+    source: thm:ordinary
+    module: NetworkNodalBounds.Envelope
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.refined_upper
+    source: thm:bound
+    module: NetworkNodalBounds.Rows
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.family_network_valid
+    source: lem:family
+    module: NetworkNodalBounds.RailValid
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.family_split_formula
+    source: lem:splits
+    module: NetworkNodalBounds.RailCommon
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.reverse_attains
+    source: thm:reverse
+    module: NetworkNodalBounds.RailReverse
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.fixed_leaf_family_diameter
+    source: thm:reverse
+    module: NetworkNodalBounds.RailReverse
+    status: lean-verified
+  - lean: NetworkNodalBoundsChallenge.binary_witness
+    source: cor:witness
+    module: NetworkNodalBounds.RailReverse
+    status: lean-verified

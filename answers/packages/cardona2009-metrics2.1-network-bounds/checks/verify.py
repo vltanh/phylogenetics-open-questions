@@ -1,7 +1,12 @@
-"""Check the network construction and the bounds on small labelled examples."""
+"""Check the binary construction, the bounds and the source expansions."""
 
+from argparse import ArgumentParser
 from itertools import permutations, product
 import json
+from pathlib import Path
+
+if not __debug__:
+    raise RuntimeError("Run with Python assertions enabled.")
 
 
 def add_arc(arcs, parent, child):
@@ -122,6 +127,12 @@ def universal_bound(n):
     return (n - 1) * (n * (2 * n - 4) - (n - 1) ** 2 // 4)
 
 
+def refined_bound(n):
+    m = n - 1
+    squares = sum(max(8*m - 3*max(5*max(r-1, 0)-m, 0), 0)**2 for r in range(n))
+    return (n*(m*(300*(n-2) + 60*m) + 128*m*m) - 2*squares) // 300
+
+
 def capacity(n):
     return [n - 1, n - 1] + [n + j - 3 for j in range(3, n + 1)]
 
@@ -144,7 +155,9 @@ def verify_family(n):
         checked += 1
         exact = max(exact, compare((1, *order)))
     assert exact == compare((1, *range(n, 1, -1))) == family_bound(n)
-    return {"leaves": n, "core_permutations": checked, "family_diameter": exact}
+    assert exact <= min(refined_bound(n), universal_bound(n))
+    return {"leaves": n, "core_permutations": checked, "family_diameter": exact,
+            "depth_bound": universal_bound(n), "refined_bound": refined_bound(n)}
 
 
 def extend_labels(arcs, selected, n):
@@ -231,13 +244,20 @@ def all_small_networks():
         networks = list(next_networks.values())
         diameter = max(sum(abs(x - y) for x, y in zip(a, b))
                        for a in next_networks for b in next_networks)
-        assert family_bound(n) <= diameter <= universal_bound(n)
+        assert family_bound(n) <= diameter <= min(universal_bound(n), refined_bound(n))
         assert diameter == {3: 6, 4: 20}[n]
         output.append({"leaves": n, "labelled_networks": len(networks), "diameter": diameter})
     return output
 
 
 if __name__ == "__main__":
-    print(json.dumps({"family": [verify_family(n) for n in range(3, 10)],
-                      "all_parent_diameter_four": all_parent_diameter_four(),
-                      "all_small_networks": all_small_networks()}, indent=2))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="check the stored results")
+    results = {"family": [verify_family(n) for n in range(3, 10)],
+               "all_parent_diameter_four": all_parent_diameter_four(),
+               "all_small_networks": all_small_networks()}
+    if parser.parse_args().check:
+        assert results == json.loads(Path(__file__).with_name("results.json").read_text())
+        print("Family and labelled network checks agree.")
+    else:
+        print(json.dumps(results, indent=2))
