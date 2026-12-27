@@ -4,11 +4,6 @@ public import MarkedSplits.Defs
 @[expose] public section
 namespace MarkedSplits
 
-/-- The old arc is subdivided once and a new pendant taxon is attached. -/
-def insertMarker (G : Graph) (p c u z : V) : Graph :=
-  ⟨insert u (insert z G.vertices),
-    insert (p,u) (insert (u,c) (insert (u,z) (G.arcs.erase (p,c)))), G.root⟩
-
 theorem marker_size (G : Graph) (p c u z : V) (arc : (p,c) ∈ G.arcs)
     (endpoints : ∀ e ∈ G.arcs, e.1 ∈ G.vertices ∧ e.2 ∈ G.vertices)
     (hu : u ∉ G.vertices) (hz : z ∉ G.vertices) (huz : u ≠ z) :
@@ -74,11 +69,6 @@ theorem marker_acyclic (G : Graph) (p c u z : V) (arc : (p,c) ∈ G.arcs)
   · rw [old _ (endpoints _ hm).1, old _ (endpoints _ hm).2]
     exact Nat.mul_lt_mul_of_pos_left (htop _ hm) (by decide)
 
-/-- Subdivide a selected arc in a colour image. A colour that does not use the
-old arc retains all its arcs. -/
-def splitArc (A : Finset Arc) (p c u : V) : Finset Arc :=
-  if (p,c) ∈ A then insert (p,u) (insert (u,c) (A.erase (p,c))) else A
-
 theorem split_arc_preserves_path (A : Finset Arc) (p c u a b : V)
     (h : reaches A a b) : reaches (splitArc A p c u) a b := by
   unfold reaches at h ⊢
@@ -96,9 +86,6 @@ theorem split_arc_preserves_path (A : Finset Arc) (p c u a b : V)
         · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨he,e⟩))
         · exact e
       exact ih.tail hxy
-
-def extendImage (A : Finset Arc) (p c u z : V) : Finset Arc :=
-  insert (p,u) (insert (u,z) (splitArc A p c u))
 
 theorem old_path_in_marked_image (A : Finset Arc) (p c u z a b : V)
     (h : reaches A a b) : reaches (extendImage A p c u z) a b := by

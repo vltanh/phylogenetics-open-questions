@@ -113,7 +113,7 @@ def codes(root,image,taxa):
 
 
 def linear_extensions(points,predecessors,width):
-    """Enumerate schedules of the attachment poset; each step has at most width options."""
+    """Enumerate schedules of the attachment poset with at most width options per step."""
     if not points:
         yield ()
         return

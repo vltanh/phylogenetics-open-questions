@@ -4,22 +4,6 @@ public import MarkedSplits.Defs
 @[expose] public noncomputable section
 namespace MarkedSplits
 
-/-- Predecessors are queried by their strict order in the remaining points. -/
-def frontier (predecessor : V → V → Bool) (points : Finset V) : Finset V :=
-  points.filter (fun v => ∀ u ∈ points, predecessor u v = false)
-
-def extensions (predecessor : V → V → Bool) (w : ℕ) :
-    ℕ → Finset V → Finset (List V)
-  | 0, pts => if pts = ∅ then {[]} else ∅
-  | fuel+1, pts =>
-    if pts = ∅ then {[]}
-    else
-      let ready := frontier predecessor pts
-      if ready.card ≤ w then
-        ready.biUnion fun v =>
-          (extensions predecessor w fuel (pts.erase v)).image (List.cons v)
-      else ∅
-
 /-- Each recursion has at most w children, and the empty order occurs once. -/
 theorem width_enumeration_bound (predecessor : V → V → Bool) (w fuel : ℕ)
     (pts : Finset V) : (extensions predecessor w fuel pts).card ≤ (max 1 w)^fuel := by
@@ -38,15 +22,6 @@ theorem width_enumeration_bound (predecessor : V → V → Bool) (w fuel : ℕ)
           exact Nat.mul_le_mul_right _ (hwidth.trans (le_max_right _ _))
       · simp [extensions, hx, hwidth]
 
-/-- A complete order that chooses an available point at every step appears
-in the finite family whenever the successive frontiers meet the width bound. -/
-inductive AvailableOrder (predecessor : V → V → Bool) (w : ℕ) : Finset V → List V → Prop where
-  | empty : AvailableOrder predecessor w ∅ []
-  | next {pts : Finset V} {v : V} {tail : List V} :
-      v ∈ frontier predecessor pts → (frontier predecessor pts).card ≤ w →
-      AvailableOrder predecessor w (pts.erase v) tail →
-      AvailableOrder predecessor w pts (v :: tail)
-
 theorem available_order_enumerated (predecessor : V → V → Bool) (w fuel : ℕ)
     (pts : Finset V) (order : List V) (h : AvailableOrder predecessor w pts order)
     (hlen : order.length ≤ fuel) : order ∈ extensions predecessor w fuel pts := by
@@ -57,7 +32,7 @@ theorem available_order_enumerated (predecessor : V → V → Bool) (w fuel : �
     | zero => simp at hlen
     | succ fuel =>
       have hn : pts ≠ ∅ := Finset.ne_empty_of_mem (Finset.mem_filter.mp hfront).1
-      rw [extensions, if_neg hn, if_pos hwidth]
+      rw [extensions, ite_eq_right hn, ite_eq_left hwidth]
       exact Finset.mem_biUnion.mpr ⟨v,hfront,Finset.mem_image.mpr
         ⟨tail,ih fuel (by simpa using hlen),rfl⟩⟩
 
