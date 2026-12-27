@@ -1,4 +1,4 @@
-"""Independent metadata, pin, target-map and source-replay checks; no Lean run."""
+"""Independent metadata, pin, target-map and source-replay checks."""
 from pathlib import Path
 import importlib.util,json,re
 import yaml,jsonschema
@@ -35,7 +35,7 @@ def check():
     mathlib=next(p for p in manifest['packages'] if p['name']=='mathlib')
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert mathlib['inputRev']=='v4.37.0-rc1'
-    assert set(e['source'] for e in mapping)=={'Lemma 1','Theorem 2','Theorem 3','Lemma 4','Theorem 5','Theorem 6','Theorem 7'}
+    assert set(e['source'] for e in mapping)=={'Lemma 1','Theorem 2','Theorem 3','Lemma 4','Theorem 5','Theorem 6','Theorem 7','Theorem 8'}
     return {'theorem_targets':len(entries),'source_replay':'PASS','target_signatures':'PASS','metadata_schema':'PASS','dependency_pins':'PASS'}
 
 if __name__=='__main__':print(json.dumps(check(),indent=2))

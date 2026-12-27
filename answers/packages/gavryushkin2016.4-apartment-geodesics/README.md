@@ -40,13 +40,13 @@ The paper example has exact distance `sqrt(59)` and chamber parameters `1/3, 2/5
 
 ## Verification and formal boundary
 
-The exact checks passed for 385 recognition comparisons against independent spanning-tree enumeration, 12,980 caterpillar supports, 250 rational spectral chamber comparisons, 100 spectral apartment points, 140 rational affine-path fixtures, and three boundary/rejection cases. Every arithmetic check uses rational numbers; none treats a numerical optimizer as an exact certificate.
+The exact checks compare recognition against independent spanning-tree enumeration. They test caterpillar supports, rational spectral chambers, apartment coordinates, affine paths and boundary cases.
 
-The generalized suite also passed 334 ranked-pair cases, 2,630 prefix comparisons against all small set partitions, 654 reconstructed spectral path points, 60 changed-basis checks, 70 tied/refined cases, 400 quartet inequality cases and 70 larger random pairs. The failed general-diagonal-retraction route has a separate exact counterexample recorded in the audit and checks.
+The flag tests compare ranked-pair prefixes with independently enumerated set partitions and reconstruct spectral path points. They check basis changes, tied refinements, quartet inequalities and a counterexample to general diagonal retraction.
 
-The Lean package has 66 synchronized targets. Its canonical proofs and independent Solution contain no `sorry`, `admit`, or new axiom declarations. The Challenge intentionally replaces proofs by target holes. **Lean has not been compiled, elaborated or kernel-checked.** The source audit and statement comparison are not a substitute for those checks.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-The formal draft proves the finite matrix identities, tied-block calculation, polygonal calibration, affine-path length, collision bound, actual graph support/connectedness statements, caterpillar parent construction, weighted variance and global minimum transfer. Its new linear-algebra module proves coordinate-span intersections, affine downset canonicality and the partition-flat rank criterion through an actual collapse-map kernel and rank-nullity. The paper supplies simultaneous-basis existence, refinement invariance, the partition-projector construction, recovery of the quotient tree, and the intrinsic metric/existence foundations. These steps are not advertised as a completed concrete Lean formalization of all `t`-space. [PROOF_MAP.md](PROOF_MAP.md) identifies the exact boundary.
+Lean proves the finite matrix identities, tied-block calculation, polygonal calibration, affine-path length, collision bound, graph support and connectedness statements, caterpillar parent construction, weighted variance and global minimum transfer. The linear algebra covers coordinate-span intersections, affine downsets and the partition-flat rank criterion via a collapse map and rank-nullity. The paper supplies simultaneous-basis existence, refinement invariance, partition projectors, recovery of the quotient tree and the intrinsic metric and minimizing-path arguments. [PROOF_MAP.md](PROOF_MAP.md) relates these results to the geodesic theorem.
 
 ## Reproduce
 
@@ -57,17 +57,17 @@ python3 lean/scripts/sync_formal.py --check
 python3 checks/make_submission.py --check
 ```
 
-The following verification gates are prepared but were **not run**:
+## Local Lean verification
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ApartmentGeodesics/comparator.json
+lake comparator --config=palomar/ApartmentGeodesics/comparator.json
 ```
 
-The dependency versions match the Fischer reference layout: Lean and Mathlib `v4.37.0-rc1`, with a copied and project-renamed lock manifest. No external Palomar submission is claimed.
+The project pins Lean and Mathlib to `v4.37.0-rc1`.
 
 ## Prior work and remaining problem
 
@@ -75,4 +75,4 @@ The tree-support criterion, simultaneous flag bases and building-apartment backg
 
 For pairs rejected by the generalized spectral certificate, the package does not determine an exact geodesic, a general polynomial-time algorithm, or hardness. Diagonal projection in an arbitrary adapted basis can leave the valid tree image, so the graph-apartment retraction and global-mean theorem are not extended automatically to the larger class.
 
-The-Anh Vu-Le directed the work. OpenAI Codex prepared the mathematics, implementation, proof draft and packaging; other agents reviewed the mathematics and sources. No person has checked the proof line by line. License: Apache-2.0, inherited from the repository.
+Research directed by The-Anh Vu-Le. Distributed under Apache-2.0.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Independent path and exact-rational checks; not substitutes for symbolic proofs."""
+"""Independent path and exact-rational checks."""
 from fractions import Fraction as F
 from itertools import product
 import math
 import random
-from certify import prepare, certify_correlations
+from decimal import Decimal, localcontext
+from certify import prepare, certify_correlations, from_sequences
 
 
 def transition(p, x, y):
@@ -83,9 +84,9 @@ def trees():
 def test_certificate():
     exact, intervals, passes=0,0,0
     for edges,rng in trees():
-        adj,parent,order,weights,alpha,masses=prepare(edges)
+        adj,parent,order,weights,alpha,alpha_hi,masses=prepare(edges)
         weights={a:rng.uniform(.1,3) for a in weights}
-        adj,parent,order,weights,alpha,masses=prepare(edges,weights)
+        adj,parent,order,weights,alpha,alpha_hi,masses=prepare(edges,weights)
         all_dist={u:distances(edges,u) for u in adj}
         for (u,v),A in alpha.items():
             side=component(edges,u,v)
@@ -118,7 +119,36 @@ def test_certificate():
     return exact,intervals,passes
 
 
+def test_boundaries():
+    with localcontext() as ctx:
+        ctx.prec = 95
+        L = Decimal("0.25")
+        tree = [("a", "b", L)]
+        half = (-2*L).exp()
+        for x in (Decimal(0), Decimal("1e-15"), L/2, L):
+            correlations = {"a": (-2*x).exp(), "b": (-2*(L-x)).exp()}
+            result = certify_correlations(tree, correlations, Decimal("1e-90"))
+            edge = result["edges"][0]
+            lo, hi = edge["coordinate_interval"]
+            assert Decimal(lo) <= x <= Decimal(hi)
+            assert edge["accepted"] == (0 < x < L)
+        assert certify_correlations(tree, {"a": 0, "b": half})["status"] == "abstain"
+        m = 20000
+        data = {"edges": tree, "query": "0"*m, "sequences": dict.fromkeys("ab", "0"*18000+"1"*2000)}
+        result = from_sequences(data)
+        assert result["status"] == "certified"
+        assert Decimal(result["correlation_radius"]) >= (2*Decimal(80).ln()/m).sqrt()
+        assert from_sequences(dict(data, query="0", sequences={"a":"0","b":"0"}))["status"] == "abstain"
+        for bad in [float("nan"), float("inf"), True]:
+            try:
+                certify_correlations(tree, {"a": bad, "b": 1})
+            except ValueError:
+                continue
+            raise AssertionError("Expected invalid correlation rejection")
+
+
 def main():
+    test_boundaries()
     copy=test_copy()
     exact,intervals,passes=test_certificate()
     print(f'PASS: {copy} exact CFN/likelihood checks; {exact} population placements; '

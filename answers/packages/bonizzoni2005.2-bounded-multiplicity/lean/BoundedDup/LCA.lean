@@ -56,14 +56,14 @@ theorem rootImage_prepend {α : Type*} (g : Tree α) (loc : α → Path) (b : Bo
     rootImage (fun a => b :: loc a) g = b :: rootImage loc g := by
   induction g with
   | leaf a => rfl
-  | fork l r il ir => simp only [rootImage, il, ir, lcp, if_pos rfl]
+  | fork l r il ir => simp only [rootImage, il, ir, lcp, if_true]
 
 theorem cost_prepend {α : Type*} (g : Tree α) (loc : α → Path) (b : Bool) :
     cost (fun a => b :: loc a) g = cost loc g := by
   induction g with
   | leaf a => rfl
   | fork l r il ir =>
-    simp only [cost, il, ir, event, rootImage_prepend, lcp, if_pos rfl,
+    simp only [cost, il, ir, event, rootImage_prepend, lcp, if_true,
       List.cons.injEq, true_and]
 
 end BoundedDup

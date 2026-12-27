@@ -158,6 +158,121 @@ def newick(t):
     return str(t) if isinstance(t, int) else f"({newick(t[0])},{newick(t[1])})"
 
 
+def _edge_rootings(tree):
+    """Insert a root on each edge of the unrooted binary tree."""
+    stack = [tree, tree[::-1]]
+    yield tree
+    while stack:
+        inside, outside = stack.pop()
+        if isinstance(inside, int):
+            continue
+        a, b = inside
+        for edge in ((a, (b, outside)), (b, (a, outside))):
+            yield edge
+            stack.append(edge)
+
+
+def constrained_consensus(genes, splits, budget=None):
+    """Return (minimum disagreements, species tree, rooted genes) or None.
+
+    Use nonempty complete binary gene trees on common integer labels. Each
+    pair of disjoint nonempty label sets in splits permits one sibling pair.
+    A supplied budget bounds the sum of triplet disagreements over loci.
+    """
+    from itertools import product
+    from math import comb
+
+    genes = tuple(genes)
+    if not genes:
+        raise ValueError("Expected at least one locus")
+    full = leaves(genes[0])
+    n = len(full)
+    if n < 3 or any(leaves(t) != full or len(clades(t)) != n-1 for t in genes):
+        raise ValueError("Use the same distinct labels at each locus, n >= 3")
+    if budget is None:
+        budget = len(genes)*comb(n, 3)
+    if not isinstance(budget, int) or budget < 0:
+        raise ValueError("The budget must be a nonnegative integer")
+    allowed = defaultdict(set)
+    for left, right in splits:
+        a, b = frozenset(left), frozenset(right)
+        if not a or not b or a & b or not (a | b) <= full:
+            raise ValueError("Invalid subtree bipartition")
+        if min(b) < min(a):
+            a, b = b, a
+        allowed[a | b].add((a, b))
+
+    groups = defaultdict(list)
+    for i, t in enumerate(genes):
+        groups[unrooted_splits(t)].append(i)
+    if len(groups) > budget + 1:
+        return None
+    loci = tuple(groups.values())
+    triples = tuple(combinations(sorted(full), 3))
+    def vector(t):
+        return tuple(triplet(t, q) for q in triples)
+    def distance(x, y):
+        return sum(a != b for a, b in zip(x, y))
+    roots = [[(r, vector(r)) for r in _edge_rootings(genes[ids[0]])] for ids in loci]
+    best = None
+
+    def consider(cost, species, selected):
+        nonlocal best
+        if cost <= budget and (best is None or cost < best[0]):
+            result = [None]*len(genes)
+            for ids, (root, _) in zip(loci, selected):
+                for i in ids:
+                    result[i] = root
+            best = cost, species, tuple(result)
+
+    if (n-2)**2 <= budget:
+        # Extend only clusters with a complete derivation from singleton leaves.
+        trees = {frozenset([i]): [i] for i in full}
+        for node in sorted(allowed, key=len):
+            trees[node] = [(x, y) for a, b in allowed[node]
+                           for x, y in product(trees.get(a, ()), trees.get(b, ()))]
+        for species in trees.get(full, ()):
+            z = vector(species)
+            selected = [min(row, key=lambda r: distance(z, r[1])) for row in roots]
+            consider(sum(len(ids)*distance(z, r[1]) for ids, r in zip(loci, selected)),
+                     species, selected)
+        return best
+
+    def fixed_roots(selected):
+        table = {frozenset([i]): (0, i) for i in full}
+        for node in sorted(allowed, key=len):
+            for a, b in allowed[node]:
+                if a not in table or b not in table:
+                    continue
+                value = table[a][0] + table[b][0]
+                for j, q in enumerate(triples):
+                    if node.issuperset(q) and a.intersection(q) and b.intersection(q):
+                        pair = tuple(i for i in q if i in a) if len(a.intersection(q)) == 2 else tuple(i for i in q if i in b)
+                        value += sum(len(ids) for ids, r in zip(loci, selected) if r[1][j] != pair)
+                if node not in table or value < table[node][0]:
+                    table[node] = value, (table[a][1], table[b][1])
+        if full in table:
+            consider(*table[full], selected)
+
+    # Some selected gene root lies within the mean error of the species tree.
+    for row in roots:
+        for _, anchor in row:
+            choices = [sorted(((len(ids)*distance(anchor, v), (r, v)) for r, v in options),
+                              key=lambda item: item[0]) for ids, options in zip(loci, roots)]
+            # Iterative depth-first search avoids a recursion bound on loci.
+            stack = [(0, 0, 2*budget)]
+            selected = [None]*len(loci)
+            while stack:
+                i, j, remaining = stack.pop()
+                if i == len(loci):
+                    fixed_roots(selected)
+                elif j < len(choices[i]) and choices[i][j][0] <= remaining:
+                    cost, selected[i] = choices[i][j]
+                    stack.append((i, j+1, remaining))
+                    stack.append((i+1, 0, remaining-cost))
+    return best
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)

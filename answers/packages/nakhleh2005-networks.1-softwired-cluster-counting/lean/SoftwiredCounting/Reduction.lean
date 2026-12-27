@@ -22,7 +22,8 @@ def normalizeSpin (p : Spin n) : Spin n :=
 
 theorem normalizeSpin_involutive : Function.Involutive (normalizeSpin (n := n)) := by
   rintro ⟨b, a⟩
-  apply Prod.ext rfl
+  apply Prod.ext
+  · rfl
   funext i
   cases b <;> cases h : a i <;> simp [normalizeSpin, h]
 
@@ -79,8 +80,6 @@ def colorEquiv (n : ℕ) : Spin n ≃ (Fin (n + 1) → Bool) where
     dsimp
     split_ifs with hi
     · congr 1
-      apply Fin.ext
-      rfl
     · congr 1
       apply Fin.ext
       have := i.isLt

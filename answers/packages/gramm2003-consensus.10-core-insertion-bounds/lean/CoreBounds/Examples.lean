@@ -15,18 +15,19 @@ open scoped BigOperators
     armCost (fun _ : Unit => exampleArm) () t e =
       (![![5,2,3,15,15], ![12,15,17,7,17], ![12,17,14,7,12]] :
         Fin 3 → Fin 5 → ℚ) t e := by
-  decide
+  intro t e
+  fin_cases t <;> fin_cases e <;> norm_num [armCost, exampleArm, quintetCode, Fin.sum_univ_succ]
 
  theorem example_arm_minimum (t : Fin 3) :
     minimum (armCost (fun _ : Unit => exampleArm) () t) =
       if t = 0 then 2 else 7 := by
   apply le_antisymm
   · fin_cases t
-    · simpa only [example_arm_table] using
+    · simpa [example_arm_table] using!
         minimum_le (armCost (fun _ : Unit => exampleArm) () 0) 1
-    · simpa only [example_arm_table] using
+    · simpa [example_arm_table] using!
         minimum_le (armCost (fun _ : Unit => exampleArm) () 1) 3
-    · simpa only [example_arm_table] using
+    · simpa [example_arm_table] using!
         minimum_le (armCost (fun _ : Unit => exampleArm) () 2) 3
   · obtain ⟨e, he⟩ := minimum_attained (armCost (fun _ : Unit => exampleArm) () t)
     rw [← he, example_arm_table]
@@ -48,7 +49,7 @@ open scoped BigOperators
   apply le_antisymm
   · have h := minimum_le
       (conditionalBound (fun s => if s = 0 then 0 else M) (fun _ : ι => exampleArm)) 0
-    simpa [example_conditional] using h
+    simpa [example_conditional, coreBound] using! h
   · obtain ⟨t, ht⟩ := minimum_attained
       (conditionalBound (fun s => if s = 0 then 0 else M) (fun _ : ι => exampleArm))
     rw [coreBound, ← ht, example_conditional]

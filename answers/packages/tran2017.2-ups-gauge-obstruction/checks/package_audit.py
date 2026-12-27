@@ -7,8 +7,9 @@ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 main=(ROOT/'lean/UPSGauge/Main.lean').read_text()
 solution=(ROOT/'lean/palomar/UPSGauge/Solution.lean').read_text()
 challenge=(ROOT/'lean/palomar/UPSGauge/Challenge.lean').read_text()
+assert re.findall(r"^\s*(?:public\s+)?import\s+(\S+)",challenge,re.M)==["Mathlib"]
 assert solution==main.replace('namespace UPSGauge','namespace UPSGaugeChallenge').replace('end UPSGauge','end UPSGaugeChallenge')
-for text in (main,solution):assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b',m.without_comments(text))
+for text in (main,solution):assert not re.search(r'\b(sorry|sorryAx|admit|axiom|unsafe|native_decide)\b',m.without_comments(text))
 c={n:(k,t) for k,n,t in m.declarations(challenge)}
 s={n:(k,t) for k,n,t in m.declarations(solution)}
 for name in m.TARGETS:
@@ -29,8 +30,9 @@ assert challenge.count('\n  sorry')==len(m.TARGETS)
 manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
 for p in manifest['packages']:assert re.fullmatch('[0-9a-f]{40}',p['rev'])
 result={'status':'passed','targets':len(m.TARGETS),'fixed_definitions':len(defs),
- 'source_solution_admissions':0,'kernel_check':'not run',
- 'comparator_nanoda':'not run','external_submission':'not performed'}
+ 'source_solution_admissions':0}
+assert set(config['permitted_axioms'])=={'propext','Classical.choice','Quot.sound'}
+assert config['enable_nanoda']
 if len(sys.argv)>1:
     import jsonschema,yaml
     schema=json.loads(Path(sys.argv[1]).read_text())
@@ -38,6 +40,6 @@ if len(sys.argv)>1:
     jsonschema.Draft202012Validator(schema).validate(metadata)
     assert [s['lean'] for s in metadata['alignment']['statements']]==config['theorem_names']
     assert all(s['module']=='UPSGauge.Solution' for s in metadata['alignment']['statements'])
-    result['official_metadata_schema']='v0.4 valid'
+
 print(json.dumps(result,indent=2))
 (ROOT/'checks/package_verification.json').write_text(json.dumps(result,indent=2)+'\n')

@@ -14,7 +14,7 @@ theorem homogeneous_zero (f : ℝ → ℝ) (a : ℝ) (h0 : f 0 = 0)
     intro t
     have hex : HasDerivAt (fun u : ℝ => Real.exp (a * u))
         (Real.exp (a * t) * a) t := (hasDerivAt_const_mul a).exp
-    convert hex.mul (hd t) using 1 <;> dsimp [g] <;> ring
+    convert hex.fun_mul (hd t) using 1 <;> ring
   intro t
   have hc := is_const_of_deriv_eq_zero
     (fun u => (hg u).differentiableAt) (fun u => (hg u).deriv) t 0
@@ -27,7 +27,7 @@ theorem forward_unique (w : Rates n) (p q : ℝ → State n → ℝ)
   have aux : ∀ d : ℕ, ∀ S : State n, n - S.card = d → ∀ t, p t S = q t S := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
         intro S hS
         have hinter : ∀ i ∈ Sᶜ, ∀ t, p t (insert i S) = q t (insert i S) := by
           intro i hi t
@@ -76,7 +76,7 @@ theorem iid_derivative (S : State n) (t : ℝ) :
       ((noEvent n t * -(n : ℝ)) * (localFactor t) ^ (n - S.card) +
        noEvent n t * (((n - S.card : ℕ) : ℝ) *
          (localFactor t) ^ (n - S.card - 1) * Real.exp t)) t := by
-    simpa only [iidLaw, profile] using he.mul (hl.pow (n - S.card))
+    simpa only [iidLaw, profile] using he.fun_mul (hl.fun_pow (n - S.card))
   have hc : (n : ℝ) = (S.card : ℝ) + ((n - S.card : ℕ) : ℝ) := by
     have hh : S.card + (n - S.card) = n := Nat.add_sub_of_le (card_le S)
     exact_mod_cast hh.symm

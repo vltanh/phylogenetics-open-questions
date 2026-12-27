@@ -1,0 +1,9 @@
+import NonclockCovariance.Main
+
+#print axioms NonclockCovariance.single_pair_attenuation
+#print axioms NonclockCovariance.joint_attenuations
+#print axioms NonclockCovariance.locus_covariance
+#print axioms NonclockCovariance.finite_epoch_ode
+#print axioms NonclockCovariance.ancestral_waiting_time
+#print axioms NonclockCovariance.within_gene_delta
+#print axioms NonclockCovariance.last_root_wait_integrable

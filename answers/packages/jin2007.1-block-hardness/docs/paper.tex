@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Hardness of fixed-tree augmentation for block parsimony}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The fixed-tree maximum parsimony problem asks how to add a bounded
+number of horizontal transfers to a known species tree. We prove
+NP-completeness for the one-block form, on binary alignments and a fixed
+padded caterpillar for each number of taxa. The constructed transfers
+are time-compatible and use distinct endpoints on pendant branches.
+For budget one, all donor and recipient pairs can be compared exactly
+in $O(nm)$ time per recipient on a binary alignment of $n$ taxa and
+$m$ sites, with any prescribed block partition.
+\end{abstract}
+
+\section{Formulation and prior work}
+
+Jin, Nakhleh, Snir and Tuller ask in their conclusion for the
+complexity of FTMPPN and efficient methods for it~\cite[\S6]{jin}.
+Their reference is Definition~5 of Nakhleh et al.~\cite{nakhleh}.
+The input consists of an alignment, a rooted species tree $S$ on
+its rows, and a budget $B$. An augmentation subdivides species-tree
+edges and adds at most $B$ directed non-tree arcs between distinct
+pairs of subdivision points. At every reticulation, a switching
+chooses one of its two incoming arcs. We allow repeated subdivision
+of a species-tree branch at distinct points. The tree and augmented
+network are binary, and temporal restrictions apply to the added arcs.
+
+The score in Definition~4 of~\cite{nakhleh} sums, over the prescribed
+blocks, the minimum parsimony score of the entire block on a single
+switching tree. A block score on a tree is the ordinary sum of site
+scores. Throughout, substitutions are scored by Hamming cost.
+Unlabelled dead ends can be removed and unary vertices suppressed.
+Indeed for a dead end the state of its parent extends at no extra
+cost. Along a suppressed path the minimum number of changes is zero
+for equal endpoint states and one for different states.
+
+Jin et al.~\cite[Definition 1]{jin} use the columnwise version for
+scoring a given network in their Section~2. Their FTMPPN discussion
+in Section~4 references the earlier reconstruction problem. The
+hardness theorem below concerns that earlier block objective with a
+single block. It leaves open hardness for unrestricted augmentation
+under their separately stated columnwise objective. Our one-transfer
+algorithm applies to both. The PSPN hardness theorem of~\cite{jin}
+supplies the network as input. Finding one most parsimonious tree
+inside a supplied level-one network is also hard~\cite[Theorem 1]{elk}.
+Those results do not choose augmenting arcs on the supplied species tree.
+
+\section{Encoding a rooted tree by temporal transfers}
+
+Write $X=\{0,\dots,n-1\}$, with anchor $0$, and let $x'$ be a
+new taxon for each $x\ne0$. Fix the rooted caterpillar on $X$ whose
+spine ends at $0$, with other leaves in increasing order from the root.
+Replace each leaf $x\ne0$ by a cherry with leaves $x,x'$. Call this
+species tree $S_n$. Its $2n-1$ leaves and rooted shape are determined
+by $n$.
+
+\begin{lemma}\label{lem:graft}
+Every rooted binary tree $R$ on $X$ has a switching realization on an
+augmentation of $S_n$ with $n-1$ temporally compatible transfers.
+In the realizing switching, the retained dummy leaves $x'$ lie
+outside the copy of $R$, attached to its ancestral backbone.
+\end{lemma}
+\begin{proof}
+Assign each vertex of $R$ a representative leaf, the smallest
+descendant label. At an internal vertex $v$, one child has the
+representative $a$ of $v$. Let $b$ be the representative of the other
+child. Put a transfer from the pendant lineage of $a$ to the pendant
+lineage of $b$, with each arc endpoint a fresh subdivision vertex.
+Use a linear order of the internal vertices in which each ancestor
+precedes its descendants. Along a pendant edge place its event points
+in that order from root to leaf.
+
+Each non-anchor leaf $b$ represents a consecutive initial portion of
+its path from itself towards the root, up to the first ancestor
+whose other child has a smaller representative. The event at that
+ancestor is its only incoming transfer. It is also the first event
+on $b$'s pendant branch in the ancestor-first ordering. The anchor
+has no incoming transfer. All other endpoints on a branch are donors.
+This proves the degree rules and excludes arcs between two reticulation
+vertices.
+
+Choose transfer edges at all reticulations. The event at $v$ becomes
+the branching point with continued $a$ lineage and transferred $b$
+lineage. Inducting from an event towards its descendants gives the
+prescribed two child subtrees after suppression of unary vertices.
+Every original branch to $b\ne0$ is cut immediately after its
+dummy cherry parent, since its recipient is its first event endpoint.
+Only the spine and dummy side branches remain above the copy
+rooted on lineage $0$. This gives the asserted placement of all leaves.
+
+For an explicit time assignment, put all spine vertices before any
+transfer and all leaves after all transfers. Give the endpoints of
+transfer $v$ the same event time, with distinct successive events
+separated by two units. Give the original cherry parent of recipient
+$b$ a time one unit before its event. Every vertical arc then increases
+time strictly and added arcs preserve it.
+The two-parent coexistence constraint of Moret et al.\
+\cite[Definitions 2--4]{moret} also holds. For that check, instead
+give this cherry parent exactly the event time. Both parents of each
+reticulation then have equal times, every incoming arc of a
+reticulation has zero time, and every other arc increases time.
+Under Moret et al.'s edge convention, a sequence of positive-time
+paths with jumps between co-parents can only increase time, so it cannot connect the two co-parents of a
+reticulation. This second assignment certifies the coexistence
+constraint, while the first certifies strict vertical time in the
+designated augmentation.
+\end{proof}
+
+\section{Hardness for a single block}
+
+\begin{theorem}\label{thm:hard}
+For $B$ in unary, the decision version of one-block FTMPPN is
+NP-complete, even for binary states, species tree $S_n$, and
+$B=n-1$. The result also holds when the reduction inputs and outputs
+have pairwise distinct observed rows.
+\end{theorem}
+\begin{proof}
+The budget and the switching certify a polynomial-size augmented graph
+and one displayed tree. Check the subdivision and arc data and all
+degree rules. Temporal checks can contract equality classes and test
+the strict constraints for acyclicity; for the path-based coexistence
+rule, compute positive-time reachability and its closure with jumps
+between co-parents, and test the forbidden pairs. A certificate can
+supply the site states at the vertices. This is polynomial in the
+input length for unary $B$. It also gives NP membership in the stated
+restriction with $B=n-1$, including binary encoding there.
+
+Reduce ordinary maximum parsimony on a binary alignment, which is
+NP-hard~\cite[hypercube reduction]{foulds}. In the original problem
+phylogenetic taxa are leaves. The corresponding Steiner formulation
+on binary strings is equivalent: map edges to shortest paths in the
+hypercube in one direction, and in the other attach a zero-cost
+labelled leaf at each terminal and resolve high degree using
+zero-cost edges. Rooting or suppressing a degree-two vertex
+preserves the optimum.
+
+Let $x'$ in the output alignment copy the row of the anchor $0$.
+Use the full output alignment as one block and budget $n-1$. For
+every feasible network and every switching, deleting the extra leaves
+leaves a tree on $X$ of no greater parsimony score. Resolve it to a
+binary tree if needed. The optimum of the output is therefore at
+least the optimum of the input.
+
+Conversely, take an optimal unrooted tree for the input and root
+it by subdividing the edge incident with leaf $0$. The new root
+can take the state of $0$ in every site, preserving the score. By
+Lemma~\ref{lem:graft}, this rooted tree has a temporal realization.
+All dummy leaf states match those of the new root, so label the
+remaining ancestral backbone with that same state at each site.
+There are no extra changes. This proves equality of the two optima.
+The input-to-output map just writes $S_n$ and appends copies of one
+row, so it takes polynomial time and does not need an optimal tree.
+
+If distinct observed rows are required, append one singleton column
+per output leaf. Every such column contributes exactly one on every
+tree of the output leaf set. Increase the decision threshold by
+$2n-1$. Singleton padding can also make the original ordinary
+tree-parsimony instance have distinct rows at a known fixed cost.
+\end{proof}
+
+This hardness holds for an objective in which all sites share a
+switching and the budget grows linearly in the number of data leaves.
+It gives no fixed-budget lower bound. In the columnwise objective,
+different sites can attain their minima in different switchings.
+The lower-bound argument of the reduction then has no single
+witness tree to restrict.
+
+\section{Exact search with a budget of one}
+
+\begin{theorem}\label{thm:one}
+For $B\le1$, any prescribed block partition and binary characters,
+an optimal augmentation can be found in $O(n^2m)$ time and
+$O(nm)$ space for a rooted binary tree on $n$ taxa and $m\ge1$ sites.
+\end{theorem}
+\begin{proof}
+The baseline is the prescribed species tree $S$, with all block
+scores computed by ordinary tree dynamic programming. For each
+candidate recipient edge, let $A$ be its descendant subtree and
+let $U$ be the remaining tree. Retain unary vertices if convenient.
+A donor edge with endpoints strictly below or above the recipient
+edge on its own ancestry path is infeasible. Among other pairs check
+the source temporal conditions by ancestry. With one transfer there
+is no second event to constrain its placement. The donor and
+recipient subdivision points must be incomparable for the strict
+vertical clock. If the additional co-parent condition is imposed,
+the donor point and the original parent on the recipient edge must
+also be incomparable. Both tests take constant time after storing
+entry and exit indices of all original vertices.
+
+At a site, run a bottom-up pass on $A$ to get the cost $M_A(s)$
+conditional on its root state $s\in\{0,1\}$. On $U$, compute both
+directed messages for every edge by bottom-up and top-down passes.
+For a donor edge $uv$, let $M_u,M_v$ be the conditional costs of the
+two components of $U-uv$, rooted at their endpoints. Each message
+has two entries. The grafted tree replaces $uv$ by an unlabelled
+vertex where the root of $A$ also attaches. Its score is
+\[
+ \min_{b\in\{0,1\}}\left(
+ \sum_{W\in\{u,v,A\}}\min_{s\in\{0,1\}}(M_W(s)+[s\ne b])\right).
+\]
+An unlabelled vertex with a single surviving child can be suppressed
+without changing this score. All per-edge messages and all donor
+evaluations thus take $O(n)$ operations for this recipient and site.
+For each donor, sum the candidate site scores within each block,
+take the minimum with the baseline score of that block, and sum
+these minima. The binary network with one added arc has just these
+two switching choices. Include the zero-transfer baseline among
+the candidates. The overall time and space follow by processing
+one recipient at a time.
+\end{proof}
+
+\paragraph{Credits.}
+Guohua Jin, Luay Nakhleh, Sagi Snir and Tamir Tuller posed the
+catalogue question. Nakhleh, Jin, Fengmei Zhao and John Mellor-Crummey
+defined the block problem. Les Foulds and Ronald Graham established
+the binary tree-parsimony hardness used in the reduction. The-Anh
+Vu-Le directed the work. OpenAI Codex developed the reduction,
+algorithm, exact checks and incomplete Lean draft. Lean compilation
+is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{jin} G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Efficient parsimony-based methods for phylogenetic network
+reconstruction. \emph{Bioinformatics} 23, e123--e128, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btl313}{DOI}.
+\bibitem{nakhleh} L. Nakhleh, G. Jin, F. Zhao and J. Mellor-Crummey.
+Reconstructing phylogenetic networks using maximum parsimony.
+\emph{IEEE CSB}, 2005.
+\href{https://www.cs.rice.edu/~nakhleh/Papers/CSB05.pdf}{Author copy}.
+\bibitem{moret} B. M. E. Moret et al.
+Phylogenetic networks: modeling, reconstructibility, and accuracy.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 1, 13--23, 2004.
+\href{https://doi.org/10.1109/TCBB.2004.10}{DOI}.
+\bibitem{elk} S. Kelk, F. Pardi, C. Scornavacca and L. van Iersel.
+Finding a most parsimonious or likely tree in a network with respect
+to an alignment. \emph{J. Math. Biol.} 78, 527--547, 2019.
+\href{https://doi.org/10.1007/s00285-018-1282-2}{DOI}.
+\bibitem{foulds} L. R. Foulds and R. L. Graham.
+The Steiner problem in phylogeny is NP-complete.
+\emph{Advances in Applied Mathematics} 3, 43--49, 1982.
+\href{https://doi.org/10.1016/S0196-8858(82)80004-3}{DOI}.
+\end{thebibliography}
+\end{document}

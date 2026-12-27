@@ -2,266 +2,601 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Smallest generators of full LCA orders in phylogenetic networks},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\LC}{\operatorname{lca}}
 \newcommand{\cl}{\operatorname{cl}}
-\newcommand{\supp}{\operatorname{supp}}
-\title{Smallest generators of the full LCA order of a rooted tree}
-\author{The-Anh Vu-Le, research direction \\ OpenAI Codex, research assistance}
-\date{4 December 2026}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\two}[1]{\binom{#1}{2}}
+\title{Smallest generators of full LCA orders in phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Lindeberg et al. ask whether minimum subrelations preserving the
-classical LCA closure are easier to find when the input is a full
-LCA order. For every rooted tree on \(n\ge 3\) labeled leaves, we
-give an exact minimum of \(\binom n2-c\), where \(c\) is the
-number of two-leaf clusters. The construction works with
-multifurcations and uses quadratic time when the tree is given.
-It satisfies the paper's strict-versus-equal interpretation of raw
-input comparisons. A reticulate family illustrates a second
-constraint on the optimum.
+Given the entire order of the least common ancestors of leaf pairs
+in a network, how few comparisons generate that order under classical
+DAG closure? The decision problem is NP-complete and minimizing the
+number is APX-hard. Hardness holds for phylogenetic networks of height
+two in which the supported nonsingleton labels are disjoint and the
+order is antisymmetric. For a cubic graph on \(m\) vertices with
+vertex cover number \(\tau\), the reduction gives an exact optimum of
+\(4m+\tau\). On the circuit orders used for hardness, the
+minimization problem is APX-complete and admits a \(4/3\) approximation.
+With the cubic graph supplied, the guarantee is \(19/18\).
+For rooted trees on \(n\ge 3\) leaves, the optimum is
+\(\two n-c\), where \(c\) counts distinct two-leaf clusters.
+A minimum can be constructed in quadratic time on a tree without
+unary vertices. A reticulate family exhibits a support cost that
+the tree formula does not capture.
 \end{abstract}
 
-\section{Question and closure}
-Let \(X\) be a nonempty finite set of leaf labels. The label
-\(ab=\{a,b\}\) denotes an unordered pair and \(aa=\{a\}\) a
-singleton. Write \(ab\preceq_G cd\) if both LCAs exist uniquely
-in \(G\) and \(\LC_G(ab)\) is a descendant of or equal to
-\(\LC_G(cd)\). Write \(F_G\) for this full relation. Lindeberg
-et al.~\cite{lindeberg}, Section 9, pp. 22--23, ask whether
-finding a minimum \(A\subseteq F_G\) with \(\cl(A)=F_G\) is
-easier when \(G\) belongs to a prescribed class. Their
-classical closure is defined on realizable relations.
+\section{Comparisons and full orders}
+Lindeberg et al.~\cite[Section 9, p.~23]{lindeberg} ask whether
+having full information about a network makes the search for
+minimum closure representatives easier. For the class of all networks,
+the answer is negative unless \(\mathrm P=\mathrm{NP}\).
+For trees it is positive in the sense that the full-order problem
+has a direct exact algorithm. The input consists of a leaf set and
+a relation. A graph witnessing that relation need not be supplied.
 
-The support of \(A\) consists of all labels incident to an arc
-of \(A\). The supplemented support adds all singletons. The
-\(+\)-closure \(A^+\) is the least extension that is reflexive
-on supplemented support, transitive, and cross-consistent.
-Cross-consistency says that if each endpoint of a supported
-label \(p\) occurs among predecessors of \(q\), then
-\(p\) is also a predecessor of \(q\). Theorem 16 says that
-\(+\)-closure does not enlarge supplemented support. Definition
-4 interprets a raw comparison \(pAq\) as strict precisely
-when \(q\) does not reach \(p\) in raw \(A\). Otherwise
-the comparison requires equal LCAs. Theorem 44 identifies
-\(\cl(A)=A^+\) for every realizable \(A\). Proposition 21
-gives \(F_G^+=F_G\) \cite{lindeberg}.
+Let \(X\) be a finite nonempty leaf set. A label is a subset
+\(p\subseteq X\) of size one or two. Write \(xy=\{x,y\}\),
+with \(xx=\{x\}\). In a finite directed acyclic graph (DAG)
+\(G\) with sinks labelled bijectively by \(X\), orient edges
+towards descendants. A network is a DAG with one root.
+The source permits leaves of indegree greater than one.
+All our network constructions have no vertex of outdegree one,
+so they are phylogenetic in the sense of~\cite{lindeberg}.
 
-Seemann and Hellmuth's minimum representative rooted triples
-use a closure over trees displaying a triple set
-\cite{seemann}. The unit counted here is a comparison between
-two LCA labels. The closure ranges over DAG realizations and a
-generator must retain the full support of the order. Each of
-these changes affects the optimization.
+The LCA of \(p\) is defined when its common ancestors have a unique
+minimal element in the order with descendants below ancestors.
+The full order \(F_G\) contains \(pF_Gq\) precisely when both LCAs
+are defined and \(\LC_G(p)\) is below or equal to \(\LC_G(q)\).
+In particular, \(pF_Gp\) records definedness. Full information
+allows an undefined LCA. Even a rooted network can have incomparable
+minimal common ancestors of a pair. The hard instances exploit this
+possibility. They do not decide the restriction in which every pair
+must have a unique LCA.
 
-For a supported label \(q\) in \(F_G\), let \(C(q)\) denote
-the set of descendant leaves of its LCA. If \(p\) has a
-unique LCA, then
+Write \(pAq\) for a raw comparison, and write \(q\leadsto_A p\)
+for reachability in the digraph of raw comparisons, allowing a path
+of length zero. The supplemented support \(U_A\) consists of all
+singletons and all labels incident to \(A\).
+A graph realizes \(A\) when it has LCAs on \(U_A\), contains \(A\)
+in \(F_G\), and satisfies
 \[
-   p F_G q \quad\Longleftrightarrow\quad p\subseteq C(q).
+      q\leadsto_A p\quad\Longleftrightarrow\quad qF_Gp
+      \qquad\text{for every }pAq .
 \]
-Indeed \(\LC_G(q)\) is a common ancestor for \(p\) exactly
-when all its leaves descend from it. In a finite DAG, the
-unique minimal common ancestor of \(p\) is below all its
-common ancestors.
+This is Definition~4 of~\cite{lindeberg}. Allowing length zero
+does not affect the test on an arc, since a loop gives a positive
+return path to itself. Call the containment and return-path test
+\emph{faithfulness} to the specified order.
 
-\section{One incoming comparison per large target}
+For realizable \(A\), the classical closure \(\cl(A)\) is the
+intersection of \(F_G\) over all realizing DAGs. A generator for \(F\)
+is a realizable \(A\subseteq F\) with \(\cl(A)=F\).
+Write \(\opt(F)\) for its minimum cardinality.
+Representative sets of rooted triples use a tree-display closure
+on triples~\cite{seemann}. The sparse reconstruction result of
+Hellmuth, Lindeberg and Moulton~\cite{encoding} uses comparisons
+sharing a leaf under a unique-LCA hypothesis. Here the cost counts
+arbitrary ordered comparisons of labels under the original DAG closure.
 
-\begin{lemma}[Incoming comparisons and complete predecessor sets]
-\label{lem:lower}
-Let \(G\) be a DAG and \(A\subseteq F_G\). If
-\(A^+=F_G\), every two-leaf label \(q\) with
-\(|C(q)|\ge 3\) has at least one raw incoming comparison
-\(pAq\) with \(p\ne q\).
-Conversely, if every label of \(F_G\) is in supplemented
-support and the endpoint union of the \(A^+\)-predecessors
-of each supported label \(q\) includes \(C(q)\), then
-\(A^+=F_G\).
+\section{Recognizing orders and generators}
+For a relation \(B\), set
+\[
+   M_B(q)=\bigcup_{pBq} p .
+\]
+Thus \(x\in M_B(q)\) means some predecessor label of \(q\)
+contains \(x\). The plus closure \(A^+\) is the least extension of
+\(A\) which is transitive, reflexive on \(U_A\), and satisfies
+\[
+   p\in U_A,\quad p\subseteq M_B(q)\quad\Longrightarrow\quad pBq .
+\]
+For this formulation with fixed support, all rules preserve the bound
+\(U_A\times U_A\). In the last rule a predecessor exists because
+\(p\) is nonempty. Thus the least extension has support exactly
+\(U_A\) and is cross-consistent on its own support. Conversely, every
+extension in Definitions~12 and~13 of~\cite{lindeberg} satisfies the
+displayed rule because its support contains \(U_A\).
+This gives the same closure as in the source.
+
+A \emph{profile} consists of a set \(U\) of labels containing the
+singletons, and sets \(C(p)\subseteq X\) for \(p\in U\), with
+\[
+  C(xx)=\{x\},\qquad p\subseteq C(p),\qquad
+  p\subseteq C(q)\ \Longrightarrow\ C(p)\subseteq C(q)
+  \quad(p,q\in U).
+\]
+Its relation is \(pFq\) exactly when \(p,q\in U\) and
+\(p\subseteq C(q)\).
+
+\begin{lemma}[Full orders and classical closure]\label{lem:semantic}
+A relation \(F\) is an entire network order exactly when it is the
+relation of a profile. This can be checked using
+\(U=\{p:pFp\}\) and \(C(p)=\{x:xxFp\}\).
+If the distinct nonsingleton spans \(C(p)\ne X\) are incomparable,
+a witnessing network has height at most two.
+For realizable \(A\), \(\cl(A)=A^+\).
+For a full order \(F\), a relation \(A\) is a generator exactly when
+it is faithful to \(F\) and \(A^+=F\).
 \end{lemma}
 \begin{proof}
-For the lower bound, suppose there is no such incoming
-comparison. Keep every column of \(F_G\) except the column
-of \(q\), which keeps only predecessors \(p\) contained in the
-two-leaf set \(q\). The resulting relation contains \(A\)
-and contains all supplemented reflexive comparisons.
-Its \(q\)-column contains exactly the two endpoints of
-\(q\) in its endpoint union. Thus cross-consistency holds
-there, and each other column is unchanged. For transitivity
-into \(q\), the intermediate label is either \(q\) itself or
-a singleton belonging to \(q\). Any predecessor of that
-singleton is just the singleton. All other transitivity
-conclusions follow from transitivity of \(F_G\). This
-extension is therefore closed under all the rules. It lacks
-\(xx\preceq q\) for every \(x\in C(q)\setminus q\), so
-\(A^+\) cannot equal \(F_G\).
+Any common ancestor lies above some minimal common ancestor, by
+finiteness. Thus a unique minimal common ancestor is least.
+It follows that each DAG order has the stated profile. Take \(U\)
+to consist of the labels with LCAs and \(C(p)\) to be the leaves
+below \(\LC_G(p)\). For \(p,q\in U\), the vertex \(\LC_G(q)\)
+is a common ancestor of \(p\) exactly when \(p\subseteq C(q)\).
+This also proves the formula for reading \(C\) from the relation.
 
-For the converse, cross-consistency and full supplemented
-support add every comparison \(p\preceq q\) with
-\(p\subseteq C(q)\). The opposite inclusion follows from
-\(A\subseteq F_G=F_G^+\) and monotonicity.
+Conversely, put one primary vertex at each distinct set in
+\(\{X\}\cup\{C(p):p\in U\}\). For each pair outside \(U\), add two
+distinct vertices carrying that pair. From the primary vertex at
+\(X\) draw edges to every other vertex. From each vertex draw
+edges to every primary vertex carrying a strictly smaller set under
+inclusion. This graph is acyclic. Away from the root every edge
+strictly decreases the set size. Its labelled sinks are the singleton
+vertices. Every other vertex reaches its leaves by direct edges and
+has at least two children. The leaves below each vertex are exactly
+the set it carries.
+
+For \(p\in U\), each primary common ancestor reaches \(C(p)\) by
+the profile law. Any extra vertex containing \(p\) must contain
+it as a singleton and reaches that singleton vertex. Thus the
+primary vertex at \(C(p)\) is the least common ancestor.
+Each omitted pair has two incomparable minimal common ancestors
+at its extra vertices. This proves equality on the whole label set.
+If there were a path with three edges, the two intermediate vertices
+would carry nested proper sets of size at least two. The first has
+size at least three and the second is primary by the edge rule.
+Both would therefore be primary, contradicting incomparability.
+
+Every realizing DAG order is a closed extension for the rules
+defining \(A^+\), by the profile property, so it contains \(A^+\).
+Given one such DAG, put \(U=U_A\) and \(C(q)=M_{A^+}(q)\).
+These sets contain their labels by reflexivity. Singleton spans are
+fixed because \(A^+\) lies in the realizing order. If
+\(p\subseteq C(q)\), cross-consistency yields \(pA^+q\), and
+transitivity gives \(C(p)\subseteq C(q)\). This profile has relation
+\(A^+\). The network just constructed for it realizes \(A\).
+Indeed a raw return path lies in \(A^+\), and a reverse comparison
+in \(A^+\) belongs to the initial realizing order, which requires a
+raw return path. Consequently \(\cl(A)=A^+\), as in
+\cite[Theorem 44]{lindeberg}.
+
+A generator therefore passes the faithfulness test in its own
+closure. Conversely, faithfulness to \(F\) gives a realizing witness
+for \(A\) in any network with full order \(F\), since each raw endpoint
+is defined and singleton LCAs always exist. Equality \(A^+=F\)
+then gives the required classical closure.
 \end{proof}
 
-\section{Exact optimum for trees}
+Saturation alone can give a false positive. In a three-leaf star,
+take \(aa\to bc\), \(bb\to ac\), \(cc\to ab\), and \(ab\to ac\).
+Each pair sees every leaf, so saturation gives the full star order.
+The last arc has no raw return path but compares equal LCAs.
 
-Let \(T\) be a rooted tree. Unary vertices can be suppressed
-because none is the LCA of a supported label. For each
-internal vertex \(v\), let \(C_v\) denote its descendant
-leaves and \(P_v\) the labels with LCA \(v\). These are
-exactly the pairs formed from distinct child subtrees of
-\(v\). Call \(v\) a cherry when \(|C_v|=2\).
+\begin{lemma}[Column bounds]\label{lem:lower}
+Let \(F\) be a profile relation and \(A\subseteq F\).
+Then \(A^+=F\) if and only if \(U_A=U\) and every \(q\in U\)
+has \(C(q)\subseteq M_{A^+}(q)\).
 
-\begin{theorem}[Full rooted-tree optimum]
-\label{thm:tree}
-For \(n\ge 3\), the minimum cardinality of a realizable
-\(A\subseteq F_T\) satisfying \(\cl(A)=F_T\) is
-\(\binom n2-c(T)\), where \(c(T)\) is the number of
-cherries. The minimum is \(1\) for \(n=2\) and \(0\)
-for \(n=1\). A minimum can be constructed in
-\(O(|V(T)|+n^2)\) time from the supplied tree.
+Suppose \(A^+=F\). Fix \(q\in U\). If \(D\subseteq X\) contains
+\(q\) and every raw source \(p\) of an arc into \(q\), and satisfies
+\[
+    p\in U,\quad p\ne q,\quad p\subseteq D
+       \quad\Longrightarrow\quad C(p)\subseteq D ,
+\]
+then \(C(q)\subseteq D\). In particular, \(C(q)\ne q\) forces
+a raw arc \(pAq\) with \(p\ne q\).
+\end{lemma}
+\begin{proof}
+The relation \(F\) satisfies the closure rules and contains \(A\).
+Hence \(A^+\subseteq F\). Equality implies the support and mask
+requirements by reflexivity and singleton predecessors.
+Conversely these requirements recover every \(pFq\) by
+cross-consistency.
+
+In \(F\), restrict just the column of \(q\) to sources contained
+in \(D\). This retains all raw arcs and the required loops.
+Cross-consistency holds because the restricted predecessor union
+is contained in \(D\). For transitivity into \(q\) through a label
+\(p\ne q\), any predecessor of \(p\) is contained in \(C(p)\),
+which is contained in \(D\). The step through \(q\) itself adds
+nothing. Thus even this restricted relation contains \(A^+\).
+Its singleton predecessors of \(q\) must include all of \(C(q)\).
+For the last assertion, if there is no incoming arc from another
+label, take \(D=q\). Every label strictly inside \(q\) is a singleton
+and has itself as span.
+\end{proof}
+
+\section{A network order with an exact feedback cost}
+Let \(D\) be a finite nonempty digraph with node set \(W\).
+Node \(v\) has distinct parents \(d_0(v),d_1(v)\), neither equal
+to \(v\), and each node occurs as a parent somewhere. Call a
+nonempty \(T\subseteq W\) a \emph{trap} if for each \(v\in T\)
+some \(d_b(v)\in T\). A set \(S\) meets every trap exactly when
+it meets every directed cycle. Indeed, a cycle is a trap, and
+following parents within a trap must eventually repeat a node.
+Let \(f(D)\) be the smallest size of such a set.
+
+Use leaves \(x_{vb}\) for \(v\in W\), \(b\in\{0,1\}\), and two
+additional leaves \(z_0,z_1\). Call \(x_{vb}\) the port for the
+edge from \(d_b(v)\) to \(v\). Besides all singletons, support
+only the labels
+\[
+    P_v=\{x_{v0},x_{v1}\}\quad(v\in W),\qquad Q=\{z_0,z_1\}.
+\]
+Fix the singleton spans and set
+\[
+ C(P_u)=P_u\cup\{x_{vb}: d_b(v)=u\},\qquad C(Q)=X .
+\]
+No \(P_v\) other than \(P_u\) is contained in \(C(P_u)\), since
+the two parents of \(v\) are distinct. The label \(Q\) is excluded
+as well. Thus the sets give a profile with relation \(F_D\).
+A port can enter two spans below the top, its own and its parent's.
+The distinction between seeing a port and seeing both ports of a
+node will force the feedback cost.
+
+\begin{lemma}[Forced comparisons]\label{lem:mandatory}
+Every \(A\) with \(A^+=F_D\) contains the set
+\[
+   B_D=\bigl\{\{x_{vb}\}\to P_{d_b(v)}:v\in W,\ b\in\{0,1\}\bigr\},
+   \qquad |B_D|=2|W| .
+\]
+\end{lemma}
+\begin{proof}
+Put \(u=d_b(v)\). If the indicated arc is absent, take
+\(D'=C(P_u)\setminus\{x_{vb}\}\). It contains \(P_u\), since
+\(u\ne v\). It contains all raw sources into \(P_u\) because
+the only possible nonsingleton source is \(P_u\) itself.
+Every supported label other than \(P_u\) inside \(D'\) is a
+singleton, so Lemma~\ref{lem:lower} forces \(C(P_u)\subseteq D'\),
+a contradiction. Distinct ports give distinct sources.
+\end{proof}
+
+\begin{theorem}[Feedback cost]\label{thm:circuit}
+The relation \(F_D\) is the entire order of a phylogenetic network
+of height two. It is antisymmetric and its supported proper pairs
+are pairwise disjoint. Its optimum is
+\[
+             \opt(F_D)=2|W|+f(D).
+\]
+More precisely, from any \(A\) with \(A^+=F_D\) one obtains
+a set meeting all traps of size at most \(|A|-2|W|\).
+Every set \(S\) meeting all traps gives a faithful generator of
+size \(2|W|+|S|\).
 \end{theorem}
 \begin{proof}
-For \(n\ge 3\), the distinct noncherry labels need one
-comparison each by Lemma~\ref{lem:lower}. Cherries account for
-exactly the pairs with two-leaf LCA clusters. With two leaves
-the only nonsingleton must occur as an endpoint to be
-supported. Its self-comparison suffices. All singleton
-comparisons at one leaf follow from supplemented reflexivity.
+The proper nonsingleton spans are incomparable, so
+Lemma~\ref{lem:semantic} gives the network. A label \(P_v\) lies
+strictly between its singleton labels and \(Q\), which forces
+height at least two. Distinct supported labels have distinct
+spans, proving antisymmetry. Disjointness follows from the choice
+of leaves.
 
-For the upper bound, the construction assigns no comparison
-target to each cherry. At each other internal vertex \(v\),
-we construct one incoming comparison for every label
-\(q\in P_v\). A retained subset of \(P_v\) forms a
-directed cycle in any order. We use the cycle when its
-retained labels cover \(C_v\). Each omitted label is the
-target of an arc from its immediate child cherry \(c\).
-The omitted label uses one leaf of \(c\) and one outside
-it. Its alternate uses the other leaf of \(c\) and the
-same outside leaf. Except for the three-leaf case below, the
-alternate belongs to the retained cycle. Each immediate
-child cherry supplies exactly one such arc. The choices are
-as follows.
-\begin{enumerate}
-\item If there is no immediate child cherry, retain all of
-\(P_v\). It covers \(C_v\) because each child is nonempty
-and there are at least two children.
-\item If an immediate child cherry \(\{a,b\}\) occurs
-at a vertex with three descendant leaves \(\{a,b,d\}\),
-use both \(ab\to ad\) and \(ab\to bd\). No cycle is
-needed. Each target already sees all three leaves.
-\item Suppose \(|C_v|\ge 4\) and there is both an immediate
-child cherry and a child that is not a cherry. Choose a leaf
-\(d\) in the latter child. For every cherry \(\{a,b\}\),
-omit \(ad\) and use \(ab\to ad\). The alternate \(bd\)
-remains. Each leaf \(a\) of an omitted pair also occurs in
-a retained pair with a leaf outside its cherry other than
-\(d\). Such a leaf exists because at least two leaves are
-outside that cherry. The anchor \(d\) is covered by any
-alternate. Every other leaf loses no containing pair.
-\item If all children are cherries, write them as
-\(\{b_0,b_1\},\{a_1,a'_1\},\ldots,\{a_k,a'_k\}\) with
-\(k\ge 1\). For each \(i\ge 1\) omit \(a_i b_0\) in
-favor of the incoming arc from \(a_i a'_i\). Omit
-\(b_1a'_1\) in favor of the incoming arc from \(b_0b_1\).
-All alternating targets \(b_0 a'_i\) remain. Each
-\(a_i\) and \(b_1\) are covered by retained pairs
-\(b_1a_i\).
-\end{enumerate}
+For the lower bound, record \(v\) whenever an arc into \(Q\)
+has source \(P_v\) or one of its singleton ports. Write \(S\)
+for the set of recorded nodes. A source records at most one node.
+These arcs are disjoint from \(B_D\), so Lemma~\ref{lem:mandatory}
+gives \(|A|\ge 2|W|+|S|\).
 
-All vertices that use a cycle retain at least two pairs.
-For clusters of size at least four this follows from full
-leaf coverage. A three-leaf cluster without a child cherry
-has all three cross-child pairs. Every label in \(P_v\)
-for noncherry \(v\) occurs as a target. Every cherry
-label occurs as a source at its parent. Equality
-comparisons lie on the raw cycles, and the cherry-to-parent
-arcs strictly increase the LCA. A strictly increasing arc
-cannot be reversed by any raw path, since all arcs weakly
-increase the LCA. Thus \(T\) realizes the selected relation
-under Definition 4.
+Suppose a trap \(T\) avoids \(S\). From the top column's allowed
+leaves delete the ports for edges internal to \(T\), leaving
+\[
+    D'=X\setminus\{x_{vb}:v\in T,\ d_b(v)\in T\}.
+\]
+This contains \(Q\) and every raw source into \(Q\).
+For \(v\in T\), at least one port of \(P_v\) was deleted.
+For \(v\notin T\), no port of \(C(P_v)\) was deleted, as each
+such port represents an edge with endpoint \(v\).
+The hypothesis of Lemma~\ref{lem:lower} thus holds for \(Q,D'\).
+It would give \(X\subseteq D'\), although \(T\) has an internal
+edge. Hence \(S\) meets every trap.
 
-Every label on a cycle sees all leaves of \(C_v\) by
-transitivity and the retained pair cover. For an omitted
-target \(ad\), its own endpoints together with the
-incoming cherry \(ab\) expose \(b,d\). Cross-consistency
-makes the retained alternate \(bd\) its predecessor, so
-it sees all of \(C_v\) by transitivity. The special
-three-leaf case sees every leaf directly. A cherry sees
-its two endpoints through its own reflexive comparison,
-and a singleton sees itself. Lemma~\ref{lem:lower} and
-Theorem 44 of \cite{lindeberg} complete the proof.
-
-The tree can be compressed in a linear traversal. The
-descendant leaf lists can be built in \(O(n^2)\) time and
-space after compression, since the tree has \(O(n)\)
-vertices. Each distinct leaf pair is enumerated once,
-at its LCA. At each vertex omission and construction of the
-cycle are linear in its child list and pair list, using
-leaf-indexed markers. This gives the stated bound.
+Conversely, use
+\[
+     A_S=B_D\ \cup\ \{P_v\to Q:v\in S\}.
+\]
+Every comparison strictly increases the span, so faithfulness
+holds. Every \(P_v\) receives an arc because \(v\) has an output.
+The set \(W\) itself is a trap, so \(S\) is nonempty and \(Q\)
+is supported. A node is active if \(P_v A_S^+ Q\).
+All nodes of \(S\) are active. If both parents of \(v\) are active,
+the forced arcs expose both ports of \(v\) to \(Q\), and
+cross-consistency activates \(v\). If any nodes were inactive, the set of all inactive nodes would
+be a trap disjoint from \(S\). All nodes are active, so \(Q\) sees every leaf.
+Each \(P_v\) sees its own ports and the ports supplied by \(B_D\).
+Lemma~\ref{lem:lower} gives \(A_S^+=F_D\), and
+Lemma~\ref{lem:semantic} gives the classical closure. The two
+parts of \(A_S\) have disjoint targets, giving the stated size.
 \end{proof}
 
-If the input supplies only the explicit relation \(F_T\),
-take the singleton predecessor set of each supported label.
-The distinct sets obtained are exactly the clusters of the
-compressed tree, since every internal vertex has a
-cross-child pair. Attach every proper cluster to its
-least strict superset. Scanning an explicit list of \(M\)
-comparisons and forming the inclusion hierarchy by pairwise
-cluster tests takes \(O(M+n^3)\) time. Applying
-Theorem~\ref{thm:tree} then gives an exact algorithm on the
-source's relation input. The faster running time assumes
-the tree is supplied.
+For example, take a digraph on three nodes with both directions
+of every edge. Any two nodes form a trap, so two seeds suffice and
+one cannot suffice. The optimum is eight comparisons. The resulting
+network has eight leaves. Its full relation has just four supported
+proper pairs, one of them the top label.
 
-\section{A reticulate full-order family}
+\section{Complexity of the full-order problem}
 
-\begin{theorem}[Pair-cluster network]
-\label{thm:network}
-For \(n\ge 3\), fix a two-leaf label \(q_0\).
-Take the inclusion Hasse network of the cluster system
-consisting of \(X\), all singletons, and every two-leaf
-cluster except \(q_0\). Its full order has an exact
-minimum generator of size \(\binom n2-1\), though there
-is only one target with an LCA cluster of size at least three.
+Consider the decision language of triples \((X,F,k)\) where \(F\)
+is a full network order on \(X\) and has a generator of size at most
+\(k\). Relations are given explicitly and \(k\) is a nonnegative
+integer. A witness network can be supplied as additional input
+without changing the hardness result.
+
+\begin{theorem}[Reduction from cubic vertex cover]\label{thm:hard}
+For every nonempty simple cubic graph \(G\) on \(m\) vertices
+there is a polynomially constructible full order \(F\) on
+\(4m+2\) leaves with
+\[
+              \opt(F)=4m+\tau(G),
+\]
+where \(\tau(G)\) is the minimum size of a vertex cover.
+A generator \(A\) yields a cover of size at most \(|A|-4m\).
+The full-order decision language is NP-complete. Hardness holds
+even on the networks of Theorem~\ref{thm:circuit}.
 \end{theorem}
 \begin{proof}
-All pair labels have a unique LCA. The LCA of \(q_0\)
-is the root, and every other pair label is its own
-two-leaf cluster. These two-leaf clusters are pairwise
-incomparable. By support preservation, each such pair label
-must occur in a raw arc, and any arc can contain at most
-one of them. This gives the lower bound. For the upper bound
-send each two-leaf cluster label to \(q_0\). These strict
-arcs are realized by the network, and all labels are
-supported. The root target sees all leaves, and the other
-targets see their own leaf sets. Lemma~\ref{lem:lower}
-therefore gives the full closure. The source's network
-definition permits leaves with indegree greater than one.
-If desired, adding a parent above each such leaf and
-redirecting its incoming arcs to that parent preserves
-every pair's LCA order.
+For each \(v\in V(G)\), list its neighbors in any order
+\(a(v),b(v),c(v)\). Introduce a main node \(M_v\) and an
+auxiliary node \(H_v\) with the following ordered parents.
+\[
+\begin{array}{c|cc}
+      &d_0&d_1\\ \hline
+ M_v  & M_{a(v)} & H_v\\
+ H_v  & M_{b(v)} & M_{c(v)}
+\end{array}
+\]
+The graph is simple, so each list consists of distinct nonself
+parents. Every auxiliary feeds its own main node. Every main node
+feeds a node of each neighboring vertex by symmetry of adjacency.
+We can therefore form \(F=F_D\) as above with \(|W|=2m\).
+
+Given a cover \(K\), seed the nodes \(M_v\) with \(v\in K\).
+Every trap contains a main node, since an auxiliary has only
+main parents. From a main node \(M_v\) in a trap, following a
+parent within the trap, and another if the first is auxiliary,
+reaches a main node of a neighbor of \(v\). Thus the trap contains
+the main nodes of both ends of an edge, and the seeds meet it.
+
+Conversely, project either node of vertex \(v\) to \(v\).
+For each edge \(vw\), take the trap consisting of \(M_v,M_w\)
+and those auxiliary nodes \(H_u\), \(u\in\{v,w\}\), for which
+\(b(u)\) or \(c(u)\) is the opposite endpoint. Each included
+auxiliary has the opposite main node as a parent. A main node
+has either the opposite main node or its included auxiliary
+as a parent. Therefore a set meeting every trap projects to
+a vertex cover without increasing its size.
+
+Theorem~\ref{thm:circuit} supplies both size bounds, with offset
+\(2|W|=4m\). In particular, \(G\) has a cover of size at most
+\(k\) exactly when \(F\) has a generator of size at most \(4m+k\).
+Constructing the profile, its relation and the network of
+Lemma~\ref{lem:semantic} takes polynomial time. This gives hardness
+by cubic vertex cover~\cite[Theorem 4.1(a)]{mohar}.
+
+For membership in NP, use Lemma~\ref{lem:semantic} to recognize
+a full order, guess the raw comparisons and check their number,
+containment and return paths. Saturation followed by equality with
+\(F\) tests the closure. Each round takes polynomial time by
+scanning labels and comparisons, and every strict round adds at
+least one comparison among \(O(|X|^4)\) possible ones.
 \end{proof}
 
-The tree result answers the full-information question for
-the class of rooted trees, including multifurcations.
-The reticulate example shows that the mandatory-target
-count can be far from the optimum on other full orders.
-The complexity across arbitrary full network orders
-remains open here.
+\begin{corollary}[Approximation]\label{cor:gap}
+The maps in the reduction give an L-reduction with constants
+\(9\) and \(1\). Minimization is APX-hard even under the stated
+height, support and antisymmetry restrictions. On the family of
+circuit orders \(F_D\) it is APX-complete, with an approximation
+ratio of \(4/3\) from the order alone and \(19/18\) on the cubic
+instances when their graph presentation is supplied.
+\end{corollary}
+\begin{proof}
+Let \(\tau=\tau(G)\). The edges from outside a minimum cover
+into it give \(3(m-\tau)\le 3\tau\), by cubicity.
+By Theorem~\ref{thm:hard}, \(\opt(F)=4m+\tau\le 9\tau\).
+For any generator \(A\), Lemma~\ref{lem:semantic} gives \(A^+=F\),
+so the top-column extraction in Theorem~\ref{thm:circuit} applies.
+Projecting as in Theorem~\ref{thm:hard} yields a cover \(K\)
+in polynomial time with
+\[
+     0\le |K|-\tau\le |A|-(4m+\tau).
+\]
+These are the L-reduction inequalities. Minimum vertex cover is
+APX-hard on cubic graphs~\cite[Section 3, including p.~129]{ak}.
 
-\paragraph{Attribution.}
-Anna Lindeberg, Anton Alfonsson, Vincent Moulton, Guillaume E.
-Scholz, and Marc Hellmuth posed the source question. The-Anh
-Vu-Le directed the catalogue research. OpenAI Codex assisted
-with the proof, implementation, tests, and formal draft.
+For the upper bound recognize the family \(F_D\) up to relabelling.
+Check the profile, verify that its supported nonsingletons partition
+the leaves and identify the unique pair with span \(X\) as \(Q\).
+Each remaining pair defines a node. Each of its ports must belong to
+exactly one other nontop pair's span, specifying the corresponding
+parent. Choose either order for the ports. Check the parent conditions,
+including positive outdegrees, and compare the reconstructed relation
+to the input. These polynomial tests succeed on every \(F_D\), and the
+last comparison supplies the converse.
 
+Repeatedly retain any remaining node and remove it and its remaining
+parents from consideration. Let \(U\) be the retained set. Each step
+removes at most three nodes. In any nonempty subset of \(U\), the
+first retained node has no parent in that subset. Thus \(S=W\setminus U\)
+meets every trap, and \(3|S|\le2|W|\). By Theorem~\ref{thm:circuit},
+the resulting generator has size at most \(8|W|/3\), while the optimum
+is at least \(2|W|\). This gives a polynomial \(4/3\) approximation
+on the entire circuit family. The hard instances are in this family,
+which proves APX-completeness there.
+
+Given the cubic graph presentation, retain vertices in the same
+way, skipping their remaining neighbours. The retained set is
+independent by symmetry and has size at least \(m/4\).
+Its complement is a cover of size at most \(3m/4\). The resulting
+generator has size at most \(19m/4\), while an optimum has size
+at least \(4m+m/2=9m/2\), giving the stated \(19/18\) guarantee.
+\end{proof}
+
+\section{Full orders of rooted trees}
+A hierarchy on \(X\) consists of nonempty clusters including \(X\)
+and all singletons. Intersecting clusters are nested. The least
+cluster containing \(p\) exists because clusters containing \(p\)
+form a nonempty chain. Use it as \(C(p)\) in a profile supporting
+all labels. In a rooted tree, ancestors of any vertex form a chain,
+since each vertex has at most one parent. Each pair has a least
+common ancestor, and clusters of descendant leaves form a hierarchy.
+The least cluster of a pair is exactly the cluster of its LCA.
+Suppressing unary vertices preserves the order and the set of
+distinct clusters. A \emph{cherry} here means a two-leaf cluster.
+
+\begin{theorem}[Tree optimum]\label{thm:tree}
+For the full order of a rooted tree, or the order of any hierarchy,
+let \(n=|X|\) and let \(c\) count cherries. The minimum size is
+\[
+      \opt(F)=
+      \begin{cases}
+      1 & n=2,\\
+      \two n-c & n\ne 2 .
+      \end{cases}
+\]
+A minimum generator can be constructed in \(O(|V|+n^2)\) time from
+a tree with vertex set \(V\), or in \(O(|F|+n^3)\) time from its
+explicit full order.
+\end{theorem}
+\begin{proof}
+Call a pair \(q\) \emph{wide} if \(q\ne C(q)\). Exactly the pairs
+outside the hierarchy are wide. By Lemma~\ref{lem:lower} each
+requires its own incoming comparison. For \(n=2\), the pair must
+occur in an arc for support, and its loop suffices. For \(n=1\),
+the empty set suffices. Assume \(n\ge 3\).
+
+Group the wide pairs by their common least cluster \(L\).
+In the inclusion tree of the hierarchy the pairs in this group
+are exactly the pairs crossing distinct children of \(L\).
+Indeed the maximal proper subclusters are disjoint and cover \(L\)
+by the singleton property. Thus the group covers every leaf in \(L\).
+
+Order the leaves of each cherry \(c\) as \(a_c,b_c\).
+Let \(L_c\) be its least strict supercluster. Choose an anchor
+\(d_c\in L_c\setminus c\) which is not the first leaf of a cherry.
+Such a leaf exists. If a candidate is first in a cherry, the other
+leaf of that cherry lies in \(L_c\) by nesting and is outside \(c\)
+by disjointness. Replace the candidate by that other leaf.
+The pairs \(a_cd_c\) and \(b_cd_c\) both have least cluster \(L_c\).
+Mark \(a_cd_c\) for omission from the cycle below and give it
+the raw incoming comparison
+\[
+                  a_cb_c\ \longrightarrow\ a_cd_c .
+\]
+No two marked pairs coincide, since each contains exactly one
+first leaf. The alternate \(b_cd_c\) is never marked.
+
+For a group with \(L=L_c\) of size three, direct \(a_cb_c\)
+to both \(a_cd_c\) and \(b_cd_c\). These are precisely the wide
+pairs in that group and each immediately sees all of \(L\).
+For every other group, put the unmarked pairs in one directed
+cycle in arbitrary order. They still cover \(L\).
+Indeed if a marked pair is lost, its anchor is covered by the
+alternate. Its first leaf \(a_c\) is covered by \(a_cy\) for a
+leaf \(y\in L_c\setminus(c\cup\{d_c\})\), which exists because
+\(|L_c|\ge4\). This pair cannot be marked by \(c\), nor by a
+different cherry since \(a_c\) cannot be an anchor. It has least
+cluster \(L_c\), as required.
+
+There is exactly one raw incoming comparison per wide pair.
+Every cherry is supported as a source, every wide pair as a target,
+and the singletons by supplementation. A cycle compares equal LCAs
+and supplies all return paths on its arcs. An arc from a cherry
+strictly increases the cluster and has no return path since no
+comparison decreases it. These arcs are faithful.
+Each target on a cycle sees every leaf of its cluster by
+transitivity. A marked target \(a_cd_c\) sees \(b_c\) via the
+cherry arc and \(d_c\) via its own loop in the closure.
+Cross-consistency gives it the alternate \(b_cd_c\) as a
+predecessor. Outside the three-leaf exception this alternate
+lies on the cycle, so the marked target sees all of \(L_c\).
+A singleton or cherry sees its own leaves. Lemma~\ref{lem:lower}
+gives equality with \(F\) after saturation, and
+Lemma~\ref{lem:semantic} gives classical closure.
+
+For the time bound, suppress unary vertices in a traversal.
+The remaining tree has \(O(n)\) vertices. In traversal order, take
+each cherry's first leaf as \(a_c\) and the last leaf in a sibling
+subtree as \(d_c\). Such a last leaf cannot be first in a cherry.
+A sibling consisting of one leaf cannot belong to a cherry since
+its parent also contains \(c\). Build descendant lists in
+\(O(n^2)\) total time. Enumerate each pair exactly once at its
+LCA, by products of child lists. Indexed markers for omitted pairs
+and a scan of each group form the cycles within the same bound.
+
+From the explicit order, read \(C(q)\) via singleton predecessors.
+The distinct sets are exactly the clusters, since each internal
+vertex of the compressed tree is witnessed by a cross-child pair.
+Representing the masks as leaf-indexed vectors, grouping identical
+vectors by a binary trie, and testing all inclusions of the \(O(n)\)
+distinct clusters takes \(O(|F|+n^3)\) time. Attach each proper
+cluster to the smallest larger cluster containing it. This recovers
+the compressed tree for the construction.
+\end{proof}
+
+\section{A support cost in a reticulate family}
+
+\begin{theorem}[Pair-cluster networks]\label{thm:network}
+Fix \(n\ge3\) and a proper pair \(Q\). Use \(X\), all singletons
+and every proper pair except \(Q\) as clusters. The order of the
+least containing clusters is a full network order and its minimum
+generator has size \(\two n-1\), although only \(Q\) has a span
+of size greater than two.
+\end{theorem}
+\begin{proof}
+Every label except \(Q\) is its own least cluster, and \(Q\)
+has least cluster \(X\). These spans form a profile on all labels.
+Lemma~\ref{lem:semantic} realizes it as a network, equivalently
+by inclusion with edges from larger sets to smaller ones.
+
+Every proper pair other than \(Q\) must be incident to a raw arc,
+by support preservation. These pairs are pairwise incomparable,
+so any arc accounts for at most one of them. For equality, direct
+each such pair to \(Q\). These comparisons are strict and have no
+return paths. The top label sees its own endpoints and every
+other leaf through an incoming pair. The other labels see their
+own spans. Lemmas~\ref{lem:lower} and~\ref{lem:semantic} give
+the desired classical closure.
+\end{proof}
+
+Thus the number of wide targets alone can substantially
+underestimate the minimum on networks, even when all pair LCAs
+are defined.
+
+\begingroup
+\small\raggedright
 \begin{thebibliography}{9}
+\bibitem{ak}
+P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\textit{Theoretical Computer Science} 237 (2000), 123--134.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+
+\bibitem{encoding}
+M. Hellmuth, A. Lindeberg and V. Moulton.
+Encoding phylogenetic networks with least common ancestor constraints.
+\href{https://arxiv.org/abs/2606.16963}{arXiv:2606.16963} (2026).
+
 \bibitem{lindeberg}
-A. Lindeberg, A. Alfonsson, V. Moulton, G. E. Scholz, and
-M. Hellmuth.
+A. Lindeberg, A. Alfonsson, V. Moulton, G. E. Scholz and M. Hellmuth.
 Inferring DAGs and phylogenetic networks from least common ancestors.
 \textit{Theoretical Computer Science} 1082 (2026), 116114.
 \href{https://doi.org/10.1016/j.tcs.2026.116114}{doi:10.1016/j.tcs.2026.116114}.
+
+\bibitem{mohar}
+B. Mohar.
+Face covers and the genus problem for apex graphs.
+\textit{Journal of Combinatorial Theory, Series B} 82 (2001), 102--117.
+\href{https://doi.org/10.1006/jctb.2000.2026}{doi:10.1006/jctb.2000.2026}.
 
 \bibitem{seemann}
 C. R. Seemann and M. Hellmuth.
@@ -270,4 +605,5 @@ computation.
 \textit{European Journal of Combinatorics} 70 (2018), 384--407.
 \href{https://doi.org/10.1016/j.ejc.2018.02.013}{doi:10.1016/j.ejc.2018.02.013}.
 \end{thebibliography}
+\endgroup
 \end{document}

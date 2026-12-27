@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 from generator import minimum_tree_generator, tree_from_full_order
+from relations import represents
 
 
 def ancestor_paths(tree):
@@ -117,7 +118,11 @@ def verify_tree(tree, counts):
     assert literal_plus(gen, diagonals) == order
     parsed = tree_from_full_order(paths, sorted(order))
     assert full_order(ancestor_paths(parsed))[0] == order
-    assert len(minimum_tree_generator(parsed)) == expected
+    regenerated = minimum_tree_generator(parsed)
+    assert len(regenerated) == expected
+    assert literal_plus(regenerated, diagonals) == order
+    returns = reachable(regenerated, diagonals)
+    assert all((q in returns[p]) == (depths[p] == depths[q]) for p, q in regenerated)
     counts["tree_closure_and_order_input_checks"] += 1
 
     if leaf_count <= 3:
@@ -130,7 +135,7 @@ def verify_tree(tree, counts):
 
 def network_example(n, counts):
     """Full order equivalent to cluster containment in the pair-cluster network."""
-    leaves = tuple(map(str, range(n)))
+    leaves = tuple(sorted(map(str, range(n))))
     labels = [(x,) for x in leaves] + list(combinations(leaves, 2))
     root_pair = leaves[:2]
     clusters = {p: frozenset(p) if p != root_pair else frozenset(leaves) for p in labels}
@@ -140,10 +145,37 @@ def network_example(n, counts):
     generation = {(p, root_pair) for p in small}
     assert literal_plus(generation, {(x,) for x in leaves}) == order
     assert len(generation) == len(labels) - n - 1
+    assert represents(leaves, order, generation)
     counts["reticulate_fixtures"] += 1
 
 
+def validation():
+    unary = "x"
+    for _ in range(2000):
+        unary = [unary]
+    assert minimum_tree_generator(unary) == set()
+    for bad in ((), ["x", "x"], [["a", "b"], ["b", "c"]], [1, 2]):
+        try:
+            minimum_tree_generator(bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted an invalid tree")
+
+    paths = ancestor_paths((("a", "b"), "c"))
+    order = full_order(paths)[0]
+    for err in (order - {(("a", "b"), ("a", "c"))},
+                order | {(("a", "b"), ("a",))},
+                order | {(("c",), ("a", "b"))},
+                order | {(("z",), ("b", "c"))}):
+        try:
+            tree_from_full_order(paths, err)
+        except ValueError:
+            continue
+        raise AssertionError("accepted an invalid order")
+
+
 if __name__ == "__main__":
+    validation()
     counts = Counter()
     for n in range(1, 9):
         for shape in shapes(n):

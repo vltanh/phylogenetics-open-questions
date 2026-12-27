@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A reversible structural category chain with insertions and deletions}
+\author{Formal Phylogenetics project}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A continuous-time process evolves finite residue words and their hidden structural categories. The equilibrium categories follow a prescribed positive Markov chain along the sequence. Substitution and deletion rates depend on category, and insertions and deletions grow and shrink the category sequence. The process is reversible and admits geometric and Poisson equilibrium lengths. Pruning on a killed length cutoff approximates raw leaf likelihoods on a finite tree with an explicit error bound from equilibrium flux.
+\end{abstract}
+\section{Question and prior work}
+Hein et al.\ \cite[p.\ 276]{hein} suggested that the hidden structural categories of Goldman, Thorne and Jones \cite{goldman} could model the variation in substitutions and indels along proteins, noting that the indels would change the length of the hidden state chain. Sammut and Huttley \cite[pp.\ 148--151, Figs.\ 1--5]{sammut} join two regional pair HMMs with separate substitution and indel parameters along a pairwise alignment. Holmes \cite[Methods, Figs.\ 1--2]{holmes} evolves RNA stems and loops, including gains and losses of nested structure. GeoPIP \cite[pp.\ 700--701]{zhai} varies indel rates across latent segments with a shared substitution matrix. Challis and Schmidler \cite[Evolutionary Model]{challis} jointly model structural drift and sequence evolution under homogeneous links indels.
+
+We use the sequential birth--death density ratio of van Lieshout \cite[\S4.1, Eq.\ (14)]{lieshout} and the local rate grammar of Mikl\'os et al.\ \cite[p.\ 530]{miklos}. Here the ratio is evaluated for a variable-length Markov category sequence and combined with category-specific substitutions and category updates. Finite-state projection is standard \cite[Theorems 2.1--2.2]{fsp}. The bound below uses the stationary crossing flux of the proposed model. Categories can represent helix, sheet and loop, given suitable parameters. Fitting these parameters and validating agreement with protein structure remain empirical tasks.
+
+\section{Evolution of the marked word}
+Let \(C,\Sigma\) be finite nonempty sets of categories and residues. Let \(T\) be a strictly positive stochastic matrix on \(C\) and let \(\pi\) be its stationary row. For each \(c\) let \(e_c\) be a strictly positive residue probability, \(Q_c\) a finite rate matrix reversible for \(e_c\), and \(d_c>0\) the death rate. Let \(\kappa\ge0\) be a category update rate. Let \(g_n>0\) be a probability mass on nonnegative lengths with finite mean and bounded adjacent ratio \(r_n=g_{n+1}/g_n\). The proposed stationary mass of \(x=((c_1,a_1),\dots,(c_n,a_n))\) is
+\[
+ m(x)=g_n\pi(c_1)e_{c_1}(a_1)
+   \prod_{i=2}^n T_{c_{i-1},c_i}e_{c_i}(a_i)
+ \quad(n\ge1),\qquad
+ m(\varnothing)=g_0. \tag{1}
+\]
+Define the gap ratio \(H_j(c)\) for the gap after \(j\) residues by
+\[
+ \begin{array}{c|l}
+ \text{gap} & H_j(c)\\ \hline
+ n=0 & \pi(c)\\
+ j=0<n & \pi(c)T_{c,c_1}/\pi(c_1)\\
+ 0<j<n & T_{c_j,c}T_{c,c_{j+1}}/T_{c_j,c_{j+1}}\\
+ j=n>0 & T_{c_n,c}.
+ \end{array} \tag{2}
+\]
+Its sum over \(c\) can depend on the gap. The rate for inserting \((c,a)\) in that gap is \(r_n d_c H_j(c)e_c(a)\). The deletion rate at \(i\) is \(d_{c_i}\) and the substitution rate \(a_i\to b\ne a_i\) is \(Q_{c_i}(a_i,b)\). Let \(H_i^-\) be the ratio (2) in the gap created by removing position \(i\). At rate \(\kappa\), resample its category while retaining its residue from the distribution
+\[
+ w_i(c)=\frac{H_i^-(c)e_c(a_i)}{\sum_b H_i^-(b)e_b(a_i)}. \tag{3}
+\]
+A draw of the current category is a null event. Distinct event locations that lead to the same word contribute additively to the generator. A simulation may keep distinct residue identities by labeling every inserted residue freshly. Labels do not enter the rates.
+
+\begin{theorem}[Reversible process and local simulation]\label{process}
+The event rates define a nonexplosive continuous-time Markov chain reversible for \(m\). At equilibrium the category word conditional on length has the specified Markov law. Given the current length ratio and model parameters, for fixed alphabets a direct rate scan takes \(O(n+1)\) arithmetic operations per event at length \(n\). With one category and \(g_n=(1-\rho)\rho^n\) for \(0<\rho<1\), the process is TKF91 with birth rate \(\rho d\) per link and death rate \(d\) per residue.
+\end{theorem}
+\begin{proof}
+At each length the factors in (1) sum to \(g_n\). For an insertion producing \(y\) from \(x\), factor cancellation gives \(m(y)/m(x)=r_n H_j(c)e_c(a)\) in all four cases. Multiplication by \(d_c\) proves balance with the reverse deletion. The individual deletion locations correspond bijectively to reverse insertion locations, so the summed rates balance. Substitutions balance by reversibility of \(Q_c\). The conditional category law with the residue and remaining sites fixed is (3), yielding equal flows between any pair of categories.
+
+The number of contexts is finite, and \(r_n\) is bounded. Thus the total non-null rate is at most \(D(n+1)\) for some finite \(D>0\). From an initial length \(n\), after \(k\) events the length is at most \(n+k\). Use independent unit exponentials to sample the holding times. Those times dominate independent exponentials with rates \(D(n+k+1)\). Their means have divergent sum and their centered partial sums converge almost surely by summability of the variances. This proves nonexplosion. Under initial law \(m\), finite paths have equal densities under time reversal by detailed balance and equality of the holding factors. Integrating gives stationarity and reversibility. A rate scan enumerates a fixed number of events per site or gap, samples the exponential waiting time and chooses the event in proportion to its rate. With one category all ratios \(H_j\) equal one, category updates are null, and the geometric length law gives the stated TKF91 rates.
+\end{proof}
+
+For example, let there be two categories \(L,H\), with symmetric \(T\) having diagonal \(p>1/2\) and off-diagonal \(1-p>0\). A gap between two neighbors of category \(c\) has total birth rate \(r_n[pd_c+(1-p)^2d_{\bar c}/p]\), where \(\bar c\) is the other category. When \(d_L>d_H\), the rate is larger for two loop neighbors than for two \(H\) neighbors by \(r_n(d_L-d_H)(2p-1)/p\). The deletion rate is also greater at a loop. Distinct \(Q_c\) can simultaneously give unequal substitution rates or different residue preferences. The positive spatial dependence in \(T\) persists in equilibrium while the category word grows and shrinks.
+
+\section{A likelihood bound on a finite tree}
+Start a finite phylogenetic tree at equilibrium \(m\) and apply independent branch dynamics conditional on the parent word. Let \(S\) be the sum of its finite nonnegative edge times. Observe only the residue words at leaves, with all categories hidden. Set \(\bar d=\sum_c\pi(c)d_c\). For a cutoff \(M\) retain states of length at most \(M\). Restrict the root mass without renormalization and kill each branch at its first exit. Let \(L\) be the probability of a specified tuple of raw leaf words and \(L_M\) its probability with this restriction.
+\begin{theorem}[Stationary flux bound]\label{flux}
+For every cutoff \(M\) and every raw leaf tuple,
+\[
+ 0\le L-L_M\le \sum_{n>M} g_n+S(M+1)g_{M+1}\bar d. \tag{4}
+\]
+This bound tends to zero. \(L_M\) is given by finite tree pruning with the matrix exponential of the killed subgenerator and summation over compatible categories at the leaves.
+\end{theorem}
+\begin{proof}
+The restricted subgenerator retains each original diagonal, including rates of exit. Its exponential gives the survival transition probabilities, as seen by adding a cemetery state for the omitted jumps. A leaf message is the indicator that the retained word has the required residue projection. At each internal node, for each possible word, take the dot products of the edge transition rows with the child messages and multiply the results. The dot product with the restricted root mass yields the joint probability of the observations and survival, which is \(L_M\).
+
+If the root length exceeds \(M\) the tree is lost immediately. Otherwise a lost path made an upward crossing from \(M\) to \(M+1\). Each branch marginally starts at equilibrium. Integrating the jump intensity out of length \(M\) into length \(M+1\) over the edge time gives the expected crossing count. Since the relevant states at both lengths are finite, this expectation equals the edge time times the stationary upward flux. By detailed balance this equals the downward flux out of length \(M+1\). A word of that length has total deletion rate \(\sum_i d_{c_i}\); each category position marginally follows \(\pi\). Hence the crossing flux is \(g_{M+1}(M+1)\bar d\) per unit time, and the expected crossing count on the whole tree is \(S\) times that amount. Bounding the probability of at least one crossing by its expected count proves (4). Finite mean gives \(ng_n\to0\) and the tail of \(g\) tends to zero.
+\end{proof}
+
+The retained space has \(\sum_{n=0}^M(|C||\Sigma|)^n\) states. The computation is useful for small cutoffs and the guarantee is additive. It gives no polynomial bound in full sequence length. For uniformization use any positive rate \(\Omega\) at least the maximum original departure rate on retained states. Then \(I+Q^{[M]}/\Omega\) is entrywise nonnegative and substochastic. Truncating each finite exponential at a finite number of nonnegative uniformization terms gives a monotone lower bound. The row mass omitted is at most the corresponding Poisson tail, which can be added to (4) once per edge. The geometric example yields the upper bound \(\rho^{M+1}[1+S(M+1)(1-\rho)\bar d]\). A Poisson length of mean \(\nu>0\) gives \(r_n=\nu/(n+1)\), with the same general bound (4).
+
+\paragraph{Credits.}
+Hein et al.\ posed the question. Van Lieshout gave the sequential birth and death density-ratio construction. Munsky and Khammash gave the finite-state projection method.
+
+\begin{thebibliography}{9}
+\bibitem{hein} J. Hein, C. Wiuf, B. Knudsen, M. B. M{\o}ller and G. Wibling. Statistical alignment: computational properties, homology testing and goodness-of-fit. \emph{J. Mol. Biol.} 302 (2000), 265--279. \url{https://doi.org/10.1006/jmbi.2000.4061}
+\bibitem{goldman} N. Goldman, J. L. Thorne and D. T. Jones. Using evolutionary trees in protein secondary structure prediction and other comparative sequence analyses. \emph{J. Mol. Biol.} 263 (1996), 196--208. \url{https://doi.org/10.1006/jmbi.1996.0569}
+\bibitem{sammut} R. Sammut and G. Huttley. Regional context in the alignment of biological sequence pairs. \emph{J. Mol. Evol.} 72 (2011), 147--159. \url{https://doi.org/10.1007/s00239-010-9409-0}
+\bibitem{holmes} I. Holmes. A probabilistic model for the evolution of RNA structure. \emph{BMC Bioinformatics} 5 (2004), 166. \url{https://doi.org/10.1186/1471-2105-5-166}
+\bibitem{zhai} Y. Zhai and A. Bouchard-C\^ot\'e. A Poissonian model of indel rate variation for phylogenetic tree inference. \emph{Syst. Biol.} 66 (2017), 698--714. \url{https://doi.org/10.1093/sysbio/syx033}
+\bibitem{challis} C. J. Challis and S. C. Schmidler. A stochastic evolutionary model for protein structure alignment and phylogeny. \emph{Mol. Biol. Evol.} 29 (2012), 3575--3587. \url{https://doi.org/10.1093/molbev/mss167}
+\bibitem{lieshout} M. N. M. van Lieshout. Markovianity in space and time. \emph{IMS Lecture Notes Monograph Series} 48 (2006), 154--168. \url{https://doi.org/10.1214/074921706000000185}
+\bibitem{miklos} I. Mikl\'os, G. A. Lunter and I. Holmes. A long indel model for evolutionary sequence alignment. \emph{Mol. Biol. Evol.} 21 (2004), 529--540. \url{https://doi.org/10.1093/molbev/msh043}
+\bibitem{fsp} B. Munsky and M. Khammash. The finite state projection algorithm for the solution of the chemical master equation. \emph{J. Chem. Phys.} 124 (2006), 044104. \url{https://doi.org/10.1063/1.2145882}
+\end{thebibliography}
+\end{document}

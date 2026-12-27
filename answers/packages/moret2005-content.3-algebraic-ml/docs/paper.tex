@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{Exact fixed-tree likelihood with bounded parameter dimension\\and compressed site counts}
+\author{vltanh (research direction) \and OpenAI Codex (proof and draft)}
+\date{December 2026}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\R}{\mathbb{R}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Exact maximum-likelihood fitting on an input topology is polynomial
+in the binary size of the site counts when the number of independent
+parameters and distinct site-probability polynomials are fixed.
+Degrees and coefficient bit sizes may grow. The algorithm works
+on compact rational semialgebraic parameter sets, including
+parameter ties and boundary optima. It samples a semialgebraic
+stationary set whose defining degrees do not depend on the counts,
+then compares the resulting products of powers of algebraic numbers
+via quantitative bounds for linear forms in logarithms. It returns
+an algebraic optimizer and a factored exact score. Explicitly
+writing the score in ordinary rational form can take exponential
+space in the length of the compressed input.
+\end{abstract}
+
+\section{Question and model}
+Moret, Tang and Warnow \cite[\S12.1.2, p.~9 in the author draft]{moret}
+ask whether the maximum-likelihood score on a fixed tree, optimized
+over its edge parameters under a fixed model, can be computed in
+polynomial time. The tree topology is supplied as input, and its
+size may vary. We obtain an exact positive result for bounded
+parameter dimension and a bounded number of distinct observation
+likelihoods, allowing binary-coded site multiplicities.
+
+In the abstract model the instance gives a nonempty compact
+semialgebraic \(K\subseteq\R^d\), specified by Boolean combinations of
+rational polynomial sign constraints, and rational polynomials
+\(P_1,\ldots,P_s\) nonnegative on \(K\). The \(s\) counts
+\(m_1,\ldots,m_s\) are nonnegative binary integers. The objective is
+\[
+ L(x)=\prod_{j=1}^sP_j(x)^{m_j},\qquad x\in K.
+\]
+We omit zero-count factors. Input polynomials are dense coefficient
+lists, or sparse lists with degree explicitly bounded in unary.
+An algebraic output coordinate is represented by an integer
+univariate polynomial and real-root isolation data. A score
+is returned as products of positive algebraic factors with binary
+exponents, or as zero. This permits exact score ordering when the
+number of factors is bounded.
+
+\section{Sampling critical values without expanding the powers}
+Let \(K_+=\{x\in K:P_j(x)>0 \text{ for every retained }j\}\).
+If \(K_+\) is empty, every point of \(K\) optimizes with score zero
+provided there is a retained factor. If there are none the
+score is one. Both cases can be checked and an algebraic feasible
+point found by real-algebraic sampling. Henceforth suppose
+\(K_+\ne\varnothing\). The maximum exists by compactness and
+continuity and is strictly positive. On \(K_+\) use the log score
+\(F(x)=\sum_j m_j\log P_j(x)\), smooth in a neighborhood of
+each point.
+
+For \(x\in K_+\) define the tangent cone by
+\[
+ v\in C_x \ \Longleftrightarrow\
+ \forall \epsilon,\delta>0\ \exists t\in(0,\delta),\ y\in K_+
+ \quad \sum_{k=1}^d (y_k-x_k-tv_k)^2<\epsilon^2t^2 .
+\]
+Use the polynomial vector
+\[
+ G(x)=\sum_{j=1}^{s} m_j\nabla P_j(x)\prod_{\ell\ne j}P_\ell(x)
+\]
+and let \(Z=\{x\in K_+: G(x)\cdot v\le0\text{ for all }v\in C_x\}\).
+The number of variables in this first-order formula is bounded
+in terms of \(d\). The polynomial degrees and the coefficient
+bit sizes after clearing denominators are polynomial in the
+input size for fixed \(s,d\). Crucially the counts are scalar
+coefficients in \(G\), without appearing in polynomial exponents.
+
+\begin{lemma}\label{lem:stationary}
+The set \(Z\) contains every maximizer of \(L\), and \(F\) is constant
+on each semialgebraically connected component of \(Z\).
+\end{lemma}
+\begin{proof}
+The vector \(G\) is \(\nabla F\) times a strictly positive factor.
+If \(x\) maximizes \(L\), every tangent direction is a limit of
+rescaled feasible displacements. Differentiability gives
+\(\nabla F(x)\cdot v\le0\) along each such limit. Thus \(x\in Z\).
+If \(\gamma\) is a piecewise \(C^1\) semialgebraic path in \(Z\),
+at an interior differentiability point both
+\(\gamma'(t)\) and \(-\gamma'(t)\) are feasible tangent directions
+in \(K_+\). Membership in \(Z\) forces
+\((F\circ\gamma)'(t)=0\). Continuity across the finitely many
+pieces gives equality of scores between the endpoints. Any
+two points in a connected semialgebraic component can be joined
+by such a path, by semialgebraic path connectedness and
+piecewise smoothness.
+\end{proof}
+
+Use fixed-dimensional real quantifier elimination and algebraic
+sample-point construction to take a finite set \(A\subseteq Z\)
+meeting every component. The bit model permits deterministic time
+polynomial in the number, degrees and coefficient bit lengths
+of the input polynomials at fixed dimension and fixed quantifier
+structure \cite[Parts I and III]{renegar}\cite[Theorems 2.16 and 2.27]{basu}.
+The sample coordinates have univariate representations of
+polynomial degree and coefficient bit sizes. Adding each equation
+\(u_j=P_j(x)\) to the sampling formula, if necessary, produces the
+candidate factors in the same representation. By
+Lemma~\ref{lem:stationary}, at least one sample point gives the
+global maximum. This procedure also handles positive-dimensional
+stationary components and boundary points of \(K\).
+
+\begin{lemma}\label{lem:compare}
+For a fixed number \(s\) of positive real algebraic factors,
+two products of \(s\) factors with nonnegative binary integer
+exponents can be exactly compared in deterministic polynomial
+time in the algebraic input bit sizes and degrees and the
+exponent bit lengths.
+\end{lemma}
+\begin{proof}
+Let \(\Lambda\) be the difference of the corresponding sums of
+real logarithms, with signs put into the coefficients. Omit
+terms with factor one or coefficient zero. With \(2s\) fixed,
+the number field generated by the participating factors has degree
+at most the product of their degrees. The logarithmic heights
+are bounded by the bit sizes of their defining polynomials up to
+polynomial factors in the degrees. The magnitudes of the real
+logarithms are also bounded by those sizes, using Cauchy root
+bounds on the polynomials and their reciprocals. The
+Baker--W\"ustholz lower bound \cite[main theorem]{bw} therefore
+gives a computable polynomial \(B\) in the input size such that
+\(\Lambda=0\) or \(|\Lambda|>2^{-B}\).
+Compare a rational approximation of \(\Lambda\) of error at most
+\(2^{-B-2}\) with that separation. Values within
+\(2^{-B-1}\) of zero indicate equality; outside that interval
+the sign is certified.
+
+For completeness, sufficiently accurate algebraic root isolation
+first encloses each factor in a positive rational interval.
+Its logarithm can be approximated with a polynomial number of
+bit operations by scaling by a power of two and using
+\(\log z=2\sum_{k\ge0}((z-1)/(z+1))^{2k+1}/(2k+1)\) on a fixed
+neighborhood of \([1,2]\). The series converges geometrically
+on that neighborhood. Because the coefficients \(m_j\) are
+binary, one needs only an additional number of accuracy bits
+logarithmic in their numerical sizes. The use of logarithmic
+separation is analogous to the rational-base algorithm of
+Etessami, Stewart and Yannakakis \cite[Proposition~3.7]{esw}.
+\end{proof}
+
+\begin{theorem}\label{thm:result}
+For fixed \(d,s\), the above procedure outputs an exact algebraic
+maximizer and the exact factored score in deterministic polynomial
+time in the encoding length of the instance. For fixed \(d,s\)
+it also compares the optimal scores of two independently specified
+instances in deterministic polynomial time.
+\end{theorem}
+\begin{proof}
+The cases with all factors omitted or optimum zero were handled
+above. Otherwise compare all sample scores using
+Lemma~\ref{lem:compare}. The count of sample points and the total
+encoding size are polynomial at fixed dimension by the same
+sampling bounds. A greatest score is the optimum by
+Lemma~\ref{lem:stationary}. Two positive optimal scores can
+again be compared by Lemma~\ref{lem:compare}, and cases with a
+zero score can be compared directly.
+\end{proof}
+
+\section{Consequences for a supplied phylogeny}
+For CFN and Jukes--Cantor on a supplied tree, transition
+entries are affine in fidelities and the site likelihood
+is computed by summing over ancestral states. A fixed
+number of tied edge parameter classes keeps the parameter
+dimension fixed even for a growing tree. It is possible
+to use a fixed number of matrix-entry parameters or
+other rational-polynomial transition entries as well.
+A fixed number of observed patterns gives a fixed number of
+site-likelihood polynomials. For a fixed leaf count and
+fixed alphabet/observation convention this is automatic.
+
+For a variable number of leaves with tied parameters, exact
+polynomial pruning never creates degree greater than the sum
+of the degrees of the transition and root factors in the subtree.
+At fixed \(d\) the dense coefficient count is polynomial in
+that degree. Paths of multiplication and summation in the pruning
+recursion have polynomial bit sizes: a common denominator may
+be chosen as the product of the input denominators at each
+local factor, counting each local factor once along each
+ancestral assignment. The logarithm of the number of assignments
+and the coefficient-norm growth are polynomial. Thus one may
+first compute the site polynomials for each distinct pattern,
+then apply Theorem~\ref{thm:result}. If an edge convention
+uses an open parameter set dense in \(K\), the computed
+closed-domain value is its supremum. Attainment can differ.
+
+A dense rational score need not fit in polynomial space in the
+compressed input. For two binary taxa with a uniform root and
+one repeated constant pattern of binary-coded count \(M\),
+the maximum site probability is \(1/2\), attained at
+zero substitution. The optimum is \(2^{-M}\), whose reduced
+binary denominator has \(M+1\) bits. The factored answer retains
+just the base \(1/2\) and the count \(M\).
+
+\section{Prior work and limits}
+Algebraic critical equations for tree likelihoods and exact
+solutions for small trees precede this result. See Allman
+and Rhodes \cite[\S4.5]{allman}, Chor et al.\ \cite{chor},
+Kosta and Kubjas \cite[\S4]{kosta}, and the generic-data
+three-leaf CFN analysis \cite{triplet}. We use the familiar
+logarithmic gradient. The additional ingredients are a stationary
+set that covers positive-dimensional constrained cases and an
+exact bit algorithm avoiding degree growth from binary counts.
+
+Foroughmand-Araabi and Goliaei \cite[Theorems 1--2 and
+\S4.5]{foroughmand} give a PTAS with an arbitrary number of
+free CFN edge parameters and a randomized reduction obstructing
+an FPTAS with feasible rational output. They also give an
+inverse-polynomial optimum value gap used in the reduction.
+The catalogue records related scope comparisons for
+\texttt{chor2006.3} and \texttt{warnow1999.7}. The bounded
+pattern FPTAS discussed there permits a variable number of
+independent edges. The exact algorithm here keeps that dimension
+fixed, and does not answer the unrestricted exact optimization problem.
+
+\begin{thebibliography}{9}
+\bibitem{moret} B. M. E. Moret, J. Tang and T. Warnow.
+Reconstructing phylogenies from gene-content and gene-order data.
+In \emph{Mathematics of Evolution and Phylogeny}, Oxford, 2005.
+\href{https://doi.org/10.1093/oso/9780198566106.003.0012}{DOI}.
+\bibitem{renegar} J. Renegar. On the computational complexity and geometry
+of the first-order theory of the reals, Parts I--III.
+\emph{Journal of Symbolic Computation} 13 (1992), 255--352.
+\bibitem{basu} S. Basu. Algorithms in real algebraic geometry: a survey.
+\href{https://arxiv.org/abs/1409.1534}{arXiv:1409.1534}.
+\bibitem{bw} A. Baker and G. W\"ustholz. Logarithmic forms and group
+varieties. \emph{J. Reine Angew. Math.} 442 (1993), 19--62.
+\href{https://doi.org/10.1515/crll.1993.442.19}{DOI}.
+\bibitem{esw} K. Etessami, A. Stewart and M. Yannakakis. A note on the
+complexity of comparing succinctly represented integers, with an
+application to maximum probability parsing.
+\href{https://arxiv.org/abs/1304.5429}{arXiv:1304.5429}.
+\bibitem{allman} E. S. Allman and J. A. Rhodes. Phylogenetic invariants.
+In \emph{Reconstructing Evolution}, Oxford, 2007.
+\href{https://jarhodesuaf.github.io/papers/Gascuel-chap04.pdf}{Author chapter}.
+\bibitem{chor} B. Chor, A. Khetan and S. Snir.
+Maximum likelihood on four taxa phylogenetic trees: analytic solutions.
+\emph{RECOMB} (2003).
+\bibitem{kosta} D. Kosta and K. Kubjas. Maximum likelihood estimation of symmetric
+group-based models via numerical algebraic geometry.
+\emph{Bulletin of Mathematical Biology} 81 (2019), 337--360.
+\href{https://doi.org/10.1007/s11538-018-0523-2}{DOI}.
+\bibitem{triplet} M. Hill, S. Roch and J. I. Rodriguez.
+Maximum likelihood estimation for unrooted 3-leaf trees:
+an analytic solution for the CFN model.
+\emph{Bulletin of Mathematical Biology} (2024).
+\href{https://doi.org/10.1007/s11538-024-01340-x}{DOI}.
+\bibitem{foroughmand} M.-H. Foroughmand-Araabi and S. Goliaei.
+Small maximum likelihood on fixed Cavender--Farris--Neyman trees:
+an approximation scheme and limits to fully polynomial approximation.
+\href{https://arxiv.org/abs/2611.15784}{arXiv:2611.15784}.
+\end{thebibliography}
+\end{document}

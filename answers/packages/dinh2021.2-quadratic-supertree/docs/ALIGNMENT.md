@@ -1,8 +1,4 @@
-# Paper/source alignment and verification record
-
-Result status: **Partial**. Review date: 2026-11-29. All Lean claims below describe source-reviewed, uncompiled proof drafts.
-
-## Correspondence
+# Formal coverage
 
 | Paper component | Source declarations | Exact boundary |
 |---|---|---|
@@ -13,24 +9,13 @@ Result status: **Partial**. Review date: 2026-11-29. All Lean claims below descr
 | Globalization and quartet coverage | `globalize_quadratic`, `information_from_coverage` | Quantitative globalization and finite-sum arithmetic. The BHV compactness, identifiability and quartet-separation application is in the paper. |
 | Finite-net likelihood principle | `half_affinity_identity`, `half_affinity_bound`, `half_likelihood_moment_bound`, `net_escape`, `markov_exp_bound`, `finite_net_event_bound`, `mle_net_bound` | Literal product measures and Hellinger integrals. Net coverage, score Lipschitzness, likelihood normalization, integrability and information bounds are explicit premises. No fixed-topology estimator restriction. |
 | `ε=1/k` substitution | `sample_net_substitution` | Exact algebra; BHV covering cardinality is derived in prose. |
+| Multiscale likelihood bound | `chain_budget`, `chain_escape`, `shell_union` | Deterministic threshold sum, finite probability union over data-dependent approximants and geometric shell allocation. |
 | Two-point lower bound | `two_point_error_sum`, `two_point_error_one`, `active_locus_information`, `square_root_information_budget` | Actual probability measures and metric estimator events. Classical Pinsker, KL additivity and the pendant-edge construction are cited/application steps. |
 
-The Challenge embeds the canonical `Defs.lean` verbatim and imports only Mathlib. Its 25 theorem signatures are generated directly from the proof source, with the two section-local inner-product binders made explicit. Solution repeats those same signatures and applies the corresponding proved declaration. Comparator is configured to compare all 25 targets and the 13 canonical definitions/abbreviations.
+Lean proves the cap geometry and information inequalities, the independent-product finite-net estimate, the finite chain and shell bounds under explicit increment and approximation hypotheses, and the testing inequalities. The restriction geometry, increment tail calculation, packing, fixed-face argument and statistical application are manuscript proofs.
 
-## Assumption review
+The bound applies to independent loci with fixed mask-specific scales and the stated observation domains. The fixed-face extension uses full capped orthants. Constants can depend on the truth and taxon set. General error families and computational guarantees for finding a global maximizer remain outside the result.
 
-The key lower-bound theorem does **not** assume a positive-volume separated cap. It constructs both Euclidean balls, proves their gap inequalities, proves equal positive volume, derives the pointwise density lower bound, and integrates it. The log normalizer is an arbitrary real number in this lower-bound theorem; no derivative, symmetry, homogeneous observation space, or normalizer cancellation is presumed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-The measurable chart hypothesis `map chart (volume.restrict patch) ≤ μ` says the observation measure contains the coordinate volume. The two distance identities say both nearby parameters and the observation patch are in one Euclidean orthant. These are exactly the BHV background facts used in the paper. They are not assertions of the desired information conclusion.
-
-The global theorem separates these issues explicitly: local restricted truths are interior; the observation measure has full support on its space; the finite family of masks has fixed positive scales; compactness supplies a positive information gap away from truth; one quartet is selected for each candidate; restriction Lipschitzness transfers that quartet gap to each locus that contains it. It makes no assumption that a larger-leaf observation restricted to a quartet has the quartet-model law.
-
-## Reviews and checks performed
-
-1. Mathematical self-review and an independent agent review of the cap, normalization, coverage, finite-net and lower-bound arguments.
-2. Source inspection against Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, including real inner-product identities, Haar ball volume, set-integral monotonicity, map integrals, finite product integration, Markov and finite union bounds.
-3. Exact rational squared-norm checks plus 80-digit Decimal checks of the nonlinear inequalities, genuine continuous three-ray models, exact finite MLE event calculations, and product-affinity identities. See `checks/verification.json`.
-4. Text-level canonical-definition equality, theorem-signature generation consistency, proof-placeholder/custom-axiom scan, and official metadata-schema validation. See `checks/static-audit.json`.
-5. PDF rendering and page inspection; archive payload hash verification.
-
-None of these steps is Lean elaboration or kernel checking. The static axiom scan only rules out custom source declarations; the actual dependency axioms of each theorem have not been evaluated. `lean/scripts/Audit.lean` is supplied for that later step.
+The Challenge embeds the canonical definitions and imports Mathlib. The synchronization script checks its signatures and those in the Solution.
