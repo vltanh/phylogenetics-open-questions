@@ -1,0 +1,47 @@
+import PositiveSplitRecovery.Main
+import PositiveSplitRecovery.Solution
+
+#print axioms PositiveSplitRecovery.walsh_linear
+#print axioms PositiveSplitRecoveryChallenge.walsh_linear
+#print axioms PositiveSplitRecovery.walsh_double
+#print axioms PositiveSplitRecoveryChallenge.walsh_double
+#print axioms PositiveSplitRecovery.walsh_constant
+#print axioms PositiveSplitRecoveryChallenge.walsh_constant
+#print axioms PositiveSplitRecovery.walsh_maskDelta
+#print axioms PositiveSplitRecoveryChallenge.walsh_maskDelta
+#print axioms PositiveSplitRecovery.walsh_shift
+#print axioms PositiveSplitRecoveryChallenge.walsh_shift
+#print axioms PositiveSplitRecovery.spectrum_positive
+#print axioms PositiveSplitRecoveryChallenge.spectrum_positive
+#print axioms PositiveSplitRecovery.spectrum_normalized
+#print axioms PositiveSplitRecoveryChallenge.spectrum_normalized
+#print axioms PositiveSplitRecovery.recoverLog_spectrum
+#print axioms PositiveSplitRecoveryChallenge.recoverLog_spectrum
+#print axioms PositiveSplitRecovery.spectrum_recoverLog
+#print axioms PositiveSplitRecoveryChallenge.spectrum_recoverLog
+#print axioms PositiveSplitRecovery.spectrum_injective
+#print axioms PositiveSplitRecoveryChallenge.spectrum_injective
+#print axioms PositiveSplitRecovery.sparse_membership
+#print axioms PositiveSplitRecoveryChallenge.sparse_membership
+#print axioms PositiveSplitRecovery.admissible_sparse_membership
+#print axioms PositiveSplitRecoveryChallenge.admissible_sparse_membership
+#print axioms PositiveSplitRecovery.flipProcess_transform
+#print axioms PositiveSplitRecoveryChallenge.flipProcess_transform
+#print axioms PositiveSplitRecovery.logProcess_spectrum
+#print axioms PositiveSplitRecoveryChallenge.logProcess_spectrum
+#print axioms PositiveSplitRecovery.physical_recovery
+#print axioms PositiveSplitRecoveryChallenge.physical_recovery
+#print axioms PositiveSplitRecovery.logProcess_nonnegative
+#print axioms PositiveSplitRecoveryChallenge.logProcess_nonnegative
+#print axioms PositiveSplitRecovery.logProcess_mass
+#print axioms PositiveSplitRecoveryChallenge.logProcess_mass
+#print axioms PositiveSplitRecovery.k3p_recovery
+#print axioms PositiveSplitRecoveryChallenge.k3p_recovery
+#print axioms PositiveSplitRecovery.k3p_probability_sum
+#print axioms PositiveSplitRecoveryChallenge.k3p_probability_sum
+#print axioms PositiveSplitRecovery.k3p_inverse
+#print axioms PositiveSplitRecoveryChallenge.k3p_inverse
+#print axioms PositiveSplitRecovery.k3p_stochastic_iff
+#print axioms PositiveSplitRecoveryChallenge.k3p_stochastic_iff
+#print axioms PositiveSplitRecovery.k3p_log_channels
+#print axioms PositiveSplitRecoveryChallenge.k3p_log_channels

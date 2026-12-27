@@ -1,0 +1,69 @@
+module
+
+public import BandGibbs.Defs
+
+public section
+
+namespace BandGibbsChallenge
+
+open scoped BigOperators
+
+open Classical
+
+theorem original_factorization {A : Type} [Fintype A] {m n : ℕ}
+    (F : LeafFactors A m) (x : Fin n → A) (p : Path (Cell n) m) :
+    originalPathWeight F x p = frozenFactor F * acceptedWeight (inducedGraph F x) p := by
+  sorry
+
+theorem profile_rows_bounded {A : Type} [Fintype A] {m n : ℕ}
+    (F : LeafFactors A m) (x : Fin n → A) :
+    BoundedRows (inducedGraph F x) := by
+  sorry
+
+theorem expected_cost_linear (m : ℕ) (hm : 0 < m)
+    (a cb cf A B : ℝ) (hcf : 0 ≤ cf) (h1 : 0 ≤ 1 - a)
+    (h2 : 1 - a ≤ 1 / (6 * (m : ℝ))) (hb : cb ≤ A * (m : ℝ))
+    (hf : cf ≤ B * (m : ℝ)^2) :
+    expectedCost a cb cf ≤ (A + B / 6) * (m : ℝ) := by
+  sorry
+
+theorem sister_refresh_kernel {A : Type} [Fintype A] (station : A → ℝ)
+    (hstation : ∑ x, station x = 1) (retain : ℝ) (a b : A) :
+    (∑ x, station x * refreshKernel station retain x a * refreshKernel station retain x b) =
+      station a * refreshKernel station (retain^2) a b := by
+  sorry
+
+theorem band_forward_zero {V : Type} [Fintype V] {m : ℕ}
+    (G : PrefixGraph V m) (B : Band V m) (u : V) :
+    bandForward G B 0 u = if G.start = u ∧ B 0 u then 1 else 0 := by
+  sorry
+
+theorem band_forward_step {V : Type} [Fintype V] {m : ℕ}
+    (G : PrefixGraph V m) (B : Band V m) (i : Fin m) (v : V) :
+    bandForward G B i.succ v =
+      if B i.succ v then ∑ u, bandForward G B i.castSucc u * G.edge i u v else 0 := by
+  sorry
+
+theorem terminal_band_forward {V : Type} [Fintype V] {m : ℕ}
+    (G : PrefixGraph V m) (B : Band V m) :
+    insideMass G B = ∑ v, if G.accepts v then bandForward G B (Fin.last m) v else 0 := by
+  sorry
+
+theorem first_exit_upper {V : Type} [Fintype V] {m : ℕ}
+    (G : PrefixGraph V m) (B : Band V m) (hG : BoundedRows G) (hstart : B 0 G.start) :
+    0 ≤ total G - insideMass G B ∧ total G - insideMass G B ≤ exitBound G B := by
+  sorry
+
+theorem early_threshold_below_posterior {V : Type} [Fintype V] {m : ℕ}
+    (G : PrefixGraph V m) (B : Band V m) (hG : BoundedRows G) (hstart : B 0 G.start)
+    (hZ : 0 < total G) :
+    0 ≤ earlyProbability G B ∧ earlyProbability G B ≤ insideMass G B / total G := by
+  sorry
+
+theorem exact_draw_mass {V : Type} [Fintype V] {m : ℕ}
+    (G : PrefixGraph V m) (B : Band V m) (hG : BoundedRows G) (_hstart : B 0 G.start)
+    (hZ : 0 < total G) (p : Path V m) :
+    algorithmPathMass G B p = acceptedWeight G p / total G := by
+  sorry
+
+end BandGibbsChallenge
