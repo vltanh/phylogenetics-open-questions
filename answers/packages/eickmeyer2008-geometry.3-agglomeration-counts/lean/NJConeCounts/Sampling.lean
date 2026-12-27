@@ -27,10 +27,10 @@ theorem shuffle_uniform {a b : ℕ} (w : Shuffle a b) :
 
 /-- Root-weighted conditional uniform sampling is uniform on all raw histories. -/
 theorem root_mixture_uniform (r total : ℚ) (hr : r ≠ 0) (ht : total ≠ 0) :
-    (r / total) * (1 / r) = 1 / total := by field_simp; ring
+    (r / total) * (1 / r) = 1 / total := by field_simp <;> ring
 
 /-- Every cone has exactly the two terminal orientations, hence equal mass. -/
 theorem terminal_quotient_uniform (cones : ℚ) (hc : cones ≠ 0) :
-    1 / (2 * cones) + 1 / (2 * cones) = 1 / cones := by field_simp; ring
+    1 / (2 * cones) + 1 / (2 * cones) = 1 / cones := by field_simp <;> ring
 
 end NJConeCounts

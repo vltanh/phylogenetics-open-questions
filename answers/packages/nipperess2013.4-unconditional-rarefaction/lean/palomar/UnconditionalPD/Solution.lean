@@ -1,5 +1,7 @@
 import UnconditionalPD.Main
 
+open scoped Classical
+
 namespace UnconditionalPDChallenge
 open Finset Polynomial UnconditionalPD
 variable {I Ω E : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [DecidableEq Ω]

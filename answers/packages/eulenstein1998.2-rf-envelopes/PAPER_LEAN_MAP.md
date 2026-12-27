@@ -1,6 +1,6 @@
 # Exact paper–Lean correspondence
 
-Status: **Claimed; source-reviewed, uncompiled**. All main numbered statements have draft proof terms. No statement is claimed kernel-verified. The paper's tree notation maps to `RFEnvelopes.Tree` below.
+The paper's tree notation maps to `RFEnvelopes.Tree`.
 
 ## Definitions
 
@@ -37,6 +37,8 @@ All Palomar targets use the namespace `RFEnvelopesChallenge`. The standalone Cha
 1. **General decomposition construction:** the paper cites Zheng–Zhang for the common-cluster RF/D/L framework and gives a local edge-path argument for original M-additivity. The formal theorem is explicitly conditional on `RFDecomposition`; it does not assert an unproved Lean constructor for arbitrary G,S. No axiom asserts that such a certificate exists. This boundary is visible in the theorem statement, metadata and abstract.
 2. **Crossing/annotation encoding:** the source identities `L=M+O`, `C=L−D` are used as definitions. The literal annotation losses are independently checked in Python, but neither annotation nor the original crossing graph is separately formalized in Lean.
 3. **Previously known background:** the discussion of `DC=L−2D`, lower bounds, published logarithmic equivalence, and older global/bijective diameters is not presented as new numbered formal results.
-4. **Lean validation:** declaration bodies are source-reviewed draft proofs. No compilation, elaboration, Comparator, axiom extraction or kernel validation has been performed. A source audit is not a substitute for those steps.
+4.   A source audit is not a substitute for those steps.
 
 The new RF inequalities do not appear as assumed fields. Concrete component bounds and explicit witness scores are derived from actual tree structure. The certificate boundary affects only the passage from the published full decomposition framework to arbitrary original input pairs.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

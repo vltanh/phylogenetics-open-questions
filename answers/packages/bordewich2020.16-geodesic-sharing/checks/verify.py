@@ -73,14 +73,57 @@ def weak(terminals, dim):
             return False
     return True
 
+
+def check_octahedron(gates, vertices):
+    swaps = [e for e in combinations(gates, 2) if (e[0] ^ e[1]).bit_count() == 2]
+    choices = [list(paths(a, b, vertices)) for a, b in swaps]
+    assert all(len(menu) == 2 for menu in choices)
+    networks = {frozenset(e for path in selection for e in path)
+                for selection in product(*choices)}
+    for weights in ((1, 1, 1, 1), (2, 3, 5, 7), (101, 2, 5, 2)):
+        def d(a, b):
+            return distance(a, b, weights)
+        underlying = {e for e in combinations(gates, 2) if all(
+            d(*e) < d(e[0], z) + d(e[1], z) for z in gates if z not in e)}
+        assert underlying == set(swaps)
+        interactions = {frozenset((p, q)) for p, q in combinations(swaps, 2)
+                        if pair_saving(p, q, weights) > 0}
+        reached = {swaps[0]}
+        while True:
+            enlarged = reached.union(*(pair for pair in interactions if pair & reached))
+            if enlarged == reached:
+                break
+            reached = enlarged
+        assert reached == underlying and not set.intersection(*(set(e) for e in swaps))
+        for color in product((0, 1), repeat=len(gates)):
+            part = dict(zip(gates, color))
+            crossing = [e for e in swaps if part[e[0]] != part[e[1]]]
+            for triangle in combinations(crossing, 3):
+                assert not all(frozenset(pair) in interactions
+                               for pair in combinations(triangle, 2))
+        optimum = min(path_cost(network, weights) for network in networks)
+        assert 2 * optimum == sum(d(*edge) for edge in swaps)
+        assert optimum == 3 * sum(weights)
+        for level in (1, 3):
+            spokes = {tuple(sorted((x, y))) for x in gates for y in vertices
+                      if y.bit_count() == level and (x ^ y).bit_count() == 1}
+            assert spokes in networks and path_cost(spokes, weights) == optimum
+    print('Weighted gate optima, triangle partitions and the cut condition passed.')
+
 def run():
     pair_tests = star_tests = 0
     for dim in (2,3):
-        v = set(range(1 << dim))
-        for n in range(3, min(6,len(v))+1):
-            for x in combinations(v,n):
+        cube = set(range(1 << dim))
+        for n in range(3, min(6,len(cube))+1):
+            for x in combinations(cube,n):
                 if not weak(x,dim):
                     continue
+                # Repeated or constant columns use the full cube as an auxiliary host.
+                signatures = {tuple(((u ^ x[0]) >> i) & 1 for u in x) for i in range(dim)}
+                reduced = len(signatures) == dim and all(any(s) for s in signatures)
+                v = cube if not reduced else {u for u in cube if all(
+                    any((u ^ y) & ((1 << i) | (1 << j)) == 0 for y in x)
+                    for i, j in combinations(range(dim), 2))}
                 weights = tuple(range(1,dim+1))
                 demands = list(combinations(x,2))
                 for ab, cd in combinations(demands,2):
@@ -98,6 +141,7 @@ def run():
     assert weak(gates,dim) and all(median(*t) in vertices for t in product(gates,repeat=3))
     for a,b in combinations(vertices,2):
         assert next(paths(a,b,vertices),None) is not None
+    check_octahedron(gates, vertices)
     demands = list(combinations(gates,2))
     for ab,cd in combinations(demands,2):
         assert union_oracle((ab,cd),vertices,weights) == sum(distance(*e,weights) for e in (ab,cd))-pair_saving(ab,cd,weights)

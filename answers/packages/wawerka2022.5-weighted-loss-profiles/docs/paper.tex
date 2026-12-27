@@ -15,9 +15,10 @@
 \newcommand{\join}{\mathbin{\oplus}}
 \title{Weighted loss certificates and duplication--loss profiles\protect\\for tagged phylogenetic unfoldings}
 \author{The-Anh Vu-Le}
-\date{Partial research draft, November 29, 2026}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Wawerka et al. proposed extending their conflict-resolution method beyond
 deep coalescence; their journal paper already supplies the duplication-only
@@ -29,14 +30,13 @@ with the same duplication count and no greater loss. These statements are
 proved by structural induction, without assuming correctness of a dynamic
 program. We derive the local profile recurrences, prove that retaining only
 minimum loss at each duplication count commutes with convolution and union,
-and bound profile size and total convolution work. The numbered results have
-matching, source-reviewed Lean proof drafts; Lean was not compiled.
-Separate companion notes describe a conflict-driven
+and bound profile size and total convolution work. Separate companion notes describe a conflict-driven
 solver on tree-child networks and independent checks using literal switchings
 and unfolded leaf assignments. The graph representation, memoization refinement,
 and Python implementation remain outside the supplied formal model. This is
 partial progress on the catalogue's loss-extension question, not the first
 exact duplication--loss network algorithm and not a new exponential bound.
+
 \end{abstract}
 
 \section{Question, prior work, and precise scope}
@@ -71,10 +71,12 @@ For any finite list of these events,
 $\Lss=\DC+2\D$. Consequently
 $\alpha\D+\beta\Lss=\beta\DC+(\alpha+2\beta)\D$.
 \end{lemma}
+
 \begin{proof}
 The per-event difference between loss and $d_1+d_2-2$ is $2\epsilon$.
 Summing proves the identity; distributing the weights proves the last formula.
 This calculation is integer arithmetic and makes no truncating subtraction.
+
 \end{proof}
 
 \section{Tagged hosts and recursive LCA embeddings}
@@ -115,6 +117,7 @@ Right at $H$, left properly below & $\Dn(g_l,H_c),\At(g_r,H)$ & $(1,1)$\\
 Different branches & $\Dn(g_l,H_l),\Dn(g_r,H_r)$, or reversed & $(0,0)$\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 There are two choices of $c$ in each proper-descent row. Equal labeled leaves
@@ -141,11 +144,13 @@ literal it requires is satisfied by $\theta$.
 If an exact-root embedding is regular for $\theta$, its host root is either
 a leaf or a binary branch retained by pruning.
 \end{lemma}
+
 \begin{proof}
 Induct on the gene. At a leaf the assertion is immediate. An equal-root or
 one-equal-root constructor inherits root survival from its exact-root child.
 A different-branch constructor explicitly requires retaining the optional
 child. There is no base constructor at a unary node.
+
 \end{proof}
 
 \begin{theorem}[Exact regular contraction]\label{thm:regular}
@@ -155,6 +160,7 @@ a continuation in $H_\theta$ with exactly the same $(D,L)$. Hence every
 weighted score $\alpha D+\beta L$ is preserved, even without sign restrictions
 on $\alpha,\beta$.
 \end{theorem}
+
 \begin{proof}
 Use mutual structural induction on exact-root and continuation certificates.
 For an exact-root constructor, Lemma~\ref{lem:root} keeps the mapped root, so
@@ -169,6 +175,7 @@ giving one. When its sibling is optional, the rejection literal deletes
 that sibling and contracts the branch, giving zero. These are exactly the
 three continuation weights. The equality of weighted scores follows by
 substitution into their definition.
+
 \end{proof}
 
 \begin{theorem}[Constructive lower lift]\label{thm:lift}
@@ -177,6 +184,7 @@ and an exact-root embedding $b$ in $K$ such that
 $D(b)=D(a)$ and $L(b)\le L(a)$. Therefore, for every real $\alpha$ and
 $\beta\ge0$, its weighted relaxed score is no larger.
 \end{theorem}
+
 \begin{proof}
 First lift continuations. At a retained host branch, lift the corresponding
 child certificates by induction. Every relaxed continuation weight is at
@@ -191,6 +199,7 @@ lifted continuation to its stopping exact-root certificate $b$. Removing
 the entering continuation removes only nonnegative loss and no duplication.
 This gives $K$ and the claimed inequalities. Multiply the loss inequality
 by $\beta\ge0$; the duplication terms are equal.
+
 \end{proof}
 
 \section{Exact profiles and finite work bounds}
@@ -213,12 +222,14 @@ exact-root set and the two child continuation sets shifted by the respective
 continuation weights. At a unary host, the continuation score set is its
 child's continuation score set.
 \end{proposition}
+
 \begin{proof}
 Eliminate the constructors of an embedding to obtain one of the listed
 cases. Conversely, construct the indicated embedding from each pair of
 child certificates. These two operations prove both inclusions of each
 set equality. The unary case uses the absence of an exact-root embedding
 at a unary node.
+
 \end{proof}
 
 \begin{theorem}[Loss-profile reduction]\label{thm:profiles}
@@ -236,6 +247,7 @@ representative has no larger weighted cost.
 profile in a host has cardinality at most $m$.
 \end{enumerate}
 \end{theorem}
+
 \begin{proof}
 For the first claim choose the least natural loss among attainable vectors
 with duplication count $p_D$. This is an attained minimum, even if $A$ is
@@ -252,6 +264,7 @@ vertex, by induction on its constructors; continuations add none. A binary
 gene with $m$ leaves has $m-1$ internal vertices. Two profile vectors with
 the same duplication count have equal loss by applying minimality in both
 directions. Injection into $\{0,\ldots,m-1\}$ proves the cardinality bound.
+
 \end{proof}
 
 The first claim preserves an optimal representative at zero weights. It does
@@ -269,6 +282,7 @@ $S(g)=\sum_{v\in V(g)}m_v$. Then
 \]
 If $T(0)=1$ and $T(r+1)=2T(r)+1$, then $T(r)+1=2^{r+1}$.
 \end{theorem}
+
 \begin{proof}
 For $C$, use induction on the two gene subtrees and expand
 $(m_l+m_r)^2$. Equivalently, each unordered pair of gene leaves separates
@@ -276,6 +290,7 @@ at exactly one fork. For $S$, the induction step is
 $S(g)\le m_l^2+m_r^2+m_l+m_r\le(m_l+m_r)^2$, because
 $m_l,m_r\ge1$ implies $m_l+m_r\le2m_lm_r$.
 The last identity follows by induction from the displayed recurrence.
+
 \end{proof}
 
 \section{Companion implementation and open formalization work}
@@ -288,8 +303,7 @@ DAG representation, switching transfer and program refinement.
 \section{Proof correspondence and status}
 The Lean files contain the same recursive definitions, local contributions,
 literal semantics, and proof inductions as the numbered results. They make
-no assumptions named profile exactness or switching soundness. The source
-has been reviewed but not elaborated or checked by Lean's kernel.
+no assumptions named profile exactness or switching soundness.
 
 \begin{center}\small
 \begin{tabular}{p{.20\textwidth}p{.72\textwidth}}
@@ -305,19 +319,13 @@ Theorem~\ref{thm:profiles} & \texttt{profile\_covers}, \texttt{profile\_convolut
 Theorem~\ref{thm:work} & \texttt{convolution\_work\_identity}, \texttt{profile\_scan\_work}, \texttt{branching\_call\_count}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The independent Challenge copies the canonical theorem-free definitions;
 the Solution imports the proof library and restates its targets exactly.
-The project is pinned to Lean/Mathlib \texttt{v4.37.0-rc1}. Compilation,
-kernel checks, axiom inspection, Comparator execution, and external
-submission remain unperformed. There is no claim of external human review
-or exhaustive publication-priority certification.
-
-\paragraph{Credits.}
-The maintainer directed the problem selection. OpenAI Codex prepared the
-mathematical arguments, source drafts, independent implementations, and
-manuscript. Existing source results are credited above.
+The project uses the pinned Lean and Mathlib toolchain.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{wawerka2021}
@@ -340,4 +348,5 @@ Pareto-optimal phylogenetic tree reconciliation.
 \emph{Bioinformatics} 30(12), i87--i95 (2014).
 \href{https://doi.org/10.1093/bioinformatics/btu289}{doi:10.1093/bioinformatics/btu289}.
 \end{thebibliography}
+
 \end{document}

@@ -1,0 +1,447 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\title{From posterior surveys to independent erasure on trees}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We apply the Doeblin erasure comparison to the posterior
+survey proposal of Bhatnagar and Maneva. The complementary Doeblin coefficient of
+a finite boundary experiment is the minimum retention probability
+of a marked erasure channel that can simulate that experiment.
+The coefficient is a convex functional of the posterior law,
+so a finite survey certifies an upper bound. Conditional on the
+spins at an upper level, disjoint descendant experiments admit
+a product simulation with independent erasures. Together with
+robust nonreconstruction, this proves eventual finite survey
+certification at every nonreconstructible parameter strictly
+below Kesten--Stigum in the stated stationary setting.
+We give an explicit grid-resolution bound, a hard-constraint
+example, and a consequence for discontinuity of strictly
+subcritical reconstruction transitions.
+\end{abstract}
+
+\section{The question and the noise comparison}
+Bhatnagar and Maneva~\cite[p.~866, Section 3.3]{bm} suggest
+using the robust reconstruction theorem of Janson and
+Mossel~\cite{jm} after a finite survey has verified that
+descendant boundary observations carry little information.
+They ask whether these surveys certify nonreconstruction
+arbitrarily close to a reconstruction threshold below
+Kesten--Stigum. Their concern is whether the effective
+noise at an intermediate layer is independent. This is
+catalogue question \texttt{bhatnagar2011.6}.
+
+Let $T$ first be the rooted $d$-ary tree with a single
+stochastic matrix $P$ on a finite spin alphabet $A$ and
+positive stationary prior $\pi$. In the regular spectral
+arguments take $d\ge2$ and $|A|\ge2$. All children are
+generated independently conditional on their parent.
+Write $W_h$ for the experiment whose input is the root
+spin and whose output is its depth-$h$ boundary. We use
+row total variation of these experiments as in
+Definition 2.1 of~\cite{bm}. We take $\TV(u,v)=
+\tfrac12\sum_y|u_y-v_y|$. Denote by $E_s$
+the marked erasure channel that retains its input with
+probability $s$ and otherwise returns the single
+erasure symbol $\bot$. Thus $s$ is a retention
+probability. The erasure probability in~\cite{jm}
+is $1-s$. For experiments $U,W$ write $W\preceq U$
+when $W$ is a stochastic postprocessing of $U$.
+
+\section{The exact erasure bound available from a survey}
+
+\begin{lemma}\label{lem:erasure}
+For a finite experiment $W(y\mid x)$ define
+\[
+ \delta(W)=1-\sum_y\min_{x\in A}W(y\mid x).
+\]
+Then $W\preceq E_s$ if and only if $\delta(W)\le s$.
+For any full-support input prior $\pi$, if $p_Y$ is its
+posterior vector under $W$, then
+\begin{equation}\label{eq:posterior}
+ \delta(W)=\E\left[1-\min_x\frac{p_Y(x)}{\pi_x}\right].
+\end{equation}
+In particular, any Bhatnagar--Maneva survey $C$ of the
+posterior law gives the upper bound
+$\E[1-\min_x C(x)/\pi_x]$.
+\end{lemma}
+
+\begin{proof}
+The minimum $m_y=\min_x W(y\mid x)$ is the largest
+common subprobability shared by all rows. In a garbling of
+$E_s$ the output of the erasure symbol contributes a common
+subprobability of mass $1-s$. Therefore $\delta(W)\le s$.
+Conversely choose the common contribution to be
+$(1-s)m_y/\sum_z m_z$ when its mass is positive.
+After removing this contribution, each row has residual
+mass $s$ and can be generated from the retained input.
+Zero mass components can be assigned any probability law.
+This is the erasure characterization of the Doeblin
+coefficient in Makur and Singh~\cite[Eq.~(1) and Lemma~1]{ms}. Bayes' rule
+$W(y\mid x)=\Pr(Y=y)p_y(x)/\pi_x$ gives~\eqref{eq:posterior},
+with zero-mass outputs omitted. The function inside
+the expectation is the maximum of affine functions of
+$p_Y$, and the survey inequality follows from
+Theorem 3.4 of~\cite{bm}.
+\end{proof}
+
+For later use, elementary consequences of the common-row
+description are
+\begin{align}
+ \max_{x,x'}\TV(W_x,W_{x'})
+    &\le \delta(W)
+       \le (|A|-1)\max_{x,x'}\TV(W_x,W_{x'}),\label{eq:tv}\\
+ \delta(W)
+    &\le \frac{\E\TV(p_Y,\pi)}{\min_x\pi_x}.
+ \label{eq:mean-tv}
+\end{align}
+For the first upper bound, fix a row $W_{x_0}$. At each
+output its excess over the row minimum is at most the sum
+of its positive excesses over the other rows. Summing gives
+the bound. The lower bound holds because a common part
+of mass $1-\delta(W)$ is shared by every two rows.
+For~\eqref{eq:mean-tv}, each individual coordinate
+deficit $(\pi_x-p_Y(x))_+$ is at most the total variation.
+Also $\delta$ cannot increase by garbling, either by the
+common-row representation or the erasure characterization.
+
+\section{The cutset simulation and finite certification}
+
+\begin{theorem}\label{thm:transfer}
+Suppose the root is nonreconstructible from independent
+retention-$s$ marked erasures on generation $n$ as
+$n\to\infty$, for some $s>0$. If a finite survey
+of the depth-$h$ posterior has erasure bound at most $s$
+in~\eqref{eq:posterior}, the original broadcast is
+nonreconstructible. More generally, for a fixed finite cutset,
+the same garbling holds whenever each descendant
+experiment below its cut vertices has erasure bound at
+most $s$. The descendant depths can depend on the
+cut vertices.
+\end{theorem}
+
+\begin{proof}
+Condition on the spins of all vertices in generation
+$n$. Descendant experiments in disjoint subtrees have
+joint conditional law $\bigotimes_{v\in L_n} W_h(\cdot\mid X_v)$.
+By Lemma~\ref{lem:erasure}, generate this product by
+independently applying $E_s$ to each $X_v$,
+then independently applying the corresponding garbling.
+This is the product comparison of Makur and Singh
+\cite[Section V, Eqs.~(76)--(77)]{ms}. Each
+postprocessing depends only on the local erasure output. Therefore the full
+observations in generation $n+h$ are a single
+postprocessing of the independently erased generation
+$n$. Data processing gives the inequality for every
+pair of root rows, and taking $n\to\infty$ proves
+the claim. The same conditional product argument applies
+to disjoint subtrees attached at any finite cutset.
+If a sequence of such cutsets has erased root row
+distances tending to zero, the grafted deeper
+cutsets also have vanishing distances. When a finite cutset separates the root from every
+infinite ray of a locally finite tree, every sufficiently
+deep generation is a further garbling of that cutset observation.
+\end{proof}
+
+The conditional simulation uses independent retention
+coins. The marginal joint law of the outputs retains the
+dependence induced by the cutset spins.
+
+For an ergodic positive $P$ on the $d$-ary tree,
+Janson and Mossel~\cite[Theorem 1.2(iii)]{jm} supply a
+positive $s$ whenever $d|\lambda_2(P)|^2<1$.
+The positive-entry assumption in that part of their
+theorem matters. Theorem 3.3(iii) of~\cite{jm} treats
+the corresponding antichain problem for general trees
+with branching number in place of $d$. The cutset
+version above requires the survey bound at each
+cut vertex used in that comparison. The positive
+retention theorem alone gives an entry threshold;
+a numerical certificate needs a rigorous retention
+value, as in the explicit bound below.
+
+\section{An explicit retention and a near-threshold consequence}
+
+We describe the strictly subcritical cutoff for the
+regular model, including kernels with zero entries.
+The supporting quadratic estimate is given in the draft
+answer to the related question \texttt{bhatnagar2011.5}
+\cite[Lemma 1 and Theorem 2]{certificate}. The
+following pair estimate gives the cutoff.
+
+Choose a positive-definite quadratic form $H$ on
+$\{u:\sum_x \pi_x u_x=0\}$ with norm comparison
+$\alpha\|u\|_\pi^2\le\|u\|_H^2\le\beta\|u\|_\pi^2$.
+Here $\|u\|_\pi^2=\sum_x\pi_xu_x^2$ and a posterior
+$p$ gives relative perturbation $u=p/\pi-1$.
+If $P^T HP\preceq qH$ on this subspace, a single
+child edge reduces expected $H$-information by
+a factor at most $q$. In the reversible case
+one may take $H$ to be the prior-weighted form
+and $q=|\lambda_2(P)|^2$. When
+$d\rho(P|_{\pi^\perp})^2<1$ without reversibility,
+choose $q$ strictly between $\rho(P|_{\pi^\perp})^2$
+and $1/d$. For any positive-definite form $G$ there,
+the convergent Lyapunov series
+$H=\sum_{j\ge0}q^{-j}(P^j)^T G P^j$
+gives $P^THP=q(H-G)\preceq qH$.
+
+Write $m=\min_x\pi_x$.
+For two observations conditionally independent
+given the same hidden spin, their joint
+information is at most $x+y+Cxy$ when the
+individual informations are $x,y$, where
+\[
+ C=\frac2\alpha+\frac{\beta}{m\alpha^2}\left(5+\frac2m\right).
+\]
+For $H$ equal to the prior-weighted form use
+$C=5/m+2/m^2$. To verify the estimate, use independent
+centered likelihood perturbations $u,v$ in the marginal
+product experiment, $z=\langle u,v\rangle_\pi$,
+$Z=1+z$, $L=u+v$, and $R_0=\Pi_\pi(uv)$, where
+$\Pi_\pi$ subtracts the prior mean from each coordinate.
+Then the combined perturbation is $U=(L+R_0)/Z$ and
+$U$ can be set to zero when $Z=0$. The identity
+\[
+ Z\|U\|_H^2=(1-z)\|L+R_0\|_H^2+z^2Z\|U\|_H^2
+\]
+holds also at $Z=0$ because $L+R_0=0$ there.
+The terms $\E\langle L,R_0\rangle_H$ and
+$\E[z(\|u\|_H^2+\|v\|_H^2)]$ vanish by centering.
+The remaining linear-square term $-2\E z\langle u,v\rangle_H$
+is at most $2xy/\alpha$; for the prior-weighted form
+it is nonpositive. Put $D^2=\beta/m$.
+The residual norm satisfies
+$\|R_0\|_H\le(D/\alpha)\|u\|_H\|v\|_H$,
+the posterior norms are at most $D$, and
+$0\le Z\le1/m$. Bounding the remaining terms
+$\|R_0\|_H^2$, $2|z\langle L,R_0\rangle_H|$,
+$|z|\|R_0\|_H^2$, and $z^2Z\|U\|_H^2$ in expectation
+gives the four coefficients
+$1,4,1/m,1/m$ times $D^2xy/\alpha^2$.
+This proves the estimate.
+
+Iterating the pair bound on $d$ children gives the
+scalar recursion upper bound
+\[
+ f(x)=\frac{(1+Cqx)^d-1}{C}.
+\]
+For an erasure experiment of retention $s$ the initial
+$H$-information is exactly $s A_H$, where
+$A_H=\sum_a\pi_a\|e_a/\pi-1\|_H^2$
+and $e_a$ is the point mass at $a$. If $dq<1$,
+choose any $t>0$ with $f(t)<t$ and retain at most
+$\min(1,t/A_H)$. Then $f(x)\le x f(t)/t$ for
+$0\le x\le t$ by nonnegative coefficients.
+This verifies robust erasure nonreconstruction for
+those retentions without a positivity assumption on
+$P$ itself. The resulting posterior information
+goes to zero, implying row total variation
+nonreconstruction. The constants can be rational
+for rational $P,\pi$, using a rational Lyapunov
+equation and rational comparisons of positive forms.
+
+\begin{corollary}\label{cor:open}
+In a continuous family of regular broadcasts with common
+positive stationary prior, any nonreconstructible parameter
+strictly below the Kesten--Stigum bound has a neighborhood
+of nonreconstruction within the family. If a transition
+lies strictly below this bound and reconstructible
+parameters accumulate at it, their limiting expected
+posterior total variation from the prior is bounded
+away from zero uniformly nearby.
+\end{corollary}
+
+\begin{proof}
+At any parameter with strict covariance stability choose
+the norm and an upper bound $q$ with a strict margin
+$P^T HP\prec qH$ on the centered subspace and $dq<1$.
+This persists locally by continuity, so a single
+positive erasure retention $s$ works on a
+neighborhood. For a nonreconstructible parameter,
+$\delta(W_h)\to0$ by~\eqref{eq:tv}. Some $h$
+therefore gives $\delta(W_h)<s$, a strict
+inequality that persists under perturbations
+because the finite experiment $W_h$ depends
+continuously on the channel. Apply
+Theorem~\ref{thm:transfer}.
+At any reconstructible parameter in the same
+neighborhood, $\delta(W_h)>s$ for every $h$.
+Equation~\eqref{eq:mean-tv} gives the uniform positive
+lower bound $s\min\pi$ for the limiting expected
+posterior total variation. The transition parameter
+itself cannot be nonreconstructible in this case.
+\end{proof}
+
+\section{A quantitative finite-survey guarantee}
+
+Let $M$ be the denominator of a simplex grid. Every
+posterior $p$ is rounded using a barycentric martingale
+$C$ with coordinate differences $|C_x-p_x|\le1/M$.
+To construct the rounding, scale the coordinates by $M$
+and intersect their coordinate floor-ceiling box with the
+hyperplane of sum $M$. An extreme point cannot have two
+fractional coordinates, since they can be perturbed in
+opposite directions while preserving the sum. An integer
+sum rules out exactly one fractional coordinate. A convex
+combination of the integral vertices gives the barycentric
+rounding. This is the grid approximation in~\cite{certificate}. The resulting
+survey experiment after each update has the same prior.
+Define the one-way row error from experiment $W$ to
+experiment $U$ to be the smallest maximum row
+total variation between $U$ and a garbling of $W$.
+
+\begin{theorem}\label{thm:grid}
+For a $d$-ary broadcast with $d\ge2$, an exact recursive
+grid survey $C_h$ at depth $h$ satisfies
+\begin{equation}\label{eq:grid}
+ \delta(W_h)\le
+ \E\left[1-\min_x\frac{C_h(x)}{\pi_x}\right]\le
+ \delta(W_h)+
+    \frac{|A|}{2mM}\,\frac{d^h-1}{d-1}.
+\end{equation}
+Thus at every nonreconstructible parameter admitting
+a positive robust-erasure cutoff, some finite depth
+and a rational grid certify nonreconstruction.
+\end{theorem}
+
+\begin{proof}
+For one rounding step, let $p$ have the pre-rounding
+posterior law and write the joint coupling with
+its rounded value $c$ as $\gamma(dp,dc)$.
+On input $x$, the true experiment augmented by
+postprocessing $p$ into a rounded sample has joint
+density $p_x/\pi_x$ with respect to $\gamma$.
+The stronger survey experiment can be augmented by
+sampling $p$ conditional on $c$ under $\gamma$;
+its joint density is $c_x/\pi_x$.
+The corresponding row total variation is at most
+$(2\pi_x M)^{-1}$. Discarding $p$ proves that the
+rounding costs at most $1/(2mM)$ in one-way row error.
+In the opposite direction the survey simulates
+the pre-rounding posterior exactly, since the
+barycenter conditional on $p$ is $p$.
+These arguments use posterior sufficiency, so
+they apply as well to raw observations before
+compressing them to posteriors.
+
+One-way errors are subadditive under composition,
+are not amplified by an edge channel, and add
+across conditionally independent product experiments.
+The product assertion follows by replacing one
+factor at a time in a total variation estimate.
+Thus if the depth-$h$ error is at most $e_h$,
+the depth-$(h+1)$ error is at most
+$d e_h+1/(2mM)$. Since the revealing leaf law
+is already on the grid, $e_0=0$. Induction gives
+$e_h\le(d^h-1)/[2mM(d-1)]$.
+The survey dominates the actual posterior by
+Theorems 3.1--3.4 of~\cite{bm}, or by composing
+the exact reverse garblings at each update.
+
+If two experiments with the same output alphabet
+are within row total variation $e$, their $\delta$
+values differ by at most $|A|e$. For either sign,
+bound the change in the row minimum at each
+output by the sum of the positive changes of
+the rows, and sum over outputs. Since garblings
+do not increase $\delta$, approximating the survey
+by a garbling of the actual experiment gives
+the upper bound in~\eqref{eq:grid}. The lower
+bound follows from exact dominance.
+
+For nonreconstruction, choose $h$ with
+$\delta(W_h)<s/2$ using~\eqref{eq:tv}.
+Then choose $M$ making the error term below $s/2$.
+This gives a certified finite entry and
+Theorem~\ref{thm:transfer} applies. In particular,
+in any family with nonreconstructible parameters
+arbitrarily close to a threshold from below and
+strict Kesten--Stigum stability at those parameters,
+there are finite certificates at parameters arbitrarily
+close from below. There is no uniform depth bound
+in this implication.
+\end{proof}
+
+\section{A zero-entry example and the critical boundary}
+
+Take the asymmetric stationary binary kernel
+\[
+ P=\begin{pmatrix}
+ 1/2&1/2\\
+ 1&0
+ \end{pmatrix},\qquad \pi=(2/3,1/3),\qquad d=2 .
+\]
+The nontrivial eigenvalue is $-1/2$, so the
+prior-weighted quadratic bound gives
+$f(x)=x/2+33x^2/16$. The marked erasure of
+retention $1/5$ has initial quadratic information
+$1/5$ and this interval contracts with factor
+$73/80$. The checker applies exact barycentric
+rounding on $\{0,1/6,\ldots,1\}$ and verifies
+a depth-five survey erasure bound below $17/100$.
+The cutset simulation certifies nonreconstruction.
+The positive-entry hypothesis of the erasure part
+of Janson--Mossel does not apply to this kernel.
+
+At Kesten--Stigum equality the simulation and
+grid bound remain valid once a positive robust
+erasure cutoff is independently proved. The strict
+matrix contraction above does not give that cutoff
+at equality. For example, the binary symmetric
+regular-tree channel has critical nonreconstruction
+even without erasures; this follows from the
+critical second-moment argument or the published
+binary reconstruction threshold
+\cite[Section I]{yp}. General critical channels
+require separate analysis. Gu's 2026 work
+\cite[Section 4 and Section 7]{gu} uses rigorous
+population dynamics and the less-noisy preorder for
+binary hypertrees and proposes a nonbinary
+degradation approach. The finite survey guarantee here uses marked-erasure
+garblings of tree experiments.
+
+\paragraph{Credit.} Nayantara Bhatnagar and Elitza Maneva posed the question.
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{bm} N. Bhatnagar and E. Maneva. A computational method
+for bounding the probability of reconstruction on trees.
+\emph{SIAM Journal on Discrete Mathematics} 25(2),
+854--871, 2011.
+\url{https://doi.org/10.1137/090751244}.
+
+\bibitem{jm} S. Janson and E. Mossel. Robust reconstruction on
+trees is determined by the second eigenvalue.
+\emph{The Annals of Probability} 32(3B), 2630--2649, 2004.
+\url{https://doi.org/10.1214/009117904000000153}.
+
+\bibitem{ms} A. Makur and J. Singh. Doeblin coefficients and
+related measures. \emph{IEEE Transactions on Information Theory}
+70(7), 4667--4692, 2024.
+\url{https://doi.org/10.1109/TIT.2024.3367856}.
+
+\bibitem{certificate} Formal Phylogenetics research draft.
+A finite survey certificate for tree nonreconstruction.
+Formal Phylogenetics research draft, \texttt{bhatnagar2011.5}.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/1356}.
+
+\bibitem{yp} Q. Yu and Y. Polyanskiy. Ising model on locally
+tree-like graphs: Uniqueness of solutions to cavity equations.
+\emph{IEEE Transactions on Information Theory} 70(3),
+1913--1938, 2024.
+\url{https://doi.org/10.1109/TIT.2023.3316795}.
+
+\bibitem{gu} Y. Gu. Exact reconstruction thresholds on hypertrees
+over a symmetric binary alphabet. arXiv:2606.21699, 2026.
+\url{https://arxiv.org/abs/2606.21699}.
+\end{thebibliography}
+\end{document}

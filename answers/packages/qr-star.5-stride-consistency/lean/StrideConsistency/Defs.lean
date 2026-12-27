@@ -1,7 +1,7 @@
 module
 public import Mathlib
 
-/-! Shared definitions for the source-reviewed, uncompiled STRIDE draft. -/
+/-! Genealogies, STRIDE calls and Quintet Rooting scores. -/
 @[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
@@ -93,7 +93,7 @@ def MinimumBlock (blocks : Finset (Finset α)) (observed B : Finset α) : Prop :
     ∀ C ∈ blocks, observed ⊆ C → B.card ≤ C.card
 
 /-- A necessary condition for every nonterminal STRIDE duplication call.
-    Singleton calls are allowed too; they never change a rooting score. -/
+    Singleton calls have zero conflict cost. -/
 def PairCall (blocks : Finset (Finset α)) (U X Y B : Finset α) : Prop :=
   X.Nonempty ∧ Y.Nonempty ∧ B ≠ U ∧
     MinimumBlock blocks X B ∧ MinimumBlock blocks Y B
@@ -112,7 +112,7 @@ def FirstSplitMatches : Tree α → Tree α → Prop
       (x.taxa ⊆ b.taxa ∧ y.taxa ⊆ a.taxa)
   | .fork _ _, .tip _ => False
 
-/-- The nonterminal local test: common minimum block, expected grandchild
+/-- The nonterminal local test requires a common minimum block, expected grandchild
     occupancy, and the matching child split in both duplicate subtrees. -/
 def StrongPairCall (blocks : Finset (Finset α)) (U : Finset α)
     (expected x y : Tree α) : Prop :=
@@ -172,6 +172,57 @@ noncomputable def margin (n b Λ ρ H L : ℝ) : ℝ :=
 noncomputable def lossRadius (n b Λ H L : ℝ) : ℝ :=
   min Λ (b * Real.exp (-4*Λ*L) /
     (2 * countConstant n * H * secondMomentBound n Λ H))
+
+/-- Canonical caterpillar, balanced and pseudo-caterpillar ADR classes.
+    The coordinates are zero-based in Table 5 order. -/
+def qrClasses (s : Fin 3) : List (List (Fin 15)) :=
+  if s = 0 then [[0],[1],[2],[3,12],[4,11],[5,8],[6,7,9,10,13,14]]
+  else if s = 1 then [[0],[1,2],[3,12],[4,5,8,11],[6,7,9,10,13,14]]
+  else [[0],[1,2],[3,12],[7,10],[4,5,6,8,9,11,13,14]]
+
+def qrArrows (s : Fin 3) : List (ℕ × ℕ) :=
+  if s = 0 then [(0,1),(0,3),(1,4),(3,4),(4,6),(2,1),(2,5),(5,4)]
+  else if s = 1 then [(0,1),(0,2),(1,3),(2,3),(3,4)]
+  else [(0,1),(0,2),(0,3),(1,4),(2,4),(3,4)]
+
+abbrev QRPair := Fin 15 × Fin 15
+
+/-- Each pair charges a positive excess of the second entry over the first.
+    Both orientations within a class give the absolute difference. -/
+def qrPairs (s : Fin 3) : List QRPair :=
+  let c := qrClasses s
+  c.flatMap (fun b => b.product b) ++
+    (qrArrows s).flatMap (fun e => (c.getD e.1 []).product (c.getD e.2 []))
+
+/-- The unique label outside the cherries, in alphabetical order from zero. -/
+def qrMiddle (i : Fin 15) : Fin 5 :=
+  [2,3,4,1,3,4,1,2,4,1,2,3,0,0,0].getD i.val 0
+
+/-- Units of 1/90. Profiles 0 to 4 specify the singleton label.
+    Profile 5 has a forced de cherry with exchangeable abc. Profile 6 is uniform. -/
+def qrUnits (p : Fin 7) (i : Fin 15) : ℕ :=
+  if p = 6 then 6
+  else if p = 5 then (if i = 0 ∨ i = 3 ∨ i = 12 then 30 else 0)
+  else if (qrMiddle i).val = p.val then 10 else 5
+
+def qrTrue (s : Fin 3) (p : Fin 7) : Prop :=
+  p = 6 ∨ (s = 0 ∧ p = 4) ∨ (s = 1 ∧ p = 5) ∨ (s = 2 ∧ p = 2)
+
+def qrWrong (s : Fin 3) (p : Fin 7) : Prop :=
+  p.val < 5 ∧ ¬ qrTrue s p
+
+def qrWeights (s : Fin 3) (w : QRPair → ℝ) : Prop :=
+  ∀ z ∈ qrPairs s, 1/8 ≤ w z ∧ w z ≤ 2
+
+noncomputable def qrCost (s : Fin 3) (w : QRPair → ℝ) (x : Fin 15 → ℝ) : ℝ :=
+  ((qrPairs s).map fun z => w z * max 0 (x z.2 - x z.1)).sum
+
+def qrNear (p : Fin 7) (A ε : ℝ) (x : Fin 15 → ℝ) : Prop :=
+  ∀ i, |x i - A * qrUnits p i / 90| ≤ ε
+
+noncomputable def qrMean {Ω : Type*} (X : Fin 15 → ℕ → Ω → ℝ)
+    (m : ℕ) (ω : Ω) (i : Fin 15) : ℝ :=
+  (∑ j ∈ Finset.range m, X i j ω) / (m : ℝ)
 
 end StrideConsistency
 -- END SHARED DEFINITIONS

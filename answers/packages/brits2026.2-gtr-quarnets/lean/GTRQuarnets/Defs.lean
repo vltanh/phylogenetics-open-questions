@@ -1,8 +1,23 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+
+@[expose] public section
+
+noncomputable section
 
 namespace GTRQuarnets
+
+abbrev Mode (d : ℕ) := Fin (d + 1)
+abbrev Trinet (d : ℕ) := Mode d → Mode d → Mode d → ℝ
+abbrev Quarnet (d : ℕ) := Mode d → Mode d → Mode d → Mode d → ℝ
 
 abbrev Spectrum (d : ℕ) := Fin (d + 1) → ℝ
 

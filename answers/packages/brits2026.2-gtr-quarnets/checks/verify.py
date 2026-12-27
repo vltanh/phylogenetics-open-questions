@@ -1,11 +1,14 @@
 """Check exact GTR and equal-input quarnet distributions via ordinary-state pruning."""
 from fractions import Fraction as Q
-from itertools import permutations, product
+from itertools import combinations, permutations, product
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from gtr_quarnets import basis_norms, canonical, partition_masses, shape_and_split  # noqa: E402
+from gtr_quarnets import (  # noqa: E402
+    SPLITS, basis_norms, canonical, decode, edge_witness, moment, pair_moments,
+    pair_products, partition_masses, shape_and_split, star_scores, transform, triples,
+)
 
 PI = tuple(Q(j, 10) for j in (1, 2, 3, 4))
 PHI = ((1, 1, 1, 1), (2, -1, 0, 0), (1, 1, -1, 0), (2, 2, 2, -3))
@@ -50,13 +53,17 @@ def tree_distribution(edges, leaves, pi=PI):
                 factors.setdefault(parent, []).append(msg)
 
 
-def distribution(edges, cycle_choices, kernel, leaves, pi=PI):
+def distribution(edges, cycle_choices, kernel, leaves, pi=PI, weights=None):
     matrices = {e:kernel(x) for e,x in edges.items()}
     assert all(sum(row) == 1 and min(row) > 0 for M in matrices.values() for row in M)
     candidates = [tree_distribution(tree, leaves, pi)
                   for tree in switched_tree(matrices, cycle_choices)]
-    data = {pattern:sum(probs)/len(candidates) for pattern, probs in zip(
-        product(range(len(pi)), repeat=len(leaves)), zip(*candidates, strict=True), strict=True)}
+    if weights is None:
+        weights = (Q(1, len(candidates)),) * len(candidates)
+    assert min(weights) > 0 and sum(weights) == 1
+    data = {pattern:sum(p*w for p,w in zip(probs, weights, strict=True))
+            for pattern, probs in zip(product(range(len(pi)), repeat=len(leaves)),
+                                      zip(*candidates, strict=True), strict=True)}
     assert sum(data.values()) == 1
     return data
 
@@ -129,7 +136,9 @@ def pair_exception_check():
              (7,8):Q(31,32)**2,(7,9):half,(8,9):half}
     choices = (((4,6),(5,6)),((7,9),(8,9)))
     table = distribution(edges, choices, f81, (0,1,2,3))
-    assert shape_and_split(table, PI, PHI) == ("double triangle", None)
+    T = transform(table, PHI)
+    assert all(len(set(pair_products(T, i))) == 1 for i in (1, 2, 3))
+    assert shape_and_split(table, PI, PHI) == ("double triangle", ((0,1),(2,3)))
     assert shape_and_split(table, PI, PHI, equal_input=True) == (
         "double triangle", ((0,1),(2,3)))
     masses = partition_masses(table, PI)
@@ -150,7 +159,87 @@ def algebra_checks():
     return count
 
 
+
+UNIFORM = (Q(1,4),)*4
+HADAMARD = ((1,1,1,1), (1,-1,1,-1), (1,1,-1,-1), (1,-1,-1,1))
+
+
+def theta_check():
+    """Compute the full GTR collision by independent pruning of explicit graphs."""
+    x, y, z = Q(4,7), Q(7,9), Q(5,11)
+    u, t, b, v = Q(1,7), Q(7,10), Q(1,4), Q(4,25)
+    theta = {(0,3):x, (1,6):y, (2,7):z, (3,4):u, (3,5):u,
+             (4,6):t, (5,6):t, (4,7):t, (5,7):t}
+    trinet = {(0,3):x, (1,4):y, (2,5):z, (3,4):v, (3,5):v, (4,5):b}
+    assert len(theta) - len(set(sum(theta, ()))) + 1 == 2
+    assert len(trinet) - len(set(sum(trinet, ()))) + 1 == 1
+    for pi in (PI, UNIFORM, (Q(1,7), Q(2,7), Q(4,7))):
+        def gen(s):
+            return tuple(tuple(s * (i == j) + (1-s)*p for j,p in enumerate(pi))
+                         for i in range(len(pi)))
+        lhs = distribution(theta, (((4,6),(5,6)),((4,7),(5,7))), gen, (0,1,2), pi)
+        rhs = distribution(trinet, (((3,4),(3,5)),), gen, (0,1,2), pi)
+        assert lhs == rhs
+        assert min(lhs.values()) > 0
+
+
+def tied_parameters():
+    """Common generator with positive, unequal rates. Solve for parental odds in each mode."""
+    f, a, t, k = Q(1,4), Q(3,4), Q(3,4), Q(31,32)
+    def odds(h):
+        hybrid = a**h * (1+f**h) / (2 * Q(1,2)**h)
+        port = 1 / (k**h * hybrid)
+        assert t**h < port < 1
+        return (port**2 - t**(2*h)) / (t**h * (1-port**2))
+    r, s = odds(2), odds(3)
+    weight = r**3 / (r**3 + s**2)
+    d, e = s/(2*r), Q(1,2)
+    assert all(0 < z < 1 for z in (d, e, weight))
+    for h, ratio in ((2,r), (3,s)):
+        assert weight*d**h / ((1-weight)*e**h) == ratio
+    edges = {(0,4):Q(7,8), (1,5):Q(2,3), (2,8):Q(3,5), (3,9):Q(4,5),
+             (4,5):f, (4,6):a, (5,6):a, (6,7):k, (7,8):t, (7,9):d, (8,9):e}
+    # Delete the second parental edge to realize the first parent's weight.
+    choices = (((4,6),(5,6)),((8,9),(7,9)))
+    return edges, choices, (weight/2, (1-weight)/2)*2
+
+
+def tied_checks():
+    edges, choices, weights = tied_parameters()
+    for pi, basis in ((PI,PHI), (UNIFORM,HADAMARD)):
+        generator = transition((Q(0), Q(-2), Q(-2), Q(-3)), pi, basis)
+        assert all(sum(row) == 0 and all(row[j] > 0 for j in range(4) if i != j)
+                   for i,row in enumerate(generator))
+        assert all(pi[i]*generator[i][j] == pi[j]*generator[j][i]
+                   for i,j in product(range(4), repeat=2))
+        def gen(s):
+            return transition((Q(1), s**2, s**2, s**3), pi, basis)
+        table = distribution(edges, choices, gen, (0,1,2,3), pi, weights)
+        T = transform(table, basis)
+        pairs = {pair:pair_moments(table,pi,basis,*pair) for pair in combinations(range(4),2)}
+        assert all(next(star_scores(table,pi,basis,taxa,pairs),None) is not None
+                   for taxa in combinations(range(4),3))
+        norms, coeff = basis_norms(pi, basis), triples(pi, basis)
+        assert all(len(set(pair_products(T, i))) == 1 for i in (1,2,3))
+        for key in [(0,0,0,0), *SPLITS, (1,3,2,0), (1,1,3,3)]:
+            assert T[key] == moment(table, basis, (0,1,2,3), key)
+        for order in permutations(range(4)):
+            reordered = relabel(T, order)
+            assert decode(reordered, norms, coeff) == (
+                "double triangle", permute_expected("double triangle", ((0,1),(2,3)), order))
+            passed = edge_witness(T, order, 4) is None
+            assert passed == (canonical(*order) == ((0,1),(2,3)))
+        if pi == UNIFORM:
+            assert all(not coeff[i,i,j] for i,j in product((1,2,3), repeat=2))
+        else:
+            assert any(coeff[i,i,j] for i,j in product((1,2,3), repeat=2))
+
+
 if __name__ == '__main__':
     model_checks()
-    print(f'PASS: {ordinary_checks()+pair_exception_check()} exact pattern probabilities, '
-          f'120 relabeled quarnets, 15 F81 cluster masses and {algebra_checks()} distinct-mode inequalities')
+    ordinary_checks()
+    pair_exception_check()
+    tied_checks()
+    algebra_checks()
+    theta_check()
+    print("Ordinary-state pruning, cut identities, tied pairs and the strict GTR collision passed.")

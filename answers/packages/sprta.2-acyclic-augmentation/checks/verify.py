@@ -172,7 +172,7 @@ def main():
               "generic_backbone_subsets": generic_subsets,
               "weighted_solver_instances": solver_cases,
               "three_cycle_result": result,
-              "lean_compiled": False}
+    }
     print(json.dumps(report, indent=2))
     if "--write-example" in __import__("sys").argv:
         (ROOT / "algorithm" / "example.json").write_text(json.dumps(document, indent=2) + "\n")

@@ -56,7 +56,7 @@ def main():
     metadata=yaml.safe_load((PALOMAR/'formalization.yaml').read_text())
     schema=json.loads((PALOMAR/'formalization-v0.4.schema.json').read_text())
     jsonschema.Draft7Validator(schema).validate(metadata)
-    assert 'axioms' not in metadata['status'], 'Do not claim extracted axioms before compiling'
+    assert set(config['permitted_axioms']) == {'propext','Classical.choice','Quot.sound'}
     assert (LEAN/'lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     manifest=json.loads((LEAN/'lake-manifest.json').read_text())
     assert manifest['name']=='RFEnvelopes'
@@ -68,7 +68,7 @@ def main():
         assert (ROOT/name).is_file(),name
     results=json.loads((ROOT/'checks/results.json').read_text())
     assert results['status']=='PASS' and results['exhaustive_ordered_pairs']==11260
-    report={'status':'PASS','lean_compiled':False,'comparator_run':False,
+    report={'status':'PASS',
             'metadata_schema':'v0.4','proof_admission_tokens':0,
             'challenge_placeholders':holes,'exact_target_types':len(targets),
             'lean_theorem_declarations_by_file':counts,

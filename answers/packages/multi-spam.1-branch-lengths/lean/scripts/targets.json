@@ -56,13 +56,13 @@
   {
     "name": "coordinate_sum_factor",
     "module": "Probability",
-    "header": "theorem coordinate_sum_factor {I X : Type*} [Fintype I] [Fintype X]\n    (p : X \u2192 \u211d) (i : I) (B : ({j : I // j \u2260 i} \u2192 X) \u2192 Prop) (\u03c6 : X \u2192 \u211d) :\n    rawMean p (fun x => indicator (B (fun j => x j)) * \u03c6 (x i)) =\n      siteMean p \u03c6 * (\u2211 y : {j : I // j \u2260 i} \u2192 X, iidWeight p y * indicator (B y))",
+    "header": "theorem coordinate_sum_factor {I X : Type*} [Fintype I] [Fintype X]\n    (p : X \u2192 \u211d) (i : I) (B : ({j : I // j \u2260 i} \u2192 X) \u2192 Prop) (\u03c6 : X \u2192 \u211d) :\n    rawMean (I := I) p (fun x => indicator (B (fun j => x j)) * \u03c6 (x i)) =\n      siteMean p \u03c6 * (\u2211 y : {j : I // j \u2260 i} \u2192 X, iidWeight p y * indicator (B y))",
     "paper": "Theorem 2: direct finite iid law and retained-feature identity"
   },
   {
     "name": "coordinate_factor",
     "module": "Probability",
-    "header": "theorem coordinate_factor {I X : Type*} [Fintype I] [Fintype X]\n    (p : X \u2192 \u211d) (hp : \u2211 z, p z = 1) (i : I)\n    (B : ({j : I // j \u2260 i} \u2192 X) \u2192 Prop) (\u03c6 : X \u2192 \u211d) :\n    rawMean p (fun x => indicator (B (fun j => x j)) * \u03c6 (x i)) =\n      siteMean p \u03c6 * rawMean p (fun x => indicator (B (fun j => x j)))",
+    "header": "theorem coordinate_factor {I X : Type*} [Fintype I] [Fintype X]\n    (p : X \u2192 \u211d) (hp : \u2211 z, p z = 1) (i : I)\n    (B : ({j : I // j \u2260 i} \u2192 X) \u2192 Prop) (\u03c6 : X \u2192 \u211d) :\n    rawMean (I := I) p (fun x => indicator (B (fun j => x j)) * \u03c6 (x i)) =\n      siteMean p \u03c6 * rawMean (I := I) p (fun x => indicator (B (fun j => x j)))",
     "paper": "Theorem 2: direct finite iid law and retained-feature identity"
   },
   {
@@ -98,19 +98,19 @@
   {
     "name": "selected_keep_coordinate",
     "module": "Probability",
-    "header": "theorem selected_keep_coordinate {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (i : I) (\u03c6 : (V \u2192 S) \u2192 \u211d) :\n    selectedMean p (blockAccepts s t offset)\n      (fun x => indicator (keep s minimum t offset x i) * \u03c6 (x i)) =\n    siteMean p \u03c6 * selectedMean p (blockAccepts s t offset)\n      (fun x => indicator (keep s minimum t offset x i))",
+    "header": "theorem selected_keep_coordinate {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (i : I) (\u03c6 : (V \u2192 S) \u2192 \u211d) :\n    selectedMean (I := I) p (blockAccepts s t offset)\n      (fun x => indicator (keep s minimum t offset x i) * \u03c6 (x i)) =\n    siteMean p \u03c6 * selectedMean (I := I) p (blockAccepts s t offset)\n      (fun x => indicator (keep s minimum t offset x i))",
     "paper": "Theorem 2: direct finite iid law and retained-feature identity"
   },
   {
     "name": "selected_keep_pooled",
     "module": "Probability",
-    "header": "theorem selected_keep_pooled {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (\u03c6 : (V \u2192 S) \u2192 \u211d) :\n    selectedMean p (blockAccepts s t offset) (retained (keep s minimum t offset) \u03c6) =\n      siteMean p \u03c6 * selectedMean p (blockAccepts s t offset)\n        (retained (keep s minimum t offset) (fun _ => 1))",
+    "header": "theorem selected_keep_pooled {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (\u03c6 : (V \u2192 S) \u2192 \u211d) :\n    selectedMean (I := I) p (blockAccepts s t offset) (retained (keep s minimum t offset) \u03c6) =\n      siteMean p \u03c6 * selectedMean (I := I) p (blockAccepts s t offset)\n        (retained (keep s minimum t offset) (fun _ => 1))",
     "paper": "Theorem 2: direct finite iid law and retained-feature identity"
   },
   {
     "name": "pooled_recovery",
     "module": "Probability",
-    "header": "theorem pooled_recovery {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (\u03c6 : (V \u2192 S) \u2192 \u211d)\n    (hden : selectedMean p (blockAccepts s t offset)\n      (retained (keep s minimum t offset) (fun _ => 1)) \u2260 0) :\n    selectedMean p (blockAccepts s t offset) (retained (keep s minimum t offset) \u03c6) /\n      selectedMean p (blockAccepts s t offset)\n        (retained (keep s minimum t offset) (fun _ => 1)) = siteMean p \u03c6",
+    "header": "theorem pooled_recovery {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (\u03c6 : (V \u2192 S) \u2192 \u211d)\n    (hden : selectedMean (I := I) p (blockAccepts s t offset)\n      (retained (keep s minimum t offset) (fun _ => 1)) \u2260 0) :\n    selectedMean (I := I) p (blockAccepts s t offset) (retained (keep s minimum t offset) \u03c6) /\n      selectedMean (I := I) p (blockAccepts s t offset)\n        (retained (keep s minimum t offset) (fun _ => 1)) = siteMean p \u03c6",
     "paper": "Theorem 2: direct finite iid law and retained-feature identity"
   },
   {
@@ -158,7 +158,7 @@
   {
     "name": "retained_jc_distance",
     "module": "Recovery",
-    "header": "theorem retained_jc_distance {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (a b : V) (length : \u211d) (hJC : siteMean p (mismatch a b) = jcMismatch length)\n    (hden : selectedMean p (blockAccepts s t offset)\n      (retained (keep s minimum t offset) (fun _ => 1)) \u2260 0) :\n    jcInverse (selectedMean p (blockAccepts s t offset)\n      (retained (keep s minimum t offset) (mismatch a b)) /\n      selectedMean p (blockAccepts s t offset)\n        (retained (keep s minimum t offset) (fun _ => 1))) = length",
+    "header": "theorem retained_jc_distance {I V S : Type*}\n    [Fintype I] [Fintype V] [Fintype S]\n    (s : S \u2192 S \u2192 \u2124) (minimum t : \u2124) (lower : \u2200 a b, minimum \u2264 s a b)\n    (offset : V \u2192 V \u2192 \u2124) (p : (V \u2192 S) \u2192 \u211d) (hp : \u2211 z, p z = 1)\n    (a b : V) (length : \u211d) (hJC : siteMean p (mismatch a b) = jcMismatch length)\n    (hden : selectedMean (I := I) p (blockAccepts s t offset)\n      (retained (keep s minimum t offset) (fun _ => 1)) \u2260 0) :\n    jcInverse (selectedMean (I := I) p (blockAccepts s t offset)\n      (retained (keep s minimum t offset) (mismatch a b)) /\n      selectedMean (I := I) p (blockAccepts s t offset)\n        (retained (keep s minimum t offset) (fun _ => 1))) = length",
     "paper": "Proposition 4: classical JC and quartet branch inversion"
   },
   {

@@ -45,7 +45,7 @@ theorem interactionML_centeredMonomial (π : κ → ℝ) (S : Finset ι)
     interactionML π S (fun i => v i) = SBDSpan.centeredMonomial π v S := by
   funext y
   rw [interactionML_apply, SBDSpan.centeredMonomial_split]
-  rw [Finset.prod_coe_sort]
+  rw [Finset.prod_coe_sort (s := S) (f := fun i => v i (y i))]
 
 def basisInteraction (π : κ → ℝ) (f : J → κ → ℝ)
     (S : Finset ι) (mode : S → J) : Tensor ι κ :=
@@ -103,7 +103,7 @@ theorem pairInteraction_apply (π : κ → ℝ) (i j : ι) (hij : i ≠ j)
     pairInteraction π i j u v y =
       (u (y i) * v (y j)) * ∏ k ∈ ({i, j} : Finset ι)ᶜ, π (y k) := by
   rw [pairInteraction, interactionML_apply]
-  rw [Finset.prod_coe_sort]
+  rw [Finset.prod_coe_sort (s := {i,j}) (f := fun k => (if k = i then u else v) (y k))]
   simp [hij, Ne.symm hij]
 
 theorem pair_polarization (π : κ → ℝ) (i j : ι) (hij : i ≠ j) (u v : κ → ℝ) :

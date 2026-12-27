@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\Var}{Var}
+\title{Pruning ancestry graphs for structured biallelic diffusion likelihoods}
+\author{The-Anh Vu-Le \\ \small Research direction and drafting with OpenAI Codex}
+\date{December 2026 \quad Draft for \texttt{snapp.7}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We estimate finite-sites, unlinked biallelic likelihoods in a piecewise
+Wright--Fisher model with continuous migration, genic selection, recurrent
+mutation, and demographic pulses. We simulate an untyped ancestral selection
+graph for each draw and integrate all its allele assignments exactly. Cutting
+one incoming edge per selection gate reduces the integration to forest
+pruning. A graph with $V$ vertices and $h$ selection gates costs
+$O(V2^h)$ arithmetic operations to prune, and neutral pruning costs $O(V)$.
+A change of graph law also yields an unbiased likelihood estimate for
+polymorphism-ascertained sites. Absolute-error and expected-cost bounds
+identify a regime in which the method avoids a joint frequency grid.
+\end{abstract}
+
+\section{Question and precedents}
+Bryant et al.~\cite[p.~1930]{snapp} ask for a tractable synthesis of SNAPP's
+computational advances and the flexibility of allele-frequency diffusions.
+They single out migration and selection and identify the joint diffusion grid
+as a computational obstacle. Their likelihood is a sample-count probability
+at an unlinked finite-sites marker. The relevant scope here is this
+single-marker likelihood and its use at independently evolving loci under
+a common demographic schedule.
+
+Stoltz et al.~\cite[Models and Methods]{snapper} apply spectral
+diffusion pruning over a species tree with neutral drift and mutation.
+For pulse reticulation, Zhu et al.~\cite[Algorithm 1, eqs.~(10)--(14)]{zhu}
+extend the SNAPP likelihood through compatible partial count tables.
+These algorithms establish important special cases of the original question.
+Gutenkunst et al.~\cite[Eq.~1, Methods]{dadi} incorporate selection,
+mutation, migration, and demographic changes in a joint diffusion to compute
+an expected SNP frequency spectrum. Their reported likelihood models
+frequency-spectrum entries by Poisson variables. Jouganous et al.~\cite[eqs.~(4)--(6)]{moments}
+compute a hierarchy for the expected allele frequency spectrum under
+migration and selection. Their selection calculation uses moment closure.
+The graph construction here uses the branching and coalescing mechanism of
+Krone and Neuhauser~\cite{asg} and its structured version of Slade and
+Wakeley~\cite[Theory]{structured}. Those papers also describe backward
+sample or conditional-genealogy algorithms. Here we give an explicit exact
+forest calculation on each fixed graph, compose it with demographic pulses,
+and derive its use for known polymorphism ascertainment. The likelihood remains
+a finite-sites probability at each fixed sample size.
+
+\section{Model and graph law}
+For a finite set of populations, write $x_i$ for the frequency of allele $1$.
+Time is measured in common units. On an epoch of duration $t$ let the
+Wright--Fisher generator be
+\begin{align*}
+Lf(x)
+={}&\sum_i \frac{c_i}2 x_i(1-x_i)\partial^2_{ii} f(x)
++\sum_i \biggl[s_i x_i(1-x_i)+u_i(1-x_i)-v_i x_i
+  +\sum_{j\ne i}m_{ij}(x_j-x_i)\biggr]\partial_i f(x).
+\end{align*}
+The rates $c_i,u_i,v_i,m_{ij}$ are finite and nonnegative. The real
+coefficient $s_i$ may have either sign. At a boundary, the frequency in each
+younger population $i$ is $\sum_j w_{ij}x_j$ for given older frequencies
+$x_j$, where $w$ is row stochastic. A split copies a frequency to each
+daughter. The same rule covers weighted admixture, population removal, and
+changes in mutation, drift or selection between epochs. There are finitely
+many epochs and the oldest frequencies are given. The sample consists of
+$n\geq 1$ labelled draws from specified present-day populations, independent
+conditional on the present frequencies. Sampling with replacement is the
+usual diffusion-limit convention.
+
+Begin a backward graph with one active carrier per sampled chromosome.
+In a single epoch, independent clocks generate the following events on the
+currently active carriers.
+\begin{itemize}
+\item Each pair in population $i$ coalesces at rate $c_i$. It is replaced by
+one older carrier whose bit is copied to both children.
+\item A carrier in $i$ moves to $j$ at rate $m_{ij}$. Its bit persists.
+\item At rate $|s_i|$ a carrier is replaced by two older carriers in $i$.
+Their logical OR gives the child's bit for $s_i>0$, and their AND gives
+it for $s_i<0$.
+\item At rate $u_i+v_i>0$ the carrier ceases to be active and gets an
+independent Bernoulli bit of mean $u_i/(u_i+v_i)$.
+\end{itemize}
+At a boundary each carrier in younger population $i$ chooses older
+population $j$ independently with probability $w_{ij}$ and retains its bit.
+At the oldest time sample independent Bernoulli bits for the remaining
+carriers with the appropriate oldest frequencies. This is an untyped graph
+until its independent root bits are drawn. Both reset vertices and
+unresolved oldest carriers are roots.
+
+\begin{theorem}[Likelihood duality]\label{thm:duality}
+For any bounded function $\varphi$ of the labelled sample, its expected
+value under the diffusion schedule equals the graph expectation of its
+conditional expectation given the untyped graph. For a labelled pattern
+$y$, write $p_G(y)$ for its probability obtained by averaging the graph's
+root bits. Then $\mathbb E p_G(y)=\Pr(y)$.
+\end{theorem}
+\begin{proof}
+With a growing graph fixed, average the part of $\varphi$ determined by
+already terminated roots. Its expectation given independent Bernoulli
+parameters for the remaining active carriers is a multiaffine polynomial
+$F(z)$, with one variable for each carrier. Identify $z_a=x_i$ for all
+carriers $a$ in $i$ to obtain a test $H(x,G)$. At coalescence of two
+carriers with common parameter $x_i$, the change in expectation is
+\[
+x_i(1-x_i)\bigl(F_{00}+F_{11}-F_{01}-F_{10}\bigr)
+=x_i(1-x_i)\partial_{ab}F.
+\]
+The functions $F_{kl}$ fix the corresponding two carrier bits.
+Summing over the unordered pairs gives the drift term
+$c_ix_i(1-x_i)\partial^2_{ii}H/2$. An OR replaces its carrier parameter by
+$2x_i-x_i^2$. An AND replaces it by $x_i^2$. Their signed changes,
+multiplied by $|s_i|$, give $s_ix_i(1-x_i)\partial_i H$ after summing
+over the carriers. A reset replaces a parameter by $u_i/(u_i+v_i)$,
+and migration replaces it by $x_j$. By multiaffinity these produce the
+mutation and migration terms of $L$. Thus the diffusion generator acting
+on $H$ agrees with the graph generator acting on the graph slot of $H$.
+
+For a homogeneous epoch, let the diffusion and graph be independent.
+The derivative of $\mathbb E H(X_{t-r},G_r)$ in $0<r<t$ vanishes by the
+generator identity. This differentiation is valid by localization:
+$H$ is bounded by $\|\varphi\|_\infty$, and each of the two generator
+terms is bounded by a constant times one plus the square of the live
+carrier count. That count is dominated by a linear pure-birth process,
+which has finite second moment on bounded intervals. The total continuous
+event intensity is also bounded by a constant times one plus the square
+of that dominating count. The graph is consequently nonexplosive on
+the epoch and the localized bounds permit passage to the limit.
+At a boundary, averaging each independent choice replaces its
+parameter by $\sum_jw_{ij}x_j$. Multiaffinity gives the simultaneous
+substitution. Composing the single-epoch identities and boundary
+substitutions proves the result.
+\end{proof}
+
+\section{Exact pruning on a fixed graph}
+Orient graph edges from parent to child. Every vertex has indegree zero or
+one, except for the selection gates, which have indegree two. The graph
+is acyclic by its creation order. Choose one incoming edge at each
+selection gate, and let $D$ be the distinct parents at the tails of
+those edges. The rule may always choose the second generated parent.
+For $z\in\{0,1\}^D$, delete the chosen edges, require the observed
+types and the vertex types in $D$ to agree with their assigned values,
+and use $z$ to turn each affected gate into a unary Boolean map.
+The remaining graph is a directed forest because an undirected cycle
+with an acyclic orientation has a vertex with two parents.
+
+\begin{theorem}[Forest likelihood and cost]\label{thm:forest}
+Summing the reduced forest likelihood over $z$ gives $p_G(y)$.
+The computation needs $O(V2^{|D|})$ arithmetic operations and $O(V)$ memory.
+Write $A_s=\sum_e t_e\max_i |s_{e,i}|$ and $q=e^{-A_s}$ for a schedule
+with epoch durations $t_e$. If $A_s<\log 2$, then
+\[
+\mathbb E[2^{|D|}]\leq \left(\frac{q}{2q-1}\right)^n,
+\qquad
+\mathbb E[V2^{|D|}]<\infty.
+\]
+For a neutral schedule the pruning cost is $O(n)$.
+\end{theorem}
+\begin{proof}
+Fix $z$. Let $I_v(b)$ denote whether the local evidence permits $b$ at
+$v$, and write $\tau_{vc}$ for the unary map from $v$ to each retained
+child $c$. Traverse the vertices from younger to older with message
+\[
+M_v(b)=I_v(b)\prod_{c\text{ child of }v}M_c(\tau_{vc}(b)).
+\]
+Multiplying $\sum_b\Pr(X_v=b)M_v(b)$ over independent roots gives
+$\Pr_G(y,X_D=z)$. Indeed every original gate equation remains enforced
+on assignments with $X_D=z$. The sum partitions the original sample
+event. The calculation visits each vertex and edge a constant number
+of times per assignment and can reuse the message array.
+
+Let $B$ count the entire schedule's selection events. A coupled
+time-inhomogeneous Yule process $Y$ starts at $n$ and has per-carrier
+birth rate $\max_i |s_{e,i}|$ on epoch $e$. Couple each live carrier to a
+distinct Yule carrier, use thinned births for selection, and stop
+matching a carrier when its graph lineage disappears. Then
+$B\le Y-n$ and $|D|\le B$. A Yule family at the terminal time has size
+$k\geq 1$ with probability $q(1-q)^{k-1}$. Independence of the $n$
+families gives $\mathbb E[2^{Y-n}]=(q/(2q-1))^n$ for $q>1/2$.
+Every coalescence or reset reduces the live count by one, so there are
+at most $n+B$ such events. Coalescence creates a vertex, selection
+creates two, and all other events only move or terminate carriers.
+Thus $V\le 2n+3B$, and the extra linear factor leaves the geometric
+series convergent when $q>1/2$. In the neutral case $B=0$, giving the
+last bound. The graph sampling cost is separate from pruning.
+\end{proof}
+
+\section{Counts, polymorphic sites, and Monte Carlo}
+For $n_i$ labels in population $i$ and observed allele-$1$ count $k_i$,
+any labelled pattern with those counts has the same unconditional
+probability. The count likelihood is its labelled likelihood multiplied
+by $\prod_i\binom{n_i}{k_i}$. This multiplier can be omitted in likelihood
+ratios on a fixed observed data set. Conditional on the graph, the
+labels need not be exchangeable.
+
+\begin{theorem}[Polymorphism-conditioned likelihood]\label{thm:ascertain}
+Let $A$ be the event that both types occur in the sample, and suppose
+$a=\Pr(A)>0$. Put $a_G=1-p_G(0^n)-p_G(1^n)$. Draw independent graphs
+and accept each with probability $a_G$. On the first accepted graph,
+for any observed polymorphic pattern $y$, return $p_G(y)/a_G$. This
+value is in $[0,1]$, has mean $\Pr(y\mid A)$, and uses $1/a$ graphs on
+average. A cap on graph proposals can return an explicit failure; on
+success the distribution is the same as for the uncapped procedure.
+\end{theorem}
+\begin{proof}
+When $G$ has original law $\nu$, the accepted law is
+$a_G\nu(dG)/a$. Since $y\in A$, the quotient is bounded by one.
+Integrating cancels $a_G$, giving $\int p_G(y)\nu(dG)/a=\Pr(y\mid A)$.
+The independent acceptances give a geometric waiting time with parameter
+$a$, and the accepted law is the same at each successful attempt.
+\end{proof}
+
+Either estimator lies in $[0,1]$. For $N$ independent draws the chance
+of absolute error above $\epsilon$ is at most $2e^{-2N\epsilon^2}$ by
+Hoeffding's inequality. The expected total pruning cost before acceptance
+is at most the expected cost per attempt divided by $a$, by independence
+from all earlier failures. At independent markers, the product of
+independently drawn nonnegative likelihood estimates is unbiased for
+the product. The uncapped likelihood estimator therefore meets the
+unbiasedness requirement of pseudo-marginal inference~\cite{pm}. In a
+capped run, replacing failures by zero would change the mean. Neither
+absolute error control nor an unbiased product ensures small relative
+error for large samples or many markers.
+
+\section{Reproducible checks and scope}
+The Python reference takes a chronological list of backward epochs,
+population transitions, oldest frequencies, and a labelled site. Its
+clock simulation uses floating-point arithmetic; the fixed-graph
+pruning oracle also supports exact rational inputs. There are 968
+exact rational comparisons with explicit independent root-bit enumeration.
+The joint diffusion check uses a separate two-variable polynomial moment
+ODE, comparing two truncation degrees. The signed selection tests have
+an analytic logistic solution without drift or mutation. The pulse
+case uses the product of the two mixed root frequencies for a specified
+labelled pattern. The fourth column is Monte Carlo standard error.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Case & Draws & Pruning mean & Reference & SE \\
+\midrule
+Joint two-deme diffusion & 12,000 & .130089 & .131061 & .000702 \\
+Pulse & 8,000 & .180824 & .182000 & .001810 \\
+Negative selection & 8,000 & .205539 & .203841 & .000970 \\
+Positive selection & 8,000 & .242171 & .243745 & .001036 \\
+\bottomrule
+\end{tabular}
+\end{center}
+For a symmetric two-sample neutral test, 6,000 accepted graph draws give
+weight $1/2$ and mean $3.25817$ proposals, with theoretical mean $3.26252$.
+The tests are synthetic.
+
+This supplies a likelihood for prescribed biallelic demographic schedules
+with finite ancestry windows and fixed initial frequencies. It addresses
+migration and directional selection directly, which were the examples in
+the question. The Monte Carlo method still draws ancestry graphs. Its
+linear neutral bound is for pruning only. The reference implementation
+enumerates pairs of live carriers to simulate each event. Selection can
+make pruning exponential, even in regimes where expected work is finite.
+Rare polymorphism can make the rejection step expensive. Linkage,
+general forms of selection, inference on unknown demographic topology,
+and practical relative-error guarantees for many thousands of sites
+remain outside this draft's results.
+
+\section*{Credit}
+David Bryant, Remco Bouckaert, Joseph Felsenstein, Noah A. Rosenberg, and
+Arindam RoyChoudhury posed the question. The-Anh Vu-Le directed this draft
+with OpenAI Codex assistance. The accompanying Lean goals are a
+formalization draft with unfinished proofs.
+
+\begin{thebibliography}{9}
+\bibitem{snapp}
+D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg, and
+A. RoyChoudhury. Inferring species trees directly from biallelic genetic
+markers. \emph{Mol. Biol. Evol.} 29 (2012), 1917--1932.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{snapper}
+M. Stoltz, B. Baeumer, R. Bouckaert, C. Fox, G. Hiscott, and D. Bryant.
+Bayesian inference of species trees using diffusion models.
+\emph{Syst. Biol.} 70 (2021), 145--161.
+\href{https://doi.org/10.1093/sysbio/syaa051}{doi:10.1093/sysbio/syaa051}.
+\bibitem{zhu}
+J. Zhu, D. Wen, Y. Yu, H. M. Meudt, and L. Nakhleh.
+Bayesian inference of phylogenetic networks from bi-allelic genetic markers.
+\emph{PLoS Comput. Biol.} 14 (2018), e1005932.
+\href{https://doi.org/10.1371/journal.pcbi.1005932}{doi:10.1371/journal.pcbi.1005932}.
+\bibitem{dadi}
+R. N. Gutenkunst, R. D. Hernandez, S. H. Williamson, and C. D. Bustamante.
+Inferring the joint demographic history of multiple populations from
+multidimensional SNP frequency data. \emph{PLoS Genet.} 5 (2009), e1000695.
+\href{https://doi.org/10.1371/journal.pgen.1000695}{doi:10.1371/journal.pgen.1000695}.
+\bibitem{moments}
+A. Jouganous, W. Long, A. P. Ragsdale, and S. Gravel.
+Inferring the joint demographic history of multiple populations beyond the
+diffusion approximation. \emph{Genetics} 206 (2017), 1549--1567.
+\href{https://doi.org/10.1534/genetics.117.200493}{doi:10.1534/genetics.117.200493}.
+\bibitem{asg}
+S. M. Krone and C. Neuhauser. Ancestral processes with selection.
+\emph{Theor. Popul. Biol.} 51 (1997), 210--237.
+\href{https://doi.org/10.1006/tpbi.1997.1299}{doi:10.1006/tpbi.1997.1299}.
+\bibitem{structured}
+P. F. Slade and J. Wakeley. The structured ancestral selection graph and
+the many-demes limit. \emph{Genetics} 169 (2005), 1117--1131.
+\href{https://doi.org/10.1534/genetics.104.032276}{doi:10.1534/genetics.104.032276}.
+\bibitem{pm}
+C. Andrieu and G. O. Roberts. The pseudo-marginal approach for efficient
+Monte Carlo computations. \emph{Ann. Statist.} 37 (2009), 697--725.
+\href{https://doi.org/10.1214/07-AOS574}{doi:10.1214/07-AOS574}.
+\end{thebibliography}
+\end{document}
