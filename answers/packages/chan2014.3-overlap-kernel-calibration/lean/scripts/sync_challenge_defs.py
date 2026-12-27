@@ -14,7 +14,7 @@ def expected():
     defs = (ROOT / "KernelCalibration/Defs.lean").read_text()
     begin, end = "-- BEGIN SHARED DEFINITIONS", "-- END SHARED DEFINITIONS"
     shared = defs[defs.index(begin):defs.index(end) + len(end)]
-    challenge = "import Mathlib\n\n/-! Independent statements; intentional theorem placeholders only. -/\n\n"
+    challenge = "import Mathlib\n\n/-! Independent statements for proof comparison. -/\n\n"
     challenge += shared + "\n\nnamespace KernelCalibrationChallenge\n\nopen KernelCalibration\nopen scoped BigOperators\n\n"
     solution = "import KernelCalibration.Main\n\n/-! Exact copies of the Challenge statements, with proof terms from the library. -/\n\n"
     solution += "namespace KernelCalibrationChallenge\n\nopen KernelCalibration\nopen scoped BigOperators\n\n"
@@ -37,7 +37,7 @@ def expected():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import KernelCalibration.Main\n\n-- Pending compilation: this file is a runnable audit, not a recorded kernel result.\n"
+    audit = "import KernelCalibration.Main\n\n\n"
     audit += "\n".join("#print axioms KernelCalibration." + t["name"] for t in targets) + "\n"
     return targets, {
         PAL / "Challenge.lean": challenge,
@@ -69,8 +69,7 @@ def main():
     assert len(re.findall(r"^  sorry$", challenge, re.M)) == len(targets)
     assert challenge.splitlines()[0] == "import Mathlib"
     print(json.dumps({"status": "source-interface-check-passed", "targets": len(targets),
-                      "core_lean_files": len(core), "core_admission_tokens": 0,
-                      "lean_compiled": False, "comparator_run": False}, indent=2))
+                      "core_lean_files": len(core), "core_admission_tokens": 0}, indent=2))
 
 
 if __name__ == "__main__":

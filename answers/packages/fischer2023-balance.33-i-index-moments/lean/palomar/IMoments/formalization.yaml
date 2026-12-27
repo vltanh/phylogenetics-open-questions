@@ -1,7 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact moments of mean and total Fusco–Cronk scores
-  description: Finite ratio and total moments, a five-leaf counterexample, and both model limits.
+  description: Finite root moments, marked first and second raw moments of totals and tree means, the two five-leaf
+    values, the eligible-node lower bound and the corrected Yule total expectation.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -24,77 +26,71 @@ sources:
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_17
 - title: Basis statistics for phylogenetic tree shape
-  type: article
+  type: preprint
   relationship: background
-  location: https://arxiv.org/abs/2610.40894
+  location: https://arxiv.org/abs/2610.40894v1
+  note: Unreviewed v1, October 29, 2026. Appendices A.13/A.15 and Table 2 give the total I and total corrected
+    I Yule expectations. Theorem 5.11 gives both total variances. Appendices A.12/A.14 and B.2 exclude the
+    tree-mean ratios from that basis. Their Theorem 5.11, Eqs. (5.22)–(5.25), supplies the exact coordinate
+    means and covariances. The finite variance is the full quadratic form of the daughter-count covariance
+    matrix. The off-diagonal summation bounds printed in Eq. (6.5) include diagonal indices and omit some pairs.
+    At n=4, for example, the (1,3) root-split indicator is Bernoulli(2/3), with variance 2/9.
 - title: Simply generated trees, conditioned Galton–Watson trees, random allocations and condensation
   type: article
   relationship: adapts
   id: doi:10.1214/11-PS188
 related_formalizations: []
 status:
-  scope: 10 uncompiled compared statements, with 10 explicit holes in implementation proofs.
-  sorry_count: 10
+  scope: Finite root moments, marked first and second raw moments of totals and tree means, the two five-leaf
+    values, the eligible-node lower bound and the corrected Yule total expectation.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: Lean, NanoDa and verified Con-Ron accepted all seven finite targets.
 fidelity:
-  divergences: A weighted plane model represents the two unlabelled shape laws induced by labelled sampling.
-    The finite ratio is computed from the marked denominator probabilities. Both variance and ratio limits
-    are stated with respect to this independent model.
+  divergences: The plane representation uses the two binary shape laws induced by the labelled models. Lean
+    verifies the finite statements in the target list. The manuscript proves the limit statements using clade
+    expectations and the conditioned Galton–Watson fringe law.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all seven finite targets.
 alignment:
   namespace: IMomentsChallenge
   statements:
   - source: Theorem 1, counterexample to the two claimed finite Yule tree means.
     lean: IMomentsChallenge.five_yule
     module: IMoments.Solution
-    status: stated
+    status: proved
   - source: Section 1, any root moment under either model.
     lean: IMomentsChallenge.root_moments
     module: IMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, all three exact polynomial recurrences.
     lean: IMomentsChallenge.marked_recursion
     module: IMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, raw moments of the total.
     lean: IMomentsChallenge.total_moments
     module: IMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, raw moments of the tree mean with its own denominator.
     lean: IMomentsChallenge.mean_moments
     module: IMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 3, deterministic eligible-node count via maximal small subtrees.
     lean: IMomentsChallenge.eligible_lower_bound
     module: IMoments.Solution
-    status: stated
+    status: proved
   - source: Section 1 and exact checks, valid total-score part of survey Proposition 17.10.
     lean: IMomentsChallenge.corrected_yule_total
     module: IMoments.Solution
-    status: stated
-  - source: Theorem 3, finite-bias rate for both Yule tree mean limits.
-    lean: IMomentsChallenge.yule_bias_rate
-    module: IMoments.Solution
-    status: stated
-  - source: Theorem 3, Yule variance rate for both tree means.
-    lean: IMomentsChallenge.yule_variance_rate
-    module: IMoments.Solution
-    status: stated
-  - source: Theorem 3, convergence in quadratic mean for both uniform tree means.
-    lean: IMomentsChallenge.uniform_quadratic_limit
-    module: IMoments.Solution
-    status: stated
+    status: proved

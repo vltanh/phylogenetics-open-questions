@@ -1,9 +1,9 @@
 # Paper / Lean correspondence
 
-Every numbered result is covered below. Each target has the same explicit statement in the independent Challenge and candidate Solution. Canonical definitions are copied literally into the Challenge; it imports no project module. No elaboration or kernel check has run.
+Every numbered result is covered below. Each target has the same explicit statement in the independent Challenge and candidate Solution. Canonical definitions are copied literally into the Challenge; it imports no project module.
 
 | Paper | Canonical declaration | Module |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 2.1 | `InvariantInfo.wedge_identity` | `Algebra.lean` |
 | Theorem 2.1 | `InvariantInfo.wedge_nonneg` | `Algebra.lean` |
 | Theorem 2.1 | `InvariantInfo.fisherWW_formula` | `Algebra.lean` |
@@ -53,3 +53,5 @@ Every numbered result is covered below. Each target has the same explicit statem
 The gamma density/Laplace integral is classical modeling background and is not formalized. The formal observational law starts from its explicit Laplace expression. The raw JC transition polynomial, Laplace substitution, normalization, grouping likelihood, Fisher equality, all analytic expansions, coefficient formula, positivity, and sharp bound are explicit targets.
 
 No estimator, minimax theorem, Cramer–Rao attainability assertion, unknown-length recovery theorem, or discrete-gamma approximation theorem is claimed.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

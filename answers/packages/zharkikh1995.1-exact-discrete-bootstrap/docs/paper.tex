@@ -10,19 +10,22 @@
 \newcommand{\B}{B}
 \newcommand{\R}{\mathbb R}
 \newcommand{\N}{\mathbb N}
-\title{Exact discrete plurality bootstrap responses\\and what two scales can identify}
-\author{AI-assisted research draft}
-\date{29 November 2026\\\small Partial result for catalogue question \texttt{zharkikh1995.1}}
+\title{Exact discrete plurality bootstrap responses\\and identification from resample sizes}
+\author{}
+\date{29 November 2026}
+\emergencystretch=3em
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Zharkikh and Li asked for a correction to complete-and-partial bootstrap calculations when discreteness makes the normal approximation inaccurate. We address the conditional finite multinomial model underlying this question. A generating function that records both occupancy and ties gives an exact dynamic program for arbitrary, unequal rival probabilities. All sample sizes through $M$ require at most $2rM^3$ candidate table updates for $r$ rivals. The first four response probabilities determine the second and third rival power sums. Under equal rival probabilities, the first and third responses recover the rival count exactly; without equality, the same inversion returns a classical effective diversity. Two strictly positive examples have equal first, second and third responses but different fourth responses. These are exact finite-sample calculations, not a confidence calibration for arbitrary phylogenetic reconstruction procedures. Admission-free Lean proof sources accompany every numbered result; their source has been reviewed, but no Lean compilation or kernel verification has been performed.
+Zharkikh and Li asked for a correction when discreteness limits the accuracy of a normal approximation. In a multinomial plurality bootstrap with uniform tie breaking, exact target responses through scale $M$ take at most $2rM^3$ candidate table updates for $r$ rivals. For positive target mass and at most $r\ge1$ positive rivals, scales $1,3,\ldots,r+1$ determine the entire probability multiset with the target distinguished. Fewer than $r$ fixed scales cannot do this for all real laws. Integer partitions give the exact compatible rival counts for empirical response intervals. The results address discreteness and Monte Carlo uncertainty conditional on informative-site frequencies. Unconditional confidence calibration for general tree estimators remains open.
+
 \end{abstract}
 
 \section{Question, prior work and scope}
-The complete-and-partial bootstrap uses responses at different resample sizes to correct support in a simplified multinomial model \cite{zl95,lz95}. Catalogue question \texttt{zharkikh1995.1} asks for a treatment of discreteness below about forty informative sites and other influences on bootstrap values. The original paper's abstract and the same authors' contemporaneous review were accessible; the original article's full text was not. The review explicitly distinguishes the simplified model from maximum parsimony and neighbor joining, and conditional bootstrap probabilities from unconditional confidence. Bootstrap confidence calibration has a substantial separate literature \cite{ehh96}. We preserve these distinctions.
+The complete-and-partial bootstrap uses responses at different resample sizes to correct support in a simplified multinomial model \cite{zl95,lz95}. Catalogue question \texttt{zharkikh1995.1} asks for a treatment of discreteness below about forty informative sites and other influences on bootstrap values. The original paper's abstract and the same authors' contemporaneous review were accessible. The original article's full text was not. The review explicitly distinguishes the simplified model from maximum parsimony and neighbor joining, and conditional bootstrap probabilities from unconditional confidence. Bootstrap confidence calibration has a substantial separate literature \cite{ehh96}. We preserve these distinctions.
 
-Our contribution is an exact conditional calculation, a small-scale inversion and an explicit limitation of that inversion. Generating functions, multinomial occupancy enumeration, symmetric identities and reciprocal-Simpson diversity are classical tools; no claim of novelty is made for them. The repository and literature audit in \texttt{PRIOR\_ART.md} records searches and limitations. No matching earlier repository approach was found. Publication priority for these particular formulas is not established by an unsuccessful search.
+The recurrence records both rival occupancy and ties. Section~\ref{sec:identification} uses its generating function to recover the full law. The scope of the literature search is described in \texttt{PRIOR\_ART.md}.
 
 Fix a target probability $p$ and a finite list of rival probabilities $q=(q_1,\ldots,q_r)$, with $p,q_i\geq0$ and $p+\sum_iq_i=1$. In $m\geq1$ independent draws, select a category of greatest count, choosing uniformly among all categories tied for greatest count. Write $B_m(p,q)$ for the probability of selecting the target. This is a conditional model: $p,q$ can be the fixed empirical category frequencies being resampled. It is not the unconditional distribution of an estimated correction statistic. Strict plurality and deterministic tie priorities define different responses.
 
@@ -60,8 +63,10 @@ For every finite real list $q$ and $j,s,h\in\N$,
 \]
 Consequently replacing $E$ by $D$ in \eqref{eq:law} computes $B_m(p,q)$ exactly for every real $p$ and natural $m$.
 \end{theorem}
+
 \begin{proof}
 Expand the product defining $F_j$. Choosing one exponent $a_i\in\{0,\ldots,j\}$ from each factor gives coefficient $\prod_iq_i^{a_i}/a_i!$, outer degree $\sum_i a_i$ and inner degree $\#\{i:a_i=j\}$. Extracting the specified coefficient gives exactly the independent finite sum $E_j(s,h)$. The empty product has coefficient $\boldsymbol1\{s=h=0\}$. Multiplying by the factor for a new rival gives \eqref{eq:recurrence}, so induction on the rival list proves $D=[x^su^h]F_j$. Substitution in the finite sum proves the final assertion.
+
 \end{proof}
 
 For all sample sizes through $M$, process each $1\leq j\leq M$ once and retain only $s\leq M-j$. A nonzero coefficient has $hj\leq s$. Thus each rival has at most
@@ -77,10 +82,12 @@ For all natural $r,M$, the explicit candidate-transition bound satisfies
        \bigl(\lfloor(M-j)/j\rfloor+1\bigr)(j+1)\leq 2rM^3.
 \]
 \end{proposition}
+
 \begin{proof}
 For $1\leq j\leq M$, put $c=M-j$ and $d=\lfloor c/j\rfloor$. Then $c+1\leq M$, $dj\leq c$, and $d\leq c$. Hence
 $(d+1)(j+1)=dj+d+j+1\leq2c+j+1\leq2M$.
 Each summand is at most $2M^2$; there are $M$ summands.
+
 \end{proof}
 
 This counts arithmetic updates, not bit operations. The implementation precomputes Pascal binomials in $O(M^2)$ additions and powers by repeated multiplication. With rational input $p=w_0/L$, $q_i=w_i/L$, it stores the integer normalization
@@ -91,7 +98,7 @@ $A_j(s,h)=s!L^sD_{j,q}(s,h)$. Appending weight $w$ updates
 \]
 The final contribution to sample size $m=s+j$ is
 ${m\choose j}w_0^jA_j(s,h)/(L^m(h+1))$.
-The rolling table uses $O(M^2)$ cells. Powers add $O(rM)$ stored integers in the supplied implementation. The rational Python program is independently checked against count-vector and ordered-word enumeration; it is not a Lean-verified refinement of the coefficient recurrence.
+The rolling table uses $O(M^2)$ cells. Powers add $O(rM)$ stored integers in the supplied implementation. The rational Python program is independently checked against count-vector and ordered-word enumeration. It is not a Lean-verified refinement of the coefficient recurrence.
 
 \section{What low scales determine}
 Write $s_k=\sum_iq_i^k$, and let $e_k$ be the elementary symmetric sums in the rivals, with $e_0=1$. The following results concern the response itself, without any normal approximation.
@@ -104,6 +111,7 @@ For all real $p$ and finite real lists $q$ with $p+s_1=1$,
  B_4&=p+3p^2-5p^3+2p^4-3ps_2+2ps_3.
 \end{align*}
 \end{theorem}
+
 \begin{proof}
 The coefficient calculation in Theorem~\ref{thm:exact}, grouped by the target count, gives
 \begin{align*}
@@ -112,7 +120,8 @@ The coefficient calculation in Theorem~\ref{thm:exact}, grouped by the target co
  B_4&=p^4+4p^3s_1+3p^2s_2+12p^2e_2+6pe_3.
 \end{align*}
 For $j=1$, the coefficient of $x^s$ in $F_1$ is $u^se_s$. For $j\geq2$ its constant and linear coefficients are $1$ and $s_1$; for $j=2$ its quadratic coefficient is $e_2+us_2/2$. These observations give the displayed expansions, including the tie weights. The elementary identities
-$2e_2=s_1^2-s_2$ and $6e_3=s_1^3-3s_1s_2+2s_3$ follow by induction on the rival list. Substitute these identities and $s_1=1-p$ and collect terms. The Lean draft follows exactly these expansions and inductions.
+$2e_2=s_1^2-s_2$ and $6e_3=s_1^3-3s_1s_2+2s_3$ follow by induction on the rival list. Substitute these identities and $s_1=1-p$ and collect terms. The Lean library follows exactly these expansions and inductions.
+
 \end{proof}
 
 \begin{corollary}[Moment recovery and the meaning of an inferred rival count]\label{cor:inverse}
@@ -122,14 +131,16 @@ Suppose $p+s_1=1$ and $p\ne0$. Then
  s_3&=(B_4-p-3p^2+5p^3-2p^4+3ps_2)/(2p),\\
  \frac{p(1-p)^2}{p(1+p-p^2)-B_3}&=\frac{(1-p)^2}{s_2}.
 \end{align*}
-For the last identity, ordinary real division requires $s_2\ne0$; the Lean formulation uses total field division and holds also at zero. If $q_i=(1-p)/r$ for every $i$, where $r\geq1$ and $p\ne0,1$, then
+For the last identity, ordinary real division requires $s_2\ne0$. The Lean formulation uses total field division and holds also at zero. If $q_i=(1-p)/r$ for every $i$, where $r\geq1$ and $p\ne0,1$, then
 \[
  r=\frac{p(1-p)^2}{p(1+p-p^2)-B_3}.
 \]
 For every list with $s_2>0$, $(1-p)^2/s_2\leq r$.
 \end{corollary}
+
 \begin{proof}
 Rearrange the formulas in Theorem~\ref{thm:low}. In the equal-rival case $s_2=(1-p)^2/r$, and the stated assumptions make every denominator nonzero. In general Cauchy--Schwarz gives $s_1^2\leq r s_2$; substitute $s_1=1-p$ and divide by the positive $s_2$.
+
 \end{proof}
 
 For probabilistic rivals and $p<1$, let $v_i=q_i/(1-p)$. The inferred quantity is $1/\sum_i v_i^2$, the classical reciprocal-Simpson or order-two Hill diversity \cite{hill73}. Its appearance here gives an interpretation to the inversion, not a new diversity measure. Actual rival count is therefore recovered under the equal-rival restriction, whereas the unrestricted inversion measures concentration.
@@ -142,18 +153,86 @@ Set $p=1/2$, $q^A=(1/12,5/24,5/24)$ and $q^B=(1/4,1/8,1/8)$. Both laws are norma
 Consequently there is no function $f:\R^2\to\R$ satisfying
 $f(B_1(p,q),B_3(p,q))=B_4(p,q)$ for every strictly positive normalized target and finite rival list.
 \end{proposition}
+
 \begin{proof}
 The two rival square sums are both $3/32$. Their cube sums are respectively $43/2304$ and $5/256$, differing by $1/1152$. Theorem~\ref{thm:low} proves the response statements because $2p=1$. A hypothetical function would receive identical inputs and have to return two distinct fourth responses, a contradiction.
+
 \end{proof}
 
-The obstruction concerns the first and third scales. It does not assert that every pair of possible scales fails every identification task, or that no two-scale confidence calibration can exist under additional assumptions.
+\section{How many scales identify the law?}\label{sec:identification}
+\begin{theorem}\label{thm:recover}
+For $p>0$ and at most $r\ge1$ positive rivals, $B_1$ and the responses at
+scales $3,\ldots,r+1$ determine $p$ and the multiset of positive rival
+probabilities. No fixed choice of fewer than $r$ scales identifies every such
+real law. For $r\ge2$ even the entire prefix through $r$ can fail. Without
+a known finite bound, the full response sequence identifies any finite law
+up to permutation and zero padding.
+\end{theorem}
+\begin{proof}
+Pad the list with zeros. When the target occurs exactly once it can win only
+if all remaining draws are distinct rivals. The tie has size $m$, so this part
+of $B_m$ is $(m-1)!\,p\,e_{m-1}$. For target count $j\ge2$ the contribution is a
+symmetric polynomial of rival degree $m-j$. To see directly which sums it
+uses, write $A_j(x,u)=\sum_{a=0}^{j-1}x^a/a!+u x^j/j!$. Formal series give
+\[
+ F_j(x,u)=\exp\left(\sum_{k\ge1}s_k x^k [z^k]\log A_j(z,u)\right).
+\]
+Each factor has constant term one, and taking the logarithm of the product
+gives the displayed coefficients. Truncation at degree $m-j$ therefore
+uses only $s_1,\ldots,s_{m-j}$. These in turn depend only on
+$e_1,\ldots,e_{m-j}$ by comparing coefficients in the logarithmic derivative
+of $\prod_i(1+q_i x)=\sum_k e_k x^k$.
+
+Thus $B_1=p$ and $e_1=1-p$ start a triangular inversion. At scale $m\ge3$,
+subtract the terms with $j\ge2$ in \eqref{eq:law} and divide by $(m-1)!\,p$
+to obtain $e_{m-1}$. The roots with multiplicity of
+$\sum_{k=0}^r(-1)^k e_k X^{r-k}$ are exactly the padded probabilities.
+Comparing any two finite laws at the larger padded length proves the
+full-sequence assertion. If $p=0$, all responses vanish.
+
+For prefix sharpness choose $r\ge2$ distinct positive rivals with total less
+than one. Perturb just the constant term of their monic polynomial. Small
+nonzero perturbations preserve a sign change across each of $r$ disjoint
+positive intervals around the simple roots. The degree forces one root
+in each. The sum and hence $p$ are unchanged. The responses through $r$
+agree, but $B_{r+1}$ changes by $r!\,p$ times the change in $e_r$.
+
+Finally restrict to strictly increasing positive rivals of sum less than one
+and eliminate $p$. This is a nonempty open subset of $\R^r$. Any fixed
+collection of fewer than $r$ responses is a polynomial map of maximal
+Jacobian rank $d<r$. Near a point attaining that rank a nonzero minor
+persists, so rank is constant (immediate for $d=0$). The constant rank
+theorem gives local fibers of dimension $r-d>0$. Distinct points there
+are not permutations. This lower bound concerns real laws and need not
+hold on a discrete frequency grid.
+\end{proof}
+
+\subsection*{An exact inverse for a finite informative-site sample}
+Suppose $N$ informative sites give positive target count $a$, known directly
+or from $NB_1$. Enumerate integer partitions of $N-a$, using the empty
+partition at zero. Divide the parts by $N$, evaluate the recurrence and keep
+the partitions satisfying the observed closed response intervals. This
+produces exactly the compatible rival multisets. Each compatible empirical
+law gives one sorted partition, and every retained partition realizes the
+specified intervals. Extrema at any further scale over this finite set are
+attained whenever the set is nonempty. With exact inputs through the scales
+of Theorem~\ref{thm:recover} and a valid rival bound, recovery is unique among
+partitions respecting the bound.
+
+If $d$ scales are fixed in advance and scale $m$ uses $R_m$ independent
+resamples with independent uniform tie breaking, give its estimated
+frequency half-width $\sqrt{\log(2d/\gamma)/(2R_m)}$ for $0<\gamma<1$.
+Hoeffding's inequality and a union bound give conditional probability
+at least $1-\gamma$ of retaining the true empirical law. Endpoints may be
+rounded outward. This controls Monte Carlo uncertainty given the sample.
+It does not calibrate the probability of a correct phylogeny.
 
 \section{Verification and remaining work}
-The supplied checks use exact rational arithmetic. They compare 1,512 count-vector evaluations and 240 ordered-word evaluations with the implementation, verify 288 low-scale identities, 120 equal-rival inversions and the positive collision, and check tie-rule ordering and zero padding. A thirty-rival example evaluates all forty scales using 301,826 updates with a largest rolling table of 364 cells. These finite checks supplement the proofs; they do not establish general correctness by themselves.
-
-All five numbered results have admission-free Lean proof drafts and corresponding independent Palomar challenge statements. The source review checked the mathematics, theorem signatures and relevant pinned Mathlib APIs. No compiler, kernel, axiom audit, comparator, NanoDa or Palomar submission has been run. Challenge holes are confined to the independent benchmark statement file. The paper's coefficient law is the formal model; iid probability-space construction, the Python refinement and runtime/bit-cost certification are outside the formal scope. The separate \texttt{RESEARCH\_EXTENSION.md} records an unformalized full-response identification argument; it is not an additional result certified by this paper's Lean draft.
+Lean verifies the count-vector recurrence, transition bound, low-scale identities, conditional inversions and positive collision. The general identification theorem, dimension obstruction and finite-grid inverse are manuscript results. The rational implementation has independent enumeration tests. Count vectors and ordered words give independent checks of the response. Sorted labeled compositions test the partition enumeration, and exact rational round trips test the inverse, including zero padding.
 
 The original question remains \emph{partially} answered. The exact routine removes the normal approximation from the specified conditional multinomial calculation at every finite sample size, including below forty. Completing the authors' broader confidence-correction goal requires an unconditional inferential construction, its calibration under sampling, and an appropriate reduction for actual tree reconstruction and site patterns. The present formulas alone do not supply those steps.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{zl95} A. Zharkikh and W.-H. Li. Estimation of Confidence in Phylogeny: The Complete-and-Partial Bootstrap Technique. \emph{Molecular Phylogenetics and Evolution} 4 (1995), 44--63. \href{https://doi.org/10.1006/mpev.1995.1005}{doi:10.1006/mpev.1995.1005}.
@@ -161,4 +240,5 @@ The original question remains \emph{partially} answered. The exact routine remov
 \bibitem{ehh96} B. Efron, E. Halloran and S. Holmes. Bootstrap confidence levels for phylogenetic trees. \emph{PNAS} 93 (1996), 7085--7090. \href{https://doi.org/10.1073/pnas.93.14.7085}{doi:10.1073/pnas.93.14.7085}.
 \bibitem{hill73} M. O. Hill. Diversity and Evenness: A Unifying Notation and Its Consequences. \emph{Ecology} 54 (1973), 427--432. \href{https://doi.org/10.2307/1934352}{doi:10.2307/1934352}.
 \end{thebibliography}
+
 \end{document}

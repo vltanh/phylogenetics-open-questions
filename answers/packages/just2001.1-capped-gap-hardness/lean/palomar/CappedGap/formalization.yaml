@@ -1,0 +1,102 @@
+version: v0.4
+project:
+  name: Hardness transfer to capped gap tariffs
+  description: Pair-projected gap scoring, unit-run benchmarks and exact cubic-cut decoder inequalities.
+  authors:
+    - Formal Phylogenetics Project
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [cs.CC, q-bio.PE]
+  msc2020: [68Q17, 92D20]
+sources:
+  - title: Hardness for gap penalties that rise and then level off
+    type: original-proof
+    location: ../../../README.md
+    relationship: other
+  - title: Computational Complexity of Multiple Sequence Alignment with SP-Score
+    authors: [Winfried Just]
+    type: article
+    id: doi:10.1089/106652701753307511
+    location: Section 2, p. 617
+    relationship: background
+  - title: Multiple Sequence Alignment as a Facility-Location Problem
+    authors: [Winfried Just, Gianluca Della Vedova]
+    type: article
+    id: doi:10.1287/ijoc.1040.0093
+    location: Theorem 3 and its proof
+    relationship: background
+related_formalizations: []
+status:
+  scope: Gap projection and pricing, benchmark invariance, and arithmetic of the cubic-cut decoder.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: The graph-word construction, setup of the support classes and incident-edge bound, and computational complexity reductions are manuscript results.
+review:
+  status: agent-reviewed
+  notes: Same-shift pairs have no runs after projection and opposite shifts have singleton runs. The class-size deficits pay for the decoded cut loss.
+alignment:
+  namespace: CappedGap
+  statements:
+    - source: Every recorded gap run has positive length
+      lean: CappedGap.projected_runs_positive
+      module: CappedGap.Solution
+      status: proved
+    - source: The projected same-shift benchmark has no runs
+      lean: CappedGap.same_shift_runs
+      module: CappedGap.Solution
+      status: proved
+    - source: The projected left-shifted pair has unit terminal runs
+      lean: CappedGap.left_then_right_runs
+      module: CappedGap.Solution
+      status: proved
+    - source: The projected right-shifted pair has unit terminal runs
+      lean: CappedGap.right_then_left_runs
+      module: CappedGap.Solution
+      status: proved
+    - source: Pair projection deletes double-gap columns
+      lean: CappedGap.remove_double_gap
+      module: CappedGap.Solution
+      status: proved
+    - source: The new pair tariff dominates charge two
+      lean: CappedGap.pair_cost_dominates
+      module: CappedGap.Solution
+      status: proved
+    - source: Unit runs preserve pair costs
+      lean: CappedGap.unit_runs_preserve_cost
+      module: CappedGap.Solution
+      status: proved
+    - source: The new SP score dominates the constant-charge score
+      lean: CappedGap.sp_cost_dominates
+      module: CappedGap.Solution
+      status: proved
+    - source: Unit-run benchmarks have unchanged SP score
+      lean: CappedGap.unit_benchmark_preserves_sp_cost
+      module: CappedGap.Solution
+      status: proved
+    - source: Cross-class pair counts are expressed by class-size deficits
+      lean: CappedGap.cross_class_identity
+      module: CappedGap.Solution
+      status: proved
+    - source: The class-size deficits bound cross-class gap cost
+      lean: CappedGap.cross_class_gap_lower
+      module: CappedGap.Solution
+      status: proved
+    - source: The decoded benchmark bounds any low-score alignment from below
+      lean: CappedGap.decoder_score_lower
+      module: CappedGap.Solution
+      status: proved
+    - source: An approximate score bounds the decoded additive cut loss
+      lean: CappedGap.decoded_cut_approximation
+      module: CappedGap.Solution
+      status: proved
+    - source: Dominance and benchmark equality transfer the approximation bound
+      lean: CappedGap.benchmark_approximation_transfer
+      module: CappedGap.Solution
+      status: proved

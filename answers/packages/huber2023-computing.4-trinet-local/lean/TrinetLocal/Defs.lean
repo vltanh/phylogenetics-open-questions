@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace TrinetLocal
 
@@ -120,7 +120,9 @@ inductive builds (X : Taxa) (C : List Net) : Taxa → Net → Prop
       (hc : (parts D (link X C D)).card=1) (hm : medoid D C N) : builds X C D N
   | joined {D N} (hn : ¬∃ T, shared C D T) (hv : valid D N)
       (hc : 2≤(parts D (link X C D)).card) (hj : joinShape N (parts D (link X C D)))
-      (hchild : ∀ B ∈ parts D (link X C D), ∃ T, restriction N B T ∧ builds X C B T) :
+      (subtree : Taxa → Net)
+      (restricts : ∀ B ∈ parts D (link X C D), restriction N B (subtree B))
+      (hchild : ∀ B ∈ parts D (link X C D), builds X C B (subtree B)) :
       builds X C D N
 
 def commonResolved (C : List Net) (a b c : ℕ) : Prop :=
@@ -132,7 +134,8 @@ inductive aho (C : List Net) : Taxa → Net → Prop
   | joined {D N} (h : valid D N) (P : Finset Taxa)
       (hp : P=parts D (fun a b => ∃ c ∈ D, commonResolved C a b c))
       (hc : 2≤P.card) (hj : joinShape N P)
-      (hchild : ∀ B ∈ P, ∃ T, restriction N B T ∧ aho C B T) : aho C D N
+      (subtree : Taxa → Net) (restricts : ∀ B ∈ P, restriction N B (subtree B))
+      (hchild : ∀ B ∈ P, aho C B (subtree B)) : aho C D N
 
 def strictExtras (X : Taxa) (C : List Net) (N : Net) : ℕ := by
   classical
@@ -157,6 +160,10 @@ def localTree (X : Taxa) (C : List Net) (N : Net) : Prop :=
 def resolvedCount (X : Taxa) (N : Net) : ℕ := by
   classical
   exact ((triples X).filter fun Y => ∃ t, restriction N Y t ∧ ¬star t).card
+
+def lockedCount (X : Taxa) (C : List Net) : ℕ := by
+  classical
+  exact ((triples X).filter (fun Y => ∃ t, lock X C Y t)).card
 
 def minILC (X : Taxa) (C : List Net) (N : Net) : Prop :=
   localTree X C N ∧ ∀ A, localTree X C A → resolvedCount X N ≤ resolvedCount X A

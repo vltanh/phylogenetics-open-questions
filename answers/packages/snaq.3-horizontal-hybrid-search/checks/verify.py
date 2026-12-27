@@ -141,7 +141,35 @@ def one_cycle(size):
                   frozenset((0, 1)))
 
 
+def invalid_inputs():
+    tri = one_cycle(3)
+    malformed = [
+        Cactus(0, (), frozenset()),
+        Cactus(2, ((0, 0),), frozenset()),
+        Cactus(2, ((0, 1), (1, 0)), frozenset()),
+        Cactus(2, ((0, 1),), frozenset({1})),
+        Cactus(2, ((0, 1),), frozenset({0})),
+        Cactus(4, ((0, 1), (2, 3)), frozenset()),
+        Cactus(6, tri.edges, frozenset({0})),
+        Cactus(6, tri.edges, frozenset({0, 2})),
+        Cactus(4, ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)), frozenset()),
+    ]
+    for net in malformed:
+        try:
+            horizontal_roots(net)
+        except ValueError:
+            continue
+        raise AssertionError(net)
+    for lengths, gamma in (([], [0.1]), ([0], [0.2]), ([0.5], [-0.1]), ([0.3], [float("nan")])):
+        try:
+            list(restricted_grid([tri], lengths, gamma))
+        except ValueError:
+            continue
+        raise AssertionError((lengths, gamma))
+
+
 def main():
+    invalid_inputs()
     rng = random.Random(326004)
     triangle = one_cycle(3)
     square = one_cycle(4)

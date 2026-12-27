@@ -195,6 +195,7 @@ theorem likelihood_exact (P : Program) :
     fineEval P completed = compressedEval P completedCounts := by
   sorry
 
+open scoped Classical in
 theorem state_count {ι : Type*} [Fintype ι] (capacity : ι → ℕ) :
     Fintype.card (CountState capacity) = volume capacity := by
   sorry

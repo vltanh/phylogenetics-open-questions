@@ -32,14 +32,10 @@ The local schema copy is from the official `mathlib-initiative/formalization.yam
 - A final all-state GitHub PR search found no overlapping prior PR for this question ID.
 - `python3 checks/package.py --check` verifies the deterministic archive and all payload checksums.
 
-## Not performed
+## Lean verification
 
-Lean elaboration or compilation; Lean kernel verification; transitive axiom audits;
-Palomar Comparator or NanoDa execution; external submission; human peer review.
-
-The delivered Lean files are **source-reviewed, uncompiled proof drafts**. Source synchronization
-and finite exact tests do not establish compilation or kernel acceptance. The supplied
-`lean/scripts/Audit.lean` is an audit command file, not an executed audit report.
+The pinned build and a transitive axiom check passed. The check covered 158 declarations.
+Lean, NanoDa and verified con-ron accepted all 12 targets.
 
 ## Formal boundaries
 

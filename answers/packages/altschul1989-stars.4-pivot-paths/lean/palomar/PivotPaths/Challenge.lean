@@ -36,8 +36,8 @@ theorem actual_derivative (N D s d : ℝ) (hs : s≠0) :
 theorem ordered_step (s d t u : ℝ) (hs : 0<s) (ht : 0<s+d*t) (hu : 0<s+d*u) :
     step s d t < step s d u ↔ t<u := by sorry
 
-theorem positive_endpoint (s d N D T : ℝ) (hs : 0<s) (ht : 0<T) (hfeas : 0≤s+d*T)
-    (budget : s+d*T=0 → 0≤N+D*T) (improve : s*D-N*d<0) :
+theorem positive_endpoint (s d N D T : ℝ) (hs : 0<s) (ht : 0<T) (hfeas : 0 ≤ s + d*T)
+    (budget : s+d*T=0 → 0 ≤ N + D*T) (improve : s*D-N*d<0) :
     0<s+d*T := by sorry
 
 theorem moved_coordinate (s d T v δ : ℝ) (hs : s≠0) (h : s+d*T≠0) :

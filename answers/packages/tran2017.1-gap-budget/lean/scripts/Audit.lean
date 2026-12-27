@@ -26,3 +26,13 @@ import GapBudget.Main
 #print axioms GapBudget.alignment_row_width
 #print axioms GapBudget.swarm_width_bound
 #print axioms GapBudget.generated_width_bound
+#print axioms GapBudget.row_choices_exact
+#print axioms GapBudget.row_choices_count
+#print axioms GapBudget.layouts_exact
+#print axioms GapBudget.layouts_count
+#print axioms GapBudget.sweep_exact
+#print axioms GapBudget.sweep_count
+#print axioms GapBudget.best_spec
+#print axioms GapBudget.sweep_optimal
+#print axioms GapBudget.block_escape
+#print axioms GapBudget.block_cost

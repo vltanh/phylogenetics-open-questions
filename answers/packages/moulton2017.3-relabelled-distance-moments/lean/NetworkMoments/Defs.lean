@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Exact finite averages; no probability model or network invariant is assumed. -/
 namespace NetworkMoments
@@ -19,6 +23,10 @@ def colourProfile {α κ : Type*} [Fintype α] [DecidableEq κ]
 
 def colourPreserving {α κ : Type*} (f g : α → κ) :=
   {e : Equiv.Perm α // ∀ a, f (e a) = g a}
+
+instance {α κ : Type*} [Fintype α] [DecidableEq α] [DecidableEq κ] (f g : α → κ) :
+    Fintype (colourPreserving f g) :=
+  inferInstanceAs (Fintype {e : Equiv.Perm α // ∀ a, f (e a) = g a})
 
 def colourProbability {α κ : Type*} [Fintype α] [Fintype κ] [DecidableEq κ]
     (f g : α → κ) : ℚ :=
@@ -43,6 +51,10 @@ def featureFamily {α : Type*} [Fintype α] [DecidableEq α]
 def matching {α : Type*} [DecidableEq α] (e : Equiv.Perm α)
     (x y : Feature α) : Prop :=
   x.2 = y.2 ∧ x.1 = y.1.map e.toEmbedding
+
+instance {α : Type*} [DecidableEq α] (e : Equiv.Perm α) (x y : Feature α) :
+    Decidable (matching e x y) :=
+  inferInstanceAs (Decidable (x.2 = y.2 ∧ x.1 = y.1.map e.toEmbedding))
 
 def overlap {α : Type*} [DecidableEq α]
     (F G : Finset (Feature α)) (e : Equiv.Perm α) : ℚ :=

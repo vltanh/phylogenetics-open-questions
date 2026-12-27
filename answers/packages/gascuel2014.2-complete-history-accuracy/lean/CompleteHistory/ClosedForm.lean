@@ -25,8 +25,12 @@ theorem accuracy_closed_form (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1 / 2) (k : �
   have hs : (coeffA p - root p) ^ 2 =
       coeffA p * (coeffA p - root p) + coeffB p := by nlinarith [hr]
   induction k using Nat.twoStepInduction with
-  | zero => simp only [accuracy, pow_zero, mul_one]; field_simp [hd]; ring
-  | one => simp only [accuracy, pow_one]; field_simp [hd]; ring
+  | zero => simp only [accuracy, pow_zero, mul_one]
+            rw [← add_div, eq_div_iff hd]
+            ring
+  | one => simp only [accuracy, pow_one]
+           rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, eq_div_iff hd]
+           ring
   | more k ih ih1 =>
       rw [accuracy, ih, ih1,
         power_recurrence (coeffA p) (coeffB p) (root p) hr k,

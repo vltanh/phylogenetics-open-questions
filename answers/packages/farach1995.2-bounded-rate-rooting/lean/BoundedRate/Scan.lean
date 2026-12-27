@@ -11,8 +11,12 @@ theorem positive_regular (t : Tree) (ht : Positive t) : Regular t := by
 theorem cache_correct (t : Tree) : cacheValue (cache t) = summary t := by
   induction t with
   | leaf i => rfl
-  | stem l t ih => simp [cache, cacheValue, summary, ih]
-  | fork a b ia ib => simp [cache, cacheValue, summary, ia, ib]
+  | stem l t ih =>
+      change extend l (cacheValue (cache t)) = extend l (summary t)
+      rw [ih]
+  | fork a b ia ib =>
+      change merge (cacheValue (cache a)) (cacheValue (cache b)) = merge (summary a) (summary b)
+      rw [ia, ib]
 
 theorem scan_correct (t outside : Tree) :
     scan (summary outside) (cache t) = (cutsFrom outside t).map summarizeEdge := by
@@ -31,10 +35,9 @@ theorem scan_correct (t outside : Tree) :
 theorem scan_all_correct (e : EdgeView) :
     scanAll e = (allCuts e).map summarizeEdge := by
   simp only [scanAll, allCuts, List.map_cons, List.map_append, summarizeEdge, cache_correct]
-  congr 1
-  rw [show extend e.length (summary e.right) = summary (.stem e.length e.right) by rfl,
-    show extend e.length (summary e.left) = summary (.stem e.length e.left) by rfl,
-    scan_correct, scan_correct]
+  change _ :: (scan (summary (.stem e.length e.right)) (cache e.left) ++
+    scan (summary (.stem e.length e.left)) (cache e.right)) = _
+  rw [scan_correct, scan_correct, List.cons_append]
 
 theorem scan_acc_correct (t : Cached) (outside : Summary) (acc : List EdgeSummary) :
     scanAcc outside t acc = scan outside t ++ acc := by
@@ -71,15 +74,15 @@ theorem cuts_valid (t outside : Tree) (ht : Positive t) (ho : Positive outside)
     rcases List.mem_cons.mp he with he | he
     · subst e
       exact ⟨ht.1, ht.2, ho⟩
-    · exact ih ht.2 (.stem l outside) ⟨ht.1, ho⟩
+    · exact ih (.stem l outside) ht.2 ⟨ht.1, ho⟩
         (by dsimp [minDepth]; linarith [ht.1]) e he
   | fork a b ia ib =>
     intro e he
     rcases List.mem_append.mp he with he | he
-    · exact ia ht.1 (.fork outside b)
+    · exact ia (.fork outside b) ht.1
         ⟨ho, ht.2.1, hnear, ht.2.2.2⟩
         (lt_min hnear ht.2.2.2) e he
-    · exact ib ht.2.1 (.fork outside a)
+    · exact ib (.fork outside a) ht.2.1
         ⟨ho, ht.1, hnear, ht.2.2.1⟩
         (lt_min hnear ht.2.2.1) e he
 
@@ -122,7 +125,7 @@ theorem fold_min_lower {α : Type*} (score : α → ℝ) (xs : List α) (z c : �
   induction xs generalizing z with
   | nil => exact hz
   | cons x xs ih =>
-    exact ih (min z (score x)) (le_min hz (hx x (List.mem_cons_self _ _)))
+    exact ih (min z (score x)) (le_min hz (hx x (List.mem_cons_self)))
       (fun y hy => hx y (List.mem_cons_of_mem _ hy))
 
 theorem global_need_one (e : EdgeView) : 1 ≤ globalNeed e := by
@@ -142,7 +145,7 @@ theorem global_optimum_iff (R : ℝ) (hR : 1 ≤ R) (e : EdgeView) (he : ValidEd
   · intro hh
     obtain ⟨f, hf, hs⟩ : ∃ f ∈ allCuts e, scoreView f ≤ R := by
       rcases hh with hh | hh
-      · exact ⟨e, List.mem_cons_self _ _, hh⟩
+      · exact ⟨e, List.mem_cons_self, hh⟩
       · exact hh
     have hv := all_cuts_valid e he f hf
     exact ⟨f, hf, (edge_optimum_iff R f.length hR hv.1 f.left f.right

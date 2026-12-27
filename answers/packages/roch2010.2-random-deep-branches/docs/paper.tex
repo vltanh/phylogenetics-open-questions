@@ -1,0 +1,322 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{Distance-only recovery of a deep quartet in random phylogenies}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a Jukes--Cantor tree with four known clades attached to an
+unknown quartet, we recover the quartet from pairwise Hamming counts
+with a number of sites independent of the clade depths.
+Each clade is a truncated Galton--Watson tree with random,
+possibly unbounded branch lengths drawn once for the whole alignment.
+The sufficient condition is that the square of the expected sum of
+one-generation edge correlations exceeds the mean offspring count.
+For binary branching this includes independent lengths with
+mean below the Jukes--Cantor Kesten--Stigum length.
+The proof separates the random signal from the conditional
+site noise. An example with a long cutset shows why a global
+arithmetic average alone cannot give such a guarantee.
+\end{abstract}
+
+\section{The source question and model}
+
+Roch~\cite[p.~1377]{roch} asks whether the bound in the lower phase of
+Eq.~(3) can hold under an appropriate average branch length for random
+trees, at least for a single deep branching. The fixed-edge short-length
+condition is \(g<g_{\mathrm{JC}}^*=3\log 2/8\).
+The distance averaging in Roch's full proof~\cite[Theorem 3 and
+Sect.~2]{rochdetail} uses uniform short bounds and works with prescribed
+tree classes. Here only the resolution of one quartet is unknown,
+and no upper bound is imposed on lengths in the four subtrees.
+
+Take four attachment vertices \(1,\ldots,4\), connected as the leaves of
+a resolved quartet. Its internal edge has length at least \(f>0\).
+All distances between attachment vertices are at most \(D<\infty\).
+At attachment \(i\), grow a Galton--Watson clade to known generation
+\(h_i\), retaining observations on its generation-\(h_i\) leaves.
+The four environments are independent. At each clade vertex,
+sample an ordered list of nonnegative finite lengths
+\((G_1,\ldots,G_B)\) from the same law, independently across vertices.
+The lengths of siblings may be dependent and may depend on the
+number \(B\) of children. Let \(\mathbb E B^2<\infty\).
+Condition on all four observed generations being nonempty.
+The topology, all these lengths, and all connector lengths are
+fixed across the alignment. Only the four groups of retained
+leaves and the data matrix are required by the algorithm.
+
+The \(r\)-state symmetric transition of length \(g\) is
+\(\theta I+(1-\theta)J/r\), with \(\theta=e^{-\lambda g}\),
+\(\lambda>0\) and uniform stationary law. For JC,
+\(r=4\) and \(\lambda=4/3\). At a clade vertex put
+\[
+ b=\mathbb E B,\qquad
+ \Lambda=\mathbb E\sum_{j=1}^{B}\theta_j,\qquad
+ \alpha=\frac{b}{\Lambda^2},\qquad
+ \gamma=\frac{\mathbb E\!\sum_{j\ne l}\theta_j\theta_l}{\Lambda^2}.
+\]
+Assume \(\Lambda^2>b\). Then \(b>1\), because \(\Lambda\le b\).
+Write \(s>0\) for the clade process's survival probability.
+Each alignment site evolves independently conditional on the
+environments and connector. One-site distributions can be rooted
+anywhere on the connector by reversibility.
+
+\begin{theorem}\label{thm:main}
+For every \(\eta\in(0,1)\) there is \(A_\eta<\infty\),
+depending only on the clade law and \(\eta\), with the following
+property. For any four depths, any resolved connector satisfying
+the bounds above, and any \(k\) sites, the error probability from
+the complete Hamming-count matrix conditional on all four clades
+being observed is at most
+\[
+ \eta+\frac{A_\eta e^{2\lambda D}}{k\,\tanh^2(\lambda f/2)}.
+\]
+The same procedure works for all clade laws and depths under
+these hypotheses. It takes \(O(n^2)\) arithmetic operations for
+\(n\) observed taxa.
+\end{theorem}
+
+In the binary case with independent identically distributed lengths,
+the condition is \(2(\mathbb E e^{-\lambda G})^2>1\).
+More generally, define the edge-average length
+\(\bar g=\mathbb E[\sum_jG_j]/b\) when finite. Jensen's inequality,
+using the distribution that weights a reproduction outcome in
+proportion to its number of children and then chooses one of its
+edges uniformly, gives
+\[
+ \Lambda/b\ge e^{-\lambda\bar g}.
+\]
+Consequently \(\bar g<(\log b)/(2\lambda)\) is sufficient; for JC
+with \(b=2\) this is the source's \(3\log 2/8\).
+The condition on \(\Lambda\) can hold with much larger arithmetic
+mean, or with infinite mean length. For any fixed target error,
+Theorem~\ref{thm:main} needs \(O(f^{-2})\) sites for \(0<f\le1\)
+at fixed connector diameter. The hidden constant depends
+on the target error and the clade law.
+
+\section{Signal and site noise}
+
+Choose unit vectors \(u_1,\ldots,u_r\) forming the regular simplex
+centered at zero, so \(u_a\cdot u_c=-1/(r-1)\) for \(a\ne c\).
+The transition conditional mean of \(u_{\mathrm{child}}\) is
+\(\theta u_{\mathrm{parent}}\).
+For one clade let \(Z_h\) be the size of its \(h\)th generation
+and set
+\[
+ W_h=\Lambda^{-h}\sum_{v:\,|v|=h}\prod_{e\in[\rho,v]}\theta_e,\qquad
+ S_h=\Lambda^{-h}\sum_{v:\,|v|=h}u_{X_v}.
+\]
+Conditional on the environment and root state \(a\), the mean
+of \(S_h\) is \(W_hu_a\). These quantities are for analysis;
+the algorithm does not use \(\Lambda\).
+
+\begin{lemma}\label{lem:moments}
+The weighted population \(W_h\) is a mean-one martingale
+with respect to the clade environments through generation \(h\).
+Its limit is positive almost surely on survival, and
+\[
+ \lim_{a\downarrow0}\sup_h
+       \Pr(W_h<a\mid Z_h>0)=0.
+\]
+The annealed second moment \(U_h=\mathbb E[\|S_h\|^2\mid X_\rho=c]\)
+is independent of \(c\) and satisfies
+\[
+ U_0=1,\qquad U_{h+1}=\alpha U_h+\gamma,\qquad
+ U_h\le M:=\max\{1,\gamma/(1-\alpha)\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Exposing the offspring and weight lists of the next generation
+multiplies the expected weight of every previous summand by
+\(\Lambda\), proving the martingale assertion. Expanding the square
+using independent descendants of the root gives
+\[
+ \mathbb E W_{h+1}^2
+ =\frac{\mathbb E\sum_j\theta_j^2}{\Lambda^2}\mathbb E W_h^2
+   +\gamma .
+\]
+The first coefficient is at most \(\alpha<1\). The \(L^2\)
+martingale convergence theorem therefore gives \(W_h\to W\)
+almost surely and in \(L^2\), with \(\mathbb E W=1\).
+This is the square-integrable case of the branching-random-walk
+martingale studied by Biggins~\cite{biggins,lyons}.
+The branching property gives equality in law
+\(W=\Lambda^{-1}\sum_{j=1}^B\theta_j W^{(j)}\)
+with independent copies \(W^{(j)}\) independent of the root list.
+All weights are positive. Thus \(\Pr(W=0)\) is a fixed point
+of \(x\mapsto \mathbb E[x^B]\) below one, since \(\mathbb E W=1\).
+The offspring generating function has just one fixed point
+below one: it is strictly convex on \((0,1)\) and
+has derivative \(b>1\) at one. This fixed point is the
+extinction probability. Since extinction implies \(W=0\),
+the limit is positive on survival.
+
+For the uniform lower tail, fix a desired small tolerance.
+Choose \(a_0>0\) making \(\Pr(W\le 2a_0,\mathrm{survival})\)
+smaller than that tolerance. On survival, \(W_h<a_0\)
+then implies either that event or \(|W_h-W|>a_0\).
+On extinction, the probability of \(Z_h>0\) tends to zero.
+Both latter probabilities are small for all sufficiently
+large \(h\). The finitely many smaller \(h\) are handled by
+decreasing \(a\le a_0\), using \(W_h>0\) on \(Z_h>0\).
+The conditioning probability is uniformly at least \(s\).
+
+For \(S_h\), condition on the offspring list and root state.
+Each child subtree, with its own environment and evolution,
+has mean \(\theta_j u_c\), since \(\mathbb E W_h=1\).
+The second moment of each child term is \(U_h\), by
+invariance under state permutations. The terms for different
+children are conditionally independent. Expanding
+\(\|\Lambda^{-1}\sum_j S_h^{(j)}\|^2\) and averaging
+gives the stated recursion and bound.
+\end{proof}
+
+\section{The distance-only rule}
+
+For leaves \(u,v\) and \(k\) sites, let
+\(c_{uv}=1-rH_{uv}/[(r-1)k]\) be the empirical simplex
+similarity. For each pair of distinct clades \(i,j\) sum
+\(c_{uv}\) over their leaf pairs. Maximize the product
+of the two sums over the three perfect matchings of the four
+clades, breaking ties arbitrarily. Each matching contains each
+clade once, so one may divide every \(i,j\) sum by
+\(\Lambda^{h_i+h_j}\) without changing the decision.
+One could also use means instead of sums, since the product
+of the four observed clade sizes is common to all matchings.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write \(\widehat c_{ij}\) for a normalized sum. It is the
+sample mean of \(S_{h_i}\cdot S_{h_j}\).
+Given the environments, conditional independence of the clades
+given their attachment states shows that its mean is
+\[
+ c^*_{ij}=W_{h_i}W_{h_j}e^{-\lambda d(i,j)}.
+\]
+Here the exponential is the simplex correlation along the
+connector path. Across sites the conditional observations are
+independent. Averaging the conditional variance over the
+environments, before conditioning on generation survival, gives
+at most \(M^2/k\). Indeed,
+\((S_{h_i}\cdot S_{h_j})^2\le\|S_{h_i}\|^2\|S_{h_j}\|^2\);
+conditional on the connector states, the annealed clade terms
+are independent and each has second moment at most \(M\).
+For the conditional experiment given all four observed generations,
+the bound \(M^2/(s^4 k)\) follows by dividing by an event of
+probability at least \(s^4\).
+
+Suppose the true split is \(12|34\) and its internal length
+is \(t\). The true product \(c^*_{12}c^*_{34}\) is positive
+and each rival product equals it times \(e^{-2\lambda t}\).
+All four factors \(W_{h_i}\) cancel in this comparison.
+Let \(\tau=\tfrac12\tanh(\lambda f/2)\).
+If all six estimates are within relative error \(\tau\), the
+true product remains strictly largest, since
+\((1-\tau)/(1+\tau)>e^{-\lambda f}\).
+Choose \(a>0\) by Lemma~\ref{lem:moments} so that all four
+factors exceed \(a\) with conditional probability at least
+\(1-\eta\). Independence of the clades under the observed-generation
+conditioning lets the uniform one-clade bound apply.
+On that event all six means are at least \(a^2e^{-\lambda D}\).
+By Chebyshev's inequality and a union bound, the chance of
+failure beyond \(\eta\) is at most
+\[
+ \frac{6M^2e^{2\lambda D}}{s^4 k\,a^4\tau^2}.
+\]
+Summing the cross-clade entries costs \(O(n^2)\) operations.
+\end{proof}
+
+\section{An obstruction to an unrestricted arithmetic average}
+
+\begin{theorem}\label{thm:bad}
+Fix \(0<g_0<g_{\mathrm{JC}}^*\). There are binary JC examples
+whose global arithmetic average branch length tends to \(g_0\),
+with a fixed positive-length connector, where every procedure
+from the full alignment needs \(\Omega(n)\) sites to recover
+the middle split with success at least \(2/3\) uniformly over
+two resolutions.
+\end{theorem}
+
+\begin{proof}
+Attach four perfect binary clades of depth \(h\) to the connector,
+so \(n=4\cdot 2^h\). Give each of the eight edges adjacent to
+the attachment roots on the clade side length
+\(\lambda^{-1}h\log 2\), hence copying coefficient \(2^{-h}\).
+Give every other clade edge length \(g_0\).
+Use the same positive constant connector lengths for the two
+different resolutions. The excess total length is \(O(h)\) and
+the count of edges is \(\Theta(2^h)\), proving the mean statement.
+
+Simulate each of the eight long transitions by copying its
+parent with probability \(2^{-h}\) and drawing a uniform
+state otherwise, independently. On the event that all eight
+use the uniform state, their descendants' observations have
+the same joint law under both resolutions. The two one-site
+laws have total variation distance at most
+\(1-(1-2^{-h})^8\le 8\cdot2^{-h}\).
+For \(k\) independent sites a product coupling bounds the
+distance by \(8k2^{-h}=32k/n\).
+If both resolutions are recovered with probability at least
+\(2/3\), the two laws must be separated in total variation
+by at least \(1/3\), requiring \(k\ge n/96\).
+\end{proof}
+
+\section{Relation to prior work}
+
+Roch's Section~2~\cite{rochdetail} averages leaf similarities
+to estimate deep distances. Under a random environment the
+analogous linear aggregate has a random conditional scale,
+which the four-clade product comparison eliminates. The
+martingale controls the probability that this scale is too
+small. Efthymiou and Zampetakis~\cite[Theorem 6 and Eq.~(7)]{ez}
+analyze a distinct random-environment question: the threshold
+for reconstruction of a binary root state when the
+transition matrices and tree are given. Their extended
+Kesten--Stigum expression involves the second moment of
+edge correlations. Here the lengths are hidden, the
+observations are JC Hamming counts across sites from one
+environment, and the target is a topology. Our mean-correlation
+condition is sufficient for this procedure. Daskalakis, Mossel and
+Roch~\cite[Theorem 1 and Corollary 3]{dmr} give a different
+guarantee with no deterministic branch bound, using an input
+distorted metric and pruning edges past a chord-depth cutoff.
+That guarantee depends on depth and addresses subforest recovery. Its necessity,
+full reconstruction, other mechanisms for generating random
+trees, and observation schemes that censor saturated distance
+entries are beyond the proved scope.
+
+\paragraph{Credits.}
+S\'ebastien Roch posed the question. The-Anh Vu-Le directed the
+investigation. OpenAI Codex developed the analysis, checks, and drafts.
+
+\begin{thebibliography}{9}
+\bibitem{roch} S. Roch.
+Toward extracting all phylogenetic information from matrices
+of evolutionary distances. \emph{Science} 327, 1376--1379 (2010).
+\href{https://doi.org/10.1126/science.1182300}{DOI}.
+\bibitem{rochdetail} S. Roch. Phase transition in distance-based
+phylogeny reconstruction. \emph{Ann. Appl. Probab.} 23,
+693--721 (2013). \href{https://arxiv.org/abs/1108.5781}{Author version}.
+\bibitem{dmr} C. Daskalakis, E. Mossel and S. Roch.
+Phylogenies without branch bounds: Contracting the short, pruning
+the deep. \emph{SIAM J. Discrete Math.} 25, 872--893 (2011).
+\href{https://doi.org/10.1137/09075576X}{DOI}.
+\bibitem{biggins} J. D. Biggins. Martingale convergence in the
+branching random walk. \emph{J. Appl. Probab.} 14, 25--37 (1977).
+\href{https://doi.org/10.2307/3213258}{DOI}.
+\bibitem{lyons} R. Lyons. A simple path to Biggins' martingale
+convergence for branching random walk.
+\emph{Classical and Modern Branching Processes}, 217--222 (1997).
+\href{https://arxiv.org/abs/math/9803100}{Author version}.
+\bibitem{ez} C. Efthymiou and K. Zampetakis. Broadcasting with random
+matrices. \emph{ICALP}, Article 55 (2023).
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2023.55}{DOI}.
+\end{thebibliography}
+\end{document}

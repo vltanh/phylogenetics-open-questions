@@ -1,8 +1,15 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
+set_option autoImplicit false
 
 open scoped BigOperators
 
 namespace HorizontalHybrid
+noncomputable section
 
 structure Network where
   vertices : ℕ
@@ -152,7 +159,8 @@ structure CFCertificate (K m r M : ℕ) (a L : ℝ) where
     ∀ q i, |cf x q i - cf y q i| ≤ gap x y
 
 structure ComponentModels (T : Type*) (K M : ℕ) (a L : ℝ) where
-  m r : T → ℕ
+  m : T → ℕ
+  r : T → ℕ
   law : (t : T) → CFCertificate K (m t) (r t) M a L
 
 def Covers (S : Finset ℝ) (a b δ : ℝ) : Prop :=
@@ -162,4 +170,5 @@ def Covers (S : Finset ℝ) (a b δ : ℝ) : Prop :=
 def OnGrid {m r : ℕ} (S B : Finset ℝ) (x : Parameters m r) : Prop :=
   (∀ e, x.length e ∈ S) ∧ ∀ h, x.inheritance h ∈ B
 
+end
 end HorizontalHybrid

@@ -14,11 +14,11 @@
 \newcommand{\osc}{\operatorname{osc}}
 \title{Exact radial laws on the ultrametric fan and an all-taxa center-normalization ratio}
 \author{Research draft for catalogue question \texttt{monod2026.4}}
-\date{29 November 2026\quad Source-reviewed, uncompiled Lean draft}
+\date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For the projective ultrametric fan on $n\geq3$ labeled leaves, we fix the reference measure by assigning ordinary lattice-height Lebesgue measure to every maximal ranked cone. With $d=n-2$ and $H_n=n!(n-1)!/2^{n-1}$, the star-centered kernel $\exp[-(\dtr(0,u)/\sigma)^p]$, $p,\sigma>0$, has normalizer $H_n\sigma^d\Gamma(1+d/p)/d!$. It admits an independent sampler with a uniform ranked pair-merger history, a Gamma radius, and Dirichlet spacings. More substantially, for every fully resolved center $u$ with distinct distance levels, its normalizer at $tu$ converges as $t\to\infty$ to $(d+1)\sigma^d\Gamma(1+d/p)$. The ratio of the star normalizer to this limit is $n!/2^{n-1}>1$. Thus the reference measure and the center cannot be omitted from normalization on this fan. The result is partial for the catalogue question: it concerns clock-like projective trees, not every palm-tree metric, and gives neither arbitrary-center closed forms nor a tree-space central limit theorem.
+For the projective ultrametric fan on $n\geq3$ labeled leaves, we fix the reference measure by assigning ordinary lattice-height Lebesgue measure to every maximal ranked cone. With $d=n-2$ and $H_n=n!(n-1)!/2^{n-1}$, the star-centered kernel $\exp[-(\dtr(0,u)/\sigma)^p]$, $p,\sigma>0$, has normalizer $H_n\sigma^d\Gamma(1+d/p)/d!$. It admits an independent sampler with a uniform ranked pair-merger history, a radius $R$ with $(R/\sigma)^p\sim\mathrm{Gamma}(d/p,1)$, and Dirichlet spacings. More substantially, for every fully resolved center $u$ with distinct distance levels, its normalizer at $tu$ converges as $t\to\infty$ to $(d+1)\sigma^d\Gamma(1+d/p)$. The ratio of the star normalizer to this limit is $n!/2^{n-1}>1$. Thus the reference measure and the center cannot be omitted from normalization on this fan. The result is partial for the catalogue question: it concerns clock-like projective trees, not every palm-tree metric, and gives neither arbitrary-center closed forms nor a tree-space central limit theorem.
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -163,24 +163,9 @@ For every fixed $r>0$, Lemma~\ref{lem:rigidity} gives $\mu B(tu,r)=(d+1)r^d$ onc
 For example, the ratios for $n=3,4,5,6$ are $3/2,3,15/2,45/2$. In the three-leaf fan, a metric tripod, the $p=1$ normalizer at radius $t$ on a ray is $\sigma(2+e^{-t/\sigma})$. This last expression is an illustrative direct one-dimensional calculation checked numerically, not an additional Lean target. It exhibits the same $3/2$ limiting ratio.
 
 \section{Formal targets, checks, and remaining work}
-The package contains an independent Challenge file, a Solution file with the same literal theorem signatures, Comparator metadata, and a reproducible submission archive recipe. The library and Solution have no proof holes or additional axioms. The Challenge alone intentionally contains target holes. The formal proof scripts have been source-reviewed against the pinned Mathlib source and \emph{have not been elaborated or kernel checked}; Comparator was not run. Source review is not a substitute for compilation.
+The Lean development derives the chamber volumes and the limit for the finite atlas. Induction identifies the ranked history recurrence in the comparison statements with the library recurrence.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}}
-\toprule
-Paper component & Principal Lean targets \\
-\midrule
-Coordinate bridge and rigidity & \texttt{within\_cone\_distance}, \texttt{star\_radius}, \texttt{nearby\_rank\_rigidity} \\
-Actual Lebesgue volumes & \texttt{variation\_ball\_volume}, \texttt{chamber\_volume}, \texttt{fan\_star\_ball\_volume}, \texttt{fan\_deep\_ball\_volume} \\
-Uniform domination & \texttt{fan\_ball\_volume\_bound}, \texttt{fan\_ball\_finite} \\
-Theorem~\ref{thm:star} & \texttt{shell\_power\_integral}, \texttt{fan\_star\_normalizer}, \texttt{gammaScale\_sigma} \\
-Theorem~\ref{thm:center} & \texttt{fan\_center\_limit}, \texttt{history\_factorial\_identity}, \texttt{center\_normalizer\_ratio}, \texttt{center\_normalizer\_ratio\_gt\_one} \\
-Sampler's standard Gamma component & \texttt{gamma\_coordinate\_density}, \texttt{gamma\_sampler\_probability} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Independent checks enumerate all 2,901 histories for $3\leq n\leq6$, verify the ultrametric rank conditions and distinct patterns, test 768 cubical vertices and unimodular determinants, compute tropical-ball lengths/areas directly from rational half-space intersections for $n=3,4$, compare tripod kernel quadrature, and check 20,000 sampler draws. These checks support implementation fidelity and catch normalization or sign mistakes; they do not establish the all-$n$ theorems or Lean validity.
+Independent checks enumerate short ranked histories, test cube vertices and determinants, compute rational tropical-ball intersections, compare tripod quadrature, and test the transformed radius against its Gamma law.
 
 The classical atlas identification, Tonelli representation, and Gamma--Dirichlet sampling rules are explicit formal boundaries. No theorem in this package concerns all non-clock tree metrics, an arbitrary-center closed form, an arbitrary-topology prior correction, likelihood fitting of centers, or a Fr\'echet central limit theorem. Those extensions remain separate work. A direct scale model and simulator, with a proved center-normalization obstruction, is the present partial answer.
 

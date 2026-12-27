@@ -1,0 +1,9 @@
+# Source audit
+
+Thatte proposes screening candidate multiple alignments by pattern probability on a fixed tree. Lemma 2.1 and Equations (7) and (8) give the single-family laws. Appendix Propositions 5.1 and 5.2 cover the history sum and stationary length. Lemmas 5.7 and 5.8 give the block decomposition and path reduction, and Theorem 5.9 gives root independence. Corollary 5.10 covers no-survivor blocks. The projected screen uses fixed model parameters. [Thatte, Section 5, p. 69 and Appendix A](https://doi.org/10.1016/j.mbs.2005.12.025) · [Author version](https://arxiv.org/abs/q-bio/0608017)
+
+Holmes and Bruno give local Gibbs updates for TKF91 with internal branch alignments. Lunter et al. propose leaf homology structures in local windows and integrate out internal indel events in the Metropolis correction. Those methods supply fixed-tree likelihood and proposal antecedents. [Holmes and Bruno, Sections 2.3 through 4.2](https://doi.org/10.1093/bioinformatics/17.9.803) · [Lunter et al., Equations (2) and (3)](https://doi.org/10.1186/1471-2105-6-83)
+
+Murray discusses using rigorous likelihood bounds to settle a fixed Metropolis comparison. Banterle et al. use multiple tests in delayed acceptance. The projected pattern cap uses one shared uniform draw for its preliminary comparisons and the ordinary Metropolis test. [Murray, Chapter 2](https://homepages.inf.ed.ac.uk/imurray2/pub/07thesis/murray_thesis_2007.pdf) · [Banterle et al., Section 2](https://doi.org/10.3934/fods.2019005)
+
+The leaf-homology proposal supplies a split and merge construction on equivalence classes. The screen can use any proposal with known forward and reverse probabilities. Exact synthetic checks compare pair patterns to independent descendant-length convolution, and the ordinary and screened decisions agree even at a rational threshold. [Leaf-homology proposal](https://github.com/vltanh/phylogenetics-open-questions/pull/1095)

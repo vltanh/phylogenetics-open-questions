@@ -90,7 +90,11 @@ theorem positive_gain_proper (M : PairModel V E) (x : V → Bool)
     intro a b
     by_contra hn
     exact hp ⟨a, b, hn⟩
-  have hz : cutGain M x = 0 := by simp [cutGain, cutBit, heq]
+  have hz : cutGain M x = 0 := by
+    unfold cutGain
+    apply Finset.sum_eq_zero
+    intro e _
+    simp [cutBit, heq (M.first e) (M.second e)]
   linarith
 
 /-- Positive one-step improvements are exactly positive weighted cuts, with a
@@ -170,7 +174,7 @@ theorem binary_proper_optimum [Nontrivial V]
     have htriangle : ∀ e, (labelledModel u v w label).substitution e ≤
         2 * (labelledModel u v w label).gap := by
       intro e
-      simp [labelledModel, uniformCost, heq]
+      norm_num [labelledModel, uniformCost, heq (u e) (v e)]
     have hall : ∀ y, splitCost (labelledModel u v w label) y =
         baseline (labelledModel u v w label) := fun y =>
       gap_triangle_no_improvement _ y hw (fun e _ => htriangle e)

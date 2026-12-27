@@ -63,7 +63,7 @@ theorem At.root_kept {g : Gene} {h : Host} {θ : Switching}
       simp only [At.requirements, satisfied_append] at sat
       exact keepReq_rootKept sat.2
 termination_by g.nodes
-decreasing_by all_goals simp_wf [Gene.nodes]; omega
+decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes]) <;> decreasing_tactic
 
 /-!
 The next mutual structural proof is the new weighted certificate linkage.
@@ -88,7 +88,10 @@ mutual
         simp only [At.requirements, satisfied_append] at sat
         have hp := prune_kept (x.root_kept sat.1.1)
         have hx : ∃ xx : At a (.branch .solid (l.prune θ) (r.prune θ)),
-            xx.score = x.score := by simpa only [hp] using regular_at x sat.1.1
+            xx.score = x.score := by
+              have haux := regular_at x sat.1.1
+              rw [hp] at haux
+              exact haux
         obtain ⟨xx, hxx⟩ := hx
         obtain ⟨yy, hyy⟩ := regular_down y sat.1.2
         rw [hp]
@@ -97,7 +100,10 @@ mutual
         simp only [At.requirements, satisfied_append] at sat
         have hp := prune_kept (x.root_kept sat.1.1)
         have hx : ∃ xx : At a (.branch .solid (l.prune θ) (r.prune θ)),
-            xx.score = x.score := by simpa only [hp] using regular_at x sat.1.1
+            xx.score = x.score := by
+              have haux := regular_at x sat.1.1
+              rw [hp] at haux
+              exact haux
         obtain ⟨xx, hxx⟩ := hx
         obtain ⟨yy, hyy⟩ := regular_down y sat.1.2
         rw [hp]
@@ -106,7 +112,10 @@ mutual
         simp only [At.requirements, satisfied_append] at sat
         have hp := prune_kept (y.root_kept sat.1.2)
         have hy : ∃ yy : At b (.branch .solid (l.prune θ) (r.prune θ)),
-            yy.score = y.score := by simpa only [hp] using regular_at y sat.1.2
+            yy.score = y.score := by
+              have haux := regular_at y sat.1.2
+              rw [hp] at haux
+              exact haux
         obtain ⟨xx, hxx⟩ := regular_down x sat.1.1
         obtain ⟨yy, hyy⟩ := hy
         rw [hp]
@@ -115,7 +124,10 @@ mutual
         simp only [At.requirements, satisfied_append] at sat
         have hp := prune_kept (y.root_kept sat.1.2)
         have hy : ∃ yy : At b (.branch .solid (l.prune θ) (r.prune θ)),
-            yy.score = y.score := by simpa only [hp] using regular_at y sat.1.2
+            yy.score = y.score := by
+              have haux := regular_at y sat.1.2
+              rw [hp] at haux
+              exact haux
         obtain ⟨xx, hxx⟩ := regular_down x sat.1.1
         obtain ⟨yy, hyy⟩ := hy
         rw [hp]
@@ -135,7 +147,7 @@ mutual
         rw [hp]
         exact ⟨At.splitRev xx yy, by simp [At.score, hxx, hyy]⟩
   termination_by (g.nodes, h.nodes, 0)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 
   theorem regular_down {g : Gene} {h : Host} {θ : Switching}
       (a : Down g h) (sat : Satisfied θ a.requirements) :
@@ -153,13 +165,13 @@ mutual
         | solid =>
             exact ⟨Down.left aa, by simp [Host.prune, Down.score, Tag.leftWeight, ha]⟩
         | optionalLeft x =>
-            have hx : θ x.1 = x.2 := by simpa [Tag.leftReq] using sat.2
-            simp only [Host.prune, if_pos hx]
+            have hx : θ x.1 = x.2 := by simpa [Tag.leftReq, Literal.neg] using sat.2
+            rw [Host.prune, if_pos hx]
             exact ⟨Down.left aa, by simp [Down.score, Tag.leftWeight, ha]⟩
         | optionalRight x =>
-            have hx : θ x.1 = x.neg.2 := by simpa [Tag.leftReq] using sat.2
+            have hx : θ x.1 = x.neg.2 := by simpa [Tag.leftReq, Literal.neg] using sat.2
             have hn := neg_literal_incompatible θ x hx
-            simp only [Host.prune, if_neg hn]
+            rw [Host.prune, if_neg hn]
             exact ⟨aa, by simp [Down.score, Tag.leftWeight, shiftLoss, ha]⟩
     | @right g t l r a =>
         simp only [Down.requirements, satisfied_append] at sat
@@ -168,16 +180,16 @@ mutual
         | solid =>
             exact ⟨Down.right aa, by simp [Host.prune, Down.score, Tag.rightWeight, ha]⟩
         | optionalLeft x =>
-            have hx : θ x.1 = x.neg.2 := by simpa [Tag.rightReq] using sat.2
+            have hx : θ x.1 = x.neg.2 := by simpa [Tag.rightReq, Literal.neg] using sat.2
             have hn := neg_literal_incompatible θ x hx
-            simp only [Host.prune, if_neg hn]
+            rw [Host.prune, if_neg hn]
             exact ⟨aa, by simp [Down.score, Tag.rightWeight, shiftLoss, ha]⟩
         | optionalRight x =>
-            have hx : θ x.1 = x.2 := by simpa [Tag.rightReq] using sat.2
-            simp only [Host.prune, if_pos hx]
+            have hx : θ x.1 = x.2 := by simpa [Tag.rightReq, Literal.neg] using sat.2
+            rw [Host.prune, if_pos hx]
             exact ⟨Down.right aa, by simp [Down.score, Tag.rightWeight, ha]⟩
   termination_by (g.nodes, h.nodes, 1)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 end
 
 theorem regular_weighted_at {g : Gene} {h : Host} {θ : Switching}

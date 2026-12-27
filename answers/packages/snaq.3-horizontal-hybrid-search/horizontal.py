@@ -3,6 +3,7 @@
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from itertools import product
+from math import isfinite
 
 
 @dataclass(frozen=True)
@@ -14,10 +15,20 @@ class Cactus:
     incoming: frozenset[int]
 
     def adjacency(self) -> list[list[tuple[int, int]]]:
+        if self.order < 2 or any(i < 0 or i >= len(self.edges) for i in self.incoming):
+            raise ValueError("invalid graph order or marked edge index")
         adjacency = [[] for _ in range(self.order)]
         for edge, (u, v) in enumerate(self.edges):
+            if u == v or not (0 <= u < self.order and 0 <= v < self.order):
+                raise ValueError("invalid endpoints")
+            if len(adjacency[u]) >= 3 or len(adjacency[v]) >= 3:
+                raise ValueError("degree above three")
+            if any(w == v for w, _ in adjacency[u]):
+                raise ValueError("parallel edges")
             adjacency[u].append((v, edge))
             adjacency[v].append((u, edge))
+        if any(len(row) not in (1, 3) for row in adjacency):
+            raise ValueError("degrees must be one or three")
         return adjacency
 
 
@@ -52,6 +63,8 @@ def bridges(adjacency: list[list[tuple[int, int]]]) -> set[int]:
         entered[v] = low[v] = clock
         clock += 1
         stack.append((v, iter(adjacency[v])))
+    if clock != order:
+        raise ValueError("disconnected graph")
     return result
 
 
@@ -64,6 +77,8 @@ def horizontal_roots(graph: Cactus) -> tuple[int, ...]:
     """
     adjacency = graph.adjacency()
     cuts = bridges(adjacency)
+    if not cuts.isdisjoint(graph.incoming):
+        raise ValueError("a bridge cannot be marked")
     blob = [-1] * graph.order
     count = 0
     for u in range(graph.order):
@@ -71,12 +86,25 @@ def horizontal_roots(graph: Cactus) -> tuple[int, ...]:
             continue
         blob[u] = count
         pending = [u]
+        children = []
+        cyclic = False
         while pending:
             v = pending.pop()
+            cycle_degree = 0
             for neighbor, edge in adjacency[v]:
-                if edge not in cuts and blob[neighbor] < 0:
+                if edge in cuts:
+                    continue
+                cycle_degree += 1
+                if edge in graph.incoming and graph.edges[edge][0] == v:
+                    children.append(neighbor)
+                if blob[neighbor] < 0:
                     blob[neighbor] = count
                     pending.append(neighbor)
+            if cycle_degree not in (0, 2):
+                raise ValueError("cycles must be vertex-disjoint")
+            cyclic |= cycle_degree == 2
+        if cyclic and (len(children) != 2 or children[0] != children[1]):
+            raise ValueError("expected two marks entering one vertex per cycle")
         count += 1
 
     tree: list[list[int]] = [[] for _ in range(count + len(cuts))]
@@ -147,6 +175,10 @@ def restricted_grid(
     The last tuple gives the first marked arc's probability at hybrids in
     increasing vertex order. Its partner has the complementary probability.
     """
+    if not lengths or any(not isfinite(t) or t <= 0 for t in lengths):
+        raise ValueError("use a nonempty grid of finite positive lengths")
+    if not inheritances or any(not 0 <= g <= 1 for g in inheritances):
+        raise ValueError("use a nonempty probability grid")
     for graph in graphs:
         roots = horizontal_roots(graph)
         if not roots:
