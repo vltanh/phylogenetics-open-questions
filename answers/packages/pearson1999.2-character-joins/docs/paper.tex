@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Character-based joining with exact split-distance rankings}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Pearson, Robins and Zhang asked whether the practice of retaining
+multiple partial trees in generalized neighbor joining could be
+transferred to character-based objectives. We give a bottom-up
+search that returns the best $K$ distinct binary trees at each
+split distance from a reference. Exact retention uses $K$ entries
+per taxon subset, boundary signature, and split count. Unordered
+parsimony uses Fitch sets and has a sharp comparison between
+different boundary signatures. Likelihood uses normalized pruning
+vectors with a shared finite library of edge transition matrices.
+A total-variation bound controls the ranked scores when a fine
+transition grid approximates a continuous model.
+\end{abstract}
+
+\section{The joining problem}
+
+Pearson, Robins and Zhang's generalized neighbor joining
+carries several partial solutions through repeated cluster
+joins. Figure~2 illustrates multiple alternatives, and the
+selection rule buckets partial solutions by their partition
+distance from a low-cost solution
+\cite[pp.~807--809]{pearson}. The discussion proposes using
+this idea with maximum parsimony and, potentially, maximum
+likelihood \cite[p.~815]{pearson}. We use a specified reference
+and preserve ranked distinct topologies in each distance bin
+for these character-based objectives.
+
+For $n\ge3$ labelled taxa, fix an outgroup taxon $0$.
+In each unrooted binary tree, delete its pendant edge and
+taxon $0$ and root the remaining tree at the former neighbor
+of $0$. This is a bijection to rooted binary trees on the
+remaining taxa. Given the reference tree, record the subsets
+$\mathcal R$ of nonoutgroup leaves on its nontrivial split
+sides. In any candidate tree, an internal vertex of the
+rooted remainder, other than its root, represents the split
+given by its descendant leaf set $S$. Let $j(T)$ be the
+number of its splits in $\mathcal R$. The original partition
+distance is $n-3-j(T)$, the number of internal splits of a
+candidate missing from the reference. The full symmetric
+Robinson--Foulds distance is $2(n-3-j(T))$. The solver reports
+the latter. Every join of children on disjoint leaf sets
+$X,Y$ increases the accumulated shared count by
+$\mathbf 1\{X\cup Y\in\mathcal R\}$. The full remainder and
+singletons are absent from $\mathcal R$.
+
+Bottom-up exact agglomerative parsimony is given by
+Carmel, Musa-Lempel, Tsur and Ziv-Ukelson
+\cite[Definition~2 and Lemma~2]{carmel}. Their forest search
+chooses a unique path to each tree and updates the
+small-parsimony message at its merged root per search
+node. Dumm et al. give an efficient
+representation and weight dynamic program for ensembles of
+trees with labelled ancestral sequences
+\cite[Theorem~1 and equation (1)]{dumm}.
+Jennings-Shaffer et al. rank nearest-neighbor interchanges in
+a subsplit DAG by a best-known-tree likelihood assigned by
+choice maps \cite[Top Pruning]{top}.
+Monotone $k$-best derivations have general algorithms
+\cite[\S\S3--4]{huang}. Our join states retain the exact
+character boundary information and split-distance count.
+For likelihood, multiple edge assignments of a topology
+compete for the same topology slot.
+
+\section{Parsimony boundary costs}
+
+Consider unordered parsimony with unit cost per changed
+state and one nonnegative integer weight $w_i$ per site
+pattern. Each leaf has a nonempty set of allowed states
+at every pattern. Let $m_i(U)$ be the minimum internal
+cost and $A_i(U)$ the minimizing root-state set for
+subtree $U$, as in Fitch's downpass \cite{fitch}.
+For a prescribed state $a$ at the other end of its
+attachment edge, a subtree contributes exactly
+\[
+             m_i(U)+\mathbf 1\{a\notin A_i(U)\}.
+             \tag{1}
+\]
+When $a$ is a minimizing root state it is free to match it.
+Otherwise one can choose a minimizing state and pay one;
+any extension costs at least this much. This also covers
+a singleton with ambiguous observed states. In particular
+(1) concerns an attachment edge, including its cost.
+
+For two children on disjoint leaf sets, the minimum
+internal cost of their join adds the child costs and
+charges one for every disjoint pair of root-state sets.
+The new Fitch set is the intersection when nonempty and
+the union otherwise. Thus a partial entry stores
+the signature $(A_i)_i$ and the scalar
+$s(U)=\sum_i w_i m_i(U)$. Both the new signature and the
+increment of the scalar follow from the two child signatures.
+To attach the outgroup at the end, add $w_i$ exactly at
+patterns where the outgroup's allowed states are disjoint
+from the remainder's Fitch set. Equation~(1) gives this
+step directly on the outgroup's original pendant edge.
+
+\begin{theorem}[Sharp parsimony comparison]\label{margin}
+For two subtrees $U,V$ on the same leaves, the largest
+excess cost of the boundary function of $U$ over that of
+$V$, over all vectors of states at the attachment point, is
+\[
+ s(U)-s(V)+\sum_{i:A_i(V)\setminus A_i(U)\ne\varnothing} w_i.
+                                                               \tag{2}
+\]
+If (2) is nonpositive, $V$ can be replaced by $U$ in any
+tree context without raising the score. If the two
+subtrees have equal reference split counts, the replacement
+preserves the final distance bin. The bound is sharp even
+among binary tree contexts with two additional observed leaves.
+\end{theorem}
+\begin{proof}
+The difference at a site is the difference of the two
+indicators in (1), plus its internal-cost difference.
+The maximum indicator difference is one when some state
+belongs to $A_i(V)$ but not $A_i(U)$, and zero otherwise.
+The pattern coordinates can be chosen independently. This
+proves (2). A pointwise inequality of boundary costs persists
+after adding the costs elsewhere in the tree and minimizing
+over states in that context. The leaf sets and split count
+ensure the same split contribution. For sharpness, choose a
+maximizing vector $a$. Attach both subtrees in turn to a
+degree-three node with two extra leaves both observed as
+$a$. At each pattern, a different state at this node costs
+two changes to the new leaves, while the subtree message
+can improve by at most one. Thus the score difference in
+this context attains (2).
+\end{proof}
+
+For one best candidate per distance, the implementation
+optionally removes one entry when (2), evaluated from a
+replacement in the same leaf subset and split count to that
+entry, is strictly negative. Each removed entry is worse
+in every context.
+
+\section{Likelihood boundary vectors}
+
+Root the stochastic likelihood at the designated outgroup
+leaf and orient every edge away from it. Use a fixed
+positive root distribution and a finite library of strictly
+positive row-stochastic matrices. Select one matrix per
+edge, shared by all site patterns. For a reversible
+substitution model with its stationary root law this
+placement of the root evaluates the usual unrooted
+likelihood. The method also applies to the stated rooted
+model directly.
+
+For a fixed subtree and its assigned edges, let
+$L_i(a)$ be its conditional probability of the observed
+descendant characters given root state $a$.
+Felsenstein's pruning recursion
+\cite[pp.~369--371, equation (3)]{felsenstein}
+combines the two child vectors using matrices $P,Q$ by
+$(P L_i^{\rm left})(a)(Q L_i^{\rm right})(a)$.
+
+Write $L_i=s_i x_i$, taking $s_i=\max_a L_i(a)$ so that
+$\max_a x_i(a)=1$. At a leaf the event is a nonempty state
+set, so $s_i=1$. Positivity of the edge kernels makes each
+later maximum positive. The entry stores the normalized
+vectors $x=(x_i)_i$ and one scalar
+$q=\prod_i s_i^{w_i}$. For two fixed edge matrices the new
+signature is obtained by normalizing
+$z_i=(P x_i^{\rm left})\cdot(Q x_i^{\rm right})$ per
+pattern, with pointwise multiplication. The new scalar is
+\[
+       q_{\rm left}q_{\rm right}
+                   \prod_i (\max_a z_i(a))^{w_i}.
+                   \tag{3}
+\]
+The final outgroup edge maximizes, over its matrix $P$,
+the scalar times
+\[
+    \prod_i
+    \left(\sum_{a\text{ allowed at outgroup},i}
+      \pi(a)(P x_i)(a)\right)^{w_i}.
+\]
+Consequently a larger scalar for the same signature
+remains at least as good under every fixed continuation
+of the joins and edge-matrix choices. Each score at the full
+topology maximizes over the supported assignment library,
+including the outgroup edge.
+
+\section{Retention with exact rankings}
+
+For each nonempty subset of the nonoutgroup leaves,
+enumerate its unordered bipartitions into two nonempty
+sets. Requiring the smallest taxon in the first child
+represents the two orders only once. Join the child's
+retained entries using either objective, considering all
+pairs of new edge matrices for likelihood. Store at most
+$K$ distinct topologies for each triple
+\[
+    (\text{leaf subset},\ \text{character signature},\ \text{shared count}).
+\]
+For a fixed topology in one triple, only the best scalar
+is needed. A pointer to its realization gives a tree
+and, for likelihood, its corresponding edge assignment.
+
+\begin{theorem}[Exact scores ranked by distance]\label{exact}
+The resulting full chart returns the best $K$ distinct
+topologies in each attainable distance bin, under weighted
+unordered parsimony or under maximum likelihood over the
+specified finite library. If fewer than $K$ topologies
+exist in a bin, it returns them all. Returned scores are
+the exact best scores of the returned topologies in this
+model. Ties can be returned in any order.
+\end{theorem}
+\begin{proof}
+Consider any candidate for a parent bucket that would be
+obtained without capping either child list. It has a
+fixed leaf split, child signatures and, for likelihood,
+fixed local edge matrices. If a child's topology is
+retained in its bucket, replace its realization by the
+best scalar for that topology. The parent's signature
+and split count agree and the parent score can only
+improve. If a child's topology is absent, there are $K$
+retained distinct child topologies with at least as good
+a scalar. Replacing that child by each of them gives $K$
+distinct parents in the same bucket. In the other child
+one can use its retained same-topology version or any
+no-worse alternative from its qualifying bucket. Equations
+(1) and (3) show that the parent scalar can only improve.
+
+Induct on the number of leaves. For any score threshold in
+a bucket, if a qualifying parent topology is missing from
+the generated pool, the replacement argument produces $K$
+distinct qualifying topologies already in the pool. If
+all qualifying topologies occur in the pool, taking their
+best available scalars achieves the same clipped count,
+because any missing *realization* at the threshold either
+has its same-topology replacement with an improved score
+or also produces the $K$ distinct qualifying alternatives.
+Thus the minimum of $K$ and the number of qualifying
+topologies is preserved, at every threshold. This determines
+the best-$K$ multiset of scores. The same argument applied
+to the union of terminal buckets proves the bin ranking.
+For a returned topology whose best attainable score had
+been lost, its missing better threshold would produce $K$
+other topologies strictly better than its reported score
+within that bin, so it could not be returned. This also
+shows the listed likelihood assignments attain the scores.
+\end{proof}
+
+The number of subset splits is of order $3^{n-1}$.
+Each chart bucket stores at most $K$ realized entries.
+The number of candidate pairs at a bipartition is at most
+$K^2$ times the product of the child bucket counts. Each
+likelihood pair admits the square of the library size in local
+matrix choices. Each local choice uses a pruning update and a
+bucket insertion. The implementation may scan the $K$ entries
+on eviction and compare their topology representations when scores
+tie. The program uses exact rational arithmetic. It is
+intended for small sets of taxa or exact comparisons on
+supplied candidate clusters. Quality or diversity heuristics
+can impose tighter caps, with the exact guarantee applying
+to the bucket rule of Theorem~\ref{exact}.
+
+\section{An error bound for a transition grid}
+
+\begin{theorem}[Likelihood approximation]\label{mesh}
+Hold the root law and site weights fixed, and let each edge
+independently select a matrix from the same allowed family.
+Suppose each allowed continuous-model transition matrix has
+a representative in the finite library with maximum row
+total-variation distance at most $\delta$, and the library
+is a subset of the allowed family. With $h=\sum_i w_i$
+observed independent sites and $e=2n-3$ edges, the optimized
+likelihood of each topology on the library differs from
+its continuous supremum by at most $he\delta$.
+The same bound holds at each rank in each split-distance bin.
+\end{theorem}
+\begin{proof}
+Fix a topology and one matrix assignment. Couple the root
+states under the two models and traverse the edges from the
+root. While the two parental states agree, each row coupling
+makes the child agree with failure probability at most
+$\delta$. The probability of any disagreement in one
+complete latent history is at most $e\delta$ by a union
+bound. Couple $h$ independent sites to get $he\delta$.
+The data, including ambiguity events, are functions or
+events of these states, so their probability differs at
+most by this bound. Replace each edge of any allowed
+assignment and then take the supremum. The restriction to
+the library gives the reverse one-sided inequality.
+Finally the sorted optimal likelihood values in a fixed bin
+change by at most a common bound that holds pointwise
+over its fixed finite topology set.
+\end{proof}
+
+The grid guarantee is in likelihood units. A rank gap
+larger than $he\delta$ certifies an ordering between two
+topologies from their grid scores. If a positive model is
+covered by grids with $\delta$ tending to zero, the exact
+ranked scores converge. Search over an unrestricted
+continuous model remains a separate numerical optimization.
+
+\section{Exact replay}
+
+The independent checker enumerates all unrooted
+topologies on the small fixtures. It calculates splits from
+graph cuts, parsimony from complete state assignments, and
+likelihood from complete state and edge assignments. It
+also reconstructs the program's chosen edge realizations.
+For the supplied five-taxon example the best two scores
+in the attained full RF bins $0,2,4$ are respectively
+$(5)$, $(6,6)$ and $(7,7)$ under parsimony. The same
+instance gives exact rational likelihood ranks.
+
+Pearson, Robins and Zhang proposed the original
+quality-and-diversity search. The-Anh Vu-Le directed the
+research.
+
+\begin{thebibliography}{9}
+\bibitem{pearson} W. R. Pearson, G. Robins, and T. Zhang.
+Generalized neighbor-joining: More reliable phylogenetic
+tree reconstruction.
+\emph{Molecular Biology and Evolution} 16 (1999), 806--816.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026165}{DOI}.
+\bibitem{fitch} W. M. Fitch.
+Toward defining the course of evolution: minimum change
+for a specific tree topology.
+\emph{Systematic Zoology} 20 (1971), 406--416.
+\href{https://doi.org/10.2307/2412116}{DOI}.
+\bibitem{carmel} A. Carmel, N. Musa-Lempel, D. Tsur, and
+M. Ziv-Ukelson. The worst case complexity of maximum parsimony.
+\emph{Journal of Computational Biology} 21 (2014), 799--808.
+\href{https://doi.org/10.1089/cmb.2014.0128}{DOI}.
+\bibitem{dumm} W. Dumm, M. Barker, W. Howard-Snyder,
+W. S. DeWitt III, and F. A. Matsen IV.
+Representing and extending ensembles of parsimonious
+evolutionary histories with a directed acyclic graph.
+\emph{Journal of Mathematical Biology} 87 (2023), 75.
+\href{https://doi.org/10.1007/s00285-023-02006-3}{DOI}.
+\bibitem{top} C. Jennings-Shaffer et al.
+Finding high posterior density phylogenies by systematically
+extending a directed acyclic graph.
+\emph{Algorithms for Molecular Biology} 20 (2025), 2.
+\href{https://doi.org/10.1186/s13015-025-00273-x}{DOI}.
+\bibitem{huang} L. Huang and D. Chiang.
+Better k-best parsing. \emph{IWPT} (2005), 53--64.
+\href{https://aclanthology.org/W05-1506/}{Proceedings}.
+\bibitem{felsenstein} J. Felsenstein.
+Evolutionary trees from DNA sequences: a maximum likelihood approach.
+\emph{Journal of Molecular Evolution} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\end{thebibliography}
+\end{document}

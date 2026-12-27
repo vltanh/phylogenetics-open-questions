@@ -68,7 +68,7 @@ theorem down_unary_scores (g : Gene) (h : Host) :
           intro hx
           obtain ⟨x⟩ := hx
           -- No exact-root LCA constructor can end at a unary occurrence.
-          have rec : ∀ g : Gene, ¬Nonempty (At g (.unary h)) := by
+          have noUnary : ∀ g : Gene, ¬Nonempty (At g (.unary h)) := by
             intro g
             induction g with
             | leaf x => rintro ⟨z⟩; cases z
@@ -76,7 +76,7 @@ theorem down_unary_scores (g : Gene) (h : Host) :
                 rintro ⟨z⟩
                 cases z with
                 | both x y => exact ia ⟨x⟩
-          exact rec g ⟨x⟩
+          exact noUnary g ⟨x⟩
         exact (hn ⟨e⟩).elim
   · rintro ⟨e, rfl⟩
     exact ⟨Down.unary e, rfl⟩
@@ -91,7 +91,9 @@ theorem profile_covers {A : Set Score} {p : Score} (hp : p ∈ A) :
   refine ⟨(p.1, Nat.find hex), ⟨Nat.find_spec hex, ?_⟩, rfl, ?_⟩
   · intro q hq hd
     apply Nat.find_min' hex
-    simpa only [← hd, Prod.eta] using hq
+    change q.1 = p.1 at hd
+    rw [← hd]
+    exact hq
   · exact Nat.find_min' hex (by simpa using hp)
 
 theorem profile_unique {A : Set Score} {p q : Score}

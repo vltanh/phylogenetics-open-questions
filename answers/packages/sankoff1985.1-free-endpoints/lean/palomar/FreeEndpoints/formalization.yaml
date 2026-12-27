@@ -1,0 +1,124 @@
+version: v0.4
+project:
+  name: Simultaneous RNA folding with a common branching pattern and unrestricted alignment
+  description: For fixed $r\ge2$ RNA sequences of length at most $n$, an exact dynamic program minimizes the sum
+    of fold energies and alignment cost in $O(n^{3r})$ operations and $O(n^{2r})$ table space. The folds share
+    Sankoff’s ordered branching pattern. All sequence alignments are allowed, including those that separate corresponding
+    external and multiloop-accessible pairs.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.BM
+  msc2020:
+  - 68W40
+  - 92D20
+sources:
+- title: Simultaneous RNA folding with a common branching pattern and unrestricted alignment
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves existence and exactness for the unrestricted minimum over equivalent folds, including attainment,
+    independent column reconstruction under a minimizing score hypothesis, and the factored group and wrapper
+    identities. Exponent comparisons are formal. The paper supplies operation counting, the traceback procedure
+    and the numerical comparison.
+- title: Simultaneous solution of the RNA folding, alignment and protosequence problems
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/0145048
+- title: Alignments of RNA structures
+  type: article
+  relationship: background
+  location: https://doi.org/10.1109/TCBB.2008.28
+- title: Dynalign II
+  type: article
+  relationship: background
+  location: https://doi.org/10.1093/nar/gku1172
+related_formalizations: []
+status:
+  scope: Lean proves existence and exactness for the unrestricted minimum over equivalent folds, including attainment,
+    independent column reconstruction under a minimizing score hypothesis, and the factored group and wrapper
+    identities. Exponent comparisons are formal. The paper supplies operation counting, the traceback procedure
+    and the numerical comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Verify branching equivalence, the auxiliary zero score, unrestricted attainment, row contractions,
+      the split at the last child and arc removal witnesses.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves existence and exactness for the unrestricted minimum over equivalent folds, including
+    attainment, independent column reconstruction under a minimizing score hypothesis, and the factored group
+    and wrapper identities. Exponent comparisons are formal. The paper supplies operation counting, the traceback
+    procedure and the numerical comparison.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: FreeEndpointsChallenge.tables_exact
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Sections 2 and 3, auxiliary alignment and common forest
+  - lean: FreeEndpointsChallenge.reconstruct_ancestral_columns
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 2, ancestral assignments
+  - lean: FreeEndpointsChallenge.schedule
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Lemma 2, ordered endpoint schedule
+  - lean: FreeEndpointsChallenge.auxiliary
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Lemma 2, ordered endpoint schedule
+  - lean: FreeEndpointsChallenge.quiet
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 2, decomposition with zero auxiliary column costs
+  - lean: FreeEndpointsChallenge.muted_value
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 2, decomposition with zero auxiliary column costs
+  - lean: FreeEndpointsChallenge.free_optimum
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Theorem 1, existence and attained optimum
+  - lean: FreeEndpointsChallenge.contraction
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 4, contraction over distinct rows
+  - lean: FreeEndpointsChallenge.groups_fast
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 4, optimized recurrences
+  - lean: FreeEndpointsChallenge.folds_fast
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 4, optimized recurrences
+  - lean: FreeEndpointsChallenge.external_example
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 5, arc removal examples
+  - lean: FreeEndpointsChallenge.multiloop_example
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 5, arc removal examples
+  - lean: FreeEndpointsChallenge.resource_exponents
+    module: FreeEndpoints.Solution
+    status: lean-verified
+    source: Section 4, resource exponents

@@ -51,7 +51,7 @@ theorem deletion_script (x : List α) :
       editCost (x.map Column.delete) = x.length := by
   induction x with
   | nil => simp [source, target, editCost]
-  | cons a x ih => simpa [source, target, editCost, Nat.add_comm] using ih
+  | cons a x ih => simp [source, target, editCost, ih.1, ih.2.1, ih.2.2, Nat.add_comm]
 
 theorem delete_all (x : List α) : EditWithin x.length x [] := by
   obtain ⟨hs, ht, hc⟩ := deletion_script x
@@ -63,7 +63,7 @@ theorem pair_zip_script (x y : List α) (hlen : x.length = y.length) :
     editCost ((x.zip y).map (fun p => Column.pair p.1 p.2)) = mismatchCost x y := by
   induction x generalizing y with
   | nil =>
-      have hy : y = [] := List.length_eq_zero.mp (by simpa using hlen.symm)
+      have hy : y = [] := by simpa using hlen.symm
       subst y
       simp [source, target, editCost, mismatchCost]
   | cons a x ih =>

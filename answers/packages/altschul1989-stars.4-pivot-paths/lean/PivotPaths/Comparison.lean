@@ -16,17 +16,24 @@ theorem coordinate_inverse (s x : ℝ) (hs : s ≠ 0) :
 
 theorem linear_objective (N D s d τ : ℝ) (hs : s≠0) (h : s+d*τ≠0) :
     (N+D*τ)/(s+d*τ) = N/s+reduced N D s d*step s d τ := by
-  unfold reduced step;field_simp;ring
+  unfold reduced step
+  rw [← mul_div_assoc, div_eq_iff h, add_mul, div_mul_cancel₀ _ h]
+  field_simp
+  ring
 
 theorem derivative_scale (N D s d : ℝ) (hs : s≠0) :
     reduced N D s d = s*rate N D s d := by
-  unfold reduced rate;field_simp;ring
+  unfold reduced rate
+  field_simp
 
 theorem actual_derivative (N D s d : ℝ) (hs : s≠0) :
     HasDerivAt (fun τ : ℝ => (N+D*τ)/(s+d*τ)) (rate N D s d) 0 := by
   have hD := (hasDerivAt_const (0:ℝ) N).add ((hasDerivAt_id (0:ℝ)).const_mul D)
   have hd := (hasDerivAt_const (0:ℝ) s).add ((hasDerivAt_id (0:ℝ)).const_mul d)
-  convert hD.div hd (by simpa using hs) using 1 <;> simp [rate] <;> ring
+  have h := hD.div hd (by simpa using hs)
+  change HasDerivAt (fun τ : ℝ => (N+D*τ)/(s+d*τ))
+    (((0 + D * 1) * (s + d * 0) - (N + D * 0) * (0 + d * 1)) / (s + d * 0)^2) 0 at h
+  simpa [rate, mul_comm D s] using h
 
 theorem ordered_step (s d t u : ℝ) (hs : 0<s) (ht : 0<s+d*t) (hu : 0<s+d*u) :
     step s d t < step s d u ↔ t<u := by
@@ -37,8 +44,8 @@ theorem ordered_step (s d t u : ℝ) (hs : 0<s) (ht : 0<s+d*t) (hu : 0<s+d*u) :
   · intro h
     nlinarith [mul_lt_mul_of_pos_left h hs]
 
-theorem positive_endpoint (s d N D T : ℝ) (hs : 0<s) (ht : 0<T) (hfeas : 0≤s+d*T)
-    (budget : s+d*T=0 → 0≤N+D*T) (improve : s*D-N*d<0) :
+theorem positive_endpoint (s d N D T : ℝ) (hs : 0<s) (ht : 0<T) (hfeas : 0 ≤ s + d*T)
+    (budget : s+d*T=0 → 0 ≤ N + D*T) (improve : s*D-N*d<0) :
     0<s+d*T := by
   by_contra! h
   have hz : s+d*T=0 := le_antisymm h hfeas
@@ -60,7 +67,10 @@ theorem blockers_match (s d T v δ : ℝ) (hs : 0<s) (hT : 0≤T) (hv : 0≤v)
   have hzero :  v/s+(δ-v*d/s)*step s d T=0 ↔ v+δ*T=0 := by rw [← id];exact z
   unfold blocking
   by_cases ht : T=0
-  · subst T;simp [step] at *;constructor <;> rintro ⟨a,b⟩ <;> constructor <;> simp_all
+  · subst T
+    by_cases hz : v = 0
+    · simp [step, hz]
+    · simp [step, hz, hs.ne']
   · have ht' : 0<T := lt_of_le_of_ne hT (Ne.symm ht)
     have ha : 0<step s d T := div_pos ht' h
     constructor
@@ -77,7 +87,9 @@ theorem blockers_match (s d T v δ : ℝ) (hs : 0<s) (hT : 0≤T) (hv : 0≤v)
 
 theorem choices_match {I : Type*} (r lp : I → ℝ) (s : ℝ) (hs : 0<s)
     (factor : ∀ i,lp i=s*r i) (i j : I) : (lp i<0 ↔ r i<0) ∧ (lp i≤lp j ↔ r i≤r j) := by
-  simp [factor,hs,mul_le_mul_iff_right₀ hs]
+  rw [factor i, factor j]
+  refine ⟨?_, mul_le_mul_iff_right₀ hs⟩
+  simpa using (mul_lt_mul_iff_right₀ hs : s * r i < s * 0 ↔ r i < 0)
 
 theorem expected_steps {I : Type*} [Fintype I] (prob a b : I → ℝ) (pathwise : ∀ i,a i=b i) :
     (∑ i,prob i*a i)=∑ i,prob i*b i := by simp [pathwise]

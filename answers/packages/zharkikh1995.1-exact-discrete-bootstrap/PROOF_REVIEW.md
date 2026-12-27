@@ -1,6 +1,6 @@
-# Proof alignment and review record
+# Proof alignment
 
-**Status: source-reviewed Lean draft, uncompiled.** The mathematical proof has been checked algebraically and against exact independent enumerations. No claim of Lean elaboration, kernel checking, successful axiom audit, comparator/NanoDa execution, human peer review, or Palomar acceptance is made.
+Lean verifies the count-vector recurrence, transition bound, low-scale identities, conditional inversions and positive collision. The general identification theorem, dimension obstruction and finite-grid inverse are manuscript results. The rational implementation has independent enumeration tests.
 
 ## Model and exact alignment
 
@@ -14,16 +14,6 @@
 | Corollary 4 | `recover_square_sum`, `recover_cube_sum`, `recover_equal_rival_count`, `recover_effective_rival_count`, `effective_count_upper` | Field algebra under stated nonzero conditions; finite Cauchy–Schwarz |
 | Proposition 5 | `collision_normalized`, `collision_positive`, `collision_first_three`, `collision_fourth_gap`, `no_universal_two_scale_predictor` | Exact rational substitutions and contradiction from identical inputs |
 
-The independent Challenge imports only Mathlib and duplicates the shared definitions byte for byte. Solution imports the proof library and gives the exact same eighteen theorem headers. The comparator is configured to compare all eighteen targets. Static checks enforce definition/header synchronization and scan the proof library and Solution for admissions, new axioms, unsafe declarations, and native evaluation.
-
-## Source review
-
-Relevant APIs were inspected in pinned Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`: polynomial coefficient multiplication, finite sum coefficients, monomial products, `Fintype.prod_sum`, `Fin.prod_univ_fun_getElem`, finite Cauchy–Schwarz, and natural-division inequalities. The review corrected a normalization proof to substitute the linear hypothesis before ring normalization, synchronized all repeated collision rewrites, and checked the uniform-tie coefficient `1/(h+1)` throughout.
-
-The two elementary identities are proved by list induction. No symmetric-polynomial theorem is assumed to obtain a desired bootstrap identity. The higher-dimensional identification argument is isolated in `RESEARCH_EXTENSION.md`; no generic theorem with an unproved applicability premise is advertised as a multinomial theorem.
-
-The parent independently rechecked the third/fourth response formulas, tie convention, positive collision, and arithmetic-complexity qualifications. Finite validation uses both count-vector enumeration and ordered-word enumeration as independent oracles. These checks are evidence about arithmetic and implementation, not proof of every Lean tactic's elaboration.
-
 ## Formal boundaries
 
 - The algebraic finite count-vector law is the formal starting model. Construction of an iid probability space is outside scope.
@@ -33,6 +23,4 @@ The parent independently rechecked the third/fourth response formulas, tie conve
 - Proposition 2 formalizes the explicit transition-count inequality. The sparse Python control flow and bit complexity are not formally certified.
 - No result asserts that a conditional bootstrap response is a calibrated confidence level, or establishes a generic reduction from parsimony/neighbor joining.
 
-## Gates deliberately pending
-
-Run `lake build`, `lake env lean scripts/Audit.lean`, then the comparator with NanoDa before describing this draft as machine checked. Any remaining elaboration issue must be fixed and the archive rebuilt. The files are ready for review/submission preparation; successful validation or submission is not reported.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.

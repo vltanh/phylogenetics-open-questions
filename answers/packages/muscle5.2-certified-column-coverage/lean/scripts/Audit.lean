@@ -1,84 +1,24 @@
-import EnsembleCoverage.Main
+module
 
-#print axioms EnsembleCoverage.uniformAverage_const
-#print axioms EnsembleCoverage.uniformAverage_nonneg
-#print axioms EnsembleCoverage.uniformAverage_mono
-#print axioms EnsembleCoverage.uniformAverage_add
-#print axioms EnsembleCoverage.uniformAverage_sub
-#print axioms EnsembleCoverage.probability_nonneg
-#print axioms EnsembleCoverage.probability_le_one
-#print axioms EnsembleCoverage.probability_mono
-#print axioms EnsembleCoverage.probability_compl
-#print axioms EnsembleCoverage.probability_eq_card
-#print axioms EnsembleCoverage.iid_average_product
-#print axioms EnsembleCoverage.iid_probability_all
-#print axioms EnsembleCoverage.uniformAverage_prod
-#print axioms EnsembleCoverage.uniformAverage_tensor
-#print axioms EnsembleCoverage.uniformAverage_coordinate
-#print axioms EnsembleCoverage.coordinate_probability
-#print axioms EnsembleCoverage.risk_nonneg
-#print axioms EnsembleCoverage.risk_le_one
-#print axioms EnsembleCoverage.risk_antitone
-#print axioms EnsembleCoverage.tuple_seed_risk
-#print axioms EnsembleCoverage.zero_discovery_probability
-#print axioms EnsembleCoverage.all_strata_pass_probability
-#print axioms EnsembleCoverage.passes_le_bad_stratum
-#print axioms EnsembleCoverage.one_epoch_bad_bound
-#print axioms EnsembleCoverage.merged_subset_iff
-#print axioms EnsembleCoverage.passes_merged_iff
-#print axioms EnsembleCoverage.risk_merged
-#print axioms EnsembleCoverage.stratum_risk_le_union
-#print axioms EnsembleCoverage.unsafe_merged_iff
-#print axioms EnsembleCoverage.one_epoch_union_bad_bound
-#print axioms EnsembleCoverage.tape_probability_eq_failureProbability
-#print axioms EnsembleCoverage.remainingBudget_nonneg
-#print axioms EnsembleCoverage.adaptive_failure_le_budget
-#print axioms EnsembleCoverage.epochBudget_nonneg
-#print axioms EnsembleCoverage.epochBudget_telescope
-#print axioms EnsembleCoverage.remainingBudget_epochBudget
-#print axioms EnsembleCoverage.remainingBudget_epochBudget_le
-#print axioms EnsembleCoverage.adaptive_certificate
-#print axioms EnsembleCoverage.adaptive_certificate_random_initial
-#print axioms EnsembleCoverage.badUnionAcceptanceEvent_eq_merged
-#print axioms EnsembleCoverage.adaptive_union_certificate
-#print axioms EnsembleCoverage.adaptive_union_certificate_random_initial
-#print axioms EnsembleCoverage.finite_batch_size
-#print axioms EnsembleCoverage.seen_subset_enlarge
-#print axioms EnsembleCoverage.output_subset_enlarge
-#print axioms EnsembleCoverage.passes_iff_enlarge_eq
-#print axioms EnsembleCoverage.failed_epoch_strict_growth
-#print axioms EnsembleCoverage.coverage_policy_certificate
-#print axioms EnsembleCoverage.coverage_policy_union_certificate
-#print axioms EnsembleCoverage.failed_prefix_card_growth
-#print axioms EnsembleCoverage.complete_tape_terminates
-#print axioms EnsembleCoverage.positionColumn_card
-#print axioms EnsembleCoverage.position_column_termination
-#print axioms EnsembleCoverage.oneMatch_width
-#print axioms EnsembleCoverage.oneMatch_collision
-#print axioms EnsembleCoverage.left_mem_oneMatch
-#print axioms EnsembleCoverage.right_mem_oneMatch
-#print axioms EnsembleCoverage.match_mem_oneMatch
-#print axioms EnsembleCoverage.oneMatch_realized
-#print axioms EnsembleCoverage.oneMatch_card
-#print axioms EnsembleCoverage.oneMatch_difference_subset
-#print axioms EnsembleCoverage.oneMatch_difference_card
-#print axioms EnsembleCoverage.singleton_count_le_six
-#print axioms EnsembleCoverage.reproduced_count_lower
-#print axioms EnsembleCoverage.singleton_rule_always_fires
-#print axioms EnsembleCoverage.match_mem_seen
-#print axioms EnsembleCoverage.oneMatch_seen_iff
-#print axioms EnsembleCoverage.oneMatch_columns_injective
-#print axioms EnsembleCoverage.matchChoice_card
-#print axioms EnsembleCoverage.oneMatch_risk_is_stratum
-#print axioms EnsembleCoverage.oneMatch_risk_exact
-#print axioms EnsembleCoverage.observedChoices_card
-#print axioms EnsembleCoverage.sample_risk_lower
-#print axioms EnsembleCoverage.two_sample_risk_lower
-#print axioms EnsembleCoverage.median_cap_risk_lower
-#print axioms EnsembleCoverage.median_cap_risk_simple
-#print axioms EnsembleCoverage.median_cap_arbitrarily_bad
-#print axioms EnsembleCoverage.leftPosition_lt
-#print axioms EnsembleCoverage.rightPosition_lt
-#print axioms EnsembleCoverage.leftPosition_strict
-#print axioms EnsembleCoverage.rightPosition_strict
-#print axioms EnsembleCoverage.positions_cover
+public meta import Lean.Elab.Command
+import all EnsembleCoverage.Defs
+import all EnsembleCoverage.Validation
+import all EnsembleCoverage.Adaptive
+import all EnsembleCoverage.Termination
+import all EnsembleCoverage.Counterexample
+import all EnsembleCoverage.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if (`EnsembleCoverage).isPrefixOf m && m != `EnsembleCoverage.Challenge then
+      for c in d.constNames do
+        for ax in (← liftCoreM <| Lean.collectAxioms c) do
+          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
+        checked := checked + 1
+  unless checked > 0 do throwError "No package declarations found"
+  logInfo m!"Audited {checked} declarations in the library and its Solution."

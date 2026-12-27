@@ -37,7 +37,7 @@ theorem normal_bounds {b : ℝ} (hb : 0 ≤ b) (hb4 : b ≤ 1 / 4) :
         <;> ring
       rw [hid] at hlo
       have hm := mul_le_mul_of_nonpos_left hlo (show -(1 / 2 : ℝ) ≤ 0 by norm_num)
-      convert hm using 1 <;> ring
+      convert hm using 1 <;> field_simp [hd.ne'] <;> ring
     apply hc.trans
     apply (div_le_iff₀ (by positivity : 0 < 2 * (1 - b ^ 2))).2
     nlinarith [sq_nonneg b, mul_nonneg (sq_nonneg b) (show 0 ≤ 1 - 2 * b ^ 2 by linarith)]

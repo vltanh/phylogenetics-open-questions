@@ -92,15 +92,14 @@ theorem latticeCoordinate_injective {δ : ℝ} (hδ : δ ≠ 0) :
 theorem lattice_coordinate_at_time {δ x : ℝ} (hδ : δ ≠ 0) (hx : 0 < x) :
     latticeCoordinate δ (latticeTime δ x) = x := by
   unfold latticeCoordinate latticeTime
-  rw [show -δ * (-Real.log x / δ) = Real.log x by field_simp [hδ]; ring]
+  rw [show -δ * (-Real.log x / δ) = Real.log x by field_simp [hδ] <;> ring]
   exact Real.exp_log hx
 
 theorem lattice_time_at_coordinate {δ : ℝ} (hδ : δ ≠ 0) (t : ℝ) :
     latticeTime δ (latticeCoordinate δ t) = t := by
   unfold latticeTime latticeCoordinate
   rw [Real.log_exp]
-  field_simp [hδ]
-  ring
+  field_simp [hδ] <;> ring
 
 theorem lattice_positive_time_domain {δ t : ℝ} (hδ : 0 < δ) :
     0 < latticeCoordinate δ t ∧ (latticeCoordinate δ t < 1 ↔ 0 < t) := by
