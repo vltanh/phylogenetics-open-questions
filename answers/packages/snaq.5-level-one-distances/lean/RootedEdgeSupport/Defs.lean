@@ -1,4 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Rotate
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Lattice.Nat
+
+@[expose] public section
 
 namespace RootedEdgeSupport
 
@@ -18,7 +27,7 @@ noncomputable def editDistance {V : Type u} (adjacent : V → V → Prop)
 The graph and the marker operation are inputs to this interface. -/
 structure MoveGraph (S : Type v) where
   adjacent : S → S → Prop
-  reversible : Symmetric adjacent
+  reversible : ∀ ⦃x y⦄, adjacent x y → adjacent y x
   connected : ∀ x y, ∃ n, MovePath adjacent x y n
 
 structure MarkerModel (R : Type u) (S : Type v) (P : Type w) where

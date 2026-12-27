@@ -1,11 +1,57 @@
-# Root placement and edge support for level-one phylogenetic networks
+# Root placement and outgroup-free edge support on phylogenetic networks
 
-This package addresses [`snaq.5`](../../../questions/snaq.5.json), posed by Claudia Solís-Lemus and Cécile Ané on p. 17. [Solís-Lemus and Ané (2016)](https://doi.org/10.1371/journal.pgen.1005896)
+[Solís-Lemus and Ané](https://doi.org/10.1371/journal.pgen.1005896) ask how to compare networks without an outgroup and how to measure the effect of local changes on rooted distances. The [paper](docs/paper.pdf) treats labelled networks of arbitrary level, allowing parallel edges and loops.
 
-- The marked edit construction retains an explicit crown root and charges exactly one move for any legal rerooting of a fixed semidirected topology. A separate projection metric gives a unit bound for any single projected edit. One unrooted NNI in an `n`-taxon caterpillar costs one under either metric and `n−1` under Nakhleh’s rooted subtree multiset. [Linz and Wicke (2023), §§2.2 and 3.2, Theorem 5.3](https://doi.org/10.1007/s00285-023-02004-5), [Nakhleh (2010), Eq. (1)](https://doi.org/10.1109/tcbb.2009.2)
-- For binary level-one inputs with cycles of length at least three, cut splits and cycle keys give a whole-edge matching rule with weighted support and an exact one-to-one matching interpretation. The whole-edge statistic uses joint structural context. L1N consensus reports the frequencies of individual partitions, circular orders, hybrid blocks and split types and handles samples supplied without an outgroup. [Wicke et al. (2026), §§2.2–2.4 and Supplement §6](https://doi.org/10.64898/2026.10.31.763369), [PhyloSummaries v0.1.2](https://github.com/JuliaPhylo/PhyloSummaries.jl/tree/31e85d21c6889d990f2d4fd3a1fc2c95c2c5ce9a)
-- The literature records also document the published edge-based `μ` dissimilarity and extended CET. The new support rule concerns supplied bootstrap networks. General higher-level and parallel-edge matching, statistical calibration and efficient exact edit distance remain outside this package. [Maxfield, Xu and Ané (2025), Definitions 13–14 and Theorems 1–2](https://doi.org/10.1109/TCBBIO.2025.3534780), [PhyloNetworks v1.5.0](https://github.com/JuliaPhylo/PhyloNetworks.jl/tree/bf10d8510b685df093917c4628ff78338fc0f8cf)
+**Network distance** uses one alignment of all internal vertices. Subtract the largest possible number of shared edge occurrences from the larger edge count. Forgetting directions can only decrease this metric. On rooted inputs, take the projected distance in batches of a fixed positive size and charge at least one for distinct rooted topologies. Distinct rootings of one projection cost one. With batch size two, the terminal interchange on a caterpillar with `n ≥ 4` leaves costs one while Nakhleh's rooted distance is `n − 1`.
 
-[Draft paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Lean draft](LEAN.md) · [Standalone Palomar source](palomar-source.zip)
+**Edge support** uses separate local comparisons. Match edges with the same taxon sets after a cut and isomorphic neighbourhoods around their distinguished links. For a key with `a` reference occurrences and `b` sample occurrences, each reference copy gets `min(a,b)/a`. Average these shares over weighted bootstrap samples. Their sum is the average maximum matching size. Increasing the radius can only decrease this total. Individual scores can go either way.
 
-Run `python3 checks/verify.py` from this directory to reproduce the exact finite checks in `checks/example.json`. The command uses the Python standard library and includes a literal comparison of end-of-caterpillar CET and NNI, rooted subtree counts for 47 sizes, marker reconstruction with a projected parallel pair, and the weighted whole-edge test. The-Anh Vu-Le directed the work. OpenAI Codex wrote the draft, reference code and Lean statements. A separate Codex agent independently reviewed the manuscript arguments.
+## Example
+
+With Python 3.10 or later, compare samples that differ by one copy of an arrow.
+
+```python
+from fractions import Fraction
+from edge_support import Network
+from mixed import bootstrap, distance, match_edges
+
+def graph(copies):
+    arrows = ((1, 3),) * copies + ((2, 3),)
+    edges = ((1, 4), (2, 5), (3, 6), (1, 2)) + arrows
+    return Network(edges, {4: "A", 5: "B", 6: "C"}, arrows)
+
+ref, sample = graph(2), graph(1)
+assert distance(ref, sample) == 1
+assert not match_edges(ref, sample, radius=None)
+scores = bootstrap(ref, [(sample, 3), (ref, 1)], radius=None, simple=True)
+assert scores[4] == scores[5] == Fraction(5, 8)
+assert sum(scores) == Fraction(25, 4)
+```
+
+At full radius the graphs differ in multiplicity. With `simple=True`, the neighbourhood keeps a single occurrence per typed link. Matching still uses the input copies. Each parallel reference arrow gets half credit against the sample and full credit against the reference.
+
+## Inputs and choices
+
+* [mixed.py](mixed.py) takes `Network(edges, taxa, hybrid_arcs)`. Use integer vertex names, map the sampled vertices to distinct taxon strings and list each edge occurrence. For each unordered endpoint pair, the supplied arcs orient the first corresponding occurrences in order. Use a common taxon set. Set `semidirected=False` for unsigned comparisons.
+* `align` returns the distance, vertex pairs and matched zero-based edge indices. `distance` accepts a positive integer `budget` with default one. `contexts`, `match_edges` and `bootstrap` use radius one and retain multiplicities by default. Set `radius=None` for the entire connected component. Exact alignment and neighbourhood comparisons can take factorial time.
+* [rooted.py](rooted.py) takes a `Rooted(arcs, taxa)` acyclic network with a crown and no stem. `project()` suppresses a binary crown and keeps arrows into hybrids. `rooted_distance` defaults to a budget of two. `mark` and `recover` give the marker representation. The cut-edge transfer metric in the paper is a separate theoretical construction.
+* [edge_support.py](edge_support.py) provides a strict rule for simple level-one graphs using bridge splits, cycle order and hybrid position. The [examples](checks/graphs.py) illustrate the general neighbourhood rule on intersecting cycles.
+
+## Proofs and checks
+
+[TeX](docs/paper.tex) · [Formalization map](docs/FORMALIZATION.md) · [Theorem table](docs/theorem-map.tsv) · [Scope report](docs/REPORT.md) · [Lean](LEAN.md) · [Verification guide](docs/VERIFICATION.md) · [Credits](docs/CREDITS.md)
+
+Run from the package root. The Python example checks use the standard library. The catalogue check uses PyYAML and jsonschema.
+
+```sh
+python3 -B checks/verify.py | diff -u checks/example.json -
+python3 -B checks/catalogue.py
+cd lean
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+cd ..
+python3 -B checks/comparator.py
+python3 -B checks/package.py
+```
+
+The [standalone archive](palomar-source.zip) includes the [Comparator configuration](lean/palomar/RootedEdgeSupport/comparator.json) and [metadata](lean/palomar/RootedEdgeSupport/formalization.yaml).
