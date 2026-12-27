@@ -2,11 +2,9 @@
 """Independent exact checks; no Lean invocation and no floating-point assertions."""
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product
-from pathlib import Path
 import json
 import random
 
-ROOT = Path(__file__).resolve().parents[1]
 RNG = random.Random(20261129)
 
 def osc(v):
@@ -75,7 +73,7 @@ def actual_gap(n,v,triples,U,w):
 def main():
     report={"status":"passed","arithmetic":"exact rational","construction_trees":0,
             "exhaustive_arrays":0,"random_arrays":0,"perturbed_families":0,
-            "actual_objectives":0,"negative_controls":[],"lean_compiled":False}
+            "actual_objectives":0,"negative_controls":[]}
     examples=[]
     for n in range(3,8):
         triples=list(permutations(range(n),3))
@@ -127,7 +125,6 @@ def main():
     report["negative_controls"].append("A strongly overweighted sample moves the mean; E<1/3 is substantive.")
     report["perturbation_examples"]=examples
     report["scope"]="Finite checks of the stated inequalities; not a universal or novelty proof."
-    (ROOT/'checks/results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 
 if __name__=='__main__': main()

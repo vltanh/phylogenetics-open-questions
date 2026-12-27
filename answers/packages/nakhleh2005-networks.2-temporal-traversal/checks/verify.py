@@ -55,7 +55,7 @@ def verify_reverse_walk(chains, target, count):
     for kind, current in reverse_walk(target, count):
         if kind == "output":
             assert current not in printed
-            assert delay <= 4
+            assert delay <= 3
             printed.add(current)
             delay = 0
         else:
@@ -64,7 +64,7 @@ def verify_reverse_walk(chains, target, count):
             previous = current
             delay += 1
     assert printed == set(chains)
-    assert delay <= 2
+    assert delay <= 1
 
 
 def verify_route(source, target, count):
@@ -76,6 +76,7 @@ def verify_route(source, target, count):
         following = next_move(current, target, count)
         assert following in set(neighbors(current))
         assert reticulations(following) == count
+        assert len(seen) <= 22 * len(source) * (len(source) + 1)
         current = following
 
 
@@ -106,7 +107,7 @@ def main():
                 routes += 1
         if n == 4:
             verify_profile(tiers)
-    print(f"Verified {visited} chains in {tier_count} connected tiers on 2–6 labels, "
+    print(f"Verified {visited} chains in {tier_count} connected tiers on 2 to 6 labels, "
           f"{routes} target routes, all reverse walks through 4 labels, and "
           "six disconnected profile-preserving components on 4 labels.")
 

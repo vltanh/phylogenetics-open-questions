@@ -1,8 +1,6 @@
 # Infinite prefixes under insertion bias
 
-**Catalogue question:** `ganesh2019.3` — **Partial**.
-**Scoped lower-bound results:** **Claimed**.
-**Lean:** source-reviewed draft; uncompiled and not kernel-verified.
+**Partial result for `ganesh2019.3`.**
 
 ## Result
 
@@ -40,29 +38,18 @@ This does not contradict Ganesh–Zhang's finite-sequence theorem: the construct
 - `COVERAGE.md`: exact paper-to-source map and formal boundary.
 - `RESEARCH.md`: source audit, repository avoidance and remaining questions.
 - `checks/verify.py`, `checks/results.json`: independent exact and literal-word checks.
-- `checks/package_sources.py`: regenerates 25 matching targets and 36 copied definition commands.
-- `VERIFICATION.md`: what was and was not checked.
+- `checks/package_sources.py` synchronizes the definitions and comparison targets.
+- `VERIFICATION.md`: verified scope.
 
 ## Reproduce
 
-From this directory:
+Run the checks from the package directory.
 
 ```sh
 python checks/verify.py --output checks/results.json
 python checks/package_sources.py
 ```
 
-The proof project uses Lean `v4.37.0-rc1` and the reference layout's exact Mathlib revision. Lean compilation, the kernel axiom audit, Comparator and NanoDa were not run. No external Palomar submission or acceptance is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-## Prepared submission
-
-The complete manuscript is available as [`docs/paper.pdf`](docs/paper.pdf).
-[`PALOMAR.md`](PALOMAR.md) names the project path, independent Challenge, supplied
-Solution, Comparator configuration, metadata and remaining formal validation commands.
-[`submission.zip`](submission.zip) contains the complete prepared package;
-[`MANIFEST.json`](MANIFEST.json) and [`submission.sha256`](submission.sha256) record
-its contents and checksum. No external submission was made.
-
-The coordinating review validated metadata against the included official v0.4 schema,
-checked exact target-header parity and archive contents, and visually reviewed every
-page of the rendered paper. This does not change the uncompiled status of the Lean draft.
+See [the formal scope](COVERAGE.md), [the replay instructions](PALOMAR.md) and [the source archive](submission.zip). The [manifest](MANIFEST.json) lists the payload and the [checksum](submission.sha256) identifies the archive.

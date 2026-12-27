@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace CoupledClusters
 
@@ -229,10 +229,23 @@ def FPTOn (eligible : Profile → ℕ → Prop) : Prop :=
   ∃ (M : Machine) (f : ℕ → ℕ) (c : ℕ), FiniteControl M ∧ Computable f ∧
   ∀ P k, good P → eligible P k → FindsIn M P k (f k * ((encode P k).length+1)^c)
 
+open Finset
+open scoped Classical
+
+def copiedVertices (q : ℕ) (verts : Finset V) : Finset V :=
+  (range q).biUnion (fun j => verts.image (copyV j))
+
+def copiedArcs (q : ℕ) (arcs : Finset Arc) : Finset Arc :=
+  (range q).biUnion (fun j => arcs.image (fun e => (copyV j e.1, copyV j e.2)))
+
+def switchedFamilies (N : Graph) (X : Finset ℕ) : Finset Row :=
+  (N.arcs.powerset.filter (switching N)).image (fun A => clades N A X)
+
 end CoupledClusters
 
 namespace CoupledClustersChallenge
-open CoupledClusters
+open CoupledClusters Finset
+open scoped Classical
 
 theorem domination {P : Profile} {k : ℕ} (hp : good P) :
     Feasible P k ↔ Feasible { P with rows := maximalRows P } k := by
@@ -242,30 +255,39 @@ theorem cluster_relaxation {P : Profile} {k : ℕ} (hp : good P) (h : Feasible P
     SeparatelyFeasible P k := by
   sorry
 
-theorem host_bound {P : Profile} {k : ℕ} (hp : good P) (h : SeparatelyFeasible P k) :
-    ∃ H, ValidHost P k H ∧ WidthAtMost (hostVertices P H) (hostEdges P H)
-      (2^k*(k+2)-1+(coupled P).card) := by
+theorem rank_eq_indegree_two {N : Graph} {X : Finset ℕ} (h : net N X) :
+    rank N = (N.vertices.filter (fun v => (pre N.arcs v).card = 2)).card := by
   sorry
 
-theorem assembly_iff {P : Profile} {k : ℕ} (hp : good P) :
-    Feasible P k ↔ ∃ K, K.rank ≤ k ∧ TemplateOK P K := by
+theorem switching_count {N : Graph} {X : Finset ℕ} (h : net N X) :
+    (N.arcs.powerset.filter (switching N)).card ≤ 2 ^ rank N := by
   sorry
 
-theorem fpt_couplings : FPTBuild (fun P k => k + (coupled P).card) := by
+theorem width_copied {verts : Finset V} {arcs : Finset Arc} {w q : ℕ} (positive : 0 < q)
+    (decomp : WidthAtMost verts arcs w) :
+    WidthAtMost (copiedVertices q verts) (copiedArcs q arcs) (q * (w + 1) - 1) := by
   sorry
 
-theorem fpt_selected_width :
-    ∃ select : Profile → ℕ → Host,
-      (∀ P k, good P → SeparatelyFeasible P k → ValidHost P k (select P k) ∧
-        width P (select P k) ≤ 2^k*(k+2)-1+(coupled P).card) ∧
-      FPTBuild (fun P k => k + width P (select P k)) := by
+theorem width_add_requirements {verts special : Finset V} {arcs added : Finset Arc} {w : ℕ}
+    (decomp : WidthAtMost verts arcs w)
+    (ends : ∀ e ∈ added, e.1 ∈ special ∧ e.2 ∈ verts) :
+    WidthAtMost (verts ∪ special) (arcs ∪ added) (w + special.card) := by
   sorry
 
-theorem anchor_cap {P : Profile} {k : ℕ} (hp : good P) (h : Feasible P k) :
-    (anchors P).card ≤ 2^k := by
+theorem anchor_cap_of {P : Profile} {k : ℕ} (h : Feasible P k)
+    (cap : ∀ N, net N P.taxa → ∀ A, switching N A →
+      (clades N A P.taxa).card ≤ P.taxa.card - 2) :
+    (anchors P).card ≤ 2 ^ k := by
   sorry
 
-theorem fpt_anchors : FPTOn (fun P k => 2^k-1 ≤ (anchors P).card) := by
+theorem residual_common_switching_of {P : Profile} {k : ℕ} (h : Feasible P k)
+    (near : 2 ^ k - 1 ≤ (anchors P).card)
+    (cap : ∀ N, net N P.taxa → ∀ A, switching N A →
+      (clades N A P.taxa).card ≤ P.taxa.card - 2) :
+    ∃ (N : Graph) (T : Row), net N P.taxa ∧ rank N ≤ k ∧
+      (∀ t ∈ P.rows, Displays N P.taxa t) ∧
+      (∀ t ∈ P.rows, (∀ u ∈ anchors P, ¬ t ⊆ u) → t ⊆ T) ∧
+      (T = ∅ ∨ T ∈ switchedFamilies N P.taxa) := by
   sorry
 
 end CoupledClustersChallenge

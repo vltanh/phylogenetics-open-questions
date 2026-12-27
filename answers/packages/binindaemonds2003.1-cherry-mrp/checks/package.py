@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build or verify a deterministic review bundle; does not execute Lean."""
+"""Build or verify a deterministic review bundle."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -67,4 +67,4 @@ if __name__ == '__main__':
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(expected)
-    print(f'Official v0.4 schema valid; deterministic bundle matches {count} source files; Lean not compiled')
+    print(f'Metadata and deterministic bundle checked against {count} source files')

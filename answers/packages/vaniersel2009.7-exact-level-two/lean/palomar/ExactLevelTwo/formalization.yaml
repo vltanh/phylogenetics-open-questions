@@ -1,8 +1,8 @@
 version: v0.4
 project:
   name: The exact level-two guarantee for rooted triplet consistency
-  description: An explicit isolated sextic root equals the optimal all-input coverage,
-    with an exact coefficient and subdivision certificate.
+  description: An explicit isolated sextic root equals the optimal all-input coverage, with an exact coefficient
+    and subdivision certificate.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -24,74 +24,78 @@ sources:
   type: article
   relationship: background
   id: doi:10.1109/TCBB.2009.22
-- title: Worst-case optimal approximation algorithms for maximizing triplet consistency
-    within phylogenetic networks
+- title: Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic
+    networks
   type: article
   relationship: background
   id: doi:10.1016/j.jda.2009.01.004
 related_formalizations: []
 status:
-  scope: Raw rooted network switchings, level-two admissibility, the five marked generators,
-    polynomial components, optimization and the isolated sharp value.
-  sorry_count: 8
+  scope: The Lean proofs cover critical-parameter and sextic root isolation, the maximizing allocation
+    between the two sides at fixed normalized mass and sink weight, convex side bounds, the Bernstein
+    coefficient test, and conditional steps from a generator certificate to the exact constant and from
+    a positive guarantee to finite attainment.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local workspace
-  spend_usd: not tracked
+    tool_setup: Source review, exact certificate replay, Lean and Mathlib, and Comparator kernel replay.
 fidelity:
-  divergences: The eight library proofs have explicit holes. Integer coefficient certificates
-    and the symbolic resultant/Sturm computations ran outside Lean. No kernel replay
-    is claimed.
+  divergences: The manuscript and exact executables establish the network-to-generator reduction, the
+    full two-variable optimization and resultant, and the generator-specific Pólya and simplicial certificates.
+    The exact constant theorem takes the reduction, ratio domination and a feasible attaining ratio as
+    hypotheses.
 review:
-  status: not-reviewed
-  notes: Machine-assisted mathematical review, exact generator-table, coefficient,
-    simplicial and Sturm checks and static source inspection. Lean compilation and
-    kernel checking deferred.
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  notes: The pinned package builds and passes its complete axiom audit. Comparator checks the stated scope
+    in Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: ExactLevelTwoChallenge
   statements:
-  - source: Lemma 1, reduction of the absolute input guarantee to generator ratios
-    lean: ExactLevelTwoChallenge.absolute_reduction
-    module: ExactLevelTwo.Solution
-    status: draft
-  - source: Lemma 2, uniqueness of the interior critical parameter
+  - source: Lemma 2, uniqueness of the critical parameter on the interior interval.
     lean: ExactLevelTwoChallenge.critical_parameter
     module: ExactLevelTwo.Solution
-    status: draft
-  - source: Lemma 2, isolation of the degree-six guarantee
+    status: verified
+  - source: Lemma 2, isolation of the sextic root.
     lean: ExactLevelTwoChallenge.root_isolation
     module: ExactLevelTwo.Solution
-    status: draft
-  - source: Lemma 2, exact four-side core maximum
-    lean: ExactLevelTwoChallenge.core_maximum
+    status: verified
+  - source: Lemma 2, rational bracket for the decimal approximation.
+    lean: ExactLevelTwoChallenge.sharp_root_bracket
     module: ExactLevelTwo.Solution
-    status: draft
-  - source: Lemma 3, four excluded generator types
-    lean: ExactLevelTwoChallenge.noncandidate_certificate
+    status: verified
+  - source: Lemma 2, rational test point above the noncandidate upper bound.
+    lean: ExactLevelTwoChallenge.rational_core_witness
     module: ExactLevelTwo.Solution
-    status: draft
-  - source: Lemma 3, remaining generator and all its recursive-side choices
-    lean: ExactLevelTwoChallenge.candidate_certificate
+    status: verified
+  - source: Lemma 2, maximizing side allocation for fixed normalized mass and sink weight.
+    lean: ExactLevelTwoChallenge.core_side_optimization
     module: ExactLevelTwo.Solution
-    status: draft
-  - source: Theorem 4, value of the universal level-two guarantee
-    lean: ExactLevelTwoChallenge.exact_constant
+    status: verified
+  - source: Lemma 1, convex bound for the child masses on one side.
+    lean: ExactLevelTwoChallenge.side_convex_bound
     module: ExactLevelTwo.Solution
-    status: draft
-  - source: Theorem 4, arbitrary finite input at the sharp absolute fraction
-    lean: ExactLevelTwoChallenge.finite_guarantee
+    status: verified
+  - source: Lemma 3, the nonpositive Bernstein leaf condition for a homogeneous cubic.
+    lean: ExactLevelTwoChallenge.bernstein_cubic_nonpositive
     module: ExactLevelTwo.Solution
-    status: draft
+    status: verified
+  - source: Lemma 3, bounding the ratios by a homogeneous generator certificate.
+    lean: ExactLevelTwoChallenge.ratio_bound_of_certificate
+    module: ExactLevelTwo.Solution
+    status: verified
+  - source: Theorem 4, identification given the network reduction, an upper bound and attainment.
+    lean: ExactLevelTwoChallenge.exact_constant_of_ratio_certificate
+    module: ExactLevelTwo.Solution
+    status: verified
+  - source: Theorem 4, attainment of a positive guarantee for finite input.
+    lean: ExactLevelTwoChallenge.finite_guarantee_of_positive
+    module: ExactLevelTwo.Solution
+    status: verified

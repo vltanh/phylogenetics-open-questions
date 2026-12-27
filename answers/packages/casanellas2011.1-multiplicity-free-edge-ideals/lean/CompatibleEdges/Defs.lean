@@ -1,10 +1,6 @@
 import Mathlib
 
-/-!
-Definitions for the source-reviewed, uncompiled CompatibleEdges draft.
-The local cells are actual vertex states, not predicates asserting connectivity.
-No algebraic primeness or generation theorem is assumed in these definitions.
--/
+/-! Local cells record vertex states and the colours on incident edges. -/
 
 universe u v w z
 
@@ -77,28 +73,30 @@ section Reachability
 variable {L : Type u} {A : Type v} {C : Type w} {I : Type z}
 variable [DecidableEq I] (cin : A → C)
 
-/-- A move exchanges two complete subtrees with the same incoming colour.
+/- A move exchanges two complete subtrees with the same incoming colour.
 The integer is the number of two-row exchanges. The top of a `TReach`
 is a genuine subtree boundary; free whole-table reordering is handled
 separately by `EdgeCertificate`. -/
 mutual
-  inductive TReach : (t : Tree L) → (I → TConfig A t) →
+  inductive TReach {L : Type u} {A : Type v} {C : Type w} {I : Type z}
+      [DecidableEq I] (cin : A → C) : (t : Tree L) → (I → TConfig A t) →
       (I → TConfig A t) → ℕ → Prop where
-    | refl {t} (a) : TReach t a a 0
+    | refl {t} (a) : TReach cin t a a 0
     | swap {t} (a) (i j : I) (h : cin (root (a i)) = cin (root (a j))) :
-        TReach t a (fun k => a (Equiv.swap i j k)) 1
-    | below {l : L} {f : Forest L} (c : I → A)
-        {a b : I → FConfig A f} {k : ℕ} (h : FReach f a b k) :
-        TReach (.node l f) (fun i => (c i, a i)) (fun i => (c i, b i)) k
-    | trans {t} {a b c} {k m : ℕ} (h₁ : TReach t a b k)
-        (h₂ : TReach t b c m) : TReach t a c (k + m)
-  inductive FReach : (f : Forest L) → (I → FConfig A f) →
+        TReach cin t a (fun k => a (Equiv.swap i j k)) 1
+    | descend {l : L} {f : Forest L} (c : I → A)
+        {a b : I → FConfig A f} {k : ℕ} (h : FReach cin f a b k) :
+        TReach cin (.node l f) (fun i => (c i, a i)) (fun i => (c i, b i)) k
+    | trans {t} {a b c} {k m : ℕ} (h₁ : TReach cin t a b k)
+        (h₂ : TReach cin t b c m) : TReach cin t a c (k + m)
+  inductive FReach {L : Type u} {A : Type v} {C : Type w} {I : Type z}
+      [DecidableEq I] (cin : A → C) : (f : Forest L) → (I → FConfig A f) →
       (I → FConfig A f) → ℕ → Prop where
-    | nil (a b : I → FConfig A (.nil : Forest L)) : FReach .nil a b 0
+    | nil (a b : I → FConfig A (.nil : Forest L)) : FReach cin .nil a b 0
     | cons {t : Tree L} {f : Forest L}
         {a b : I → TConfig A t} {c d : I → FConfig A f} {k m : ℕ}
-        (h₁ : TReach t a b k) (h₂ : FReach f c d m) :
-        FReach (.cons t f) (fun i => (a i, c i)) (fun i => (b i, d i)) (k + m)
+        (h₁ : TReach cin t a b k) (h₂ : FReach cin f c d m) :
+        FReach cin (.cons t f) (fun i => (a i, c i)) (fun i => (b i, d i)) (k + m)
 end
 
 /-- A free initial row reordering, followed only by exchanges below the root.

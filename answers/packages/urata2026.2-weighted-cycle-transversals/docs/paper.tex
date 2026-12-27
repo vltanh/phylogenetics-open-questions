@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{Duplicate-free cycle-basis orientation with arbitrary indegrees}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Urata et al.'s exact orientation algorithm for unrooted binary phylogenetic networks enumerates tuples of cycle representatives. Different tuples can prescribe the same reticulation placement. We generalize its representative theorem to non-binary networks by giving each vertex as many slots as its indegree excess. A capacitated flow test then enumerates distinct admissible indegree profiles with polynomial delay and polynomial space. Every profile and root edge requires one prescribed-indegree orientation trial, followed when successful by the desired class's membership test. A family of binary networks with a unique minimum cycle basis gives an exponential reduction in the number of trials and an asymptotic running-time speedup on exhaustive searches.
+\end{abstract}
+
+\section{Question and conventions}
+Urata, Yokoyama, Miyaji, and Hayamizu \cite{urata}, Conclusion and future work (p.~14), ask to speed up their exact FPT Algorithm~1 and extend it to non-binary networks. Theorem~4 of their paper says that in every binary orientation a given cycle basis admits distinct representatives consisting of the reticulations. Algorithm~1 tests the vertices selected by each tuple, trying every root edge. Their published implementation explicitly materializes the Cartesian product and repeats the orientation step for each tuple \cite{code}. Repeated placements arise even among tuples selecting distinct vertices.
+
+We take the non-binary conventions of Huber et al.~\cite{huber}, Section~2. An undirected network \(U=(V,E)\) is connected and simple, its leaves are the degree-one vertices, and every internal vertex has degree at least three. To orient it, insert a root of degree two on a chosen edge. The orientation is acyclic with this root as unique source, the labelled leaves have indegree one and outdegree zero, and original internal vertices have positive indegree and outdegree. A non-binary reticulation can have indegree greater than two and can have outdegree greater than one. A fixed polynomial-time membership test can impose further conditions, such as outdegree one at each reticulation.
+
+Let \(r=|E|-|V|+1\) be the cycle rank and let \(\mathcal B\) be a basis of the cycle space over \(\mathbb F_2\) consisting of simple cycles. Its maximum length is \(L\) if \(r\geq1\). For every original vertex put \(x_v=d^-(v)-1\), the indegree excess. Every orientation satisfies
+\[
+0\leq x_v\leq u_v,\qquad
+u_v=\max(0,d_U(v)-2),\qquad
+\sum_{v\in V}x_v=r.
+\]
+The degree bound follows from positive internal outdegree and the leaf convention. The sum follows from the \(|E|+1\) arcs after insertion of the root, which itself has indegree zero.
+
+\section{Weighted cycle representatives}
+\begin{lemma}\label{lem:hall}
+For every rooted orientation, there is a choice of one original vertex \(f(C)\in V(C)\) for each \(C\in\mathcal B\) such that \(|f^{-1}(v)|=x_v\) for every \(v\in V\).
+\end{lemma}
+\begin{proof}
+Let \(\mathcal A\subseteq\mathcal B\) and let \(H\) be the union of its cycles, subdividing the root edge if it belongs to the union. Subdivision preserves the rank and the linear independence of the selected cycles. The cycle rank \(\beta(H)=|E(H)|-|V(H)|+c(H)\), with \(c(H)\) connected components, is at least \(|\mathcal A|\), since the selected independent cycles all belong to the cycle space of \(H\).
+
+The restriction of the orientation to \(H\) is acyclic, so if its number of sources is \(s\), then \(s\geq c(H)\). Summing indegrees in \(H\) gives
+\[
+\beta(H)
+=\sum_{v\in V(H)}\max\{0,d_H^-(v)-1\} - s+c(H)
+\leq\sum_{v\in V(H)\cap V}x_v.
+\]
+The inserted root contributes zero. Make \(x_v\) distinct copies of each original vertex and connect every cycle to the copies of its vertices. The two inequalities give Hall's condition for all cycle subfamilies. Hall's theorem \cite{hall} gives a matching saturating the cycles. There are exactly \(r\) slots, so the matching fills them all.
+\end{proof}
+
+For binary inputs the slots have multiplicities zero and one, giving the representative statement of Urata et al. The cycle rank of the union can exceed the number of the selected basis cycles, so the argument uses its lower bound rather than equality. For example, two distinct four-cycles in \(K_4\) have union rank three. In a non-binary network several basis cycles can select the same vertex. A three-path network between two poles, with pendant leaves giving internal path vertices degree three and one pole degree four, has orientations of rank two with their full excess at the degree-four pole.
+
+\section{Enumerating profiles once}
+A \emph{profile} is the histogram of a choice of one vertex per basis cycle, subject to the capacities \(u_v\). Let \(H_0\) be the number of such profiles, and let \(b\) be the number of original vertices on basis cycles. There is no need to enumerate profiles at vertices outside their union, since all such coordinates vanish.
+
+Order the \(b\) vertices. At a prefix of the profile, write \(p_v\) for the prescribed values there, and put \(z=r-\sum p_v\). Construct a flow network with one unit of supply per cycle. The source points to each cycle with capacity one, and each cycle points to its vertices with capacity one. A fixed-prefix vertex sends directly to the sink with capacity \(p_v\). Every unassigned vertex sends to a common node with capacity \(u_v\), and that node sends to the sink of capacity \(z\). If \(z<0\) the prefix is infeasible. Otherwise the total capacity entering the sink is exactly \(r\), so any flow of value \(r\) saturates each prescribed value and the remaining total. By integral augmentations \cite{flow}, such a flow exists exactly when the prefix extends to a profile.
+
+\begin{theorem}\label{thm:algorithm}
+For any fixed polynomial-time recognizable class \(\mathcal C\) of non-binary rooted networks, exhaustive orientation after cycle-basis preparation takes time
+\[
+O\left((H_0+1)\operatorname{poly}(|V|+|E|)+
+ |E| H_0 \bigl(|V|+|E|+T_{\mathcal C}(|V|+|E|)\bigr)\right),
+\]
+where \(T_{\mathcal C}\) is the membership time. The space for enumerating profiles is polynomial. The algorithm makes at most \(|E|H_0\) prescribed-indegree orientation trials. For \(r\geq 1\),
+\[
+H_0\leq\prod_{C\in\mathcal B}|V(C)|\leq L^r.
+\]
+For a tree the unique profile is zero and can be returned directly.
+\end{theorem}
+\begin{proof}
+Recursively try each nonnegative value at the next coordinate, bounded by its capacity and the remaining total. Advance only when the flow test finds a feasible extension. Emit complete profiles, or emit immediately when all remaining values must vanish. Each profile has one path, and each feasible partial assignment lies on a path to at least one full profile. At every depth there are at most \(H_0\) feasible prefixes. Each prefix has at most \(r+1\) tested children, and each feasibility test needs at most \(r\) unit augmentations. Between consecutive outputs the depth-first traversal first ascends to a prefix with an unvisited feasible child and then descends to an output, with at most \(b\) levels in each direction and at most \(r+1\) child tests per level encountered. Only a descent is needed before the first output and only an ascent after the last. If no profile is feasible, all first-coordinate tests fail. This bounds the delay by a polynomial in \(|V|+|E|\), with polynomial space for the depth-first stack and one flow network.
+
+For each profile and edge, insert the root and test for indegrees \(1+x_v\), applying the linear-time orientation algorithm of Huber et al.~\cite{huber}, Theorem~2 and Algorithm~1. It returns the unique acyclic orientation with the given indegrees if one exists. Invoke \(\mathcal C\)'s membership test on it. Any output is valid, and Lemma~\ref{lem:hall} ensures that every possible accepted orientation is tested. Each histogram has at least one cycle-choice tuple, proving the stated bounds.
+\end{proof}
+
+One can use the same minimum cycle basis as Algorithm~1, obtainable in polynomial time \cite{horton}. Profile enumeration works for any supplied basis. The reference implementation accepts an ordered list of basis cycles or generates a fundamental basis if none is supplied.
+
+\section{Exponential reduction on an explicit family}
+\begin{theorem}\label{thm:overlap}
+There is a family of binary networks with \(O(r^2)\) vertices and a unique minimum cycle basis for which the number of injective representative tuples exceeds \(H_0\) by \(\exp(\Omega(r))\). On full searches of these networks profile enumeration yields an asymptotic speedup over the Cartesian-product procedure of Algorithm~1, even if the latter discards tuples with repeated vertices before testing any root.
+\end{theorem}
+\begin{proof}
+Take two disjoint unrooted binary trees, each with \(r+1\) port leaves, and join corresponding ports by internally vertex-disjoint paths \(P_0,\dots,P_r\). Put \(M=10r\) for \(r\geq2\), and choose length \(M\) for \(P_0\) and length \(2M\) for each other path. Add a pendant leaf at every port and every path-internal vertex to obtain a binary network. Joining the trees with \(r+1\) paths gives cycle rank \(r\), which leaf attachments leave unchanged.
+
+A simple cycle uses a positive even number of connecting paths. The only cycles of length less than \(4M\) use exactly \(P_0\) and one \(P_j\), together with the unique joining paths inside the two trees. Denote these cycles by \(C_j\). The tree portions together have length less than \(M\) since the two trees have \(4r\) vertices in total. Thus the \(r\) cycles \(C_j\) all have length at least \(3M\) and less than \(4M\). They are independent because each contains a connecting path unique to that cycle. Any other basis replaces at least one shorter cycle by a cycle of length at least \(4M\), so their basis is the unique minimum basis.
+
+For each cycle at least \(3M-r\) vertices remain available after excluding all representatives chosen at earlier cycles. This gives at least \((3M-r)^r\) injective tuples. For an upper bound on distinct profiles, classify all vertices inside \(P_j\), \(j>0\), as exclusive to \(C_j\). There are fewer than \(2M\) exclusive vertices per cycle. The remaining candidate vertices all lie in the two port trees or inside \(P_0\), so there are at most \(d=M+4r\) of them. In a binary profile each used vertex has excess one. If \(s\) selected vertices are from the remaining candidates, their choice and the assignment of the exclusive vertices are specified by choosing which \(s\) cycles do not use an exclusive vertex, an unordered \(s\)-subset of the remaining candidates, and one exclusive vertex from each of the other cycles. These choices may overcount. Hence
+\begin{align*}
+ H_0
+ &\leq \sum_{s=0}^r \binom rs \binom ds (2M)^{r-s}
+ \leq (2M)^r\sum_{s\geq 0}\frac{(rd/(2M))^s}{(s!)^2}\\
+ &\leq (2M)^r\exp\!\left(2\sqrt{rd/(2M)}\right).
+\end{align*}
+The last inequality follows by expanding the square of the exponential series at \(\sqrt{rd/(2M)}\) and retaining its diagonal. The ratio of the injective tuple count to \(H_0\) is at least \((29/20)^r\exp(-O(\sqrt r))\). The original loops examine all these tuples, for example for the class with an always-false membership test. The profile-based time bound multiplies \(H_0\) by a polynomial in \(r\) for that family and class, which preserves the exponential advantage.
+\end{proof}
+
+\section{Executable checks}
+The Python checks compare profiles with direct tuple enumeration on incidence systems, and compare orientations with complete edge-direction enumeration on small graphs. In the non-binary three-path example, nine orientations place both excess units at the same vertex. The checks enumerate the entire cycle spaces of small port-tree constructions. The Lean development proves the rank inequality under its local indegree and source hypotheses, the weighted Hall matching, the integral assignment criterion for a prefix, the tuple and parameter bounds, and the shared-candidate counting and exponential bounds. Independence of graph cycles and the minimum-basis construction, implementation and running times use the arguments in this paper.
+
+\begin{thebibliography}{9}
+\bibitem{urata} T. Urata, M. Yokoyama, H. Miyaji, and M. Hayamizu, Orientability of undirected phylogenetic networks to a desired class: practical algorithms and application to tree-child orientation, \emph{Algorithms for Molecular Biology} 21, 2 (2026). \href{https://doi.org/10.1186/s13015-025-00282-w}{doi:10.1186/s13015-025-00282-w}.
+\bibitem{code} T. Urata et al., Tree-child orienter, \href{https://github.com/hayamizu-lab/tree-child-orienter/blob/85a62620f0184ab95bbbb0c577400e1ebd56ad0e/code/TC-orientation.py#L72-L96}{commit 85a62620, lines 72--96}.
+\bibitem{huber} K. T. Huber, L. van Iersel, R. Janssen, M. Jones, V. Moulton, Y. Murakami, and C. Semple, Orienting undirected phylogenetic networks, \emph{Journal of Computer and System Sciences} 140, 103480 (2024). \href{https://doi.org/10.1016/j.jcss.2023.103480}{doi:10.1016/j.jcss.2023.103480}.
+\bibitem{hall} P. Hall, On representatives of subsets, \emph{Journal of the London Mathematical Society} s1-10, 26--30 (1935), Theorem~1. \href{https://doi.org/10.1112/jlms/s1-10.37.26}{doi:10.1112/jlms/s1-10.37.26}.
+\bibitem{flow} L. R. Ford, Jr., and D. R. Fulkerson, Maximal flow through a network, \emph{Canadian Journal of Mathematics} 8, 399--404 (1956). \href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}.
+\bibitem{horton} J. D. Horton, A polynomial-time algorithm to find the shortest cycle basis of a graph, \emph{SIAM Journal on Computing} 16, 358--366 (1987). \href{https://doi.org/10.1137/0216026}{doi:10.1137/0216026}.
+\end{thebibliography}
+\end{document}

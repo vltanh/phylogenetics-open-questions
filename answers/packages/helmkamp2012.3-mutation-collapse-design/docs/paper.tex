@@ -10,9 +10,10 @@
 \title{Exact mutation-collapse risk and optimal site allocation\newline
 for minimum-distance summaries}
 \author{The-Anh Vu-Le}
-\date{Research draft --- November 29, 2026}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Minimum-distance species-tree summaries can return a zero distance when any input locus
 has identical sequences for a species pair. This qualitative failure is established prior
@@ -25,8 +26,8 @@ an exact greedy allocation of a prescribed site budget minimizes the pairwise
 zero-collapse probability. Identical loci admit balanced optimal allocations. A small
 rational-arithmetic implementation returns a checkable optimality certificate.
 This is a \textbf{Partial} answer to catalogue question \texttt{helmkamp2012.3}; it does
-not optimize species-tree topology accuracy. Matching Lean sources have been reviewed
-but not compiled or kernel-checked.
+not optimize species-tree topology accuracy.
+
 \end{abstract}
 
 \section{Question, model, and scope}
@@ -85,6 +86,7 @@ For every $k\geq0$,
 All terms in the recurrence are nonnegative. Thus successive probabilities require
 a constant number of arithmetic operations each, while maintaining $s^k$.
 \end{theorem}
+
 \begin{proof}
 Expand $(b+cu^\lambda)^k$ and integrate each term using
 $\int_0^1u^{\lambda j}du=(1+\lambda j)^{-1}$. The initial values follow directly.
@@ -96,6 +98,7 @@ $(k-j)\binom{k}{j}=k\binom{k-1}{j}$ makes it
 $\lambda kb C_{k-1,j}/(1+\lambda j)$. Summation proves the result.
 The implementation uses this positive recurrence; it does not expand alternating
 polynomial coefficients.
+
 \end{proof}
 
 \begin{proposition}[Survival has diminishing gains]\label{prop:gains}
@@ -106,6 +109,7 @@ q_k-q_{k+1}\ \geq\ q_{k+1}-q_{k+2}.
 For $k\geq1$, $S_k>0$, and $S_k$ is nondecreasing. The ratios
 $S_{k+1}/S_k$ are positive and nonincreasing in $k\geq1$.
 \end{proposition}
+
 \begin{proof}
 On the integration interval, $0\leq p(u)\leq1$. The assertions about $q_k$
 follow by integrating respectively $p^k\in[0,1]$,
@@ -118,6 +122,7 @@ $D_{k+1}\leq D_k$, and
  =S_k(D_k-D_{k+1})+D_k^2\geq0.
 \]
 Division by the positive factors proves the ratio statement.
+
 \end{proof}
 
 \begin{theorem}[Bounds retaining the inverse-length factor]\label{thm:bounds}
@@ -131,6 +136,7 @@ Let $d=\min(1,\lambda)$ and $D=\max(1,\lambda)$. For every $k\geq0$,
 When $\lambda=1$ the exact closed form is
 $q_k=(s^{k+1}-b^{k+1})/(c(k+1))$.
 \end{theorem}
+
 \begin{proof}
 For the lower bound replace $1+\lambda j$ in \eqref{eq:sum} by its maximum
 $1+\lambda k$. For the upper bound use
@@ -143,6 +149,7 @@ $1+\lambda j\geq d(1+j)$ and integrate the binomial polynomial:
 Finally $1+\lambda k\leq D(k+1)$ and $b^{k+1}\geq0$ give
 \eqref{eq:kernelbounds}. No approximation to the coalescent waiting-time
 distribution is used.
+
 \end{proof}
 
 \section{Heterogeneous-locus collapse certificates}
@@ -164,6 +171,7 @@ If $q_i\leq r<1$ for all $i$, then
 These statements apply with each $q_i$ given by \eqref{eq:q}, for arbitrary
 positive locus lengths and distinct valid channels.
 \end{theorem}
+
 \begin{proof}
 Summing the product mass function over Boolean vectors gives
 $\prod_i((1-q_i)+q_i)=1$. Removing the all-zero outcome gives the displayed
@@ -180,6 +188,7 @@ $\log x\geq1-1/x$ for $x>0$ implies
 \]
 Sum and exponentiate. The locus indicators arising from the independent
 latent-uniform channels have precisely the probabilities in Theorem~\ref{thm:law}.
+
 \end{proof}
 
 These are finite design certificates. For a common channel, Theorem~\ref{thm:bounds}
@@ -218,6 +227,7 @@ sequence is nonincreasing, the certificate can be checked by comparing
 \]
 The certificate is vacuous when $N=m$.
 \end{theorem}
+
 \begin{proof}
 Represent an allocation by the prefixes of its gain sequences:
 the selected cells in locus $i$ are $1,\ldots,k_i-1$. The survival product
@@ -239,16 +249,19 @@ remaining competitor gain is at most every remaining selected gain. Pairing
 these sets and multiplying the nonnegative comparisons proves that the greedy
 survival product is maximal. The same argument proves the stated certificate.
 All factors are positive, so every ratio and cancellation used here is valid.
+
 \end{proof}
 
 \begin{corollary}[Identical loci]\label{cor:balanced}
 For a common valid channel, every feasible allocation whose lengths differ
 by at most one minimizes the zero-collapse probability.
 \end{corollary}
+
 \begin{proof}
 If $j<k_i$, then $j\leq k_l$ for every $l$ under the balancing hypothesis.
 The shared nonincreasing gain sequence gives $R_l(k_l)\leq R_i(j)$, which is
 exactly the certificate in Theorem~\ref{thm:allocation}.
+
 \end{proof}
 
 \paragraph{Computation.}
@@ -283,6 +296,7 @@ assuming its moment formula. They prove the finite Boolean mass law and an
 explicit recursive greedy allocation theorem for arbitrary finite locus sets.
 The independent Challenge contains exactly the same definitions and target
 statements. Main coverage is:
+
 \begin{center}\small
 \begin{tabular}{p{.23\linewidth}p{.69\linewidth}}
 \toprule
@@ -305,6 +319,7 @@ Theorem~\ref{thm:allocation} & \texttt{certificate\_step},
 \texttt{optimal\_site\_allocation}\\
 Corollary~\ref{cor:balanced} & \texttt{balanced\_allocation\_optimal}\\\bottomrule
 \end{tabular}
+
 \end{center}
 The inverse-transform and standard JC interpretation are explanatory background;
 the explicit channel is the formal model. No general gene-tree process, full
@@ -316,14 +331,15 @@ Independent exact checks cover 1,476 recurrence values, 405 literal polynomial
 integrals, 1,476 kernel comparisons, 1,386 allocation comparisons against a
 separate full dynamic program, 2,898 enumerated competitors, 475 balanced
 designs, seven complete Boolean laws, and 50 rejected nonoptimal certificates.
-These are finite checks, not a substitute for the general proof. Lean has not
-been compiled, and no kernel, Comparator or NanoDa success is claimed.
+These are finite checks, not a substitute for the general proof.
 
 The broad original question remains open for other summaries, arbitrary
 inference error, several sampled alleles, dependent loci, simultaneous
 multi-pair objectives, unknown parameters, and topology accuracy. The
 large-deviation law for the full minimum Hamming distance is recorded as an
 uncompleted direction; it is not part of the present theorem inventory.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{helmkamp} L. J. Helmkamp, E. M. Jewett and N. A. Rosenberg.
@@ -348,4 +364,5 @@ The greedy procedure for resource allocation problems: necessary and sufficient
 conditions for optimality. \emph{Operations Research} 34 (1986), 909--918.
 \href{https://doi.org/10.1287/opre.34.6.909}{doi:10.1287/opre.34.6.909}.
 \end{thebibliography}
+
 \end{document}

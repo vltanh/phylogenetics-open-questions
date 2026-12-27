@@ -35,7 +35,8 @@ theorem exact_zero_law (b c lam : ℝ) (hlam : 0 ≤ lam) (k : ℕ) :
       apply intervalIntegral.integral_congr
       intro u hu
       have hu0 : 0 ≤ u := (Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1) ▸ hu).1
-      rw [matchChance, add_comm b, add_pow]
+      dsimp only [matchChance]
+      rw [add_comm b, add_pow]
       apply sum_congr rfl
       intro j hj
       rw [mul_pow, ← Real.rpow_mul_natCast hu0 lam j]
@@ -51,7 +52,7 @@ theorem exact_zero_law (b c lam : ℝ) (hlam : 0 ≤ lam) (k : ℕ) :
       intro j hj
       have hexp : 0 < lam * (j : ℝ) + 1 := by positivity
       rw [intervalIntegral.integral_const_mul,
-        intervalIntegral.integral_rpow (Or.inl (by positivity : -1 < lam * (j : ℝ)))]
+        integral_rpow (Or.inl (by linarith : -1 < lam * (j : ℝ)))]
       simp only [Real.one_rpow, Real.zero_rpow (ne_of_gt hexp), sub_zero]
       ring
 

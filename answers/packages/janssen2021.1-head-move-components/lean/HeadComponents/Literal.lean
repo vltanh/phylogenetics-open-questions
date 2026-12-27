@@ -1,32 +1,8 @@
-import Mathlib
-
-/-!
-Literal directed-edge operations for the hand graph bridge.  The graph is an
-actual edge relation on a finite vertex type, not a record containing an assumed
-normal-form correspondence.  Fresh subdivision vertices have type `Option V`.
-The old reticulation vertex is removed, then the fresh vertex is renamed back.
--/
+import HeadComponents.LiteralDefs
 
 namespace HeadComponents.Literal
 
 variable {V I : Type*}
-
-abbrev Digraph (V : Type*) := V → V → Prop
-
-def deleteArc (E : Digraph V) (a b : V) : Digraph V :=
-  fun x y => E x y ∧ ¬ (x = a ∧ y = b)
-
-/-- `none` is a genuinely fresh subdivision vertex. -/
-def subdivide (E : Digraph V) (a b : V) : Digraph (Option V)
-  | some x, some y => deleteArc E a b x y
-  | some x, none => x = a
-  | none, some y => y = b
-  | none, none => False
-
-def adjacent (E : Digraph V) (x y : V) : Prop := E x y ∨ E y x
-
-def withinTwo (E : Digraph V) (x y : V) : Prop :=
-  x = y ∨ adjacent E x y ∨ ∃ z, adjacent E x z ∧ adjacent E z y
 
 @[simp] theorem adjacent_fresh (E : Digraph V) (a b x : V) :
     adjacent (subdivide E a b) (some x) none ↔ x = a ∨ x = b := by
@@ -86,7 +62,7 @@ theorem deleted_neighbors (E : Digraph V) (u v p h : V)
   · rintro (⟨hx, _⟩ | ⟨hx, hxu⟩)
     · exact Or.inr hx
     · rcases hx with hx | hx
-      · exact False.elim (hxu ⟨hx, rfl⟩)
+      · exact False.elim (hxu ⟨hx, True.intro⟩)
       · exact Or.inl hx
   · rintro (rfl | hx)
     · exact Or.inr ⟨Or.inr rfl, fun he => hpu he.1⟩
@@ -101,23 +77,6 @@ theorem head_target_exhaustion (E : Digraph V) (u v p h a b : V)
     withinTwo (subdivide (deleteArc E u v) a b) (some v) none ↔
       v = a ∨ v = b ∨ p = a ∨ p = b ∨ h = a ∨ h = b :=
   radius_iff _ v p h a b (deleted_neighbors E u v p h huv hpu hin hout)
-
-/-- Removing a degree-(1,1) vertex, including the vertex itself. -/
-def suppress (E : Digraph V) (v p h : V) : Digraph V :=
-  fun x y => x ≠ v ∧ y ≠ v ∧ (E x y ∨ (x = p ∧ y = h))
-
-/-- The literal delete, subdivide, suppress, reattach sequence, with fresh head. -/
-def finished (E : Digraph V) (u v p h a b : V) : Digraph (Option V) :=
-  fun x y => suppress (subdivide (deleteArc E u v) a b) (some v) (some p) (some h) x y ∨
-    (x = some u ∧ y = none)
-
-def reuse [DecidableEq V] (v x : V) : Option V := if x = v then none else some x
-
-/-- The usual three-arc head rewiring, keeping the old name for the fresh head. -/
-def headRewire (E : Digraph V) (u v p h a b : V) : Digraph V :=
-  fun x y => deleteArc (deleteArc (deleteArc (deleteArc E u v) p v) v h) a b x y ∨
-    (x = p ∧ y = h) ∨ (x = u ∧ y = v) ∨
-    (x = a ∧ y = v) ∨ (x = v ∧ y = b)
 
 theorem reuse_injective [DecidableEq V] (v : V) : Function.Injective (reuse v) := by
   intro x y he
@@ -170,10 +129,6 @@ theorem exterior_unchanged (E : Digraph V) (u v p h a b x y : V)
     headRewire E u v p h a b x y ↔ E x y := by
   simp [headRewire, deleteArc, hxu, hxp, hxv, hxa]
 
-/-- Cardinalities of the actual finite incoming and outgoing neighbor sets. -/
-noncomputable def inDegree (E : Digraph V) (x : V) : ℕ := Nat.card {y // E y x}
-noncomputable def outDegree (E : Digraph V) (x : V) : ℕ := Nat.card {y // E x y}
-
 theorem outDegree_transport (E F : Digraph V) (x : V) (e : V ≃ V)
     (he : ∀ y, F x y ↔ E x (e y)) : outDegree F x = outDegree E x :=
   Nat.card_congr (e.subtypeEquiv he)
@@ -181,9 +136,6 @@ theorem outDegree_transport (E F : Digraph V) (x : V) (e : V ≃ V)
 theorem inDegree_transport (E F : Digraph V) (x : V) (e : V ≃ V)
     (he : ∀ y, F y x ↔ E (e y) x) : inDegree F x = inDegree E x :=
   Nat.card_congr (e.subtypeEquiv he)
-
-/-- An increasing natural-number ranking is a concrete acyclicity witness. -/
-def Ranked (E : Digraph V) : Prop := ∃ r : V → ℕ, ∀ x y, E x y → r x < r y
 
 /-- The ranking excludes every nonempty directed closed walk. -/
 theorem ranked_no_cycle (E : Digraph V) (hr : Ranked E) (x : V) :
@@ -197,31 +149,9 @@ theorem ranked_no_cycle (E : Digraph V) (hr : Ranked E) (x : V) :
   intro hx
   exact (Nat.lt_irrefl (r x)) (path_lt hx)
 
-/-- Literal rooted graph data; our network statements use finite vertex types. -/
-structure Rooted (V A : Type*) where
-  edge : Digraph V
-  root : V
-  taxon : V → Option A
-
 namespace Rooted
 
 variable {A : Type*}
-
-def withEdges (G : Rooted V A) (E : Digraph V) : Rooted V A :=
-  ⟨E, G.root, G.taxon⟩
-
-/-- Binary degrees and distinct leaf labels, with exactly the designated
-    reticulation. No component or move correspondence is included here. -/
-def Shape (G : Rooted V A) (v : V) : Prop :=
-  G.root ≠ v ∧ G.taxon G.root = none ∧ G.taxon v = none ∧
-  inDegree G.edge G.root = 0 ∧ outDegree G.edge G.root = 1 ∧
-  inDegree G.edge v = 2 ∧ outDegree G.edge v = 1 ∧
-  (∀ x, x ≠ G.root → x ≠ v → inDegree G.edge x = 1 ∧
-    ((G.taxon x = none ∧ outDegree G.edge x = 2) ∨
-      (G.taxon x ≠ none ∧ outDegree G.edge x = 0))) ∧
-  (∀ x y a, G.taxon x = some a → G.taxon y = some a → x = y)
-
-def IsTierOne (G : Rooted V A) (v : V) : Prop := Ranked G.edge ∧ G.Shape v
 
 /-- The intrinsic ranking and binary degrees imply that every vertex is
     reached from the designated root; reachability is not an assumed field. -/
@@ -242,7 +172,7 @@ theorem root_reaches (G : Rooted V A) (v : V) (hG : G.IsTierOne v) (x : V) :
   have reaches : ∀ n, ∀ y, r y = n → Relation.ReflTransGen G.edge G.root y := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro y hy
       by_cases hyr : y = G.root
       · subst y
@@ -259,53 +189,11 @@ theorem shape_withEdges (G : Rooted V A) (F : Digraph V) (v : V)
   have ho : ∀ x, outDegree F x = outDegree G.edge x := fun x => (hd x).2
   simp [Shape, withEdges, hi, ho]
 
-/-- A literal nontrivial distance-1 head operation between valid tier-one graphs.
-    The output is defined by the fresh-vertex procedure, not by coordinate rules. -/
-def HeadMove [DecidableEq V] (G H : Rooted V A) : Prop :=
-  G.root = H.root ∧ G.taxon = H.taxon ∧
-  ∃ u v p h a b,
-    G.IsTierOne v ∧ H.IsTierOne v ∧ u ≠ p ∧ u ≠ v ∧ p ≠ v ∧ h ≠ v ∧
-    a ≠ v ∧ b ≠ v ∧ deleteArc G.edge u v a b ∧
-    (∀ x, G.edge x v ↔ x = u ∨ x = p) ∧
-    (∀ y, G.edge v y ↔ y = h) ∧
-    H.edge = (fun x y => finished G.edge u v p h a b (reuse v x) (reuse v y)) ∧
-    withinTwo (subdivide (deleteArc G.edge u v) a b) (some v) none
-
 end Rooted
-
-/-- Concrete port vertices. `outside` can contain any finite remaining graph. -/
-inductive Port (I : Type*) where
-  | outside : I → Port I
-  | u | p | v | h | a | b
-  deriving DecidableEq, Fintype
 
 namespace Port
 
 variable (K : Digraph (Port I))
-
-/-- The background contains neither of the two internal patch vertices. -/
-def splitContext : Digraph (Port I) :=
-  fun x y => K x y ∧ x ≠ v ∧ x ≠ h ∧ y ≠ v ∧ y ≠ h
-
-def splitBefore : Digraph (Port I) := fun x y =>
-  splitContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = v) ∨
-    (x = v ∧ y = h) ∨ (x = h ∧ y = a) ∨ (x = h ∧ y = b)
-
-def splitAfter : Digraph (Port I) := fun x y =>
-  splitContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = h) ∨
-    (x = h ∧ y = v) ∨ (x = h ∧ y = a) ∨ (x = v ∧ y = b)
-
-/-- The side/focus interchange has no background edges out of p or at v. -/
-def swapContext : Digraph (Port I) :=
-  fun x y => K x y ∧ x ≠ p ∧ x ≠ v ∧ y ≠ v
-
-def swapBefore : Digraph (Port I) := fun x y =>
-  swapContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = v) ∨
-    (x = p ∧ y = a) ∨ (x = v ∧ y = h)
-
-def swapAfter : Digraph (Port I) := fun x y =>
-  swapContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = v) ∨
-    (x = p ∧ y = h) ∨ (x = v ∧ y = a)
 
 /-- The split patch is extracted from four ordinary raw neighbor equations.
     No hypothesis equates the graph with a coordinate realization. -/
@@ -421,28 +309,6 @@ theorem swap_ranked (r : Port I → ℕ)
   · exact lt_trans (hr p v (by simp [swapBefore])) (hr v h (by simp [swapBefore]))
   · exact hva
 
-def splitOutPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
-  | p => Equiv.swap v h
-  | v => Equiv.swap h b
-  | h => Equiv.swap v b
-  | _ => Equiv.refl _
-
-def splitInPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
-  | v => Equiv.swap p h
-  | h => Equiv.swap v p
-  | b => Equiv.swap h v
-  | _ => Equiv.refl _
-
-def swapOutPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
-  | p => Equiv.swap a h
-  | v => Equiv.swap a h
-  | _ => Equiv.refl _
-
-def swapInPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
-  | a => Equiv.swap p v
-  | h => Equiv.swap p v
-  | _ => Equiv.refl _
-
 theorem split_out_transport [DecidableEq I] (x y : Port I) :
     splitAfter K x y ↔ splitBefore K x (splitOutPerm x y) := by
   cases x <;> cases y <;>
@@ -553,7 +419,6 @@ theorem swap_from_neighborhood {A : Type*} [Fintype I] [DecidableEq I]
     (r : Port I → ℕ) (hr : ∀ x y, G.edge x y → r x < r y) (hva : r v < r a) :
     Rooted.HeadMove G (G.withEdges (swapAfter G.edge)) :=
   swap_headMove G.edge G (swap_extract G.edge hinv houtv houtp) hG r hr hva
-
 
 end Port
 end HeadComponents.Literal

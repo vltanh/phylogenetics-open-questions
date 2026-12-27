@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.69in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact prior sensitivity from three-species gene-tree counts}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Carstens and Knowles ask how topology and branch-length priors
+affect Bayesian estimates of a species tree. For three species
+and observed independent gene-tree topologies, we characterize
+how the prior can change the species topology decision. With a
+uniform topology prior and a common internal-length prior,
+every proper branch prior with positive interior mass gives
+the same maximum posterior rule. We give its exact finite-sample
+accuracy and a sharp prior-robustness test for unequal topology
+priors. Full-support continuous branch priors can change
+one-locus accuracy from zero to two thirds at a fixed true
+species tree when the topology prior is unequal. We also give
+a positive beta-mixture formula for exact branch inference.
+\end{abstract}
+
+\section{The source and the reduced experiment}
+Carstens and Knowles \cite{ck}, pp.~409--410, propose a Bayesian
+species-tree estimator with priors on both topology and branch
+lengths, and ask how the prior assumptions affect accuracy.
+The likelihood in their Eq.~(1), p.~401, integrates over
+latent gene trees for each sequence alignment. Liu and Pearl
+\cite{best}, cited in their Discussion, give a Bayesian
+multilocus species-tree model. Heled and Drummond \cite{beast},
+Eqs.~(1) and (5), specify the multilocus coalescent likelihood
+and a birth--death species time-tree prior. Rannala and
+Yang \cite{ry}, Table~1 and Fig.~5, evaluate different topology
+priors with simulated data and measure credible-set coverage and
+size. Their Table~3 varies the root-age and population-size
+priors separately on a common empirical data set.
+
+We isolate the observed genealogy topology experiment: three
+known species, one sampled lineage from each species at each
+of $n$ independent loci, and each gene-tree topology observed
+without error. This gives information about the internal
+species branch in coalescent units. Absolute node ages require
+additional information. The source's four-species sequence analysis
+also accounts for uncertainty about the gene trees.
+
+Let $S\in\{0,1,2\}$ denote the species topology, $t\ge0$
+its internal branch length, and $x=e^{-t}$ its probability
+of postponing coalescence of the two sister lineages to the
+root population. In that population three first pairs have equal
+probability. Thus the matching gene topology has probability
+$a(x)=1-2x/3$ and each discordant topology probability
+$b(x)=x/3$ (Degnan and Salter \cite{ds}, Eq.~(12)).
+For the count vector $c=(c_0,c_1,c_2)$ with sum $n$, the
+likelihood given $S=i,x$ is proportional to
+\[
+   f_{c_i}(x)=a(x)^{c_i}b(x)^{n-c_i}
+\]
+with the same multinomial coefficient for all $S,x$.
+If topology priors are $\pi_i>0$ and conditional branch priors
+$\mu_i$, the posterior topology scores are
+$\pi_i L_i(c_i)$, with $L_i(k)=\int f_k(x)\,d\mu_i(x)$.
+
+\section{When the topology decision ignores the branch prior}
+\begin{theorem}\label{thm:uniform}
+If the topology prior is uniform and the common branch prior
+$\mu$ gives positive mass to $(0,1)$, the maximum-posterior
+estimate is exactly the set of topology indices with largest
+count. With uniform tie breaking its probability of choosing
+the true topology, conditional on its true branch survival
+$x_*$, depends only on $x_*$ and $n$. For each fixed
+$x_*\in(0,1)$ this decision rule also maximizes the minimum
+probability of correct classification over the three true
+topologies.
+\end{theorem}
+\begin{proof}
+For $0<x<1$ the ratio $a(x)/b(x)=3/x-2$ is greater than one.
+Increasing $k$ strictly increases $f_k(x)$ at such $x$ and
+weakly increases it at both endpoints. Integration preserves
+strict ordering when the prior has positive interior mass.
+Thus every such common prior gives the count rule.
+
+For known $x_*$ and uniformly distributed true topology the
+same rule maximizes the average conditional accuracy, because
+it maximizes the posterior probability after each count vector.
+Any rule's minimum accuracy over true topologies is at most
+its uniform average. The count rule with uniform tie breaking
+is equivariant to relabeling and has the same accuracy for each
+true topology, so its minimum attains this upper bound.
+\end{proof}
+For an exact formula let $p=a(x_*)$ and $C$ be the
+matching count. Then $C\sim\mathrm{Bin}(n,p)$ and one
+discordant count conditional on $C$ is
+$J\sim\mathrm{Bin}(n-C,1/2)$. For $C=c$ define $v_j=(c,j,n-c-j)$.
+The frequentist accuracy is
+\[
+ \sum_{c=0}^{n}\binom nc p^c(1-p)^{n-c}
+ \sum_{j=0}^{n-c}\frac{\binom{n-c}{j}}{2^{n-c}}\,
+ \frac{\mathbf 1\{c=\max(v_j)\}}{\#\{h:(v_j)_h=\max(v_j)\}} .
+\]
+This uses $O((n+1)^2)$ terms. It includes positive probability
+of tied modal counts and the $n=0$ case. Posterior topology
+probabilities and conditional branch estimates retain dependence
+on the prior even where the discrete MAP rule is invariant.
+
+\section{A sharp test for a shared length prior in a given range}
+For $0<\ell\le u<1$, suppose the common branch prior is
+supported on $[\ell,u]$ in survival units. Set
+$R_\ell=3/\ell-2$ and $R_u=3/u-2$.
+
+\begin{theorem}\label{thm:robust}
+An index $i$ is a MAP topology for every common branch prior on
+$[\ell,u]$, with fixed positive topology weights $\pi_i$, if and
+only if for each $j$
+\[
+ \frac{\pi_i}{\pi_j}\min\{R_\ell^{c_i-c_j},R_u^{c_i-c_j}\}\ge1 .
+\]
+Both endpoint odds bounds are attainable for each pair, and
+strict inequalities give uniform uniqueness.
+\end{theorem}
+\begin{proof}
+Because $f_{c_j}$ is positive on the range, the evidence ratio
+$L(c_i)/L(c_j)$ is the average of $(3/x-2)^{c_i-c_j}$
+against the probability measure with density proportional to
+$f_{c_j}$ relative to $\mu$. This monotone integrand takes
+its minimum and maximum at endpoints, and either endpoint
+prior attains the respective bound. Multiply by the
+topology-prior odds. If a pairwise test fails, the minimizing
+endpoint supplies a prior for which $i$ is not a MAP topology.
+\end{proof}
+
+Topology and branch weights can interact. For one locus,
+$\pi=(3/5,1/5,1/5)$ and common $x\sim\mathrm{Beta}(9,1)$
+give the integrated concordant and discordant scores
+$2/5$ and $3/10$. Their ratio $4/3$ is less than the
+topology prior odds $3$, and MAP always selects topology $0$.
+With $x\sim\mathrm{Beta}(1,3)$ the corresponding scores
+are $5/6$ and $1/12$, so MAP always selects the observed
+gene topology. At true $S=1,x_*=1/2$, the two accuracies
+are $0$ and $2/3$. If the true topology is equally likely
+with this same $x_*$, the average accuracies are $1/3$ and
+$2/3$. Both fitted branch priors have full interior support.
+Even with uniform topology weights, the requirement of one
+common branch prior matters. For $c=(1,1,0)$, give the first
+two topologies $\mathrm{Beta}(1,100)$ and the third
+$\mathrm{Beta}(100,1)$. The unseen third topology uniquely
+maximizes posterior probability by direct integration.
+
+\section{Exact branch inference}
+\begin{proposition}\label{prop:beta}
+If $x\mid S=i\sim\mathrm{Beta}(A,B)$, with $A,B>0$ and
+$c=c_i$, then
+\[
+ L_i(c)=
+ \sum_{j=0}^{c}\binom c j 3^{-(n-c+j)}
+ \frac{\mathrm B(A+n-c+j,B+c-j)}{\mathrm B(A,B)} .
+\]
+The conditional posterior of $x$ given $S=i,c$ is the
+mixture of $\mathrm{Beta}(A+n-c+j,B+c-j)$ with
+the displayed terms normalized to sum to one.
+\end{proposition}
+\begin{proof}
+Write $a(x)=(1-x)+x/3$ and take $j$ factors of $x/3$
+in its $c$-th power. Multiply by $b(x)^{n-c}$ and the
+beta density. Each resulting nonnegative monomial
+integrates to the stated shifted beta function. Normalizing
+the same terms gives the posterior mixture.
+\end{proof}
+For positive integer shapes, evaluate using rising-factorial
+ratios and update each term from the preceding one. The
+posterior mean survival is the weighted mean of $A'/(A'+B')$
+over posterior beta components $(A',B')$. The posterior mean
+length is the corresponding mean of
+$\sum_{r=A'}^{A'+B'-1}1/r$. The latter identity follows by
+differentiating the beta integral in $A'$ and using its
+product formula for integer $B'$. These means use the
+internal branch length in coalescent units and can be
+evaluated rationally for integer parameters.
+
+\section{Published scope and computational checks}
+In the 16-species simulations of Rannala and Yang \cite{ry},
+uniform labeled-history and uniform rooted-topology priors
+change the precision of credible tree sets, particularly with
+two loci. The sets are smaller when the prior favors the true
+shape, with a weaker effect as information increases. Their
+Table~3 root-age perturbation compares prior means $0.0012$,
+$0.012$ and $0.12$ on the same empirical sequence data,
+showing little change in the reported posterior probabilities.
+The separate population-size prior changes some support
+values appreciably. The empirical tree is not known by design,
+so those particular comparisons measure sensitivity of
+inference. Leach\'e and Rannala \cite{lr}, Fig.~4 and
+Discussion, show that misspecified population-size priors can
+give inflated posterior probabilities in controlled simulations.
+These results evaluate models that include substantially
+more data and parameters than the topology-count experiment.
+
+The accompanying rational program checks 1,248 beta integral
+and mean calculations, 180 sharp support tests against endpoint
+priors and 1,440 finite shared-prior mixtures. It matches two
+finite-sample accuracy formulas in 90 settings, with small cases
+also checked by literal enumeration of gene-tree observations.
+Accuracy and sensitivity for four or more species and for
+uncertain gene-tree observations are outside this draft.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{ck} B. C. Carstens and L. L. Knowles. Estimating
+species phylogeny from gene-tree probabilities despite incomplete
+lineage sorting. \emph{Syst. Biol.} 56, 400--411, 2007.
+\href{https://doi.org/10.1080/10635150701405560}{DOI}.
+\bibitem{best} L. Liu and D. K. Pearl. Species trees from
+gene trees. \emph{Syst. Biol.} 56, 504--514, 2007.
+\href{https://doi.org/10.1080/10635150701429982}{DOI}.
+\bibitem{beast} J. Heled and A. J. Drummond. Bayesian inference
+of species trees from multilocus data. \emph{Mol. Biol. Evol.}
+27, 570--580, 2010. \href{https://doi.org/10.1093/molbev/msp274}{DOI}.
+\bibitem{ry} B. Rannala and Z. Yang. Efficient Bayesian species
+tree inference under the multispecies coalescent.
+\emph{Syst. Biol.} 66, 823--842, 2017.
+\href{https://doi.org/10.1093/sysbio/syw119}{DOI}.
+\bibitem{ds} J. H. Degnan and L. A. Salter. Gene tree distributions
+under the coalescent process. \emph{Evolution} 59, 24--37, 2005.
+\href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{DOI}.
+\bibitem{lr} A. D. Leach\'e and B. Rannala. The accuracy of
+species tree estimation under simulation.
+\emph{Syst. Biol.} 60, 126--137, 2011.
+\href{https://doi.org/10.1093/sysbio/syq073}{DOI}.
+\end{thebibliography}
+\end{document}

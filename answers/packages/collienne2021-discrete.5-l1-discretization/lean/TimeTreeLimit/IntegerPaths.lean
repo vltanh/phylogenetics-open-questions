@@ -40,7 +40,7 @@ theorem lower_leftmost_valid {N : ℕ} {u v : IClock N}
   · intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same]
+      simp only [Function.update_self]
       have h := hv.1 i
       omega
     · simpa only [Function.update_of_ne hj] using hu.1 j
@@ -49,9 +49,9 @@ theorem lower_leftmost_valid {N : ℕ} {u v : IClock N}
     · subst a
       by_cases hb : b = i
       · subst b
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
-      · simp only [Function.update_same, Function.update_of_ne hb]
+      · simp only [Function.update_self, Function.update_of_ne hb]
         have h := hu.2 i b hab
         omega
     · by_cases hb : b = i
@@ -59,7 +59,7 @@ theorem lower_leftmost_valid {N : ℕ} {u v : IClock N}
         have hai : a < i := lt_of_le_of_ne hab ha
         have hleft := left a hai
         have h := hv.2 a i hab
-        simp only [Function.update_of_ne ha, Function.update_same]
+        simp only [Function.update_of_ne ha, Function.update_self]
         omega
       · simpa only [Function.update_of_ne ha, Function.update_of_ne hb] using hu.2 a b hab
 
@@ -71,7 +71,7 @@ theorem raise_rightmost_valid {N : ℕ} {u v : IClock N}
   · intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same]
+      simp only [Function.update_self]
       have h := hu.1 i
       omega
     · simpa only [Function.update_of_ne hj] using hu.1 j
@@ -80,17 +80,17 @@ theorem raise_rightmost_valid {N : ℕ} {u v : IClock N}
     · subst a
       by_cases hb : b = i
       · subst b
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · have hib : i < b := lt_of_le_of_ne hab (Ne.symm hb)
         have hright := right b hib
         have h := hv.2 i b hab
-        simp only [Function.update_same, Function.update_of_ne hb]
+        simp only [Function.update_self, Function.update_of_ne hb]
         omega
     · by_cases hb : b = i
       · subst b
         have h := hu.2 a i hab
-        simp only [Function.update_of_ne ha, Function.update_same]
+        simp only [Function.update_of_ne ha, Function.update_self]
         omega
       · simpa only [Function.update_of_ne ha, Function.update_of_ne hb] using hu.2 a b hab
 
@@ -105,7 +105,7 @@ theorem lower_potential {N : ℕ} (u v : IClock N) (i : Fin N) (hi : v i < u i) 
     intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same, Int.cast_sub, Int.cast_one, if_pos rfl]
+      simp only [Function.update_self, Int.cast_sub, Int.cast_one, eq_self, ite_true]
       rw [abs_of_nonneg (by linarith : 0 ≤ (u i : ℝ) - (v i : ℝ)),
         abs_of_nonneg (by linarith : 0 ≤ (u i : ℝ) - 1 - (v i : ℝ))]
       ring
@@ -130,7 +130,7 @@ theorem raise_potential {N : ℕ} (u v : IClock N) (i : Fin N) (hi : u i < v i) 
     intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same, Int.cast_add, Int.cast_one, if_pos rfl]
+      simp only [Function.update_self, Int.cast_add, Int.cast_one, eq_self, ite_true]
       rw [abs_of_nonpos (by linarith : (u i : ℝ) - (v i : ℝ) ≤ 0),
         abs_of_nonpos (by linarith : (u i : ℝ) + 1 - (v i : ℝ) ≤ 0)]
       ring
@@ -150,17 +150,17 @@ theorem decreasing_clock_step {N : ℕ} {u v : IClock N}
     ∃ u' : IClock N, IValid u' ∧ UnitClockStep u u' ∧
       clockSteps u' v + 1 = clockSteps u v := by
   classical
-  let over : Finset (Fin N) := Finset.univ.filter fun i => v i < u i
-  by_cases ho : over.Nonempty
-  · let i := over.min' ho
-    have him : i ∈ over := Finset.min'_mem over ho
+  let excess : Finset (Fin N) := Finset.univ.filter fun i => v i < u i
+  by_cases ho : excess.Nonempty
+  · let i := excess.min' ho
+    have him : i ∈ excess := Finset.min'_mem excess ho
     have hi : v i < u i := (Finset.mem_filter.mp him).2
     have hleft : ∀ j, j < i → u j ≤ v j := by
       intro j hji
       by_contra hj
       have hju : v j < u j := lt_of_not_ge hj
-      have hjm : j ∈ over := by simp [over, hju]
-      have hij : i ≤ j := Finset.min'_le over j hjm
+      have hjm : j ∈ excess := by simp [excess, hju]
+      have hij : i ≤ j := Finset.min'_le excess j hjm
       exact (not_le_of_gt hji) hij
     exact ⟨Function.update u i (u i - 1), lower_leftmost_valid hu hv i hi hleft,
       ⟨i, Or.inl rfl⟩, lower_potential u v i hi⟩
@@ -171,7 +171,7 @@ theorem decreasing_clock_step {N : ℕ} {u v : IClock N}
       funext i
       have hlo : ¬v i < u i := by
         intro hi
-        exact ho ⟨i, by simp [over, hi]⟩
+        exact ho ⟨i, by simp [excess, hi]⟩
       have hhi : ¬u i < v i := by
         intro hi
         exact hnone ⟨i, by simp [under, hi]⟩
@@ -198,7 +198,7 @@ theorem integer_manhattan_expansion {N : ℕ} (u v : IClock N)
       ∃ p : UnitClockPath u v, unitClockLength p = clockSteps u v := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
         intro a ha hk
         by_cases heq : a = v
         · subst a

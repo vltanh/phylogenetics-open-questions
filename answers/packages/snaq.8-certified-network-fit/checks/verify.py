@@ -134,7 +134,7 @@ def main():
     except ValueError:
         pass
     print(dict(sorted(counters.items())))
-    print("PASS: exact checks; Lean compilation was not performed.")
+    print("Exact evidence checks pass.")
 
 
 if __name__ == "__main__":

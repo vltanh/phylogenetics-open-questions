@@ -39,3 +39,8 @@ import UPSGauge.Main
 #print axioms UPSGauge.witness_msa_ups_values
 #print axioms UPSGauge.witness_msa_strict_reversal
 #print axioms UPSGauge.witness_msa_true_gap
+#print axioms UPSGauge.replicated_valid
+#print axioms UPSGauge.mixed_pos
+#print axioms UPSGauge.replicated_values
+#print axioms UPSGauge.replicated_reversal
+#print axioms UPSGauge.replicated_deficit

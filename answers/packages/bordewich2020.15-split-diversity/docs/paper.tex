@@ -3,16 +3,26 @@
 \usepackage{amsmath,amssymb,amsthm,hyperref}
 \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\pd}{\operatorname{PD}}
-\title{Exact taxon selection near circular orders and on sparse split incidences}
-\author{Research draft for \texttt{bordewich2020.15}}\date{}
+\title{Exchange and exact taxon selection for weighted split diversity}
+\author{}
+\date{Research draft}
 \begin{document}\maketitle
 \begin{abstract}
-We maximize positive weighted split diversity over the sets of exactly $k$ taxa. The problem is fixed-parameter tractable in the minimum number $t$ of splits whose deletion makes the system circular, in $O^*(10^t)$ time without a supplied order. With an order, the exponent can use the local overlap of the exceptional splits. A second algorithm finds an optimal set in polynomial time when each taxon belongs to at most two suitably chosen split sides. This recognizable class includes noncircular weakly compatible systems requiring arbitrarily many trees. The complexity for all weakly compatible systems remains open.
+For weakly compatible splits the maximum diversity of a nonempty
+taxon set is discretely concave in its cardinality. An exchange
+between two selections preserves their union and intersection
+and does not decrease their combined score. This gives a polynomial
+equivalence between optimization at a fixed size and optimization
+with a uniform price per taxon. The general complexity remains open.
+For positive weighted splits we give an $O^*(10^t)$ algorithm,
+where deleting $t$ splits suffices for circularity, and a polynomial
+algorithm when a side of each split can be chosen so that every
+taxon belongs to at most two chosen sides.
 \end{abstract}
 \section{Problem and prior results}
-Write $X$ for $n$ taxa and $\Sigma$ for $m$ proper full bipartitions of $X$ with positive rational weights $w_S$. For $Y\subseteq X$, $\pd(Y)$ sums the weights of splits whose two parts both meet $Y$. Moulton's Problem 2 in \cite[\S3.6, p.~140]{dag} asks for efficient computation under weak compatibility. We follow its cited problem \cite{snm} and optimize over $|Y|=k$, $1\le k\le n$. Direct evaluation takes $O(mn)$. Weak compatibility means no four taxa display all three different two-versus-two partitions by restriction of splits. Equivalently, on any three split coordinates the binary signatures cannot include a whole parity class of the three-cube: a forbidden quartet has, after permuting and flipping coordinates, signatures $000,011,101,110$.
+Write $X$ for $n$ taxa and $\Sigma$ for $m$ proper full bipartitions of $X$ with positive rational weights $w_S$. For $Y\subseteq X$, $\pd(Y)$ sums the weights of splits whose two parts both meet $Y$. Moulton's Problem 2 in \cite[\S3.6, p.~140]{dag} asks for efficient computation under weak compatibility. We follow its cited problem \cite{snm} and optimize over $|Y|=k$, $1\le k\le n$. Direct evaluation takes $O(mn)$. Weak compatibility means no four taxa display all three different two-versus-two partitions by restriction of splits. Equivalently, on any three split coordinates the binary signatures cannot include a whole parity class of the three-cube. A forbidden quartet has, after permuting and flipping coordinates, signatures $000,011,101,110$.
 A circular system has a cyclic taxon order making both parts of each split consecutive.
-Spillner, Nguyen and Moulton \cite[pp.~235--244]{snm} obtain polynomial optimization for circular systems and NP-hardness for general systems. The reduction uses sides that are graph edges \cite[Theorem 3, pp.~33--34]{nguyen}. Bordewich, Semple and Spillner \cite[main theorem]{bss} solve the weighted sum on two trees, hence all systems partitionable into two compatible families (missing tree edges receive zero weight). This solved the two-tree challenge in an earlier independent problem list, as explained in \cite[p.~1]{bss}. Neither result decides the weak-compatibility question.
+Spillner, Nguyen and Moulton \cite[pp.~235--244]{snm} obtain polynomial optimization for circular systems and NP-hardness for general systems. The reduction uses sides that are graph edges \cite[Theorem 3, pp.~33--34]{nguyen}. Bordewich, Semple and Spillner \cite[main theorem]{bss} solve the weighted sum on two trees, hence all systems partitionable into two compatible families (missing tree edges receive zero weight). Theorem~\ref{ex} below applies to every weakly compatible system.
 \section{Retaining discontiguous split sides}
 Fix a cyclic order. Require a taxon $a$ in the selection and open the order there, obtaining positions $1,\ldots,n-1$. Orient every split by its side $A_S$ avoiding $a$. Its weight is earned exactly when $Y$ hits $A_S$. For an interval row, store its endpoints $[l_S,r_S]$. Call each other row exceptional. After processing position $i$, set
 \[
@@ -23,12 +33,12 @@ Write $b$ for the maximum $|L_i|$ over cuts and choices of $a$ in the given cycl
 In a supplied order one can output an optimum in $O(2^b k n^3(m+1))$ arithmetic and indicator operations, using polynomially many bits per operation. Without an order one can output an optimum in $O^*(10^t)$ time, where $t$ is the minimum number of split deletions to circularity. The star suppresses input-polynomial factors.
 \end{theorem}
 \begin{proof}
-At cut $i$ keep the number of selected taxa (including $a$), the last selected position $p$ (zero initially), and the subset $H\subseteq L_i$ of rows already hit. Store the greatest earned weight for this state. To skip $j=i+1$, project $H$ to $L_j$. To take $j$, add the weights of precisely the interval rows with $p<l_S\le j\le r_S$ and the exceptional rows with $j\in A_S$ and $S\notin H$. Increment the count, set $p=j$, and project $H\cup\{S\text{ exceptional}:j\in A_S\}$ to $L_j$. In the interval case the last position detects every earlier hit of a row containing $j$. In the exceptional case a previously hit row containing $j$ belongs to $L_i$. Thus the update charges precisely the new hits. Starting from score zero and taking maxima when states coincide proves the invariant by induction. Maximize at count $k$, recover the choices through predecessors, and repeat for each $a$. There are $O(kn2^b)$ states per cut, two transitions and $O(m+1)$ operations per transition with the next cut's bit positions preindexed. There are $n$ anchors and $O(n)$ cuts. Exact sums of input rationals have polynomial bit length.
+At cut $i$ keep the number of selected taxa (including $a$), the last selected position $p$ (zero initially), and the subset $H\subseteq L_i$ of rows already hit. Store the greatest earned weight for this state. To skip $j=i+1$, project $H$ to $L_j$. To take $j$, add the weights of precisely the interval rows with $p<l_S\le j\le r_S$ and the exceptional rows with $j\in A_S$ and $S\notin H$. Increment the count, set $p=j$, and project $H\cup\{S\text{ exceptional}:j\in A_S\}$ to $L_j$. In the interval case the last position detects every earlier hit of a row containing $j$. In the exceptional case a previously hit row containing $j$ belongs to $L_i$. In a skip step, an exceptional row that is live at the next cut and has a previous hit is live at the current cut. In a take step, a new hit at $j$ is recorded even when the row first becomes live there. Thus the update charges precisely the new hits. Starting from score zero and taking maxima when states coincide proves the invariant by induction. Maximize at count $k$, recover the choices through predecessors, and repeat for each $a$. There are $O(kn2^b)$ states per cut, two transitions and $O(m+1)$ operations per transition with the next cut's bit positions preindexed. There are $n$ anchors and $O(n)$ cuts. Exact sums of input rationals have polynomial bit length.
 
-To obtain an order, fix any taxon $z$ and form the matrix of sides avoiding $z$ with columns $X\setminus\{z\}$. Deleting any set of rows leaves the consecutive-ones property precisely when the corresponding remaining splits admit a cyclic order: open a valid cycle at $z$, or insert $z$ at the end of a valid line. Narayanaswamy and Subashini's algorithm \cite[Theorem 6 in the preprint]{cop} finds at most $t$ such rows in $O^*(10^t)$ time (increase the budget from zero if necessary). A consecutive-ones ordering of the remainder is obtainable in polynomial time \cite{pq}. Reinserting the rows changes no taxon positions. At every new choice of the selected anchor, each undeleted split is still an interval away from that anchor, so $b\le t$. Applying the first algorithm gives the bound.
+To obtain an order, fix any taxon $z$ and form the matrix of sides avoiding $z$ with columns $X\setminus\{z\}$. Deleting any set of rows leaves the consecutive-ones property precisely when the corresponding remaining splits admit a cyclic order. Open a valid cycle at $z$ in one direction of the equivalence. In the other direction insert $z$ at the end of a valid line. Narayanaswamy and Subashini's algorithm \cite[Theorem 6 in the preprint]{cop} finds at most $t$ such rows in $O^*(10^t)$ time (increase the budget from zero if necessary). A consecutive-ones ordering of the remainder is obtainable in polynomial time \cite{pq}. Reinserting the rows changes no taxon positions. At every new choice of the selected anchor, each undeleted split is still an interval away from that anchor, so $b\le t$. Applying the first algorithm gives the bound.
 \end{proof}
 \section{At most two chosen sides per taxon}
-Choose a side $B_S$ of each split; its incidence at $x$ is membership $x\in B_S$. We first solve a coverage problem where each available item names at most two prizes and selecting an item earns every prize it names, once overall.
+Choose a side $B_S$ of each split. Its incidence at $x$ is membership $x\in B_S$. We first solve a coverage problem where each available item names at most two prizes and selecting an item earns every prize it names, once overall.
 \begin{lemma}\label{cover}
 For nonnegative prize weights, the maximum reward from at most $r$ items equals the maximum weight of a matching of size at most $r$ in the following graph. Join two prizes whenever an item names both. Join each attainable prize to its own private dummy. Give each edge the sum of its real endpoint weights.
 \end{lemma}
@@ -48,12 +58,141 @@ For an optimum containing $a$, use its witnesses for all exceptional splits it e
 The class in Theorem~\ref{sparse} includes noncircular weakly compatible systems whose split incompatibility graphs have arbitrarily large chromatic number.
 \end{corollary}
 \begin{proof}
-Take a triangle-free simple graph $G$ of minimum degree at least two. The taxa are its edges and one null taxon, and the chosen side for a vertex consists of all its incident edges. No signature has three ones. Realizing all three signatures with two ones on a triple of vertices would require a triangle. Thus the system is weakly compatible. Two vertex splits are incompatible exactly when the vertices are adjacent: their common edge, a further edge at each endpoint, and the null taxon witness the four intersections. Use the disjoint union of $K_{3,3}$ and a triangle-free graph of arbitrarily high chromatic number \cite{myc} (take a chromatic-critical subgraph for minimum degree). On the nine $K_{3,3}$ edge taxa alone, the incident triples from the first part partition the circle into three length-three blocks in any candidate cycle. A consecutive triple cannot meet all three blocks, as each triple from the second part must. Circularity passes to restrictions, so the full example is noncircular. A compatible family is an independent set of the incompatibility graph, hence the number of required trees is unbounded.
+Take a triangle-free simple graph $G$ of minimum degree at least two. The taxa are its edges and one null taxon, and the chosen side for a vertex consists of all its incident edges. No signature has three ones. Realizing all three signatures with two ones on a triple of vertices would require a triangle. Thus the system is weakly compatible. Two vertex splits are incompatible exactly when the vertices are adjacent. Their common edge, a further edge at each endpoint, and the null taxon witness the four intersections. Use the disjoint union of $K_{3,3}$ and a triangle-free graph of arbitrarily high chromatic number \cite{myc} (take a chromatic-critical subgraph for minimum degree). On the nine $K_{3,3}$ edge taxa alone, the incident triples from the first part partition the circle into three length-three blocks in any candidate cycle. A consecutive triple cannot meet all three blocks, as each triple from the second part must. Circularity passes to restrictions, so the full example is noncircular. A compatible family is an independent set of the incompatibility graph, hence the number of required trees is unbounded.
 \end{proof}
 \paragraph{Boundaries of the hardness reductions.}
-In the published vertex-cover construction, on $n\ge5$ vertices the edge-side system is weakly compatible exactly when $G$ is triangle-free with maximum degree at most two. A triangle with any outside vertex and a three-edge star each witness failure. Conversely, the witness on four taxa must involve one graph edge from each of the three perfect matchings on those taxa: an edge restricts to a nontrivial split only if both endpoints are among the four. The eight choices are exactly the four triangles and the four stars. Thus this reduction collapses to paths and cycles in the promised class.
+In the published vertex-cover construction, on $n\ge5$ vertices the edge-side system is weakly compatible exactly when $G$ is triangle-free with maximum degree at most two. A triangle with any outside vertex and a three-edge star each witness failure. Conversely, the witness on four taxa must involve one graph edge from each of the three perfect matchings on those taxa. An edge restricts to a nontrivial split only if both endpoints are among the four. The eight choices are exactly the four triangles and the four stars. Thus this reduction collapses to paths and cycles in the promised class.
 
-The incidence bound two in Theorem~\ref{sparse} also has a sharp unrestricted hardness boundary. In Exact Cover by 3-Sets on $3q$ elements, take the candidate triples as taxa together with a null taxon, use each element's incident triples as its chosen side of unit weight, and set $k=q\ge2$. Instances with an uncovered element or fewer than $q$ triples are immediate no cases. Every row is proper and every taxon has at most three incidences. Identical oriented sides are merged by summing their weights. Achieving total weight $3q$ requires covering all elements with $q$ taxa, hence using $q$ disjoint triples. Conversely disjoint covering triples have another selected triple outside every element side. The decision problem is in NP, so it is NP-complete on these unrestricted systems \cite{gj}. A triple $(a,b,c)$ together with three triples each containing exactly one of $a,b,c$ can give the entire odd parity class. The reduction therefore leaves the weak-compatibility question open.
+Allowing three incidences per taxon gives NP-hardness without the weak-compatibility promise. In Exact Cover by 3-Sets on $3q$ elements, take the candidate triples as taxa together with a null taxon, use each element's incident triples as its chosen side of unit weight, and set $k=q\ge2$. Instances with an uncovered element or fewer than $q$ triples are immediate no cases. Every row is proper and every taxon has at most three incidences. Identical oriented sides are merged by summing their weights. Achieving total weight $3q$ requires covering all elements with $q$ taxa, hence using $q$ disjoint triples. Conversely disjoint covering triples have another selected triple outside every element side. The decision problem is in NP, so it is NP-complete on these unrestricted systems \cite{gj}. A triple $(a,b,c)$ together with three triples each containing exactly one of $a,b,c$ can give the entire odd parity class. The reduction therefore leaves the weak-compatibility question open.
+
+\section{Exchange under weak compatibility}
+
+Write $f(k)=\max_{|Y|=k}\pd(Y)$ for $1\le k\le n$. In this section
+nonnegative weights suffice. There is no sparsity or circularity
+assumption.
+
+\begin{theorem}\label{ex}
+Let the split system be weakly compatible. If $|A|>|B|\ge 1$,
+one can find $P,Q$ in polynomial time with
+\[
+\begin{aligned}
+ |P|&=|A|-1,& |Q|&=|B|+1,\\
+ P\cup Q&=A\cup B,& P\cap Q&=A\cap B,\\
+ \pd(P)+\pd(Q)&\ge\pd(A)+\pd(B).
+\end{aligned}
+\]
+In fact the inequality holds separately for each split.
+\end{theorem}
+\begin{proof}
+Include both sides of every split in a family of rows. This operation
+does not change the unordered cuts on any quartet. Put $L=A\setminus B$
+and $R=B\setminus A$. Form a bipartite graph on $L,R$ by starting
+with all possible edges and deleting edges as long as every row
+meeting both $L$ and $R$ contains both endpoints of some remaining edge.
+A single pass suffices since each obstruction to a deletion persists
+under further deletions.
+
+Each surviving edge has a witness row containing its endpoints but
+no other surviving edge. A vertex $v$ with three neighbors $x,y,z$
+would give witness rows cutting $\{v,x,y,z\}$ in the pairs
+$\{v,x\},\{v,y\},\{v,z\}$. For example, the witness for $vx$
+must exclude $y$ and $z$, since otherwise it would contain a second
+surviving edge. The resulting cuts contradict weak compatibility.
+Consequently every degree is at most two.
+
+Some connected component $U$ contains more vertices of $L$ than
+of $R$. A connected component has at least $|U|-1$ edges, by starting
+at one vertex and growing the set along crossing edges. Counting
+at the $R$ endpoints gives at most $2|U\cap R|$ edges, so
+$|U\cap L|=|U\cap R|+1$. This includes the case of an isolated
+left vertex. Interchange ownership on $U$, setting
+\[
+ P=(A\setminus U)\cup(B\cap U),\qquad
+ Q=(B\setminus U)\cup(A\cap U).
+\]
+This proves the cardinalities, union and intersection claims.
+
+A row hit by one of the original sets remains hit by at least one.
+A row hit by both either contains a common taxon or contains both
+endpoints of a surviving edge. Common taxa stay in both sets.
+An edge has both endpoints in $U$ or both outside, so its endpoints
+stay in opposite sets. Thus each row hit by both remains hit by both.
+On any nonempty selection $Y$, the contribution from a split of weight
+$w$ is $w$ times the number of its sides hit by $Y$, minus $w$.
+All four sets are nonempty. Summing proves the inequality.
+\end{proof}
+
+\begin{corollary}\label{concave}
+For $1\le k\le l<n$,
+\[
+ f(l+1)-f(l)\le f(k+1)-f(k).
+\]
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{ex} to optima at $l+1$ and $k$. The output scores
+sum to at most $f(l)+f(k+1)$.
+\end{proof}
+
+The lower endpoint matters. On two taxa with one split of weight one,
+the empty and singleton scores vanish and the full set earns one.
+Thus including $f(0)$ can violate concavity.
+
+\begin{theorem}\label{price}
+On weakly compatible systems, exact optimization at a prescribed
+positive size and exact optimization of
+$\pd(Y)-c|Y|$ over nonempty $Y$ at a rational price $c$ are
+polynomial-time equivalent. The algorithms return optimal sets.
+\end{theorem}
+\begin{proof}
+Given a fixed-size algorithm, compare its optimal sets at all sizes.
+For the converse, first observe that every size is supported by some
+price. At $k<n$ take $c=f(k+1)-f(k)$. The priced optimum as a function
+of size is nondecreasing through $k$ and nonincreasing thereafter,
+by Corollary~\ref{concave}. At $k=n$ take $c=0$ by monotonicity.
+If $A,B$ are priced optima with $|B|<|A|$, the exchange
+preserves their combined charge. Its outputs must both be optimal
+since their sum of priced scores cannot fall. Repeating with the
+larger set fixed and the smaller optimum replaced by $Q$ produces
+an optimum at any intermediate size.
+
+To find the price without knowing $f$, scale weights to integers by
+a common denominator, let $W$ be their sum and put
+$\epsilon=1/(n+1)$. For each integer $p$, optimizing at $p+\epsilon$
+selects a smallest optimum at $p$, and $p-\epsilon$ selects a largest
+one. A nonzero integral difference cannot be reversed by this perturbation.
+Write $s(p),t(p)$ for those sizes. For $p<q$, adding the optimality
+inequalities at the two prices shows that every optimum at $p$ has
+size at least that of any optimum at $q$.
+
+Binary search for the least integer $p\in[0,W+1]$ with $s(p)\le k$.
+The upper endpoint forces size one. If $p=0$, then $t(p)=n$.
+Otherwise $s(p-1)>k$. If $k<n$, the integral supporting price
+$f(k+1)-f(k)$ is at least $p$ by minimality, so $t(p)\ge k$.
+The case $k=n$ already has $p=0$. Interpolating between the two
+returned sets at $p$ gives the desired size. All price queries have
+polynomial bit length, and $O(\log(W+2))$ calls suffice.
+\end{proof}
+
+The price problem on unrestricted weakly compatible systems still
+requires an algorithm or a hardness proof. The reduction does not
+presuppose that this oracle can be implemented efficiently.
+
+\paragraph{Formal scope.}
+The Lean statements for Theorem~\ref{order} express the score update,
+memory projection and rotation of an order. For Lemma~\ref{cover}
+and Theorem~\ref{sparse} they express the matching threshold,
+orientation recognition and preservation of the score by witness
+branches. The library proves the two graph characterizations and
+the exact-cover equivalence. For Theorem~\ref{ex} it constructs a
+subset closed under the surviving links of minimum size with positive
+imbalance. Such a subset is a component, since in any partition into
+two nonempty closed subsets one would have positive imbalance.
+The statements \texttt{diminishing}, \texttt{optimal\_price} and
+\texttt{price\_interpolation} give the slope inequality, support and
+interpolation. The algorithmic time bounds, external matching and
+consecutive-ones routines, high-chromatic examples and the oracle
+search are paper arguments.
+
 \begin{thebibliography}{10}\small
 \bibitem{dag} V. Moulton. Some open problems in phylogenetic split theory. In M. Bordewich et al., \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports, 2019 seminar report, printed 2020. \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
 \bibitem{snm} A. Spillner, B. T. Nguyen and V. Moulton. Computing phylogenetic diversity for split systems. IEEE/ACM TCBB 5 (2008), 235--244. \href{https://doi.org/10.1109/TCBB.2007.70260}{DOI}.

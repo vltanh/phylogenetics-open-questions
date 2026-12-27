@@ -1,0 +1,279 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{Fundamental cycles for level-based phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize whether a rooted almost-binary phylogenetic
+network has a support network of level at most \(k\) by a
+choice of tree paths with bounded overlap components. Fix
+a spanning arborescence. Each nonleaf that has lost all
+outgoing arcs then supplies a group of one or two candidate
+paths. A valid choice takes one path from each group so that
+every connected component of the edge-overlap graph has at most
+\(k\) paths. For \(k=1\) the condition is a 2-SAT instance.
+Solving it separately inside the input blocks gives
+\(O(\sum_B m_B^3 2^{s_B})\) time, where \(m_B\) counts
+the arcs in block \(B\), and \(s_B\) counts reticulations in
+that block without a forced incoming arc. In binary networks
+the resulting exponential base in the number of arcs is
+at most \(2^{1/3}=1.25993\ldots\) for level-one decision.
+\end{abstract}
+
+\section{Scope}
+
+We use the rooted case, \(p=1\), of Suzuki's
+definition~\cite[Section 2.2]{hard}. A phylogenetic network
+is a finite simple directed acyclic graph \(N\) with unique
+root, with one or two outgoing arcs at every nonleaf, and with
+one or two incoming arcs at every nonroot. Each leaf has
+indegree one and is labelled. In a binary network each
+nonroot nonleaf has degree pair \((1,2)\) or \((2,1)\).
+A \emph{support network} is a spanning subgraph with the
+same root and leaves. In this setting it suffices that the
+subgraph retain at least one arc at each originally
+nonempty incoming or outgoing arc set. A reticulation has
+indegree two. The level is the maximum cycle rank of an
+undirected biconnected block, \(|E(B)|-|V(B)|+1\), with a
+bridge having rank zero. This is the reticulation count within
+a block used in the level computation of Suzuki and
+Hayamizu~\cite[Appendix A.4]{wabi}.
+
+Suzuki~\cite[Section 7]{hard} asks for combinatorial
+characterizations of networks with a level-\(k\) support.
+The earlier exact algorithm enumerates inclusion-minimal
+supports using a product over maximal zig-zag trails. Its
+running time is \(O(m\psi^m)\) for \(m\) input arcs,
+where \(\psi\) is the plastic number
+\cite[Theorems 14 and 19]{wabi}. Suzuki
+\cite[Section 3]{hard} gives the rounded bound
+\(O(m\cdot 1.3248^m)\). The ILP approach gives
+an integer program for level-one decision via a packing
+of vertex-disjoint reticulation cycles after removing degree-four
+vertices~\cite[Theorem 6 and Section 4.1]{ilp}. Here a
+spanning arborescence determines every candidate fundamental
+cycle, and their edge intersections give a condition for
+all levels, including graphs with degree-four vertices.
+
+\section{Cycle ranks from tree paths}
+
+Let \(T\) be a spanning tree of an undirected connected
+graph \(G\). For a chord \(e=uv\) outside \(T\), let
+\(P_e\) be the unique \(u\)--\(v\) path in \(T\)
+and \(C_e=P_e\cup\{e\}\) its fundamental cycle.
+For \(S\subseteq E(G)\setminus E(T)\) form the graph
+\(J_T[S]\) on \(S\), with edges
+\[
+e f \in E(J_T[S]) \quad\Longleftrightarrow\quad
+E(P_e)\cap E(P_f)\ne\varnothing
+\qquad(e\ne f).
+\]
+All paths and cycles ignore arc orientation when the input
+is directed. The distinction between edge intersection and
+meeting at a vertex matters at an articulation.
+
+\begin{lemma}\label{lem:cycles}
+The nontrivial blocks of \(T\cup S\) correspond to the
+connected components of \(J_T[S]\). The rank of a block
+is the cardinality of its corresponding component.
+\end{lemma}
+\begin{proof}
+Every \(C_e\) lies in a block, and two such cycles sharing
+an edge lie in one block. Thus each component of \(J_T[S]\)
+lies inside a block. To show the converse, put the union
+of the fundamental cycles in each component into one edge
+set. The resulting edge sets are disjoint by construction.
+Every simple cycle \(D\) is the symmetric difference of
+the \(C_e\) for its chords \(e\): subtracting those
+cycles removes all chords and leaves an even-degree
+subgraph of a tree, which must be empty. The summands
+from distinct components have disjoint edge support,
+and a simple cycle has no proper nonempty even-degree
+edge subset. Therefore all chords of \(D\) belong
+to one component.
+
+In a nontrivial block any two edges lie on one simple
+cycle: subdivide both edges and use the two internally disjoint
+paths between the subdivision vertices. Thus the chords of one
+block lie in one component. The restriction of \(T\) to the
+block is a spanning tree of the block, since its paths
+between block vertices cannot leave the block and reenter
+at a different vertex. Subtracting its \(|V(B)|-1\) edges
+from the block size counts the chords and gives its rank.
+\end{proof}
+
+\section{A path-choice characterization}
+
+In \(N\), take a spanning arborescence \(T\) with the
+original root, possibly with additional leaves. Such a
+tree is given by choosing one incoming arc for each
+nonroot. Every choice is an arborescence since the graph
+is acyclic and has a unique root. A nonleaf \(u\)
+of \(N\) is deficient if it has no outgoing arc in
+\(T\). Let \(A_T(u)\) be the one- or two-element
+set of original outgoing arcs of each deficient
+vertex. All of those arcs are outside \(T\), and the sets
+for different vertices are disjoint.
+
+\begin{theorem}\label{thm:characterize}
+For each \(k\ge0\), the network \(N\) is level-\(k\)-based
+if and only if some spanning arborescence \(T\) admits a
+selection \(S\) of exactly one member of each \(A_T(u)\)
+such that every component of \(J_T[S]\) has at most
+\(k\) vertices. For a fixed \(T\) such a selection
+exists exactly when the following finite constraints are feasible.
+Choose one chord per group and, for every connected
+\((k+1)\)-vertex subset of the overlap graph on all
+candidate chords, forbid their simultaneous selection.
+\end{theorem}
+\begin{proof}
+All incoming requirements hold in \(T\). Adding one
+arc from each deficient vertex restores precisely the
+missing outgoing requirements. Hence \(T\cup S\)
+is a support network. For the reverse implication
+take a support network \(G\) and choose a spanning
+arborescence \(T\subseteq G\). Select exactly one of
+the arcs of \(G\) in each deficient group.
+As a spanning connected subgraph of \(G\), the resulting
+support has level at most that of \(G\). To see monotonicity,
+every block of the subgraph is contained in some block of
+\(G\) and cycle rank is monotone under graph inclusion.
+Now apply Lemma~\ref{lem:cycles}. Finally, any connected
+graph of order at least \(k+1\) has a connected
+\((k+1)\)-vertex subset, obtained for example by growing
+a rooted subtree of a spanning tree. This proves the
+constraint version.
+\end{proof}
+
+The constraints can be encoded over one Boolean variable
+per two-element group, with a singleton group prescribed.
+For fixed \(k\) the list of clauses has polynomial size
+for a fixed \(T\). To obtain the constraints for
+\(k=1\), put a clause \(\neg x_e\lor\neg x_f\)
+for every two candidate arcs whose tree paths share an edge.
+Here \(x_e,x_f\) are the literals meaning that the indicated
+arcs are selected. Thus 2-SAT decides and constructs the
+selection for that \(T\). If the tail of an arc has
+outdegree one in \(N\), that arc is forced in every
+support. If a reticulation has such an incoming arc,
+fix one forced incoming arc in the arborescence
+enumeration. Every support still contains at least one
+of the enumerated arborescences.
+
+\section{Independent input blocks and the time bound}
+
+\begin{theorem}\label{thm:blocks}
+Let \(B\) range over the undirected blocks of \(N\),
+including bridges. For each \(B\), take the local instance
+with its entry as root and require positive outdegree only
+at vertices with outgoing arcs in \(B\) and no outgoing
+arcs outside \(B\). Then the base level is the maximum
+of the local minimum levels. For level-one decision, the
+local arborescence and 2-SAT algorithm runs in
+\[
+ O\!\left(\sum_B m_B^3 2^{s_B}\right),
+\]
+where \(m_B=|E(B)|\) and \(s_B\) counts the vertices
+having two incoming arcs in \(B\) with neither arc forced
+by outdegree one in \(N\). For binary inputs this is
+\(O^*(2^{m/3})\) for \(m=|E(N)|\).
+\end{theorem}
+\begin{proof}
+Root the undirected incidence tree of blocks and vertices
+at the network root. The parent vertex of each block in this tree
+is its entry. Every directed root-to-vertex path to a
+nonentry vertex of the block must enter through that entry.
+Its portion up to the vertex stays in the block, since an
+excursion outside would have to return at the same vertex.
+Consequently the entry has no incoming arcs in its block,
+and all incoming arcs of any other vertex of the block
+are in that block. This also holds for any spanning
+support network when restricted to the \emph{input}
+block: its arcs there contain an arborescence from
+the entry over all block vertices.
+
+These local arborescences ensure that the entry retains
+an outgoing arc inside each block it enters, as any block
+has another vertex. Whenever an input vertex has outgoing
+arcs in another block besides its incoming block, it is
+the entry of that other block. Therefore outgoing
+requirements need to be imposed locally only when all
+outgoing arcs belong to one block. The union of locally
+feasible arc sets is a spanning support network. Each
+block of that union is contained in one input block,
+and any cycle inside a chosen local subgraph is still
+present in the union. So the level of the union is
+exactly the maximum of the local levels. This proves the
+factorization, with each bridge forced.
+
+In \(B\) at most \(2^{s_B}\) local arborescences need
+testing, by the forced-arc observation. Each test computes
+the paths, intersects at most \(O(m_B^2)\) pairs,
+and solves 2-SAT if the threshold is one. Explicit
+path masks and ordinary strongly connected components
+give the stated conservative polynomial factor.
+
+For a nontrivial block of a binary input let
+\(r_B=m_B-|V(B)|+1\). Counting incoming arcs shows that
+\(r_B\) is the number of vertices with two incoming
+arcs in the block. The underlying block has degree two or
+three at each vertex. By handshaking its number of
+degree-three vertices is \(2r_B-2\). There are at least
+two degree-two vertices, the entry and a sink of the
+directed block. The entry has outdegree at most two
+and indegree zero in the block, and the sink has
+indegree at most two and outdegree zero there. Therefore
+\(|V(B)|\ge 2r_B\), giving \(m_B\ge 3r_B-1\).
+As \(s_B\le r_B\), the claimed global
+bound follows by summing over the blocks.
+\end{proof}
+
+For larger \(k\), the path condition gives exact constraints
+for a fixed arborescence. The level-one 2-SAT bound uses the
+pairwise form of those constraints. For almost-binary inputs
+with degree-four vertices the bound in terms of \(s_B\)
+still applies. The stated base in \(m\) uses the binary
+degree count.
+
+\paragraph{Reproducibility.}
+The Python implementation uses block decomposition, enumerates
+the local arborescences and recovers witness supports from
+the 2-SAT assignments. The checks independently test all
+small support networks by induced subgraph connectivity
+and verify their levels also using the overlap rule.
+Lean verifies the connected-subset constraints, the
+threshold-one pairwise rule, preservation of the support
+conditions, monotonicity under arc deletion, and the binary
+arc budget from the degree identities. The fundamental-cycle
+and block-decomposition arguments and the solver bound are
+proved in the manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{wabi}
+T. Suzuki and M. Hayamizu.
+Which Phylogenetic Networks Are Level-\(k\) Networks with
+Additional Arcs? Structure and Algorithms.
+\emph{WABI 2025}, LIPIcs 344, 19:1--19:19.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2025.19}{doi:10.4230/LIPIcs.WABI.2025.19}.
+\bibitem{hard}
+T. Suzuki.
+Recognizing Level-\(k\)-Based Phylogenetic Networks is NP-Complete.
+\emph{Bulletin of Mathematical Biology} 88, 223, 2026.
+\href{https://doi.org/10.1007/s11538-026-01789-y}{doi:10.1007/s11538-026-01789-y}.
+\bibitem{ilp}
+T. Suzuki.
+Finding Tree-Like Substructures in Phylogenetic Networks:
+ILP Approaches and Their Application.
+\href{https://arxiv.org/abs/2608.28659}{arXiv:2608.28659}, 2026.
+\end{thebibliography}
+\end{document}
