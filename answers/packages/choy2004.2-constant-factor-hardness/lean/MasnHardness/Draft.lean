@@ -1,10 +1,15 @@
 module
 
-public import Mathlib
+public import Mathlib.Tactic
 
-public section
+set_option autoImplicit false
 
-namespace MasnHardness
+@[expose] public section
+
+namespace MasnHardnessChallenge
+noncomputable section
+open Finset
+open scoped Classical
 
 /-- A finite rooted acyclic graph with labelled sinks. Unary vertices
 are permitted in this representation until normalization. -/
@@ -44,7 +49,7 @@ def Walk {V : Type} (E : V → V → Prop) (path : List V) : Prop :=
 
 /-- The embedding sends arcs to directed paths, whose intersections are
 exactly the allowed common endpoints. The root image may be below the
-network's root, since suppression discards a unary root. -/
+network's root because suppression discards a unary root. -/
 def Displays {V α : Type} [DecidableEq V]
     (N : Network V α) (T : Network ℕ α) : Prop :=
   IsTree T ∧
@@ -78,33 +83,6 @@ def mount {V W α β : Type} [DecidableEq V] [DecidableEq W]
   | none => .outer v
   | some a => .inner a P.root
 
-/-- Leaf-wise grafting before suppression of unary vertices. Every leaf
-of the outer graph is replaced by the corresponding inner root. -/
-noncomputable def graft {V W α β : Type}
-    [DecidableEq V] [DecidableEq W] [DecidableEq α] [DecidableEq β]
-    (N : Network V α) (P : Network W β) : Network (GraftVertex V W α) (α × β) := by
-  classical
-  let innerVertices := (Labels N).product P.vertices
-  let innerArcs := (Labels N).product P.arcs
-  refine {
-    vertices := (N.vertices.image (mount N P)) ∪
-      innerVertices.image (fun s => GraftVertex.inner s.1 s.2)
-    arcs := (N.arcs.image (fun e => (mount N P e.1, mount N P e.2))) ∪
-      innerArcs.image (fun e => (GraftVertex.inner e.1 e.2.1, GraftVertex.inner e.1 e.2.2))
-    root := mount N P N.root
-    label := fun v => match v with
-      | .outer _ => none
-      | .inner a w => if a ∈ Labels N then (P.label w).map (fun b => (a, b)) else none
-    root_mem := ?_
-    arc_closed := ?_
-    acyclic := ?_
-    rooted := ?_
-    root_indegree := ?_
-    bounded_indegree := ?_
-    bounded_outdegree := ?_
-    sink_iff := ?_
-    distinct_labels := ?_ }
-  all_goals sorry
 
 abbrev Triple (q : ℕ) := Fin q × Fin q × Fin q
 
@@ -135,39 +113,5 @@ abbrev Instance := Network ℕ ℕ × Network ℕ ℕ
 def IsInstance (I : Instance) : Prop :=
   IsTree I.1 ∧ IsReduced I.1 ∧ IsReduced I.2 ∧ Labels I.1 = Labels I.2
 
-/-- Theorem 2. The uniform reduction writes the spine, bubble-sort
-routing, and funnels given in the paper. The input-size exponent is cubic. -/
-theorem exact_offset_reduction :
-    ∃ c : ℕ, ∃ build : (q : ℕ) → Finset (Triple q) → Instance,
-      ∀ (q : ℕ) (M : Finset (Triple q)), 0 < q → DegreeThree M →
-        let I := build q M
-        IsInstance I ∧ I.1.vertices.card + I.2.vertices.card ≤ c * (q + 1)^3 ∧
-          AgreementOpt I.1 I.2 = Offset M + MatchingOpt M ∧ Offset M ≤ 31 * q := by
-  sorry
-
-/-- Lemma 3. Collapsing whole pendant blocks gives an outer agreement
-witness; grafting separate copies proves equality. -/
-theorem graft_opt {V W X Y α β : Type} [DecidableEq V] [DecidableEq W]
-    [DecidableEq X] [DecidableEq Y] [DecidableEq α] [DecidableEq β]
-    (N₁ : Network V α) (N₂ : Network W α) (P₁ : Network X β) (P₂ : Network Y β)
-    (hN : Labels N₁ = Labels N₂) (hP : Labels P₁ = Labels P₂) :
-    AgreementOpt (graft N₁ P₁) (graft N₂ P₂) =
-      AgreementOpt N₁ N₂ * AgreementOpt P₁ P₂ := by
-  sorry
-
-/-- The uniform gap transformation used in Theorem 1.
-The rational threshold separates the negative promise from the value
-returned by a factor-C approximation on the positive promise. The
-manuscript separately proves polynomial construction time and cites
-Petrank's NP-hard gap. -/
-theorem fixed_factor_gap (δ C : ℚ) (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hC : 1 ≤ C) :
-    ∃ c d : ℕ, ∃ build : (q : ℕ) → Finset (Triple q) → Instance × ℚ,
-      ∀ (q : ℕ) (M : Finset (Triple q)), 0 < q → DegreeThree M →
-        let (I, threshold) := build q M
-        let value := AgreementOpt I.1 I.2
-        IsInstance I ∧ I.1.vertices.card + I.2.vertices.card ≤ c * (q + 1)^d ∧
-          (MatchingOpt M = q → threshold < (value : ℚ) / C) ∧
-          ((MatchingOpt M : ℚ) ≤ (1 - δ) * (q : ℚ) → (value : ℚ) ≤ threshold) := by
-  sorry
-
-end MasnHardness
+end
+end MasnHardnessChallenge
