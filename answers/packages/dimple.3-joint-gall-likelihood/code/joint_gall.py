@@ -130,3 +130,36 @@ def candidate_solver(taxa, counts, smoothing, grid, constraints=None, hybrids=No
                     arms.append(tuple(order))
                 best = (value, h, *arms, gamma)
     return best
+
+
+def critical_grid(taxa, counts, smoothing):
+    """Inheritance values attaining the continuous optimum of the saturated model.
+
+    Each informative observation contributes either the first or the second
+    affine probability. Their total exponent cannot exceed the largest number
+    of observations through any one taxon.
+    """
+    taxa = tuple(taxa)
+    triples_with_counts(taxa, counts)
+    eps = Fraction(smoothing)
+    if not 0 < eps <= 1:
+        raise ValueError("the saturated score requires positive smoothing at most one")
+    if eps == 1:
+        return (Fraction(0),)
+    limit = max((sum(sum(row.values()) for subset, row in counts.items() if x in subset)
+                 for x in taxa), default=0)
+    values = {Fraction(0), Fraction(1)}
+    low = eps / 3
+    for total in range(2, limit + 1):
+        for a in range(1, total):
+            g = ((1-low) * a / total - low) / (1-eps)
+            if 0 < g < 1:
+                values.add(g)
+    return tuple(sorted(values))
+
+
+def continuous_solver(taxa, counts, smoothing, constraints=None, hybrids=None):
+    """Maximize the smoothed saturated gall likelihood over the closed interval."""
+    taxa = tuple(taxa)
+    grid = critical_grid(taxa, counts, smoothing)
+    return candidate_solver(taxa, counts, smoothing, grid, constraints, hybrids)
