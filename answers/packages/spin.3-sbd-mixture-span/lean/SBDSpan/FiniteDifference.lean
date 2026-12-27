@@ -27,7 +27,7 @@ private theorem selected_product_three (S D : Finset ι) (hD : D ⊆ S) (f g : �
   have h₁ : (∏ i ∈ S \ D, h i) = ∏ i ∈ S \ D, f i := by
     apply Finset.prod_congr rfl
     intro i hi
-    simp [h, hi]
+    exact if_pos hi
   have h₂ : (∏ i ∈ D, h i) = ∏ i ∈ D, g i := by
     apply Finset.prod_congr rfl
     intro i hi

@@ -1,7 +1,7 @@
 import LocusSymmetry.Patterns
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 
@@ -68,7 +68,7 @@ theorem listSignSum_cons {J : Type*} (v : J → ℤ) (vs : List (J → ℤ))
     listSignSum (v :: vs) (Fin.cons b s) =
       (fun j => signValue b * v j) + listSignSum vs s := by
   funext j
-  simp [listSignSum, Fin.sum_univ_succ]
+  simp [listSignSum, Fin.sum_univ_succ] <;> exact Or.inl rfl
 
 /-- The DP counts every actual sign vector once, including collisions of signed sums. -/
 theorem signedSums_count_signs {J : Type*} [Fintype J]
@@ -77,13 +77,17 @@ theorem signedSums_count_signs {J : Type*} [Fintype J]
       (Finset.univ.filter fun s : Signs (Fin vs.length) => listSignSum vs s = z).card := by
   classical
   induction vs generalizing z with
-  | nil => simp [signedSums, listSignSum]
+  | nil =>
+    have he : ∀ s, listSignSum ([] : List (J → ℤ)) s = 0 := by
+      intro s; funext j; simp [listSignSum]
+    by_cases hz : z = 0
+    · subst z; simp [signedSums, he]
+    · simp [signedSums, he, hz, Ne.symm hz, List.count_singleton]
   | cons v vs ih =>
     have pos (x : J → ℤ) : v + x = z ↔ x = z - v := by
       rw [eq_sub_iff_add_eq, add_comm]
     have neg (x : J → ℤ) : -v + x = z ↔ x = z + v := by
-      rw [eq_add_iff_sub_eq]
-      simp only [sub_eq_add_neg, add_comm]
+      rw [add_comm, ← sub_eq_add_neg, sub_eq_iff_eq_add]
     have hs := (splitSigns vs.length).symm.sum_comp
       (fun s : Signs (Fin (vs.length + 1)) =>
         if listSignSum (v :: vs) s = z then (1 : ℕ) else 0)
@@ -98,14 +102,16 @@ theorem signedSums_count_signs {J : Type*} [Fintype J]
     simp_rw [pos, neg] at hs
     simp only [Finset.sum_boole] at hs
     rw [signedSums_count_step, ih, ih]
-    simpa only [Nat.add_comm] using hs
+    simpa only [Nat.add_comm, Nat.cast_id] using! hs
 
 theorem signedSums_ofFn {J : Type*} (n : ℕ) (c : Fin n → J → ℤ)
     (s : Signs (Fin n)) :
     listSignSum (List.ofFn c) (fun i => s (Fin.cast (by simp) i)) =
       fun j => ∑ i : Fin n, signValue (s i) * c i j := by
   funext j
-  simp [listSignSum]
+  unfold listSignSum
+  exact Fintype.sum_equiv (finCongr (List.length_ofFn (f := c))) _ _ (fun i => by
+    simp [List.get_eq_getElem, finCongr] <;> exact Or.inl rfl)
 
 theorem sum_subsets_by_card {R : Type*} [AddCommMonoid R]
     (r : ℕ) (f : ℕ → R) :
@@ -172,7 +178,7 @@ theorem signed_membership_sum (r : ℕ) (a : Finset (Fin r)) :
       2 * (if i ∈ a then (1 : ℤ) else 0) - 1 := by
     by_cases hi : i ∈ a <;> simp [hi]
   simp_rw [h]
-  simp [Finset.sum_sub_distrib, ← Finset.mul_sum]
+  simp [Finset.sum_sub_distrib, ← Finset.mul_sum, mul_comm]
 
 theorem groupedData_contrast {k : ℕ} (r : Coord k → ℕ)
     (a : (q : Coord k) → Finset (Fin (r q))) (q : Coord k) :
@@ -184,7 +190,7 @@ theorem groupedData_contrast {k : ℕ} (r : Coord k → ℕ)
     by_cases hi : i ∈ a p
     · simp [locusContrast, groupedData, hi, siteContrast_representative]
     · simp [locusContrast, groupedData, hi, siteContrast_swap,
-        siteContrast_representative]
+        siteContrast_representative, neg_ite]
   unfold dataContrast
   rw [Fintype.sum_sigma]
   simp_rw [local_formula, ← Finset.sum_mul]

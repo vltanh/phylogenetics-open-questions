@@ -54,7 +54,7 @@ theorem visible_positive_length {A : Matrix R E ℝ} (hA : NonnegativeMatrix A)
   obtain ⟨j, hj⟩ := hrow i
   have hs := Finset.single_le_sum
     (fun k hk => mul_nonneg (hA i k) (hx k).le) (Finset.mem_univ j)
-  have hle : x j ≤ A.mulVec x i := by simpa only [hj, one_mul] using hs
+  have hle : x j ≤ A.mulVec x i := by simpa only [Matrix.mulVec, dotProduct, hj, one_mul] using hs
   exact (hx j).trans_le hle
 
 theorem positive_image_lengths {A : Matrix R E ℝ} (hA : NonnegativeMatrix A)

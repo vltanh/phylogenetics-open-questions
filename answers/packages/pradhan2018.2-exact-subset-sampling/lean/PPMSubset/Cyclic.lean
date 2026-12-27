@@ -1,11 +1,12 @@
 import PPMSubset.CyclicDefs
 
 open scoped BigOperators
+open Classical
 
 namespace PPMSubset.Cyclic
 noncomputable section
 
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 variable {a : Option α → Finset α → Prop}
@@ -50,7 +51,7 @@ theorem closed_no_root_unreachable (hc : Closed T p)
       obtain ⟨v, hp⟩ : ∃ v, p x = some v := by
         cases hp : p x with
         | none => exact False.elim (hn x hy hp)
-        | some v => exact ⟨v, hp⟩
+        | some v => exact ⟨v, rfl⟩
       exact ih v hp (hc x hy v hp)
 
 @[simp] theorem mem_component (x : α) :
@@ -294,7 +295,18 @@ theorem split_join (d : Pieces a S) : split (join d) = d := by
   have hc := glue_component hTS hf hg
   have hl := restrict_glue_left (g := g) hf.base.normalized
   have hr := restrict_glue_right (f := f) hg.normalized
-  simp only [split, join, hc, hl, hr]
+  have ext : ∀ d : Pieces a S, d.fst.val = T → d.snd.1.val = f → d.snd.2.val = g →
+      d = ⟨⟨T, hTS⟩, ⟨⟨f, hf⟩, ⟨g, hg⟩⟩⟩ := by
+    rintro ⟨⟨V, hV⟩, ⟨⟨F, hF⟩, ⟨G, hG⟩⟩⟩ hv h₁ h₂
+    change V = T at hv
+    change F = f at h₁
+    change G = g at h₂
+    subst V F G
+    rfl
+  apply ext
+  · exact hc
+  · simp only [split, join, hc, hl]
+  · simp only [split, join, hc, hr]
 
 /-- The decomposition uses the actual vertices whose parent paths reach the root. -/
 def componentEquiv : BMaps a S ≃ Pieces a S where

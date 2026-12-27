@@ -1,5 +1,7 @@
 import UnconditionalPD.SubsetCounting
 
+open scoped Classical
+
 namespace UnconditionalPD
 open Finset
 variable {I Ω : Type*} [DecidableEq I] [DecidableEq Ω]
@@ -123,7 +125,7 @@ theorem pair_count_table (U A B : Finset I) (hAU : A ⊆ U) (hBU : B ⊆ U)
     intro S hS
     rcases mem_powersetCard.mp hS with ⟨hSU, hSm⟩
     rw [remaining_card U A B S hBU hSU, hSm]
-  rw [hf, sum_count (U \ A) (B \ A) hc m]
+  rw [hf, sum_count (U \ A) (B \ A) hc m (fun j => (((U.card-B.card-(m-j)).choose k : ℕ) : ℝ))]
   simp [card_sdiff_of_subset hAU, Nat.cast_mul, mul_assoc]
 
 /-- Full observation-to-table bridge. -/

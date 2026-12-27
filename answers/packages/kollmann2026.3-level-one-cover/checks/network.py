@@ -1,4 +1,4 @@
-"""Cherry picking and switching for small rooted binary networks."""
+"""Cherry picking and switching for small rooted phylogenetic networks."""
 
 from dataclasses import dataclass
 from functools import cache, cached_property
@@ -31,7 +31,7 @@ class Network:
 
     @cached_property
     def reticulations(self):
-        return tuple(sorted(v for v, parents in self.parents.items() if len(parents) == 2))
+        return tuple(sorted(v for v, parents in self.parents.items() if len(parents) >= 2))
 
     def descendants(self, start):
         seen, stack = set(), list(self.children[start])
@@ -41,6 +41,20 @@ class Network:
                 seen.add(v)
                 stack.extend(self.children[v])
         return seen
+
+    def validate(self):
+        """Check simplicity, rooted acyclicity, and the phylogenetic degrees."""
+        if self.parents[self.root]:
+            raise ValueError("incoming arc at root")
+        if self.descendants(self.root) != set(self.children) - {self.root}:
+            raise ValueError("not rooted")
+        for v, children in self.children.items():
+            incoming = len(self.parents[v])
+            if v in self.descendants(v):
+                raise ValueError("directed cycle")
+            if (len(children) == 1) != (incoming >= 2):
+                raise ValueError(f"invalid degrees at {v}")
+        return self
 
     def check_tree_child(self):
         for v, children in self.children.items():
@@ -53,7 +67,7 @@ class Network:
 
     def normal(self):
         return all(p not in self.descendants(q) and q not in self.descendants(p)
-                   for p, q in (self.parents[r] for r in self.reticulations))
+                   for r in self.reticulations for p, q in permutations(self.parents[r], 2))
 
     def suppress(self):
         arcs, root = set(self.arcs), self.root
@@ -74,25 +88,29 @@ class Network:
             arcs.remove((unary, child))
             arcs.add((parent, child))
 
-    def removable_arc(self, x, y):
+    def removable_arc(self, x, y, allow_root=True):
         if x == y or not {x, y} <= self.leaves or len(self.leaves) < 2:
             return None
         px, = self.parents[x]
         py, = self.parents[y]
         if px == py:
             return (px, x)
-        if len(self.parents[px]) == 2 and (py, px) in self.arcs:
+        if (allow_root or py != self.root) and len(self.parents[px]) >= 2 and (py, px) in self.arcs:
             return (py, px)
         return None
 
-    def pick(self, pair):
-        arc = self.removable_arc(*pair)
+    def pick(self, pair, allow_root=True):
+        arc = self.removable_arc(*pair, allow_root=allow_root)
         return Network(self.root, self.arcs - {arc}).suppress() if arc else self
 
     @cached_property
     def pairs(self):
         return tuple(pair for pair in permutations(sorted(self.leaves), 2)
                      if self.removable_arc(*pair))
+
+    def moves(self, allow_root=True):
+        return self.pairs if allow_root else tuple(p for p in self.pairs
+                                                  if self.removable_arc(*p, allow_root=False))
 
     def tree_key(self, vertex=None):
         if vertex is None:
@@ -105,10 +123,10 @@ class Network:
 
     def restrictions(self, leaves):
         assert leaves and leaves <= self.leaves
-        for choice in product(range(2), repeat=len(self.reticulations)):
-            discarded = {(self.parents[r][i], r)
-                         for r, i in zip(self.reticulations, choice, strict=True)}
-            tree = Network(self.root, self.arcs - discarded).suppress()
+        for choice in product(*(self.parents[r] for r in self.reticulations)):
+            discarded = {(u, r) for r, keep_parent in zip(self.reticulations, choice, strict=True)
+                         for u in self.parents[r] if u != keep_parent}
+            tree = Network(self.root, self.arcs - discarded)
             keep = set()
             for leaf in leaves:
                 while leaf != tree.root:
@@ -154,28 +172,41 @@ def syntactic_cps(sequence):
 
 
 @cache
-def min_reductions(net):
+def min_reductions(net, allow_root=True):
     """All effective complete sequences of a small network."""
-    if len(net.leaves) == 1 and not net.reticulations:
+    if not net.arcs:
         return ((),)
-    return tuple((pick,) + suffix for pick in net.pairs
-                 for suffix in min_reductions(net.pick(pick)))
+    return tuple((pick,) + suffix for pick in net.moves(allow_root)
+                 for suffix in min_reductions(net.pick(pick, allow_root), allow_root))
 
 
-def apply(net, sequence):
+def apply(net, sequence, allow_root=True):
     for pick in sequence:
-        net = net.pick(pick)
+        net = net.pick(pick, allow_root)
     return net
 
 
 @cache
-def common_minimal(net, target):
-    if len(target.leaves) == 1:
-        return min_reductions(net)[0]
+def one_row(net, allow_root=True):
+    if not net.arcs:
+        return ()
+    for p in net.moves(allow_root):
+        suffix = one_row(net.pick(p, allow_root), allow_root)
+        if suffix is not None:
+            return (p,) + suffix
+    return None
+
+
+@cache
+def common_minimal(net, target, allow_root=True):
+    """Direct simultaneous reduction with no assumption of orchardness."""
+    if not target.arcs:
+        return one_row(net, allow_root)
     if not target.leaves <= net.leaves:
         return None
-    for pick in net.pairs:
-        suffix = common_minimal(net.pick(pick), target.pick(pick))
+    for pick in net.moves(allow_root):
+        suffix = common_minimal(net.pick(pick, allow_root), target.pick(pick, allow_root),
+                                allow_root)
         if suffix is not None:
             return (pick,) + suffix
     return None

@@ -45,6 +45,7 @@ theorem separator_cones {V E C : Type*} [DecidableEq V] [DecidableEq E]
     · by_cases hb : x ∈ cert.blocked z y <;> simp [hw, hb]
     · have hb : x ∉ cert.blocked z y := fun hb => hw (cert.blocked_subset z y hb)
       simp [hw, hb]
+  dsimp [d] at hlocal
   simp_rw [hlocal]
   rw [sum_eq_single c]
   · simp only [hc.2.1, hc.2.2, not_false_eq_true, and_self, if_true]

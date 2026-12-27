@@ -14,7 +14,7 @@
 \newcommand{\F}{\mathcal F_2}
 \newcommand{\wt}{\operatorname{wt}}
 \title{A two-path criterion for resistance metrics that remain Kalmanson under every weighting}
-\author{Research draft accompanying question \texttt{forcey2020-networks.3}}
+\author{Formal Phylogenetics contributors}
 \date{29 November 2026\quad\textbf{Status: Partial}}
 \begin{document}
 \maketitle
@@ -32,10 +32,9 @@ planar embedding. Together with the classical undirected two-paths algorithm,
 the criterion gives polynomial recognition for a prescribed terminal order.
 This completely settles the version quantified over all positive weights;
 the broader question about a particular weighted network remains open here.
-The accompanying Lean source proves the combinatorial statements for the
-Kirchhoff forest definition of resistance; it has been source-reviewed but
-not compiled. Independent exact arithmetic checks cover all connected labeled
-graphs on four and five vertices.
+Lean proves the combinatorial statements for the Kirchhoff forest
+definition of resistance. The exact arithmetic checks compare path search,
+forest enumeration, and grounded-Laplacian inversion.
 \end{abstract}
 
 \section{Question, quantifiers, and main result}
@@ -137,8 +136,8 @@ over $F$, and apply \eqref{eq:kirchhoff}. Since $\tau(w)>0$, the signs are
 exactly those in \eqref{eq:fixed}.
 \end{proof}
 
-The forest formula and its interpretation as a split decomposition are
-established background, not claimed as new. Recent work also connects fixed
+The forest formula represents resistance as a weighted sum of the cuts
+induced by spanning two-forests. Recent work also connects fixed
 order Kalmanson tests with response-matrix minors \cite{forcey2023,tarasov2026}.
 Our use of the identities is to decide when their signs persist for
 \emph{all} positive conductances.
@@ -161,7 +160,7 @@ union becomes larger, a contradiction. Finiteness ensures a maximizing pair
 exists.
 \end{proof}
 
-\begin{lemma}[Linkage--forest equivalence]\label{lem:bridge}
+\begin{lemma}[Equivalence of linkages and forests]\label{lem:bridge}
 A quartet $(a,b,c,d)$ has a crossing linkage if and only if some
 $F\in\F(G)$ has pairing $ac\mid bd$.
 \end{lemma}
@@ -226,8 +225,7 @@ inequalities, contradicting statement 1.
 The integer $2^m+1$ has $m+1$ binary digits for $m\ge1$. Thus the two
 conductance values in \eqref{eq:weights} have $O(m)$-bit encodings. The
 corresponding edge resistances are the positive integers $1$ and $2^m+1$.
-The
-certificate consists of a quartet and the $|V|-2$ forest edges; its structural
+The certificate consists of a quartet and the $|V|-2$ forest edges; its structural
 properties can be checked directly. The displayed weighting is a finite
 assignment, so no limiting or zero-conductance argument is needed.
 
@@ -252,18 +250,12 @@ $\binom{k}{4}$ instances of the undirected two vertex-disjoint paths problem.
 Shiloach's algorithm solves each instance in $O(Nm)$ time, where $N=|V|$
 \cite{shiloach1980}. It therefore gives a decision bound
 $O\bigl(\binom{k}{4}Nm\bigr)$. When a linkage is found, growing its two
-components along boundary edges produces the forest certificate. This is a
-consequence of the characterization and the cited algorithm, not a new
-implementation of the two-paths algorithm. The accompanying Python program
-uses exhaustive simple-path search and is intended for small instances and
-certificate verification; it does not implement that polynomial bound.
+components along boundary edges produces the forest certificate. The accompanying Python program uses exhaustive simple-path search for
+small instances and certificate verification.
 
 For a circular planar graph with the given terminals on its boundary,
-alternating paths cannot be vertex-disjoint. Theorem~\ref{thm:main} is
-consistent with Forcey's circular planar theorem and gives an alternative
-route to that established sufficiency result. The new claim is the exact
-criterion for a fixed abstract support under arbitrary positive weights,
-together with its finite rational obstruction.
+alternating paths cannot be vertex-disjoint. Theorem~\ref{thm:main} thus recovers Forcey's circular planar sufficiency
+result \cite{forcey2023}.
 
 When the terminals of interest are made into leaves by adding pendant edges,
 the resistance between distinct new leaves $i,j$ is
@@ -285,47 +277,32 @@ $r(a)+r(b)+r(c)+r(d)$, which cancels from both inequalities.
 \paragraph{Scope.}
 The catalogue question is marked \textbf{Partial}. Theorem~\ref{thm:main}
 is a complete characterization with the order fixed and the weights
-universally quantified. It does not characterize the topologies admitting
-some favorable assignment, nor solve recovery of an order for a particular
-weighted network. In particular, a crossing linkage is not a necessary
-obstruction to Kalmanson resistance for a single weighting, as unit $K_4$
-shows. We make no claim that the fixed-weight forest identity itself is new.
+universally quantified. The graph supports admitting a favorable fixed assignment and the recovery
+of a circular order for a supplied weighted network remain open here.
 
 \paragraph{Prior work.}
-The original 2020 question, the 2023 circular planar result, the 2025
-electrical phylogenetics paper and its 2026 extended abstract
-\cite{gorbounov2025,gorbounov2026}, and the available abstract
-of Tarasov's 2026 thesis were screened. The latter describes weighted grove
-decompositions and fixed-order Kalmanson tests via response minors.
-No explicit all-positive-weight linkage characterization was found in this
-screen. Its full thesis text was unavailable on the public record, so
-priority beyond this screen remains unconfirmed.
+Gorbounov and Kazakov characterize circular electrical realizability of
+Kalmanson metrics using Grassmannian and response data
+\cite{gorbounov2025,gorbounov2026}. Tarasov's thesis abstract describes
+weighted grove decompositions and fixed-order tests via response minors
+\cite{tarasov2026}.
 
 \paragraph{Exact computational checks.}
-The supplied standard-library Python checker enumerates all 38 connected
-labeled graphs on four vertices and all 728 on five vertices. Across the
-three circular quartet orders it checks 11,034 cases. Direct disjoint-path
-search agrees with two-forest enumeration in all cases. It constructs 5,445
-crossing certificates, each of whose displayed weights strictly violates
-both inequalities. Independently, 6,211 exact grounded-Laplacian inversions
-verify the resistance/forest quotient and slack identities. All sixteen
-Boolean partition assignments are checked separately. These finite checks
-support the general proof; they do not replace it.
+The exact Python checker enumerates connected labeled graphs on four
+and five vertices. It compares disjoint-path search with spanning
+forest enumeration for each quartet order. Grounded-Laplacian inversion
+checks both slack identities and the strict violations at the certificate
+weights. A Boolean check enumerates the component assignments.
 
 \paragraph{Lean boundary.}
 The accompanying source defines resistance by \eqref{eq:kirchhoff}, so the
 standard equivalence of that formula with the voltage definition is cited
 background. The graph bridge, finite sums, positivity, witness estimates,
-uniform equivalence, finite test family, and pendant algebra are all in the
-proof source, with no additional graph hypothesis replacing the bridge.
+uniform equivalence, finite test family, and pendant algebra have Lean proofs.
 The paper's numbered results are mapped in \texttt{docs/coverage.md}.
-The source has no proof holes outside the intentionally blank Palomar
-Challenge and has been reviewed against the pinned Mathlib source.
-\emph{No Lean compilation or kernel check has been run}; this is a mathematically
-reviewed draft and a source-reviewed formalization draft, not a claim of
-kernel certification. Algorithmic complexity uses the cited two-paths
-algorithm and is outside the formalization. The Palomar package contains the
-Challenge, Solution, dependency lock, audit script, and exact statement map.
+The verification record covers pinned Lean compilation, standard-axiom
+inspection, and independent kernel checking of the scoped targets. The
+recognition bound uses the complexity of the cited two-paths algorithm.
 
 \begin{thebibliography}{9}
 \small

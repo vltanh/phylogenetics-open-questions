@@ -23,7 +23,7 @@ def accepted(p):
 
 def main():
     files = sorted((p for p in ROOT.rglob("*") if accepted(p)), key=lambda p: p.as_posix())
-    manifest = {"status": "Partial; uncompiled Lean draft", "files": [
+    manifest = {"status": "Partial", "files": [
         {"path": p.relative_to(ROOT).as_posix(), "bytes": p.stat().st_size,
          "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
     manifest_path = SUB / "package-manifest.json"

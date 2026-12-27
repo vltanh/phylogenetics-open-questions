@@ -6,7 +6,7 @@ theorem affine_degree (a b : ℝ) : (affinePoly a b).natDegree ≤ 1 := by
   unfold affinePoly
   apply Polynomial.natDegree_add_le_of_degree_le
   · exact (Polynomial.natDegree_mul_le_of_le (by simp : (Polynomial.C a).natDegree ≤ 0)
-      (by simp : (Polynomial.X : ℝ[X]).natDegree ≤ 1))
+      (by simp : (Polynomial.X : Polynomial ℝ).natDegree ≤ 1))
   · simp
 
 theorem quartic_degree (d : Obs) : (quartic d).natDegree ≤ 4 := by
@@ -17,7 +17,7 @@ theorem quartic_degree (d : Obs) : (quartic d).natDegree ≤ 4 := by
     Polynomial.natDegree_pow_le_of_le 2 (hD 2)
   have hlin (x : ℝ) : (Polynomial.C x * Polynomial.X).natDegree ≤ 1 :=
     Polynomial.natDegree_mul_le_of_le (by simp : (Polynomial.C x).natDegree ≤ 0)
-      (by simp : (Polynomial.X : ℝ[X]).natDegree ≤ 1)
+      (by simp : (Polynomial.X : Polynomial ℝ).natDegree ≤ 1)
   have hleft : (Polynomial.C d.x * Polynomial.X-leftPoly d ^ 2).natDegree ≤ 2 := by
     simpa using Polynomial.natDegree_sub_le_of_le (hlin d.x) hA2
   have hright : (Polynomial.C d.y * leftPoly d ^ 2-Polynomial.C d.z*Polynomial.X).natDegree ≤ 2 := by
@@ -83,7 +83,7 @@ theorem regular_finite_fibre_bound (d : Obs) (hr : Regular d)
     have hLa : leftL d (ratioA v) = v.a1*v.a2 := by
       simpa [ho] using leftL_recover v hd ha1 ha2
     have hLb : leftL d (ratioB v) = v.b1*v.b2 := by
-      simpa [observe_swap,swap,ratioA,ratioB,ho] using
+      simpa only [observe_swap, ho] using!
         leftL_recover (swap v) (by simpa [observe_swap] using hd) hb1 hb2
     have hx : d.x = v.p*(v.a1*v.a2)+(1-v.p)*(v.b1*v.b2) := by
       rw [← ho]
@@ -92,11 +92,16 @@ theorem regular_finite_fibre_bound (d : Obs) (hr : Regular d)
     have hcut := convex_straddles v.p (v.a1*v.a2) (v.b1*v.b2) d.x
       hb.1 hb.2.1 (left_product_ne hc) hx
     change encode v ∈ pairs
-    simp only [pairs, lo, hi, encode, Finset.mem_union, Finset.mem_product,
-      Finset.mem_filter, hLa, hLb]
+    simp only [pairs, lo, hi, encode, Finset.mem_union]
     rcases hcut with h | h
-    · exact Or.inl ⟨⟨ht,h.1⟩,⟨hu,not_lt.mpr (le_of_lt h.2)⟩⟩
-    · exact Or.inr ⟨⟨ht,not_lt.mpr (le_of_lt h.2)⟩,⟨hu,h.1⟩⟩
+    · apply Or.inl
+      apply Finset.mem_product.mpr
+      simp only [Finset.mem_filter,hLa,hLb]
+      exact ⟨⟨ht,h.1⟩,⟨hu,not_lt.mpr (le_of_lt h.2)⟩⟩
+    · apply Or.inr
+      apply Finset.mem_product.mpr
+      simp only [Finset.mem_filter,hLa,hLb]
+      exact ⟨⟨ht,not_lt.mpr (le_of_lt h.2)⟩,⟨hu,h.1⟩⟩
   have inj : Set.InjOn encode (s : Set Params) := by
     intro v hv w hw he
     have av := hs v hv

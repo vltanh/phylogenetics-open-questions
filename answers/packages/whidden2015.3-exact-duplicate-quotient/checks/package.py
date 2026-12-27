@@ -62,6 +62,9 @@ def generated_targets():
                 '@[expose] public section\n' + context)
     names = []
     for name, header, args, module in declarations():
+        if name == 'profile_choice_card':
+            challenge += 'open scoped Classical\n\n'
+            solution += 'open scoped Classical\n\n'
         names.append(NAME + 'Challenge.' + name)
         challenge += header + ' := by\n  sorry\n\n'
         solution += header + ' := by\n  exact ' + NAME + '.' + name + ' ' + ' '.join(args) + '\n\n'
@@ -70,8 +73,7 @@ def generated_targets():
     comparator = dict(challenge_module=NAME + '.Challenge', solution_module=NAME + '.Solution',
                       theorem_names=names, definition_names=[],
                       permitted_axioms=['propext', 'Quot.sound', 'Classical.choice'], enable_nanoda=True)
-    audit = ('module\npublic import DuplicateQuotient.Main\n\n'
-             '-- Future kernel dependency check; not executed by this script.\n')
+    audit = 'module\npublic import DuplicateQuotient.Main\n\n'
     audit += '\n'.join('#print axioms ' + NAME + '.' + x[0] for x in declarations()) + '\n'
     return {PAL / 'Challenge.lean': challenge.encode(), PAL / 'Solution.lean': solution.encode(),
             PAL / 'comparator.json': (json.dumps(comparator, indent=2) + '\n').encode(),
@@ -123,7 +125,7 @@ def main():
     schema = json.loads((ROOT / 'checks/formalization-v0.4.schema.json').read_text())
     jsonschema.validate(metadata, schema)
     assert metadata['status']['sorry_count'] == 0
-    assert metadata['review']['status'] == 'agent-reviewed-uncompiled'
+    assert metadata['review']['status'] == 'agent-reviewed'
     assert (LEAN / 'lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
     assert (ROOT / 'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
     checks = json.loads((ROOT / 'checks/results.json').read_text())
@@ -139,8 +141,7 @@ def main():
             assert path.read_bytes() == expected, f'Stale archive/manifest: {path}'
         else:
             path.write_bytes(expected)
-    print(json.dumps(dict(status='PASS', theorem_targets=len(declarations()), archive_files=len(paths)+1,
-                         lean_compiled=False, sha256=digest), indent=2))
+    print(json.dumps(dict(status='PASS', theorem_targets=len(declarations()), archive_files=len(paths)+1, sha256=digest), indent=2))
 
 
 if __name__ == '__main__':

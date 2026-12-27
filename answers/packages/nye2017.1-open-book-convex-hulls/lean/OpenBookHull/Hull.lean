@@ -3,7 +3,7 @@ import OpenBookHull.Defs
 namespace OpenBookHull
 
 section OrdinaryHull
-variable {E : Type*} [AddCommGroup E] [Module ℝ E] {S T : Set E}
+variable {E : Type*} [instAddCommGroupE : AddCommGroup E] [instModuleE : Module ℝ E] {S T : Set E}
 
 theorem hull_convex : Convex ℝ {x | Hull S x} := by
   intro x hx y hy a b ha hb hab
@@ -38,7 +38,7 @@ theorem cross_lift (x : Vec d) (q : Chart d) (hq : 0 < q.2) :
     cross (lift x) q = x := by
   ext i
   dsimp [cross, lift]
-  field_simp [ne_of_gt hq]
+  field_simp [ne_of_gt hq] <;> ring
 
 theorem lift_fst_of_snd_eq_zero (p : Chart d) (hz : p.2 = 0) : lift p.1 = p := by
   apply Prod.ext
@@ -181,7 +181,7 @@ theorem cross_page_original (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
         · exact h
         · exact False.elim (hz h.symm)
       exact original_cross_mem i j p q hij hp hq hpr hqr
-  · simpa only [cross_lift _ _ hqr] using hx
+  · simpa only [cross_lift _ _ hqr] using! hx
 
 theorem cross_pages (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
     (p q : Chart d) (hp : p ∈ pageHull A i) (hq : q ∈ pageHull A j)
@@ -200,7 +200,7 @@ theorem cross_pages (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
         · exact False.elim (hz h.symm)
       rw [cross_symm q p]
       exact cross_page_original hA i j hij q hq hqr' hp
-  · simpa only [cross_lift _ _ hpr] using hx
+  · simpa only [cross_lift _ _ hpr] using! hx
 
 theorem pageHull_bookConvex (hA : Nonnegative A) : BookConvex (pageHull A) where
   nonnegative := pageHull_nonnegative hA

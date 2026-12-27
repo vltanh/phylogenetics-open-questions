@@ -9,10 +9,10 @@ theorem xor_cancel_right (a b c : Bool) (h : Bool.xor a c = Bool.xor b c) : a = 
 
 /-- With the leaves fixed, the complete endpoint-change record determines every hidden state. -/
 theorem edgeRecord_injective (T : Tree) (o : Obs T) : Function.Injective (edgeRecord T o) := by
-  induction T generalizing o with
+  induction T with
   | leaf =>
       intro h k _
-      exact Subsingleton.elim h k
+      cases h; cases k; rfl
   | fork l r il ir =>
       intro h k heq
       have hel : edgeRecord l o.1 h.2.1 = edgeRecord l o.1 k.2.1 :=
@@ -27,6 +27,7 @@ theorem edgeRecord_injective (T : Tree) (o : Obs T) : Function.Injective (edgeRe
       rw [hl] at hp
       exact Prod.ext (xor_cancel_right h.1 k.1 _ hp) (Prod.ext hl hr)
 
+open scoped Classical in
 theorem edge_pointwise (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2)
     (T : Tree) (o : Obs T) (record : EdgeRecord T) :
     (∑ h, if edgeRecord T o h = record then jointMass p T o h else 0) ≤ scoreMass p T o := by

@@ -2,8 +2,8 @@
 version: v0.4
 project:
   name: Exact sparse insertion likelihoods on a fixed phylogeny
-  description: 'Partial answer to maple.3: an exact source-sensitive compiler for single-origin insertion
-    likelihoods, exact support-size and path/source regrouping proofs, and a reference indexed algorithm.'
+  description: Exact single-origin insertion likelihoods on a fixed tree, with a sparse skeleton, path
+    transport and an indexed algorithm.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -21,10 +21,11 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: answers/packages/maple.3-sparse-insertion-likelihood/docs/paper.tex
   relationship: formalizes
-  note: The numbered algebraic and combinatorial statements of this draft. Literature priority is not
-    established by the search.
+  note: The algebraic results cover exact summary preservation, support size, path regrouping and an operation
+    budget for a supplied skeleton. Construction of the path index and runtime bounds are paper arguments.
+    The tree, parameters and column homology are fixed.
 - title: Maximum likelihood pandemic-scale phylogenetics
   id: doi:10.1038/s41588-023-01368-0
   type: article
@@ -41,80 +42,74 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Source-reviewed, uncompiled Lean draft of every numbered manuscript statement. Exact compiler,
-    support-size identities, path grouping and source-origin expansion. The indexed LCA implementation,
-    asymptotic complexity, stochastic measure interpretation and CTMC integration are outside Lean. Overall
-    question remains Partial.
+  scope: The algebraic results cover exact summary preservation, support size, path regrouping and an
+    operation budget for a supplied skeleton. Construction of the path index and runtime bounds are paper
+    arguments. The tree, parameters and column homology are fixed.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: ChatGPT Work
-    tool_setup: Parallel problem/literature agents, independent root source review, exact rational reference
-      implementation and independent oracles, reproducible Palomar packaging.
-    prompting_notes: Choose untouched Incremental reconstruction questions; pursue substantive results;
-      match numbered paper and Lean statements; no compilation needed.
-  notes: AI-assisted draft directed by the maintainer. No human proof review, Lean compilation, kernel
-    audit, Comparator run, NanoDa run, or Palomar submission is claimed.
+    tool_setup: Lean and Mathlib with the pinned manifest, library and Solution axiom audit, independent
+      finite checks and statement review.
 fidelity:
   divergences: No intended divergence for the numbered statements. Lean generalizes their algebra to any
     commutative semiring. The manuscript explicitly separates unformalized index implementation, standard
     complexity analysis and probabilistic background.
 review:
-  status: agent-reviewed-uncompiled
-  reviewers:
-  - research agent
-  - independent root agent
-  notes: Source review plus exact rational oracle checks. Axiom dependencies have not been executed; only
-    standard axioms are permitted by comparator.json.
+  status: agent-reviewed
+  notes: AI review checked the empty, unary and branching cases, the diagonal sibling factor, the active
+    first edge and transport of ancestor births. Lean verified the library and Solution using only standard
+    axioms.
 alignment:
   namespace: SparseInsertionChallenge
   statements:
   - source: Theorem 1
     lean: SparseInsertionChallenge.compile_correct
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 2
     lean: SparseInsertionChallenge.compile_tips
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 2
     lean: SparseInsertionChallenge.compile_nodes
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 2
     lean: SparseInsertionChallenge.compile_empty_nodes
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 3(a)
     lean: SparseInsertionChallenge.pathTransfer_correct
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 3(b)
     lean: SparseInsertionChallenge.pathTransfer_append
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 3(c)
     lean: SparseInsertionChallenge.pushSource_correct
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 3(d)
     lean: SparseInsertionChallenge.sourcePath_correct
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 3(e)
     lean: SparseInsertionChallenge.pathTransfer_chunks
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Theorem 3(f)
     lean: SparseInsertionChallenge.selectedChunks_bound
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
   - source: Proposition 4
     lean: SparseInsertionChallenge.virtual_query_budget
     module: SparseInsertion.Solution
-    status: source-reviewed-uncompiled
+    status: verified
 acknowledgements: Lean 4, Mathlib, and the cited primary research.

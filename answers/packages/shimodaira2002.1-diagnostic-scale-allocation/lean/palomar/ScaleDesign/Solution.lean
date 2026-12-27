@@ -4,9 +4,9 @@ namespace ScaleDesignChallenge
 open ScaleDesign Set
 
 theorem certificate_optimal {ι : Type*} [Fintype ι]
-    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y λ : ℝ}
+    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i=C)
-    (hc : Certificate M u v w x y λ) :
+    (hc : Certificate M u v w x y rate) :
     ∀ w' : ι → ℝ, (∀ i, 0 ≤ w' i) → (∑ i, w' i=C) →
       value (info M u v w) ≤ value (info M u v w') := by
   exact ScaleDesign.certificate_optimal hM u v w hw hs hc
@@ -16,30 +16,30 @@ theorem optimum_certificate {ι : Type*} [Fintype ι]
     (hw : ∀ i, 0 ≤ w i) (hC : 0 < C) (hs : ∑ i, w i=C)
     (hopt : ∀ w' : ι → ℝ, (∀ i, 0 ≤ w' i) → (∑ i, w' i=C) →
       value (info M u v w) ≤ value (info M u v w')) :
-    ∃ x y λ : ℝ, Certificate M u v w x y λ := by
+    ∃ x y rate : ℝ, Certificate M u v w x y rate := by
   exact ScaleDesign.optimum_certificate hM u v w hw hC hs hopt
 
 theorem certificate_lower_bound {ι : Type*} [Fintype ι]
-    {M : Sym2} (hM : PD M) (u v w w' : ι → ℝ) {C x y λ : ℝ}
+    {M : Sym2} (hM : PD M) (u v w w' : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hw' : ∀ i, 0 ≤ w' i) (hs' : ∑ i, w' i=C)
     (hsolve : solves (info M u v w) x y)
-    (hub : ∀ i, score (u i) (v i) x y ≤ λ) :
-    2*value (info M u v w)-quad M x y-C*λ ≤ value (info M u v w') := by
+    (hub : ∀ i, score (u i) (v i) x y ≤ rate) :
+    2*value (info M u v w)-quad M x y-C*rate ≤ value (info M u v w') := by
   exact ScaleDesign.certificate_lower_bound hM u v w w' hw hw' hs' hsolve hub
 
 theorem line_compression {ι : Type*} [Fintype ι]
-    (w a b : ι → ℝ) {C x y λ : ℝ}
+    (w a b : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hC : 0 < C) (hs : ∑ i, w i = C)
-    (hxy : x ≠ 0 ∨ y ≠ 0) (hl : ∀ i, 0 < w i → x*a i+y*b i=λ) :
+    (hxy : x ≠ 0 ∨ y ≠ 0) (hl : ∀ i, 0 < w i → x*a i+y*b i=rate) :
     ∃ i j : ι, ∃ α β : ℝ,
       0 < w i ∧ 0 < w j ∧ 0 ≤ α ∧ 0 ≤ β ∧ α+β=C ∧
       α*a i+β*a j=∑ k, w k*a k ∧ α*b i+β*b j=∑ k, w k*b k := by
   exact ScaleDesign.line_compression w a b hw hC hs hxy hl
 
 theorem compress_certificate {ι : Type*} [Fintype ι]
-    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y λ : ℝ}
+    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hC : 0 < C) (hs : ∑ i, w i=C)
-    (hc : Certificate M u v w x y λ) :
+    (hc : Certificate M u v w x y rate) :
     ∃ i j : ι, ∃ α β : ℝ,
       0 ≤ α ∧ 0 ≤ β ∧ α+β=C ∧
       value (pairInfo M (u i) (v i) (u j) (v j) α β)=value (info M u v w) := by
@@ -69,12 +69,6 @@ theorem pair_polynomials (M : Sym2) (u₁ v₁ u₂ v₂ C t : ℝ) :
 theorem ratio_derivative_numerator (n₀ n₁ q₀ q₁ q₂ t : ℝ) :
     n₁*(q₀+q₁*t+q₂*t^2) - (n₀+n₁*t)*(q₁+2*q₂*t) =
       n₁*q₀-n₀*q₁-2*n₀*q₂*t-n₁*q₂*t^2 := by ring
-
-theorem ratio_constant_of_coefficients (n₀ n₁ q₀ q₁ q₂ t : ℝ)
-    (hq₀ : q₀ ≠ 0) (hden : q₀+q₁*t+q₂*t^2 ≠ 0)
-    (hlinear : n₁*q₀=n₀*q₁) (hquadratic : n₀*q₂=0) :
-    (n₀+n₁*t)/(q₀+q₁*t+q₂*t^2)=n₀/q₀ := by
-  exact ScaleDesign.ratio_derivative_numerator n₀ n₁ q₀ q₁ q₂ t
 
 theorem ratio_minimum_candidates (n₀ n₁ q₀ q₁ q₂ C t : ℝ)
     (ht : t ∈ Icc (0:ℝ) C)

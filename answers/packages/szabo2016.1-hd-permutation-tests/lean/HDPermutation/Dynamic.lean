@@ -4,10 +4,13 @@ public import HDPermutation.Automaton
 
 @[expose] public section
 
+noncomputable section
+
+open scoped Classical
+
 namespace HDPermutation
 
 open scoped BigOperators
-noncomputable section
 
 theorem multiplicity_erase {L C : Type*} [DecidableEq L] [DecidableEq C]
     (typeOf : L → C) (A : Finset L) (a : L) (ha : a ∈ A) :

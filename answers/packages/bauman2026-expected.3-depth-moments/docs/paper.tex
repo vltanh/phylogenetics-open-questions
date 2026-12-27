@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\title{A one-step recursion for leaf-depth moments under biased speciation}
+\author{The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the one-step calculation of Bauman and Rosenberg to mixed moments of weighted leaf-depth profiles under arbitrary iid biased speciation. The recursion gives exact moments of the Sackin and $B_2$ indices and expected variance of leaf depths. A finite tree with $n$ leaves depends on the first $\lfloor(n-2)/2\rfloor$ moments of the symmetric split parameter $X(1-X)$, and the cutoff is sharp for the unoriented shape law. An independent fair walk gives the growth rate of the mean $B_2$ across all fixed split laws, including endpoint atoms.
+\end{abstract}
+
+\section{Growth law and weighted profiles}
+In the biased-speciation model of Bauman and Rosenberg \cite[Section 2]{br}, a leaf $v$ of depth $d_v$ and mass $p_v$ splits with probability $p_v$. Its daughters have masses $p_vX$ and $p_v(1-X)$ and depth $d_v+1$. The root begins as a unit-mass leaf and each split uses a fresh independent draw of a fixed law $X\in[0,1]$. Let $T_n$ be the tree when it has $n$ leaves. Depth counts root-to-leaf edges.
+
+The authors' Appendix A.2 tracks weighted depth sums in a single event. Their Discussion, p.~16, asks to extend the method to $B_2$, leaf-depth variance and higher Sackin moments. Define the polynomial
+\[
+ F_T(q,z)=\sum_{v\text{ leaf}}p_v^q z^{d_v}, \quad q\in\mathbb Z_{\ge0}.
+\]
+At $q=0$ we use $p_v^0=1$ also for a zero-mass leaf, because such leaves contribute to the shape index even though they never split. Write $U_q(X)=X^q+(1-X)^q$. When a leaf of mass $p$ and depth $d$ splits, $F_T(q,z)$ changes by
+\[
+ p^q z^d \bigl(zU_q(X)-1\bigr).                                       \tag{1}
+\]
+For a labeled list of $r$ tags $(q_i,z_i)$, write
+$M_n((q_i,z_i)_{i\in I})=\E\prod_{i\in I}F_{T_n}(q_i,z_i)$, where $I=\{1,\ldots,r\}$.
+
+\begin{theorem}
+For a nonempty subset $A\subseteq I$, put
+\[
+ q_A=1+\sum_{i\in A}q_i,\qquad z_A=\prod_{i\in A}z_i,\qquad
+ c_A=\E\prod_{i\in A}(z_iU_{q_i}(X)-1).
+\]
+For $n\ge1$ the joint profiles satisfy the one-step recurrence
+\[
+ M_{n+1}((q_i,z_i)_{i\in I})
+  =M_n((q_i,z_i)_{i\in I})
+   +\sum_{\varnothing\ne A\subseteq I}
+       c_A M_n\bigl((q_i,z_i)_{i\notin A},(q_A,z_A)\bigr).              \tag{2}
+\]
+All one-leaf values equal one. For fixed $r$ and fixed derivative orders, memoization computes the corresponding mixed moment at $n$ in polynomially many arithmetic operations. If the initial mass exponents sum to $Q$, it suffices to know the moments of $Y=X(1-X)$ through order $\lfloor(Q+n-2)/2\rfloor$ for $n\ge 2$.
+\end{theorem}
+\begin{proof}
+Conditional on the chosen leaf and $X$, expand the product with (1). In each term the tags in $A$ contributed their increments and the other tags kept their pre-split factors. The product of the increments has factor $p^{\sum_{i\in A}q_i}z_A^d$ and a remaining factor of mean $c_A$. Averaging over the chosen leaf inserts one additional $p$, since the selection probability equals the mass. This yields the new profile with exponent $q_A$ in (2). Retaining no increments gives the original moment.
+
+Each nonempty-subset transition coalesces the selected tags into one tag. It changes the sum of current mass exponents by one. Current tags thus form a partition of the original tag set, with at most $r$ mass exponents bounded by $Q+n-1$. Each partition block has the product of the corresponding initial depth variables. The time index takes $n$ values. This gives at most a constant times $n(Q+n)^r$ states for fixed $r$, with at most $2^r$ transitions per state. For a derivative at specified bases $z_i^0$, work in the truncated polynomial ring with $z_i=z_i^0(1+\epsilon_i)$ and suppress degrees above the requested order in each variable. Its dimension is constant when those orders and $r$ are fixed.
+
+The polynomials $U_q$ obey $U_0=2$, $U_1=1$, and $U_{q+2}=U_{q+1}-Y U_q$. Thus $U_q$ has degree at most $\lfloor q/2\rfloor$ in $Y$. Evaluating $c_A$ requires only moments through degree $\lfloor \sum_{i\in A}q_i/2\rfloor$. At the last nonterminal state of (2), the exponent sum is at most $Q+n-2$. The coefficients can be computed by ordinary polynomial multiplication and the supplied moment values. For example, for $X\sim\mathrm{Beta}(a,b)$ the $j$th symmetric moment is $(a)_j(b)_j/(a+b)_{2j}$, with rising factorials.
+\end{proof}
+
+\section{The statistics in the question}
+Let $D_z=z\,\partial_z$. On a rooted binary tree, the $B_2$ index in bits is $\sum_v d_v 2^{-d_v}$ \cite[Proposition 1.8]{bcs}. The Sackin index is $\sum_v d_v$. Thus $D_zF_T(0,z)$ at $z=1/2$ gives $B_2$ and at $z=1$ gives Sackin. Applying one such derivative per tag before assigning its evaluation point gives all mixed product moments of these statistics. Applying $D_z^2$ to a single profile at $z=1$ gives $\sum_v d_v^2$. In particular the expected leaf-depth variance, using denominator $n$, is
+\[
+ \frac{1}{n}\E[D_z^2F_{T_n}(0,z)]_{z=1}
+ -\frac{1}{n^2}\E[S(T_n)^2].                                          \tag{3}
+\]
+This uses the second moment of the total Sackin index. Replacing it by the square of the first moment would omit the tree-to-tree variation. Under the truncated substitutions, the first-degree coefficient is $D_zF$ and the second-degree coefficient is $(D_z^2F-D_zF)/2$.
+
+A single tag gives a binomial formula. Put $u_q=\E U_q$. With the empty product set to one,
+\[
+ \E F_{T_n}(q,z)
+  =\sum_{j=0}^{n-1}\binom{n-1}{j}\prod_{i=0}^{j-1}(z u_{q+i}-1).        \tag{4}
+\]
+It follows either by expanding the power of identity plus the one-step weighted shift in (2), or by Pascal's recurrence. In particular $u_0=2$ and $D_z$ at $1/2$ cancels all derivative terms except the derivative of $2z-1$. Hence
+\[
+ \E B_2(T_n)
+  =\sum_{j=1}^{n-1}\binom{n-1}{j}\prod_{i=1}^{j-1}(u_i/2-1).            \tag{5}
+\]
+At a uniform fraction $u_i=2/(i+1)$, so the product is $(-1)^{j-1}/j$. Summing gives the Yule value $H_{n-1}$ from \cite[Theorem 3.7]{bcs}, where $H_n$ is the harmonic number. For the Yule model, (3) computes the quantity in Coronado et al.'s \cite[Theorem 4]{cmrr} Yule mean variance $(2+2/n)H_n+1/n-5$, which we verify at the finite sizes used in the checks. For $q=0$ the derivative of (4) at $1$ also recovers the Sackin mean in Bauman and Rosenberg's Theorem~2.
+
+\section{A sharp cutoff for symmetric moments}
+A second calculation uses the distribution of the root split. After the first split, the $n-2$ later events fall separately into the two root clades with probabilities $X$ and $1-X$. The sizes at the root are therefore $k$ and $n-k$ where $k-1$ is a mixture of binomials with $n-2$ trials. Conditional on the sizes, both clades evolve independently by the same relative-mass rule. The unoriented law is unchanged if the daughter order is randomized by an independent swap at each new vertex. Hence the effective ordered kernel can be written as
+\[
+ q_n(k)=\binom{n-2}{k-1}\,
+ \E\left[\frac{X^{k-1}(1-X)^{n-1-k}+(1-X)^{k-1}X^{n-1-k}}{2}\right].
+ \tag{6}
+\]
+This is the symmetric Markov branching law in \cite[Section 3.2]{bcs}. For beta fractions before symmetrization the split is beta-binomial, consistent with the product of vertex factors in Sainudiin and V\'eber \cite[Theorem 3.1]{sv}. The root $B_2$ recursion in \cite[Theorem 3.4]{bcs} therefore supplies its published first and second moments. The one-step recursion (2) gives mixed moments directly and also handles depth polynomials with leaf-mass weights.
+
+\begin{theorem}
+For $n\ge 4$, put $b=\lfloor(n-2)/2\rfloor$. The first $b$ moments of $Y=X(1-X)$ determine the entire unoriented $n$-leaf shape law. For every such $n$, there are two finitely supported rational split laws with identical first $b-1$ moments of $Y$ and different caterpillar probabilities at $n$ leaves.
+\end{theorem}
+\begin{proof}
+The symmetrized polynomial inside (6) has degree at most $n-2$ in $X$. Any polynomial invariant under $X\mapsto1-X$ has an expansion in even powers of $X-1/2$. Since $(X-1/2)^2=1/4-Y$, its degree in $Y$ is at most $b$. All root kernels down to size two are therefore determined by the indicated moments. Conditional independence then gives the entire shape law recursively.
+
+The caterpillar probability is $\prod_{j=1}^{n-2}u_j$: at each root of a remaining subtree, all remaining splits must fall to one side. For $n-2=2b$, only $u_{2b}$ uses the moment of order $b$. Its coefficient is $2(-1)^b$. For $n-2=2b+1$, both $u_{2b}$ and $u_{2b+1}$ use it, with coefficients $2(-1)^b$ and $(2b+1)(-1)^b$, respectively. These leading coefficients follow by induction from the recurrence for $U_j$. All factors are positive on every admissible probability law since $X^j+(1-X)^j>0$. Thus the caterpillar probability strictly varies when the moment of order $b$ varies and the lower moments are fixed, with both varying factors moving in the same direction when $n$ is odd.
+
+For existence choose $b+1$ distinct rational fractions $x_i\in[0,1/2)$ and put $y_i=x_i(1-x_i)$. The weights $w_i=1/\prod_{j\ne i}(y_i-y_j)$ satisfy $\sum_i w_iy_i^h=0$ for $h<b$ and equal one for $h=b$, by taking the leading coefficient in Lagrange interpolation of $y^h$. Normalize the positive and negative parts of these signed weights at the fractions $x_i$. Their total masses agree before normalization because the sum for $h=0$ vanishes. The resulting probability laws have the required moments and differing caterpillar probabilities. The caterpillar is the unique shape with maximal Sackin index, so the same cutoff is sharp for the law of the Sackin index.
+\end{proof}
+
+\section{Asymptotics of the mean $B_2$}
+Let $V$ be the daughter fraction seen by a fair walk, so $V=X$ or $1-X$ with equal probability independent of $X$. This fair choice is the walk defining $B_2$, and differs from the growth process's mass-proportional decision. Let $p=\Pr(X\in\{0,1\})$.
+
+\begin{theorem}
+For a fixed split law with $p>0$, $\E B_2(T_n)\uparrow2/p$. If $p=0$ and $\nu=\E[-\log V]<\infty$, then
+\[
+ B_2(T_n)/\log n\longrightarrow 1/\nu\quad\text{in }L^1.
+\]
+If $p=0$ and $\nu=\infty$, the $B_2$ mean tends to infinity and is $o(\log n)$.
+\end{theorem}
+\begin{proof}
+Assign independent split fractions throughout the infinite binary skeleton. Each insertion follows an independent path using those fractions and fills its first vacant vertex. Fix an independent infinite fair walk. Write $D_m$ for the first vacancy on its path after $m=n-1$ insertions. Conditional on the tree, $\E[D_m\mid T_n]=B_2(T_n)$. The fractions $V_1,V_2,\ldots$ along the fair path are iid with law $V$. Given the split environment and fair path, the number $N_k$ of the $m$ insertion paths with its length-$k$ prefix is $\operatorname{Bin}(m,W_k)$, where $W_k=\prod_{j=1}^k V_j$. If its depth-$k$ vertex is occupied, at least one insertion used the prefix. If at least $k+1$ insertions used the prefix, they could not all have been stopped at its $k$ distinct ancestors, so the vertex is occupied. In symbols,
+\[
+ \{N_k\ge k+1\}\subseteq\{D_m>k\}\subseteq\{N_k\ge1\}.              \tag{7}
+\]
+Since $\E V=1/2$, the upper tail is bounded by $\Pr(D_m>k)\le m 2^{-k}$.
+
+If $p>0$, the first zero fraction on the fair walk has geometric law on $\{1,2,\ldots\}$ with parameter $p/2$. An insertion never reaches this first zero-mass vertex, but all its positive-prefix ancestors are eventually filled almost surely by the binomial lower test in (7). Thus $D_m$ increases to this geometric depth and monotone convergence gives the mean limit.
+
+If $p=0$ and the logarithmic mean is finite, the strong law gives $-k^{-1}\log W_k\to\nu$. For $k$ just below $(\log m)/\nu$, in the sense $k=\lfloor(1-\varepsilon)\log m/\nu\rfloor$, the conditional binomial mean exceeds a positive power of $m$ with probability tending to one. Then the probability of at least $k+1$ arrivals tends to one by the binomial variance bound. For $k=\lceil(1+\varepsilon)\log m/\nu\rceil$, the conditional mean tends to zero in probability, so the probability of even one arrival tends to zero. This proves $D_m/\log m\to1/\nu$ in probability. The upper bound $m2^{-k}$ supplies uniform integrability of the normalized variables by summing their tails above a constant times $\log m$. Conditional expectation contracts the $L^1$ error, so the same limit holds for $B_2(T_n)/\log n$.
+
+If $p=0$ and the logarithmic mean is infinite, applying the strong law to all bounded truncations gives $-k^{-1}\log W_k\to\infty$. The preceding upper test works with $k=\lceil\varepsilon\log m\rceil$ for every $\varepsilon>0$, so the same uniform integrability gives $\E D_m=o(\log m)$. Every fixed prefix retains positive mass almost surely. Its vertex eventually fills by (7). Thus $D_m$ grows to infinity almost surely and its mean increases without bound.
+\end{proof}
+
+For a fixed interior fraction $\lambda$, the mean growth coefficient is $1/[-\tfrac12\log(\lambda(1-\lambda))]$. For $X\sim\mathrm{Beta}(a,b)$ the logarithmic mean $\nu$ is $\psi(a+b)-(\psi(a)+\psi(b))/2$. This follows by differentiating the beta moments of $X$ and $1-X$ at zero. These are natural logarithms. For the uniform split law, $\nu=1$, consistent with (5). At the constant endpoint $p=1$ the limit is two, consistent with the caterpillar.
+
+\paragraph{Checks and scope.}
+The exact implementation uses truncated polynomial coefficients and the symmetric moment oracle. It checks the weighted profiles, mixed $B_2$ and Sackin moments through order four, and depth variance against explicit histories under five finite laws. It also checks the Yule formulas and rational witnesses for the sharp symmetric-moment cutoff. The finite recursion applies to the forward mass-splitting law. The Yule and uniform labeled-tree formulas cited here follow their respective root split laws.
+
+\begin{thebibliography}{9}
+\bibitem{br} D. J. Bauman and N. A. Rosenberg. Expected value of the Sackin index under biased speciation models. \emph{Journal of Mathematical Biology} 93 (2026), 55. \href{https://doi.org/10.1007/s00285-026-02465-4}{DOI}.
+\bibitem{bcs} F. Bienvenu, G. Cardona and C. Scornavacca. Revisiting Shao and Sokal's $B_2$ index of phylogenetic balance. \emph{Journal of Mathematical Biology} 83 (2021), 52. \href{https://doi.org/10.1007/s00285-021-01662-7}{DOI}.
+\bibitem{cmrr} T. M. Coronado, A. Mir, F. Rossell\'o and L. Rotger. On Sackin's original proposal: the variance of the leaves' depths as a phylogenetic balance index. \emph{BMC Bioinformatics} 21 (2020), 154. \href{https://doi.org/10.1186/s12859-020-3405-1}{DOI}.
+\bibitem{sv} R. Sainudiin and A. V\'eber. A beta-splitting model for evolutionary trees. \emph{Royal Society Open Science} 3 (2016), 160016. \href{https://doi.org/10.1098/rsos.160016}{DOI}.
+\end{thebibliography}
+\end{document}

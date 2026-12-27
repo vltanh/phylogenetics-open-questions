@@ -1,0 +1,7 @@
+import AnchorThreshold.Solution
+
+#print axioms AnchorThresholdChallenge.paired_order
+#print axioms AnchorThresholdChallenge.relative_threshold
+#print axioms AnchorThresholdChallenge.strict_phase
+#print axioms AnchorThresholdChallenge.eventual_contrast_sign
+#print axioms AnchorThresholdChallenge.separator_thresholds
