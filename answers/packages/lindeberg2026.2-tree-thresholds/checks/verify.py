@@ -87,7 +87,7 @@ def check_instances():
         for i in range(120):
             if i % 3 == 0:
                 order, _ = rng.choice(sorted(full_orders, key=lambda t: (t[1], sorted(t[0]))))
-                candidate = list(order)
+                candidate = sorted(order)
                 r = set(rng.sample(candidate, rng.randint(0, min(6, len(candidate)))))
                 r |= {(q, p) for p, q in r if (q, p) in order}
                 incomparable = [a for a in all_arcs if a not in order and a[::-1] not in order]

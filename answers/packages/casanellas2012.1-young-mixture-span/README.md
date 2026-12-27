@@ -12,4 +12,4 @@ Strictly positive parameters generate the same vector spaces in both families. T
 
 Run the exact Johnson certificate with `python3 checks/johnson.py`. To build the Lean project with its pinned dependencies, run `cd lean && lake build`.
 
-The-Anh Vu-Le directed the work. OpenAI ChatGPT contributed the mathematical argument and original formalization. OpenAI Codex reviewed the mathematics and completed the Lean proofs. [Apache-2.0](LICENSE)
+The-Anh Vu-Le directed the research.

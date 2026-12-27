@@ -63,12 +63,12 @@ theorem comb_exception (P : Tree → ℝ) (s : ℕ → ℝ)
   · simp [h]
   · rw [spinal t (support t h), mul_comm]
 
-theorem rate_ratio (λ κ : ℕ → ℝ) (hλ : ∀ k, 0<λ k) (hκ : ∀ k, 0≤κ k) (k : ℕ) :
-    race (λ k) (κ k) = race (λ 0) (κ 0) ↔ κ k / λ k = κ 0 / λ 0 := by
+theorem rate_ratio (splitRate κ : ℕ → ℝ) (hSplit : ∀ k, 0<splitRate k) (hκ : ∀ k, 0≤κ k) (k : ℕ) :
+    race (splitRate k) (κ k) = race (splitRate 0) (κ 0) ↔ κ k / splitRate k = κ 0 / splitRate 0 := by
   unfold race
-  rw [div_eq_div_iff (add_pos_of_pos_of_nonneg (hλ k) (hκ k)).ne'
-    (add_pos_of_pos_of_nonneg (hλ 0) (hκ 0)).ne',
-    div_eq_div_iff (hλ k).ne' (hλ 0).ne']
+  rw [div_eq_div_iff (add_pos_of_pos_of_nonneg (hSplit k) (hκ k)).ne'
+    (add_pos_of_pos_of_nonneg (hSplit 0) (hκ 0)).ne',
+    div_eq_div_iff (hSplit k).ne' (hSplit 0).ne']
   constructor <;> intro h <;> linarith only [h]
 
 /-- Equality of the three-to-two rate ratio is pointwise in the binary split fraction. -/

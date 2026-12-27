@@ -93,8 +93,13 @@ def fibre (t : ℝ) : Six :=
 noncomputable def profile : Fin 15 → ℝ :=
   ![2/29,2/19,2/19,1/5,1/5,3/5,1/15,1/15,1/5,2/19,1/15,1/15,1/5,2/19,2/29]
 
-noncomputable def weightedFit {Q : Type*} [Fintype Q] (a b : Q → Fin 3) (u v : Q → ℝ) : ℝ :=
+noncomputable def weightedFit {Q : Type*} [finite : Fintype Q] (a b : Q → Fin 3) (u v : Q → ℝ) : ℝ :=
   (∑ q, (if a q = b q then 2 else -1) * u q * v q) /
   (∑ q, ((u q)^2 + (v q)^2))
+
+noncomputable def localQuartetWeight (i p : ℝ) : ℝ := 2*i/(p+2*i)
+
+def catMatched (l : Six) : Prop :=
+  l 0 = l 1 ∧ l 4 = l 5 ∧ l 2 = l 0 + l 6 ∧ l 3 = l 4 + l 8
 
 end WeightedFit

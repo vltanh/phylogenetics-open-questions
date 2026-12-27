@@ -20,22 +20,20 @@ theorem expected_loss_closed (P : Law Ω) (X : Ω → J → ℝ)
 theorem compromise_balance (μ ν : J → ℝ) (φ ε : ℝ) (hφ : 1 + φ ≠ 0) (j : J) :
     (1 + φ) * (compromise μ ν φ j + ε) = μ j + φ * ν j + (1 + φ) * ε := by
   unfold compromise
-  field_simp [hφ]
-  ring
+  field_simp [hφ] <;> ring
 
 theorem compromise_nonneg (μ ν : J → ℝ) (hμ : ∀ j, 0 ≤ μ j)
     (hν : ∀ j, 0 ≤ ν j) (φ : ℝ) (hφ : 0 ≤ φ) (j : J) :
     0 ≤ compromise μ ν φ j := by
   unfold compromise
-  positivity
+  exact div_nonneg (add_nonneg (hμ j) (mul_nonneg hφ (hν j))) (by positivity)
 
 theorem compromise_sum (μ ν : J → ℝ) (φ n : ℝ)
     (hφ : 1 + φ ≠ 0) (hμ : ∑ j, μ j = n) (hν : ∑ j, ν j = n) :
     ∑ j, compromise μ ν φ j = n := by
   simp only [compromise, ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum,
     hμ, hν]
-  field_simp [hφ]
-  ring
+  field_simp [hφ] <;> ring
 
 theorem risk_closed (P : Law Ω) (X : Ω → J → ℝ) (Q : Law Λ) (Y : Λ → J → ℝ)
     (c ε φ : ℝ) (a : J → ℝ) :
@@ -46,7 +44,7 @@ theorem risk_closed (P : Law Ω) (X : Ω → J → ℝ) (Q : Law Λ) (Y : Λ →
       Real.log (a j + ε)) =
       (∑ j, (mean P X j + ε) * Real.log (a j + ε)) +
       φ * (∑ j, (mean Q Y j + ε) * Real.log (a j + ε)) := by
-    rw [← Finset.mul_sum, ← Finset.sum_add_distrib]
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro j _
     ring
@@ -70,7 +68,7 @@ theorem risk_gap (P : Law Ω) (X : Ω → J → ℝ) (Q : Law Λ) (Y : Λ → J 
   rw [risk_closed]
   simp_rw [← compromise_balance (mean P X) (mean Q Y) φ ε hφ]
   simp only [score, divergence, entropy, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, ← mul_assoc]
+    ← Finset.mul_sum, mul_assoc]
   ring
 
 /-- Exact optimizer for the published deviance (c=2, epsilon=0) and every
@@ -87,8 +85,8 @@ theorem score_minimizes (P : Law Ω) (X : Ω → J → ℝ) (Q : Law Λ) (Y : Λ
   have hu : ∀ j, 0 ≤ compromise (mean P X) (mean Q Y) φ j + ε := fun j =>
     add_nonneg (compromise_nonneg _ _ (mean_nonneg P X hX) (mean_nonneg Q Y hY)
       φ (le_of_lt hφ) j) hε
-  have hmass' : (∑ j, compromise (mean P X) (mean Q Y) φ j + ε) =
-      ∑ j, a j + ε := by simp only [Finset.sum_add_distrib, hmass]
+  have hmass' : (∑ j, (compromise (mean P X) (mean Q Y) φ j + ε)) =
+      ∑ j, (a j + ε) := by simp only [Finset.sum_add_distrib, hmass]
   have hd := divergence_nonneg _ _ hu ha hmass'
   have hg := risk_gap P X Q Y c ε φ (ne_of_gt hφ1) a
   have hm := mul_nonneg (mul_nonneg (le_of_lt hc) (le_of_lt hφ1)) hd
@@ -108,8 +106,8 @@ theorem score_unique_minimizer
   have hu : ∀ j, 0 ≤ compromise (mean P X) (mean Q Y) φ j + ε := fun j =>
     add_nonneg (compromise_nonneg _ _ (mean_nonneg P X hX) (mean_nonneg Q Y hY)
       φ (le_of_lt hφ) j) hε
-  have hmass' : (∑ j, compromise (mean P X) (mean Q Y) φ j + ε) =
-      ∑ j, a j + ε := by simp only [Finset.sum_add_distrib, hmass]
+  have hmass' : (∑ j, (compromise (mean P X) (mean Q Y) φ j + ε)) =
+      ∑ j, (a j + ε) := by simp only [Finset.sum_add_distrib, hmass]
   constructor
   · intro he
     have hg := risk_gap P X Q Y c ε φ (ne_of_gt hφ1) a
@@ -160,28 +158,25 @@ theorem mean_mismatch_nonneg (μ ν : J → ℝ)
       (1+φ) * entropy ε (compromise μ ν φ) := by
   have hd : 0 < 1+φ := by linarith
   have hw : 1/(1+φ) + φ/(1+φ) = 1 := by
-    field_simp [ne_of_gt hd]
-    ring
+    field_simp [ne_of_gt hd] <;> ring
   have hj : ∀ j, 0 ≤ h (μ j+ε) + φ*h (ν j+ε) -
       (1+φ)*h (compromise μ ν φ j+ε) := by
     intro j
-    have hi := Real.convexOn_mul_log.2 (add_nonneg (hμ j) hε)
-      (add_nonneg (hν j) hε)
-      (a := 1/(1+φ)) (b := φ/(1+φ))
-      (by positivity) (by positivity) hw
+    have hi := Real.convexOn_mul_log.2
+      (show μ j + ε ∈ Set.Ici (0 : ℝ) from add_nonneg (hμ j) hε)
+      (show ν j + ε ∈ Set.Ici (0 : ℝ) from add_nonneg (hν j) hε)
+      (show 0 ≤ 1/(1+φ) by positivity) (show 0 ≤ φ/(1+φ) by positivity) hw
     have ha : 1/(1+φ)*(μ j+ε) + φ/(1+φ)*(ν j+ε) =
         compromise μ ν φ j+ε := by
       unfold compromise
-      field_simp [ne_of_gt hd]
-      ring
+      field_simp [ne_of_gt hd] <;> ring
     change h (1/(1+φ)*(μ j+ε) + φ/(1+φ)*(ν j+ε)) ≤
       1/(1+φ)*h (μ j+ε) + φ/(1+φ)*h (ν j+ε) at hi
     rw [ha] at hi
     have hi' := mul_le_mul_of_nonneg_left hi (le_of_lt hd)
     have hr : (1+φ)*(1/(1+φ)*h (μ j+ε) + φ/(1+φ)*h (ν j+ε)) =
         h (μ j+ε) + φ*h (ν j+ε) := by
-      field_simp [ne_of_gt hd]
-      ring
+      field_simp [ne_of_gt hd] <;> ring
     rw [hr] at hi'
     linarith
   have hs := Finset.sum_nonneg (fun j (_ : j ∈ (Finset.univ : Finset J)) => hj j)

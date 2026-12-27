@@ -1,6 +1,6 @@
 \documentclass[10pt]{article}
 \usepackage[margin=0.92in]{geometry}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -9,42 +9,38 @@
 \newcommand{\C}{\mathrm C}
 \newcommand{\Pp}{\mathrm P}
 \newcommand{\uvec}{\boldsymbol u}
-\title{Exact nonlinear membership tests for five-taxon\newline coalescent gene-tree distributions}
-\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. Draft mathematics, Lean sources and software prepared with OpenAI Codex. No independent human review is claimed.}}
-\date{November 29, 2026\\\small Partial answer to catalogue question \texttt{allman2011.1}}
+\title{Polynomial invariants of unrooted gene trees and exact quintet membership}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Allman, Degnan and Rhodes proved rooted-species-tree identifiability from
-unrooted gene-tree distributions and described all linear invariants on five
-taxa. Subsequent work computed five-taxon invariant ideals; the associated
-physical-domain inequalities remained to be characterized. Starting from the
-published forward formulas, we give necessary and sufficient
-polynomial equalities and inequalities for all three rooted quintet shapes.
-The tests distinguish strictly positive lengths, finite nonnegative lengths,
-and the endpoint-extended model allowing infinite lengths. One or two nonlinear
-equations, together with elementary interval constraints, supplement the known
-affine constraints. Explicit reconstruction proves sufficiency, and complete
-fibre formulas describe every loss of parameter identifiability on the boundary.
-Two positive normalized examples satisfy the published linear constraints and
-strict probability orders but fail model membership; one also satisfies the
-nonlinear equation and is an actual point of the unrestricted real
-parameterization. An exact-rational classifier and independently checked
-Kingman-history oracle accompany the result. The general larger-taxon question
-remains open. All numbered deterministic results have complete source-reviewed,
-uncompiled Lean proof drafts.
+For a fixed species tree, the unrooted gene-tree probabilities under
+the multispecies coalescent satisfy polynomial relations. We characterize
+all such relations at any chosen degree by evaluating the law at rational
+survival factors. Assigning distinct primes to the edges separates
+the monomials of the history expansion. A Vandermonde system then detects
+every nonzero pullback. A quadratic involving overlapping quintets on six
+taxa illustrates how a relation can go beyond all affine constraints.
+For five taxa we give necessary and sufficient polynomial equalities
+and inequalities for membership on each rooted binary shape. Explicit
+inverses describe the fibres for positive finite, nonnegative finite and
+endpoint-extended lengths. Positive normalized examples separate the
+physical image from the algebraic and order constraints.
+
 \end{abstract}
 
 \section{Question, model and prior work}
 
-We observe the fifteen probabilities of binary unrooted gene trees on five
-fixed taxa, with one sampled gene copy per taxon. Allman, Degnan and Rhodes
-\cite{adr} established identifiability of the rooted species tree and its internal
-coalescent lengths, described the complete linear invariants and universal
-pairwise probability orders, and explicitly highlighted additional nonlinear
-constraints in their discussion. Identifiability answers which parameters
-produced a distribution already known to lie in the model. The present task is
-to decide whether an arbitrary vector belongs to that model.
+Allman, Degnan and Rhodes \cite{adr} establish identifiability of the
+rooted species tree and its internal lengths from unrooted gene-tree
+probabilities with one gene copy per taxon on at least five taxa.
+Their discussion asks about nonlinear invariants beyond the linear
+constraints. Section~\ref{sec:all} gives an exact test for all polynomial
+invariants on arbitrary finite trees. First consider the more stringent
+membership problem on five taxa. We observe the fifteen probabilities
+of binary unrooted gene trees and ask which vectors come from the model.
 
 Use the three canonical rooted shapes
 \begin{align*}
@@ -75,32 +71,23 @@ Write $u_i$ for the corresponding probability, $1\le i\le15$.
 The forward formulas, positive-parameter identifiability and basic inverse
 ratios are due to \cite{adr}. Allman, Degnan and Rhodes \cite{split} computed
 five-taxon split-probability invariant ideals. Cummings et al.\ \cite{quintet2026}
-already compute the full quintet-distribution ideals for trees and many level-1
-networks. Their Example~2.1 distinguishes tree roots by these ideals;
-Sections~4.3 and~5 leave the stochastic-image inequalities for further work.
-Thus the catalogue problem is already partially answered in the literature.
+compute full quintet-distribution ideals for trees and many level-1 networks.
+Their Example~2.1 distinguishes roots by ideals, while Sections~4.3 and~5
+discuss stochastic inequalities. Quintet Rooting \cite{qr} and QR-STAR
+\cite{qrstar} use constraints for statistical rooting. The image tests
+below concern exact distributions.
 
-Quintet Rooting \cite{qr} and QR-STAR \cite{qrstar} develop statistical rooting
-procedures from linear constraints and orders. We claim neither their methods
-nor any previously computed ideal as new. We complete the physical-domain
-characterization for the three tree shapes, including all endpoint fibres.
-The inequalities, beyond the equations defining the algebraic sets, are
-essential. The documented search found no prior result with this complete
-scope; novelty remains subject to specialist review.
-
-\paragraph{Formal boundary.}
-The Lean definitions reproduce the published Appendix~B polynomial maps and
-prove the deterministic statements below with no assumed inverse, existence
-oracle or target comparison. The continuous-time MSC derivation of those
-published maps is cited input, independently checked by a separate finite
-Kingman-history enumeration. It is not re-formalized as a probability-space
-construction. Coordinate relabeling and the Python program are not formally
-refined to Lean. No compilation, kernel check, Comparator or NanoDa execution
-has been performed.
+\paragraph{Formal scope.}
+The Lean proofs take the Appendix~B maps of \cite{adr} as explicit
+definitions. The general sampling theorem uses a finite coefficient table
+on the indicated support, and the six-taxon calculation takes the induced
+quintet parameters as input. The history expansion and sampling consistency
+are cited results of \cite{adr}. The probabilistic derivation, topology
+relabeling and the Python implementation lie outside the Lean development.
 
 \section{Observable coordinates and exact image}
 
-The following linear forms recover convenient coordinates:
+The linear forms below recover the coordinates of each shape.
 \begin{align}
 \B:\quad X&=3u_4+6u_5+6u_7,& R&=3u_2+3u_5+9u_7,\nonumber\\
  M&=6u_5+9u_7,& N&=15u_7;\label{eq:bdecode}\\
@@ -116,9 +103,8 @@ Define the \emph{affine test} by
 \begin{equation}\label{eq:hull}
  \uvec=E_s(D_s\uvec).
 \end{equation}
-This is a conjunction of fifteen explicit linear equalities; it is intentionally
-redundant so that it can be implemented without choosing a basis. It encodes
-the published affine constraints, including normalization.
+This redundant set of equations checks the affine constraints, including
+normalization, without choosing a basis.
 
 \begin{theorem}[Affine coordinates]\label{thm:codec}
 For every real coordinate vector $d$ of the appropriate size,
@@ -126,15 +112,18 @@ $D_s(E_s(d))=d$ and $\sum_i E_s(d)_i=1$, for each $s\in\{\B,\C,\Pp\}$.
 Consequently each encoder is injective, and the affine test holds exactly on
 its image.
 \end{theorem}
+
 \begin{proof}
 Substitution into \eqref{eq:bdecode}--\eqref{eq:pdecode} cancels the other
 coordinates. Summing the fifteen entries in Appendix~\ref{app:encoding}
 gives one. The left-inverse identities imply injectivity and the last assertion.
+
 \end{proof}
 
 \begin{theorem}[Complete semialgebraic membership]\label{thm:image}
 An arbitrary real fifteen-vector belongs to the endpoint-extended model of
-shape $s$ if and only if it satisfies its affine test and the corresponding row:
+shape $s$ if and only if it satisfies its affine test and the corresponding row of the table.
+
 \begin{center}
 \begin{tabular}{lp{0.75\linewidth}}\toprule
 Shape & Additional necessary and sufficient conditions\\\midrule
@@ -142,6 +131,7 @@ $\B$ & $0\le X,R\le1$, $M=XR$, $XR^3\le N\le XR$.\\[3pt]
 $\C$ & $0\le X,Y\le1$, $M=XY$, $N=MY^2$, $0\le P\le N$.\\[3pt]
 $\Pp$ & $0\le X,Y\le1$, $M=XY$, $0\le P\le M$.\\\bottomrule
 \end{tabular}
+
 \end{center}
 For finite nonnegative lengths, replace the coordinate ranges by
 $0<X,R\le1$ or $0<X,Y\le1$, and require $P>0$ in the last two rows.
@@ -149,6 +139,7 @@ For strictly positive finite lengths, require $0<X,R<1$ or $0<X,Y<1$ and
 make both inequalities in the final interval strict. These tests are complete
 for all three parameter domains, including their degenerate faces.
 \end{theorem}
+
 \begin{proof}
 The published maps factor through the encoders with coordinate maps
 \begin{align*}
@@ -165,7 +156,7 @@ For balanced sufficiency first suppose $X,R>0$. Then $N\ge XR^3>0$ and set
  Y=\sqrt{N/(XR)},\qquad Z=R/Y.
 \end{equation}
 The inequalities give $R\le Y\le1$, hence $0<Z\le1$. Direct substitution
-gives all four coordinates. If $X=0$, the constraints force $M=N=0$;
+gives all four coordinates. If $X=0$, the constraints force $M=N=0$, so
 choose $(X,Y,Z)=(0,R,1)$. If $R=0$, choose $(X,Y,Z)=(X,0,1)$.
 These explicit choices prove sufficiency on every closed face.
 
@@ -176,10 +167,11 @@ and the affine test reconstructs the entire vector.
 
 In the balanced finite domain $X,R>0$ already force $N>0$, so
 \eqref{eq:binverse} is positive. Strict upper inequality $N<XR$ excludes
-$Y=1$; strict lower inequality $N>XR^3$ excludes $Z=1$. Conversely
+$Y=1$ and strict lower inequality $N>XR^3$ excludes $Z=1$. Conversely
 $0<Y,Z<1$ makes both strict. For the other shapes, positive $X,Y$ make
 the denominator positive, and $0<P\le N$ or $0<P\le M$ is exactly
-$0<W\le1$; strict upper bounds are exactly $W<1$.
+$0<W\le1$ and strict upper bounds are exactly $W<1$.
+
 \end{proof}
 
 \begin{theorem}[Constructive recovery]\label{thm:recovery}
@@ -189,16 +181,17 @@ For a caterpillar or pseudocaterpillar vector satisfying its closed conditions
 with $X,Y>0$, the respective ratios $P/N$ and $P/M$ lie in $[0,1]$ and
 recover the vector exactly.
 \end{theorem}
+
 \begin{proof}
 These are the constructive identities in the sufficiency proof. In particular,
 the balanced denominator is $XR>0$, the caterpillar denominator is
 $XY^3>0$, and the pseudocaterpillar denominator is $XY>0$.
+
 \end{proof}
 
 The ratios on positive parameters are closely related to the inverses already
-given in \cite[Proposition~8]{adr}. The content of Theorem~\ref{thm:image}
-is their converse: its finite list of observable conditions suffices for a
-physical parameter point, and covers the exceptional denominators explicitly.
+given in \cite[Proposition~8]{adr}. Theorem~\ref{thm:image} gives a
+converse that includes the exceptional denominators.
 
 \section{Complete boundary fibres}
 
@@ -220,15 +213,19 @@ $YZ=R$ is retained. On the closed physical cube this fibre is nontrivial
 except at $X=0,R=1$, where $Y=Z=1$ is forced. For the other shapes,
 nonidentifiability occurs exactly on $XY=0$, where $W$ is arbitrary.
 \end{theorem}
+
 \begin{proof}
 The injective encoders reduce equality of full laws to equality of the displayed
 coordinates. For $\B$, $X,R,N$ determine the rest. If $XR\ne0$, equality
-of $N=XR Y^2$ gives $Y^2=Y'^2$; nonnegativity gives $Y=Y'$, and $Y\ne0$
+of $N=XR Y^2$ gives $Y^2=Y'^2$. Nonnegativity gives $Y=Y'$, and $Y\ne0$
 then gives $Z=Z'$. If $XR=0$, $N=0$ and no further restriction remains.
 For $\C$, $X,Y$ are observed, and if $XY\ne0$ then $XY^3\ne0$, so
 $P=XY^3W$ determines $W$. For $\Pp$, use $P=XYW$. If $XY=0$, the
 relevant coefficient is zero and all $W$ have the same image. The reverse
-implications follow by substitution.
+implications follow by substitution. When $XR=0$ and $R<1$, both
+$(Y,Z)=(1,R)$ and $(R,1)$ are feasible and distinct. A product of one
+on the closed unit square forces both factors to be one.
+
 \end{proof}
 
 The fibre statement concerns a fixed rooted shape. Different binary shapes
@@ -252,6 +249,7 @@ Neither belongs to the closed balanced model. The second also satisfies
 $M=XR$ and is exactly the law at unrestricted real parameters
 $(X,Y,Z)=(1/2,1/5,5/2)$.
 \end{proposition}
+
 \begin{proof}
 The five class values $(u_1,u_2,u_4,u_5,u_7)$ are respectively
 \[
@@ -265,14 +263,115 @@ Their class multiplicities are $(1,2,2,4,6)$, giving normalization, positivity
 and the orders directly. Theorem~\ref{thm:codec} gives the affine test.
 The first violates $M=XR$ because $1/5\ne1/4$. The second violates
 $XR^3\le N$ because $1/16>1/100$. Substitution verifies its real
-parameterization; its $Z=5/2$ is outside the physical cube.
+parameterization. Its $Z=5/2$ is outside the physical cube.
+
 \end{proof}
 
-These examples separate membership from the pairwise-order signature used to
-identify the rooted topology within the model. They do not contradict the
-identifiability theorem or any statistical-consistency theorem for a rooting
-method. The second example also explains why solving equations without the
-physical-domain inequalities can produce inadmissible branch parameters.
+The second example shows that even all polynomial invariants and the
+strict orders can hold outside the physical image. The composition of
+an invariant with the parameterization vanishes on an open cube and
+therefore vanishes at every real parameter point.
+
+\section{All polynomial invariants by degree}\label{sec:all}
+
+Fix a rooted species tree and a sampling scheme. As in \cite{adr}, an
+invariant is a polynomial in unrooted gene-tree probabilities that vanishes
+for \emph{every} choice of branch lengths on this topology. Write $F_g(x)$
+for the probability of gene topology $g$, where $x_e=\exp(-t_e)$ on the
+finite set $E$ of variable edges. If $m_e$ gene copies descend from $e$, set
+\[
+ A_e=\{\tbinom{k}{2}:1\le k\le m_e\},\qquad A=\prod_{e\in E} A_e .
+\]
+By the history formula \cite[Eq.~(3) and the discussion following it]{adr},
+each $F_g$ is a rational linear combination of $x^a=\prod_e x_e^{a_e}$
+for $a\in A$. Indeed, each edge contributes a combination of exponentials
+with rates $\binom{k}{2}$ for the lineage counts traversed on that edge.
+The coefficients are rational since the rates are distinct integers and the
+pair choices are uniform. An above-root history contributes a constant.
+Summation over histories and then over rootings preserves this support bound.
+For one copy per species one may omit the pendant edges. A multifurcation
+can be represented by setting the extra survival factors of a binary
+refinement to one, hence dropping those coordinates of the support.
+Any smaller common support containing zero works as well.
+
+Let $S_d$ be the set of sums of $d$ elements of $A$, allowing repetitions,
+with $S_0=\{0\}$. For the displayed product set one can compute
+$|S_d|=\prod_e |A_e+\cdots+A_e|$ with $d$ summands, since the choices
+at different edges are independent. Assign distinct primes $p_e$ to the edges.
+For $1\le i\le |S_d|$ put $x_e(i)=p_e^{-i}$. These are rational survival
+factors at strictly positive finite lengths $i\log p_e$.
+
+\begin{theorem}[Exact sampling criterion]\label{thm:all}
+For any degree bound $d$, form the rational matrix
+\[
+ B_{i,\alpha}=\prod_g F_g(x(i))^{\alpha_g},\qquad
+ |\alpha|\le d,\quad 1\le i\le |S_d|.
+\]
+The coefficient vectors of all invariants of degree at most $d$ form exactly
+$\ker B$ over the reals. The same matrix works for strictly positive finite
+lengths, finite nonnegative lengths and the endpoint extension.
+For arbitrary polynomials supported on $S_d$ in the \emph{edge} variables,
+the sample size is minimal among fixed point evaluation tests.
+\end{theorem}
+
+\begin{proof}
+Pad monomials of degree less than $d$ with constant factors. The pullback of
+a candidate polynomial has the form
+\[
+ H(x)=\sum_j c_j\prod_{k=1}^{d}\left(\sum_{a\in A} b_{jka}x^a\right)
+     =\sum_{u\in S_d} h_u x^u.
+\]
+Here $j$ indexes observable monomials and the coefficients $b_{jka}$ come
+from the corresponding probability or the constant one. Distributing the
+products and collecting terms with $\sum_k a_k=u$ gives the second equality.
+Set $\lambda_u=1/\prod_e p_e^{u_e}$. Unique factorization makes these nodes
+distinct and positive. The equations $Bc=0$ are exactly
+$\sum_u (h_u\lambda_u)\lambda_u^{i-1}=0$ for the indicated $i$.
+The Vandermonde matrix is invertible, hence every $h_u$ vanishes and $H$
+is zero on all real parameters. Conversely every domain in the statement
+contains the sample points, proving necessity. With fewer evaluations the
+linear map from the space of arbitrary coefficient vectors $(h_u)$ to
+evaluation values has a nonzero kernel by dimension. Such a vector defines
+a nonzero function by the same Vandermonde argument. The lower bound
+concerns the full support space. The pullbacks of observable polynomials
+can span a smaller subspace.
+\end{proof}
+
+Thus exact row reduction yields a basis at any requested degree. Every
+polynomial has finite degree, so these kernels characterize the entire
+invariant ideal. To isolate constraints beyond the affine ones, row reduce
+the degree-one equations to solve for pivot observables. Substitute the
+resulting affine forms in the higher-degree relations. A relation follows
+from the affine equations exactly when its substitution is the zero
+polynomial, since these substitutions parametrize the whole affine solution
+space. For invariants common to a specified family of topologies, stack the
+respective matrices with the same observable columns. The criterion
+does not give a small generating set or a degree at which to stop searching
+for generators.
+
+\begin{proposition}[A cross-quintet quadratic]\label{prop:six}
+On the six-taxon caterpillar $(((((a,b),c),d),e),f)$ let $X,Y,Z,T$ be
+the successive survival factors starting above the cherry. Denote the
+quintet marginals on $abcde,acdef,abdef$ in those orders by $U,V,W$.
+Write $L(u)$ for the $X$ component of $D_{\C}u$. Then
+\[
+ L(W)-L(U)L(V)=0.
+\]
+On the arithmetic mean of laws with parameters $(X,Y,Z,T)$ and
+$(X',Y',Z',T')$, this expression is $(X-X')(Y-Y')/4$.
+\end{proposition}
+\begin{proof}
+Restriction has the law on the induced species tree
+\cite[restriction argument in Theorem~9]{adr}. Suppressing a degree-two
+vertex adds lengths, hence multiplies survival factors. The three
+caterpillar parameter triples in the notation of the quintet formulas are
+$(X,Y,Z^6),(Y,Z,T^6),(XY,Z,T^6)$. Theorem~\ref{thm:codec} gives
+$L(U)=X$, $L(V)=Y$, $L(W)=XY$. Both marginalization and $L$ are linear.
+On the mean, subtracting $(X+X')(Y+Y')/4$ from $(XY+X'Y')/2$ gives
+the stated expression. Choosing distinct values in both of the first
+two coordinates violates the quadratic while preserving every affine
+invariant of the full distribution.
+\end{proof}
 
 \section{Algorithm, checks and scope}
 
@@ -280,48 +379,46 @@ For rational input probabilities, compute $D_s\uvec$, check fifteen affine
 equalities, and check the corresponding row of Theorem~\ref{thm:image} with
 the requested strictness. Every decision uses rational arithmetic. A rejection
 returns an explicit violated equality or inequality. An accepted regular point
-returns exact parameter powers; bisection of $t^2-a$ or $t^6-a$ on $[0,1]$
+returns exact parameter powers. Bisection of $t^2-a$ or $t^6-a$ on $[0,1]$
 provides certified rational survival-factor intervals. The exceptional cases
 return the fibre constraints from Theorem~\ref{thm:fibres}. Logarithmic branch
 lengths printed by the implementation are explicitly approximate.
 
-The implementation can relabel the three templates to check all 105 rooted
-binary quintets. It reports every exact fit, which matters on boundary strata.
-This is an exact model-membership tool, not a claim that empirical frequencies
-will satisfy an exact model or that this procedure is a statistically calibrated
-goodness-of-fit test. No finite-sample accuracy claim is made. The Python
-program, root enumeration and bit complexity are outside the Lean targets.
-
-Independent checks include 81 complete Kingman-history distributions, covering
-1215 topology probabilities; 576 exact classifications across all three domains;
-612 certified inverse intervals; 12288 boundary-fibre comparisons; and all 105
-positive labelled models. The merger-history oracle does not call the forward
-formula implementation. Two strict nonmodel witnesses also fail every labelled
-closed-template test in the independent program; the formal and manuscript
-claim in Proposition~\ref{prop:witnesses} is the stated balanced-template result.
+The classifier relabels the templates to list every exact match.
+The history enumerator computes ordered merger probabilities using partial
+fractions for the distinct holding rates, then sums over rootings.
+Its split restrictions reproduce the six-leaf example. At survival
+factors $(1/2,1/3,1/5,1/7)$ and $(2/3,3/4,4/5,5/6)$, the mean gives
+residual $5/288$. For general binary trees with a single copy per species,
+\texttt{invariant\_basis} implements Theorem~\ref{thm:all} by exact
+nullspace calculation. The support and history sets can grow rapidly.
 
 \begin{center}\small
 \begin{tabular}{p{0.22\linewidth}p{0.69\linewidth}}\toprule
 Paper result & Principal Lean declarations\\\midrule
-Theorem~\ref{thm:codec} & \texttt{b\_decode\_encode}, \texttt{c\_decode\_encode}, \texttt{p\_decode\_encode}; corresponding \texttt{encode\_mass} results\\
-Theorem~\ref{thm:image} & \texttt{balanced\_closed\_image}, \texttt{caterpillar\_closed\_image}, \texttt{pseudo\_closed\_image}; \texttt{finite} and \texttt{open} variants; nine coordinate-image equivalents\\
+Theorem~\ref{thm:codec} & \texttt{b\_decode\_encode} and its analogues, with the corresponding mass identities\\
+Theorem~\ref{thm:image} & \texttt{balanced\_closed\_image} and its shape, domain and coordinate variants\\
 Theorem~\ref{thm:recovery} & \texttt{balanced\_reconstruction}, \texttt{caterpillar\_reconstruction}, \texttt{pseudo\_reconstruction}\\
-Theorem~\ref{thm:fibres} & \texttt{balanced\_fibre}, \texttt{caterpillar\_fibre}, \texttt{pseudo\_fibre}\\
-Proposition~\ref{prop:witnesses} & \texttt{linear\_constraints\_insufficient}, \texttt{polynomial\_equations\_insufficient}, \texttt{algebraic\_witness\_extended\_parameterization}\\\bottomrule
+Theorem~\ref{thm:fibres} & \texttt{balanced\_fibre}, \texttt{balanced\_nontrivial}, \texttt{caterpillar\_fibre}, \texttt{pseudo\_fibre}\\
+Proposition~\ref{prop:witnesses} & \texttt{linear\_constraints\_insufficient}, \texttt{polynomial\_equations\_insufficient}, \texttt{algebraic\_witness\_extended\_parameterization}\\
+Theorem~\ref{thm:all} & \texttt{prime\_nodes}, \texttt{sample\_open}, \texttt{sparse\_zero}, \texttt{group\_powers}, \texttt{invariant\_test}, \texttt{sample\_lower\_bound}\\
+Proposition~\ref{prop:six} & \texttt{six\_contrast}, \texttt{six\_average}\\\bottomrule
 \end{tabular}
+
 \end{center}
 
-The general larger-taxon nonlinear characterization and statistically calibrated
-fitting of noisy empirical distributions remain open here. The catalogue status
-is \emph{Partial}; the complete quintet result is \emph{Claimed}. All 33 named
-formal targets have independent Challenge/Solution statements and complete proof
-drafts. The package is prepared for Palomar checking, not submitted or accepted.
+General stochastic-image inequalities and calibrated fitting to noisy data
+are outside the invariant criterion.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \appendix
+
 \section{Published maps as affine encodings}\label{app:encoding}
 
 The formulas here are Appendix~B of \cite{adr}, reorganized into affine
-coordinates, not newly derived probability laws. Entries in each group are equal.
+coordinates. Entries in each group are equal.
+
 \begin{center}\small
 \begin{tabular}{ll}\toprule
 Balanced indices & $E_\B(X,R,M,N)$\\\midrule
@@ -331,7 +428,9 @@ $4,13$ & $X/3-M/3+N/15$\\
 $5,6,9,12$ & $M/6-N/10$\\
 $7,8,10,11,14,15$ & $N/15$\\\bottomrule
 \end{tabular}
+
 \end{center}
+
 \begin{center}\small
 \begin{tabular}{ll}\toprule
 Caterpillar indices & $E_\C(X,Y,M,N,P)$\\\midrule
@@ -343,7 +442,9 @@ $5,12$ & $M/6-N/9+P/90$\\
 $6,9$ & $M/6-N/18-2P/45$\\
 $7,8,10,11,14,15$ & $N/18+P/90$\\\bottomrule
 \end{tabular}
+
 \end{center}
+
 \begin{center}\small
 \begin{tabular}{ll}\toprule
 Pseudocaterpillar indices & $E_\Pp(X,Y,M,P)$\\\midrule
@@ -353,6 +454,7 @@ $4,13$ & $X/3-5M/18+P/90$\\
 $5,6,7,9,10,12,14,15$ & $M/18+P/90$\\
 $8,11$ & $M/9-2P/45$\\\bottomrule
 \end{tabular}
+
 \end{center}
 
 \clearpage
@@ -379,4 +481,5 @@ Statistically consistent rooting of species trees under the multispecies coalesc
 model. \emph{RECOMB 2023}, LNCS 13976, 41--57.
 \href{https://doi.org/10.1007/978-3-031-29119-7_3}{doi:10.1007/978-3-031-29119-7\_3}.
 \end{thebibliography}
+
 \end{document}

@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\begin{document}
+\title{Compact exact construction of the initial A-Bruijn alignment graph}
+\author{OpenAI Codex\thanks{AI-assisted draft for the Phylogenetic Open Questions catalogue. Benjamin Raphael, Degui Zhi, Haixu Tang and Pavel Pevzner posed the memory question. Project direction by The-Anh Vu-Le.}}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+We give an interval representation of the initial A-Bruijn multigraph
+in Raphael et al.'s ABA. It preserves the component label of every
+residue, each directed edge occurrence and its sequence coordinate,
+and the virtual endpoints. A signed interval component represents
+either independent offsets or pairs of mirrored offsets, including
+when inconsistent reversing alignments are supplied. The compact
+form uses space in the number of propagated intervals and admits
+random access and streamed edges. An exact packed fallback caps
+working space when propagated cuts are dense. A reduction to
+interval-pairing orbit counting provides a second query algorithm
+polynomial in run count and logarithmic coordinate size.
+\end{abstract}
+
+\section{Which ABA graph is preserved}
+
+Raphael et al.~\cite{aba}, Methods pp.~2344--2345, define the
+\emph{A-graph} on all residue positions of the input sequences.
+Two positions are connected if an input local alignment places
+their residues in the same column. The initial A-Bruijn graph
+has one vertex for each connected component of the A-graph
+and a directed edge occurrence for each pair of consecutive
+positions within a sequence. Different positions can contribute
+parallel edges or loops. The original footnote adds distinct
+virtual ends through zero-length edges. Later ABA stages remove
+short cycles, select important edges and thread sequences.
+We reduce the space to build and retain the graph passed to
+these procedures. RAM usage by the later procedures and their
+original data layout are outside the result.
+
+We take a parsed local alignment as a set of \emph{runs}. Each
+run joins two contiguous equal-length half-open intervals on
+specified rows, by the order-preserving or order-reversing
+bijection. A gap breaks a run, and a column with two residues
+contributes its positional equality even when the symbols
+differ. If the input only uses forward matches all edge signs
+are positive. Reverse runs are interpreted on the given
+coordinate rows. Row direction for graph adjacencies always
+follows the given input row. The extension to reversing runs
+preserves this precise positional quotient without changing
+which local alignments are supplied.
+
+Cactus uses oriented blocks and sequence threads
+\cite{cactusgraph,cactus}. The 2011 aligner filters and builds
+an alignment under its graph model. Its outputs have a
+different scope from preserving all supplied A-graph
+equalities, particularly an inconsistent reversal within one
+block. We use interval splitting as in block-based graph
+construction and state an explicit lift to the ABA residue
+quotient. Kehr et al.~\cite{kehr} compare conversions between
+labelled genome alignment graphs. Ragout~\cite{ragout} builds
+an A-Bruijn graph from precomputed alignment blocks and
+filters by block size. In our setting the residue-level
+multigraph is determined by the supplied positional alignments.
+
+\section{Propagated cuts and exact residue labels}
+
+Initialize cuts at every row endpoint and every endpoint of
+either side of every run. Treat cuts as positions \emph{between}
+residues. For a length-\(L\) run with starts \(a,b\), the cut
+at \(a+d\), \(0\le d\le L\), maps to \(b+d\) on a forward
+run and to \(b+L-d\) on a reversing run. Close the cut sets
+under these maps and their inverses. Consecutive cuts define
+nonempty tiles. All cuts remain within the given coordinate
+ranges, so the least closure exists and can be generated
+from the initial cuts by a queue.
+
+Every tile inside either side of a run maps to a full tile in
+the other side: its endpoints map to cuts, and an intervening
+cut on that side would have an inverse image inside the tile.
+Make a signed graph on tiles with an edge for each such
+map. Connected tiles have the same length. In each component
+choose the earliest tile in concatenation order as root and
+assign each tile an orientation by a spanning tree. For a
+residue at local offset \(u\) in tile \(I\), write \(z\) for the
+offset transported to the root via the tree. It is \(u\) or
+\(L-1-u\), according to the assigned orientation. Mark a
+component as twisted if any edge disagrees with the tree
+orientations.
+
+\begin{theorem}[Signed tile quotient]\label{thm:exact}
+Two residues are in the same A-graph component exactly when
+their tiles have the same tile component and their normalized
+offsets agree, after replacing \(z\) by \(\min(z,L-1-z)\)
+in a twisted component. The canonical label is the resulting
+offset in the earliest tile. An untwisted component represents
+\(L\) quotient vertices and a twisted component represents
+\(\lceil L/2\rceil\).
+\end{theorem}
+\begin{proof}
+All run equalities stay inside tile components. Via the tree,
+every residue is joined to its representative at offset \(z\)
+in the root. In root coordinates each edge then acts as
+the identity or the reflection \(z\mapsto L-1-z\). If every
+edge is consistent, all offsets are preserved. A disagreeing
+edge yields a closed walk from the root that acts as
+reflection on every offset. Every walk composes identities
+and reflections, so this identifies exactly the two mirrored
+offsets, with a single point at the midpoint when \(L\) is
+odd. The designated root is earliest and contains a member at
+every represented offset, so the smaller available offset is
+the least residue of its component. The counts follow.
+\end{proof}
+
+\begin{proposition}[Occurrence-labelled edges]\label{prop:edges}
+For each row and each consecutive residue pair, emit the two
+canonical vertex labels in row order with their row and
+coordinate as edge identity. Add the distinct virtual end
+edges. This yields exactly the initial ABA multigraph with
+its row paths, loops, parallel occurrences and endpoints.
+A vertex's outgoing edges can be enumerated from its
+component's tile list without scanning unrelated tiles.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:exact} supplies the correct endpoints for
+each literal adjacency. The row and coordinate uniquely
+identify the occurrence, even when the endpoints coincide
+with those of another edge. A vertex of a tile component
+appears once in each of its tiles, or twice at mirrored
+positions in a twisted component away from the midpoint.
+Transport those one or two offsets into each member tile.
+They are exactly the positions furnishing outgoing edges,
+including an end edge at a last position. Virtual sources
+supply their own single outgoing edges. This recovers the
+row paths directly in the original coordinate order.
+\end{proof}
+
+\section{Working space and repeats}
+
+Let \(N\) denote total residue count, \(r\) the number of
+input runs, \(D\) the number of tiles and \(t\) the row count.
+Keep an interval stabbing index for the two sides of each
+run. At each newly inserted cut, query all run sides
+containing it. Transfer the cut to their partners and enqueue
+new cuts. The work is proportional, up to logarithms, to the
+run count, number of cuts and number of reported incidences.
+A signed disjoint-set structure with parity and a flag for
+inconsistent cycles accumulates the tile equalities as a
+stream. In particular, split-run edges need not be retained.
+The working space is \(O(r+D+t)\) words, even when the same
+tile pair is encountered repeatedly. A sorted cut array
+locates a residue's tile by binary search. Coordinate
+labels and edge occurrences for an entire row can be
+streamed in linear total time by traversing tiles in order.
+The graph metadata stores no residues or adjacency records.
+The source words, if needed by another stage, can be accessed
+by their original coordinates. With \(t\) equal-length rows
+joined along their full lengths in a tree of runs there are
+only \(t\) tiles, independently of the lengths.
+
+The cut count can be linear even with a single run. On a row
+of length \(N\), the run joining \([0,N-1)\) to \([1,N)\)
+forces every integer cut, although all residues belong to
+the same quotient vertex. A memory threshold aborts closure
+and switches to a packed variant that streams all position
+equalities as unions, using an array of signed parent
+coordinates and one rank byte per position. After the unions,
+visit coordinates in increasing order. If the current root
+has not been labelled, store the negative code of the current
+position there. Any path that reaches a negative code has met
+a finalized component. Replace each position by the negative
+code it resolves to. The first visited member of a component
+is its minimum, so this gives the same labels. On 32-bit
+signed coordinates this uses five bytes per residue for parent
+and rank storage during union, and four for the completed
+labels, in addition to the input run metadata and implementation
+overhead. This avoids displaying or retaining the per-residue
+A-graph edge list.
+
+\begin{proposition}[Full-span shifts]\label{prop:periodic}
+Suppose the runs on a single length-\(N\) row are precisely
+the maps \([0,N-d)\to[d,N)\) for shifts \(d\) in a nonempty
+set \(P\) with \(1\le d\le N/2\). The residue component label
+at \(x\) is \(x\bmod \gcd(P)\).
+\end{proposition}
+\begin{proof}
+Each equality preserves the residue modulo \(\gcd(P)\).
+Take any \(a\in P\). The \(a\)-shift connects all positions with
+the same residue modulo \(a\). For \(0\le i<a\) and any
+\(d\in P\), \(i+d<N\) because \(a+d\le N\). The \(d\)-shift
+therefore connects residue \(i\) to residue \(i+d\) modulo
+\(a\). These steps and their inverses generate exactly the
+subgroup of multiples of \(\gcd(P)\) modulo \(a\). The least
+position in each resulting class has that residue.
+\end{proof}
+
+This is the corresponding full-span case of
+Agol--Hass--Thurston's periodic interval-pairing lemmas
+\cite[Lemmas 7--10]{aht}. It gives an immediate arithmetic
+branch even when cut propagation is large.
+
+\section{Queries by interval-pairing orbits}
+
+Theorem 12 of Agol, Hass and Thurston~\cite{aht} counts orbits
+of signed isometric pairings of integer subintervals in
+time polynomial in their number and \(\log N\). Flatten the
+row coordinates into \([1,N]\). Each run is one such pairing,
+regardless of its length. The orbits are exactly the A-graph
+components. The following augmentation turns an orbit count
+into a query even when all cuts propagate.
+
+\begin{proposition}[Representative and incidence queries]\label{prop:oracle}
+The same-orbit predicate and the smallest member of a
+specified orbit can be recovered using respectively a
+constant number and \(O(\log(N+1))\) calls per query to
+unweighted orbit counting. The weighted orbit-counting
+algorithm can enumerate one vertex's residue occurrences in
+time polynomial in \(r,\log(N+1)\) per returned occurrence.
+Both reductions use space polynomial in \(r,\log(N+1)\).
+\end{proposition}
+\begin{proof}
+Add a singleton pairing between the two queried points.
+It reduces the count by one precisely when the two
+original orbits are distinct. To test whether a specified
+orbit meets \([1,p]\) with \(p\ge1\), first make all of
+\([1,p]\) equivalent by the single shift-one pairing
+\([1,p-1]\to[2,p]\) when \(p>1\). The queried point is now
+equivalent to 1 exactly when its original orbit met the
+prefix. This gives the yes/no test for binary search.
+
+For occurrence enumeration use Theorem 16 of \cite{aht}.
+Assign weight \((\mathbf{1}_{u=x},\mathbf{1}_{u\le p})\)
+to position \(u\). There are at most four constant-weight
+intervals and weights have logarithmic bit length. The
+output represents the orbit weights in runs. Exactly one
+orbit has first weight one, namely that of \(x\). Its
+second weight is the number of members of that orbit in
+the prefix. Binary search for each successive rank gives
+the ordered occurrences. The case of no runs is immediate.
+Algorithm time bounds also bound its work space, and the
+reductions process one query at a time.
+\end{proof}
+
+Together with Proposition~\ref{prop:edges}, these queries
+give a polynomial-space implicit view and a lower-memory
+edge streamer without the tile count bound. This section is
+a reduction to the published orbit algorithms. The supplied
+code implements the tiled, full-span and packed constructions.
+Writing all explicit edges still takes time linear in their
+number. External-memory connected components is a general
+alternative for the expanded input graph~\cite{ext}, with
+different input-size costs.
+
+\paragraph{Checks and limits.}
+The prototype matches 46,574 occurrence-labelled edges from
+direct connected components over 2,506 cases, including
+reversals, overlapping runs, loops and repeats. For three
+collinear rows of ten million residues each, it builds
+three tiles and samples labels and edge incidence at the
+ends and center. For ten million residues with full-span
+shifts 4 and 6 it stores one period. A separate 400,000-residue
+fallback check stores 1,600,000 label bytes after union.
+These are representation and synthetic correctness checks.
+End-to-end ABA memory measurements, the MSLG stage and
+threading on the original large genomic examples remain open.
+
+\begin{thebibliography}{9}
+\bibitem{aba} B. Raphael, D. Zhi, H. Tang and P. Pevzner.
+A novel method for multiple alignment of sequences with repeated
+and shuffled elements. \emph{Genome Res.} 14:2336--2346, 2004.
+DOI \href{https://doi.org/10.1101/gr.2657504}{10.1101/gr.2657504}.
+\bibitem{cactusgraph} B. Paten et al. Cactus graphs for genome comparisons.
+\emph{J. Comput. Biol.} 18:469--481, 2011.
+DOI \href{https://doi.org/10.1089/cmb.2010.0252}{10.1089/cmb.2010.0252}.
+\bibitem{cactus} B. Paten et al. Cactus: algorithms for genome multiple
+sequence alignment. \emph{Genome Res.} 21:1512--1528, 2011.
+DOI \href{https://doi.org/10.1101/gr.123356.111}{10.1101/gr.123356.111}.
+\bibitem{kehr} B. Kehr, K. Trappe, M. Holtgrewe and K. Reinert.
+Genome alignment with graph data structures: a comparison.
+\emph{BMC Bioinformatics} 15:99, 2014.
+DOI \href{https://doi.org/10.1186/1471-2105-15-99}{10.1186/1471-2105-15-99}.
+\bibitem{ragout} M. Kolmogorov et al. Chromosome assembly of large
+and complex genomes using multiple references.
+\emph{Genome Res.} 28:1720--1732, 2018.
+DOI \href{https://doi.org/10.1101/gr.236273.118}{10.1101/gr.236273.118}.
+\bibitem{aht} I. Agol, J. Hass and W. P. Thurston.
+The computational complexity of knot genus and spanning area.
+\emph{Trans. Amer. Math. Soc.} 358:3821--3850, 2006.
+DOI \href{https://doi.org/10.1090/S0002-9947-05-03919-X}{10.1090/S0002-9947-05-03919-X}.
+\bibitem{ext} G. S. Brodal et al. An experimental study of external
+memory algorithms for connected components. \emph{SEA}, art. 23, 2021.
+DOI \href{https://doi.org/10.4230/LIPIcs.SEA.2021.23}{10.4230/LIPIcs.SEA.2021.23}.
+\end{thebibliography}
+\end{document}

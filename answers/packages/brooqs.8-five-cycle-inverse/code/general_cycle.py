@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Exact BROOQS compressed-F inverse, known positive d-cycle orientation, d>=7.
-
-Rational for d>=8; one exact quadratic-algebraic root for d=7.
-Independent direct F check enumerates all unordered four-component quartets.
-Only the stochastic parameters visible to distinct-component quartets are returned.
-"""
+"""BROOQS inversion from a rational score matrix in arbitrary component order."""
 from __future__ import annotations
 from itertools import combinations
 from math import comb, isqrt
@@ -19,11 +14,16 @@ def prod(xs):
 def forward(g,e):
     d=len(e)+2
     F=[[Q(0) for _ in range(d)] for _ in range(d)]
+    products = {}
+    for i in range(len(e)+1):
+        products[i,i] = Q(1)
+        for j in range(i,len(e)):
+            products[i,j+1] = products[i,j]*e[j]
     for weight,pos in ((g,[1]+list(range(1,d))),
                        (1-g,[d-1]+list(range(1,d)))):
         for quartet in combinations(range(d),4):
             ordered=sorted(quartet,key=lambda i:(pos[i],i))
-            middle=prod(e[pos[ordered[1]]-1:pos[ordered[2]]-1])
+            middle=products[pos[ordered[1]]-1,pos[ordered[2]]-1]
             major={frozenset(ordered[:2]),frozenset(ordered[2:])}
             for i,j in combinations(quartet,2):
                 value=weight*((1-2*middle/3) if frozenset((i,j)) in major
@@ -71,7 +71,7 @@ def middle_sums(e):
     return SL,SR,SE
 
 def inverse(F):
-    """Return unique exact positive parameters or None; no noisy-data projection."""
+    """Return unique exact positive parameters or None."""
     d=len(F)
     if d<7:raise ValueError("Use companion FiveCycle/SixCycle inverse for d=5,6")
     if any(len(row)!=d for row in F):return None
@@ -119,21 +119,107 @@ def inverse(F):
            for i in range(d) for j in range(d)):return None
     return (g,e)
 
-def main():
-    if len(sys.argv)>1:data=json.load(open(sys.argv[1]))
-    else:data=json.load(sys.stdin)
-    if 'F' in data:
-        F=[[Q(str(v)) for v in row] for row in data['F']]
-    else:
-        params=[Q(str(v)) for v in data['parameters']]
-        F=forward(params[0],params[1:])
-    answer=inverse(F)
-    print(json.dumps({
-        "status":"exact_positive_cycle" if answer else "outside_positive_exact_image",
-        "parameters":[str(answer[0])]+[str(z) for z in answer[1]] if answer else None,
-        "arithmetic":"rational plus exact quadratic algebraic when required",
-        "orientation":"known order 0,...,d-1; hybrid 0",
-        "Lean_compiled":False
-    },indent=2))
 
-if __name__=="__main__":main()
+def cyclic_order(F):
+    """Recover an orientation from a symmetric BROOQS matrix, or return None."""
+    d = len(F)
+    if d < 5 or any(len(row) != d for row in F):
+        return None
+    if any(F[i][j] != F[j][i] for i, j in combinations(range(d), 2)):
+        return None
+    scores = [[None]*d for _ in range(d)]
+    for a, b, c, t in combinations(range(d), 4):
+        matchings = ((a,b,c,t), (a,c,b,t), (a,t,b,c))
+        sums = [F[i][j]+F[k][l] for i,j,k,l in matchings]
+        for r, (i,j,k,l) in enumerate(matchings):
+            value = min(sums[(r+1)%3], sums[(r+2)%3]) - sums[r]
+            for u, v in ((i,j), (k,l)):
+                if scores[u][v] is None or scores[u][v] < value:
+                    scores[u][v] = scores[v][u] = value
+    neighbors = []
+    for i in range(d):
+        order = sorted((j for j in range(d) if j != i), key=scores[i].__getitem__)
+        if scores[i][order[1]] == scores[i][order[2]]:
+            return None
+        neighbors.append(set(order[:2]))
+    if any(i not in neighbors[j] for i in range(d) for j in neighbors[i]):
+        return None
+    pairs = sorted((F[i][j], i, j) for i, j in combinations(range(d), 2))
+    if pairs[0][0] == pairs[1][0]:
+        return None
+    _, i, j = pairs[0]
+    common = neighbors[i] & neighbors[j]
+    if len(common) != 1:
+        return None
+    h, = common
+    order = [h, i]
+    while len(order) < d:
+        nxt, = neighbors[order[-1]] - {order[-2]}
+        if nxt in order:
+            return None
+        order.append(nxt)
+    if order[-1] != j or h not in neighbors[j]:
+        return None
+    return order
+
+
+def recover_unordered(F):
+    """Exact population inverse with the smaller parent index first."""
+    from pathlib import Path
+    order = cyclic_order(F)
+    if order is None:
+        return None
+    d = len(order)
+    if any(F[i][i] != 0 or sum(F[i]) != comb(d-1, 3) for i in range(d)):
+        return None
+    rows = [[F[i][j] for j in order] for i in order]
+    if d >= 7:
+        result = inverse(rows)
+        if result is None:
+            return None
+        g, e = result
+    else:
+        import sympy as sp
+        matrix = sp.Matrix(rows)
+        if d == 6:
+            from six_cycle import recover
+            candidates = recover(matrix)
+            if len(candidates) != 1:
+                return None
+            g, *e = candidates[0]
+        else:
+            from importlib.util import spec_from_file_location, module_from_spec
+            spec = spec_from_file_location("five_cycle", Path(__file__).resolve().parents[1] /
+                                           "checks" / "five_cycle.py")
+            five = module_from_spec(spec)
+            spec.loader.exec_module(five)
+            candidate = five.ordered_inverse(matrix)
+            if candidate is None:
+                return None
+            g, *e = candidate
+            if any(sp.simplify(v) != 0 for v in five.quartet_matrix(g,*e)-matrix):
+                return None
+    return order, g, e
+
+
+def main():
+    data = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else json.load(sys.stdin)
+    if "F" in data:
+        matrix = [[Q(str(v)) for v in row] for row in data["F"]]
+    else:
+        g, *edges = [Q(str(v)) for v in data["parameters"]]
+        matrix = forward(g, edges)
+    if len(matrix) < 5:
+        raise ValueError("At least five components are required for unique recovery")
+    answer = recover_unordered(matrix)
+    if answer is None:
+        print(json.dumps({"status": "outside_exact_positive_image"}))
+    else:
+        order, g, edges = answer
+        print(json.dumps({"status": "exact_positive_cycle", "order": order,
+                          "hybrid": order[0], "parameters": list(map(str, [g, *edges]))},
+                         indent=2))
+
+
+if __name__ == "__main__":
+    main()

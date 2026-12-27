@@ -1,4 +1,8 @@
-import FourCycleCalibration.TriangleDefs
+module
+
+public import FourCycleCalibration.TriangleDefs
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 

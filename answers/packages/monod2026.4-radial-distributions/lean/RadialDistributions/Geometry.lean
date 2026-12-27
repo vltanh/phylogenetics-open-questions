@@ -58,6 +58,7 @@ theorem star_radius {d : ℕ} (r : E → Fin (d + 1))
     tropicalDistance (embed r h) (fun _ => 0) = h (Fin.last d) := by
   have hdist := within_cone_distance r hr h (fun _ => 0)
   simp only [sub_zero] at hdist
+  change tropicalDistance (embed r h) (embed r (fun _ => 0)) = h (Fin.last d)
   rw [hdist, spread_eq_of_bounds h (Fin.last d) 0]
   · simp [hzero]
   · intro i

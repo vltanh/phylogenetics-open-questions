@@ -97,4 +97,19 @@ theorem source_optimal_iff (we wr : ℕ) :
       wr ≤ 2 * we := by
   exact VisibleObstruction.source_optimal_iff we wr
 
+theorem separated_optimum (we wr : ℕ) :
+    IsLeast {z : ℕ | ∃ n k : ℕ, ∃ N : Network n k 5,
+      Valid N ∧ ReticulationVisible N ∧ Separated N commonCluster ∧
+      networkCost N inputTrees we wr = z}
+      (min (4 * we) (2 * wr)) := by
+  exact VisibleObstruction.separated_optimum we wr
+
+theorem consensus_nearest {n k : ℕ} (N : Network n k 5) (we wr : ℕ) (hw : 0 < we)
+    (ho : networkCost N inputTrees we wr = min (4 * we) (2 * wr))
+    (C : Finset (Fin 5)) (hc : ∀ j : Fin 3, C ∈ inputTrees j)
+    (i : Fin 3) (t : Switch k)
+    (ht : embeddingCost N (inputTrees i) = rf (inputTrees i) (display N t)) :
+    C ∈ display N t := by
+  exact VisibleObstruction.consensus_nearest N we wr hw ho C hc i t ht
+
 end VisibleObstructionChallenge

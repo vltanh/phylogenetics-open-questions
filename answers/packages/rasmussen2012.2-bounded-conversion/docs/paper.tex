@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{A founder-conditioned lineage-migration extension of DLCoal}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Rasmussen and Kellis suggested adding interlocus gene conversion
+to DLCoal as migration of ancestral gene lineages between branches
+of the locus tree. We construct a neutral one-site extension with
+backward lineage migration between contemporaneous loci and
+scheduled founder constraints at duplications. Conditioning on
+all founder constraints yields a normalized genealogy law and
+recovers the original bounded coalescent at zero migration.
+The founder acceptance probability and the conditional migration
+law are computed on count vectors, without enumerating labeled
+genealogies. A rational uniformization scheme evaluates the
+normalizer with certified error and samples the ordered genealogy
+with a certified total variation bound. Migration represents focal-site
+ancestry of individual lineages. SimPhy represents conversion fixed
+throughout the sampled recipient locus.
+\end{abstract}
+
+\section{Locus tree, lineage motion and founder constraints}
+
+DLCoal first generates a locus tree within a species tree, then
+generates a gene tree conditional on that locus tree. At a
+duplication, the new daughter locus has a single founder. In
+the backward model the sampled lineages in that daughter locus
+are required to have coalesced by its founding time. Rasmussen
+and Kellis~\cite[Discussion, p.~762; Methods, pp.~762--763]{dlcoal}
+leave interlocus conversion as future work and suggest that
+gene lineages could migrate between locus branches.
+
+Fix a dated locus tree, its daughter annotations and the species
+assignment of each branch. An epoch is an interval between
+successive changes in the active locus branches or their
+parameters. In each epoch let \(d\) be the number of active
+branches and \(c_i\ge0\) the within-locus pair coalescence rate.
+A backward jump of a lineage from branch \(i\) to branch \(j\)
+has rate \(m_{ij}\ge0\) and represents donor ancestry at the
+focal site for a lineage in the recipient locus. Rates are zero
+between branches in different species. All pairs within a locus
+coalesce at the same rate \(c_i\). These are neutral
+genealogical rates; the model concerns one site or an indivisible
+observational unit across which all ancestral assignments agree.
+The branch assignments of genomic loci themselves are fixed.
+
+At a speciation boundary, merge the prescribed loci into their
+older branch. At a duplication boundary apply a founder test to
+the designated daughter before the prescribed branch merge.
+At most one lineage may occupy the daughter at that time.
+An empty daughter is allowed: no sampled material at the focal
+site may remain there after backward jumps. If it is occupied,
+the unique lineage uses the founding chromosome and is moved to
+the parent locus. It does not automatically coalesce with a
+lineage already on that parent branch. A state failing a founder
+test is killed. Ordinary coalescence above the oldest scheduled
+boundary completes a genealogy when one ancestral locus remains.
+
+The base process is a continuous-time Markov chain on partitions
+of the sampled labels with a locus for each active block, along
+with deterministic boundary maps and killing. Let \(\mathcal A\)
+be the event of surviving every founder test. Given a fixed locus
+tree, define the extended gene law as the base law conditioned
+on \(\mathcal A\) whenever \(\Pp(\mathcal A)>0\). This is a
+conditional law on gene histories for that locus tree. If the
+locus tree is itself drawn from a DL prior under which this
+condition is positive, the prior is used unchanged. Conditioning
+joint locus and gene draws on global success would instead
+reweight the locus-tree prior by its acceptance probability.
+
+\begin{theorem}\label{thm:zero}
+If \(m_{ij}=0\) and the ordinary bounded components have positive
+acceptance probabilities, this founder-conditioned gene law
+conditional on a fixed locus tree is the DLCoal multilocus
+coalescent on its sampled loci.
+\end{theorem}
+\begin{proof}
+Cut at the daughter-founder boundaries. A region with no
+sampled descendants supplies no lineages under zero migration.
+A nonempty daughter region supplies exactly one lineage on
+acceptance, since coalescence alone never removes its last lineage.
+Its identity is the block of sampled descendants of that region,
+and it arrives at a deterministic time. Thus each older region
+has fixed incoming lineages and times from younger accepted
+regions. Coalescence clocks in different such regions are
+independent given these entries. In the joint base law restricted
+to successful regions, the probability for a collection of paths
+is the product of their individual path probabilities restricted
+to their own founder events. Its normalizer factors as the
+product of their success probabilities, by induction over the
+region hierarchy. The mother region has no founder conditioning.
+This is exactly the bounded-subtree factorization of the original
+multilocus coalescent in~\cite[Methods, The multilocus coalescent]{dlcoal}.
+With positive probability of the original zero-migration
+acceptable genealogies, allowing finite jump rates preserves
+positive acceptance, since such trajectories have positive
+probability of no jumps during the finite epochs.
+\end{proof}
+
+\section{The founder bridge on counts}
+
+Suppose the initial sample size is \(k\).
+In an epoch the count vector \(a=(a_1,\ldots,a_d)\) belongs to
+\[
+ {\cal S}_{k,d}=\{a\in\mathbb Z_{\ge0}^d:\textstyle\sum_i a_i\le k\},
+ \qquad |{\cal S}_{k,d}|=\binom{k+d}{d}.
+\]
+Its distinct jumps and their rates are
+\[
+ a\to a-e_i \quad\text{at rate }\binom{a_i}{2}c_i,\qquad
+ a\to a-e_i+e_j \quad\text{at rate }a_i m_{ij}.
+\]
+Here \(e_i\) is the \(i\)-th unit vector. Counts at boundary maps
+are added over the loci being merged. Founder tests only
+inspect counts before the prescribed map.
+
+\begin{lemma}\label{lem:lumping}
+For any allocation of labeled lineages inducing count state \(a\),
+the rates to each new count state are the displayed rates.
+An acceptable count history can be lifted to the corresponding
+conditional labeled history by choosing a moving lineage or
+an unordered coalescing pair uniformly within the indicated locus.
+\end{lemma}
+\begin{proof}
+Every eligible labeled lineage in a locus has the same migration
+rate to a particular destination and every eligible unordered pair
+has the same coalescence rate. Summing these elementary rates
+gives the displayed generator, independent of current labels.
+Its holding times and boundary acceptance also depend only on
+counts. Conditional on the count event, all eligible label choices
+thus have equal probability, with no subsequent conditioning on
+their identities. Applying this at every jump proves the lift.
+\end{proof}
+
+For epoch \(j\), let \(Q_j\) be the count generator and let \(g_j\)
+denote the continuation probability immediately before its older
+boundary. Compute \(g_j\) by taking zero on failed tests and
+otherwise pulling back the next epoch's initial continuation
+probability along the prescribed map. Start with continuation one
+after the last boundary. With \(s\) units of time remaining in
+this epoch,
+\[
+ h_j(s)=e^{sQ_j}g_j.
+\]
+The initial entry of \(h_1\) is the founder acceptance probability
+\(Z\). For \(h_j(s)(a)>0\), the conditional instantaneous rate from
+\(a\) to \(b\ne a\) is
+\[
+ Q_j(a,b)\,\frac{h_j(s)(b)}{h_j(s)(a)}.
+\]
+Indeed the numerator and denominator are the probabilities of
+completing all future tests after and before the jump. The same
+ratio follows by conditioning an infinitesimal transition and
+using the continuity of the future value on the open epoch.
+Thus ordinary migration rates cannot simply be added to an already
+conditioned bounded coalescent without updating the bridge.
+
+For example, put two lineages in a daughter \(D\) with pair
+coalescence rate \(c\), an empty parent \(P\), and jumps \(D\to P\)
+at rate \(m\) per lineage, with no returns. Before the
+deadline \(t\), the founder test \(N_D\le1\) is met exactly when
+a coalescence or a jump occurs, so
+\(Z=1-e^{-(c+2m)t}\). Conditional on success, the first event
+is a jump with probability \(2m/(c+2m)\). In a second example,
+with one lineage per locus, no coalescence, and only the reverse
+migration \(P\to D\), success requires \emph{no} jump. An
+ordinary migration step applied inside a population process
+conditioned solely on its initial daughter occupancy would not
+have this law.
+
+\section{Certified evaluation and sampling}
+
+Choose
+\[
+ \Lambda_j=\binom{k}{2}\max_i c_i
+       + k\max_i\sum_{v\ne i}m_{iv}.
+\]
+This dominates the total jump rate of every state in the
+epoch. If it vanishes the epoch is deterministic on counts.
+Otherwise set \(P_j=I+Q_j/\Lambda_j\), a stochastic
+matrix with at most \(d^2+1\) nonzero entries per row.
+Uniformization gives, with \(z=\Lambda_j s\),
+\[
+ e^{sQ_j}g=e^{-z}\sum_{\ell\ge0}\frac{z^\ell}{\ell!}P_j^\ell g.
+\]
+This is usable through sparse matrix-vector products. For
+\(J+2>z\), the unnormalized scalar tail is at most
+\[
+ R_J=\frac{z^{J+1}}{(J+1)!}\,\frac{1}{1-z/(J+2)}.
+\]
+For rational rates and durations, all retained terms and the
+tail bound are rational. Let \(A=\sum_{\ell\le J}z^\ell/\ell!\).
+If \(L,U\) are lower and upper vectors for the truncated
+weighted sum of \(P_j^\ell g\), obtained using lower and upper
+vectors for \(g\), then the true propagator is enclosed
+componentwise by \(L/(A+R_J)\) and \((U+R_J)/A\) for
+\(0\le g\le1\), also intersecting with \([0,1]\).
+This uses \(A\le e^z\le A+R_J\).
+The output interval width is bounded by the incoming width
+plus \(2R_J/A\), since the normalized truncated operator
+has row sums one. Thus a total error budget may be allocated
+across the finitely many epochs. An additional terminal
+count-state predicate is handled by its indicator vector.
+Dividing positive enclosures yields a certified interval
+for its conditional probability.
+
+For simulation, uniformize each epoch using a Poisson number
+of virtual event times. Given its starting count state \(a\)
+and boundary continuation \(g\), the conditional probability of
+exactly \(\ell\) virtual events is proportional to
+\((z^\ell/\ell!)(P_j^\ell g)(a)\).
+With \(r\) virtual events remaining, the conditional next
+state \(b\) is selected with weight
+\(P_j(a,b)(P_j^{r-1}g)(b)\).
+Conditional on the virtual count and transition path, their
+time positions are uniform order statistics on the epoch.
+Ignore virtual self loops and lift the other transitions by
+Lemma~\ref{lem:lumping}.
+
+\begin{theorem}\label{thm:sampling}
+Let \(0<Z_-\le Z\) be a certified lower bound. If the sum
+of the per-epoch upper bounds on the omitted Poisson-event
+probabilities is at most \(\varepsilon Z_-\), the
+conditioned sampler with those finite Poisson cutoffs
+has total variation error at most \(\varepsilon\).
+\end{theorem}
+\begin{proof}
+Conditioning the base uniformized path space on passing every
+founder test gives the full bridge. Conditioning it also on
+all virtual event counts lying below the specified cutoffs
+gives the truncated bridge, sampled by the same conditional
+recursions with truncated rates of virtual counts. The
+total variation distance between a distribution and its
+conditioning on a subevent is the probability of that
+subevent's complement. Thus the difference is at most the
+unconditional probability that some epoch exceeded its
+cutoff, divided by \(Z\). The union bound and \(Z_-\le Z\)
+give the claim. Mapping paths to labeled genealogies cannot
+increase total variation.
+\end{proof}
+
+The reference computes rational count-state enclosures and
+samples the ordered labeled history with its virtual slot
+indices. The internal cutoff error bound is strictly below one,
+so the retained paths have positive acceptance mass. Continuous timestamps can be added from the stated
+order-statistic distribution. Lean verifies the count sums, finite conditioning identities,
+and the stochastic-matrix enclosure from the geometric Poisson tail.
+The full continuous-time history and zero-migration DLCoal identification
+use the constructive arguments above. The state bound is polynomial
+in \(k\) for fixed active locus count, and grows quickly when
+both dimensions grow. These algorithms condition on a fixed dated
+locus tree. They require neither an alignment nor a substitution
+or conversion-tract model.
+
+\section{Published conversion models}
+
+Innan~\cite{innan} already studied the ancestral process of a
+small family with an ancient pair of duplicates and conversion.
+Thornton~\cite[Model of ectopic gene conversion and Eqs.~15--17]{thornton}
+incorporated departures from the recently duplicated copy during
+the fixation process, with a population-frequency trajectory for
+one pair of loci. Lineage movement between copies is therefore a
+prior idea, also cited by Rasmussen and Kellis. Our contribution
+is the use of a general dated DLCoal locus tree with its scheduled
+daughter constraints, the normalization across those constraints,
+and the count-state conditional calculation.
+
+Mallo et al.~\cite[\S\S Evolutionary Processes Implemented,
+Simulation Algorithms, pp.~336--338]{simphy}
+extend the species/locus/gene hierarchy to gene conversion.
+Their event initially affects one individual and becomes fixed
+among sampled descendants. It replaces the old locus history
+with a branch rearrangement and adds a bounded subtree at
+the conversion event. That is a published fixed-conversion
+extension. The lineage-migration model above leaves the locus
+tree fixed and can give different focal-site ancestral
+assignments to different sampled lineages. It imposes the
+original daughter-founder test at locus births, and handles
+the dependence that migration induces across such constraints.
+It does not model the fixation or length distribution of
+conversion tracts.
+
+\begin{thebibliography}{9}
+\bibitem{dlcoal} M. D. Rasmussen and M. Kellis.
+Unified modeling of gene duplication, loss, and coalescence using a locus tree.
+\emph{Genome Research} 22, 755--765 (2012).
+\href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+\bibitem{innan} H. Innan. The coalescent and infinite-site model of a small multigene family.
+\emph{Genetics} 163, 803--810 (2003).
+\href{https://doi.org/10.1093/genetics/163.2.803}{doi:10.1093/genetics/163.2.803}.
+\bibitem{thornton} K. R. Thornton. The neutral coalescent process for recent gene
+duplications and copy-number variants.
+\emph{Genetics} 177, 987--1000 (2007).
+\href{https://doi.org/10.1534/genetics.107.074948}{doi:10.1534/genetics.107.074948}.
+\bibitem{simphy} D. Mallo, L. de Oliveira Martins and D. Posada.
+SimPhy: Phylogenomic simulation of gene, locus, and species trees.
+\emph{Systematic Biology} 65, 334--344 (2016).
+\href{https://doi.org/10.1093/sysbio/syv082}{doi:10.1093/sysbio/syv082}.
+\end{thebibliography}
+\end{document}

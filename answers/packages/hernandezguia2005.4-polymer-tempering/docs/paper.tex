@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\PP}{\mathbb P}
+\title{Replica exchange for polymer sequence alignment\\
+Exact pairwise ladder calibration and a hot-chain obstruction}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hern\'andez-Gu\'ia, Mulet and Rodr\'iguez-P\'erez proposed implementing
+parallel tempering for their polymer multiple-alignment method. We give
+an executable replica-exchange sampler on their integer sum-of-pairs
+energy and a symmetric version of their short lattice proposals. For
+two input words, an energy counting recursion gives exact stationary
+swap probabilities and a shortest admissible ladder on a prescribed
+grid. A continuous ladder can also be bounded in size in terms of
+the total drop in mean energy. On a two-word PAM250 family, from a
+specified equilibrium restricted to one register, even
+infinite-temperature replicas need exponentially many local attempts
+to create the register that dominates at the cold temperature. This
+holds on a ladder with a uniform lower bound on every neighboring
+exchange probability.
+\end{abstract}
+
+\section{Question and prior work}
+
+The last paragraph of Sec.~V of Hern\'andez-Gu\'ia, Mulet and
+Rodr\'iguez-P\'erez~\cite{polymer} proposes replacing simulated annealing
+with parallel tempering in their polymer model. Equations (1)--(3)
+specify the score and Boltzmann law, and Fig.~3 depicts insertion,
+motion and deletion of gaps for two rows. Section~III gives an
+equal mixture of the three move families in the original annealer.
+The sampler uses a symmetric split, merge and transfer proposal
+with a fixed slot probability suitable for Gibbs sampling.
+
+Geyer~\cite{geyer} and Hukushima and Nemoto~\cite{hukushima} give
+Metropolis coupling or replica exchange for generic targets.
+Kofke~\cite{kofke,kofkecorrection} derives a swap-overlap identity for
+continuous energy laws. Kone and Kofke~\cite{kone} study the choice of
+temperature intervals. The discrete identity here retains ties and is
+evaluated by counting polymer alignments. Woodard, Schmidler and
+Huber~\cite{woodard} (Theorem~3.1 and Corollary~3.1) give general
+spectral-gap upper bounds for tempering. Our example estimates
+the gate even at infinite temperature and gives an explicit transient
+cold-marginal bound on the alignment state space. The repository's
+PR~60~\cite{pr60} studies a cold-marginal obstruction for continuous
+branch parameters on a fixed positive-inverse-temperature ladder.
+The local annealing draft~\cite{local} gives the PAM250 word family used below. The related mixed-move alignment draft~\cite{mixed}
+uses global profile realignments. Phylogeny-aware posterior alignment,
+e.g. Redelings and Suchard~\cite{bali}, uses a probabilistic
+evolutionary target.
+
+\section{A parallel sampler for the polymer energy}
+
+Let $u=(u_1,\ldots,u_D)$ be the fixed words and let
+$S=\sum_i |u_i|>0$. An alignment is a word of nonempty occupancy masks
+with row $i$ present $|u_i|$ times. Each occurrence consumes the next
+letter of that row. For a pair of rows, delete columns in which both
+are absent. The projected score is the sum of integer substitution
+costs, $\gamma$ per remaining gap symbol, and $\delta$ per singleton
+gap run in a given row, including runs at the ends. A run is consecutive
+in the projected row. We sum over unordered pairs to get $E$.
+This specifies the convention for isolated gaps in Eq.~(1) of
+\cite{polymer}. The executable uses negative PAM250 substitution
+scores~\cite{pam}. The mathematics of the sampler holds for any fixed
+integer substitution costs and $\gamma,\delta\geq 0$.
+
+An elementary proposal chooses a position in $\{1,\ldots,S\}$ and
+one of $3D+1$ slots independently and uniformly. The slots are
+splitting off row $i$ from the chosen column in either order
+($2D$ slots), merging the chosen column and its successor (one
+slot), or moving row $i$ from one column of that adjacent pair to
+the other ($D$ slots). A split requires a second occupied row. For
+a column of size two, the smaller row index is the only split
+slot used, and either order is possible. A merge requires
+disjoint masks with at least one singleton. A move within an adjacent
+pair requires row $i$ present in exactly one of the two columns
+and leaves both nonempty. A missing column or invalid slot holds.
+There is also an independent probability $1/2$ of holding before
+drawing a slot. For two rows the split and merge are $D\leftrightarrow
+HV,VH$ on paths with diagonal $D$ and single-row steps $H,V$.
+The single-coordinate moves are $HD\leftrightarrow DH$ and
+$VD\leftrightarrow DV$.
+
+For inverse temperatures $0\leq\beta_0<\cdots<\beta_{m-1}<\infty$,
+write $r_i=e^{-\beta_i}$ and
+$\pi_i(x)=r_i^{E(x)}/Z_i$. Within rung $i$, accept a proposed
+$x\to y$ with probability $\min\{1,r_i^{E(y)-E(x)}\}$. For adjoining
+rungs $i,j$ propose exchanging their entire alignments and accept
+with probability
+\begin{equation}
+ p_{ij}(x_i,x_j)=\min\bigl\{1,(r_i/r_j)^{E(x_j)-E(x_i)}\bigr\}.
+ \label{eq:swap}
+\end{equation}
+One round performs a fixed number of local steps in every slot and
+then attempts disjoint exchanges of parity $0$ or $1$, alternating
+parity each round. The local steps are concurrent. The coordinator
+collects the current states and scores before exchanges. It keeps
+each slot's random stream with its temperature. With a rational base
+and integer energies, the implementation uses exact rational
+acceptance and a uniform integer draw. This achieves the Markov law
+under independent uniform random draws. The executable uses seeded
+pseudorandom streams for reproducible runs.
+
+\begin{theorem}\label{thm:stationary}
+Each atomic local or exchange kernel is reversible for
+$\Pi=\bigotimes_i\pi_i$. Each round preserves $\Pi$. Provided the
+local-update count per slot is positive, the chain observed after
+pairs of rounds is irreducible and aperiodic with unique equilibrium $\Pi$.
+\end{theorem}
+\begin{proof}
+A valid local transition has one slot with probability
+$1/[2S(3D+1)]$. The first modified column determines the position.
+Different single-coordinate transfers at a position are distinguished
+by the moved row. For a split the two-slot convention removes the
+only duplication, when both parts are singletons. The reverse
+split, merge or transfer also has one slot. Thus the local proposal
+is symmetric. The stationary flow along an edge is the proposal
+probability times $\min\{\pi_i(x),\pi_i(y)\}$. The swap ratio in
+Eq.~\eqref{eq:swap} is the ratio of $\Pi$ in the exchanged and old
+configurations. Its stationary flow is the minimum of these two
+masses. Composition gives invariance.
+
+To connect local states, split until all columns are singletons.
+Adjacent singletons from different rows can be transposed by
+merging and splitting in the other order. Such transpositions put
+any singleton path in any other order respecting the order in each
+row. Reverse splits to reach the target. For the joint chain,
+consider two rounds in which every exchange is accepted. Each
+acceptance is positive, and the resulting permutation of slot
+labels has finite order $h$. Over $h$ pairs of rounds we can make
+one prescribed local move in the first round, hold at every other
+local update and accept all exchanges. This realizes any one
+local move with the final slot order restored. Joint irreducibility
+follows. The configuration with every slot equal has a self-loop
+after two rounds using local holds, which with irreducibility
+gives aperiodicity.
+\end{proof}
+
+The sampler outputs cold configurations, local change counts,
+temperature-pair swap counts and the best round-endpoint score
+observed across all slots. The implementation recomputes the score
+in $O(D^2 S)$ work after a nontrivial local proposal and stores each
+alignment in $O(S)$ masks. It uses process workers for parallel
+local updates and can run serially with the same seeded trajectory.
+
+\section{Exact calibration for two rows}
+
+For words of lengths $n,m$, let $N_e$ be the number of polymer paths
+of energy $e$. To compute $N_e$, fill a forward table indexed by prefix
+coordinates $(i,j)$, energy accumulated so far and five run states:
+no gap, a singleton first-row-only or second-row-only run, or an
+extended run of each orientation. The table starts with one empty
+path of energy zero. The step $(1,1)$ charges the substitution cost
+and ends any open run. A step $(1,0)$ or $(0,1)$ charges $\gamma$,
+extends or opens the matching run, and ends any run of the
+opposite kind. Ending a singleton, including at $(n,m)$, charges
+$\delta$. The corresponding predecessor count is added to the next
+entry. Induction in $i+j$ gives exactly the histogram on summing out
+the final run state with its closing charge. With $W$ the width of
+an integer interval containing all intermediate and final scores,
+including both endpoints, the table costs $O((n+1)(m+1)W)$ integer
+additions and space of the same order. For fixed costs
+$W=O(n+m+1)$. This counts integer operations and is pseudopolynomial
+in variable integer scores.
+
+Define the energy law $P_\beta(e)=N_e e^{-\beta e}/Z_\beta$ and
+mean $\mu_\beta=\sum_e eP_\beta(e)$. Let
+$A(\beta,\eta)$ denote the stationary mean exchange acceptance when
+$\beta\leq\eta$ and $X\sim P_\beta$, $Y\sim P_\eta$ independently.
+
+\begin{theorem}\label{thm:ladder}
+For two finite energy laws of this form,
+\begin{align}
+ A(\beta,\eta)
+ &= 2\Pr(X<Y)+\Pr(X=Y) \label{eq:energy-rank}\\
+ &= 1-\TV(P_\beta\otimes P_\eta,P_\eta\otimes P_\beta).
+ \label{eq:energy-tv}
+\end{align}
+On a fixed sorted finite candidate grid with both endpoints required,
+repeatedly taking the farthest colder candidate whose mean acceptance
+is at least $a\in(0,1]$ gives a ladder with the fewest rungs when one
+exists. For $a\in(0,1)$ and a continuous interval
+$[\beta_-,\beta_+]$, there is a ladder with that minimum acceptance
+and at most
+\[
+ 2+\frac{\sqrt{(\beta_+-\beta_-)(\mu_{\beta_-}-\mu_{\beta_+})}}
+             {\sqrt{2}(1-a)}
+\]
+rungs.
+\end{theorem}
+\begin{proof}
+Multiplying the joint energy mass at $(x,y)$ by the acceptance in
+Eq.~\eqref{eq:swap} gives
+\[
+  \min\{P_\beta(x)P_\eta(y),P_\beta(y)P_\eta(x)\}.
+\]
+Summing gives Eq.~\eqref{eq:energy-tv}.
+For $x<y$ the first product is the smaller one. Pair each such
+term with its reversal and leave the ties as they are to obtain
+Eq.~\eqref{eq:energy-rank}. A cumulative sum over increasing energies
+gives the acceptance with one pass over the sorted support.
+
+The factor $P_{\beta'}(x)/P_\beta(x)$ for $\beta'>\beta$ decreases
+in $x$ on the common support. Its crossing of $1$ implies that the
+colder law is stochastically smaller. Since the integrand
+$2\mathbf1_{x<y}+\mathbf1_{x=y}$ is nonincreasing in $x$ and
+nondecreasing in $y$, $A(\beta,\eta)$ is nondecreasing in $\beta$ and
+nonincreasing in $\eta$ when $\beta\leq\eta$. After a given number
+of edges the greedy grid ladder has reached at least as cold a rung
+as any feasible comparison ladder. Inductively, if the comparison's
+next step lies beyond the current greedy endpoint, that step's
+acceptance remains admissible from the greedy endpoint. If it lies
+at or before the endpoint, the order already holds. This proves
+optimality and certifies infeasibility if the greedy rule cannot advance.
+
+For the continuous estimate, direct summation gives
+\[
+ \KL(P_\beta\otimes P_\eta\,\Vert\,P_\eta\otimes P_\beta)
+ = (\eta-\beta)(\mu_\beta-\mu_\eta).
+\]
+Pinsker's inequality and Eq.~\eqref{eq:energy-tv} give
+$A\geq 1-\sqrt{(\eta-\beta)(\mu_\beta-\mu_\eta)/2}$.
+Starting from $\beta_-$ extend each edge as far as permitted by
+$(\eta-\beta)(\mu_\beta-\mu_\eta)\leq 2(1-a)^2$.
+The mean is continuous and decreases with inverse temperature.
+Every edge before the terminal edge attains equality unless all
+energies coincide, in which case the endpoints suffice.
+For any $k$ such full edges, Cauchy--Schwarz bounds the sum of
+$\sqrt{(\eta-\beta)(\mu_\beta-\mu_\eta)}$ by
+$\sqrt{(\beta_+-\beta_-)(\mu_{\beta_-}-\mu_{\beta_+})}$.
+This bounds $k$, proves termination and gives the claimed count.
+\end{proof}
+
+The exact calibration routine stores the rational energy laws
+and uses binary search over the colder states in the input grid.
+The next section gives an example with uniformly good exchange
+rates and exponentially long cold-register creation times.
+
+\section{An obstruction including infinite temperature}
+
+Use the two words $x=W^nA^{2n}$ and $y=A^{2n}W^n$ with $n\geq1$,
+negative PAM250, $\gamma=3$ and $\delta=0$, as in \cite{local}.
+Write $a(z)$ and $w(z)$ for the numbers of AA and WW paired columns.
+No alignment pairs both types, because the two blocks occur in
+opposite orders. An alignment with $d$ pairs has $6n-2d$ gaps.
+Substitution energies are $-2,-17,+6$ for AA, WW and mixed respectively,
+so
+\[
+ E(z)=18n-8a(z)-23w(z).
+\]
+Let $B=\{w=0\}$ and $G=\{w=a=0\}$. Any elementary move that
+leaves $B$ begins in $G$. It cannot introduce WW and retain
+any AA. A split can only remove a pair, a merge adds a pair
+without removing another, and a gap transfer can only change
+one of the two residues in an existing pair. An AA pair
+therefore cannot become WW in that move.
+
+\begin{lemma}\label{lem:gate}
+There are constants $c,C>0$ independent of $n$ such that
+$|G|/|B|\leq C n^2e^{-cn}$.
+\end{lemma}
+\begin{proof}
+Put $L=3n$ and $t=\sqrt{2}-1$. Take independent increments with step
+probabilities $(t,t,t^2)$ for $H,V,D$. A prefix reaching $(L,L)$
+has probability $t^{2L}$, regardless of its number of steps.
+These prefix events are disjoint since each step increases the sum.
+The hit event conditions the prefix to be uniformly distributed
+among Delannoy paths. Its probability is $\Omega(1/n)$. In fact for
+$M=\lfloor L/(t+t^2)\rfloor$, use paths of exactly $M$ steps with
+counts $(M-L,M-L,2L-M)$. These counts differ by bounded amounts
+from $M(t,t,t^2)$. Stirling's formula bounds the trinomial probability
+at those counts below by a constant times $1/M$ for large $n$.
+Such paths hit the endpoint.
+
+Let $(i_k,j_k)$ be the positions in the independent walk. The
+difference is a mean-zero sum of independent increments in $[-1,1]$.
+Hoeffding's inequality and a union bound give
+\[
+ \PP\bigl(\max_{k\leq 6n}|i_k-j_k|\geq n/4\bigr)
+ \leq 12n\exp(-n/192).
+\]
+Suppose a path hits the endpoint and avoids this event.
+At sum-coordinate between $5n/2$ and $7n/2$, both coordinates
+lie in $[9n/8,15n/8]$. Any diagonal step wholly there pairs
+two As, since the first word has A positions $n+1$ through $3n$
+and the second word has A positions $1$ through $2n$.
+After the first crossing of sum-coordinate $5n/2$, at least
+$\lfloor n/4\rfloor$ consecutive steps are wholly in the strip
+for large $n$: the crossing overshoots by at most two and each
+subsequent step increases the sum by at most two. Thus a hit
+path with $a=0$ either has a large deviation or has one of at
+most $6n$ possible consecutive stretches of $\lfloor n/4\rfloor$
+steps without a diagonal. The latter has probability at most
+$6n(1-t^2)^{\lfloor n/4\rfloor}$. Dividing these two bounds by
+the hit probability gives a bound $C_0n^2e^{-c_0n}$ on $a=0$
+for a uniform alignment.
+
+Any WW pairing reaches coordinates with first coordinate at
+most $n$ and second coordinate greater than $2n$. Thus $w>0$
+implies a large deviation of the same kind and has uniform
+probability $O(n^2e^{-c_0n})$. It follows that $B$ has uniform
+probability at least $1/2$ for large $n$. Divide the bound on
+$a=0$ by this probability and enlarge the constant to cover
+the finitely many smaller $n$.
+\end{proof}
+
+\begin{theorem}\label{thm:slow}
+For any finite ladder of nonnegative inverse temperatures, start
+the replicas independently at $\pi_i(\cdot\mid B)$. Use fixed
+local proposal kernels with the indicated local edges and
+detailed balance with $\pi_i$, and fixed schedules of
+replica-exchange attempts. After $T$ attempted local updates in
+total, the probability that any replica has ever had a WW pairing
+is at most $TC n^2e^{-cn}$ with the constants of
+Lemma~\ref{lem:gate}. If the cold inverse temperature is at least
+$1$, then the cold marginal is at total variation distance at
+least
+\[
+ 1-e^{-(7-6\log(1+\sqrt{2}))n}-TC n^2e^{-cn}
+\]
+from equilibrium. In particular this is a worst-start lower
+bound on cold mixing, even on ladders from $0$ to~$1$ with
+$23n+1$ rungs and conditional acceptance at least $e^{-1}$ at
+every adjacent swap.
+\end{theorem}
+\begin{proof}
+For $\beta\geq 0$, the weights on $B$ are proportional to
+$e^{8\beta a}$. Thus
+\[
+ \pi_\beta(G\mid B)=\frac{|G|}{\sum_{z\in B}e^{8\beta a(z)}}
+ \leq |G|/|B|.
+\]
+Restrict the chain by turning local exits from $B$ into holds.
+The product of the restricted marginals is invariant under each
+of these local kernels by detailed balance. The product is also
+invariant under every swap kernel, because exchanges preserve
+$B^m$ and the acceptance ratio is unchanged under conditioning.
+Couple the unrestricted and restricted chains by using the same
+draws until the first exit. An exit requires a local proposal at
+a slot currently in $G$. At each attempted local update the
+restricted chain has marginal $\pi_i(\cdot\mid B)$ at that
+slot, so the union bound gives the first claim. Concurrent local
+updates can be ordered arbitrarily within their pass.
+
+The path $V^{2n}D^nH^{2n}$ has $w=n$ and energy $-5n$.
+Every path of $B$ has energy at least $2n$. The number of
+Delannoy paths is at most $t^{-6n}=(1+\sqrt2)^{6n}$ by the hit
+probability calculation. Hence at a cold rung with inverse
+temperature $\beta\geq1$ the equilibrium probability of $B$ is
+at most $(1+\sqrt2)^{6n}e^{-7n}$. The event $B$ witnesses the stated
+total variation lower bound. Since the restricted initial law is
+a mixture of deterministic initial configurations, at least one
+deterministic starting configuration achieves this lower bound for
+the given horizon. Finally the full energy range has width $23n$.
+Adjoining spacings of $1/(23n)$ give the pointwise swap bound
+by Eq.~\eqref{eq:swap}.
+\end{proof}
+
+The starting distribution gives a worst-start statement. The
+behavior from a specific initializer, including the ungapped
+alignment, is open in this example. A global move may create
+the WW register directly, as a separate profile-update analysis
+shows for this family~\cite{mixed}. A comparative benchmark for
+tempering and annealing on the protein-family datasets of
+\cite{polymer} remains open.
+
+\begin{thebibliography}{99}
+\bibitem{polymer} M. Hern\'andez-Gu\'ia, R. Mulet, and S. Rodr\'iguez-P\'erez.
+Simulated annealing algorithm for the multiple sequence alignment problem:
+The approach of polymers in a random medium.
+\emph{Phys. Rev. E} 72 (2005), 031915, especially Eqs.~(1)--(3),
+Fig.~3 and p.~031915-8.
+\href{https://doi.org/10.1103/PhysRevE.72.031915}{DOI}.
+\bibitem{geyer} C. J. Geyer. Markov chain Monte Carlo maximum likelihood.
+\emph{Computing Science and Statistics: Proceedings of the 23rd
+Symposium on the Interface}, 1991, pp.~156--163.
+\bibitem{hukushima} K. Hukushima and K. Nemoto.
+Exchange Monte Carlo method and application to spin glass simulations.
+\emph{J. Phys. Soc. Jpn.} 65 (1996), 1604--1608, Sec.~2.
+\href{https://doi.org/10.1143/JPSJ.65.1604}{DOI}.
+\bibitem{kofke} D. A. Kofke.
+On the acceptance probability of replica-exchange Monte Carlo trials.
+\emph{J. Chem. Phys.} 117 (2002), 6911--6914, Sec.~II.
+\href{https://doi.org/10.1063/1.1507776}{DOI}.
+\bibitem{kofkecorrection} D. A. Kofke.
+Erratum to \emph{On the acceptance probability of replica-exchange Monte Carlo trials}.
+\emph{J. Chem. Phys.} 120 (2004), 10852.
+\href{https://doi.org/10.1063/1.1738103}{DOI}.
+\bibitem{kone} A. Kone and D. A. Kofke.
+Selection of temperature intervals for parallel-tempering simulations.
+\emph{J. Chem. Phys.} 122 (2005), 206101.
+\href{https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/TemperAnneal/TempLadder/KoneJCP2005.pdf}{Author article}.
+\bibitem{woodard} D. B. Woodard, S. C. Schmidler, and M. Huber.
+Sufficient conditions for torpid mixing of parallel and simulated tempering.
+\emph{Electron. J. Probab.} 14 (2009), 780--804.
+\href{https://woodardscience.com/wp-content/uploads/2019/04/torpidmixconditions-preprint.pdf}{Author version}.
+\bibitem{bali} B. D. Redelings and M. A. Suchard.
+Joint Bayesian estimation of alignment and phylogeny.
+\emph{Syst. Biol.} 54 (2005), 401--418.
+\href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\bibitem{pr60} Formal Phylogenetics. MC3: continuous-state cold-marginal barrier
+for fixed temperature ladders. PR~60.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/60}{GitHub}.
+\bibitem{local} Formal Phylogenetics. Exact local annealing barriers
+for the polymer crossover question. PR~1380, revision \texttt{000ae8b23e11}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1380}{GitHub}.
+\bibitem{mixed} Formal Phylogenetics. Reversible profile realignment
+for multiple-alignment annealing (revision \texttt{e38cfea18057}).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1393}{GitHub}.
+\bibitem{pam} NCBI BLAST scoring matrices. PAM250 integer substitution scores.
+\href{https://ftp.ncbi.nlm.nih.gov/blast/matrices/PAM250}{Table}.
+\end{thebibliography}
+\end{document}

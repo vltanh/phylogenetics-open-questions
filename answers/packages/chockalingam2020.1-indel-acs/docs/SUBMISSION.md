@@ -1,18 +1,34 @@
-# Palomar submission notes
+# Local verification and archive
 
-**Status: Partial** for catalogue question `chockalingam2020.1`; the scoped exact interval theorem is **Claimed**. This is a prepared, source-reviewed proof draft, not a reported successful machine verification or external submission.
+Use an immutable commit of `vltanh/phylogenetics-open-questions`. The project root is `answers/packages/chockalingam2020.1-indel-acs/lean`. The archive contains the package directory.
 
-- Project directory: `chockalingam2020.1-indel-acs/lean`.
-- Toolchain and Mathlib: `v4.37.0-rc1`, with the committed lockfile.
-- Challenge module: `palomar/IndelACS/Challenge.lean`.
-- Solution module: `palomar/IndelACS/Solution.lean`.
-- Comparator configuration: `palomar/IndelACS/comparator.json`, registering 20 targets.
-- Metadata: `palomar/IndelACS/formalization.yaml`, schema v0.4.
-- Paper: `../docs/paper.pdf`, with LaTeX source beside it.
-- Reproduction: `../checks/verify.py`, `../checks/benchmark.py` and `scripts/sync_challenge.py --check`.
+| Setting | Value |
+|---|---|
+| Challenge | `IndelACS.Challenge` |
+| Solution | `IndelACS.Solution` |
+| Comparator configuration | `palomar/IndelACS/comparator.json` |
+| Metadata | `palomar/IndelACS/formalization.yaml` |
 
-The Challenge imports only Mathlib, copies all substantive definitions and has one deliberate hole per registered theorem. The Solution imports the actual proof library and never imports the Challenge. Their theorem statements have identical source headers, checked by the generator. Source proofs are complete without admissions in the library and Solution.
+The library and Solution build with Lean and Mathlib pinned to `v4.37.0-rc1`. The axiom audit permits only `propext`, `Quot.sound` and `Classical.choice`. The Challenge imports Mathlib and contains the deliberate proof placeholders. The Solution imports the proof library independently.
 
-Before reporting mechanical verification, run `lake build`, the supplied axiom audit and Comparator with the commands in the README, resolve elaboration issues, and inspect the allowed axioms. Comparator's NanoDa option is configured but has not been run. The package makes no claim about formal refinement of the Python frontier engine or suffix-array index.
+Start in the package directory.
 
-`python3 checks/package_submission.py` builds a deterministic compressed archive, verifies every archived file byte for byte against its source and writes its SHA-256. The archive excludes build caches, temporary files and itself. No upload or submission is performed.
+```sh
+python3 checks/verify.py
+python3 lean/scripts/sync_challenge.py --check
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/AuditAll.lean
+lake env lean scripts/Audit.lean
+```
+
+The first audit rejects unexpected dependencies throughout the library and Solution. The second lists the axioms of the registered implementation theorems.
+
+Comparator and NanoDa require separate execution with their sandbox prerequisites. From `lean/`, run the following command.
+
+```sh
+lake env lake comparator --config=palomar/IndelACS/comparator.json
+```
+
+From the package directory, `python3 checks/package_submission.py` creates `submission/palomar-submission.tar.gz` and its SHA-256 checksum. This is a local archive. The catalogue question remains partial.

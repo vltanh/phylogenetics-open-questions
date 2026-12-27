@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{Choosing homology searches at matched error budgets}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sensitivity depends on what information a search can use, which pairs are treated as homologous, and how many errors the search can afford. We characterize the rankings that maximize recovery simultaneously at every budget across a finite family of settings. A residue model gives incompatible rankings and an exact minimax rule. For empirical comparisons we give a finite certificate of the largest coverage deficit between search methods, allowing randomized choice of thresholds. We apply it to the operating points published with the DIAMOND benchmark. The leading choice among the selected settings changes with the budget. Separate bounds treat measurement error and unclassified pairs.
+\end{abstract}
+
+\section{What success means}
+
+Jukes and Cantor \cite[pp.~108--109]{JC} discuss randomized controls for gapped sequence comparison. They ask which methods will detect homology most successfully and emphasize statistical significance. Fix the query population, database, allowed information and reference labels. Treat detection as reporting pairs. Recover as many positives as possible at an agreed cost in negatives. Alignment quality given detection, inference of function, runtime and the quality of reference labels are separate questions. All results below concern the defined search experiment.
+
+\paragraph{Budgets.}
+Write $N>0$ for the number of queries, $T$ for true hits and $F$ for false hits. The constraints $F/N\le 0.01$ and $F/(T+F)\le 0.10$ amount respectively to $100F\le N$ and $9F\le T$ when $T+F>0$. With $N=100$, a policy with $(F,T)=(1,1)$ meets only the first constraint and $(2,20)$ meets only the second. A budget on the false fraction of aggregate counts permits an effective cost $(1-q)F-qT$ with budget zero for tolerance $q$. The linear convention accepts an empty report. With randomization this constrains a ratio of expectations. The expected ratio in a realized report can differ. Recovery may count pairs with equal weight or average the fractions recovered within queries. Each gives a linear gain when the labelled denominators are fixed and positive.
+
+\paragraph{A significance check.}
+Suppose a null pair's observation and $L-1$ controls yield exchangeable scores, with the entire search procedure applied to each. Under a null invariant to permutations, independent uniform scrambles conditional on composition give exchangeable scores. Include the observed score in the count $R$ of scores at least as large \cite{PS}. For any realized scores at most $k$ coordinates have inclusive rank at most $k$ since all such coordinates are counted at the lowest qualifying score. Equal marginal probabilities at every coordinate then give $L\,P(R\le k)\le k$. For $M$ truly negative pairs in a query, add these bounds to get expected false hits at most $Mk/L$, even with dependent comparisons. Any known upper bound on $M$ may replace it. At budget $\beta>0$, using this guarantee with a fixed integer cutoff $k\ge1$ requires $L\ge M/\beta$ when $M>0$. The argument requires valid null controls, including exchangeable handling of tuning and selection. It does not turn a benchmark error count into an out-of-sample guarantee.
+
+\section{An optimal ranking and its limits}
+
+A finite observation $x$ may include sequence pairs, profiles, alignments or their scores. Write $p(x)>0$ and $q(x)\ge0$ for its probability under negative and positive sampling, respectively. These laws may weight queries differently. Let $pf=\sum_xp(x)f(x)$ for reporting probabilities $0\le f(x)\le1$, and similarly for $q$. With fixed negative exposure, an expected error budget becomes $pf\le b$ after division by exposure, capped at one. A ranking $S$ permits nondecreasing reporting probabilities in $S$, identical at ties. Randomized cutoffs suffice below.
+
+\begin{theorem}\label{ranking}
+A ranking attains the maximum $qf$ over all rules with $pf\le b$ for every $b\in[0,1]$ exactly when it preserves every strict comparison of $r=q/p$. For finitely many settings on the same observation space, a common such ranking exists exactly when no two settings strictly reverse any pair. The threshold may depend on the setting and budget.
+\end{theorem}
+
+\begin{proof}
+For $b<1$ choose the greatest attained score $s$ for which $p(S\ge s)>b$. The minimum qualifies. The next higher score, if any, gives $p(S>s)\le b$. Report above $s$ and use probability $(b-p(S>s))/p(S=s)$ at equality. This gives $pf=b$, including $b=0$. At $b=1$ accept all.
+
+If strict comparisons are preserved, the ratio is constant, say $\lambda$, at the cutoff. The rule accepts whenever $q>\lambda p$ and rejects whenever $q<\lambda p$. For any such rule $f$ and any $pg\le pf$ the likelihood-ratio argument \cite{NP} gives
+\[
+ qf-qg=\lambda(pf-pg)+\sum_x(q(x)-\lambda p(x))(f(x)-g(x))\ge0 .
+\]
+Equality requires and suffices for $\lambda(pf-pg)=0$ and agreement off the ratio tie. If $r(x)<r(y)$, take $\lambda$ halfway between them and use $f=\ind_{\{r>\lambda\}}$ at budget $pf$. Every optimal rule rejects $x$ and accepts $y$. This forces $S(x)<S(y)$.
+
+A common ranking excludes strict reversals. Conversely, in the absence of a reversal each strict increase of one ratio is a weak increase of every other ratio. The sum of all ratios preserves every strict increase.
+\end{proof}
+
+A score computed on a summary can be optimal at every budget only if the ratio is constant on its fibres. When this holds one can use that common value as the score. The criterion concerns known laws. Estimating a ratio from a finite labelled benchmark requires separate validation.
+
+\paragraph{Uncertain location of conservation.}
+Fix a query with two sites. Under unrelated sampling the target residues are independent and uniform on twenty symbols. Under the left alternative, copy the first query residue with probability $t\in[0,1]$ and otherwise draw it from background. Draw the second independently from background. The right alternative exchanges positions. This is a simple model of local conservation. At the informative site the likelihood ratio is $1+19t$ on a match and $1-t$ otherwise. The remaining residue identities given the two match indicators have the same conditional law whenever the corresponding event has positive probability. Thus averaging a rule within these cells under the null preserves size and both powers.
+
+\begin{theorem}\label{toy}
+At $b=1/20$, knowing which site is informative gives optimal power $(1+19t)/20$. With the informative site unknown, the best possible minimum of the two powers is $(2+19t)/40$. The rule accepts both matches, accepts a single match with probability $1/2$ and never reports when neither site matches.
+\end{theorem}
+
+\begin{proof}
+Accepting on the informative match attains the bound from the maximum likelihood ratio. Under the null the match patterns $11,10,01,00$ have weights $(1,19,19,361)/400$. The single-match patterns are strictly reversed for $t>0$. For any rule $f$ the average of its two powers equals
+\[
+ (1+9t)pf + \frac{t}{40}(f_{11}-361f_{00})\le(2+19t)/40 .
+\]
+The smaller power is no greater. The given rule has size $1/20$ and equal powers attaining the bound.
+\end{proof}
+
+\section{Comparing the policies available in a benchmark}
+
+A method supplies a finite menu of policies, for example threshold settings, with expected costs $c_i$ and gains $h_i$. Randomization chooses a policy with probabilities $w_i$ independent of the instance. A query-specific choice can be included if its own cost and gain have been evaluated. Write $wc=\sum_i w_i c_i$. For a feasible $b$ put
+\[
+ V_A(b)=\max_{w:\,wc\le b} wh,\qquad
+ L_A(r)=\max_i(h_i-r c_i).
+\]
+This is the convex hull approach to operating points \cite{PF}. We give the exact comparison including a uniform allowance for a loss of coverage.
+
+\begin{theorem}\label{menus}
+The best affordable gain is the largest of the affordable $h_i$ and the values
+\begin{equation}\label{chord}
+ \frac{(c_j-b)h_i+(b-c_i)h_j}{c_j-c_i}
+ \quad(c_i<b<c_j).
+\end{equation}
+For menus $A=(c,h)$ and $B=(d,k)$ with nonnegative costs and abstention $(0,0)$ in each, the least real $\epsilon$ such that $V_B(b)\le V_A(b)+\epsilon$ at every $b\ge0$ is
+\begin{equation}\label{gap}
+ \Delta_{A,B}=\max_j \{k_j-V_A(d_j)\}
+          =\sup_{r\ge0}\{L_B(r)-L_A(r)\}.
+\end{equation}
+In particular $\Delta_{A,B}\le0$ means that $A$ can match or exceed every mixture of $B$ at no larger cost.
+\end{theorem}
+
+\begin{proof}
+Let $v$ be the candidate maximum. Each candidate is attainable, using probability $(b-c_i)/(c_j-c_i)$ on $j$ in \eqref{chord}. Take $r$ to be the maximum of zero and $(h_j-v)/(c_j-b)$ over $c_j>b$. Then
+\begin{equation}\label{line}
+ h_i\le v+r(c_i-b)
+\end{equation}
+for every $i$. This follows from the definition above budget and affordability at equality. Below budget it follows from affordability for $r=0$, and otherwise by rearranging the interpolation bound with an index $j$ attaining the positive maximum. Averaging \eqref{line} gives $wh\le v$ for every feasible mixture.
+
+Any allowance valid everywhere applies at the pure costs $d_j$. Conversely, if each $k_j\le V_A(d_j)+\epsilon$, choose for each $j$ an attaining mixture and mix them using the probabilities of any competing policy. The cost does not increase and the gain loses at most $\epsilon$. Such a comparison implies $L_B(r)\le L_A(r)+\epsilon$ for every nonnegative $r$, by subtracting the price times the cost. For the converse use the slope from \eqref{line} at $b$. Any feasible competitor has gain at most
+\[
+ L_B(r)+rb\le L_A(r)+\epsilon+rb\le V_A(b)+\epsilon .
+\]
+This proves \eqref{gap}. A single tight upper bound on $V_A(d_j)$ witnesses sharpness when paired with mixtures meeting the claimed allowance for every competing point.
+\end{proof}
+
+\paragraph{Sensitivity to measurement error.}
+Suppose the observed comparison permits loss $\delta$. Let true costs differ from reported costs by at most $\rho\ge0$ and gains by at most $\eta\ge0$ per point. Assume $A$ still has a true abstention policy. At a true budget $b>0$, for every true gain $v$ attainable by $B$, method $A$ can attain at least
+\[
+ \frac{b}{b+2\rho}(v-\delta-2\eta).
+\]
+Indeed mixtures inherit the measurement bounds by averaging. Applying the reported comparison to the same competitor gives a mixture of $A$ with true cost at most $b+2\rho$ and true gain at least $v-\delta-2\eta$. Use it with probability $b/(b+2\rho)$ and abstain otherwise. This is a deterministic sensitivity result. Neither an independence assumption on labelled pairs nor a sampling confidence level is implicit in it.
+
+\paragraph{Missing labels.}
+For two fixed policies let $T,F$ be their differences in expected true and false hit counts on classified pairs, in that order. On the unclassified pairs let $d_i$ be the first reporting probability minus the second. If $a_i\in[0,1]$ is the positive label weight assigned in a completion, the differences become
+\[
+ T+\sum_i a_i d_i,\qquad F+\sum_i(1-a_i)d_i .
+\]
+The first policy recovers at least as many positives with no more false hits in every completion exactly when
+\[
+ T+\sum_i\min(d_i,0)\ge0,\qquad F+\sum_i\max(d_i,0)\le0 .
+\]
+In fact assigning positives precisely where $d_i<0$ simultaneously minimizes the first difference and maximizes the second, term by term. This criterion allows all binary completions. If the labels must satisfy additional constraints, it remains sufficient. It concerns paired total hits. Averages with denominators changing across queries need a separate analysis.
+
+\section{What the benchmark data say}
+
+\paragraph{Different tasks.}
+Brenner et al.\ \cite[Table 1 and Fig.~5]{B} compare ordered domain pairs. At 0.01 observed false hits per query on PDB40D-B, SSEARCH has coverage $18.4\%$, FASTA with $\mathrm{ktup}=1$ has $17.9\%$, WU-BLAST2 has $17.5\%$ and BLAST has $14.8\%$. On the same SSEARCH alignments, the raw score has coverage $10.5\%$ and length-adjusted identity $4.0\%$. The statistical score gains $7.9$ percentage points over the raw score. On PDB90D-B, WU-BLAST2 leads at the same budget with about $38\%$. Small measured differences need not be statistically significant.
+
+With shared input alignments for the profile methods, S\"oding \cite[Fig.~2]{S} uses equal-superfamily positives, different-class negatives and leaves the rest unclassified. At $10\%$ false hits among classified hits, basic HMM comparison (HHsearch 1) gives $44.2\%$ recovery, compared with $34.0\%$ for COMPASS, $18.7\%$ for HMMER, $17.7\%$ for PSI-BLAST and $2.2\%$ for single-sequence BLAST. The margin over HMMER is $25.5$ percentage points. A correlation score brings HHsearch 2 to $46.7\%$. Adding predicted secondary structures gives $48.8\%$ for HHsearch 3.
+
+With whole proteins supplied singly, Saripella et al.\ \cite[Fig.~3]{A} compare areas up to $1000$ false hits. CS-BLAST minus PHMMER is $0.9236-0.9226=0.0010$ under Pfam with clan assignments, $0.8999-0.9031=-0.0032$ under SUPERFAMILY and $0.9100-0.9032=0.0068$ under Gene3D. An integrated area can mask crossings at particular budgets.
+
+\paragraph{A common operating scale.}
+We take the Figure 1b source worksheet of Buchfink, Reuter and Drost \cite{D}. It compares coverage of the query protein family averaged over queries against observed false hits per query. Denote BLASTP v2.10.0 default by B and DIAMOND v2.0.7 very-sensitive and ultra-sensitive by V and U. Use worksheet column pairs AB, GH and IJ, with coverage before cost, and add abstention to each menu. Each row is a policy for the corresponding method. The numerical inputs are the decimal values stored in the sheet. We allow mixtures within each method. These results are derived from the tabulated operating points, with no rerunning of the searches and no assumption that unreported thresholds lie on the boundary.
+
+The maxima under expected error budgets, rounded to six decimal places, are
+\[
+\begin{array}{c|rrr}
+ &0.01&1&10\\\hline
+B&0.174627&0.557597&0.658202\\
+V&0.244759&0.587901&0.625529\\
+U&0.237162&0.600301&0.653982
+\end{array}
+\]
+For instance at budget $0.01$, V uses a mixture of rows 972 and 974 with about $0.40224$ on the latter. At budget one U leads, while at ten B leads. The full range is informative about the geometry of these comparisons even though large error budgets may be undesirable in practice.
+
+Each entry below is the largest gain of the column over the row at the same budget, rounded to six decimal places.
+\[
+\begin{array}{c|rrr}
+\Delta &B&V&U\\\hline
+B&0&0.101783&0.076956\\
+V&0.092422&0&0.039826\\
+U&0.052596&0.026904&0
+\end{array}
+\]
+For example V at row 1008 has cost about $0.109403$ and coverage $0.471751$. B can reach only about $0.369968$ there, using rows 994 and 995. This realizes the largest advantage of V over B. In the reverse direction B attains its maximum at row 1033 at a cost of about $672.26$ per query, above the maximum tabulated cost of V. For budgets beyond a menu's final maximum, that maximum remains affordable. This explains why a full-range deficit can differ greatly from a comparison in a restricted operational range. If forced to choose a single menu before learning the budget, with a threshold mixture chosen afterwards, U minimizes the largest loss against the best of these menus. Its largest loss is $0.052596$ to the displayed precision. No single menu is best everywhere.
+
+\paragraph{Certificate and scope.}
+The companion script constructs the upper boundary in order of increasing costs, retaining strictly decreasing positive slopes. For a fixed budget it checks that the chosen mixture attains the value and every row lies on or below the supporting line. For each ordered comparison it checks a feasible matching mixture for every competing row and an upper line at a row realizing the deficit. Thus validity depends only on the inequalities of Theorem~\ref{menus}. This check uses exact rational arithmetic on the worksheet, including its finite precision. The reference labels, uncertainty of the measurements and generalization to future searches are outside that certificate.
+
+Lean proves the rank bound under marginal rank symmetry, Theorems~\ref{ranking}--\ref{menus} in their finite formulations, the sensitivity and completion bounds, and the numerical comparisons at the supplied endpoints. The residue interpretation, the use of symmetry for controls and the identification of benchmark columns are given here. The full worksheet inequalities are checked by the script. The evidence supports choosing a method for a specified task and information set, with the likelihood-ratio criterion describing when that choice can be shared across settings.
+
+\begin{thebibliography}{9}
+\bibitem{JC} T. H. Jukes and C. R. Cantor (1969). \href{https://doi.org/10.1016/B978-1-4832-3211-9.50009-7}{Evolution of protein molecules}. In \emph{Mammalian Protein Metabolism}, vol.~3.
+\bibitem{NP} J. Neyman and E. S. Pearson (1933). \href{https://doi.org/10.1098/rsta.1933.0009}{On the problem of the most efficient tests of statistical hypotheses}. Phil. Trans. R. Soc. A 231, 289--337.
+\bibitem{PS} B. Phipson and G. K. Smyth (2010). \href{https://doi.org/10.2202/1544-6115.1585}{Permutation p-values should never be zero}. Stat. Appl. Genet. Mol. Biol. 9, Article 39.
+\bibitem{PF} F. Provost and T. Fawcett (2001). \href{https://doi.org/10.1023/A:1007601015854}{Robust classification for imprecise environments}. Machine Learning 42, 203--231.
+\bibitem{B} S. E. Brenner, C. Chothia and T. J. P. Hubbard (1998). \href{https://doi.org/10.1073/pnas.95.11.6073}{Assessing sequence comparison methods with reliable structurally identified distant evolutionary relationships}. PNAS 95, 6073--6078.
+\bibitem{S} J. S\"oding (2005). \href{https://doi.org/10.1093/bioinformatics/bti125}{Protein homology detection by HMM--HMM comparison}. Bioinformatics 21, 951--960.
+\bibitem{A} G. V. Saripella, E. L. L. Sonnhammer and K. Forslund (2016). \href{https://doi.org/10.1093/bioinformatics/btw305}{Benchmarking the next generation of homology inference tools}. Bioinformatics 32, 2636--2641.
+\bibitem{D} B. Buchfink, K. Reuter and H.-G. Drost (2021). \href{https://doi.org/10.1038/s41592-021-01101-x}{Sensitive protein alignments at tree-of-life scale using DIAMOND}. Nature Methods 18, 366--368. Figure 1 source data, sheet 1b. Derived mixtures and deficits use the authors' data under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{thebibliography}
+\end{document}

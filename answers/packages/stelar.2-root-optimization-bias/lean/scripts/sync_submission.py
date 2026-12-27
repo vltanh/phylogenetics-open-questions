@@ -59,7 +59,7 @@ def outputs():
                  "/- Independent statements. Intentional proof holes occur only in this file. -/\n\n"
                  + shared + common)
     proofs = module_sources(("Quartet", "Population", "Sampling", "MSC", "Amplification",
-                            "FiveTaxon", "FiveBounds"))
+                            "FiveTaxon", "FiveBounds", "Consensus"))
     solution = "import Mathlib\n\n" + shared + proofs + "\n\n" + common
     for t in targets:
         h = theorem_header(t["module"], t["name"])

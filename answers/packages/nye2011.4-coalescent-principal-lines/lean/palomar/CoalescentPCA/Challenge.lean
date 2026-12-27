@@ -4,15 +4,10 @@ noncomputable section
 namespace CoalescentPCAChallenge
 
 section Definitions
-/-! Definitions for the three-taxon coalescent principal-line calculation.
-
-The density-to-moment calculation and probability limit theorems are separate
-mathematical steps. These definitions expose the actual empirical objective and
-the explicit moment table used in those steps. No probabilistic oracle or new
-foundational assumption is introduced. This is an uncompiled, source-reviewed proof draft. -/
+/-! Tripod projections and moments for a rooted coalescent triple. -/
 
 
-/-- Sub-probability moments of the concordant ray, orders zero through four;
+/-- Sub-probability moments of the concordant ray, orders zero through four.
 `u = exp (-T)` in the coalescent model. -/
 def conMoment (T u : ℝ) : Fin 5 → ℝ :=
   ![1 - 2 * u / 3, T + u / 3, T ^ 2 + 2 - 4 * u / 3,
@@ -46,7 +41,7 @@ def empiricalProjectedScore {ι : Type*} [Fintype ι]
     (J : ι → Fin 3) (R : ι → ℝ) (j k : Fin 3) (a : ℝ) : ℝ :=
   sampleMean (fun i => (pairCoordinate j k (J i) (R i) - a) ^ 2)
 
-/-- The alternative statistic centered at the projected sample mean. -/
+/-- The variance centered at the projected sample mean. -/
 def empiricalProjectedVariance {ι : Type*} [Fintype ι]
     (J : ι → Fin 3) (R : ι → ℝ) (j k : Fin 3) : ℝ :=
   empiricalProjectedScore J R j k (empiricalProjectionMean J R j k)
@@ -72,13 +67,13 @@ def criticalOriginValue (T : ℝ) : ℝ := T ^ 2 + 3 / 2
 def criticalMajorityValue (T : ℝ) : ℝ := T ^ 2 + T + 7 / 4
 
 /-- Covariance of the raywise squared-radius observations. Distinct-ray
-products vanish; on a diagonal the product is the fourth moment. -/
+products vanish. On a diagonal the product is the fourth moment. -/
 def secondMomentCovariance (T u : ℝ) (j k : Fin 3) : ℝ :=
   (if j = k then mscMoment T u j 4 else 0) -
     mscMoment T u j 2 * mscMoment T u k 2
 
-def covarianceForm (Σ : Fin 3 → Fin 3 → ℝ) (v w : Fin 3 → ℝ) : ℝ :=
-  ∑ j, ∑ k, v j * Σ j k * w k
+def covarianceForm (cov : Fin 3 → Fin 3 → ℝ) (v w : Fin 3 → ℝ) : ℝ :=
+  ∑ j, ∑ k, v j * cov j k * w k
 
 /-- The literal centered, square-root-normalized vector sum. -/
 def normalizedSum {E Ω : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -90,8 +85,8 @@ def binaryScore {Ω : Type*} (A : Set Ω) (v0 v1 : ℝ) : Ω → ℝ := by
   classical
   exact fun ω => if ω ∈ A then v1 else v0
 
-/-- The correct centered bootstrap increment at a nonzero observed contrast. -/
-def shiftedFold (sign a b a' b' : ℝ) : ℝ :=
+/-- The centered bootstrap increment at an observed contrast. -/
+def shiftedFold (sign b a' b' : ℝ) : ℝ :=
   a' + sign * (|b + b'| - |b|)
 end Definitions
 
@@ -175,7 +170,7 @@ theorem origin_score_complement (S0 S1 S2 : ℝ) :
   sorry
 
 theorem origin_score_when_concordant_largest (S0 S1 S2 : ℝ)
-    (h1 : S1 ≤ S0) (h2 : S2 ≤ S0) :
+    (h1 : S1 ≤ S0) :
     bestOriginScore S0 S1 S2 = S0 + max S1 S2 := by
   sorry
 
@@ -348,10 +343,10 @@ theorem iid_vector_clt {E Ω Ω' : Type*} [NormedAddCommGroup E] [InnerProductSp
     (X : ℕ → Ω → E) (m : E) (Y : Ω' → E)
     (hindep : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
     (hY : AEMeasurable Y P')
-    (hL2 : ∀ t : E, MemLp (fun ω => ⟪X 0 ω, t⟫_ℝ) 2 P)
-    (hmean : ∀ t : E, (∫ ω, ⟪X 0 ω, t⟫_ℝ ∂P) = ⟪m, t⟫_ℝ)
-    (hgauss : ∀ t : E, HasLaw (fun ω => ⟪Y ω, t⟫_ℝ)
-      (gaussianReal 0 (Var[fun ω => ⟪X 0 ω, t⟫_ℝ; P]).toNNReal) P') :
+    (hL2 : ∀ t : E, MemLp (fun ω => ⟪X 0 ω, t⟫) 2 P)
+    (hmean : ∀ t : E, (∫ ω, ⟪X 0 ω, t⟫ ∂P) = ⟪m, t⟫)
+    (hgauss : ∀ t : E, HasLaw (fun ω => ⟪Y ω, t⟫)
+      (gaussianReal 0 (Var[fun ω => ⟪X 0 ω, t⟫; P]).toNNReal) P') :
     TendstoInDistribution (normalizedSum X m) atTop Y (fun _ => P) P' := by
   sorry
 
@@ -362,10 +357,10 @@ theorem iid_folded_clt {E Ω Ω' : Type*} [NormedAddCommGroup E] [InnerProductSp
     (X : ℕ → Ω → E) (m : E) (Y : Ω' → E) (A B : E →L[ℝ] ℝ) (sign : ℝ)
     (hindep : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
     (hY : AEMeasurable Y P')
-    (hL2 : ∀ t : E, MemLp (fun ω => ⟪X 0 ω, t⟫_ℝ) 2 P)
-    (hmean : ∀ t : E, (∫ ω, ⟪X 0 ω, t⟫_ℝ ∂P) = ⟪m, t⟫_ℝ)
-    (hgauss : ∀ t : E, HasLaw (fun ω => ⟪Y ω, t⟫_ℝ)
-      (gaussianReal 0 (Var[fun ω => ⟪X 0 ω, t⟫_ℝ; P]).toNNReal) P') :
+    (hL2 : ∀ t : E, MemLp (fun ω => ⟪X 0 ω, t⟫) 2 P)
+    (hmean : ∀ t : E, (∫ ω, ⟪X 0 ω, t⟫ ∂P) = ⟪m, t⟫)
+    (hgauss : ∀ t : E, HasLaw (fun ω => ⟪Y ω, t⟫)
+      (gaussianReal 0 (Var[fun ω => ⟪X 0 ω, t⟫; P]).toNNReal) P') :
     TendstoInDistribution
       (fun n ω => A (normalizedSum X m n ω) + sign * |B (normalizedSum X m n ω)|)
       atTop (fun ω => A (Y ω) + sign * |B (Y ω)|) (fun _ => P) P' := by
@@ -378,10 +373,10 @@ theorem iid_threeway_clt {E Ω Ω' : Type*} [NormedAddCommGroup E] [InnerProduct
     (X : ℕ → Ω → E) (m : E) (Y : Ω' → E) (A B C : E →L[ℝ] ℝ)
     (hindep : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
     (hY : AEMeasurable Y P')
-    (hL2 : ∀ t : E, MemLp (fun ω => ⟪X 0 ω, t⟫_ℝ) 2 P)
-    (hmean : ∀ t : E, (∫ ω, ⟪X 0 ω, t⟫_ℝ ∂P) = ⟪m, t⟫_ℝ)
-    (hgauss : ∀ t : E, HasLaw (fun ω => ⟪Y ω, t⟫_ℝ)
-      (gaussianReal 0 (Var[fun ω => ⟪X 0 ω, t⟫_ℝ; P]).toNNReal) P') :
+    (hL2 : ∀ t : E, MemLp (fun ω => ⟪X 0 ω, t⟫) 2 P)
+    (hmean : ∀ t : E, (∫ ω, ⟪X 0 ω, t⟫ ∂P) = ⟪m, t⟫)
+    (hgauss : ∀ t : E, HasLaw (fun ω => ⟪Y ω, t⟫)
+      (gaussianReal 0 (Var[fun ω => ⟪X 0 ω, t⟫; P]).toNNReal) P') :
     TendstoInDistribution (fun n ω =>
       (min (A (normalizedSum X m n ω))
           (min (B (normalizedSum X m n ω)) (C (normalizedSum X m n ω))),
@@ -466,15 +461,123 @@ theorem bootstrap_probability_limit {Ω Ω' : Type*}
 
 theorem shifted_fold_identity (sign a b a' b' : ℝ) :
     (a + a' + sign * |b + b'|) - (a + sign * |b|) =
-      shiftedFold sign a b a' b' := by
+      shiftedFold sign b a' b' := by
   sorry
 
-theorem symmetrized_fold_identity (sign a a' b' : ℝ) :
-    shiftedFold sign a 0 a' b' = a' + sign * |b'| := by
+theorem symmetrized_fold_identity (sign a' b' : ℝ) :
+    shiftedFold sign 0 a' b' = a' + sign * |b'| := by
   sorry
 
 theorem shifted_fold_not_constant :
-    shiftedFold 1 0 0 0 (-1) ≠ shiftedFold 1 0 1 0 (-1) := by
+    shiftedFold 1 0 0 (-1) ≠ shiftedFold 1 1 0 (-1) := by
+  sorry
+
+theorem frequency_tails {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (p ε : ℝ) (n : ℕ)
+    (hn : 0 < n) (he : 0 ≤ ε) (hi : iIndepFun X P)
+    (hm : ∀ i, AEMeasurable (X i) P)
+    (hb : ∀ i, ∀ᵐ ω ∂P, X i ω ∈ Set.Icc (0 : ℝ) 1)
+    (hx : ∀ i, (∫ ω, X i ω ∂P) = p) :
+    P.real {ω | p + ε ≤ (∑ i ∈ Finset.range n, X i ω) / n} ≤
+        Real.exp (-2 * n * ε^2) ∧
+    P.real {ω | (∑ i ∈ Finset.range n, X i ω) / n ≤ p - ε} ≤
+        Real.exp (-2 * n * ε^2) := by
+  sorry
+
+theorem largest_frequency {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (X : Fin 3 → ℕ → Ω → ℝ) (p : Fin 3 → ℝ)
+    (ε : ℝ) (n : ℕ) (hn : 0 < n) (he : 0 ≤ ε)
+    (hi : ∀ j, iIndepFun (X j) P)
+    (hm : ∀ j i, AEMeasurable (X j i) P)
+    (hb : ∀ j i, ∀ᵐ ω ∂P, X j i ω ∈ Set.Icc (0 : ℝ) 1)
+    (hx : ∀ j i, (∫ ω, X j i ω ∂P) = p j)
+    (a : Fin 3) (ha : ∀ j, p j ≤ p a) :
+    P.real {ω | ε ≤ |max ((∑ i ∈ Finset.range n, X 0 i ω) / n)
+      (max ((∑ i ∈ Finset.range n, X 1 i ω) / n)
+        ((∑ i ∈ Finset.range n, X 2 i ω) / n)) - p a|} ≤
+        4 * Real.exp (-2 * n * ε^2) := by
+  sorry
+
+theorem score_frequency_identity (T u : ℝ) :
+    conMoment T u 2 + disMoment u 2 -
+      (conMoment T u 1 - disMoment u 1)^2 = 1 + conMoment T u 0 ∧
+    disMoment u 2 = 1 - conMoment T u 0 := by
+  sorry
+
+theorem local_star_scores (s d x y z : ℝ) :
+    min (s+d+x) (min (s+y) (s+z)) - s = min (d+x) (min y z) ∧
+    bestOriginScore (s+d+x) (s+y) (s+z) - (2*s+d) =
+      x+y+z - min (d+x) (min y z) := by
+  sorry
+
+theorem local_star_order (d x y z : ℝ) (hd : 0 < d) :
+    min x (min y z) ≤ min (d+x) (min y z) ∧
+    (min x (min y z) < min (d+x) (min y z) ↔ x < min y z) := by
+  sorry
+
+theorem local_star_limit {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
+    (P : ℕ → Measure Ω) (P' : Measure Ω') [∀ n, IsProbabilityMeasure (P n)]
+    [IsProbabilityMeasure P'] (X : ℕ → Ω → ℝ × ℝ × ℝ × ℝ) (Y : Ω' → ℝ × ℝ × ℝ × ℝ)
+    (hl : TendstoInDistribution X atTop Y P P') :
+    TendstoInDistribution
+      (fun n ω => let z := X n ω
+                  let m := min (z.1+z.2.1) (min z.2.2.1 z.2.2.2)
+                  (m,z.2.1+z.2.2.1+z.2.2.2-m))
+      atTop
+      (fun ω => let z := Y ω
+                let m := min (z.1+z.2.1) (min z.2.2.1 z.2.2.2)
+                (m,z.2.1+z.2.2.1+z.2.2.2-m)) P P' := by
+  sorry
+
+theorem exponential_comparison (A B C q : ℝ) (hb : 0 ≤ B) (ha : 3*B ≤ A)
+    (hq : 1 ≤ q) (hl : A/q ≤ C) (hu : C ≤ q*A) :
+    (A-B)/q ≤ C-B/q ∧ C-B/q ≤ q^2*(A-B) := by
+  sorry
+
+theorem concordant_density_ratio (T r δ : ℝ) (ht : 0 ≤ T) (hr : 0 ≤ r) (hd : 0 ≤ δ) :
+    let f := fun t : ℝ => Real.exp (-|r-t|)/2 - Real.exp (-r-t)/6
+    0 < f T ∧ f T / Real.exp δ ≤ f (T+δ) ∧ f (T+δ) ≤ (Real.exp δ)^2 * f T := by
+  sorry
+
+theorem discordant_density_ratio (T r δ : ℝ) :
+    Real.exp (-r-(T+δ))/3 = (Real.exp (-r-T)/3) / Real.exp δ := by
+  sorry
+
+theorem no_separating_events (p q : ℕ → ℝ) (b : ℝ)
+    (bound : ∀ᶠ n in atTop, (q n)^2 ≤ b * p n)
+    (hp : Tendsto p atTop (𝓝 0)) : ¬Tendsto q atTop (𝓝 1) := by
+  sorry
+
+theorem label_confidence {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (J : ℕ → Ω → Fin 3) (p : Fin 3 → ℝ)
+    (ε : ℝ) (n : ℕ) (hn : 0 < n) (he : 0 ≤ ε)
+    (hi : iIndepFun J P) (hm : ∀ i, Measurable (J i))
+    (hp : ∀ j i, P.real {ω | J i ω = j} = p j)
+    (a : Fin 3) (ha : ∀ j, p j ≤ p a) :
+    let f := fun (j : Fin 3) ω =>
+      (∑ i ∈ Finset.range n, if J i ω = j then (1 : ℝ) else 0) / n
+    P.real {ω | ε ≤ |max (f 0 ω) (max (f 1 ω) (f 2 ω)) - p a|} ≤
+        4 * Real.exp (-2 * n * ε^2) := by
+  sorry
+
+theorem local_second_moment (δ h m : ℝ) (n : ℕ) (hd : 0 ≤ δ) (hs : δ ≤ 1/4)
+    (hm : 0 ≤ m) (hb : m ≤ 1 + (Real.exp (2*δ)-1)^2)
+    (hn : n * δ^2 ≤ h^2) : m^n ≤ Real.exp (16*h^2) := by
+  sorry
+
+theorem bounded_likelihood_second {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (L : Ω → ℝ) (b : ℝ)
+    (hm : Integrable L P) (hm2 : Integrable (fun x => L x ^ 2) P)
+    (he : (∫ x, L x ∂P) = 1) (hb : ∀ᵐ x ∂P, |L x - 1| ≤ b) :
+    (∫ x, L x ^ 2 ∂P) ≤ 1 + b^2 := by
+  sorry
+
+theorem testing_floor {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (L : Ω → ℝ) (b : ℝ) (A : Set Ω)
+    (hm : Integrable L P) (hm2 : Integrable (fun x => L x ^ 2) P)
+    (ha : MeasurableSet A) (hb : 1 ≤ b) (he : (∫ x, L x ^ 2 ∂P) ≤ b)
+    (hq : (∫ x in A, L x ∂P) ≤ 1) :
+    1/(4*b) ≤ P.real A + (1 - ∫ x in A, L x ∂P) := by
   sorry
 
 end CoalescentPCAChallenge

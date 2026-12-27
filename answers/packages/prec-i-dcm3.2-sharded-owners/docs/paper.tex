@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\begin{document}
+\title{Sharding the subproblem database of PRec-I-DCM3}
+\author{OpenAI Codex\thanks{AI-assisted draft. Cristian Coarfa, Yuri Dotsenko, John Mellor-Crummey, Luay Nakhleh and Usman Roshan posed the sharding question. Project direction by The-Anh Vu-Le.}}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+PRec-I-DCM3 routes subproblem definitions and results through a
+coordinator. We give an owner-computes implementation model where
+ordered merge slots receive trees directly from their producers.
+Versioned, idempotent events allow arbitrary message order and duplication
+without changing a fixed evaluation of the original decomposition and
+Strict Consensus Merger expression. We derive exact cut traffic,
+an ownership load bound and a data-transfer lower bound for a full
+SCM output at one rank. The source-level model is tested by event
+enumeration and larger synthetic schedules.
+\end{abstract}
+
+\section{The computation to preserve}
+
+Dotsenko et al.~\cite{conference}, Section~3, describe a
+coordinator that dispatches a recursive decomposition, stores
+each subproblem's state and copies the completed child trees
+to the worker chosen to merge them. Composite workers further
+decompose the assigned problems, optionally continuing on
+their largest part, and send newly formed problems to the
+coordinator. Leaf jobs use a base solver. A composite applies
+Strict Consensus Merger (SCM) and, when specified, random
+binary refinement. At the root, the merged tree starts a
+portfolio of refinements and global searches; the best
+parsimony result is the next guide. The 2005 paper proposes
+sharding for datasets exceeding about 20,000 taxa. The
+2006 journal version~\cite{journal}, Section~4 and its
+conclusions, still treats distributed ownership as future
+work. A related maximum likelihood parallel implementation
+\cite{raxml} uses a master--worker decomposition. We keep the
+decomposition fixed. The independent catalogue package
+\texttt{rec-i-dcm3.4} studies how to construct overlapping disks.
+
+For one guide-tree epoch, each logical subproblem has a name
+assigned by the original recursive decomposition, for instance
+its root-to-occurrence path. A shared vertex of a supplied
+DAG preserves its own identity. Equal taxon subsets from
+different original occurrences keep different names. A composite
+has its original tuple of child slots, each labelled by
+its dependency. SCM for overlapping leaf sets can depend
+on merge order~\cite{dcm,scm}, so its internal merge expression
+and the order of all operands remain fixed.
+
+We compare with a serial evaluation of this original expression
+with the same guide, an explicit deterministic seed and parameter
+table per logical job, and a specified tie rule. The leaf solver,
+decomposition, SCM, refinement and any portfolio candidates are
+assumed to be determined by those inputs. In particular, a
+wall-clock-limited search may need a fixed logical budget or a
+recorded candidate result to satisfy the equality hypothesis.
+The source's random stream attached to a particular process
+can otherwise change when a job migrates. Every accepted result
+belongs to its epoch and task, rather than to the rank that
+ran its solver.
+
+\section{Distributed state and execution}
+
+Use a fixed function \(o(v)\) giving the owner of a task during
+the epoch. Each owner stores only the task records assigned to it.
+Descriptions and parent subscriptions can be created as the
+original hierarchical decomposition unfolds. The guide and
+sequence inputs can be replicated, read from a shared backing
+store, or fetched by task. Costs below count the descriptors
+and subtree messages specified by the protocol.
+
+\begin{enumerate}
+\item Register a task by its epoch and logical name. The first
+registration creates a record and enqueues its discovery or
+leaf work. Duplicate registrations must agree on the immutable
+description. Each distinct parent slot registers as a subscriber
+to the result, including if the child has already completed.
+\item A composite's discovery installs all ordered waiting
+slots before it publishes the child descriptions with their
+subscriptions. A child owner sends each subscribed slot its
+immutable value once upon commitment, or upon first registering
+a late subscription. For co-located owners the transfer is local.
+\item A result identifies its epoch, child, parent and slot.
+The parent installs it in the prescribed slot. Duplicate
+copies of a result cannot add a second slot fulfillment.
+The owner queues one merge only when all slots are filled.
+It applies the original ordered operation and the specified
+refinement and commits the new value. A record is finalized at
+most once. Separate solver threads can take an atomic work
+claim from the owner before running an operation.
+\item A rank starts the next epoch only after installing the
+selected guide for it. A startup barrier or buffering of early
+messages permits this even with message reordering. Once an
+epoch has finished, its out-of-date messages have no effect on
+a later epoch.
+\end{enumerate}
+
+An owner processes each local record's transitions atomically.
+We assume no crash of an owner, reliable eventual delivery of
+every logical message, and fair execution of enabled tasks.
+Transport copies may repeat or reorder. General dataflow
+runtimes already send outputs along dependencies
+\cite{parsec}. Here the dependency identifiers, the
+late-subscription rule and the ordered merge requirements
+specify the corresponding application protocol.
+
+\begin{theorem}[Exact epoch result]\label{thm:correct}
+For a finite original task DAG with deterministic operations
+under the frozen job inputs, the owner-computes protocol
+terminates on all dependencies of the requested root and
+produces its original ordered evaluation. Reordering or
+duplicating transport events does not change any committed
+tree. Each logical slot is fulfilled once.
+\end{theorem}
+\begin{proof}
+During discovery, a request to a child is issued only after
+the parent has fixed the slot and its expected task name.
+A legal offer installs an immutable record or adds one
+subscriber to the existing record. A committed child's
+value remains available to later subscribers. Under fair
+delivery, each reachable dependency is therefore registered.
+Once a record commits, it cannot launch a second instance
+of the operation. In particular a repeated notification
+cannot fill any new slot. Requiring every slot before a
+merge queues exactly the intended operation.
+
+Proceed now in a topological order of dependencies. Every
+leaf completes its fixed operation and returns that value.
+For a composite with solved children, all their registered
+slots eventually fill, and duplicate notifications are
+ignored. Their values equal the original child values by
+induction. Applying the same operation to the ordered tuple
+gives the original result. This proves completion and equality
+at every reachable task. The argument permits an already
+committed child to answer a parent whose subscription has
+just arrived.
+\end{proof}
+
+The root portfolio can keep scores and candidate names in a
+binary reduction with associative lexicographic minimum
+\((\text{score},\text{slot})\). The selected candidate is the
+same as in the reference execution with that tie rule. Send
+the winning guide only after the minimum is known, via a
+balanced binary broadcast with fan-out at most two and
+\(O(\log(P+1))\) rounds for \(P\) owners. This reduction applies
+to the numeric portfolio choice. The ordered SCM graph
+continues to use the original expression.
+
+\section{Load and an unavoidable transfer}
+
+Let \(\mathcal E\) be the dependencies as an edge multiset,
+with one occurrence for each child slot of each reached
+task. For \(e=(u,v)\) from child \(u\) to parent \(v\),
+let \(d_e\) count the parent-to-child descriptor and
+subscription and let \(s_u\) count the child-to-parent
+tree result, including their protocol headers. Ignore
+transport repetitions and local in-memory transfers.
+The baseline co-locates execution and the record owner.
+
+\begin{theorem}[Owner load]\label{thm:load}
+The total logical volume is
+\[
+ L(o)=\sum_{e=(u,v)\in\mathcal E:o(u)\ne o(v)} (d_e+s_u).
+\]
+For each task set \(w_v=\sum_{e\ni v}(d_e+s_{\mathrm{child}(e)})\),
+\(W=\sum_v w_v\), and \(w_*=\max_v w_v\).
+An owner's incident traffic, counting send and receive
+bytes, is bounded by the sum of \(w_v\) over its tasks.
+If task owners are independently uniform among \(P\) ranks
+and the weights are fixed independently of the placement,
+then with probability at least \(1-\delta\), every owner's
+incident traffic is at most
+\[
+ \frac W P +
+ \sqrt{\frac{2w_* W}{P}\log(P/\delta)}
+       + \frac{2w_*}{3}\log(P/\delta).
+\]
+\end{theorem}
+\begin{proof}
+For a remote dependency, the parent emits one offer and
+the child one result. Upon subscribing or publishing, mark
+that slot as already notified before sending. Each logical
+send then counts once despite transport duplication.
+If the dependency's endpoints share an owner, it contributes
+zero network bytes. This proves the cut formula. A crossing
+dependency contributes one copy of its volume to each
+endpoint rank's incident load and is counted in each
+endpoint's weight. For a fixed rank the sum of task weights
+has mean \(W/P\), summands bounded by \(w_*\), and variance
+at most \(w_*W/P\). The bound follows from the one-sided
+Bernstein inequality and a union bound over the ranks.
+\end{proof}
+
+If weights are available in advance, assigning each task
+successively to a least-loaded rank also bounds its weight
+sum by \(W/P+(1-1/P)w_*\). Indeed the last task assigned
+to a heaviest rank found it with load at most the prior
+average. This bounds incident traffic even when many
+dependencies are co-located. The weighted bounds do not
+ensure a useful speedup if a few tasks carry most of the
+traffic. Worker stealing can be added to balance computation,
+with its extra input and output transfers accounted for
+separately.
+
+\begin{proposition}[A full SCM output can force traffic]\label{prop:lower}
+Suppose a specified merger rank holds one child tree and
+must produce the exact explicit SCM result. If a second
+rank alone holds the private topology of the other child,
+there are inputs on which the merger rank must learn
+\(\Omega(m\log m)\) bits for \(m\) varying private leaf
+labels, even where their overlap is a fixed binary tree on four leaves.
+\end{proposition}
+\begin{proof}
+Take a shared binary backbone on four labels. At the first child
+graft a rooted private comb to one of its edges; the second
+child contributes no private subtree to that edge. In the
+comb, fix one distinguished private base leaf and add the
+other \(m\) leaves one by one to form nested clades. These
+clades uniquely record the order of addition, so the family
+has \(m!\) distinct private topologies. SCM keeps the common
+backbone and attaches the private subtree at its
+noncolliding edge. The explicit output still distinguishes
+every private comb. A receiver initially ignorant of its
+choice must distinguish \(m!\) input cases by its received
+transcript. In a bit-message model this needs
+\(\log_2(m!)-O(1)=\Omega(m\log m)\) bits in the
+worst case.
+\end{proof}
+
+An application record stores its immutable description, one
+committed result, and one child registration and result slot per
+incoming dependency. It also tracks subscriptions for its outgoing
+dependencies. A per-task resident-byte budget covering those
+items gives the same ownership bound as in
+Theorem~\ref{thm:load}, with that budget in place of \(w_v\).
+Using both bounds is possible by splitting the failure budget
+between the two estimates. This accounts for the application
+records; solver workspaces and network queues depend on the runtime.
+Retaining results through the epoch allows late subscriptions.
+A completed child with no current subscribers cannot safely
+be discarded without knowing whether another parent still
+needs it. After the root and portfolio complete and the next
+guide is installed, the previous epoch's reached records may
+be reclaimed.
+
+Distributed ownership removes the obligatory relay through a
+coordinator. A large output, a hot merge or deployment
+bottlenecks in shared inputs and scheduling can still be
+limiting. The lower bound assumes an explicit output at
+one specified receiver, and thus does not rule out a
+distributed tree representation.
+
+\paragraph{Checks.}
+The model exhausts 29 reachable event states for a small DAG with
+a shared task and tests 270 randomized schedules with 8,197 events,
+including duplicates and old-epoch messages. It compares each
+result with the frozen serial expression and each traffic count
+with the cut formula. A synthetic 2,047-task hierarchy over
+32 owners uses 6,338,760 logical bytes across its cut, with
+965,448 bytes incident to its busiest owner. These sizes are part
+of the model, using order-sensitive mock operations for the
+extensible protocol. Native PRec-I-DCM3 integration, crash
+recovery and hardware scaling on the original datasets remain open.
+
+\begin{thebibliography}{9}
+\bibitem{conference} C. Coarfa et al. PRec-I-DCM3: A parallel framework
+for fast and accurate large scale phylogeny reconstruction.
+\emph{ICPADS}, vol.~2, pp.~346--350, 2005.
+DOI \href{https://doi.org/10.1109/ICPADS.2005.240}{10.1109/ICPADS.2005.240}.
+\bibitem{journal} Y. Dotsenko et al. PRec-I-DCM3: A parallel framework for
+fast and accurate large-scale phylogeny reconstruction.
+\emph{Int. J. Bioinform. Res. Appl.} 2:407--419, 2006.
+DOI \href{https://doi.org/10.1504/IJBRA.2006.011039}{10.1504/IJBRA.2006.011039}.
+\bibitem{raxml} Z. Du et al. Parallel divide-and-conquer
+phylogeny reconstruction by maximum likelihood.
+\emph{HPCC}, LNCS 3726, 2005.
+\url{https://cme.h-its.org/exelixis/pubs/HPCC2005.pdf}.
+\bibitem{dcm} T. Warnow. Disk Covering Methods: Improving the
+accuracy and speed of large-scale phylogenetic analyses.
+\emph{Handbook of Computational Molecular Biology}, Section~1.3.
+\url{https://www.cs.utexas.edu/~tandy/dcm-chapter.pdf}.
+\bibitem{scm} M. Fleischauer and S. B\"ocker.
+Collecting reliable clades using the Greedy Strict Consensus Merger.
+\emph{PeerJ} 4:e2172, 2016.
+DOI \href{https://doi.org/10.7717/peerj.2172}{10.7717/peerj.2172}.
+\bibitem{parsec} G. Bosilca et al. PaRSEC: Exploiting
+heterogeneity to enhance scalability.
+\emph{Computing in Science \& Engineering} 15(6):36--45, 2013.
+DOI \href{https://doi.org/10.1109/MCSE.2013.98}{10.1109/MCSE.2013.98}.
+\end{thebibliography}
+\end{document}

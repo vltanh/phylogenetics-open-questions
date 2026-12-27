@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Exact finite-metric checks of literal candidate medians, trees, and sampling.
 
-This is independent executable evidence, not a Lean elaboration or kernel check.
 No third-party packages. All probabilities and coefficients use Fraction.
 """
 from __future__ import annotations
+from certify import certify
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import combinations, product
@@ -56,7 +56,7 @@ def internal_labels(t, A):
 
 
 def candidates(ids, p, labels, D, salt=0):
-    """Exactly one tied median per indexed leaf subset; q<3 is a leaf."""
+    """Exactly one tied median per indexed leaf subset. For q < 3 choose a leaf."""
     M = {}
     for q in range(1, min(p, len(ids)) + 1):
         for S in combinations(sorted(ids), q):
@@ -179,7 +179,7 @@ def rooted_checks(t, labels, D, p, salt, counts):
     assert alg <= bound(topt, labels, D) <= R * opt
     assert refcost(topt, labels, D) == opt
     counts['exact_candidate_dp_cases'] += 1
-    # Reference roots are arbitrary; the weighted theorem is not restricted to an optimum.
+    # The reference labeling need not be optimal.
     assert bound(t, labels, D) <= R * refcost(t, labels, D)
     nonroot = [entry for entry in coefficients(t) if entry[1] > 0]
     if nonroot:
@@ -221,7 +221,7 @@ def as_graph(t, labels):
     return adj, refs
 
 
-def rootings(adj, refs, labels, p):
+def rootings(adj, refs, labels):
     def branch(v, parent):
         if v in labels:
             return Leaf(v)
@@ -232,8 +232,63 @@ def rootings(adj, refs, labels, p):
                 # Set the artificial reference root to an endpoint, preserving cost exactly.
                 yield ('edge', a, b), Node(refs[a], (branch(a, b), branch(b, a)))
     for v in sorted(adj):
-        if v not in labels and len(adj[v]) <= p:
+        if v not in labels:
             yield ('vertex', v), branch(v, None)
+
+
+def adaptive(t, labels, D, M, C, p, a=F(0), b=F(0)):
+    """Return a witness, weighted bound and factor using exact rational arithmetic."""
+    if isinstance(t, Leaf):
+        return t.id, None, F(0), F(1)
+    d = len(t.children)
+    med = 1 + (a + b) / d if d <= p else None
+    leaf = 2 - (2 - b) / d
+    q = min(leaf, med) if med is not None else leaf
+    children = [adaptive(c, labels, D, M, C, p, F(1), q) for c in t.children]
+    reps = [r for r, _, _, _ in children]
+    assert len(set(reps)) == d
+    O = t.reference
+    if q == med:
+        y = M[frozenset(reps)]
+        r = min(reps, key=lambda i: a * D[y][labels[i]] + b * D[O][labels[i]])
+    else:
+        r = min(reps, key=lambda i: D[O][labels[i]])
+        y = labels[r]
+    A = (y, tuple(data[1] for data in children))
+    total = sum(q * D[O][refroot(c, labels)] + v[2] for c, v in zip(t.children, children))
+    R = max([q] + [v[3] for v in children])
+    assert r in leaves(t) and internal_labels(t, A) <= C
+    assert cost(t, A, labels, D) + a * D[y][labels[r]] + b * D[O][labels[r]] <= total
+    assert total <= R * refcost(t, labels, D)
+    if b < 2:
+        assert R < 2
+    return r, A, total, R
+
+
+def test_topology(t, labels, D, p, salt):
+    M, C = candidates(leaves(t), p, labels, D, salt)
+    alg, _ = solve(t, C, labels, D)
+    opt, _ = solve(t, range(len(D)), labels, D)
+    adj, refs = as_graph(t, labels)
+    edges = [[str(i), str(j)] for i in adj for j in adj[i] if i < j]
+    cert = certify({'edges': edges, 'p': p})
+    factors = {}
+    for pos, rt in rootings(adj, refs, labels):
+        assert solve(rt, C, labels, D)[0] == alg
+        o, O = solve(rt, range(len(D)), labels, D)
+        assert o == opt
+        _, A, upper, R = adaptive(rt, labels, D, M, C, p)
+        assert alg <= cost(rt, A, labels, D) <= upper
+        topt = relabel_reference(rt, O)
+        _, B, right, cap = adaptive(topt, labels, D, M, C, p)
+        assert R == cap and alg <= cost(rt, B, labels, D) <= right <= R * opt
+        adaptive(rt, labels, D, M, C, p, F(5, 3), F(7, 4))
+        key = (pos[0], *sorted(map(str, pos[1:])))
+        factors[key] = R
+    assert len(factors) == cert['root_positions_examined']
+    assert min(factors.values()) == F(cert['topology_bound']) == factors[tuple(cert['selected_root'])]
+    assert alg <= F(cert['combined_bound']) * opt
+    return cert['topology_bound']
 
 
 def main():
@@ -260,7 +315,9 @@ def main():
             graph_reference = sum(D[refs[a]][refs[b]] for a in adj for b in adj[a] if a < b)
             assert graph_reference <= refcost(t, labels, D)
             target = None
-            for _, rooted in rootings(adj, refs, labels, p):
+            for pos, rooted in rootings(adj, refs, labels):
+                if pos[0] == "vertex" and len(rooted.children) > p:
+                    continue
                 a, _ = solve(rooted, C, labels, D)
                 o, _ = solve(rooted, range(npoints), labels, D)
                 if target is None:
@@ -280,7 +337,7 @@ def main():
     examples = {}
     for p in (4, 5):
         vals = [(max(q for q, _, _ in coefficients(rt)), loc)
-                for loc, rt in rootings(adj, refs, labels, p)]
+                for loc, rt in rootings(adj, refs, labels) if len(rt.children) <= p]
         value, loc = min(vals)
         examples[f'irregular_degrees_4_5_4_budget_{p}'] = {
             'best_certificate': str(value), 'root': list(loc)}
@@ -293,15 +350,34 @@ def main():
     adj2, refs2 = as_graph(t2, labels2)
     for p in (5, 6):
         vals = [(max(q for q, _, _ in coefficients(rt)), loc)
-                for loc, rt in rootings(adj2, refs2, labels2, p)]
+                for loc, rt in rootings(adj2, refs2, labels2) if len(rt.children) <= p]
         value, loc = min(vals)
         examples[f'irregular_degrees_5_6_5_budget_{p}'] = {
             'best_certificate': str(value), 'root': list(loc), 'known_baseline': '11/6'}
     assert examples['irregular_degrees_5_6_5_budget_5']['best_certificate'] == '8/5'
     assert examples['irregular_degrees_5_6_5_budget_6']['best_certificate'] == '3/2'
+    for k in range(3, 10):
+        for p in range(2, 5):
+            D = metric(rng, 5)
+            for salt in range(3):
+                labels = {i: rng.randrange(5) if salt else 0 for i in range(k)}
+                test_topology(random_tree(rng, k, 5, k), labels, D, p, salt)
+                counts['adaptive_trees'] = counts.get('adaptive_trees', 0) + 1
+    for d in (4, 5, 7):
+        t = Node(0, tuple(Node(j, tuple(Leaf(j*d+i) for i in range(d))) for j in range(3)))
+        labels = {i: i % 5 for i in range(3*d)}
+        value = test_topology(t, labels, metric(rng, 5), 3, d)
+        assert F(value) == 2 - F(1, d) < 2 - F(2, 3*d)
+        examples[f'ternary_root_fan_{d}'] = {'adaptive_certificate': value}
+    for k in (3, 4, 5, 7):
+        edges = [['a', str(i)] for i in range(k)]
+        cert = certify({'p': 2, 'edges': edges})
+        assert F(cert['topology_bound']) == 2 - F(2, k)
+        assert certify({'p': k, 'edges': edges})['topology_bound'] == '1'
+    assert certify({'p': 2, 'edges': [['a', 'b']]})['topology_bound'] == '1'
     result = {'status': 'passed', 'seed': 19980129, 'counts': counts,
               'examples': examples,
-              'boundary': 'Exact finite-metric evidence; not Lean compilation or kernel verification.'}
+              'boundary': 'Exact finite-metric tests of the recurrences and optimization.'}
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))

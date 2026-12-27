@@ -3,7 +3,7 @@ import Mathlib
 /-! Finite affine boundary networks for two-dimensional orthant spaces.
 The metric reduction is the cited skeleton theorem. The finite stabilization
 argument below uses an explicit local two-edge seed condition, never a hull
-closure or optimizer oracle. This remains an uncompiled source draft. -/
+closure or optimizer oracle. -/
 
 noncomputable section
 namespace OpenBookHull
@@ -61,7 +61,7 @@ def TwoStepReturnSeeds {V E I : Type*} (G : AffineNetwork V E I) : Prop :=
     ∀ x, min x (G.seedValue i) ≤ affineEval G f (affineEval G e x) ∧
       affineEval G f (affineEval G e x) ≤ max x (G.seedValue i)
 
-def affineRank {V : Type*} [Fintype V] (x : V → ℝ) (v : V) : ℕ := by
+def affineRank {V : Type*} [instFintypeV : Fintype V] (x : V → ℝ) (v : V) : ℕ := by
   classical
   exact (Finset.univ.filter (fun w => x w < x v)).card
 
