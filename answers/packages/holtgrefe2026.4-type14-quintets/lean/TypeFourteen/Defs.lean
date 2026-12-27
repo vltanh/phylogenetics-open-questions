@@ -1,5 +1,8 @@
-import Mathlib
+module
 
+public import Mathlib
+
+@[expose] public noncomputable section
 namespace TypeFourteen
 
 abbrev Inheritance := Fin 3 → ℝ
