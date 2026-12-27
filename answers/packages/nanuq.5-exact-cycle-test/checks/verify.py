@@ -35,7 +35,6 @@ def count_mass(y, q):
 
 
 def check_coefficients():
-    checked = 0
     for n, floor in product(range(1, 14), (F(0), F(1, 6), F(1, 3), F(2, 5))):
         test = FixedSize(n, floor)
         ratios = {y: direct_ratio(y, floor) for y in count_triples(n)}
@@ -48,14 +47,12 @@ def check_coefficients():
                 for k in range(n + 1)
             )
             assert realized == expected
-            checked += 1
             if tuple(sorted(y)) != y:
                 continue
             for axis, x in product(range(3), (floor, (1 + floor) / 2, F(1))):
                 q = branch(axis, x)
                 brute = sum(count_mass(v, q) for v, r in ratios.items() if r <= score)
                 assert evaluate(realized, x) == brute
-    return checked
 
 
 def check_subdivision():
@@ -78,7 +75,6 @@ def check_subdivision():
 
 
 def check_size():
-    total = 0
     alpha = F(1, 20)
     for n, floor in product(range(1, 10), (F(0), F(1, 6), F(1, 3))):
         model = FixedSize(n, floor)
@@ -86,8 +82,6 @@ def check_size():
         for x in [floor + (1 - floor) * F(i, 32) for i in range(33)]:
             q = branch(0, x)
             assert sum(count_mass(y, q) for y in critical) <= alpha
-            total += 1
-    return total
 
 
 def check_examples():
@@ -141,9 +135,9 @@ def check_examples():
 
 
 if __name__ == "__main__":
-    n = check_coefficients()
+    check_coefficients()
     check_subdivision()
-    num_null = check_size()
+    check_size()
     check_examples()
-    print(f"Verified {n} accelerated coefficient vectors and {num_null} finite null-grid size checks.")
+    print("Accelerated controls and finite null-grid size checks passed.")
     print("Rational subdivision, interior maximizer, truncated-null separation, and geometry checks passed.")

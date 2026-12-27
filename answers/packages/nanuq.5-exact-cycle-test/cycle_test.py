@@ -1,11 +1,21 @@
 """Finite-sample likelihood-ratio tests for the truncated equality segments."""
 
 from dataclasses import dataclass
+from decimal import Decimal
 from fractions import Fraction
 from functools import cache
 from heapq import heappop, heappush
 from itertools import count, permutations
-from math import comb
+from math import comb, lcm
+
+from certificate import SignCertificate, exact_sign
+
+
+def rational_text(x):
+    """Represent an exact bound even when its numerator has many decimal digits."""
+    if x.denominator == 1:
+        return str(Decimal(x.numerator))
+    return f"{Decimal(x.numerator)}/{Decimal(x.denominator)}"
 
 
 def first_true(lo, hi, test):
@@ -40,6 +50,7 @@ class Calibration:
     lower: Fraction
     upper: Fraction
     splits: int
+    proof: SignCertificate | None = None
 
     def decision(self, alpha):
         if self.upper <= alpha:
@@ -75,6 +86,31 @@ class FixedSize:
             raise ValueError("Expected three nonnegative integer counts")
         if sum(observed) != self.n:
             raise ValueError("Counts must sum to the calibration total")
+
+    def least_favorable(self, observed, errors):
+        """Maximize the ratio among rows at most errors substitutions away."""
+        self.validate(observed)
+        if type(errors) is not int or errors < 0:
+            raise ValueError("Expected a nonnegative integer substitution budget")
+        winner = tuple(observed)
+        if not errors:
+            return winner
+        top = self.fraction(winner)
+        for i in range(3):
+            j, k = (i + 1) % 3, (i + 2) % 3
+            for m in range(max(0, observed[i] - errors), min(self.n, observed[i] + errors) + 1):
+                s = self.n - m
+                lo = max(0, observed[j] - errors, s - observed[k] - errors)
+                hi = min(s, observed[j] + errors, s - observed[k] + errors)
+                if lo > hi:
+                    continue
+                b = max(lo, min(hi, s // 2))
+                counts = [0, 0, 0]
+                counts[i], counts[j], counts[k] = m, b, s - b
+                score = self.fraction(counts)
+                if greater(score, top):
+                    winner, top = tuple(counts), score
+        return winner
 
     def fraction(self, counts, axis=None):
         i, j, k = counts
@@ -115,9 +151,23 @@ class FixedSize:
             values.append(Fraction(total - accepted, total))
         return tuple(values)
 
-    def calibrate(self, observed, tolerance=Fraction(1, 100000), budget=10000, alpha=None):
-        controls = self.coefficients(observed)
-        return supremum(controls, self.floor, tolerance, budget, alpha)
+    def calibrate(self, observed, tolerance=Fraction(1, 100000), budget=10000, alpha=None,
+                  *, exact=False, errors=0):
+        """Bracket p and optionally settle the chosen level by a sign certificate."""
+        controls = self.coefficients(self.least_favorable(observed, errors))
+        if exact and alpha is None:
+            raise ValueError("an exact decision needs a level")
+        alpha = None if alpha is None else Fraction(alpha)
+        result = supremum(controls, self.floor, tolerance, budget, alpha)
+        if not exact or result.decision(alpha) != "undecided":
+            return result
+        proof = exact_sign(controls, self.floor, alpha)
+        if proof.check(controls, self.floor, alpha) == "reject":
+            return Calibration(result.lower, alpha, result.splits, proof)
+        lower = evaluate(controls, proof.witness)
+        if not alpha < lower <= result.upper:
+            raise ArithmeticError("witness conflicts with the tail bracket")
+        return Calibration(lower, result.upper, result.splits, proof)
 
 
 def evaluate(controls, x):
@@ -126,18 +176,26 @@ def evaluate(controls, x):
 
 
 def subdivide(controls, x):
-    low = [controls[0]]
-    high = [controls[-1]]
-    while len(controls) > 1:
-        controls = tuple((1 - x) * a + x * b for a, b in zip(controls[:-1], controls[1:], strict=True))
-        low.append(controls[0])
-        high.append(controls[-1])
-    return tuple(low), tuple(reversed(high))
+    """De Casteljau subdivision with one common denominator per layer."""
+    x = Fraction(x)
+    items = tuple(map(Fraction, controls))
+    if not items or not 0 <= x <= 1:
+        raise ValueError("supply controls and a cut in [0,1]")
+    den = lcm(*(v.denominator for v in items))
+    row = [v.numerator * (den // v.denominator) for v in items]
+    first, last = [items[0]], [items[-1]]
+    v, u = x.denominator, x.numerator
+    while len(row) > 1:
+        row = [(v-u)*a + u*b for a, b in zip(row, row[1:])]
+        den *= v
+        first.append(Fraction(row[0], den))
+        last.append(Fraction(row[-1], den))
+    return tuple(first), tuple(reversed(last))
 
 
 def supremum(controls, floor, tolerance, budget, alpha=None):
     """Certified supremum bracket. A budget may leave a wider bracket than tolerance."""
-    if tolerance <= 0 or budget < 0 or (alpha is not None and not 0 < alpha < 1):
+    if tolerance <= 0 or type(budget) is not int or budget < 0 or (alpha is not None and not 0 < alpha < 1):
         raise ValueError("Expected positive tolerance, nonnegative budget, and optional level in (0, 1)")
     _, restricted = subdivide(controls, floor)
     lower = max(restricted[0], restricted[-1])
@@ -182,10 +240,15 @@ if __name__ == "__main__":
     parser.add_argument("--floor", type=Fraction, default=Fraction(1, 6))
     parser.add_argument("--alpha", type=Fraction, default=Fraction(1, 20))
     parser.add_argument("--tolerance", type=Fraction, default=Fraction(1, 100000))
+    parser.add_argument("--errors", type=int, default=0)
     parser.add_argument("--budget", type=int, default=10000)
+    parser.add_argument('--bounded', action='store_true', help='disable exact sign fallback')
     args = parser.parse_args()
     model = FixedSize(sum(args.observed), args.floor)
-    result = model.calibrate(args.observed, args.tolerance, args.budget, args.alpha)
+    row = model.least_favorable(args.observed, args.errors)
+    result = model.calibrate(row, args.tolerance, args.budget, args.alpha, exact=not args.bounded)
+    if args.errors:
+        print("Least favorable counts", *row)
     print(result.decision(args.alpha))
     print(f"p-value in [{float(result.lower):.10g}, {float(result.upper):.10g}] (rounded display)")
-    print(f"exact rational interval [{result.lower}, {result.upper}]")
+    print(f"exact rational interval [{rational_text(result.lower)}, {rational_text(result.upper)}]")

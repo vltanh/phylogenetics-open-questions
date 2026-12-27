@@ -1,4 +1,11 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+
+@[expose] public section
 
 open scoped BigOperators
 namespace ExactCycleTest
