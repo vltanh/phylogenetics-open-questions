@@ -7798,7 +7798,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Discussion, p. 263",
-   "answer": "Bryant and Huson accelerate the nonnegative least-squares weighting step using the circular matrix structure and optimized iterations. Fast-nnt improves practical performance with a compiled implementation. A draft on GitHub gives exact conditioning and optimality-gap certificates for a proposed weight vector.",
+   "answer": "Bryant and Huson accelerate nonnegative least-squares weighting with circular matrix products and optimized iterations. Fast-nnt improves practical performance with a compiled implementation. A draft extension gives the exact condition number and a rational solver whose search depends on how many weights remain uncertain in each component.",
    "by": [
     {
      "relation": "resolution",
@@ -7831,23 +7831,18 @@
     },
     {
      "relation": "extension",
-     "scope": "The draft answers the analytical conditioning question left by Bryant and Huson and certifies proposed solutions in exact arithmetic. Its quadratic bound is for evaluating a certificate. The published papers supply the improvements to the optimization step itself.",
+     "scope": "This extension treats exact Euclidean conditioning and certified nonnegative least squares for a fixed full order. Bounded blocks give quadratic arithmetic cost. The face search can be exponential without successful screening. Published NeighborNet algorithms address the original efficiency question.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Exact conditioning and certified split weights for NeighborNet",
+       "title": "Exact conditioning and sparse split weighting for NeighborNet",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/neighbor-net.1-exact-conditioning",
-       "shows": "The draft computes all singular values of the full circular-split design matrix for $n$ taxa in a fixed circular order. Its Euclidean condition number is $2/(1-\\cos(\\pi/n))-1$ for even $n$ and $2/(1-\\cos(\\pi/n))-2$ for odd $n$. With rational data and a proposed nonnegative split-weight vector, the draft gives quadratic-time arithmetic certificates for the objective gap and coefficient error, and rules out some splits from the optimum.",
+       "shows": "For a fixed circular order on n ≥ 2 taxa, the full NeighborNet design has condition number 2/(1 − cos(π/n)) minus 1 for even n and minus 2 for odd n. A rational gap certificate screens positive and zero weights. The remaining dual system separates into blocks. A block of size k with u unresolved weights costs O(k³ + (1+u)³ 2ᵘ) exact operations to solve, with O(n²) preparation and verification.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -7860,11 +7855,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/neighbor-net.1-exact-conditioning/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -7876,14 +7866,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-27",
+          "note": "The literal interval entries, real inverse, Gram diagonalization, norms and condition number refer to the full circular design. The minimization and screen theorems quantify over feasible proposals and dual points. The block hypotheses permit unconstrained gradient signs at certified zeros. Elimination and the implementation cost are manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Core.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Certificates.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Blocks.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The stability theorem requires KKT fits for both data vectors. The certificate targets distinguish a feasible proposal from a verified optimum, with the inverse energy controlling coefficient error.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Core.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Spectral.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Certificates.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 b2315a74f20b19606b093b2f5e06d437a94207c3554b7b722d3070f980ef397b.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -7892,7 +7902,7 @@
           "note": "The pinned Lake build passed. The Lean audit located the registered targets and traced the axioms of the library and Solution declarations. It permits only propext, Classical.choice and Quot.sound. The Challenge contains the statements to prove. Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "failed",
@@ -7910,11 +7920,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-27",
+          "note": "Compound multiplication carries the signed Fourier basis to unordered pairs. The inverse norm transfers coefficient bounds from fitted errors. Nearest points give minimizers, the segment derivative forces KKT and the norm of the transposed inverse proves uniqueness on the restricted system. The gradient of a KKT point supplies each local face. The manuscript proof references agree with the exported declaration dependencies.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Spectral.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Blocks.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The four-distance inverse isolates the two jumps of the interval sign vector. The spectral argument uses products of singular values. Combining the fitted-vector difference bound with the inverse estimate yields the squared-norm inequality.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Core.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Spectral.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Certificates.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a6fdfda2876a66210c62fd244cbb4ce63ecdcaae/answers/packages/neighbor-net.1-exact-conditioning/lean/palomar/NeighborConditioning/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -7926,11 +7946,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "The cyclic seam changes sign for the final difference row, so its second compound produces the four-point inverse even for adjacent labels and n=2. The Fourier products give the distinct odd and even extreme values. In the dual problem positive screening removes gradient coordinates. Equality of the recovered primal coordinates on certified zero indices makes their contribution to the monotonicity product vanish without a sign assumption. Positive definite Schur complements and the complementary face witness guarantee exact block recovery.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://doi.org/10.3389/fbinf.2023.1178600", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/checks/blocks.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/checks/check_blocks.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "Applying cyclic second differences to the split sign representation yields a unit response only at the defining gaps. The resulting compound inverse transfers singular-value information to the circular design. Projection nonexpansiveness and the inverse norm give a coefficient stability bound.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Core.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Spectral.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Certificates.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -7938,11 +7968,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "Bryant and Huson address the original efficiency question with faster matrix products and numerical methods. Section 4.1.3 leaves their analytical conditioning formula open. The draft supplies the formula and an exact solver with cost depending on the blocks left by screening. The construction fixes the order and can have exponential cost when screening is ineffective.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://doi.org/10.3389/fbinf.2023.1178600", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/2f5b306716618f5ffd93dce81c9da8fddca10d65/answers/packages/neighbor-net.1-exact-conditioning/checks/check_blocks.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "This analyzes a fixed full circular order and offers certification and screening for a supplied fit. It does not guarantee a faster optimizer on every instance.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/347", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Core.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Spectral.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/neighbor-net.1-exact-conditioning/lean/NeighborConditioning/Certificates.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -7951,8 +7991,8 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. The draft answers the analytical conditioning question left by Bryant and Huson and certifies proposed solutions in exact arithmetic. Its quadratic bound is for evaluating a certificate. The published papers supply the improvements to the optimization step itself.",
         "evidence": ["https://doi.org/10.1093/molbev/msh018", "https://github.com/vltanh/phylogenetics-open-questions/blob/7da1ad306779a3f11f847620a6e6f1f8427200f7/answers/packages/neighbor-net.1-exact-conditioning/docs/paper.tex", "https://doi.org/10.3389/fbinf.2023.1178600", "https://doi.org/10.1093/bioinformatics/btag577"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
