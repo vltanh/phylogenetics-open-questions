@@ -44,8 +44,8 @@ theorem mass_total {ι : Type*} [Fintype ι] (n : ℕ) (A : ι → Atom)
   apply Finset.sum_congr rfl
   intro i _
   unfold Atom.mass Atom.weight
-  have hi : (A i).edge < n + 1 := by omega
-  have hi1 : (A i).edge + 1 < n + 1 := by omega
+  have hi : (A i).edge < n + 1 := Nat.lt_succ_of_lt (hn i)
+  have hi1 : (A i).edge + 1 < n + 1 := Nat.succ_lt_succ (hn i)
   simp [Finset.sum_add_distrib, hi, hi1]
 
 theorem recover_decode {ι : Type*} [Fintype ι]
@@ -88,7 +88,7 @@ theorem reconstruct_profile {ι : Type*} [Fintype ι]
     | zero =>
       have hh := recover_first t ht c A
       rw [hm, hw] at hh
-      simp only [decode, if_pos rfl] at hh
+      simp [decode] at hh
       linarith
     | succ j ih =>
       have hh := recover_internal t ht c A j
@@ -113,7 +113,7 @@ theorem reconstruct_profile {ι : Type*} [Fintype ι]
   have hend := recover_stem t ht c A n hA hw
   have hdn := hd n le_rfl
   have hc : profile t c A 0 = f 0 := by
-    dsimp [c, decodedStem] at hend
+    dsimp [c, decodedStem] at hend hdn ⊢
     linarith
   refine ⟨hw, ?_⟩
   intro j hj

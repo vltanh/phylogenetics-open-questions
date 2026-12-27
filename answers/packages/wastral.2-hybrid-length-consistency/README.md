@@ -1,6 +1,6 @@
 # Monotone length weighting for quartet species trees
 
-**Question:** `wastral.2` (Zhang–Mirarab, 2022). **Status:** partial result; source-reviewed, uncompiled Lean proof draft.
+**Question:** `wastral.2` (Zhang–Mirarab, 2022). **Status:** partial result with 53 Lean-verified targets.
 
 This package derives the joint MSC law of quartet topology and total pendant length. The conditional probability of the species quartet decreases with length. Every admissible nonnegative length weight therefore retains the correct latent quartet majority, and every nonincreasing length weight preserves consistency of every independent finite mixture of calibrated reset channels. The exact boundary is sharp: a weight preserves all support-consistent reset channels if and only if it does not lower the coalescent contrast.
 
@@ -31,19 +31,19 @@ The normalized contrast is `η = r/(r+3)`, with `r = (k+2)(exp(kf)−1)/k`, and 
 ## Files
 
 - `docs/paper.tex`, `docs/paper.pdf`: draft manuscript and its theorem correspondence.
-- `lean/HybridConsistency/`: integrated-history, density, actual measure-integral, calibrated-channel, and finite-objective proof drafts.
+- `lean/HybridConsistency/`: integrated-history, density, actual measure-integral, calibrated-channel, and finite-objective proofs.
 - `lean/palomar/HybridConsistency/`: independent Challenge/Solution, comparator configuration, and v0.4 metadata.
 - `checks/verify.py`: exact rational history, score, and witness checks.
 - `checks/independent_ctmc.py`: independent literal 25-state Kingman reward-process calculation, using SymPy.
 - `checks/verify_weighting.py`: symbolic density integrals and sharp channel identity, 1,200 exact finite association checks, and 15 high-precision quadrature cases.
 - `RESEARCH.md`: selection, novelty screening, stopped extensions, source interpretation.
 - `VERIFICATION.md`: validation receipts and exact formal boundary.
-- `SUBMISSION.md`: Palomar preparation and remaining execution steps.
+- `SUBMISSION.md`: Palomar project and archive instructions.
 
 ## Exact scope
 
 The initial model produces actual four-leaf metric trees by retaining all five scaled unrooted edge lengths and changing their split. The extension allows noisy positive reported lengths and explicitly constructs genuine quartet trees with them. The channel class remains independent of the metric genealogy. For larger trees, the objective theorem applies to a coherent joint observation law satisfying the stated quartet marginals. Arbitrarily and independently rewired quartet tables are not asserted to be coherent whole gene trees.
 
-There are **53 synchronized Palomar targets**. Lean begins with explicitly integrated finite Kingman histories and density functions, and directly proves the probability-integral association and noisy-kernel monotonicity results. The MSC construction, elementary Laplace/cutoff integration and uniqueness identification, conditional-expectation observation-model reduction, strong law, and classical quartet determination are explicit analytical bridges. The mean-contrast identity is an explicit premise in the main integral preservation theorem. No compilation, kernel check, executed axiom audit, Comparator/NanoDa acceptance, external Palomar submission, or independent human review is claimed.
+There are **53 synchronized Palomar targets**. Lean begins with explicitly integrated finite Kingman histories and density functions, and directly proves the probability-integral association and noisy-kernel monotonicity results. The MSC construction, elementary Laplace/cutoff integration and uniqueness identification, conditional-expectation observation-model reduction, strong law, and classical quartet determination are explicit analytical bridges. The mean-contrast identity is an explicit premise in the main integral preservation theorem. The pinned build, standard-axiom audit and Comparator passed for all 53 targets using Lean, NanoDa and verified con-ron.
 
 **Source:** [Zhang and Mirarab (2022)](https://doi.org/10.1093/molbev/msac215). The source already introduced the weighting and calibrated reset-channel model; this draft does not claim those as new.

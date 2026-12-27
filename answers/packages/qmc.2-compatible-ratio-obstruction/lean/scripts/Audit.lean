@@ -16,3 +16,9 @@ public import RatioObstruction.Main
 #print axioms RatioObstruction.ratios_approach
 #print axioms RatioObstruction.forced_fraction
 #print axioms RatioObstruction.pell_instances
+#print axioms RatioObstruction.decision_share
+#print axioms RatioObstruction.color_energy
+#print axioms RatioObstruction.sibling_energy
+#print axioms RatioObstruction.variance_budget
+#print axioms RatioObstruction.sharp_certificate
+#print axioms RatioObstruction.third_limit

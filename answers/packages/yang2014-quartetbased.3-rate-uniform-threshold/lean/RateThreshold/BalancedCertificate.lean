@@ -4,6 +4,8 @@ set_option autoImplicit false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
+noncomputable section
+
 namespace RateThreshold
 
 /-- The 298 remaining positive monomials of the degree-26 simplex certificate.

@@ -1,5 +1,9 @@
 # Unconditional PD rarefaction covariance
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The threshold example uses a rooted two-tip tree with positive lengths one and two and depths between one and n. Each statistic's expectation has polynomial degree at most n. The necessity claim is for universal unbiasedness. Biased estimators, restricted models and additional data are separate. The unbiased variance estimate may be negative in a particular sample.
+
 **Question:** `nipperess2013.4` (2013). **Status: Partial.**
 
 For a fixed reference tree and iid original observations, this draft gives an exact, count-based unbiased estimator of covariance between mean PD rarefaction curves at depths `m` and `k` when `m+k <= n`. Variance is the case `m=k`. No unbiased statistic works universally beyond that threshold: a rooted two-tip tree with strictly positive edge lengths 1 and 2 already gives a sharp obstruction.
@@ -16,14 +20,12 @@ The results hold for every finite sample size, finite cut family and real edge w
 
 ## Files and proof scope
 
-- [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex): six numbered mathematical results, full proofs, references, and declaration map.
+- [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex): mathematical results, full proofs, references, and declaration map.
 - [Lean project](lean/): actual finite product-law expectation, actual selected subsets, count computation, unbiasedness, and polynomial obstruction.
 - [Palomar package](lean/palomar/UnconditionalPD/): independent Challenge, matching Solution, Comparator configuration and official v0.4 metadata.
 - [Exact executable](checks/estimator.py) and [independent checks](checks/verify.py).
 - [Source audit](docs/SOURCES.md), [selection audit](docs/RESEARCH.md), [full batch selection](SELECTION.md), and [source-review record](docs/VERIFICATION.md).
 - [Submission archive](submission/palomar-submission.tar.gz), with [SHA-256 manifest](submission/SHA256SUMS) and [submission instructions](docs/SUBMISSION.md).
-
-**Lean status: source-reviewed, uncompiled draft.** There are no intentional admissions or custom axioms in the library or Solution. The independent Challenge intentionally has 17 proof placeholders. No Lean elaboration, kernel verification, executed axiom audit, Comparator/NanoDa run, or Palomar submission is claimed. The supplied audit enforces the standard-axiom whitelist when run later.
 
 The formal statements use the actual sample law, rather than hypotheses asserting the desired expectations. The numbered paper results match the targets listed in `lean/scripts/sync_challenge.py`. Arithmetic term counts describe the stated mathematics, not extracted program runtime. The two optional executable optimizations (swapping depths and the nested-cut shortcut) are checked independently; they are not separate Palomar targets.
 
@@ -37,9 +39,9 @@ python3 checks/source_check.py
 python3 checks/package.py
 ```
 
-The exact checks passed 4,326 pair-table comparisons with actual disjoint subsets, 1,596 nested shortcuts, 4,776 actual subset means, 193 full iid covariance identities, and 35 high-degree obstructions. These tests enumerate fresh original sample words, as well as rarefied subsets. They do not only compare two rearrangements of the proposed formula.
+The exact tests enumerate fresh iid samples and disjoint rarefied subsets. They compare the count formulas with subset means, unconditional covariance and polynomial obstructions.
 
-After installing the pinned Lean/Mathlib dependencies, the remaining validation commands are:
+Local proof checks
 
 ```sh
 cd lean
@@ -59,6 +61,6 @@ The unbiased variance estimate can be negative: with two observations at each ti
 
 ## Credits and license
 
-Prepared by AI agents at the repository maintainer's request. Authorship and publication decisions remain for maintainer review. No human peer review is claimed. A generic subset-splitting lemma and audit/dependency scaffolding are reused with attribution in [UPSTREAM.md](lean/UnconditionalPD/UPSTREAM.md). New mathematics, interpretation, source/API review and computation are described in the metadata.
+The [upstream notes](lean/UnconditionalPD/UPSTREAM.md) identify the source of the subset-splitting lemma and audit infrastructure.
 
 Apache-2.0, following the repository license.

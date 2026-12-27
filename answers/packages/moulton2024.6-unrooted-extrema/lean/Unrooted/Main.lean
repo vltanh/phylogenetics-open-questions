@@ -1,1 +1,3 @@
-import Unrooted.Sharp
+module
+
+public import Unrooted.Sharp

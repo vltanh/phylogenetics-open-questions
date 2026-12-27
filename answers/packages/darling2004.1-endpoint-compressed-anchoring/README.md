@@ -36,8 +36,8 @@ This is an exact candidate-compression theorem and an implemented exponential-ti
 
 Input anchors must occur once in every genome and have been made nonoverlapping. Duplicate-occurrence resolution, subset anchors, anchor discovery, and genome-scale performance are outside this result. The standard equivalence between maximal common-adjacency LCBs and hull-disjoint block covers is explained mathematically and credited as background. Lean formalizes the concrete block-cover problem and its signed-score coarsening lemma; it does not separately formalize that genome-component library.
 
-**Lean is source-reviewed and uncompiled.** The implementation and Solution contain no proof admissions. Kernel checking, runtime axiom inspection, Comparator, NanoDa, and external Palomar submission remain pending. No human expert endorsement is claimed. See [VERIFICATION.md](VERIFICATION.md) for the checks actually performed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The model uses signed scores and disjoint block hulls.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex agents developed and internally reviewed the argument, sources, solver, and package. Apache-2.0; [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

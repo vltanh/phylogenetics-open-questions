@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Exact local consensus of short motif placements}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Perrodou, Poch and Thompson proposed using consensus among aligners and
+context-dependent scores to improve short motif alignment in difficult
+regions. We give a local optimization model that takes candidate motif
+placements, full-alignment votes, and motif-versus-background scores.
+The unrestricted optimization is NP-hard even when every proposed
+alignment places one common fixed-width motif across all rows around
+a fixed reference instance. A signed compatibility test identifies a
+polynomial class solved by one minimum cut. Conditioning a cover of
+the incompatible pairs gives a parameterized exact extension. A
+single relaxed cut gives a certificate of the possible loss for other
+instances.
+\end{abstract}
+
+\section{Placements, votes and context}
+
+Perrodou et al.~\cite{perrodou}, Conclusion p.~14, propose improving
+linear motif alignment in distantly related sequences by combining
+alignment algorithms or using contextual information, and developing
+motif-versus-noise scores for disordered interdomain regions. We
+analyze a fixed spacer of each row, between preassigned outer anchors
+where present. There is one motif of width \(k>0\) to align and
+each row \(i\) admits a finite ordered set of candidate starts
+\(P_i=\{0,\ldots,d_i-1\}\), viewed as labels with known starting
+coordinates \(s_i(a)\). An optional absent label \(\bot\) can be
+placed in the chosen label order. For a selected ordinary label,
+align its \(k\) consecutive residues with the chosen blocks of the
+other rows. Place residues before and after that block in separate
+flanks, for example as singleton alignment columns. For an absent
+label put gaps in the block. This always yields a local alignment
+preserving each row's order. When a reference instance is supplied,
+give its row exactly one candidate.
+
+Take a finite set of valid global input alignments \(A_r\) weighted by
+\(\lambda_r\ge0\) with \(\sum_r\lambda_r=1\). For each pair of rows
+and two ordinary labels use the vote
+\[
+ V_{ij}(a,b)=\sum_r \lambda_r\sum_{t=0}^{k-1}
+ \mathbf1\{ A_r\text{ aligns }s_i(a)+t\text{ with }s_j(b)+t\}.
+\]
+Assign \(V_{ij}=0\) if either label is absent. For a penalty \(g\ge0\)
+set \(W_{ij}(a,b)=(1+g)V_{ij}(a,b)-gk\) on ordinary pairs and
+zero on absent pairs. This is the expected reward of correctly
+aligned offset pairs minus \(g\) times the expected number of
+incorrectly aligned offset pairs, when the weights are probabilities
+over the reference. Without a posterior interpretation it is a
+weighted consensus score.
+
+Let \(U_i(a)\) score the local evidence. For example, use the
+log probability of the candidate window \(z_i(a)\) under a motif
+model divided by its probability under a context-specific background,
+plus a prior preference for the placement. Disorder, allowed
+domain spacing or other supplied information may determine the
+context. The absent label can have any finite baseline. Our score
+is
+\begin{equation}\label{eq:score}
+ F(a)=\sum_i U_i(a_i)+\sum_{i<j} W_{ij}(a_i,a_j).
+\end{equation}
+It permits arbitrary context unaries and rational input scores.
+When a normalized local null is available, the following optional
+screen controls selecting motifs in wholly background rows.
+
+The source's p.~6 motif sum-of-pairs score, SPS, takes correctly
+aligned residue pairs in the anchor motif footprint and divides by
+the number in the source reference footprint. It includes wildcard
+positions. In the fixed-width case when every reference draw aligns
+the entire motif across all \(n\) rows, including a designated
+anchor, that denominator is \(2k\binom n2\) in the source's ordered
+pair convention. Hence, for the corresponding fixed-width test
+output, \(\sum_{i<j}V_{ij}/(k\binom n2)\) is exactly the expected
+source SPS. Outside this fixed-width setting the objective is a
+related pair utility with an explicit penalty and contextual terms.
+
+\begin{proposition}\label{prop:screen}
+For a wholly background row \(i\), suppose each candidate window
+has its specified background marginal \(Q_{i,a}\) and its proposed
+motif law \(P_{i,a}\) is normalized and absolutely continuous with
+respect to \(Q_{i,a}\). Fix nonnegative weights \(\pi_i(a)\) with
+sum at most one. Retain an ordinary label only if
+\(\alpha_i\pi_i(a) P_{i,a}(z_i(a))/Q_{i,a}(z_i(a))\ge1\),
+where \(0<\alpha_i\le1\), and always retain the absent label.
+The probability that the fitted alignment selects an ordinary label
+in this background row is at most \(\alpha_i\).
+\end{proposition}
+\begin{proof}
+Under the specified background law each likelihood ratio has expectation
+one. Markov's inequality and a union bound show that an ordinary label
+passes the screen with probability at most \(\alpha_i\sum_a\pi_i(a)\).
+Selection implies that at least one label passed. Neither the screen
+nor this bound needs independence among overlapping windows. If scores
+condition on contextual covariates, apply the argument conditionally.
+\end{proof}
+
+\section{A hard case with coherent alignments}
+
+\begin{theorem}\label{thm:hard}
+For every fixed width \(k>0\), maximizing expected fixed-width
+anchor SPS is NP-hard even with two disjoint candidate blocks
+per nonanchor row, equal input-alignment weights, and identical
+single-row marginal probabilities \(1/2\) for both placements.
+Every input alignment joins one common width-\(k\) block across all
+rows, including the same prescribed reference instance. The
+decision problem with rational scores is in NP.
+\end{theorem}
+\begin{proof}
+Reduce from Max-Cut~\cite{maxcut}. Given a graph on \(n\ge2\)
+nonanchor rows with \(m>0\) edges, each row's string has two
+consecutive disjoint length-\(k\) blocks labeled 0 and 1.
+There is also a fixed anchor of length \(k\).
+For each graph edge \(e=\{i,j\}\), take
+\(\ell=\lceil\log_2 n\rceil\), assign distinct nonzero vectors
+\(v_u\in\mathbb F_2^\ell\) to rows \(u\ne j\), and let
+each \(r\in\mathbb F_2^\ell\) index one input alignment. Choose
+block \(r\cdot v_u\) for \(u\ne j\) and the opposite of row
+\(i\)'s choice for row \(j\). The two chosen blocks at the
+endpoints of \(e\) differ. Their two possible assignments are
+equally frequent. Every other pair has a uniform four-way
+assignment because distinct nonzero binary vectors give
+independent linear forms. Identifying row \(j\)'s choice with
+the complement of row \(i\)'s preserves that property for
+pairs involving \(j\) and a third row.
+
+An input alignment displays all unchosen prefixes in singleton
+columns, then the one selected common motif block across all rows
+including the anchor, then the unchosen suffixes in singleton
+columns. This is a true global alignment. There are fewer than
+\(2nm\) records. If records with the same motif placement coincide,
+add a shared pad of singleton anchor-prefix residues and one
+additional singleton prefix residue in a nonanchor row. Display
+this last residue in a distinct slot among the pad residues for
+each record. This preserves row order and all motif votes while
+making the displayed input alignments distinct. Sampling
+them uniformly gives, for each graph edge,
+\[
+ V_{ij}(a,b)
+   = k\left(\frac{m-1}{4m}+\frac{\mathbf1\{a\ne b\}}{2m}\right).
+\]
+For nongraph pairs \(V_{ij}=k/4\); for pairs involving the anchor,
+\(V_{ij}=k/2\). Thus the total score
+\(\sum V_{ij}\) differs from \(k/(2m)\) times the cut size by a
+constant. The SPS normalization is constant, and \(g=0\) and
+zero unaries suffice. A certificate is the vector of chosen
+placements, from which the rational score can be checked directly.
+\end{proof}
+
+\section{Recognizing and solving the cut class}
+
+For a table \(W_{ij}\) in given orders define its adjacent mixed
+differences for \(0\le a<d_i-1\), \(0\le b<d_j-1\) by
+\[
+ \Delta_{ij}(a,b)= W_{ij}(a,b)+W_{ij}(a+1,b+1)
+                  -W_{ij}(a+1,b)-W_{ij}(a,b+1).
+\]
+Reversing either row's label order reverses the signs of its
+incident mixed differences, up to their index permutation.
+Reversing both preserves their signs. Say an edge has positive
+or negative sign if its nonzero differences have that one
+sign. An edge with both signs is mixed, and an all-zero edge
+has no sign requirement.
+
+\begin{theorem}\label{thm:orientation}
+The label orders can be kept or reversed to make every mixed
+difference nonnegative exactly when there is no mixed edge and
+every cycle of sign-constrained edges has an even number of
+negative edges. The condition and one choice of reversals can
+be found in time linear in the table input. In any orders with
+nonnegative mixed differences, one minimum \(s\)-\(t\) cut
+maximizes~\eqref{eq:score}. Its graph uses
+\(\sum_i(d_i-1)\) nonterminal vertices and
+\(O(\sum_i d_i+\sum_{ij}(d_i-1)(d_j-1))\) edges.
+\end{theorem}
+\begin{proof}
+On a positive edge choose the same reversal bit for both
+ends, and on a negative edge choose opposite bits. These parity
+constraints are consistent exactly when their sum along each
+cycle is zero modulo two. Assigning and checking them by graph
+search gives the stated test; scanning the input forms the signs.
+
+For the cut let \(x_{i,a}=\mathbf1\{a_i>a\}\). The threshold bits
+in a row are nonincreasing in \(a\). By telescoping
+\begin{align*}
+ W_{ij}(a_i,a_j)={}& W_{ij}(a_i,0)+W_{ij}(0,a_j)-W_{ij}(0,0)\\
+ &+\sum_{a,b}\Delta_{ij}(a,b)x_{i,a}x_{j,b}.
+\end{align*}
+The first terms become unary contributions. Every unary in the
+original labels also telescopes as a linear combination of the
+threshold bits. Let bit 1 mean the source side of the cut. To
+maximize a positive mixed term \(\Delta xy\), add a directed
+arc from \(x\) to \(y\) of capacity \(\Delta\) and add
+\(\Delta x\) to the linear score. The cut contribution is
+\(\Delta x(1-y)\), so the effective cost of these two terms
+is \(-\Delta xy\) up to a constant. A positive coefficient of
+a linear score is encoded by an arc from the source to
+that bit and a negative coefficient by an arc to the sink
+with its absolute value. Add high-capacity implications
+\(x_{i,a+1}\to x_{i,a}\) to enforce the threshold order.
+A capacity larger than the total finite soft capacity suffices
+because at least one valid labeling exists. This cut is
+classical threshold-bit graph representability
+\cite{kz,schlesinger}; the test above decides when reversals
+put the ensemble tables in that class.
+\end{proof}
+
+Choose orders by assigning the parity requirements along a spanning
+forest of sign-uniform edges and let \(B\) be the pairs that still
+contain a negative mixed difference. This includes any mixed pair.
+Even when \(B\) is nonempty, a small set of affected rows or a small
+total negative contribution can make the model tractable.
+
+\begin{theorem}\label{thm:bound}
+Given a vertex cover \(C\) of \(B\), an exact solution uses
+\(\prod_{i\in C}d_i\) minimum cuts. In particular this is fixed
+parameter tractable in \(|C|\) with a bounded number of candidates
+per row. For an unconditional certificate, replace every negative
+mixed coefficient by zero and maximize the relaxed objective
+\(F^+\) by one cut. If its optimum is attained at \(\hat a\), then
+\[
+ F(\hat a)\ \le\ \max_a F(a)\ \le\ F^+(\hat a),\qquad
+ F^+(\hat a)-F(\hat a)
+   =\sum_{i<j,a,b:\Delta_{ij}(a,b)<0}
+      |\Delta_{ij}(a,b)|x_{i,a}(\hat a)x_{j,b}(\hat a).
+\]
+A zero certificate therefore proves the returned alignment optimal.
+\end{theorem}
+\begin{proof}
+Condition on one label for each row in \(C\). Every bad pair then
+contributes a constant or a unary. The remaining pairs have
+nonnegative mixed differences, so solve by Theorem~\ref{thm:orientation}
+and take the best over the fixed choices. Equivalently fix the threshold
+bits and simplify their pair terms. For the relaxation, a product of
+two threshold bits is nonnegative, so deleting negative coefficients
+pointwise increases the score. The relaxed maximum bounds the exact
+maximum and its discrepancy at \(\hat a\) is precisely the displayed
+sum.
+\end{proof}
+
+\section{Related methods}
+
+M-Coffee~\cite{mcoffee} already combines whole multiple alignments
+through a T-Coffee consistency library and reports global benchmark
+gains. SLiMSearch~\cite{search} ranks occurrences using disorder and
+conservation context. SLiMPrints~\cite{prints}, Materials and
+Methods and Fig.~5, models conservation relative to a local disorder-aware
+background and reports improved motif-versus-background discrimination.
+Its scores use existing orthologue alignments, with filtering of
+poorly aligned regions. These methods support different directions
+of the source proposal. The optimization result here concerns the
+joint selection and alignment of alternative motif placements from
+an ensemble. It gives a restricted local solution and a hardness
+result for the exact objective. Establishing improved BAliBASE
+Reference 9 scores, handling variable-length gapped motif patterns,
+and choosing a calibrated empirical motif background remain open.
+
+\begin{thebibliography}{10}
+\bibitem{perrodou} E. Perrodou, O. Poch and J. D. Thompson.
+A new protein linear motif benchmark for multiple sequence alignment software.
+\emph{BMC Bioinformatics} 9, 213 (2008).
+\href{https://doi.org/10.1186/1471-2105-9-213}{doi:10.1186/1471-2105-9-213}.
+
+\bibitem{maxcut} M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\emph{Theoretical Computer Science} 1, 237--267 (1976).
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{doi:10.1016/0304-3975(76)90059-1}.
+
+\bibitem{kz} V. Kolmogorov and R. Zabih.
+What energy functions can be minimized via graph cuts?
+\emph{IEEE Trans Pattern Anal Mach Intell} 26, 147--159 (2004).
+\href{https://doi.org/10.1109/TPAMI.2004.1262177}{doi:10.1109/TPAMI.2004.1262177}.
+
+\bibitem{schlesinger} D. Schlesinger and B. Flach.
+Transforming an arbitrary MinSum problem into a binary one.
+Technische Universit\"at Dresden, TUD-FI06-01 (2006).
+\href{https://cmp.felk.cvut.cz/cmp/software/maxsum/}{Authors' reference list}.
+
+\bibitem{mcoffee} I. M. Wallace, O. O'Sullivan, D. G. Higgins and
+C. Notredame. M-Coffee: combining multiple sequence alignment
+methods with T-Coffee. \emph{Nucleic Acids Res} 34, 1692--1699 (2006).
+\href{https://doi.org/10.1093/nar/gkl091}{doi:10.1093/nar/gkl091}.
+
+\bibitem{search} N. E. Davey, N. J. Haslam, D. C. Shields and R. J. Edwards.
+SLiMSearch 2.0: biological context for short linear motifs in proteins.
+\emph{Nucleic Acids Res} 39, W56--W60 (2011).
+\href{https://doi.org/10.1093/nar/gkr402}{doi:10.1093/nar/gkr402}.
+
+\bibitem{prints} N. E. Davey et al.
+SLiMPrints: conservation-based discovery of functional motif fingerprints
+in intrinsically disordered protein regions.
+\emph{Nucleic Acids Res} 40, 10628--10641 (2012).
+\href{https://doi.org/10.1093/nar/gks854}{doi:10.1093/nar/gks854}.
+\end{thebibliography}
+\end{document}

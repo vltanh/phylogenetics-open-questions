@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact CFN full-law collision checks; this does not compile Lean."""
+"""Exact CFN full-law collision checks."""
 from fractions import Fraction as F
 from itertools import product
 from pathlib import Path
@@ -148,7 +148,6 @@ def main():
         },
         'two_label_half_error_bound_attained': True,
         'scope': 'CFN only; no generic-identifiability, JC full-law, or arbitrary-network reduction claim',
-        'lean_compilation': 'not run',
     }
     path = Path(__file__).with_name('full_collision_results.json')
     path.write_text(json.dumps(result, indent=2) + '\n')

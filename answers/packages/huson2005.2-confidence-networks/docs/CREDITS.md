@@ -1,7 +1,9 @@
 # Credits
 
-The-Anh Vu-Le directed the Formal Phylogenetics research work. OpenAI Codex checked the primary sources, developed the Gaussian contrast construction and its analysis, and prepared the manuscript, Python implementation and Lean draft. A separate Codex agent reviewed the proof of the covariance, rank, marginal balance, circular inverse and post-selection claims.
+The-Anh Vu-Le is responsible for the manuscript and research direction.
 
-- Daniel Huson and David Bryant formulated the confidence-network coverage and balance problem. David Bryant and Daniel Huson give the circular split matrix and its inverse. [2006 Appendix, p. 265](https://doi.org/10.1093/molbev/msj030) · [2023 Section 4.1.1](https://doi.org/10.3389/fbinf.2023.1178600)
-- Meyer Dwass and Jean-Marie Dufour give finite Monte Carlo test foundations. Torsten Hothorn, Frank Bretz and Peter Westfall give the Gaussian simultaneous-inference context. [Dwass](https://doi.org/10.1214/aoms/1177707045) · [Dufour](https://doi.org/10.1016/j.jeconom.2005.06.007) · [Hothorn et al.](https://doi.org/10.1002/BIMJ.200810425)
-- Rudolf Beran introduced and refined the B method. Bradley Efron, Elizabeth Halloran and Susan Holmes provide a phylogenetic double-bootstrap analysis. Russell Davidson and James MacKinnon provide the fast double-bootstrap test. [Beran 1988](https://doi.org/10.1080/01621459.1988.10478648) · [Beran 1990](https://doi.org/10.1080/01621459.1990.10476215) · [Efron et al.](https://doi.org/10.1073/pnas.93.23.13429) · [Davidson and MacKinnon](https://doi.org/10.1016/j.csda.2006.04.001)
+* [Daniel Huson and David Bryant](https://doi.org/10.1093/molbev/msj030) formulate the confidence-network coverage and balance problem.
+* [David Bryant and Daniel Huson](https://doi.org/10.3389/fbinf.2023.1178600) describe the circular inverse.
+* [Ludger Rüschendorf](https://doi.org/10.1016/j.jspi.2009.05.030) discusses the randomized distributional transform.
+* [Meyer Dwass](https://doi.org/10.1214/aoms/1177707045) and [Jean-Marie Dufour](https://doi.org/10.1016/j.jeconom.2005.06.007) develop finite Monte Carlo test theory.
+* Rudolf Beran develops [balanced simultaneous confidence sets](https://doi.org/10.1080/01621459.1988.10478648) and [bootstrap refinement](https://doi.org/10.1080/01621459.1990.10476215).

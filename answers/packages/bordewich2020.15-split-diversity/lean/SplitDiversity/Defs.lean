@@ -1,11 +1,12 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
 open scoped Classical
 namespace SplitDiversity
 open Finset
+variable {n m t : ℕ}
 abbrev Sides (n m : ℕ) := Fin m → Finset (Fin n)
 def Proper (B : Sides n m) : Prop := ∀ i, (B i).Nonempty ∧ B i ≠ univ
 def Hit (B : Sides n m) (Y : Finset (Fin n)) (i : Fin m) : Prop :=

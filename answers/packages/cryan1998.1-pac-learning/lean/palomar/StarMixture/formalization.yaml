@@ -1,0 +1,130 @@
+version: v0.4
+project:
+  name: Learning product mixtures as Markov stars
+  description: For fixed $k$ and $b$, Feldman, O’Donnell and Servedio learn any mixture of $k$ product distributions
+    on a $b$-letter alphabet by another such mixture in polynomial time. For $k=j$ and $2\le b\le j$, padding
+    the output rows gives a proper $j$-state Markov star with full $\ell_1$ error at most $\varepsilon$ on the
+    success event for KL tolerance $\varepsilon^2/2$.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.LG
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62H22
+  - 68Q32
+  - 94A17
+sources:
+- title: Learning product mixtures as Markov stars
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves finite Pinsker with the support condition, optimality of the coefficient, normalization of
+    the mixture and its extended rows, preservation of full L¹ distance and the deterministic error implication
+    for the output star. The existence of the learning algorithm, its confidence and its polynomial running time
+    are the published inputs.
+- title: Evolutionary trees can be learned in polynomial time in the two-state general Markov model
+  type: article
+  relationship: background
+  location: https://doi.org/10.1109/SFCS.1998.743494
+- title: Learning Mixtures of Product Distributions over Discrete Domains
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/060670705
+- title: Math 581, Minimax lower bounds, slide 34, proof of Pinsker’s inequality
+  type: other
+  relationship: background
+  location: https://sites.math.washington.edu/~ddrusv/crs/Math_581_2023/Slides_6.pdf#page=12
+related_formalizations: []
+status:
+  scope: Lean proves finite Pinsker with the support condition, optimality of the coefficient, normalization of
+    the mixture and its extended rows, preservation of full L¹ distance and the deterministic error implication
+    for the output star. The existence of the learning algorithm, its confidence and its polynomial running time
+    are the published inputs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the distributional guarantee for learning mixtures, including support and the exact
+      conversion to a stochastic star.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves finite Pinsker with the support condition, optimality of the coefficient, normalization
+    of the mixture and its extended rows, preservation of full L¹ distance and the deterministic error implication
+    for the output star. The existence of the learning algorithm, its confidence and its polynomial running time
+    are the published inputs.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: StarMixtureChallenge.phi_nonneg
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Lemma 2, scalar minimum at one
+  - lean: StarMixtureChallenge.scalar
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Lemma 2, inequality (1) and the zero case
+  - lean: StarMixtureChallenge.dual
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Lemma 2, square completion
+  - lean: StarMixtureChallenge.pinsker
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Lemma 2, normalized laws
+  - lean: StarMixtureChallenge.transfer
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, choice of tolerance
+  - lean: StarMixtureChallenge.law_prob
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, normalization of product mixtures
+  - lean: StarMixtureChallenge.row_on
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, the row on the embedded alphabet
+  - lean: StarMixtureChallenge.row_prob
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, extended stochastic rows
+  - lean: StarMixtureChallenge.star_on
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, mass of an embedded pattern
+  - lean: StarMixtureChallenge.star_off
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, mass outside the image
+  - lean: StarMixtureChallenge.star_prob
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, the star distribution
+  - lean: StarMixtureChallenge.star_error
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, preservation of full distance
+  - lean: StarMixtureChallenge.star_transfer
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Section 2, conditional success guarantee
+  - lean: StarMixtureChallenge.best
+    module: StarMixture.Solution
+    status: lean-verified
+    source: Lemma 2, optimal coefficient on binary laws
