@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build deterministic Lean source and full package archives."""
+"""Build the source archive and a reproducible bundle with the manuscript."""
 from pathlib import Path
 import gzip
 import hashlib
@@ -10,13 +10,19 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 standalone = ROOT / 'WeightedOrchardMu-source.tar.gz'
+source_files = {
+    path.relative_to(ROOT): path
+    for path in (ROOT / 'lean').rglob('*')
+    if path.is_file() and not {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts)
+}
+for name in ('paper.tex', 'paper.pdf'):
+    relative = Path('docs') / name
+    source_files[relative] = ROOT / relative
 with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb',
                                                mtime=0) as compressed:
     with tarfile.open(fileobj=compressed, mode='w') as archive:
-        for path in sorted((ROOT / 'lean').rglob('*')):
-            if not path.is_file() or {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts):
-                continue
-            info = archive.gettarinfo(str(path), str(Path('WeightedOrchardMu') / path.relative_to(ROOT / 'lean')))
+        for relative, path in sorted(source_files.items()):
+            info = archive.gettarinfo(str(path), str(Path('WeightedOrchardMu') / relative))
             info.mtime = 0
             info.uid = info.gid = 0
             info.uname = info.gname = ''
@@ -25,8 +31,8 @@ with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode=
                 archive.addfile(info, file)
 with tarfile.open(standalone) as archive:
     for entry in archive.getmembers():
-        path = ROOT / 'lean' / Path(entry.name).relative_to('WeightedOrchardMu')
-        assert archive.extractfile(entry).read() == path.read_bytes()
+        relative = Path(entry.name).relative_to('WeightedOrchardMu')
+        assert archive.extractfile(entry).read() == source_files[relative].read_bytes()
 
 GENERATED = {'submission.zip', 'submission.zip.sha256', 'MANIFEST.json'}
 SKIP_PARTS = {'.git', '.lake', '__pycache__', 'rendered', 'tmp'}
@@ -40,7 +46,8 @@ def payload_files():
 
 files = payload_files()
 required = ['README.md', 'docs/RESEARCH.md', 'SUBMISSION.md', 'docs/paper.tex',
-            'docs/paper.pdf', 'checks/verify.py', 'lean/lakefile.toml', 'lean/lake-manifest.json',
+            'docs/paper.pdf', 'checks/verify.py', 'src/peeling.py', 'src/encoding.py', 'checks/comparator.py',
+            'docs/FORMALIZATION.md', 'lean/lakefile.toml', 'lean/lake-manifest.json',
             'lean/lean-toolchain']
 for path in required:
     if not (ROOT/path).is_file():
@@ -55,7 +62,7 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['WeightedOrchardMuChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Pinned Lean proof source',
+manifest = {'format':1, 'verification':'AI reviewed and Lean verified',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

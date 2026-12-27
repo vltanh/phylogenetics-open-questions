@@ -13,6 +13,6 @@ def same_reduction_same_encoding {g h g' : Graph} (p : ℕ × ℕ)
 
 def strong_orchard_encoding {g h : Graph}
     (_hg : valid g) (_hh : valid h) (_taxa : g.taxa = h.taxa)
-    (_orchard : Orchard g) (_same : encoding g = encoding h) : LabelIso g h
+    (_orchard : Orchard g) (_same : encoding g = encoding h) : Prop := LabelIso g h
 
 end WeightedOrchardMu.OpenGoals

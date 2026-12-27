@@ -8,6 +8,6 @@ Reichling et al.'s Fig. 1 has equal network sizes and different reticulation cou
 
 Adding a unary stem gives the root convention of Janssen and Murakami. Their Proposition 1 and Theorem 1 justify the greedy decoder by reduction-order independence. Strong encoding uses a fixed complete reduction sequence on the orchard side and the corresponding matched moves on its competitor. [Janssen and Murakami](https://doi.org/10.1016/j.tcs.2020.12.031)
 
-The checker evaluates the collision with the tree-and-leaf projection, direct graph reductions and labeled isomorphism. Its fixtures include stacks, multifurcating roots, binary roots with no stored root-child bits and leaf labels that coincide with the pattern used for generated internal names. Lean verifies the terminal reticulation row and the local endpoint weight identity. The graph transport and inverse reconstruction arguments are in the manuscript.
+The compact decoder recovers path columns via an anchor with a unique unprocessed parent. The checker compares its output with labelled graph isomorphism, permutes row order and tests root incidence ambiguity at outdegree four. The reduction decoder has independent direct arc edit tests. The [proof map](FORMALIZATION.md) records the scope of the finite path matrix theorem and the graph arguments in the manuscript.
 
 The-Anh Vu-Le directed the research.

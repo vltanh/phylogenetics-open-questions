@@ -1,7 +1,9 @@
 version: v0.4
 project:
-  name: Local weight identities for semi-binary orchard encoding
-  description: The terminal reticulation row and arithmetic for the change in endpoint weight.
+  name: Indegree-weighted reticulation paths encode semi-binary orchard networks
+  description: The multiset of leaf path counts and paths to reticulations weighted by endpoint indegree minus
+    one, with a root-child bit, recovers every semi-binary orchard among all semi-binary networks. Column reconstruction
+    uses cubic arithmetic time. The unweighted reticulation count is redundant.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -15,7 +17,12 @@ sources:
 - title: Indegree-weighted reticulation paths encode semi-binary orchard networks
   type: original-proof
   location: ../../../docs/paper.pdf
-  relationship: formalizes
+  relationship: other
+  note: Lean proves labelled multiset reconstruction for finite acyclic child systems with path recursions and
+    a peeling order in one graph. It proves the terminal reticulation row and endpoint weight identity. The manuscript
+    derives the order from orchard reductions, interprets the root and gives the alternative common reduction
+    and inverse proof. The natural-number graph transport and strong encoding predicates are outside the kernel
+    targets.
 - title: Metrics for classes of semi-binary phylogenetic networks using μ-representations
   id: doi:10.1016/j.aam.2025.102953
   type: article
@@ -30,23 +37,28 @@ automation:
   methods:
   - method: agent
 status:
-  scope: Terminal reticulation row and the retained endpoint's weight loss.
+  scope: Stacks and arbitrary root outdegree are allowed. For binary roots the incidence bit can be dropped. At
+    outdegree four its deletion allows collisions even with the unweighted count. The unchanged Cardona projection
+    also has a within-orchard collision. Lean proves labelled multiset reconstruction for finite acyclic child
+    systems with path recursions and a peeling order in one graph. It proves the terminal reticulation row and
+    endpoint weight identity. The manuscript derives the order from orchard reductions, interprets the root and
+    gives the alternative common reduction and inverse proof. The natural-number graph transport and strong encoding
+    predicates are outside the kernel targets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - Classical.choice
   - propext
   - Quot.sound
+  - Classical.choice
 review:
   status: agent-reviewed
   notes: Primary-source review, direct graph reductions and a transitive axiom audit accompany the Solution.
 fidelity:
-  divergences: >-
-    The terminal row takes a valid graph and a labeled leaf with its given
-    reticulation parent. The loss identity assumes the old indegree is at least
-    three and the deleted path count is bounded by the original count. The
-    graph transport, inverse reductions, collision and strong encoding are
-    manuscript results.
+  divergences: The finite path matrix theorem takes the degree and path equations and an order in the first graph.
+    The manuscript constructs the order by following orchard reductions, handles the root and proves the separate
+    common reduction and inverse arguments. The concrete graph model has the terminal row proof and a local arithmetic
+    identity for retained endpoints. The step transport and full recovery predicates in OpenGoals are outside
+    the verified statements.
 alignment:
   namespace: WeightedOrchardMuChallenge
   statements:
@@ -56,5 +68,9 @@ alignment:
     status: proved
   - source: Lemma 2, endpoint weight loss for a retained reticulation
     lean: WeightedOrchardMuChallenge.retained_endpoint_weight_loss
+    module: WeightedOrchardMu.Solution
+    status: proved
+  - source: Theorem 4, recovery from the compact multiset on a finite path matrix
+    lean: WeightedOrchardMuChallenge.compact_injective
     module: WeightedOrchardMu.Solution
     status: proved
