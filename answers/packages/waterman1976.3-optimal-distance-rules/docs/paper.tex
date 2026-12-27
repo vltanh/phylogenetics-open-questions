@@ -1,0 +1,462 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathbb N}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\title{Choosing a sequence metric and a tree rule together}
+\author{The-Anh Vu-Le (project direction)}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The best reconstruction rule from a distance matrix depends on what
+the matrix retains about the trees under consideration. For a finite
+experiment with finitely many reversible edit types, a finite comparison of operation
+counts suffices to choose positive costs and a deterministic tree rule
+jointly for any specified risk. With unrestricted metrics a small
+perturbation of an integer metric can retain every pairwise distinction
+available to any metric. Even full observations do not give a single
+rule optimal for all edge parameters. For binary symmetric quartets
+with fixed edge correlations and equal prior probabilities, ordinary
+Hamming matrices preserve the optimal topology decision for all
+parameter choices exactly through four sites. For each greater length
+we give an obstruction, and a positionally weighted metric attains
+the full-data optimum at every length.
+\end{abstract}
+
+\section{What the distance is for}
+
+Waterman, Smith and Beyer \cite[Sections 1, 2 and 9]{wsb} discuss
+estimating a probable tree given an evolutionary mechanism. Their
+question about the choice of metric and reconstruction technique leaves
+the mechanism and performance objective open. With exact evolutionary
+path lengths one can recover the tree by sequential attachment.
+When only sequences are available we must decide which information
+to retain, and how to turn that information into a tree.
+
+Fix a finite label set. Let $X$ be a finite set of sequence panels on these labels and $A$ a finite
+nonempty set of candidate answers, for instance unrooted binary
+topologies on the label set. A metric $d$ on words gives a statistic
+$F_d(x)=(d(x_i,x_j))_{i,j}$. A deterministic matrix rule $f$ implements
+$r=f\circ F_d$. The objective may be any real risk on $r$, for
+example the maximum expected loss over a specified list of scenarios.
+With a probability model and a loss we can use a score
+\[
+ W(x,a)=-\sum_\theta \pi_\theta P_\theta(x)\ell(\theta,a).
+\]
+A prior integral works as well. Under zero-one topology loss we may
+add the total mass of $x$ to get the joint mass of $x$ and topology
+$a$. The results below use exact observations of labelled matrices,
+including equalities among entries. A restriction to a particular
+algorithm or to rounded distances is an additional constraint.
+
+\begin{proposition}[Optimal use of a matrix]\label{prop:choice}
+For a statistic $F$ with codomain restricted to its attained image, maximize the expected score by returning at each
+attained value $y$ any action maximizing
+$\sum_{x:F(x)=y} W(x,a)$. The optimum equals full-data performance
+if and only if within every fiber there is a common maximizing
+action for all its individual panels.
+\end{proposition}
+\begin{proof}
+Regroup $\sum_x W(x,f(F(x)))$ by $y$. Each summand in the
+regrouped sum has its own free decision. Relative to the full-data
+optimum, loss at an individual panel is nonnegative, so the total
+loss vanishes precisely when each loss vanishes. In particular,
+two panels in one fiber with disjoint maximizing sets force strict
+loss. Randomizing cannot improve the score since a mixture averages
+the pure scores.
+\end{proof}
+
+More generally $F$ refines $G$ if $F(x)=F(x')$ implies
+$G(x)=G(x')$. A rule from $G$ then factors through $F$ by choosing
+the common answer on each fiber, regardless of the risk. This is the
+deterministic comparison underlying the decision approach to statistical
+experiments \cite{blackwell}. The distinction between a finer statistic
+and a universally optimal decision will be important.
+
+\section{Choosing weights for reversible edits}
+
+Take a finite set $K$ of edit types. A move and its inverse are given
+the same positive price. Assume reachability between all words under
+consideration. The minimum path cost is a metric, since reversing
+preserves cost, concatenating gives a path and any nontrivial path costs
+at least the smallest price. Positions, lengths and allowed operations
+may enter the type. Examples include the Sellers costs and fixed
+dictionaries of block moves. For each panel $x$ and pair $j$ let
+$P_{xj}\subseteq\N^K$ be the nonempty set of attainable operation
+count vectors. The entry is
+\[
+ F_w(x)_j=\min_{v\in P_{xj}} w\cdot v.
+\]
+The proof of existence of the minimum below also works for zero
+prices, which can produce a pseudometric.
+
+\begin{theorem}[Joint selection]\label{thm:price}
+For any nonempty allowed set of nonnegative prices there is a
+finite subset on which every decision implementable with any allowed
+price can be implemented. The same subset works for every real risk
+on deterministic rules. It suffices to take one representative of
+each attainable weak ordering of the prices of all componentwise
+minimal vectors pooled across panels and pairs.
+\end{theorem}
+\begin{proof}
+Every $v$ dominates a minimal vector in its set, by descent on
+the sum of its coordinates. The minimal vectors form an antichain
+and are finite by Dickson's lemma. Indeed any infinite sequence of
+natural numbers has an infinite nondecreasing subsequence, by
+repetition of a value or successive increases on unbounded tails.
+Thinning successively along the finitely many coordinates gives a
+comparable pair. The minimum is therefore attained on the finite
+set of minimal vectors. There are only finitely many panels and pairs.
+
+Fix two price vectors with the same ordering on the pooled set.
+For each entry the same count vector can be used to attain the
+minimum at both prices. Because comparisons include vectors from
+different panels, equality between corresponding entries of any
+two panels is preserved in both directions. Thus each statistic
+refines the other. There are finitely many orders and finitely many
+possible maps from panels to answers. Minimizing any risk over the
+attainable maps gives the claim.
+\end{proof}
+
+For average loss use Proposition~\ref{prop:choice} on each representative
+and compare the optimal scores. For worst-case risk over specified
+laws one can enumerate the attainable maps on the finite fibers.
+When computation is expensive this is a characterization of the
+optimum, without an efficiency guarantee.
+
+Given finite candidate lists and rational polyhedral price restrictions,
+enumerate signs of $(v-v')\cdot w$ by linear feasibility, retaining
+ties. For strict comparisons impose a shared positive slack bounded
+above by one and maximize it. If all prices lie between known
+$0<m\leq M$, a reference script of length $h$ bounds the required
+search for that pair by $\lfloor hM/m\rfloor$ moves. This gives finite
+lists on a finitely branching edit graph with effective successors.
+The existence argument alone does not enumerate minimal vectors on
+an arbitrary infinite graph. The use of score regions is familiar from
+parametric alignment \cite{param}. Here a boundary where two different
+pairs have equal cost can change the decision even if neither pair
+changes its optimal alignment.
+
+\section{What an unrestricted metric can retain}
+
+\begin{theorem}[An information bound]\label{thm:capacity}
+On a countable set of words let $d_0$ be an integer-valued metric.
+For any $0<\delta\leq1$ there is a metric $d_*$ differing from $d_0$
+by less than $\delta$ on every pair such that every rule from any
+metric matrix factors through its matrix. On unrestricted panels
+with at least two labels, refinement of all metric matrices requires
+a distinct off-diagonal value for every unordered pair of distinct
+words.
+\end{theorem}
+\begin{proof}
+Inject unordered pairs into $\N$ by a code $k$. Keep the diagonal
+zero and set
+\[
+ d_*(x,y)=d_0(x,y)+\delta\left(1-\frac1{k(\{x,y\})+2}\right)
+ \quad(x\ne y).
+\]
+The added cost lies in $[\delta/2,\delta)$, so the triangle
+inequality holds by comparing one increment to two, with repeated
+vertices immediate. Symmetry and separation are preserved. Flooring
+recovers $d_0$ and the remainder identifies the unordered pair.
+A zero entry gives zero for any metric. This proves refinement.
+
+Conversely, if two different unordered pairs give the same value,
+form a panel by putting one word at a designated label and the
+other at all remaining labels, and do this for each pair. The
+matrices agree, while $d_*$ distinguishes the panels.
+\end{proof}
+
+Thus on a finite vocabulary $V$ with at least two words the necessary
+and sufficient number of off-diagonal distance values is
+$\binom{|V|}{2}$. This statement allows repeated words in the panels.
+No metric can distinguish constant panels from one another, or a
+panel using just two words from the panel interchanging them.
+With three or more distinct words, intersecting two different decoded
+pairs sharing a label recovers that label's word and hence the others.
+The construction has a precision cost and need not respect any
+prescribed edit dictionary. Its values need not approximate evolutionary
+path lengths even if they closely approximate an edit metric.
+
+\section{A finite-sample distinction for binary quartets}
+
+Use a symmetric binary model on four leaves \cite{cav}. A uniform
+root sign passes down an edge of correlation $u\in(0,1)$ with
+transition probability $(1+u s s')/2$ from $s$ to $s'$.
+The edges act independently given their parent states.
+The pendant correlations $a,b,c,d$ belong to the named leaves
+$A,B,C,D$ and $t$ is the internal correlation. These values are
+specified and held fixed across the candidate topologies. All
+lengths are finite and positive, with correlation $e^{-2\ell}$ at
+length $\ell$. Use independent identically distributed sites, a
+uniform prior on $AB|CD,AC|BD,AD|BC$ (indices $0,1,2$), and loss
+one for an incorrect topology.
+
+For a site, multiply each pendant correlation by its observed sign
+and denote the resulting arguments by $x,y,z,w$. On topology 0 its
+probability is $L_0/16$ where
+\[
+ L_0(x,y,z,w)=(1+xy)(1+zw)+t(x+y)(z+w).
+\]
+Indeed, summing $(1+tuv)(1+ux)(1+uy)(1+vz)(1+vw)/64$ over the
+two internal signs $u,v$ gives the expression. Obtain $L_1,L_2$ by
+reordering the arguments to $(x,z,y,w)$ and $(x,w,y,z)$.
+Simultaneously reversing the signs leaves every score unchanged.
+
+\paragraph{A metric attaining the full decision.}
+For aligned binary words of length $n$ use
+\[
+ d_{\rm bit}(x,y)=\sum_{j=0}^{n-1}2^j{\bf1}_{x_j\ne y_j}.
+\]
+This weighted Hamming metric is a substitution cost with a prescribed
+price for each position. Reading binary digits gives the per-site
+disagreements. Relative to a reference leaf these recover all signs
+up to reversal at each site, enough to maximize the product of the
+site scores. Thus this metric and a likelihood decoder attain the
+full-data optimum. Every panel has positive likelihood on every topology, so even this optimum has positive error. Exact storage uses up to $n$ bits per pair.
+
+\paragraph{Why the decoder requires a model.}
+Take $n\geq1$ identical columns in which $A$ alone differs. With
+$(a,b,c,d,t)=(1/2,1/4,1/2,1/2,1/2)$ the unique best topology is 0.
+Interchanging $b,c$ makes it 1. Indeed, for this pattern
+$L_0-L_1=(1-t)(c-b)(a+d)$, with an analogous comparison to
+topology 2, and taking positive integer powers preserves strict
+inequalities. The panel has positive probability under each model.
+Thus no one fixed decoder, even from the full data, is optimal for
+every specification. A prior on unknown correlations, or a worst-case
+criterion, defines a different problem.
+
+\begin{theorem}[Hamming threshold]\label{thm:threshold}
+At a fixed length $n$, ordinary pairwise Hamming counts retain
+the full optimal decision for every choice of the specified
+correlations if and only if $n\leq4$. For each $n>4$ there is a
+single choice of the correlations for which all Hamming-based rules
+have strictly smaller probability of correct reconstruction than the
+positionally weighted rule above.
+\end{theorem}
+\begin{proof}
+Record a column up to global sign by the following classes.
+The even group $E$ comprises the constant class and the balanced
+classes $AB,AC,AD$, where the letters name the side containing $A$.
+The odd group $O$ comprises the singletons $A,B,C,D$.
+Write $E$ or $O$ also for a panel containing one of each of its
+classes. Write $E_k,O_k$ for these panels with $k$ additional
+$AB$ columns.
+
+The Hamming count for $A,B$ is the sum of the counts of
+$AC,AD,A,B$. The other counts follow by permuting the labels.
+These equations and the total length determine the profile of
+class counts up to a common increment on the even group and its
+negative on the odd group. Indeed the difference between two profiles
+is orthogonal to the constant function and to the six pair products
+of signs, since each disagreement is half of one minus the product.
+With the first sign fixed positive these are distinct monomials
+in three signs. The remaining monomial is the product of all three,
+positive on $E$ and negative on $O$. The monomials form an orthogonal
+basis by summing in each sign. The increment is integral. Hence
+through length four the only distinct profiles that can agree are
+$E,O$ themselves. For all $k$ the profiles $E_k,O_k$ have equal
+Hamming matrices.
+
+Let $V_i(P)$ be the product of the $L_i$ factors for a panel with
+profile $P$. This is the likelihood of a particular ordered alignment
+up to $16^n$. Multiplying out gives
+\[
+ V_i(O)-V_i(E)=
+ 16abcd\,t^2(1-a^2)(1-b^2)(1-c^2)(1-d^2)=:G.
+\]
+For example, for $i=0$ and sign parity $\sigma\in\{1,-1\}$ put
+$z=1+\sigma abcd$, $p=ab+\sigma cd$,
+$q=t(ac+\sigma bd)$ and $r=t(\sigma ad+bc)$.
+The product is
+$((z+p)^2-(q+r)^2)((z-p)^2-(q-r)^2)$.
+Subtract the positive-parity product from the negative-parity one.
+The result is invariant under permuting pendant parameters, so all
+topologies receive the same additive shift. This proves preservation
+of the full ranking through length four, including ties.
+
+Now fix $k=n-4>0$. Take $a=b=t=1/2$, $c=d=z$ and vary $z$ from
+$1/2$ to $1$. The competing topologies 1 and 2 have equal scores
+on each panel by symmetry. Let $m_i$ be the score of one additional
+$AB$ site. On this interval
+\[
+ m_0=(5z^2-4z+5)/4,\qquad m_1=3(2z^2-4z+3)/8,\qquad m_0>m_1>0.
+\]
+Put $S_i=V_i(E_k)+V_i(O_k)=(V_i(E)+V_i(O))m_i^k$.
+At $z=1/2$ the starting products for either parity are the same
+across topologies, so $S_0>S_1$. At $z=1$, topology 0 forces
+$C,D$ to agree, giving $S_0=0$. On topology 1 each is attached to
+a different internal vertex. Both internal signs can take either
+value with positive joint mass, and the remaining pendant edges
+give positive probabilities, so $S_1>0$. This endpoint is used
+only for continuity.
+
+At an interior point where $S_0=S_1$, the differences
+$V_i(O_k)-V_i(E_k)=Gm_i^k$ are strictly larger for $i=0$ than
+for $i=1$. Thus topology 0 wins strictly on $O_k$ and loses
+strictly on $E_k$. Every panel in the comparison has positive mass.
+Proposition~\ref{prop:choice} gives strict loss for every rule
+based on Hamming counts.
+\end{proof}
+
+\section{An exact cost comparison}
+
+For a concrete five-site example use
+$(a,b,c,d,t)=(2,4,6,7,6)/8$. The table gives the ordered alignment
+probabilities multiplied by $4096^5$, with one representative per
+specified profile.
+\[
+\begin{array}{crrr}
+\toprule
+ & AB|CD & AC|BD & AD|BC\\
+\midrule
+ E_1&247410763227&229949252217&253665439875\\
+ O_1&302964062427&264927255417&289100671875\\
+\bottomrule
+\end{array}
+\]
+The unique winners differ. This example breaks the symmetry between
+the competing topologies in the existence proof.
+
+To compare reversible edit metrics, give each gap unit cost and
+each mismatch cost $\lambda>0$. We permit alignments with gaps in
+the metric computation, though the data-generating model has
+homologous sites. A global alignment between these words uses
+$j$ insertions, $j$ deletions and $m$ mismatches, hence costs
+$2j+m\lambda$ with $0\leq j,m\leq5$. Deleting and inserting
+instead of substituting makes $\lambda=2$ equivalent to larger
+prices. Below two, changes of weak ordering are possible only at
+$2j/m$ for integers $1\leq j\leq m\leq5$. At an interior price
+within each interval, and separately at each boundary, compute
+the distance matrix by edit dynamic programming and apply
+Proposition~\ref{prop:choice}.
+
+The best probability of returning the correct topology over this
+family occurs exactly for $0<\lambda<1/2$. It equals the Hamming
+optimum, although the distance partitions can differ. At $\lambda=1$
+the accuracy is about $0.456740$. The full and Hamming optima are
+respectively
+\[
+ \frac{2067674606678605}{4503599627370496},\qquad
+ \frac{2067658969986985}{4503599627370496}.
+\]
+The numerical gap is small. The point of the example is that optimizing
+the decoder cannot recover all the information discarded by this
+edit family.
+
+The accompanying program sums over ordered panels using the internal
+sign formula. After fixing the first row to zero for likelihood
+evaluation it restores the column orientations for edit computation,
+since independent column flips can change the cost of aligning
+different positions. Complementing every bit of the whole panel
+preserves costs, so one orientation bit can be fixed and its weight
+doubled. A separate sum for the full and Hamming scores uses the
+factored likelihood and weights an unoriented profile of counts
+$(n_i)$ by $2^n n!/\prod_i n_i!$. The price comparison is an
+exact finite calculation in the supplement.
+
+\section{Reconstruction from additive lengths}
+
+The criterion of exact recovery from path distances gives a different
+recommendation. The sequential reconstruction of Waterman et al.
+\cite[Sections 3 and 4]{add} can be expressed by paths from a
+designated leaf $o$. Contract zero edges and regard each edge as
+a closed segment. Let $p_x(s)$ denote the point at height $s$ on
+the path from $o$ to $x$. For distances $D$ the common length is
+\[
+ h(x,y)=\frac{D_{ox}+D_{oy}-D_{xy}}{2}.
+\]
+The path between $p_x(s)$ and $p_y(u)$ has length
+$s+u-2\min(s,u,h(x,y))$, since the paths agree precisely up to
+their branching point.
+
+\begin{proposition}[Sequential recovery]
+If the available lengths are exact path distances on a finite tree
+spanned by its labelled tips, the weighted tree as a metric space
+is determined up to label-preserving isometry. To insert a new
+leaf $y$ into the span of $o$ and a nonempty set of leaves $S$,
+attach at height $\max_{x\in S}h(y,x)$ along any maximizing path.
+\end{proposition}
+\begin{proof}
+Every point lies on a path from $o$ to a tip. Match points at the
+same coordinates across realizations. The path formula makes this
+well-defined, distance preserving and bijective. The path to $y$
+intersects each old path in its initial segment through $h(y,x)$,
+so its intersection with their union ends exactly at the stated
+height. Append the remaining length $D_{oy}-\max_{x\in S}h(y,x)$.
+Starting with a single path gives the entire span. For positive
+binary trees the branch points recover the vertices of degree
+three and the topology. A zero internal edge can hide a refinement.
+\end{proof}
+
+For a quartet whose internal path has length $e$, the correct opposite
+sum is smaller than either other sum by $2e$. Pair errors at most
+$\epsilon$ perturb each sum by at most $2\epsilon$. Thus $2\epsilon<e$
+suffices. For general binary trees Atteson's neighbor-joining guarantee
+uses half the shortest edge as a strict error radius \cite{att}.
+On independent, identically distributed homologous Jukes--Cantor sites one can estimate the path length
+by $-\tfrac34\log(1-\tfrac43\widehat p)$ for mismatch fraction
+$\widehat p<3/4$ \cite{lacey}. For fixed positive finite edge lengths,
+the strong law and continuity give eventual simultaneous accuracy
+on a fixed finite tree. The inverse estimates need not themselves
+be metric. Raw mismatch can select the wrong split even in the
+limit \cite{susko}. With indels a different model may justify a
+block statistic \cite{dr}.
+
+For unit edit costs initialize the prefix table by $D_{i0}=i$ and
+$D_{0j}=j$. An alignment ends with a deletion, insertion or paired
+letters. Minimizing over these cases gives
+\[
+ D_{ij}=\min\{D_{i-1,j}+1,D_{i,j-1}+1,D_{i-1,j-1}+{\bf1}_{x_i\ne y_j}\}.
+\]
+The historical example \cite[Figure 3(b)]{add} illustrates a separate
+pitfall. The unit edit distances on
+\texttt{ACAAAG}, \texttt{ACGGAG}, \texttt{UAAGGG}, \texttt{UAAGAC}
+in order $12,13,14,23,24,34$ are $2,4,4,3,4,2$. Opposite sums
+$4,8,7$ violate the necessary four-point condition. Also, in their
+Table 2, order 4 improves the objective from $15.75$ for order 1
+to $14.92$ while increasing the reported distance from the reference
+from 2 to 8. Optimizing that objective and optimizing topology
+accuracy can disagree. Selection of an edit metric should use
+the risk for the actual reconstruction task.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{wsb} M. S. Waterman, T. F. Smith and W. A. Beyer.
+\href{https://doi.org/10.1016/0001-8708(76)90202-4}{Some biological
+sequence metrics}. Adv. Math. 20, 367--387 (1976).
+\bibitem{blackwell} D. Blackwell.
+\href{https://doi.org/10.1214/aoms/1177729032}{Equivalent comparisons
+of experiments}. Ann. Math. Statist. 24, 265--272 (1953).
+\bibitem{param} M. S. Waterman, M. Eggert and E. Lander.
+\href{https://doi.org/10.1073/pnas.89.13.6090}{Parametric sequence
+comparisons}. Proc. Natl. Acad. Sci. USA 89, 6090--6093 (1992).
+\bibitem{cav} J. A. Cavender.
+\href{https://doi.org/10.1016/0025-5564(78)90089-5}{Taxonomy with
+confidence}. Math. Biosci. 40, 271--280 (1978).
+\bibitem{add} M. S. Waterman, T. F. Smith, M. Singh and W. A. Beyer.
+\href{https://doi.org/10.1016/0022-5193(77)90351-4}{Additive evolutionary trees}.
+J. Theor. Biol. 64, 199--213 (1977).
+\bibitem{att} K. Atteson.
+\href{https://doi.org/10.1007/PL00008277}{The performance of neighbor-joining
+methods of phylogenetic reconstruction}. Algorithmica 25, 251--278 (1999).
+\bibitem{lacey} M. R. Lacey and J. T. Chang.
+\href{https://doi.org/10.1016/j.mbs.2005.11.003}{A signal-to-noise
+analysis of phylogeny estimation by neighbor-joining: Insufficiency of polynomial length sequences}.
+Math. Biosci. 199, 188--215 (2006).
+\bibitem{susko} E. Susko, Y. Inagaki and A. J. Roger.
+\href{https://doi.org/10.1093/molbev/msh159}{On inconsistency of the
+neighbor-joining, least squares, and minimum evolution estimation when
+substitution processes are incorrectly modeled}.
+Mol. Biol. Evol. 21, 1629--1642 (2004).
+\bibitem{dr} C. Daskalakis and S. Roch.
+\href{https://doi.org/10.1214/12-AAP852}{Alignment-free phylogenetic
+reconstruction: Sample complexity via a branching process analysis}. Ann. Appl. Probab. 23, 693--721 (2013).
+\end{thebibliography}
+\end{document}

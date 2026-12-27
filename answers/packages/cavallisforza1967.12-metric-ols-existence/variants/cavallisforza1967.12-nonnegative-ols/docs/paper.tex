@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\title{Nonnegative ordinary least-squares phylogenies exist for every metric}
+\author{Research draft for catalogue question cavallisforza1967.12}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cavalli-Sforza and Edwards (1967, p.~564) asked whether changing tree form can always eliminate negative branches in ordinary least-squares estimation. We prove that for every finite metric, some binary unrooted topology has a nonnegative unconstrained ordinary least-squares fit. More strongly, every globally nonnegative least-squares optimum can be refined to such a topology without changing any fitted distance. For arbitrary positive pair weights and arbitrary dissimilarities the same assertion holds when only internal edges are constrained nonnegative; product-form weights additionally guarantee nonnegative pendant edges for metric data. A terminating sequence of fixed-topology convex quadratic programs constructs a suitable topology, without solving the global NP-hard topology problem. Without the metric hypothesis the original unconditional assertion is false, even for positive dissimilarities on arbitrarily many taxa. We give a self-contained proof, distinguish the result from balanced minimum evolution, and identify the exact formalization boundary.
+\end{abstract}
+
+\section{Problem and model}
+The 1967 paper explicitly allows negative unconstrained least-squares estimates and suggests changing the topology when such branches occur. Our target is the existence of a tree form on which \emph{ordinary}, not nonnegative-constrained, regression has a nonnegative solution. This is distinct from the trivial feasibility of the constrained regression. It also differs from asking whether the optimum over \emph{all signed} trees is nonnegative, which is false even on four taxa.
+
+Let $X$ be a finite set with $n\ge3$. A tree is unrooted, with leaves bijectively labelled by $X$, no degree-two internal vertices, and internal degrees at least three. A binary tree has internal degrees three. A length assignment $l$ may be signed unless constrained. A fitted dissimilarity is $T_{xy}=\sum_{e\in[x,y]}l_e$, whether or not it is a metric. Write $D_{xy}=D_{yx}$ for input dissimilarities, $D_{xx}=0$, and $w_{xy}=w_{yx}>0$ for unordered distinct pairs. The loss is
+\[
+ F(T)=\sum_{\{x,y\}\subset X}w_{xy}(T_{xy}-D_{xy})^2.
+\]
+When $w_{xy}=1$ this is OLS. The rooted path representation has an unidentifiable root subdivision; suppress it, and it can subsequently be restored by splitting a nonnegative edge.
+
+\begin{theorem}[Internal-edge resolution]\label{thm:internal}
+For any real dissimilarities and positive pair weights, the minimum of $F$ over all trees with nonnegative internal lengths and free pendant lengths is attained. Every such minimizer has a binary refinement with the same distances whose lengths are an unconstrained weighted least-squares solution on that topology. In particular all its internal lengths remain nonnegative.
+\end{theorem}
+\begin{theorem}[Metric resolution]\label{thm:metric}
+Suppose $D$ obeys the triangle inequalities and $w_{xy}=q_xq_y$ for $q_x>0$. Then there is a binary tree whose unconstrained weighted least-squares estimates are all nonnegative. Every global optimum among nonnegative weighted trees has a binary refinement which is an unconstrained least-squares solution on its topology. Strict triangle inequalities imply that all pendant lengths of these refinements are strictly positive.
+\end{theorem}
+Theorem~\ref{thm:metric} answers the metric case of the original question for all $n$, with ordinary least squares as $q_x=1$. Proposition~\ref{prop:nonmetric} answers the unrestricted case negatively.
+
+\section{Normal equations on contracted trees}
+For a split $A\mid A^c$, let $s_A(x,y)$ be its indicator of separating the pair. Put $r_{xy}=T_{xy}-D_{xy}$. For disjoint blocks $A,B$, write
+\[
+ R(A,B)=\sum_{x\in A,y\in B} w_{xy} r_{xy},
+ \qquad g(A)=R(A,A^c).
+\]
+The weighted squared norm is denoted $\|z\|_w^2$ and its bilinear form by $\langle r,z\rangle_w$.
+
+\begin{lemma}[Variation]\label{lem:var}
+For any vector $z$ and real $t$,
+$F(T+tz)-F(T)=2t\langle r,z\rangle_w+t^2\|z\|_w^2$.
+If all sufficiently small nonnegative $t$ are feasible at a local minimum, then $\langle r,z\rangle_w\ge0$; if both signs are feasible, then it is zero.
+\end{lemma}
+\begin{proof}
+Expand each square. A strictly negative linear coefficient dominates the quadratic term for sufficiently small positive $t$; specifically with $g=\langle r,z\rangle_w<0$, $c=\|z\|_w^2$, and feasibility radius $\rho>0$, choose $t=\min(\rho/2,-g/(c+1))>0$. Then $2g+tc\le g-t<0$. Apply the same reasoning to $-z$ for two-sided feasibility.
+\end{proof}
+
+\begin{lemma}[Polytomy lemma]\label{lem:poly}
+Let $C_1,\ldots,C_d$ be the nonempty leaf blocks incident at a vertex of degree $d\ge4$. Suppose $g(C_i)=0$ for every $i$ and $g(C_i\cup C_j)\ge0$ for distinct $i,j$. Then $R(C_i,C_j)=0$ for all distinct $i,j$, and every split of a union of the $C_i$ has zero gradient.
+\end{lemma}
+\begin{proof}
+Set $R_{ij}=R(C_i,C_j)$ for $i\ne j$ and $R_{ii}=0$. Symmetry and disjointness give
+\[
+ g(C_i)=\sum_j R_{ij},\quad
+ g(C_i\cup C_j)=g(C_i)+g(C_j)-2R_{ij}.
+\]
+Thus every off-diagonal entry is nonpositive. Its row sums to zero, so every entry is zero. A union gradient sums the entries crossing its union and complement, hence is zero.
+\end{proof}
+
+\begin{lemma}[Stationarity]\label{lem:stat}
+If the residual is orthogonal to every split vector of a topology, its length assignment is a global unconstrained least-squares minimizer on that topology.
+\end{lemma}
+\begin{proof}
+Every signed change of branch lengths adds a linear combination $z$ of the split vectors, and $\langle r,z\rangle_w=0$ by bilinearity. Lemma~\ref{lem:var} with $t=1$ gives $F(T+z)=F(T)+\|z\|_w^2\ge F(T)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:internal}]
+There are finitely many binary labelled topologies. For each one, the fitted vectors with internal lengths nonnegative form the sum of a linear subspace (pendant directions) and a finitely generated convex cone (internal directions). This is a closed polyhedral cone: represent it as the conic hull of internal split vectors and both signs of pendant split vectors, and use the finite-dimensional closedness theorem for polyhedral cones. The closest vector exists in the weighted Euclidean norm (restrict to a bounded closed sublevel set); consequently the minimum over the finite union exists. Any multifurcating tree can be refined using zero edges, so this includes all topologies in the statement.
+
+Take any minimum and contract all zero internal edges. Every remaining edge is either free or strictly positive, so both signs of a sufficiently small change are feasible; Lemma~\ref{lem:var} gives zero gradient for every incident split. At each vertex of degree at least four, every two-block split can be inserted with length $t\ge0$: replace the vertex by two vertices joined by the new edge and put the two selected blocks on one side. The global minimality gives a nonnegative gradient. Apply Lemma~\ref{lem:poly}. Now refine every such vertex arbitrarily to degree-three vertices, assigning zero to all inserted edges. Each inserted split is a union of the original incident blocks of that vertex, so its gradient vanishes. The old splits have zero gradient as well and distances did not change. Lemma~\ref{lem:stat} establishes unconstrained least-squares optimality on the refinement. Internal lengths remain nonnegative.
+\end{proof}
+
+\section{Pendant edges and triangle inequalities}
+\begin{lemma}[Pendant formula]\label{lem:pend}
+At an unconstrained weighted least-squares fit on a binary topology with product weights $q_xq_y$, let $x$ be a leaf, $A,B$ the two other blocks at its adjacent vertex, and $Q_A=\sum_{a\in A}q_a$, $Q_B=\sum_{b\in B}q_b$. Then
+\[
+ 2l_x Q_AQ_B=\sum_{a\in A,b\in B}q_aq_b
+       (D_{xa}+D_{xb}-D_{ab}).
+\]
+\end{lemma}
+\begin{proof}
+At the three incident splits the zero gradients are
+$R(x,A)+R(x,B)=R(x,A)+R(A,B)=R(x,B)+R(A,B)=0$.
+The three residual block sums are therefore zero. Divide the first two by $q_x>0$, obtaining $\sum_a q_a r_{xa}=0$ and $\sum_b q_b r_{xb}=0$. The third is $\sum_{a,b}q_aq_b r_{ab}=0$. The signed path identity $2l_x=T_{xa}+T_{xb}-T_{ab}$ holds for every $a\in A,b\in B$, since each of the other two paths cancels. Substitute $T=D+r$, multiply by $q_aq_b$, and sum. The three residual terms vanish by the preceding equalities and distributivity. The formula follows. Both $Q_A,Q_B$ are positive; hence triangle inequalities imply $l_x\ge0$ and strict triangles imply $l_x>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:metric}]
+Apply Theorem~\ref{thm:internal}; Lemma~\ref{lem:pend} makes every pendant length nonnegative. Thus the internal-only and all-edge-constrained global minima coincide. Any all-edge-constrained minimizer is then also an internal-only minimizer, so Theorem~\ref{thm:internal} applies to it and Lemma~\ref{lem:pend} applies to its refinement.
+\end{proof}
+
+\section{A constructive algorithm}
+\begin{proposition}[Finite descent]\label{prop:alg}
+A binary topology with an unconstrained optimum having nonnegative internal edges can be found by a finite sequence of fixed-topology convex quadratic programs. For product weights and metric inputs its pendant lengths are nonnegative as well.
+\end{proposition}
+\begin{proof}
+Start with any binary topology. Minimize the loss over that topology with internal edges constrained nonnegative and pendants free. Contract all zero internal edges. The remaining split gradients vanish by the two-sided part of Lemma~\ref{lem:var}. Inspect every pair of incident blocks at every polytomy. If all their union gradients are nonnegative, Lemma~\ref{lem:poly} permits an arbitrary binary refinement by zero edges, and Lemma~\ref{lem:stat} proves that it is an unconstrained optimum. Otherwise insert one split with strictly negative gradient; a sufficiently small positive edge length strictly improves the objective. Refine the rest by zero edges to obtain a binary topology and minimize its constrained quadratic objective. Its attained value is strictly lower than the previous topology's optimal value. The same binary topology cannot be visited twice because its optimal value is fixed. Thus the algorithm terminates after at most $(2n-5)!!$ fixed-topology solves. All evaluations use linear split contrasts and convex quadratic programming; the bound does not imply polynomial time. The algorithm guarantees a suitable topology, not necessarily a globally optimal topology. Lemma~\ref{lem:pend} gives the metric conclusion.
+\end{proof}
+With rational data and weights the fixed-topology optimal value can be obtained exactly, for example by enumerating the active sets and solving rational normal equations. The strict descent assertion assumes exact comparisons. Numerical implementations should use tolerances or certified signs, not an unqualified floating-point termination claim.
+
+\section{Sharp distinctions and counterexamples}
+\begin{proposition}[Unrestricted dissimilarities]\label{prop:nonmetric}
+For every $n\ge3$ there exists a positive symmetric dissimilarity with no binary topology having an unconstrained nonnegative least-squares solution, even with arbitrary positive weights.
+\end{proposition}
+\begin{proof}
+Distinguish a leaf $x$. Set $D_{xy}=1$ for $y\ne x$ and $D_{yz}=4$ for distinct $y,z\ne x$. On every topology, the signed star assignment $l_x=-1$, $l_y=2$ for all other leaves, and zero internal lengths realizes $D$ exactly. Thus the unconstrained minimum is zero on every topology; positivity of all weights forces every minimizing fit to realize every distance exactly. At the pendant edge of $x$ choose leaves $a,b$ from its two other incident blocks. The signed path identity yields $2l_x=D_{xa}+D_{xb}-D_{ab}=-2$, so $l_x=-1$ in every exact fit. This counterexample also works for unresolved trees by choosing two distinct other incident blocks.
+\end{proof}
+
+\paragraph{A different optimization question.}
+Even for a strict metric, the global optimum over \emph{signed} binary trees can be negative. On four taxa put $D_{12}=D_{34}=3$ and all other distinct distances equal to $2$. This satisfies strict triangle inequalities. The split $12\mid34$ realizes the data exactly with pendant lengths $3/2$ and internal length $-1$. No nonnegative tree realizes these distances: the three quartet sums are $6,4,4$, violating the four-point condition. Thus global signed optimization cannot be substituted for the constrained-then-refine argument of Theorem~\ref{thm:metric}. There is still a different topology with nonnegative OLS estimates, as the theorem requires.
+
+\section{Prior work and limitations}
+Cavalli-Sforza and Edwards~\cite{cse}, p.~564, motivate the question using unconstrained normal equations. Felsenstein~\cite{felsenstein} develops alternating least squares with optional nonnegativity constraints, a different optimization procedure. Rzhetsky and Nei~\cite{rn} study ordinary-least-squares minimum evolution. Desper and Gascuel~\cite{dg}, Theorem 3, prove positivity of branch lengths at a balanced nearest-neighbor-interchange optimum using balanced (not ordinary) least squares. Susko, Inagaki and Roger~\cite{susko} discuss the distinction between signed and constrained least squares and document negative internal lengths. Day~\cite{day} establishes computational hardness for the global tree-fitting problem. We did not locate a prior statement of the contracted-vertex normal-equation argument in targeted searches; novelty is not certified by a literature search. We claim the original mathematical answer, not historical priority. Our argument concerns arbitrary positive pair weights for internal edges and product weights for pendant positivity; it does not claim pendant positivity for all weight matrices, or a polynomial topology algorithm.
+
+\section{Lean draft and reproduction boundary}
+The accompanying Lean source formalizes the algebraic proof obligations of Lemmas~\ref{lem:var}--\ref{lem:pend}, the abstract strict-descent obstruction, and the signed-star scalar contrast. The finite tree-topology correspondence, closed polyhedral-cone projection existence, the actual graph contractions and refinements, and their relation to the finite block sums are supplied explicitly in the manuscript, not mechanized in Lean. In particular the full graph-level existence theorem is not yet kernel-verified. The pinned Lean build, local axiom audit and default-kernel Comparator passed all 15 algebraic targets. NanoDa replay is pending. The independent Python check covers the obstruction and exact examples across 124 labelled topologies.
+\begin{thebibliography}{9}
+\bibitem{cse} L. L. Cavalli-Sforza and A. W. F. Edwards. Phylogenetic analysis: models and estimation procedures. Evolution 21 (1967), 550--570. \href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. An alternating least squares approach to inferring phylogenies from pairwise distances. Systematic Biology 46 (1997), 101--111. \href{https://doi.org/10.1093/sysbio/46.1.101}{DOI}.
+\bibitem{rn} A. Rzhetsky and M. Nei. Theoretical foundation of the minimum-evolution method of phylogenetic inference. Molecular Biology and Evolution 10 (1993), 1073--1095. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040056}{DOI}.
+\bibitem{dg} R. Desper and O. Gascuel. Theoretical foundation of the balanced minimum evolution method of phylogenetic inference and its relationship to weighted least-squares tree fitting. Molecular Biology and Evolution 21 (2004), 587--598. \href{https://doi.org/10.1093/molbev/msh049}{DOI}.
+\bibitem{susko} E. Susko, Y. Inagaki and A. J. Roger. On inconsistency of the neighbor-joining, least squares, and minimum evolution estimation when substitution processes are incorrectly modeled. Molecular Biology and Evolution 21 (2004), 1629--1642. \href{https://doi.org/10.1093/molbev/msh159}{DOI}.
+\bibitem{day} W. H. E. Day. Computational complexity of inferring phylogenies from dissimilarity matrices. Bulletin of Mathematical Biology 49 (1987), 461--467.
+\end{thebibliography}
+\end{document}

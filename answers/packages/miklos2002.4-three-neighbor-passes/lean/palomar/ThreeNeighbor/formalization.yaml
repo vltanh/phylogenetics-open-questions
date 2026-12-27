@@ -1,0 +1,86 @@
+version: "v0.4"
+project:
+  name: "Likelihood-improving three-neighbor passes under TKF91"
+  description: "Ordered edge balance, center-only step maximization, and strict improvement bounds for a fixed-tree TKF91 pass."
+  authors: ["Formal Phylogenetics project"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["stat.CO", "q-bio.PE"]
+  msc2020: ["60J10", "92D15"]
+sources:
+  - title: "Likelihood-improving three-neighbor passes under TKF91"
+    authors: ["Formal Phylogenetics project"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+  - title: "An improved algorithm for statistical alignment of sequences related by a star tree"
+    authors: ["István Miklós"]
+    id: "doi:10.1006/bulm.2002.0300"
+    type: article
+    location: "Section 3, p. 777"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "Gibbs Sampler for Statistical Multiple Alignment"
+    authors: ["Jens Ledet Jensen", "Jotun Hein"]
+    type: article
+    location: "Eqs. (2)–(7) and (11)–(17)"
+    relationship: background
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: "Ordered gap and edge reversal, inward factor identity, silent transition bound and maximum over loop lengths, strict gain, and the count and floor bounds."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: "The branch-table proof takes parameter inequalities and reversible substitution as hypotheses. Full TKF91 transition normalization, the star prefix table and traceback, the global sweep model and operation bounds are manuscript arguments."
+review:
+  status: agent-reviewed
+  notes: "The source scopes and probability proofs have independent review. Synthetic newborn queues check the ordered edge law and the finite block maxima."
+alignment:
+  namespace: "ThreeNeighbor"
+  statements:
+    - source: "Section 2, whole-gap reversal transposes a compatible ordered path"
+      lean: "ThreeNeighbor.dagger_compatible"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Section 2, whole-gap reversal is an involution"
+      lean: "ThreeNeighbor.dagger_involutive"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 1, gap transition factors"
+      lean: "ThreeNeighbor.ordered_gap_balance"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 1, exact joint edge-weight reversibility"
+      lean: "ThreeNeighbor.ordered_edge_balance"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 1, reorienting an inward star edge with a fixed factor"
+      lean: "ThreeNeighbor.outward_center_factor"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Equation (5), the center-only self-transition bound"
+      lean: "ThreeNeighbor.silent_transition_bound"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 2, same-prefix silent-step maximization"
+      lean: "ThreeNeighbor.one_silent_step"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 3, positive exterior factor preserves strict gain"
+      lean: "ThreeNeighbor.strict_block_gain"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 3, lower-bounded distinct states under a summable mass"
+      lean: "ThreeNeighbor.visited_state_bound"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"
+    - source: "Theorem 3, floor bound for the accepted updates"
+      lean: "ThreeNeighbor.visited_update_bound"
+      module: "ThreeNeighbor.Solution"
+      status: "proved"

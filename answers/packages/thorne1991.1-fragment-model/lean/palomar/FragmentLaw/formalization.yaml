@@ -1,0 +1,210 @@
+version: v0.4
+project:
+  name: A fragment likelihood with inversions and evolving sequence context
+  description: A continuous-time extension of TKF92 combines indels and inversions of whole fragments with regional
+    rate classes and substitutions depending on the current letters within bounded tiles. A nonnegative recursion
+    sums the exact stationary pair likelihood over hidden boundaries and histories. Given the local transition
+    tables, a cutoff on surviving fragment length yields near-quadratic arithmetic work at fixed additive conditional
+    accuracy.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J28
+  - 68W40
+sources:
+- title: A fragment likelihood with inversions and evolving sequence context
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the finite path sum, equivalence of the link and grid equations, exchange identity, geometric
+    recursion, kernel and inversion identities, segmentation weights, conditional mark bound and binary diagonalization.
+    The manuscript gives the continuous-time construction, prefix representation, interpretation of the lost paths
+    and running time.
+- title: An evolutionary model for maximum likelihood alignment of DNA sequences
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/BF02193625
+- title: 'Inching toward reality: An improved likelihood model of sequence evolution'
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/BF00163848
+- title: A long indel model for evolutionary sequence alignment
+  type: article
+  relationship: background
+  location: https://doi.org/10.1093/molbev/msh043
+- title: Bayesian Markov chain Monte Carlo sequence analysis reveals varying neutral substitution patterns in
+    mammalian evolution
+  type: article
+  relationship: background
+  location: https://doi.org/10.1073/pnas.0404142101
+related_formalizations: []
+status:
+  scope: Lean proves the finite path sum, equivalence of the link and grid equations, exchange identity, geometric
+    recursion, kernel and inversion identities, segmentation weights, conditional mark bound and binary diagonalization.
+    The manuscript gives the continuous-time construction, prefix representation, interpretation of the lost paths
+    and running time.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the fragment recursion, reversibility, inversion and cutoff formulas.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the finite path sum, equivalence of the link and grid equations, exchange identity,
+    geometric recursion, kernel and inversion identities, segmentation weights, conditional mark bound and binary
+    diagonalization. The manuscript gives the continuous-time construction, prefix representation, interpretation
+    of the lost paths and running time.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: FragmentLawChallenge.climb
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, path rank
+  - lean: FragmentLawChallenge.pathLaw
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, finite inverse
+  - lean: FragmentLawChallenge.expand
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, path sum
+  - lean: FragmentLawChallenge.forward
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, rank of the combined kernel
+  - lean: FragmentLawChallenge.collapse
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, ordered factorization
+  - lean: FragmentLawChallenge.factor
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, removal of the terminal run
+  - lean: FragmentLawChallenge.positiveForm
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, nonnegative grid
+  - lean: FragmentLawChallenge.solve
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, solution of the link equation
+  - lean: FragmentLawChallenge.exchange
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, endpoint symmetry
+  - lean: FragmentLawChallenge.link
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 1, scalar weights
+  - lean: FragmentLawChallenge.extend
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Section 2, geometric extension of a match
+  - lean: FragmentLawChallenge.parityBounds
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, parity probability
+  - lean: FragmentLawChallenge.odd
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, addition of times
+  - lean: FragmentLawChallenge.reflect
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, reflected balance
+  - lean: FragmentLawChallenge.stochastic
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, row mass
+  - lean: FragmentLawChallenge.semigroup
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, composition
+  - lean: FragmentLawChallenge.edgeFlux
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Section 3, tile rates
+  - lean: FragmentLawChallenge.reverseEnds
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, reflection of the outer tiles
+  - lean: FragmentLawChallenge.tileBalance
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, product kernel
+  - lean: FragmentLawChallenge.tileMass
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 2, product normalization
+  - lean: FragmentLawChallenge.mixture
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Section 2, class mixture
+  - lean: FragmentLawChallenge.segment
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, segmentation weight
+  - lean: FragmentLawChallenge.weights
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, cut probability
+  - lean: FragmentLawChallenge.partition
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, cut normalization
+  - lean: FragmentLawChallenge.lengthLaw
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, marginal length
+  - lean: FragmentLawChallenge.single
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, single position
+  - lean: FragmentLawChallenge.flag
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, indicator factorization
+  - lean: FragmentLawChallenge.exactCost
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, long fragment at a given position
+  - lean: FragmentLawChallenge.total
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, mark normalization
+  - lean: FragmentLawChallenge.truncate
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Theorem 4, omitted conditional mass
+  - lean: FragmentLawChallenge.spectrum
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Section 5, eigenvectors
+  - lean: FragmentLawChallenge.inverse
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Section 5, dual basis
+  - lean: FragmentLawChallenge.context
+    module: FragmentLaw.Solution
+    status: lean-verified
+    source: Section 5, dependence on the left letter
