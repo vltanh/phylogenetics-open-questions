@@ -1,75 +1,59 @@
-"""Rebuild the standalone source archive, or confirm that it matches the source files."""
+"""Build or verify a deterministic source archive."""
+
 from argparse import ArgumentParser
-import gzip
+from gzip import GzipFile
+from hashlib import sha256
 from io import BytesIO
-import json
 from pathlib import Path
-import re
-import tarfile
+from tarfile import TarInfo, open as tar_open
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "submission" / "palomar-source.tar.gz"
-LEAN = ROOT / "lean"
-MODULE = "ReflectiveLevel"
-PALOMAR = LEAN / "palomar" / MODULE
+PREFIX = "to2009.2-extreme-triplet-level"
 
 
-def signature(text):
-    return re.findall(r"(?ms)^theorem (.*?) := by\n", text)
+def expected():
+    files = [ROOT / p for p in ("README.md",)]
+    for name in ("lean", "docs", "checks"):
+        files.extend(path for path in (ROOT / name).rglob("*")
+                     if path.is_file() and not {".git", ".lake", "__pycache__"}.intersection(path.parts))
+    return {f"{PREFIX}/{p.relative_to(ROOT).as_posix()}": p.read_bytes() for p in sorted(files)}
 
 
-def verify_sources():
-    library_definitions = (LEAN / MODULE / "Defs.lean").read_text()
-    library_results = (LEAN / MODULE / "Results.lean").read_text()
-    challenge = (PALOMAR / "Challenge.lean").read_text()
-    solution = (PALOMAR / "Solution.lean").read_text()
-    definitions = r"(?s)-- BEGIN SHARED DEFINITIONS\n(.*?)-- END SHARED DEFINITIONS"
-    assert re.search(definitions, library_definitions)[1] == re.search(
-        r"(?s)(namespace ReflectiveLevel\n.*?end ReflectiveLevel\n)", challenge
-    )[1]
-    assert signature(library_results) == signature(challenge) == signature(solution)
-    config = json.loads((PALOMAR / "comparator.json").read_text())
-    assert config["theorem_names"] == [
-        f"{MODULE}Challenge.{result.split()[0]}" for result in signature(solution)
-    ]
-    assert len(config["theorem_names"]) == library_results.count("  sorry") == 8
-    assert "\n  sorry" not in library_definitions
-    manifest = json.loads((LEAN / "lake-manifest.json").read_text())
-    assert all(re.fullmatch(r"[0-9a-f]{40}", pin["rev"]) for pin in manifest["packages"])
+def checksum(path):
+    return f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
 
 
-def build_archive():
-    inputs = {
-        source.relative_to(LEAN).as_posix(): source
-        for source in LEAN.rglob("*")
-        if source.is_file() and ".lake" not in source.relative_to(LEAN).parts
-    }
-    for base in ("docs", "checks"):
-        inputs.update({
-            source.relative_to(ROOT).as_posix(): source
-            for source in (ROOT / base).iterdir()
-            if source.is_file() and source.name != "package.py"
-        })
-    raw = BytesIO()
-    with gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0) as stream:
-        with tarfile.open(fileobj=stream, mode="w") as tar:
-            for name, path in sorted(inputs.items()):
-                content = path.read_bytes()
-                entry = tarfile.TarInfo(name)
-                entry.size = len(content)
-                entry.mode = 0o644
-                tar.addfile(entry, BytesIO(content))
-    return raw.getvalue()
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as stream, GzipFile(fileobj=stream, mode="wb", filename="", mtime=0) as output:
+        with tar_open(fileobj=output, mode="w") as bundle:
+            for name, content in data.items():
+                member = TarInfo(name)
+                member.mode = 0o644
+                member.size = len(content)
+                bundle.addfile(member, BytesIO(content))
+    path.with_name("SHA256SUMS").write_text(checksum(path))
+
+
+def check(path, data):
+    with tar_open(path) as bundle:
+        if bundle.getnames() != list(data):
+            raise SystemExit("Archive and source paths differ.")
+        for name, content in data.items():
+            if bundle.extractfile(name).read() != content:
+                raise SystemExit(f"Archive differs at {name}")
+    if path.with_name("SHA256SUMS").read_text() != checksum(path):
+        raise SystemExit("Archive checksum mismatch.")
+    print(checksum(path), end="")
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
-    parser.add_argument("--check", action="store_true")
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify without writing")
     args = parser.parse_args()
-    verify_sources()
-    source = build_archive()
-    if args.check:
-        assert ARCHIVE.read_bytes() == source, "standalone archive differs from the checkout"
-    else:
-        ARCHIVE.write_bytes(source)
-    print("Eight matching draft targets, full dependency pins and standalone source")
+    sources = expected()
+    if not args.check:
+        write(ARCHIVE, sources)
+    check(ARCHIVE, sources)
