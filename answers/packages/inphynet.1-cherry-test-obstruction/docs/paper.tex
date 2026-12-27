@@ -1,0 +1,570 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,tikz}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\Spl}{\operatorname{Spl}}
+\newcommand{\NJ}{\operatorname{NJ}}
+\title{A consistent displayed-tree metric for InPhyNet and the limits of cherry tests}
+\author{}
+\date{}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A pairwise metric computed from unrooted gene trees consistently
+recovers a displayed tree of a generic binary level-1 species network
+under the network coalescent. Quartet frequencies identify the possible
+splits. A sector test coordinates the choices around each cycle. The
+resulting unit-edge distance satisfies the limiting inequalities of
+InPhyNet and gives the required neighbor-joining topology. An exact
+quartet tie precludes a guarantee at every parameter point. Separately,
+a positive six-taxon tree metric refutes the sufficiency of testing only
+original cherries in Theorem 1 of InPhyNet version 5. We establish
+minimality, a sharp perturbation bound for the wrong first join and an
+exact additive criterion using the whole quartet profile.
+
+\end{abstract}
+
+\section{The precise claim being tested}
+
+The catalogue asks whether pairwise dissimilarities other than average gene
+tree internode distance (AGID) can consistently provide a displayed-tree
+backbone to InPhyNet. The source inspected here is Kolbow, Kong and
+Sol\'is-Lemus, \emph{version 5, posted October 10, 2026} \cite{inphynet}.
+Its Definition 6 defines neighboring leaves through a path of at most three
+vertices in a displayed tree. For a tree, these are exactly its cherries.
+For a fixed target tree $T$, its Theorem 1 requires, for every original cherry
+$\{a,b\}$ and every pair of distinct other taxa $x,y$,
+\begin{align}
+ D_{ab}+D_{xy}&<D_{ax}+D_{by},\nonumber\\
+ D_{ab}+D_{xy}&<D_{ay}+D_{bx}. \label{eq:original}
+\end{align}
+It concludes that neighbor joining constructs $T$. The statement contains no
+condition on newly created cherries or reduced distance matrices. The proof
+only cites Appendix C of Saitou and Nei \cite{saitou}, whose argument assumes
+an additive distance for the generating tree. The classical additive-data
+guarantee \cite{studier,atteson} does
+not supply the claimed implication for arbitrary matrices satisfying
+\eqref{eq:original}.
+
+Lemma 1, Theorem 2 and Definition 7(a) of \cite{inphynet} use this
+condition. Recomputing distances during the algorithm does not itself
+ensure inequalities for the resulting matrices. Theorem 5 concerns AGID.
+The implementation distinguishes branch-length AGID from internal-node
+counts (AGIC) \cite{docs}. Our deterministic counterexample tests the
+criterion without supposing that the example is a population AGID.
+Theorem~\ref{thm:metric} answers the metric question in the generic
+level-1 setting of the Discussion on page 14.
+
+\section{Exactly what the tests identify}
+
+We use the usual split encoding of binary unrooted trees. A split is a
+two-coloring $s:X\to\{0,1\}$, considered up to exchanging colors. It displays
+$ab\mid cd$ when $s(a)=s(b)\ne s(c)=s(d)$. Two splits are compatible if they
+display no crossing quartets. A \emph{tree code} is a maximal compatible
+collection of nontrivial splits. Every nontrivial split compatible with
+the collection is represented. This is the standard split representation
+of a binary tree \cite{semple}. Repeated representatives in the formal
+encoding can be combined by adding their weights.
+
+Assign strictly positive internal weights $w_s$ and pendant weights $p_x>0$.
+For distinct leaves put
+\[
+ D_U(x,y)=p_x+p_y+\sum_{s\in\Spl(U)}w_s
+                   \mathbf1\{s(x)\ne s(y)\},\qquad D_U(x,x)=0.
+\]
+For four distinct leaves define
+$W_U(ab\mid cd)=\sum_{s\text{ displays }ab\mid cd}w_s$. Direct expansion gives
+\begin{equation}
+ D_{ab}+D_{cd}-D_{ac}-D_{bd}
+       =2\bigl(W_U(ac\mid bd)-W_U(ab\mid cd)\bigr). \label{eq:contrast}
+\end{equation}
+Compatibility forbids simultaneous support for the two different quartet
+topologies. Strict positivity then shows that this contrast is negative
+exactly when $U$ displays $ab\mid cd$. The second inequality follows by
+exchanging $c,d$.
+
+\begin{theorem}[Complete additive-input classification]\label{thm:cherry}
+Let $U$ be any positive binary tree metric on at least four taxa. For distinct
+$a,b$, all inequalities \eqref{eq:original} hold at $a,b$ if and only if
+$\{a,b\}\mid X\setminus\{a,b\}$ is a split of $U$. Consequently, for any
+binary target tree $T$, the original-cherry tests hold if and only if
+$\Ch(T)\subseteq\Ch(U)$.
+\end{theorem}
+
+\begin{proof}
+The cherry split displays $ab\mid xy$ for every distinct $x,y$ outside the
+pair, so its presence implies all the inequalities by \eqref{eq:contrast}.
+Conversely, suppose the inequalities hold. The quartet profile of the cherry
+split is then contained in the quartet profile of $U$. If that split crossed
+an internal split of $U$, four taxa witnessing the crossing would force $U$
+to display two different quartet topologies, contradicting compatibility.
+It is therefore compatible with every split of $U$, and maximality puts it
+in $U$. Pendant weights cancel throughout.
+
+\end{proof}
+
+\begin{theorem}[An exact repair for additive inputs]\label{thm:repair}
+Let $T,U$ be binary tree codes, and let $D_U$ have positive internal weights.
+Require both strict four-point inequalities for every quartet displayed
+by $T$. This complete test holds if and only if $T$ and $U$ have the
+same nontrivial splits.
+\end{theorem}
+
+\begin{proof}
+Equation \eqref{eq:contrast} translates the complete test to inclusion of
+$T$'s quartet profile in $U$'s. Every split of $T$ must be compatible with
+every split of $U$ since a crossing quartet would give a contradiction.
+Maximality of $U$ includes every split of $T$, and maximality of $T$ gives
+the reverse inclusion. The converse follows directly from the profile.
+
+\end{proof}
+
+On positive additive input the full test takes $O(|X|^4)$ quartet
+comparisons and certifies the topology recovered by neighbor joining.
+For general estimates one can use Atteson's radius theorem \cite{atteson}
+or check the reduced NJ comparisons along a complete sequence of
+joins \cite{eickmeyer}.
+
+\section{A genuine six-taxon obstruction}
+
+Use labels $a,b,c,d,e,f$. Let $T$ be the caterpillar with splits
+$ab\mid cdef$, $abc\mid def$ and $abcd\mid ef$. Its only cherries are
+$ab$ and $ef$. Let $U$ be the tree with three cherries $ab,cd,ef$. Give its
+six pendant edges length $1$ and its three edges from the central vertex
+to the cherry vertices lengths $1,2,1$, respectively.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{.48\linewidth}\centering
+\begin{tikzpicture}[scale=.88,every node/.style={font=\small}]
+\coordinate (A) at (-1.5,0);\coordinate (B) at (-.5,0);
+\coordinate (C) at (.5,0);\coordinate (E) at (1.5,0);
+\draw (A)--(B)--(C)--(E);
+\draw (A)--(-2.2,.8) node[above]{$a$};
+\draw (A)--(-2.2,-.8) node[below]{$b$};
+\draw (B)--(-.5,1) node[above]{$c$};
+\draw (C)--(.5,-1) node[below]{$d$};
+\draw (E)--(2.2,.8) node[above]{$e$};
+\draw (E)--(2.2,-.8) node[below]{$f$};
+\foreach \v in {A,B,C,E}\fill (\v) circle (1.5pt);
+\end{tikzpicture}\\Target $T$
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}\centering
+\begin{tikzpicture}[scale=.88,every node/.style={font=\small}]
+\coordinate (O) at (0,.3);\coordinate (A) at (-1.25,.3);
+\coordinate (C) at (0,-.7);\coordinate (E) at (1.25,.3);
+\draw (O)--node[above]{$1$}(A);
+\draw (O)--node[right]{$2$}(C);
+\draw (O)--node[above]{$1$}(E);
+\draw (A)--(-2,.95) node[above]{$a$};
+\draw (A)--(-2,-.35) node[below]{$b$};
+\draw (C)--(-.45,-1.45) node[below]{$c$};
+\draw (C)--(.45,-1.45) node[below]{$d$};
+\draw (E)--(2,.95) node[above]{$e$};
+\draw (E)--(2,-.35) node[below]{$f$};
+\foreach \v in {O,A,C,E}\fill (\v) circle (1.5pt);
+\end{tikzpicture}\\Input tree $U$ with unit pendant lengths
+\end{minipage}
+\caption{The input is an exact positive tree metric, but for a different tree
+with all the target's original cherries.}
+\end{figure}
+
+The resulting distance matrix is
+\begin{equation}
+D_* =
+\begin{pmatrix}
+0&2&5&5&4&4\\2&0&5&5&4&4\\5&5&0&2&5&5\\
+5&5&2&0&5&5\\4&4&5&5&0&2\\4&4&5&5&2&0
+\end{pmatrix}. \label{eq:matrix}
+\end{equation}
+Use the standard NJ score and reduction
+\[
+ q_D(i,j)=(m-2)D_{ij}-\sum_kD_{ik}-\sum_kD_{jk},\qquad
+ D_{uk}=\tfrac12(D_{ik}+D_{jk}-D_{ij}).
+\]
+
+\begin{theorem}[Strict failure and a complete run]\label{thm:witness}
+$D_*$ is a positive tree metric satisfying every original-cherry test for
+$T$, with four-point slack at least $2$. Its unique first NJ choice is $cd$,
+which is not a cherry of $T$. Every complete NJ run returns $U$.
+\end{theorem}
+
+\begin{proof}
+The graph construction proves additivity and positive edge lengths. Theorem
+\ref{thm:cherry}, or direct substitution, proves the tests. The scores are
+\[
+q(cd)=-36,\quad q(ab)=q(ef)=-32,\quad
+q(ij)=-24\ (i\in ab,j\in ef),\quad q(ij)=-22\ \text{otherwise}.
+\]
+After joining $cd$ to $u$, the remaining labels are $a,b,e,f,u$.
+Distances within $ab$ and $ef$ are $2$. All other distances are $4$.
+The next minimum is $ab$ or $ef$, both with score $-22$. Join $ab$ to $v$,
+without loss of generality. On $e,f,u,v$, the distances are
+$D_{ef}=2$, $D_{eu}=D_{fu}=4$, and
+$D_{ev}=D_{fv}=D_{uv}=3$. The three quartet sums are $5,7,7$,
+so the final join is $ef$ or $uv$. Both choices give the same split
+$ef\mid abcd$. The other second-join choice is symmetric. These are exactly
+the four tied joining traces, and all give $U$.
+
+\end{proof}
+
+For nonempty disjoint constraints take the unique three-leaf trees on
+$\{a,b,c\}$ and $\{d,e,f\}$.
+They agree with the target and cover all taxa. The unique first pair $cd$
+never co-occurs in a constraint and is therefore eligible under the stated
+algorithm. No input constraint contains a reticulation, so subsequent
+postprocessing cannot remove the incorrectly created cherry by adding one.
+For the true network $N=T$, the hybrid-coverage requirement of Theorem 2 is
+vacuous. Thus these inputs contradict the literal deterministic sufficient
+conditions. The Lean model proves the cross-block fact and the NJ
+calculations. Eligibility and reticulation bookkeeping here follow
+from the algorithm in \cite{inphynet}.
+
+\begin{theorem}[A complete positive parameter family]\label{thm:family}
+In $U$, allow arbitrary pendant lengths $p_i>0$ and central edge lengths
+$\alpha,\beta,\gamma>0$ towards $ab,cd,ef$. All original tests for $T$
+continue to hold. The pair $cd$ is an NJ minimum exactly when
+$\beta\ge\max(\alpha,\gamma)$, and is the unique minimum exactly when
+$\beta>\max(\alpha,\gamma)$.
+\end{theorem}
+
+\begin{proof}
+Writing $K=-2\sum_i p_i-4(\alpha+\beta+\gamma)$, the cherry scores are
+$K-4\alpha$, $K-4\beta$, and $K-4\gamma$. For a pair spanning, for
+example, the first two cherries, its score exceeds the score of $ab$ by
+$6\alpha+2\beta>0$. The other cases follow by permuting groups. Therefore
+only a cherry of $U$ minimizes the score, with the claimed exact ordering.
+Theorem \ref{thm:cherry} supplies the tests.
+
+\end{proof}
+
+\section{An open error region and its exact certificate radius}
+
+Use the maximum norm over the unordered off-diagonal entries of symmetric
+matrices with zero diagonal.
+
+\begin{theorem}[Uniform perturbation guarantee and sharpness]\label{thm:radius}
+If $\|D-D_*\|_\infty<1/3$, then $D$ is a metric, all the target's original
+tests hold, and $cd$ is the unique first NJ join. The radius $1/3$ is sharp
+for guaranteeing this unique first join.
+\end{theorem}
+
+\begin{proof}
+Every positive entry of $D_*$ is at least $2$, and every triangle with three
+distinct taxa has slack at least $2$. At error at most $\epsilon$, those
+slacks lose at most $\epsilon$ and $3\epsilon$, respectively. Each original
+four-point test has slack at least $2$ and loses at most $4\epsilon$.
+For a rival pair $ij$, the linear form
+$q_D(ij)-q_D(cd)$ has coefficient $\ell_1$ norm $12$ in the fifteen
+unordered entries. Its value at $D_*$ is at least $4$. Hence it remains
+strictly positive for $\epsilon<1/3$.
+
+For sharpness, add $\epsilon E$ to $D_*$, where the only nonzero upper
+triangular entries of $E$ are
+\[
+ E_{ab}=-1,\quad E_{cd}=1,\quad
+ E_{ae}=E_{af}=E_{be}=E_{bf}=1,\quad
+ E_{ce}=E_{cf}=E_{de}=E_{df}=-1.
+\]
+At $\epsilon=1/3$, the matrix is still a metric and still passes every
+original test, but $q(ab)=q(cd)$ is the global minimum. Its distance from
+$D_*$ is exactly $1/3$. The sharpness claim concerns the unique first
+join. A tie can still lead to the wrong topology.
+
+\end{proof}
+
+\section{Why six taxa are necessary}
+
+\begin{theorem}[Minimum number of taxa]\label{thm:minimal}
+For four or five taxa, every symmetric zero-diagonal matrix satisfying the
+original tests of a binary target tree is reconstructed with that target
+topology by NJ, regardless of ties. Thus six taxa are necessary and sufficient
+for a counterexample to the source's condition. Metricity is not needed in
+the positive statement.
+\end{theorem}
+
+\begin{proof}
+For a tested cherry $ab$ and $x\notin\{a,b\}$, direct expansion gives
+\[
+ q_D(a,b)-q_D(a,x)=
+ \sum_{y\notin\{a,b,x\}}
+       (D_{ab}+D_{xy}-D_{ax}-D_{by})<0.
+\]
+Thus a wrong pair sharing a leaf with an original cherry cannot be a global
+minimum. On four taxa all leaves belong to the two cherries. On five taxa
+there are two disjoint cherries and only one other leaf. Every wrong pair
+therefore loses this comparison.
+
+On five taxa, suppose the first chosen cherry is $ab$, and let $cd$ be the
+other original cherry. With the remaining leaf $x$ and the newly joined
+vertex $u$, its reduced four-point contrast is
+\begin{align*}
+ D'_{cd}+D'_{ux}-D'_{cu}-D'_{dx}
+ =\tfrac12\bigl[&(D_{cd}+D_{ax}-D_{ca}-D_{dx})\\
+                 +&(D_{cd}+D_{bx}-D_{cb}-D_{dx})\bigr]<0.
+\end{align*}
+The other contrast has the analogous average. The remaining cherry's tests
+are preserved, and the four-taxon conclusion completes the proof. The
+six-taxon witness establishes sharpness. The Lean targets verify the
+canonical four- and five-taxon forms, including the contraction, for arbitrary
+real dissimilarities. Relabeling gives the stated tree forms.
+
+\end{proof}
+
+\section{A consistent dissimilarity from gene-tree quartets}
+
+Fix an order on the $n$ taxa, numbered from $0$. For each four-set
+record the frequencies of its three unrooted quartet splits in the
+sample. Their population probabilities are the quartet concordance
+factors (CFs). A split belongs to the \emph{display set} of this four-set
+if some tree displayed by the network induces it. This definition
+concerns species trees. All three gene-tree outcomes may have positive
+probability.
+
+\begin{theorem}[Displayed-tree metric]\label{thm:metric}
+Let $N$ be a binary level-1 species network on a fixed finite taxon set
+with $n\ge4$, positive finite edge lengths and generic parameters.
+Sample $m$ independent complete gene-tree topologies under the network
+multispecies coalescent with one lineage per taxon and independent
+parental choices for lineages at a hybrid. The procedure below
+returns a pairwise metric $\widehat D_m$. For a fixed tree $T_*$
+displayed by $N$, let $D_{T_*}$ denote its unit-edge path metric.
+For all sufficiently large $m$, with $r_m=1/\lfloor m^{1/4}\rfloor$,
+\[
+ \Pr(\widehat D_m\ne D_{T_*})\le
+ 6\binom n4 \exp(-m r_m^2/2).
+\]
+Thus neighbor joining recovers $T_*$ with probability tending to one,
+and both contrasts in Definition 7(a) of \cite{inphynet} converge in
+probability to constants at most $-2$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Recognizing displayed splits.}
+Proposition 9 of \cite{nanuq} applied to the induced quartet gives the
+following alternatives. If the display set is a singleton, the other two
+CFs are equal. The displayed CF can be smaller than both in the presence
+of a $3_2$-cycle. If the quartet retains a $4_1$-cycle, its two displayed
+CFs are strictly larger than the remaining one. This is the case of a
+doubleton display set. The generic exclusions we use are equality of
+all CFs in the singleton case and equality of the displayed CFs in the
+doubleton case. They are proper algebraic conditions in the edge
+survival probabilities and inheritance probabilities. Indeed, finite
+coalescent transitions are sums of exponentials with integer rates
+$\binom j2$ and routing contributes products of parental probabilities.
+Specializing inheritance to zero or one to realize any chosen switching
+gives the ordinary positive binary tree model. Its displayed split has
+strictly greater CF than either alternative. Thus the excluded equalities
+are nonidentities, including when the open parameter domain omits
+inheritance probability $1/2$. There are finitely many four-sets.
+
+For an entry $x$ with other entries $y,z$ use the predicate
+\[
+ C_r(x;y,z)=[|y-z|\le r]\ \lor\
+ \bigl[|x-y|>r,\ |x-z|>r,\ \max(x-y,x-z)>r\bigr],
+\]
+where commas denote conjunction. At $r=0$ this selects the exceptional
+entry when a pair ties, even when that entry is the smallest. With
+distinct entries it selects the two largest. Thus it gives the display
+set at the population CFs. Apply $C_{r_m}$ to the sample frequencies.
+
+\textbf{Choosing splits coherently.}
+The next step takes just the display sets as input. Selecting any
+allowed split independently for each four-set could give incompatible
+choices at the same cycle. The construction will select a single
+switching for each cycle, even though each four-set can be processed
+separately. The relation to network inference is that NANUQ+
+\cite{plus} recovers a reduced level-1 network under generic conditions.
+A displayed tree requires less information, in particular no orientation
+of a four-cycle.
+
+Contract the disjoint cycles in the underlying graph to form a tree.
+At each cycle, the components reached by the incident bridges are its
+\emph{sectors}, identified with their nonempty sets of leaves. They
+partition the taxa. Let $H$ be the sector attached to the hybrid vertex.
+A bridge separating two pairs of a four-set forces their split under
+every switching. Otherwise the restricted contracted tree, suppressing
+degree-two vertices, is a star. Its center is a unique contracted cycle
+with the four taxa in distinct sectors, since ordinary internal vertices
+have degree three. Deleting either incoming hybrid edge leaves the
+nonhybrid sectors in path order, with $H$ at one end or the other.
+If $H$ is absent from the four-set its split is fixed. If the sectors
+are $H,i,j,k$, with $i<j<k$ along this path, the possible partners of
+$H$ are $i,k$. All other cycles affect only the paths into the sectors.
+In particular, a doubleton identifies a four-set centered at a cycle
+and meeting its hybrid sector.
+
+Keep every singleton. For a doubleton on $Q$, replace each member in
+turn by the same outside taxon $x$. Record the slots for which the
+result still has a doubleton.
+\begin{itemize}
+\item If $x$ belongs to a represented sector, precisely that slot works.
+Every other replacement leaves a pair in one sector, separated by a
+bridge from the other pair.
+\item In an unrepresented sector $x$ works in all slots except the
+hybrid slot. Thus any such taxon identifies that slot. With the hybrid
+representative and one other fixed representative from $Q$, two
+unrepresented taxa give a doubleton exactly when their sectors differ.
+These tests recover the whole partition.
+\end{itemize}
+If no sector is missing, the cycle has length four. Of the two allowed
+partners for the sector with least taxon, choose the one with smaller
+minimum taxon. This uses sector minima throughout, independently of
+the representatives in $Q$. The possible partitions are exactly the
+two ways to pair circular neighbors, for any position of the hybrid.
+Thus the choice is realized by a switching at this cycle.
+
+Otherwise take a representative of each sector. For each triple of
+nonhybrid sectors together with $H$, the missing partner of $H$ gives
+the middle sector in the path order. The endpoints are precisely those
+never in the middle. Orient the path from the endpoint $s$ with smaller
+minimum taxon. Its rank is zero. For $x\ne s$, the rank is one plus
+the number of sectors strictly between $s$ and $x$, read from the
+middle tests. Pair $H$ in $Q$ with the earliest represented nonhybrid
+sector. This is exactly the switching placing $H$ at $s$'s end.
+The partition, endpoints and orientation depend only on the cycle.
+Choices at distinct cycles are independent in the definition of a
+displayed tree. Arbitrary switches at cycles invisible to all four-sets
+therefore complete a display $T_*$ realizing every selected quartet.
+
+\textbf{Constructing the metric.}
+Orient the tree away from leaf $0$. For distinct $a,b\ne0$ form
+\[
+ B_{ab}=\{a,b\}\cup
+ \{k\notin\{0,a,b\}:\text{the selected split is not } ab\mid k0\}.
+\]
+This is the cluster below the first common ancestor of $a,b$.
+Indeed, $ab\mid k0$ occurs exactly when a cluster contains $a,b$
+and excludes $k$, equivalently when the smallest such cluster
+containing $a,b$ excludes $k$. Each internal edge occurs by taking
+$a,b$ in the two different child subtrees below it. Discard the whole
+nonroot set and duplicates. The remaining clusters encode the
+nontrivial splits. With this collection $\mathcal B$ put
+\[
+ \widehat D_m(i,j)=
+ \begin{cases}
+ 0 & i=j,\\
+ 2+\displaystyle\sum_{B\in\mathcal B}|\mathbf1_B(i)-\mathbf1_B(j)|
+   & i\ne j.
+ \end{cases}
+\]
+On empirical input use the same rules, requiring well-defined choices,
+membership in the called sets, $n-3$ distinct proper clusters of size at
+least two that are nested or disjoint, and agreement of the resulting
+quartets with the selections. A laminar family of this size is binary
+by adjoining the whole nonroot set and the singleton leaves and
+connecting each set to its smallest strict superset. Use the fixed
+caterpillar with clusters $\{1,\ldots,k\}$ for $2\le k\le n-2$
+if decoding fails. Thus the output is always a unit-edge tree metric.
+Given a table with constant-time quartet lookup, the triple tests
+cost $O(n^3)$ per four-set. The rank comparisons needed for that
+four-set fit this bound. The decoder takes $O(n^7)$ operations in all.
+
+\textbf{Sampling.}
+Eventually every nonzero within-quartet CF difference exceeds $2r_m$.
+If all frequency errors are at most $r_m/2$, empirical differences are
+within $r_m$ of the corresponding population differences. Each equality
+and strict comparison in $C_0$ is then reproduced by $C_{r_m}$.
+The entire decoded metric equals $D_{T_*}$ on this event.
+Hoeffding's inequality for each indicator average and the union bound
+give the stated probability, without independence between quartets of
+a gene tree. The bound is summable since $m r_m^2\ge\sqrt m$.
+Along a sample sequence equality thus holds eventually almost surely
+by the Borel--Cantelli lemma. Equation \eqref{eq:contrast} gives both
+margins for every displayed quartet since at least one internal edge
+supports it. Classical additive NJ recovery applies under all ties.
+\end{proof}
+
+The method uses the whole gene-tree sample to compute each entry, as
+allowed by Definitions 2 and 7(a) of \cite{inphynet}. It need not select
+the major tree. Its guarantee concerns a backbone. It gives no accuracy
+comparison with AGID, guarantee for estimated gene trees or theorem
+about the subsequent merging of reticulations.
+
+\begin{theorem}[A nongeneric obstruction]
+No method observing only independent unrooted gene-tree topologies
+satisfies Definition 7(a) on every positive binary level-1 network,
+even on four labels and with unequal inheritance probabilities.
+\end{theorem}
+\begin{proof}
+For the $3_2$-cycle in Figure 5 of \cite{nanuq}, use its edge variables
+$x_i=\exp(-t_i)$. By equation (1) there, the CF of the unique displayed
+split $ab\mid cd$ minus either other CF is
+\[
+ 1-x_1\big((1-\gamma)^2x_2+\gamma(1-\gamma)(3-x_3)
+                     +\gamma^2x_4\big).
+\]
+Take $\gamma=1/3$, $x_1=18/19$, $x_2=x_4=9/10$ and $x_3=1/2$.
+The parenthesis equals $19/18$. Hence all CFs are $1/3$ with strictly
+positive finite lengths. Exchanging $b,c$ changes the unique display
+to $ac\mid bd$ and preserves the entire observation law. Under this
+common law the probabilities of passing the strict tests for the
+incompatible splits sum to at most one at every sample size, since
+the two required strict comparisons of the same sums are opposite.
+Convergence to strictly negative constants would force both
+probabilities to tend to one, a contradiction.
+\end{proof}
+
+\section{Verification scope}
+The Lean development uses maximal compatible split codes. It proves the
+additive classifications, the exact NJ outcomes, the score ordering and
+perturbation bounds, and the canonical small-taxon reductions. For
+Theorem~\ref{thm:metric}, it proves the CF comparisons, sector replacement
+rules, four-cycle resolutions, endpoint criteria, minimal-cluster formula
+and unit metric bounds. The theorem \texttt{metric\_consistency} transfers
+a vanishing probability of excessive frequency error to exact metric
+recovery for any deterministic decoder into tree codes. The population
+decoder's displayedness follows from the graph and switching argument
+above. The CF model, graph representation, reconstruction algorithm,
+concentration estimate and classical NJ theorem are manuscript inputs
+or arguments. For the obstruction Lean checks the parameter identity,
+incompatible tests and limit contradiction. The Python program tests
+the metric and all-ties NJ calculations on small trees. It compares
+decoding on synthetic tables with explicit switchings of cycles,
+including cycles joined by a bridge.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{nanuq} E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+NANUQ: a method for inferring species networks from gene trees under the
+coalescent model. \emph{Algorithms Mol. Biol.} 14 (2019), 24.
+\url{https://doi.org/10.1186/s13015-019-0159-2}.
+\bibitem{plus} E. S. Allman, H. Ba\~nos, J. A. Rhodes and K. Wicke.
+NANUQ+: A divide-and-conquer approach to network estimation.
+\emph{Algorithms Mol. Biol.} 20 (2025), 14.
+\url{https://doi.org/10.1186/s13015-025-00274-w}.
+\bibitem{inphynet} N. Kolbow, S. Kong and C. Sol\'is-Lemus.
+\emph{A method for massively scalable inference of phylogenetic networks}.
+bioRxiv, version 5, October 10, 2026.
+\url{https://www.biorxiv.org/content/10.1101/2025.05.05.652278v5}.
+\bibitem{saitou} N. Saitou and M. Nei. The neighbor-joining method: a new method
+for reconstructing phylogenetic trees. \emph{Mol. Biol. Evol.} 4 (1987),
+406--425. \url{https://doi.org/10.1093/oxfordjournals.molbev.a040454}.
+\bibitem{studier} J. A. Studier and K. J. Keppler. A note on the neighbor-joining
+algorithm of Saitou and Nei. \emph{Mol. Biol. Evol.} 5 (1988), 729--731.
+\url{https://doi.org/10.1093/oxfordjournals.molbev.a040527}.
+\bibitem{semple} C. Semple and M. Steel. \emph{Phylogenetics}.
+Oxford University Press, 2003. Chapter 3.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of
+phylogenetic reconstruction. \emph{Algorithmica} 25 (1999), 251--278.
+\url{https://doi.org/10.1007/PL00008277}.
+\bibitem{eickmeyer} K. Eickmeyer, P. Huggins, L. Pachter and R. Yoshida.
+On the optimality of the neighbor-joining algorithm.
+\emph{Algorithms Mol. Biol.} 3 (2008), 5.
+\url{https://doi.org/10.1186/1748-7188-3-5}.
+\bibitem{docs} InPhyNet.jl documentation. Estimating a pairwise distance matrix.
+Accessed November 29, 2026.
+\url{https://nathankolbow.github.io/InPhyNet.jl/stable/walkthrough/d-matrix/}.
+\end{thebibliography}
+
+\end{document}

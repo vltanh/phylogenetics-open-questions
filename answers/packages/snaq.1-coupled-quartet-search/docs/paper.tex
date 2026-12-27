@@ -1,0 +1,679 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Shared quartet evaluation and distinguishable candidate search beyond level one},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\CF}{\operatorname{CF}}
+\newcommand{\Sig}{\operatorname{sig}}
+\newcommand{\argmax}{\mathop{\rm argmax}}
+\setlength{\emergencystretch}{1.3em}
+\title{Shared quartet evaluation and distinguishable\\candidate search beyond level one}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a rooted network of arbitrary level, a single table on ordered lineage
+locations gives every quartet concordance factor. Its size is $v^4$ for
+$v$ vertices. We use this table to extend quartet pseudolikelihood search
+to networks with intersecting cycles. The search compares the images
+of \emph{all} quartet probabilities under a common parameter choice.
+One compact image is contained in another exactly when the corresponding
+optimized score never exceeds the other. The criterion holds even if
+the test data must come from shared gene trees, provided the images
+admit the corresponding joint laws. We give an explicit score gap,
+a rule for retaining ambiguity at intersections, and rational
+certificates for optimization over continuous parameter boxes.
+\end{abstract}
+
+\section{The inference problem}
+Sol\'is-Lemus and An\'e ask how to extend SNaQ to intersecting cycles
+while restricting the search to distinguishable networks
+\cite[Discussion, p.~16]{snaq}. Consider a fixed list of quartet rows.
+The observed entries count the unrooted resolutions
+$12|34$, $13|24$, $14|23$ in sampling order. The predicted row
+is its probability triple, called the quartet concordance factors (CFs).
+The object fitted by the pseudolikelihood is the entire table of
+these triples.
+
+This distinction matters at two scales. A topology with a parameter
+domain predicts a set of tables. If two such sets coincide, every
+data set gives equal optimized scores. If they intersect but differ,
+some data can distinguish the candidates, yet a population table
+in the intersection still admits either explanation. We characterize
+the first situation by a converse and handle the second by returning
+all labels at each optimal table. This gives an inference procedure
+for each chosen finite search bound. It does not require a general
+identifiability theorem for rooted topologies.
+
+An\'e et al.\ give an arbitrary-level recursion for a specified quartet
+\cite[Sec.~4, Algorithm~1]{ane}. They reduce its network and exploit
+the first merger. Cummings et al.\ treat symbolic probabilities on
+larger leaf subsets \cite{cummings}. Our state space shares partial
+calculations across all queries on the same unreduced network.
+Identifiability within structural classes, for example the galled
+tree-child families in \cite[Theorem~5.7]{allman}, is complementary.
+The search below inspects the actual domains, including allowed
+boundary parameters.
+
+\section{A table indexed by lineage locations}
+Number a rooted acyclic network $0,\ldots,v-1$ with root $0$ and
+parents earlier than children. Give vertex $x\ne0$ up to two parent
+arcs indexed by $j=0,1$, with weights $\gamma_{xj}\ge0$ summing to
+one. A missing second arc is a zero-weight copy of the first. The
+root has unused, normalized dummy slots. For an arc $e$ of length
+$t_e$ in coalescent units put $z_e=\exp(-t_e)$. We admit $0\le z_e\le1$,
+including the infinite-length limit at zero.
+
+Use Kingman's coalescent within each population, independently across
+arcs conditional on entrants. At a hybrid, route lineages independently
+according to $\gamma$ or choose a common parent once per locus. Choices
+at distinct vertices are independent. These are the independent
+and common inheritance endpoints of the network multispecies
+coalescent \cite{ane}. The population above the root extends indefinitely.
+A sample slot denotes one lineage. Distinct slots may be sampled from
+the same species.
+
+\paragraph{Recursion.}
+Before a merger the state is $s=(s_1,\ldots,s_4)$. Put $x=\max_i s_i$.
+For $x>0$ assign each label at $x$ to a parent slot, using allocation
+$a$ with probability $w_a$. This is the product of the selected
+weights for independent inheritance. For common inheritance only
+constant assignments on these labels contribute, with the chosen
+weight. Fix unused entries of $a$ at zero. Let $A_j$ be the labels
+assigned to $j$, $r_j=\binom{|A_j|}{2}$ and $m_{ji}$ the number of
+pairs in $A_j$ that induce resolution $i$. A pair and its complement
+induce the same resolution. Write
+\[
+ K_j=z_{xj}^{r_j},\qquad
+ H_{ji}=
+ \begin{cases}
+ (1-K_j)m_{ji}/r_j & r_j>0,\\
+ 0 & r_j=0 .
+ \end{cases}
+\]
+Let $s^a$ move all labels at $x$ to their assigned parents. Define
+$F_i(s)=1/3$ if $x=0$, and otherwise set
+\begin{equation}\label{eq:cf}
+ F_i(s)=\sum_a w_a\bigl(H_{0i}+K_0 H_{1i}+K_0 K_1 F_i(s^a)\bigr).
+\end{equation}
+
+\needspace{7\baselineskip}
+\begin{theorem}[Shared evaluator]\label{thm:eval}
+The transition decreases both the latest occupied index and the sum
+of indices. A recursion cut off with a uniform answer after $k$ steps
+is stable for $k\ge x$. Equation~\eqref{eq:cf} gives a probability
+triple independent of the order of the two arcs. It is the projection
+of the law of the first pair and any normalized finite conditional
+completion of its history. For fixed parent lists every entry is
+a rational-coefficient polynomial in $z,\gamma$. There are $v^4$
+ordered states.
+\end{theorem}
+\begin{proof}
+All moved labels drop strictly in index, and all others were earlier.
+Induction on the maximum gives stability, the equation for the
+uncut answer and uniqueness. In particular $4v$ steps suffice.
+The allocation weights sum to one by expansion of a product of sums,
+or by a single sum in the common case. On each slot $\sum_i H_{ji}=1-K_j$
+since every pair has one resolution. Thus the terms for fixed $a$ are
+nonnegative with total $(1-K_0)+K_0(1-K_1)+K_0K_1=1$ by induction.
+If both slots contain a pair, they contain complementary pairs.
+Their total resolved contribution to that split is $1-K_0K_1$
+in either order. Otherwise at least one slot has no hit and unit
+survival.
+
+For a finite mark space $G$ fix a conditional law
+$C_{s,a,j,p}$ on $G$ for each first pair $p$ on slot $j$, and a law
+$C_p^*$ for each pair above the root. Define the mass for $(p,g)$
+by the same recursion, replacing $H_{ji}$ by
+$(1-K_j)C_{s,a,j,p}(g)/r_j$ when $p\subseteq A_j$, and by zero
+otherwise. The terminal mass is $C_p^*(g)/6$. Summing over marks
+and pairs of resolution $i$ gives the stated triple by induction,
+including at any finite cutoff. Nonnegativity and total mass one
+follow. The recursion uses only rational constants, sums, products
+and integer powers of the parameters, with state transitions fixed
+by the parent lists. The state count follows from the four freely
+chosen locations.
+\end{proof}
+
+\paragraph{Coalescent interpretation.}
+The reverse topological schedule collects all entrants from descendants
+before processing a vertex. Conditional on reaching a state without
+a merger, the unprocessed choices and coalescents are fresh. On a slot
+with $r$ pairs, the first clock has rate $r$, hence survival $z^r$,
+and each pair is equally likely to ring first. At the root all six
+pairs are equally likely. Process incomparable populations in the
+chosen order. Their operations use disjoint sets of lineages, so
+this generates the same full genealogy as any compatible schedule.
+The first serialized merger makes a cherry of original labels.
+Every completion has the unrooted split of that cherry.
+Taking its conditional distribution for the marks in
+Theorem~\ref{thm:eval} gives the coalescent CFs. This argument requires
+neither a clock shared across populations nor an order of unrelated
+mergers by elapsed time.
+
+\paragraph{Cost.}
+Cache a triple per state. Each transition has at most $2^4$ allocations
+with bounded arithmetic work per allocation. For $m$ sample slots the
+complete table costs $O(v^4+\binom m4)$ arithmetic operations and
+$O(v^4)$ working space apart from output. The decreasing index permits
+tabulation in increasing order or evaluation on demand. For rational
+inputs, write $d$ for the reduced denominator. Each history visits
+each vertex at most once, uses at most six powers per survival and
+four per routing parameter, and has at most one first-pair divisor
+in $\{1,3,6\}$ or the root divisor $3$. Consequently each CF
+denominator divides
+\[
+  6\prod_e d(z_e)^6 \prod_h d(\gamma_{h0})^4 ,
+\]
+where $h$ ranges over hybrids and the complementary weight has
+the same denominator. Since entries lie in $[0,1]$, each requires
+polynomial bit length. This bound concerns evaluation at a fixed
+metric. It does not bound the cost of fitting the metric or exploring
+topologies.
+
+\section{Displayed trees without lineage sorting}
+A switch chooses one slot at each vertex, independently with the
+specified weights. The selected parents give a rooted tree. For
+a pair take the greatest vertex index common to the two ancestor
+chains, including their starting vertices. Read off the resolution
+of the pair with largest such index, breaking ties in resolution
+order. At distinct binary tips this picks a cherry of the restricted
+rooted tree, hence gives the displayed unrooted quartet.
+
+Call an arc positive if its inheritance weight is positive. Count
+child arcs with multiplicity, excluding dummy root slots.
+A terminal vertex has no positive child arc.
+
+\needspace{6\baselineskip}
+\begin{theorem}[Displayed law]\label{thm:displayed}
+Suppose all $z_e=0$, every vertex has at most two positive child
+arcs and the quartet starts at distinct terminal vertices. Under
+common inheritance its CFs are the switch probabilities of the
+resolutions. The same holds for independent inheritance if any
+vertex with two positive child arcs has at most one positive parent
+slot. In particular both statements apply to binary networks.
+\end{theorem}
+\begin{proof}
+Follow positive transitions while the latest vertex has a single
+label. Tag each label by its starting tip until it moves, then by
+the positive child arc it has just traversed. These tags remain
+distinct. At a move the new arc starts at the current maximum,
+strictly below the indices of all previously processed vertices.
+Unmoved tips cannot receive a label through a positive child arc.
+Thus any vertex with several labels has received them through
+distinct positive arcs and has exactly two labels. All four
+cannot be at the root. This invariant holds until the first
+multiple occupancy at the latest vertex.
+
+If the latest vertex $x$ has two labels, then the corresponding pair
+alone has greatest common-ancestor index $x$ for every switch.
+Under either stated hypothesis they choose the same slot with
+probability one. Zero survival forces that pair to merge, giving
+the switch answer by Theorem~\ref{thm:eval}.
+
+If $x$ has one label, the recursion averages the answers after
+moving it with weights $\gamma_{xj}$. The switch law obeys the same
+equation. Deleting $x$ from this label's ancestral chain preserves
+every pairwise intersection because no other chain can reach $x$.
+After the move all labels lie below index $x$, so their answer is
+independent of the switch at $x$. Conditioning on that switch leaves
+the product law on all other vertices unchanged. Equivalently, in
+the double sum over a switch $a$ and a fresh slot $j$, interchange
+$a(x)$ and $j$. This bijection preserves product weight. Induction
+on the maximum completes the proof.
+\end{proof}
+
+\section{Which candidates can the score distinguish?}
+Take $q$ rows, identical in sample order across candidates. A CF
+table $p$ has nonnegative entries $p_{ki}$ and each row sums to one.
+For a candidate $T$, all rows use the \emph{same} parameters in its
+domain $D_T$. Denote the resulting set of tables by $I_T$. For
+nonnegative integer counts $c_{ki}$ use
+\[
+  L_c(p)=\prod_{k,i}p_{ki}^{c_{ki}},\qquad
+  \Lambda_I(c)=\sup_{p\in I} L_c(p),\qquad 0^0=1.
+\]
+This omits the data-only multinomial factors in the quartet
+pseudolikelihood of \cite[Eq.~(1)]{snaq}. No independence between
+rows at a locus is assumed.
+
+\needspace{5\baselineskip}
+\begin{lemma}[Attainment]\label{lem:maximum}
+A nonempty compact domain of valid parameters on a fixed network
+gives a nonempty compact image of CF tables. For every nonempty
+compact set of tables the profile $\Lambda_I(c)$ is attained.
+\end{lemma}
+\begin{proof}
+Apply Theorem~\ref{thm:eval} for validity and polynomial continuity.
+A continuous image of a compact set is compact. The score is a
+polynomial, so the extreme value theorem applies.
+\end{proof}
+
+Write $c\le a p$ for the cellwise inequalities. Define the sum of
+row affinities by
+\[
+ A(p,b)=\sum_{k,i}\sqrt{p_{ki}}\sqrt{b_{ki}}
+       =q-\tfrac12\sum_{k,i}\bigl(\sqrt{p_{ki}}-\sqrt{b_{ki}}\bigr)^2 .
+\]
+In particular $0\le A(p,b)\le q$, with equality at the upper end
+only when $p=b$.
+
+\needspace{7\baselineskip}
+\begin{lemma}[Score bound]\label{lem:affinity}
+If every row of $c$ has total $n$ and $c\le a p$, then for any CF
+table $b$
+\[
+   L_c(b)\le L_c(p)\exp\!\bigl(2(a A(p,b)-nq)\bigr).
+\]
+Thus $\Lambda_J(c)<L_c(p)$ for a nonempty compact CF image $J$
+on which $a A(p,b)<nq$ for every $b\in J$.
+\end{lemma}
+\begin{proof}
+In one cell write $c,p,b$ for its entries. If $p>0$, put
+$r=\sqrt b/\sqrt p$. Then
+\[
+ b^c=p^c r^{2c}
+ \le p^c\exp(2c(r-1))
+ \le p^c\exp(2(a\sqrt p\sqrt b-c)),
+\]
+using $r\le\exp(r-1)$ and $cr\le a\sqrt p\sqrt b$. If $p=0$ then
+$c=0$ and the final bound is equality. Multiply over all cells.
+The capacity condition ensures $L_c(p)>0$. Apply the strict bound
+to an optimizer supplied by Lemma~\ref{lem:maximum}.
+\end{proof}
+
+\needspace{5\baselineskip}
+\begin{lemma}[Finite witnesses]\label{lem:round}
+For every $n\ge0$ there is a table of counts with row totals $n$
+and $c\le(n+2)p$. If $(n+2)A(p,b)<nq$ throughout a nonempty
+compact CF image $J$, such counts satisfy $\Lambda_J(c)<L_c(p)$.
+\end{lemma}
+\begin{proof}
+Use capacities $\lfloor(n+2)p_{ki}\rfloor$. Their sum in each row
+is greater than $n-1$, hence at least $n$. Fill up to $n$ within
+these capacities, then use Lemma~\ref{lem:affinity}.
+\end{proof}
+
+\needspace{8\baselineskip}
+\begin{theorem}[Optimized score order]\label{thm:panel}
+Let $I,J$ be nonempty compact sets of CF tables. If $p\notin J$
+is a CF table, there is $\delta>0$ such that for all $n>0$ and
+counts of row totals $n$,
+\[
+ c\le (1+\delta)np \quad\Longrightarrow\quad \Lambda_J(c)<L_c(p).
+\]
+Moreover
+\[
+ I\subseteq J\quad\Longleftrightarrow\quad
+ \Lambda_I(c)\le\Lambda_J(c)\ \text{for every table of equal positive row totals}.
+\]
+Equality of images is equivalent to equality of those profiles.
+Both equivalences hold with arbitrary nonnegative count tables as tests.
+\end{theorem}
+\begin{proof}
+Continuity and compactness give $M=\max_{b\in J} A(p,b)<q$.
+Set $\delta=(q-M)/(M+1)$, so that $(1+\delta)M<q$.
+Lemma~\ref{lem:affinity} gives the margin. For $p\in I\setminus J$,
+take $n>2/\delta$ and the counts of Lemma~\ref{lem:round}. They
+satisfy the margin condition, yielding
+$\Lambda_J(c)<L_c(p)\le\Lambda_I(c)$. For inclusion in the forward
+direction take an optimizer in $I$ by Lemma~\ref{lem:maximum}.
+It is feasible in $J$ for any counts. Apply both directions to
+get equality.
+\end{proof}
+
+\paragraph{A common set of loci.}
+Arbitrary count tables on overlapping rows need not come from the
+same gene trees. Let $G$ be a finite set of outcomes and
+$R_k(g)$ the resolution observed in row $k$ on outcome $g$.
+For any weights $d$ put $C(d)_{ki}=\sum_{g:R_k(g)=i}d_g$.
+A table $p$ admits a joint law if $p=C(w)$ for a probability vector
+$w$ on $G$.
+
+\needspace{7\baselineskip}
+\begin{theorem}[Tests from shared observations]\label{thm:joint}
+If $p$ admits a joint law then, for every $n\ge0$, there are integer
+counts $d_g\ge0$ of sum $n$ with $C(d)\le(n+|G|)p$. For nonempty
+compact CF images $I,J$, if every $p\in I$ admits such a law, then
+\[
+ I\subseteq J\quad\Longleftrightarrow\quad
+ \Lambda_I(C(d))\le\Lambda_J(C(d))\
+   \text{for all integer }d\ge0\text{ of positive sum}.
+\]
+If both images admit joint laws, equality is characterized by equality
+on the same tests.
+\end{theorem}
+\begin{proof}
+Fill $n$ counts within capacities $\lfloor(n+|G|)w_g\rfloor$.
+They suffice by summing over $G$, and summing within each readout
+cell gives the stated bound. For $p\in I\setminus J$, choose
+$n>|G|/\delta$ using Theorem~\ref{thm:panel}. Then $C(d)$ has
+row totals $n$ and satisfies the margin condition. Its score at $p$
+strictly exceeds the competitor's profile, and the maximum in $I$
+from Lemma~\ref{lem:maximum} is at least this score. Conversely
+inclusion gives every score inequality by Theorem~\ref{thm:panel}.
+Equality follows by symmetry.
+\end{proof}
+
+For complete gene-tree observations, take $G$ to be the unrooted
+binary trees on all sample slots and $R$ the restriction to each
+quartet. To see why joint laws exist here, mark the lineages of
+one row in the full coalescent. Merging a marked and an unmarked
+lineage leaves one marked lineage in that population. Events
+involving fewer than two marked lineages do not change their
+projected partition. Each pair of distinct marked blocks still
+merges at rate one, whatever the unmarked history. Equivalently the
+full generator applied to functions of the marked partition equals
+its Kingman generator. This gives the restricted transition law,
+including the infinite-length limit. Either routing rule restricts
+to the same rule on marked blocks. Induction through the network
+therefore gives the required quartet marginals. For displayed trees
+one switch supplies all rows directly. The rounding proof even
+avoids outcomes of zero mass under the chosen law.
+
+\section{Topology search with reported ambiguity}
+For a nonempty finite panel of nonempty compact images $I_T$, let
+$U=\bigcup_T I_T$. The \emph{signature} of a table $p$ is
+$\Sig(p)=\{T:p\in I_T\}$. Write $P_c=\argmax_{p\in U}L_c(p)$.
+
+\needspace{6\baselineskip}
+\begin{theorem}[All maximizing labels]\label{thm:decision}
+The sets of fitted tables and winning labels are nonempty, and
+\[
+   \argmax_T \Lambda_{I_T}(c)=\bigcup_{p\in P_c}\Sig(p).
+\]
+\end{theorem}
+\begin{proof}
+Take a largest profile among the finitely many labels. Every such
+profile has an attaining point by Lemma~\ref{lem:maximum}, which
+must maximize over $U$. Conversely any label containing a global
+optimizer attains the global maximum.
+\end{proof}
+
+The search can use a single representative of each equal-image
+class and restore the labels afterward. One can even optimize
+only inclusion-maximal images if membership in \emph{all} images
+is checked at the end. The nonempty sets
+$\{p\in U:\Sig(p)=S\}$ are pairwise disjoint possible outputs at
+the population level. They need not be compact. Optimize over $U$
+first and report exactly those signatures meeting $P_c$. A shared
+point can have several labels. Different fitted points can tie.
+
+The coupling matters. For distinct resolutions $a,b$ represented by
+unit vectors, compare $\{(a,a),(b,b)\}$ and $\{(a,b),(b,a)\}$.
+The sets of possible rows agree separately, but counts of one
+observation of $a$ in each row give respective maxima one and zero.
+
+\needspace{6\baselineskip}
+\begin{theorem}[Selection at a population table]\label{thm:consistent}
+Let $p\in U$ and let counts $c^{(n)}$ have row totals $n$,
+be zero wherever $p$ is zero, and satisfy $c^{(n)}/n\to p$
+cellwise. For any nonempty compact CF image $J$ missing $p$,
+eventually $\Lambda_J(c^{(n)})<L_{c^{(n)}}(p)$. Eventually every
+winning label belongs to $\Sig(p)$.
+\end{theorem}
+\begin{proof}
+Take $\delta$ from Theorem~\ref{thm:panel}. At positive entries
+the counts are eventually below $(1+\delta)np$ by convergence,
+simultaneously because there are finitely many cells. Zero entries
+satisfy the weak bound by hypothesis. The margin gives the strict
+inequality. Apply this to every label missing $p$ and compare to a
+label containing $p$, whose maximum by Lemma~\ref{lem:maximum} is at
+least $L_{c^{(n)}}(p)$. Finiteness gives a common threshold.
+\end{proof}
+
+For independent identically distributed loci the strong law applied
+to each resolution indicator gives the count hypotheses almost surely,
+even though rows at a locus are dependent. A unique image class at $p$
+is then selected eventually. At overlaps the theorem does not assert
+that every label containing $p$ wins at every large sample size.
+
+\paragraph{Generating a finite panel.}
+For $n\ge2$ named tips and a reticulation bound $H$, enumerate
+$h=0,\ldots,H$. In a simple rooted binary network a nonroot
+internal vertex has either one parent and two children or two
+parents and one child. Equating total indegree with total outdegree
+gives $n+h-2$ vertices of the first kind, $h$ of the second and
+$v=2n+2h-1$. Give the root two free child positions. Append internal
+vertices by choosing the required distinct parents with free positions,
+spending one per parent and giving the new vertex its child positions.
+Finally attach tips in label order. Every completed assignment is
+acyclic and all paths terminate at tips. Conversely every such
+network admits a topological ordering with tips last.
+
+To avoid duplicate internal names, order eligible internal vertices by
+the key consisting of greatest parent index, number of parents and
+sorted parent tuple, in lexicographic order. Eligibility means that
+all parents have been assigned indices. At each step newly eligible
+vertices have a strictly larger greatest parent than the chosen vertex,
+so the keys in a greedy order never decrease. A generator can thus
+require nondecreasing keys. Among greedy orders with ties, take the
+lexicographically least full code of parent tuples including labelled
+tips. This code is invariant under relabelling internal vertices,
+and equal codes give an isomorphism by matching indices. Keep
+exactly the assignments equal to their code. These rules permit
+hybrid stacks, shortcuts and intersecting cycles.
+
+\paragraph{Exact decision.}
+For each generated candidate choose a compact nonempty valid domain
+defined by rational polynomial constraints in $z,\gamma$.
+By Theorem~\ref{thm:eval} the test
+\[
+  M_T(p)\quad\Longleftrightarrow\quad
+  \exists \theta\in D_T\ \bigl[p=\CF_T(\theta)\bigr]
+\]
+is first order over the reals. Compare images by universal implication
+and check overlap by existential conjunction. A point is optimal if
+it belongs to the union and no point of the union has larger
+polynomial score. For each set $S$ of labels, conjoin this test with
+$M_T(p)$ for $T\in S$ and its negation for other labels. Real
+quantifier elimination \cite{geiger} decides existence, and adding
+a free variable for the score specifies its unique maximum as a real
+algebraic number. This yields an exact finite algorithm for every
+bound $H$. Quantifier elimination and enumeration can both be
+expensive. Finite rational grids need only a dictionary of distinct
+tables and the labels containing them. The implementation covers
+finite grids and rational boxes. General elimination, large-scale
+performance and errors in estimated gene trees are outside these
+computations.
+
+\section{Continuous optimization by rational bounds}
+Fix a parent list and routing mode. Regard the transformed parameters,
+including both weights at each vertex, as a vector in a unit cube.
+Write $B(x,y)$ for the table from \eqref{eq:cf} with allocation and
+all $K_j$ outside hits taken at $x$, and each $H_{ji}$ computed at
+$y$. Use the same root answer. Put $B_c(x,y)=L_c(B(x,y))$.
+
+\needspace{7\baselineskip}
+\begin{lemma}[Enclosure]\label{lem:interval}
+For cube points $l\le z\le u$ one has
+\[
+  0\le B(l,u)\le \CF(z)\le B(u,l),\qquad
+  B_c(l,u)\le L_c(\CF(z))\le B_c(u,l).
+\]
+The corner weights need not be normalized.
+\end{lemma}
+\begin{proof}
+Routing probabilities and explicit survival factors are nonnegative
+and increasing in the weak sense in the first argument. Hits are
+nonnegative and decreasing in the second. Induction in the recursion
+preserves these inequalities under products and sums, with diagonal
+value $\CF(z)$. The score is increasing in each nonnegative entry.
+\end{proof}
+
+\needspace{8\baselineskip}
+\begin{theorem}[Search certificates]\label{thm:certificate}
+For fixed counts and any $\varepsilon>0$, there is a $\delta>0$ such
+that cube corners within $\delta$ in maximum norm satisfy
+$|B_c(u,l)-B_c(l,u)|<\varepsilon$.
+Suppose boxes $[l,u]$ in the cube cover a nonempty compact parameter
+domain $D$. If a feasible point has score at least $a$ and each
+$B_c(u,l)\le b$, then $a\le\Lambda_{\CF(D)}(c)\le b$.
+\end{theorem}
+\begin{proof}
+Induction in the defining formula gives polynomial dependence on
+both arguments. By uniform continuity on the compact product cube,
+interchanging close corners changes the score by less than
+$\varepsilon$. Theorem~\ref{thm:eval} gives continuity of the
+diagonal map. A maximizer exists by Lemma~\ref{lem:maximum}.
+Apply Lemma~\ref{lem:interval} in a box covering it, and use the
+feasible point for the lower bound.
+\end{proof}
+
+\paragraph{Rational boxes.}
+Use one coordinate per survival and one per first hybrid weight.
+A weight interval $[a,b]$ supplies $[1-b,1-a]$ for its complement.
+For a finite union of such boxes, evaluate feasible midpoints and
+keep the best score. Use the upper bound of each box clipped at one,
+which is valid for probability tables. While the largest upper
+bound exceeds the best feasible score by more than the tolerance,
+bisect a longest side of a box with that upper bound. Midpoints
+are evaluated on both children. After $d$ splits along a path in
+dimension $d$, no width exceeds half the initial maximum. Indeed,
+while a width exceeds this threshold the rule selects such a side
+and halves it, removing it from consideration above the threshold. Once the bound width is below tolerance the box
+cannot be selected for a split since its midpoint was tested. Thus
+only finitely many nodes can be split.
+
+A certificate gives a full binary cut for every initial box and a
+feasible witness. Replay checks both children of every split,
+recomputes all bounds and verifies the score gap. A label whose
+upper bound lies below the witness cannot win. A label with a
+feasible value at least every other label's upper bound must win.
+Other labels can remain undecided at a given tolerance.
+
+To compare two images directly, subdivide pairs of boxes, discarding
+each pair with disjoint bounds in some table cell. A common midpoint
+\emph{image} certifies overlap. Exhausting the pairs by discards
+certifies disjointness. Compact disjoint images have a positive
+minimum distance, and the same continuity argument applied cellwise
+makes the enclosure widths uniformly small. Thus sufficiently fine
+subdivision detects disjointness. At a fixed mesh the procedure may
+report an unresolved pair. It cannot infer image equality from
+overlap.
+
+\section{An intersecting-cycle example}
+Figure~\ref{fig:example} has two hybrid vertices on cycles sharing
+the edges incident to the root. Give every arc survival $1/2$.
+The left-parent probabilities at $H_1,H_2$ are $1/4,2/5$ respectively.
+For the row $(A,B,E_1,E_2)$ the predictions are
+\[
+\begin{array}{lc}
+\text{independent}&(631/768,\;137/1536,\;137/1536)\\
+\text{common}&(181/192,\;11/384,\;11/384).
+\end{array}
+\]
+Both $E$ lineages can reach $H_1$ without merging. If they are
+replaced by a single tip $E$, the routing rules give the same table
+because at most one lineage reaches each hybrid.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=.89cm,
+  v/.style={circle,fill=black,inner sep=1.55pt},
+  h/.style={draw,circle,fill=white,inner sep=1.7pt,font=\small},
+  e/.style={->,>=stealth,line width=.58pt}]
+\node[v] (r) at (0,3.75) {};
+\node[v] (l) at (-3,2.9) {};
+\node[v] (d) at (3,2.9) {};
+\node[v] (a) at (-4.5,2.0) {};
+\node[v] (b) at (-1.6,2.0) {};
+\node[v] (c) at (4.5,2.0) {};
+\node[v] (f) at (1.6,2.0) {};
+\node[h] (h) at (0,1.3) {$H_2$};
+\node[h] (g) at (0,-.55) {$H_1$};
+\node[v] (j) at (0,-1.35) {};
+\foreach \x/\y in {r/l,r/d,l/a,l/b,d/c,d/f,b/h,f/h,g/j}
+ \draw[e] (\x) -- (\y);
+\draw[e] (a) .. controls (-5,-.25) and (-3,-.55) .. (g);
+\draw[e] (c) .. controls (5,-.25) and (3,-.55) .. (g);
+\foreach \x/\u/\w/\t in {a/-3.6/.8/A,b/-1.6/.8/B,c/3.6/.8/C,f/1.6/.8/D,h/0/.57/F,j/-.95/-2.05/E_1,j/.95/-2.05/E_2}
+ \draw[e] (\x) -- (\u,\w) node[below] {$\t$};
+\end{tikzpicture}
+\caption{A level-two network. The paired samples below $H_1$ make the
+inheritance mode visible. Exchanging $B$ and $C$ gives a different
+labelled candidate.}\label{fig:example}
+\end{figure}
+
+\paragraph{A topology comparison.}
+Use independent inheritance and allow the survival on the arc from
+$H_1$ to the parent of $E_1,E_2$ to range over $[2/5,3/5]$.
+Allow the first hybrid's left-parent probability to range over
+$[1/5,3/10]$, leaving all other parameters fixed. Compare the
+original network with the network exchanging $B$ and $C$.
+Write $z,x$ for these variable survival and routing probabilities.
+The rows $(A,B,E_1,E_2)$ and $(A,C,E_1,E_2)$ have the form
+$(1-2w,w,w)$ by exchangeability of the $E$ labels, with respective
+values
+\[
+ u=z(1+38x-31x^2)/48,\qquad v=z(8+31x-31x^2)/48.
+\]
+Indeed each requires survival of the paired lineages for a discordant
+outcome, and the remaining dependence on $x$ is quadratic. Setting
+$z=1$ in \eqref{eq:cf} gives $(u,v)$ equal to $(1/48,1/6)$,
+$(49/192,21/64)$ and $(1/6,1/6)$ at $x=0,1/2,1$ respectively,
+which determines the polynomials. Since $v-u=7z(1-x)/48>0$,
+exchanging the rows gives disjoint images.
+
+Take one observation of $AB|E_1E_2$ and one of $AE_2|CE_1$.
+They can come from a gene tree with cherries $AB$ and $CE_1$.
+The original score $(1-2u)v$ exceeds the exchanged score $(1-2v)u$
+by $v-u$ at every parameter, hence also at the exchanged optimizer.
+Cellwise exclusion certifies disjointness at mesh $1/16$. Rational
+certificate replay at absolute tolerance $1/1000$ places the optimum
+strictly between $0.1377$ and $0.1388$, with upper bound below $0.124$
+for the exchange.
+
+\paragraph{Independent checks.}
+An exact forest enumeration follows all mergers up to the root.
+For a specified ordered sequence reducing $k$ lineages to $j$ on
+one arc, its probability including final survival is
+\[
+   \sum_{a=j}^k \frac{z^{\lambda_a}}
+    {\prod_{b=j,\ b\ne a}^{k}(\lambda_b-\lambda_a)},
+   \qquad \lambda_a=\tbinom a2 .
+\]
+Indeed the waiting factors for the specified unit-rate pairs and
+the final survival convolve the exponentials
+$\exp(-\lambda_a t)$. Partial fractions give this formula for
+$j\ge1$. The empty forest remains empty. Projecting the resulting
+trees gives the same quartet tables as the recursion and the
+numerical evaluator of \cite{qgof}. Checks include projection from
+a full five-sample law and direct enumeration of switches at zero
+survival. An exhaustive finite search on four tips with at most
+two hybrids and all survival and hybrid weights $1/2$ gives the
+maximum $4/729$ for counts $(4,1,1)$, with fitted probabilities
+$(2/3,1/6,1/6)$. Distinct labelled candidates tie there.
+
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\bibitem{snaq} C. Sol\'is-Lemus and C. An\'e. Inferring phylogenetic
+networks with maximum pseudolikelihood under incomplete lineage
+sorting. \emph{PLoS Genetics} 12, e1005896, 2016.
+\href{https://doi.org/10.1371/journal.pgen.1005896}{DOI}.
+\bibitem{ane} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A.
+Rhodes. Anomalous networks under the multispecies coalescent:
+theory and prevalence.
+\emph{Journal of Mathematical Biology} 88, 29, 2024.
+\href{https://doi.org/10.1007/s00285-024-02050-7}{Article}.
+\bibitem{qgof} C. An\'e et al. QuartetNetworkGoodnessFit.jl, release
+source at \href{https://github.com/JuliaPhylo/QuartetNetworkGoodnessFit.jl/tree/d47c7309563a7f5c43702eb8cfcce709272f6d5f}{d47c730}.
+\bibitem{cummings} J. Cummings, M. Curiel, B. Currie, B. Kagy,
+U. Ranasinghe and J. A. Rhodes. Identifiability of phylogenetic
+networks and quintet concordance factors, 2026.
+\href{https://arxiv.org/abs/2608.03544v1}{arXiv:2608.03544v1}.
+\bibitem{geiger} D. Geiger and C. Meek. Quantifier elimination for
+statistical problems. \emph{Proceedings of UAI}, 226--235, 1999.
+\href{https://dang.cs.technion.ac.il/conf_papers/GeigerM99.pdf}{Article}.
+\bibitem{allman} E. S. Allman, C. An\'e, H. Ba\~nos and J. A. Rhodes.
+Beyond level-1: Identifiability of a class of galled tree-child
+networks. \emph{Bulletin of Mathematical Biology} 87, 166, 2025.
+\href{https://doi.org/10.1007/s11538-025-01545-8}{DOI}.
+\end{thebibliography}
+\end{document}

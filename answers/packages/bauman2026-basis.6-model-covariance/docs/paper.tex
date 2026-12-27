@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Clade and daughter covariances under biased splitting}
+\author{Research draft on Bauman and Rosenberg's Section 7.2.4}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+We compute the mean and covariance of the clade-number and daughter-number statistics of a rooted binary tree under any Markov branching split law. This includes the full independent split-fraction model of biased speciation, allowing nonsymmetric, discrete and degenerate fractions. A sum of local conditional covariance matrices gives an $O(n^2)$ evaluation for any pair of linear tree statistics from an input split table. For uniform labelled trees a Catalan formula evaluates an individual daughter covariance in constant arithmetic time after preprocessing. We prove the exact covariance ranks on full and restricted supports.
+\end{abstract}
+\section{Question and earlier results}
+Bauman and Rosenberg \cite[Sec.~7.2.4, pp.~25--26]{BR} ask for the stochastic properties of their bases beyond the Yule model, particularly for the Uniform and biased speciation models. For an unordered binary tree on $n$ leaves, $D_{a,b}$ counts forks whose daughter clades have $a,b$ leaves, $1\le a\le b$, $a+b\le n$. The clade number $C_k=\sum_{a+b=k}D_{a,b}$ includes the root for $k=n$. For a real table $f$ on unordered positive pairs, let $F_f=\sum_{a\le b}f(a,b)D_{a,b}$. This covers exactly the linear combinations requested, with all clade-daughter cross-covariances. The preprint gives Yule formulas in Theorems~5.10--5.11. It gives upper bounds on the affine dimensions in Section~3.5, equations (3.5)--(3.10).
+
+For the uniform or PDA law (each unordered, distinctly labelled rooted binary tree equally probable), Zhu, Than and Wu \cite[Thms.~3, 8, 9]{Z} give exact probabilities for a fixed labelled clade and sets of clades, separating compatible disjoint or nested sets from overlapping ones. Summation already gives the clade covariance. Janson \cite[Lemmas~5.1, 6.1]{J} gives finite first and second moments for fringe functionals on conditioned Galton--Watson trees. Apply it to a plane offspring law $\mathbb P(0)=\mathbb P(2)=1/2$ conditioned on $2n-1$ vertices. The uniform plane binary shapes have the same distribution as PDA trees after independent uniform orientations and removal of labels. A fixed daughter type has a root indicator supported on $2(a+b)-1$ vertices. The covariance identities for two indicators apply to the resulting daughter counts. Wu and Choi \cite{WC} further give the joint cherry and pitchfork distributions under both PDA and Yule. These are earlier uniform-model results. Bauman and Rosenberg's biased-speciation article \cite[Sec.~2.2, Thms.~1--2]{BS} computes expected Sackin values. Here we extend the calculation to both entire bases in that model.
+
+\section{A covariance formula for Markov branching}
+For each $k\ge2$ let $p_k(a,b)$ be the probability of the unordered root split $a+b=k$. Conditional on the sizes, the two descendant subtrees are independent draws from their size-specific laws. Equal-size daughters are independent before their order is forgotten. No sampling consistency across different $n$ is needed. Let $e_{n,k}=\E C_k$ for internal $k$; take $e_{n,1}=n$ and $e_{n,k}=0$ for $k>n$. These values are found by starting with mass one at $n$, scanning sizes downwards, passing mass $e_{n,k}p_k(a,b)$ to \emph{each} of $a,b$ at a split. This is the expectation of counting root-to-fringe descents; the origin at size $n$ accounts for the root.
+
+\begin{theorem}\label{generic}
+For $j=(a,b)$ with $m=a+b$, $\E D_j=e_{n,m}p_m(j)$. For any $f,g$, set $\mu_1^f=0$ and
+\[
+ \mu_k^f=\sum_{a+b=k}p_k(a,b)\big[f(a,b)+\mu_a^f+\mu_b^f\big],
+ \quad u_f(a,b)=f(a,b)+\mu_a^f+\mu_b^f-\mu_{a+b}^f ,
+\]
+where all split sums use $a\le b$. Then $\E F_f=\mu_n^f$, and
+\[
+ \Cov(F_f,F_g)=\sum_{k=2}^ne_{n,k}
+                  \sum_{a+b=k}p_k(a,b)\,u_f(a,b)u_g(a,b).             \tag{1}
+\]
+A single pair of linear statistics costs $O(n^2)$ arithmetic operations and $O(n)$ additional storage given the split and weight tables.
+\end{theorem}
+\begin{proof}
+Every occurrence of size $m$ has daughter distribution $p_m$. Conditional expectation at the root gives the recurrence for the means. Summing $u_f$ over the whole tree telescopes to $F_f-\mu_n^f$: every nonroot internal mean appears twice with opposite signs. Reveal internal vertices in parent-before-child order. Just before a split its size is known, and its split has the prescribed size law, so its residual has conditional mean zero. Distinct revelations are orthogonal, including ancestor and descendant steps. Summing within-step conditional products gives (1). Three arrays of length $n$ suffice for two mean tables and expected occurrences. A constant number of sweeps over all possible split pairs gives the asserted operation bound.
+\end{proof}
+
+In the biased speciation model \cite[Sec.~2.2]{BS}, each leaf has a probability mass. A chosen leaf splits with probability proportional to its mass and divides it in fractions $X,1-X$ with fresh independent $X\in[0,1]$. Give the two children a temporary order. Conditional on the root fraction $X$, each of the next $k-2$ choices lands in the first daughter group with probability $X$, independently across choices: each group's total mass is conserved. Sampling within a selected group uses its normalized masses. Independent sequences of within-group random choices and fractions therefore generate two independent descendant trees conditional on the two counts; their laws depend only on their own counts and are independent of the root fraction. Hence
+\[
+ q_k(i)=\binom{k-2}{i-1}\E[X^{i-1}(1-X)^{k-i-1}],\qquad
+ p_k(a,b)=q_k(a)+\mathbf1_{\{a<b\}}q_k(b).                            \tag{2}
+\]
+Use the convention $0^0=1$. Formula (1) thus applies to arbitrary split-fraction distributions, including the constant, Blum--Fran\c{c}ois and Sainudiin--V\'eber cases in \cite{BS}. Given moments $\E X^j$ through $j=n-2$, all mixed moments in (2) can be computed by the triangular identity $M_{r,s+1}=M_{r,s}-M_{r+1,s}$, $M_{r,0}=\E X^r$. This adds $O(n^2)$ exact arithmetic operations.
+
+\section{Uniform labelled trees}
+Write $B_j=\frac1j\binom{2j-2}{j-1}$ for the number of plane shapes with $j\ge1$ leaves. Under PDA, orient each internal node independently and forget labels. Every plane shape has $n!$ labellings, and each labelled unordered tree has $2^{n-1}$ orientations, giving a uniform plane shape. For a type $u=(a,b)$ put $|u|=a+b$ and $R_u=(2-\mathbf1_{a=b})B_aB_b$.
+
+\begin{theorem}\label{pda}
+Let $M_m(u)=t B_t R_u/B_m$ for $t=m-|u|+1\ge1$, and zero if $t<1$. Then $M_n(u)=\E D_u$ under PDA. For types $u=(a,b),v=(c,d)$,
+\begin{align*}
+ \E[D_u D_v]
+   &=\mathbf1_{u=v} M_n(u)+M_n(u)\big(M_a(v)+M_b(v)\big)\\
+   &\quad+M_n(v)\big(M_c(u)+M_d(u)\big)
+      +\mathbf1_{j\ge2} \frac{j(j-1)B_j R_u R_v}{B_n},
+ \qquad j=n-|u|-|v|+2 .
+\end{align*}
+The covariance subtracts $M_n(u)M_n(v)$. After $O(n)$ arithmetic preprocessing, each pair takes $O(1)$ arithmetic operations. Enumerating all daughter entries and aggregating both marginals takes $O(n^4)$ operations, of the order of the explicit output size.
+\end{theorem}
+\begin{proof}
+An occurrence contracts to one marked leaf of a plane tree with $t$ leaves. Conversely choose an outer tree, one of its leaves, and one of the $R_u$ fillings. For two occurrences distinguish equal nodes, the two possible proper ancestor orders, and disjoint subtrees. At an occurrence of $u$, the two fillings are independent uniform plane daughter trees of sizes $a,b$ by the product count. Contraction leaves the outside independent, giving the stated nested terms. Disjoint occurrences contract to two \emph{ordered} distinct leaves of a $j$-leaf plane tree, each with its own filling; the order matters also for identical types. This accounts for every ordered pair. $B_1,\ldots,B_n$ follow from $B_{j+1}/B_j=(4j-2)/(j+1)$. Summing each output entry into its size bins gives clade and mixed covariance matrices within the same asymptotic cost.
+\end{proof}
+
+\section{Which directions have zero variance?}
+\begin{theorem}\label{rank}
+Fix $n\ge2$. Call $k\ge2$ reachable when $e_{n,k}>0$ and a daughter type supported when its size is reachable and its split probability positive. Write $d$ for the number of supported daughter types and $r$ for the number of reachable internal sizes. The daughter covariance has rank $d-r$, even when all zero coordinates are retained. A split weight is deterministic precisely when on the supported types it is of the form
+\[
+                 f(a,b)=h(a+b)-h(a)-h(b),\qquad h(1)=0.               \tag{3}
+\]
+When all splits have positive probability, the exact daughter and clade covariance ranks are respectively $\lfloor n^2/4\rfloor-(n-1)$ and $\max(0,n-3)$. In particular both dimension bounds in Section~3.5 of \cite{BR} are attained. If the split fraction has positive probability in $(0,1)$, all splits have positive probability; if it is supported on $\{0,1\}$ the shape is deterministic and both matrices vanish.
+\end{theorem}
+\begin{proof}
+In (1) with $g=f$ every summand is nonnegative, with positive weight on each supported type. Vanishing implies $u_f=0$ there, giving (3) with $h(k)=\mu_k^f$. Conversely (3) telescopes on every positive-probability tree. The map $h\mapsto f$ on the $r$ internal reachable sizes is injective: if all supported differences vanish, increasing induction on $k$ using one positive split gives $h(k)=0$. Choices on unsupported coordinates have no effect. Rank-nullity gives the claimed rank. At full support $d=\sum_{k=2}^n\lfloor k/2\rfloor=\lfloor n^2/4\rfloor$, $r=n-1$.
+
+For a clade weight $f(a,b)=c_{a+b}$, $(3)$ requires the sum $h(a)+h(b)$ to depend only on $a+b$. Comparing $(1,k-1)$ with $(2,k-2)$ at $4\le k\le n$ shows $h(k-1)-h(k-2)=h(2)$ since $h(1)=0$. Hence $h(k)=(k-1)h(2)$ for $1\le k<n$. Thus all $c_2,\ldots,c_{n-1}$ coincide and $c_n$ is free. These coefficients give deterministic totals because the root is unique and the number of nonroot forks is $n-2$. For $n\ge3$ this gives nullity two. At $n=2$ there is just a deterministic root. Finally (2) is positive at each split when $X$ is sometimes interior. With endpoint fractions exactly one daughter of the selected leaf has positive mass. The positive-mass lineage passes through every splitting event, giving a caterpillar.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BR} D. J. Bauman and N. A. Rosenberg, Basis statistics for phylogenetic tree shape: tree balance formulas beyond expectations, \href{https://arxiv.org/abs/2610.40894v1}{arXiv:2610.40894v1} (2026), preprint.
+\bibitem{BS} D. J. Bauman and N. A. Rosenberg, Expected value of the Sackin index under biased speciation models, \emph{J. Math. Biol.} (2026). \href{https://doi.org/10.1007/s00285-026-02465-4}{Article}.
+\bibitem{Z} S. Zhu, C. Than and T. Wu, Clades and clans: a comparison study of two evolutionary models, \emph{J. Math. Biol.} (2015). \href{https://doi.org/10.1007/s00285-014-0817-4}{Article}.
+\bibitem{J} S. Janson, Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton--Watson trees, \emph{Random Structures Algorithms} (2016). \href{https://doi.org/10.1002/rsa.20568}{Lemmas~5.1 and 6.1}.
+\bibitem{WC} T. Wu and K. P. Choi, On joint subtree distributions under two evolutionary models, \emph{Theoret. Popul. Biol.} (2016). \href{https://doi.org/10.1016/j.tpb.2015.11.004}{Article}.
+\end{thebibliography}
+\end{document}

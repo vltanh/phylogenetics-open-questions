@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2em
+\title{Sharp discordance attribution bounds and a three-exposure gene exchange rate}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study Rosenberg's question about attributing gene tree discordance
+to lineage sorting, exchange, mistaken orthology and finite sequence
+information. A joint probability table separates orthology and
+exchange routes from true and called concordance. Under bounds on
+misassigned loci and topology calls, a positive-part inequality
+characterizes every exchange fraction compatible with one
+population of loci. Linear optimization gives sharp route and call
+attribution intervals. Under an equally spaced exposure design
+that changes only the mixing probability for one exchange route,
+three concordance frequencies identify the exchange hazard even
+with arbitrary shared paralogy and persistent call biases.
+Two frequencies are insufficient in general.
+\end{abstract}
+
+\section{Concordance and observational scope}
+
+Rosenberg \cite[Section 5.6, pp.~244--245]{ros} proposes
+accounting simultaneously for exchange, mistaken orthology,
+mutational stochasticity and lineage sorting, then estimating
+exchange rates from concordance. His concordance event is defined
+on the collapsed gene tree, possibly using several lineages per
+species \cite[Sections 2--3]{ros}. Choose a finite category set
+$\mathcal T$. Categories can record this collapse and its
+concordance with a specified species topology, including any
+distinct outcomes for unresolved or uncollapsible trees if the
+chosen calling rule distinguishes them. A two-category analysis
+keeps only agreement and disagreement according to the chosen
+original event. Write $T$ for a true category and $Y$ for its call.
+
+At a locus let $Z=0$ denote correct orthology with no exchange,
+$Z=1$ correct orthology with the specified exchange route, and
+$Z=2$ mistaken orthology. The weights are $(1-\rho)(1-\gamma)$,
+$(1-\rho)\gamma$, and $\rho$. The true category laws for the
+first two routes are $a,b$, and $c$ is the mistaken-orthology
+law. With three species and a single lineage from each, an
+ordinary multispecies coalescent of internal length $\tau$
+has $a=(1-2u,u,u)$, $u=e^{-\tau}/3$, in concordance-first
+order. This follows from the exponential waiting time of the
+sister pair on the internal branch and the equal chances of
+the three first pairs in a common ancestral population. In
+larger samples one can replace these kernels by the corresponding
+collapsed laws. The route $Z=1$ can include its own lineage
+sorting. The three routes describe the origin of the selected
+sample. They do not assert mutually exclusive biological causes
+for every gene family.
+
+Given a distribution of full gene trees within a route, a
+finite-sequence substitution and tree calling model defines
+the call probabilities conditional on the tree. For example,
+evaluate the ordinary substitution likelihood $L(x\mid g)$
+and sum over alignments $x$ whose tree estimate has category $y$.
+Integrate this using the route's conditional gene tree law.
+This places mutation and estimation uncertainty after the true
+tree. Misassigned loci use a declared locus-selection mechanism
+or a free class distribution with a bounded total fraction.
+For calibrated kernels, multiplying the route weights by these
+call likelihoods and normalizing gives the posterior probability
+of each route for a given call. The same calculation reports joint
+events such as the probability of an exchange route and an
+incorrect call.
+
+Primary network-coalescent models already give likelihoods of
+gene trees with reticulation and lineage sorting
+\cite[Materials and Methods]{yu}. Meng and Kubatko's
+one-route-per-locus mixture \cite[Eq.~(1) and Section 2]{meng}
+is the clean version of our two orthologous components.
+Wen and Nakhleh \cite[Bayesian Inference Method, pp.~441--442]{wen}
+also integrate the sequence likelihood over latent gene trees.
+Li et al.\ \cite[Model and Methods]{li} give a mechanistic
+multilocus coalescent with duplication, transfer, loss
+and lineage sorting, including their interactions. That model
+does not by itself specify a mistaken-orthology acquisition law
+or identify all exchange parameters from a scalar concordance
+frequency. The results below concern bounded acquisition and
+calling errors, or a calibrated exposure design.
+
+\section{Sharp bounds from a single population of loci}
+
+Let $p$ be the distribution of calls. Consider all unknown
+misassignment laws and true-to-called mechanisms compatible
+with $\rho\le R<1$ and $\Pr(T\ne Y)\le E$.
+Write $d_+(x)=\max(x,0)$.
+
+\begin{theorem}[Exact feasible exchange fractions]\label{thm:sharp}
+The exact set of $\gamma\in[0,1]$ compatible with $p$ is
+\[
+ \left\{\gamma\in[0,1]:
+ \sum_{t\in\mathcal T} d_+\!\left(
+     (1-R)((1-\gamma)a_t+\gamma b_t)-p_t\right)\le E\right\}.
+ \tag{1}
+\]
+It is a closed interval, possibly empty. The interval can be evaluated
+in $O(s\log s)$ arithmetic operations for $s=|\mathcal T|$.
+\end{theorem}
+\begin{proof}
+For fixed $\gamma$, write $m=(1-\gamma)a+\gamma b$ and
+$k=(1-R)m$. An admissible true probability vector must
+satisfy $q\ge k$ coordinatewise. Conversely every probability
+vector dominating $k$ can be written $q=k+Rc$, with $\rho=R$.
+For $R=0$ the residual is zero and $c$ is irrelevant.
+Allowing the largest misassignment fraction thus characterizes
+the union over all smaller fractions at fixed $\gamma$.
+
+The smallest mismatch probability among couplings of $q$ and
+$p$ is $\sum_t(q_t-p_t)_+$. The lower bound follows by
+counting the minimum amount leaving surplus categories.
+It is attained by matching the masses $\min(p_t,q_t)$
+on the diagonal and routing each remaining surplus to
+deficit coordinates. In particular this minimum is at least
+$\sum_t(k_t-p_t)_+$. To attain this lower bound choose
+$q_t=k_t$ where $k_t>p_t$ and subtract the required
+mass from coordinates with $p_t>k_t$, leaving every $q_t\ge k_t$.
+There is enough surplus since $\sum_t k_t\le1$.
+The resulting coupling has the claimed mismatch
+probability. Splitting each true-category row according
+to its route masses gives a full joint law of $Z,T,Y$.
+
+The bound is a sublevel set of a continuous convex
+piecewise-linear function. Each coordinate contributes one
+potential breakpoint in $[0,1]$. Sorting the breakpoints,
+updating the derivative at each breakpoint and finding
+linear intersections with $E$ gives the stated complexity.
+\end{proof}
+
+If only the indicator of concordance is called, write $p$ for
+its probability, $a$ and $b$ for the corresponding clean
+probabilities. Then (1) reduces to
+\[
+ p-R-E\ \le\ (1-R)(a+\gamma(b-a))\ \le\ p+E.
+ \tag{2}
+\]
+Indeed the two lower masses are $(1-R)m$ and
+$(1-R)(1-m)$, so at most one can exceed its observed
+coordinate. Formula (2) decides exactly when a concordance
+rate alone permits an interval of exchange fractions. With
+no errors and $a\ne b$ it gives a point. If $a=b$, then the
+concordance event carries no information about $\gamma$.
+
+\begin{proposition}[Sharp attribution intervals]\label{prop:attrib}
+Fix an observed category distribution $p$ and an observed event
+$Y\in D$ of positive probability. Sharp conditional bounds for
+each route, for miscalling, and for their intersections are the
+minima and maxima of linear programs with $3s^2$ nonnegative
+joint probabilities and $O(s)$ equality constraints, in addition
+to the nonnegativity and error bounds.
+\end{proposition}
+\begin{proof}
+Use variables $x_{zty}$ for joint masses and $\rho,w$ for
+mistaken-orthology and correctly orthologous exchange mass.
+The constraints are
+\[
+\begin{aligned}
+ \sum_y x_{0ty}&=(1-\rho-w)a_t,&
+ \sum_y x_{1ty}&=w b_t &&(\text{every }t),\\
+ \sum_{t,y}x_{2ty}&=\rho,&
+ \sum_{z,t}x_{zty}&=p_y &&(\text{every }y),\\
+ 0\le \rho&\le R,\quad 0\le w\le1-\rho,&
+ \sum_{z,t\ne y} x_{zty}&\le E.
+\end{aligned}
+\]
+For fixed $\gamma$ one can impose $w=\gamma(1-\rho)$.
+These constraints describe exactly the generative possibilities:
+disintegrate by route and then by true category. Any joint
+event among the retained calls has a linear numerator and a
+known positive denominator $\sum_{y\in D}p_y$. Compactness
+gives attained optima wherever the model is feasible.
+For example $\sum_{t\in\mathcal T,\,y\in D}x_{2ty}/p(D)$, which bounds mistaken orthology;
+$\sum_{z,y\in D,t\ne y}x_{zty}/p(D)$ bounds a disagreement
+between the true and called categories. Restricting the no-exchange
+route to a discordant true category bounds sorting-related
+discordance in that route.
+\end{proof}
+
+Exact conditional inference can also use probability constraints
+derived from independent loci. If each empirical coordinate
+is within $h$ of its population value, allowing the call
+marginals to vary in these coordinate intervals preserves
+coverage for the true feasible set. With a positive lower
+bound on the conditioning probability, the conditional
+extrema are linear-fractional programs. Divide the variables
+by the conditioning probability and add a variable for its
+reciprocal to express these as linear programs. For independent
+calls within a stratum, a simultaneous band follows from
+Hoeffding and a union bound across categories.
+
+\section{An exchange hazard that survives common call biases}
+
+Suppose there is a nonnegative fixed exposure $t_0$ followed
+by equally spaced levels $t_j=t_0+j\Delta$, with $\Delta>0$
+known. Under a single-hit model the probability of taking
+the specified exchange route at exposure $t_j$ is
+$1-e^{-\kappa t_j}$ among correctly classified orthologs,
+where $\kappa>0$ is the constant exposure hazard. The
+conditional distributions of true and called categories in
+each route are constant across exposure levels. In
+particular the length mixture, inference protocol and
+misassignment mechanism are held fixed in this model.
+The uncertain label probability $\rho$ is also common;
+the call mechanisms can be unknown and different between
+routes. Let $a^\star,b^\star,c^\star$ denote their three
+fixed observed conditional laws. Each level has law
+\[
+ p_j=(1-\rho)\big[e^{-\kappa t_j}a^\star+
+                (1-e^{-\kappa t_j})b^\star\big]+\rho c^\star.
+ \tag{3}
+\]
+These are assumptions about a design or a set of matched
+strata. In a general coalescent with ongoing migration,
+changing the duration can also change the route-specific
+gene tree laws.
+
+\begin{theorem}[Three exposures identify the hazard]\label{thm:exposure}
+Assume $\rho<1$, $\kappa$ is finite and positive, and
+$a^\star\ne b^\star$. For any category or event with
+nonzero first increment, observations at $t_0,t_1,t_2$
+identify $\kappa$ by
+\[
+ z=\frac{p_2-p_1}{p_1-p_0}=e^{-\kappa\Delta},
+ \qquad
+ \kappa=-\frac{\log z}{\Delta},
+ \tag{4}
+\]
+where the ratio refers to the chosen probability coordinate.
+This holds for a scalar concordance indicator if its two
+route-specific call probabilities differ. For higher levels,
+each increment is $z$ times the preceding increment as a vector.
+\end{theorem}
+\begin{proof}
+Subtracting adjacent levels in (3) gives
+\[
+ p_{j+1}-p_j=(1-\rho)e^{-\kappa t_0}
+             z^j(1-z)(b^\star-a^\star).
+\]
+The multiplicative constants and additive paralogy law cancel in
+the ratio. The assumptions guarantee a nonzero coordinate and
+$z\in(0,1)$. The same vector identity gives the restrictions
+at further levels.
+\end{proof}
+
+If $\rho$ and the calling process are unknown, identification
+of the hazard alone need not identify the individual route
+probabilities in an observed discordance. Their sharp bounds
+can use external estimates of $a,b,R,E$ as in
+Proposition~\ref{prop:attrib}. With a fixed level $t$ and a
+known fitted hazard, impose $\gamma=1-e^{-\kappa t}$ there.
+The rate result also does not identify rescaling of exposure
+units or cover varying route or error laws.
+
+\begin{proposition}[Two exposures are generally insufficient]
+For $t_0=0$ and $\Delta>0$, two exposures do not identify
+$\kappa$ even when the clean laws are known and calls are
+error-free, whenever the unknown $\rho\in(0,1)$ and the
+paralogy law has full support.
+\end{proposition}
+\begin{proof}
+Let $z=e^{-\kappa\Delta}\in(0,1)$. Choose a different $z'$
+sufficiently close to $z$. Put
+$1-\rho'=(1-\rho)(1-z)/(1-z')$ and
+$c'=(p_0-(1-\rho')a)/\rho'$.
+Continuity keeps $\rho'$ in $(0,1)$ and all coordinates of
+$c'$ positive. Its coordinates sum to one. This restores
+$p_0$ and the same increment $p_1-p_0$. The hazard changes.
+\end{proof}
+
+\paragraph{Finite samples.}
+If every coordinate of the three probability vectors is within
+$h$ of its empirical counterpart, each empirical increment is
+within $2h$ of the corresponding true increment. Orient both
+scalar increments so the first estimate is positive. If its
+value $d_1$ exceeds $2h$, the surviving $z$ values lie in
+\[
+ [0,1]\ \cap\
+ \left[\max\!\left(0,\frac{d_2-2h}{d_1+2h}\right),
+                  \frac{d_2+2h}{d_1-2h}\right].
+\]
+A negative upper endpoint gives an empty interval under the
+simultaneous probability event. If $d_1\le2h$, report the
+uninformative interval $[0,1]$. Transforming nonempty
+endpoints gives a hazard interval, with an infinite upper
+endpoint allowed. If each level has at least $n$ independent
+loci, taking $h=\sqrt{\log(6s/\eta)/(2n)}$ gives probability
+at least $1-\eta$ for the simultaneous event. This permits
+selecting a coordinate from the data. The reference code
+checks 2,131 exact couplings and interval membership tests
+and 243 perturbed probability comparisons, plus a two-level
+alias. Estimation with continuously varying coalescent route
+laws or independently changing calling pipelines remains open.
+
+\paragraph{Credit.}
+Noah A. Rosenberg posed the discordance question.
+The-Anh Vu-Le directed the research. OpenAI Codex developed
+the coupling construction, exposure analysis, checks and draft
+Lean statements. Lean compilation and Comparator were deferred.
+
+\begingroup\raggedright
+\begin{thebibliography}{8}
+\bibitem{ros} N. A. Rosenberg. The probability of topological
+concordance of gene trees and species trees.
+\emph{Theoretical Population Biology} 61, 225--247, 2002.
+\href{https://doi.org/10.1006/tpbi.2001.1568}{doi:10.1006/tpbi.2001.1568}.
+\bibitem{yu} Y. Yu, J. H. Degnan and L. Nakhleh.
+The probability of a gene tree topology within a phylogenetic
+network with applications to hybridization detection.
+\emph{PLoS Genetics} 8, e1002660, 2012.
+\href{https://doi.org/10.1371/journal.pgen.1002660}{doi:10.1371/journal.pgen.1002660}.
+\bibitem{meng} C. Meng and L. S. Kubatko. Detecting hybrid
+speciation in the presence of incomplete lineage sorting using
+gene tree incongruence. \emph{Theoretical Population Biology}
+75, 35--45, 2009.
+\href{https://best.phylolab.net/papers/2009Meng_Kubatko.pdf}{Author copy}.
+\bibitem{wen} D. Wen and L. Nakhleh. Coestimating
+reticulate phylogenies and gene trees from multilocus sequence data.
+\emph{Systematic Biology} 67, 439--457, 2018.
+\href{https://doi.org/10.1093/sysbio/syx085}{doi:10.1093/sysbio/syx085}.
+\bibitem{li} Q. Li, C. Scornavacca, N. Galtier and Y.-B. Chan.
+The multilocus multispecies coalescent. A flexible new model of
+gene family evolution. \emph{Systematic Biology} 70, 822--837,
+2021. \href{https://doi.org/10.1093/sysbio/syaa084}
+{doi:10.1093/sysbio/syaa084}.
+\end{thebibliography}
+\endgroup
+\end{document}

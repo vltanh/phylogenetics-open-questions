@@ -1,0 +1,34 @@
+import ProjectedMeans.Main
+
+#print axioms ProjectedMeans.flip₁_wald
+#print axioms ProjectedMeans.flip₂_wald
+#print axioms ProjectedMeans.exchange_wald
+#print axioms ProjectedMeans.rotate_wald
+#print axioms ProjectedMeans.fixed_form
+#print axioms ProjectedMeans.fixed_pattern_bounds
+#print axioms ProjectedMeans.pattern_wald
+#print axioms ProjectedMeans.equal_pendants
+#print axioms ProjectedMeans.positive_edge_parameters
+#print axioms ProjectedMeans.rearrangement_identity
+#print axioms ProjectedMeans.opposite_branch_strict
+#print axioms ProjectedMeans.hasDerivAt_star
+#print axioms ProjectedMeans.hasDerivAt_split
+#print axioms ProjectedMeans.right_derivative_nonneg
+#print axioms ProjectedMeans.derivative_relation
+#print axioms ProjectedMeans.star_no_minimum
+#print axioms ProjectedMeans.distinct_minimizer
+#print axioms ProjectedMeans.no_unique_minimizer
+#print axioms ProjectedMeans.selection_breaks_symmetry
+#print axioms ProjectedMeans.sample_log_conditions
+#print axioms ProjectedMeans.sample_membership
+#print axioms ProjectedMeans.sample_no_unique
+#print axioms ProjectedMeans.sample_distinct_minimizer
+#print axioms ProjectedMeans.resolved_positive_family
+#print axioms ProjectedMeans.hadamard_orthogonal
+#print axioms ProjectedMeans.pattern_diagonalization
+#print axioms ProjectedMeans.sample_one_diagonalization
+#print axioms ProjectedMeans.sample_two_diagonalization
+#print axioms ProjectedMeans.lift_global_min
+#print axioms ProjectedMeans.lift_distinct_minima
+#print axioms ProjectedMeans.distinct_relabelled_minimizer
+#print axioms ProjectedMeans.sample_distinct_relabelled_minimizer

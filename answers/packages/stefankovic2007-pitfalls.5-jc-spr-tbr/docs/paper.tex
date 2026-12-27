@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The five-taxon Jukes--Cantor likelihood barrier persists under TBR}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the equal same-topology Jukes--Cantor mixture in Figure~6
+of \v{S}tefankovi\v{c} and Vigoda, we prove that the original
+exponential lower bound on posterior mixing time extends from
+nearest-neighbor interchange to subtree pruning and regrafting
+and tree bisection and reconnection. We compute the exact constrained
+fourth-order likelihood coefficients for all fifteen five-leaf
+topologies and verify that a single tree bisection and reconnection
+cannot join the top two.
+\end{abstract}
+
+\section{Mixture and claim}
+
+An unrooted binary tree on five taxa is specified by its two disjoint
+cherries. Denote by $A$ the topology with cherries $12,34$, and
+by $B$ the topology with cherries $14,23$. Leaf $5$ is central in both.
+For the Jukes--Cantor edge kernel, $K_p(a,b)=p$ for $a\ne b$
+and $K_p(a,a)=1-3p$, with $0\le p\le1/4$.
+The uniform mixture $D_x$ consists of two trees on $A$.
+Their pendant probabilities, in label order, are
+\[
+ \begin{gathered}
+ (1/8+x,1/8-x,1/8-x,1/8+x,1/8) \\
+ (1/8-x,1/8+x,1/8+x,1/8-x,1/8).
+ \end{gathered}
+\]
+Both internal edges have probability $16x^2$ in both trees.
+This is the journal's Figure~6, with the peaks $S_1,S_3$ in
+Figure~1~\cite[p.~119]{SV}. In the detailed proof, the written
+topology names vary. The displayed trees in the JC calculation,
+pp.~42--43 of the preprint, have exactly the cherries given
+above~\cite[\S9, Lemma~31]{SVlong}.
+
+Let $L_T(D)$ be the supremum of the expected log likelihood per
+site over single-tree JC candidates with topology $T$ and edge
+probabilities in $[0,1/4]$. A zero candidate pattern probability
+has score $-\infty$ for positive full-support data.
+Finite boundary scores are limits of interior scores.
+The detailed source proves the NNI-neighbor inequalities and
+states in Remark~33, p.~187~\cite{SVlong}, that both peaks exceed all thirteen remaining
+topologies. Its displayed computation treats the eight NNI neighbors
+and identifies the competitors whose unconstrained quadratic maximizers
+violate an internal edge constraint. Equation~\eqref{eq:coefficient}
+uses the constrained problem for every topology.
+
+\begin{theorem}\label{thm:mix}
+There is $x_0>0$ such that for every fixed $0<x<x_0$ the following
+holds. Draw $N$ independent sites from $D_x$. Use any fixed proper
+prior with positive mass in each interior edge-parameter neighborhood
+on each topology. For a Markov chain stationary for the corresponding
+posterior, assume every transition changes its unrooted topology by
+at most one TBR move. There is $c>0$ such that for each sufficiently
+large $N$, with probability at least $1-e^{-cN}$ over the data, the
+worst-start mixing time to total variation $1/4$ is at least $e^{cN}$.
+This covers the topology-marginal posterior chains using SPR or TBR
+proposals. It also covers joint topology and branch-parameter chains
+under the same move restriction.
+\end{theorem}
+
+\section{Exact optimized likelihood comparison}
+
+Write $P$ for the common star law at $x=0$ with pendant probabilities
+$1/8$. For pattern $y\in\{0,1,2,3\}^5$, abbreviate
+$k_a(y_i)=K_{1/8}(a,y_i)$ and
+$k'_a(y_i)=1-4\boldsymbol1_{a=y_i}$. Then
+\[
+ P(y)=\tfrac14\sum_a\prod_i k_a(y_i).
+\]
+The five pendant tangent columns $J_i$ at $P$ replace factor
+$k_a(y_i)$ by $k'_a(y_i)$ in this sum. An internal cherry $C$ has
+tangent column
+\[
+ J_C(y)=\tfrac14\sum_{a,b}(1-4\boldsymbol1_{a=b})
+      \prod_{i\in C}k_b(y_i)\prod_{i\notin C}k_a(y_i).
+\]
+These follow by taking the root at the center and differentiating
+the Markov law. For $i<j$ let $J_{ij}^{\rm pend}$ replace both
+pendant factors $i,j$ by their derivatives in the star sum. With
+$v=(1,-1,-1,1,0)$ the second-order drift of the generating law is
+\begin{equation}\label{eq:drift}
+ D_x=P+x^2 d+O(x^4),\qquad
+ d=16(J_{12}+J_{34})+\sum_{i<j}v_iv_j J_{ij}^{\rm pend}.
+\end{equation}
+Odd powers cancel by swapping the mixture components, and the
+multilinear Markov law gives every displayed coefficient exactly.
+
+Let $J$ be the matrix with the five pendant columns and the two
+internal columns of a candidate topology $T$. Set
+\[
+ G_T=J^\mathsf{T}\operatorname{diag}(P^{-1})J,qquad
+ g_T=J^\mathsf{T}\operatorname{diag}(P^{-1})d ,
+\]
+and let
+\begin{equation}\label{eq:coefficient}
+ C_T=\max_{h\in\mathbb R^5\times[0,\infty)^2}
+       \bigl(g_T^\mathsf{T}h-\tfrac12 h^\mathsf{T}G_T h\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:profile}
+For each topology $T$, the full optimized population likelihood
+satisfies
+\[
+ L_T(D_x)=\ell_{D_x}(P)+x^4 C_T+O(x^6).
+\]
+\end{lemma}
+\begin{proof}
+The JC pair fidelity between leaves is the product of edge
+fidelities $1-4p_e$ along their connecting path. This follows
+by applying the kernel to a nonconstant centered state contrast.
+At the true star, pair fidelities are all $1/4$. Any fitting tree
+realizing $P$ therefore has strictly positive edge fidelities,
+and their negative logs have the same path sums as the star
+lengths. For a fixed topology, all edge lengths are determined by
+these path sums. A pendant length is half the sum of two path
+lengths from its leaf minus the path between the other two
+leaves, chosen in the two other branches incident to its parent.
+An internal length is half the difference between the sum of two
+cross-edge quartet distances and the sum of two within-side
+quartet distances, with a leaf in each of the four incident
+branches. Thus the only parameter assignment realizing $P$ is
+the nominated star. The same path formulas applied to
+derivatives of negative log fidelities show that $J$ has full
+column rank. Therefore $G_T$ is positive definite.
+
+At $x=0$ equality in the log likelihood bound is equivalent to
+realizing $P$, by nonnegativity of relative entropy. For small $x$,
+all global maximizing parameters localize at the star by compactness
+and upper semicontinuity. More explicitly, a subsequential parameter
+limit of maximizers cannot have a zero pattern probability,
+since $D_x$ remains bounded away from zero at each pattern and
+the moving maximizers score at least the reference star. Its
+limiting score is therefore its ordinary score under $P$ and must
+be maximal there. The star is the unique such point.
+
+The log score extends smoothly to a small open neighborhood
+of the star coordinates where even signed internal perturbations
+leave all pattern probabilities positive. At $D=P$ its
+Hessian is $-G_T$, since the second derivative terms of the
+total probability sum vanish. It is uniformly strongly concave
+in a small convex neighborhood for all sufficiently small $x$.
+The gradient at the reference star is $x^2g_T+O(x^4)$ by
+\eqref{eq:drift}. Since the optimum scores at least the reference
+star, strong concavity bounds its coordinate displacement by
+$O(x^2)$. At displacements $x^2h$ with bounded $h$, Taylor
+expansion gives gain
+$x^4(g_T^\mathsf{T}h-h^\mathsf{T}G_T h/2)+O(x^6)$.
+The only active constraints at the star are nonnegative internal
+edge probabilities. The optimizer of the strictly concave
+quadratic is bounded and is feasible as a scaled displacement
+for all sufficiently small $x$. Taking the two optimizers in turn
+gives matching upper and lower bounds at the stated remainder.
+\end{proof}
+
+\begin{lemma}\label{lem:coefficients}
+The coefficients in~\eqref{eq:coefficient} for $A$ and $B$ exceed
+$3724$. Every other coefficient is less than $3606$.
+\end{lemma}
+\begin{proof}
+Table~\ref{tab:coefficients} gives the exact values computed from
+the preceding formulas. For reproducibility, all terms of $P,d,J$
+can be scaled by $4\cdot8^5$. In $P$ each factor in this integer
+arithmetic is $5$ for a match or $1$ for a mismatch. In $J_i$ or
+$J_{ij}^{\rm pend}$ replace the corresponding factor by $-24$
+or $8$. In $J_C$ retain the five original factors and multiply
+by $-3$ or $1$ for the hidden transition. Sum each weighted
+outer product for $G_T$ and each drift product for $g_T$ over
+the 51 distinct nucleotide-equality patterns, with multiplicity
+$4\cdot3\cdots(4-k+1)$ for a partition into $k$ classes.
+
+For each of the four subsets of free internal coordinates,
+adjoin all five pendants to form an index set $F$. Set the other
+coordinates to zero and solve $(G_T)_{FF}h_F=(g_T)_F$.
+Keep the solution if its internal coordinates are nonnegative
+and if $(g_T-G_T h)_j\le0$ on each inactive coordinate.
+The resulting KKT conditions suffice by strict concavity and
+give value $g_T^\mathsf{T}h/2$. The bundled exact rational checker
+replays these operations and the strict comparisons. For the
+two peaks the fractions also reproduce the two coefficients
+reported in the source. The other entries use constrained
+rather than unconstrained maxima.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Cherries & Coefficient $C_T$ \\
+\midrule
+$12,34$ & $\frac{48101472911555370428804991552}{12181311412062878919972215}$ \\
+$14,23$ & $\frac{45365294744197291555715368032}{12181311412062878919972215}$ \\
+$12,35$, $12,45$, $15,34$, $25,34$
+ & $\frac{97900150510122774114170949892247616}{27155244365453207720802612728005}$ \\
+$14,25$, $14,35$, $15,23$, $23,45$
+ & $\frac{4039948248875301625805710352514196608}{1167675507714487931994512347304215}$ \\
+$13,25$, $13,45$, $15,24$, $24,35$
+ & $\frac{695227756858435299665524213343305920}{233535101542897586398902469460843}$ \\
+$13,24$ & $\frac{660946332885647886018240}{222180598395270420787}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact constrained coefficients from all fifteen topologies.}
+\label{tab:coefficients}
+\end{table}
+
+\section{Topology obstruction and mixing}
+
+\begin{lemma}\label{lem:tbr}
+One TBR move cannot join $A$ and $B$.
+\end{lemma}
+\begin{proof}
+A cut of an internal edge would preserve its $2\mid3$ split
+after reconnection. The two trees share no such split.
+A pendant cut would preserve the quartet on the other four
+leaves. For deletions $1,2,3,4,5$ the quartets of $A$ are
+$25\mid34$, $15\mid34$, $12\mid45$, $12\mid35$, $12\mid34$.
+Those of $B$ in the same order are
+$23\mid45$, $14\mid35$, $14\mid25$, $15\mid23$, $14\mid23$.
+Every paired comparison differs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mix}]
+By Lemmas~\ref{lem:profile} and~\ref{lem:coefficients}, there is a
+strict gap between each of $A,B$ and all other topologies for
+sufficiently small fixed $x>0$. Let $R$ consist of the other
+topologies. In each peak choose an interior compact box of
+positive prior mass whose population score stays above the
+largest competing score by a fixed gap.
+
+Fix a small positive relative tolerance for every empirical
+pattern frequency. Each true pattern probability is positive.
+Hoeffding's inequality and a union bound over the $4^5$ patterns
+give the simultaneous tolerance event with probability
+$1-e^{-\Omega(N)}$. Every log probability is nonpositive, so
+relative frequency control yields a uniform upper bound on
+every competing empirical score, including arbitrarily
+small fitted pattern probabilities. The same event gives a
+uniform lower bound in each peak box by the other side of the
+relative error estimate. Taking the tolerance small enough
+preserves a positive gap. Integrating these likelihood bounds
+against the prior gives
+$\pi(R)/\min(\pi(A),\pi(B))\le e^{-\Omega(N)}$,
+where masses refer to the entire fibers in a joint chain.
+
+Use the stationary first-exit argument of Mossel and Vigoda~\cite[Lemma~22]{MV}.
+Let $S$ be the peak of posterior mass at most one half and
+start the stationary chain conditioned on the fiber $S$.
+By Lemma~\ref{lem:tbr}, its first exit must enter $R$.
+For each time $j$, the chance to be in $R$ under the conditioned
+initialization is at most $\pi(R)/\pi(S)$, since the unconditional
+chain is stationary and conditioning divides by $\pi(S)$.
+The union over the first $t$ times bounds the exit probability by
+$t\pi(R)/\pi(S)$. Thus the total variation distance at time $t$ is
+at least $1-\pi(S)-t\pi(R)/\pi(S)$. Convexity transfers this lower
+bound to the worst initial state. Taking $t$ exponential with
+sufficiently small exponent proves the theorem. One SPR is a
+special case of TBR, so the same proof applies to both move types.
+\end{proof}
+
+\paragraph{Credit.}
+Daniel \v{S}tefankovi\v{c} and Eric Vigoda posed
+the question and derived the original mixture and NNI analysis.
+The-Anh Vu-Le directed the investigation.
+
+\begin{thebibliography}{9}
+\bibitem{SV}
+D. \v{S}tefankovi\v{c} and E. Vigoda,
+Pitfalls of heterogeneous processes for phylogenetic reconstruction.
+\emph{Systematic Biology} 56(1), 113--124, 2007.
+\href{https://doi.org/10.1080/10635150701245388}{DOI}.
+\bibitem{SVlong}
+D. \v{S}tefankovi\v{c} and E. Vigoda,
+Phylogeny of mixture models: robustness of maximum likelihood and
+non-identifiable distributions.
+\emph{Journal of Computational Biology} 14(2), 156--189, 2007.
+\href{https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf}{journal version}
+and \href{https://arxiv.org/abs/q-bio/0609038}{detailed preprint}.
+\bibitem{MV}
+E. Mossel and E. Vigoda,
+Limitations of Markov chain Monte Carlo algorithms for Bayesian inference
+of phylogeny. \emph{Annals of Applied Probability} 16(4),
+2215--2234, 2006.
+\href{https://doi.org/10.1214/105051600000000538}{DOI}.
+\end{thebibliography}
+\end{document}
