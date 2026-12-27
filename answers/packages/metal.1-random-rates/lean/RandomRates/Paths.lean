@@ -84,7 +84,7 @@ theorem decorate_product (es : List (Edge n)) (F : ℝ) :
     | nil => simp [decoratePath, metricPathProduct, pathAttenuation]
     | cons f fs =>
       simp only [decoratePath, metricPathProduct, pathAttenuation]
-      rw [ih]
+      rw [ih, pathAttenuation]
 
 theorem decorate_final (es : List (Edge n)) (F : ℝ) (hne : es ≠ []) :
     metricPathFinal F (decoratePath es F) = 1 := by

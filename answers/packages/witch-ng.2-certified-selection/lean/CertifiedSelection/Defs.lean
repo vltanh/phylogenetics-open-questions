@@ -1,12 +1,13 @@
-import Mathlib
+module
+public import Mathlib
 
 /-!
 Definitions for the paper's exact nonnegative path scorer and explicit
-nested-trained DNA profile family. No HMMER executable semantics are assumed.
+nested training family, word shortlist and retained mass.
 -/
 
 -- BEGIN SHARED DEFINITIONS
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CertifiedSelection
 
@@ -44,9 +45,9 @@ def RankedBefore (s : ℕ → ℝ) (i j : ℕ) : Prop :=
 def BeforeBound (score upper : ℝ) (candidate least : ℕ) : Prop :=
   upper < score ∨ (upper = score ∧ candidate ≤ least)
 
-def TopK (universe selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ) : Prop :=
-  selected ⊆ universe ∧ selected.card = k ∧
-    ∀ i ∈ selected, ∀ j ∈ universe, j ∉ selected → RankedBefore s i j
+def TopK (candidates selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ) : Prop :=
+  selected ⊆ candidates ∧ selected.card = k ∧
+    ∀ i ∈ selected, ∀ j ∈ candidates, j ∉ selected → RankedBefore s i j
 
 /-- Exact WITCH support algebra after fixing the selected HMMs.
 The count is zero for unsupported pairs and is the nongap count otherwise. -/
@@ -167,7 +168,7 @@ def replicatedFamily (shape : CopyShape) : TrainingTree :=
 
 def balancedCounts (c : Counts) : Prop := c.oddA + c.evenC = c.rows
 
-/-- Both children are evaluated; descent follows the larger score.
+/-- Both children are evaluated. Descent follows the larger score.
 The left branch breaks ties. Repeated occurrences in this trace cause no problem. -/
 def greedyVisited (t : ℕ) : TrainingTree → List Counts
   | .leaf c => [c]
@@ -187,6 +188,43 @@ def earlyVisited (t : ℕ) (incumbent : ℝ) : TrainingTree → List Counts
       [aggregate (.fork a b), aggregate a, aggregate b] ++
         (if max left right < best then []
           else if left < right then earlyVisited t best b else earlyVisited t best a)
+
+def Covered (j : ℕ) (queue : List IndexTree) : Prop :=
+  ∃ a ∈ queue, j ∈ members a
+
+def remainingForks (queue : List IndexTree) : ℕ :=
+  (queue.map fun a => (members a).length - 1).sum
+
+/-- A frontier can be reordered freely. Internal nodes can be refined in any order.
+An exact model may leave the queue only ahead of all remaining optimistic keys. -/
+inductive Search {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (root : IndexTree) :
+    List IndexTree → Finset ℕ → ℕ → ℕ → Prop where
+  | start : Search paths f root [root] ∅ 0 0
+  | permute {q r S n b} : Search paths f root q S n b → q.Perm r → Search paths f root r S n b
+  | expand {a c q S n b} : Search paths f root (.fork a c :: q) S n b →
+      Search paths f root (a :: c :: q) S n (b + 1)
+  | emit {i q S n b} : Search paths f root (.leaf i :: q) S n b → i ∉ S →
+      (∀ a ∈ q, BeforeBound (pathMass paths (f i))
+        (pathMass paths (coefficientEnvelope f a)) i (minimumId a)) →
+      Search paths f root q (insert i S) (n + 1) b
+
+def votes (query : Finset ℕ) (rows : ℕ → Finset ℕ) (j : ℕ) : ℕ :=
+  ∑ w ∈ query, if w ∈ rows j then 1 else 0
+
+def overlap (query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (i : ℕ) : ℝ :=
+  ((blocks i).sup (votes query rows) : ℕ)
+
+def shortlist (models : Finset ℕ) (s : ℕ → ℝ) (b : ℕ) : Finset ℕ := by
+  classical
+  exact ((models.toList.mergeSort (fun i j => decide (RankedBefore s i j))).take b).toFinset
+
+def adaptiveRoute (models : Finset ℕ) (b minimum : ℕ) (query : Finset ℕ)
+    (rows blocks : ℕ → Finset ℕ) : Finset ℕ :=
+  if (blocks 0).sup (votes query rows) < minimum then models
+  else shortlist models (overlap query rows blocks) b
+
+def omitted (a b : Finset ℕ) (mass : ℕ → ℝ) : ℝ :=
+  ∑ i ∈ a \ b, mass i
 
 end CertifiedSelection
 end

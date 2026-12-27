@@ -50,7 +50,9 @@ theorem observable_fibre {S : Type*} [DecidableEq S] (π : S → ℝ)
   rw [← mass_fibre hm p]
   constructor
   · rintro ⟨hp,he⟩
-    exact ⟨hp,hπ (by rw [law_mixMass]; exact he)⟩
+    refine ⟨hp,hπ ?_⟩
+    change law π (mixMass p) = law π m
+    exact (law_mixMass π p).trans he
   · rintro ⟨hp,he⟩
     refine ⟨hp,?_⟩
     rw [← law_mixMass,he]

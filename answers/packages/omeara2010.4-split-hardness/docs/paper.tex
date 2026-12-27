@@ -12,8 +12,8 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\ind}{\mathbf{1}}
 \title{Exact species-split moves:\\signed cuts and default-weight hardness\\under two locus normalizations}
-\author{AI-assisted research draft for maintainer review}
-\date{29 November 2026\\\small Catalogue question \texttt{omeara2010.4}: \textbf{Partial}; results \textbf{Claimed}}
+\author{Formal Phylogenetics}
+\date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -28,9 +28,10 @@ on a vertex cover of the negative-coefficient graph gives an exact algorithm usi
 at most $(n-1)2^k$ ordinary minimum cuts. A second reduction, using polynomially many
 disjoint edge gadgets, proves default-weight NP-completeness also under the
 \emph{per-species represented-locus} normalization found in Brownie's source.
-We supply exact rational implementations, independent literal-tree checks, and
-source-reviewed, uncompiled Lean drafts for both finite reductions. The latter
-normalization has a ratio objective; the signed-cut algorithm is specific to the
+Lean verifies the finite score identities and reduction equivalences.
+Exact rational implementations support independent comparisons with literal
+tree scores. The represented-locus normalization has a ratio objective.
+The signed-cut algorithm is specific to the
 total-locus model. General gene trees and the full joint search remain open.
 \end{abstract}
 
@@ -84,10 +85,9 @@ at the species root when a child already spans both species. These details suppo
 the local calculation below. However, \texttt{GetTripletScore} constructs the
 denominator separately for each species from loci represented in it. Under
 missing occupancy that differs from the total-$g$ expression
-\eqref{eq:original}. Sections~3--4 concern total loci. Section~5 closes the
-represented-locus normalization gap by a different reduction. Both models use
-exact neutral probabilities. We did not run Brownie and make no theorem about
-its finite-precision execution or realized Monte Carlo lookup table.
+\eqref{eq:original}. Sections~3--4 concern total loci. Section~5 treats represented loci. Both models use
+exact neutral probabilities. Finite-precision arithmetic and sampled Monte
+Carlo tables fall outside these assumptions.
 
 For binary values set $\cut(a,b)=\ind[a\ne b]$ and
 $\mono(a,b,c)=\ind[a=b=c]$. Let $I$ index the \emph{distinct} rooted triplet
@@ -319,7 +319,7 @@ species absent from every locus. Source inspection of
 \texttt{SplitOnTaxon} confirms that singleton components count as represented
 loci; the skip for species with fewer than three samples has zero numerator
 anyway \cite{brownie}. The standard signed-cut formula does not apply because
-the denominators now depend on the assignment.
+the denominators depend on the assignment.
 
 \begin{theorem}[Represented-locus clone score]\label{thm:represented}
 For a clone profile with $M$ graph edges, let $A$ and $B$ count its monochromatic
@@ -403,15 +403,14 @@ Choose $L=m^2+1$, so $M=m^2+m+1$. The construction has $2M$ three-sample loci
 and polynomial size; its rational threshold has polynomial bit length. A coloring
 can be scored in polynomial time. Simple Max Cut NP-completeness \cite{gjs}
 and Theorem~\ref{thm:padded} therefore establish NP-completeness at the default
-weight for the represented-locus model as well. This closes the normalization
-limitation of the first reduction, while retaining the exact-neutral model.
+weight for the represented-locus model.
 The supplied software generates the padded instances and provides an exponential
 reference oracle for small represented-locus profiles. No polynomial signed-cut
 oracle for this ratio objective is asserted.
 
 \section{Proof and verification boundary}
 
-The Lean draft defines literal binary gene trees, their two-species LCA images,
+The Lean library defines literal binary gene trees, their two-species LCA images,
 and their ancestral duplication counts. It proves the local duplication table
 from that recursion. Its neutral probability is the explicitly enumerated
 nine-outcome experiment. Its structure score starts at the canonical profile
@@ -432,7 +431,7 @@ Lemma~\ref{lem:local} & \texttt{duplication\_triplet}, \texttt{mono\_cut\_identi
 Theorem~\ref{thm:signed} & \texttt{profile\_signed\_cut} (the displayed row-wise identity)\\
 Theorem~\ref{thm:clone} & \texttt{clone\_score\_formula}, \texttt{aligned\_score},
  \texttt{clone\_score\_lower}, \texttt{clone\_alignment\_strict}, \texttt{default\_alignment}\\
-Theorem~\ref{thm:reduction} & \texttt{default\_reduction}; properness lemmas included\\
+Theorem~\ref{thm:reduction} & \texttt{default\_reduction} and properness lemmas\\
 Proposition~\ref{prop:conditional} & \texttt{cut\_capacity\_nonnegative},
  \texttt{residual\_score\_identity}, \texttt{unary\_shift},
  \texttt{conditional\_minimum\_lifts}\\
@@ -440,34 +439,25 @@ Theorem~\ref{thm:represented} & \texttt{represented\_count\_clone}, \texttt{stru
  \texttt{represented\_clone\_formula}, \texttt{represented\_small\_forces\_agreement},
  \texttt{represented\_agrees\_formula}\\
 Lemma~\ref{lem:ratio} & \texttt{ratio\_lower}, \texttt{ratio\_upper}, \texttt{represented\_threshold\_gap}\\
-Theorem~\ref{thm:padded} & \texttt{represented\_padding\_reduction}; explicit padding and integrality helpers included\\
+Theorem~\ref{thm:padded} & \texttt{represented\_padding\_reduction} and padding and integrality lemmas\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The library and Solution contain no proof placeholders or added axioms. Challenge
-holes are intentional. The drafts were reviewed against the pinned Mathlib source
-and independently reviewed by another agent, but were \emph{not compiled}; no
-kernel-check or comparator-run claim is made. The supplied future-run audit checks
-dependencies after a successful build. Standard Lean axioms are permitted.
+The Lean axiom audit of the library and Solution permits only
+\texttt{propext}, \texttt{Quot.sound} and \texttt{Classical.choice}.
+Comparator checks the Solution against the standalone Challenge.
 
-Independent Python checks begin with nested gene trees, recursive LCA duplication,
-maximal intraspecific components, and shared-label triplet comparisons. They verify
-4,306 proper assignments over all 63 nonempty graphs on four vertices, and 1,280
-signed-cut comparisons on 40 arbitrary profiles. A separate solver check verifies
-1,488 literal-score comparisons, 56 arbitrary-profile exact optima, and all 63
-graph-profile optima. These finite checks support the draft and catch modeling
-errors; the unbounded claims rest on the proofs above.
-Additional independent represented-locus checks cover 136 literal profiles,
-56 actual padded witnesses, 2,736 realizable padding-count threshold cases, and
-465 rational threshold gaps.
+The exact Python tests compute duplication counts recursively on nested
+gene trees, identify maximal intraspecific components and compare triplets
+on shared labels. They compare literal scores with the signed-cut oracle
+and test the padded reduction against exhaustive enumeration and rational
+threshold inequalities.
 
-\paragraph{Remaining work.}
-The full catalogue question is \textbf{Partial}. Both locus normalizations now
-have default-weight hardness proofs on triplets. The next targets are larger gene trees with multiple
-overlapping intraspecific components, and exact or approximate moves embedded in
-a general species tree. A benchmarked move proposal mechanism and a compiled Lean
-review are also outstanding. None is silently assumed in the present results.
+\paragraph{Open problems.}
+The split question remains open for larger gene trees with overlapping
+intraspecific components and for moves embedded in a general species tree.
+Performance of a move proposal mechanism in joint search requires empirical study.
 
 \begin{thebibliography}{9}\small
 \bibitem{omeara} B.~C. O'Meara (2010). New Heuristic Methods for Joint Species

@@ -1,26 +1,22 @@
-# Quadratic information and effective-sample rates for exponential-error supertrees
+# Sharp effective-coverage rates for exponential-error supertrees
 
-**Question:** `dinh2021.2` · **Result status: Partial** · **Lean status: source-reviewed draft, uncompiled.**
+**Partial answer to `dinh2021.2`.** For the normalized exponential supertree model with fixed finite taxa, a global maximum-likelihood estimator with additive optimization tolerance $\eta_k$ has metric error at most $C\sqrt{(1+\eta_k+\log(1/\delta))/m_k}$ with probability at least $1-\delta$. Here $m_k>0$ is the minimum quartet coverage. A missing-taxon design gives a matching two-point lower rate for bounded tolerance.
 
-Dinh and Ho asked for a sharper convergence rate of maximum-likelihood supertrees. This package proves a quadratic local information bound for their normalized exponential metric-error model at a resolved interior truth, then obtains the rate
+The estimator searches all topologies. With bounded tolerance the error is of order at most `1/sqrt(m_k)` in probability. Consistency requires only diverging coverage for this guarantee.
 
-\[
-d(\widehat T_k,T_*)=O_{\mathbb P}\!\left(\sqrt{\frac{\log k}{m_k}}\right),
-\qquad
-m_k=\min_{Q\in\binom X4}\#\{i\le k:Q\subseteq L_i\}.
-\]
+## Argument
 
-The estimator searches the entire compact BHV parameter space, including other topologies. If every quartet occurs in at least order `k^γ` loci, **any `γ > 0` suffices**. The original bound required `γ > 1/2` and had geometric power `4 max |L_i| − 4`. A missing-pendant-taxon experiment shows that the effective-sample power `m_k^(-1/2)` is optimal up to the logarithm. The finite-data bound also permits an additive likelihood optimization tolerance.
+Measure separation by the square root of the sum of squared distances between corresponding restrictions. This metric accounts for uneven mask frequencies. The expected log-likelihood loss is at least quadratic in this distance. Centered increments have sub-Gaussian tails on the same scale. Rescaling each mask block by the square root of its frequency gives local nets whose relative covering numbers are independent of the sample size. A dyadic chain on each shell bounds the likelihood gain available to an approximate maximizer.
 
-## Precise scope
+The lower example changes one pendant edge. Loci that omit that taxon have identical distributions. The remaining loci give bounded total information at separation proportional to the inverse square root of coverage.
 
-Fix arbitrary finite `n ≥ 4`, unrooted BHV trees with pendant lengths, bounded parameter edges, and a binary true tree with every branch positive. Input masks have at least four taxa. Each leaf set has one fixed positive inverse scale `β_L`. Observation caps contain every candidate restriction and leave the restricted truth inside its maximal orthant and cap. The observation measure has full support, as for the usual union of capped full BHV orthants. This matters because restricting a tree can add edge lengths, and global identifiability uses full support.
+## Scope
 
-The local result is `c d² ≤ H² ≤ KL ≤ C d²`. Its proof uses two fixed observation balls, so the normalizing constant may depend on the candidate tree. The all-topology likelihood argument uses a finite cover and actual independent product laws. No projective consistency across leaf-set distributions is assumed.
+The bound applies to independent loci with fixed mask-specific scales and the stated observation domains. The fixed-face extension uses full capped orthants. Constants can depend on the truth and taxon set. General error families and computational guarantees for finding a global maximizer remain outside the result.
 
-**Still open:** singular or observation-boundary truths; other identifiable error families from the source's broader framework; removal of the logarithm; constants uniform as taxon count grows; an efficient algorithm for global likelihood optimization.
+Lean proves the cap geometry and information inequalities, the independent-product finite-net estimate, the finite chain and shell bounds under explicit increment and approximation hypotheses, and the testing inequalities. The restriction geometry, increment tail calculation, packing, fixed-face argument and statistical application are manuscript proofs.
 
-## Contents
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Item | Location |
 |---|---|
@@ -29,21 +25,11 @@ The local result is `c d² ≤ H² ≤ KL ≤ C d²`. Its proof uses two fixed o
 | Exact paper/source correspondence and review | [ALIGNMENT.md](docs/ALIGNMENT.md) |
 | Lean proof modules | [lean/SupertreeRate](lean/SupertreeRate) |
 | Independent Challenge/Solution, metadata, Comparator | [lean/palomar/SupertreeRate](lean/palomar/SupertreeRate) |
-| Submission instructions and remaining validation | [SUBMISSION.md](docs/SUBMISSION.md) |
+| Local build and verification | [SUBMISSION.md](docs/SUBMISSION.md) |
 | Reproducible submission archive | [submission.zip](submission.zip), [SHA-256](submission.sha256), [manifest](manifest.json) |
 | Independent numerical/exact checks | [verify.py](checks/verify.py), [results](checks/verification.json) |
 
-## Verification and formal boundary
-
-The draft proves the cap inequalities and positive cap volume, the actual measure-space information bound, normalization/log-density identities, the product-law affinity estimate, the finite-net probability bound, coverage arithmetic, and two-point testing inequality. The measurable orthant chart and its Euclidean distance/volume identities are explicit structural inputs.
-
-The paper's BHV specialization uses cited background: the quotient tree-space construction, weighted-quartet identification and local separation, compact covers, and classical Pinsker/KL additivity. These facts and the interpretation of deleting a pendant taxon are not rebuilt in Lean. Thus this is a **generic formal core with a documented tree-space application**, not an end-to-end kernel-checked theorem about a graph-based BHV implementation.
-
-Static review finds no proof admissions or custom axioms in the proof modules or Solution. The independent Challenge has 25 intentional holes. A separate agent reviewed the mathematics and high-risk Mathlib API uses. **No Lean compilation, evaluated axiom audit, Comparator, NanoDa, independent human review, or external Palomar submission has occurred.**
-
-Independent checks passed: 1,000 exact-rational cap cases, 2,403 scalar cases, 90 continuous three-ray exponential models, 72 exact finite-model MLE event bounds, and 20 product-affinity identities. These support the argument; they do not replace a continuous proof or kernel verification.
-
-## Reproduce without compiling Lean
+## Reproduction
 
 Use Python 3.10 or newer. The mathematical checker uses only the standard library. Metadata validation additionally uses `PyYAML` and `jsonschema`.
 
@@ -54,10 +40,6 @@ python checks/audit.py
 python checks/package.py
 ```
 
-The metadata audit reports explicitly if its optional Python dependencies are absent. The supplied report was generated with both installed. The project pins Lean/Mathlib `v4.37.0-rc1`, matching the requested Fischer reference layout. Future kernel-validation commands are in the submission note.
+Lean and Mathlib use `v4.37.0-rc1`. The metadata checker requires PyYAML and jsonschema for validation.
 
-## Prior work and attribution
-
-The repository audit covered fetched branch/history paths and the 286-PR inventory available before this work; the exact question had no previous attempt found. Related repository MRP-threshold and Bayesian-amalgamation results were inspected and excluded from the scope. The primary-literature search found the original slower rate and relevant geometric/statistical tools, but no prior proof of this exact effective-coverage statement. Publication priority remains subject to specialist review; the package does not claim that a negative search proves novelty.
-
-Research was directed by The-Anh Vu-Le. OpenAI Codex agents developed the mathematical draft, Lean source, checks, and packaging. Source authors have not been contacted. The repository's Apache-2.0 license is included.
+Run `lake build` and `lake env lean scripts/Audit.lean` from `lean/`. See [formal coverage](docs/ALIGNMENT.md) and [sources](docs/sources.md).

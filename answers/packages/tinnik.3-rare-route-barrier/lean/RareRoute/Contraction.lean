@@ -18,27 +18,6 @@ open RareRoute.MTree
 variable {k : ℕ}
 
 /-- The tree remaining after x has exited above the current prefix. -/
-def bare (second : Bool) : ℕ → RareRoute.MTree
-  | 0 => .node 1 (cherryBase second) 2 (.leaf 2)
-  | n+1 => .node 1 (bare second n) 2 (.leaf (n+4))
-
-/-- Contract a prefix with its pending x-stem of length `stem`.
-The branch is chosen by the actual retained incoming arc of H_n. -/
-def pruneContract (second : Bool) (bits : Fin (k+1) → Bool) :
-    (n : ℕ) → n ≤ k → ℕ → RareRoute.MTree
-  | 0, _, stem =>
-    match (selectedParentArc bits 0).src with
-    | .aNode =>
-      .node 1 (.node 1 (.node 1 (.leaf (specialLabel second))
-        (stem+1) (.leaf 3)) 2 (.leaf (otherLabel second))) 2 (.leaf 2)
-    | _ => .node 1 (cherryBase second) 1 (.node 1 (.leaf 2) (stem+1) (.leaf 3))
-  | n+1, hn, stem =>
-    let i : Fin k := ⟨n, by omega⟩
-    match (selectedParentArc bits i.succ).src with
-    | .hybrid _ =>
-      .node 1 (pruneContract second bits n (by omega) (stem+1)) 2 (.leaf (n+4))
-    | _ => .node 1 (bare second n) 1 (.node 1 (.leaf (n+4)) (stem+1) (.leaf 3))
-
 theorem pruneContract_zero (second : Bool) (bits : Fin (k+1) → Bool)
     (h : 0 ≤ k) (stem : ℕ) :
     pruneContract second bits 0 h stem =
@@ -56,8 +35,13 @@ theorem pruneContract_succ (second : Bool) (bits : Fin (k+1) → Bool)
       else .node 1 (bare second n) 1 (.node 1 (.leaf (n+4)) (stem+1) (.leaf 3)) := by
   let i : Fin k := ⟨n, by omega⟩
   have hi : i.succ = (⟨n+1, by omega⟩ : Fin (k+1)) := by apply Fin.ext; rfl
-  cases hb : bits i.succ <;>
-    simp [pruneContract, selectedParentArc_succ, i, hi, hb] at *
+  rw [← hi]
+  change (match (selectedParentArc bits i.succ).src with
+    | .hybrid _ =>
+      RareRoute.MTree.node 1 (pruneContract second bits n (by omega) (stem+1)) 2 (.leaf (n+4))
+    | _ => RareRoute.MTree.node 1 (bare second n) 1 (.node 1 (.leaf (n+4)) (stem+1) (.leaf 3))) = _
+  rw [selectedParentArc_succ]
+  cases hb : bits i.succ <;> simp [hb, Arc.src, CoreArc.src]
 
 theorem grow_above_source (second : Bool) (metric source n : ℕ)
     (hsource : n+1 < source) :
@@ -122,9 +106,6 @@ theorem full_contraction_is_emittedRaw (second : Bool) (bits : Fin (k+1) → Boo
   have h := pruneContract_formula second bits k le_rfl 1 (by omega)
   have hmetric : 1+k-1 = k := by omega
   simpa [hmetric, emittedRaw] using h
-
-def contractedDisplay (second : Bool) (bits : Fin (k+1) → Bool) : Display :=
-  display (pruneContract second bits k le_rfl 1)
 
 theorem contractedDisplay_is_emitted (second : Bool) (bits : Fin (k+1) → Bool) :
     contractedDisplay second bits = emitted second k (prefixExit bits k le_rfl) := by

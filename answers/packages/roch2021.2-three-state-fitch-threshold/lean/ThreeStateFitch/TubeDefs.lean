@@ -89,8 +89,8 @@ def transformedPolys (A B : QMatrix) (f g : Frame) (i : Fin 4) : P :=
 
 def frameAccuracyLower (A : QMatrix) (f : Frame) : ℚ :=
   1/3+(2*f.center 2+f.center 3-|2*f.slope 2+f.slope 3|-
-    (|2*A 2 0+A 3 0|*f.radius 0+|2*A 2 1+A 3 1|*f.radius 1+
-     |2*A 2 2+A 3 2|*f.radius 2+|2*A 2 3+A 3 3|*f.radius 3))/3
+    (|2*A 2 0+A 3 0| * f.radius 0+|2*A 2 1+A 3 1| * f.radius 1+
+     |2*A 2 2+A 3 2| * f.radius 2+|2*A 2 3+A 3 3| * f.radius 3))/3
 
 def Certificate (A B : QMatrix) (fs : Fin 117 → Frame) : Prop :=
   (∀ i j, 0 ≤ (fs i).radius j) ∧

@@ -5,6 +5,7 @@ noncomputable section
 universe u
 variable {ι : Type u} [Fintype ι]
 
+omit [Fintype ι] in
 theorem continuous_mix (p q : Vector ι) : Continuous (mix p q) := by
   unfold mix
   fun_prop
@@ -21,7 +22,7 @@ theorem data_joined_fit {M A : Set (Vector ι)} (hM : ValidModel M)
   rintro z ⟨t, ht, rfl⟩
   exact ⟨q, hq, optimal_mix hM h ht.1 ht.2⟩
 
-/-- Main theorem: an arbitrary path-connected set of fitted distributions has
+/-- An arbitrary path-connected set of fitted distributions has
     a path-connected attained maximum-likelihood region. -/
 theorem region_path_connected {M A : Set (Vector ι)} (hM : ValidModel M)
     (hAM : A ⊆ M) (hA : IsPathConnected A) : IsPathConnected (Region M A) := by
@@ -72,7 +73,7 @@ private theorem separated_segment {M A B : Set (Vector ι)} (hM : ValidModel M)
   exact hs.2 r (hBM hr) hne hmr
 
 /-- Strict topology-winning regions are connected when their exclusive model
-    core is connected.  No identifiability statement is silently assumed. -/
+    core is connected. -/
 theorem separated_region_path_connected {M A B : Set (Vector ι)} (hM : ValidModel M)
     (hAM : A ⊆ M) (hBM : B ⊆ M) (hAB : Disjoint A B)
     (hA : IsPathConnected A) : IsPathConnected (SeparatedRegion M A B) := by
@@ -118,6 +119,7 @@ theorem selected_region_path_connected {M A : Set (Vector ι)} (hM : ValidModel 
     exact ⟨hs.1.1, by simpa only [he] using hp.2⟩
   exact ((hA.joinedIn q₀ hq₀ (select p) hp.2).mono hcore).trans hseg.symm
 
+omit [Fintype ι] in
 theorem slide_continuous : Continuous (fun z : ℝ × (Vector ι × Vector ι) =>
     slide z.1 z.2) := by
   unfold slide mix
@@ -128,11 +130,13 @@ theorem slide_preserves_incidence {M A : Set (Vector ι)} (hM : ValidModel M)
     (ht : 0 ≤ t) (ht1 : t ≤ 1) : slide t z ∈ Incidence M A :=
   ⟨hz.1, optimal_mix hM hz.2 ht ht1⟩
 
+omit [Fintype ι] in
 theorem slide_endpoints (z : Vector ι × Vector ι) :
     slide 0 z = z ∧ slide 1 z = (z.2, z.2) := by
   rcases z with ⟨p, q⟩
   simp [slide]
 
+omit [Fintype ι] in
 theorem slide_fixes_diagonal (q : Vector ι) (t : ℝ) :
     slide t (q, q) = (q, q) := by simp [slide]
 
@@ -148,6 +152,466 @@ theorem saturated_region (A : Set (Vector ι)) (hA : A ⊆ simplex) :
     simpa only [he] using hq
   · intro hp
     exact ⟨p, hp, model_point_optimal (fun _ h => h) (hA hp)⟩
+
+end
+end MLRegions
+
+namespace MLRegions
+noncomputable section
+universe u
+variable {ι : Type u} [Fintype ι]
+
+theorem exclusive_region (M A B : Set (Vector ι)) :
+    SeparatedRegion M A B = SeparatedRegion M (A \ B) B := by
+  ext p
+  constructor
+  · rintro ⟨q, hq, ho, hs⟩
+    exact ⟨q, ⟨hq, fun h => (lt_irrefl _ (hs q h ho.2.2.1))⟩, ho, hs⟩
+  · rintro ⟨q, hq, ho, hs⟩
+    exact ⟨q, hq.1, ho, hs⟩
+
+theorem priority_connected {M A B C : Set (Vector ι)} (hM : ValidModel M)
+    (ha : A ⊆ M) (hb : B ⊆ M) (hc : IsConnected C)
+    (hin : C ⊆ A \ B) (hd : A \ B ⊆ closure C) :
+    IsConnected (SeparatedRegion M A B) := by
+  rw [exclusive_region]
+  let E := A \ B
+  let W := SeparatedRegion M E B
+  have he : IsConnected E := hc.subset_closure hin hd
+  have hsub : E ⊆ W := by
+    intro q hq
+    refine ⟨q, hq, model_point_optimal hM (ha hq.1), ?_⟩
+    intro r hr hfin
+    exact (model_point_strict hM (ha hq.1)).2 r (hb hr)
+      (fun eq => hq.2 (eq ▸ hr)) hfin
+  have branch : ∀ p ∈ W, ∃ D ⊆ W, E ⊆ D ∧ p ∈ D ∧ IsConnected D := by
+    rintro p ⟨q, hq, ho, hs⟩
+    let D := mix p q '' Set.Icc 0 1
+    have hp : p ∈ D := ⟨0, ⟨le_rfl, zero_le_one⟩, mix_zero p q⟩
+    have hq' : q ∈ D := ⟨1, ⟨zero_le_one, le_rfl⟩, mix_one p q⟩
+    have hD : IsConnected D :=
+      (isConnected_Icc zero_le_one).image _ (continuous_mix p q).continuousOn
+    refine ⟨E ∪ D, Set.union_subset hsub ?_, Set.subset_union_left, Or.inr hp,
+      he.union ⟨q, hq, hq'⟩ hD⟩
+    rintro z ⟨t, ht, rfl⟩
+    rcases ht.1.eq_or_lt with eq|htp
+    · rw [← eq, mix_zero]
+      exact ⟨q, hq, ho, hs⟩
+    have hx := optimal_mix_strict hM ho htp ht.2
+    exact ⟨q, hq, hx.1, fun r hr => hx.2 r (hb hr) (fun eq => hq.2 (eq ▸ hr))⟩
+  refine ⟨he.1.mono hsub, isPreconnected_of_forall_pair ?_⟩
+  intro p hp p' hp'
+  obtain ⟨D, hdw, hed, hpd, hD⟩ := branch p hp
+  obtain ⟨F, hfw, hef, hpf, hF⟩ := branch p' hp'
+  obtain ⟨q, hq⟩ := he.1
+  exact ⟨D ∪ F, Set.union_subset hdw hfw, Or.inl hpd, Or.inr hpf,
+    (hD.union ⟨q, hed hq, hef hq⟩ hF).2⟩
+
+def edgeLaw (a u v : ℝ) : ℝ := (1 + a*u*v)/2
+
+def atAncestor (a b c u v w s t : ℝ) : ℝ :=
+  edgeLaw (1/2) s t * edgeLaw a t u * edgeLaw b t v * edgeLaw c s w
+
+def cherryLaw (a b c u v w : ℝ) : ℝ :=
+  atAncestor a b c u v w 1 1 + atAncestor a b c u v w 1 (-1) +
+  atAncestor a b c u v w (-1) 1 + atAncestor a b c u v w (-1) (-1)
+
+def rows (f : ℝ → ℝ → ℝ) : Vector (Fin 4) := ![f 1 1, f 1 (-1), f (-1) 1, f (-1) (-1)]
+
+def fitAB (x : ℝ) : Vector (Fin 4) :=
+  ![(9+6*x)/32, (7+2*x)/32, (7-2*x)/32, (9-6*x)/32]
+
+def fitBC (x : ℝ) : Vector (Fin 4) :=
+  ![(9+6*x)/32, (7-2*x)/32, (7+2*x)/32, (9-6*x)/32]
+
+def fitAC (x : ℝ) : Vector (Fin 4) :=
+  ![(10+4*x)/32, 6/32, 6/32, (10-4*x)/32]
+
+theorem cherry_rows (x : ℝ) :
+    rows (fun r s => cherryLaw (1/2) x (1/2) r 1 s) = fitAB x ∧
+    rows (fun r s => cherryLaw x (1/2) (1/2) 1 s r) = fitBC x ∧
+    rows (fun r s => cherryLaw (1/2) (1/2) x r s 1) = fitAC x := by
+  refine ⟨?_, ?_, ?_⟩ <;> funext i <;> fin_cases i <;>
+    norm_num [rows, cherryLaw, atAncestor, edgeLaw, fitAB, fitBC, fitAC] <;> ring
+
+def window : Set ℝ := Set.Icc (-(1/2)) (1/2)
+def targetAB := fitAB '' window
+def rivalsAB := (fitBC '' window) ∪ (fitAC '' window)
+def treeModel := targetAB ∪ rivalsAB
+
+theorem tree_valid : ValidModel treeModel := by
+  rintro _ (⟨x,hx,rfl⟩ | ⟨x,hx,rfl⟩ | ⟨x,hx,rfl⟩) <;>
+    obtain ⟨lo,hi⟩ := hx <;> constructor
+  all_goals
+    first
+    | intro i; fin_cases i <;> norm_num [fitAB, fitBC, fitAC] <;> linarith
+    | norm_num [Fin.sum_univ_four, fitAB, fitBC, fitAC]; ring
+
+theorem weak_connected : IsPathConnected (Region treeModel targetAB) := by
+  apply region_path_connected tree_valid Set.subset_union_left
+  have hc : Continuous fitAB := by
+    apply continuous_pi
+    intro i
+    fin_cases i <;> norm_num [fitAB] <;> fun_prop
+  exact (convex_Icc (-(1/2 : ℝ)) (1/2)).isPathConnected
+    ⟨0, by norm_num [Set.mem_Icc]⟩ |>.image hc
+
+def contrast (p : Vector (Fin 4)) : ℝ := 2/3*(p 0-p 3) + 2/7*(p 1-p 2)
+
+theorem score_tangent (p : Vector (Fin 4)) (hp : Probability p) (x : ℝ) (hx : x ∈ window) :
+    Score p (fitAB x) - Score p (fitAB 0) ≤ x * contrast p := by
+  have h : ∀ i, 0 < fitAB x i := by
+    obtain ⟨lo,hi⟩ := hx
+    intro i
+    fin_cases i <;> norm_num [fitAB] <;> linarith
+  have h0 : ∀ i, 0 < fitAB 0 i := by intro i; fin_cases i <;> norm_num [fitAB]
+  have ht : Score p (fitAB x) - Score p (fitAB 0) ≤
+      ∑ i, p i * (fitAB x i / fitAB 0 i - 1) := by
+    unfold Score
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_le_sum
+    intro i _
+    have hlog := Real.log_le_sub_one_of_pos (div_pos (h i) (h0 i))
+    rw [Real.log_div (h i).ne' (h0 i).ne'] at hlog
+    rw [← mul_sub]
+    exact mul_le_mul_of_nonneg_left hlog (hp.1 i)
+  refine ht.trans_eq ?_
+  norm_num [Fin.sum_univ_four, fitAB, contrast]
+  ring
+
+theorem barrier_excluded (p : Vector (Fin 4))
+    (hp : p ∈ SeparatedRegion treeModel targetAB rivalsAB) : contrast p ≠ 0 := by
+  obtain ⟨_, ⟨x, hx, rfl⟩, ho, hs⟩ := hp
+  have hzero : fitAB 0 ∈ rivalsAB := Or.inl ⟨0, by norm_num [window],
+    by funext i; fin_cases i <;> norm_num [fitAB,fitBC]⟩
+  have hfin : FiniteAt p (fitAB 0) := by
+    intro i _
+    fin_cases i <;> norm_num [fitAB]
+  have hlo := hs _ hzero hfin
+  have hhi := score_tangent p ho.1 x hx
+  intro he
+  rw [he, mul_zero] at hhi
+  linarith
+
+theorem self_strict_AB (x : ℝ) (hx : x ∈ window) (hn : x ≠ 0) :
+    fitAB x ∈ SeparatedRegion treeModel targetAB rivalsAB := by
+  have ha : fitAB x ∈ targetAB := ⟨x, hx, rfl⟩
+  have hm : fitAB x ∈ treeModel := Or.inl ha
+  refine ⟨_, ha, model_point_optimal tree_valid hm, ?_⟩
+  intro r hr hfin
+  refine (model_point_strict tree_valid hm).2 r (Or.inr hr) ?_ hfin
+  intro eq
+  have h0 := congrFun eq 0
+  have h1 := congrFun eq 1
+  have h2 := congrFun eq 2
+  rcases hr with ⟨y, _, rfl⟩ | ⟨y, _, rfl⟩ <;>
+    norm_num [fitAB, fitBC, fitAC] at h0 h1 h2 <;> apply hn <;> linarith
+
+theorem strict_disconnected : ¬IsPreconnected (SeparatedRegion treeModel targetAB rivalsAB) := by
+  intro hc
+  have hleft := self_strict_AB (-(1/2)) (by norm_num [window]) (by norm_num)
+  have hright := self_strict_AB (1/2) (by norm_num [window]) (by norm_num)
+  have hcont : Continuous contrast := by unfold contrast; fun_prop
+  obtain ⟨p, hp, hzero⟩ := hc.intermediate_value hleft hright hcont.continuousOn
+    (show (0 : ℝ) ∈ Set.Icc _ _ by constructor <;> norm_num [contrast,fitAB])
+  exact barrier_excluded p hp hzero
+
+theorem priority_by_contrasts {M A B C : Set (Vector ι)} (hM : ValidModel M)
+    (ha : A ⊆ M) (hb : B ⊆ M) (hc : IsConnected C)
+    (hin : C ⊆ A) (hd : A ⊆ closure C) {J : Type*} (f : J → Vector ι → ℝ)
+    (positive : ∀ q ∈ C, ∀ j, 0 < f j q)
+    (opposed : ∀ r ∈ B, ∃ j, f j r ≤ 0) :
+    IsConnected (SeparatedRegion M A B) := by
+  apply priority_connected hM ha hb hc _ (fun _ h => hd h.1)
+  intro q hq
+  refine ⟨hin hq, ?_⟩
+  intro h
+  obtain ⟨j, hj⟩ := opposed q h
+  exact (positive q hq j).not_ge hj
+
+def halfRegion (I : Set ℝ) := SeparatedRegion treeModel (fitAB '' I) rivalsAB
+
+theorem strict_half (I : Set ℝ) (hi : IsPathConnected I)
+    (hs : I ⊆ window) (hn : ∀ x ∈ I, x ≠ 0) :
+    IsPathConnected (halfRegion I) := by
+  have hc : Continuous fitAB := by
+    apply continuous_pi
+    intro i
+    fin_cases i <;> norm_num [fitAB] <;> fun_prop
+  apply separated_region_path_connected tree_valid _ Set.subset_union_right _ (hi.image hc)
+  · rintro _ ⟨x, hx, rfl⟩
+    exact Or.inl ⟨x, hs hx, rfl⟩
+  · apply Set.disjoint_left.mpr
+    rintro _ ⟨x,hx,rfl⟩ h
+    obtain ⟨q, _, ho, hstrict⟩ := self_strict_AB x (hs hx) (hn x hx)
+    have ha : fitAB x ∈ treeModel := Or.inl ⟨x,hs hx,rfl⟩
+    have he := strict_optimum_unique (model_point_strict tree_valid ha) ho
+    subst q
+    exact lt_irrefl _ (hstrict _ h ho.2.2.1)
+
+theorem split_strict :
+    SeparatedRegion treeModel targetAB rivalsAB =
+      halfRegion (Set.Ico (-(1/2)) 0) ∪ halfRegion (Set.Ioc 0 (1/2)) ∧
+    IsPathConnected (halfRegion (Set.Ico (-(1/2)) 0)) ∧
+    IsPathConnected (halfRegion (Set.Ioc 0 (1/2))) := by
+  have hl : Set.Ico (-(1/2 : ℝ)) 0 ⊆ window :=
+    fun _ h => ⟨h.1, h.2.le.trans (by norm_num)⟩
+  have hr : Set.Ioc (0 : ℝ) (1/2) ⊆ window :=
+    fun _ h => ⟨le_trans (by norm_num) h.1.le, h.2⟩
+  refine ⟨?_, strict_half _ ((convex_Ico _ _).isPathConnected ⟨-1/4, by norm_num⟩)
+    hl (fun _ h => h.2.ne), strict_half _ ((convex_Ioc _ _).isPathConnected ⟨1/4, by norm_num⟩)
+    hr (fun _ h => h.1.ne')⟩
+  ext p
+  constructor
+  · rintro ⟨_, ⟨x,hx,rfl⟩, ho, hs⟩
+    rcases lt_trichotomy x 0 with h|h|h
+    · exact Or.inl ⟨_, ⟨x,⟨hx.1,h⟩,rfl⟩, ho, hs⟩
+    · subst x
+      have hzero : fitAB 0 ∈ rivalsAB := Or.inl ⟨0, by norm_num [window],
+        by funext i; fin_cases i <;> norm_num [fitAB,fitBC]⟩
+      exact (lt_irrefl _ (hs _ hzero ho.2.2.1)).elim
+    · exact Or.inr ⟨_, ⟨x,⟨h,hx.2⟩,rfl⟩, ho, hs⟩
+  · rintro (⟨_,⟨x,hx,rfl⟩, ho, hs⟩|⟨_,⟨x,hx,rfl⟩, ho, hs⟩)
+    · exact ⟨_, ⟨x,hl hx,rfl⟩, ho, hs⟩
+    · exact ⟨_, ⟨x,hr hx,rfl⟩, ho, hs⟩
+
+end
+end MLRegions
+
+namespace MLRegions
+noncomputable section
+universe u
+variable {ι : Type u} [Fintype ι]
+
+def agreement (π : ι → ℝ) (P : ι → ι → ℝ) : ℝ :=
+  ∑ i, π i * ∑ k, (P i k)^2
+
+def composeLaw (B P : ι → ι → ℝ) (i k : ι) : ℝ :=
+  ∑ j, B i j * P j k
+
+theorem agreement_decreases (π : ι → ℝ) (B P : ι → ι → ℝ)
+    (hπ : ∀ i, 0 < π i) (hb : ∀ i j, 0 < B i j)
+    (hs : ∀ i, ∑ j, B i j = 1) (hstat : ∀ j, ∑ i, π i * B i j = π j)
+    (hne : ∃ j l k, P j k ≠ P l k) :
+    agreement π (composeLaw B P) < agreement π P := by
+  obtain ⟨a, b, c, hne⟩ := hne
+  have hv (i k : ι) :
+      (∑ j, B i j * (P j k - composeLaw B P i k)^2) =
+      (∑ j, B i j * (P j k)^2) - (composeLaw B P i k)^2 := by
+    let m := composeLaw B P i k
+    calc
+      _ = ∑ j, (B i j * (P j k)^2 - (B i j * P j k)*(2*m) + B i j * m^2) := by
+        apply Finset.sum_congr rfl
+        intro j _
+        change B i j * (P j k - m)^2 = _
+        ring
+      _ = _ := by
+        rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
+          ← Finset.sum_mul, hs]
+        change _ - m*(2*m) + 1*m^2 = _ - m^2
+        ring
+  unfold agreement
+  calc
+    _ < ∑ i, π i * ∑ k, ∑ j, B i j * (P j k)^2 := by
+      have hi (i : ι) : (∑ k, (composeLaw B P i k)^2) < ∑ k, ∑ j, B i j * (P j k)^2 := by
+        apply Finset.sum_lt_sum
+        · intro k _
+          apply sub_nonneg.mp
+          rw [← hv]
+          exact Finset.sum_nonneg (fun j _ => mul_nonneg (hb i j).le (sq_nonneg _))
+        refine ⟨c, Finset.mem_univ _, sub_pos.mp ?_⟩
+        rw [← hv]
+        apply Finset.sum_pos' (fun j _ => mul_nonneg (hb i j).le (sq_nonneg _))
+        by_cases h : P a c = composeLaw B P i c
+        · have hn : P b c ≠ composeLaw B P i c := fun e => hne (h.trans e.symm)
+          exact ⟨b, Finset.mem_univ _, mul_pos (hb i b) (sq_pos_of_ne_zero (sub_ne_zero.mpr hn))⟩
+        exact ⟨a, Finset.mem_univ _, mul_pos (hb i a) (sq_pos_of_ne_zero (sub_ne_zero.mpr h))⟩
+      exact Finset.sum_lt_sum (fun i _ => (mul_lt_mul_of_pos_left (hi i) (hπ i)).le)
+        ⟨a, Finset.mem_univ _, mul_lt_mul_of_pos_left (hi a) (hπ a)⟩
+    _ = _ := by
+      simp_rw [Finset.mul_sum, ← mul_assoc]
+      rw [Finset.sum_comm]
+      conv_rhs => rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [Finset.sum_comm]
+      simp_rw [← Finset.sum_mul, hstat]
+
+end
+end MLRegions
+
+namespace MLRegions
+noncomputable section
+universe u
+variable {ι : Type u} [Fintype ι]
+
+theorem priority_paths {M A B C : Set (Vector ι)} (hM : ValidModel M)
+    (ha : A ⊆ M) (hb : B ⊆ M) (hc : IsPathConnected C) (hin : C ⊆ A \ B)
+    (access : ∀ q ∈ A \ B, ∃ f : ℝ → Vector ι, ContinuousOn f (Set.Icc 0 1) ∧
+      f 0 = q ∧ ∀ t ∈ Set.Ioc (0 : ℝ) 1, f t ∈ C) :
+    IsPathConnected (SeparatedRegion M A B) := by
+  rw [exclusive_region]
+  apply separated_region_path_connected (A := A \ B) hM (fun _ h => ha h.1) hb
+    (Set.disjoint_left.mpr (fun _ h => h.2))
+  obtain ⟨r,hr⟩ := hc.nonempty
+  refine ⟨r, hin hr, ?_⟩
+  intro q hq
+  obtain ⟨f, hcont, hzero, hpos⟩ := access q hq
+  have join : JoinedIn (A \ B) q (f 1) := by
+    apply JoinedIn.ofLine hcont hzero rfl
+    rintro z ⟨t, ht, rfl⟩
+    rcases ht.1.eq_or_lt with e|h
+    · rwa [← e, hzero]
+    exact hin (hpos t ⟨h, ht.2⟩)
+  exact ((hc.joinedIn r hr _ (hpos 1 ⟨zero_lt_one, le_rfl⟩)).mono hin).trans join.symm
+
+end
+end MLRegions
+
+namespace MLRegions
+noncomputable section
+
+def axisSign (j : Fin 3) (i : Fin 4) : ℝ :=
+  if i.val = 0 ∨ i.val = j.val + 1 then 1 else -1
+
+def axisLaw (j : Fin 3) (x : ℝ) : Vector (Fin 4) :=
+  fun i => (1 + x * axisSign j i)/4
+
+def axisModel : Set (Vector (Fin 4)) :=
+  {q | ∃ j x, x ∈ Set.Icc (-(1/4 : ℝ)) (1/4) ∧ q = axisLaw j x}
+
+def axisMean (p : Vector (Fin 4)) (j : Fin 3) := ∑ i, p i * axisSign j i
+def centerLaw : Vector (Fin 4) := fun _ => 1/4
+
+theorem axis_rows (x : ℝ) :
+    rows (fun r s => cherryLaw (1/2) (2*x) 0 r 1 s) = axisLaw 0 x ∧
+    rows (fun r s => cherryLaw (1/2) (2*x) 0 1 s r) = axisLaw 1 x ∧
+    rows (fun r s => cherryLaw (1/2) (2*x) 0 r s 1) = axisLaw 2 x := by
+  refine ⟨?_, ?_, ?_⟩ <;> funext i <;> fin_cases i <;>
+    norm_num [rows, cherryLaw, atAncestor, edgeLaw, axisLaw, axisSign] <;> ring
+
+theorem axis_valid : ValidModel axisModel := by
+  rintro _ ⟨j, x, ⟨lo, hi⟩, rfl⟩
+  constructor
+  · intro i
+    unfold axisLaw axisSign
+    split <;> linarith
+  · fin_cases j <;> norm_num [Fin.sum_univ_four,axisLaw,axisSign] <;> ring
+
+theorem axis_bounds (p : Vector (Fin 4)) (hp : Probability p)
+    (j : Fin 3) (x : ℝ) (hx : x ∈ Set.Icc (-(1/4 : ℝ)) (1/4)) :
+    Score p (axisLaw j x) - Score p centerLaw ≤ x * axisMean p j ∧
+    x * axisMean p j - x^2 ≤ (1-x^2)*(Score p (axisLaw j x) - Score p centerLaw) := by
+  obtain ⟨lo, hi⟩ := hx
+  have hpos (i) : 0 < axisLaw j x i := by
+    unfold axisLaw axisSign
+    split <;> linarith
+  have h0 (i) : 0 < centerLaw i := by norm_num [centerLaw]
+  have h1 : 0 < 1-x^2 := by nlinarith
+  unfold Score axisMean
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum]
+  constructor
+  · apply Finset.sum_le_sum
+    intro i _
+    have hl := Real.log_le_sub_one_of_pos (div_pos (hpos i) (h0 i))
+    rw [Real.log_div (hpos i).ne' (h0 i).ne'] at hl
+    rw [← mul_sub]
+    refine (mul_le_mul_of_nonneg_left hl (hp.1 i)).trans_eq ?_
+    unfold centerLaw axisLaw
+    ring
+  · have hh : x^2 = ∑ i, p i*x^2 := by rw [← Finset.sum_mul,hp.2,one_mul]
+    conv_lhs => rhs; rw [hh]
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_le_sum
+    intro i _
+    have hl := Real.log_le_sub_one_of_pos (div_pos (h0 i) (hpos i))
+    rw [Real.log_div (h0 i).ne' (hpos i).ne'] at hl
+    have he : (1-x^2)*(centerLaw i / axisLaw j x i - 1) =
+        x^2 - x * axisSign j i := by
+      have ht := hpos i
+      field_simp
+      unfold axisLaw centerLaw axisSign
+      split <;> ring
+    have hw := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left hl h1.le) (hp.1 i)
+    rw [he] at hw
+    linarith only [hw]
+
+theorem axis_zero {p : Vector (Fin 4)} {j : Fin 3} {x : ℝ}
+    (hx : x ∈ Set.Icc (-(1/4 : ℝ)) (1/4)) (ho : Optimal axisModel p (axisLaw j x))
+    (hz : axisMean p j = 0) : p = centerLaw := by
+  have hu := (axis_bounds p ho.1 j x hx).1
+  rw [hz, mul_zero] at hu
+  have van (k : Fin 3) : axisMean p k = 0 := by
+    have hl : axisMean p k ∈ Set.Icc (-1 : ℝ) 1 := by
+      have hsum := ho.1.2
+      have hpn := ho.1.1
+      simp only [Fin.sum_univ_four] at hsum
+      fin_cases k <;> norm_num [axisMean, Fin.sum_univ_four,axisSign] <;>
+        constructor <;> linarith [hpn 0,hpn 1,hpn 2,hpn 3]
+    let t := axisMean p k / 4
+    have ht : t ∈ Set.Icc (-(1/4 : ℝ)) (1/4) := by
+      constructor <;> unfold t <;> linarith [hl.1,hl.2]
+    have hf : FiniteAt p (axisLaw k t) := by
+      intro i _
+      unfold axisLaw axisSign
+      split <;> linarith [ht.1,ht.2]
+    have hm := ho.2.2.2 _ (show axisLaw k t ∈ axisModel from ⟨k,t,ht,rfl⟩) hf
+    have hb := (axis_bounds p ho.1 k t ht).2
+    have hn : 0 ≤ 1-t^2 := by nlinarith [ht.1,ht.2]
+    have hw := hb.trans (mul_nonpos_of_nonneg_of_nonpos hn (by linarith only [hu,hm]))
+    unfold t at hw
+    nlinarith only [hw]
+  have h0 := van 0
+  have h1 := van 1
+  have h2 := van 2
+  have h3 := ho.1.2
+  norm_num [axisMean, Fin.sum_univ_four,axisSign] at h0 h1 h2 h3
+  funext i
+  fin_cases i <;> norm_num [centerLaw] <;> linarith
+
+def labelCell (label : Vector (Fin 4) → Fin 3) (j : Fin 3) :=
+  {p : Vector (Fin 4) | Probability p ∧ label p = j}
+
+def choosesFit (label : Vector (Fin 4) → Fin 3) : Prop :=
+  ∀ p, Probability p → ∃ x ∈ Set.Icc (-(1/4 : ℝ)) (1/4),
+    Optimal axisModel p (axisLaw (label p) x)
+
+theorem axis_label {label : Vector (Fin 4) → Fin 3} (hs : choosesFit label)
+    (j : Fin 3) (x : ℝ) (hx : x ∈ Set.Icc (-(1/4 : ℝ)) (1/4)) (hn : x ≠ 0) :
+    axisLaw j x ∈ labelCell label j := by
+  have hm : axisLaw j x ∈ axisModel := ⟨j,x,hx,rfl⟩
+  have hp := axis_valid _ hm
+  refine ⟨hp, ?_⟩
+  obtain ⟨y, _, ho⟩ := hs _ hp
+  have eq := strict_optimum_unique (model_point_strict axis_valid hm) ho
+  generalize label (axisLaw j x) = k at *
+  have h0 := congrFun eq 0
+  have h1 := congrFun eq 1
+  have h2 := congrFun eq 2
+  fin_cases j <;> fin_cases k <;> first | rfl | exfalso
+  all_goals
+    apply hn
+    norm_num [axisLaw,axisSign] at h0 h1 h2
+    linarith
+
+theorem connected_forces_center {label : Vector (Fin 4) → Fin 3} (hs : choosesFit label)
+    (j : Fin 3) (hc : IsPreconnected (labelCell label j)) :
+    label centerLaw = j := by
+  have hn := axis_label hs j (-(1/4)) (by norm_num) (by norm_num)
+  have hp := axis_label hs j (1/4) (by norm_num) (by norm_num)
+  have hf : Continuous (fun p => axisMean p j) := by unfold axisMean; fun_prop
+  have hmean (t : ℝ) : axisMean (axisLaw j t) j = t := by
+    fin_cases j <;> norm_num [axisMean, Fin.sum_univ_four,axisLaw,axisSign] <;> ring
+  obtain ⟨p, ⟨hprob, hlabel⟩, hz⟩ := hc.intermediate_value hn hp hf.continuousOn
+    (show (0 : ℝ) ∈ Set.Icc _ _ by simp only [hmean]; norm_num)
+  obtain ⟨x,hx,ho⟩ := hs p hprob
+  rw [hlabel] at ho
+  rw [← axis_zero hx ho hz, hlabel]
+
+theorem arbitrary_partition {label : Vector (Fin 4) → Fin 3} (hs : choosesFit label)
+    (j : Fin 3) (hne : label centerLaw ≠ j) : ¬ IsPreconnected (labelCell label j) :=
+  fun h => hne (connected_forces_center hs j h)
 
 end
 end MLRegions

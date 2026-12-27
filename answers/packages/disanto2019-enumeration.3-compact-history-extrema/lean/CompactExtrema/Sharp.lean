@@ -5,7 +5,7 @@ namespace CompactExtrema
 @[simp] theorem broom_size (k : ℕ) : (broom k).size = k + 3 := by
   induction k with
   | zero => rfl
-  | succ k ih => simp [broom, ih]; omega
+  | succ k ih => simp [broom, ih]
 
 theorem broom_not_caterpillar (k : ℕ) : ¬ Caterpillar (broom k) := by
   induction k with
@@ -152,7 +152,14 @@ theorem broom_complement_image (k : ℕ) :
           simp only [inflate, if_neg hi0, if_neg hi1, if_neg hi]
           rw [show read x = fun i => read y (2 + i) from read_tailLabels n y hn h2 hyprops.1]
           simp only [he]
-    simpa [read, i.isLt] using hread
+    calc
+      (gapLabels n 1 hn hj x i).val = read (gapLabels n 1 hn hj x) i.val := by
+        unfold read
+        rw [dif_pos (show i.val < n from i.isLt)]
+      _ = read y i.val := hread
+      _ = (y i).val := by
+        unfold read
+        rw [dif_pos i.isLt]
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
     exact Finset.mem_sdiff.mpr (gapLabels_forbidden (broom k) 1 (by decide) hj2

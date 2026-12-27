@@ -44,10 +44,8 @@ The formal model is the stated length-coordinate hidden-cherry model. A star rea
 7. Validation of `formalization.yaml` against the official **v0.4** JSON schema and exact coverage of the comparator target list.
 8. Two-pass PDF compilation and inspection of every rendered page. No unresolved references or overflowing mathematical displays remained.
 
-These are source and mathematical checks. **Lean elaboration, kernel checking, the enforcing axiom audit, Palomar Comparator, and NanoDa were not executed.** The absence of source-level proof holes does not establish that Lean accepts the draft. The metadata states this explicitly. No Palomar upload or submission is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-## Remaining work
-
-The source draft should next be elaborated against the pinned toolchain, and any tactic/API issues repaired before calling it kernel-verified. Run the enforcing axiom audit and the independent Comparator/NanoDa checks after a successful build.
+## Mathematical scope
 
 Mathematically, the sharp number of distinct radii, a stable solver using six noisy observations, unknown attachment points, and noncherry configurations remain open. The k+1-reference prototype provides a concrete recovery procedure, but its O(k²) count concerns field operations for interpolation and excludes bit complexity and root evaluation. No generic full-placement uniqueness claim is made.

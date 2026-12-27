@@ -1,0 +1,7 @@
+# APX-completeness of binary tree-child softwired parsimony
+
+Frohn and Kelk give a factor-two approximation to single-character softwired parsimony on binary tree-child networks, placing the problem in APX. Alimonti and Kann prove APX-hardness of minimum vertex cover on graphs of maximum degree three. [Frohn and Kelk, Proposition 4](https://cris.maastrichtuniversity.nl/ws/files/239855656/Kelk-2025-A-2-approximation-algorithm-for-the-softwired.pdf) · [Alimonti and Kann, Theorem 3.1](https://doi.org/10.1016/S0304-3975(98)00158-3)
+
+The cover reduction produces binary temporal normal networks with a binary character and each reticulation immediately above a leaf. The optimum is twice the cover optimum. A displayed tree of cost $s$ yields a cover of size at most $s/2$, so the decoding error is at most half the parsimony error. These bounds give an L-reduction and APX-completeness on the target class. [Graph construction and decoding](../../../answers/packages/frohn2025-2approximation.4-cover-reduction/README.md)
+
+Lean checks the cover and charge inequalities underlying the transfer. The network construction, decoding from the displayed tree and complexity implication are manuscript arguments. The exact switching checks compare the finite optima with brute-force covers. [Lean proof](../../../answers/packages/frohn2025-2approximation.4-cover-reduction/lean/CoverTransfer/Main.lean) · [Exact switching checks](../../../answers/packages/frohn2025-2approximation.4-cover-reduction/verify.py)

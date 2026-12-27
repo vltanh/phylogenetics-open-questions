@@ -126,7 +126,7 @@ mutual
         (left : Down a r) (right : Down b l) : At (.fork a b) (.branch t l r)
 
   inductive Down : Gene → Host → Type
-    | here {g : Gene} {h : Host} (at : At g h) : Down g h
+    | here {g : Gene} {h : Host} (root : At g h) : Down g h
     | unary {g : Gene} {h : Host} (down : Down g h) : Down g (.unary h)
     | left {g : Gene} {t : Tag} {l r : Host} (down : Down g l) : Down g (.branch t l r)
     | right {g : Gene} {t : Tag} {l r : Host} (down : Down g r) : Down g (.branch t l r)

@@ -210,9 +210,9 @@ theorem residual_zero_iff (t : ℝ) : residual S hS t = 0 ↔ t ∈ S := by
 
 theorem curve_membership (t : ℝ) : InHull S hS curve (curve t) ↔ t ∈ S := by
   constructor
-  · rintro ⟨λ, hλ⟩
-    have hnear := projection_nearest hS curve (curve t) λ
-    rw [← hλ, dist_self, curve_distance] at hnear
+  · rintro ⟨coeff, hCoeff⟩
+    have hnear := projection_nearest hS curve (curve t) coeff
+    rw [← hCoeff, dist_self, curve_distance] at hnear
     exact (residual_zero_iff hS t).1 (le_antisymm hnear (residual_nonneg hS t))
   · intro ht
     have hz := (residual_zero_iff hS t).2 ht

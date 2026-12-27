@@ -1,34 +1,33 @@
 # When integer grids miss optimal alignment regions
 
-**Partial · gusfield1996.2.** In Gusfield and Stelling's experiment, the 121 integer samples visited the interiors of four of seventeen optimality regions. With no specified probability law, there is no universal reason for integer samples to miss a high fraction. Our result constructs actual pairs of strings for which the missed fraction approaches any prescribed probability in [0,1]. All pairs use the same four letters, the same unit identity substitution matrix, and the original gap-opening and indel parameters. The probability for a specified distribution of naturally occurring proteins under the authors' PAM250 scoring model remains open. [Original study, pp. 487–489](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Gusfield/Gusfield4.pdf#page=8)
+[Gusfield and Stelling](https://csiflabs.cs.ucdavis.edu/~gusfield/xparalinverse.pdf#page=8) found that integer gap parameters missed the interiors of most cells in their alignment example. The answer to [gusfield1996.2](../../../questions/gusfield1996.2.json) depends on the law for drawing inputs.
 
-## Results
+Integer PAM250 plus eight on $[0,10]^2$ permits input pairs of identical length and residue counts with missed fractions $0$ and $n/(n+2)$ for any $n\ge 0$. Both charged and free end gaps give these fractions. Choosing between the pairs and then choosing a cell uniformly realizes any miss probability below one. The manuscript gives an exact law for random identity-score strips and an interior mesh bound for integer scoring.
 
-1. Synchronized delimiters between pairs of alternating words realize arbitrary positive integer thresholds for the sum of the two gap penalties. The optimal score and every two-dimensional strip are explicit. The construction works with both ordinary and free end gaps.
-2. Independently retaining each internal threshold with probability p gives an exact two-state recurrence for the joint distribution of the numbers of cells and missed interiors. The missed fraction converges to p with exponentially small tails. Every boundary line has integer intercepts throughout this family.
-3. For arbitrary integer scoring, let B bound the absolute coefficients of the integral facet normals, including the bounding rectangle. Every two-dimensional cell contains a rational point of common denominator at most 6B². Every uniform grid of scale greater than 6B³ hits every interior. A separate exact scan finds witnesses in the original integer grid of a specified window.
+## Matched inputs
 
-The four-page [manuscript](docs/paper.pdf) gives proofs and discusses existing parametric alignment algorithms and optimal-region constructions. [Editable source](docs/paper.tex)
+Choose a nonnegative integer n. Use the levels 10, 12, through 10 + 2n in steps of two, or use n + 1 copies of 10 + n. For level j, the blocks are A repeated 5j times followed by W repeated j times and the same runs in reverse order. Both rows use identical delimiters. The two level lists have the same sum and length, so every row has the same composition.
 
-## Reproduce
+A shift wins when the gap opening penalty is below j times the difference between three and the indel penalty. At interior integer points either every block shifts or none does. With repeated levels these are all the cells. With spread levels, intermediate cells exist but none receives an interior integer sample.
 
-From this directory, run the following example and the independent checks with standard Python 3.
+The [manuscript](docs/paper.pdf) and [source](docs/paper.tex) give the score bounds and sampling laws. The [PAM250 table](https://www.ncbi.nlm.nih.gov/IEB/ToolBox/CPP_DOC/doxyhtml/sm__pam250_8c_source.html) supplies the substitution scores. No population law for naturally occurring proteins is assumed.
+
+## Verification
+
+Lean proves optimality over explicit alignments with both end conventions, the PAM250 switch, the number and integer hits of strict sign patterns, composition equality and the mixture formulas. It verifies unit strips, adjacency counts, the exact generating function, moments, exponential concentration and the rational mesh bounds. The manuscript identifies strict patterns with maximal affine cells, transcribes the matrix and applies the polygon bound to alignment summaries.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+The [alignment proof](lean/GridSampling/Envelopes.lean) feeds the [cell count](lean/GridSampling/Fan.lean) and [composition comparison](lean/GridSampling/Composition.lean). The [transfer recurrence](lean/GridSampling/Law.lean), [tail bound](lean/GridSampling/Tails.lean) and [mesh proof](lean/GridSampling/Mesh.lean) cover the other sampling models. The [comparison configuration](lean/palomar/GridSampling/comparator.json) lists the targets.
+
+Run the checks from the package directory.
 
 ```sh
-PYTHONPATH=checks python3 - <<'PY'
-from fractions import Fraction
-from grid import miss_distribution
-
-law = miss_distribution(4, Fraction(1, 2))
-print(sum(q for (_, missed), q in law.items() if missed == 4))
-PY
 python3 checks/verify.py
+cd lean
+python3 scripts/sync_challenge_defs.py --check
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-The example prints 1/8, the probability that all four interior strips have width one. The distribution keys count all cells in the square, including both exterior cells, and the number of missed cells. Every missed cell uses strict polygon interior.
-
-The checker compares 300 short high-weight-delimiter inputs against full affine-gap dynamic programming and 60 fixed-unit-matrix inputs under ordinary or free end gaps. It tests 200 polygons on two grids against direct enumeration, validates line residues and rounded mesh witnesses, and enumerates every subset of candidate thresholds under 21 finite Bernoulli laws. The original protein dataset is the authors' empirical observation.
-
-## Lean and Palomar
-
-The [Palomar directory](lean/palomar/GridSampling) contains 12 uncompiled benchmark statements, the solution wrapper, comparator configuration and metadata. Six targets have written proof bodies. The [proof module](lean/GridSampling/Bounds.lean) marks six obligations covering the full alignment construction, the adjacency counts, the probability generating function, the expectations, concentration and the uniform mesh theorem. The manuscript proves each; formal completion and kernel verification remain pending. The shared definitions, registry source requirements, metadata and benchmark names were checked.
+The Python checks compare alignment scores with dynamic programming, enumerate the strict integer patterns and bit laws, and test rational mesh witnesses. The full PAM250 example uses the displacement bound to restrict the dynamic program. The short unpadded blocks use unrestricted alignment paths.

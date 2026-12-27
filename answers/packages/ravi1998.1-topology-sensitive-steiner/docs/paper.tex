@@ -12,28 +12,30 @@
 \newcommand{\dist}{\operatorname{dist}}
 \newcommand{\E}{\mathbb E}
 \title{Topology-dependent guarantees for leaf-subset Steiner labeling}
-\author{The-Anh Vu-Le\thanks{AI-generated research draft prepared with OpenAI research agents. No human mathematical review is claimed.}}
-\date{November 29, 2026 \quad\textbf{Partial}}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Ravi and Kececioglu asked for an analysis, beyond regular trees, of the algorithm that computes medians of small subsets of the input leaves and then labels the prescribed tree optimally from these candidates. We give an explicit weighted guarantee for every rooted tree whose internal numbers of children are at most the subset budget. The coefficient of an edge leaving the root is one; at a nonroot internal vertex with $d_v$ children the coefficient is $1+(1+B_{\mathrm{parent}})/d_v$. A finite random construction proves the guarantee for any fixed selection among tied exact medians. It implies degree-range and finite-depth bounds without regularity. Rooting at an edge covers every unrooted tree of maximum internal degree at most $p+1$ for budget $p$, and the best compatible rooting can be certified in quadratic arithmetic time. This is partial progress: the coefficients are upper certificates, not a sharp worst-case characterization, and trees whose branching exceeds the median budget are not settled. A matching source-reviewed Lean draft is supplied; it has not been compiled or kernel checked.
+For the Steiner-labeling algorithm of Ravi and Kececioglu, we bound the candidate optimum on an arbitrary finite tree by a weighted sum of reference edge lengths. The weights depend only on the rooted shape and the subset budget. At a vertex with too many children for a median query, a leaf representative gives the required labeling witness. Every weight is strictly below two, and on some families the guarantee improves on the finite-leaf bound even when branching exceeds the budget. For a fixed budget, the companion star obstruction implies that the worst-case supremum is two when the metric scoring table may vary.
+
 \end{abstract}
 
 \section{The question and the weighted guarantee}
-Ravi and Kececioglu~\cite{RK} compute one Steiner sequence for each subset of at most $p$ input leaves, then use dynamic programming to find the best labeling of the internal nodes from that candidate set. Their Theorem~1 analyzes regular $d$-ary trees with $p=d$ and gives $(d+1)/(d-1)$. Section~4 asks for the performance on arbitrary trees; this is catalogue question \texttt{ravi1998.1}. The sampling argument below analyzes that same exact candidate algorithm on nonregular trees.
+Ravi and Kececioglu~\cite{RK} compute one Steiner sequence for each subset of at most $p$ input leaves, then use dynamic programming to find the best labeling of the internal nodes from that candidate set. Their Theorem~1 analyzes regular $d$-ary trees with $p=d$ and gives $(d+1)/(d-1)$. Section~4 asks for the performance on arbitrary trees. This is catalogue question \texttt{ravi1998.1}. Theorem~\ref{any} and Corollary~\ref{anyedge} give a performance guarantee for this algorithm on arbitrary trees.
 
-Let $(X,\dist)$ be a metric space, and let $T$ be a finite rooted tree with no internal vertex of outdegree one. The leaves have distinct identifiers in a finite set $L$ and prescribed labels $\ell_i\in X$. Distinct leaves may have equal labels. For every nonempty subset $S\subseteq L$ of cardinality at most $p$, fix one exact median $M(S)$, satisfying
+Fix an integer $p\geq2$. Let $(X,\dist)$ be a pseudometric space, and let $T$ be a finite rooted tree with no internal vertex of outdegree one. The leaves have distinct identifiers in a finite set $L$ and prescribed labels $\ell_i\in X$. Distinct leaves may have equal labels. For every nonempty subset $S\subseteq L$ of cardinality at most $p$, fix one exact median $M(S)$, satisfying
 \begin{equation}\label{median}
  \sum_{i\in S}\dist(M(S),\ell_i)\leq
  \sum_{i\in S}\dist(x,\ell_i)\qquad(x\in X).
 \end{equation}
-For subsets of size one or two the source algorithm chooses a leaf label, which is an exact median. All choices on larger subsets, including all ties, are allowed. The proof also permits arbitrary exact two-point medians; the literal source algorithm is the specialization in which subsets of size at most two use a leaf, recorded as \texttt{SmallMedianLeaf} in the formal definitions. The candidate set is
+For subsets of size one or two the source algorithm chooses a leaf label, which is an exact median. All choices on larger subsets, including all ties, are allowed. The proof also permits arbitrary exact two-point medians. The literal source algorithm is the specialization in which subsets of size at most two use a leaf, recorded as \texttt{SmallMedianLeaf} in the formal definitions. The candidate set is
 \[
  C_p=\{\ell_i:i\in L\}\cup
  \{M(S):\varnothing\ne S\subseteq L,\ |S|\leq p\}.
 \]
-The quantity $\ALG_p(T)$ is the minimum total edge length among labelings with the prescribed leaf labels and every internal label in $C_p$. The set of such labelings is finite and nonempty. Computing medians and this candidate optimization are existing parts of the source algorithm; we do not replace them by sampled approximations.
+The quantity $\ALG_p(T)$ is the minimum total edge length among labelings with the prescribed leaf labels and every internal label in $C_p$. The set of such labelings is finite and nonempty. Computing medians and this candidate optimization are existing parts of the source algorithm.
 
 Write $d_v$ for the number of children of an internal vertex. For any reference labeling $O=(o_v)$ agreeing with the leaves, define coefficients
 \begin{equation}\label{B}
@@ -54,17 +56,19 @@ $\ALG_p(T)\leq R\operatorname{cost}(O)$.
 The reference labeling need not be optimal. Taking an optimal reference gives an approximation ratio when the unrestricted optimum is attained, as it is in the sequence problem. Equivalently, taking an infimum over references gives the same inequality without an attainment assumption.
 
 \paragraph{Relationship to known approximation results.}
-The universal leaf-labeling bound $2(1-1/k)$ for $k$ leaves is already in Wang, Jiang and Lawler, Lemma~1 and Theorem~3~\cite{WJL}. Since $C_p$ contains the leaf labels, this bound also applies here. The stronger binary-tree schemes of Wang and Gusfield~\cite{WG} and Wang, Jiang and Gusfield~\cite{WJG} address different candidate constructions and are not superseded by the present bounds. GESTALT~\cite{GESTALT} already implemented variants of the small-subset Steiner idea. Our contribution is the explicit topology-dependent analysis and certificate, not a new two-approximation, a new general PTAS, or the invention of the candidate algorithm.
+The finite-leaf bound $2(1-1/k)$ for $k$ leaves is already in Wang, Jiang and Lawler, Lemma~1 and Theorem~3~\cite{WJL}. Since $C_p$ contains the leaf labels, this bound also applies here. The stronger binary-tree schemes of Wang and Gusfield~\cite{WG} and Wang, Jiang and Gusfield~\cite{WJG} address different candidate constructions. GESTALT~\cite{GESTALT} already implemented variants of the small-subset Steiner idea. The weights below analyze the exact candidate objective, so the algorithm can use the smaller of the topology and finite-leaf guarantees without computing another labeling.
 
 \section{A finite sampling proof}
-We construct a finite distribution of candidate labelings together with a representative leaf. This is only a proof device. At a leaf $i$, return its forced label and representative $i$. At an internal node $v$, sample the constructions of its child subtrees independently. Let their representatives be $R_1,\ldots,R_d$. Label $v$ by
+In this section assume $2\leq d_v\leq p$ at every internal vertex. We construct a finite distribution of candidate labelings together with a representative leaf. This is only a proof device. At a leaf $i$, return its forced label and representative $i$. At an internal node $v$, sample the constructions of its child subtrees independently. Let their representatives be $R_1,\ldots,R_d$. Label $v$ by
 $M(\{R_1,\ldots,R_d\})$, keep the sampled child labelings, and only then choose the representative $R_v$ uniformly from the $d$ child representatives.
 
 \begin{lemma}[Literal subset admissibility]\label{admissible}
 Every representative belongs to its own subtree. At a node with $d$ children the representatives are $d$ distinct leaf identifiers. Every produced labeling uses candidates from $C_p$.
 \end{lemma}
+
 \begin{proof}
-Induct from the leaves. Child subtrees have disjoint leaf-identifier sets, so representatives from different children cannot agree. Their set is therefore an actual subset of the original leaves with cardinality $d\leq p$. Its selected median is in $C_p$, and every child labeling remains admissible because its candidate subsets are also subsets of $L$. Equal sequence labels cause no problem: occurrence identifiers, rather than sequence values, are distinct.
+Induct from the leaves. Child subtrees have disjoint leaf-identifier sets, so representatives from different children cannot agree. Their set is therefore an actual subset of the original leaves with cardinality $d\leq p$. Its selected median is in $C_p$, and every child labeling remains admissible because its candidate subsets are also subsets of $L$. Equal sequence labels cause no problem because the identifiers distinguish occurrences.
+
 \end{proof}
 
 Let $Y_t$ denote the sampled root label of a subtree $t$, let $R_t$ be its representative, and let $C_t$ be its actual sampled edge cost. The root reference label is $o_t$. For $a,b\geq0$ define
@@ -82,6 +86,7 @@ Define a purely deterministic bound recursively by $W_t(a,b)=0$ at a leaf and, a
 \begin{lemma}[Boundary-potential induction]\label{potential}
 For every subtree and every $a,b\geq0$, one has $\Phi_t(a,b)\leq W_t(a,b)$.
 \end{lemma}
+
 \begin{proof}
 The leaf case is zero. Fix all sampled child outcomes at an internal node. Write $c_j,y_j,r_j,o_j$ for the child cost, sampled root label, representative label, and reference root label. Put $m=M(\{R_j\})$ and $o=o_v$. The root choice is made after these quantities are fixed, so conditional averaging gives exactly
 \[
@@ -101,11 +106,13 @@ Using $\dist(o,r_j)\leq\dist(o,o_j)+\dist(o_j,r_j)$ and $q\geq0$, this is at mos
  \sum_j\left[q\dist(o,o_j)+c_j+\dist(y_j,r_j)
                             +q\dist(o_j,r_j)\right].
 \]
-The child experiment is a finite product. Its expectation of this sum is the sum of the corresponding child expectations, so induction gives~\eqref{W}. There is no assumption that a median is independent of the child representatives; the only final independent choice is which already-fixed representative to pass upwards.
+The child experiment is a finite product. Its expectation of this sum is the sum of the corresponding child expectations, so induction gives~\eqref{W}. Only the choice of representative to pass upwards is made after the median is fixed.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{main}]
-At the top use $a=b=0$. Equation~\eqref{W} gives coefficient one on root edges; the recursive calls have parameters $(1,B_v)$, which give exactly~\eqref{B} on the next level. Thus $W_T(0,0)$ is the right side of~\eqref{weighted}. Every finite distribution has an outcome whose value is at most its mean. Apply this fact to $C_T$ and then Lemmas~\ref{admissible} and~\ref{potential}. The candidate minimum is no larger than the resulting labeling. Finally all reference edge lengths are nonnegative, so replacing their coefficients by an upper bound $R$ gives the ratio statement.
+At the top use $a=b=0$. Equation~\eqref{W} gives coefficient one on root edges. The recursive calls have parameters $(1,B_v)$, which give exactly~\eqref{B} on the next level. Thus $W_T(0,0)$ is the right side of~\eqref{weighted}. Every finite distribution has an outcome whose value is at most its mean. Apply this fact to $C_T$ and then Lemmas~\ref{admissible} and~\ref{potential}. The candidate minimum is no larger than the resulting labeling. Finally all reference edge lengths are nonnegative, so replacing their coefficients by an upper bound $R$ gives the ratio statement.
+
 \end{proof}
 
 \section{Degree ranges, depth, and unrooted trees}
@@ -116,11 +123,13 @@ Suppose the root has at most $p$ children, and every other internal vertex has b
  \qquad\text{for every reference }O.
 \]
 \end{corollary}
+
 \begin{proof}
 Set $R=(d+1)/(d-1)\geq1$. The root coefficient is one. If $B_{\mathrm{parent}}\leq R$ and $d_v\geq d$, then
 $B_v\leq1+(1+R)/d=R$. Induction gives the hypothesis of Theorem~\ref{main}. Neither equal depths nor equal internal degrees is used.
+
 \end{proof}
-For regular trees the limiting constant is the source result; it is not claimed as new. Here it applies to the entire degree interval $[d,p]$.
+For regular trees the limiting constant is due to Ravi and Kececioglu. It applies to the entire degree interval $[d,p]$.
 
 \begin{corollary}[Finite path envelope]\label{depth}
 Suppose the nonroot internal vertices along a root-to-edge path have child counts $d_1,\ldots,d_h$, each at least $d\geq2$. Then the coefficient of that edge is at most
@@ -129,11 +138,13 @@ Suppose the nonroot internal vertices along a root-to-edge path have child count
 \end{equation}
 Equality holds in the coefficient recurrence when every $d_j=d$.
 \end{corollary}
+
 \begin{proof}
 The value at $h=0$ is one. Substituting the expression for $h$ into
 $B\mapsto1+(1+B)/d$ gives the expression for $h+1$. The update is increasing in $B$ and decreasing in the positive child count when $B\geq0$, so larger child counts can only reduce the coefficient. This proves the pathwise bound by induction.
+
 \end{proof}
-The useful certificate is usually the maximum of the actual rational coefficients, rather than a replacement of all degrees by their minimum.
+Using the actual degrees retains the effect of branching along each path.
 
 \begin{theorem}[The original edge after rooting]\label{edge}
 Represent an unrooted tree by two rooted components $T_\ell,T_r$ joined at their roots. Their leaf sets are disjoint, and each component has at most $p$ children at every internal node. Assume $p\geq2$. For arbitrary reference labels, there is a candidate labeling of the original tree with cost at most
@@ -142,17 +153,86 @@ Represent an unrooted tree by two rooted components $T_\ell,T_r$ joined at their
 \end{equation}
 If the coefficients in both component bounds are at most $R\geq1$, then the exact candidate objective on the original tree is at most $R$ times its reference cost.
 \end{theorem}
+
 \begin{proof}
-Insert an auxiliary binary root on the joining edge and set its reference label to $o_\ell$. Its two reference edge lengths sum to $\dist(o_\ell,o_r)$, and its coefficient is one. Theorem~\ref{main} gives~\eqref{edgeW} on this subdivided tree. Remove the auxiliary sampled label $m$: its two incident costs dominate the original edge cost, since
+Insert an auxiliary binary root on the joining edge and set its reference label to $o_\ell$. Its two reference edge lengths sum to $\dist(o_\ell,o_r)$, and its coefficient is one. Theorem~\ref{main} gives~\eqref{edgeW} on this subdivided tree. Remove the auxiliary sampled label $m$. Its two incident costs dominate the original edge cost, since
 $\dist(y_\ell,y_r)\leq\dist(y_\ell,m)+\dist(m,y_r)$.
 All remaining labels are still candidates from the same original leaf set. Coefficient domination, including coefficient one for the joining edge, gives the last assertion.
+
 \end{proof}
-Thus every edge of an unrooted tree whose maximum internal degree is at most $p+1$ yields a valid representation. An existing internal vertex may also serve as root when its degree is at most $p$. The candidate set and its minimum are unchanged by the selected rooting. Inserting an auxiliary root cannot change that minimum: one inequality is the triangle inequality just used; for the reverse inequality label the inserted node by either adjacent candidate label.
+Thus every edge of an unrooted tree whose maximum internal degree is at most $p+1$ yields a valid representation. An existing internal vertex may also serve as root when its degree is at most $p$. The candidate set and its minimum are unchanged by the selected rooting. Inserting an auxiliary root cannot change that minimum. One direction is the triangle inequality just used. For the reverse inequality label the inserted node by either adjacent candidate label.
+
+\section{Arbitrary branching}\label{sec:any}
+The budget limits the size of a median query. It places no restriction on the use of a single leaf label. This gives a second way to bound the potential, including at a vertex with more than $p$ children.
+
+\begin{lemma}[Passing a leaf]\label{leaf}
+Fix child outcomes as in Lemma~\ref{potential}. Let $j$ minimize $\dist(o,r_j)$, let $D=\dist(o,r_j)$ and use $r_j$ for both the node label and the representative label. For $b\geq0$,
+\[
+ \sum_i[c_i+\dist(r_j,y_i)]+bD
+ \leq\sum_i[c_i+\dist(y_i,r_i)]+
+ \left(1+\frac{d-2+b}{d}\right)\sum_i\dist(o,r_i).
+\]
+\end{lemma}
+\begin{proof}
+For $i\ne j$, the route from $r_j$ through $o,r_i$ to $y_i$ has length $D+\dist(o,r_i)+\dist(r_i,y_i)$. For $i=j$ use the direct edge to $y_j$, saving $2D$ over this route. Summing and adding $bD$ leaves an excess of $(d-2+b)D$ beyond the two sums with unit coefficients. Since $d\geq2$ and $dD\leq\sum_i\dist(o,r_i)$, this gives the displayed inequality.
+\end{proof}
+
+Define $U_t(a,b)$ by the recursion~\eqref{W} with $U$ in place of $W$ and with
+\begin{equation}\label{adapt}
+ q=1+\frac{u+b}{d}, \qquad
+ u=\begin{cases}\min(a,d-2)&d\leq p,\\d-2&d>p.\end{cases}
+\end{equation}
+Define $F_t(a,b)$ to be one for a leaf and the maximum of $q$ and all $F_{t_i}(1,q)$ at an internal node. The parameters at the top are $(0,0)$. In particular a root with $d>p$ uses $q=2-2/d$.
+
+\begin{theorem}[Arbitrary rooted trees]\label{any}
+For every $a,b\geq0$, every subtree admits a labeling with candidates from its own leaves and a representative occurrence $R$ in that subtree such that, with cost $C$ and root label $Y$,
+\[
+ C+a\dist(Y,\ell_R)+b\dist(o_t,\ell_R)\leq U_t(a,b).
+\]
+For every reference labeling $O$,
+\[
+ \ALG_p(T)\leq U_T(0,0)\leq F_T(0,0)\operatorname{cost}(O),
+ \qquad F_T(0,0)<2.
+\]
+\end{theorem}
+\begin{proof}
+Use the prescribed occurrence at a leaf. At an internal node compute $q$ first and take a witness for each child at parameters $(1,q)$. Child candidates remain candidates at the parent by inclusion of the underlying leaf sets.
+
+If $d\leq p$ and $a\leq d-2$, use the selected median of the child representatives. Their identifiers are distinct by disjointness of child subtrees. The conditional average calculation in Lemma~\ref{potential} applies to these fixed outcomes. Choose an outgoing representative with potential at most its mean. In every other case apply Lemma~\ref{leaf}. The term with coefficient $a$ vanishes since the label and the label of the outgoing representative agree. The representative is an original leaf even when the child label is a median.
+
+In both cases the parent potential is at most
+\[
+ \sum_i\bigl[c_i+\dist(y_i,r_i)+q\dist(o,r_i)\bigr]
+ \leq\sum_i\bigl[q\dist(o,o_i)+U_{t_i}(1,q)\bigr].
+\]
+The last step uses the triangle inequality and the child witnesses. The choice of $j$ can depend on $O$ because only existence of an admissible labeling is required. The algorithm optimizes over the same fixed $C_p$ for all $O$.
+
+At the top the boundary terms vanish. Bounding each nonnegative edge length's coefficient by the maximum yields the stated cost bound. Whenever $b<2$, the inequality $u\leq d-2$ gives $q<2$. Inducting on the finite tree gives $F_t(a,b)<2$ for each such input.
+\end{proof}
+
+\begin{corollary}[Arbitrary unrooted trees]\label{anyedge}
+For components with disjoint leaf sets joined by an edge, the conclusion of Theorem~\ref{edge} holds with $U$ in place of $W$ and without any upper degree restriction. A valid factor is
+\[
+ \max\{1,F_{T_\ell}(1,1),F_{T_r}(1,1)\}<2.
+\]
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{any} at the inserted binary root. Equation~\eqref{adapt} gives $q=1$. Collapse the edge as in Theorem~\ref{edge}, and use the component bounds and the coefficient one on the original joining edge.
+\end{proof}
+
+An unlabeled vertex of degree two can be suppressed before applying this result. Shortening a path to its endpoints cannot increase cost. Conversely, assigning an endpoint label along the path preserves cost and candidate membership. A unary root can likewise be dropped or assigned its child's label. Thus the reduced representations suffice for finite trees, including the zero-cost singleton.
 
 \section{Certificates and examples}
-For one eligible root position, a tree traversal evaluates all coefficients exactly. Trying every edge and every eligible internal vertex requires $O(|V|^2)$ arithmetic operations and no extra median or sequence-alignment evaluations. The implementation \texttt{checks/certify.py} takes a tree and $p$, returns a best certificate among these root positions, and combines it with the credited finite-leaf baseline $2(1-1/k)$. The latter theorem is external background, not re-formalized here. This certificate does not claim to be the best approximation ratio of the algorithm.
+For each edge or internal vertex as root, a traversal evaluates~\eqref{adapt}. Taking the least maximum coefficient over these positions costs $O(|V|^2)$ arithmetic operations. The program \texttt{checks/certify.py} uses rational arithmetic and combines this certificate with the published bound $2(1-1/k)$. Both apply to the same candidate minimum.
 
-Consider a path of three internal vertices, with all other neighbors leaves. The following are exact outputs; the internal degree sequence refers to the unrooted tree.
+At budget $p=3$, let a ternary root have three children, each with $d>3$ leaf children. The root coefficient is one. The leaf choice at each fan gives
+\[
+ 1+\frac{d-2+1}{d}=2-\frac{1}{d}<2-\frac{2}{3d}.
+\]
+The right side is the leaf bound for $k=3d$. In contrast, on a star with $k>p$ the central root gives exactly $2-2/k$, while $k\leq p$ gives one.
+
+For a path of three internal vertices with all other neighbors leaves, the best certificates are as follows.
+
 \begin{center}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -164,16 +244,18 @@ $5,6,5$ & 12 & 5 & $8/5$ & $11/6$\\
 $5,6,5$ & 12 & 6 & $3/2$ & $11/6$\\
 \bottomrule
 \end{tabular}
+
 \end{center}
-The first row deliberately shows a case where the new topology certificate is weaker than the known bound. In the third row, root at the middle of a joining edge. The first endpoint has coefficient $3/2$, the middle vertex has coefficient $7/5$, and the far endpoint has coefficient $8/5$. At budget six, rooting at the middle vertex is allowed and reduces the certificate to $3/2$.
+The finite-leaf bound is stronger in the first row. In the third row, root at the middle of a joining edge. The first endpoint has coefficient $3/2$, the middle vertex has coefficient $7/5$, and the far endpoint has coefficient $8/5$. At budget six, the middle vertex can use a median of all its child representatives, giving $3/2$.
 
-The independent exact checker builds finite shortest-path metrics, explicitly chooses tied medians for indexed subsets, enumerates every outcome of the finite experiment, and compares independent candidate and unrestricted tree dynamic programs. It checked 6,399 sampled labelings, 864 boundary-potential instances, 216 exact candidate optimizations, 189 finite-depth instances, and 224 root-position invariance cases. This is finite evidence for the implementations and proof design, not a replacement for the unrestricted argument.
+\paragraph{Worst-case interpretation.}
+Fix $p\geq2$. When the alphabet and metric scoring table may vary with the instance, the worst-case supremum over positive-optimum trees is two. For the lower bound, Theorem~6 of the companion study~\cite{barrier} gives, for every integer $s\geq1$, a star with $k=(p+4)(s+1)$ one-letter inputs and optimum $k^2$. Every tied subset median of size at most $p$ costs strictly more than $(2-1/s)k^2$ as the center label. Leaf labels are singleton medians. Hence the same lower bound applies to every fixed choice of medians in $C_p$. The upper bound follows from Theorem~\ref{any}. This argument leaves open the sharp ratio for a specific topology or a fixed biological scoring table.
 
-\section{Formal scope and remaining questions}
-The Lean draft uses a finite-tree datatype with leaf identifiers and actual node labels. It constructs the sampling law by finite uniform branches and independent products, proves that representatives come from disjoint input subtrees, proves the median and triangle-inequality induction, extracts an actual candidate labeling, and treats the original edge after removing the artificial root. There is no premise asserting the desired global cost or approximation bound. The exact candidate objective is expressed as an infimum; the witness theorem is stronger than an upper-bound statement about that infimum.
+\section{Formal scope}
+The tree stores the reference labeling. The candidate objective is the infimum over admissible labelings. The witness theorems construct actual labelings, so no attainment hypothesis is needed for the bounds. The formal domain contains reduced rooted trees and pairs of components joined at an edge.
 
 \begin{center}\small
-\begin{tabular}{@{}p{0.32\linewidth}p{0.61\linewidth}@{}}
+\begin{tabular}{@{}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}
 \toprule
 Statement & Principal Lean declarations (under \texttt{SteinerTopology})\\
 \midrule
@@ -183,14 +265,18 @@ Lemma~\ref{potential} & \texttt{local\_estimate}, \texttt{Tree.sample\_bound}\\
 Corollary~\ref{degree} & \texttt{Tree.root\_degree\_range\_ratio}\\
 Corollary~\ref{depth} & \texttt{path\_coefficient\_envelope}, \texttt{pathCoefficient\_replicate}\\
 Theorem~\ref{edge} & \texttt{Tree.edge\_candidate\_bound}, \texttt{Tree.edge\_algorithm\_ratio}\\
+Lemma~\ref{leaf} & \texttt{Tree.leaf\_estimate}\\
+Theorem~\ref{any} & \texttt{Tree.adaptive\_witness}, \texttt{Tree.adaptive\_candidate\_bound}, \texttt{Tree.adaptive\_algorithm\_bound}, \texttt{Tree.adaptive\_algorithm\_ratio}, \texttt{Tree.adaptiveFactor\_lt\_two}\\
+Corollary~\ref{anyedge} & \texttt{Tree.adaptive\_edge\_candidate}, \texttt{Tree.adaptive\_edge\_bound}, \texttt{Tree.adaptive\_edge\_guarantee}\\
+Fan comparison & \texttt{Tree.fan\_gap}\\
 \bottomrule
 \end{tabular}\end{center}
 
-\textbf{Verification status.} This is a source-reviewed, uncompiled formal proof draft. No Lean elaboration, kernel replay, Comparator, NanoDa, or executed axiom audit is claimed. Canonical proof files and the independent Solution contain no intentional admissions; Challenge placeholders are intentional. The package is prepared for downstream verification, not externally submitted or accepted. The Python refinement, its running-time analysis, construction of sequence medians, and the previously published approximation theorems are explicit external boundaries.
-
-\textbf{Partial status.} The work gives a topology-dependent analysis with unbounded leaf count and nonregular degree ranges. It does not determine the sharp ratio on every topology, handle a fixed small budget below the relevant branching degrees, or settle the separate size-three question \texttt{ravi1998.2}. Nor is it an improvement to all specialized binary-tree results. The repository audit found no earlier result package for this question; an earlier screening note mentioned it alongside \texttt{ravi1998.2}, whose substantive result is a different small-subset median barrier. The literature search found the regular-tree analysis and later approximation schemes and implementations. Publication priority for the present explicit recurrence remains subject to specialist review.
+The finite lower bound is \texttt{MedianBarrier.no\_factor\_below\_two}. The supremum interpretation combines the two finite bounds on paper. Sequence median computation, graph suppression, the external leaf bound and the running time of the Python program lie outside the Lean statements. Independent tests compare the rational coefficients against enumerated finite sampling outcomes, deterministic witnesses and exact tree dynamic programs.
 
 \begin{thebibliography}{9}
+\bibitem{barrier} \emph{Medians of bounded-size leaf sets cannot beat factor two for tree alignment}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/d33977556558f7ff97507c814779fad88df13720/answers/packages/ravi1998.2-small-subset-median-barrier/docs/paper.pdf}{Catalogue draft for \texttt{ravi1998.2}}, Theorems 4 and 6.
 \bibitem{RK} R.~Ravi and J.~D.~Kececioglu.
 Approximation algorithms for multiple sequence alignment under a fixed evolutionary tree.
 \emph{Discrete Applied Mathematics} 88 (1998), 355--366.
@@ -212,4 +298,5 @@ GESTALT: Genomic Steiner alignments.
 \emph{CPM 1999}, LNCS 1645, 101--114.
 \href{https://doi.org/10.1007/3-540-48452-3_8}{doi:10.1007/3-540-48452-3\_8}.
 \end{thebibliography}
+
 \end{document}

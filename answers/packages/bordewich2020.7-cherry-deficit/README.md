@@ -1,28 +1,25 @@
-# Recognizing tree-child display near the maximum cherry count
+# The complexity of displaying rooted trees in a binary tree-child network
 
-This draft advances `bordewich2020.7`, Dagstuhl §5.1 item 6. **Partial.** Given full binary trees on the same taxa, a single binary tree-child network displaying all of them can be found in polynomial time when the difference between the upper bound of (2n-3) cherries and the number of distinct observed cherries is bounded. The complexity with unrestricted cherry count remains open.
+The [Dagstuhl question](../../../questions/bordewich2020.7.json) asks whether one binary tree-child network on the given taxa can display all the input trees. A switching may be chosen separately for each tree.
 
-For individual cherry observations, the characterization is complete. One network can realize each requested pair as a cherry in some switching exactly when its graph of pairs is 2-degenerate. The construction takes linear time.
+Given a set of at least three rooted binary trees, deciding whether some binary tree-child network on the same taxa displays them all is NP-complete. Hardness holds for trees formed from two combs meeting at the root, with side branches that are leaves or cherries. For fixed cherry deficit $2n-3-c$, the draft gives a polynomial algorithm. A graph of individual cherry requests can be realized precisely when it is 2-degenerate.
 
-- [Four-page paper](docs/paper.pdf) and [TeX manuscript](docs/paper.tex)
-- [Source and verification report](docs/REPORT.md) and [credits](docs/CREDITS.md)
-- [Reference solver](checks/codisplay.py) and [independent exhaustive checks](checks/verify.py)
-- [Lean model](lean/CherryDeficit/Defs.lean), [theorem drafts](lean/CherryDeficit/Results.lean), and [Palomar source](lean/palomar/CherryDeficit)
+See the [paper](docs/paper.pdf), [TeX source](docs/paper.tex) and [verification guide](docs/REPORT.md). Theorem 5 uses a growing set of trees. It does not settle the case of exactly three trees.
 
-## Running the solver
+## Running the checks
 
-Run `python3 checks/verify.py` from the package root. To call the solver, represent leaves by integers and binary forks by nested pairs.
+From the package directory, run the following commands with Python 3 and the pinned Lean toolchain.
 
-```python
-import sys
-sys.path.insert(0, "checks")
-from codisplay import codisplay, cherry_network
-
-network = codisplay([((0, 1), 2), ((0, 2), 1), ((1, 2), 0)])
-assert network is not None
-cherries = cherry_network(range(4), {(0, 1), (0, 2), (1, 2), (1, 3)})
+```sh
+python3 -B checks/verify.py
+python3 -B checks/gadgets.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-A witness maps each taxon to its list of outgoing attachment sites, from top to bottom. The taxon absent from all lists identifies the root component. Every other taxon appears twice, denoting the two incoming reticulation arcs to its component. Put the attachment sites along a path ending at the named taxon. The manuscript describes how to expand this representation to an ordinary binary network. An infeasible profile returns `None`.
+[The solver](checks/codisplay.py) accepts rooted trees as nested pairs of integer leaves. Each returned path lists its attachment targets in order from top to bottom. [The reduction](checks/reduction.py) uses signed integers for literals and taxa 0 and 1 for the ends of the combs.
 
-The Lake workspace in `lean/` contains nine draft theorem targets. Eight library proofs are unfinished. Lean compilation is deferred.
+Lean proves the reduction from triples of signed literals to co-display by a binary tree-child network, output size bounds, path normalization and expansion, the cherry characterization, and the completion and stage criteria. The manuscript supplies the complexity analysis, invokes the NP-completeness of 3-SAT, and proves the greedy scheduling rule.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The [comparison configuration](lean/palomar/CherryDeficit/comparator.json) and [statement map](lean/palomar/CherryDeficit/formalization.yaml) identify the targets.

@@ -9,7 +9,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 theorem esCoeff_rec_plain (F : Finset (Finset α)) (C : Finset α) (x : α) :
     esCoeff F C x = (indicator (clean F C) x +
       ∑ D ∈ children F C, esCoeff F D x) / arity F C := by
-  simpa only [Finset.sum_attach] using esCoeff_rec F C x
+  rw [esCoeff_rec, Finset.sum_attach (children F C) (fun D => esCoeff F D x)]
 
 theorem children_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α) :
     children (mapFamily f F) (C.map f) = mapFamily f (children F C) := by
@@ -49,7 +49,8 @@ theorem clean_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α) :
 
 theorem arity_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α) :
     arity (mapFamily f F) (C.map f) = arity F C := by
-  simp [arity, children_map, clean_map, mapFamily]
+  rw [arity, children_map, clean_map]
+  simp [arity, mapFamily]
 
 theorem indicator_map (f : α ↪ β) (C : Finset α) (x : α) :
     indicator (C.map f) (f x) = indicator C x := by simp [indicator]
@@ -138,15 +139,18 @@ theorem triplePairs_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α)
 
 theorem pairDegree_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α) (x : α) :
     pairDegree (mapFamily f F) (C.map f) (f x) = pairDegree F C x := by
-  simp [pairDegree, triplePairs_map, mapFamily, Finset.filter_map, Function.comp_def]
+  rw [pairDegree, triplePairs_map]
+  simp [pairDegree, mapFamily, Finset.filter_map, Function.comp_def]
 
 theorem tripleCenter_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α) (x : α) :
     TripleCenter (mapFamily f F) (C.map f) (f x) ↔ TripleCenter F C x := by
-  simp [TripleCenter, triplePairs_map, pairDegree_map, mapFamily]
+  simp only [TripleCenter, pairDegree_map, triplePairs_map]
+  simp [mapFamily]
 
 theorem rankThreeDefect_map (f : α ↪ β) (F : Finset (Finset α)) (C : Finset α) (x : α) :
     rankThreeDefect (mapFamily f F) (C.map f) (f x) = rankThreeDefect F C x := by
-  simp [rankThreeDefect, triplePairs_map, tripleCenter_map, indicator_map, mapFamily]
+  simp only [rankThreeDefect, tripleCenter_map, triplePairs_map, indicator_map]
+  simp [mapFamily] <;> split_ifs <;> rfl
 
 theorem triplePairs_congr_below (F G : Finset (Finset α)) (C : Finset α)
     (h : ∀ D, D ⊆ C → (D ∈ F ↔ D ∈ G)) : triplePairs F C = triplePairs G C := by
@@ -163,7 +167,14 @@ theorem rankThreeDefect_restrict (F : Finset (Finset α)) (C : Finset α) (x : �
     rankThreeDefect (F.filter (fun D => D ⊆ C)) C x = rankThreeDefect F C x := by
   have h : triplePairs (F.filter (fun D => D ⊆ C)) C = triplePairs F C :=
     triplePairs_congr_below _ _ C (fun D hD => by simp [hD])
-  simp only [rankThreeDefect, TripleCenter, pairDegree, h]
+  have hc : TripleCenter (F.filter (fun D => D ⊆ C)) C x ↔ TripleCenter F C x := by
+    simp only [TripleCenter, pairDegree, h]
+  have he : (if TripleCenter (F.filter (fun D => D ⊆ C)) C x then (3 : ℝ) else 0) =
+      if TripleCenter F C x then 3 else 0 := by
+    by_cases ht : TripleCenter F C x
+    · rw [if_pos (hc.mpr ht), if_pos ht]
+    · rw [if_neg (mt hc.mp ht), if_neg ht]
+  simp only [rankThreeDefect, he, h]
 
 theorem triplePairs_restrict (F : Finset (Finset α)) (C : Finset α) :
     triplePairs (F.filter (fun D => D ⊆ C)) C = triplePairs F C :=

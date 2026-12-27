@@ -18,7 +18,7 @@ theorem bipartite_metric (m : ℕ) (r : ℝ) (hr : 0 ≤ r) :
     by_cases hij : i = j
     · subst j; rfl
     by_cases hrow : i.1 = j.1
-    · simp [bipartiteDist, hij, Ne.symm hij, hrow, hrow.symm]
+    · simp [bipartiteDist, hij, Ne.symm hij, hrow]
     · simp [bipartiteDist, hij, Ne.symm hij, hrow, Ne.symm hrow]
   · intro i j k
     by_cases hik : i = k
@@ -155,14 +155,14 @@ theorem constant_radial_sufficient (ψ : ℝ → ℝ) (h0 : 0 ≤ ψ 0)
   rw [heq, constant_qform]
   exact mul_nonneg h0 (sq_nonneg _)
 
-theorem no_universal_exponential (p λ : ℝ) (hp : 0 < p) (hλ : 0 < λ) :
-    ¬ CaterpillarUniversalPSD (fun r => Real.exp (-λ * r ^ p)) := by
+theorem no_universal_exponential (p lam : ℝ) (hp : 0 < p) (hlam : 0 < lam) :
+    ¬ CaterpillarUniversalPSD (fun r => Real.exp (-lam * r ^ p)) := by
   intro h
   have hm := caterpillar_universal_implies_metric _ h
   have hd := metric_universal_doubling _ hm 1 (by norm_num)
   norm_num only [mul_one, Real.one_rpow] at hd
   have hpow : 1 < (2 : ℝ) ^ p := Real.one_lt_rpow (by norm_num) hp
-  have he : Real.exp (-λ * (2 : ℝ) ^ p) < Real.exp (-λ) :=
+  have he : Real.exp (-lam * (2 : ℝ) ^ p) < Real.exp (-lam) :=
     Real.exp_lt_exp.mpr (by nlinarith)
   linarith
 
@@ -172,7 +172,7 @@ theorem all_power_negative_type_failure (p : ℝ) (hp : 0 < p) :
   have hpow : 1 < (2 : ℝ) ^ p := Real.one_lt_rpow (by norm_num) hp
   obtain ⟨m, hm, hneg⟩ := radial_drop_witness 0 (-1) (-((2 : ℝ) ^ p)) (by linarith)
   refine ⟨m, hm, ?_⟩
-  rw [bipartite_radial_quadratic]
+  rw [bipartite_radial_quadratic m 1 (fun x => x ^ p)]
   simp only [mul_one, Real.zero_rpow (ne_of_gt hp), Real.one_rpow]
   nlinarith
 
@@ -185,7 +185,7 @@ theorem power_negative_type_threshold (p : ℝ) (hp : 0 < p) (m : ℕ)
     lt_trans (div_pos (lt_trans (by norm_num : (0 : ℝ) < 1) hpow) hd) hm
   have hlin : (2 : ℝ) ^ p < (m : ℝ) * ((2 : ℝ) ^ p - 1) :=
     (div_lt_iff₀ hd).mp hm
-  rw [bipartite_radial_quadratic]
+  rw [bipartite_radial_quadratic m 1 (fun x => x ^ p)]
   simp only [mul_one, Real.zero_rpow (ne_of_gt hp), Real.one_rpow]
   apply mul_pos (by positivity)
   nlinarith

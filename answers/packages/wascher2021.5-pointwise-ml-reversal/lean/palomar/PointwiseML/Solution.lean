@@ -1,5 +1,8 @@
-import PointwiseML.Separation
+module
 
+public import PointwiseML.Separation
+
+@[expose] public section
 
 open PointwiseML MeasureTheory Set
 
@@ -61,104 +64,104 @@ theorem physical_agreement_retention {ν a b c d e : ℝ}
         (Real.exp (-ν * c)) (Real.exp (-ν * d)) (Real.exp (-ν * e)) := by
   exact PointwiseML.physical_agreement_retention hν ha hb hc hd he
 
-theorem late_density_ratio (λ η T Δ t₁ t₂ t₃ : ℝ) :
-    lateDensity λ η (T + Δ) t₁ t₂ t₃ =
-      Real.exp (6 * λ * Δ) * lateDensity λ η T t₁ t₂ t₃ := by
-  exact PointwiseML.late_density_ratio λ η T Δ t₁ t₂ t₃
+theorem late_density_ratio (rate η T Δ t₁ t₂ t₃ : ℝ) :
+    lateDensity rate η (T + Δ) t₁ t₂ t₃ =
+      Real.exp (6 * rate * Δ) * lateDensity rate η T t₁ t₂ t₃ := by
+  exact PointwiseML.late_density_ratio rate η T Δ t₁ t₂ t₃
 
-theorem late_density_strict {λ η T Δ t₁ t₂ t₃ : ℝ}
-    (hλ : 0 < λ) (hΔ : 0 < Δ) :
-    lateDensity λ η T t₁ t₂ t₃ < lateDensity λ η (T + Δ) t₁ t₂ t₃ := by
-  exact PointwiseML.late_density_strict hλ hΔ
+theorem late_density_strict {rate η T Δ t₁ t₂ t₃ : ℝ}
+    (hrate : 0 < rate) (hΔ : 0 < Δ) :
+    lateDensity rate η T t₁ t₂ t₃ < lateDensity rate η (T + Δ) t₁ t₂ t₃ := by
+  exact PointwiseML.late_density_strict hrate hΔ
 
-theorem compatible_hazard_gap_positive {λ η Δ x y : ℝ}
-    (hλ : 0 < λ) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (mergers : Fin 3) : 0 < hazardGap λ η Δ mergers x y := by
-  exact PointwiseML.compatible_hazard_gap_positive hλ hη hΔ hx hy mergers
+theorem compatible_hazard_gap_positive {rate η Δ x y : ℝ}
+    (hrate : 0 < rate) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (mergers : Fin 3) : 0 < hazardGap rate η Δ mergers x y := by
+  exact PointwiseML.compatible_hazard_gap_positive hrate hη hΔ hx hy mergers
 
-theorem hazard_gap_identity (λ η Δ x y : ℝ) (mergers : Fin 3) :
-    youngerExposure λ η Δ mergers x y - olderExposure λ η mergers x y =
-      hazardGap λ η Δ mergers x y := by
-  exact PointwiseML.hazard_gap_identity λ η Δ x y mergers
+theorem hazard_gap_identity (rate η Δ x y : ℝ) (mergers : Fin 3) :
+    youngerExposure rate η Δ mergers x y - olderExposure rate η mergers x y =
+      hazardGap rate η Δ mergers x y := by
+  exact PointwiseML.hazard_gap_identity rate η Δ x y mergers
 
-theorem compatible_density_ratio (λ η Δ x y c : ℝ) (mergers : Fin 3) :
-    c * Real.exp (-olderExposure λ η mergers x y) =
-      Real.exp (hazardGap λ η Δ mergers x y) *
-        (c * Real.exp (-youngerExposure λ η Δ mergers x y)) := by
-  exact PointwiseML.compatible_density_ratio λ η Δ x y c mergers
+theorem compatible_density_ratio (rate η Δ x y c : ℝ) (mergers : Fin 3) :
+    c * Real.exp (-olderExposure rate η mergers x y) =
+      Real.exp (hazardGap rate η Δ mergers x y) *
+        (c * Real.exp (-youngerExposure rate η Δ mergers x y)) := by
+  exact PointwiseML.compatible_density_ratio rate η Δ x y c mergers
 
-theorem compatible_density_strict {λ η Δ x y f : ℝ}
-    (hλ : 0 < λ) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+theorem compatible_density_strict {rate η Δ x y f : ℝ}
+    (hrate : 0 < rate) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hf : 0 < f) (mergers : Fin 3) :
-    f < Real.exp (hazardGap λ η Δ mergers x y) * f := by
-  exact PointwiseML.compatible_density_strict hλ hη hΔ hx hy hf mergers
+    f < Real.exp (hazardGap rate η Δ mergers x y) * f := by
+  exact PointwiseML.compatible_density_strict hrate hη hΔ hx hy hf mergers
 
-theorem killed_chain_initial (λ : ℝ) :
-    killed₀ λ 0 = 1 ∧ killed₁ λ 0 = 0 ∧ killed₂ λ 0 = 0 := by
-  exact PointwiseML.killed_chain_initial λ
+theorem killed_chain_initial (rate : ℝ) :
+    killed₀ rate 0 = 1 ∧ killed₁ rate 0 = 0 ∧ killed₂ rate 0 = 0 := by
+  exact PointwiseML.killed_chain_initial rate
 
-theorem killed_chain_derivatives (λ t : ℝ) :
-    HasDerivAt (killed₀ λ) (-6 * λ * killed₀ λ t) t ∧
-    HasDerivAt (killed₁ λ) (2 * λ * killed₀ λ t - 3 * λ * killed₁ λ t) t ∧
-    HasDerivAt (killed₂ λ) (λ * killed₁ λ t - λ * killed₂ λ t) t := by
-  exact PointwiseML.killed_chain_derivatives λ t
+theorem killed_chain_derivatives (rate t : ℝ) :
+    HasDerivAt (killed₀ rate) (-6 * rate * killed₀ rate t) t ∧
+    HasDerivAt (killed₁ rate) (2 * rate * killed₀ rate t - 3 * rate * killed₁ rate t) t ∧
+    HasDerivAt (killed₂ rate) (rate * killed₁ rate t - rate * killed₂ rate t) t := by
+  exact PointwiseML.killed_chain_derivatives rate t
 
-theorem killed_chain_unique (λ : ℝ) (p₀ p₁ p₂ : ℝ → ℝ)
+theorem killed_chain_unique (rate : ℝ) (p₀ p₁ p₂ : ℝ → ℝ)
     (hinit : p₀ 0 = 1 ∧ p₁ 0 = 0 ∧ p₂ 0 = 0)
-    (h₀ : ∀ t, HasDerivAt p₀ (-6 * λ * p₀ t) t)
-    (h₁ : ∀ t, HasDerivAt p₁ (2 * λ * p₀ t - 3 * λ * p₁ t) t)
-    (h₂ : ∀ t, HasDerivAt p₂ (λ * p₁ t - λ * p₂ t) t) :
-    p₀ = killed₀ λ ∧ p₁ = killed₁ λ ∧ p₂ = killed₂ λ := by
-  exact PointwiseML.killed_chain_unique λ p₀ p₁ p₂ hinit h₀ h₁ h₂
+    (h₀ : ∀ t, HasDerivAt p₀ (-6 * rate * p₀ t) t)
+    (h₁ : ∀ t, HasDerivAt p₁ (2 * rate * p₀ t - 3 * rate * p₁ t) t)
+    (h₂ : ∀ t, HasDerivAt p₂ (rate * p₁ t - rate * p₂ t) t) :
+    p₀ = killed₀ rate ∧ p₁ = killed₁ rate ∧ p₂ = killed₂ rate := by
+  exact PointwiseML.killed_chain_unique rate p₀ p₁ p₂ hinit h₀ h₁ h₂
 
-theorem cherry_survival_expansion (λ t : ℝ) :
-    cherrySurvival λ t =
-      (1 / 5 : ℝ) * Real.exp (-λ * t) +
-      (1 / 3 : ℝ) * Real.exp (-3 * λ * t) +
-      (7 / 15 : ℝ) * Real.exp (-6 * λ * t) := by
-  exact PointwiseML.cherry_survival_expansion λ t
+theorem cherry_survival_expansion (rate t : ℝ) :
+    cherrySurvival rate t =
+      (1 / 5 : ℝ) * Real.exp (-rate * t) +
+      (1 / 3 : ℝ) * Real.exp (-3 * rate * t) +
+      (7 / 15 : ℝ) * Real.exp (-6 * rate * t) := by
+  exact PointwiseML.cherry_survival_expansion rate t
 
-theorem cherry_survival_lower {λ t : ℝ} (hλ : 0 ≤ λ) (ht : 0 ≤ t) :
-    Real.exp (-6 * λ * t) ≤ cherrySurvival λ t := by
-  exact PointwiseML.cherry_survival_lower hλ ht
+theorem cherry_survival_lower {rate t : ℝ} (hrate : 0 ≤ rate) (ht : 0 ≤ t) :
+    Real.exp (-6 * rate * t) ≤ cherrySurvival rate t := by
+  exact PointwiseML.cherry_survival_lower hrate ht
 
-theorem compatibility_mass_expansion (λ η Δ : ℝ) :
-    compatibilityMass λ η Δ =
-      (1 / 5 : ℝ) * Real.exp (3 * λ * η - 6 * λ * Δ) +
-      (1 / 3 : ℝ) * Real.exp (λ * η - 6 * λ * Δ) +
-      (7 / 15 : ℝ) * Real.exp (-2 * λ * η - 6 * λ * Δ) := by
-  exact PointwiseML.compatibility_mass_expansion λ η Δ
+theorem compatibility_mass_expansion (rate η Δ : ℝ) :
+    compatibilityMass rate η Δ =
+      (1 / 5 : ℝ) * Real.exp (3 * rate * η - 6 * rate * Δ) +
+      (1 / 3 : ℝ) * Real.exp (rate * η - 6 * rate * Δ) +
+      (7 / 15 : ℝ) * Real.exp (-2 * rate * η - 6 * rate * Δ) := by
+  exact PointwiseML.compatibility_mass_expansion rate η Δ
 
-theorem compatibility_mass_positive (λ η Δ : ℝ) : 0 < compatibilityMass λ η Δ := by
-  exact PointwiseML.compatibility_mass_positive λ η Δ
+theorem compatibility_mass_positive (rate η Δ : ℝ) : 0 < compatibilityMass rate η Δ := by
+  exact PointwiseML.compatibility_mass_positive rate η Δ
 
-theorem compatibility_mass_le_one {λ η Δ : ℝ}
-    (hλ : 0 ≤ λ) (hη : 0 ≤ η) (hΔ : η ≤ Δ) :
-    compatibilityMass λ η Δ ≤ 1 := by
-  exact PointwiseML.compatibility_mass_le_one hλ hη hΔ
+theorem compatibility_mass_le_one {rate η Δ : ℝ}
+    (hrate : 0 ≤ rate) (hη : 0 ≤ η) (hΔ : η ≤ Δ) :
+    compatibilityMass rate η Δ ≤ 1 := by
+  exact PointwiseML.compatibility_mass_le_one hrate hη hΔ
 
-theorem gene_risk_late_lower {λ η Δ : ℝ} (m : ℕ)
-    (hλ : 0 ≤ λ) (hη : 0 ≤ η) : lateMass λ η Δ m ≤ geneRisk λ η Δ m := by
-  exact PointwiseML.gene_risk_late_lower m hλ hη
+theorem gene_risk_late_lower {rate η Δ : ℝ} (m : ℕ)
+    (hrate : 0 ≤ rate) (hη : 0 ≤ η) : lateMass rate η Δ m ≤ geneRisk rate η Δ m := by
+  exact PointwiseML.gene_risk_late_lower m hrate hη
 
-theorem post_root_length_exact {λ : ℝ} (hλ : λ ≠ 0) :
-    postRootLengthBound λ = 11 / (3 * λ) := by
-  exact PointwiseML.post_root_length_exact hλ
+theorem post_root_length_exact {rate : ℝ} (hrate : rate ≠ 0) :
+    postRootLengthBound rate = 11 / (3 * rate) := by
+  exact PointwiseML.post_root_length_exact hrate
 
-theorem smaller_post_root_bounds {λ : ℝ} (hλ : 0 < λ) :
-    0 ≤ postRootLengthBound λ ∧ 2 / λ ≤ postRootLengthBound λ ∧
-      3 / λ ≤ postRootLengthBound λ := by
-  exact PointwiseML.smaller_post_root_bounds hλ
+theorem smaller_post_root_bounds {rate : ℝ} (hrate : 0 < rate) :
+    0 ≤ postRootLengthBound rate ∧ 2 / rate ≤ postRootLengthBound rate ∧
+      3 / rate ≤ postRootLengthBound rate := by
+  exact PointwiseML.smaller_post_root_bounds hrate
 
 theorem exponential_tail {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
     (ProbabilityTheory.expMeasure r).real (Set.Ioi t) = Real.exp (-r * t) := by
   exact PointwiseML.exponential_tail hr ht
 
-theorem late_survival_product {λ η Δ : ℝ}
-    (hλ : 0 < λ) (hη : 0 ≤ η) (hΔ : 0 ≤ Δ) :
-    ((ProbabilityTheory.expMeasure λ).real (Set.Ioi η)) ^ 2 *
-      (ProbabilityTheory.expMeasure (6 * λ)).real (Set.Ioi Δ) = lateMass λ η Δ 1 := by
-  exact PointwiseML.late_survival_product hλ hη hΔ
+theorem late_survival_product {rate η Δ : ℝ}
+    (hrate : 0 < rate) (hη : 0 ≤ η) (hΔ : 0 ≤ Δ) :
+    ((ProbabilityTheory.expMeasure rate).real (Set.Ioi η)) ^ 2 *
+      (ProbabilityTheory.expMeasure (6 * rate)).real (Set.Ioi Δ) = lateMass rate η Δ 1 := by
+  exact PointwiseML.late_survival_product hrate hη hΔ
 
 theorem ml_error_is_support {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (C : Set Ω) (f₀ f₁ : Ω → ℝ)

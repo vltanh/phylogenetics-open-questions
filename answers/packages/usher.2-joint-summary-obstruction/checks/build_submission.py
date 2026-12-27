@@ -23,7 +23,7 @@ required = ['README.md', 'docs/RESEARCH.md', 'SUBMISSION.md', 'docs/paper.tex',
 for path in required:
     if not (ROOT/path).is_file():
         raise SystemExit(f'Missing required deliverable: {path}')
-manifest = {'format':1, 'verification':'source-reviewed Lean draft; uncompiled',
+manifest = {'format':1, 'verification':'See README.md for the verified scope.',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

@@ -43,7 +43,8 @@ theorem weighted_bin_score (hH : 2 ≤ H) (t : Tree k r) (c : Fin k → ℕ) (p 
           ≤ ∑ j, (c j : ℝ)*(-Real.log (site t p j)-Real.log (base H)) :=
         Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hh j).2 (Nat.cast_nonneg _))
       _ = loss t c p+(mass c : ℝ)*(-Real.log (base H)) := by
-        simp [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul]
+        simp only [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul,mul_neg]
+        rw [sub_eq_add_neg]
 
 -- TARGET winner_loss_bound
 theorem winner_loss_bound (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
@@ -55,13 +56,13 @@ theorem winner_loss_bound (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
   have hwp := table_feasible _ _ hw.1
   have hpp := table_feasible _ _ hp
   have ha := base_bounds hH
-  have hλ : 0 ≤ -Real.log (base H) := neg_nonneg.mpr (Real.log_nonpos ha.1.le ha.2.le)
+  have hLogNonneg : 0 ≤ -Real.log (base H) := neg_nonneg.mpr (Real.log_nonpos ha.1.le ha.2.le)
   calc
     loss t c (winner H B t c) ≤
         (-Real.log (base H))*(score H B t c (winner H B t c) : ℝ) :=
       (weighted_bin_score hH t c _ (grid_site_range hr hH t _ hwp le_rfl)).1
     _ ≤ (-Real.log (base H))*(score H B t c p : ℝ) :=
-      mul_le_mul_of_nonneg_left (by exact_mod_cast hw.2 p hp) hλ
+      mul_le_mul_of_nonneg_left (by exact_mod_cast hw.2 p hp) hLogNonneg
     _ ≤ loss t c p+(mass c : ℝ)*(-Real.log (base H)) :=
       (weighted_bin_score hH t c p (grid_site_range hr hH t _ hpp le_rfl)).2
 
@@ -78,7 +79,7 @@ lemma loss_of_site_domination (t : Tree k r) (c : Fin k → ℕ)
     loss t c q ≤ ∑ j, (c j : ℝ)*(-Real.log (site t p j)-Real.log d) :=
       Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hh j) (Nat.cast_nonneg _))
     _ = loss t c p-(mass c : ℝ)*Real.log d := by
-      simp [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul]
+      simp only [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul]
 
 -- TARGET additive_guarantee
 theorem additive_guarantee (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
@@ -95,7 +96,11 @@ theorem additive_guarantee (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
   have hw := winner_loss_bound hr hH t c q hq
   have hlog : Real.log ((1-eta H)^(2*edges t)*(base H)^(forks t)) =
       (2*(edges t : ℝ))*Real.log (1-eta H)+(forks t : ℝ)*Real.log (base H) := by
-    rw [Real.log_mul (by positivity) (by positivity),Real.log_pow,Real.log_pow]
+    have hs : 0 < 1-eta H := by linarith [he.2]
+    rw [Real.log_mul (pow_ne_zero _ hs.ne') (pow_ne_zero _ ha.1.ne'),
+      Real.log_pow, Real.log_pow]
+    push_cast
+    ring
   rw [hlog] at hc
   push_cast
   push_cast at hc
@@ -120,7 +125,7 @@ theorem baseline_loss (hr : 2 ≤ r) (t : Tree k r) (c : Fin k → ℕ)
     linarith
   calc
     (mass c : ℝ)/2 = ∑ j, (c j : ℝ)*(1/2 : ℝ) := by
-      simp [mass,Nat.cast_sum,Finset.sum_mul]; ring
+      simp only [mass,Nat.cast_sum,div_eq_mul_inv,Finset.sum_mul,one_mul]
     _ ≤ loss t c p :=
       Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hsite j) (Nat.cast_nonneg _))
 
@@ -131,7 +136,7 @@ lemma log_error_bound (hH : 2 ≤ H) (t : Tree k r) :
   have ht : 0 < 1-eta H := by linarith
   have hlog := Real.log_le_sub_one_of_pos (inv_pos.mpr ht)
   rw [Real.log_inv] at hlog
-  have hinv : (1-eta H)⁻¹ ≤ 2 := (inv_le_iff₀ ht).2 (by linarith)
+  have hinv : (1-eta H)⁻¹ ≤ 2 := (inv_le_iff_one_le_mul₀ ht).2 (by linarith)
   have hid : (1-eta H)⁻¹*(1-eta H) = 1 := inv_mul_cancel₀ (ne_of_gt ht)
   have hm := mul_le_mul_of_nonneg_right hinv he.le
   have hs : -Real.log (1-eta H) ≤ 2*eta H := by nlinarith
@@ -142,15 +147,15 @@ lemma log_error_bound (hH : 2 ≤ H) (t : Tree k r) :
   have hM1 := mul_le_mul_of_nonneg_left hs (show (0 : ℝ) ≤ 2*edges t by positivity)
   have hM2 := mul_le_mul_of_nonneg_left hbase (show (0 : ℝ) ≤ (forks t : ℝ)+1 by positivity)
   have hM3 := mul_le_mul_of_nonneg_right hI he.le
-  push_cast
-  unfold eta at *
-  rw [div_eq_mul_inv]
-  nlinarith
+  calc
+    _ ≤ 4*(edges t : ℝ)*eta H+((forks t : ℝ)+1)*eta H := by nlinarith only [hM1,hM2]
+    _ ≤ (5*(edges t : ℝ)+1)*eta H := by nlinarith only [hM3]
+    _ = _ := by rw [eta,mul_one_div]
 
 -- TARGET fptas_guarantee
 /-- Universal comparison with every positive continuous parameter assignment.
 The explicit integer H is chosen by the caller as ceil(12(E+1)/epsilon). -/
-theorem fptas_guarantee (hr : 2 ≤ r) (hH : 2 ≤ H) (hε : 0 ≤ ε)
+theorem fptas_guarantee {H : ℕ} (hr : 2 ≤ r) (hH : 2 ≤ H) (hε : 0 ≤ ε)
     (t : Tree k r) (c : Fin k → ℕ)
     (hprecision : 12*((edges t : ℝ)+1) ≤ ε*H)
     (p : Cfg t) (hp : admissible t p) (hpp : positive t p) :

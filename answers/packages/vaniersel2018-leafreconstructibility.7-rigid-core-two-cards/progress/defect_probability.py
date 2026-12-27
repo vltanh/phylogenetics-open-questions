@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Exact small-cubic matching check for the quantitative two-card bridge.
-
-No Lean or probabilistic theorem prover is invoked; this only checks finite
-samples exhaustively and verifies the stated rational combinatorial bound.
-"""
+"""Enumerate small cubic pairings and compare exact defect moments."""
 from fractions import Fraction
 from math import comb
 

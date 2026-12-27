@@ -127,7 +127,7 @@ theorem optimal_edit_count_profiles :
     optimalSummaries X B = {⟨2,0,0⟩} ∧
     optimalSummaries Y G = {⟨0,1,1⟩} ∧
     optimalSummaries Y B = {⟨0,1,1⟩} := by
-  decide
+  decide +kernel
 
 /-- Any common numerical prediction has error at least t/2 in one world. -/
 theorem additive_prediction_bound (t : ℕ) (q : ℝ) :

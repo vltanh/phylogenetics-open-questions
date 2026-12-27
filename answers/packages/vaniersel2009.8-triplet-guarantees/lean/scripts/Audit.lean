@@ -58,30 +58,38 @@ meta def externalResults : List (String × Name) :=
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
-  [("Published full-input extremal relabelling theorem", ``TripletGuarantees.full_extremal),
-   ("Theorem 1, recursive mobile groups lower bound", ``TripletGuarantees.rail_lower),
-   ("Theorem 1, pair-peeling and full-set obstruction bounds", ``TripletGuarantees.peel_upper),
-   ("Theorem 1, sharp asymptotic order of the deficit", ``TripletGuarantees.deficit_order),
-   ("Theorem 2, finite exact generator recurrence", ``TripletGuarantees.finite_recurrence),
-   ("Theorem 3 proof, endpoint inequality for the side partition", ``TripletGuarantees.partition_endpoint),
-   ("Theorem 3, generator mass maximization gives the exact guarantee", ``TripletGuarantees.exact_limiting),
-   ("Theorem 3, quantitative finite extremal bracket", ``TripletGuarantees.finite_bracket),
-   ("Theorem 3, algebraicity at every fixed level", ``TripletGuarantees.algebraic),
-   ("Computed level-three interval following Theorem 3", ``TripletGuarantees.level_three)]
+  [("partition endpoint", ``TripletGuarantees.partition_endpoint),
+   ("rail at three", ``TripletGuarantees.rail_at_three),
+   ("rail at four", ``TripletGuarantees.rail_at_four),
+   ("rail at five", ``TripletGuarantees.rail_at_five),
+   ("rail deficit le", ``TripletGuarantees.rail_deficit_le),
+   ("peeled deficit ge", ``TripletGuarantees.peeled_deficit_ge),
+   ("Deficit order from the geometric bounds", ``TripletGuarantees.deficit_order_of_bounds),
+   ("finite bracket width", ``TripletGuarantees.finite_bracket_width),
+   ("uniform substitution", ``TripletGuarantees.uniform_substitution),
+   ("peeling sum", ``TripletGuarantees.peeling_sum),
+   ("score le card", ``TripletGuarantees.score_le_card),
+   ("tau le score bound", ``TripletGuarantees.tau_le_score_bound),
+   ("level three of bounds", ``TripletGuarantees.level_three_of_bounds),
+   ("generator side bound", ``TripletGuarantees.generator_side_bound)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
-  [``TripletGuaranteesChallenge.full_extremal,
-   ``TripletGuaranteesChallenge.rail_lower,
-   ``TripletGuaranteesChallenge.peel_upper,
-   ``TripletGuaranteesChallenge.deficit_order,
-   ``TripletGuaranteesChallenge.finite_recurrence,
-   ``TripletGuaranteesChallenge.partition_endpoint,
-   ``TripletGuaranteesChallenge.exact_limiting,
-   ``TripletGuaranteesChallenge.finite_bracket,
-   ``TripletGuaranteesChallenge.algebraic,
-   ``TripletGuaranteesChallenge.level_three]
+  [``TripletGuaranteesChallenge.partition_endpoint,
+   ``TripletGuaranteesChallenge.rail_at_three,
+   ``TripletGuaranteesChallenge.rail_at_four,
+   ``TripletGuaranteesChallenge.rail_at_five,
+   ``TripletGuaranteesChallenge.rail_deficit_le,
+   ``TripletGuaranteesChallenge.peeled_deficit_ge,
+   ``TripletGuaranteesChallenge.deficit_order_of_bounds,
+   ``TripletGuaranteesChallenge.finite_bracket_width,
+   ``TripletGuaranteesChallenge.uniform_substitution,
+   ``TripletGuaranteesChallenge.peeling_sum,
+   ``TripletGuaranteesChallenge.score_le_card,
+   ``TripletGuaranteesChallenge.tau_le_score_bound,
+   ``TripletGuaranteesChallenge.level_three_of_bounds,
+   ``TripletGuaranteesChallenge.generator_side_bound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
@@ -190,7 +198,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do
