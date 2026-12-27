@@ -1,0 +1,6 @@
+import TripartitionTopology.Solution
+
+#print axioms TripartitionTopology.visible_order_formulas
+#print axioms TripartitionTopology.visible_class_convex_chains
+#print axioms TripartitionTopology.arc_sets_iff_quotient_iso
+#print axioms TripartitionTopology.arc_multisets_iff_weighted_quotient_iso

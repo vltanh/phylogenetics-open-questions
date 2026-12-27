@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\dist}{d_\ell}
+\title{Bounds on the split nodal diameter of tree-child time-consistent networks}
+\author{Formal Phylogenetics research draft}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cardona, Llabr\'es, Rossell\'o, and Valiente ask for the diameter
+\(D_n\) of tree-child time-consistent networks under the ordered split
+nodal distance. A pair of binary networks gives a lower bound with
+leading coefficient \(2/3\) in \(n^3\). It attains the exact diameter
+of a family of binary networks with a distinguished fixed leaf.
+A bound from individual longest root-to-leaf paths gives an upper
+bound with leading coefficient \(7/4\), improving the coefficient
+\(2\) in the original general bound.
+\end{abstract}
+
+\section{Network class and bounds}
+
+We use the class \(\mathrm{TCTC}_n\) of \cite[Secs.~2--4]{part2}.
+A phylogenetic network is a finite rooted acyclic digraph with leaves
+bijectively labelled by \([n]\). A tree vertex has indegree at most one
+and never has outdegree one. A hybrid vertex has indegree at least
+two and a single child, which is a tree vertex. Every internal vertex
+has a tree child. Time consistency means that an integer time assignment
+increases on edges entering tree vertices and stays constant on
+edges entering hybrid vertices. The networks and distances are unweighted.
+
+An ancestor of \(i\) is strict if it appears on every root-to-\(i\)
+path. The least common semistrict ancestor \([i,j]\) is the lowest
+common ancestor that is strict for at least one of \(i,j\).
+The entry \(\ell_N(i,j)\) is the length of a shortest directed
+path from \([i,j]\) to \(i\), and
+\[
+ \dist(N,N')=\sum_{i\ne j}|\ell_N(i,j)-\ell_{N'}(i,j)|
+\]
+uses ordered pairs as in \cite[Sec.~4, Corollary~2]{part2}.
+Let \(D_n\) be its diameter on \(\mathrm{TCTC}_n\).
+The question is immediately before Proposition~4 on p.~460,
+which gives an upper bound \(2n(n-1)(n-2)\).
+The authors compute \(D_3=6,D_4=20,D_5=45\).
+
+\begin{theorem}\label{thm:bounds}
+For \(n\ge3\) and \(m=n-1\),
+\[
+ \frac{2(m^3-m)}3-2(m-1)+\left\lfloor\frac{m^2}{2}\right\rfloor
+ \;\le\; D_n \;\le\;
+ (n-1)\left(n(2n-4)-\left\lfloor\frac{(n-1)^2}{4}\right\rfloor\right).
+\]
+The lower bound is attained by a pair of binary networks. Consequently
+both the full diameter and the diameter restricted to binary networks
+are of order \(n^3\).
+\end{theorem}
+
+\section{A universal upper bound}
+
+For a leaf \(i\), write \(h_N(i)\) for the longest directed
+root-to-\(i\) path length. Any directed path from \([i,j]\) to \(i\)
+can be prefixed by a root-to-\([i,j]\) path. Acyclicity ensures that
+the concatenation is a path. Thus for \(i\ne j\),
+\[
+ 1\le \ell_N(i,j)\le h_N(i).
+\]
+
+\begin{lemma}\label{lem:envelope}
+For any \(N\in\mathrm{TCTC}_n\) with \(n\ge2\), there is an order
+\(x_1,\ldots,x_n\) of its leaf labels such that
+\[
+ h_N(x_1),h_N(x_2)\le n-1,\qquad
+ h_N(x_j)\le n+j-3 \quad(3\le j\le n).
+\]
+\end{lemma}
+
+\begin{proof}
+The reductions of \cite[Sec.~3, Proposition~2 and Corollary~1]{part2}
+give a sequence of one-leaf expansions from the unique two-leaf
+tree to \(N\). Order the labels by their first appearance, breaking
+the initial tie arbitrarily. Both initial leaves have longest
+root-path length one. Under any one-leaf expansion the longest
+root-path length to a retained label increases by at most one.
+Indeed, the \(T^{-1}\) expansion adds a sibling, the \(R^{-1}\)
+expansion extends the chosen old label by one arc, and the \(H^{-1}\)
+expansion extends each of its chosen old labels by at most one arc.
+New arcs in these operations can only lead to newly created vertices.
+
+In an expansion from \(j-1\) to \(j\ge3\) leaves, the longest
+root-path length to the added label is at most two more than
+the preceding maximum over the leaves. This holds for
+\(T^{-1}\) and \(R^{-1}\) directly. For \(H^{-1}\), the
+new leaf is reached from an old leaf vertex or an old leaf
+parent via an arc entering the new hybrid and an arc leaving it.
+The old root-path length to any such parent is at most the previous
+maximum, by extending to its old leaf child. Starting with maximum
+one, the new label at step \(j\) therefore has longest length at most
+\(2j-3\) when introduced. Subsequent expansions increase it by at
+most \(n-j\), proving the bounds.
+\end{proof}
+
+For \(N,N'\), each of the \(n-1\) entries in row \(i\) contributes
+at most \(\max(h_N(i),h_{N'}(i))-1\) to \(\dist\). This
+selects one depth per label from a multiset of \(2n\) depths. By
+Lemma~\ref{lem:envelope}, each network's depths can be matched to
+a capacity list
+\[
+ c_1=c_2=n-1,\qquad c_j=n+j-3 \quad(3\le j\le n).
+\]
+The sum of the \(n\) chosen capacities is bounded by the sum of the
+\(n\) largest entries of two copies of this list. In decreasing order,
+those \(n\) entries are \(2n-3-\lfloor r/2\rfloor\) for
+\(r=0,\ldots,n-1\). The sum of the \(\lfloor r/2\rfloor\) terms
+is \(\lfloor(n-1)^2/4\rfloor\). Subtract one for each row and
+multiply by \(n-1\) to obtain the upper bound in
+Theorem~\ref{thm:bounds}.
+
+\section{An exact diameter for a family of binary networks}
+
+For \(n\ge3\), define \(P_n\) from the two-leaf tree by the
+\(H^{-1}\) expansion of \cite[Sec.~3.3]{part2} at each step
+\(k=3,\ldots,n\), introducing leaf \(k\) with old leaves \(1,k-1\)
+in its first list and the second list empty. Equivalently,
+there is a root \(r\), and each stage \(k\) has two tree vertices
+\(a_k,b_k\) and a hybrid \(h_k\). The root has children \(a_3,b_3\).
+The vertices \(a_k,b_k\) are both parents of \(h_k\), and \(b_k\)
+also has the leaf child \(k-1\). For \(k<n\), \(a_k\) has
+tree child \(a_{k+1}\) and \(h_k\) has tree child \(b_{k+1}\).
+At stage \(n\), \(a_n\) has leaf child \(1\) and \(h_n\) has leaf
+child \(n\). The three internal vertices at stage \(k\) can take
+time \(k-2\), with root time zero and each leaf one time unit
+after its parent. Hence \(P_n\) is binary and belongs to
+\(\mathrm{TCTC}_n\). Fix the label \(1\) and let \(\mathcal P_n\)
+be the family of all networks obtained by permuting the other labels.
+
+The strict ancestors of leaf \(1\), other than itself, are the root and
+the \(a\)-line. Those of leaf \(2\) are \(r,b_3\). For \(3\le i\le n\),
+they are \(r,h_i\) and, if \(i<n\), \(b_{i+1}\). To see that list is
+complete, there are paths to \(h_i\) via the \(a\)-line and via the
+main line that only meet at their endpoints.
+For \(2\le i<j\le n\), the node \([i,j]\) is \(b_{i+1}\).
+It is the parent of \(i\), and its main descendant line reaches \(j\).
+The nonroot strict ancestors of \(j\) cannot reach \(i\).
+From \(b_{i+1}\) the path to \(j\) follows the sequence
+of hybrids and their \(b\)-children, since there are no arcs from
+this line back to the \(a\)-line. For \(\{1,j\}\) with \(j\ge3\),
+the least common semistrict ancestor is \(a_j\). Later vertices
+on the \(a\)-line do not reach \(j\). The deepest strict ancestors
+of \(j\) on the main line do not reach leaf \(1\), and no strict
+ancestor of \(j\) lies between \(a_j\) and \(j\) on the \(a\)-line.
+For \(\{1,2\}\) the least common semistrict ancestor is the root.
+Counting arcs gives the entries
+\begin{align}
+ \ell_{P_n}(i,j)&=1,
+ &\ell_{P_n}(j,i)&=2(j-i)+1-\mathbf1_{\{j=n\}}
+        &&(2\le i<j\le n),\label{eq:core}\\
+ \ell_{P_n}(1,j)&=n-j+1,
+ &\ell_{P_n}(j,1)&=
+   \begin{cases}2&j\in\{2,n\},\\3&2<j<n\end{cases}
+        &&(2\le j\le n).\label{eq:sentinel}
+\end{align}
+
+\begin{theorem}\label{thm:family}
+The diameter of \(\mathcal P_n\) is the lower bound in
+Theorem~\ref{thm:bounds}. It is attained by reversing the order
+of \(2,\ldots,n\) while fixing \(1\).
+\end{theorem}
+
+\begin{proof}
+On the ordered pairs with neither label \(1\), subtract the baseline
+one from each entry. The total remaining sum, independent
+of the order, is
+\[
+ S=2\sum_{1\le p<q\le m}(q-p)-(m-1)
+   =\frac{m^3-m}{3}-(m-1),
+ \qquad m=n-1,
+\]
+using \eqref{eq:core}. For any two orders the distance on these
+entries is \(2S-2O\), where \(O\) sums the smaller of the two
+baseline-subtracted entries over those ordered pairs.
+Every pair of labels that is ordered the same way in both orders
+contributes at least one to \(O\), and oppositely ordered pairs
+contribute zero. In particular reversal attains \(2S\).
+
+In the row for \(1\), the \(m\) entries are \(m,m-1,\ldots,1\)
+in the core order. Their total absolute difference against a permutation
+is at most \(\lfloor m^2/2\rfloor\), attained by reversal. Indeed,
+each threshold \(t\) between consecutive values is crossed by at most
+\(2\min(t,m-t)\) matched entries, and reversal attains each such bound.
+Summing over thresholds gives the formula.
+
+In the column for \(1\), exactly the two core endpoints have entry
+\(2\), and the interior entries are \(3\). Let \(s\) be the number
+of first-order endpoints that are interior in the second order.
+The two column vectors then differ at \(2s\) labels. Each first-order
+first label that becomes interior has a label after it in the second
+order, yielding an agreeing comparison. Each first-order last label
+that becomes interior has a label before it in the second order,
+yielding another agreeing comparison. When both become interior, these
+comparisons can be chosen distinct. If the first-order first label
+comes after the first-order last label in the second order, each
+witness avoids the other endpoint. If it comes before the last
+label, at least one witness can be chosen outside the endpoint
+pair because there is a label before the earlier of the two
+interior endpoints. Thus \(O\ge s\). The column gain \(2s\)
+is bounded by the core loss \(2O\). Reversal preserves the endpoints
+as a set and achieves both the core and row maxima, giving
+\(2S+\lfloor m^2/2\rfloor\).
+\end{proof}
+
+\section{Remaining scope}
+
+Both bounds use the directed lengths in the ordered split matrix.
+The symmetric leaf-path encoding discussed in
+\cite[Sec.~4, Remark~3]{part2} gives a different comparison.
+Alberich et al.\ supply finite split nodal distributions for
+leaf-labelled trees in their online supplement \cite{algebraic}.
+The larger network class includes hybrid paths such as
+\eqref{eq:core}, and the binary-tree extremal formula does not
+bound that class. The two bounds above leave a gap between the
+leading coefficients \(2/3\) and \(7/4\). The exact diameter of
+\(\mathrm{TCTC}_n\) remains open here.
+
+\paragraph{Credits.}
+Cardona, Llabr\'es, Rossell\'o, and Valiente posed the question.
+The-Anh Vu-Le directed the Formal Phylogenetics investigation.
+OpenAI Codex developed the argument and prepared the manuscript,
+computational check and draft Lean source.
+
+\begin{thebibliography}{9}
+\bibitem{part2}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+Metrics for phylogenetic networks II: Nodal and triplets metrics.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}, 6(3):454--469,
+2009. \href{https://doi.org/10.1109/TCBB.2008.127}{doi:10.1109/TCBB.2008.127}.
+\bibitem{algebraic}
+R.~Alberich, G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+An algebraic metric for phylogenetic trees.
+\emph{Appl. Math. Lett.}, 22(9):1320--1324, 2009.
+\href{https://doi.org/10.1016/j.aml.2009.03.003}{doi:10.1016/j.aml.2009.03.003}.
+\href{https://bioinfo.uib.es/~recerca/phylotrees/transdist/}{Supplementary distributions}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,772 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\level}{\operatorname{lev}}
+\newcommand{\reach}{\rightsquigarrow}
+\newcommand{\mixed}{\mathcal{H}}
+\newcommand{\peers}{\mathcal{P}}
+\newcommand{\row}[1]{v_{#1}}
+\newcommand{\up}[1]{\mathord{\uparrow}#1}
+\title{Minimizing hybrid vertices under\\least common ancestor constraints}
+\author{The-Anh Vu-Le\\[2pt]\small Research direction}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A hybrid in a directed acyclic graph has at least two parents.
+Given comparisons between least common ancestors of leaf pairs,
+we study how few hybrids a realization can have, globally or in
+its most costly biconnected component. For each objective the
+budget problem is NP-complete, even with budget three and
+realizable, acyclic comparison data. This holds for unrestricted
+DAGs and for single-rooted networks, with or without additional
+incomparability constraints. The reduction identifies the two
+optima on its instances with the chromatic number of an input graph.
+For membership in NP we bound the size of a witness without
+increasing either cost. The bound uses vertex deletions to count
+hybrids that must survive a projection of the reachability order.
+We also give an exact polynomial construction for the global
+optimum on fully prescribed clusters with a forest order, and for
+both optima when those clusters are incomparable. With partial
+memberships, different conflict graphs determine the optima, and
+a single network need not attain both.
+\end{abstract}
+
+\section{Two ways to count hybrids}
+
+Lindeberg et al.~\cite[Section~9]{lindeberg} ask for the complexity
+of finding a DAG or network that realizes given least common ancestor
+(LCA) constraints with as few hybrids as possible. A vertex with many
+parents counts once. This lets an optimizer use a single hybrid to
+serve many leaves. The main difficulty for the local objective is to
+show which hybrids must share a biconnected component, even when the
+realization has several roots and arbitrary extra vertices.
+
+\paragraph{Input.}
+Use the conventions of \cite{lindeberg}. A realization is a finite
+directed acyclic graph \(G\) with its sinks bijectively labelled by a
+given nonempty finite set \(Y\). Identify labels with their sinks.
+Write \(u\reach v\) for reachability, including equality, and say
+\(u\) is above \(v\) in this case. A network is a DAG with a single
+source, equivalently a vertex reaching every vertex. Indeed, tracing
+incoming arcs backwards from any vertex must end at a source.
+No degree restriction beyond acyclicity is imposed. Even leaves can be
+hybrids.
+
+A label \(xy\) denotes an unordered leaf pair allowing repetition.
+When defined, \(c_{xy}=\lca(x,y)\) reaches both leaves and is reached
+by every common ancestor. In a finite partial order this is equivalent
+to uniqueness of the minimal common ancestor, since every common
+ancestor lies above a minimal one. In particular \(c_{xx}=x\).
+The input is a relation \(R\) on these labels and, optionally, another
+relation \(S\). We take \(S=\varnothing\) when only \(R\) is given.
+All labels occurring in either relation must have a defined LCA.
+For \(p\to q\) in \(R\), the requirements are
+\[
+ \begin{cases}
+ c_p=c_q &\text{if a positive-length \(R\)-path goes from \(q\) to \(p\)},\\
+ c_q\reach c_p,\quad c_p\ne c_q &\text{otherwise}.
+ \end{cases}
+\]
+For \((p,q)\in S\), neither \(c_p\reach c_q\) nor \(c_q\reach c_p\)
+may hold. These are the realization rules in Definitions~4 and~49 of the
+preprint \cite{lindeberg}. In particular, arbitrary unmentioned leaf pairs
+need not have unique LCAs.
+
+\paragraph{Costs.}
+Write \(H(G)\) for the number of vertices of indegree at least two.
+A biconnected set induces a connected undirected graph on at least two
+vertices that stays connected after deletion of any single vertex.
+Here and below directions are forgotten for connectivity. Write
+\(\level(G)\) for the maximum number of hybrids of \(G\) in a
+biconnected set. We take every empty maximum to be zero.
+Adding all edges induced by a fixed vertex set preserves its
+connectivity after each deletion. Each biconnected set extends to an inclusion-maximal one and the hybrid status is
+measured in \(G\). Thus the same maximum is obtained over blocks,
+including bridge edges. An isolated vertex contributes no hybrids.
+
+The budget question asks for a realization with \(H(G)\le k\) or,
+in the local version, \(\level(G)\le k\), where \(k\ge 0\).
+We consider both the unrestricted and the network version of each
+question. Theorem~\ref{thm:hard} gives an exact reduction for these
+choices. Theorem~\ref{thm:small} bounds certificates for arbitrary
+inputs. The last section explains the complexity consequences.
+
+\section{Anchors and exact descendant sets}
+
+Cluster networks can represent prescribed sets of descendant leaves
+\cite{huson}. For softwired clusters one considers choices of incoming
+edges at reticulations \cite{vaniersel}. Here all reachability tests
+use the whole DAG. We need to force descendant sets in \emph{every}
+realization of a relation.
+
+Let \(I\) be a finite partially ordered set of row indices. The relation
+\(i\le j\) prescribes that row \(j\) lies above row \(i\).
+Let \(X\) be a finite set of data leaves and give each \(x\in X\)
+a membership set \(M(x)\subseteq I\). Add distinct private anchor leaves
+\(a_i,b_i\) for each row. The resulting label set \(Y\) must be nonempty.
+Set \(M(a_i)=M(b_i)=\up{i}=\{j:i\le j\}\) and \(p_i=a_ib_i\).
+Define \(R_M\) by all comparisons
+\[
+ \begin{array}{lll}
+ xx\to p_i     & (x\in Y,\ i\in M(x)),\\
+ p_i\to a_ix   & (x\in Y,\ i\notin M(x)),\\
+ p_i\to p_j    & (i<j).
+ \end{array}
+\]
+An anchored realization has distinct vertices \(\row i=c_{p_i}\)
+in the given order (\(\row j\reach\row i\) if \(i<j\)).
+Each listed leaf lies strictly below its row. For each excluded leaf \(x\)
+the LCA \(c_{a_ix}\) exists and is strictly above \(\row i\).
+For any vertex \(v\) its signature is
+\(\sigma(v)=\{i:\row i\reach v\}\).
+
+\begin{lemma}[Forcing the rows]\label{lem:forcing}
+The relation \(R_M\) is acyclic. A labelled DAG realizes it if and only
+if it admits an anchored realization. In every such realization
+\(\sigma(x)=M(x)\) for \(x\in Y\) and
+\(\sigma(\row i)=\up{i}\) for \(i\in I\).
+\end{lemma}
+\begin{proof}
+Give diagonals rank zero, \(p_i\) rank
+\(1+|\{j:j\le i\}|\), and all other pairs rank \(|I|+2\).
+An excluded leaf can be neither anchor of its row, so every comparison
+strictly increases rank. The realization rules therefore read each
+comparison strictly.
+
+Each \(c_{p_i}\) exists by the comparisons from the anchor diagonals.
+These vertices have all listed descendants. For an excluded \(x\),
+if \(c_{p_i}\) reached \(x\) it would be a common ancestor of
+\(a_i,x\), contradicting the requirement that \(c_{a_ix}\) be
+strictly above it. Thus the leaf signatures are exact.
+If \(c_{p_j}\reach c_{p_i}\), then \(j\in M(a_i)\), giving \(i\le j\).
+Conversely the order comparisons and reflexivity give this reachability
+for every \(i\le j\). Antisymmetry gives distinct row vertices.
+This proves the signature formulas and the anchored conditions.
+Conversely those conditions give the required strict comparisons,
+using distinctness for the order comparisons.
+\end{proof}
+
+Call a signature \emph{mixed} if it is nonempty and is not a principal
+upper set. Let
+\[
+ \mixed(M)=\{M(x):x\in X,\ M(x)\ne\varnothing,\
+                         M(x)\ne\up{i}\text{ for all }i\in I\}.
+\]
+Repeated signatures count once. Call \(I\) an ancestor forest when
+each \(\up{i}\) is a chain.
+
+\begin{theorem}[Global optimum]\label{thm:global}
+In any anchored realization, each member of \(\mixed(M)\) occurs
+as the signature of a hybrid. Hence \(H(G)\ge|\mixed(M)|\).
+If \(I\) is an ancestor forest and every data membership is an upper
+set, a network attaining equality exists.
+\end{theorem}
+\begin{proof}
+For \(T\in\mixed(M)\), Lemma~\ref{lem:forcing} supplies a vertex
+with signature \(T\), namely a data leaf. Choose a highest such vertex
+\(h\), so no strict ancestor has signature \(T\). It cannot be a row,
+whose signature is principal. Every path from a member row to \(h\)
+therefore ends through a parent. At least one parent exists. If there
+were just one, every member row would reach it, and every row reaching
+it would reach \(h\), contradicting highest choice. Distinct \(T\)
+give distinct hybrids. This reasoning uses only the specified row
+and data signatures.
+
+For the construction take a root, a vertex per row, a vertex \(h_T\)
+per mixed set, and the leaves. Use the Hasse diagram of the order
+determined as follows. The root lies above everything. The rows have
+their prescribed order. Row \(i\) lies above \(h_T\) exactly for
+\(i\in T\), and above leaf \(x\) exactly for \(i\in M(x)\).
+Vertex \(h_T\) lies above exactly the leaves of membership \(T\).
+Upper closure gives transitivity, and the different vertex types and
+the row order give antisymmetry. Direct cover edges downwards.
+Reachability is exactly this order since strict intervals in a finite
+poset can be traversed by cover steps.
+
+The root points to maximal rows and to leaves of empty membership.
+Each nonmaximal row has a unique parent since its strict ancestors form
+a chain. A leaf of principal membership \(\up i\) has sole parent
+\(\row i\), and one of mixed membership \(T\) has sole parent \(h_T\).
+Every row has its anchors and every \(h_T\) has a data leaf below it.
+Thus the sinks are precisely \(Y\). Only the \(h_T\) can be hybrid.
+Their parents are the minimal rows of \(T\), of which there are at least
+two since a finite upper set with a unique minimal element is principal.
+
+The LCA of each anchor pair is its row. Common ancestors of \(a_i\)
+and an outsider \(x\) lie on the ancestor chain of \(a_i\) and include
+the root. The lowest is unique and lies strictly above \(\row i\),
+which does not reach \(x\). This gives the required network.
+\end{proof}
+
+Grouping equal sets, finding minimal rows and emitting the relation
+and cover edges are polynomial operations on the explicit table.
+
+\section{Locating hybrids in a block}
+
+Call vertices \(x,y\) \emph{peers} if they are connected and remain
+connected on deleting any vertex other than \(x,y\). A vertex is
+its own peer. This property need not be transitive. For two vertices
+\(a,b\), let \(\peers(a,b)\) consist of all vertices that are peers
+of both.
+
+\begin{lemma}[Common block]\label{lem:block}
+If \(a\ne b\) are peers then \(\peers(a,b)\) is biconnected.
+\end{lemma}
+\begin{proof}
+Put \(P=\peers(a,b)\). It contains \(a,b\).
+Two surviving members of \(P\) are connected in the whole graph
+after at most one deletion, by going through a surviving member of
+\(\{a,b\}\). We show that the connecting walk can stay in \(P\).
+
+Suppose an edge leads from \(u\in P\) to \(v\notin P\).
+No walk avoiding \(u\) can connect \(v\) to a different member
+\(w\) of \(P\). If such a walk existed, \(v\) would be a peer of each
+of \(a,b\). To reach either surviving endpoint, use \(u\) when it
+survives. When \(u\) is deleted, go via \(w\). This would give
+\(v\in P\), a contradiction.
+Hence every excursion outside \(P\) in a walk between members of \(P\)
+must return to the vertex from which it left. Erasing the excursions
+preserves avoidance of a deleted vertex and gives the internal walk.
+\end{proof}
+
+\begin{lemma}[Computing level]\label{lem:verify}
+For every DAG,
+\[
+ \level(G)=\max_{\substack{a\ne b\\a,b\text{ peers}}}
+       |\{v\in\peers(a,b): v\text{ is hybrid in }G\}|.
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:block} gives the upper bound on each term.
+Any biconnected set consists of pairwise peers, hence lies in
+\(\peers(a,b)\) for any two distinct members \(a,b\).
+\end{proof}
+
+Let \(I\) be an antichain. Its overlap graph has vertex set \(I\),
+with distinct \(i,j\) adjacent if \(i,j\in M(x)\) for some data
+leaf \(x\). Define
+\[
+ B(M)=\max_{K}|\{T\in\mixed(M):T\subseteq K\}|,
+\]
+over its connected components \(K\). Every mixed set has at least two
+members and lies within a component.
+
+\begin{theorem}[Simultaneous antichain optima]\label{thm:block}
+For an antichain, every anchored DAG realization satisfies
+\(\level(G)\ge B(M)\). The lower bound only needs pairwise
+incomparable row vertices, a common ancestor for each pair of rows,
+and vertices with signatures \(M(x)\) for \(x\in X\).
+There is a network with \(H(G)=|\mixed(M)|\) and \(\level(G)=B(M)\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:forcing} gives incomparability and the data signatures.
+For distinct rows \(i,j\) the exclusions of \(a_j\) from \(i\) and
+\(a_i\) from \(j\) place the same LCA \(c_{a_i a_j}\) above both
+rows. In a network the root would suffice.
+
+First, two rows with a common descendant are peers. Consider deleting
+at most one vertex, leaving the two rows. If all their ancestors survive,
+connect them via a common ancestor. If a strict ancestor of one row
+is deleted, it cannot lie below either row, by acyclicity and
+incomparability. Connect the rows via their common descendant.
+Consequently all rows of an overlap component are pairwise peers.
+Indeed, when every row survives we concatenate the walks along an
+overlap path. When a row is deleted we go directly up to a common
+ancestor of the two surviving rows. The deleted row cannot be an
+ancestor of either.
+
+For each mixed signature \(T\), take a highest vertex \(h\) with
+that signature. The argument of Theorem~\ref{thm:global} makes it
+hybrid. For \(i\in T\), vertex \(h\) and row \(i\) are peers.
+If a deletion leaving both vertices obstructs descent from \(\row i\)
+to \(h\), the deleted vertex \(w\) is a strict ancestor of \(h\)
+with \(\sigma(w)\subsetneq T\). Choose \(j\in T\setminus\sigma(w)\).
+The rows \(i,j\) are peers because they both reach \(h\), and the path
+from \(\row j\) to \(h\) avoids \(w\).
+This connects \(\row i\) to \(h\) as claimed.
+
+The vertex \(h\) is therefore a peer of every row of its overlap
+component. For any allowed deletion at least one of two distinct
+member rows in \(T\) survives and serves as an intermediary.
+In a component carrying mixed signatures, choose any distinct rows
+\(a,b\) there. The corresponding highest hybrids all lie in
+\(\peers(\row a,\row b)\), a biconnected set by Lemma~\ref{lem:block}.
+This gives the lower bound.
+
+Use the construction of Theorem~\ref{thm:global}. After deletion of
+the root, an edge joining a row to \(h_T\) stays in the overlap
+component of \(T\), and any nonisolated leaf is attached to just one
+such vertex or row. Equivalently, any rows above the same nonroot
+vertex belong to one component, since they share a descendant leaf.
+No walk avoiding the root connects hybrids of different components.
+A biconnected set containing hybrids must connect them even without
+the root. Its hybrid count is thus at most \(B(M)\).
+\end{proof}
+
+For example, take data memberships
+\[
+ \{A,B\},\quad\{A,B\},\quad\{B,C\},\quad\{D,E\},\quad\{A\}.
+\]
+The total minimum is three. The highest hybrids for \(\{A,B\}\)
+and \(\{B,C\}\) share a block in every realization, while the
+construction separates the hybrid for \(\{D,E\}\). The level
+minimum is two.
+
+\section{Partial membership data}
+
+For incomparable rows, write \(A\) for a prescription giving each
+data leaf \(x\) a required set \(P_x\) and a forbidden set \(N_x\).
+A completion is a map \(M\) with \(P_x\subseteq M(x)\) and
+\(M(x)\cap N_x=\varnothing\) for all \(x\).
+Keep all anchor comparisons of \(R_M\), namely the anchor diagonals
+to their own pairs and both exclusions of every other row's anchors.
+For data leaves, include only
+\[
+ xx\to p_i\quad (i\in P_x),\qquad
+ p_i\to a_ix\quad(i\in N_x).
+\]
+Write \(D_A\) for this relation, defined even for conflicting data.
+
+\begin{lemma}\label{lem:raw}
+Every \(D_A\) is acyclic.
+\end{lemma}
+\begin{proof}
+Assign ranks zero to diagonals, one to row pairs, and two to all
+other pairs. Each comparison increases rank.
+\end{proof}
+
+\begin{theorem}[Completion criterion]\label{thm:completion}
+Every DAG realizing \(D_A\) gives a completion \(M\) with
+\[
+ |\mixed(M)|\le H(G),\qquad B(M)\le\level(G).
+\]
+Each completion gives a realizing network with equality in both.
+Thus a simultaneous pair of upper budgets is feasible in either
+graph class exactly when some completion meets the two bounds.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:raw}, every comparison is strict. Set
+\(\row i=c_{p_i}\) and read \(M(x)=\sigma(x)\) from the DAG.
+The positive tests give the required memberships. For a negative
+test, descent of \(x\) from \(\row i\) would make \(\row i\)
+a common ancestor of \(a_i,x\) strictly below their LCA.
+This is impossible. The same argument for the private anchors gives
+pairwise incomparable rows, and the tests on \(a_ia_j\) give the
+pairwise common ancestors. These are exactly the hypotheses used
+for the lower bounds in Theorem~\ref{thm:block} and its highest
+hybrid argument. In particular we have used no LCA test for an
+unspecified data membership.
+
+Conversely take the simultaneous network from Theorem~\ref{thm:block}
+for the completed table. It satisfies every requested strict comparison.
+This gives both implications for joint budgets.
+\end{proof}
+
+\subsection{Computing a single optimum by coloring}
+
+Each prescription on incomparable rows gives a coloring problem.
+The choice of objective determines which edges matter.
+
+Call a data leaf \(x\) \emph{active} when \(|P_x|\ge 2\).
+Construct a graph on the rows by joining distinct members of each
+\(P_x\). An active leaf has all its required rows in one component,
+denoted by \(K_x\). The \emph{global conflict graph} has the active
+leaves as vertices. Distinct vertices \(x,y\) are adjacent when
+\[
+ P_x\cap N_y\ne\varnothing\quad\text{or}\quad
+ P_y\cap N_x\ne\varnothing.
+\]
+The \emph{local conflict graph} retains just the edges with \(K_x=K_y\).
+
+\begin{theorem}[Conflict criterion]\label{thm:conflict}
+For \(R=D_A\) and \(S=\varnothing\), a DAG or network meeting a
+budget \(k\) exists exactly when every \(P_x\cap N_x\) is empty
+and the corresponding conflict graph admits a \(k\)-coloring.
+Use the global graph for \(H\) and the local graph for \(\level\).
+In particular the optimum of each feasible problem is the respective
+chromatic number, with value zero for a graph without vertices.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:completion} it suffices to consider completions.
+A completion requires \(P_x\cap N_x=\varnothing\) at every leaf.
+Every active leaf has a mixed signature. For the global problem,
+assign distinct colors to distinct mixed signatures. For the local
+problem, carry out this assignment separately in each component of
+the completed overlap graph, reusing the palette. In either case
+the corresponding budget supplies enough colors. Every edge of the
+required overlap graph survives completion. Thus in the local case,
+leaves compared by a conflict edge are colored within the same
+completed component. A conflict forces different signatures, so
+the coloring is proper.
+
+Conversely, let \(f\) be a proper coloring and assume consistency
+at every leaf. Keep \(M(x)=P_x\) at inactive leaves. At an active
+leaf \(x\), take the union of \(P_y\) over active \(y\) of color
+\(f(x)\), restricting to \(K_y=K_x\) in the local case.
+This includes \(P_x\). It avoids \(N_x\), since a contributing
+\(y\ne x\) with \(P_y\cap N_x\ne\varnothing\) would have to
+receive a different color. Inactive leaves cannot contribute a
+mixed signature or join distinct rows. The global construction
+produces at most one mixed signature per color. In the local
+construction all rows in each union already lie in the same
+required component. No components merge, and each component has
+at most one mixed signature per color. These are the desired bounds.
+\end{proof}
+
+\paragraph{Incompatible optima.}
+For partial data the minima need not be attained simultaneously.
+On rows \(a,b,x_1,x_2,y_1,y_2\), use
+\[
+ P_{A_i}=\{a,x_i\},\qquad P_{B_i}=\{b,y_i\}\quad(i=1,2),
+ \qquad N_{A_1}=\{x_2,b\},\quad N_{B_1}=\{y_2\},
+\]
+with all other exclusions empty. The global graph contains the
+triangle \(A_1,B_1,B_2\) and permits \(A_2\) to share the color
+of \(B_1\). The local graph consists of the edges \(A_1A_2\) and
+\(B_1B_2\). Theorem~\ref{thm:conflict} gives minima three and two.
+Using just the required memberships gives costs \((4,2)\).
+Setting \(M(A_2)=M(B_1)=P_{A_2}\cup P_{B_1}\) instead gives
+\((3,3)\) in the network construction. In every completion with
+at most three mixed signatures, some \(A_i\) and \(B_j\) must
+share a signature since the two leaves in each family conflict.
+This joins the required components, putting all the signatures in
+one component. Theorem~\ref{thm:completion} therefore rules out
+a realization with costs \((3,2)\).
+
+\section{Encoding graph coloring}
+
+Distinct-row matrix completion provides a useful precedent.
+Ganian et al.~\cite[Lemma~8 and Theorem~14]{ganian} relate the number
+of distinct completed rows to clique covers of a compatibility graph,
+and use a matrix with ones on the diagonal and zeros on graph edges.
+Here each \emph{data leaf} indexes a matrix row, and our prescribed
+clusters index matrix columns. Extra columns will force the completed
+patterns to cost hybrids in a common block.
+
+Let \(E\) be a binary relation on a finite set \(X\).
+For simple undirected graphs take both orientations of each edge.
+Use incomparable rows \(L,R_0\) and \(d_y\) for \(y\in X\).
+For every \(x\in X\), set
+\[
+ P_x=\{L,R_0,d_x\},\qquad N_x=\{d_y:E(x,y)\}.
+\]
+Denote the prescription by \(A_E\).
+A \(k\)-coloring is a map to a set of \(k\) colors with different
+values at the ends of each pair in \(E\).
+
+\begin{lemma}[Cost of a coloring]\label{lem:color}
+For each completion \(M\) of \(A_E\),
+\[
+ |\mixed(M)|=B(M)=|\{M(x):x\in X\}|.
+\]
+There is a \(k\)-coloring if and only if a completion with at most
+\(k\) distinct data signatures exists.
+\end{lemma}
+\begin{proof}
+Every data signature is mixed and all contain \(L,R_0\).
+They therefore belong to one overlap component. The formula also
+holds for empty \(X\), with each cost zero.
+Equal signatures cannot occur at the ends of \(E(x,y)\), since
+\(d_y\) is required for \(y\) and forbidden for \(x\).
+Thus distinct signatures serve as colors.
+Conversely, a coloring \(f\) gives
+\[
+ M_f(x)=\{L,R_0\}\cup\{d_y:f(y)=f(x)\}.
+\]
+These sets satisfy the requirements, and their number is the
+number of colors used, since distinct nonempty color classes
+have distinct vertex sets.
+\end{proof}
+
+\begin{theorem}[Exact reduction]\label{thm:hard}
+Take \(R=D_{A_E}\) and either \(S=\varnothing\) or
+\(S=\{(p_L,p_{R_0})\}\).
+For any \(k\ge 0\), any choice of DAG or network, and either budget,
+a realization of cost at most \(k\) exists if and only if \(E\)
+has a \(k\)-coloring. A coloring using \(t\) colors yields a network
+of total and level both \(t\).
+\end{theorem}
+\begin{proof}
+From a coloring take the completion of Lemma~\ref{lem:color} and
+apply Theorem~\ref{thm:completion}. The anchor tests force the row
+vertices for \(L,R_0\) to be incomparable, so the optional constraint
+holds. Conversely, drop any extra incomparability requirement and
+read the completion from the realizing DAG. By the same theorem
+and lemma, its number of distinct signatures is at most the given
+cost and these signatures give a coloring. Lemma~\ref{lem:raw}
+ensures strict tests throughout, independently of the choice of \(S\).
+\end{proof}
+
+A graph on \(n\) vertices gives \(3n+4\) leaves and \(O((n+1)^2)\)
+comparisons. The comparisons can be listed directly from the graph.
+For a simple graph, assigning each vertex its own color shows that
+the input always admits a network realization. The optimum of each
+objective equals the chromatic number, even under that promise.
+
+\section{Polynomial certificates for arbitrary relations}
+
+A bound on the number of hybrids alone need not bound the number
+of vertices. For level the budget need not even bound the total
+number of hybrids. Restricting the reachability order to selected vertices can
+increase costs. For example, if two parents feed one hybrid that
+feeds two sinks, dropping the middle vertex and retaining all
+reachabilities makes both sinks hybrid. We show that polynomially
+many additional vertices suffice.
+
+For \(m,n\ge 0\) put
+\[
+ h(m)=m+m^4,\qquad
+ s(m)=(m+h(m))(1+h(m)),\qquad
+ C(n)=s(n^2+n+1).
+\]
+
+\begin{theorem}[Small realizations]\label{thm:small}
+Every realization \(G\) of \((R,S)\) on \(n\) leaves admits a
+realization \(G'\) on the same leaves with
+\[
+ |V(G')|\le C(n),\qquad H(G')\le H(G),\qquad
+ \level(G')\le\level(G).
+\]
+If \(G\) is a network, \(G'\) can be taken to be a network.
+Consequently imposing the vertex bound \(C(n)\) preserves the
+answer for every choice of budget and graph class.
+\end{theorem}
+\begin{proof}
+First consider an arbitrary set \(W\) of \(m\) marked vertices in
+a finite DAG \(G\). For \(T\subseteq V(G)\), write \(G[T]^*\) for
+the Hasse diagram of reachability restricted to \(T\). Thus
+\(x\to y\) in this diagram if \(x\ne y\), \(x\reach y\) in \(G\),
+and no vertex of \(T\) lies strictly between \(x,y\).
+The diagram preserves reachability on \(T\).
+Projecting again to a smaller set gives the same result as projecting
+directly to it. We will find such a diagram retaining \(W\), of
+size at most \(s(m)\), with neither cost increased.
+
+\medskip\noindent\textit{Costs under projection.}
+A set of pairwise peer hybrids in a graph has size at most its level.
+For at least two hybrids use their common block from
+Lemma~\ref{lem:block}. For a singleton use an incident edge.
+Thus a map from one graph to another that injects hybrids into
+hybrids and preserves peer pairs among them bounds both costs of
+the first graph by those of the second. In particular a subgraph
+cannot have higher costs.
+
+We will use a sufficient condition for projecting a DAG \(F\)
+to a subset \(T\) without increasing costs. Suppose \(w\in T\) is
+nonhybrid in \(F[T]^*\) and satisfies the following condition.
+Whenever a projected edge \(x\to y\) has an omitted vertex strictly
+between its ends in \(F\), it is incident to \(w\).
+
+Every hybrid \(v\) of \(F[T]^*\) differs from \(w\).
+Take two distinct projected parents of \(v\) and expand their
+edges into paths in \(F\). If the paths use the same last parent
+\(p\), then \(p\in T\) would force both projected parents to be
+\(p\). If \(p\notin T\), the condition forces both projected parents
+to be \(w\). Either is impossible, hence \(v\) was hybrid in \(F\).
+
+Suppose two projected hybrids are peers. To connect them in \(F\)
+after deleting another retained vertex, expand a projected walk
+avoiding that vertex. A projected edge has no retained interior
+vertex on any expansion. For a deletion outside \(T\), or no
+deletion, use a projected walk avoiding \(w\).
+All its edges are edges of \(F\), since an expansion of length
+greater than one would have an omitted internal vertex.
+The hybrids are therefore peers in \(F\) as well. This proves the
+sufficient condition.
+
+\medskip\noindent\textit{A minimal diagram.}
+Choose an inclusion-minimal set \(U\) containing \(W\) such that
+each vertex of \(U\) lies on a directed path between marks,
+\(F=G[U]^*\) increases neither cost, and \(\level(F)\le m\).
+If \(\level(G)\ge m\), the choice \(U=W\) is feasible, since
+\(H(G)\ge\level(G)\) and a diagram on \(W\) has at most \(m\)
+hybrids. Otherwise take all vertices lying between marks, including
+the marks themselves. Every vertex between two such comparable
+vertices is retained, so every edge of the projection is an original
+edge and the costs do not increase.
+
+All vertices of \(F\) still lie between marks, by reachability.
+Projecting \(F\) to any proper subset of \(U\) containing \(W\)
+must increase at least one of its costs. Otherwise the nested
+projection property would contradict minimality.
+
+\medskip\noindent\textit{Counting unmarked hybrids.}
+For a triple of marks, call a vertex \(u\) a majority vertex if,
+after any deletion of at most one vertex other than \(u\), it
+remains connected to at least two positions of that triple.
+Two majority vertices for the same triple are peers. For every
+allowed deletion the sets of positions they can reach intersect.
+Thus at most \(\level(F)\le m\) hybrids are majority vertices
+for any given triple.
+
+Fix an unmarked hybrid \(u\). We prove it is a majority vertex
+for some triple. For \(a\ne u\), define its shadow to be the marks
+connected to \(u\) which cannot be reached from \(u\) by an
+undirected walk avoiding \(a\). A connected mark \(a\) belongs to
+its own shadow. Two shadows that intersect are nested.
+Indeed, suppose both \(a\) is reachable from \(u\) avoiding \(b\)
+and \(b\) is reachable avoiding \(a\). Any connected mark has a
+path from \(u\). If that path visits both \(a,b\), take its last
+visit to either and use the specified avoiding walk to that vertex,
+followed by the remaining suffix. The mark can then be reached
+avoiding the other vertex. Hence no mark is in both shadows.
+On the other hand, if every walk to \(b\) meets \(a\), any walk
+avoiding \(a\) also avoids \(b\). The shadow of \(b\) is then
+contained in that of \(a\), and the reverse case is symmetric.
+
+Suppose no pair of vertices \(a,b\ne u\), possibly equal, cuts off
+all marks from \(u\). Take a connected mark \(x\), available since
+\(u\) lies between marks. Choose a largest shadow containing \(x\),
+say that of \(a\), using nesting and finiteness. Choose a mark \(y\)
+reachable avoiding \(a\), and a largest shadow containing \(y\),
+say that of \(b\). Choose \(z\) reachable avoiding both \(a,b\).
+Every shadow containing \(x\) misses \(y,z\), and every shadow
+containing \(y\) misses \(z\). Hence deleting a single vertex other
+than \(u\) loses at most one of \(x,y,z\). This gives the desired
+majority triple.
+
+It remains to rule out the cut. Suppose deleting \(a,b\ne u\)
+leaves \(u\) in an undirected component \(D\) with no marks.
+A directed path from a mark through \(u\) to a mark must meet a
+deleted vertex on each side. These must be different by acyclicity.
+Name them so that \(a\reach u\reach b\).
+For every \(d\in D\), the same reasoning gives
+\(a\reach d\reach b\) strictly, since the opposite orientation
+would give a cycle.
+
+Retain \(T=(U\setminus D)\cup\{u\}\). This is a proper subset.
+Every parent of \(u\) outside \(D\) must be \(a\), and \(u\)
+had at least two parents. In the projection every parent of
+\(u\) must likewise equal \(a\), since a path to \(u\) from
+outside \(D\) passes through \(a\). So \(u\) becomes nonhybrid.
+A projected edge with neither endpoint \(u\) cannot have a discarded
+\(d\in D\) between its ends \(x,y\). A path from \(x\) to \(d\)
+must pass through \(a\), and a path from \(d\) to \(y\) through \(b\),
+by the cut and the strict orientation above. But then
+\(x\reach a\reach u\reach b\reach y\), leaving \(u\) strictly
+between the endpoints, contrary to the projected edge.
+The sufficient condition applies with \(w=u\), contradicting
+minimality.
+
+There are \(m^3\) ordered triples and at most \(m\) marked hybrids.
+Counting with possible overlaps gives \(H(F)\le m+m^4=h(m)\).
+
+\medskip\noindent\textit{Counting other vertices.}
+Take an unmarked nonhybrid \(u\). Projecting away \(u\) must create
+an edge \(a\to b\) absent from \(F\), or the projection would be
+a subgraph. An expansion of that edge can have only \(u\) as an
+internal vertex. Thus \(a\to u\to b\) in \(F\) and no other
+vertex gives a two-step path from \(a\) to \(b\).
+Vertex \(a\) is the only parent of \(u\). Every projected edge
+with \(u\) strictly between its ends starts at \(a\).
+No incoming edge to \(a\) can cross \(u\) by acyclicity.
+If \(a\) were nonhybrid, it would remain so, and the sufficient
+condition with \(w=a\) would contradict minimality.
+Thus the parent of every unmarked nonhybrid is hybrid.
+It follows that \(b\) is marked or hybrid, since its parent \(u\)
+is nonhybrid.
+
+The ordered pair \((a,b)\) determines \(u\) uniquely. With
+\(H=H(F)\), there are at most \(H(m+H)\) such pairs. Counting
+the marks and hybrids as well yields
+\[
+ |U|\le (m+H)(1+H)\le s(m).
+\]
+
+\medskip\noindent\textit{Preserving the LCA instance.}
+In the given realization mark all leaves, all defined pair LCAs
+and the root if there is one. There are at most \(n^2+n+1\) marks.
+Apply the diagram construction and label its retained leaves as
+before. Every original leaf remains a sink. Every retained nonleaf
+still reaches a different retained vertex, since it had a leaf below
+it. A retained root still reaches the entire diagram.
+
+Every defined LCA still reaches its leaves. Any common ancestor
+in the diagram was a common ancestor before projection, so reaches
+that retained LCA. The LCA is therefore preserved. Reachability
+among all these vertices is unchanged, preserving strict comparisons,
+equalities and incomparabilities. The size bound follows by
+monotonicity of \(s\). Relabelling vertices by consecutive integers
+gives the bounded certificate. Every bounded certificate is itself a
+realization, giving the converse budget implication.
+\end{proof}
+
+\section{Complexity consequences}
+
+Assume the leaf set and relations are explicitly listed, with the
+budget given in binary. Theorem~\ref{thm:small} allows a certificate consisting of a vertex count at most \(C(|Y|)\), an adjacency matrix and
+an injective leaf labelling. The matrix and the label map use
+polynomially many bits. Check acyclicity, the exact set of sinks
+and, when requested, a common root by reachability. Compute positive
+reachability in \(R\). For each mentioned pair test that a common
+ancestor exists that is reached by every common ancestor. Check the
+appropriate strict, equal or incomparable condition for each input
+comparison. Count hybrids by indegree. For the local objective,
+compute connected components before and after each single vertex
+deletion to obtain the peer relation, then count by
+Lemma~\ref{lem:verify}. These steps and the integer budget test
+take polynomial time. Thus the decision problems belong to NP.
+
+Graph 3-colorability is NP-complete \cite{garey}. The polynomial
+construction in Theorem~\ref{thm:hard} proves NP-hardness at the
+fixed budget three. Consequently all the stated budget problems
+are NP-complete, even when the comparison relation \(R\) is acyclic and a
+network realization is promised. Finding an optimal DAG or network is NP-hard for either
+objective, since its cost can be read in polynomial time.
+
+For an upper bound on search, first query budget \(C(|Y|)\) to
+test feasibility and use binary search for the optimum on feasible
+instances. Pad bounded witnesses to a common polynomial encoding
+length. Whether an encoding prefix extends to an accepting witness
+at the optimal budget is in NP, by guessing its remaining bits and
+running the verifier. Fixing one bit at a time gives an optimal
+realization in polynomial time with an NP oracle.
+
+\paragraph{Scope of the formal statements.}
+The Lean development proves the numbered results, including the
+exact coloring equivalence, the simultaneous size and cost bound,
+and the vertex-deletion formula. The complexity conclusions use the
+explicit encoding and verification argument above and the external
+3-colorability result.
+
+\begin{thebibliography}{9}
+\bibitem{ganian}
+R. Ganian, I. Kanj, S. Ordyniak and S. Szeider.
+Parameterized algorithms for the matrix completion problem.
+\textit{Proceedings of the 35th International Conference on Machine Learning},
+PMLR 80 (2018), 1656--1665.
+\url{https://proceedings.mlr.press/v80/ganian18a.html}.
+
+\bibitem{garey}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\textit{Theoretical Computer Science} 1 (1976), 237--267.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{doi:10.1016/0304-3975(76)90059-1}.
+
+\bibitem{huson}
+D. H. Huson and R. Rupp.
+Summarizing multiple gene trees using cluster networks.
+\textit{Algorithms in Bioinformatics}, LNCS 5251 (2008), 296--305.
+\href{https://doi.org/10.1007/978-3-540-87361-7_25}{doi:10.1007/978-3-540-87361-7\_25}.
+
+\bibitem{lindeberg}
+A. Lindeberg, A. Alfonsson, V. Moulton, G. E. Scholz and M. Hellmuth.
+Inferring DAGs and phylogenetic networks from least common ancestors.
+\textit{Theoretical Computer Science} 1082 (2026), 116114.
+\href{https://doi.org/10.1016/j.tcs.2026.116114}{doi:10.1016/j.tcs.2026.116114}.
+Preprint \href{https://arxiv.org/abs/2511.07965}{arXiv:2511.07965}.
+
+\bibitem{vaniersel}
+L. van Iersel, S. Kelk, R. Rupp and D. H. Huson.
+Phylogenetic networks do not need to be complex: using fewer
+reticulations to represent conflicting clusters.
+\textit{Bioinformatics} 26 (2010), i124--i131.
+\href{https://doi.org/10.1093/bioinformatics/btq202}{doi:10.1093/bioinformatics/btq202}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{A certified approximation for binary-character recombination networks}
+\author{The-Anh Vu-Le (research direction) and OpenAI Codex (AI-assisted draft)}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an all-zero rooted binary matrix with unordered characters, we construct a network by growing a mutation path through a longest inclusion chain of observed profiles and realizing each other profile with one recombination. Applying the construction to the components of the conflict graph gives a polynomial-time approximation with an explicit input-dependent factor, and a constant factor when each component has a bounded number of distinct columns. The construction is exact on two classes determined by longest chains and haplotype lower bounds. The certificate counts recombination nodes and validates their parental inheritance. A universal constant factor remains open here.
+\end{abstract}
+
+\section{Problem and bounds}
+
+Wang, Zhang and Zhang \cite[pp.~70--71 and \S3, p.~78]{wang} ask for a guaranteed approximation to the minimum number of recombination nodes in a perfect phylogenetic network. We use their unordered binary-character setting with an all-zero observed row and all-zero ancestral state. We realize it with a directed acyclic graph whose leaves report the input rows and whose vertices carry bit vectors. Each nonroot vertex has one or two parents. On a one-parent edge, new \(1\)'s are allowed and inherited \(1\)'s stay \(1\). Over the network each character is gained at most once. A two-parent vertex inherits the bit at each coordinate from one of its parents, chosen separately for each coordinate. We count such vertices. Our constructions provide directed paths within each state class from its origin, so they meet the connectedness and unique highest \(1\) condition (X) in the original. With ordered sites the same mixing rule can require several crossovers in one event. A bounded or single-crossover restriction is a different optimization.
+
+Let \(M\) have \(n\) rows. Each character has a support, the set of rows carrying \(1\). All-zero columns can be removed and columns with equal support can be represented once. Expanding a representative in a network copies its bit history in every removed column, preserving the number of recombination nodes. Projecting a network onto the retained columns also preserves admissibility and never needs more recombination nodes. This proves equality of optima before and after the compression. Keep the original labelled rows, including repeats, so leaf labels can be recovered. Let \(d\) be the number of nonempty distinct supports and \(H\) the number of distinct row profiles. Deleting constant zero and duplicate columns does not change \(H\).
+
+Two supports conflict when their intersection and both set differences are nonempty. The all-zero row supplies the fourth pattern. Form the graph on the \(d\) supports with an edge for every conflict. Write \(C_1,\ldots,C_k\) for its nontrivial connected components. For \(C_i\), let \(d_i\) denote its number of supports, \(H_i\) the number of projected profiles including zero, and \(L_i\) the size of a longest chain of these profiles ordered by inclusion. Write \(L\) for a longest chain size in the complete data. We use the lower bound
+\begin{equation}\label{eq:lower}
+  B=\max\bigl(\{k,H-d-1,0\}\cup\{H_i-d_i-1:1\le i\le k\}\bigr).
+\end{equation}
+Theorem 3.2 of Gusfield, Hickerson and Eddhu \cite[\S\S1, 3 and 5]{cc} gives \(\mathrm{OPT}\ge k\) for the fixed root, including coordinatewise parent choice with no limit on the number of switch points. The haplotype bounds are due to Myers and Griffiths \cite[p.~379, Eq.~(4)]{hap}. They also follow by counting distinct states in a topological vertex order: a one-parent vertex with a new state uses at least one new character gain, and a recombination vertex contributes at most one new state. A projection to \(C_i\) gives the analogous lower bound using only its characters. The terms in \eqref{eq:lower} are lower bounds individually. Their maximum is valid even when a single recombination in an optimal network helps realize several conflict components.
+
+\section{One path for a set of profiles}
+
+A set of profiles includes the all-zero state. Choose a longest inclusion chain. Starting at zero, place the chain on a normal path that gains each newly present bit on the appropriate step. Finish by gaining any remaining active bits to obtain a full donor. For each distinct off-chain profile, use one recombination with the zero node and the full donor as parents. Select the full donor for each required \(1\) and the zero node for each required \(0\). Each represented profile can have any number of observed leaf labels, by attaching copy edges. Each recombination can have one copy child, which serves as the parent of all duplicate observed leaves.
+
+\begin{lemma}[Longest chain construction]\label{lem:spine}
+On \(H\) distinct profiles containing zero, a longest chain of length \(L\) gives a valid network with \(H-L\) recombinations. This is the best count among constructions that use one normal mutation path before any recombination and realize the other observed profiles by terminal recombinations and copies. The path can be found in \(O(H^2)\) subset tests.
+\end{lemma}
+
+\begin{proof}
+Each active character gains on the path once. Every off-path \(1\) has a directed same-state path from that character's first \(1\) through the full donor. Every off-path \(0\) is reachable from zero through its zero parent. Along the path the \(1\)'s are a suffix and the \(0\)'s a prefix. Taxon copies preserve both properties. A longest chain must contain the zero row. The observed profiles served without recombination are a chain on any such single path. Each recombination and its copy descendants can realize only one additional profile, proving optimality within the specified construction. Sorting profiles by cardinality puts strict subsets first. For each profile compute one plus the largest chain length at a strict subset, with value one when there is no such subset. Backtracking a predecessor gives the chain.
+\end{proof}
+
+\section{Construction inside conflict components}
+
+For a nontrivial component \(C\), let \(U_C\) be the union of its supports. For each distinct nonzero profile \(p\) on \(C\), let \(F_{C,p}\) be the fibre of labels with that projection. The \(F_{C,p}\) partition \(U_C\). Because \(C\) contains conflicting columns, every fibre is a proper subset of \(U_C\).
+
+\begin{lemma}[Laminar sets for attachment]\label{lem:laminar}
+The sets \(U_C\) and \(F_{C,p}\) for all nontrivial components, together with all isolated supports, all singleton labels and the full leaf set, form a laminar family. Distinct nontrivial components have distinct unions. In the inclusion tree of the family, the maximal proper subsets immediately below \(U_C\) are exactly its nonzero fibres.
+\end{lemma}
+
+\begin{proof}
+Let \(D\) be a support outside \(C\), so it is compatible with all members of \(C\). If some \(A\in C\) is contained in \(D\), then every conflict neighbour \(A'\) of \(A\) intersects \(D\). Compatibility with \(D\) gives \(A'\subseteq D\) or \(D\subseteq A'\). The latter is impossible since it would give \(A\subseteq A'\). Connectedness propagates containment and gives \(U_C\subseteq D\). If no member of \(C\) is contained in \(D\), each is either disjoint from \(D\) or contains \(D\), so every row of \(D\) has the same \(C\)-profile.
+
+Consider another nontrivial component \(C'\). If none of its supports contains \(U_C\), then each lies in one \(C\)-fibre, allowing the zero fibre. Every two neighbours intersect, so connectedness places all of \(U_{C'}\) in one fibre. Otherwise \(U_C\subseteq U_{C'}\). Equality would force a support of \(C'\) to equal its entire union, leaving that vertex compatible with every support of \(C'\), contrary to nontrivial connectedness. Thus containment is strict. Applying the same argument with the components exchanged now places \(U_C\) in one \(C'\)-fibre. This proves that distinct component unions are disjoint or nested inside a fibre of the containing component. The first paragraph handles each isolated support, which may also equal a component union. Isolated supports are pairwise compatible. All these relations imply laminarity. They also imply that any proper added set inside \(U_C\) lies in a single fibre. Since the fibres already occur in the family, they are exactly its children.
+\end{proof}
+
+\begin{theorem}[Certified polynomial-time approximation]\label{thm:construct}
+A network for any such matrix can be constructed in polynomial time using exactly
+\begin{equation}\label{eq:upper}
+  A=\min\biggl\{H-L,\ \sum_{i=1}^{k}(H_i-L_i)\biggr\}
+\end{equation}
+recombination nodes. If \(k=0\), the construction is a tree and is optimal. If \(k>0\), it certifies \(B\le \mathrm{OPT}\le A\) and the instance-dependent approximation ratio \(A/B\). In particular,
+\begin{equation}\label{eq:ratio}
+    A/B\le\max_{i\le k}(H_i-L_i)\le 2^{\max_{i\le k}d_i}-2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The bound \(H-L\) follows from Lemma~\ref{lem:spine}. For the second bound, arrange the laminar family of Lemma~\ref{lem:laminar} as a rooted inclusion tree. Ordinary tree edges copy the state, except that the edge entering an isolated support gains its character. A cluster representing both an isolated support and some \(U_C\) receives this gain before the next step. Since the observed root row is zero, all nonempty supports are proper in the full leaf set, so each isolated support has an entering edge.
+
+At each \(U_C\), replace the edges to its fibres by the construction of Lemma~\ref{lem:spine} on the \(C\)-profiles, with entry state zero on \(C\). Use the network's terminal profile points to attach the original fibre subtrees by copy edges. Outside \(C\), all local nodes carry the inherited entry state. A different component above \(U_C\) has the same profile on every row of \(U_C\) by Lemma~\ref{lem:laminar}. Descendant component coordinates have yet to mutate. The same holds for isolated columns by their support. Hence the construction yields the specified full vector at each leaf, without changing the number of gains or recombinations at any other component. The network is directed acyclic because each graft is acyclic and connects its top vertex to disjoint subtrees below. The local same-state paths extend through the ambient tree and all other component grafts. This gives \(H_i-L_i\) recombinations at \(C_i\), and no recombination elsewhere.
+
+The implementation uses bit sets. Compute supports by reading the matrix, test the \(O(d^2)\) pairs for conflicts, and compute the connected components. The nonempty laminar family has at most \(2n-1\) sets, and parents can be located by subset tests against larger sets. The global and local chain searches use \(O(H^2+\sum_i H_i^2)\) subset tests. Every fibre is computed from the projected observed rows. This is a polynomial algorithm with a polynomial-size explicit network output. Comparing the two networks gives \eqref{eq:upper}. The lower bound \eqref{eq:lower} gives the certification, including zero cost when \(k=0\). When \(k>0\), use \(B\ge k\), \(H_i\le 2^{d_i}\) and \(L_i\ge2\) to obtain \eqref{eq:ratio}.
+\end{proof}
+
+\begin{corollary}[Exact classes]\label{cor:exact}
+If the observed profiles contain a chain of length \(d+1\), then the global construction achieves \(\mathrm{OPT}=H-d-1\). If every nontrivial conflict component has \(H_i-L_i=1\), the decomposed construction achieves \(\mathrm{OPT}=k\). Both tests take polynomial time.
+\end{corollary}
+\begin{proof}
+A chain on \(d\) binary coordinates has length at most \(d+1\). In the first case the global upper bound equals the global haplotype lower bound. In the second case the decomposed upper bound equals the component count lower bound. The algorithms for computing the profiles and their longest chains were given above.
+\end{proof}
+
+\section{Example and prior work}
+
+Take two disjoint pairs of characters and the observed rows
+\[
+  0000,\ 1000,\ 0100,\ 1100,\ 0010,\ 0001,\ 0011.
+\]
+The global chain uses three profiles, so the global path needs four recombinations. Each component has four profiles, including zero, and a chain of length three. The decomposed construction uses two recombinations, and \(B=2\) certifies optimality. The same independent two-character pattern on \(k\) disjoint pairs gives \(k\) optimal recombinations. Another class in Corollary~\ref{cor:exact} consists of all \(2^d\) bit patterns and has optimum \(2^d-d-1\).
+
+The decomposition theorem of Gusfield, Bansal, Bafna and Song \cite[Theorem~1, \S\S3 and 5.3]{decomp} gives a tree of compatible pieces and one blob per nontrivial component, allowing the blobs to be solved separately for the fully decomposed objective. Its counterexamples show that local optima need not sum to the unrestricted optimum, including for multiple-crossover networks. Our direct grafting proof implements this decomposition for the all-zero attachment convention. The new contribution is its coupling to the longest-chain construction to give an explicit guaranteed factor and exact tests on the unrestricted cost. The component count in \eqref{eq:lower} is a published lower bound. Branch-and-bound methods and constructive upper bounds such as SHRUB \cite{shrub} address instance-specific optimization. Their tighter empirical upper bounds are complementary to a polynomial-time guarantee with this unordered character model. A constant factor uniform over unbounded component width remains open in this work.
+
+\paragraph{Credits.} Lusheng Wang, Kaizhong Zhang and Louxin Zhang formulated the problem. The cited authors developed the decomposition and lower bounds. The-Anh Vu-Le directed the research. OpenAI Codex devised the chain-based certificate, wrote the proof and implementation, and drafted the Lean statements. The formal source is uncompiled.
+
+\begin{thebibliography}{9}\small
+\bibitem{wang} L. Wang, K. Zhang and L. Zhang. Perfect phylogenetic networks with recombination. \emph{J. Comput. Biol.} 8 (2001), 69--78. \href{https://doi.org/10.1089/106652701300099119}{doi:10.1089/106652701300099119}.
+\bibitem{cc} D. Gusfield, D. Hickerson and S. Eddhu. An efficiently computed lower bound on the number of recombinations in phylogenetic networks: Theory and empirical study. \emph{Discrete Appl. Math.} 155 (2007), 806--830. \href{https://doi.org/10.1016/j.dam.2005.05.044}{doi:10.1016/j.dam.2005.05.044}.
+\bibitem{hap} S. R. Myers and R. C. Griffiths. Bounds on the minimum number of recombination events in a sample history. \emph{Genetics} 163 (2003), 375--394. \href{https://doi.org/10.1093/genetics/163.1.375}{doi:10.1093/genetics/163.1.375}.
+\bibitem{decomp} D. Gusfield, V. Bansal, V. Bafna and Y. S. Song. A decomposition theory for phylogenetic networks and incompatible characters. \emph{J. Comput. Biol.} 14 (2007), 1247--1272. \href{https://doi.org/10.1089/cmb.2006.0137}{doi:10.1089/cmb.2006.0137}.
+\bibitem{shrub} Y. S. Song, Y. Wu and D. Gusfield. Efficient computation of close lower and upper bounds on the minimum number of recombinations in biological sequence evolution. \emph{Bioinformatics} 21 (2005), i413--i422. \href{https://doi.org/10.1093/bioinformatics/bti1033}{doi:10.1093/bioinformatics/bti1033}.
+\end{thebibliography}
+\end{document}

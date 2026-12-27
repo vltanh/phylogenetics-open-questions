@@ -1,4 +1,16 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace LevelWidth
 

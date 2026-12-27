@@ -9,7 +9,7 @@ theorem weighted_bound (a b d u s t e : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
   have hden : 0 ≤ d := by linarith
   have hbound : |a*s+b*t| ≤ 4*e := by
     calc
-      |a*s+b*t| ≤ |a*s|+|b*t| := abs_add _ _
+      |a*s+b*t| ≤ |a*s|+|b*t| := abs_add_le _ _
       _ = a*|s|+b*|t| := by rw [abs_mul,abs_mul,abs_of_nonneg ha,abs_of_nonneg hb]
       _ ≤ a*e+b*e := add_le_add (mul_le_mul_of_nonneg_left hs ha)
         (mul_le_mul_of_nonneg_left ht hb)

@@ -1,0 +1,17 @@
+import RegularOrientation.Proofs
+
+#print axioms RegularOrientation.square_step_commutation
+#print axioms RegularOrientation.source_reaches_vertices
+#print axioms RegularOrientation.source_slice_reaches_vertices
+#print axioms RegularOrientation.unique_source_orientation_factors
+#print axioms RegularOrientation.product_lifts_nt_st
+#print axioms RegularOrientation.product_restricts_nt_st
+#print axioms RegularOrientation.product_degree
+#print axioms RegularOrientation.crown_is_regular
+#print axioms RegularOrientation.crown_has_certified_orientation
+#print axioms RegularOrientation.crown_orientation_unique
+#print axioms RegularOrientation.edge_factor_degree
+#print axioms RegularOrientation.edge_factor_orientation
+#print axioms RegularOrientation.edge_orientation_unique
+#print axioms RegularOrientation.product_transfer_exists
+#print axioms RegularOrientation.product_transfer_free_exists

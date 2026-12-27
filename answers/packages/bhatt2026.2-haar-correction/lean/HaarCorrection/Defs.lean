@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-! Definitions shared verbatim with the independent Palomar challenge.
 `Tree` records only the binary shape. Haar and Yule masses below are the mass
 of ONE labelled, nonplane topology having that shape, not shape probabilities.

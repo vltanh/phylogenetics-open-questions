@@ -25,6 +25,13 @@ from papers import load_papers
 
 REPOSITORY = "https://github.com/vltanh/phylogenetics-open-questions"
 ORDER = ("resolution", "partial_answer", "correction", "alternative_proof", "extension")
+# the private repository of the sources' files, whose links no reader of the site can open
+PRIVATE = "https://github.com/formal-phylogenetics/lean4-phylo-library/"
+
+
+def public(evidence):
+    """The evidence of a check that the site shows: its links, but those into the private sources."""
+    return [e for e in evidence if not e.startswith(PRIVATE)]
 
 
 def as_text(obj):
@@ -68,7 +75,7 @@ class Provenance:
                 who = people.get(a["verifier_id"], {})
                 found.append({k: v for k, v in {
                     "outcome": a["outcome"], "by": who.get("name", a["verifier_id"]), "type": who.get("type"),
-                    "date": a["date"], "note": a["note"], "evidence": a["evidence"],
+                    "date": a["date"], "note": a["note"], "evidence": public(a["evidence"]),
                     "independent": independent(self.data, a), "earlier": not current(self.data, a)}.items()
                     if v is not None})
             if found:

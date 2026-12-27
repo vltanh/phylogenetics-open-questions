@@ -1,7 +1,7 @@
-# Palomar source submission
+# Standalone source
 
-Extract [submission.zip](submission.zip) for the standalone `lean/` project. It pins Lean `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Transitive revisions are in `lake-manifest.json`.
+Extract [submission.zip](submission.zip) and verify its [SHA-256](submission.zip.sha256) and [payload manifest](MANIFEST.json). The project in `lean/` pins the compiler in [lean-toolchain](lean/lean-toolchain) and the dependencies in [lake-manifest.json](lean/lake-manifest.json).
 
-All four proofs in `lean/palomar/LevelWidth/` remain unfinished. Lean, Comparator and NanoDa execution were deferred.
+The [Challenge](lean/palomar/LevelWidth/Challenge.lean) imports the definitions. The [Solution](lean/palomar/LevelWidth/Solution.lean) uses the library. See the [Comparator configuration](lean/palomar/LevelWidth/comparator.json), [metadata](lean/palomar/LevelWidth/formalization.yaml) and [proof map](docs/FORMALIZATION.md).
 
-Run `python -B checks/verify.py` for synthetic checks and `python -B checks/build_submission.py` to rebuild.
+Run `python3 -B checks/build_submission.py` from the package root to build the archive from the payload.

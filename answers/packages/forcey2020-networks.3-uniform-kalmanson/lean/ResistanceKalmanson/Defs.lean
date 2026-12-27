@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
+
 
 /-! Exact finite-graph definitions.  `resistance` is Kirchhoff's weighted
 two-forest quotient. Its standard equivalence with the voltage definition is

@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\starleaf}{\mathord\star}
+\newcommand{\sg}{\sigma}
+\newcommand{\cets}{d_{\mathrm{eCET}}}
+\title{Root placement and edge support for level-one phylogenetic networks}
+\author{OpenAI Codex\\Research direction: The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Solís-Lemus and Ané asked for distances on semidirected networks, rooted distances that respond mildly to small topological changes, and outgroup-free edge support in bootstrap samples. We place the latter two tasks on the binary level-one space. A synthetic leaf records a specified root. The extended cut-edge-transfer distance on the augmented leaf set is a rooted metric that charges exactly one move for any legal change of root and for a deepest nearest-neighbor interchange that costs \(n-1\) in the metric cited by the original question. A bridge split or a cycle-edge key identifies each edge once in a reduced network with no cycles of length two. Frequencies of these keys give whole-edge bootstrap support using only semidirected graphs.
+\end{abstract}
+
+\section{Question, conventions and prior work}
+
+The Discussion on p.~17 of Solís-Lemus and Ané~\cite{snaq} asks for distances on unrooted and semidirected networks, for a rooted distance less sensitive to small changes of the underlying topology than their reference~[33], and for edge equivalence that can summarize bootstrap networks without an outgroup. Reference~[33] is Nakhleh's metric \(m\) on reduced rooted networks~\cite{nakhleh}. SNaQ itself suggested comparing major trees after removing the minor hybrid edge at each hybrid.
+
+Linz and Wicke~\cite{cet}, §§3.2 and 5.2, define a semidirected cut-edge transfer (CET) and extend it by elementary reticulation additions and deletions. Theorem~5.3 gives connectivity without fixing the number of reticulations, hence the shortest path length \(\cets\) is a metric on their semidirected level-one space. In their fixed-reticulation result (Theorem~5.1), at the maximal count they allow almost-level-one intermediates. We use the extended move graph of Theorem~5.3. Maxfield, Xu and Ané~\cite{maxfield}, Definition~13 and §IV, give a different, efficiently comparable edge-based \(\mu\) dissimilarity. It separates complete strongly tree-child \(L\)-networks in their convention (Theorems~1–2), and on unrooted trees it agrees with Robinson--Foulds. Its typed root-component framework has its own hypotheses. Ribas, Pons and Ané~\cite{ribas}, §IV, Corollary~17 and Theorem~18, give another edge-based \(\mu\) metric for binary orchard semidirected networks.
+
+We use the planted rooted convention in Linz and Wicke~\cite{cet}, §2.1, with a unary stem root above a binary crown root. A rooted level-one network has pairwise vertex-disjoint cycles and no parallel edges. Its semidirected projection \(\sg R\) forgets tree-edge directions, deletes the stem and suppresses the crown with their orientation rules. In particular, joining an undirected edge to an arc pointing into a hybrid vertex produces an arc into the hybrid. In this way a cycle of length three can project to a cycle of length two. All equalities of networks are up to isomorphism fixing each taxon and the retained directions. Let \(X\) be a fixed labelled leaf set with \(|X|\ge 3\). No branch lengths or inheritance values are part of these distances or edge keys.
+
+The semidirected extended CET metric also gives an unsigned metric on the images of these networks after forgetting all remaining orientations: take the graph whose vertices are unsigned images and whose adjacencies are images of single extended CET moves between representatives. This graph is connected by Theorem~5.3, so its shortest path is a metric. The definition allows independently chosen representatives for successive steps, which specifies the graph when different hybrid directions have the same unsigned image.
+
+\section{A rooted distance with a bounded response to edits}
+
+Let \(\starleaf\notin X\) be a fixed new label. Define \(A(R)\) by replacing the stem root and its edge by an undirected pendant edge bearing \(\starleaf\), attached at the old crown \(c\), and retaining exactly the directions of edges into hybrids. This is a semidirected level-one network on \(X\cup\{\starleaf\}\). A rooted partner is obtained by inserting a new crown on the \(\starleaf c\) edge, adding a stem above that new crown, and keeping the other directions as in \(R\). This preserves all cycles. Marking roots by new leaves has precedents for trees and in the construction of unsigned networks~\cite{bordewich,mansouri}. Here we retain hybrid directions and use the semidirected extended move graph. Put
+\[
+D_\star(R,S)=\cets(A(R),A(S)).
+\]
+
+\begin{theorem}[Rooted distance]\label{th:metric}
+\(D_\star\) is a metric on the rooted binary level-one network topologies on \(X\). If \(R\) and \(S\) are distinct rooted partners of the same \(\sg R=\sg S\), then \(D_\star(R,S)=1\). For a pair of distinct rooted networks related by a single legal extended CET of their marked networks, \(D_\star(R,S)=1\).
+\end{theorem}
+
+\begin{proof}
+To recover \(R\) from \(A(R)\), delete the marker leaf and use its former neighbor as the crown. Before direction was forgotten in \(R\), removing all incoming hybrid arcs and the stem produced a directed forest with indegree at most one. Its vertices of indegree zero were \(c\) and the hybrid vertices. Undirected cycles in that forest would force indegree one at every vertex of the cycle and a directed cycle. In each tree component the indegrees sum to the number of edges, so precisely one indegree is zero. The tree edges must point away from the unique specified entry of each component, including an entry in a singleton component. Reinserting the directed hybrid arcs and the stem recovers \(R\). This describes the inverse on the image and is invariant under any marker-preserving isomorphism.
+
+The map \(A\) is thus injective. Theorem~5.3 of~\cite{cet} makes \(\cets\) finite and the reversibility of the moves gives symmetry. Concatenation yields the triangle inequality. Pullback by \(A\) preserves these properties and separates the rooted isomorphism classes.
+
+In a marked network the marker edge is a bridge with nonhybrid neighbor \(c\). Its rooted partner constructed above has its crown on this bridge. Condition~2 of the semidirected CET definition therefore permits deleting the marker edge, suppressing \(c\) and retaining the one-vertex component \(\{\starleaf\}\). The backbone after suppression is exactly \(\sg R\). In a rooted level-one network the crown has at most one reticulation arc: two distinct hybrid children would each need an additional parent reached through the other, which creates a directed cycle, and parallel arcs are excluded. If the crown formerly had one outgoing hybrid arc, suppression makes the merged edge directed into that hybrid, as in §2.2 of~\cite{cet}. For any rooted partner, the suppressed crown was removed by case (s2) or (s3) of §2.2. Subdividing exactly the edge produced by that suppression recovers the original crown, its retained incident hybrid arc if present, and all its other incidences. Attaching the marker there recovers the marked network. This applies to a directed edge into a hybrid and to either admissible copy of a parallel edge. Choosing the edge corresponding to \(S\) therefore gives \(A(S)\). Isomorphic choices of edge copy are covered by the injectivity argument, so they contribute only a single rooted class. For distinct partners the one-move path and positivity give the claimed equality. The final statement also follows from the one-move path and positivity.
+\end{proof}
+
+For cases where a uniform bound in terms of the distance of the projected networks is desired, a different rooted metric is
+\[
+D_{\mathrm{proj}}(R,S)=\max\{\cets(\sg R,\sg S),\, \mathbf{1}_{R\ne S}\}.
+\]
+The maximum of two pseudometrics satisfies the triangle inequality, and the second separates. This keeps the projected distances exactly when the projections differ, and charges one for distinct root placements of a fixed projection. Thus any one projected extended move has unit cost regardless of the two root placements. \(D_\star\) additionally retains information about how a marker and topology edits can move together. Exact shortest paths in either edit graph can be computed by enumeration and breadth-first search. The fixed-leaf spaces are finite: the level-one reticulation count is bounded (Linz and Wicke~\cite{cet}, §2), and binarity fixes the vertex count given the reticulation count and leaf set. A displayed move path is an upper bound without a search. We give no polynomial-time bound for exact shortest paths.
+
+\begin{theorem}[Single local change]\label{th:example}
+For every \(n\ge4\) there are two rooted binary trees \(R_n,S_n\) on \(n\) taxa whose unrooted topologies differ by a single nearest-neighbor interchange, with \(D_\star(R_n,S_n)=D_{\mathrm{proj}}(R_n,S_n)=1\) and \(m(R_n,S_n)=n-1\).
+\end{theorem}
+
+\begin{proof}
+Use the rooted caterpillar with successive leaves \(1,\ldots,n-3\) on the spine and terminal triple \((n-2,(n-1,n))\). Replace that triple by \((n-1,(n-2,n))\) and retain all earlier attachments as well as the crown root. This exchanges two singleton arms at the last internal spine edge of the unrooted tree, which has the other two incident arms containing \(n\) and \(1,\ldots,n-3\). Prune \(n-2\) and regraft it on the pendant edge to \(n\). This is a CET in the projected trees and in the marked trees, and the projections differ. Theorem~\ref{th:metric} and the two distances' definitions give one in both cases.
+
+In Nakhleh~\cite{nakhleh}, Definitions~5–6 and Eq.~(1), each recursively labelled rooted subtree is counted with multiplicity, with weight \(1/2\) on the symmetric difference. Apply it after deleting the bookkeeping stem from both trees. The singletons occur once in both trees. In either tree the leaf sets of internal subtrees are distinct. The two deepest cherries have different sets. Each other internal subtree in both trees contains all of the terminal triple and the unique deepest cherry. If two such subtrees in different trees share a leaf set, their labelled cherries differ, so the subtrees are inequivalent. No internal subtree in one tree has an equivalent in the other. Each crown-rooted tree has \(n-1\) internal vertices. Thus Eq.~(1) counts \(2(n-1)\) unmatched subtrees before its factor of \(1/2\). This example uses Nakhleh's rooted-subtree equivalence. Equal leaf sets of rooted clades alone would give a different count.
+\end{proof}
+
+\section{Whole-edge bootstrap support}
+
+Here we restrict the semidirected sample and reference to binary level-one topologies whose cycles have length at least three. The unsigned version of the same rule applies to their underlying networks. In each graph contract each cycle to one vertex to obtain the tree of blobs. Every remaining edge is a bridge: otherwise it would lie on a cycle. A cycle vertex has one incident bridge and a cycle of length \(k\) contracts to a degree-\(k\) blob. The tree of blobs has the same labelled leaves and no degree-two vertices. In particular, its components after deleting a bridge, and the \(k\) components obtained by deleting a blob vertex, have nonempty leaf sets. For the cycle \(C\), let \(B_v\) be the leaf set on the incident bridge at each vertex \(v\) outside \(C\), with all such bridge directions ignored. The \(B_v\) partition \(X\), and listing them around \(C\) gives a cyclic order \(O_C\) considered up to rotation and reversal. Let \(H_C=B_h\) at the unique hybrid vertex \(h\) of \(C\).
+
+Use disjoint types of keys:
+\begin{itemize}
+\item A bridge uses its unordered split of \(X\).
+\item An edge with endpoints \(u,v\) on \(C\) uses \((O_C,H_C,\{B_u,B_v\})\). For an unsigned input use \((O_C,\{B_u,B_v\})\).
+\end{itemize}
+Thus two cycle edges are equivalent when the incident taxon partition, its cyclic arrangement and the hybrid block agree, with the endpoints corresponding under this agreement. In particular, the hybrid arrow of either parent edge is determined by the hybrid block. Matching uses the entire cycle context. A change in this context can lower whole-edge support even if individual constituent features have strong support.
+
+\begin{theorem}[Edge support]\label{th:edges}
+The keys are invariant under taxon-preserving semidirected isomorphisms (respectively unsigned isomorphisms) and distinct within each input network in this class. Consider a same-taxon reference \(G_0\), bootstrap sample \(G_b\), \(1\le b\le B\), weights \(w_b\ge0\) of positive sum, and key \(k(e)\) for an edge \(e\) of \(G_0\). The weighted fraction
+\[
+s(e)=\frac{\sum_{b=1}^{B} w_b\,\mathbf 1_{\{k(e)\in K(G_b)\}}}
+               {\sum_{b=1}^{B} w_b},\qquad
+K(G)=\{k(f):f\in E(G)\},
+\]
+is the proportion of sample weight with an equivalent edge, is independent of outgroup choices, and satisfies
+\[
+\sum_{e\in E(G_0)}s(e)=\frac{\sum_{b=1}^{B} w_b\,\lvert K(G_0)\cap K(G_b)\rvert}{\sum_{b=1}^{B}w_b}.
+\]
+The intersection size is the maximum cardinality of a one-to-one matching using the defined equivalence. With a fixed order of taxon labels and explicit lists the keys for a network can be computed using \(O(n(n+r))\) operations before sorting across networks, where \(r\) is its reticulation count.
+\end{theorem}
+
+\begin{proof}
+Isomorphisms preserve bridges, their leaf splits, the cyclic orders up to their allowed symmetries and the hybrid block. Cut splits are distinct in a tree of blobs without degree-two nodes: between two distinct bridges there is a branch with leaves, which distinguishes the two splits, including the case of adjacent bridges. The cycle-block partitions at different blobs differ. For two distinct blobs there are at least two branches away from the path to the other blob at the first one. They give different blocks at this first blob, and their nonempty leaf sets lie in the same block at the other blob. Inside one cycle, an unordered adjacent pair of distinct blocks determines exactly one edge because the cycle is simple. Together with the two disjoint types of keys this proves uniqueness. No root or representative orientation of a tree edge is required. Matching all equal keys gives a one-to-one matching, and any permissible edge match uses a shared key. The identity follows by exchanging the two finite sums.
+
+For the cost, traverse the graph to identify bridges and cycles. For each bridge, traverse the two sides in the tree of blobs and mark leaf membership. For each cycle, obtain the \(k\) sets by traversing the \(k\) components after removing its blob vertex. Each traversal of all sides for one bridge or one cycle costs \(O(n+r)\). The fixed leaf ordering gives lists by scanning \(X\) once and appending each leaf to its block list. In a circular list of disjoint, nonempty blocks, one can choose the block with smallest minimum taxon first and use the smaller minimum of its two neighbors to choose a direction. This yields an explicit canonical list. Writing it with endpoint and hybrid tags uses \(O(n)\) per cycle edge. There are \(O(n+r)\) edges and blobs, hence \(O((n+r)^2)=O(n(n+r))\) since level-one \(r=O(n)\). Sorting and tallying identical keys across the sample then gives all numerator sums.
+\end{proof}
+
+\section{Published support methods and scope}
+
+Wicke et al.~\cite{consensus}, §§2.2–2.4 and Supplement §6, build a consensus tree of blobs then choose a compatible circular order and hybrid block for each retained blob. In their no-outgroup mode the algorithm tries each taxon as an internal rooting candidate, disallows candidate hybrid clades containing that taxon, and compares the resulting jointly compatible selections. The user can supply a sample of semidirected networks without specifying a root or an outgroup. PhyloSummaries v0.1.2 implements level-one consensus and reference-network blob support. It reports frequencies for individual partitions, circular arrangements, candidate hybrid blocks and splits, distinguishing redundant split support. The default minimum blob degree is four. Our keys combine ingredients from that work for an individual edge and use a joint occurrence of the full context. They leave three-cycles intact when present in the inputs. PhyloNetworks v1.5.0 already matches bipartitions in the major trees via \texttt{treeedges\_support}, and \texttt{hybridclades\_support} matches hybrid and donor features after removing other hybridizations, with donor memberships treated as bipartitions by default. These are different summaries defined by their respective matching rules. The whole-edge rule gives empirical frequencies conditional on the supplied bootstrap networks. It does not estimate uncertainty in orientations lost before inference, and no higher-level or parallel-edge support theorem is asserted here.
+
+\section*{Credits}
+Claudia Solís-Lemus and Cécile Ané posed the question. The-Anh Vu-Le directed this work. OpenAI Codex developed the constructions, proofs, software checks and uncompiled Lean draft.
+
+\begin{thebibliography}{10}
+\bibitem{snaq} C.~Solís-Lemus and C.~Ané. Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting. \emph{PLoS Genetics} 12:e1005896, 2016. \href{https://doi.org/10.1371/journal.pgen.1005896}{doi:10.1371/journal.pgen.1005896}.
+\bibitem{nakhleh} L.~Nakhleh. A metric on the space of reduced phylogenetic networks. \emph{IEEE/ACM TCBB} 7:218–222, 2010. \href{https://doi.org/10.1109/TCBB.2009.2}{doi:10.1109/TCBB.2009.2}.
+\bibitem{cet} S.~Linz and K.~Wicke. Exploring spaces of semi-directed level-1 networks. \emph{J.\ Math.\ Biol.} 87:70, 2023. \href{https://doi.org/10.1007/s00285-023-02004-5}{doi:10.1007/s00285-023-02004-5}.
+\bibitem{maxfield} M.~Maxfield, J.~Xu and C.~Ané. A dissimilarity measure for semidirected networks. \emph{IEEE/ACM TCBB} 22:684–696, 2025. \href{https://doi.org/10.1109/TCBBIO.2025.3534780}{doi:10.1109/TCBBIO.2025.3534780}.
+\bibitem{ribas} G.~Ribas, J.~C.~Pons and C.~Ané. A \(\mu\)-distance for semidirected orchard phylogenetic networks. arXiv preprint, 2026. \href{https://arxiv.org/abs/2605.06243v1}{arXiv:2605.06243v1}.
+\bibitem{bordewich} M.~Bordewich and C.~Semple. On the computational complexity of the rooted subtree prune and regraft distance. \emph{Ann.\ Comb.} 8:409–423, 2005. \href{https://doi.org/10.1007/s00026-004-0229-z}{doi:10.1007/s00026-004-0229-z}.
+\bibitem{mansouri} M.~Mansouri. Combinatorial properties of phylogenetic networks. TU Wien thesis, 2020, p.~25 (PDF p.~32). \href{https://repositum.tuwien.at/handle/20.500.12708/14963}{TU Wien repository}.
+\bibitem{consensus} K.~Wicke, H.~Baños, N.~Holtgrefe, E.~S.~Allman, C.~Ané and O.~Gascuel. Consensus methods for trees of blobs and level-1 phylogenetic networks. bioRxiv preprint, 2026. \href{https://doi.org/10.64898/2026.10.31.763369}{doi:10.64898/2026.10.31.763369}. Software at \href{https://github.com/JuliaPhylo/PhyloSummaries.jl/tree/31e85d21c6889d990f2d4fd3a1fc2c95c2c5ce9a}{PhyloSummaries v0.1.2} and \href{https://github.com/JuliaPhylo/PhyloNetworks.jl/tree/bf10d8510b685df093917c4628ff78338fc0f8cf}{PhyloNetworks v1.5.0}.
+\end{thebibliography}
+\end{document}

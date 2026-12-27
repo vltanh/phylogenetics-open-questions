@@ -1,9 +1,6 @@
-# Coordinating and independent review
+# Proof scope
 
-Reviewed 2026-11-29 against the pinned Mathlib source at
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The coordinating agent reviewed
-the paper and source; a separate research agent independently reviewed the
-mathematical argument and formal scope. No compilation was performed.
+PoMo emissions are ordered independent draws. The rank concerns exact linear state reduction. The split witness uses positive weights and a nonsingular transition. Its placement on an evolving tree requires the manuscript argument.
 
 ## Established result
 
@@ -61,6 +58,4 @@ statements, including persistence under any continuous matrix perturbation.
 Approximate reductions, restricted likelihood families and exact algorithms
 retaining the full state dimension remain open.
 
-Lean elaboration, kernel checking, runtime axiom inventory, Comparator and
-NanoDa have not run. Only the Challenge has deliberate target holes.
-No Palomar submission or human specialist review has occurred.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

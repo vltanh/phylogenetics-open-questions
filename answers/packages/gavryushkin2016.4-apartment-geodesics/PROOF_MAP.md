@@ -1,6 +1,6 @@
 # Paper and Lean scope
 
-All theorem signatures in `lean/palomar/ApartmentGeodesics/targets.json` are copied literally from the six canonical modules, apart from the namespace change to `ApartmentGeodesicsChallenge`. `Solution.lean` independently replays their proofs and imports only Mathlib. This is source alignment, not elaboration or kernel verification.
+`lean/palomar/ApartmentGeodesics/targets.json` lists the synchronized theorem signatures. Challenge and Solution each import only Mathlib. The Solution replays the proofs in `ApartmentGeodesicsChallenge`.
 
 | Paper result | Canonical Lean declarations | Exact formal scope and remaining geometric interface |
 |---|---|---|
@@ -17,4 +17,4 @@ All theorem signatures in `lean/palomar/ApartmentGeodesics/targets.json` are cop
 | Theorem 11, complete spectral attainment algorithm | The preceding `FlagChord.lean` results, `feature_lower_bound`, `calibrated_path_is_shortest`, `affine_chain_length`, `collision_count_bound` | Proves the linear-algebra tests and optimality transfer used in the algorithm. Concrete spectral image identification, minimizing-geodesic existence for the finite polyhedral space, equal-length chord rigidity, and complexity accounting remain the explicitly stated geometric/algorithmic foundations. The implementation independently checks every tested subspace and supplies a failed prefix on rejection. |
 | Strict-extension quartet example | `crossing_quartet_no_bad_prefix`, `crossing_quartet_squared_distance`; the partition-flat and calibration results | Proves the scalar inequality excluding the only bad singleton and the exact squared-distance arithmetic. The three-dimensional basis/subset identification is displayed in the paper and independently checked against all set partitions. |
 
-The source draft is deliberately honest about its boundary: the general metric-calibration statements are not called fully formalized concrete tree-space theorems. They have the same hypotheses used at the indicated point in the manuscript proof. The uncompiled proof scripts may still contain elaboration errors; no successful kernel check or Comparator/NanoDa run is claimed.
+The calibration results apply when the geometric hypotheses in the table hold. In the paper, the concrete quotient construction and existence of minimizing geodesics justify their application to time-tree space.

@@ -10,13 +10,15 @@
 \newcommand{\F}{\mathcal F}
 \newcommand{\Om}{\Omega}
 \title{Three-state Fitch reconstruction\protect\\below the linear instability boundary}
-\author{Research draft prepared at the direction of The-Anh Vu-Le}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
-\begin{center}\textbf{Catalogue question \texttt{roch2021.2}: Partial.}\\
-Mathematical result: claimed draft theorem. Lean: source-reviewed, uncompiled proof draft.
+
+\begin{center}\textbf{Catalogue question roch2021.2: Partial.}\\
+
 \end{center}
+
 \begin{abstract}
 Roch and Wang proposed extending their fixed-point instability method for
 parsimony reconstruction beyond two states, even on complete trees with constant
@@ -34,24 +36,24 @@ $\RA_n(\theta)\geq9/20$ at every height throughout
 $19/25\leq\theta\leq61/80$. Consequently reconstruction holds whenever
 $\theta\geq19/25$, equivalently $q\geq21/25$, and it holds at the linear
 critical value and on a nonempty interval below it. Thus linear instability
-is not necessary. The true global phase boundary is not identified.
+is not necessary. For $0\le\theta\le1887/2500$ a contracting
+quadratic potential proves exponential convergence of accuracy to chance.
+The interval $(0.7548,0.76)$ remains open.
 General edge weights, arbitrary cutsets and other alphabet sizes remain
 outside this result.
+
 \end{abstract}
 
 \section{Question, model and result}
 Roch and Wang \cite{RW} obtain a branching-rate sufficient condition for
 binary-state parsimony reconstruction. Their discussion proposes using
 fixed-point instability to handle larger alphabets, where deriving a complete
-limit is difficult. This is question \texttt{roch2021.2} of the supplied
+limit is difficult. This is question roch2021.2 of the supplied
 catalogue. Yang et al. \cite{YLDG} already give the general multistate
-recurrences, and estimate complete-tree thresholds numerically. Their
-recurrences and their numerical observations are prior work. Our claim is
-the algebraic three-state value and a proof of uniform reconstruction above
-it, including the steps that turn a linear instability into a theorem about
-exact leaves. We then strengthen the sufficient result by an exact finite
-certificate below the linear boundary; its proof uses the same stochastic
-recurrence and contains no numerical limiting-orbit assumption.
+recurrences, and estimate complete-tree thresholds numerically. The proof below connects
+instability to exact leaves through uniform persistence. A finite parameter
+certificate extends the sufficient condition below linear criticality,
+and a contraction certificate gives an interval of convergence to chance.
 
 Let $T_n$ be the rooted complete binary tree of height $n$. Its leaves are at
 level $n$, so $T_0$ is one observed vertex. The root state belongs to
@@ -73,7 +75,7 @@ root set is the estimate. Write $\RA_n(\theta)$ for its probability of
 recovering the true root state. Symmetry makes this independent of the root
 prior. This is the classical Fitch estimator \cite{Fitch}; its optimization
 interpretation is background, while the finite random experiment just given
-is the model used here and in the Lean draft.
+is the model used here and in the Lean library.
 
 Let $r$ be the unique nonnegative root of
 \begin{equation}\label{eq:cubic}
@@ -148,6 +150,7 @@ Thus $m_n=T_\theta^n m_0$ is the actual height-$n$ experiment, and
  \RA_n(\theta)={1\over3}+{2d_n+e_n\over3}.
 \end{equation}
 \end{proposition}
+
 \begin{proof}
 Edge transport leaves $x,y,z$ fixed and replaces $(d,e)$ by
 $(\theta d,\theta e)$. There are seven nonempty subsets. Summing over their
@@ -158,6 +161,7 @@ is included to fix the probability semantics and all coefficients, rather
 than assumed as a heuristic dynamical model. Independence of child subtrees
 gives induction on $n$. Finally, uniform ties give $a+c+z/3$, which is
 \eqref{eq:accuracy} after normalization.
+
 \end{proof}
 
 \section{An invariant region}
@@ -179,6 +183,7 @@ For $L(m)=d+we$ with $0\leq w\leq1$,
  L(T_\theta m)\geq {\theta\over12}L(m)\qquad(m\in\Om).
 \end{equation}
 \end{lemma}
+
 \begin{proof}
 Physicality is preserved because the map is a finite sum of probabilities.
 It gives $d\leq3x$ and $e\leq3y/2$. The following identities prove the signal
@@ -201,6 +206,7 @@ Normalization and \eqref{eq:rec} give
 The other bounds in \eqref{eq:bounds} follow from normalization and
 $y\leq2x$. The formula for $d'$ gives $d'\geq2\theta xd\geq\theta d/6$.
 Since $d\leq L\leq2d$ and $e'\geq0$, inequality \eqref{eq:lower} follows.
+
 \end{proof}
 
 \section{Uniform attraction when the signal is zero}
@@ -218,6 +224,7 @@ $(d,e)$ at $m_*$ is $\theta M$, where
  \end{pmatrix},\qquad (1,w)M=\kappa(1,w).
 \]
 \end{proposition}
+
 \begin{proof}
 Substitution gives $X-x_*=0$, $Y-y_*=-p(r)/D^2$ and
 $Z-z_*=3p(r)/D^2$, where $p$ is the cubic in \eqref{eq:cubic}. The bounds
@@ -225,6 +232,7 @@ $29/50\leq r\leq7/12$ establish physicality and \eqref{eq:cone}.
 The Jacobian follows from \eqref{eq:rec}. Its first weighted column is the
 definition of $\kappa$; the second is equivalent to \eqref{eq:weight}.
 The same elementary bounds give $1<\kappa\leq2$.
+
 \end{proof}
 
 \begin{lemma}[Uniform blind contraction]\label{lem:blind}
@@ -236,6 +244,7 @@ For every $m\in\Om$, $0\leq\theta\leq1$, and $n\geq0$,
  \leq200(99/100)^n.
 \end{equation}
 \end{lemma}
+
 \begin{proof}
 For a blind message use $v=y/x$ and $U=x+y$. Direct algebra gives
 \begin{equation}\label{eq:neutral}
@@ -283,6 +292,7 @@ Consequently $W=|U-U_*|+25|v-r|$ contracts by $99/100$ after the first
 step. Initially there, $W\leq51$. Since $x=U/(1+v)$, $y=U-x$ and
 $z=1-3U$, each of the three coordinate errors is at most $3W$.
 This proves \eqref{eq:blindbound}, with the convenient coarse constant 200.
+
 \end{proof}
 
 \section{From instability to exact-leaf reconstruction}
@@ -298,6 +308,7 @@ For $m,\widetilde m\in\Om$ and $0\leq\theta\leq1$,
 Thus the $K$-step bound is $32^K$ times the initial error. Also
 $\|m-B(m)\|_\infty\leq L(m)$ when $w\geq0$.
 \end{lemma}
+
 \begin{proof}
 Each coordinate of a good message lies in $[0,1]$, and
 $|ab-cf|\leq|a-c|+|b-f|$ in that interval. Expand \eqref{eq:rec}
@@ -305,6 +316,7 @@ into quadratic monomials. The sum of absolute coefficients in each
 coordinate is at most 16 for $0\leq\theta\leq1$. This gives the claimed
 32. Induction gives the iterate bound. The last inequality uses
 $0\leq e\leq d\leq L$.
+
 \end{proof}
 
 \begin{lemma}[Local signal growth]\label{lem:local}
@@ -316,6 +328,7 @@ $\epsilon\geq0$, and $L(m)\leq\epsilon$. Then
 In particular $L(T_\theta m)\geq L(m)$ if
 $100\epsilon\leq\theta\kappa-1$.
 \end{lemma}
+
 \begin{proof}
 Use the weighted-column identities of Proposition~\ref{prop:eq}. Moving the
 base point by at most $\epsilon$ changes the two weighted linear
@@ -327,6 +340,7 @@ $18\epsilon L$. The remaining quadratic term is
  \geq-L^2/3\geq-\epsilon L/3.
 \]
 The coarser loss $20\epsilon L$ suffices.
+
 \end{proof}
 
 \begin{lemma}[Elementary persistence]\label{lem:persist}
@@ -337,10 +351,12 @@ with $L_n\leq\delta$ satisfies $L_{n+1}\geq L_n$. Then
  L_n\geq\min\{M^K L_0,M\delta\}>0\quad\hbox{for every }n.
 \]
 \end{lemma}
+
 \begin{proof}
 For $n\leq K$, induction gives $L_n\geq M^nL_0\geq M^KL_0$.
 Afterwards, if $L_n\leq\delta$ it cannot decrease; if $L_n>\delta$,
 its next value is at least $M\delta$. Induction proves the displayed bound.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -360,15 +376,15 @@ Lemma~\ref{lem:blind} places the latter orbit within $\epsilon/2$ of
 $m_*$. Thus the actual message $m_n$ lies in the base neighborhood of
 Lemma~\ref{lem:local}. Since $L_n\leq\delta\leq\sigma\leq\epsilon$,
 that lemma gives $L_{n+1}\geq L_n$.
-Lemma~\ref{lem:persist} now gives a uniform positive lower bound
+Lemma~\ref{lem:persist} gives a uniform positive lower bound
 $c=\min\{M^K,M\delta\}$. Finally $2d_n+e_n\geq L_n$, so
 \eqref{eq:accuracy} proves the theorem with $\eta=c/3$.
+
 \end{proof}
 
-
 \section{Reconstruction below the linear boundary}
-The linear boundary need not be the global reconstruction boundary. We now
-give an exact certificate on an interval that straddles $\theta_*$. Eliminate
+The linear boundary need not be the global reconstruction boundary. An exact
+certificate covers an interval containing $\theta_*$. Eliminate
 $z$ using $z=1-3x-3y$, write $v=(x,y,d,e)$, and let $F_\theta(v)$ be the
 four remaining coordinates of the recurrence in Proposition~\ref{prop:rec}. Set
 \[
@@ -426,6 +442,7 @@ $0\leq i<116$, and from $f_{116}$ to itself;
 $1/3+(2d+e)/3\geq9/20$.
 \end{enumerate}
 \end{proposition}
+
 \begin{proof}
 This is a finite list of rational identities and inequalities. The
 certificate gives both $P$ and $Q$, and exact multiplication verifies
@@ -456,6 +473,7 @@ The data and the short exact-arithmetic checker are supplied in full, and
 the Lean source contains the same finite rational checks together with
 the polynomial-bound soundness proof. Floating-point calculations played
 no role in accepting any certificate inequality.
+
 \end{proof}
 
 \begin{theorem}[A uniform interval below and across linear criticality]
@@ -465,6 +483,7 @@ For every $19/25\leq\theta\leq61/80$ and every $n\geq0$,
  \RA_n(\theta)\geq{9\over20}.
 \]
 \end{theorem}
+
 \begin{proof}
 Choose $s=(\theta-t)/h\in[-1,1]$. The exact-leaf starting message is
 in $f_0$. Proposition~\ref{prop:certificate} and induction place its
@@ -473,21 +492,26 @@ The stochastic recurrence and accuracy formula in
 Proposition~\ref{prop:rec} identify this orbit and its accuracy with the
 actual Fitch experiment. The certificate's third inequality proves the
 claim. No convergence to an informative fixed point is assumed or needed.
+
 \end{proof}
 
 \begin{corollary}[A rational sufficient condition]\label{cor:rational}
 For every $19/25\leq\theta\leq1$, equivalently $q\geq21/25$, there
 exists $\eta>0$ such that $\RA_n(\theta)\geq1/3+\eta$ for every $n$.
 \end{corollary}
+
 \begin{proof}
 Polynomial sign tests and monotonicity give
-$5831/10000<r<5832/10000$ and $6949/10000<w<695/1000$.
+\[
+  5831/10000<r<5832/10000,\qquad 6949/10000<w<695/1000.
+\]
 Substitution into \eqref{eq:constants}, with positive denominator, gives
 \[
  {80\over61}<\kappa<{25\over19}.
 \]
 If $\theta\leq61/80$, use Theorem~\ref{thm:interval}; otherwise
 $\theta\kappa>1$ and Theorem~\ref{thm:main} applies.
+
 \end{proof}
 
 \begin{corollary}[Linear instability is not necessary]\label{cor:critical}
@@ -495,32 +519,94 @@ At $\theta=19/25$ one has $\theta\kappa<1$ but
 $\RA_n(\theta)\geq9/20$ for every $n$. At the linear critical value
 $\theta=1/\kappa$, the same accuracy bound holds for every $n$.
 \end{corollary}
+
 \begin{proof}
 The displayed bounds on $\kappa$ show
 $19/25<1/\kappa<61/80$. Apply Theorem~\ref{thm:interval} at the
 left endpoint and at $1/\kappa$.
+
 \end{proof}
 
+\section{Decay of the Fitch advantage}
+
+\begin{theorem}\label{thm:decay}
+On the same complete binary trees, for every $0\le\theta\le1887/2500$
+and every height $n$,
+\[
+ 0\le\RA_n(\theta)-1/3\le 2(9999/10000)^n .
+\]
+In particular $\RA_n(\theta)$ tends to $1/3$.
+\end{theorem}
+
+\begin{proof}
+Use the cone $\Om$ of Lemma~\ref{lem:cone} with the additional inequality
+$z\le1/6$. It contains the initial message. Indeed every image of $\Om$
+satisfies this inequality since
+\[
+ Z\le 6xy+z^2\le (1-z)^2/6+z^2\le 1/6
+ \qquad (0\le z\le1/4).
+\]
+Write $A=3x$, $B=3y$. Define a quadratic potential $F$ by
+\begin{align*}
+10^8 F={}&d(10^8-36867457 A-23597293 B)\\
+ &+e(89551256-52351765 A-30222695 B)\\
+ &+581437d^2+19391568de+38364544e^2.
+\end{align*}
+Because $A,B\ge0$ and $A+B\le1$, the linear coefficients of $F$ are
+at least $1/2$ and zero, respectively. Thus $F\ge d/2$ and decreasing
+$d,e$ by a common factor in $[0,1]$ cannot increase $F$.
+
+Here is an exact polynomial certificate for
+$F(T_t m)\le\rho F(m)$ at $t=1887/2500$ and $\rho=9999/10000$.
+Use independent indeterminates
+\[
+ u=d-e,\quad v=e,\quad a=A-d,\quad b=B-2e,\quad z,
+ \qquad H=a+b+u+3v+z .
+\]
+They are nonnegative by physicality and the cone inequalities.
+Adjoin $2x-y$ and $H-6z$ to obtain a list $g$ of nonnegative
+linear forms. Recover $d=u+v$, $e=v$, $x=(a+u+v)/3$, $y=(b+2v)/3$.
+Write $F_H$ for the homogeneous potential in which the constants
+$10^8,89551256$ inside the parentheses are multiplied by $H$.
+The degree-four polynomial
+\[
+ R=\rho H^2F_H(m)-F_{H^2}(T_t m)
+\]
+admits the following finite check. Subtract the terms
+$g_i g_j(\ell\cdot(u,v,a,b,z))^2/10^{16}$
+and $c\,g_i g_j g_k g_l/10^8$ with integer data in
+\texttt{checks/verify.py}, function \texttt{decay\_certificate}.
+All $c$ are nonnegative and each nonzero coefficient of the remainder
+exceeds $29/10^6$. In particular $R\ge0$. The Lean lemma
+\texttt{contraction\_certificate} supplies the full expanded
+decomposition and proves the identity by ring normalization.
+Since $H=1$ on physical messages, the required contraction follows.
+
+For $\theta\le t$, rescale $(d,e)$ by $\theta/t$. This preserves
+all inequalities and has exactly the same image at $t$ as the original
+message at $\theta$, by \eqref{eq:rec}. Monotonicity of the potential
+under this rescaling gives the same contraction at $\theta$.
+Finally $F(m_0)\le1$ and
+$0\le(2d+e)/3\le d\le2F$. Induction and \eqref{eq:accuracy} prove
+the estimate.
+\end{proof}
+
+The one-step inequality also applies with a different retention at each
+level provided both child subtrees use the same laws and each retention
+lies in the decay interval. The Lean statement fixes a common retention.
+The bound concerns Fitch reconstruction, with no implication of
+impossibility for other estimators.
+
 \section{Scope, verification and open directions}
-This is a partial response to \texttt{roch2021.2}: it handles three states,
-complete level cutsets and equal edges. It proves a positive infimum over
-all depths, without proving convergence of the informative orbit.
-The equality case at the linear boundary is now resolved in favor of
-reconstruction, and the linear criterion is not necessary. The true global
-phase boundary, a nonreconstruction theorem below it, other alphabets,
-unequal edge weights and arbitrary cutsets remain open here.
-The claimed result does not repurpose the repository's earlier
-\texttt{roch2021.1} critical two-state family or its separate short-edge
-multistate bound.
+For homogeneous retention the remaining interval is $(1887/2500,19/25)$.
+The estimates do not require monotonicity in the channel parameter.
+The sharp transition, limits of informative trajectories, other alphabets,
+general edge assignments and irregular cutsets remain open.
 
 The Lean project formalizes the same finite-law model and every numbered
 statement above. Its independent Challenge copies only definitions and
 states the targets; the Solution imports the proof library. Implementation
-files have no admitted proofs or added axioms. \textbf{Lean compilation,
-kernel replay, Comparator and NanoDa were not run.} Accordingly these are
-reviewed proof drafts, and elaboration errors may remain. No human peer
-review, author endorsement, publication priority certificate, Palomar
-submission or acceptance is asserted.
+files have no admitted proofs or added axioms.
 
 \begin{center}\small
 \begin{tabular}{p{0.35\textwidth}p{0.57\textwidth}}
@@ -539,8 +625,10 @@ Proposition~\ref{prop:certificate} & \texttt{Tube.certificate\_valid}\\
 Theorem~\ref{thm:interval} & \texttt{parameter\_interval\_accuracy}\\
 Corollary~\ref{cor:rational} & \texttt{rational\_reconstruction}\\
 Corollary~\ref{cor:critical} & \texttt{linear\_boundary\_not\_necessary}, \texttt{critical\_accuracy}\\
+Theorem~\ref{thm:decay} & \texttt{decay\_estimate}, \texttt{accuracy\_limit}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 The independent check program expands the literal 49-pair merge, compares
 it to the coordinate recurrence, verifies the polynomial certificates,
@@ -552,11 +640,7 @@ tube, including all transition, inverse-matrix and accuracy inequalities.
 These checks support the proof and detect implementation errors; they do
 not replace the unrestricted argument or kernel verification.
 
-\paragraph{Authorship and review.}
-The-Anh Vu-Le directed this research task. OpenAI agents developed the
-argument, Lean draft and checks, with separate mathematical and source
-review during the task. The date is the user's reporting date. Detailed
-selection, source and verification records accompany the package.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{Fitch} W. M. Fitch. Toward defining the course of evolution:
@@ -573,4 +657,5 @@ reconstruction by parsimony on binary trees with general weights.
 1--13. \href{https://doi.org/10.1214/21-ECP423}{doi:10.1214/21-ECP423}.
 Author preprint: \href{https://arxiv.org/abs/1708.02524}{arXiv:1708.02524}.
 \end{thebibliography}
+
 \end{document}

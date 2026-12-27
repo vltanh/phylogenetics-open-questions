@@ -1,11 +1,15 @@
-import GaussianBoundary.Main
+module
+
+public import GaussianBoundary.Main
+
+@[expose] public section
 
 noncomputable section
-open scoped BigOperators Matrix MatrixOrder Matrix.Norms.L2Operator
+open scoped Topology BigOperators Matrix MatrixOrder Matrix.Norms.L2Operator
 open MeasureTheory Filter Matrix
 namespace GaussianBoundaryChallenge
 open GaussianBoundary
-variable {I E : Type*} [Fintype I] [DecidableEq I] [Fintype E]
+variable {I E : Type*} [finiteI : Fintype I] [decI : DecidableEq I] [finiteE : Fintype E]
 
 theorem scalar_gap_nonneg {x : ℝ} (hx : 0 < x) : 0 ≤ scalarGap x := by
   exact GaussianBoundary.scalar_gap_nonneg hx

@@ -2,14 +2,13 @@ module
 
 public import TwoCycleChains.Defs
 
-/-! Proofs use the same parent-assignment sums and kernel multiplication as the paper.
-This is source-reviewed Lean draft text; no elaboration or kernel replay is claimed. -/
+/-! Independent-parent routing and rooted-forest kernel multiplication. -/
 
 @[expose] public section
 namespace TwoCycleChains
 open scoped BigOperators
 
-/-- Lemma 1: reducing the explicit independent-parent routing sum. -/
+/-- Lemma 1. Reducing the explicit independent-parent routing sum. -/
 theorem cycle_reduction (g x y : ℝ) :
     cycle3 g x y = kernel3 (survive2 g x y) (survive3 g x y) := by
   funext i j
@@ -27,7 +26,8 @@ theorem cycle_nonnegative {g x y : ℝ} (hg : 0 ≤ g) (hg1 : g ≤ 1)
 
 theorem kernel_row_sum (a b : ℝ) (i : Fin 7) :
     (∑ j, kernel3 a b i j) = 1 := by
-  fin_cases i <;> norm_num [kernel3, Fin.sum_univ_succ] <;> ring
+  fin_cases i <;> norm_num [kernel3, Fin.sum_univ_succ]
+  ring
 
 theorem cycle_row_sum (g x y : ℝ) (i : Fin 7) :
     (∑ j, cycle3 g x y i j) = 1 := by
@@ -49,7 +49,7 @@ theorem survive2_strict {g x y : ℝ} (hg : 0 < g) (hg1 : g < 1)
       ring
     linarith
 
-/-- Theorem 2: the complete rooted-forest kernels form a commutative two-coordinate semigroup. -/
+/-- Theorem 2. The complete rooted-forest kernels form a commutative two-coordinate semigroup. -/
 theorem kernel_multiplication (a b c d : ℝ) :
     mulK (kernel3 a b) (kernel3 c d) = kernel3 (a*c) (b*d) := by
   funext i j
@@ -84,20 +84,20 @@ theorem kernel_coordinates (a b c d : ℝ) :
   · rintro ⟨rfl, rfl⟩
     rfl
 
-/-- Corollary 3: equivalence holds for every finite surrounding continuation. -/
+/-- Corollary 3. Equivalence holds for every finite surrounding continuation. -/
 theorem contextual_equivalence {m : ℕ} {ps qs : List (ℝ × ℝ)}
     (ha : totalA ps = totalA qs) (hb : totalB ps = totalB qs)
     (u : Fin 7 → ℝ) (v : Fin 7 → Fin m → ℝ) (o : Fin m) :
     contextual u (chain3 ps) v o = contextual u (chain3 qs) v o := by
   rw [chain_formula, chain_formula, ha, hb]
 
-/-- Theorem 4: exact criterion at the complete transition-kernel level. -/
+/-- Theorem 4. Exact criterion at the complete transition-kernel level. -/
 theorem edge_equivalence (ps : List (ℝ × ℝ)) :
     chain3 ps = edge3 (totalA ps) ↔ totalB ps = (totalA ps)^3 := by
   rw [chain_formula, edge3, kernel_coordinates]
   simp
 
-/-- Theorem 5: a nondegenerate, rationally parametrized family of invisible cycles. -/
+/-- Theorem 5. A rational family of cycles with an ordinary three-lineage kernel. -/
 theorem mimic_bounds {r : ℝ} (hr : 0 < r) (hr1 : r < 1/2) :
     0 < mimicX r ∧ mimicX r < 1 ∧ 0 < mimicY r ∧ mimicY r < 1 ∧
       0 < mimicA r ∧ mimicA r < 1 := by
@@ -142,7 +142,7 @@ theorem all_length_mimics (rs : List ℝ) :
     congr 1
     ring
 
-/-- Proposition 6: two individually non-edge kernels can cancel exactly. -/
+/-- Proposition 6. Two individually non-edge kernels can cancel exactly. -/
 theorem cancellation_root :
     0 < cancellationRoot ∧ cancellationRoot < 1 ∧ cancellationRoot^2=53/156 := by
   have hp : 0 < cancellationRoot := Real.sqrt_pos.2 (by norm_num)

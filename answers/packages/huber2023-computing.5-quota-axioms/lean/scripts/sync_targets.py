@@ -2,11 +2,10 @@
 """Create independent Challenge definitions and exactly matching target headers."""
 from pathlib import Path
 import json
-import re
+import sys
 
 LEAN = Path(__file__).resolve().parents[1]
 defs = (LEAN / 'QuotaConsensus/Defs.lean').read_text()
-sharp = (LEAN / 'QuotaConsensus/Sharp.lean').read_text()
 targets = [
     ('universal_iff', '''{p q : ℚ} (hp0 : 0 ≤ p) (hq0 : 0 ≤ q)
     (hp1 : p < 1) (hq1 : q < 1) :
@@ -40,21 +39,7 @@ targets = [
     ('quarters_ok', ': Weights quarters', 'QuotaConsensus.quarters_ok'),
 ]
 
-# Full literal definitions, including the independent four-ballot counterexample.
-literal_names = ['base', 'ta', 'tb', 'ra', 'rb', 'rc', 'dep', 'depOther',
-                 'depCluster', 'treeA', 'treeB', 'omitA', 'omitB', 'omitC',
-                 'dependency', 'dependencyCluster', 'dependencyOther',
-                 'distinctProfile', 'quarters']
-literal_defs = []
-for name in literal_names:
-    pattern = rf'^def {re.escape(name)}\b.*?(?=\n(?:def |theorem |end )|\Z)'
-    m = re.search(pattern, sharp, re.S | re.M)
-    if not m:
-        raise ValueError(name)
-    literal_defs.append(m.group(0).rstrip())
 definitions = defs[defs.index('namespace QuotaConsensus'):]
-definitions = definitions.replace('\nend QuotaConsensus\n', '\n')
-definitions += '\nopen Finset\n\n' + '\n\n'.join(literal_defs) + '\n\nend QuotaConsensus\n'
 challenge = 'module\n\npublic import Mathlib\n\n@[expose] public section\n\n' + definitions
 challenge += '\nnamespace QuotaConsensusChallenge\nopen QuotaConsensus\n\n'
 solution = 'module\n\npublic import QuotaConsensus.Sharp\n\n@[expose] public section\n\n'
@@ -66,17 +51,43 @@ for name, statement, proof in targets:
 challenge += 'end QuotaConsensusChallenge\n'
 solution += 'end QuotaConsensusChallenge\n'
 out = LEAN / 'palomar/QuotaConsensus'
-(out/'Challenge.lean').write_text(challenge)
-(out/'Solution.lean').write_text(solution)
-(out/'comparator.json').write_text(json.dumps({
+config = json.dumps({
     'challenge_module': 'QuotaConsensus.Challenge',
     'solution_module': 'QuotaConsensus.Solution',
     'theorem_names': ['QuotaConsensusChallenge.' + name for name, _, _ in targets],
     'definition_names': [],
     'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
     'enable_nanoda': True,
-}, indent=2) + '\n')
-audit = 'module\n\npublic import QuotaConsensus.Sharp\n\n'
-audit += '\n'.join('#print axioms QuotaConsensus.'+name for name,_,_ in targets) + '\n'
-(LEAN/'scripts/Audit.lean').write_text(audit)
-print(f'Synchronized {len(targets)} targets and independent literal definitions.')
+}, indent=2) + '\n'
+audit = """module
+
+public meta import Lean.Elab.Command
+import all QuotaConsensus.Defs
+import all QuotaConsensus.Core
+import all QuotaConsensus.Repair
+import all QuotaConsensus.Sharp
+import all QuotaConsensus.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if (`QuotaConsensus).isPrefixOf m && m != `QuotaConsensus.Challenge then
+      for c in d.constNames do
+        for ax in (← liftCoreM <| Lean.collectAxioms c) do
+          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
+        checked := checked + 1
+  unless checked > 0 do throwError "No package declarations found"
+  logInfo m!"Audited {checked} declarations in the library and its Solution."
+"""
+files = {out / 'Challenge.lean': challenge, out / 'Solution.lean': solution,
+         out / 'comparator.json': config, LEAN / 'scripts/Audit.lean': audit}
+for path, content in files.items():
+    if '--check' in sys.argv:
+        assert path.read_text() == content, f'Source interface drift: {path}'
+    else:
+        path.write_text(content)
+print('The shared definitions and target statements match.')

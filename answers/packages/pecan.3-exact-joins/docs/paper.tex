@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Exact joins and loss-only annealing for Enredo adjacency groups}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Enredo segmentation algorithm alternates joins of continuous adjacency groups with edit-distance-based merging of parallel groups. The four-distinct-ends requirement can trap greedy exact joining at a strictly larger graph. Occurrence-compatible groups form paths and cycles. An interval dynamic program finds the minimum possible number of groups reachable by legal joins in a fixed snapshot. For a loss-only model of redundant anchor strings, observed and incomparable template strings identify the possible merges with no edit-distance cutoff. The conclusions apply to the stated join rule and observation model.
+\end{abstract}
+
+\section{Enredo operations and occurrences}
+An Enredo genome point anchor, or GPA, is a short group of homologous segments with a chosen relative orientation. Distinct physical occurrences of one GPA can lie in the same genome. The two ends (ports) of an anchor group \(X\) are denoted by \(X^-\) and \(X^+\). Write \(\bar v\) for the opposite port of \(v\).
+An adjacency edge labelled by an adjacency-edge segment-group (AESG) bundles extant adjacency intervals. Each interval has one physical anchor occurrence at each extremity. We call the edge together with its labelled intervals a \emph{bundle}.
+
+The original join rule concerns two bundles \(U\)--\(X^-\) and \(X^+\)--\(V\). There must be four distinct ports, and the traversals between the bundles through copies of \(X\) must give a contiguous continuation in both directions for every bundled segment. The join absorbs the crossed occurrences of \(X\), while any other occurrences of \(X\) are retained. The new bundle has ports \(U,V\) and its redundant GPA string records the absorbed structures. The opposite orientation is allowed by reversing the view of a bundle. The original algorithm also anneals parallel bundles using the edit distance between their redundant GPA strings (cutoff four in the reported application), then repeats both operations a chosen number of times~\cite[pp.~1816--1818]{paten}.
+
+We take a snapshot between modification steps. All adjacency occurrences and retained anchor occurrences are physical intervals on linear or circular chromosomes with disjoint interiors. At most one adjacency interval is incident to any physical anchor \emph{side}. Every bundle is nonempty. These properties allow an abstract input with two named ports and a list of pairs of physical occurrence identifiers per bundle. Identifiers distinguish copies in the same genome. On each side of a bundle, the list of identifiers has no repeats. Coordinates and strands determine these incidences in the Enredo graph. The algorithms below take the incidences as input.
+
+\section{Exact joining}
+For each bundle end let \(I\) be its nonempty set of physical anchor occurrence identifiers. Two ends are \emph{compatible} when their ports are opposite and their sets of identifiers agree. End-to-end continuation through each occurrence is then unique, and the join replaces the two groups by the composition of their occurrence bijections. In this section the only operation is a join of two distinct bundles that presents four distinct ports to that operation.
+
+\begin{lemma}[Path and cycle decomposition]
+Each bundle end has at most one compatible partner. Make an undirected graph on bundles by drawing a link for each pair of compatible ends. Its components are paths and cycles, allowing an isolated bundle, a loop, or a two-bundle cycle. After any series of legal joins the current bundles in a component are contiguous subpaths or arcs of the original component. Their exposed ports and occurrence sets are inherited from the ends of those subpaths or arcs.
+\end{lemma}
+\begin{proof}
+Two different compatible partners at the same opposite port would both have an incidence at every physical occurrence in the nonempty set \(I\). This contradicts uniqueness of an adjacency incident to a physical side. Hence the incidence degree at a bundle is at most two. Joining via \(I\) removes the common internal ends, including the affected anchor copies, and preserves the two exposed ends and their sets. No other bundle can be incident to a crossed physical anchor side. Thus no exposed incidence in any other bundle changes. The same exact compatibility relation persists between exposed ends, by its characterization in terms of these sets. Inductively, every join merges neighboring intervals across one original link. In a circular component an arc can use each original bundle at most once, with some link remaining uncontracted. The local bijections compose along disjoint contiguous pieces, and these arguments also apply if a physical interval runs across a circular chromosome's coordinate origin.
+\end{proof}
+
+\begin{proposition}[A greedy obstruction]
+Two distinct terminal partitions of the same valid Enredo snapshot can have different numbers of bundles.
+\end{proposition}
+\begin{proof}
+Take two extant contigs both containing the forward anchor pattern \(A,B,A,C\), with positive unanchored gaps between successive occurrences. Form three bundles with ports
+\[
+ e_0=(A^+,B^-),\quad e_1=(B^+,A^-),\quad e_2=(A^+,C^-).
+\]
+Each bundle has one adjacency interval in each contig. The two ends at the different occurrences of \(A\) are identified by their class only, and the two copies remain distinguished on the contig. Joining \(e_0,e_1\) is legal. Its new bundle has ports \(A^+,A^-\), so the next join with \(e_2\) would involve \(A^+\) twice. The partition therefore ends at two bundles. Joining \(e_1,e_2\) first is also legal and gives ports \(B^+,C^-\). Now joining \(e_0\) across \(B\) is legal, giving one bundle with ports \(A^+,C^-\). Each allowed join uses the contiguous physical occurrences in the rule, and all anchor groups occur at least twice. Two or fewer initial bundles cannot show different terminal counts, since there is at most one achievable reduction in count.
+\end{proof}
+
+Orient the bundles along a path, or along a chosen direction in a cycle. Let \((l_i,r_i)\) be the oriented ports of edge \(i\), with \(r_i\) opposite to \(l_{i+1}\). Denote by \(F(i,j)\), for \(i<j\), whether \([i,j)\) can become one bundle. Its boundary ports will be \(l_i,r_{j-1}\). We have
+\[
+ F(i,i+1)=1,\qquad
+ F(i,j) =
+ \bigvee_{i<k<j}\left(
+  F(i,k)\wedge F(k,j)\wedge
+  \bigl|\{l_i,r_{k-1},l_k,r_{j-1}\}\bigr|=4
+ \right).
+\]
+For a window starting at \(s\), let \(D_s(s)=0\) and
+\[
+ D_s(j)=1+\min\{D_s(i):s\leq i<j,\ F(i,j)=1\}.
+\]
+
+\begin{theorem}[Minimum number of bundles]
+For a path of \(m\) bundles the minimum number reachable by the stated Enredo joins is \(D_0(m)\). For a cycle of \(m\) bundles it is
+\(\min_{0\leq s<m}D_s(s+m)\) on two copies of the cyclic order. The sum of these independent minima is the minimum overall. A join sequence attaining it can be recovered. If each port in a component appears at most once among its \(2m\) original ends, the component can be joined into one bundle.
+\end{theorem}
+\begin{proof}
+A legal final join of \([i,j)\) must merge two feasible subintervals \([i,k)\) and \([k,j)\) by the lemma. Their continuation is guaranteed by the original link at \(k\), and the remaining restriction is the four-port test. Conversely, a successful test gives a legal final join after completing those subintervals independently. This proves the recurrence by induction on \(j-i\). A reachable partition of a path consists of intervals satisfying \(F\), and any partition into such intervals is reachable by joining inside each one. The recurrence for \(D_s\) minimizes over the last interval. A circular partition has an unused original link that can be chosen as its cut. For every such choice the path argument applies, and finishing each interval leaves the designated cut unused. Components never exchange a boundary incidence. Finally, if all original ports are distinct within a component, every join of neighboring subintervals meets the test, and a full interval of length \(m\) is feasible.
+\end{proof}
+
+Canonicalizing the physical incidence sets constructs the components in expected time linear in the number of adjacency incidences with hash tables. Sorting identifiers also gives a deterministic polynomial bound. Filling \(F\) by increasing interval length takes \(O(m^3)\) time and \(O(m^2)\) space per component. In a cycle only intervals of length at most \(m\) in the doubled order are needed. All \(m\) windows together use at most \(O(m^3)\) extra time for the partitions, with \(O(m^2)\) space available including back pointers. Storing a final split for feasible intervals and a preceding cut in the optimal partition gives explicit join trees. When all labels in a component are distinct, a balanced tree of joins can be built directly in \(O(m)\) time. Applying each join to coordinate records takes additional work to compose its physical occurrence rows.
+
+\section{Loss-only annealing of parallel bundles}
+For bundles sharing their two flanking ports, orient them from the same end and observe the strings of signed internal GPAs before annealing. A word \(w\preceq t\) means that \(w\) is a subsequence of \(t\). Consider the model in which each observation is obtained by deleting letters of one latent template, the distinct templates are pairwise incomparable for \(\preceq\), and every template occurs in the data. Every latent class is identified by its template. Treat the observed bundle identities as distinct even when two strings are equal.
+
+\begin{theorem}[All possible assignments]
+Under these assumptions, the latent templates are exactly the maximal distinct observed words under \(\preceq\). The possible assignments classify each observation \(w\) into one of the maximal words \(t\) with \(w\preceq t\). Every such per-observation assignment is jointly realizable. Two different observations are in the same class in every compatible explanation exactly when they each have the same single candidate template.
+\end{theorem}
+\begin{proof}
+Each observed word lies below some observed template. If an observed template lay strictly below another observed word, it would lie strictly below that word's template, contradicting incomparability. Thus the maximal distinct words are precisely the templates. An observed template can only be assigned to itself, so any assignment to admissible templates retains a witness for each template. The model allows exactly the deletions witnessing the chosen subsequence embeddings, independently for the different occurrences. This also proves the characterization of mandatory mergers. If the two candidate sets are nonempty and their Cartesian product contains only equal pairs, both sets consist of the same single element.
+\end{proof}
+
+Pairwise subsequence comparisons and filtering maximal words cost \(O(b^2L)\) time for \(b\) bundles of maximum string length \(L\). Returning the candidate sets exposes ambiguous cases. For example \(XY\) and \(YX\) are incomparable templates and can be distinguished, while the observed word \(X\) fits both. The edit distance between the complete strings is at most two and the fixed cutoff four allows merging them. Conversely a template and a deletion of at least five letters can belong to the same class and have edit distance at least five. On an input consisting of just these two words, an edit-four rule cannot merge that pair. These statements concern the annealing decision on the fixed input bundle keys, before subsequent graph modifications.
+
+\section{Scope and checks}
+Kehr et al. describe the correspondence between Enredo joins and related collinear graph rewrites~\cite[section on merging consecutive blocks]{kehr}. Paten et al.'s Cactus filter uses a different graph and a greedy objective based on long chains~\cite[Algorithm~1]{cactus}. Our path and cycle recurrence uses the native continuity condition and a fixed snapshot. It removes the join iteration limit for this operation and yields an exact compression objective. The loss-only rule removes the edit cutoff within its stated model. When a template can be unobserved, distinct true classes can have the same template, or spurious anchors can be inserted, the maximal-word characterization need not apply. Choices of thresholds for other Enredo operations and empirical effects on alignments remain open.
+
+The companion Python check compares the recurrence with a direct recursive simulation of all legal joins on 3,108 signed path and cycle inputs. It also tests 240 shuffled and reoriented instances with multiple components, the greedy obstruction, and cases with ambiguous deletion-only assignments. The Lean draft states the local uniqueness, interval feasibility, optimum and template targets with unfinished proofs. The threaded coordinate geometry and the implementation bounds are described in the paper.
+
+\paragraph{Credits.} Benedict Paten, Javier Herrero, Kathryn Beal, Stephen Fitzgerald and Ewan Birney formulated the original Enredo problem. The-Anh Vu-Le directed the catalogue research. OpenAI Codex derived and drafted the results, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{paten} B.~Paten, J.~Herrero, K.~Beal, S.~Fitzgerald and E.~Birney.
+Enredo and Pecan: Genome-wide mammalian consistency-based multiple alignment with paralogs.
+\emph{Genome Research} 18 (2008), 1814--1828.
+\href{https://doi.org/10.1101/gr.076554.108}{doi:10.1101/gr.076554.108}.
+\bibitem{kehr} B.~Kehr, L.~Trappe, M.~Holtgrewe and K.~Reinert.
+Genome alignment with graph data structures: a comparison.
+\emph{BMC Bioinformatics} 15 (2014), 99.
+\href{https://doi.org/10.1186/1471-2105-15-99}{doi:10.1186/1471-2105-15-99}.
+\bibitem{cactus} B.~Paten, D.~Earl, N.~Nguyen, M.~Diekhans, D.~Zerbino and D.~Haussler.
+Cactus: Algorithms for genome multiple sequence alignment.
+\emph{Genome Research} 21 (2011), 1512--1528.
+\href{https://doi.org/10.1101/gr.123356.111}{doi:10.1101/gr.123356.111}.
+\end{thebibliography}
+\end{document}

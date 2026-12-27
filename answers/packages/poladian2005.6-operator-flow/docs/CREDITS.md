@@ -1,0 +1,4 @@
+- Leon Poladian devised the row-swap crossover with BLX symmetrization and posed the diversity and flow question.
+- Larry J. Eshelman and J. David Schaffer introduced BLX. Tatsuya Nomura and Katsunori Shimohara developed the earlier covariance analysis of real-coded crossover.
+- OpenAI Codex drafted the analysis, examples, rational calculator and Lean source.
+- The-Anh Vu-Le directed the catalogue research and maintains the repository.

@@ -25,7 +25,8 @@ theorem two_insertions_first_in_card {C : Graph} {a b c d p q x y : ℕ}
   have hbq : b ≠ q := fun h => g.second.p_fresh (h ▸ g.first.b_mem)
   have hcoef : (insertEdge C c d q y).arc a b = 1 := by
     have ho := edge_off_pair g.first.ends_ne g.second.ends_ne g.edges_ne
-    simp [insertEdge, g.first.edge_present, ho, edge, delta, haq, hbq]
+    simp only [insertEdge, g.first.edge_present, ho]
+    simp [edge, delta, haq, hbq]
   refine ⟨Finset.mem_union_left _ g.first.a_mem,
     Finset.mem_union_left _ g.first.b_mem, hcoef, g.first.ends_ne, ?_, ?_, g.first.px_ne⟩
   · simp [insertEdge, g.first.p_fresh, hpq, hpy]
@@ -38,7 +39,7 @@ theorem normalize_preimage {X : Finset ℕ} {G A B : Graph} {x p : ℕ}
     (d : LeafDeletion G x A) (f : Iso X A B)
     (hX : X ⊆ A.vertices) (hp : p ∉ B.vertices) (hx : x ∉ B.vertices)
     (hpx : p ≠ x) :
-    ∃ g : EdgeInsertion B (f.toFun d.left) (f.toFun d.right) p x,
+    ∃ _g : EdgeInsertion B (f.toFun d.left) (f.toFun d.right) p x,
       Nonempty (Iso (insert x X) G
         (insertEdge B (f.toFun d.left) (f.toFun d.right) p x)) := by
   let gd := simple_card_insertion hG hA d
@@ -48,7 +49,7 @@ theorem normalize_preimage {X : Finset ℕ} {G A B : Graph} {x p : ℕ}
     · intro he
       exact gd.ends_ne (f.injective_on gd.a_mem gd.b_mem he)
   refine ⟨g, ⟨?_⟩⟩
-  rw [binary_inverse hG.2.1 d]
+  conv => arg 2; rw [binary_inverse hG.2.1 d]
   exact insertionLift hA.1 hB.1 hX gd g f (Or.inl ⟨rfl, rfl⟩)
 
 /-- Core reconstruction from two actual raw-deletion witnesses and their

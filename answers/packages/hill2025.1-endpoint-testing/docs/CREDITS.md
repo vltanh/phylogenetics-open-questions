@@ -1,0 +1,1 @@
+Max Hill and Sebastien Roch posed the testing question and gave the initial endpoint calculation. The-Anh Vu-Le directed the work. OpenAI Codex assisted with proof development, manuscript preparation, numerical checks and the Lean draft.
