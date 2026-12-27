@@ -29,7 +29,7 @@ theorem refined_optimal_law {b n : ℕ} (hn : 0 < n) (t f : ℕ → ℝ)
     Fintype.card (RefinedIndex i m) = R.cost - 1 + m := by
   classical
   let A := coverAtom (decode n t f) R.edges
-  obtain ⟨ha, hw, hp, hcard, hlo⟩ := decoded_optimum hn t f ht R hr
+  obtain ⟨ha, hw, hp, hcard, hlo⟩ := decoded_optimum.{0} hn t f ht R hr
   have he : Function.Injective (fun j : R.edges => (A j).edge) := by
     intro j k hjk
     exact Subtype.ext hjk
@@ -155,7 +155,7 @@ theorem network_reticulation_spectrum {b n : ℕ} (hn : 0 < n)
     exact network_witness_minimum_lower hn t f ht R hr W
   · intro hmin
     let A := coverAtom (decode n t f) R.edges
-    obtain ⟨ha, hw, hp, hcard, hlo⟩ := decoded_optimum hn t f ht R hr
+    obtain ⟨ha, hw, hp, hcard, hlo⟩ := decoded_optimum.{0} hn t f ht R hr
     have hne : Nonempty R.edges := normalized_law_nonempty A hw
     let i : R.edges := Classical.choice hne
     have hK : 0 < R.cost := by

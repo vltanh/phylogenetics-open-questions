@@ -19,6 +19,8 @@ open scoped BigOperators
     exact_mod_cast hn
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq e (fun _ : ι => (1 : ℝ)) r
   simp only [one_mul, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] at hcs
+  rw [← hc, ← hq]
+  rw [show (∑ i ∈ e, r i) = -r k by linarith, neg_sq] at hcs
   nlinarith
 
  theorem centered_sum {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → ℝ) :
@@ -26,7 +28,7 @@ open scoped BigOperators
   have hn : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   simp only [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
   unfold mean
-  field_simp [hn]
+  field_simp [hn] <;> ring
 
  theorem witness_scatter_bound {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (x : ι → ℝ) (k : ι) (c : ℝ) (hc : mean x ≤ c) (hk : c ≤ x k) :
@@ -62,7 +64,7 @@ open scoped BigOperators
   have hsq := sq_nonneg (s * u - r * v)
   have hmul : r * s * (u + v) ^ 2 ≤ r * s * ((r + s) * (A + B)) := by
     nlinarith
-  exact (mul_le_mul_left (mul_pos hrp hsp)).mp hmul
+  exact (mul_le_mul_iff_right₀ (mul_pos hrp hsp)).mp hmul
 
 /-- Actual empirical scores with an overlap witness satisfy the sharp bound.
 A real-tree hull intersection supplies such a witness after any projection. -/

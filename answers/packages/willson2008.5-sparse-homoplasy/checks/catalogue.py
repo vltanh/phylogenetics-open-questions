@@ -1,31 +1,49 @@
-"""Check alignment of the local Lean and Palomar draft targets without compiling."""
-
+"""Check the manifests, statement exports and local formalization metadata."""
 import json
-import re
 from pathlib import Path
+import re
+import subprocess
+import sys
 
 
-root = Path(__file__).resolve().parents[1]
-lean = root / "lean"
-palomar = lean / "palomar" / "SparseHomoplasy"
-formalization = (palomar / "formalization.yaml").read_text()
-comparator = json.loads((palomar / "comparator.json").read_text())
-expected = comparator["theorem_names"]
-assert re.findall(r"^    lean: (\S+)$", formalization, re.MULTILINE) == expected
-for filename, namespace in [
-    (lean / "SparseHomoplasy" / "Main.lean", "SparseHomoplasy"),
-    (palomar / "Challenge.lean", "SparseHomoplasyChallenge"),
-    (palomar / "Solution.lean", "SparseHomoplasyChallenge"),
-]:
-    text = filename.read_text()
-    names = re.findall(r"^theorem (\w+)", text, re.MULTILINE)
-    assert [name.split(".")[1] for name in expected] == names
-    assert re.search(rf"^namespace {namespace}$", text, re.MULTILINE)
-    assert len(re.findall(r"^  sorry$", text, re.MULTILINE)) == len(expected)
-    assert not re.search(r"^axiom ", text, re.MULTILINE)
+def run():
+    here = Path(__file__).resolve()
+    root = here.parents[1]
+    lean = root / "lean"
+    pal = lean / "palomar" / "SparseHomoplasy"
+    metadata = (pal / "formalization.yaml").read_text()
+    config = json.loads((pal / "comparator.json").read_text())
+    expected = config["theorem_names"]
+    assert re.findall(r"^\s+lean: (\S+)$", metadata, re.M) == expected
+    assert len(set(expected)) == len(expected)
+    for filename in ["Challenge", "Solution"]:
+        text = (pal / (filename + ".lean")).read_text()
+        names = re.findall(r"^theorem (\w+)", text, re.M)
+        assert ["SparseHomoplasyChallenge." + name for name in names] == expected
+        assert re.search(r"^namespace SparseHomoplasyChallenge$", text, re.M)
+        assert text.count("  sorry\n") == (len(names) if filename == "Challenge" else 0)
+        assert not re.search(r"^axiom ", text, re.M)
+    pins = {p["name"]: p["rev"] for p in json.loads(
+        (lean / "lake-manifest.json").read_text())["packages"]}
+    assert all(re.fullmatch(r"[a-f0-9]{40}", pin) for pin in pins.values())
+    assert f'rev = "{pins["mathlib"]}"' in (lean / "lakefile.toml").read_text()
+    subprocess.run([sys.executable, "-B", str(here.with_name("sync_palomar.py")), "--check"],
+                   check=True)
+    if "--schema" in sys.argv:
+        import jsonschema
+        import yaml
+        schema = json.loads(here.with_name("palomar-v0.4.schema.json").read_text())
+        doc = yaml.safe_load(metadata)
+        jsonschema.validate(doc, schema)
+        assert doc["status"]["axioms"] == config["permitted_axioms"]
+        assert not doc["status"]["sorry_count"] and not doc["status"]["sorry_in_definitions"]
+        mapping = doc["alignment"]
+        assert [mapping["namespace"] + "." + n
+                for item in mapping["statements"] for n in item["lean"]] == expected
+        assert mapping["verification_status"] == "Lean verified"
+        assert doc["review"]["status"] == "AI reviewed and Lean verified"
+    print("Checked target exports, metadata and pinned manifest.")
 
-manifest = json.loads((lean / "lake-manifest.json").read_text())
-pins = {p["name"]: p["rev"] for p in manifest["packages"]}
-assert all(re.fullmatch(r"[a-f0-9]{40}", pin) for pin in pins.values())
-assert f'rev = "{pins["mathlib"]}"' in (lean / "lakefile.toml").read_text()
-print(f"Checked {len(expected)} draft targets and {len(pins)} pinned package revisions.")
+
+if __name__ == "__main__":
+    run()

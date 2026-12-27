@@ -1,6 +1,10 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace SparseHomoplasy
 
@@ -103,7 +107,7 @@ def ArcIso {m n k : ℕ} (N : Network m n) (M : Network m k) (f : Fin n ≃ Fin 
   f N.root = M.root ∧ (∀ i, f (N.name i) = M.name i) ∧
   (∀ u v, (u, v) ∈ N.arcs ↔ (f u, f v) ∈ M.arcs)
 
-/-- Interface to Willson Theorem 4.1 on the given structural domain. -/
+/-- Uniform identifiability from a single clean witness per required family. -/
 def CleanIdentifies {m n k : ℕ} (N : Network m n) (M : Network m k) : Prop :=
   ∀ (s : ℕ) (H : History n s) (J : History k s) (S : Finset (Fin s)),
     (∀ i ∈ S, Clean N H i ∧ Clean M J i ∧ Observation N H i = Observation M J i) →
@@ -125,5 +129,62 @@ def endpointOnes {m n s : ℕ} (N : Network m n) (H : History n s) (i : Fin s) (
     (paths : ↥(normalChildren N v) → List (Fin n)) : ℕ :=
   (Finset.univ.filter fun c : ↥(normalChildren N v) =>
     H.bit i (endpoint c.val (paths c)) = true).card
+
+/-- Strict levels with parental ties at a hybrid. -/
+structure Clock {m n : ℕ} (N : Network m n) (t : Fin n → ℕ) : Prop where
+  source : ∀ x, (parents N x).card = 0 ↔ x = N.root
+  rise : ∀ p x, (p, x) ∈ N.arcs → t p < t x
+  hybrid : ∀ p x, (p, x) ∈ N.arcs → 2 ≤ (parents N x).card →
+    (parents N x).card = 2 ∧ t x = t p + 1 ∧ (parents N p).card = 1 ∧
+    ∀ y, (p, y) ∈ N.arcs → 2 ≤ (parents N y).card → y = x
+
+/-- A sampled grandparent needs no extra normal children. -/
+def Branching {m n : ℕ} (N : Network m n) : Prop :=
+  ∀ a ∉ N.samples, 2 ≤ (normalChildren N a).card ∧
+    ∀ p h, (a, p) ∈ N.arcs → (p, h) ∈ N.arcs → 2 ≤ (parents N h).card →
+      3 ≤ (normalChildren N a).card
+
+/-- The sampled sibling alternative of Willson (A6b3). -/
+def SampledSiblings {m n : ℕ} (N : Network m n) : Prop :=
+  ∀ a p h, (a, p) ∈ N.arcs → (p, h) ∈ N.arcs → 2 ≤ (parents N h).card →
+    ∃ b ∈ normalChildren N a, b ≠ p ∧ b ∈ N.samples ∧ (normalChildren N b).Nonempty
+
+/-- States of the peeling procedure, with the retained clean columns indexed by S. -/
+structure Stage {m n s : ℕ} (N : Network m n) (H : History n s)
+    (t : Fin n → ℕ) (e : ℕ) where
+  U : Finset (Fin n)
+  A : Finset (Fin n)
+  S : Finset (Fin s)
+  clock : Clock N t
+  branch : Branching N
+  root : N.root ∈ A
+  active : A ⊆ U
+  up : ∀ p x, (p, x) ∈ N.arcs → x ∈ U → p ∈ U
+  hidden : ∀ x ∈ U, x ∉ A → x ∉ N.samples ∧ ∀ y, (x, y) ∈ N.arcs → y ∈ U
+  clean : ∀ i ∈ S, Clean N H i
+  markers : ∀ v ∈ U, (parents N v).card = 1 → e < (OriginSites H S v).card
+  losses : ∀ p v, v ∈ U → 2 ≤ (parents N v).card → p ∈ parents N v →
+    e < (ParentalLossSites H S p v).card
+
+def Terminal {m n : ℕ} (N : Network m n) (U : Finset (Fin n)) (x : Fin n) : Prop :=
+  ∀ y ∈ U, (x, y) ∉ N.arcs
+
+def PrivateSites {n s : ℕ} (H : History n s) (S : Finset (Fin s))
+    (A : Finset (Fin n)) (x : Fin n) : Finset (Fin s) :=
+  S.filter fun i => H.bit i x = true ∧ ∀ y ∈ A, H.bit i y = true → y = x
+
+def PairSites {n s : ℕ} (H : History n s) (S : Finset (Fin s))
+    (A : Finset (Fin n)) (x p : Fin n) : Finset (Fin s) :=
+  S.filter fun i => H.bit i x = true ∧ H.bit i p = true ∧
+    ∀ y ∈ A, H.bit i y = true → y = x ∨ y = p
+
+def Signal {n s : ℕ} (H : History n s) (S : Finset (Fin s))
+    (A : Finset (Fin n)) (x p : Fin n) (e : ℕ) : Prop :=
+  p ∈ A ∧ p ≠ x ∧ e < (PairSites H S A x p).card ∧
+    e < (ParentalLossSites H S p x).card
+
+def Test {n s : ℕ} (H : History n s) (S : Finset (Fin s))
+    (A : Finset (Fin n)) (x p q : Fin n) (e : ℕ) : Prop :=
+  x ∈ A ∧ p ≠ q ∧ Signal H S A x p e ∧ Signal H S A x q e
 
 end SparseHomoplasy

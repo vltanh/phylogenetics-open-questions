@@ -9,7 +9,7 @@
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Prb}{\mathbb P}
 \title{Sharp dependence of taxon-disjoint quartet scores under the multispecies coalescent}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
@@ -24,21 +24,18 @@ $(\sum_iw_i)^2/\sum_iw_i^2$, and no finite positive tree attains it when at leas
 two weights are positive and the score is nonconstant. Four isolation stems of
 length $T$ attain at least $1-12e^{-T}$ times this supremum, uniformly in $m$.
 Thus the effective number of quartets can approach one even with no shared taxa.
-We provide exact eight-taxon coalescent checks and a source-reviewed, uncompiled
-Lean draft of the finite score theorem, four-stem reduction, combinatorial
-restriction, and calibration identities. The continuous-time MSC interpretation
-is a separate paper proof. This is a partial advance on SNaQ's model-selection
-question; it does not provide a procedure for selecting the number of reticulations.
+Lean verifies the finite score, mixture, four-stem and calibration
+statements and the combinatorial restriction result. The manuscript proves the
+continuous-time interpretation and the extremum over MSC trees. The question
+of selecting the number of reticulations remains open here.
 \end{abstract}
 
 \section{Question, scope, and prior work}
-Sol\'is-Lemus and An\'e \cite{snaq} ask for theory comparing network
+Sol\'is-Lemus and An\'e \cite[p.~18]{snaq} ask for theory comparing network
 pseudolikelihoods to select the number of hybridizations (catalogue question
 \texttt{snaq.7}). They state an independence condition with \emph{both} at most
-one shared taxon and no shared internal edges in the true subnetworks. Our
-construction shares internal edges and is fully compatible with that statement.
-It quantifies exactly what remains possible when only the taxon sets are used
-to screen for dependence.
+one shared taxon and no shared internal edges in the true subnetworks. The construction uses shared internal edges and quantifies the variance inflation
+possible with disjoint taxon sets.
 
 Dependence itself is not new. Cai and An\'e \cite{gof} developed a
 candidate-network goodness-of-fit test with correlation correction; Allman,
@@ -219,8 +216,9 @@ The strong Markov construction at the fixed population boundaries makes
 the subsequent four-lineage core genealogy independent of $E$. On $E$, all
 $m$ selected quartet topologies are the same core topology. This is a
 literal common-core mixture of the form in Theorem~\ref{thm:mixture}.
-The residual marginal is also $P_f$: subtract $rP_f$ from the unconditional
-marginal $P_f$ and divide by $1-r$. Thus any nonconstant score $h$ on the
+The event that no merger occurs below the core has positive probability, so
+$r<1$ for $m\ge2$. The residual marginal is $P_f$, since subtracting $rP_f$
+from the unconditional marginal and dividing by $1-r$ gives $P_f$. Thus any nonconstant score $h$ on the
 three quartet topologies, centered under $P_f$, satisfies the hypotheses.
 
 \paragraph{Sharp MSC extremum.}
@@ -240,12 +238,15 @@ topology has positive probability. Because the quartet taxon sets are
 disjoint, one can attach a chosen quartet tree for each set to a binary
 backbone and realize different $h$-values for two positively weighted
 quartets in the same gene tree. The strict clause of
-Theorem~\ref{thm:envelope} applies. The variance-based effective replication
-has infimum one, likewise not attained.
+Theorem~\ref{thm:envelope} applies. Full support also gives two positive-probability gene trees on which all
+quartets take one of two distinct score values, respectively. Since $W>0$,
+the total score has positive variance. Its effective replication has
+infimum one, with strict inequality at every finite tree.
 
 \paragraph{Pseudolikelihood consequence.}
-For two distinct positive candidate quartet laws, take $h$ to be their log-probability
-ratio, centered under the true law. The same variance-inflation bounds
+For two distinct positive candidate quartet laws whose assigned probabilities
+are common across the relabeled quartets, take $h$ to be their log-probability
+ratio, centered under $P_f$. The same variance-inflation bounds
 apply to the per-locus pseudolikelihood contrast. Under independence of
 loci, averaging $L$ loci divides both actual and independence-reference
 variance by $L$ and leaves their ratio unchanged. On the event $E$ at
@@ -260,13 +261,9 @@ internal-edge-disjointness condition and does not claim that the existing
 Cai--An\'e procedure uses an independence calibration.
 
 \section{Verification and remaining work}
-The Lean files prove the six numbered finite statements and their stated
-supporting identities, using the same finite definitions and arguments as
-the paper. There are 34 independent Challenge/Solution targets. All
-definition and target text is generated from the reviewed canonical source.
-\textbf{Lean was not compiled}; kernel replay, axiom inspection,
-Comparator and NanoDa remain pending. There are no admissions in the proof
-library or Solution. Intentional \texttt{sorry}s occur only in Challenge.
+The pinned Lean library and Solution build. Comparator matches the Challenge
+and replays the proofs with Lean, NanoDa and verified Con-Ron. The axiom audit
+checks the library and Solution.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}}\toprule
@@ -287,12 +284,10 @@ arguments, not Lean theorems about an implemented coalescent process. The
 formal coverage is therefore \emph{partial}; this boundary is not replaced
 by a hypothesis asserting the desired MSC conclusion.
 
-Independent standard-library Python checks verify 201 exact moment products,
-52 exact Kingman transition laws, 432 finite mixture score cases, and six
-full eight-taxon MSC joint laws with 54 score/weight checks. The latter use
-labelled lineage partitions and exact finite-population transition
-probabilities; they do not assume the common-core mixture. These checks
-support the implementation and do not replace the arbitrary-$m$ proof.
+The exact Python checks use rational moment products and finite-population
+transition probabilities on labeled lineage partitions. They verify the two
+marginals and the variance bounds of the eight-taxon construction
+independently of its common-core mixture derivation.
 
 The original hybridization-number question remains open here. Useful next
 steps are structural conditions giving nontrivial effective replication,

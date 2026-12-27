@@ -1,9 +1,8 @@
-"""Decode sparse normal-vertex homoplasy using repeated Willson markers."""
+"""Recover a time-consistent network from noisy binary sample rows."""
 
 import json
 import sys
 from collections import Counter, defaultdict, deque
-from itertools import combinations
 
 
 def high_multiplicity_core(samples, tolerance):
@@ -17,67 +16,95 @@ def high_multiplicity_core(samples, tolerance):
     return {v: sites & core for v, sites in samples.items()}
 
 
-def peel_clean_core(samples, root):
-    """Willson's Theorem 4.1 peeling on a promised Simple Homoplasy core."""
+def supports(active, tolerance):
+    """Find private sites and partners that share enough sites exclusively."""
+    carriers = defaultdict(list)
+    for x, row in active.items():
+        for i in row:
+            carriers[i].append(x)
+    private = defaultdict(set)
+    pair = Counter()
+    for i, a in carriers.items():
+        if len(a) == 1:
+            private[a[0]].add(i)
+        elif len(a) == 2:
+            pair[tuple(a)] += 1
+    partners = defaultdict(list)
+    for (p, q), count in pair.items():
+        if count > tolerance:
+            partners[p].append(q)
+            partners[q].append(p)
+    return private, partners
+
+
+def suppress_proxies(arcs, labels):
+    """Suppress the temporary vertices used when stripping positive hybrids."""
+    children = defaultdict(set)
+    parents = defaultdict(set)
+    for u, v in arcs:
+        children[u].add(v)
+        parents[v].add(u)
+    for u in children.keys() - labels.keys():
+        if len(children[u]) != 1:
+            continue
+        v, = children[u]
+        arcs.remove((u, v))
+        parents[v].remove(u)
+        for p in parents[u]:
+            arcs.remove((p, u))
+            arcs.add((p, v))
+            children[p].remove(u)
+            children[p].add(v)
+            parents[v].add(p)
+    return arcs
+
+
+def peel(samples, root, tolerance):
+    """Peel on the promised branching domain with an unknown bad-site set."""
+    if root not in samples or type(tolerance) is not int or tolerance < 0:
+        raise ValueError("expected a sampled root and a nonnegative integer budget")
+    if len(samples[root]) > tolerance:
+        raise ValueError("too many nonzero root sites for this corruption budget")
     labels = dict(enumerate(sorted(samples)))
-    root_id = next(v for v, label in labels.items() if label == root)
-    active = {v: frozenset(samples[label]) for v, label in labels.items()}
-    if active[root_id]:
-        raise ValueError("input uses root-relative 0/1 characters")
-    if len(active.values()) != len(set(active.values())):
-        raise ValueError("clean core must distinguish observed vertices")
+    active = {v: frozenset(samples[name]) for v, name in labels.items()}
+    for v in active:
+        for u in range(v):
+            if len(active[u] ^ active[v]) <= tolerance:
+                raise ValueError("sample rows violate the required separation")
     next_id = len(active)
     arcs = set()
-    while len(active) > 2:
-        stem_witnesses = {
-            x: [(a, b, active[x] - (active[a] | active[b]))
-                for a, b in combinations((a for a in active if a != x), 2)]
-            for x in active
-        }
-        positive = [(x, set.intersection(*(set(d) for _, _, d in witnesses)))
-                    for x, witnesses in stem_witnesses.items()]
-        peel = next(((x, d) for x, d in positive if d), None)
-        if peel is not None:
-            x, d = peel
-            residual = active.pop(x) - d
-            parent = next((u for u, genes in active.items() if genes == residual), None)
-            if parent is None:
+    while len(active) > 1:
+        private, partners = supports(active, tolerance)
+        positive = next((x for x in active if len(private[x]) > tolerance), None)
+        if positive is not None:
+            residual = active.pop(positive) - private[positive]
+            matches = [v for v, row in active.items() if len(row ^ residual) <= tolerance]
+            if not matches:
                 parent = next_id
                 next_id += 1
                 active[parent] = residual
-            arcs.add((parent, x))
+            elif len(matches) == 1:
+                parent, = matches
+            else:
+                raise ValueError("ambiguous residual profile")
+            arcs.add((parent, positive))
             continue
-        for x, witnesses in stem_witnesses.items():
-            pairs = [(a, b) for a, b, d in witnesses if not d]
-            if len(pairs) != 1:
+        for x in active:
+            if len(partners[x]) != 2:
                 continue
-            p, q = pairs[0]
-            if root_id in (x, p, q) or not (active[p] - active[x] and active[q] - active[x]):
-                continue
-            arcs.update(((p, x), (q, x)))
-            del active[x]
-            break
+            p, q = partners[x]
+            if min(len(active[p] - active[x]), len(active[q] - active[x])) > tolerance:
+                arcs.update(((p, x), (q, x)))
+                del active[x]
+                break
         else:
-            raise ValueError("no legal peel in the supplied core")
-    arcs.update((root_id, v) for v in active if v != root_id)
+            raise ValueError("no certified terminal move")
+    return suppress_proxies(arcs, labels), labels
 
-    # Separating a positive hybrid inserts a temporary unsampled unary vertex.
-    observed = set(labels)
-    children = defaultdict(set)
-    for u, v in arcs:
-        children[u].add(v)
-    for v in set(children) - observed:
-        if len(children[v]) != 1:
-            continue
-        child = next(iter(children[v]))
-        parents = {u for u, w in arcs if w == v}
-        arcs.difference_update((u, v) for u in parents)
-        arcs.remove((v, child))
-        arcs.update((u, child) for u in parents)
-        for u in parents:
-            children[u].remove(v)
-            children[u].add(child)
-    return arcs, labels
+
+def peel_clean_core(samples, root):
+    """Recover a network from a clean witness panel."""
+    return peel(samples, root, 0)
 
 
 def normal_witnesses(arcs, observed):
@@ -129,16 +156,21 @@ def decode_genomes(arcs, observed, sites, extra_gains, losses):
     return calls, unresolved
 
 
-def reconstruct(samples, root, tolerance, extra_gains, losses, sites=None):
-    if root not in samples or samples[root] or min(tolerance, extra_gains, losses) < 0:
-        raise ValueError("invalid root, root-relative genomes, or mutation budgets")
-    core = high_multiplicity_core(samples, tolerance)
-    arcs, labels = peel_clean_core(core, root)
+def reconstruct(samples, root, tolerance, extra_gains, losses, sites=None, method="direct"):
+    if any(type(v) is not int or v < 0 for v in (tolerance, extra_gains, losses)):
+        raise ValueError("mutation budgets must be nonnegative integers")
+    if root not in samples or samples[root]:
+        raise ValueError("expected a sampled root with a zero genome")
+    if method == "direct":
+        arcs, labels = peel(samples, root, tolerance)
+    elif method == "frequent":
+        arcs, labels = peel_clean_core(high_multiplicity_core(samples, tolerance), root)
+    else:
+        raise ValueError("choose the direct or frequent method")
     observed = {v: samples[label] for v, label in labels.items()}
     present = set().union(*samples.values())
-    if sites is None:
-        sites = present
-    elif not present <= set(sites):
+    sites = present if sites is None else set(sites)
+    if not present <= sites:
         raise ValueError("a mutant column is missing from sites")
     calls, unresolved = decode_genomes(arcs, observed, sites, extra_gains, losses)
     return arcs, labels, calls, unresolved
@@ -148,7 +180,8 @@ if __name__ == "__main__":
     data = json.load(sys.stdin)
     arcs, labels, calls, unresolved = reconstruct(
         {name: set(sites) for name, sites in data["samples"].items()}, data["root"],
-        data["exceptional_sites"], data["extra_gains"], data["losses"], data.get("sites"))
+        data["exceptional_sites"], data["extra_gains"], data["losses"], data.get("sites"),
+        data.get("method", "direct"))
     print(json.dumps({"arcs": sorted(arcs), "labels": labels,
                       "genomes": {v: sorted(sites) for v, sites in calls.items()},
                       "unresolved": {v: sorted(sites) for v, sites in unresolved.items()}},

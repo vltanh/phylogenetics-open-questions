@@ -1,11 +1,7 @@
 import Mathlib
 
-/-!
-The explicit NMSC quartet map for an ordered sunlet with one sampled lineage
-at each cycle vertex. The hybrid leaf is separate from the path leaves
-0,...,n+2, so the cycle has n+4 vertices. Only n >= 1 is used in the paper.
-The two hybrid-edge lengths and pendant lengths are unobservable here.
--/
+/-! The singleton contrasts use a hybrid leaf and path vertices 0 through n+2.
+The paired hybrid observations include both incoming edge parameters. -/
 noncomputable section
 open scoped BigOperators
 
@@ -101,5 +97,40 @@ def recoveredEdges (n : ℕ) (D : Data) (g : ℝ) (i : ℕ) : ℝ :=
 
 def inadmissibleEdges (i : ℕ) : ℝ := if i = 0 then -1 / 5 else 9 / 10
 def inadmissibleData : Data := modelData (1 / 2) inadmissibleEdges
+
+/-- Evaluation tree for one quartet split. An edge stores its total pair count
+and the number of those pairs that resolve to the requested split. -/
+inductive Rule (E : Type) where
+  | root
+  | edge (e : E) (pairs hits : ℕ) (next : Rule E)
+  | route (e : E) (left right : Rule E)
+
+def Rule.value {E : Type} (x : E → ℝ) : Rule E → ℝ
+  | .root => 1/3
+  | .edge e k h t => (1-x e^k) * (h / (k : ℝ)) + x e^k * t.value x
+  | .route e l r => x e * l.value x + (1-x e) * r.value x
+
+def Rule.form {E : Type} : Rule E → MvPolynomial E ℝ
+  | .root => MvPolynomial.C (1/3)
+  | .edge e k h t => (1-MvPolynomial.X e^k) * MvPolynomial.C (h / (k : ℝ)) +
+      MvPolynomial.X e^k * t.form
+  | .route e l r => MvPolynomial.X e * l.form + (1-MvPolynomial.X e) * r.form
+
+def column {E G : Type} (rules : G → Rule E) (term : List G) : MvPolynomial E ℝ :=
+  (term.map fun g => (rules g).form).prod
+
+def rowSet {E G J : Type} [Fintype J] (rules : G → Rule E) (terms : J → List G) :
+    Finset (E →₀ ℕ) := by
+  classical
+  exact Finset.univ.biUnion fun j => (column rules (terms j)).support
+
+def twoHybrid (m : ℕ) (z : ℕ → ℝ) (g s u v : ℝ) (i j : ℕ) : ℝ :=
+  s * (g^2*u*path z 0 i + (1-g)^2*v*path z j m + g*(1-g)*(3-path z i j))
+
+def mixed (M : ℕ → ℕ → ℝ) (i j k l : ℕ) : ℝ :=
+  M i k + M j l - M i l - M j k
+
+def tripleProduct (n : ℕ) (D : Data) (i j k l : ℕ) : ℝ :=
+  left n D i j * (3 * D.tree i j k l 1) * right D k l
 
 end CycleCF

@@ -375,6 +375,8 @@ open scoped BigOperators
     exact_mod_cast hn
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq e (fun _ : ι => (1 : ℝ)) r
   simp only [one_mul, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] at hcs
+  rw [← hc, ← hq]
+  rw [show (∑ i ∈ e, r i) = -r k by linarith, neg_sq] at hcs
   nlinarith
 
  theorem centered_sum {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → ℝ) :
@@ -382,7 +384,7 @@ open scoped BigOperators
   have hn : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   simp only [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
   unfold mean
-  field_simp [hn]
+  field_simp [hn] <;> ring
 
  theorem witness_scatter_bound {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (x : ι → ℝ) (k : ι) (c : ℝ) (hc : mean x ≤ c) (hk : c ≤ x k) :
@@ -418,7 +420,7 @@ open scoped BigOperators
   have hsq := sq_nonneg (s * u - r * v)
   have hmul : r * s * (u + v) ^ 2 ≤ r * s * ((r + s) * (A + B)) := by
     nlinarith
-  exact (mul_le_mul_left (mul_pos hrp hsp)).mp hmul
+  exact (mul_le_mul_iff_right₀ (mul_pos hrp hsp)).mp hmul
 
 /-- Actual empirical scores with an overlap witness satisfy the sharp bound.
 A real-tree hull intersection supplies such a witness after any projection. -/
@@ -699,7 +701,8 @@ soundness of a global certificate; it does not assume global optimality. -/
   let X := fun i => clip a b (x i)
   let Y := fun j => clip a b (y j)
   by_cases hzero : contrast X Y = 0
-  · simpa only [fisher, hzero, zero_pow (by decide : 2 ≠ 0), zero_div] using hK
+  · change fisher X Y ≤ K
+    simpa only [fisher, hzero, zero_pow (by decide : 2 ≠ 0), zero_div] using hK
   obtain ⟨r,hfeas,hx,hy⟩ := cover a b ha hb hab
   obtain ⟨t,s,ht,hs,hts⟩ := exists_normalization (contrast X Y) hzero
   let A := fun i => roleRow (x i) (rolesA r i)
@@ -782,7 +785,8 @@ projection in the polynomial reduction. -/
     have et := (hd a z t).mp ht
     have eu := (hd z b u).mp hu
     have er := (hd x z r).mp hr
-    subst L t u r
+    rw [et, eu, eL] at hs
+    rw [eL, er] at hmin
     refine ⟨hs, ?_⟩
     intro w hw
     by_contra h
@@ -821,7 +825,8 @@ assume that projected observations remain inside the original data ball. -/
   intro i
   have hs : dist (sample i) (projected i) ^ 2 ≤
       ∑ j, dist (sample j) (projected j) ^ 2 :=
-    Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+    Finset.single_le_sum (f := fun j => dist (sample j) (projected j) ^ 2)
+      (fun j _ => sq_nonneg _) (Finset.mem_univ i)
   have hn := dist_nonneg (x := sample i) (y := projected i)
   have hr : dist (sample i) (projected i) ≤ C :=
     (sq_le_sq₀ hn hC).mp (hs.trans hloss)
@@ -1019,8 +1024,8 @@ theorem radius_fisher_bound {ι : Type*} [Fintype ι]
       S = ∑ i, ((r i*f i - (6-r i)*f i)/2 - μ*(r i-3)) := by
         exact Finset.sum_congr rfl (fun i _ => hi i)
       _ = ((∑ i, r i*f i)-(∑ i, (6-r i)*f i))/2 - μ*(∑ i, (r i-3)) := by
-        simp only [div_eq_mul_inv, Finset.sum_sub_distrib, Finset.mul_sum,
-          Finset.sum_mul, sub_mul]
+        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_div,
+          Finset.sum_sub_distrib]
       _ = (30*d)*(mA-mB) := by rw [haF, hbF, hcenter]; ring
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
     (fun i => r i-3) (fun i => f i-μ)
@@ -1030,7 +1035,7 @@ theorem radius_fisher_bound {ι : Type*} [Fintype ι]
     have hp : 0 < (20*d/3) := by positivity
     have hm : (20*d/3)*(135*d*(mA-mB)^2) ≤ (20*d/3)*(6*Q) := by
       nlinarith
-    exact (mul_le_mul_left hp).mp hm
+    exact (mul_le_mul_iff_right₀ hp).mp hm
   have hpool := balanced_scatter_decomposition r (fun i => 6-r i) f
     (60*d) mA mB ha hb haF hbF
   have hleft : (∑ i, (r i+(6-r i))*(f i-(mA+mB)/2)^2) = 6*Q := by
@@ -1092,7 +1097,8 @@ theorem escaping_score_tendsto (d : ℝ) (hd : 0 < d) :
   have hc : ContinuousAt (fun ε : ℝ => 16/(1680*d+1080*ε^2)) 0 := by
     apply ContinuousAt.div continuousAt_const
     · exact continuousAt_const.add (continuousAt_const.mul (continuousAt_id.pow 2))
-    · norm_num [ne_of_gt hd]
+    · change (1680*d+1080*(0:ℝ)^2) ≠ 0
+      positivity
   have hlim : (16:ℝ)/(1680*d+1080*(0:ℝ)^2) = 1/(105*d) := by
     field_simp [ne_of_gt hd]
     ring

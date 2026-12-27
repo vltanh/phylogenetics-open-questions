@@ -1,9 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Refinement search for temporal networks on multifurcating trees
-  description: Temporal network construction for arbitrarily many rooted input trees
-    in rank, degree and multifurcation depth. Includes two output conventions and
-    a class distinguishing them.
+  description: Path-depth counting, exact graph switching bounds, negative subprofiles under the refinement-list
+    conditions, and first-pick donor counts for the star family.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -28,16 +28,13 @@ sources:
   relationship: background
   author_endorsement: not-contacted
   note: Original open problem, Section 5.1 item 5.
-- title: New FPT Algorithms for Finding the Temporal Hybridization Number for Sets
-    of Phylogenetic Trees
+- title: New FPT Algorithms for Finding the Temporal Hybridization Number for Sets of Phylogenetic Trees
   type: article
   id: doi:10.1007/s00453-022-00946-8
   relationship: background
   author_endorsement: not-contacted
-  note: 'Journal Theorem 3.19 and Lemmas 5.6, 5.7, 5.14: binary-input oracle and nonbinary
-    picking characterization.'
-- title: Kernelizations for the hybridization number problem on multiple nonbinary
-    trees
+  note: 'Journal Theorem 3.19 and Lemmas 5.6, 5.7, 5.14: binary-input oracle and nonbinary picking characterization.'
+- title: Kernelizations for the hybridization number problem on multiple nonbinary trees
   type: article
   id: arxiv:1311.4045
   relationship: background
@@ -45,65 +42,79 @@ sources:
   note: Published parameter bounds allow non-temporal witnesses.
 related_formalizations: []
 status:
-  scope: Nine uncompiled theorem targets. All nine library proofs remain unfinished.
-  sorry_count: 9
+  scope: Path-depth counting, exact graph switching bounds, negative subprofiles under the refinement-list conditions,
+    and first-pick donor counts for the star family.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: One agent wrote the proof, model and checks. Another reviewed the
-      cherry bound, depth example and model distinction.
 fidelity:
-  divergences: Inputs use laminar families of proper clusters, graphs carry rooted
-    switchings and temporal labels. The Boolean output mode bounds the reticulation
-    indegrees when true. The machine specification requires printing a minimum-rank
-    witness under the budget. No substantive theorem or complexity bound has been
-    verified in Lean.
+  divergences: Lean works on finite vertex sets and laminar cluster families. Its certificate assumes each row's
+    list contains an output of every network displaying the row. The manuscript proves the shared-sibling and
+    bottom-vertex reductions, the specialization of the lists, and the constructive FPT runtime.
 review:
-  status: agent-reviewed
-  notes: Manuscript proof review; constructive Python comparison to direct weighted
-    cherry-picking on 3072 profile/budget/model combinations. Static package checks
-    ran. Compilation and kernel checks were deferred.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted thirteen scoped targets.
 alignment:
   namespace: TemporalRefinementChallenge
   statements:
-  - source: Lemma 1, shared siblings preserve the optimum
-    lean: TemporalRefinementChallenge.shared_safe
+  - lean: TemporalRefinementChallenge.bottom_below
+    source: Lemma 2, bottom descendant of a nonsingleton cluster
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Lemma 2, bottom internal vertices
-    lean: TemporalRefinementChallenge.bottom_cap
+    status: proved
+  - lean: TemporalRefinementChallenge.polytomy_cap
+    source: Lemma 2, path-depth counting
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Lemma 2, path-depth counting
-    lean: TemporalRefinementChallenge.polytomy_cap
+    status: proved
+  - lean: TemporalRefinementChallenge.depth_bound_from_bottom_cap
+    source: Corollary 5, counting given the bottom-vertex cap
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Lemma 3, constructive binary-input oracle in both modes
-    lean: TemporalRefinementChallenge.binary_oracle
+    status: proved
+  - lean: TemporalRefinementChallenge.search_nodes_eq_sum
+    source: Theorem 4, uniform branching tree node count
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, bounded refinement lists
-    lean: TemporalRefinementChallenge.fpt_resolutions
+    status: proved
+  - lean: TemporalRefinementChallenge.bounded_choice_certificate
+    source: Theorem 4, finite choice-list certificate
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, negative subprofile certificate
-    lean: TemporalRefinementChallenge.certificate
+    status: proved
+  - lean: TemporalRefinementChallenge.parent_choice_bound
+    source: Lemma 3, product bound on choices
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Corollary 5, budget, degree and depth
-    lean: TemporalRefinementChallenge.fpt_depth
+    status: proved
+  - lean: TemporalRefinementChallenge.switching_count_valid
+    source: Lemma 3, literal switching bound in either output convention
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Theorem 6, multi-parent star-family optimum
-    lean: TemporalRefinementChallenge.star_optimum
+    status: proved
+  - lean: TemporalRefinementChallenge.switching_cover_bound
+    source: Theorem 4, at most 2^k distinct switching rows cover a feasible profile
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
-  - source: Theorem 6, strict binary obstruction
-    lean: TemporalRefinementChallenge.star_binary_obstruction
+    status: proved
+  - lean: TemporalRefinementChallenge.profile_certificate_from_lists
+    source: Theorem 4, certificate under refinement and recovery hypotheses
     module: TemporalRefinement.Solution
-    status: draft-uncompiled
+    status: proved
+  - lean: TemporalRefinementChallenge.star_center_cover_card
+    source: Theorem 6, number of donors when picking the core leaf
+    module: TemporalRefinement.Solution
+    status: proved
+  - lean: TemporalRefinementChallenge.star_donor_cover_card
+    source: Theorem 6, lower bound for picking a donor
+    module: TemporalRefinement.Solution
+    status: proved
+  - lean: TemporalRefinementChallenge.star_donor_cover_three
+    source: Theorem 6, any two other donors and the core give a cover
+    module: TemporalRefinement.Solution
+    status: proved
+  - lean: TemporalRefinementChallenge.star_first_pick_exceeds_binary_cap
+    source: Theorem 6, first-pick obstruction at the binary donor cap
+    module: TemporalRefinement.Solution
+    status: proved

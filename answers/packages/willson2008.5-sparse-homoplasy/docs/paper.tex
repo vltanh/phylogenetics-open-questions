@@ -1,76 +1,635 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\pa}{\operatorname{pa}}
 \title{Recovering networks and ancestral genomes with sparse normal-vertex homoplasy}
-\author{Directed and curated by V. L. Tanh\\Draft research and formalization assisted by OpenAI Codex}
-\date{Draft for \texttt{willson2008.5}}
+\author{The-Anh Vu-Le}
+\hypersetup{pdftitle={Recovering networks and ancestral genomes with sparse normal-vertex homoplasy},pdfauthor={The-Anh Vu-Le}}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Willson asked whether reconstruction of a phylogenetic network and its ancestral genomes can tolerate homoplasy at normal vertices. We allow an unknown set of exceptional sites and bounded parallel gains and reversals at those sites. Redundant clean origin and parental-loss witnesses preserve the network under unknown site deletion. If each required witness belongs to a sufficiently frequent observed pattern, one run of Willson's polynomial procedure recovers the network. Once the network is known, an exact count over disjoint normal paths recovers the realized genome at each hidden vertex with enough normal children. A tree example gives the sharp worst-case branch threshold, even when clean markers identify the topology.
+Suppose a binary alignment contains at most $e$ exceptional sites of unknown identity.
+At each exceptional site allow up to $g$ extra gains and $\ell$ losses on arcs into normal vertices.
+For a class of time-consistent networks, $e+1$ clean witnesses per required origin and parental loss suffice to recover the labelled graph in polynomial time.
+The witnesses for an event can have different observed patterns.
+If $g+\ell>0$ and every hidden vertex has at least $g+\ell+2$ normal children, the observations determine every realized ancestral state as well.
+Both thresholds are sharp in the worst case, already on trees.
+A clean example explains why the reconstruction needs care even without errors.
+A sampled-sibling condition can disappear during leaf deletion, and the original data can admit different time-consistent topologies.
 \end{abstract}
 
-\section{Source model and extension}
-Willson's model \cite[\S2, pp. 339--340 and \S5, p. 349]{willson} specifies a rooted acyclic digraph with no redundant arcs. A redundant arc has an alternative directed path of length at least two between its endpoints. The base set $X$ includes the root, every leaf, and every vertex of outdegree one. Each vertex starts a normal path to $X$, meaning each vertex after the start has indegree one. A vertex in $X$ may use the length-zero path. A hybrid has indegree at least two. The observed data are root-relative binary genomes restricted to $X$.
+\section{The reconstruction problem}
 
-Retain the structural assumptions (A1), (A3), (A5), (A6), and (A8) of Willson's Theorem~4.1. In particular hybrids have two parents, and the parent's child structure, the grandparents and the network's temporal structure satisfy the original hypotheses. A clean column follows all Simple Homoplasy rules. It is zero at the root, has at most one distinguished origin, is transmitted with possible new origin at a normal vertex, and may be inherited from either parent or originated at a hybrid. A parent transmits its own distinguished origin into its hybrid child immediately, as stated in (SH5c). The parental contribution is the intersection of the hybrid's genome and the parent's genome, per (SH5b). The aggregate clean panel must supply the source's witnesses for (A4) and (A7). For (A4) the witness is a site whose origin is at the given nonroot normal vertex. For (A7) the witness for a hybrid and one of its parents is a site carried by that parent and absent at the hybrid.
+Willson asks how to allow homoplasy at normal vertices while reconstructing a network and the genomes at its vertices \cite[\S5, p.~349]{willson}.
+The model below allows gains in separate normal lineages and reversals along a lineage.
+It separates the evidence needed to recover the graph from the evidence needed to decode each site.
+The last step uses all sites, including those affected by homoplasy.
 
-Fix integers $e,g,\ell\ge0$. At most $e$ sites are exceptional and their identities are unknown. Each exceptional site still has at most one distinguished origin and obeys the same root and hybrid rules. On arcs entering normal vertices it may acquire state 1 other than at the distinguished origin, at most $g$ times in that site. It may revert from 1 to 0 on at most $\ell$ arcs entering normal vertices. The distinguished origin at a normal vertex accounts for one $0\to 1$ change. Thus every site has at most $g+1$ normal gains and $\ell$ normal losses. For clean sites the analogous bounds are one and zero. The model allows convergent gains in distinct normal lineages and normal-vertex reversals. The target is every realized binary state, including on the exceptional sites.
+Let $N$ be a finite directed graph with a root $r$ and a set $X$ of $m$ distinctly named vertices including $r$.
+Write $u\preceq v$ for reachability, allowing a zero-length path.
+A vertex with at most one parent is normal.
+A vertex with at least two parents is hybrid.
+Write $\pa(v)$ for the parents of $v$ and $b(v)$ for its number of children of indegree one.
+A normal path requires indegree one at every vertex after the start.
+Vertices outside $X$ are hidden.
+An isomorphism preserves all arcs, the root and every sampled name.
 
-\section{Recovering the topology}
-\begin{theorem}\label{thm:top}
-Suppose each required (A4) and (A7) witness exists at $e+1$ or more distinct clean sites. The observed genomes determine the network within this model, even if the exceptional sites are unknown. Alternatively, suppose for each required witness there is a clean witnessing site whose observed column pattern occurs at more than $e$ sites. Then the network can be computed by one application of Willson's polynomial reconstruction algorithm to a filtered alignment. This alternative does not require $e+1$ clean sites in each witnessing family.
-\end{theorem}
+\paragraph{Levels.}
+The root is the only vertex without a parent.
+Each vertex has an integer level $t(v)\ge0$, increasing strictly along every arc.
+A hybrid $h$ has exactly two parents.
+For each $p\in\pa(h)$ require $t(h)=t(p)+1$, indegree one at $p$, and no hybrid child of $p$ other than $h$.
+These conditions will be called the clock condition.
+Neither the levels nor the number of hidden vertices are inputs.
+
+\paragraph{Branching.}
+For topology recovery require $b(a)\ge2$ at every hidden $a$.
+If $a$ is hidden and lies on a path $a\to p\to h$ with $h$ hybrid, require $b(a)\ge3$.
+There is no such degree restriction on sampled vertices.
+A hidden grandparent must supply alternatives to the branch leading to $h$ for as long as that grandparent is hidden.
+The full degree guarantee for sparse state recovery implies both requirements when $g+\ell>0$.
+
+\paragraph{Characters.}
+There are $s$ binary sites. At site $i$, the state at $v$ is $B_i(v)$, relative to the root, so $B_i(r)=0$.
+The observed data are the columns restricted to $X$.
+There is at most one distinguished origin $o_i$, which must carry a one if it exists.
+Write $O(v)=\{i:o_i=v\}$.
+A clean column obeys the following rules from Willson's Simple Homoplasy model \cite[\S2, p.~340]{willson}.
+\begin{itemize}
+\item On an arc $p\to v$ entering a normal vertex,
+$B_i(v)=1$ if and only if $B_i(p)=1$ or $o_i=v$.
+\item A one at a hybrid requires its own origin or a parent with a one.
+If $o_i$ is a parent of the hybrid, the hybrid must carry a one.
+The contribution from a parent consists of the sites where both it and the hybrid have state one.
+\end{itemize}
+
+An exceptional column keeps the root, origin and hybrid rules.
+If the origin is a normal vertex, its parent must carry zero.
+Among arcs entering normal vertices, permit at most $g$ gains $0\to1$ outside the distinguished origin and at most $\ell$ losses $1\to0$.
+A clean set $S$ omits at most $e$ columns.
+The omitted columns can follow the exceptional rules even when they happen to be clean.
+All budgets are nonnegative integers.
+
+A witness family is either the origins at a nonroot normal vertex or the sites on which a given parent of a hybrid has state one and that hybrid has state zero.
+These correspond to (A4) and (A7) of \cite[\S4, p.~343]{willson}.
+The direct topology procedure requires at least $e+1$ sites of $S$ in each family.
+For this procedure the columns outside $S$ can be arbitrary.
+The state decoder uses the additional per-column bounds.
+The objective concerns realized states, so distinguishing different histories of gains and losses with identical states is unnecessary.
+
+\section{What time consistency guarantees}
+
+\begin{lemma}\label{lem:clock}
+Under the clock condition every vertex is reachable from the root, the graph is acyclic and no arc has a longer alternative directed path.
+If every hidden vertex has at least two normal children, every vertex has a normal path to a sample.
+\end{lemma}
 \begin{proof}
-Consider any two legal explanations, with clean site sets $C_1,C_2$. Restrict the observed alignment and both explanations to $C_1\cap C_2$. The Simple Homoplasy axioms are preserved under restriction of sites. At most $e$ sites of $C_i$ are lost to the other explanation. Each (A4) and (A7) witness family therefore retains at least one site in both explanations. The structural assumptions are unchanged, so Theorem~4.1 of Willson \cite[p. 344 and proof on p. 348]{willson} makes the networks isomorphic by a map fixing $X$. This establishes uniqueness. For a finite exact search, enumerate network candidates and their histories with the promised witnesses. The number of hidden vertices is at most \(\binom{m}{2}\) for $m$ sampled names. Each hidden vertex has at least two children, one of them normal, and their normal witnesses exhibit the vertex as the unique most recent common ancestor of two samples by Willson's Lemma~3.3. Finite search suffices for this first claim.
-
-For the polynomial case, partition observed columns by their pattern on $X$. Keep one representative of each pattern of frequency greater than $e$. Each such pattern occurs at a clean site, since at most $e$ sites are exceptional. On the true network the representative can therefore be given the clean history of that site. Pattern frequency is based on observations and need not distinguish these histories. For a pattern used as a required witness, give its representative the clean witnessing history. This can be done for all witnesses simultaneously: on the fixed network a clean column pattern determines its ancestral states by Theorem~3.1 and hence its origins and parental contributions under the Simple Homoplasy rules. To apply the theorem to a single pattern, restrict each of the proposed clean histories to that single column. No (A4) or (A7) witnesses are needed for Theorem~3.1. Therefore any clean realization of a pattern supplies the same witnesses. The filtered panel meets all assumptions of Theorem~4.1. Its network is the true network, and the algorithm uses only the observed alignment and $e$.
+Following parents strictly decreases levels and ends at the unique source.
+A cycle would strictly increase levels around a closed walk.
+An arc into a hybrid raises the level by one, leaving no room for an intermediate vertex.
+An alternative path into a normal vertex would have to return to its unique parent.
+Finally, from any hidden vertex follow normal children while the current vertex is hidden.
+Strict increase and finiteness force a sampled endpoint.
 \end{proof}
 
-For $s$ sites and $m$ observed names, hashing the binary observed pattern scans $O(ms)$ bits. A direct sort or ordered dictionary is also sufficient. With $k$ retained distinct patterns, Willson's bound for the network step is $O(m^6k)$ using explicit character sets, and the retained panel can be smaller than the alignment. In implementing the original peeling, a positive hybrid is temporarily separated by an inserted unsampled outdegree-one vertex. Retain the arc from the inserted vertex to the old hybrid while following the recursive procedure, then contract the inserted vertices once the arcs are assembled. The source base set contains all original vertices of outdegree one, so the unsampled unary vertices in the assembled graph are precisely the inserted ones. Equality tests of residual genomes compare currently active vertices as in Willson's proof. The executable uses this translation and expects the hypotheses of the polynomial case.
+Willson's (A8) concerns pseudocycles \cite[p.~340]{willson}.
+A forward step follows an arc.
+A backward step can go from a hybrid to a parent when the previous vertex was the other parent.
+The definition describes a closed sequence with indices read cyclically.
+The distinction between a closed sequence and a simple cycle matters here.
 
-\begin{theorem}\label{thm:witness-sharp}
-For $e\ge1$, $e$ clean witnesses per origin do not suffice in general for topology uniqueness, even with $g=\ell=1$ and at least four normal children at every hidden vertex.
-\end{theorem}
+\begin{lemma}\label{lem:literal}
+If repetitions are allowed, every hybrid permits a closed sequence of these steps.
+\end{lemma}
 \begin{proof}
-Let $C$ consist of four sampled leaves and let $d$ be a fifth. In the first rooted tree the sampled root has children $d$ and a hidden vertex with children $C$. In the second tree its only child is a hidden vertex with children $D=C\cup\{d\}$. The observed panels agree. Include $e$ copies of each of the positive patterns $C$ and $D$, and $e+1$ copies of each private leaf pattern. In the first tree the $C$ patterns originate cleanly at the hidden vertex and in the $D$ patterns an extra gain occurs at $d$. In the second tree the $D$ patterns originate at the hidden vertex and in the $C$ patterns a normal loss occurs at $d$. Each explanation uses exactly $e$ exceptional sites and has $e$ clean sites witnessing its hidden vertex. Both trees satisfy all the structural assumptions and have no hybrids. Their sampled roots have different outdegrees, so the trees are distinct even though the ancestral-state coverage is sufficient within each one.
+For distinct parents $p,q$ of $h$ use $p,h,q,h,p$.
+At each backward step the preceding and following parents are distinct.
 \end{proof}
 
-\section{Recovering the realized ancestral genomes}
-Let $b(v)$ be the number of normal children of a hidden vertex $v$. Independently for each normal child choose one normal path to $X$, and extend it by the arc from $v$ to the child. The $b(v)$ paths are pairwise arc-disjoint. Indeed, a first meeting after they leave through different children would give a normal vertex two distinct incoming arcs. Their sampled endpoints are distinct for the same reason.
+\begin{lemma}\label{lem:repeat}
+Under the clock condition any such closed sequence of positive period $d$ has $d\ge3$ and revisits a hybrid two steps later.
+\end{lemma}
+\begin{proof}
+Subtract one from the level of every hybrid, leaving normal levels unchanged.
+Along the sequence the resulting values never decrease.
+Every step into a normal child increases the value strictly.
+Periodicity therefore forces every forward step to enter a hybrid.
+There must be a backward step, since a hybrid cannot have a hybrid child.
+Its neighboring parents are distinct, ruling out periods one and two.
+The parent reached by this backward step must next go forward to its only hybrid child, returning to the same hybrid.
+\end{proof}
 
-\begin{theorem}\label{thm:anc}
-For a site with $s_1$ ones and $s_0$ zeroes at those endpoints, $s_1>g+1$ forces state 1 at $v$, and $s_0>\ell$ forces state 0 at $v$. If
+Consequently the clock condition excludes simple pseudocycles.
+The following example uses the temporal interpretation discussed in \cite[p.~340]{willson}, with equal parental times.
+The unrestricted closed-walk reading of (A8) would exclude all hybrids by Lemma~\ref{lem:literal}.
+
+\begin{theorem}\label{thm:cycle}
+There are nonisomorphic clock networks with identical clean observations, a witness for every required family and two normal children per hidden vertex.
+For each path $a\to p\to h$ into a hybrid, $a$ has a different normal child that is sampled and has a normal child.
+\end{theorem}
+\begin{proof}
+Use a sampled root, sampled vertices $x_1,\ldots,x_6$ in cyclic order, and a private sampled leaf $y_j$ attached to each $x_j$.
+The only hidden vertices are children $A,B$ of the root.
+Each hybrid $x_j$ receives arcs from its two cyclic neighbors.
+The remaining $x_j$ receive their sole incoming arc as indicated in the table.
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & hybrids & children of $A$ & children of $B$ & origins of $c_1,\ldots,c_6$\\
+\midrule
+$I$ & $x_1,x_4$ & $x_2,x_3$ & $x_5,x_6$ & $x_2,A,x_3,x_5,B,x_6$\\
+$II$ & $x_2,x_5$ & $x_3,x_4$ & $x_6,x_1$ & $x_1,x_3,A,x_4,x_6,B$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use levels $0$ for the root, $1$ for $A,B$, $2$ for the normal $x_j$, $3$ for the hybrid $x_j$ and $4$ for the leaves.
+Each parent of a hybrid has a sampled normal sibling with its own normal child.
+
+Column $c_j$ is one on $x_j,x_{j+1}$ and their leaves, with indices modulo six.
+Include its origin in the support if hidden.
+Give every $y_j$ a private origin as well.
+Every normal child inherits its parent's profile and adds its own sites.
+A hybrid inherits exactly the origins of its two parents, losing the site each parent inherited from $A$ or $B$.
+This realizes the same observed columns and supplies all witnesses.
+The labelled arc $x_2\to x_1$ occurs only in $I$.
+\end{proof}
+
+The sampled sibling is the alternative (A6b3) of \cite[p.~343]{willson}.
+Removing the $y_j$ destroys this alternative.
+The example satisfies the base conditions by Lemma~\ref{lem:clock} and the simple-cycle condition by Lemma~\ref{lem:repeat}.
+Thus the temporal interpretation of (A8), together with (A1) through (A7), cannot justify the uniqueness step of the recursion on p.~348.
+The topology proof below uses the branching condition directly.
+
+\section{Clean columns on a fixed graph}
+
+In a clean column every one descends from the distinguished origin.
+Indeed, a non-origin one has a parent carrying a one.
+Tracing such parents terminates by acyclicity, and the root has state zero.
+A one persists along every normal path.
+An origin passes to \emph{every} immediate child, including hybrid children.
+
+\begin{theorem}\label{thm:pattern}
+Suppose the graph is acyclic with the root as its only source and has no redundant arcs.
+Suppose every vertex has a normal path to a sample and every hidden vertex has a normal child and a distinct further child.
+On this fixed network, two clean columns with the same observations agree at all vertices and have the same origin, including the possibility of no origin.
+\end{theorem}
+\begin{proof}
+Along a normal path from $a$ to $z$, any ancestor of $z$ either lies on the path or is an ancestor of $a$.
+This follows by tracing unique incoming arcs back to $a$.
+
+Suppose one column has an origin $u$.
+If $u$ is sampled, the other column has an origin ancestral to $u$.
+Otherwise take children $a,b$ of $u$ with $a$ normal and follow normal paths from them to samples $x,y$.
+Both samples carry one in both columns.
+The origin $w$ of the second column is therefore a common ancestor of $x,y$.
+If $w$ lies strictly above $a$, the unique incoming arc into $a$ gives $w\preceq u$.
+Otherwise $w$ is on the normal path from $a$.
+If $w\preceq b$ then $a\preceq b$, contradicting the absence of shortcuts.
+If $w$ is on both paths, tracing their common suffix back makes $a,b$ comparable, again impossible.
+Thus $w\preceq u$.
+Interchanging the columns proves equality of origins.
+If there is no origin, both columns are zero.
+
+For a vertex carrying one in the first column, follow a normal path to a sample.
+That sample is positive in the second column.
+The shared origin is ancestral to the starting vertex, so it cannot occur strictly later on the path.
+The second column must also carry one at the start.
+Symmetry gives equality at every vertex.
+\end{proof}
+
+This is a direct argument for the fixed-graph conclusion of \cite[Theorem~3.1]{willson}.
+At a hidden vertex Willson's base assumptions supply the required children, since outdegree at most one would force sampling and the normal sample path must have positive length.
+
+\begin{lemma}\label{lem:budget}
+On an acyclic graph with the root as its only source, a clean column satisfies the exceptional-site rules for all $g,\ell\ge0$.
+\end{lemma}
+\begin{proof}
+A parent of the origin cannot carry one, as tracing the one back to the origin would give a cycle.
+The normal inheritance rule precludes losses and all gains away from the origin.
+\end{proof}
+
+\section{Detecting terminals in a noisy panel}
+
+Assume the clock and branching conditions.
+A stage consists of an ancestor-closed live vertex set $U$, an active set $A\subseteq U$ containing the root, and retained clean sites $S$.
+An inactive live vertex must be originally hidden and have all its original children still live.
+For each live nonroot normal vertex require more than $e$ origins in $S$.
+For each live hybrid require more than $e$ losses in $S$ from each parent.
+Initially $U=V$ and $A=X$.
+A terminal is a vertex without a live child.
+Every terminal is active.
+Every live vertex has a normal path to an active vertex, by following normal children while inactive.
+
+Write $G(v)=\{i\in S:B_i(v)=1\}$.
+On the available panel $P\supseteq S$ the active observations $R(v)$ satisfy
 \[
-b(v)\ge g+\ell+2 ,
+ R(v)\cap S=G(v),\qquad |P\setminus S|\le e.
 \]
-one of the two tests succeeds at every site. If this holds at all hidden vertices, the topology procedure in Theorem~\ref{thm:top} followed by the path tests recovers every realized genome.
+A private site of $x$ has active support exactly $\{x\}$.
+A pair site of $x,p$ has active support exactly $\{x,p\}$.
+Support is measured on the current active set, including any newly activated parents.
+
+\paragraph{Separation of true profiles.}
+Any distinct live vertices differ on more than $e$ clean sites.
+First compare a nonroot vertex $x$ with the root.
+A normal $x$ has its own origins, and a hybrid has the origins of its normal parents.
+For nonroot $x,y$ take $t(x)\ge t(y)$.
+If $x$ is normal, no origin at $x$ can occur at $y$.
+If $x$ is hybrid with parents $p,q$, suppose both parents were ancestral to $y$.
+They have equal levels $t(x)-1$, so $y$ cannot be either parent.
+The level bound forces both to be immediate parents of $y$.
+This would give $p$ another hybrid child.
+Thus at least one parent's entire origin family is present at $x$ and absent at $y$.
+
+\begin{theorem}\label{thm:merge}
+For any live vertices $v,w$, let $a,b$ be profiles on $P$ that agree with $G(v),G(w)$ on $S$ respectively.
+Then $|a\mathbin{\triangle} b|\le e$ if and only if $v=w$.
 \end{theorem}
 \begin{proof}
-If $v$ is in state 0, each path ending in 1 contains a normal gain. Distinct paths use distinct gain arcs, and there are at most $g+1$ gains. If $v$ is in state 1, each path ending in 0 contains a normal loss. There are at most $\ell$ losses and those paths are disjoint as well. The two tests cannot both succeed on model data. If neither succeeds, $b(v)=s_1+s_0\le g+1+\ell$. The sampled genomes are already known, so the theorem recovers all genomes. No input marking of exceptional sites is used.
+Equal vertices can differ only off $S$.
+For different vertices the separation argument gives more than $e$ disagreements within $S$.
 \end{proof}
 
-The tests also give local exact calls at some sites when the vertex has fewer normal children. A failed test leaves that site locally undecided. A reverse traversal of normal arcs assigns one reachable sample to each vertex with such a path in $O(|V|+|A|)$ operations. The site tests then use $O(s|A|)$ elementary operations. If supplied, invariant all-zero columns are included. Under the full degree hypothesis, an all-zero observed column is zero at all hidden vertices.
+\paragraph{Private sites on the clean set.}
+For an active $x$ a clean private site must originate at $x$.
+The origin $u$ is live because it is ancestral to $x$.
+An active $u$ must equal $x$.
+An inactive $u$ has two distinct live normal children.
+Following normal paths from them gives distinct active endpoints, since a first meeting would violate indegree one or acyclicity.
+Both endpoints would carry one.
+Once $u=x$, any live child would transmit that origin along a normal path to a different active endpoint.
+Thus $x$ is terminal.
+Conversely every origin at a terminal has no other live carrier.
+Its clean private sites are exactly $O(x)\cap S$.
+
+\paragraph{Pair sites on the clean set.}
+For distinct active $x,p$ call $p$ a partner if there is a clean pair site of $x,p$ and a clean site present at $p$ but absent at $x$.
+Two distinct partners force $x$ to be terminal.
+Indeed, if $x$ has a live normal child, a normal path from that child ends at an active $z\ne x$ inheriting every site from $x$.
+Every partner must then equal $z$.
+
+Suppose instead $x$ has a live hybrid child $h$.
+Then $x$ is normal with a unique parent $a$.
+Consider a partner $p$ and a corresponding clean pair site.
+If it is inherited from $a$ and $a$ is active, then $p=a$.
+This contradicts the required loss because all sites of $a$ pass to $x$.
+If $a$ is inactive, it has at least three live normal children.
+Two besides $x$ have distinct active normal descendants different from $x$, and each would carry the site.
+Hence the pair site must originate at $x$.
+It passes to $h$, so every partner must equal the same active endpoint of a normal path from $h$.
+This again rules out two partners.
+
+For a terminal hybrid $x$, every partner $p$ is a parent.
+A clean pair site cannot originate at $x$, as $p$ also carries it.
+Some parent $u$ carries it.
+Every active endpoint of a normal path from $u$ differs from $x$, since a positive-length normal path cannot end at a hybrid.
+Every such endpoint must equal $p$.
+If $u$ were inactive it would have at least two distinct such endpoints.
+Thus $u$ is active and the zero-length path gives $u=p$.
+
+\paragraph{Existence when normal leaves are absent.}
+If a nonroot vertex is live and there is no terminal of indegree one, choose a live nonroot vertex $x$ of maximum level.
+It is a terminal hybrid.
+Neither parent $p$ has another live child.
+Such a child would be normal, at least as high as $x$ in level, and hence terminal.
+Thus $p$ is active, as it lacks the two normal children required of an inactive vertex.
+Every retained origin at $p$ has active support exactly $\{x,p\}$, since its only possible forward route leads immediately to the terminal $x$.
+Both parents have more than $e$ such sites and more than $e$ losses at $x$.
+
+\begin{theorem}\label{thm:step}
+On the observed panel $P$, a vertex with more than $e$ private sites is terminal.
+Its private sites intersect $S$ in exactly its retained origins.
+When no vertex passes this test, seek an active $x$ with distinct active partners $p,q\ne x$, testing each by requiring more than $e$ pair sites with $x$ and more than $e$ sites present at the partner but absent at $x$.
+A successful test identifies a terminal with parent set $\{p,q\}$.
+Such a test exists whenever a nonroot vertex is live and the private test fails everywhere.
+\end{theorem}
+\begin{proof}
+Every count exceeding $e$ contains a clean witness, since at most $e$ sites of $P$ lie outside $S$.
+This gives the first assertion by the clean private-site argument.
+If no private count exceeds $e$, a terminal of indegree one is impossible by the origin bound.
+Both observed partners are clean partners, hence $x$ is a terminal.
+It has a clean one and therefore cannot be the root.
+It is hybrid, and its two partners are exactly its parents.
+The maximum-level construction supplies both required counts on $S$, so also on $P$.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+In the second test of Theorem~\ref{thm:step}, a successful $x$ has no further active $y\ne x$ with more than $e$ pair sites with $x$.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:step}, $x$ is a terminal hybrid with both parents active.
+A clean site among the indicated pair sites must come from a parent rather than originate at the terminal.
+Thus $y$ must be one of those parents.
+\end{proof}
+
+\begin{lemma}\label{lem:size}
+The original vertex count $n$ satisfies $n+1\le2m$.
+\end{lemma}
+\begin{proof}
+The normal-child sets of hidden vertices are disjoint and exclude the root.
+Their total size is at least $2(n-m)$ and at most $n-1$.
+\end{proof}
+
+\section{Reconstruction of the graph}
+
+\subsection{The direct algorithm}
+
+Start with the sampled rows.
+Stop when only the root is active.
+If any nonroot vertex were live, a terminal different from the root would be active.
+Apply the following moves in order, choosing any eligible vertex.
+\begin{enumerate}
+\item For a row $x$ with more than $e$ private sites, delete it and remove those sites from its profile to form a residual $a$.
+If a remaining row has Hamming distance at most $e$ from $a$, use that vertex as $z$.
+Otherwise create a fresh $z$ with row $a$.
+Record $z\to x$.
+\item If the private test fails everywhere, use the pair test of Theorem~\ref{thm:step}.
+Record $p\to x$ and $q\to x$ and delete the row of $x$.
+\end{enumerate}
+After the loop, suppress each unsampled vertex with just one child by joining its parents directly to its child.
+
+To justify the moves, consider the actual live graph.
+Deleting a terminal other than the root and activating its parents preserves ancestor closure and the condition on inactive vertices.
+Witness requirements on the remaining vertices persist on the same clean panel.
+In the pair move both parents are already active.
+In the private move, if $x$ is normal, the residual agrees with the true parent profile on $S$ by normal inheritance and the private-site description.
+Theorem~\ref{thm:merge} identifies an existing active parent exactly.
+If the parent is new, the residual represents it.
+
+If instead $x$ is hybrid in the private move, retain $x$ in the live graph and discard its private sites from $P$ and $S$.
+All other active rows already omit them.
+On the retained clean set only origins at the terminal hybrid have been discarded.
+They witness neither an origin at a live normal vertex nor a loss from a live hybrid parent.
+The residual thus represents $x$ in a valid stage.
+It cannot match another row by Theorem~\ref{thm:merge} on this stage.
+The fresh $z$ temporarily represents $x$, with its recorded arc to the earlier copy of $x$.
+It cannot pass the private test again, since it has no remaining clean origins and stays terminal.
+When its parents are identified, the temporary vertex has just one outgoing arc.
+All original unsampled vertices have at least two normal children, and all original unary vertices are sampled.
+Consequently suppression removes precisely the temporary copies, preserving the sampled names.
+
+There are at most $n-1$ deletions of live vertices and at most one separation per hybrid.
+For each stage, scan the active rows and tabulate the sites of support size one and two.
+By Lemma~\ref{lem:pair}, when seeking a pair move it suffices to test losses at vertices with exactly two large pair supports.
+A residual comparison against all active rows also takes $O(m(s+1))$ operations, as the active count never increases.
+With indexed sites and constant expected time for dictionary operations, Lemma~\ref{lem:size} gives $O(m^2(s+1))$ expected time.
+One can also use arrays indexed by pairs of vertex identifiers, clearing only entries touched at a stage.
+This gives the same order of deterministic operations for indexed input.
+
+\subsection{Uniqueness from clean profiles}
+
+The following proof compares reduced graphs directly.
+It resolves the distinction between a new parent and a temporary copy without relying on a particular choice of moves.
+Say that two networks \emph{identify from clean data} if any pair of histories agreeing on an observed clean panel with a witness in every required family on each network forces a named isomorphism.
+
+\begin{theorem}\label{thm:clean}
+Any two networks satisfying the clock and branching conditions identify from clean data.
+\end{theorem}
+\begin{proof}
+Use stages with $e=0$.
+The separation argument lets each live vertex be named by its clean profile.
+For stages with the same set of active profiles, the entire sets of live profiles and arcs between them coincide.
+We prove this by induction on the total live size of the two stages.
+The retained site sets may differ, with profiles taken as subsets of the same column index set.
+
+If one graph has a terminal normal vertex $x$ of indegree one, its profile has a nonempty private set.
+In the other graph the matching profile belongs to a terminal $y$, with the same private set, by the clean support argument.
+If both are normal, their parent profiles are equal to the same residual.
+In each graph delete the terminal and activate the parent.
+The new active profile sets agree, even if the parent was already active.
+Induction gives equality of the reduced graphs.
+Reinserting the equal profiles with the same incoming arc proves the assertion.
+
+If $y$ is hybrid, discard its private sites in the second stage while deleting $x$ and activating its parent in the first.
+The second stage retains the terminal $y$ with its residual profile.
+All its other live profiles are unchanged, as the discarded origins had no other live carrier.
+The active sets again agree.
+The residual profile is distinct from all the other active profiles in the second stage.
+Thus the parent of $x$ had to be inactive in the first stage.
+It retains at least one child after $x$ is removed.
+Induction would identify this parent with a terminal in the second graph, a contradiction.
+
+If neither graph has a terminal of indegree one, the maximum-level construction in any nontrivial graph supplies a terminal with a pair of clean partners.
+The pair sites and parental losses agree in the matched active profiles.
+By the clean pair-site argument, the corresponding terminal and its parents occur in the other graph.
+Deleting both terminals preserves equality of the active sets.
+Induction and restoration of the incoming arcs finish this case.
+If both graphs are trivial, only the empty root profile remains.
+
+Initially the active profiles agree by the sampled names.
+Equality of the live profile sets gives a bijection, and equality of the profile arcs makes it an isomorphism.
+The unique empty profile fixes the root and equality of the named sample rows fixes every name.
+\end{proof}
+
+\begin{lemma}\label{lem:retain}
+Suppose the witnesses on $S$ have multiplicity at least $e+1$ and $|S\setminus T|\le e$.
+Every family has a witness on $S\cap T$.
+\end{lemma}
+\begin{proof}
+A family disappearing entirely would have all its sites in $S\setminus T$, which has size at most $e$.
+\end{proof}
+
+\begin{theorem}\label{thm:common}
+Suppose two networks identify from clean data.
+If histories on these networks give the same observed columns, each has at most $e$ exceptional sites and each supplies at least $e+1$ clean witnesses per family, the networks are isomorphic with all names fixed.
+\end{theorem}
+\begin{proof}
+Let $S,T$ be the respective clean sets.
+At most $e$ sites of either are outside the other.
+Apply Lemma~\ref{lem:retain} to both histories.
+On the intersection, the clean profiles agree at every sample and every required family has a witness on each network.
+Apply clean identifiability.
+\end{proof}
+
+\subsection{An alternative based on frequent columns}
+
+An observed pattern is frequent if it occurs more than $e$ times among all columns.
+Let $R$ be a set of representatives containing exactly the frequent patterns, allowing more than one representative of the same pattern.
+
+\begin{theorem}\label{thm:frequent}
+On a fixed network suppose that a clean observed pattern determines its full states and origin.
+If at most $e$ sites lie outside the clean set and each required family has a clean witness of frequent pattern, there is a clean realization of the observations on $R$ supplying a witness for every family.
+\end{theorem}
+\begin{proof}
+Each frequent pattern occurs at a clean site.
+Assign to every representative the history of any such occurrence of its pattern.
+For a required clean witness, a representative exists by frequency.
+Its assigned history gives the same bits and origin as the witness by the assumed uniqueness, so all families are represented simultaneously.
+\end{proof}
+
+\begin{theorem}\label{thm:filtered}
+Two clock networks satisfying the branching condition and giving the same observed alignment are isomorphic if each has at most $e$ exceptional sites and each required family on each network has a clean witness of frequent pattern.
+\end{theorem}
+\begin{proof}
+Increasing levels, the parent rules and branching give the basic fixed-graph assumptions.
+Thus Theorem~\ref{thm:pattern} supplies uniqueness of the histories of clean patterns.
+Use Theorem~\ref{thm:frequent} on each graph with the same representatives.
+The resulting clean panels identify the network by Theorem~\ref{thm:clean}.
+\end{proof}
+
+The filtered algorithm uses one representative per frequent pattern and runs the direct procedure with error allowance zero on that panel.
+The direct multiplicity promise and the frequent-pattern promise are different.
+For instance, sites originating at a normal vertex may differ in inheritance at a subsequent hybrid.
+For either method the state decoder uses the original alignment.
+
+\section{Decoding the realized genomes}
+
+\begin{lemma}\label{lem:fan}
+In an acyclic network with a normal path from every vertex to a sample, choose such a path from each normal child of $v$.
+Prepend the arc from $v$ to that child.
+The resulting family of paths is pairwise arc-disjoint.
+\end{lemma}
+\begin{proof}
+If two paths meet after the start, trace unique incoming arcs backwards from the meeting vertex.
+Either the first children coincide or one of them is reached later along the other path.
+In the latter case its only parent is $v$, which would be revisited, contradicting acyclicity.
+Thus paths starting through different children have no common vertex after the start.
+\end{proof}
+
+Call such a family a fan.
+At site $i$ write $s_1$ for the number of its endpoints with state one and $s_0=b(v)-s_1$ for the number with state zero.
+
+\begin{theorem}\label{thm:cert}
+For any fan and any site satisfying the sparse budgets,
+\[
+ s_1>g+1\ \Longrightarrow\ B_i(v)=1,
+ \qquad s_0>\ell\ \Longrightarrow\ B_i(v)=0.
+\]
+\end{theorem}
+\begin{proof}
+If $B_i(v)=0$, each path ending in one contains a normal gain.
+Charge such a path to its first gain.
+The charges are distinct by disjointness.
+Besides at most $g$ extra gains, at most one arc into a normal vertex can be charged to the distinguished origin because that vertex has just one parent.
+Thus $s_1\le g+1$.
+Starting in state one, the first losses on paths ending in zero likewise give $s_0\le\ell$.
+\end{proof}
+
+\begin{theorem}\label{thm:fan}
+If $b(v)\ge g+\ell+2$, the state at $v$ is one if and only if $s_1>g+1$.
+\end{theorem}
+\begin{proof}
+The positive call follows from Theorem~\ref{thm:cert}.
+Otherwise $s_0=b(v)-s_1\ge\ell+1$, so the negative call applies.
+\end{proof}
+
+\begin{theorem}\label{thm:fixed}
+Let two histories satisfying the budgets on every site have identical observations on isomorphic named networks.
+If the first network is acyclic, has normal paths to samples from all vertices and has $b(v)\ge g+\ell+2$ at each hidden vertex, the histories agree at every vertex under the isomorphism.
+\end{theorem}
+\begin{proof}
+Transport the second history to the first graph.
+The bijection preserves the parent sets, hence the distinction between normal and hybrid vertices.
+It transports the origin, the parent conditions and all counted changes along arcs.
+Sample rows agree by name.
+For each hidden vertex use the same fan from Lemma~\ref{lem:fan} in both histories.
+The endpoint counts agree at each site, so Theorem~\ref{thm:fan} gives equal states.
+\end{proof}
+
+\begin{theorem}\label{thm:recover}
+Suppose $g+\ell\ge1$.
+Among clock networks with $b(v)\ge g+\ell+2$ at each hidden vertex, the sampled genomes determine the network and all realized binary states under the following assumptions.
+At most $e$ sites are exceptional, their normal gains and losses obey the stated budgets, and each required family has at least $e+1$ clean witnesses.
+\end{theorem}
+\begin{proof}
+Compare two explanations of the alignment.
+The degree condition gives at least three normal children per hidden vertex, hence the branching condition.
+Apply Theorem~\ref{thm:clean} and then Theorem~\ref{thm:common} to obtain a named isomorphism.
+Acyclicity follows from increasing levels, and following normal children from hidden vertices reaches samples.
+Lemma~\ref{lem:budget} supplies the sparse rules on the clean sites as well.
+Theorem~\ref{thm:fixed} gives equality of the states.
+\end{proof}
+
+The procedure requires no input identifying exceptional columns.
+For the genome step, propagate sampled endpoints backwards along normal arcs until each vertex has a witness.
+Using adjacency lists and a queue, this costs $O(n+|E|)$ operations for arc set $E$.
+Counting site values on the selected endpoints costs $O(s|E|)$ operations.
+All-zero observed columns are included.
+Under the full degree bound they have zero hidden states.
+Below it, either strict test still certifies a local call when it succeeds.
+
+\section{Sharp thresholds}
+
+\begin{theorem}\label{thm:trees}
+For every $e\ge1$ there are nonisomorphic clock networks with six samples, seven vertices, at least four normal children at each hidden vertex and identical observations on $7e$ sites.
+Both have exactly $e$ omitted columns, meet the bounds $g=\ell=1$ on all columns and have $e$ clean witnesses per required family.
+\end{theorem}
+\begin{proof}
+Use a sampled root and sampled leaves $1,\ldots,5$.
+Put $C=\{1,2,3,4\}$ and $D=C\cup\{5\}$.
+In both trees the root has a hidden child $v$.
+In the first, $v$ has children $C$ and the root has the additional child $5$.
+In the second, $v$ has children $D$ and the root has no other child.
+Use levels $0,1,2$ at the root, $v$ and the leaves respectively.
+The labelled arc from the root to $5$ distinguishes the trees.
+
+Use the singleton patterns on the leaves with the corresponding leaf origins, together with patterns $C,D$ both originating at $v$.
+In the first tree the pattern $C$ is clean and $D$ needs an extra gain at $5$.
+In the second $D$ is clean and $C$ needs a loss at $5$.
+Take $e$ copies of each column, omitting precisely the exceptional pattern from each clean panel.
+\end{proof}
+
+\begin{theorem}\label{thm:top-sharp}
+With $e\ge1$, multiplicity $e$ in place of $e+1$ does not suffice for topology identification even with $g=\ell=1$ and at least four normal children per hidden vertex.
+\end{theorem}
+\begin{proof}
+Take the histories of Theorem~\ref{thm:trees}.
+Both trees satisfy the branching condition and give precisely the same input to a reconstruction procedure.
+\end{proof}
+
+\begin{theorem}\label{thm:alignment}
+Fix $g+\ell\ge1$ and any required marker multiplicity $k$.
+There is a clock tree satisfying the branching condition, with one hidden vertex $v$ having $g+\ell+1$ normal children, on which two histories of identical observed data disagree at $v$.
+They have a common clean panel supplying at least $k$ witnesses per family and one additional site obeying the sparse rules.
+\end{theorem}
+\begin{proof}
+A sampled root has only the hidden child $v$.
+Its children are the $g+\ell+1$ sampled leaves, numbered from one.
+Give these generations successive levels.
+On the additional site observe ones at the first $g+1$ leaves and zeroes elsewhere among the samples.
+With $v$ in state zero, originate at leaf one and use $g$ additional gains at the remaining positive leaves.
+With $v$ in state one, originate at $v$ and lose the site at the last $\ell$ leaves.
+In both histories give each nonroot vertex $k$ clean origins inherited by all its descendants.
+The construction also works when either the gain budget or the loss budget is zero.
+\end{proof}
 
 \begin{theorem}\label{thm:sharp}
-If $g+\ell\ge1$ and $e\ge1$, the branch threshold in Theorem~\ref{thm:anc} cannot be decreased in general. There are two permitted histories of one site on the same known tree with $g+\ell+1$ normal children of a hidden vertex, equal observations, and different hidden states. The alignment can also contain arbitrarily many repeated clean witnesses for every required vertex.
+For $g+\ell\ge1$, a single sparse site on a known tree with $g+\ell+1$ normal children at a hidden vertex can leave its state undetermined.
 \end{theorem}
 \begin{proof}
-Use a sampled root $r$ whose only child is the hidden vertex $v$, and let $v$ have $g+\ell+1\ge2$ sampled leaf children. Observe 1 at $g+1$ leaves and 0 at the other $\ell$ leaves. With $v=0$, put the origin at one positive leaf and use $g$ extra gains for the other positives. With $v=1$, put the origin at $v$ and use $\ell$ losses at the zero leaves. Both root states are zero, both histories fit the budget, and the hybrid axioms are vacuous. To supply all (A4) witnesses, add any number of independent clean columns per nonroot vertex, each originating at that vertex and inherited down the tree. Use the same clean histories in the two explanations. The topology is the same, and neither that topology nor these witnesses resolve the exceptional column at $v$.
+Restrict the pair in Theorem~\ref{thm:alignment} to the additional site.
 \end{proof}
 
-\section{Scope and prior work}
-Near-perfect phylogeny models count exceptional mutations when inferring trees from biallelic haplotypes \cite[\S2]{satya}. Perfect transfer networks use persistence and a unique birth while asking whether a leaf-labelled tree-based network explains the observations \cite[Definition of perfect transfer networks]{lindeberg}. These are related constraints on character histories. Here the data are Willson's sampled base-set genomes and the conclusions are network identifiability and exact ancestral-state calls under bounded normal mutations. The related Markov-network draft for \texttt{willson2008.4} uses ordered-site distributions to identify the topology under its own process and provides no per-site deterministic genome decoder \cite{markov}.
-
-The polynomial topology result needs adequate repeated clean evidence, and the full genome result needs enough normal child paths. The lower bound leaves open other recoverable models on low-degree networks, as well as efficient general topology recovery with weak clean witnesses. The bundled code checks synthetic trees and reticulate examples. Lean and Palomar state the finite restriction and budget arguments as draft targets.
+\paragraph{Scope.}
+These are worst-case guarantees for sampled base-set genomes.
+Near-perfect phylogeny methods seek low-homoplasy trees from biallelic haplotypes \cite{satya}.
+Perfect transfer networks study explanations with a unique birth and persistence on support arcs \cite{lopez}.
+Here the graph can have hybrid vertices, the clean witnesses need not be marked in advance, and the state target includes the exceptional sites.
+Individual inputs may still admit recovery below the thresholds with extra information.
+They rule out a uniform guarantee from either reduced bound alone.
 
 \begin{thebibliography}{9}
-\bibitem{willson} S. J. Willson. Reconstruction of certain phylogenetic networks from the genomes at their leaves. \emph{Journal of Theoretical Biology}, 252(2):338--349, 2008. \href{https://doi.org/10.1016/j.jtbi.2008.02.015}{doi:10.1016/j.jtbi.2008.02.015}.
-\bibitem{satya} R. V. Satya, A. Mukherjee, G. Alexe, L. Parida, and G. Bhanot. Constructing near-perfect phylogenies with multiple homoplasy events. \emph{Bioinformatics}, 22(14):e514--e522, 2006. \href{https://doi.org/10.1093/bioinformatics/btl262}{doi:10.1093/bioinformatics/btl262}.
-\bibitem{lindeberg} A. L\'{o}pez S\'{a}nchez and M. Lafond. Predicting horizontal gene transfers with perfect transfer networks. \emph{Algorithms for Molecular Biology}, 19:6, 2024. \href{https://doi.org/10.1186/s13015-023-00242-2}{doi:10.1186/s13015-023-00242-2}.
-\bibitem{markov} Formal Phylogenetics draft. Recovering base-normal networks under a single-switch Markov model. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1751}{PR 1751}.
+\bibitem{willson}
+S.~J. Willson.
+Reconstruction of certain phylogenetic networks from the genomes at their leaves.
+\emph{Journal of Theoretical Biology} 252(2), 338--349, 2008.
+\href{https://doi.org/10.1016/j.jtbi.2008.02.015}{doi:10.1016/j.jtbi.2008.02.015}.
+
+\bibitem{satya}
+R.~V. Satya, A. Mukherjee, G. Alexe, L. Parida and G. Bhanot.
+Constructing near-perfect phylogenies with multiple homoplasy events.
+\emph{Bioinformatics} 22(14), e514--e522, 2006.
+\href{https://doi.org/10.1093/bioinformatics/btl262}{doi:10.1093/bioinformatics/btl262}.
+
+\bibitem{lopez}
+A. L\'opez S\'anchez and M. Lafond.
+Predicting horizontal gene transfers with perfect transfer networks.
+\emph{Algorithms for Molecular Biology} 19, article 6, 2024.
+\href{https://doi.org/10.1186/s13015-023-00242-2}{doi:10.1186/s13015-023-00242-2}.
 \end{thebibliography}
 \end{document}

@@ -21,7 +21,7 @@ theorem flip₁_wald {q : Quad} (h : WaldQuad q) : WaldQuad (flip₁ q) := by
   · rcases ht with ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅, h₆⟩,
       ⟨h₇, h₈, h₉⟩, ⟨h₁₀, h₁₁, h₁₂⟩⟩
     dsimp [triangles, triple, flip₁]
-    repeat' constructor <;> nlinarith
+    (repeat' apply And.intro) <;> nlinarith
   · simpa only [fourPoint, flip₁, mul_comm] using hf
 
 theorem flip₂_wald {q : Quad} (h : WaldQuad q) : WaldQuad (flip₂ q) := by
@@ -31,7 +31,7 @@ theorem flip₂_wald {q : Quad} (h : WaldQuad q) : WaldQuad (flip₂ q) := by
   · rcases ht with ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅, h₆⟩,
       ⟨h₇, h₈, h₉⟩, ⟨h₁₀, h₁₁, h₁₂⟩⟩
     dsimp [triangles, triple, flip₂]
-    repeat' constructor <;> nlinarith
+    (repeat' apply And.intro) <;> nlinarith
   · simpa only [fourPoint, flip₂, mul_comm] using hf
 
 theorem exchange_wald {q : Quad} (h : WaldQuad q) : WaldQuad (exchange q) := by
@@ -41,7 +41,7 @@ theorem exchange_wald {q : Quad} (h : WaldQuad q) : WaldQuad (exchange q) := by
   · rcases ht with ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅, h₆⟩,
       ⟨h₇, h₈, h₉⟩, ⟨h₁₀, h₁₁, h₁₂⟩⟩
     dsimp [triangles, triple, exchange]
-    repeat' constructor <;> nlinarith
+    (repeat' apply And.intro) <;> nlinarith
   · exact minTwice_swap₁₂ hf
 
 theorem rotate_wald {q : Quad} (h : WaldQuad q) : WaldQuad (rotate q) := by
@@ -51,7 +51,7 @@ theorem rotate_wald {q : Quad} (h : WaldQuad q) : WaldQuad (rotate q) := by
   · rcases ht with ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅, h₆⟩,
       ⟨h₇, h₈, h₉⟩, ⟨h₁₀, h₁₁, h₁₂⟩⟩
     dsimp [triangles, triple, rotate]
-    repeat' constructor <;> nlinarith
+    (repeat' apply And.intro) <;> nlinarith
   · exact minTwice_swap₁₃ hf
 
 /-- The sample stabilizer fixes precisely the patterns (x,x,z). -/
@@ -99,7 +99,7 @@ theorem pattern_wald {x y : ℝ} (hy : 0 ≤ y) (hyx : y ≤ x) (hx : x < 1) :
   · dsimp [bounds, pattern]
     exact ⟨hx₀, hx, hy, hy₁, hy, hy₁, hy, hy₁, hy, hy₁, hx₀, hx⟩
   · dsimp [triangles, triple, pattern]
-    repeat' constructor <;> nlinarith
+    (repeat' apply And.intro) <;> nlinarith
   · exact Or.inr (Or.inr ⟨rfl, hs⟩)
 
 theorem star_wald {t : ℝ} (ht : 0 ≤ t) (ht₁ : t < 1) :

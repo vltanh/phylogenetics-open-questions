@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize all public theorem statements; no elaboration is claimed."""
+"""Synchronize public theorem statements with the Lean library."""
 from pathlib import Path
 import json,re
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,9 +14,14 @@ imports='import NNINeighborhoods.Defs\nimport NNINeighborhoods.CoreDefs\nimport 
 context='\nopen NNINeighborhoods Polynomial\nnamespace NNINeighborhoodsChallenge\nvariable {E : Type*} [DecidableEq E]\nvariable {V : Type*} {R : V → V → Prop} {origin : V} {label : V → ℕ}\n\n'
 folder=ROOT/'palomar'/'NNINeighborhoods';folder.mkdir(parents=True,exist_ok=True)
 (folder/'Challenge.lean').write_text(imports+context+'\n\n'.join(h+' := by\n  sorry' for _,h,_ in statements)+'\n\nend NNINeighborhoodsChallenge\n')
-(folder/'Solution.lean').write_text('import NNINeighborhoods.Main\n'+context+'\n\n'.join(h+' := by\n  apply NNINeighborhoods.'+n+' <;> assumption' for n,h,_ in statements)+'\n\nend NNINeighborhoodsChallenge\n')
+def proof(n):
+    if n == 'fixed_walk_forget':
+        return 'exact NNINeighborhoods.fixed_walk_forget f shared w'
+    return 'apply NNINeighborhoods.'+n+' <;> assumption'
+
+(folder/'Solution.lean').write_text('import NNINeighborhoods.Main\n'+context+'\n\n'.join(h+' := by\n  '+proof(n) for n,h,_ in statements)+'\n\nend NNINeighborhoodsChallenge\n')
 names=['NNINeighborhoodsChallenge.'+n for n,_,_ in statements]
 (folder/'comparator.json').write_text(json.dumps({'challenge_module':'NNINeighborhoods.Challenge','solution_module':'NNINeighborhoods.Solution','theorem_names':names,'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True},indent=2)+'\n')
 (ROOT/'scripts'/'Audit.lean').write_text('import NNINeighborhoods.Main\n'+''.join('#print axioms NNINeighborhoods.'+n+'\n' for n,_,_ in statements))
 (ROOT/'scripts'/'targets.json').write_text(json.dumps([{'name':n,'module':m} for n,_,m in statements],indent=2)+'\n')
-print('Synchronized',len(statements),'targets.')
+print('Challenge and solution signatures synchronized.')

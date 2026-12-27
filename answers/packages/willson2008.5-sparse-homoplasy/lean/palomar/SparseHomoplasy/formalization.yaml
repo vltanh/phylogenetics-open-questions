@@ -1,9 +1,11 @@
 version: v0.4
 project:
   name: Recovering networks and ancestral genomes with sparse normal-vertex homoplasy
-  description: Robust clean panels and exact ancestral calls from normal paths.
+  description: Exact recovery of named network topology and all realized binary states from sampled rows with unknown
+    exceptional sites. The proofs cover noisy terminal tests, a direct uniqueness argument, a frequent-pattern alternative,
+    a temporal clean ambiguity and sharp worst-case witness and degree bounds.
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -17,49 +19,199 @@ classification:
 sources:
 - title: Recovering networks and ancestral genomes with sparse normal-vertex homoplasy
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: Bundles the manuscript, proof correspondence and executable decoder.
+  note: Exact recovery of named network topology and all realized binary states from sampled rows with unknown exceptional
+    sites. The proofs cover noisy terminal tests, a direct uniqueness argument, a frequent-pattern alternative,
+    a temporal clean ambiguity and sharp worst-case witness and degree bounds.
 - title: Reconstruction of certain phylogenetic networks from the genomes at their leaves
   authors:
   - Stephen J. Willson
   type: published
-  location: Sections 2, 3, 4 and 5
+  location: Sections 2 to 5, pp. 339–349
   relationship: background
-  note: Source Theorems 3.1 and 4.1 are explicit clean-model interfaces.
+  note: Source of the question and the Simple Homoplasy definitions. The topology theorem uses explicit clock and
+    branching assumptions. A clean ambiguity tests the temporal interpretation of (A8).
+  author_endorsement: not-contacted
+  id: doi:10.1016/j.jtbi.2008.02.015
+- title: Constructing near-perfect phylogenies with multiple homoplasy events
+  authors:
+  - Ravi Vijaya Satya
+  - Amar Mukherjee
+  - Gabriela Alexe
+  - Laxmi Parida
+  - Gyan Bhanot
+  id: doi:10.1093/bioinformatics/btl262
+  type: published
+  location: Section 2
+  relationship: background
+  author_endorsement: not-contacted
+- title: Predicting horizontal gene transfers with perfect transfer networks
+  authors:
+  - Alitzel López Sánchez
+  - Manuel Lafond
+  id: doi:10.1186/s13015-023-00242-2
+  type: published
+  location: Definition of perfect transfer networks
+  relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Eight theorem targets with explicit unfinished proofs.
-  sorry_count: 8
+  question_status: Claimed
+  result_status: Claimed
+  scope: Willson 2008 question 5 asks for a recoverable model permitting normal homoplasy. For g + l positive, hidden
+    normal degree at least g + l + 2 and at least e + 1 clean witnesses per family suffice on clock networks with
+    at most e exceptional sites. The state bound is sharp even on known trees.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Proof derivation, primary source checks, exact Python tests and Lean drafts.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake project, local Comparator with Lean, NanoDa and verified Con-Ron, all-module transitive
+      axiom audit, executable checks and manuscript route comparison.
+    prompting_notes: Check the clock assumptions, stability of private and pair witnesses, the mixed terminal case
+      and extremal examples directly on the graph.
+  notes: The standalone Challenge uses statement placeholders. The proof modules and Solution contain the proofs.
 fidelity:
-  divergences: Willson's criteria (A3), (A5), (A6) and (A8) enter through the two explicit clean identification interfaces. The eight declarations state the mathematical targets of the draft. Algorithm implementation and running times are in the manuscript and Python files.
+  divergences: The manuscript and Lean use integer levels and an explicit branching domain. The source topology
+    assertion for the temporal interpretation admits a clean ambiguity. An induction on matching active profiles
+    proves the clock and branching result. Lean verifies the local noisy moves and end-to-end identifiability. The
+    Python loop, its execution costs and the descriptive discussion of the literature lie outside the kernel proofs.
 review:
-  status: unreviewed
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical self-review
+  notes: The review checks the source definitions, both readings of pseudocycles, support tests, history transport
+    and lower bounds. The build, transitive axiom audit, local Comparator, numbered route comparison and executable
+    checks passed.
 theorems:
-  - id: retained_witnesses
-    lean: SparseHomoplasyChallenge.retained_witnesses
-  - id: common_clean_topology
-    lean: SparseHomoplasyChallenge.common_clean_topology
-  - id: frequent_clean_panel
-    lean: SparseHomoplasyChallenge.frequent_clean_panel
-  - id: normal_child_fan
-    lean: SparseHomoplasyChallenge.normal_child_fan
-  - id: certified_states
-    lean: SparseHomoplasyChallenge.certified_states
-  - id: full_fan_recovery
-    lean: SparseHomoplasyChallenge.full_fan_recovery
-  - id: sharp_fan
-    lean: SparseHomoplasyChallenge.sharp_fan
-  - id: sharp_witness_topology
-    lean: SparseHomoplasyChallenge.sharp_witness_topology
+- id: clock_structure
+  lean: SparseHomoplasyChallenge.clock_structure
+- id: literal_walk
+  lean: SparseHomoplasyChallenge.literal_walk
+- id: reverse_repeats
+  lean: SparseHomoplasyChallenge.reverse_repeats
+- id: clean_ambiguity
+  lean: SparseHomoplasyChallenge.clean_ambiguity
+- id: clean_pattern
+  lean: SparseHomoplasyChallenge.clean_pattern
+- id: clean_sparse
+  lean: SparseHomoplasyChallenge.clean_sparse
+- id: robust_merge
+  lean: SparseHomoplasyChallenge.robust_merge
+- id: robust_step
+  lean: SparseHomoplasyChallenge.robust_step
+- id: pair_unique
+  lean: SparseHomoplasyChallenge.pair_unique
+- id: size_bound
+  lean: SparseHomoplasyChallenge.size_bound
+- id: clean_topology
+  lean: SparseHomoplasyChallenge.clean_topology
+- id: retained_witnesses
+  lean: SparseHomoplasyChallenge.retained_witnesses
+- id: common_clean_topology
+  lean: SparseHomoplasyChallenge.common_clean_topology
+- id: frequent_clean_panel
+  lean: SparseHomoplasyChallenge.frequent_clean_panel
+- id: native_frequent
+  lean: SparseHomoplasyChallenge.native_frequent
+- id: normal_child_fan
+  lean: SparseHomoplasyChallenge.normal_child_fan
+- id: certified_states
+  lean: SparseHomoplasyChallenge.certified_states
+- id: full_fan_recovery
+  lean: SparseHomoplasyChallenge.full_fan_recovery
+- id: same_realized
+  lean: SparseHomoplasyChallenge.same_realized
+- id: native_recovery
+  lean: SparseHomoplasyChallenge.native_recovery
+- id: tree_ambiguity
+  lean: SparseHomoplasyChallenge.tree_ambiguity
+- id: sharp_witness_topology
+  lean: SparseHomoplasyChallenge.sharp_witness_topology
+- id: sharp_alignment
+  lean: SparseHomoplasyChallenge.sharp_alignment
+- id: sharp_fan
+  lean: SparseHomoplasyChallenge.sharp_fan
+alignment:
+  namespace: SparseHomoplasyChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:clock
+    lean:
+    - clock_structure
+  - source: lem:literal
+    lean:
+    - literal_walk
+  - source: lem:repeat
+    lean:
+    - reverse_repeats
+  - source: thm:cycle
+    lean:
+    - clean_ambiguity
+  - source: thm:pattern
+    lean:
+    - clean_pattern
+  - source: lem:budget
+    lean:
+    - clean_sparse
+  - source: thm:merge
+    lean:
+    - robust_merge
+  - source: thm:step
+    lean:
+    - robust_step
+  - source: lem:pair
+    lean:
+    - pair_unique
+  - source: lem:size
+    lean:
+    - size_bound
+  - source: thm:clean
+    lean:
+    - clean_topology
+  - source: lem:retain
+    lean:
+    - retained_witnesses
+  - source: thm:common
+    lean:
+    - common_clean_topology
+  - source: thm:frequent
+    lean:
+    - frequent_clean_panel
+  - source: thm:filtered
+    lean:
+    - native_frequent
+  - source: lem:fan
+    lean:
+    - normal_child_fan
+  - source: thm:cert
+    lean:
+    - certified_states
+  - source: thm:fan
+    lean:
+    - full_fan_recovery
+  - source: thm:fixed
+    lean:
+    - same_realized
+  - source: thm:recover
+    lean:
+    - native_recovery
+  - source: thm:trees
+    lean:
+    - tree_ambiguity
+  - source: thm:top-sharp
+    lean:
+    - sharp_witness_topology
+  - source: thm:alignment
+    lean:
+    - sharp_alignment
+  - source: thm:sharp
+    lean:
+    - sharp_fan

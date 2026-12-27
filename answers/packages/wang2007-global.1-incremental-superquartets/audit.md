@@ -1,7 +1,7 @@
 # Source, novelty and scope audit
 
 Audit date: 29 November 2026. Result status: **Partial** for `wang2007-global.1`;
-**Claimed** exact oracle/aggregation theorem. No Lean compilation or external submission.
+**Claimed** exact oracle/aggregation theorem.
 
 ## Source match
 
@@ -81,7 +81,7 @@ the claimed contribution is their precise source-specific algorithm and counts.
 `checks/results.json` records the independent exact checks. `checks/audit_package.py`
 checks copied definitions, exact target signatures, placeholder exclusions, metadata,
 and the submission archive. The manuscript was compiled with LaTeX and rendered for
-visual review. Lean, executed axiom audits, Comparator and NanoDa were not run.
+visual review.
 
 ## Remaining work
 
@@ -89,3 +89,5 @@ visual review. Lean, executed axiom audits, Comparator and NanoDa were not run.
 2. Compile and kernel-check the proof draft; run the pinned Comparator and NanoDa.
 3. Integrate and benchmark a deterministic continuous-likelihood oracle.
 4. Study certified approximate scores and explicit invalidation under global model updates.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

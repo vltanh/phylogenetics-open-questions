@@ -159,12 +159,12 @@ theorem feasible_list_accepted (xs : List (Fragment G)) (F : Set (Fragment G))
         exact h
       rw [fragmentScan, hstep, ih (insert f F) hrest, heq]
 
-theorem anchor_prefix_accepted (prefix : List (Fragment G))
-    (hp : listSet prefix = Anchors G) :
-    fragmentScan prefix ∅ = Anchors G := by
-  have h : Feasible ((∅ : Set (Fragment G)) ∪ listSet prefix) := by
+theorem anchor_prefix_accepted (pre : List (Fragment G))
+    (hp : listSet pre = Anchors G) :
+    fragmentScan pre ∅ = Anchors G := by
+  have h : Feasible ((∅ : Set (Fragment G)) ∪ listSet pre) := by
     simpa [hp] using (anchors_feasible (G := G))
-  simpa [hp] using feasible_list_accepted prefix ∅ h
+  simpa [hp] using feasible_list_accepted pre ∅ h
 
 theorem closed_insert (S : Set V) (v : V) :
     insert (vertexFragment (G := G) v) (closed S) = closed (insert v S) := by
@@ -188,7 +188,7 @@ theorem independent_insert_iff (S : Set V) (v : V) (hS : Independent G S) :
     exact h a (Or.inr ha) v (Or.inl rfl)
   · intro h a ha b hb
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
-    · exact G.loopless v
+    · exact G.loopless _
     · intro hvb
       exact h b hb (G.symm hvb)
     · exact h a ha
@@ -210,7 +210,7 @@ theorem independentScan_independent (order : List V) (S : Set V)
       exact ih _ (independentStep_independent S v hS)
 
 theorem step_simulation (S : Set V) (v : V) (hS : Independent G S) :
-    fragmentStep (closed S) (vertexFragment v) = closed (independentStep G S v) := by
+    fragmentStep (closed (G := G) S) (vertexFragment v) = closed (independentStep G S v) := by
   classical
   unfold fragmentStep independentStep
   simp only [closed_insert, feasible_iff_independent, independent_insert_iff S v hS]
@@ -238,19 +238,19 @@ theorem vertex_mem_closed (S : Set V) (v : V) :
   · intro h
     exact Or.inr ⟨v, h, rfl⟩
 
-/- Theorem 5: no pre-installed constraints; the prefix is part of the input. -/
-theorem full_scan_simulation (prefix : List (Fragment G)) (order : List V)
-    (hp : listSet prefix = Anchors G) :
-    fragmentScan (prefix ++ order.map (vertexFragment (G := G))) ∅ =
+/- Theorem 5: no pre-installed constraints; the pre is part of the input. -/
+theorem full_scan_simulation (pre : List (Fragment G)) (order : List V)
+    (hp : listSet pre = Anchors G) :
+    fragmentScan (pre ++ order.map (vertexFragment (G := G))) ∅ =
       closed (independentScan G order ∅) := by
-  rw [fragmentScan_append, anchor_prefix_accepted prefix hp, ← closed_empty]
+  rw [fragmentScan_append, anchor_prefix_accepted pre hp, ← closed_empty]
   exact scan_simulation order ∅ independent_empty
 
-theorem target_equivalence (prefix : List (Fragment G)) (order : List V) (target : V)
-    (hp : listSet prefix = Anchors G) :
-    vertexFragment target ∈ fragmentScan (prefix ++ order.map (vertexFragment (G := G))) ∅ ↔
+theorem target_equivalence (pre : List (Fragment G)) (order : List V) (target : V)
+    (hp : listSet pre = Anchors G) :
+    vertexFragment target ∈ fragmentScan (pre ++ order.map (vertexFragment (G := G))) ∅ ↔
       target ∈ independentScan G order ∅ := by
-  rw [full_scan_simulation prefix order hp]
+  rw [full_scan_simulation pre order hp]
   exact vertex_mem_closed _ target
 
 theorem mem_anchorsOf (es : List (Incidence G)) (f : Fragment G) :
@@ -270,7 +270,7 @@ theorem anchorsOf_length (es : List (Incidence G)) :
     (anchorsOf es).length = 2 * es.length := by
   induction es with
   | nil => simp [anchorsOf]
-  | cons e es ih => simp [anchorsOf, ih, Nat.mul_add, Nat.add_comm, Nat.add_left_comm]
+  | cons e es ih => simp [anchorsOf, ih, Nat.mul_add] <;> omega
 
 theorem reduction_input_length {n : ℕ} (H : Graph (Fin n)) :
     (reductionInput H).length = 2 * (incidenceList H).length + n := by
@@ -278,14 +278,14 @@ theorem reduction_input_length {n : ℕ} (H : Graph (Fin n)) :
 
 theorem reduction_sequence_count {n : ℕ} (H : Graph (Fin n)) :
     (reductionSequences H).length = 2 * n + (incidenceList H).length := by
-  simp [reductionSequences, canonicalOrder, two_mul]
+  simp [reductionSequences, canonicalOrder, two_mul, Nat.add_assoc]
 
 theorem constant_sequence_residue_count {α β : Type*} (xs : List α)
     (f : α → List β) (k : ℕ) (h : ∀ a, (f a).length = k) :
     ((xs.map f).map List.length).sum = k * xs.length := by
   induction xs with
   | nil => simp
-  | cons a xs ih => simp [h, ih, Nat.mul_add, Nat.add_comm]
+  | cons a xs ih => simp only [List.map_cons, List.sum_cons, List.length_cons, h, ih, Nat.mul_add, Nat.mul_one, Nat.add_comm]
 
 theorem reduction_residue_count {n : ℕ} (H : Graph (Fin n)) :
     ((reductionSequences H).map List.length).sum =
@@ -300,7 +300,7 @@ theorem reduction_residue_count {n : ℕ} (H : Graph (Fin n)) :
   rw [hl, hr, he]
   simp [canonicalOrder, two_mul]
 
-/- Theorem 5, closed finite target, with no prefix-enumeration premise. -/
+/- Theorem 5, closed finite target, with no pre-enumeration premise. -/
 theorem canonical_target_equivalence {n : ℕ} (H : Graph (Fin n)) (target : Fin n) :
     vertexFragment target ∈ fragmentScan (reductionInput H) ∅ ↔
       target ∈ independentScan H (canonicalOrder n) ∅ := by
@@ -314,11 +314,11 @@ theorem anchor_subset_three_columns (F : Set (Fragment G)) (hF : F ⊆ Anchors G
   intro f hf
   exact threeColumns_satisfies ∅ f (Or.inl (hF hf))
 
-theorem full_scan_three_columns (prefix : List (Fragment G)) (order : List V)
-    (hp : listSet prefix = Anchors G) :
+theorem full_scan_three_columns (pre : List (Fragment G)) (order : List V)
+    (hp : listSet pre = Anchors G) :
     ∃ c : Site G → ℕ, (∀ p, c p ≤ 2) ∧ OrderCorrect c ∧
-      ∀ f, f ∈ fragmentScan (prefix ++ order.map vertexFragment) ∅ → Satisfies c f := by
-  rw [full_scan_simulation prefix order hp]
+      ∀ f, f ∈ fragmentScan (pre ++ order.map vertexFragment) ∅ → Satisfies c f := by
+  rw [full_scan_simulation pre order hp]
   exact three_column_realization _ (independentScan_independent order ∅ independent_empty)
 
 end GreedyAnchors

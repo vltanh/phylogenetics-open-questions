@@ -43,10 +43,10 @@ theorem overlap_as_squares (N m : ℕ) (c : Fin m → ℝ) :
   simp_rw [← count]
   unfold intervalPool
   simp only [pow_two, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
-  rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro j _
   apply Finset.sum_congr rfl

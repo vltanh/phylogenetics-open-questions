@@ -1,8 +1,7 @@
 import TwoCard.Pairing
 
-/-! Exact counts of disjoint oriented marked edges.  The underlying edge
-coordinates and marking bijection are constructed from an actual pairing;
-constant fibre sizes are conclusions. Source-reviewed, uncompiled draft. -/
+/-! Edge coordinates for a pairing give a marking bijection and constant
+fibre sizes for disjoint oriented marked edges. -/
 
 namespace TwoCard
 
@@ -19,7 +18,7 @@ section Coordinates
 
 variable {Core : Type*} [LinearOrder Core] (Q : Pairing Core)
 
-private theorem reverse_less (c : Core) (h : ¬c<Q.mate c) : Q.mate c<c :=
+theorem reverse_less (c : Core) (h : ¬c<Q.mate c) : Q.mate c<c :=
   lt_of_le_of_ne (le_of_not_gt h) (Q.noFixed c)
 
 def edgeEndpoint (e : EdgeRepresentative Q) (b : Bool) : Core :=
@@ -27,24 +26,22 @@ def edgeEndpoint (e : EdgeRepresentative Q) (b : Bool) : Core :=
 
 @[simp] theorem mate_edgeEndpoint (e : EdgeRepresentative Q) (b : Bool) :
     Q.mate (edgeEndpoint Q e b)=edgeEndpoint Q e (!b) := by
-  cases b <;> simp [edgeEndpoint,Q.involutive]
+  cases b <;> simp [edgeEndpoint,Q.involutive _]
 
 /-- Every actual paired stub is a canonical edge representative and one bit. -/
 noncomputable def pairingCoordinates : Core ≃ EdgeRepresentative Q × Bool where
   toFun c := if h : c<Q.mate c then (⟨c,h⟩,false)
-    else (⟨Q.mate c,by simpa only [Q.involutive] using reverse_less Q c h⟩,true)
+    else (⟨Q.mate c,by simpa only [Q.involutive _] using reverse_less Q c h⟩,true)
   invFun p := edgeEndpoint Q p.1 p.2
   left_inv c := by
     by_cases h : c<Q.mate c
     · simp [h,edgeEndpoint]
-    · simp [h,edgeEndpoint,Q.involutive]
+    · simp [h,edgeEndpoint,Q.involutive _]
   right_inv p := by
     rcases p with ⟨e,b⟩
     cases b
-    · simp [edgeEndpoint,e.2]
-    · have hn : ¬Q.mate e.1<Q.mate (Q.mate e.1) := by
-        simpa only [Q.involutive] using (not_lt_of_ge e.2.le)
-      simp [edgeEndpoint,hn,Q.involutive]
+    · simp [edgeEndpoint,e.2] <;> rfl
+    · simp [edgeEndpoint,Q.involutive _,not_lt_of_ge e.2.le]; rfl
 
 @[simp] theorem coordinates_endpoint (e : EdgeRepresentative Q) (b : Bool) :
     pairingCoordinates Q (edgeEndpoint Q e b)=(e,b) :=
@@ -77,7 +74,7 @@ theorem same_representative {c d : Core}
   · right
     apply (pairingCoordinates Q).injective
     rw [coordinates_mate]
-    apply Prod.ext h
+    refine Prod.ext h ?_
     cases hc : (pairingCoordinates Q c).2 <;>
       cases hd : (pairingCoordinates Q d).2 <;> simp_all
 
@@ -110,7 +107,7 @@ noncomputable def markingFromCoordinates
     (r : Label ↪ EdgeRepresentative Q) (b : Label → Bool) : FixedMarks Q Label := by
   refine ⟨⟨fun t => edgeEndpoint Q (r t.1) (toggle (b t.1) t.2),?_⟩,?_⟩
   · rintro ⟨i,s⟩ ⟨j,t⟩ h
-    have he := endpoint_injective Q h
+    have he : (r i, toggle (b i) s) = (r j, toggle (b j) t) := endpoint_injective Q h
     have hij := r.injective (congrArg Prod.fst he)
     subst j
     have hst := toggle_injective (b i) (congrArg Prod.snd he)
@@ -167,6 +164,16 @@ noncomputable def markedPairingSigmaEquiv (Core Label : Type*) :
   left_inv M := by cases M; rfl
   right_inv M := by rcases M with ⟨Q,E,h⟩; rfl
 
+noncomputable instance {Core : Type*} [LinearOrder Core] [Fintype Core]
+    (Q : Pairing Core) : Fintype (EdgeRepresentative Q) := by
+  unfold EdgeRepresentative
+  infer_instance
+
+instance {Core Label : Type*} [Finite Core] [Finite Label] (Q : Pairing Core) :
+    Finite (FixedMarks Q Label) := by
+  unfold FixedMarks
+  infer_instance
+
 section Counting
 
 variable {Core Label : Type*} [LinearOrder Core] [Fintype Core] [Fintype Label]
@@ -207,6 +214,6 @@ theorem parent_stub_choices_card (Internal Label : Type*)
       (Nat.card Internal).descFactorial (Nat.card Label)*3^(Nat.card Label) := by
   classical
   simp [Nat.card_eq_fintype_card,Fintype.card_prod,Fintype.card_embedding_eq,
-    Fintype.card_fun,Fintype.card_fin]
+    Fintype.card_fin]
 
 end TwoCard

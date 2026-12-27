@@ -1,0 +1,14 @@
+import CriticalFID.Solution
+
+#print axioms CriticalFIDChallenge.transition_positive
+#print axioms CriticalFIDChallenge.transition_row_mass
+#print axioms CriticalFIDChallenge.flanked_path_reversal
+#print axioms CriticalFIDChallenge.pathWeight_positive
+#print axioms CriticalFIDChallenge.gap_weight_reversal
+#print axioms CriticalFIDChallenge.homology_weight_reversal
+#print axioms CriticalFIDChallenge.normalizer_reversal
+#print axioms CriticalFIDChallenge.fixed_length_path_mass
+#print axioms CriticalFIDChallenge.letter_factor_reversal
+#print axioms CriticalFIDChallenge.edge_factor_reversal
+#print axioms CriticalFIDChallenge.nni_swap_involution
+#print axioms CriticalFIDChallenge.affected_bridge_cancellation
