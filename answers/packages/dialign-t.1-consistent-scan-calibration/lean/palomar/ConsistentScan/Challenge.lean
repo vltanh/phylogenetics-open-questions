@@ -8,17 +8,17 @@ noncomputable section
 section
 
 
-def prefix {n : ℕ} (f : Fin n → ℕ) (t : ℕ) : ℕ :=
+def prefixSum {n : ℕ} (f : Fin n → ℕ) (t : ℕ) : ℕ :=
   ∑ i, if i.val < t then f i else 0
 
-theorem prefix_zero {n : ℕ} (f : Fin n → ℕ) : prefix f 0 = 0 := by
-  simp [prefix]
+theorem prefix_zero {n : ℕ} (f : Fin n → ℕ) : prefixSum f 0 = 0 := by
+  simp [prefixSum]
 
-theorem prefix_full {n : ℕ} (f : Fin n → ℕ) : prefix f n = ∑ i, f i := by
-  simp [prefix]
+theorem prefix_full {n : ℕ} (f : Fin n → ℕ) : prefixSum f n = ∑ i, f i := by
+  simp [prefixSum]
 
 theorem prefix_mono {n : ℕ} (f : Fin n → ℕ) {t u : ℕ} (htu : t ≤ u) :
-    prefix f t ≤ prefix f u := by
+    prefixSum f t ≤ prefixSum f u := by
   apply Finset.sum_le_sum
   intro i _
   by_cases ht : i.val < t
@@ -28,14 +28,14 @@ theorem prefix_mono {n : ℕ} (f : Fin n → ℕ) {t u : ℕ} (htu : t ≤ u) :
     exact Nat.zero_le _
 
 theorem prefix_le_total {n : ℕ} (f : Fin n → ℕ) (t : ℕ) :
-    prefix f t ≤ ∑ i, f i := by
+    prefixSum f t ≤ ∑ i, f i := by
   apply Finset.sum_le_sum
   intro i _
   split_ifs <;> omega
 
 theorem prefix_step {n : ℕ} (f : Fin n → ℕ) (j : Fin n) :
-    prefix f (j.val + 1) = prefix f j.val + f j := by
-  unfold prefix
+    prefixSum f (j.val + 1) = prefixSum f j.val + f j := by
+  unfold prefixSum
   calc
     _ = ∑ i : Fin n,
         ((if i.val < j.val then f i else 0) + (if i = j then f i else 0)) := by
@@ -71,7 +71,7 @@ def ofGapCounts {b slack : ℕ} (f : Fin (b + 1) → ℕ)
 def occupied {b : ℕ} (ℓ : Fin b → ℕ) : ℕ := ∑ j, ℓ j
 
 def blockStart {b slack : ℕ} (ℓ : Fin b → ℕ) (g : RowPlacement b slack)
-    (j : Fin b) : ℕ := prefix ℓ j.val + prefix (gapCount g) (j.val + 1)
+    (j : Fin b) : ℕ := prefixSum ℓ j.val + prefixSum (gapCount g) (j.val + 1)
 
 def sitePosition {b slack : ℕ} (ℓ : Fin b → ℕ) (g : RowPlacement b slack)
     (s : Σ j : Fin b, Fin (ℓ j)) : ℕ := blockStart ℓ g s.1 + s.2.val
@@ -282,7 +282,7 @@ end
 section
 
 
-def singletonLayout (n : ℕ) : Layout (Fin n) where
+abbrev singletonLayout (n : ℕ) : Layout (Fin n) where
   blocks := fun _ => 1
   length := fun _ _ => 1
   slack := fun _ => 0
@@ -302,7 +302,7 @@ def singletonSites (n : ℕ) : Fin n ≃ Site (singletonLayout n) where
     subst k
     rfl
 
-def singletonFragment {n : ℕ} (e : Fin n × Fin n) (hne : e.1 ≠ e.2) :
+abbrev singletonFragment {n : ℕ} (e : Fin n × Fin n) (hne : e.1 ≠ e.2) :
     Fragment (singletonLayout n) where
   leftRow := e.1
   rightRow := e.2
@@ -313,8 +313,8 @@ def singletonFragment {n : ℕ} (e : Fin n × Fin n) (hne : e.1 ≠ e.2) :
   rightStart := 0
   size := 1
   positive := by decide
-  leftBound := by decide
-  rightBound := by decide
+  leftBound := by change 1 ≤ 1; exact le_rfl
+  rightBound := by change 1 ≤ 1; exact le_rfl
 
 def singletonFragments {n : ℕ} (E : Finset (Fin n × Fin n))
     (hne : ∀ e ∈ E, e.1 ≠ e.2) : List (Fragment (singletonLayout n)) :=
@@ -359,6 +359,8 @@ def singletonTail {n : ℕ} (E : Finset (Fin n × Fin n))
   tail (shapeMass (singletonLayout n) (fun _ _ => (1 / 4 : ℚ)))
     (fun x => (sourceNatScore (singletonFragments E hne) fourMatch x : ℤ)) (t : ℤ)
 
+set_option maxHeartbeats 2000000 in
+
 end
 
 section
@@ -385,7 +387,7 @@ def placeInto {R : Type*} (L : Layout R) (n : R → ℕ)
           by rw [← hlen r]; exact (rowEmbedding (L.length r) (g r) s).is_lt⟩ : Fin (n r)) =
         ⟨(rowEmbedding (L.length r) (g r) t).val,
           by rw [← hlen r]; exact (rowEmbedding (L.length r) (g r) t).is_lt⟩ := by simpa using h
-      exact congrArg Fin.val ht
+      exact congrArg (fun v : Fin (n r) => v.val) ht
     have hs := (rowEmbedding (L.length r) (g r)).injective (Fin.ext hv)
     subst t
     rfl
@@ -616,7 +618,7 @@ theorem calibrated_source_catalogue {R A S : Type*}
     (score : (s : S) → (Site (L s) → A) → ℤ)
     (prior : S → ℚ) (hprior : ∀ s, 0 < prior s) (htotal : ∑ s, prior s ≤ 1)
     (a : ℚ) (ha : 0 ≤ a) (ha1 : a < 1) :
-    eventMass (sequenceMass n p) (fun x => ∃ s (g : Placement (L s)),
+    eventMass (sequenceMass n p) (fun x => ∃ (s : S) (g : Placement (L s)),
       min 1 (((∏ r, (((L s).slack r + (L s).blocks r).choose ((L s).blocks r) : ℚ)) *
         tail (shapeMass (L s) p) (score s)
           (score s (fun v => x (placeInto (L s) n (hlen s) g v)))) / prior s) ≤ a) ≤ a := by

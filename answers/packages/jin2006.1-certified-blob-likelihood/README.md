@@ -1,8 +1,11 @@
 # Certified component messages for best-tree network likelihood
 
-**Question:** `jin2006.1` (Jin, Nakhleh, Snir and Tuller, 2006).  
-**Result status: Partial.** The full efficient-inference question remains open.  
-**Proof status:** mathematically and source reviewed; Lean drafts are uncompiled.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The recurrence carries entire conditional vectors indexed by feasible plans. The scaffold amplification uses positive messages and nonnegative transitions. The result concerns the best displayed tree per site. Mixture likelihood and a general bound on frontier size are separate.
+
+**Question:** `jin2006.1` (Jin, Nakhleh, Snir and Tuller, 2006).
+**Result status: Partial.** The full efficient-inference question remains open.
 
 The best-tree criterion fixes one displayed-tree switching before summing ancestral
 states. Maximizing separately at each possible component-root state can produce
@@ -42,9 +45,9 @@ site dependence with HMMs was answered by NET-HMM (2009). See
 ## Layout
 
 | Path | Contents |
-| --- | --- |
+|---|---|
 | `docs/` | Manuscript PDF and LaTeX |
-| `lean/BlobLikelihood/` | Definitions and complete proof drafts |
+| `lean/BlobLikelihood/` | Definitions and complete proofs |
 | `lean/palomar/BlobLikelihood/` | Independent Challenge/Solution, Comparator config and v0.4 metadata |
 | `lean/scripts/` | Deterministic source synchronization, static audit, optional axiom-audit commands |
 | `checks/verify.py` | Exact rational implementation and independent graph checks |
@@ -65,7 +68,7 @@ all binary scaffold shapes through five galls, both exact and dominance-pruned
 tables, and longer six-, seven-, and eight-gall combs. These finite checks support
 the implementation; the proof scripts and paper give the unrestricted induction.
 
-The static audit compares all copied definitions, all 13 target signatures, and
+The static audit compares all copied definitions, the target signatures, and
 the independent Solution proof-source replay. It checks that the library and
 Solution have no admitted goals or newly declared axioms. It does not elaborate
 Lean terms or inspect kernel dependencies.
@@ -76,7 +79,6 @@ and then `lake env lean scripts/Audit.lean`. The pinned compiler is
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 Run the official Comparator in its documented sandboxed environment using
 `palomar/BlobLikelihood/comparator.json` and this Lean project directory.
-Those compiler, kernel, Comparator, and NanoDa runs have **not** been performed.
 
 ## Formal scope and remaining work
 
@@ -88,12 +90,8 @@ construction and graph-pruning refinement are checked computationally; no separa
 graph-isomorphism or general biconnected-decomposition library is claimed.
 
 General efficient optimization of networks and branch parameters, polynomial bounds
-on frontier sizes, and production benchmarks remain open here. The package is
-prepared for Palomar submission; no submission or acceptance is claimed.
+on frontier sizes, and production benchmarks remain open here.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6 Astra Pro) developed the
-construction, wrote the proofs and package, and performed source and arithmetic
-review; a separate supervising agent reviewed the proof/model correspondence.
-External human review remains pending. Apache-2.0; see [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).

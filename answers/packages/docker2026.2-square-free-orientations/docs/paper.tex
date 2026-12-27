@@ -1,0 +1,305 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Non-transitive $st$-orientation is NP-complete on cubic graphs of girth six or more}
+\author{Formal Phylogenetics Research Draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+D\"ocker and Linz ask whether non-transitive \(st\)-orientation
+remains NP-hard in cubic graphs without four-cycles. We give
+a polynomial reduction from positive NAE-3-SAT with four
+occurrences per variable, producing cubic graphs of girth at least
+six. The reduction stretches three edges of the original fork
+gadget using a two-port cubic wire. An exhaustive finite
+certificate shows that the stretched edges can be exempted
+from local shortcut tests without changing the fork's possible
+boundary directions. Acyclicity and retained shortcut tests are
+preserved when each wire is viewed as a directed connection.
+\end{abstract}
+
+\section{Definitions}
+In a finite simple undirected graph with distinct designated vertices
+\(s,t\), an \(st\)-orientation is acyclic with unique source \(s\)
+and unique sink \(t\). An arc is transitive if its tail can reach
+its head along another directed path. We use these definitions from
+D\"ocker and Linz~\cite[Section 2]{dl}. Their Theorem 4.6 proves
+NP-completeness for cubic graphs. Their Section 6 question (Q2) asks
+for the same hardness on cubic graphs with no cycle of length four.
+The fork in their Figure 2 relies on four-cycles for its direction
+constraints. We prove the following strengthening.
+
+\begin{theorem}\label{thm:main}
+NT-\(st\)-Orientation with designated \(s,t\) is NP-complete
+on simple cubic graphs of girth at least six.
+\end{theorem}
+
+\section{A two-port replacement}
+Let \(H\) be the Fano-plane incidence graph with point labels
+\(1,\ldots,7\), identified with nonzero vectors of \(\mathbb F_2^3\)
+using binary digits. The lines have labels \(123,145,167,246,257,347,356\).
+The graph is cubic and bipartite. A four-cycle would give two
+distinct lines sharing two points, which is impossible. Thus \(H\)
+has girth at least six. Remove edge \(1\mathbin{-}123\), leaving
+ports \(p=123\) and \(q=1\), each of degree two. All other
+vertices have degree three. An orientation of this graph is given
+by the following complete list of outgoing neighbors.
+\[
+\begin{array}{c|l@{\qquad}c|l}
+p&2,3 & 2&246,257\\
+3&347,356 & 246&4,6\\
+257&5,7 & 347&4\\
+356&5 & 6&356,167\\
+7&347,167 & 4&145\\
+5&145 & 145&q\\
+167&q & q&\varnothing
+\end{array}
+\]
+This has sole source \(p\), sole sink \(q\), and no transitive arcs.
+For example, the list admits the topological order
+\[
+ p,2,3,246,257,6,7,347,356,4,5,145,167,q .
+\]
+A vertex with one outgoing neighbor cannot be the tail of a
+transitive arc. For each remaining vertex, its two outgoing
+neighbors are incomparable under reachability in the table.
+This checks every arc. Reversing all arcs gives the other
+direction. The ports have distance at least five, since adding
+back their original edge closes a cycle.
+
+To install a wire between distinct vertices \(u,v\), use a
+fresh copy of \(H-\{pq\}\) and add edges \(u p,q v\).
+A wire can replace an edge or connect two pieces of a graph.
+In the former case we delete the replaced edge.
+
+\begin{lemma}[Wire behavior]\label{lem:wire}
+In an \(st\)-orientation with \(s,t\) outside a wire, exactly
+one attachment arc enters the wire and one leaves it. There is
+a directed path through the wire in that direction. Replacing
+each such directed passage by one arc preserves acyclicity on
+the remaining vertices. If an unreplaced arc has an alternate
+path among the contracted arcs, it also has one before
+contraction.
+Conversely, an acyclic orientation of a graph extends across any
+wires replacing its edges. In the extension the attachment arcs
+and new internal wire arcs are non-transitive, and no previously
+non-transitive retained arc becomes transitive.
+\end{lemma}
+
+\begin{proof}
+The base graph uses labels disjoint from the wire. The induced
+acyclic digraph on the wire has a source and a sink. Each needs its missing incoming or outgoing arc supplied
+by an attachment, respectively, since neither is \(s\) or \(t\).
+The single entering and single leaving attachments imply that
+the induced digraph has a single source and a single sink.
+There is an internal directed path between them. Each directed
+walk in the contracted graph lifts by concatenating such paths.
+A directed cycle would lift to a nonempty closed directed walk,
+which is impossible in a DAG. An alternate path for a retained
+arc lifts while avoiding that arc.
+
+For extension select the table orientation or its reverse for
+each wire. Any directed cycle visiting more than one piece
+would project to a nonempty closed directed walk in the
+contracted DAG. Each attachment enters a vertex of indegree
+one or leaves a vertex of outdegree one, so neither attachment
+can be transitive. A shortcut for a wire arc confined to the
+wire contradicts the table. A shortcut leaving and reentering
+a wire would use an outer path from its exit attachment to its
+entrance, which together with the contracted wire would give a
+directed cycle. Finally an alternate path for any retained
+arc projects to an alternate path avoiding that arc.
+\end{proof}
+
+\section{The modified fork}
+The core fork is the graph from D\"ocker and Linz~\cite[Figure 2]{dl}.
+Its vertices are \(v\) and \(a_i,b_i,c_i,d_i,e_i,f_i\) for
+\(i=0,1\). The internal edges, in a particular enumeration order,
+are the following:
+\[
+\begin{gathered}
+ a_i b_i, c_i d_i, e_i f_i, a_i c_i, c_i e_i, b_i d_i, d_i f_i
+ \quad(i=0,1),\\
+ b_0 b_1, e_0 e_1, f_0 v, f_1 v.
+\end{gathered}
+\]
+It has three degree-two ports \(v,a_0,a_1\). In the modified fork
+replace the edges
+\[
+ S=\{c_0d_0,\ c_1d_1,\ e_0e_1\}
+\]
+by wires. Each port will have one outside neighbor.
+
+\begin{lemma}[Boundary directions]\label{lem:fork}
+In any non-transitive \(st\)-orientation with both designated
+terminals outside the modified fork, its boundary directions
+either enter at \(v\) and leave at both \(a_i\), or are all
+reversed. For the first pattern the modified fork has a local
+acyclic non-transitive orientation whose only internal source
+is \(v\) and whose internal sinks are exactly \(a_0,a_1\).
+Its reverse supplies the second pattern.
+\end{lemma}
+
+\begin{proof}
+There is at least one boundary arc entering and at least one
+leaving, since an acyclic induced subgraph has a source and
+sink. Reverse the entire orientation if necessary so exactly
+one boundary arc enters at port \(p\). Contract the three
+internal wires. The fork core has an acyclic orientation in
+which the only internal source is \(p\), every internal sink
+lies in the other two ports, and no arc outside \(S\) is
+transitive. The extrema conditions follow from mixed
+indegrees and outdegrees in the global orientation, and the
+shortcut condition follows from Lemma~\ref{lem:wire}.
+
+There are \(2^{18}\) orientations of the core. The following
+finite calculation tests precisely those conditions, using only
+the displayed edge list. The supplied \texttt{checks/verify.py}
+replays the calculation by Kahn's acyclicity test and path
+search after deleting one arc.
+\begin{verbatim}
+for each binary choice of directions of the 18 edges:
+    take the sole internal source p, if it exists
+    skip unless p is a port and every sink is another port
+    skip if a directed cycle exists
+    acyclic[p] += 1
+    for each directed edge e=(u,w) whose edge is outside S:
+        if w is reachable from u after deleting e: skip this choice
+    accepted[p] += 1
+\end{verbatim}
+The complete counts are
+\[
+\begin{array}{lrr}
+\toprule
+\text{entering port}& \text{acyclic with permitted extrema}&
+                    \text{accepted}\\
+\midrule
+v&176&4\\
+a_0&176&0\\
+a_1&176&0\\
+\bottomrule
+\end{array}
+\]
+For the good boundary pattern one explicit core orientation is
+\[
+\begin{gathered}
+ b_i\to a_i,\quad d_i\to c_i,\quad f_i\to e_i,\quad
+ c_i\to a_i,\quad e_i\to c_i,\quad d_i\to b_i,\quad
+ f_i\to d_i,\quad v\to f_i\qquad(i=0,1),\\
+ b_1\to b_0,\quad e_1\to e_0 .
+\end{gathered}
+\]
+The companion check tests all its arcs for non-transitivity,
+including those in \(S\). It has precisely the stated extrema.
+Expanding using Lemma~\ref{lem:wire} gives the desired witness.
+\end{proof}
+
+The core with the three edges of \(S\) removed consists of two
+six-cycles, the cross-edge \(b_0b_1\), and the cross-path
+\(f_0vf_1\). Any cycle using both cross-connections uses a
+\(b_i\)--\(f_i\) path of length at least two in each ladder,
+so has length at least seven. A cycle meeting a wire and its
+outside must use both attachments and an internal path of length
+at least five, hence has length at least seven. A cycle confined
+to a wire has length at least six. These facts give girth at
+least six for every graph assembled below by installing wires
+between pieces.
+
+\section{Reduction and proof of Theorem~\ref{thm:main}}
+For a fork call \(v\) its central port and \(a_0,a_1\) its branch
+ports. A fan is assembled starting with available outlets.
+To replace one outlet by two, join it to the central port of a
+fresh modified fork and use the two branch ports as new outlets.
+All joins in the construction are wires. The boundary lemma
+forces directions from the incoming outlet to the two new
+outlets, and so by induction forces all the directions of a
+fan when its initial input directions are fixed. A reverse fan
+merges its inlets. The orientation witnesses have the
+corresponding directions at every intermediate step.
+
+Use positive NAE-3-SAT with three distinct variables per clause
+and exactly four occurrences of each variable. This problem is
+NP-complete by Darmann and D\"ocker~\cite[Theorem 1]{dd}, even
+with their further linearity restriction. We write \(n\ge3\)
+for the number of variables. Give a source vertex \(s\) three
+initial outlets and expand them as a fan to give \(n\) outlets.
+A sink vertex \(t\) has the reverse construction with \(n\)
+inlets. Each original occurrence will get its own final outlet of a
+variable fan.
+
+For each variable take two modified forks \(P,Q\) and a new
+vertex \(u\). Connect one source-fan outlet to the central
+port of \(P\), and the central port of \(Q\) to one sink-fan
+inlet. Join branch port zero of \(P\) to \(u\), and \(u\) to
+branch port zero of \(Q\). Join branch port one of \(P\) to
+branch port one of \(Q\). Connect the remaining incidence of
+\(u\) to the central port of a four-outlet fan. Join each of
+the four outlets to its clause vertex. There is one clause
+vertex per clause, with exactly three incidences. This
+polynomial-size construction gives a connected simple cubic
+graph: each original port has degree two inside its fork and
+exactly one attachment; each wire port is also used once.
+The source, the sink, the variable vertices \(u\) and the clause
+vertices have degree three. The girth argument applies to
+every piece and connection.
+
+Given a non-transitive \(st\)-orientation, Lemma~\ref{lem:wire}
+gives a coherent direction for every connection. The fan
+forces directions from \(s\) to the central ports of all \(P\)
+forks and from all \(Q\) forks to \(t\). The occurrence fan of each
+variable has all four occurrence directions determined by the
+orientation of its edge at \(u\). Read the variable as true if
+they point into their clauses, and false if they point from
+the clauses. Every clause vertex must have both an incoming and
+an outgoing arc, since it is neither \(s\) nor \(t\). This
+gives an NAE-satisfying assignment.
+
+Conversely, orient the source and sink fans in the indicated
+directions. Use the split orientation at each \(P\) and the
+merge orientation at each \(Q\), so the connection patterns
+are \(P\to u\to Q\) and \(P\to Q\). Orient each occurrence
+fan away from \(u\) for true and toward \(u\) for false.
+Use the matching orientation for every wire. Each clause is
+mixed by NAE satisfaction, and all nonterminal vertices have
+incoming and outgoing arcs by the local witnesses and the
+connections. In the digraph of pieces, the following is a
+topological order: source fan in outward order; all \(P\)
+forks; true variable vertices \(u\); the true occurrence
+fans; clauses; the false occurrence fans; false variable
+vertices \(u\); all \(Q\) forks; sink fan in inward order.
+Each occurrence fan is ordered in its own flow direction.
+There is consequently no directed cycle spanning pieces. There
+can be no internal cycle either. For the same reason, a
+shortcut for an internal arc of a fork cannot leave the fork
+and return. Each local fork witness is non-transitive, and
+internal and attachment arcs of connection wires are
+non-transitive by the argument of Lemma~\ref{lem:wire}. Thus
+the constructed orientation is a non-transitive
+\(st\)-orientation.
+
+For membership in NP, an orientation is a polynomial-size
+certificate. The extrema and acyclicity can be checked in
+linear time and a reachability test after removing an arc tests
+its transitivity. This proves Theorem~\ref{thm:main}.
+
+\paragraph{Verification.}
+The executable enumerates the fork orientations, verifies the wire
+and fork witnesses, and checks cubic output and orientation certificates.
+Lean verifies the local fork obstruction and witnesses, and the
+wire passage for a graph with fresh wire labels. The reduction and
+global girth and correctness arguments appear in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{dl} J. D\"ocker and S. Linz.
+Orientations without transitive arcs for cubic graphs and phylogenetic
+networks. \href{https://arxiv.org/abs/2608.28654v1}{arXiv:2608.28654v1}, 2026.
+\bibitem{dd} A. Darmann and J. D\"ocker.
+On a simple hard variant of Not-All-Equal 3-Sat.
+\emph{Theoretical Computer Science} 815, 147--152, 2020.
+\href{https://doi.org/10.1016/j.tcs.2020.02.010}{DOI}.
+\end{thebibliography}
+\end{document}

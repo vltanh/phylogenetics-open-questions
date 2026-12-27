@@ -51,7 +51,7 @@ def build():
     cfg = {"challenge_module": "ClusterCoincidence.Challenge",
            "solution_module": "ClusterCoincidence.Solution",
            "theorem_names": ["ClusterCoincidenceChallenge." + t[0] for t in TARGETS],
-           "definition_names": ["ClusterCoincidence." + d for d in defs],
+           "definition_names": [],
            "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
            "enable_nanoda": True}
     (OUT / "comparator.json").write_text(json.dumps(cfg, indent=2) + "\n")

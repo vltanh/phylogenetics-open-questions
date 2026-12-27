@@ -44,10 +44,10 @@ theorem pairCost_swap (D : Sample I K) (j k : K) (hjk : j ≠ k) (X Z : ℝ) (i 
   unfold pairCost
   by_cases hj : D.page i = j
   · have hk : D.page i ≠ k := by simpa [hj] using hjk
-    simp only [hj, hk, ↓reduceIte]
+    simp only [hj, hk, hjk, Ne.symm hjk, ↓reduceIte]
     ring
   · by_cases hk : D.page i = k
-    · simp only [hj, hk, ↓reduceIte]
+    · simp only [hj, hk, hjk, Ne.symm hjk, ↓reduceIte]
       ring
     · simp [hj, hk]
 
@@ -57,8 +57,12 @@ theorem horizontal_projection (D : Sample I K) (j k : K) (h : ℝ) (hh : 0 ≤ h
     ∀ X, pairCost D j k (D.x i) h i ≤ pairCost D j k X h i := by
   unfold pairCost
   simp only [sub_self, zero_pow (by decide : 2 ≠ 0), zero_add, abs_of_nonneg hh]
-  split_ifs <;> constructor <;> try rfl
-    <;> intro X <;> nlinarith [sq_nonneg (X - D.x i)]
+  split_ifs <;> constructor
+  all_goals
+    first
+    | rfl
+    | intro X
+      exact le_add_of_nonneg_left (sq_nonneg (X - D.x i))
 
 theorem vertical_projection (D : Sample I K) (j k : K) (b : ℝ) (hy : ∀ i, 0 ≤ D.y i) (i : I) :
     pairCost D j k b (verticalProjection D j k i) i =
@@ -68,7 +72,8 @@ theorem vertical_projection (D : Sample I K) (j k : K) (b : ℝ) (hy : ∀ i, 0 
   by_cases hj : D.page i = j
   · simp [pairCost, verticalProjection, hj, sq_nonneg]
   · by_cases hk : D.page i = k
-    · simp [pairCost, verticalProjection, hj, hk, sq_nonneg]
+    · have hkj : k ≠ j := fun h => hj (hk.trans h)
+      simp [pairCost, verticalProjection, hj, hk, hkj, sq_nonneg]
     · constructor
       · simp [pairCost, verticalProjection, hj, hk]
       · intro Z

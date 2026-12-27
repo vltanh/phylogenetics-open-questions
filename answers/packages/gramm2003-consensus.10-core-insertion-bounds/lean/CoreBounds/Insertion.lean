@@ -67,12 +67,10 @@ with exactly the same unary suppression, so induced restrictions compose. -/
   | leaf a => cases h₁ : keep₁ a <;> cases h₂ : keep₂ a <;>
       simp [prune, h₁, h₂]
   | fork a b iha ihb =>
-      cases ha : prune keep₁ a <;> cases hb : prune keep₁ b <;>
-        simp only [prune, ha, hb, mergeOpt, Option.bind_none, Option.bind_some] at *
-      · simp_all
-      · simp_all
-      · simp_all
-      · simp_all
+      rw [prune, prune, ← iha, ← ihb]
+      cases prune keep₁ a <;> cases prune keep₁ b <;>
+        simp only [mergeOpt, Option.bind_none, Option.bind_some, prune]
+      all_goals first | rfl | (split <;> first | rfl | assumption | contradiction)
 
 end CoreBounds
 

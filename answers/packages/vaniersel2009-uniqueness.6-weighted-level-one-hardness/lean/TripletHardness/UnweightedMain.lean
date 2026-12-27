@@ -9,7 +9,7 @@ lemma sourceMaskScore_rank {n m : ℕ} (A : Arcs n m) (r : Fin n → ℕ) :
 lemma sourceScore_le_opt {n m : ℕ} (A : Arcs n m) (r : Fin n → ℕ) :
     sourceScore A r ≤ sourceOpt A := by
   have h := Finset.le_sup' (sourceMaskScore A) (rankMask_mem r)
-  simpa [sourceOpt,sourceMaskScore_rank] using h
+  simpa only [sourceOpt,sourceMaskScore_rank] using h
 
 lemma sourceOpt_attained {n m : ℕ} (A : Arcs n m) :
     ∃ r : Fin n → ℕ, sourceScore A r = sourceOpt A := by
@@ -40,7 +40,10 @@ theorem input_repair {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
   rcases repair A N with ⟨r,hr⟩
   rw [← inputScore_eq hA N] at hr
   exact ⟨refineRank r,refineRank_injective r,
-    hr.trans (add_le_add_left (sourceScore_refine A r) _)⟩
+    hr.trans (add_le_add_right (sourceScore_refine A r) _)⟩
+
+local instance localCanonicalHeightNeZero {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) :
+    NeZero (localCode (canonicalCode r) e).height := ⟨by simp [localCode,canonicalCode]⟩
 
 lemma canonical_before {n m : ℕ} (r : Fin n → ℕ) (e : Fin m)
     (x y : Taxon (Fin n)) : Before (localCode (canonicalCode r) e) 0 x y := by
@@ -95,7 +98,7 @@ theorem canonical_score {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
     have ha := anchorCount_eq (canonical_scaffold r e)
     have hu := good_guardCount (canonical_good r e (A.tail e))
     have hv := good_guardCount (canonical_good r e (A.head e))
-    simp [blockScore,ha,hu,hv,canonical_data]
+    norm_num [blockScore,ha,hu,hv,canonical_data]
   simp [targetScore,he,sourceScore,Finset.sum_add_distrib,mul_comm]
 
 /-- All source and private leaves have different addresses, including tied ranks. -/
@@ -106,6 +109,7 @@ theorem canonical_injective {n m : ℕ} (r : Fin n → ℕ) :
   have h1 := congrFun h (1 : Fin 2)
   cases x <;> cases y <;> simp_all [canonicalCode,Prod.mk.injEq]
   all_goals first
+    | omega
     | (apply Fin.ext; omega)
     | (rename_i v e; have hv : r v ≤ Finset.univ.sup r :=
         Finset.le_sup (Finset.mem_univ v); omega)
@@ -160,7 +164,7 @@ theorem exact_optimum {n m : ℕ} {A : Arcs n m} (hA : NoLoops A) :
     rw [canonical_score hA,hr]
   · rintro q ⟨N,rfl⟩
     rcases input_repair hA N with ⟨r,_,hr⟩
-    exact hr.trans (add_le_add_left (sourceScore_le_opt A r) _)
+    exact hr.trans (add_le_add_right (sourceScore_le_opt A r) _)
 
 theorem reduction_bounds {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
     (N : GallCode (Leaf n m)) :

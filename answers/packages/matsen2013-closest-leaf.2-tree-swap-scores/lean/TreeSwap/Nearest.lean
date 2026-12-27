@@ -44,7 +44,7 @@ theorem nearest_after_swap {V : Type*} [DecidableEq V]
   classical
   by_cases ham : a = m
   · subst m
-    simp only [if_pos rfl]
+    rw [if_pos rfl]
     by_cases hbf : d x b ≤ d x f
     · rw [min_eq_left hbf]
       apply nearest_eq_of_witness d (exchange S a f) x b

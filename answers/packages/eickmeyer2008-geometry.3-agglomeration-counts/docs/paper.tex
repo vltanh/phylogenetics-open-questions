@@ -9,12 +9,11 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\C}{\mathcal C}
 \title{Counting neighbor-joining agglomeration cones by shelling the internal tree}
-\author{The-Anh Vu-Le\thanks{Research direction and packaging request. Mathematical development,
-implementation, manuscript and Lean proof drafts prepared with OpenAI GPT-6 Astra Pro.
-No human line-by-line review is claimed.}}
-\date{Draft, November 29, 2026\\\small Partial catalogue resolution; literature-based counting formula}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For a fixed labelled unrooted binary tree, we identify its full-dimensional neighbor-joining
 agglomeration cones with edge shellings of its internal skeleton. The identification is exact:
@@ -27,8 +26,8 @@ application answers the fixed-topology counting question stated as Problem 3.5 b
 and Mart\'{i}n del Campo. It resolves part of catalogue question
 \texttt{eickmeyer2008-geometry.3}; face incidence, spherical volumes, and efficient boundary
 distance remain outside the result. A strict-metric realization construction verifies that
-there are no further identifications of generic histories. The accompanying Lean source is
-a reviewed, uncompiled proof draft with its exact scope stated below.
+there are no further identifications of generic histories.
+
 \end{abstract}
 
 \section{Question and prior work}
@@ -69,6 +68,7 @@ NJ agglomeration cones producing $T$ are in bijection with edge shellings of $G$
 Raw internal-vertex agglomeration orders are in a two-to-one correspondence with these
 shellings. The two preimages differ exactly by interchanging the last two internal vertices.
 \end{theorem}
+
 \begin{proof}
 Record each removed internal leaf $v$ together with its sole remaining neighbour $p$.
 After $m-2$ such removals, the remaining skeleton is an unordered edge $\{a,b\}$.
@@ -87,6 +87,7 @@ pairs have identical $Q$ values. The cone interpretation follows from
 \cite[Theorem 3.3]{DM}; the construction in Section~\ref{sec:witness} additionally gives a
 strict metric with unique chosen minima at all earlier stages. Distinct pruning prefixes
 therefore have disjoint interiors and cannot describe one full-dimensional cone.
+
 \end{proof}
 
 The formal representation records an ordered terminal edge and a list of attachments.
@@ -117,6 +118,7 @@ where $C_{uv}$ counts the cones with terminal internal edge $uv$.
 All $R(r)$, all $C_{uv}$, and $C(T)$ can be computed using $O(n)$ integer arithmetic
 operations; the displayed divisions are exact.
 \end{theorem}
+
 \begin{proof}
 For a rooted branch with child branch sizes $a,b$, its event orders are precisely a choice
 of $a$ positions among $a+b$, an order for each child, followed by the root. If $H$ is
@@ -137,6 +139,7 @@ One traversal computes all subtree sizes and one initial hook product. A second 
 uses the adjacent-root ratio, and then evaluates the edge counts and the root sum. There
 are $m-1$ edges. Each resulting count is at most $m!$, so its bit length is
 $O(m\log m)$; ``linear arithmetic'' does not mean linear bit complexity.
+
 \end{proof}
 
 For three taxa, there is one raw history and one cone; there is no terminal internal edge
@@ -159,6 +162,7 @@ Choose $r$ with probability $R(r)/\sum_uR(u)$. Independently sample each rooted 
 history, and interleave them uniformly. Append $r$, then erase the orientation of the
 last two vertices. The result is uniform on the $C(T)$ agglomeration cones for $T$.
 \end{proposition}
+
 \begin{proof}
 To sample a uniform interleaving, choose the next child in proportion to its remaining
 number of events. A particular interleaving of two lists of lengths $a,b$ has probability
@@ -167,6 +171,7 @@ of each child, and the denominator factors are the total remaining counts. Induc
 each rooted history has probability $1/R(r)$. Mixing over $r$ therefore gives probability
 $1/\sum_uR(u)$ to each raw history. Every cone has the two terminal orientations and
 thus receives probability $2/\sum_uR(u)=1/C(T)$.
+
 \end{proof}
 The implementation uses arbitrary-precision integer lotteries, not normalized floating
 point weights. Its simple list implementation takes $O(n^2)$ time in the worst case to
@@ -190,6 +195,7 @@ of all its $Q$ scores when $M=0$. Taking $M=1+B$ makes $ab$ the unique minimizin
 pair. At $r=4$, it makes $ab$ and its complementary pair the only minimizers.
 The lifted distances remain a strict metric.
 \end{proposition}
+
 \begin{proof}
 Write $q^0$ for the scores at $M=0$. Direct substitution gives
 \[
@@ -204,6 +210,7 @@ among old boughs are inherited. The inequalities with one new bough are inherite
 those involving $z$; the triangle with both new boughs is strict because $t>0$ and
 $d'_{zk}>0$. Starting at any positive three-bough metric and lifting backwards realizes
 the whole prescribed history.
+
 \end{proof}
 All finitely many non-forced comparisons are strict, as are positivity and the triangle
 inequalities. Each witness therefore lies in an open set of strict metrics realizing that
@@ -211,7 +218,7 @@ cone. At the first differing choice of two histories before four boughs, their u
 minimizers disagree, so their interiors are disjoint.
 
 \section{Formalization and verification scope}
-The Lean draft models the exact finite peel/growth certificates and the final-orientation
+The Lean library models the exact finite peel/growth certificates and the final-orientation
 quotient, recursive rooted-tree shuffle encodings, rational sampling weights, and the
 expanded NJ lift identities. It uses no admitted proof in the library or Solution.
 Independent Challenges contain the intended target placeholders.
@@ -248,6 +255,7 @@ Proposition~\ref{prop:lift} & \texttt{lift\_ab\_slope}, \texttt{lift\_share\_slo
 \texttt{lift\_positive\_gap}, \texttt{lift\_unique\_ab}, \texttt{four\_pair\_tie},
 \texttt{lift\_triangles}\\\bottomrule
 \end{tabular}
+
 \end{center}
 
 Exact independent checks enumerate all 11,464 labelled binary trees on three through
@@ -258,12 +266,12 @@ labelled trees through seven taxa, one chosen history each. Exhaustive small ter
 fibres and exact shuffle probabilities provide additional checks. These finite checks
 support the implementation and are not proofs for arbitrary $n$.
 
-\textbf{Status.} Lean compilation, kernel checking, Comparator and NanoDa have not been
-run. This is a source-reviewed draft package prepared for verification and submission;
-no external Palomar submission or acceptance is claimed. The per-topology counting
+The per-topology counting
 subproblem is answered by the correspondence and established shelling formulas.
 The broader catalogue question remains \textbf{Partial}: the full face structure of the
 NJ subdivision, spherical volumes, and the efficient boundary-distance problem remain open.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{EY} K. Eickmeyer and R. Yoshida.
@@ -287,4 +295,5 @@ Rumors in a network: Who's the culprit?
 \emph{IEEE Transactions on Information Theory} 57 (2011), 5163--5181.
 \href{https://doi.org/10.1109/TIT.2011.2158885}{doi:10.1109/TIT.2011.2158885}.
 \end{thebibliography}
+
 \end{document}

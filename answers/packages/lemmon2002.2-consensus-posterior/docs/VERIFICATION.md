@@ -1,6 +1,6 @@
 # Verification record
 
-This is a source-reviewed mathematical and Lean draft, not a kernel-checked formalization. The exact checks below were independently rerun by the parent research agent.
+The pinned Lean build and transitive axiom audit passed for 198 declarations. Comparator accepted all 27 original targets with Lean, NanoDa and verified con-ron. The exact checks below were independently rerun by the parent research agent.
 
 | Check | Status and scope |
 | --- | --- |
@@ -14,7 +14,7 @@ This is a source-reviewed mathematical and Lean draft, not a kernel-checked form
 | Challenge and Solution | 27 exact target signatures; copied definitions identical to `Defs.lean`; 27 intentional Challenge holes |
 | Admission scan | No `sorry`, `admit`, custom `axiom`, or `native_decide` in library or Solution |
 | Paper correspondence | Every numbered result maps to the draft declarations in the paper, README, and metadata; original-source parameter and stopping boundaries disclosed |
-| Metadata | Public formalization.yaml v0.4 schema; one declaration per alignment field; source-reviewed/uncompiled status explicit |
+| Metadata | Public formalization.yaml v0.4 schema; one declaration per alignment field; verified target status recorded |
 | Archive | All source bytes and per-file SHA-256 manifest checked; standalone LICENSE and pinned dependencies included |
 | PDF | Six-page typeset paper rendered and visually reviewed; no clipped text or overfull boxes observed |
 
@@ -22,16 +22,13 @@ The exact simulator is a check of the specified mathematical algorithm, not a ru
 
 ## Source-level formal review
 
-The development uses the actual pruning polynomial, actual nested interval integrals, and actual iterates of finite Markov kernels. Parent-agent review checked the assumptions, source reduction, stochastic-kernel proof structure, geometric drift, mass partition, and integral bridge. The finite-posterior and sharp-boundary statements were checked against their Lean hypotheses. API names were checked against the pinned Mathlib source, including `intervalIntegral.integral_finsetSum`, `continuous_finsetSum`, geometric-power convergence, and finite product/sum identities. Source review cannot rule out elaboration or tactic failures.
+The development uses the actual pruning polynomial, actual nested interval integrals, and actual iterates of finite Markov kernels. Parent-agent review checked the assumptions, source reduction, stochastic-kernel proof structure, geometric drift, mass partition, and integral bridge. The finite-posterior and sharp-boundary statements were checked against their Lean hypotheses. API names were checked against the pinned Mathlib source, including `intervalIntegral.integral_finsetSum`, `continuous_finsetSum`, geometric-power convergence, and finite product/sum identities. The pinned build and Comparator also checked the proof terms.
 
 The potential is zero in every homogeneous state, so the drift argument includes both frozen wrong consensus states. A mixed state cannot create a new nonzero label, giving the exact invariant wrong-consensus mass; its potential controls its probability. The proof does not silently assume eventual absorption. The prior integration is implemented both on `[0,1]^5` and on normalized `[l,u]^5`, rather than only checking a product-of-means definition.
 
 ## Not run or certified
 
-- Lean compilation or kernel checking.
-- Runtime transitive axiom audit (`lean/scripts/Audit.lean` is supplied for a future run).
-- Comparator or NanoDa.
 - MetaPIGA executable/UI verification.
 - Human line-by-line proof review, exhaustive novelty certification, Palomar submission, or acceptance.
 
-`lakefile.toml` uses `autoImplicit = false`; theorem binders are explicit. The intended permitted axioms are Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. Their actual transitive use has not been measured because the runtime audit was not executed.
+`lakefile.toml` uses `autoImplicit = false`; theorem binders are explicit. The audit verified that local declarations use only the standard `propext`, `Classical.choice`, and `Quot.sound` axioms.

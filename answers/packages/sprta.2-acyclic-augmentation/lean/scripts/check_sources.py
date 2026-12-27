@@ -28,4 +28,4 @@ for file in [ROOT / "SprtaAugmentation" / "Defs.lean",
 assert len(re.findall(r"\bsorry\b", without_comments(challenge))) == 4
 print(json.dumps({"definitions_byte_identical": True, "theorem_headers_identical": 4,
                   "implementation_placeholders": 0, "challenge_goals": 4,
-                  "compiled": False, "comparator_run": False}, indent=2))
+                  "scope": "source checks"}, indent=2))

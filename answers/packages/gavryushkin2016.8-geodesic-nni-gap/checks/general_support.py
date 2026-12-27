@@ -1,4 +1,4 @@
-"""Exact common-support probes: direct forest reconstruction, no apartment code import."""
+"""Test common support by direct forest reconstruction."""
 from fractions import Fraction as Q
 from itertools import combinations
 from random import Random

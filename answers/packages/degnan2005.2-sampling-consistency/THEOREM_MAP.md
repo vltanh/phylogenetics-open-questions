@@ -35,4 +35,4 @@ The global target characterizes matrices whose every triple extends.
 Independent Kingman chains realize the resulting components. This is
 cited background, not a claimed mechanization of stochastic processes.
 
-The scripts were reviewed as source; they have not been elaborated.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

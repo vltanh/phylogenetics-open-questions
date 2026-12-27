@@ -79,7 +79,26 @@ def unlabel(t):
     return (a, b) if (leaves(a), a) <= (leaves(b), b) else (b, a)
 
 
+def moment_ratios():
+    """Enclose the limiting second moment relative to caterpillar mass."""
+    from math import comb
+    d = [1]
+    z = [0, F(2)]
+    for size in range(80):
+        total = sum(comb(size, a)**2 * d[a] * d[size-a] * z[a+1] * z[size-a+1]
+                    for a in range(size+1))
+        z.append(total / (4 * d[size]))
+        d.append(d[-1] * (2**(size+1) - 1))
+    assert z[2] == 1 and all(z[i] <= z[i+1] for i in range(2, 81))
+    assert F(80**2, 2**40) < F(1, 2)
+    assert F(81**4, 2*80**4) < F(2, 3)
+    assert F("9.31069473180") < z[81]
+    assert 1 / z[81] - F(6 * 80**4, 2**80) > 1 / F("9.31069473182")
+    return z
+
+
 def check():
+    ratios_by_size = moment_ratios()
     counts = {"shape_cases": 0, "normalized_laws": 0, "maximizers": 0,
               "labelled_states": 0, "kernel_entries": 0, "time_steps": 0,
               "importance_checks": 0, "caterpillar_count_checks": 0,
@@ -113,6 +132,7 @@ def check():
         if n >= 2:
             cat_count = sum(factorial(n) // symmetries(t) for t in shapes(n) if caterpillar(t))
             assert cat_count == factorial(n) // 2
+            assert second == ratios_by_size[n] * cat_count * pcat * m
             assert second >= cat_count * pcat * m
             assert cat_count * pcat == F(2 ** (n - 1), 2 * factorial(n - 1))
             counts["caterpillar_count_checks"] += 1
@@ -163,7 +183,7 @@ def check():
             assert p != q
             counts["negative_controls"] += 1
     assert envelope(4) == F(7, 6)
-    print(json.dumps({"status": "passed", **counts}, indent=2))
+    print(json.dumps({"status": "passed", "second_moment_enclosure": True, **counts}, indent=2))
 
 
 if __name__ == "__main__":

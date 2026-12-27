@@ -2,7 +2,7 @@
 """Exact one-run UPGMA guide uniqueness certificate; standard-library only.
 
 Arithmetic uses Fraction throughout. A binary guide is its unordered clade set.
-The detector does not predict whether different guides yield different MSAs.
+With sequences, test every optimal progressive alignment under the cross-profile score.
 """
 from __future__ import annotations
 import argparse
@@ -107,13 +107,161 @@ def certify(raw):
     return result
 
 
+def optimal_profiles(p, q):
+    """Return one optimum if unique, otherwise two different optimal emissions."""
+    a = list(zip(*(row for _, row in p)))
+    b = list(zip(*(row for _, row in q)))
+    m, n = len(a), len(b)
+    blank_a, blank_b = ("-",) * len(p), ("-",) * len(q)
+    scores = [[0] * (n + 1) for _ in range(m + 1)]
+    ways = [[0] * (n + 1) for _ in range(m + 1)]
+    ways[0][0] = 1
+
+    def edges(i, j):
+        for di, dj in ((1, 1), (1, 0), (0, 1)):
+            if di > i or dj > j:
+                continue
+            x = a[i-1] if di else blank_a
+            y = b[j-1] if dj else blank_b
+            delta = sum((0 if u == "-" else 1) if u == v else
+                        (-1 if "-" in (u, v) else 0) for u in x for v in y)
+            yield scores[i-di][j-dj] + delta, i-di, j-dj, x + y
+
+    for i in range(m + 1):
+        for j in range(n + 1):
+            if i == j == 0:
+                continue
+            candidates = list(edges(i, j))
+            best = scores[i][j] = max(w for w, *_ in candidates)
+            ways[i][j] = min(2, sum(ways[r][s] for w, r, s, _ in candidates if w == best))
+
+    def recover(rank):
+        i, j = m, n
+        out = [[] for _ in p + q]
+        while i or j:
+            for w, r, s, col in edges(i, j):
+                if w != scores[i][j]:
+                    continue
+                if rank >= ways[r][s]:
+                    rank -= ways[r][s]
+                    continue
+                for row, value in zip(out, col):
+                    row.append(value)
+                i, j = r, s
+                break
+            else:
+                raise AssertionError("invalid traceback rank")
+        return tuple(sorted((k, "".join(reversed(row))) for (k, _), row in zip(p + q, out)))
+
+    return tuple(recover(rank) for rank in range(ways[m][n]))
+
+
+def restrict_rows(profile, block):
+    rows = [(k, row) for k, row in profile if k in block]
+    keep = [j for j in range(len(rows[0][1])) if any(row[j] != "-" for _, row in rows)]
+    return tuple((k, "".join(row[j] for j in keep)) for k, row in rows)
+
+
+def alignment_test(raw, sequences):
+    """Compare labelled alignments over all guide choices and all optimal paths."""
+    from itertools import combinations
+    from functools import lru_cache
+
+    d = read_matrix(raw)
+    if (not isinstance(sequences, (list, tuple)) or len(sequences) != len(d)
+            or any(not isinstance(row, str) or "-" in row for row in sequences)):
+        raise ValueError("provide one ungapped string per matrix row")
+    initial = tuple((i,) for i in range(len(d)))
+
+    @lru_cache(None)
+    def distance(a, b):
+        return sum((d[i][j] for i in a for j in b), Fraction()) / (len(a)*len(b))
+
+    def choices(part):
+        pairs = list(combinations(part, 2))
+        minimum = min(distance(a, b) for a, b in pairs)
+        return [(a, b) for a, b in pairs if distance(a, b) == minimum]
+
+    def merged(a, b):
+        return tuple(sorted(a + b))
+
+    def one_output(trace):
+        current = {(i,): ((i, seq),) for i, seq in enumerate(sequences)}
+        for a, b in trace:
+            current[merged(a, b)] = optimal_profiles(current.pop(a), current.pop(b))[0]
+        return next(iter(current.values()))
+
+    def pairs(trace):
+        return [tuple(sorted((tuple(e["left"]), tuple(e["right"])))) for e in trace]
+
+    def hierarchy(trace):
+        return {merged(a, b) for a, b in trace}
+
+    guide = certify(raw)
+    first = pairs(guide["trace"])
+    y = one_output(first)
+    result = {"stable": True, "distinct_guides_and_outputs": False,
+              "reference": {"trace": first, "rows": y}}
+
+    @lru_cache(None)
+    def projected(c):
+        return restrict_rows(y, c)
+
+    pending = [(initial, [])]
+    seen = {initial}
+    checked = set()
+    while pending:
+        part, prefix = pending.pop()
+        if len(part) == 1:
+            continue
+        for a, b in choices(part):
+            u = merged(a, b)
+            step = prefix + [(a, b)]
+            rest = [c for c in part if c not in (a, b)]
+            nxt = tuple(sorted(rest + [u]))
+            if (a, b) not in checked:
+                checked.add((a, b))
+                options = optimal_profiles(projected(a), projected(b))
+                other = next((v for v in options if v != projected(u)), None)
+                if other is not None:
+                    current = {c: projected(c) for c in rest}
+                    current[u] = other
+                    while len(current) > 1:
+                        left, right = choices(tuple(sorted(current)))[0]
+                        current[merged(left, right)] = optimal_profiles(
+                            current.pop(left), current.pop(right))[0]
+                        step.append((left, right))
+                    z = next(iter(current.values()))
+                    assert z != y
+                    result.update(stable=False, failing_pair=(a, b),
+                                  alternative={"trace": step, "rows": z})
+                    if not guide["unique_binary_guide"]:
+                        result["distinct_guides_and_outputs"] = True
+                        if hierarchy(first) != hierarchy(step):
+                            result["witness_pair"] = ["reference", "alternative"]
+                        else:
+                            extra = pairs(guide["alternative_trace"])
+                            rows = one_output(extra)
+                            result["other_guide"] = {"trace": extra, "rows": rows}
+                            result["witness_pair"] = [
+                                "other_guide", "reference" if rows != y else "alternative"]
+                    return result
+            if nxt not in seen:
+                seen.add(nxt)
+                pending.append((nxt, step))
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", help="JSON file with matrix key")
+    parser.add_argument("input", help="JSON with matrix and optional sequences")
     args = parser.parse_args()
     with open(args.input, encoding="utf-8") as f:
         data = json.load(f)
-    print(json.dumps(certify(data["matrix"]), indent=2))
+    result = certify(data["matrix"])
+    if "sequences" in data:
+        result["alignment"] = alignment_test(data["matrix"], data["sequences"])
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

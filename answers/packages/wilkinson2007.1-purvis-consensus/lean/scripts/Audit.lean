@@ -1,3 +1,4 @@
+import PurvisConsensus.Minimum
 import PurvisConsensus.Weights
 
 #print axioms PurvisConsensus.parsimony_is_minimum

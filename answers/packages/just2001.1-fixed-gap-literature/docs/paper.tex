@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf 1}
+\title{Decoding cuts from the occupied columns of a multiple alignment}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a quadratic word-length reduction for sum-of-pairs alignment with a gap tariff attaining a positive minimum. The cut can be recovered by trying each row support as one side. The bound holds for every alignment, including those in which a vertex and its mirror share their occupied columns. It gives an exact affine formula for the optimum and a relative loss of at most five times the alignment error. The result covers every strictly positive rational tariff that is eventually constant, even when its cheapest run has length greater than one.
+\end{abstract}
+
+\section{Setting}
+Just \cite[p.~617]{just} asked about fixed gap charges and charges that become constant past a given length. Use the letter table of Just and Della Vedova \cite[Theorem~3 of the author manuscript]{jd}. Over $\{A,C,T\}$ only $AT$ and $TA$ cost one. Every other letter pair costs zero. In each unordered pair of rows, delete common gap columns and charge $H(j)$ for every maximal run of $j>0$ gaps in either projected row, including terminal runs. Sum these costs and letter charges over the pairs. The input words have equal length. An alignment preserves their letters in order and has no entirely empty column. Gap-0 permits only leading and trailing gaps. Unrestricted alignment also permits internal gaps.
+
+Theorem~3(b,c) of \cite{jd} gives MAX SNP-hardness for both variants with $H(j)=2$. We use their edge and mirror construction. The catalogue draft on capped penalties \cite{cap} treats tariffs with $H(1)=2$ and $H(j)\ge2$. Here let $H$ be any fixed, exactly polynomial-time evaluable rational tariff with a positive attained minimum $g=H(d)$, $d\ge1$. No monotonicity is required. All strictly positive eventually constant rational tariffs qualify, since one may minimize through the first length of the constant tail. These conclusions use the specified nonmetric letter table and charged ends.
+
+\begin{theorem}\label{main}
+Let $G$ be a nonempty simple cubic graph on $k$ vertices. Suppose $B=2gk/3$ is an integer. For the words constructed below, of length $O(k^2)$ for fixed $H$, both alignment variants have optimum
+\[
+               2gk^2 + B U_* ,
+\]
+where $U_*$ is the fewest edges left uncut by any bipartition. From any alignment of score $S$, one can find in polynomial time a cut leaving $W$ edges uncut with $2gk^2+BW\le S$.
+\end{theorem}
+
+\section{Words and benchmark}
+Orient the edges arbitrarily. Take a row $x_i$ and a mirror row $y_i$ for each vertex $i$. Give each directed edge $ij$ exactly $B$ slots with source $x_i$ and target $x_j$, and each vertex $M=2gk=3B$ slots with source $x_i$ and target $y_i$. Put $A$ in the source and $T$ in the target of that slot. All other entries are $C$. Give the slots distinct consecutive numbers starting at zero. Place slot $t$ at position $(d+1)t$ in zero-based words of length $(d+1)(B|E|+Mk)$, filling unused positions with $C$.
+
+\begin{lemma}\label{pair}
+In an arbitrary alignment write $x_i,y_i$ also for the sets of occupied columns, called supports. Let $P$ be the number of unordered pairs with distinct supports, $Q$ the number of vertices with $x_i=y_i$, and $Z$ the number of edges $ij$ with $x_i=x_j$. Then
+\[
+                  S\ge 2gP+MQ+BZ .
+\]
+\end{lemma}
+\begin{proof}
+Distinct equal-size sets $L,R$ each have a point outside the other. After projection the gaps in the second row occupy the columns of $L\setminus R$. Their run lengths are positive and sum to $|L\setminus R|$, giving cost at least $g$ when the sets differ. Summing over ordered pairs gives the gap term.
+
+For a support $L$, the column of the letter from slot $t$ is the element of rank $(d+1)t$ in $L$, starting at zero. A mismatch is an ordered choice of a source occurrence of $A$ and a target occurrence of $T$ at the same column in different rows. Each such choice costs one, including those involving different slots. Keeping only choices from a single slot with equal supports at its ends gives the other terms.
+\end{proof}
+
+\begin{lemma}\label{bench}
+Every cut leaving $U$ edges uncut admits a gap-0 alignment of score $2gk^2+BU$.
+\end{lemma}
+\begin{proof}
+Shift $x_i$ by either $0$ or $d$ according to its side, and $y_i$ by the other amount. A shift of $d$ inserts $d$ leading gaps. A shift of zero uses $d$ trailing gaps. The word length exceeds $d$, and both shifts occur. Distinct shifts give one run of length $d$ in each projected row, and equal shifts have no projected gaps. There are $k^2$ pairs with different shifts. Two marked positions coincide precisely when the slot numbers and shifts agree, since $(d+1)t+d<(d+1)(t+1)$. This gives exactly the edge charges on uncut edges.
+\end{proof}
+
+\section{Decoding}
+For each support $a$, let $s_a$ be its multiplicity among all rows. A vertex contributes at most one occurrence plus a possible extra occurrence if its supports coincide. Thus $s_a\le k+Q$. Put $D_a=k-s_a+Q$ and
+$D=\sum_i(D_{x_i}+D_{y_i})$. Both are nonnegative. Summing $2k-s_a$ over rows counts every pair with distinct supports twice, so
+\[
+                  2gP+MQ=2gk^2+gD .
+\]
+For each row in turn, use its support $a$ to put all vertices with $x_i=a$ on one side and the rest on the other. Let $W_a$ count uncut edges. An edge with equal endpoint supports is always uncut. An edge with distinct supports is uncut for exactly $2k-s_{x_i}-s_{x_j}$ row choices. This is at most $D_{x_i}+D_{x_j}$. Since each vertex has degree three,
+\[
+        \sum_{\text{rows }a} W_a \le 2kZ+3\sum_i D_{x_i}\le 2kZ+3D.
+\]
+Choosing a row attaining the smallest value gives $B(W-Z)\le gD$, since $3B=2gk$. Together with Lemmas~\ref{pair} and \ref{bench} this proves Theorem~\ref{main}. The algorithm enumerates row choices and needs no test on the input score.
+
+\begin{corollary}
+For either variant the score-threshold problem is NP-complete and the optimization problem has no PTAS unless $\mathrm P=\mathrm{NP}$.
+\end{corollary}
+\begin{proof}
+Alimonti and Kann \cite[Theorem~4.2]{ak} establish APX-completeness for Max-Cut at maximum degree three. For completeness, discard isolated vertices and handle an empty graph separately. Form two disjoint copies and join corresponding vertices of degree less than three. Repeat this operation once. The minimum degree increases by one at each step until all degrees equal three. A step adding $r$ links sends the maximum cut size $C$ to $2C+r$, by taking opposite copies of an optimal cut. Restricting a cut to the better copy loses at most half the absolute error. Since $r$ is bounded by the vertex count and $C$ is at least a quarter of that count by random bipartition, relative error grows by a bounded factor. This proves the needed transfer to regular graphs.
+
+Use a constant number of disjoint copies to make $B$ integral, for example three times the denominator of $g$. Optima add and one may again return the best copy. The threshold for leaving at most $u$ edges uncut in this graph is $2gk^2+Bu$. The reduction is polynomial. A certificate has at most as many columns as input letters, and projected costs can be summed exactly in polynomial time.
+
+For a factor $1+\delta$ alignment, $\delta\ge0$, the decoded cut satisfies
+\[
+ W-U_*\le\delta(3k+U_*)\le 5\delta(3k/2-U_*).
+\]
+Indeed $U_*\le 3k/4$ by averaging random cuts. The last parenthesis is the maximum cut size. An alignment PTAS would therefore imply a PTAS for cubic Max-Cut.
+\end{proof}
+
+\section{Fixed charges and verification}
+For $H(j)=2$, take $d=1$ and $k=3q$. Then $B=4q$, $M=12q$ and the benchmark costs $4k^2+4qU$. The Lean theorem \texttt{fixed} constructs a cut with benchmark score no greater than the given alignment score under the support and run representation of Lemma~\ref{pair}. Theorems \texttt{upper} and \texttt{reduction} cover general tariffs. The model records the marked column as a function of the support and slot index and requires positive projected run lengths summing to the directed support difference. The paper identifies these data for actual rows, verifies benchmark feasibility, and gives the complexity reductions. The implementation checks the score by direct projection, separately from the support formulas.
+
+\begin{thebibliography}{9}
+\bibitem{just} W. Just (2001). \href{https://doi.org/10.1089/106652701753307511}{Computational complexity of multiple sequence alignment with SP-score}. \emph{Journal of Computational Biology} 8.
+\bibitem{jd} W. Just and G. Della Vedova (2004).
+\href{https://doi.org/10.1287/ijoc.1040.0093}{Multiple sequence alignment as a facility-location problem}. \emph{INFORMS Journal on Computing} 16.
+\href{https://citeseerx.ist.psu.edu/document?doi=0bf1c0e2d374a6baa2fd904c9281138d7836ce31\&repid=rep1\&type=pdf}{Author manuscript}, pp.~3 and 7--9.
+\bibitem{ak} P. Alimonti and V. Kann (2000).
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Some APX-completeness results for cubic graphs}. \emph{Theoretical Computer Science} 237, 123--134.
+\bibitem{cap} Formal Phylogenetics.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/87bd1ab411166f039e78a9f6f0acded1f7c6bcdb/answers/packages/just2001.1-capped-gap-hardness}{Hardness for gap penalties that rise and then level off}. Catalogue draft.
+\end{thebibliography}
+\end{document}

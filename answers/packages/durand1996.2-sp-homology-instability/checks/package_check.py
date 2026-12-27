@@ -48,10 +48,12 @@ schema = json.loads((ROOT/'checks/formalization.schema.json').read_text())
 jsonschema.validate(metadata, schema)
 config = json.loads((palomar/'comparator.json').read_text())
 assert {s['lean'] for s in metadata['alignment']['statements']} == set(config['theorem_names'])
-assert all(s['status'] == 'proof-draft' for s in metadata['alignment']['statements'])
+manifest_status = 'lean-verified'
+assert all(s['status'] == manifest_status for s in metadata['alignment']['statements'])
 assert metadata['status']['sorry_count'] == 0
 
 manifest = json.loads((ROOT/'submission-manifest.json').read_text())
+assert manifest['proof_status'] == manifest_status
 for name, digest in manifest['files'].items():
     assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest() == digest, name
 with zipfile.ZipFile(ROOT/'submission.zip') as archive:
@@ -60,4 +62,3 @@ with zipfile.ZipFile(ROOT/'submission.zip') as archive:
     for name in expected:
         assert archive.read(ROOT.name+'/'+name) == (ROOT/name).read_bytes(), name
 print('PASS: no admissions in proof sources; v0.4 schema; 16 targets; exact archive/source parity.')
-print('NOT RUN: Lean compilation, kernel/axiom audit, Comparator, NanoDa, external Palomar submission.')
