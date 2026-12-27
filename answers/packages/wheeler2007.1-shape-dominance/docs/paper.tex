@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Lft}{\mathsf L}
+\newcommand{\Rgt}{\mathsf R}
+\newcommand{\Mat}{\mathsf M}
+\title{Exact shape dominance for alignment merging with positional costs}
+\author{The-Anh Vu-Le\\\small Research and formalization drafted with OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two fixed profiles with position-dependent split affine costs, we compute
+the largest cost difference of extending two prefix shapes by the same
+suffix merge. Only the first remaining residue of each row whose cross-pair
+mode changes is needed. A maximum-weight path on the grid of these columns
+gives an exact dominance test. If there are \(a\) and \(b\) selected columns
+and \(d\) differing pairs, the grid calculation takes
+\(O((a+1)(b+1)+d)\) arithmetic operations after rank assignment. The
+objective permits simultaneous hydrophobic gap-boundary adjustments and
+precomputed alignment-consistency costs.
+\end{abstract}
+
+\section{Original question and prior results}
+Wheeler and Kececioglu \cite[\S8.1, p.~i567]{wk} propose incorporating
+hydrophobic gap penalties and alignment consistency into their exact
+algorithm for aligning alignments to improve benchmark recovery. Their
+merge, described in \S3, preserves the columns in each child alignment and
+scores the pairwise projections after deleting double gaps. Kececioglu
+and Starrett \cite[\S5.1, Definition 2 and Theorem 4]{ks} give a sufficient
+test for pruning one prefix shape against another by counting potential
+additional gap initiations. Wheeler \cite[\S4.5.2, pp.~85--86]{w}
+generalizes the sufficient test to split affine costs by adding potential
+extra opens and closes independently. In a profile merge the same suffix
+must be used for all cross pairs. Our test computes the largest excess
+that a single suffix can realize.
+
+Wheeler \cite[Ch.~4, \S\S4.2--4.6]{w} implemented exact Opal merges
+with position-dependent consistency corrections for substitutions and all
+three gap features. In Table~4.1 the balanced-maximum variant gives
+SPS/TC of \(84.3/56.7\) versus \(82.5/52.7\) on BAliBASE and
+\(84.7/59.6\) versus \(83.8/57.1\) on PALI; SABmark SPS is \(49.9\)
+versus \(48.5\). Here SPS measures reference residue pairs recovered
+and TC counts reference columns recovered. The study used inputs of up
+to 50 sequences, support from five nearby sequences per pair, consistency
+scoring only for guide subtrees of size at most six, and no polishing.
+Section~2.8 and \S4.6 report that polishing with standard costs can erase
+the gains. Kececioglu, Kim, and Wheeler \cite[\S\S2.1--2.2, \S5.2]{kkw}
+later tested exact Opal with predicted secondary structure as a source of
+position-specific substitution and gap costs. That experiment uses
+structural predictions as its sequence context. Edgar's separate
+hydrophobic-window mechanism \cite[Gap penalties, Eqs.~(12)--(13)]{e}
+provides the boundary feature used below.
+
+\section{Projected sum of pairs with fixed local costs}
+A profile has rows indexed by sequences and a fixed column order. A merge
+path in the profile-prefix grid consumes the next left column, next right
+column, or both together. Call the moves \(\Lft,\Rgt,\Mat\) respectively.
+For any cross pair \(p=(u,v)\), after discarding columns where both entries are
+gaps, its informative events use the same three modes, according to which
+row emits a residue. The \emph{shape} at a grid cell specifies the previous
+informative mode \(s_p\) of each pair. The initial mode is \(\Mat\).
+
+Given prefix cell \((i,j)\), let \(c_p=(c_u,c_v)\) count consumed residues
+of the two rows. The counts depend only on the cell. A pair's
+transition cost \(\ell_p(c_p,s,e)\) is a fixed function of those counts,
+previous mode \(s\) and informative event \(e\). A double gap costs zero
+and leaves the mode unchanged. At the end pay a fixed cost
+\(z_p(c_p,s)\). For split affine costs take
+\[
+\ell_p(c,s,e)= f_p(c,e)
+   +\mathbf{1}_{s\ne e,\ s\ne\Mat}\,K_p(c,s)
+   +\mathbf{1}_{s\ne e,\ e\ne\Mat}\,O_p(c,e),
+\qquad z_p(c,s)=\mathbf{1}_{s\ne\Mat}K_p(c,s).
+\]
+Here \(f\) charges a substitution for a paired emission and an extension
+for each one-sided emission. \(O\) and \(K\) are opening and closing
+charges. With one-based residue indices the opening charge can inspect
+the next emitted residue \(c_u+1\) or \(c_v+1\), and the closing charge
+can inspect the last emitted residue \(c_u\) or \(c_v\). A directly
+opposite one-sided event both closes and opens a gap. The rule accommodates
+terminal gap modifiers that depend on the fixed row lengths and counts.
+
+For a concrete combined score, let \(H_u(q)\) indicate that residue \(q\)
+of row \(u\) lies in a window of \(w\) consecutive hydrophobic residues.
+Add a nonnegative multiple of \(H\) to \(O\) and \(K\) of the emitted
+row at the respective boundary. Given a precomputed consistency support
+\(C_p(q,r)\), use substitution cost
+\(\sigma_p(q,r)-\kappa C_p(q,r)\) for \(\kappa\ge 0\).
+Wheeler's consistency adjustments to all gap features can also be
+added to \(O,K,f\). The hydrophobic rule here applies to individual
+projected gap runs. Edgar's profile scores include additional profile
+multipliers and use an approximate sum-of-pairs objective.
+
+\begin{proposition}[Exact merge state]
+\label{p:merge}
+At every cell, retaining a least-cost prefix for each reachable shape
+suffices to optimize the full merge objective. A traceback through this
+dynamic program returns a minimum-cost merge for the combined score.
+\end{proposition}
+\begin{proof}
+For every next grid move the induced events and residue counts are
+determined by the cell and move. Together with the shape they determine
+the transition cost and successor shape. Terminal costs depend only on
+the terminal shape and the lengths of the rows. Induction over the
+acyclic grid gives the minimum cross-pair cost at every state. Within-profile
+pair contributions are independent of the merge since the projection
+removes each newly inserted all-gap column on that side. Adding those
+fixed contributions preserves the minimizing traceback.
+\end{proof}
+
+\section{Shared suffixes}
+Fix two shapes \(s,t\) at one cell. Let \(S_s(W)\) be the cross-pair
+cost incurred after that cell on a feasible common suffix \(W\), including
+the terminal charges. For each differing pair \(p\), write
+\(\delta_p(e)=\ell_p(c_p,s_p,e)-\ell_p(c_p,t_p,e)\)
+for an attainable first informative event \(e\) evaluated at the current
+counts. A pair with no remaining residues of either row instead
+contributes \(z_p(c_p,s_p)-z_p(c_p,t_p)\); let \(Z\) sum these
+terminal differences.
+
+\begin{lemma}[First event]
+\label{l:first}
+For any common suffix \(W\), \(S_s(W)-S_t(W)\) equals \(Z\) plus
+\(\delta_p(e)\) for each differing pair with a first event \(e\) in \(W\).
+\end{lemma}
+\begin{proof}
+Before the first informative event the pair consumes no residues and
+pays zero. Both paths then assign the same new mode and counts, so every
+later cost, including the terminal charge, cancels. With no first event
+the counts and modes remain as they were at the cell.
+\end{proof}
+
+In each child suffix retain the first non-gap column of each row that
+participates in at least one differing pair, when that row has any
+remaining residue. Sort and deduplicate these indices. Let \(a,b\) be
+the numbers retained. For a differing pair let \(x,y\) be the ranks
+of its first non-gap column on the two sides, using \(a+1,b+1\)
+as sentinels when absent.
+
+\begin{lemma}[Compression and lifting]
+\label{l:compression}
+The set of possible contributions in Lemma~\ref{l:first} is realized exactly
+on merges of the two retained column lists. A pair with at least one
+finite rank contributes according to which first column is emitted first,
+or \(\Mat\) when both first columns are paired.
+\end{lemma}
+\begin{proof}
+In a full suffix erase the emissions of unretained columns. A step
+survives with its remaining emitted side or sides, and vanishes when
+neither side survives. This preserves the order and pairings
+of all retained columns. The first informative event is the first
+emission of either retained column of a differing pair. If only one
+first column is emitted at that step, the other row has yet to emit.
+
+Conversely, before each compressed step insert, as one-sided emissions,
+the skipped columns preceding its next retained column on each consumed
+side. Flush any trailing skipped columns as one-sided emissions.
+The resulting full suffix consumes both original profiles in order and
+has the prescribed retained order and pairings. Skipped columns preceding
+a row's retained first column have no residue of that row, so the lifting
+has exactly the predicted first events.
+\end{proof}
+
+\begin{theorem}[Exact common-suffix dominance]
+\label{t:dominance}
+For \(1\le x\le a\), \(0\le k\le b\), and for \(1\le y\le b\),
+\(0\le h\le a\), define
+\[
+A_{x,k}=\sum_{p:\,x_p=x,\,y_p>k}\delta_p(\Lft),\qquad
+B_{h,y}=\sum_{p:\,y_p=y,\,x_p>h}\delta_p(\Rgt),\qquad
+T_{x,y}=\sum_{p:\,x_p=x,\,y_p=y}\delta_p(\Mat).
+\]
+Use weights \(A_{x,k}\) and \(B_{h,y}\) on the respective horizontal
+and vertical edges into \((x,k)\) and \((h,y)\). Use
+\(A_{x,y}+B_{x,y}+T_{x,y}\) on the diagonal into \((x,y)\).
+Let \(D\) be the maximum weight of a path to \((a,b)\).
+Then
+\[
+\max_W\{S_s(W)-S_t(W)\}=Z+D.
+\]
+For prefix costs \(P,Q\) at the same cell, \(P+Z+D\le Q\) holds
+exactly when extending \(s\) costs no more than extending \(t\) on
+every common suffix. In that case the dynamic program can discard \(t\).
+\end{theorem}
+\begin{proof}
+On a horizontal step, only pairs with left first rank \(x\) and right
+first rank still unconsumed can have their first event, and all such
+pairs have event \(\Lft\). The vertical argument exchanges the sides.
+On a diagonal into \((x,y)\), a pair can have its first event
+\(\Lft\) if its left rank is \(x\) and right rank exceeds \(y\),
+or \(\Rgt\) in the symmetric case. A pair with exactly those
+two ranks gives \(\Mat\). The three sets are disjoint and exhaust
+the new first events. Thus the sum of edge weights accounts for each
+differing pair with any first event exactly once. The compression and
+lifting ensure equality of the maxima, including attainment.
+The prefix inequality is equivalent to the pointwise comparison by
+subtracting \(Q\) and taking this finite maximum. Every completion of
+\(t\) then has an at-least-as-good completion from \(s\).
+\end{proof}
+
+\paragraph{Time and space.}
+For each finite \(x_p\), add \(\delta_p(\Lft)\) to the prefix
+of \(A_{x_p,*}\) on \(0,\ldots,y_p-1\), intersected with \(0,\ldots,b\).
+The update takes two entries of a difference array. Update \(B_{*,y_p}\)
+similarly for finite \(y_p\), and update \(T\) at a single point if both
+are finite. Prefix sums followed by the usual longest-path recurrence
+give \(O((a+1)(b+1)+d)\) arithmetic and \(O((a+1)(b+1)+d)\)
+scratch space, including the list of differing pairs. These bounds
+assume constant-time access to each required local cost. Prefix counts
+and next non-gap positions can be prepared for all rows by two
+scans in \(O(rm+sn)\) time and space for \(r,s\) rows and \(m,n\)
+columns. Comparing two dense shapes costs \(O(rs)\) to find the
+\(d\) differences. Extracting the distinct indices from those
+pairs takes \(O(d)\) expected time with hashing and
+\(O(a\log(a+1)+b\log(b+1))\) comparisons to sort them. With balanced
+maps this step can instead use \(O(d\log(a+b+2))\) deterministic time.
+The compressed grid can be used after a cheaper sufficient test fails.
+The overall merge still depends on the number of reachable shapes and
+comparisons, and the theorem gives a per-comparison bound.
+
+\section{An unbounded gap in the independent test}
+For every differing pair with finite rank on at least one side, take
+the maximum over its individually feasible event deltas, and add these
+maxima to \(Z\). This bounds \(Z+D\) from above since any given suffix
+chooses one of those events for each pair. The inequality can be strict
+even using exact local maxima.
+
+\begin{proposition}[Replicated two-anchor instance]
+\label{p:strict}
+For any positive integer \(q\), there are two reachable shapes at equal
+minimum prefix cost with \(2q^2\) differing pairs and \(a=b=1\).
+Uniform gap opening and closing costs \(g,h>0\) give exact common-suffix
+excess zero and independent-pair upper bound \(2q^2(g+h)\).
+\end{proposition}
+\begin{proof}
+Each child profile has \(q\) rows of type \(\mathtt{A-A}\) and \(q\)
+rows of type \(\mathtt{-AA}\). At cell \((2,2)\) consider paths
+\(\Rgt\Lft\Lft\Rgt\) and \(\Lft\Rgt\Rgt\Lft\).
+For each cross pair of the first type on both sides, its modes are
+\((\Lft,\Rgt)\) in the two shapes. For each cross pair of the second
+type on both sides, its modes are \((\Rgt,\Lft)\).
+For mixed types the modes agree. Each path consumes the sole prefix
+residue in each cross-pair row as a one-sided event. Since these shapes
+have no paired mode, a matching prefix for either shape cannot pair
+any two columns. Each pair thus pays two opening charges, one closing
+charge, and two extensions in its prefix. Use zero extensions and
+zero substitution costs.
+
+All remaining rows emit in the last column of their own child profile.
+For a given suffix every differing pair has the same first-event
+mode. The two groups of pairs have opposite signed differences for
+each such event. If the two previous modes are \(\Lft,\Rgt\), then
+the deltas for \(\Lft,\Rgt,\Mat\) are \(-(g+h),g+h,0\).
+The other group reverses the signs. Each pair's individual maximum
+is \(g+h\), and the realized sum is always zero. The number of
+differing pairs is \(2q^2\).
+\end{proof}
+
+\section{Checks and remaining question}
+An executable reference solver tests both unpruned and pruned merges
+against literal projected gap-run scoring on synthetic profiles. It
+compares every reachable distinct ordered shape pair in each tested
+cell against enumerated common suffix paths. Across 140 profile pairs
+there are 11,932 directed comparisons, of which 391 improve strictly on
+independent per-pair maxima. The replicated example is also tested for
+\(q=1,\dots,8\). This work establishes an exact optimization method for
+the fixed-score merge. The original question of benchmark recovery for
+simultaneous literal hydrophobic and consistency terms remains open, as
+does the end-to-end speed effect of the tighter test in Opal.
+
+\paragraph{Draft Lean correspondence.}
+The target \texttt{mergeState} states the prefix and suffix decomposition
+used in Proposition~\ref{p:merge}.
+The target \texttt{firstEventExcess} states Lemma~\ref{l:first}.
+\texttt{compressedExcess} states equality of attainable excess sets
+from Lemma~\ref{l:compression} and the edge accounting in
+Theorem~\ref{t:dominance}. \texttt{gridMaximum} gives the path recurrence.
+\texttt{dominatesIff} expresses the equivalence in Theorem~\ref{t:dominance}.
+\texttt{strictWitness} models the explicit two-group construction in
+Proposition~\ref{p:strict}. These declarations are uncompiled proof drafts.
+The full merge recurrence and the operation counts are established in the
+manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{wk} T. Wheeler and J. Kececioglu.
+Multiple alignment by aligning alignments.
+\emph{Bioinformatics} 23 (2007), i559--i568.\\
+\href{https://doi.org/10.1093/bioinformatics/btm226}{doi:10.1093/bioinformatics/btm226}.
+\bibitem{ks} J. Kececioglu and D. Starrett.
+Aligning alignments exactly. \emph{RECOMB} (2004), 85--96.
+\href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\bibitem{w} T. J. Wheeler. \emph{Efficient Construction of Accurate Multiple
+Alignments and Large-Scale Phylogenies}. Doctoral dissertation,
+University of Arizona, 2009.\\
+\href{https://wheelerlab.org/files/dissertation_wheeler_final.pdf}{Author's copy}.
+\bibitem{e} R. C. Edgar.
+MUSCLE: a multiple sequence alignment method with reduced time and space
+complexity. \emph{BMC Bioinformatics} 5 (2004), 113.
+\href{https://doi.org/10.1186/1471-2105-5-113}{doi:10.1186/1471-2105-5-113}.
+\bibitem{kkw} J. Kececioglu, E. Kim, and T. Wheeler.
+Aligning protein sequences with predicted secondary structure.
+\emph{J. Comput. Biol.} 17 (2010), 561--580.
+\href{https://doi.org/10.1089/cmb.2009.0222}{doi:10.1089/cmb.2009.0222}.
+\end{thebibliography}
+
+\end{document}

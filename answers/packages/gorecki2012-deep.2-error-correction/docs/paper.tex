@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\tax}{\mathcal L}
+\newcommand{\C}{\mathcal C}
+\newcommand{\R}{\mathcal R}
+\newcommand{\m}{\operatorname{min}}
+\title{Exact one-NNI correction with unrestricted gene rooting under deep coalescence}
+\author{Automated research draft for the Formal Phylogenetics catalogue}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an unrooted binary gene tree and a fixed rooted binary species tree,
+we compute the optimal deep-coalescence score and one attaining root for
+every one-NNI gene-tree neighbor. After constant-time LCA preprocessing,
+the complete sweep takes linear time and space in the gene-tree size.
+The implemented sparse-table LCA preprocessing costs $O(m\log m)$;
+the subsequent sweep costs $O(n)$ for $m$ species-tree vertices and $n$
+gene leaves. The formula accommodates repeated gene labels, incomplete
+sampling, weak-edge restrictions, and move penalties. Its key observation
+is that changing an arm's exterior without changing its taxon set shifts
+every root score in that arm by the same amount. A new neighbor's optimum
+is consequently the minimum of five explicit quantities: its central-root
+score and four shifted directional minima from the original tree.
+We give actual-tree Lean proof sources for this formula, its attained
+minimum, literal species-path specializations, and normalization and
+selection rules. These sources have been reviewed but not compiled;
+no kernel-verification claim is made. The whole-program complexity and
+Python refinement remain outside the formal theorem claims.
+\end{abstract}
+
+\section{Question and relation to previous work}
+
+Catalogue question \texttt{gorecki2012-deep.2} asks for error-correction
+extensions of G\'orecki and Eulenstein's linear-time reconciliation
+algorithm for unrooted gene trees under deep coalescence~\cite{GE2012dc}.
+We address the complete radius-one NNI
+neighborhood, with the gene root optimized independently in each neighbor.
+The species tree stays fixed. A local correction is not a guarantee of
+statistical consistency, and a sequence of improving moves is not an exact
+solution for an arbitrary larger NNI radius.
+
+Several close antecedents must be distinguished. The original DC paper
+already computes every root score of one fixed gene topology in linear
+time~\cite{GE2012dc}; that is background here. G\'orecki and Eulenstein's
+error-correction paper already handles simultaneous NNI correction and
+rooting for weighted duplication/loss costs, including weak-edge
+restrictions and larger fixed neighborhoods, and identifies deep
+coalescence as further work~\cite{GE2012error}. We claim no new duplication
+algorithm. Chaudhary, Burleigh, and Eulenstein give fast SPR/TBR
+error-correction searches for \emph{rooted} gene trees, including
+DC~\cite{CBE2012}. Unrooted refinement of nonbinary gene trees is also
+known~\cite{GE2014}; refinement preserves all input splits and differs
+from changing an edge of a resolved binary tree. G\'orecki, Burleigh,
+and Eulenstein's NNI supertree search varies the \emph{species} tree
+while taking unrooted gene trees as input~\cite{GBE2012}.
+The unified reconciliation framework of G\'orecki, Eulenstein, and
+Tiuryn treats consistent costs and their optimal-root plateaus on a
+fixed topology~\cite{GET2013}. Our exterior argument requires no
+plateau or connectedness condition on optimal roots.
+
+The candidate new contribution is the explicit all-neighbor DC correction
+oracle, with arbitrary-size arms and unrestricted gene roots, together
+with its generic exterior-replacement argument and practical witness
+recovery. The principle may be implicit in broader reconciliation
+frameworks; the literature review does not establish publication-level
+priority. This is partial progress on the broad question, settling its
+one-NNI variant.
+
+\section{Literal trees and the score convention}
+
+A rooted binary tree is a leaf carrying a species label or a pair $(A,B)$
+of rooted binary trees. Distinct gene occurrences may have the same
+species label. Write $\tax(T)$ for the set, without multiplicity, of its
+labels, and $|T|_\ell$ for its number of leaf occurrences. The species
+tree $S$ has distinct leaf labels and covers all gene labels.
+Suppressing the degree-two root of $(A,B)$ gives an unrooted binary
+tree with a distinguished reference edge. Children are ordered only to
+give concrete encodings; the DC score is unchanged by their interchange.
+
+For a local function $\phi$ on pairs of finite taxon sets, define
+\begin{equation}\label{eq:cost}
+ C_\phi(a)=0,\qquad
+ C_\phi((A,B))=C_\phi(A)+C_\phi(B)+\phi(\tax(A),\tax(B)).
+\end{equation}
+The formal algebra works for any integer-valued $\phi$. When an unrooted
+tree rather than an ordered encoding is intended, $\phi$ is symmetric.
+No sign condition is needed for the minimization formula.
+
+For DC, let $M_S(X)$ be the LCA in the actual species tree of a nonempty
+sampled set $X$, and put
+\begin{equation}\label{eq:dc}
+ \phi_S(X,Y)=d_S(M_S(X),M_S(Y)).
+\end{equation}
+Then $C_{\phi_S}$ is exactly the sibling-LCA path-length score in
+Equation (1) of~\cite{GE2012dc}. In Lean, a species node is its Boolean
+root-path address, the LCA is obtained by descending exactly while the
+entire queried set lies in a child, and distance is the sum of path
+weights minus twice the common-prefix weight. Thus the species
+specialization uses an actual species tree, not an assumed cost matrix.
+Integer weights on species edges are also permitted; nonnegative weights
+give the usual weighted path interpretation. Unit weights give ordinary DC.
+
+\paragraph{Relationship to extra lineages (background).}
+In the MRCA reconciliation, each sibling distance counts the two paths
+from the child images to their common parent image. Double-counting
+therefore gives $C_{\phi_S}(T)=\sum_e k_e$, where $k_e$ is the number of
+gene-child edges traversing species edge $e$. The edges with $k_e>0$
+are exactly the minimal species subtree connecting the sampled labels,
+rooted at their MRCA: every sampled leaf is connected to that MRCA,
+and every image path lies inside this subtree. This support depends
+on the sampled taxon set, not on the gene root or topology.
+If its size is $q_S(\tax(T))$, the standard extra-lineage score is
+\begin{equation}\label{eq:normal}
+ XL(T,S)=\sum_e\max\{k_e-1,0\}=C_{\phi_S}(T)-q_S(\tax(T)).
+\end{equation}
+The single lineage above the sampled MRCA has zero extra-lineage cost
+and is omitted from both sums. This argument remains valid for missing
+species and repeated gene labels.
+With edge weights, subtract their total over the same support.
+The MRCA-optimal reconciliation interpretation is established background
+\cite{Zhang2011,YWN2011}; the Lean targets below prove the algebraic
+taxon-dependent normalization rule, not a new equivalence with arbitrary
+coalescent histories. Independent tests explicitly count edge traversals
+and check the support and subtraction in~\eqref{eq:normal}.
+
+\section{Rooting inside an arm}
+
+Let $\R_X(Y)$ be the list of roots on the attachment edge of arm $X$
+to exterior $Y$, followed by the roots on edges inside $X$. Its literal
+recursive definition is
+\begin{align*}
+ \R_a(Y)&=[(a,Y)],\\
+ \R_{(A,B)}(Y)&=[((A,B),Y)]\mathbin{+\!+}
+    \R_A((B,Y))\mathbin{+\!+}\R_B((A,Y)).
+\end{align*}
+Here $+\!+$ denotes list concatenation. The attachment edge is deliberately
+included. Every entry is an actual rooted tree with the same leaf
+occurrences. The list may repeat equal label encodings if labels repeat;
+it still enumerates edge positions.
+
+Define $m_X(Y)$ recursively by replacing the displayed list concatenation
+with minimum:
+\begin{align*}
+ m_a(Y)&=C_\phi((a,Y)),\\
+ m_{(A,B)}(Y)&=\min\{C_\phi(((A,B),Y)),m_A((B,Y)),m_B((A,Y))\}.
+\end{align*}
+The complete edge-root list of $(A,B)$ consists of its displayed root,
+the tail of $\R_A(B)$, and the tail of $\R_B(A)$. The tails avoid
+counting the reference edge twice.
+
+\begin{lemma}[Actual roots and an attained arm minimum]\label{th:arm}
+For all finite binary $X,Y$, there is an $R\in\R_X(Y)$ with
+$C_\phi(R)=m_X(Y)$, and $m_X(Y)\le C_\phi(T)$ for every $T\in\R_X(Y)$.
+The arm list has $2|X|_\ell-1$ entries. The full edge-root list of $(A,B)$
+has $2(|A|_\ell+|B|_\ell)-3$ entries.
+\end{lemma}
+\begin{proof}
+Induct on $X$. A leaf has one entry. At an internal node the first entry
+and two recursive lists are exactly the three alternatives in the
+minimum, so a minimizing entry is obtained by choosing an attaining
+alternative. Each alternative is at least that minimum. List lengths
+satisfy $r(a)=1$ and $r((A,B))=1+r(A)+r(B)$, giving the arm count.
+The complete list contains one reference edge and the two arm tails.
+\end{proof}
+
+\begin{lemma}[Exterior replacement]\label{th:exterior}
+If $\tax(Y')=\tax(Y)$, then for every arm $X$,
+\[
+ m_X(Y')=m_X(Y)+C_\phi(Y')-C_\phi(Y).
+\]
+\end{lemma}
+\begin{proof}
+For the attachment root, the $\phi$ term sees the same two taxon sets,
+so the shift is precisely $C_\phi(Y')-C_\phi(Y)$. Induct on $X=(A,B)$.
+The two recursive exteriors $(B,Y)$ and $(A,Y)$ preserve their taxon
+sets under replacement. Their costs change by the same shift, again by
+\eqref{eq:cost}. The induction hypotheses therefore shift all three
+alternatives by that common constant. Minimum commutes with translation.
+\end{proof}
+
+\section{The five-way NNI oracle}
+
+Around an internal edge, write the original tree as $AB\mid CD$, that
+is, the unrooted tree obtained from $((A,B),(C,D))$. Each of $A,B,C,D$
+can have arbitrarily many leaves. Its central root is one case, and
+the four arms provide the other four cases. Put
+\begin{align*}
+ O_A&=(B,(C,D)), & O_B&=(A,(C,D)),\\
+ O_C&=(D,(A,B)), & O_D&=(C,(A,B)).
+\end{align*}
+Let $b_X=m_X(O_X)$ be the original directional minimum, with an
+attaining root-edge identifier retained. These four minima are not
+assumed to be new-neighbor optima.
+
+\begin{theorem}[Five-way decomposition]\label{th:five}
+The edge-root list of $AB\mid CD$ is the concatenation of the central
+root and $\R_A(O_A),\R_B(O_B),\R_C(O_C),\R_D(O_D)$. Its attained
+minimum is
+\[
+ F(A,B,C,D)=\min\{C_\phi(((A,B),(C,D))),b_A,b_B,b_C,b_D\}.
+\]
+\end{theorem}
+\begin{proof}
+Expand the two arm tails in the definition of the complete root list.
+This gives the asserted five cases. Lemma~\ref{th:arm} supplies both
+lower bounds and attaining roots in each noncentral case. Select the
+least of the five values.
+\end{proof}
+
+For the NNI $AB\mid CD\longrightarrow AC\mid BD$, the new exteriors are
+\begin{align*}
+ N_A&=(C,(B,D)), & N_B&=(D,(A,C)),\\
+ N_C&=(A,(B,D)), & N_D&=(B,(A,C)).
+\end{align*}
+For every arm $X$, $\tax(N_X)=\tax(O_X)$. Define
+\begin{equation}\label{eq:oracle}
+ Q=\min\left\{C_\phi(((A,C),(B,D))),
+      b_X+C_\phi(N_X)-C_\phi(O_X):X\in\{A,B,C,D\}\right\}.
+\end{equation}
+
+\begin{theorem}[Exact correction with a free root]\label{th:nni}
+The value $Q$ equals $F(A,C,B,D)$. It is attained by an actual edge
+rooting of $AC\mid BD$, and it is no greater than the cost of any edge
+rooting of that corrected tree.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{th:exterior} to each pair $(O_X,N_X)$, then substitute
+the four resulting equalities into Theorem~\ref{th:five} for the new tree.
+If an arm alternative wins, retain its original minimizing edge. All
+internal arm edges retain their identifiers. If the witness is the
+attachment edge, update its central endpoint when the arm moves.
+If the central alternative wins, root on the new central edge.
+This recovers one optimum per neighbor; it does not enumerate all
+optimal neighbor/root pairs.
+\end{proof}
+
+\begin{corollary}[Literal species trees and weighted DC]\label{th:species}
+Theorem~\ref{th:nni} holds when $\phi$ is the distance between the
+actual species LCAs, with arbitrary integer edge weights. With unit
+weights it computes the minimum of the raw DC score~\eqref{eq:dc}.
+For its phylogenetic interpretation, the species labels are distinct
+and contain every gene label; gene labels may repeat.
+\end{corollary}
+\begin{proof}
+Substitute the literal species-path function into Theorem~\ref{th:nni}.
+Its symmetry follows from symmetry of the common prefix and addition.
+The formal statement is stronger algebraically, since its minimization
+identity also holds for any supplied species-tree encoding.
+\end{proof}
+
+\begin{corollary}[Normalization]\label{th:normalize}
+For any function $q$ of the taxon set, the attained minimum of
+$C_\phi(T)-q(\tax(T))$ over rootings of $AC\mid BD$ is
+$Q-q(\tax(((A,C),(B,D))))$. In particular, the standard extra-lineage
+normalization~\eqref{eq:normal} preserves both scores after subtraction
+and optimizing witnesses.
+\end{corollary}
+\begin{proof}
+Every root-list entry has the same taxon set, by induction in the
+definition of $\R_X(Y)$. Subtract the same number from the attained
+equality and every inequality in Theorem~\ref{th:nni}.
+\end{proof}
+
+\begin{corollary}[Allowed moves and penalties]\label{th:selection}
+Let $I$ be a finite allowed candidate set, with a root list for each
+candidate $i$, an attained minimum $v_i$, and a move penalty $p_i$.
+If $i\in I$ minimizes $v_i+p_i$, an attaining root for $v_i$ minimizes
+the penalized cost over every root of every candidate in $I$.
+\end{corollary}
+\begin{proof}
+For a root $T$ of candidate $j\in I$, use
+$v_i+p_i\le v_j+p_j\le C_\phi(T)+p_j$, and the attaining equality
+for candidate $i$. The concrete candidates are the unchanged tree and
+the two alternatives at each allowed original edge. Theorem~\ref{th:nni}
+supplies their minima; swapping $C,D$ supplies the other alternative.
+\end{proof}
+
+\section{Algorithm, operations, and implementation}
+
+Use the standard directed-edge representation of the original unrooted
+gene tree~\cite{GE2012dc}. For every directed edge $(u,v)$ compute
+the LCA and rooted cost of the component on the $u$ side of the cut.
+A leaf gives its species node and zero cost. At an internal vertex,
+combine the other two directed components by one LCA query and
+\eqref{eq:cost}. Two tree traversals compute all messages. Combining
+the two messages at each undirected edge gives its full rooting score.
+
+A second pair of traversals computes each directed minimum: the minimum
+of the score on its boundary edge and the minima towards the other
+neighbors. Store an attaining edge identifier alongside every minimum.
+This includes attachment edges, which is essential for the five-way formula.
+For an original internal edge, the four arm messages and minima are now
+available. For one NNI, combine the two new central pairs, the central
+root, and four new exterior roots: seven LCA queries. Evaluate
+\eqref{eq:oracle} and update the witness if its attachment moves.
+Neither the corrected tree nor its root list is rebuilt for every query.
+
+With $n\ge3$ gene leaves there are $n-2$ degree-three vertices,
+$2n-3$ edges, and $n-3$ internal edges. Preprocessing uses
+$3(n-2)+(2n-3)=5n-9$ LCA queries. A sweep of $w$ allowed internal
+edges uses another $14w$ queries. Each message and minimum needs constant
+storage, and the output contains one score and witness per neighbor.
+Thus the sweep costs $O(n)$ time and space with constant-time LCA queries.
+The generic set-cost theorem alone does not imply this bound: it also
+requires constant-time summary combination and local-cost evaluation.
+DC has these operations through LCA and species-root depths.
+
+The Python prototype uses an Euler tour with a sparse-table RMQ.
+For $m$ species-tree vertices this takes $O(m\log m)$ preprocessing
+time and storage, with $O(1)$ LCA queries; its total bound is
+$O(m\log m+n)$ time and storage. Standard linear-preprocessing LCA
+methods~\cite{BFC2000} give the theoretical $O(m+n)$ alternative.
+This standard preprocessing replacement is not claimed as a new algorithm.
+The prototype returns exact integer unit-edge scores and witnesses;
+arbitrary weighted species edges are covered by the theorem but not by
+the current command-line implementation.
+
+Weak-edge masks choose which original edges enter the sweep; integer
+penalties are added only during final selection. The unchanged tree is
+included, so nonnegative penalties never force a worsening correction.
+Locus-specific corrections are independent when the species tree is fixed:
+run the oracle on each gene tree and sum the selected costs. This does
+not solve optimization of the species tree itself.
+
+\section{Independent checks and formal scope}
+
+The checker roots each corrected \emph{graph} on every edge, computes
+LCAs independently by ancestor climbing, and counts every crossed
+species edge. It does not use the five-way formula to obtain the
+comparison value. It checks all rooted-species/unrooted-gene pairs
+through five distinct taxa and additional random instances with missing
+species, repeated labels, weak edges, and penalties. The deterministic
+run covers 1,792 tree pairs, 11,670 candidate optima, 187,626 root scores,
+32,936 directional minima, and 187,626 support/normalization checks.
+Every returned root witness attains the independently enumerated minimum.
+The exact LCA-query count is checked on every instance. These finite
+checks support the implementation; they do not replace the general proof.
+
+The Lean library uses literal inductive binary trees, recursive edge-root
+lists, and a species-tree path evaluator. Its public results match the
+numbered statements above as follows. Names are under
+\texttt{NNICorrection.Tree}; the standalone Challenge repeats the same
+theorem-free definitions and the Solution maps them to the library.
+
+\begin{center}\small
+\begin{tabular}{p{.21\linewidth}p{.70\linewidth}}
+\toprule
+Paper result & Lean targets\\\midrule
+Lemma~\ref{th:arm} & \texttt{arm\_minimum}, \texttt{armRoots\_length}, \texttt{edgeRoots\_length}\\
+Lemma~\ref{th:exterior} & \texttt{armMin\_exterior}\\
+Theorem~\ref{th:five} & \texttt{mem\_four\_roots}, \texttt{four\_minimum}\\
+Theorem~\ref{th:nni} & \texttt{nniOracle\_eq\_fourMin}, \texttt{nni\_optimal}\\
+Corollary~\ref{th:species} & \texttt{species\_nni\_optimal}\\
+Corollary~\ref{th:normalize} & \texttt{normalized\_nni\_optimal}\\
+Corollary~\ref{th:selection} & \texttt{penalized\_selection}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Verification status.} The Lean source is a source-reviewed draft;
+compilation was intentionally not performed. There are no admitted
+proofs or added axioms in the proof library or Solution. The Challenge
+contains only the deliberate target holes. No dependency audit or
+Comparator kernel run is claimed. The traversal implementation, its
+complete graph refinement, the RMQ implementation, and the whole-program
+running-time argument are outside the Lean theorem claims. So are a
+stochastic MSC process, statistical consistency of correction, and the
+background identification with arbitrary coalescent-history minima.
+The package is prepared for Palomar review, not submitted or accepted.
+
+\begin{thebibliography}{9}
+\bibitem{GE2012dc} P.~G\'orecki and O.~Eulenstein.
+Deep Coalescence Reconciliation with Unrooted Gene Trees: Linear Time Algorithms.
+COCOON 2012, 531--542.
+\href{https://doi.org/10.1007/978-3-642-32241-9_45}{doi:10.1007/978-3-642-32241-9\_45}.
+\bibitem{GE2012error} P.~G\'orecki and O.~Eulenstein.
+Algorithms: simultaneous error-correction and rooting for gene tree
+reconciliation and the gene duplication problem.
+BMC Bioinformatics 13(Suppl 10):S14, 2012.
+\href{https://doi.org/10.1186/1471-2105-13-S10-S14}{doi:10.1186/1471-2105-13-S10-S14}.
+\bibitem{CBE2012} R.~Chaudhary, J.~G.~Burleigh, and O.~Eulenstein.
+Efficient error correction algorithms for gene tree reconciliation based
+on duplication, duplication and loss, and deep coalescence.
+BMC Bioinformatics 13(Suppl 10):S11, 2012.
+\href{https://doi.org/10.1186/1471-2105-13-S10-S11}{doi:10.1186/1471-2105-13-S10-S11}.
+\bibitem{GE2014} P.~G\'orecki and O.~Eulenstein.
+Refining discordant gene trees. BMC Bioinformatics 15(Suppl 13):S3, 2014.
+\href{https://doi.org/10.1186/1471-2105-15-S13-S3}{doi:10.1186/1471-2105-15-S13-S3}.
+\bibitem{GBE2012} P.~G\'orecki, J.~G.~Burleigh, and O.~Eulenstein.
+GTP Supertrees from Unrooted Gene Trees: Linear Time Algorithms for NNI Based
+Local Searches. ISBRA 2012, 102--114.
+\href{https://doi.org/10.1007/978-3-642-30191-9_11}{doi:10.1007/978-3-642-30191-9\_11}.
+\bibitem{Zhang2011} L.~Zhang.
+From Gene Trees to Species Trees II: Species Tree Inference by Minimizing
+Deep Coalescence Events. IEEE/ACM TCBB 8, 1685--1691, 2011.
+\href{https://doi.org/10.1109/TCBB.2011.83}{doi:10.1109/TCBB.2011.83}.
+\bibitem{YWN2011} Y.~Yu, T.~Warnow, and L.~Nakhleh.
+Algorithms for MDC-Based Multi-Locus Phylogeny Inference: Beyond Rooted
+Binary Gene Trees on Single Alleles. Journal of Computational Biology
+18, 1543--1559, 2011.
+\href{https://doi.org/10.1089/cmb.2011.0174}{doi:10.1089/cmb.2011.0174}.
+\bibitem{BFC2000} M.~A.~Bender and M.~Farach-Colton.
+The LCA Problem Revisited. LATIN 2000, 88--94.
+\href{https://doi.org/10.1007/10719839_9}{doi:10.1007/10719839\_9}.
+\bibitem{GET2013} P.~G\'orecki, O.~Eulenstein, and J.~Tiuryn.
+Unrooted Tree Reconciliation: A Unified Approach.
+IEEE/ACM TCBB 10(2), 522--536, 2013.
+\href{https://doi.org/10.1109/TCBB.2013.22}{doi:10.1109/TCBB.2013.22}.
+\end{thebibliography}
+\end{document}

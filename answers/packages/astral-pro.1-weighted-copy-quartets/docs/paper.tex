@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\pathp}{\operatorname{path}}
+\title{Normalized weighted copy quartets in linear time per tripartition}
+\author{The-Anh Vu-Le}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We score a multicopy gene tree by integrating one independent copy choice for
+each represented species, with optional support and branch-length weights on
+the resolved gene quartets. Each represented four-species set has total mass
+at most one. Missing species sets have zero mass. After $O(N\log N)$
+preprocessing of a gene tree on $N$ vertices, an arbitrary candidate
+tripartition has an exact $O(N)$ arithmetic evaluation. The main correction
+subtracts repeated-species copy pairs using species-specific virtual trees.
+The resulting objective can distinguish species topologies in the opposite
+order from ASTRAL-Pro's per-locus score. In the unit-weight uniform-copy
+case it agrees in conditional expectation with the published ASTRAL-one
+objective and preserves its DLCoal population optimum.
+\end{abstract}
+
+\section{Source question and objective}
+
+Zhang et al.\ \cite[Discussion, p.~3299]{pro} ask for alternative quartet
+metrics on multicopy gene trees. Their Definitions 2--6 and Fig.~1 give
+one vote per applicable equivalence class of speciation-driven quartets.
+Within a family, quartets must have four distinct species and all four
+triple lowest common ancestors tagged speciation. Equivalence is by
+species set and the lowest common ancestor (in the rooted gene tree) of
+the two gene quartet anchors. Multiple classes for a species quartet
+can contribute in one family.
+
+Willson et al.\ \cite[Algorithm 1 and Supplementary Fig.~S6]{disco} give a
+decomposition-based alternative with a different objective on the same
+tagged families. Markin and Eulenstein \cite[\S\S2.2, 4--5]{markin}
+analyze random single-copy subsampling (ASTRAL-one) and raw distinct-species
+copy counts (ASTRAL-multi). Weighted ASTRAL \cite[Fig.~1 and
+Weighted ASTRAL Algorithm]{weighted} uses support and pendant length
+on single-copy trees. The ASTER description \cite[ASTRAL-Pro]{aster}
+identifies multicopy weighting as a separate computational issue. We
+extend the single-copy weighting to a normalized multicopy objective
+whose input needs only the copy-to-species map and the edge factors.
+Rooting in our algorithm is a computational convenience.
+
+Let $G$ be a finite unrooted tree on $N$ vertices, with each gene copy at
+a distinct leaf and with copy-to-species map $\sigma$. Internal
+multifurcations and degree-two vertices are allowed. The leaf weights
+$w_x\ge0$ satisfy $\sum_{x:\sigma(x)=a} w_x=1$ for every represented
+species $a$. Uniform weights within each species are the default.
+On each edge $e$ put pendant attenuation $d_e\in[0,1]$ and
+connector failure factor $r_e\in[0,1]$. The support scheme uses
+$r_e=1-s_e$ for support $s_e$ and $d_e=1$, and the hybrid scheme allows
+pendant attenuation such as $d_e=\exp(-\beta\ell_e)$ for lengths
+$\ell_e\ge0$ and a fixed $\beta\ge0$. Products always use the original
+gene edges, including along suppressed degree-two paths.
+
+Given four copies $x_a,x_b,x_c,x_d$ of distinct species, their minimal
+spanning subtree is either an unresolved star after suppressing
+degree-two vertices or a resolved quartet. In the latter case write
+$\gamma$ for its nonempty anchor-to-anchor path and $\delta$ for the
+union of its four pendant paths. Give the displayed resolution weight
+\begin{equation}
+ \left(\prod_{t\in\{a,b,c,d\}}w_{x_t}\right)
+ \left(\prod_{e\in\delta}d_e\right)
+ \left(1-\prod_{e\in\gamma}r_e\right).
+ \label{eq:score}
+\end{equation}
+An unresolved copy quartet gives zero. For a fixed four-species set
+sum these contributions over all copy draws and give zero to each
+resolution if the set contains an absent species. For the
+length-only scheme omit the last factor in \eqref{eq:score}. Unit
+weights on resolved quartets arise by setting $d_e=1,r_e=0$.
+The candidate score is the sum over gene families and four-species
+sets of the mass on the candidate resolution, with optional fixed
+nonnegative family coefficients.
+
+\begin{proposition}[Normalization]
+The total mass on the three resolutions of a four-species set is at
+most one per family. A family with $p$ represented species has at most
+$\binom p4$ total mass across all species sets. Choosing its coefficient
+$1/\binom p4$ when $p\ge4$, and zero otherwise, caps the total mass
+from a family at one.
+\end{proposition}
+\begin{proof}
+Independently sample a copy with probability $w_x$ for each of the
+four represented species. Its resolved score is the conditional
+expectation of the product of the two edge factors times the
+resolution indicator. On each draw at most one resolution is
+supported, with edge weight at most one. There are at most
+$\binom p4$ represented sets. An absent species requires no
+imputation, and scores for its sets are zero.
+\end{proof}
+
+\section{Linear-time tripartition evaluation}
+
+For a candidate species tripartition, denote the three groups by
+$A,B,C$. Its contribution is the sum for the three choices of
+repeated group, using one species in each of the other two groups
+and two \emph{different} species in the repeated group. The displayed
+copy quartet must pair the two singles and pair the two repeated
+group copies. We work with $A,B$ as singles and $C$ repeated.
+
+\begin{theorem}[Scoring algorithm]
+For any such tripartition, its gene-tree contribution under
+\eqref{eq:score} is computable in $O(N)$ arithmetic operations
+after $O(N\log N)$ preprocessing, in a unit-cost arithmetic model
+with species labels indexed for constant-time group lookup. The
+preprocessing is independent of the tripartition. This bound also
+holds for the length-only scheme, missing species, zero edge factors,
+and multifurcations.
+\end{theorem}
+\begin{proof}
+For oriented edge $u\to v$, let $M_g(u\to v)$ be the pendant-weighted
+mass of group-$g$ copies in the component at $u$ when $uv$ is removed,
+where each leaf weight is multiplied by the factors along its path
+to $u$. For each group, the recurrence
+\[
+ M_g(u\to v)=w_g(u)+\sum_{x\sim u,\,x\ne v}d_{ux}M_g(x\to u)
+\]
+uses $w_g(u)=w_u$ for copy leaves in group $g$, and zero otherwise.
+Set $b_g(u,x)=d_{ux}M_g(x\to u)$ and let
+$S_g(u;v)=\sum_{x\sim u,\,x\ne v} b_g(u,x)$.
+The source for an $A,B$ pair through two distinct arms at $u$,
+neither toward $v$, is
+\begin{equation}
+ P_{AB}(u\to v)=S_A(u;v)S_B(u;v)
+      -\sum_{x\sim u,\,x\ne v} b_A(u,x)b_B(u,x).
+ \label{eq:distinct}
+\end{equation}
+Initially allow repeated-species pairs in the $C$ group. The analogous
+$P_{CC}$ is the right side with both groups $C$, divided by two to
+remove the two orders of the same copy pair. All exclusions in
+\eqref{eq:distinct} are obtained from totals at $u$ by removing
+one term.
+
+Fix a kernel of connector factors $q_e$, either all ones or $r_e$.
+Compute
+\[
+ F(u\to v)=P_{AB}(u\to v)+\sum_{x\sim u,\,x\ne v}q_{ux}F(x\to u),
+ \qquad B(v,u)=q_{uv}F(u\to v).
+\]
+The $M$ and $F$ recurrences each require two tree traversals. Incoming
+$B(v,u)$ is the sum of admissible $A,B$ sources across edge $vu$,
+transported by the product of connector factors to $v$. The kernel
+total before correcting species is
+$\sum_v\sum_{u\sim v}B(v,u)P_{CC}(v\to u)$.
+An included copy quartet has distinct anchors. At each anchor two
+distinct pendant arms avoid the connecting direction. Conversely,
+a resolved quartet with the specified pairing has unique anchors
+and contributes exactly once. In a star, no two distinct anchors
+satisfy both arm tests.
+
+To remove pairs of copies $x,y$ of the same species in $C$, use their
+path $P=\pathp(x,y)$. Its pendant factor $D(P)=\prod_{e\in P}d_e$
+is independent of the repeated anchor on this path. The contribution
+of the pair to the uncorrected total is $w_xw_y D(P)$ times the sum of
+$B(v,u)$ over vertices $v$ of $P$ and all directions $u$ off $P$.
+A copy leaf endpoint has no off-path directions, so it contributes
+zero. With $T(v)=\sum_{u\sim v}B(v,u)$, define
+\[
+ c(uv)=\frac{T(u)+T(v)}2-B(u,v)-B(v,u).
+\]
+The off-path sum equals
+\begin{equation}
+ \frac{T(x)+T(y)}2+\sum_{e\in P}c(e).
+ \label{eq:path}
+\end{equation}
+Indeed, the endpoint terms make the coefficient of each $T$ equal to
+one, and each path edge subtracts its two on-path directions.
+
+For each species, precompute its virtual tree. Root $G$ once and
+take the copies of this species together with the lowest common
+ancestors of consecutive copies in depth-first order. Connect
+each nonroot marked vertex to its closest marked ancestor.
+For any two of the species' leaves, if their lowest common ancestor
+is not one of the leaves, its occupied child subtrees contain a pair
+of consecutive copies on opposite sides. Thus all pairwise lowest
+common ancestors are retained and every virtual edge represents an
+original ancestor-to-descendant path. A species with $m$ leaves has
+at most $2m-1$ virtual vertices. Depth-first grouping, binary-lifting
+ancestor tables, sorting the marked vertices and connecting via an
+ancestor stack take $O(N\log N)$ time across all species. Store each
+virtual edge's $d$ product using the ratio of root-prefix products
+of nonzero factors, with a separate root-prefix zero count to return
+zero if its path crosses a zero. Per query compute root-prefix sums
+of $c$; compressed edge costs are their corresponding differences.
+
+At a virtual vertex, for a collection of descendant copy leaves
+that have been accumulated, store two sums $U,V$. For each leaf
+$x$, its contribution to $U$ is $w_x$ times the path product to the
+vertex, and to $V$ this is further multiplied by $T(x)/2$ plus
+the path cost to the vertex. Initialize a copy leaf by
+$(w_x,w_xT(x)/2)$. Transport across a virtual edge of product $d$
+and cost $c$ by $(U,V)\mapsto (dU,d(V+cU))$. When joining two
+disjoint branches at their lowest common vertex, the sum of the
+contributions in \eqref{eq:path} for cross-branch pairs is
+\begin{equation}
+ V_1U_2+U_1V_2.
+ \label{eq:join}
+\end{equation}
+The identity follows by expanding the sums: each pair product
+consists of its two leaf-to-vertex products times the sum of its two
+costs and endpoint terms. Merge with componentwise addition.
+This adds each unordered pair exactly once at its lowest common
+ancestor. The total size of all the virtual trees is $O(N)$, and
+only those of species colored $C$ contribute. Subtract this total
+from the kernel total.
+
+Finally, subtract the corrected kernel with $q_e=r_e$ from the
+corrected all-ones kernel. Both use the same copy and pendant
+weights, which gives the factor $1-\prod_{e\in\gamma}r_e$. The
+length-only scheme simply uses the all-ones kernel. The three
+repeated-group cases and at most two kernels per case cost a constant
+number of passes across data of size $O(N)$.
+\end{proof}
+
+For a binary candidate species tree, the sum of tripartition
+contributions at its internal vertices is twice the overall quartet
+score. Each matching species quartet has exactly two distinct
+candidate anchors satisfying one of these tripartition patterns,
+and no other candidate vertex satisfies the pattern for it.
+Thus tripartition scores work in ASTRAL's additive constrained split
+dynamic program \cite{astralii,weighted} by substituting the
+contribution above. The scoring theorem is per candidate query.
+Search-space generation and the number of queried tripartitions
+are separate costs. The Python prototype uses exact rational
+arithmetic for rational edge factors. The arithmetic complexity
+bound does not include rational bit growth.
+
+\section{Exact objective comparisons}
+
+Consider a rooted tagged family whose root is duplication. Its left
+child is a speciation-only tree $((A_1,B_1),(C_1,D_1))$. Its right
+child is tagged duplication, splitting the $A,C$ side from the
+$B,D$ side. The $A,C$ side consists of the two-copy $A$ and $C$
+cherries joined at a speciation; the other side joins two-copy $B$
+and $D$ cherries the same way. Each same-species cherry is tagged
+duplication. The example is input to the per-locus score with the
+stated tags supplied, which can differ from heuristic tags.
+
+There is one valid speciation-driven quartet, all on the left, since
+a quartet crossing the root has a triple whose LCA is that
+duplication, and an all-right quartet has a triple whose LCA is the
+right duplication. Hence the ASTRAL-Pro class counts in order
+$(AB|CD,AC|BD,AD|BC)$ are $(1,0,0)$. The normalized uniform-copy
+unit-weight scores on the same tree are $(17,56,8)/81$.
+To count, each species has one left copy and two right copies.
+Zero or four right choices give respectively one vote to $AB|CD$
+and sixteen votes to $AC|BD$. For exactly one right choice all
+four species sets of right choices give $AB|CD$, of multiplicity two
+each. For exactly three right choices each gives $AC|BD$, of
+multiplicity eight each. For two right choices, two patterns
+support each of the three resolutions, with multiplicity four
+per pattern. Thus the maximizing topologies differ. Normalizing the
+original PL vote vector to total one would retain its preference.
+On single-copy all-speciation trees, both unit-weight objectives
+agree for the resolved sets.
+
+For a given family $G$, let $Y_G$ denote the score difference of
+any two fixed candidate trees on a random uniform one-copy
+subsample. The unit-weight objective difference is
+$\mathbb E[Y_G\mid G]$. This holds whether the family lacks
+species or has all of them. In particular
+\[
+ \mathrm{Var}\bigl(\mathbb E[Y_G\mid G]\bigr)\le
+ \mathrm{Var}(Y_G).
+\]
+The inequality removes random copy-selection noise and compares
+only the same pairwise contrast.
+
+Under the binary positive-length planted-tree, independent exact
+gene-tree DLCoal hypotheses of Markin and Eulenstein
+\cite[Theorem 4.2]{markin}, their conditional uniform-copy
+probability for a represented four-species set gives a strict
+preference to its true topology. If each four-species set has
+positive probability of joint presence, passing to conditional
+expectations over the copies, then multiplying by the presence
+probability, gives the same strict expected preference for the
+unweighted-family normalized score. Quartets distinguish the
+binary species topologies, so the true tree strictly maximizes
+the expected full score. The strong law for bounded independent
+and identically distributed family scores and the finite number
+of species trees give eventual almost-sure recovery under global
+optimization. This argument uses uniform weights within species
+and no support, length, or total-family reweighting.
+
+For any comparison on one species set, let $p_*$ and $p'$ be the
+unit-weight mean mass on the true and one competing resolution.
+Let $L_*$ be the expected mass lost from the true resolution after
+edge-factor downweighting, counting absent and unresolved sets as
+zero. Then the weighted gap is at least $p_*-p'-L_*$ because mass
+on the competitor can only decrease. This supplies a sufficient
+gap condition, including when edge factors depend on the gene
+family. Model-specific weighted consistency or improved empirical
+accuracy requires further analysis. Likewise the total-family cap
+changes the relative weight of families with different coverage. The unweighted-family DLCoal argument leaves the new
+population optimum open.
+
+\section{Reproducibility}
+
+The accompanying code compares exact rational tripartition scores
+against direct copy-quartet enumeration on synthetic multifurcating
+and binary trees, and checks the tagged ranking reversal and
+missing-species convention. The Lean project proves the algebraic
+identities \eqref{eq:distinct}, \eqref{eq:path}, and \eqref{eq:join}.
+The scoring procedure and consistency argument are given in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{pro} C. Zhang, M. Rabiee, E. Sayyari, and S. Mirarab.
+ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\emph{Mol. Biol. Evol.} 37 (2020), 3292--3307.
+\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
+\bibitem{disco} E. K. Willson et al.
+DISCO: Species Tree Inference Using Multicopy Gene Family Tree Decomposition.
+\emph{Syst. Biol.} 71 (2022), 610--629.
+\href{https://doi.org/10.1093/sysbio/syab070}{doi:10.1093/sysbio/syab070}.
+\bibitem{markin} A. Markin and O. Eulenstein.
+Quartet-based inference is statistically consistent under the unified
+duplication-loss-coalescence model.
+\emph{Bioinformatics} 37 (2021), 4064--4074.
+\href{https://doi.org/10.1093/bioinformatics/btab414}{doi:10.1093/bioinformatics/btab414}.
+\bibitem{weighted} C. Zhang and S. Mirarab.
+Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees.
+\emph{Mol. Biol. Evol.} 39 (2022), msac215.
+\href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.
+\bibitem{aster} C. Zhang et al. ASTER: A Package for Large-Scale
+Phylogenomic Reconstructions. \emph{Mol. Biol. Evol.} 42 (2025), msaf172.
+\href{https://doi.org/10.1093/molbev/msaf172}{doi:10.1093/molbev/msaf172}.
+\bibitem{astralii} S. Mirarab and T. Warnow.
+ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa
+and thousands of genes. \emph{Bioinformatics} 31 (2015), i44--i52.
+\href{https://doi.org/10.1093/bioinformatics/btv234}{doi:10.1093/bioinformatics/btv234}.
+\end{thebibliography}
+\end{document}

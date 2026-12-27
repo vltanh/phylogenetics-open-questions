@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\opt}{opt}
+\title{Constant-factor inapproximability of maximum agreement subnetworks}
+\author{The-Anh Vu-Le\thanks{OpenAI Codex derived the argument and drafted the manuscript under the author's direction. The manuscript and accompanying Lean statements are drafts.}}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Unless \(\mathsf P=\mathsf{NP}\), no polynomial-time algorithm approximates
+maximum agreement subnetworks of two rooted networks within a fixed factor.
+This holds even if one input is a binary tree. Our reduction adapts the
+construction of Jansson and Sung. The optimum is a linear offset plus the
+size of a maximum matching of triples with bounded occurrence. Leaf-wise
+grafting multiplies optima, which amplifies the resulting constant gap.
+\end{abstract}
+
+\section{Agreement and the question}
+We use rooted simple acyclic digraphs with outdegree at most two, root
+indegree zero, and indegree one or two at all other vertices. We exclude
+vertices of indegree and outdegree both one. The sinks have distinct labels.
+To display a tree on a subset of labels, choose one incoming arc at each
+vertex of indegree two, prune branches without a retained label, and
+suppress all remaining unary vertices, including a unary root. In
+particular, two embedded branches before suppression are vertex-disjoint
+below their common branch point. Write \(\opt(N_1,N_2)\) for the maximum
+number of leaves in a common displayed tree, with score zero when the
+common label set is empty.
+
+The two-network question is in Choy, Jansson, Sadakane and Sung
+\cite[\S5, p.~146]{choy}. Their \S1.1 uses the word \emph{subgraph} after
+topological restriction. We use the operations specified by Jansson and
+Sung \cite[\S1.1, pp.~121--122]{nested}, which allow suppression after
+deleting edges. An agreement subnetwork with hybrid vertices can itself be
+resolved to a tree on its full leaf set, so restricting the output to trees
+preserves the score. An embedded tree extends to a choice of incoming arcs
+by keeping its arcs and assigning the remaining choices arbitrarily.
+Conversely such a choice yields a rooted tree before pruning. A preliminary
+topological restriction to the selected labels preserves these embeddings:
+a unary contraction just splices a path.
+
+If subgraph is read as requiring an unsubdivided graph embedding after
+just the preliminary restriction, the scores can differ. Take the tree
+with leaves \(a,b\) and the triangle gall with arcs
+\(r\to h,r\to x,x\to h,x\to a,h\to b\). Both labels leave the gall intact
+under the preliminary restriction. The literal cherry does not occur,
+while the cherry is displayed by keeping \(x\to h\) and suppressing
+unary vertices. The two labels can be paired by Choy et al.'s recurrence
+\cite[\S3, Lemma 3.1]{choy}. The result below concerns the topological
+operation used by the recurrence and the later explicit definition.
+
+\begin{theorem}\label{thm:hard}
+For each fixed real \(C\ge1\), a polynomial-time algorithm that always
+returns a common displayed tree of size at least
+\(\opt(N_1,N_2)/C\) implies \(\mathsf P=\mathsf{NP}\), even if \(N_1\)
+is a rooted binary tree and the inputs have identical label sets.
+\end{theorem}
+
+\section{A linear offset for three-dimensional matching}
+
+Let \(X,Y,Z\) be disjoint sets each of size \(q\ge1\), and let
+\(M\subseteq X\times Y\times Z\) be a triple set in which each element
+belongs to at most three triples. Write \(m=|M|\) and \(\nu(M)\) for the
+size of a largest matching. We adapt the spine, permutation routing,
+labels for triples and final merge routes of Jansson and Sung
+\cite[\S4.1, pp.~131--134]{nested}. Their construction establishes exact
+hardness with large padding. The fallback pairs and the counting
+argument below permit a linear offset.
+
+\paragraph{Pairs and labels.}
+Add dummy slots \(d_z\) to \(X\) and \(e_x\) to \(Z\), one per indicated
+element, giving two sets \(X'\) and \(Z'\) each of size \(k=2q\). Add
+\(q\) dummy elements to form \(Y'\). Let \(F\subseteq X'\times Z'\)
+consist of the fallback pairs \((x,e_x),(d_z,z)\) and, for every
+\((x,y,z)\in M\), the two pairs \((x,z),(d_z,e_x)\). Repeated pairs are
+listed once. Every matching in the projection to \(X\times Z\) extends
+to a perfect matching of \(F\): start with all fallback pairs, then
+replace \((x,e_x),(d_z,z)\) by \((x,z),(d_z,e_x)\) for each chosen
+\((x,z)\). The replacements are disjoint.
+
+There is one label \(b_{xz}\) per pair \((x,z)\in F\) and a distinct
+label for each triple in \(M\). The group of \((x,z)\) consists of
+\(b_{xz}\) and the triple labels with that pair, possibly none.
+There are also \(k+1\) separator clusters \(A_0,\ldots,A_k\), each
+with six private labels, and a terminal cluster \(D\) with \(t=|F|+m\)
+private labels. Use identical rooted binary trees within these clusters.
+
+\paragraph{First input.}
+Build a binary caterpillar spine carrying these pendant trees in order.
+Attach \(A_0\) first. In interval \(i\), attach all groups of the
+\(i\)-th element of \(X'\), in any fixed order, then \(A_i\).
+Within each group use a caterpillar with its triple labels on successive
+side branches and \(b_{xz}\) as its final leaf. Finish the main spine with
+\(D\). For a list of \(s\) attachments the first \(s-1\) are side branches
+along a chain of \(s-1\) branch points and the last attachment is the
+other child at the last branch point. A one-leaf group is a single vertex.
+
+\paragraph{Second input.}
+Use the same spine of separator clusters and the terminal cluster, but
+place one routing entrance in each interval between its bounding
+separators. A permutation routing network connects these entrances to
+outlets indexed by \(Y'\). It has \(k\) wires and one layer per comparison
+in a fixed bubble sort. In a layer all wires have their straight arcs.
+The two compared wires also have their cross arcs. Sorting the target
+outlet numbers carried from the entrances chooses straight or cross at
+each comparison. Thus every bijection of entrances to outlets has a
+system of vertex-disjoint routes. Each layer has at most two incoming
+and two outgoing arcs per vertex.
+
+The outlet indexed by \(y\in Y'\) is followed by a caterpillar with all
+triple leaves of second coordinate \(y\) first and then one port for each
+\(z\in Z'\). For each \(z\), the \(k\) ports bearing that \(z\) feed a
+private binary merge tree directed toward its sink. From the sink there is
+one arc into the root of a binary tree \(W_z\) on the labels
+\(\{b_{xz}:(x,z)\in F\}\). Each such set is nonempty because of the
+fallback pairs. In every choice of incoming arcs, the sink of the
+merge tree for \(z\) has a unique incoming path from one of its ports.
+Hence every retained leaf of \(W_z\) comes through the same outlet \(y\).
+Finish by suppressing vertices of indegree and outdegree one. The result
+has the stated degree bounds, distinct labels, and no extra sinks. The
+routing stages use \(O(k^3)\) vertices and the other parts together use
+\(O(k^2+m+|F|)\). The adjacency-list construction takes polynomial time.
+
+\begin{theorem}\label{thm:offset}
+For these two inputs,
+\[
+\opt(N_1,N_2)=B+\nu(M),\qquad B=6(k+1)+k+t\le31q .
+\]
+The first input is a tree and both networks have precisely the same labels.
+\end{theorem}
+
+\begin{proof}
+For the lower bound, take a matching \(M'\subseteq M\). Extend its
+\((x,z)\)-pairs to a perfect matching of \(F\) by the replacements above.
+Choose all separator and terminal labels, the \(k\) labels \(b_{xz}\) of
+the extended matching, and the triple labels of \(M'\). Send each
+entrance corresponding to a triple in \(M'\) to that triple's
+\(y\)-outlet. Extend this partial injection arbitrarily to a permutation.
+An outlet paired with \((x,z)\) uses the port for \(z\), and the routes
+for distinct selected pairs use separate merge trees. Along an outlet
+caterpillar the one chosen triple leaf, if any, occurs before the route
+to its \(b_{xz}\) leaf. After pruning and suppression both inputs
+have exactly one group attachment in each interval, containing the
+selected \(b_{xz}\) and the selected triple of that group if present.
+This gives score \(B+|M'|\).
+
+For the upper bound, let \(S\) be any common displayed label set. Fix a
+choice of incoming arcs in the second network that realizes the common
+tree. If no terminal label survives, then
+\[
+ |S|\le 6(k+1)+|F|+m\le B .
+\]
+Otherwise choose one retained terminal label \(d\). Any two group
+labels from the same outlet cluster form the pair against \(d\) in the
+rooted triple. In the first input two labels from different groups are
+at distinct attachments on the spine. In their rooted triple with \(d\),
+the deeper label pairs with \(d\). Therefore no outlet is used by two
+different groups. The same argument shows that two different groups
+cannot use the same entrance, even when one entrance reaches multiple
+outlets through the chosen routing arcs. In particular, two retained
+\(b\)-labels cannot have the same \(z\), since all of \(W_z\) comes
+through one outlet.
+
+Let \(g\) be the number of retained \(b\)-labels. Each is in a distinct
+group and consumes one outlet. Different triple labels within the same
+group have different second coordinates, and triples in different groups
+cannot share an outlet. In a group with a retained \(b\)-label, any
+triples beyond the first consume additional outlets. A group without a
+retained \(b\)-label consumes one additional outlet per retained triple.
+Thus, discarding all triples from groups without a retained \(b\)-label
+and all but one triple in each other group loses at most \(k-g\) triples.
+If the base outlet for a group carries none of its triples, the group
+can still keep any one of its triples.
+
+For an interval with both bounding separators represented in \(S\),
+each of its group labels must use that interval's entrance. To see this,
+take retained labels \(a\in A_{i-1}\) and \(a'\in A_i\), a retained
+group label \(u\) in interval \(i\), and the fixed \(d\).
+In the first input the paired leaves are \((u,a')\) against \(a\),
+and \((a',d)\) against \(u\). The first triple excludes all entrances
+before \(A_{i-1}\). The second excludes those after \(A_i\).
+With one entrance in the interval and at most one group per entrance,
+that interval has at most one represented group.
+
+If \(r\) separators are entirely missing, at most \(2r\) intervals
+lack one of their two bounding separators. Discard triples in those
+intervals. Each interval for an original \(x\) has at most three
+triple labels and each dummy interval has zero. At most \(6r\) more
+triples are discarded. The remaining triples form a matching: their
+\(x\)-coordinates lie in distinct intervals, their \(y\)-coordinates
+use distinct outlets, and their retained companion \(b\)-labels have
+distinct \(z\)-coordinates. Thus \(S\) has at most
+\[
+ \bigl(6(k+1)-6r\bigr)+t+g+\nu(M)+(k-g)+6r=B+\nu(M)
+\]
+labels. Finally \(m\le3q\), \(|F|\le k+2m\), \(t=|F|+m\le11q\)
+and \(6(k+1)+k+t\le25q+6\le31q\).
+\end{proof}
+
+\section{Multiplication and hardness}
+
+For a network \(N\) on \(L\) and a network \(P\) on \(R\), let
+\(N[P]\) replace each leaf \(x\) with the root of a fresh copy of \(P\),
+labelling its leaves by \((x,y)\) for \(y\in R\).
+Suppress any unary vertices of indegree less than two. The operation
+preserves the degree bounds, and grafting trees into a tree yields a tree.
+
+\begin{lemma}\label{lem:product}
+If \(N_1,N_2\) share a nonempty label set and \(P_1,P_2\) share a
+nonempty label set, then
+\[
+\opt(N_1[P_1],N_2[P_2])
+ =\opt(N_1,N_2)\,\opt(P_1,P_2).
+\]
+\end{lemma}
+
+\begin{proof}
+For the lower bound, graft the inner witness at each leaf of the outer
+witness. Choices in distinct copies are independent.
+
+For the upper bound, choose a common displayed tree of the grafted
+inputs. Each nonempty block with first coordinate \(x\) is a pendant
+subtree of the selected tree, since its leaves come through the root
+of the copy attached at \(x\). The block may be a singleton or the
+entire tree. Its restriction is displayed by each inner input and
+has at most \(\opt(P_1,P_2)\) leaves. Collapsing each represented block
+to a leaf produces a common displayed tree of the outer inputs with
+one leaf per represented \(x\). Indeed one can retain one representative
+leaf per block, suppress unary vertices and rename the representatives
+by their first coordinates. There are at most \(\opt(N_1,N_2)\)
+represented blocks.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+Petrank \cite[Definitions 2.1 and 4.2, Theorem 4.4]{petrank} gives a fixed gap at
+quality one for degree-three 3DM. His quality counts elements
+appearing exactly once in a selected family of triples. Quality one
+holds precisely when there is a perfect matching, which implies equal
+part sizes. An input with unequal part sizes can be rejected. On
+equal-size parts, a matching of size \(s\) has quality \(s/q\).
+Hence it is NP-hard to distinguish \(\nu(M)=q\) from
+\(\nu(M)\le (1-\delta)q\) for a fixed \(\delta>0\).
+We can decrease \(\delta\) to a positive rational constant.
+
+The base reduction has yes score \(U=B+q\) and no score at most
+\[
+ B+(1-\delta)q\le (1-\delta/32)U
+\]
+since \(U\le32q\). For fixed \(C\) choose a fixed integer \(j\ge1\) with
+\((1-\delta/32)^j<1/C\). Apply the graft product to \(j\) copies of the
+base reduction on each side. By Lemma~\ref{lem:product} the yes score
+is \(U^j\) and the no score is at most \((1-\delta/32)^jU^j\).
+An algorithm with factor \(C\) separates these cases by comparing its
+output size with the latter rational threshold. The vertex count of
+each product is at most the \(j\)-th power of the base vertex count
+plus the sizes of shallower copies. The labels are \(j\)-tuples.
+Construction time and threshold bit size are polynomial for fixed
+\(j\), and the first input remains a tree.
+\end{proof}
+
+The theorem rules out a polynomial-time approximation scheme.
+Guarantees whose factor grows with the input size remain undetermined.
+
+\begin{thebibliography}{9}
+\bibitem{choy}
+C. Choy, J. Jansson, K. Sadakane and W.-K. Sung.
+Computing the maximum agreement of phylogenetic networks.
+\emph{Electronic Notes in Theoretical Computer Science} 91 (2004), 134--147.
+\href{https://doi.org/10.1016/j.entcs.2003.12.009}{doi:10.1016/j.entcs.2003.12.009}.
+Expanded in \emph{Theoretical Computer Science} 335 (2005), 93--107.
+
+\bibitem{nested}
+J. Jansson and W.-K. Sung.
+The maximum agreement of two nested phylogenetic networks.
+\emph{ISAAC 2004}, LNCS 3341, 581--593.
+\href{https://doi.org/10.1007/978-3-540-30551-4_51}{doi:10.1007/978-3-540-30551-4\_51}.
+Extended in \emph{New Topics in Theoretical Computer Science} (2008), 119--141,
+\href{https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf}{author copy}.
+
+\bibitem{petrank}
+E. Petrank.
+The hardness of approximation: Gap location.
+\emph{Computational Complexity} 4 (1994), 133--157.
+\href{https://doi.org/10.1007/BF01202286}{doi:10.1007/BF01202286}.
+\end{thebibliography}
+\end{document}

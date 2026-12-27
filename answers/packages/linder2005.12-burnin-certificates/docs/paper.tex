@@ -1,0 +1,348 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\setlength{\emergencystretch}{1em}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\title{Adaptive, certified burn-in for phylogenetic MCMC}
+\author{Formal Phylogenetics contributors}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an observable first-mark stopping rule for Bayesian
+phylogenetic MCMC. Independence Metropolis steps with certified
+likelihood envelopes can be interleaved with local moves. The first
+mark starts an exact posterior path even when the envelopes are
+chosen predictably from the run. A nonnegative supermartingale
+controls missing the mark by an adaptively chosen budget without
+an integrated likelihood computation. For JC69, prior-mass
+fidelity cells provide certified envelopes on unbounded
+branch-length priors. A restricted region version quantifies
+the initialization error when only part of tree space is
+enclosed. In contrast, a finite local NNI trace can yield no
+uniform posterior certificate from its visited and proposed
+weights alone.
+\end{abstract}
+
+\section{Scope and prior results}
+
+Linder and Warnow ask for a theoretically justified time to end
+burn-in and begin sampling phylogenetic trees
+\cite[\S1.4.2, p.~1-25]{linder}. We take the target to be
+the joint posterior on topology and continuous parameters. A
+certificate for this law implies one for the topology marginal.
+
+Mossel and Vigoda show exponential worst-start mixing time for
+local NNI, SPR, and TBR chains on specific two-tree mixtures,
+despite traces that appear stable \cite{mossel}.
+In the other direction, \v{S}tefankovi\v{c} and Vigoda prove
+mixing in at most \(50n\) steps to their \(1/(2e)\) threshold
+for heat-bath SPR with high probability over sufficiently many
+independent sites from a single tree with short, comparable
+branches \cite[Theorem~1.1]{fast}. Their main theorem uses
+profile likelihood weights, and \S3.1 extends it to integrated
+posterior topology weights for \((\delta,2\varepsilon_0)\)-regular
+priors. It concerns this specific transition and its data
+conditions. Ordinary phylogenetic software can use different
+chains and different models.
+
+Uniform independence Metropolis minorization is classical
+\cite[Theorem~2.1]{mengersen}. Mykland, Tierney and Yu introduce
+explicit splitting and independence steps in hybrid chains
+\cite[\S\S4.1, 4.3]{mykland}. Sainudiin and York already use
+rigorous interval boxes to sample exact phylogenetic posteriors
+on small tree spaces \cite[Algorithm~1, Theorem~6 and Discussion]{sain}.
+We use these ingredients and prove a budget certificate for
+predictably adapting envelopes within a run. We also give
+an explicit compact fidelity construction, a partial-region
+error certificate, and a trace limitation for an NNI chain.
+
+\section{An observable stopping rule}
+
+Let \(\mu\) be a proper prior, \(L(x)\) the likelihood, and
+\(Z=\int L\,d\mu\in(0,\infty)\). The target is
+\(\pi(dx)=L(x)\mu(dx)/Z\). Let \(K\) be any \(\pi\)-invariant
+local kernel to use after certification, such as a usual
+topology and branch-length Metropolis kernel.
+At step \(t\), choose from the past a certified upper function
+\(U_t\ge L\), a lower evidence bound \(0\le\ell_t\le Z\),
+and a jump probability \(0\le a_t<1\). Set \(B_t=\int U_t\,d\mu\),
+which must be positive, finite and computable without integrating
+\(L\). With probability \(1-a_t\) use \(K\). Otherwise draw
+\(Y\sim U_t\mu/B_t\) and an independent uniform \(V\).
+Let \(r_t(x)=L(x)/U_t(x)\) on the support of \(U_t\).
+The usual independence Metropolis transition accepts \(Y\)
+with threshold \(\min(1,r_t(Y)/r_t(X_{t-1}))\).
+Mark the step when \(V\le r_t(Y)\). This is an accepted
+proposal since \(r_t(X_{t-1})\le1\). We can start on the
+positive likelihood support and ignore zero-mass cells.
+
+\begin{theorem}[Exact start and adaptive budget]\label{thm:mark}
+Let \(\tau\) be the first marked step. The law of
+\(X_\tau\), conditional on \(\tau<\infty\), is \(\pi\).
+It is still \(\pi\) conditional on obtaining a mark before
+a budget if the decision to run step \(t\) is determined
+by its past. After a mark, return to a fixed kernel \(K\);
+the ensuing trajectory has the stationary path law.
+
+With the available lower bounds define
+\[
+  c_t=a_t\ell_t/B_t,\qquad H_t=\prod_{i=1}^t (1-c_i).
+\]
+The probability of ever reaching \(H_t\le d\) with no mark
+yet is at most \(d\), for every \(0<d<1\).
+For deterministic envelopes and jump probabilities, the
+unconditional fixed-time bias of the hybrid chain is also
+at most \(H_t\) in total variation.
+\end{theorem}
+\begin{proof}
+On each step, conditional on its past, for any measurable \(C\) the
+probability of a mark and \(Y\in C\) is
+\[
+  a_t\int_C \frac{U_t}{B_t}\frac{L}{U_t}\,d\mu
+       =a_t\frac{Z}{B_t}\pi(C).
+\]
+Multiplying by the past event that no mark has occurred and
+that the step is allowed, then summing over \(t\), proves the
+first claim. Stationary continuation uses fresh draws for
+the fixed kernel \(K\).
+
+The process \(\I\{\tau>t\}/H_t\) starts at one and is a
+nonnegative supermartingale. On a surviving history its
+next conditional expectation multiplies by
+\((1-a_tZ/B_t)/(1-c_t)\le1\).
+Stop at the first crossing of \(H_t\le d\) without a mark,
+or at a deterministic cutoff. At a crossing the process
+is at least \(1/d\). Optional stopping at bounded times
+followed by monotone convergence of the crossing events
+gives the claim. This is a bound on missing the mark,
+not a posterior certification of an unmarked state.
+
+With deterministic choices, each mixture step is
+\(\pi\)-invariant and has the common component
+\(a_t Z\pi/B_t\). Removing that component and normalizing
+gives another \(\pi\)-invariant kernel. The \(\TV\)
+contraction factors are at most \(1-a_tZ/B_t\), giving the
+fixed-time bound.
+\end{proof}
+
+If a sequence of lower bounds ensures \(H_t\to0\), a mark
+arrives almost surely. For history-dependent proposals the
+fixed-time assertion above is replaced by the first-mark
+and missing-mark assertions. A data-dependent mixture of
+invariant kernels need not itself preserve the posterior.
+A \(\TV\) bound also does not give an effective sample
+size for the stationary output.
+
+\section{Computing a phylogenetic envelope}
+
+Suppose a partition \(C_i\) has known prior masses \(m_i\)
+and samplable conditional priors. From certified bounds
+\(l_i\le L\le u_i\) on the cells, use \(U=u_i\) on \(C_i\)
+and
+\[
+ B=\sum_i m_i u_i,\qquad \ell=\sum_i m_i l_i.
+\]
+Drawing from \(U\mu/B\) chooses cell \(i\) with probability
+\(m_i u_i/B\) and then samples its conditional prior.
+Neither this step nor the mark calculation requires an
+integrated likelihood. If a cell is subdivided, one can
+intersect child bounds with the parent bounds, so that \(B\)
+cannot increase and \(\ell\) cannot decrease.
+
+\begin{proposition}[JC69 fidelity cells]\label{prop:jc}
+For each topology with edge lengths \(t_e\in[0,\infty)\),
+use fidelities \(z_e=\exp(-4t_e/3)\in(0,1]\).
+The JC69 likelihood of an alignment with \(M\) independent
+columns extends continuously to the closed fidelity cube.
+For fidelity vectors \(z,z'\) on the same topology,
+\[
+ |L(z)-L(z')|\le \tfrac34 M\sum_e|z_e-z'_e|.
+ \tag{1}\label{eq:lip}
+\]
+If independent branch-length priors have computable interval
+masses and conditional samplers and the topology prior can
+be sampled with known masses, successively finer fidelity
+partitions over the finite topology set yield
+\(0\le B-\ell\to0\), even when the lengths have unbounded
+prior support. At any fixed resolution the cell bounds
+may also be sharpened by transition-matrix pruning and
+leaf-pair marginals.
+\end{proposition}
+\begin{proof}
+Under the JC69 scale of expected substitutions per site,
+the transition on edge \(e\) is \((1+3z_e)/4\) for an
+equal pair and \((1-z_e)/4\) otherwise. The site probability
+is a sum of nonnegative terms formed by products of these
+entries and a common uniform root factor. It is a
+polynomial and is multilinear in the edge fidelities. The
+product over columns is continuous. Unknown leaf letters
+can be handled by summing over all states compatible with
+the observation.
+
+The row total variation distance between two transitions
+is \(3|z_e-z'_e|/4\). Couple the same root state and use
+maximal couplings along edges from agreeing parents.
+The probability of any disagreement is at most the sum
+of row distances. A second union bound over columns
+proves \eqref{eq:lip}. For a cell \(C\) with midpoint \(z_0\)
+and radii \(d_e\), \eqref{eq:lip} gives
+\([L(z_0)-\tfrac34 M\sum_e d_e,L(z_0)+\tfrac34 M\sum_e d_e]\)
+intersected with \([0,1]\). On finite topologies, its
+uniform width tends to zero as the largest mesh tends
+to zero. Prior cell masses sum to one. A fidelity interval
+with lower endpoint zero represents an ordinary infinite
+tail of the branch prior; it need not be truncated.
+
+Interval pruning replaces each transition by its entrywise
+lower and upper bounds and applies nonnegative arithmetic
+to the pruning recursion \cite{felsenstein,sain}. For
+two observed leaves \(i,j\), the fidelity along their
+path is the product \(v\) of the edge fidelities on the
+path. The observed pair probability is \((1+3v)/16\) for
+matching states and \((1-v)/16\) for differing states.
+A site pattern fixing the pair has probability at most
+that marginal. Take the appropriate endpoint bound,
+minimize over observed pairs, and multiply over columns
+to obtain another valid upper bound. In particular,
+every column with at least two different observed states
+has site upper bound \(1/16\) on the whole cube.
+\end{proof}
+
+These operations require exact comparisons or outward-rounded
+intervals. Uniform-box sampling is not required. For independent
+priors, exact interval masses and conditional draws reduce to
+the corresponding one-dimensional prior primitives.
+For example, if \(t_e\) is exponential of rate \(4/3\) per unit
+of substitution length, \(z_e\) is uniform on \((0,1)\).
+Then fidelity boxes with dyadic endpoints have rational prior
+masses even though \(t_e\) has unbounded support.
+For every fixed data set with \(Z>0\), mesh refinement
+can make \(\ell/B\) arbitrarily close to one. The cost of
+computing such a refinement can be high because both the
+topology count and the number of cells grow.
+
+\section{A certificate with partial coverage}
+
+\begin{proposition}[Certified posterior region]\label{prop:region}
+Choose a measurable region \(A\) with certified
+\(L_A\le\int_A L\,d\mu\), \(L_A>0\), and
+\(\int_{A^c} L\,d\mu\le U_{A^c}\). If \(K\) is
+\(\pi\)-reversible, start in \(A\) and reject its proposed
+transitions leaving \(A\) during burn-in. Use the mark
+procedure on \(A\) alone with evidence lower bound
+\(L_A\). At the first mark, switch to the original \(K\).
+The full post-mark path, of any fixed length, is
+within \(U_{A^c}/(L_A+U_{A^c})\) in total variation of
+a stationary path of \(K\). The \(\TV\) statement holds
+also for the topology path.
+\end{proposition}
+\begin{proof}
+Detailed balance on \(A\) survives the added holding
+mass. The restricted kernel preserves \(\pi(\cdot\mid A)\),
+and the first mark has that initial law.
+The total variation difference between that law and \(\pi\)
+is \(\pi(A^c)\le U_{A^c}/(L_A+U_{A^c})\).
+Apply the same path kernel to both initial laws; taking
+a function of the path, such as its topologies, also
+contracts total variation.
+\end{proof}
+
+For example, a selected collection of topologies can receive
+refined envelopes while a common sitewise bound times the
+prior mass of all omitted topologies supplies \(U_{A^c}\).
+This certificate can be large if the omitted mass has only
+a loose upper bound.
+
+\section{A limit for diagnostics using a local trace alone}
+
+\begin{proposition}[Indistinguishable NNI histories]\label{prop:nni}
+Fix \(m\ge1\). There are two positive topology posteriors
+on five taxa with the same NNI proposal graph and the
+same likelihood values. Their trajectories, starting at
+the same tree, can be coupled to have identical states,
+proposed trees, unnormalized posterior weights of all
+queried trees, and decision uniforms through step \(m\)
+with probability at least \((1-\epsilon)^m\), for
+arbitrarily small \(\epsilon>0\). The initial state
+is arbitrarily close to stationarity in one model,
+and the other model's law at time \(m\) can be arbitrarily
+far from stationarity.
+\end{proposition}
+\begin{proof}
+There are fifteen unrooted binary topologies on five
+labels, with four distinct NNI neighbors per tree.
+Choose nonneighbors \(x\) and \(y\). Let \(f_0(x)=f_1(x)=1\)
+and give every topology other than \(x,y\) the weight
+\(\epsilon\in(0,1)\) in both models. Set \(f_0(y)=\epsilon\)
+and \(f_1(y)=J>1\). These are proportional to proper
+positive topology priors. An alignment with all letters
+unobserved has likelihood one throughout, so the
+posterior weights can be taken to be precisely \(f_i\).
+
+Start at \(x\) and use uniform NNI proposals and the same
+uniforms in both chains. While at \(x\), all candidates
+have weight \(\epsilon\), and acceptance has probability
+\(\epsilon\). Thus the whole recorded history is shared
+if no acceptance occurs by \(m\).
+Meanwhile \(\pi_0(x)=1/(1+14\epsilon)\) and
+\(\pi_1(x)=1/(1+J+13\epsilon)\). The second
+model's \(\TV\) bias at time \(m\) is at least
+\((1-\epsilon)^m-\pi_1(x)\), by testing the singleton
+\(\{x\}\). Take \(\epsilon\) small and \(J\) large.
+\end{proof}
+
+More quantitatively, a trace-only rule returning by time
+\(m\) with probability at least \(c\) in the first model
+also returns \(x\) by \(m\) in the second model with
+probability at least \(c-1+(1-\epsilon)^m\). Couple any
+independent internal randomness of the rule as well.
+This lower bound follows by subtracting the probability
+of the first acceptance before \(m\). A procedure allowed
+to inspect unvisited weights or verify a global envelope
+can distinguish the models. The construction is a limit on
+information in a trace, with a concrete Bayesian topology
+target and local proposal.
+
+\noindent\textbf{Credits.}
+C.~Randal Linder and Tandy Warnow posed the question.
+The-Anh Vu-Le directed the project work. OpenAI Codex
+developed the adaptive budget proof, fidelity and region
+certificates, trace obstruction, and draft package.
+Earlier regeneration and phylogenetic interval sampling
+are credited above.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{linder} C.~R.~Linder and T.~Warnow.
+An Overview of Phylogeny Reconstruction. In \emph{Handbook of
+Computational Molecular Biology}, 2005.
+\href{https://doi.org/10.1201/9781420036275.pt5}{Published chapter}.
+\bibitem{mossel} E.~Mossel and E.~Vigoda. Phylogenetic MCMC algorithms
+are misleading on mixtures of trees. \emph{Science} 309, 2207--2209, 2005.
+\href{https://doi.org/10.1126/science.1115493}{doi:10.1126/science.1115493}.
+\bibitem{fast} D.~\v{S}tefankovi\v{c} and E.~Vigoda. Fast convergence of Markov chain
+Monte Carlo algorithms for phylogenetic reconstruction with homogeneous data on closely
+related species. \emph{SIAM J. Discrete Math.} 25, 1194--1211, 2011.
+\href{https://doi.org/10.1137/100790550}{doi:10.1137/100790550}.
+\bibitem{mengersen} K.~L.~Mengersen and R.~L.~Tweedie. Rates of convergence of the Hastings
+and Metropolis algorithms. \emph{Ann. Statist.} 24, 101--121, 1996.
+\href{https://doi.org/10.1214/aos/1033066201}{doi:10.1214/aos/1033066201}.
+\bibitem{mykland} P.~Mykland, L.~Tierney and B.~Yu. Regeneration in Markov chain samplers.
+\emph{J. Amer. Statist. Assoc.} 90, 233--241, 1995.
+\href{https://doi.org/10.1080/01621459.1995.10476507}{doi:10.1080/01621459.1995.10476507}.
+\bibitem{sain} R.~Sainudiin and T.~York. Auto-validating von Neumann rejection sampling
+from small phylogenetic tree spaces. \emph{Algorithms Mol. Biol.} 4, 1, 2009.
+\href{https://doi.org/10.1186/1748-7188-4-1}{doi:10.1186/1748-7188-4-1}.
+\bibitem{felsenstein} J.~Felsenstein. Evolutionary trees from DNA sequences:
+a maximum likelihood approach. \emph{J. Mol. Evol.} 17, 368--376, 1981.
+\href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\end{thebibliography}
+}
+\end{document}

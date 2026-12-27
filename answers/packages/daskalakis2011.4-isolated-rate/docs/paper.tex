@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\cT}{\mathcal T}
+\title{Logarithmic sequence length with an isolated slow site rate}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose a positive fraction of independent sites evolve at the slowest rate and every other rate is separated from it by a fixed gap. The faster rates may have an arbitrary distribution above the gap. We give a reduction from tree reconstruction in this model to reconstruction at the slow rate. Pilot sites identify short paths with disjoint edges. A score on these paths separates the slow sites from all faster sites without knowing the gap. The reduction preserves logarithmic sequence length on the short-branch grids of Daskalakis, Mossel and Roch, including the additive dependence on the logarithm of inverse error probability.
+\end{abstract}
+
+\section{Problem and scope}
+Daskalakis, Mossel and Roch ask whether their reconstruction bounds extend to rates across sites \cite[\S6]{conf}, \cite[\S8, p.~188]{dmr}. Under a scalar rate model a single multiplier applies to every edge at a given site. Mossel and Roch \cite[Assumption 1, Theorem 1]{mr} prove polynomial sequence length for sufficiently large trees in the generalized Poisson model. With branch lengths in $[f,g]$ and mean-one multiplier $\Lambda$, their distortion bound is $\E e^{-M\Lambda}\le e^{-6g}$ for a fixed $M$. Their Proposition~6 finds sparse short pairs with a logarithmic pilot sample. Their reconstruction theorem uses polynomially many sites and allows continuous mixing laws.
+
+We use their short-pair construction and score to identify a component that can itself be reconstructed with few sites. Normalize lengths at the slowest rate. Let $R$ denote the resulting multiplier at an independent site, with common law satisfying
+\begin{equation}\label{law}
+ \Prob(R=1)\ge p>0,\qquad
+ \Prob(R\in\{1\}\cup[1+\eta,\infty))=1,\qquad \eta>0 .
+\end{equation}
+A positive lower bound $p$ is supplied. The remaining law, even the value of $\eta$, is unknown. The fast part may have unbounded support and need not have a finite mean.
+
+\begin{theorem}\label{main}
+On an unrooted binary tree with $n$ labelled leaves, suppose the slow lengths are multiples of $\Delta>0$ in $[f,g]$, where $0<f\le g$. At each site use the lengths multiplied by $R$ from \eqref{law}. Assume either the Cavender--Farris--Neyman (CFN) model with $g<(\log 2)/4$ or the Jukes--Cantor (JC) model with $g<(\log 2)/8$, in the units of \cite[\S1.1]{dmr}. For all sufficiently large $n$ and every $0<\delta<1$, a polynomial-time estimator recovers the unrooted topology with error at most $\delta$ from
+\[
+ O\bigl(\log n+\log(1/\delta)\bigr)
+\]
+sites. The constants are for fixed $p,f,g,\Delta$ and the size threshold can depend on $\eta$. The algorithm needs the slow-model reconstruction parameters. The accelerated lengths need not be on a grid or below a reconstruction threshold.
+\end{theorem}
+
+The slow-site estimator is Theorem~1.2 or Corollary~1.3 of \cite{dmr}. The reduction uses only its stated error bound on independent single-rate columns. It applies equally to another slow-model estimator with those guarantees. The existence of an isolated slow component distinguishes this result from reconstruction under general rate laws. In particular it leaves the case of a purely continuous rate distribution open.
+
+\section{Finding disjoint paths}
+
+For CFN take the states to be signs. For JC partition the alphabet into equal halves and assign opposite signs to them. Use the original letters for the eventual tree estimation. Write $d$ for path length multiplied by $\beta$, with $\beta=2$ for CFN and $\beta=4$ for JC. Set $F=\beta f$ and $G=\beta g$. Conditional on a rate $r$, the product of the endpoint signs on a path of length $d$ has expectation $e^{-rd}$. Indeed, along an edge of length $l$ in the original units, the flip probability of its sign is $(1-e^{-\beta r l})/2$ regardless of the parent letter. In JC the transition to each of the other letters has probability $(1-e^{-4rl})/4$. The edge sign changes are consequently independent conditional on the rate, by generating edges in parent-before-child order. Interior signs cancel in the product along a path.
+
+For each leaf pair $x$ write $d_x$ for the scaled distance. Include diagonal pairs for comparisons only. Its population sign correlation $a_x$ satisfies
+\[
+ p e^{-d_x}\le a_x=\E e^{-R d_x}\le e^{-d_x}.
+\]
+Use $J$ independent pilot sites to compute the empirical correlations $q_x$. For the moment assume $|q_x-a_x|\le\tau$ simultaneously. Fix $L>4G$, $B>L$, $0<\rho<\theta<1$ and $0<\tau\le1$ satisfying
+\[
+ e^{-L}+\tau<\theta\le p e^{-4G}-\tau,\qquad
+ e^{-B}+\tau<\rho\le p e^{-L}-\tau.
+\]
+Choose $L$ and then $B$ large enough to leave strict gaps, then choose small $\tau$ and interior rational thresholds. Only the thresholds are used by the scan.
+
+Start with distinct unordered pairs for which $q_x\ge\theta$. Repeatedly retain a remaining pair and delete from consideration every pair with some endpoint having empirical correlation at least $\rho$ with some endpoint of the retained pair. This deletes the retained pair from consideration since diagonal scores equal one. Use a fixed lexicographic order. Denote the retained set by $S$.
+
+\begin{lemma}\label{packing}
+The paths for $S$ are edge-disjoint, with lengths in $[2F,L]$, and $|S|\ge n/(4V)$ for a constant $V$ depending only on $F,G,B$.
+\end{lemma}
+\begin{proof}
+Every pair of length at most $4G$ is a candidate. Call these pairs the core. A leaf having no other leaf within four edges has a ball of graph radius two containing at least four vertices. These balls for such leaves are disjoint. The tree has $2n-2$ vertices, so more than half the leaves have a neighbor within four edges. Thus the core contains at least $n/4$ pairs.
+
+Every candidate has length at most $L$, by the upper bound on $q_x$. Paths meeting at a vertex have endpoints within distance $L$ of each other, since on each path the nearer endpoint is within half the path length of the meeting point. The corresponding empirical correlation is at least $\rho$, so such paths cannot both be retained. A deleted pair has an endpoint within distance $B$ of an endpoint of the retained pair, by the upper bound on the cross correlation. If it belongs to the core, its other endpoint is within $4G$ of the first. A ball of scaled radius $u$ contains at most
+$N(u)=1+3(2^{\lceil u/F\rceil}-1)$ vertices by the degree bound. Each retained pair therefore accounts for at most $V=2N(B)N(4G)$ core pairs. This proves the size bound.
+\end{proof}
+
+\section{Selecting the slow sites}
+Use a separate block of $K$ test sites. For a site $i$ with signs $\sigma^i$ and rate $r_i$, put
+\[
+ Z_i=\sum_{\{a,b\}\in S}\sigma_a^i\sigma_b^i,\qquad
+ A(r)=\sum_{x\in S}e^{-r d_x},\qquad
+ \epsilon=\frac{1}{\lceil n^{1/4}\rceil}.
+\]
+Keep the indices satisfying $Z_i\ge \max_j Z_j-2|S|\epsilon$. Keep them in their original order. On an empty scan or too few selected columns, output an arbitrary topology.
+
+\begin{lemma}\label{selection}
+Assume the conclusions of Lemma~\ref{packing} and at least one slow test site. For sufficiently large $n$, if $|Z_i-A(r_i)|\le |S|\epsilon$ for every test site then the chosen indices are exactly the slow ones.
+\end{lemma}
+\begin{proof}
+For $r\ge1+\eta$,
+\[
+ A(1)-A(r)\ge |S|e^{-L}(1-e^{-2F\eta})>4|S|\epsilon
+\]
+for all sufficiently large $n$. The first inequality follows term by term, and the second uses a fixed positive gap. Thus each fast score falls more than $2|S|\epsilon$ below every slow score. The slow scores differ among themselves by at most $2|S|\epsilon$.
+\end{proof}
+\section{Error and sequence length}
+Write $T(m,t)=2\exp(-mt^2/16)$. For independent variables with centered absolute values bounded by two, the probability that the sum departs from its expectation by more than $mt$ is at most $T(m,t)$ for $0<t\le1$. To see this, if $\E X=0$ and $|X|\le2$, use $e^y\le 1+y+y^2$ for $|y|\le1$ to obtain $\E e^{uX}\le e^{4u^2}$ for $|u|\le1/2$. Apply Markov's inequality to the product with $u=\pm t/8$ and sum the tails.
+
+\begin{proposition}\label{block}
+Suppose the slow-model algorithm needs $k\ge1$ sites for error at most $b$. Take $K\ge2k/p$ and $m=\lfloor n/(4V)\rfloor$. For sufficiently large $n$, applying that algorithm to the first $k$ retained test sites has error at most
+\begin{equation}\label{bound}
+ n^2T(J,\tau)+T(K,p/2)+K T(m,\epsilon)+b .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use the tail estimate for each pilot correlation and take a union bound. The number of slow test sites has expectation at least $Kp$, so the probability it is less than $k$ is at most $T(K,p/2)$.
+
+Fix the test rates with at least $k$ slow sites. The pilot law is unchanged. Given a good pilot, each test score has conditional mean $A(r_i)$ and is a sum of $|S|$ independent signs by the disjoint paths. The chance that a test score violates the condition of Lemma~\ref{selection} is at most $T(m,\epsilon)$. A union bound gives the third term in \eqref{bound}.
+
+For these fixed rates, run a reference estimator on the first $k$ truly slow sites in test order, sharing any independent random seed with the proposed estimator. The reference input has exactly the independent slow-model law. Its failure probability is at most $b$ before conditioning on successful classification. Whenever the sets of indices coincide, the inputs and outputs coincide. Thus failure implies a bad pilot, a classification error on a good pilot, or reference failure. Integrate this bound over the test rates and add the shortfall probability. In particular, the argument needs no independence between the classification and reference failures.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $z=\log(1/\delta)$ and $s=\min\{\max\{4,z\},n^{1/3}\}$. Take $n$ large enough that $s\ge4$. Set $b=e^{-s}/4$ and use the slow estimator of \cite[Theorem 1.2 and Corollary 1.3]{dmr} with $k=O(\log n+s)$. Take
+\[
+ J=\left\lceil16\tau^{-2}\bigl(s+\log(8n^2)\bigr)\right\rceil,\qquad
+ K=\left\lceil\max\{2k/p,64p^{-2}(s+\log 8)\}\right\rceil .
+\]
+Each of the first two terms of \eqref{bound} is at most $e^{-s}/4$. Since $m\epsilon^2$ grows at least as a constant times $\sqrt n$ while $s\le n^{1/3}$ and $K=O(\log n+s)$, the third term is also at most $e^{-s}/4$ uniformly over the choice of $\delta$ for large $n$. The total error per block is at most $e^{-s}$.
+
+Run $h=\lceil4z/s\rceil$ independent blocks and return a most frequent topology. Ties may be broken arbitrarily. If $U_j$ indicates a failed block, then
+$\E e^{sU_j}\le 1+(e^s-1)e^{-s}\le2\le e$. Failure of the vote implies $\sum_j U_j\ge h/2$. Markov's inequality bounds its probability by
+\[
+ \exp(h-sh/2)\le \exp(-sh/4)\le\delta .
+\]
+When $z\le n^{1/3}$, $h\le4$ and $J+K=O(\log n+z)$. Otherwise $s=n^{1/3}$ and $J+K\le C s$ for a fixed $C$. Then $h(J+K)\le C(s+4z)$. The scan and scoring are polynomial in the input size. The confidence parameters and sample sizes can use integer upper bounds, for example replacing $z$ by $\lceil\log_2(1/\delta)\rceil$, capping $s$ by $\lfloor n^{1/3}\rfloor$ and using binary logarithms in the sample sizes. These choices preserve the bounds and permit rational comparisons throughout the selection procedure.
+\end{proof}
+
+\section{Verification scope}
+The finite-law proofs in Lean treat the geometry through the short-pair, crossing and volume inequalities of Lemma~\ref{packing}. They derive the sparse scan guarantee, independence of disjoint path products from the edge moments, the concentration bound, the pilot and classification bounds, and the transfer to the reference estimator conditional on the test rates. The slow-count tail and voting bounds apply to independent indicators. The tree geometry, interpretation of the edge moments, integration over arbitrary rate laws and asymptotic choice of parameters are arguments in this paper. The single-rate guarantee is an external input. The accompanying program implements the scan and selection of indices.
+
+\begin{thebibliography}{9}
+\bibitem{conf} C. Daskalakis, E. Mossel and S. Roch.
+Optimal phylogenetic reconstruction. \emph{STOC}, 2006.
+\href{https://doi.org/10.1145/1132516.1132540}{DOI}.
+\bibitem{dmr} C. Daskalakis, E. Mossel and S. Roch.
+Evolutionary trees and the Ising model on the Bethe lattice: a proof of Steel's conjecture.
+\emph{Probab. Theory Related Fields} 149 (2011), 149--189.
+\href{https://doi.org/10.1007/s00440-009-0246-2}{DOI}.
+\bibitem{mr} E. Mossel and S. Roch.
+Identifiability and inference of non-parametric rates-across-sites models on large-scale phylogenies.
+\emph{J. Math. Biol.} 67 (2013), 767--797.
+\href{https://doi.org/10.1007/s00285-012-0571-4}{DOI}.
+\end{thebibliography}
+\end{document}
