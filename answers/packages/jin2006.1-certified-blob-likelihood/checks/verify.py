@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Exact rational checks; independent graph pruning versus message frontiers.
-
-This is reference code, not a substitute for the universal proofs.
-"""
+"""Compare direct graph pruning, full feasible tables and the transfer plan."""
 from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import product
@@ -189,6 +186,9 @@ def main():
                 assert all(ALPHA ** n * x <= y for x, y in zip(v, upper(t)))
                 actual_values.append(q)
             exact = max(actual_values)
+            transfer = mean(eval_plan(t, (True,) * n))
+            assert transfer == exact
+            assert actual_values.count(exact) == (2 if n == 1 else 1)
             assert exact == max(map(mean, frontier(t)))
             assert exact == max(map(mean, frontier(t, pareto=True)))
             assert 0 < exact and ALPHA ** n * exact <= mean(upper(t))
@@ -197,6 +197,7 @@ def main():
     for n in (6, 7, 8):
         t = comb(n)
         exact = max(mean(eval_plan(t, s)) for s in product((False, True), repeat=n))
+        assert exact == mean(eval_plan(t, (True,) * n))
         bound = mean(upper(t))
         assert bound / exact >= ALPHA ** n
         long_cases.append({'galls': n, 'exact_ratio': str(bound / exact),

@@ -1,4 +1,6 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[hidelinks]{hyperref}
@@ -25,10 +27,9 @@ probability $3/8$, its transfer branch is instantaneous, and its inheritance
 probabilities are $25/39$ and $14/39$. An incoming ordinary branch turns the local
 error into a strict uniform domination. Attaching $m$ copies to any binary
 scaffold gives level-1 examples on $3m$ taxa whose relaxed score exceeds their
-best feasible switching score by at least $(8295/8176)^m$. We also give an exact
-feasible-message recurrence and a safe dominance rule. The general efficient
-inference question of Jin et al. (2006) remains \textbf{Partial}.
-
+best feasible switching score by at least $(8295/8176)^m$. On this family choosing the transfer edge at every gall is optimal, uniquely
+so when the scaffold branches. An ordered-context test extends this exact
+one-vector computation to heterogeneous component tables.
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -41,26 +42,20 @@ Section 3 proposes processing biconnected components and gives the running-time
 expression $O(|\mathcal B|2^{r_*}|B_*|)$, without specifying the intercomponent
 message recurrence for the mixed sum/max cases.
 
-The recurrence audited here is explicit: first maximize the conditional message
+Consider a specific shortcut. First maximize the conditional message
 separately at each possible ancestral state at a component root, then propagate
 that one message by ordinary sum-product pruning. This is an upper relaxation.
 Our examples invalidate its use as an exact best-tree calculation. The source
 does not supply pseudocode establishing that its implementation used this
-recurrence; we do not claim to refute every algorithm with its advertised bound.
-The distinction matters when implementing the component suggestion.
+recurrence. The example concerns this shortcut alone.
 
-Major progress on the broad runtime question already exists. NetRAX~\cite{netrax}
-shares conditional likelihood vectors among displayed trees and supports the
-weighted-average and best-tree objectives. Kelk et al.~\cite{kelk} prove
-level-1 hardness for choosing one common tree for a multi-column alignment; our
-single-site, weighted, fixed-parameter construction concerns a different issue.
-The general marginal-MAP obstruction, propagation of sets of factors, and
-certified approximation are established ideas~\cite{maua}. We claim the concrete
-phylogenetic construction and its uniform amplification, and supply the elementary
-validity criterion and exact recurrence as an auditable repair, not a new general
-MAP framework. The neighboring HMM request \texttt{jin2006.2} was answered in the
-literature by NET-HMM~\cite{snir}; it is not a new result here. The 2007 erratum
-to~\cite{jin} corrects figures and a caption, not the component recurrence.
+NetRAX~\cite{netrax} reuses conditional likelihood vectors among displayed
+trees and supports weighted-average and best-tree objectives. Kelk et
+al.~\cite{kelk} prove hardness on level-1 networks for choosing a common
+tree for a multi-column alignment. Here each site has its own switching.
+Factor sets and certified approximation arise in marginal maximum a
+posteriori inference~\cite{maua}. NET-HMM~\cite{snir} uses hidden Markov
+models to link sites.
 
 \section{Exactly when one message suffices}
 
@@ -84,19 +79,17 @@ attaining choice $i$ also attains equality of the sums, then
 $\sum_a c(a)(M(a)-g_i(a))=0$. Every summand is nonnegative, so every
 positive-weight deficit vanishes. Conversely, a choice with all these deficits
 zero attains the upper score.
-
 \end{proof}
 
 \begin{corollary}[Universal criterion]\label{cor:universal}
 The replacement by $M$ is exact for every nonnegative context if and only if
-there exists a componentwise greatest feasible message: some $i$ has
+some $i$ has
 $g_i(a)=M(a)$ for all $a$.
 \end{corollary}
 
 \begin{proof}
-Necessity follows by taking $c(a)=1$ in Theorem~\ref{thm:criterion}; sufficiency
+Necessity follows by taking $c(a)=1$ in Theorem~\ref{thm:criterion}. Sufficiency
 follows for each context from the same theorem.
-
 \end{proof}
 
 \begin{lemma}[Safe deletion]\label{lem:dominance}
@@ -107,7 +100,6 @@ nonnegative context scores $f$ at most as highly as $g$.
 \begin{proof}
 Multiply each coordinate inequality by $c(a)\geq0$ and add. Thus deleting $f$
 while retaining its feasible dominator $g$ preserves the best context score.
-
 \end{proof}
 
 These statements include zero context weights and tied maximizers. No strict
@@ -119,13 +111,12 @@ Use states $0,1,2,3$ and the stochastic channel
 \[
  K(a,b)=\begin{cases}5/8,&a=b,\\1/8,&a\ne b.\end{cases}
 \]
-This is a finite positive-length JC69 transition with fidelity $1/2$.
-The gall has vertices $v,x,y,h,A,B,C$ and arcs
+This JC69 channel has fidelity $1/2$. The gall has arcs
 \[
 v\to x,\ v\to y,\ x\to A,\ y\to B,\ y\to h,\ x\to h,\ h\to C.
 \]
 Its root is $v$, its reticulation is $h$, and its observations are $A=C=0$,
-$B=1$. Every ordinary arc uses $K$; the horizontal arc $x\to h$ uses the
+$B=1$. Every ordinary arc uses $K$. The horizontal arc $x\to h$ uses the
 identity channel. Let choice $0$ retain $y\to h$, and choice $1$ retain
 $x\to h$, with probabilities $p_0=25/39$ and $p_1=14/39$.
 For each choice define the actual weighted ancestral-state sum
@@ -148,10 +139,9 @@ M=\frac{(1344,825,375,375)}{79872}.
 The unweighted sums are respectively $(49,33,15,15)/2048$ and
 $(96,56,24,24)/2048$. These follow by substituting the sixteen entries of $K$
 in the displayed sum and summing over $x,y,h$. Multiplying by $25/39$ and
-$14/39$ gives the first two vectors; coordinatewise maximization gives the
+$14/39$ gives the first two vectors. Coordinatewise maximization gives the
 third. The Lean proof expands the same finite Markov sum, without taking the
 message table as an assumption.
-
 \end{proof}
 
 Write $\av f=\frac14\sum_a f(a)$.
@@ -164,15 +154,14 @@ $973/106496$, and
 \end{proposition}
 
 \begin{proof}
-The feasible numerator sums are both $2800$, whereas the envelope numerator
+By Lemma~\ref{lem:values}, the feasible numerator sums are both $2800$, whereas the envelope numerator
 sum is $2919$. Divide by $4\cdot79872$ and reduce the fractions.
-
 \end{proof}
 
 For an incoming ordinary edge let $(Kf)(a)=\sum_bK(a,b)f(b)$.
 \begin{lemma}[Incoming-edge amplification]\label{lem:stem}
-For every real message $f$, $\av{Kf}=\av f$. Put
-$\alpha=8295/8176>1$. For every $s\in\{0,1\}$ and every state $a$,
+For every message $f$, $\av{Kf}=\av f$. Let $\alpha=8295/8176$.
+Then $\alpha>1$ and for all choices $s$ and states $a$,
 \[
 \alpha(Kg_s)(a)\leq(KM)(a).
 \]
@@ -182,7 +171,7 @@ coefficient for this inequality.
 
 \begin{proof}
 Column sums of $K$ are one, proving preservation of the mean. Also
-$Kf=\frac12 f+\frac18(\sum_b f(b))\boldsymbol1$. Thus, over the common
+$Kf=\frac12 f+\frac18(\sum_b f(b))\boldsymbol1$. Applying this to Lemma~\ref{lem:values}, over the common
 denominator $8\cdot79872$, the two feasible stem messages have numerators
 \[
 (7700,6100,4300,4300),\qquad(8176,5936,4144,4144),
@@ -190,7 +179,6 @@ denominator $8\cdot79872$, the two feasible stem messages have numerators
 while the relaxed stem message has numerator $(8295,6219,4419,4419)$.
 The least of the eight positive coordinate ratios is $8295/8176$, at the
 stated choice and state. This proves the bound and its optimality.
-
 \end{proof}
 
 \section{Exponential failure on level-1 networks}
@@ -210,7 +198,7 @@ conditional message across an incoming ordinary edge. The recursion is
 \]
 where multiplication is coordinatewise. Define the relaxed recursion by
 $U_{\bullet}=KM$ and $U_{(l,r)}=K(U_lU_r)$. At the physical root the incoming
-edge is virtual: Lemma~\ref{lem:stem} shows that removing it does not change
+edge is virtual. Lemma~\ref{lem:stem} shows that removing it does not change
 the uniform-root likelihood. Thus the actual best-tree score is
 $B_t=\max_s\av{E_t(s)}$ and the one-message relaxed score is $\av{U_t}$.
 The recursion contains the full product of inheritance probabilities, since
@@ -226,14 +214,13 @@ For every scaffold $t$ with $m$ buds, every plan $s$, and every state $a$,
 
 \begin{proof}
 The first assertion at a bud is Lemma~\ref{lem:stem}. At a fork, multiply the
-two inductive inequalities; all quantities are nonnegative. The powers multiply
+two inductive inequalities. All quantities are nonnegative. The powers multiply
 to $\alpha^{m_l+m_r}$. Applying the nonnegative linear map $K$ preserves the
 inequality. This proves the statewise claim by structural induction.
-Every feasible message is strictly positive: the tabulated gall messages are
-positive, $K$ has positive entries, and the recursion uses products and sums.
+Every feasible message is strictly positive because the messages in
+Lemma~\ref{lem:values} are positive, $K$ has positive entries, and the recursion uses products and sums.
 The finite maximum $B_t$ is therefore positive. Average the statewise inequality
 for a plan attaining $B_t$ and divide by $B_t$.
-
 \end{proof}
 
 \begin{corollary}[Every size]\label{cor:size}
@@ -244,15 +231,13 @@ $\alpha^{n+1} B_{t_n}\leq\av{U_{t_n}}$.
 \begin{proof}
 The bud count follows by induction from $1$ and the fork recurrence.
 Apply Theorem~\ref{thm:amplification}.
-
 \end{proof}
 
 In the graph construction, replacing every bud by its three-taxon gall gives,
 for $n\geq1$, a binary root, $n+1$ reticulations, and $3(n+1)$ taxa.
 Since $\alpha>1$, no constant multiplicative approximation bound independent of
 the reticulation count can validate this shortcut, even for these fixed
-probabilities and level-1 networks. This is a failure of the specified relaxation,
-not a complexity lower bound on all algorithms for the source objective.
+probabilities and level-1 networks. The gap concerns only the relaxation.
 
 \section{Exact feasible-message propagation}
 
@@ -279,7 +264,6 @@ has such a pair of child messages. Structural induction gives both directions.
 The default plan choosing $0$ everywhere proves nonemptiness. Taking the same
 finite maximum through the equality of feasible message sets proves the score
 identity.
-
 \end{proof}
 
 Lemma~\ref{lem:dominance} permits coordinatewise dominated entries to be removed
@@ -289,52 +273,131 @@ this deletion remains safe when the message is inserted into the surrounding
 tree. The included exact-rational implementation provides both the unpruned
 recurrence and this deletion rule, and checks them against explicit displayed-tree
 pruning on generated HGT DAGs. The generic factor-set idea is credited
-to~\cite{maua}; polynomial table size and production speedups are not asserted.
+to~\cite{maua}.
 
-\section{Verification and remaining work}
+\section{The exact switching on the gall family}
 
-The formal model uses exactly the finite JC sum in Section 3 and the recursive
-binary-scaffold messages in Sections 4--5. The binary DAG construction is given
-explicitly by its arcs and recursive grafting; the Lean development uses this
-syntax rather than a separate graph-isomorphism library. The reference checker
-independently constructs DAGs, deletes one incoming reticulation edge per plan,
-and performs Markov pruning, checking the bridge from that graph representation
-to the message formulas. General graph decomposition, branch optimization, and
-the other mixed likelihood criterion are outside the result.
+Call a vector ordered if $f(0)\ge f(1)\ge f(2)\ge f(3)>0$.
+Call it sharp when the first inequality is strict as well.
+Write $c\cdot f$ for the ordinary scalar product.
 
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Paper statement & Lean target(s), namespace \texttt{BlobLikelihood}\\
-\midrule
-Theorem 2.1 & \texttt{envelope\_bound}, \texttt{envelope\_exact\_iff}\\
-Corollary 2.2 & \texttt{universal\_collapse\_iff}\\
-Lemma 2.3 & \texttt{dominance\_safe}\\
-Lemma 3.1 & \texttt{jc\_gall\_values}\\
-Proposition 3.2 & \texttt{jc\_gall\_gap}\\
-Lemma 3.3 & \texttt{mean\_stem}, \texttt{jc\_stem\_factor}\\
-Theorem 4.1 & \texttt{scaffold\_amplification}, \texttt{scaffold\_ratio}\\
-Corollary 4.2 & \texttt{arbitrary\_size}\\
-Theorem 5.1 & \texttt{frontier\_exact}, \texttt{frontier\_best}\\
-\bottomrule
-\end{tabular}
+\begin{lemma}\label{lem:order}
+The channel $K$ is self-adjoint and preserves both properties. The product
+of an ordered and a sharp vector is sharp, and every feasible scaffold
+message is sharp. For every ordered $c$,
+$c\cdot g_0\le c\cdot g_1$, strictly if $c$ is sharp.
+\end{lemma}
+\begin{proof}
+For any $f$ we have $Kf=\tfrac12 f+\tfrac18(\sum_a f(a))\boldsymbol1$.
+The matrix is symmetric, every coordinate stays positive for positive
+$f$, and differences are halved. The product assertion follows by
+multiplication of positive inequalities. Both messages in
+Lemma~\ref{lem:values} are sharp, so induction proves sharpness throughout
+the scaffold. For the last comparison, those values give
+\[
+79872\,c\cdot(g_1-g_0)=
+119(c(0)-c(1))+78(c(1)-c(2))+39(c(2)-c(3)).
+\]
+All terms are nonnegative and the first is positive for sharp $c$.
+\end{proof}
 
-\end{center}
+\begin{theorem}\label{thm:transfer}
+For any scaffold $t$, let $s_*$ choose the transfer edge at every bud.
+For every ordered $c$, this plan maximizes $c\cdot E_t(s)$.
+It is the unique maximizer if $t$ is a fork or if $c$ is sharp.
+In particular $B_t=\av{E_t(s_*)}$, with a unique maximizing plan
+whenever the scaffold branches.
+\end{theorem}
+\begin{proof}
+At a bud, move $K$ onto the context and use Lemma~\ref{lem:order}.
+At a fork write $f,g$ for the child messages. The score is
+\[
+ c\cdot K(fg)=((Kc)g)\cdot f=((Kc)f)\cdot g.
+\]
+Fix the right plan. The left context $(Kc)g$ is sharp, so by induction
+switching the left child to its all-transfer plan improves the score
+strictly unless the left plan equals its all-transfer plan. Holding the resulting left
+plan fixed, apply the same argument on the right. This proves optimality
+and uniqueness at the fork. The all-ones context gives four times the
+uniform-root score.
+\end{proof}
 
-The supplied Lean and independent Palomar Solution contain complete proof scripts,
-with no admitted goals or new axioms. Only the independent Challenge contains
-the designated placeholders. The target signatures and copied definitions are checked by a
-reproducible static audit. Further work includes a formally verified implementation for
-arbitrary component tensors and benchmarking certified frontier pruning against
-existing displayed-tree methods. The complete catalogue question remains Partial.
+The plan takes $O(m)$ arithmetic operations to evaluate on a scaffold of
+$m$ buds. It uses one feasible vector per subtree. The coordinatewise maximum combines incompatible choices here.
 
-\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+\section{A linear scan for heterogeneous component tables}
+
+Fix the same order of the four states throughout the tree. Let
+$\mathcal D=\{c:c(0)\ge c(1)\ge c(2)\ge c(3)\ge0\}$.
+Write $P_j(f)=\sum_{i=0}^j f(i)$ and $f\preceq g$ when
+$P_j(f)\le P_j(g)$ for every $j$. For a table $S\subseteq\mathcal D$
+a representative is an element $u\in S$ such that $f\preceq u$ for
+every $f\in S$.
+
+\begin{theorem}\label{thm:prefix}
+For arbitrary messages $f,g$, we have $f\preceq g$ if and only if
+$c\cdot f\le c\cdot g$ for every $c\in\mathcal D$.
+Thus a representative maximizes every such score. In a finite nonempty
+table in $\mathcal D$, choose any $u$ maximizing
+$4u(0)+3u(1)+2u(2)+u(3)$. If a representative exists, $u$ is one.
+\end{theorem}
+\begin{proof}
+The indicators of initial segments belong to $\mathcal D$ and test each
+prefix. Conversely,
+\[
+ c\cdot f=\sum_{j=0}^2(c(j)-c(j+1))P_j(f)+c(3)P_3(f)
+\]
+is a nonnegative combination of the prefixes. The proposed selection
+score is the sum of all prefixes. A representative dominates the
+maximizing candidate at every prefix, and equality of the sums forces
+equality at every prefix. Taking successive differences gives identical
+messages.
+\end{proof}
+
+\begin{theorem}\label{thm:combine}
+Suppose a binary operator $J$ maps $\mathcal D^2$ into $\mathcal D$.
+For each $c,g\in\mathcal D$ suppose $c\cdot J(f,g)=a\cdot f$ for all
+$f$ with some $a\in\mathcal D$, and suppose the analogous condition
+holds in the second argument. If $u,v$ represent $S,T$ then $J(u,v)$
+represents $\{J(f,g):f\in S,\ g\in T\}$. These hypotheses hold for
+$J(f,g)=K(fg)$.
+\end{theorem}
+\begin{proof}
+The candidate is feasible and the joined table lies in $\mathcal D$.
+For fixed $c$ and $g$, Theorem~\ref{thm:prefix} allows $f$ to be
+replaced by $u$ without reducing the score. For fixed $c$ and $u$ it
+allows $g$ to be replaced by $v$. The converse part of the prefix
+criterion gives the required domination. For the stated channel,
+Lemma~\ref{lem:order} gives self-adjointness and the formula for $K$.
+That formula preserves weak order even at zero. Products preserve
+weak order as well, so $(Kc)g$ and $(Kc)f$ are valid contexts.
+\end{proof}
+
+Scan a supplied table to select its candidate, then check membership
+in $\mathcal D$ and the prefix inequalities in a second scan. If each
+table passes and the joins meet the hypotheses, evaluating a tree of
+joins costs linear arithmetic time in the total table length and tree
+size. A failed test leaves the full feasible table available. For
+instance $(3,0,0,0)$ and $(2,2,0,0)$ have incomparable prefixes.
+The test makes no bound on the cost of constructing arbitrary input tables.
+
+\section{Formal scope}
+
+Lean evaluates the finite ancestral-state sum for the gall and constructs
+the scaffold recursively. It proves the gap, the exact recurrence,
+optimality and uniqueness, and the test and composition rules on finite
+tables. The paper describes the graph construction and arithmetic costs.
+Independent rational checks build directed acyclic graphs, delete
+unchosen incoming arcs, perform pruning and compare the results to
+the recursive messages. The model fixes branch parameters and selects
+a tree separately per site. General network decomposition, mixture
+likelihood and branch optimization remain outside these results.
 
 \begin{thebibliography}{9}
 \bibitem{jin} G. Jin, L. Nakhleh, S. Snir, and T. Tuller.
 Maximum likelihood of phylogenetic networks. \emph{Bioinformatics} 22 (2006),
 2604--2611. \href{https://doi.org/10.1093/bioinformatics/btl452}{doi:10.1093/bioinformatics/btl452}.
-Erratum: 23 (2007), 1046--1047,
+Erratum in volume 23 (2007), 1046--1047,
 \href{https://doi.org/10.1093/bioinformatics/btm075}{doi:10.1093/bioinformatics/btm075}.
 \bibitem{netrax} S. Lutteropp, C. Scornavacca, A. M. Kozlov, B. Morel, and A. Stamatakis.
 NetRAX: accurate and fast maximum likelihood phylogenetic network inference.

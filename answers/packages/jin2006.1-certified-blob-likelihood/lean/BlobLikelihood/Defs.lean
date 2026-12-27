@@ -1,10 +1,9 @@
-import Mathlib
+module
+public import Mathlib
 
-/-!
-Finite conditional likelihood messages for the best-switching/average-ancestral
-criterion. This file contains definitions only. The independent Palomar files
-copy these definitions verbatim, changing only the namespace.
--/
+@[expose] public section
+
+
 namespace BlobLikelihood
 
 open scoped BigOperators
@@ -29,13 +28,13 @@ noncomputable def relaxedScore {ι α : Type*} [Fintype ι] [Nonempty ι]
     [Fintype α] (c : α → ℝ) (g : ι → α → ℝ) : ℝ :=
   contextScore c (envelope g)
 
-/-- Jukes--Cantor transition with total substitution probability 3/8. -/
+/-- Jukes-Cantor transition with total substitution probability 3/8. -/
 noncomputable def K (a b : State) : ℝ := if a = b then 5 / 8 else 1 / 8
 
 /-- Instantaneous transfer, exactly as in the source model. -/
 def identityChannel (a b : State) : ℝ := if a = b then 1 else 0
 
-/-- `false` selects the vertical edge y -> h; `true` selects x -> h. -/
+/-- `false` selects the vertical edge y -> h and `true` selects x -> h. -/
 noncomputable def inheritance (s : Bool) : ℝ := if s then 14 / 39 else 25 / 39
 
 /--
@@ -88,8 +87,8 @@ instance planFintype : (t : Scaffold) → Fintype (Plan t)
       inferInstanceAs (Fintype (Plan l × Plan r))
 
 /--
-Message across an incoming ordinary edge. At the root this edge is virtual:
-the uniform root distribution makes its removal leave `mean` unchanged.
+Message across an incoming ordinary edge. At the root this edge is virtual.
+The uniform root distribution makes its removal leave `mean` unchanged.
 -/
 noncomputable def eval : (t : Scaffold) → Plan t → Message
   | .bud, s => stem (weightedGall s)
@@ -101,12 +100,12 @@ noncomputable def upper : Scaffold → Message
 
 noncomputable def best (t : Scaffold) : ℝ := finiteMax (fun s : Plan t => mean (eval t s))
 
-/-- A scaffold with n+1 buds; for n>=1 its physical root is binary. -/
+/-- A scaffold with n+1 buds. For n>=1 its physical root is binary. -/
 def comb : ℕ → Scaffold
   | 0 => .bud
   | n + 1 => .fork .bud (comb n)
 
-/-- Feasible message table: choices are retained until after marginalization. -/
+/-- A table of feasible messages. Choices are retained until after marginalization. -/
 noncomputable def frontier : Scaffold → Finset Message
   | .bud => by
       classical
