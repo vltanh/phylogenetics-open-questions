@@ -1,22 +1,32 @@
-# Reticulated-cherry attachment and bounded triple reconstruction with near-stacks
+# Reconstructing binary normal networks from rooted triples in the presence of near-stacks
 
-This draft advances `francis2026.1`. If a genuine oriented reticulated cherry is known, two of the source's rooted-triple conditions recover its other-parent visibility set. Reattachment is then unique in the class without near-sibling reticulations. A smallest collision between different networks would have no ordinary cherry and no common oriented reticulated cherry. [Paper PDF](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source and prior work](SOURCE_AUDIT.md) · [Proof map](docs/FORMALIZATION.md)
 
-Two witnesses show why recognizing a shared cherry remains a separate step. The source test accepts a false pair on five leaves and misses both genuine reticulated cherries in a seven-leaf network with no ordinary cherry. Exact enumeration finds no collision in the conjectured class through ten leaves, over all labellings.
+This draft proves [Francis and Semple's Conjecture 1.4](https://doi.org/10.1007/s00285-026-02483-2) for `francis2026.1`. Binary normal networks on the same leaf set without near-sibling reticulations display the same rooted triples exactly when they are isomorphic by a map fixing all leaves. The theorem allows arbitrary near-stacks.
 
-## Executable verification
+The proof computes a candidate visibility set from the triples. A test using a single representative detects an oriented reticulated cherry. A rigidity lemma rules out a false pair when a reticulation lies immediately above the putative cherry parent. The reduction stays in the class and the visibility set determines how to undo it. The [graph theorem](lean/NearStack/Embedding.lean) uses embedded subdivisions. The [switching theorem](lean/NearStack/Equivalence.lean) uses clusters.
+
+## Reconstruct a network
+
+Run the [solver](checks/recognition.py) with Python 3.10 or later from this folder.
 
 ```sh
-python checks/verify.py
-python checks/verify.py --through 10
+python3 -B checks/recognition.py checks/recognition_example.json
 ```
 
-The first command checks both witnesses and the complete network census through eight leaves. The second extends the census to ten leaves. It checks 247,235 unlabelled shapes at that final size, including 181,025 with near-stacks, using exact triple signatures with every minimizing relabelling and an injective network code. The ten-leaf run is memory intensive. The manuscript proves completeness of the generator and explains the labelled comparison. Python 3.10 or later is sufficient.
+The input gives `labels`, a nonempty array of distinct nonnegative integers, and `triples`, the complete set of displayed triples. A row `[a,b,c]` means that the close pair is `a,b` and the outgroup is `c`. The output gives a root and directed edges with negative identifiers for internal vertices. A failed test or a mismatch with the final triple table gives an error. The reconstruction algorithm takes $O(n^5)$ time and $O(n^3)$ space with constant-time triple lookup.
 
-## Lean and Palomar
+## Verification
 
-Six statements with unfinished proofs cover visibility-set uniqueness, eligible attachment-head uniqueness, the minimal-collision restriction, the two recognition witnesses, and the finite leaf bound. Lean elaboration, compilation and the Comparator are deferred. The all-size conjecture remains open.
+```sh
+python3 -B checks/decision.py
+python3 -B checks/recognition.py --through 9
+python3 -B checks/verify.py --through 10
+python3 -B checks/sync_palomar.py --check
+python3 -B checks/package_submission.py
+sha256sum -c MANIFEST.sha256
+```
 
-[Standalone source archive](submission/palomar-submission.tar.gz) · [SHA-256](submission/SHA256SUMS) · [Pinned toolchain](lean/lean-toolchain) · [Dependency manifest](lean/lake-manifest.json) · [Palomar metadata](lean/palomar/NearStack/formalization.yaml)
+The decision check includes impossible inputs. The reconstruction check compares the algorithm with switchings and verifies the recovered isomorphism. The ten-leaf census tests every minimizing relabelling and can use substantial time and memory. The proof of injectivity applies to arbitrary finite leaf sets independently of the census.
 
-Andrew Francis and Charles Semple posed the conjecture. The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6.2) assisted with the proofs, source audit, witness verification, census and Lean drafting.
+[Lean replay instructions](docs/FORMALIZATION.md) · [Source archive](submission/palomar-submission.tar.gz) · [Checksum](submission/SHA256SUMS) · [Comparator configuration](lean/palomar/NearStack/comparator.json)

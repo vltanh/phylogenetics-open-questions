@@ -30,14 +30,16 @@ theorem coloured_edge_reciprocity {X C : Type*} [Fintype X] [DecidableEq C]
       (Fintype.card {x // colour x = c} : ℝ) * k c d := by
     intro c d
     unfold edgeMass
-    simp_rw [hk]
-    simp
+    have point (x : {x // colour x = c}) :
+        (∑ y : {y // colour y = d}, edge x y) = k c d := by rw [hk, x.property]
+    simp [point]
   rw [← heq, ← heq]
   exact edge_mass_symmetry colour edge hs c d
 
 /-- Detailed balance written as accepted probability flow. -/
 theorem mh_flow_balance (wx wy qxy qyx : ℝ) :
-    min (wx * qxy) (wy * qyx) = min (wy * qyx) (wx * qxy) := min_comm _ _
+    min (wx * qxy) (wy * qyx) = min (wy * qyx) (wx * qxy) := by
+  exact min_comm _ _
 
 theorem mh_acceptance_flow (a b : ℝ) (ha : 0 < a) :
     a * min 1 (b / a) = min a b := by

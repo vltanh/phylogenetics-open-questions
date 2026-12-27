@@ -60,7 +60,7 @@ theorem self_score_strict (q r : Vector ι) (hq : Probability q) (hr : Probabili
   classical
   obtain ⟨i, hi⟩ : ∃ i, q i ≠ r i := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hne (funext h)
   have hn : 0 < ∑ j, coordinateGap (q j) (r j) := Finset.sum_pos'
     (fun j _ => coordinateGap_nonneg _ _ (hq.1 j) (hr.1 j) (hs j))

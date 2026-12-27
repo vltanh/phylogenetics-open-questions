@@ -3,7 +3,7 @@
 
 Input JSON: {"p": 4, "edges": [["u","v"], ...]}.
 Vertices must be strings; internal degree-two vertices should first be suppressed.
-The reported improvement is conditional on the exact source S(p) algorithm and a metric.
+The certificate assumes exact candidate optimization and a metric.
 """
 from fractions import Fraction as F
 from pathlib import Path
@@ -18,7 +18,7 @@ def certify(data):
     adj = {}
     seen_edges = set()
     for pair in data['edges']:
-        if len(pair) != 2 or not all(isinstance(v, str) for v in pair):
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2 or not all(isinstance(v, str) for v in pair):
             raise ValueError('each edge must contain two vertex names')
         a, b = pair
         if a == b or tuple(sorted(pair)) in seen_edges:
@@ -40,44 +40,49 @@ def certify(data):
         raise ValueError('suppress internal degree-two vertices first')
     k = sum(len(ns) == 1 for ns in adj.values())
     baseline = F(2 * (k - 1), k)
-    if max(map(len, adj.values())) > p + 1:
-        return {'status': 'outside_degree_scope', 'budget': p,
-                'known_leaf_labeling_bound': str(baseline),
-                'reason': 'An internal degree exceeds p+1; the new certificate is unavailable.'}
+    def visit(v, parent, coeff, initial=F(1)):
+        stack = [(v, parent, initial)]
+        while stack:
+            v, parent, incoming = stack.pop()
+            children = adj[v] - {parent}
+            d = len(children)
+            if not d:
+                continue
+            charge = min(1, d - 2) if d <= p else d - 2
+            q = 1 + (charge + incoming) / d
+            assert 1 <= q < 2
+            for w in children:
+                coeff[tuple(sorted((v, w)))] = q
+                stack.append((w, v, q))
 
-    def visit(v, parent, parent_coefficient, coeff):
-        ns = sorted(adj[v] - {parent})
-        if not ns:
-            return
-        q = 1 + (1 + parent_coefficient) / len(ns)
-        for w in ns:
-            coeff[tuple(sorted((v, w)))] = q
-            visit(w, v, q, coeff)
-
-    certificates = []
-    for a, b in sorted(seen_edges):
-        coeff = {(a, b): F(1)}
-        visit(a, b, F(1), coeff)
-        visit(b, a, F(1), coeff)
-        assert set(coeff) == seen_edges
-        certificates.append((max(coeff.values()), ('edge', a, b), coeff))
-    for v in sorted(adj):
-        if 3 <= len(adj[v]) <= p:
-            coeff = {}
-            for w in sorted(adj[v]):
-                coeff[tuple(sorted((v, w)))] = F(1)
-                visit(w, v, F(1), coeff)
+    def certificates():
+        for a, b in sorted(seen_edges):
+            coeff = {(a, b): F(1)}
+            visit(a, b, coeff)
+            visit(b, a, coeff)
             assert set(coeff) == seen_edges
-            certificates.append((max(coeff.values()), ('vertex', v), coeff))
-    R, root, coeff = min(certificates, key=lambda x: (x[0], x[1]))
+            yield max(coeff.values()), ('edge', a, b), coeff
+        for v in sorted(adj):
+            d = len(adj[v])
+            if d < 3:
+                continue
+            q = F(1) if d <= p else F(2 * (d - 1), d)
+            coeff = {}
+            for w in adj[v]:
+                coeff[tuple(sorted((v, w)))] = q
+                visit(w, v, coeff, q)
+            assert set(coeff) == seen_edges
+            yield max(coeff.values()), ('vertex', v), coeff
+
+    R, root, coeff = min(certificates(), key=lambda x: (x[0], x[1]))
     return {
         'status': 'certified_shape', 'budget': p,
         'topology_bound': str(R), 'topology_bound_decimal': float(R),
         'known_leaf_labeling_bound': str(baseline), 'combined_bound': str(min(baseline, R)),
-        'selected_root': list(root), 'root_positions_examined': len(certificates),
+        'selected_root': list(root), 'root_positions_examined': len(seen_edges) + len(adj) - k,
         'edge_coefficients': [dict(edge=list(e), coefficient=str(coeff[e])) for e in sorted(coeff)],
-        'scope': 'Exact medians of every input-leaf subset of size at most p, followed by exact candidate labeling; metric costs.',
-        'baseline_source': 'Wang, Jiang and Lawler (1996), Lemma 1: 2(1-1/k), doi:10.1007/BF01955679; baseline not a new result.'
+        'scope': 'Exact medians of every input-leaf subset of size at most p, followed by exact candidate labeling with metric costs.',
+        'baseline_source': 'Wang, Jiang and Lawler (1996), Lemma 1: 2(1-1/k), doi:10.1007/BF01955679.'
     }
 
 

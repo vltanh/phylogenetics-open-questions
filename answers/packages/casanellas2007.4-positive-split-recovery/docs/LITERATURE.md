@@ -4,7 +4,7 @@ Question: `casanellas2007.4`, theoretical, Spectral and algebraic reconstruction
 
 ## Finding
 
-**The broad feasibility request is already answered in the literature under substantial hypotheses.** The present package is an attributed reconstruction and formalization draft, not a new solution. Its overall status is Partial because its explicit formal domain is positive independent split channels, with CFN and continuous-time K3P interpretations; it does not implement every published general-Markov recovery result.
+**The literature establishes recovery under substantial hypotheses.** This package formalizes positive independent split channels and explains their CFN and continuous-time K3P interpretations. Its answer is partial because the formalization does not extend to general-Markov recovery.
 
 | Primary source | What it establishes / relation |
 | --- | --- |

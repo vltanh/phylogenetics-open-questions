@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\title{Same-site phylogeny reconstruction near a branch-length grid}
+\author{The-Anh Vu-Le\thanks{Research direction and supervision. OpenAI Codex developed the argument, exact checks, and draft Lean statements.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The logarithmic-site guarantee for rounded Blindfolded Cherry Picking
+extends to a continuous neighborhood of the branch-length model of
+Daskalakis, Mossel and Roch. The algorithm reuses the same sites for
+forest construction and ancestral reconstruction. A change of measure
+bounds its final topology error when the sum of squared deviations
+from an unobserved grid comparator is small enough, uniformly in the
+number of leaves. The same argument extends their discrete
+Jukes--Cantor corollary under its stated branch bound. An independent
+cherry example shows why counting only the realized adaptive comparisons
+cannot justify a fixed-subtree concentration bound.
+\end{abstract}
+
+\section{Question and precedents}
+
+Daskalakis, Mossel and Roch \cite[Definition 1.1 and Theorem 1.2, p.\ 154]{DMR}
+consider binary unrooted leaf-labeled trees with Cavender--Farris--Neyman
+(CFN) branch lengths $d_e\in[f,g]$, $0<f\le g<g^*=(\log 2)/4$.
+In the $\Delta$-branch model, all $d_e$ are multiples of a fixed
+$\Delta>0$. Rounded Blindfolded Cherry Picking (BCP) recovers the
+unrooted topology with error probability at most $\delta$ from
+$C(\log n+\log(1/\delta))$ independent sites. Here $C$ depends on the
+bounds and grid, with the dependence given in Theorem 1.2. Corollary
+1.3 gives the corresponding discrete result for Jukes--Cantor (JC)
+with $g<g^*/2$ in their length units.
+
+The exact question on p.\ 187 concerns same-site reuse. Proposition 3.15
+controls distorted distances for a fixed restricted subtree configuration
+with accurate supplied weights. Section 7.2 uses grid rounding to follow
+a deterministic, polynomial-length reference trace, with tie breaking
+fixed. Section 7.3 asks for control on the random forests off the grid:
+the restricted subtrees and weights are chosen from the same sequences
+subsequently used to estimate ancestors. A data-independent union bound
+over all short-edge restricted subtrees can have superpolynomial size.
+Our result instead transfers a guarantee for the final error of the
+\emph{rounded} algorithm, including its entire adaptive computation.
+The true lengths in the result are real and the rounded algorithm still
+knows the reference grid.
+
+Mossel \cite[Theorem 1.5]{M04} already gives logarithmic reconstruction
+with continuous lengths for balanced trees. Daskalakis et al.\ explain
+why the level-by-level recursion there needs only fully reconstructed
+subtrees. Mihaescu, Hill and Rao \cite[Theorem 4.8, pp.\ 431--432]{MHR}
+state logarithmic reconstruction for all CFN lengths
+$6\epsilon\le d_e\le g^*-3\epsilon$ using TreeMerge. Their pp.\ 429--431
+invoke a fixed-comparison estimate, then count the at most $8n^2$
+comparisons made in a run (Lemma 4.5 and Corollary 4.6) to assert
+Condition 4.1. The comparisons depend on proper clades of the
+current forest, which is itself chosen from the data (Figure 2,
+Definition 4.3 and the proof of Lemma 4.5). A bound on the number of
+comparisons on a run does not by itself give fixed-comparison tails
+for those adaptively chosen comparisons. The displayed union bound
+would need, for example, a polynomial family of comparisons fixed
+before seeing the data or a tail bound after selection. This identifies
+a gap in the cited step, without giving a failure instance for TreeMerge.
+Roch and Sly \cite[\S1.2, p.\ 7, citation 32]{RS} also treat
+branch discretization as needed there.
+
+Roch's general distance-averaging result retains the grid
+\cite[Theorem 3 and \S4]{R13}. Its Appendix B drops it for the
+molecular-clock case. Roch and Sly use likelihood rather than BCP
+and impose a grid for the logarithmic regime
+\cite[Definition 2.2 and Theorem 1]{RS}. Clancy, Lyu, Roch and Sly
+\cite[Assumption A1 and Theorem 2.3]{CLRS} control the posterior root
+state deep in the short-branch regime on a known descendant subtree,
+with the estimated parameter treated as external to the observations
+in their setup. Those results do not address a randomly chosen
+restricted BCP forest.
+
+\section{A change of measure for the full computation}
+
+Use $r=2$ for CFN and $r=4$ for JC. In the units of \cite[\S1.1]{DMR}
+write the total change probability on a branch of length $x$ as
+\[
+  p_r(x)=\frac{r-1}{r}(1-e^{-rx}).
+\]
+A uniform state at an arbitrary root and mutually independent increments
+on the edges generate the leaf pattern. Use the group $C_2$ for CFN and
+$C_2^2$ for JC. An increment is the identity with probability $1-p_r(x)$
+and otherwise uniform over the $r-1$ nonidentity elements. Repeating
+independently generates the $k$ sites. The latent distribution may thus
+be compared on these increments before mapping to the leaf patterns.
+
+For two weight arrays $d=(d_e)$ and $h=(h_e)$ on the \emph{same}
+topology, put $p_e=p_r(d_e)$, $q_e=p_r(h_e)$ and
+\[
+  L_r(d,h)=\sum_{e}\log\left(1+\frac{(p_e-q_e)^2}{q_e(1-q_e)}\right).
+\]
+This requires $0<q_e<1$. The change indicators alone carry the likelihood
+ratio, since conditional on a change the increment is uniform under both
+laws. The conditional law of root states and increment labels given
+these indicators is common to both models.
+
+\begin{lemma}\label{lem:change}
+For any event $F$ determined by the entire sample and the randomness
+of a randomized algorithm with the same rule in both models,
+\[
+      \Prb_d(F)^2 \le \Prb_h(F)\exp\bigl(k L_r(d,h)\bigr).
+\]
+The statement also applies to any failure probability conditional on the
+increment indicators, valued in $[0,1]$.
+\end{lemma}
+
+\begin{proof}
+At one edge the second moment under the comparator of the likelihood
+ratio of the Bernoulli change indicator is
+\[
+ q\left(\frac p q\right)^2+(1-q)\left(\frac{1-p}{1-q}\right)^2
+   =1+\frac{(p-q)^2}{q(1-q)}.
+\]
+Independence over sites and edges gives the second moment
+$\exp(k L_r)$. Let $R$ be the resulting joint likelihood ratio. Conditional
+on the indicators, let $a\in[0,1]$ be the common failure probability after
+integrating out root states, increment labels and algorithmic randomness.
+Then $\Prb_d(F)=\mathbb E_h[Ra]$ and $\Prb_h(F)=\mathbb E_h[a]$.
+By Cauchy--Schwarz on $\sqrt a$ and $R\sqrt a$,
+$(\mathbb E_h[Ra])^2\le\mathbb E_h[a]\mathbb E_h[R^2a]\le
+\mathbb E_h[a]\mathbb E_h[R^2]$.
+\end{proof}
+
+\begin{theorem}\label{thm:transfer}
+Fix $r\in\{2,4\}$, $\Delta>0$, and $0<f\le g<g^*$ for $r=2$ or
+$0<f\le g<g^*/2$ for $r=4$. Let $C$ be a valid grid sample constant
+in Theorem 1.2 or Corollary 1.3 of \cite{DMR}, respectively. Use the
+rounded procedure with all $k$ sites when $k$ meets the sample bound.
+Let $T$ be
+any binary unrooted topology on $n\ge4$ leaves with lengths $d_e\in[f,g]$.
+Suppose some comparator $h$ on $T$ has $h_e\in[f,g]\cap\Delta\mathbb Z$.
+For $k>C\log n$, run the original rounded estimator with grid-confidence
+parameter $n e^{-k/C}$. Its topological error under the real lengths satisfies
+\[
+ \Prb_d(\text{wrong topology})
+ \le \min\left\{1,\sqrt n\exp\left[-\frac{k}{2}
+                     \left(C^{-1}-L_r(d,h)\right)\right]\right\}.
+\]
+Consequently if $L_r(d,h)\le(2C)^{-1}$, the same estimator succeeds
+with probability at least $1-\delta$ for
+$k\ge 2C\log n+4C\log(1/\delta)$, rounded up to an integer.
+\end{theorem}
+
+\begin{proof}
+The error target under $h$ is in $(0,1)$ since $k>C\log n$;
+the grid sample requirement is exactly $k\ge C(\log n +
+\log(1/(n e^{-k/C})))$. Increase $C$ if necessary to absorb any
+integer convention. The bounds on $k$ in \cite[Sections 6 and 7.2]{DMR}
+are lower bounds from fixed-estimator concentration and apply when
+all $k$ sites are used. The topology in the definition of failure is the
+same under $d$ and $h$. Apply Lemma~\ref{lem:change} to this final error,
+then substitute the grid bound. The assumed upper bound on $L_r$
+makes the resulting failure at most $\sqrt n\exp(-k/(4C))$.
+All parameter choices in the algorithm depend on the bounds, grid,
+sample size and leaf count; the comparator and its edge labels are
+used only in the analysis.
+\end{proof}
+
+\begin{proposition}\label{prop:length}
+A sufficient condition for $L_r(d,h)\le(2C)^{-1}$ is
+\[
+   \sum_e (d_e-h_e)^2\le R^2, \qquad
+   R^2 = \frac{p_r(f)(1-p_r(g))}{2C(r-1)^2 e^{-2rf}}.
+\]
+This permits independent real perturbations of size at most
+$R/\sqrt{2n-3}$ on every edge, or of size at most $R/\sqrt{s}$ on any
+$s$ edges when the others lie on the grid. The perturbed lengths must
+stay within $[f,g]$.
+\end{proposition}
+
+\begin{proof}
+From $p'_r(x)=(r-1)e^{-rx}$, the absolute difference of the two
+change probabilities is at most $(r-1)e^{-rf}|d_e-h_e|$.
+The denominator $q_e(1-q_e)$ is at least $p_r(f)(1-p_r(g))$.
+Use $\log(1+x)\le x$ for $x\ge0$ and then sum over the edges.
+A binary unrooted tree with $n$ leaves has $2n-3$ edges.
+\end{proof}
+
+For any fixed $n$ with a grid assignment strictly inside $[f,g]$,
+this gives a full-dimensional region of continuous lengths. Its
+$\ell^2$ radius can be independent of $n$. A fixed-width product of
+intervals for all edges, with widths bounded below as $n$ grows, is
+outside the guarantee. The argument does not condition on intermediate
+forests or require that off-grid samples follow the reference trace.
+It proves recovery of the final topology, while using the exact same
+sites at every stage. It does not give the conjectured guarantee for
+all arbitrary continuous lengths, or for an unrounded BCP algorithm.
+
+\section{What a fixed-comparison bound gives under selection}
+
+\begin{proposition}\label{prop:selection}
+In a CFN tree with $m$ disjoint cherries, let both pendant edges in
+these cherries have fidelity $\theta\in(1/\sqrt2,1)$. For a fixed cherry
+and $k$ independent sites, the event of empirical sister correlation
+one has probability $\rho=((1+\theta^2)/2)^k$. If the cherry with the
+largest empirical correlation is selected on the same data, the
+probability that its empirical correlation is one is
+$1-(1-\rho)^m$.
+\end{proposition}
+
+\begin{proof}
+For the two leaves of a cherry at a site, the product of their spins is
+the product of the signs on their pendant edges. The parent's spin
+cancels. This product is $+1$ with probability $(1+\theta^2)/2$.
+Disjoint cherries use disjoint edge sets, so these products are independent
+across cherries and sites. Fix ties deterministically. The selected
+empirical correlation is one exactly when at least one of the $m$
+all-positive events occurs.
+\end{proof}
+
+The population correlation of each cherry is $\theta^2<1$.
+The example isolates what changes under selection, even with independent
+sites and real lengths strictly below the CFN threshold. It concerns the
+reported selected comparison and does not model the selection rule of
+BCP or TreeMerge. A union bound over a fixed family of $m$ candidates
+is valid and gives $m\rho$, which depends on the candidate family size.
+
+\paragraph{Acknowledgments.} Constantinos Daskalakis, Elchanan Mossel and
+S\'ebastien Roch posed the original question. OpenAI Codex assisted with
+the mathematics, source comparison, exact checks and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{DMR} C. Daskalakis, E. Mossel and S. Roch. Evolutionary trees and
+ the Ising model on the Bethe lattice: a proof of Steel's conjecture.
+ \emph{Probab. Theory Related Fields} 149 (2011), 149--189.
+ \url{https://doi.org/10.1007/s00440-009-0246-2}.
+\bibitem{M04} E. Mossel. Phase transitions in phylogeny.
+ \emph{Trans. Amer. Math. Soc.} 356 (2004), 2379--2404.
+ \url{https://doi.org/10.1090/S0002-9947-03-03382-8}.
+\bibitem{MHR} R. Mihaescu, C. Hill and S. Rao. Fast phylogeny reconstruction
+ through learning of ancestral sequences. \emph{Algorithmica} 66 (2013),
+ 419--449. \url{https://doi.org/10.1007/s00453-012-9644-4}.
+\bibitem{R13} S. Roch. Phase transition in distance-based phylogeny
+ reconstruction. Preprint, 2013 revision. \url{https://arxiv.org/abs/1108.5781}.
+\bibitem{RS} S. Roch and A. Sly. Phase transition in the sample complexity
+ of likelihood-based phylogeny inference.
+ \emph{Probab. Theory Related Fields} 169 (2017), 3--62.
+ \url{https://doi.org/10.1007/s00440-017-0793-x}.
+\bibitem{CLRS} D. Clancy Jr., H. Lyu, S. Roch and A. Sly. Likelihood-based
+ root state reconstruction on a tree: sensitivity to parameters and
+ applications. \emph{Electron. J. Probab.} 31 (2026), 60.
+ \url{https://doi.org/10.1214/26-EJP1508}.
+\end{thebibliography}
+\end{document}

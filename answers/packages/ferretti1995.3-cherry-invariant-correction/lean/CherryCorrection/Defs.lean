@@ -1,11 +1,5 @@
 import Mathlib
 
-/-!
-Definitions for the correction to Ferretti--Sankoff (1995), Section 5.3.
-All spectrum indices are zero based; the paper's f_1 is F 0 0.
-This is a source-reviewed draft. No Lean compilation is claimed.
--/
-
 namespace CherryCorrection
 
 abbrev Spectrum (K : Type*) := Fin 4 → Fin 4 → K
@@ -158,5 +152,28 @@ noncomputable def witness (c : ℝ) : Spectrum ℝ :=
       7*c*(3*c+5)*(63*c+137)/den,
       c*(567*c^2+3210*c+3679)/den,
       (3969*c^3+18774*c^2+30153*c+16384)/den]]
+
+section Global
+variable {K : Type*} [Field K]
+
+/-- Coordinates in the order A, B, D, E, x, y, z, p, q, r, s, f1, f3, f9, f6, f16. -/
+def cherryCoordinates (c : K) (F : Spectrum K) : Fin 16 → K :=
+  ![rowA F 0, rowB c F 0, colA F 0, colB c F 0,
+    rowA F 1, rowA F 2, colA F 1, rowB c F 1, rowB c F 2,
+    colB c F 1, colB c F 2, F 0 0, F 0 2, F 2 0, F 1 1, F 3 3]
+
+def fromCherryCoordinates (c : K) (u : Fin 16 → K) : Spectrum K :=
+  let f₂ := u 12 + u 0
+  let f₅ := u 13 + u 2
+  let f₇ := u 14 - u 4
+  let f₁₀ := u 14 - u 6
+  let f₁₁ := f₁₀ - u 5
+  ![![u 11, f₂, u 12, (u 11 - (c-1)*u 12 - u 1)/c],
+    ![f₅, u 14, f₇, (f₅ - (c-1)*f₇ - u 7)/c],
+    ![u 13, f₁₀, f₁₁, (u 13 - (c-1)*f₁₁ - u 8)/c],
+    ![(u 11 - (c-1)*u 13 - u 3)/c,
+      (f₂ - (c-1)*f₁₀ - u 9)/c, (u 12 - (c-1)*f₁₁ - u 10)/c, u 15]]
+
+end Global
 
 end CherryCorrection

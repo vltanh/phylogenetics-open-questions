@@ -1,35 +1,19 @@
-# Source review and fidelity record
+# Verification
 
-**Status: manually source-reviewed Lean draft, uncompiled. Question-level status: Partial.** Review was performed by collaborating OpenAI Codex agents; no human endorsement is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-## Mathematical checks
+## Scope
 
-The reconstruction review checked literal raw suppression with integer multiplicities; degree-three inverse insertion; unique-parent and marked-edge transport through actual isomorphisms; exhaustive locations of an insertion edge; explicit graph switch identities; and extension/restriction of full isomorphisms. In particular, suppressing a triangle produces a parallel edge and is not silently simplified.
+Lean proves rigid-core reconstruction, pairing and orbit identities, the internal relabelling action, distinct placement counts and limiting frequency statements for finite graph representatives. The fixed-leaf limit requires the base placements and asymptotically matching counts. Given the bounds on exceptional counts, total counts and generator ratios, the joint limit proves that the fraction of representatives satisfying a chosen predicate or having a determining pair tends to one. The application takes that predicate to be decomposability. Blob membership, validity of the single-card alternatives as networks, list and cherry counts, random graph inputs and the bounded-reticulation case use the manuscript arguments. The binary result uses the uniform law on leaf-preserving classes in each nonempty stratum, with at least three leaves. It covers arbitrary mixtures of these laws escaping bounded size. Decomposable networks with at least five leaves use van Iersel and Moulton, Corollary 6.3. The manuscript makes no assertion for a uniform draw from an infinite set or for general nonbinary hosts.
 
-The nonbinary case uses the actual raw-card constructors. Equal target-card vertex counts rule out one suppressed and one retained parent. If both parents are retained, the other leaf's degree-three parent can reach degree at least four only when the new leaf is attached to it, forcing the forbidden coincident mark. No competitor insertion chart is assumed.
+## Argument
 
-The generator bridge proves the finite-sum decoration identities, actual deletion witnesses, simplicity, and rigidity by repeated isomorphism descent. Its single-card alternative reuses the original parent name, preserving the **exact vertex set**. The formal conclusion is about simple graphs; connectedness and blob-contraction network membership are not present in the model.
+Equal card sizes force both parents to be suppressed or both retained. Rigidity forces the missing edge in the first case and excludes the second. Descent through labelled insertions distinguishes assignments, and the internal permutation orbits are precisely the leaf-preserving isomorphism classes. The limit proofs use a finite product of linear ratios and a bound by twice the reciprocal square root of the number of generator edges.
 
-The configuration review checked actual involutions and both inverse laws, primitive extraction of parent/stub choices from leaf mates, whole-vertex canonical relabelling, orientation bits, and distinct indexed marked edges. Exact fibre sizes and uniformity are conclusions. The finite marking bounds derive coordinate uniformity using actual permutations, including empty finite spaces. The orbit-transfer proof uses the actual orbit quotient and stabilizers of a group action.
+## Correspondence
 
-## Source checks and limitations
+The [main module](../lean/TwoCard/Main.lean) defines the representative families and limiting statements. `EveryPair` includes a competing simple graph on the original vertex set for each single card. For the cubic placements the competitor is a network because moving the parent to a spare edge preserves the unique blob and contracted star. The proof of the fixed-leaf theorem applies the count to these placements.
 
-The supplied synchronization script copies 22 target signatures exactly and recreates an independent Challenge from primitive definitions. Supporting coordinate proofs needed to define canonical edge representatives are copied, but the submitted reconstruction/count/probability proofs are absent from Challenge. Targets involving the proof-bearing constructed canonical-reduction map are kept in the library; independent targets instead use primitive-model bijection and cardinality statements. No assumed-correct reduction chart is substituted.
+`network_action` acts on a family of supported graphs invariant under permutations of the internal vertices. `classOf` identifies orbits and `internal_iso` identifies isomorphisms fixing the surviving labels. The choice of a representative per orbit is mathematical input to `Stock`.
 
-The source checker strips nested comments, rejects `sorry`, `admit`, and added `axiom` in the library and Solution, checks exact synchronization and toolchain pins, and confirms that only the expected Challenge targets contain holes. These are syntactic checks, not an elaboration result. Source inspection also checked the wrapper argument names and the explicit section parameters of generic finite-action targets.
-
-The Lean version is `leanprover/lean4:v4.37.0-rc1`. Mathlib is pinned to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Selected API names were checked against that source. **Lean compilation, elaboration, kernel checking, executed axiom auditing, and Comparator were not performed.** Further API or elaboration repairs may be required.
-
-## Independent computation
-
-`checks/verify.py` uses only Python's standard library and implements its own multiplicity-preserving graph operations and exact labelled-isomorphism search. It verifies an asymmetric cubic base, its three-vertex-connectivity, all ten pairs of five distinct leaf insertions, all 420 binary/direct-attachment candidates, five same-vertex-set single-card alternatives, and the four collision classes in the example.
-
-It independently enumerates 945 pairings for three internal vertices and one leaf, and 135,135 pairings for four internal vertices and two leaves. The regular events have 810 and 38,880 members respectively. All 39,690 reduction/expansion round trips pass. The respective canonical-reduction fibres have sizes 54 and 2,592 over 15 reduced pairings, and the marked fibres have the predicted parent/stub factors. The machine-readable output is `checks/results.json`.
-
-These computations are targeted diagnostics, not a finite-search substitute for the theorem or evidence for an asymptotic assertion.
-
-## Paper fidelity
-
-Every numbered result in the main paper is a finite graph, pairing, marking, or orbit statement with a source endpoint. Graph coordinates and card rules are explicit. The efficient-testing consequence uses cited bounded-valence isomorphism and is not a submitted algorithm implementation. Network admissibility for the cubic interpretation, the universal four-completion interpretation, and the almost-all application are separated from the submitted numbered results.
-
-The asymptotic note lists the remaining graph-event/conditioning and network-action identifications. It does not promote a generic orbit limit or a hypothesis that good labelled networks are common into a proof of the original uniform-network question. No random-graph theorem is inserted as a Lean axiom.
+`joint_reconstruction` uses an arbitrary predicate for the decomposable case. Its frequency statement is about the union of this case with `HasPair`. The manuscript invokes Corollary 6.3 for the first case when there are at least five leaves. The graph arguments in `separated_reconstructs` handle the other case. The finite graph hypotheses include simple raw competitor cards, which follows from isomorphism to simple target cards.

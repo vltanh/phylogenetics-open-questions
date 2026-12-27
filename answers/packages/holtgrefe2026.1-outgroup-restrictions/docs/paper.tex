@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{What the outgroup construction preserves in semi-directed network encodings}
+\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Attaching an outgroup and taking induced subnetworks commute
+after the semi-directed suppression of two-attachment blobs.
+Inverting this operation recovers the rooted subnetwork exactly
+when no such blob was lost. Two normalized level-two inputs can
+induce the same outgroup quarnet but different rooted trinets.
+Furthermore, a normalized four-leaf level-two network need not
+have any outgroup at an existing leaf. Every level-one network
+has at least two eligible leaves. At level \(k\), eligibility of
+a specified leaf can be determined from restrictions on at most
+\(\max\{3,k+1\}\) leaves containing it.
+\end{abstract}
+
+\section{Setting}
+Holtgrefe, Huber, van Iersel and Moulton
+\cite[Section~5, p.~15]{question} ask whether an outgroup
+construction can account for the difference between the rooted
+trinet or quarnet encodings and the corresponding semi-directed
+quarnet or quinnet encodings at levels two and three.
+Van Iersel and Moulton \cite[Section~2 and Corollary~2]{trinets}
+use the rooted restriction \(P\!\downarrow Y\) built from paths
+from the lowest stable ancestor of \(Y\) to its leaves, suppressing
+indegree-one outdegree-one vertices and replacing parallel arcs by
+single arcs. The rooted level-three result uses the analogous
+restriction \cite[Chapter~6, Definition~6.2 and Corollary~6.5]{nipius}.
+We use the binary semi-directed restriction \(N|_Y\) of
+\cite[Definition~2.3]{question}, which reduces the union of up-down
+paths and suppresses all two-attachment blobs. These operations
+already appear in Huber et al. \cite[Section~3.2 and Figure~3(c)]{huber},
+who show that semi-direction can suppress a blob retained by rooted
+restriction. We determine what happens in the marked-outgroup
+construction itself.
+
+For a rooted network \(P\) and a fresh label \(o\), let \(A_o(P)\)
+be the normalized semi-directed network obtained by making the old
+root and \(o\) children of a new root and then taking the source's
+semi-directed reduction. Say that a leaf \(o\) of a normalized
+network is \emph{eligible} if a root can be inserted on the pendant
+edge of \(o\) to give a binary rooting whose semi-deorientation,
+with just the root suppressed, is the network.
+
+\section{The outgroup restriction identity}
+\begin{theorem}\label{thm:commute}
+For every binary rooted LSA network \(P\), fresh \(o\), and \(Y\)
+of size at least two,
+\[
+             A_o(P)|_{Y\cup\{o\}}\ \cong\ A_o(P\!\downarrow Y).
+\]
+This normalized mixed network is uniquely rootable at the pendant
+edge of \(o\). Removing the outgroup and its parent from that
+rooting recovers \(P\!\downarrow Y\) with its two-attachment blobs
+suppressed. In particular it recovers the usual rooted restriction
+when that restriction has no nontrivial two-attachment blob
+after adjoining the outgroup.
+\end{theorem}
+
+\begin{proof}
+Frohn et al. \cite[Section~2, immediately before Definition~2]{frohn}
+give the compatibility of normalized semi-direction and induced
+restriction. Apply it to the augmented rooted network. Since both
+\(o\) and a leaf of \(Y\) are retained, the fresh root is their
+lowest stable ancestor. The remaining directed paths in the augmented
+rooted restriction consist of the branch to \(o\), the paths to
+the lowest stable ancestor of \(Y\) in \(P\), and the paths below
+that ancestor to \(Y\).
+
+Every vertex of the middle region lies on a path from its one
+entry to its one exit. These paths have no retained side branches.
+The tree of blobs of the middle region is therefore the path between
+the entry and the exit. Normalization replaces it by a single
+connection, and normalizes the region below the ancestor in the
+same way as on the right side of the claimed identity. This proves
+the identity. Equivalently, suppressing a two-attachment blob
+with one incoming and one outgoing boundary arc can be carried out
+in the rooted graph before discarding the directions, as in
+\cite[proof of Lemma~3.1, case BLS]{huber}.
+
+In the normalized mixed graph, the undirected component containing
+\(o\) contains no reticulation. Inserting the root on its pendant
+edge and orienting that undirected tree away from the inserted root
+is forced. Each other undirected component is a tree containing
+its unique reticulation, and its edges are forced away from that
+vertex. This is the root construction in
+Holtgrefe et al. \cite[Theorems~2 and~4]{rootability}.
+Removing \(o\) and the new root identifies the old rooted
+restriction after exactly the blob suppressions performed above.
+\end{proof}
+
+Consequently, if the usual rooted \(q\)-leaf restrictions all
+satisfy the no-loss condition, the \(o\)-anchored semi-directed
+\((q+1)\)-nets yield those rooted \(q\)-nets. One can then apply a
+rooted encoding theorem if its other hypotheses hold. At level one
+the no-loss condition holds automatically: a one-reticulation
+two-attachment blob in a binary rooted restriction would have two
+paths from its entry to its reticulation, with no other boundary.
+Suppressing their subdivisions and identifying the resulting
+parallel arcs already removes it in the rooted restriction.
+
+\section{Failure of the usual rooted inverse at level two}
+Take a rooted network \(P\) with root \(\rho\) and arcs
+\[
+\begin{gathered}
+ \rho\to a,\quad \rho\to s,\qquad
+ s\to w,\quad s\to u,\quad w\to p,\quad w\to z,\\
+ p\to u,\quad p\to v,\quad u\to v,\quad
+ v\to t,\quad t\to b,\quad t\to c .
+\end{gathered}
+\]
+The two reticulations are \(u,v\). The sole reticulate blob of
+\(A_o(P)\) has three attachments: the entry from the root side,
+the leaf \(z\), and the branch to \(b,c\). Thus the full augmented
+network has no suppressed nontrivial blob.
+
+With \(Y=\{a,b,c\}\), the rooted restriction drops \(z\) and
+suppresses \(w\), leaving the arcs \(s\to p,s\to u,p\to u,p\to
+v,u\to v\) in the remaining blob. Its attachments are now just
+\(\rho\to s\) and \(v\to t\). None of its internal arcs are
+parallel, and its four vertices have the required binary degrees
+in the rooted restriction. It still has two reticulations.
+On the other hand, \(A_o(P\!\downarrow Y)\) suppresses that
+two-attachment blob.
+
+Compare with the rooted tree \(P'\) on the same leaves with
+\(\rho\to a,\rho\to w,w\to z,w\to t,t\to b,t\to c\).
+The anchored quarnet on \(\{o,a,b,c\}\) agrees for \(P\) and \(P'\):
+both are the quartet \(oa\mid bc\).
+Their rooted trinets on \(Y\) are different, having respectively
+two and zero reticulations. Thus no rule on that single anchored
+quarnet can always recover the usual rooted trinet, even with an
+eligible outgroup and normalized full inputs at level at most two.
+Replacing \(b\) or \(c\) by a larger rooted tree and retaining its
+leaves gives the same obstruction at greater restriction arities.
+
+\section{Which taxa can serve as outgroups}
+\begin{theorem}\label{thm:exists}
+Every normalized binary network of level at most one has at least
+two eligible leaves. At level two there is a normalized four-leaf
+network with none. At level three there is a simple normalized
+network with none.
+\end{theorem}
+
+\begin{proof}
+By the rooting characterization in
+\cite[Theorem~4]{rootability}, a pendant edge can be rooted exactly
+when its leaf is in the unique undirected source component.
+At level at most one, a non-leaf vertex of that component cannot
+have two outgoing reticulation arcs. The heads would be distinct,
+since there are no parallel arcs. Each reticulation arc lies on a
+cycle, by taking two paths into its head in a rooted realization.
+The cycles of the two arcs from the same tail would share an edge
+because that tail has degree three. Both heads would then lie in
+one blob, contradicting the level bound. The non-leaf vertices
+of the source component therefore have undirected degree at least
+two, so all its tree leaves are original leaves. The component has
+at least two of them.
+
+For the four-leaf example, group the vertices into two symmetric
+halves. On each side \(i\in\{L,R\}\), take a path
+\(p_i-s_i-q_i\), two reticulations \(u_i,v_i\), and both arcs
+from each of \(p_i,q_i\) into \(u_i,v_i\).
+Give each reticulation its own pendant leaf. Join the halves by
+the edge \(s_Ls_R\). Rooting on this joining edge gives a binary
+rooted DAG with the specified reticulation arcs. Each blob has
+three attachments, one to the other half and two to leaves.
+The unique source component consists of the two paths and the
+joining edge. Its six vertices contain no leaf.
+
+For a simple level-three example start with the undirected
+path \(p_0p_1p_2p_3\). Give two reticulations the parent pair
+\((p_0,p_3)\), and give the third the pair \((p_1,p_2)\).
+Attach one leaf to each reticulation. Rooting on \(p_1p_2\)
+gives a valid binary realization. There is one nontrivial blob,
+with three attachments, and the entire source component is the
+four-vertex path with no leaf.
+\end{proof}
+
+\begin{theorem}\label{thm:local}
+In a normalized binary semi-directed network \(N\) of level at most
+\(k\), a leaf \(o\) is eligible if and only if it is eligible in
+every restriction containing \(o\) on
+\(\min\{|X|,\max(3,k+1)\}\) leaves.
+\end{theorem}
+
+\begin{proof}
+If \(o\) is eligible, root on its pendant edge and remove it
+and the inserted root. Reattaching it as an outgroup recovers
+\(N\). Theorem~\ref{thm:commute} then shows its eligibility
+in every restriction that retains it and at least two other
+leaves. Networks on at most two leaves can be checked directly.
+
+Conversely, suppose \(o\) is in a nonsource undirected component.
+Its undirected path to that component's reticulation \(r\) leaves
+the blob \(B\) of \(r\) through a specified incident cut-edge.
+Choose one representative leaf in every branch incident to \(B\),
+using \(o\) in that branch. As in the proof of Theorem~4.5 in
+\cite{question}, the restriction to those representatives
+is the simple network on \(B\) with the appropriate pendant
+representatives. Here \(r\) remains connected to \(o\) by an
+undirected path, since the segment in \(B\) survives and external
+branches are replaced by undirected pendant edges.
+
+Choose at most \(k\) crucial leaves of the simple piece by
+\cite[Observation~2.7]{question}, include \(o\), and use any
+additional representatives necessary to reach three leaves.
+Lemma~3.2 of that paper preserves the generator on this set;
+in particular, the undirected path from \(o\) to \(r\) survives,
+with its degree-two subdivisions suppressed. By nested restriction
+this is also a net of the original \(N\). Its reticulation
+component prevents rooting at \(o\). Pad to the stated size if
+necessary: eligibility in the larger restriction would imply
+eligibility in the smaller one by the forward implication.
+\end{proof}
+
+The two obstructions constrain the direct, net-by-net outgroup
+argument. They leave open a reduction based on joint information
+across the whole anchored family and whether such a reduction
+determines the sharp arity at arbitrary levels.
+
+\begin{thebibliography}{9}
+\bibitem{question} N.~Holtgrefe, K.~T.~Huber, L.~van Iersel and V.~Moulton.
+Encoding level-3 semi-directed networks by quarnets and quinnets.
+\href{https://arxiv.org/abs/2610.07855v1}{arXiv:2610.07855v1}, 2026.
+\bibitem{rootability} N.~Holtgrefe, K.~T.~Huber, L.~van Iersel, M.~Jones
+and V.~Moulton. Characterizing semi-directed phylogenetic networks and
+their multi-rootable variants. \emph{Theory in Biosciences} 145:4, 2026.
+\href{https://doi.org/10.1007/s12064-025-00453-8}{doi:10.1007/s12064-025-00453-8}.
+\bibitem{huber} K.~T.~Huber, L.~van Iersel, M.~Jones, V.~Moulton and
+L.~Veenema-Nipius. When are Quarnets Sufficient to Reconstruct Semi-directed
+Phylogenetic Networks? \emph{Bulletin of Mathematical Biology} 87:136, 2025.
+\href{https://doi.org/10.1007/s11538-025-01510-5}{doi:10.1007/s11538-025-01510-5}.
+\bibitem{frohn} M.~Frohn, N.~Holtgrefe, L.~van Iersel, M.~Jones and S.~Kelk.
+Reconstructing semi-directed level-1 networks using few quarnets.
+\emph{Journal of Computer and System Sciences} 152:103655, 2025.
+\href{https://doi.org/10.1016/j.jcss.2025.103655}{doi:10.1016/j.jcss.2025.103655}.
+\bibitem{trinets} L.~van Iersel and V.~Moulton.
+Trinets encode tree-child and level-2 phylogenetic networks.
+\emph{Journal of Mathematical Biology} 68:1707--1729, 2014.
+\href{https://doi.org/10.1007/s00285-013-0683-5}{doi:10.1007/s00285-013-0683-5}.
+\bibitem{nipius} L.~Nipius. Rooted binary level-3 phylogenetic networks
+are encoded by quarnets. TU Delft bachelor's thesis, 2020.
+\href{https://repository.tudelft.nl/file/File_7d7a36c2-10ed-4d74-a194-7e8d547c39e3}{TU Delft Repository}.
+\end{thebibliography}
+\end{document}
