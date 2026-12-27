@@ -11,10 +11,11 @@
 \newcommand{\GG}{S_{c,\epsilon,\phi}}
 \newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
 \title{Missing-data Gelfand--Ghosh phylogenetic scores:\\exact augmentation and an observed-data alternative}
-\author{Research draft for the Formal Phylogenetics catalogue}
-\date{29 November 2026\quad\textbf{Partial result; uncompiled Lean draft}}
+\author{}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Lewis et al.\ (2014) asked how their categorical-deviance Gelfand--Ghosh
 criterion should handle missing nucleotides, suggesting fractional bin counts
@@ -32,6 +33,7 @@ same observed-data law. A separate score that matches the replication mask
 preserves observed-law invariance. These results resolve the computational
 and fractional-versus-expected-loss issues under conditionally independent
 sites; they do not establish which criterion is statistically optimal.
+
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -71,8 +73,7 @@ dependent-site models require additional modeling.
 The result is marked \textbf{Partial}: the computations and exactness
 conditions are settled for this specified setting, whereas calibration,
 model-selection consistency, and a uniquely justified choice of estimand
-remain open. The supplied Lean scripts are source-reviewed proof drafts,
-\emph{not compiled or kernel checked}. No claim of Palomar acceptance is made.
+remain open.
 
 \section{The original deviance and its missing-data extension}
 
@@ -132,6 +133,7 @@ More precisely,
 \end{equation}
 The right side is nonnegative and vanishes exactly when $a=a^*$.
 \end{theorem}
+
 \begin{proof}
 Expand the expectations in~\eqref{eq:risk}. The coefficient of
 $\log(a_j+\epsilon)$ is
@@ -142,6 +144,7 @@ $h(u)-u\log v-u+v\geq0$, with equality exactly when $u=v$;
 this follows from $z\log z\geq z-1$. The zero case follows by continuity.
 Sum this inequality over bins. Equal total shifted masses cancel the linear
 terms. Strictness gives uniqueness, including bins with zero mean mass.
+
 \end{proof}
 
 \begin{theorem}[When fractional completion is exact]\label{thm:fraction}
@@ -155,6 +158,7 @@ Equality holds if and only if the completed \emph{histogram} is constant on
 the positive-probability support of its law. Missing nucleotides need not be
 uniquely determined: different completed alignments can share a histogram.
 \end{theorem}
+
 \begin{proof}
 Subtract the expressions. The scalar function $h$ is strictly convex on
 $[0,\infty)$. Jensen's inequality gives a nonnegative contribution in every
@@ -162,6 +166,7 @@ coordinate, and its equality condition says that the shifted coordinate is
 constant on the positive-weight support. All coordinate contributions
 vanish exactly when the vector is constant. Adding a common pseudocount
 does not change that condition.
+
 \end{proof}
 
 \begin{proposition}[Three components]\label{prop:decomp}
@@ -173,10 +178,12 @@ Writing $J_\epsilon(Z)=\E\Hh(Z)-\Hh(\E Z)$, the exact score is
 The three terms are predictive uncertainty, completion uncertainty, and
 mean-histogram mismatch, respectively. Each is nonnegative.
 \end{proposition}
+
 \begin{proof}
 Add and subtract $c\Hh(\mu)+c\phi\Hh(\nu)$. The first two signs follow
 from Jensen; applying convexity with weights $1/(1+\phi)$ and
 $\phi/(1+\phi)$ gives the last sign.
+
 \end{proof}
 
 \section{Exact conditional computation}
@@ -208,10 +215,12 @@ $G(S)/F(\mathcal A)$ when $F(\mathcal A)>0$. Nonnegative weights give
 nonnegative probabilities summing to one. If a tip is counted, the empty
 bin has probability zero.
 \end{proposition}
+
 \begin{proof}
 Group each assignment by its unique presence set. Isolate the $S$ term
 from the first sum to obtain the recurrence. Summing $G$ over all subsets
 counts every assignment once; normalization proves the final assertions.
+
 \end{proof}
 
 This needs $2^k$ pruning calls for an alphabet of size $k$, independent of
@@ -249,6 +258,7 @@ No independence between different bin counts is required. For finite
 posterior weights $\rho_i$, average these conditional expectations with
 $\rho_i$ \emph{after} the recursion.
 \end{proposition}
+
 \begin{proof}
 For each binary site-outcome word, its probability is the product of its
 Bernoulli factors. Partition words by the last outcome. This gives
@@ -256,6 +266,7 @@ Bernoulli factors. Partition words by the last outcome. This gives
 that finite sum by its number of successes proves the expectation identity.
 Entropy is a sum of coordinate functions, so linearity suffices across
 bins and across the posterior mixture.
+
 \end{proof}
 
 The order matters. If a shared success parameter is 0 or 1 with equal
@@ -303,6 +314,7 @@ observable alignment in every fixed-mask group, then they have the same
 $S_{\rm mask}$ for the same observed alignment. A completely missing group
 contributes zero.
 \end{theorem}
+
 \begin{proof}
 A fixed mask and bin map push each predictive law forward to an observed
 histogram law. Equal pushforward laws have equal expectations of every
@@ -311,6 +323,7 @@ deterministic observed histogram, therefore agrees in each group. Sum the
 equalities. With no observed tips every column has the empty presence set;
 both observed and replicated histograms are the same constant vector, so
 their compromise equals that vector and the score is zero.
+
 \end{proof}
 
 When two observed-data models and their induced observed-data priors agree,
@@ -364,6 +377,7 @@ For the inspected Phycas convention, $\epsilon=1/15$, $c=1$, both strict
 margins exceed $3/50$. In both conventions $S_{\rm mask}$ agrees between
 the two models.
 \end{theorem}
+
 \begin{proof}
 The finite pair and bin sums above give the displayed score formulas.
 The certified numerical enclosures in Table~\ref{tab:witness} prove the
@@ -377,10 +391,11 @@ The classical logarithm-series remainder gives
 $|\log u-A_N(u)|\leq E_N(u)$. Reduce each rational argument to
 $u/2^k$ with $1\leq u<2$; use
 $\log(u/2^k)=\log u-k\log2$ and $N=8$. There are 26 distinct positive
-arguments. Interval arithmetic gives the enclosures; the Lean draft uses
+arguments. Interval arithmetic gives the enclosures; the Lean library uses
 the same remainder lemma and outward rational endpoints. Finally the
 one-tip observed predictive law is uniform for either $r$, so
 Theorem~\ref{thm:invariance} gives equal masked scores.
+
 \end{proof}
 
 \begin{table}[ht]
@@ -409,6 +424,7 @@ itself establish observed-data invariance.
 The proof draft separates finite probability definitions, entropy lemmas,
 score minimization, subset extraction, count recursion, observed-law
 invariance, and the exact JC witness. The main alignment is:
+
 \begin{center}\small
 \begin{tabular}{p{0.24\textwidth}p{0.66\textwidth}}
 \toprule
@@ -430,25 +446,18 @@ Theorem~\ref{thm:witness} & \lean{jc_pair_formula}, \lean{jc_predictive_bins},
  \lean{raw_ranking_reversal}, \lean{phycas_ranking_reversal}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-Ordinary tree-likelihood pruning is a cited foundation rather than a new
-formalization. Its restricted-leaf use is independently checked against
-enumeration of every internal and terminal state on small trees. The
-reference checks include 1,944 such cases, 1,101 count-distribution cases,
-270 comparisons with directly enumerated expected loss, and rational
-certificates for the witness. These checks cover different code paths from
-the dynamic programs. They are evidence about the executable and source
-draft, not substitutes for a Lean kernel check. The Challenge contains only
-definitions and intentional proof holes; Solution imports the proposed
-proofs. No proof-library admission or custom axiom is intended.
+The pruning recurrences use the cited tree-likelihood factorization.
+Independent checks compare restricted leaf likelihoods with enumeration
+of internal and terminal states, test the count distributions and
+expected loss, and validate the rational logarithm certificates.
+Statistical calibration, nonignorable missingness, dependence between
+sites and numerical stabilization remain open. The $O(Bn^2)$ calculation
+counts operations in exact conditional arithmetic.
 
-Future work is concrete: establish statistical calibration or consistency
-for a chosen observed-data estimand; model nonignorable missingness or
-informative ambiguity; handle conditional dependence between sites;
-and implement numerical stabilization and accelerated convolutions for large
-alignments. The present $O(Bn^2)$ calculation is exact in its conditional
-arithmetic, but is a reference algorithm rather than a production benchmark.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{10}
 \bibitem{lewis} P.~O. Lewis, W. Xie, M.-H. Chen, Y. Fan, and L. Kuo (2014).
@@ -474,4 +483,5 @@ Evolutionary trees from DNA sequences: A maximum likelihood approach.
 \texttt{src/cpp/sim\_data.cpp}, \texttt{src/python/commands/GGImpl.py}.
 \url{https://github.com/plewis/phycas}.
 \end{thebibliography}
+
 \end{document}

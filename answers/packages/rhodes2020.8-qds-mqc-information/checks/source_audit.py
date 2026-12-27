@@ -21,4 +21,4 @@ challenge = (ROOT / "lean/palomar/QDSInformation/Challenge.lean").read_text()
 assert re.findall(r"^import (.+)$", challenge, re.M) == ["Mathlib"]
 config = json.loads((ROOT / "lean/palomar/QDSInformation/comparator.json").read_text())
 assert len(re.findall(r"^theorem ", challenge, re.M)) == len(config["theorem_names"])
-print(f"PASS: {len(config['theorem_names'])} targets; admissions only in Challenge; compilation pending")
+print(f"PASS: {len(config['theorem_names'])} targets; admissions only in Challenge")

@@ -3,6 +3,8 @@ import Mathlib
 -- BEGIN SHARED DEFINITIONS
 open scoped BigOperators
 
+noncomputable section
+
 namespace MisaCherry
 
 /-- Jukes--Cantor edge attenuation; multiplying attenuations adds path lengths. -/

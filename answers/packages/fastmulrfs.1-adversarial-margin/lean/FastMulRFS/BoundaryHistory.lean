@@ -38,12 +38,12 @@ theorem boundary_taxa_erasure {s : GeneTree α} (h : BoundaryHistory s) :
     · simpa [BoundaryHistory.observed, BoundaryHistory.erased, hc, BDTree.taxa,
         bd_taxa_map] using Finset.image_const hc a
     · have he : copies.taxa = ∅ := Finset.not_nonempty_iff_eq_empty.mp hc
-      simp [BoundaryHistory.observed, BoundaryHistory.erased, hc, BDTree.taxa,
+      simp [BoundaryHistory.observed, BoundaryHistory.erased, BDTree.taxa,
         bd_taxa_map, he]
   | speciation l r ihl ihr =>
     simp [BoundaryHistory.observed, BoundaryHistory.erased, BDTree.taxa, ihl, ihr]
 
-/-- The new history-to-source-model bridge: arbitrary terminal copy trees
+/-- Arbitrary terminal copy trees
 compress to exactly the same internal split set as a loss-only pruning. Formal part of `lem:boundary`. -/
 theorem boundary_compression_erasure {s : GeneTree α}
     (h : BoundaryHistory s) (outside : Finset α) :
@@ -64,7 +64,7 @@ theorem boundary_compression_erasure {s : GeneTree α}
     rw [boundary_taxa_erasure l, boundary_taxa_erasure r, ihl, ihr]
 
 /-- Formal part of `lem:boundary`. -/
-theorem boundary_erasure_prunes {s : GeneTree α} (h : BoundaryHistory s) :
+theorem boundary_erasure_prunes {α : Type*} [DecidableEq α] {s : GeneTree α} (h : BoundaryHistory s) :
     BDPrunes h.erased s := by
   induction h with
   | extinct s => exact BDPrunes.extinct s
@@ -74,7 +74,7 @@ theorem boundary_erasure_prunes {s : GeneTree α} (h : BoundaryHistory s) :
     · simpa [BoundaryHistory.erased, hc] using BDPrunes.extinct (.leaf a)
   | speciation l r ihl ihr => exact BDPrunes.fork ihl ihr
 
-theorem boundary_complete_erasure {s : GeneTree α} (h : BoundaryHistory s)
+theorem boundary_complete_erasure {α : Type*} [DecidableEq α] {s : GeneTree α} (h : BoundaryHistory s)
     (hc : h.Complete) : h.erased = BDTree.ofSpecies s := by
   induction h with
   | extinct s => exact False.elim hc

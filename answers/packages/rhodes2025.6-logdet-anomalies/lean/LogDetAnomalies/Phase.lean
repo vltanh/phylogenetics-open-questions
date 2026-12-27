@@ -135,12 +135,14 @@ theorem roots_inside {e0 e1 h : ℝ} (he0 : 0 < e0) (he1 : 0 < e1)
   have hsdn : Real.sqrt (discriminant e0 e1 h) < h + e0 - e1 := by
     by_contra hnot
     have hle := (sq_le_sq₀ hn.le hsd.le).mpr (le_of_not_gt hnot)
-    dsimp [discriminant] at hsqd
+    rw [hsqd] at hle
+    dsimp [discriminant] at hle
     nlinarith [mul_pos hh0 he0]
   have hsdn' : Real.sqrt (discriminant e0 e1 h) < h - e0 + e1 := by
     by_contra hnot
     have hle := (sq_le_sq₀ hn'.le hsd.le).mpr (le_of_not_gt hnot)
-    dsimp [discriminant] at hsqd
+    rw [hsqd] at hle
+    dsimp [discriminant] at hle
     nlinarith [mul_pos hh0 he1]
   dsimp [lowerRoot, upperRoot]
   constructor

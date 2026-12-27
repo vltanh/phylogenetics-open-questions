@@ -1,0 +1,13 @@
+import ClusterMultiplicity.Solution
+
+#print axioms ClusterMultiplicity.cluster_inclusion
+#print axioms ClusterMultiplicity.site_origin
+#print axioms ClusterMultiplicity.ancestral_state
+#print axioms ClusterMultiplicity.root_cluster
+#print axioms ClusterMultiplicity.recover_clusters
+#print axioms ClusterMultiplicity.recover_arcs_labels
+#print axioms ClusterMultiplicity.site_from_observation
+#print axioms ClusterMultiplicity.complete_support_origin
+#print axioms ClusterMultiplicity.markers_iff_frequency
+#print axioms ClusterMultiplicity.recognition_iff
+#print axioms ClusterMultiplicity.strict_threshold_sharp

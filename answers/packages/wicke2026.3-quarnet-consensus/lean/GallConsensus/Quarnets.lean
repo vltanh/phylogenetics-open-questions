@@ -1,83 +1,111 @@
-import GallConsensus.Bellman
+module
+
+public import GallConsensus.Bellman
+
+public import GallConsensus.WordDefs
+
+@[expose] public section
 
 namespace GallConsensus
 open Finset
 
-abbrev OrderTable (k : ℕ) := Fin k → Fin k → Bool
+private theorem pred_card_lt {k : ℕ} (o : OrderTable k) (h : StrictTotal o)
+    {i j : Fin k} (hij : o i j = true) :
+    (predSet o i).card < (predSet o j).card := by
+  apply card_lt_card
+  constructor
+  · intro x hx
+    exact mem_filter.mpr ⟨mem_univ _, h.2.1 x i j (mem_filter.mp hx).2 hij⟩
+  · intro hs
+    have hh := (mem_filter.mp (hs (mem_filter.mpr ⟨mem_univ i, hij⟩))).2
+    simp [h.1] at hh
 
-def StrictTotal {k : ℕ} (o : OrderTable k) : Prop :=
-  (∀ i, o i i = false) ∧
-  (∀ i j k, o i j = true → o j k = true → o i k = true) ∧
-  (∀ i j, i ≠ j → o i j = true ∨ o j i = true)
+private theorem second_port {k : ℕ} (o : OrderTable k) (h : StrictTotal o)
+    (hk : 1 < k) : ∃! i, (predSet o i).card = 1 := by
+  let rank : Fin k → Fin k := fun i => ⟨(predSet o i).card, by
+    have hc : (univ : Finset (Fin k)).card = k := by simp
+    refine lt_of_lt_of_eq ?_ hc
+    apply card_lt_card
+    refine ⟨subset_univ _, ?_⟩
+    intro hs
+    have hh := (mem_filter.mp (hs (mem_univ i))).2
+    simp [h.1] at hh⟩
+  have hi : Function.Injective rank := by
+    intro i j he
+    have hc : (predSet o i).card = (predSet o j).card := congrArg Fin.val he
+    by_contra hn
+    rcases h.2.2 i j hn with hij | hji
+    · exact (pred_card_lt o h hij).ne hc
+    · exact (pred_card_lt o h hji).ne hc.symm
+  obtain ⟨i, he⟩ := Finite.surjective_of_injective hi ⟨1, hk⟩
+  have hc : (predSet o i).card = 1 := congrArg Fin.val he
+  exact ⟨i, hc, fun j hj => hi (Fin.ext (hj.trans hc.symm))⟩
 
-instance strictTotalDecidable {k : ℕ} (o : OrderTable k) : Decidable (StrictTotal o) := by
-  unfold StrictTotal
-  infer_instance
-
-def predSet {k : ℕ} (o : OrderTable k) (i : Fin k) : Finset (Fin k) :=
-  univ.filter (fun j => o j i = true)
-
-def cycleCode (o : OrderTable 3) : Finset (Fin 3) :=
-  univ.filter (fun i => (predSet o i).card = 1)
-
-def pairPartition (A : Finset (Fin 4)) : Finset (Finset (Fin 4)) := {A, univ \ A}
-
-def treeCode (o : OrderTable 4) : Finset (Finset (Fin 4)) :=
-  pairPartition (univ.filter (fun i => (predSet o i).card < 2))
-
-def cycleCharge (S : Finset (Fin 3)) (i target : Fin 3) : ℕ :=
-  if S.card = 1 then loss ({i} : Finset (Fin 3)) {target} else 0
-
-def treeCharge (S : Finset (Fin 4)) (i : Fin 4) (target : Finset (Fin 4)) : ℕ :=
-  if S.card = 1 then loss (pairPartition (insert i S)) (pairPartition target) else 0
-
-/-- Exhaustive 3-port proof: the unique second port is opposite the hybrid. -/
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
+/-- The unique second port is opposite the hybrid. -/
 theorem cycle_charged_once (o : OrderTable 3) (target : Fin 3) (h : StrictTotal o) :
     (∑ i : Fin 3, cycleCharge (predSet o i) i target) = loss (cycleCode o) {target} := by
-  revert o target
-  decide +kernel
+  obtain ⟨i, hi, hu⟩ := second_port o h (by decide)
+  rw [sum_eq_single_of_mem i (mem_univ _)]
+  · have hc : cycleCode o = {i} := by
+      ext j
+      simp only [cycleCode, mem_filter, mem_univ, true_and, mem_singleton]
+      exact ⟨hu j, fun e => e.symm ▸ hi⟩
+    rw [cycleCharge, ite_eq_left hi, hc]
+  · intro j _ hji
+    exact ite_eq_right (fun h => hji (hu j h))
 
-/-- Exhaustive 4-port proof: charge precisely when the second port is appended;
-the two earlier ports and the two later ports form the induced tree split. -/
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
+/-- The second port and its predecessor determine the induced tree split. -/
 theorem tree_charged_once (o : OrderTable 4) (target : Finset (Fin 4))
-    (h : StrictTotal o) (ht : target.card = 2) :
+    (h : StrictTotal o) (_ht : target.card = 2) :
     (∑ i : Fin 4, treeCharge (predSet o i) i target) =
       loss (treeCode o) (pairPartition target) := by
-  revert o target
-  decide +kernel
-
-def rankOrder {k : ℕ} (r : Fin k → ℕ) : OrderTable k := fun i j => decide (r i < r j)
-
-/-- Literal port-word normalization: after ordinary degree-two vertices are
-suppressed, H followed by three retained ports is a four-cycle. Its opposite
-port is the second retained port. -/
-def normalizedCycleWord (word : List (Fin 3)) : Finset (Fin 3) :=
-  (word.drop 1 |>.take 1).toFinset
-
-/-- Deleting an unsampled degree-two hybrid opens the cycle into a path.
-The first two and last two retained ports are its quartet split. -/
-def normalizedPathWord (word : List (Fin 4)) : Finset (Finset (Fin 4)) :=
-  {(word.take 2).toFinset, (word.drop 2).toFinset}
+  obtain ⟨i, hi, hu⟩ := second_port o h (by decide)
+  rw [sum_eq_single_of_mem i (mem_univ _)]
+  · have hc : univ.filter (fun j => (predSet o j).card < 2) =
+        insert i (predSet o i) := by
+      ext j
+      rw [mem_filter, mem_insert]
+      conv_rhs => rw [predSet, mem_filter]
+      simp only [mem_univ, true_and]
+      by_cases he : j = i
+      · subst j
+        exact iff_of_true (by omega) (Or.inl rfl)
+      · rcases h.2.2 j i he with hji | hij
+        · have hlt := pred_card_lt o h hji
+          change (predSet o j).card < 2 ↔ _
+          exact iff_of_true (by omega) (Or.inr hji)
+        · have hlt := pred_card_lt o h hij
+          change (predSet o j).card < 2 ↔ _
+          exact iff_of_false (by omega) (fun hh => (pred_card_lt o h (hh.resolve_left he)).not_ge hlt.le)
+    rw [treeCharge, ite_eq_left hi, treeCode, hc]
+  · intro j _ hji
+    exact ite_eq_right (fun h => hji (hu j h))
 
 theorem cycle_word_pruning (word : List (Fin 3))
     (h : word ∈ (List.finRange 3).permutations) :
     cycleCode (rankOrder (fun i => word.idxOf i)) = normalizedCycleWord word := by
-  have all : ∀ w ∈ (List.finRange 3).permutations,
-      cycleCode (rankOrder (fun i => w.idxOf i)) = normalizedCycleWord w := by
+  have hp := List.perm_of_mem_permutations h
+  have hn : word.Nodup := hp.symm.nodup (List.nodup_finRange _)
+  obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp
+    (show word.length = 3 by simpa using hp.length_eq)
+  have all : ∀ a b c : Fin 3, [a, b, c].Nodup →
+      cycleCode (rankOrder (fun i => [a, b, c].idxOf i)) =
+        normalizedCycleWord [a, b, c] := by
     decide +kernel
-  exact all word h
+  exact all a b c hn
 
 theorem path_word_pruning (word : List (Fin 4))
     (h : word ∈ (List.finRange 4).permutations) :
     treeCode (rankOrder (fun i => word.idxOf i)) = normalizedPathWord word := by
-  have all : ∀ w ∈ (List.finRange 4).permutations,
-      treeCode (rankOrder (fun i => w.idxOf i)) = normalizedPathWord w := by
+  have hp := List.perm_of_mem_permutations h
+  have hn : word.Nodup := hp.symm.nodup (List.nodup_finRange _)
+  obtain ⟨a, b, c, d, rfl⟩ := List.length_eq_four.mp
+    (show word.length = 4 by simpa using hp.length_eq)
+  have all : ∀ a b c d : Fin 4, [a, b, c, d].Nodup →
+      treeCode (rankOrder (fun i => [a, b, c, d].idxOf i)) =
+        normalizedPathWord [a, b, c, d] := by
     decide +kernel
-  exact all word h
+  exact all a b c d hn
 
 /-- Suppressing all ordinary vertices at unsampled ports is deletion from
 the cyclic port word. Successive deletions commute. -/
@@ -112,28 +140,6 @@ theorem rankOrder_strict {k : ℕ} (r : Fin k → ℕ) (hr : Function.Injective 
     · exact Or.inl (by simpa [rankOrder] using h)
     · exact Or.inr (by simpa [rankOrder] using h)
 
-/-- A taxon quartet spanning four distinct ports induces one of these exact
-normal forms: hybrid + three ports gives cycleCode; four nonhybrid ports gives
-treeCode. A repeated pendant port has a fixed restriction shared by the profile.
-The fixed value retains the pendant-tree quartet instead of discarding it. -/
-inductive ReducedQuarnet (Fixed : Type*)
-  | fixed (q : Fixed)
-  | cycle (opposite : Finset (Fin 3))
-  | tree (split : Finset (Finset (Fin 4)))
-  deriving DecidableEq
-
-inductive PrunedGall (Fixed : Type*)
-  | repeatedPort (q : Fixed)
-  | hybridFourPorts (o : OrderTable 3)
-  | ordinaryFourPorts (o : OrderTable 4)
-
-/-- The concrete final normal-form operation after deleting absent ports:
-contract residual 2/3-cycles, or delete a degree-two hybrid to obtain a path. -/
-def tfReduce {Fixed : Type*} : PrunedGall Fixed → ReducedQuarnet Fixed
-  | .repeatedPort q => .fixed q
-  | .hybridFourPorts o => .cycle (cycleCode o)
-  | .ordinaryFourPorts o => .tree (treeCode o)
-
 theorem repeated_port_independent {Fixed : Type*} (q : Fixed) :
     tfReduce (PrunedGall.repeatedPort q) = ReducedQuarnet.fixed q := rfl
 
@@ -155,40 +161,9 @@ theorem quartet_types (h o v : ℕ) (total : h + o + v = 4) :
     (h = 0 ∧ o = 0 ∧ v = 4) := by omega
 
 theorem repeated_port_count (selected represented : ℕ) (h : selected = 4)
-    (repeat : represented < selected) : represented ≤ 3 := by omega
+    (hrepeated : represented < selected) : represented ≤ 3 := by omega
 
 variable {α : Type*} [DecidableEq α]
-
-inductive Row (α : Type*)
-  | cycle (ports : Fin 3 ↪ α) (target : Fin 3) (weight : ℕ)
-  | tree (ports : Fin 4 ↪ α) (target : Finset (Fin 4))
-      (targetCard : target.card = 2) (weight : ℕ)
-
-def rowMask {k : ℕ} (ports : Fin k ↪ α) (S : Finset α) : Finset (Fin k) :=
-  univ.filter (fun i => ports i ∈ S)
-
-def rowOrder {k : ℕ} (ports : Fin k ↪ α) (xs : List α) : OrderTable k :=
-  rankOrder (fun i => xs.idxOf (ports i))
-
-def rowStep : Row α → Finset α → α → ℕ
-  | .cycle p t w, S, x => w * ∑ i : Fin 3, if x = p i then cycleCharge (rowMask p S) i t else 0
-  | .tree p t _ w, S, x => w * ∑ i : Fin 4, if x = p i then treeCharge (rowMask p S) i t else 0
-
-def rowCost : Row α → List α → ℕ
-  | .cycle p t w, xs => w * loss (cycleCode (rowOrder p xs)) {t}
-  | .tree p t _ w, xs => w * loss (treeCode (rowOrder p xs)) (pairPartition t)
-
-def Row.In (r : Row α) (U : Finset α) : Prop :=
-  match r with
-  | .cycle p _ _ => ∀ i, p i ∈ U
-  | .tree p _ _ _ => ∀ i, p i ∈ U
-
-def gallStep (rows : List (Row α)) (S : Finset α) (x : α) : ℕ :=
-  (rows.map (fun r => rowStep r S x)).sum
-
-def gallCost (rows : List (Row α)) (xs : List α) : ℕ :=
-  (rows.map (fun r => rowCost r xs)).sum
-
 theorem route_positions (step : Finset α → α → ℕ) (xs : List α) (hn : xs.Nodup)
     (S : Finset α) :
     routeCost step S xs =
@@ -208,7 +183,7 @@ theorem route_positions (step : Finset α → α → ℕ) (xs : List α) (hn : x
       simp only [List.take_succ_cons, List.toFinset_cons]
       congr 1
       ext z
-      simp [or_left_comm, or_assoc, or_comm]
+      simp
 
 theorem prefix_mask {k : ℕ} (p : Fin k ↪ α) (xs : List α) (h : ∀ i, p i ∈ xs)
     (i : Fin k) :
@@ -243,12 +218,12 @@ theorem row_route_eq (r : Row α) (xs : List α) (hn : xs.Nodup)
   | cycle p t w =>
       have hp : ∀ i, p i ∈ xs := fun i => List.mem_toFinset.mp (h i)
       simp only [rowStep, empty_union, rowCost]
-      rw [← mul_sum, row_charge_sum p xs hp]
+      rw [← mul_sum, row_charge_sum p xs hp (fun s j => cycleCharge s j t)]
       rw [cycle_charged_once _ _ (rowOrder_strict p xs hp)]
   | tree p t ht w =>
       have hp : ∀ i, p i ∈ xs := fun i => List.mem_toFinset.mp (h i)
       simp only [rowStep, empty_union, rowCost]
-      rw [← mul_sum, row_charge_sum p xs hp]
+      rw [← mul_sum, row_charge_sum p xs hp (fun s j => treeCharge s j t)]
       rw [tree_charged_once _ _ (rowOrder_strict p xs hp) ht]
 
 theorem route_add (f g : Finset α → α → ℕ) (S : Finset α) (xs : List α) :

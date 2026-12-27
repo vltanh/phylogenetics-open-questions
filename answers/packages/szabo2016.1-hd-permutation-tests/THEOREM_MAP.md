@@ -1,9 +1,6 @@
-# Paper–Lean correspondence
+# Formal correspondence
 
-**Status: complete proof source, independently agent-reviewed, uncompiled.**
-This map is a statement and proof audit; it does not certify Lean elaboration.
-The substantive namespace is `HDPermutation`. The 27 independent Palomar
-interfaces have the same names in `HDPermutationChallenge`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Numbered results and testing argument
 

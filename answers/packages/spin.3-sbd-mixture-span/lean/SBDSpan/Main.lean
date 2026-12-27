@@ -76,10 +76,10 @@ theorem starSpan_le (π : κ → ℝ) (hs : ∑ a, π a = 1) :
 
 theorem base_mem (π : κ → ℝ) (hπ : ∀ a, 0 < π a) (hs : ∑ a, π a = 1) :
     base (ι := ι) π ∈ starSpan π := by
-  have hM : PositiveStationary π (fun _ _ a => π a) := by
+  have hM : PositiveStationary π (fun (_ : ι) _ a => π a) := by
     refine ⟨fun _ _ a => hπ a, fun _ _ => hs, ?_⟩
     intro i a
-    simp [Finset.sum_mul, hs]
+    rw [← Finset.sum_mul, hs, one_mul]
   have hbase : star π (fun (_ : ι) (_ : κ) a => π a) = base π := by
     ext x
     simp [star, base, productLaw, ← Finset.sum_mul, hs]

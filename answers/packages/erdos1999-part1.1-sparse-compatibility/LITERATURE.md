@@ -38,8 +38,7 @@ The proof's inequalities (3.12)–(3.14) give the individual pattern bounds used
 in this project. They are inherited results. The publication does not state the
 finite sample collision bound or the `Θ(n log n)` sparse-CFN conclusion of this
 draft. The strict-frequency inequality is the same basic optimization principle
-as Steel's Lemma 1(B), now presented as an executable certificate; novelty is
-not claimed for that principle itself.
+as Steel's Lemma 1(B).
 
 ## Nearby literature checked
 
@@ -69,24 +68,6 @@ Searches used both available web indexes, with phrases including:
 `maximum compatibility mutation sample complexity`, and the exact titles above.
 Author-hosted papers and publisher versions were read for claims used.
 
-## Assessment
+## Scope
 
-The individual ingredients (finite union bound, triple-collision estimate,
-strict-frequency sufficient condition, and CFN pattern bounds) are elementary
-or known. The proposed contribution is their quantitative combination into a
-uniform, order-optimal sparse-CFN upper bound and a fast global-MC certificate.
-No prior statement of that combined result was found. This is a bounded
-literature audit, not a guarantee of novelty. The original question remains
-**Partial**, and no general solution or new inconsistency result is claimed.
-
-## Other oldest candidates inspected before selection
-
-- `erdos1999-part1.2` and `erdos1999-part2.1`: average-case NJ/Agarwala and
-  convergence-rate problems require further algorithm-specific analysis.
-- `warnow2001.3`: the 2001 SQS paper explicitly asks for generic speedups;
-  https://stjohn.github.io/research/soda01-theory.pdf. Initial generic batching
-  ideas did not yield a sufficiently strong verified new worst-case result.
-  They were not packaged as progress on that question.
-
-This choice prioritizes a 1999 question with a concrete unrestricted-number-of-
-taxa theorem and algorithmic consequence rather than indefinite exploration.
+The score bound is law-dependent and assumes positive expected gaps against every listed competitor. It applies to binary maximum compatibility by taking the competing internal split sets. The sparse CFN specialization gives an order n log n guarantee uniform over shapes under the specified edge probability bounds. General CFN laws can be inconsistent.

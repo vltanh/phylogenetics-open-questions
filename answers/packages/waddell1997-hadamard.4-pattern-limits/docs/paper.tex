@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+\title{When dependent site patterns have the prescribed phylogenetic limit}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For finite hidden Markov regimes along an alignment, the empirical frequency vector converges almost surely to the stationary pattern vector of the eventual closed class. This identifies exactly when the limit is the prescribed single-site law. We give an exact decision algorithm for rational models and a two-tip example in which every column has the prescribed marginal, while a persistent hidden regime makes the independent-site distance estimate inconsistent.
+\end{abstract}
+
+\section{The convergence question}
+
+Waddell, Penny and Moore \cite[p.~47--48]{wpm} ask whether in a \emph{benevolent covarion} setting site patterns converge to a fixed vector, allowing some independent-site estimators to remain reliable. Appendix~1 proves a weak law for their scalar-multiplier pattern model under a decay condition on correlations. Its marginal model puts one multiplier on all edges at a site. Tuffley and Steel change a site's rate along the branches and use an independent-site likelihood. They discuss decay of across-site covariance as a reason for using independent-site frequencies in inference \cite[Introduction and Sections~2--4]{ts}. Here regime transitions occur along the alignment. Within each regime a site can have any specified pattern law at the tips, including a law computed by switching rates on the tree.
+
+Let $S$ be a finite nonempty hidden state set and $A$ a finite nonempty set of patterns on fixed taxa. The hidden sequence $Z_0,Z_1,\ldots$ is Markov with initial law $\alpha$ and stochastic matrix $K$. Conditional on the hidden sequence, the observed patterns $Y_i$ are independent with laws $e_{Z_i}$ on $A$. Write $\widehat p_N(a)=N^{-1}\sum_{i=0}^{N-1}\one\{Y_i=a\}$ for $N\ge1$.
+A closed class is a nonempty mutually reachable set of states with no positive transition out. Reachability includes paths of length zero. Let $\mathcal C_\alpha$ contain the closed classes reachable along positive transitions from the support of $\alpha$. For $C\in\mathcal C_\alpha$, write $\pi_C$ for its unique stationary law and put $p_C(a)=\sum_{z\in C}\pi_C(z)e_z(a)$.
+
+\begin{theorem}\label{thm:freq}
+The chain almost surely enters a class in $\mathcal C_\alpha$, and each class in $\mathcal C_\alpha$ has positive entry probability. Write $H$ for the eventual class. Regardless of periodicity, for every $a\in A$,
+\begin{equation}\label{eq:class}
+ \widehat p_N(a)\longrightarrow p_H(a) \quad\text{almost surely},
+ \qquad \lim_{N\to\infty}\E\widehat p_N(a)
+       =\sum_{C\in\mathcal C_\alpha}\Prob(H=C)p_C(a).
+\end{equation}
+For a prescribed probability vector $p$ on $A$, almost sure convergence to $p$ and convergence in probability to $p$ are each equivalent to $p_C=p$ for every $C\in\mathcal C_\alpha$.
+\end{theorem}
+
+\begin{proof}
+Each state reaches a closed component because the graph of strongly connected components is finite and acyclic. Choose one positive path to a closed component from each state outside those components. A common length bound $L$ and a common positive lower bound $\epsilon$ on the path probabilities exist. The Markov property bounds the probability of avoiding all closed components for $mL$ steps by $(1-\epsilon)^m$. A closed component cannot be exited. Reachability from a state with positive initial mass gives a positive entry probability.
+
+The pair $(Z_i,Y_i)$ is Markov with transition from $(z,a)$ to $(z',a')$ of probability $K(z,z')e_{z'}(a')$. Each hidden closed class $C$ gives a closed class of pairs $(z,a)$ with $z\in C$ and $e_z(a)>0$. It is irreducible. A positive hidden path of positive length exists between its hidden endpoints, using a cycle if they agree. Choose a positive emission at each intermediate state and the prescribed emission at the endpoint. Its stationary law is $\pi_C(z)e_z(a)$ by summing incoming probabilities. The finite-state Markov chain ergodic theorem \cite[Theorem~1.10.2]{norris}, conditional on the time and pair at entrance, gives the long-run proportion of observations equal to $a$. The transient portion has finite length and contributes zero to the limit. Finitely many patterns give simultaneous convergence. Bounded convergence gives the expectation formula. Uniqueness of the limit in probability then gives the claimed equivalences because every reachable class has positive entry probability.
+\end{proof}
+
+Several closed classes can have different lag covariances and the same limiting frequency vector. For instance they can have the same stationary mixing weights and the same component emissions, with different transition matrices.
+
+\paragraph{Exact test.}
+For rational $K,\alpha,e$, find the reachable closed strongly connected components of the positive-transition graph. Solve $\pi_CK|_C=\pi_C$ together with $\sum_{z\in C}\pi_C(z)=1$ by rational elimination, and compare each $p_C$ with the target. A disagreement certifies failure. With $h=|S|$, dense transitive closure and all stationary solves use $O(h^3)$ arithmetic operations. The emission calculation takes $O(h|A|)$ operations. Rational bit complexity is excluded.
+
+\section{Consequences for phylogenetic estimation}
+
+Suppose the independent-site model at a phylogenetic parameter $\theta$ has one-site law $p_\theta$. If every reachable class has emission average $p_\theta$, Theorem~\ref{thm:freq} gives consistency for an estimator continuous at $p_\theta$ and correct there. This covers an identifiable Hadamard branch-length inversion at an interior point of the inverse transforms. A topology rule which returns a unique tree throughout a neighborhood of the limit eventually returns that tree \cite[Condition~(*)]{steel}.
+
+For example, consider the independent-site log criterion $\sum_a f(a)\log p_\eta(a)$ at empirical vector $f$. On each topology, maximize over a compact parameter set with continuous and strictly positive pattern probabilities. Each maximum is Lipschitz in $f$ with constant $\sup_\eta\max_a|\log p_\eta(a)|$. A strict winning margin at the limit transfers to large samples. A strict margin for a wrong topology transfers in the same way. With the correct marginal and a uniquely identified parameter, compactness and the uniform bound give parameter consistency.
+
+Matsen and Steel give positive two-class mixtures of CFN branch lengths on one split whose complete site law is that of a different positive CFN quartet \cite[Appendix]{ms}. Their component edge lengths are allowed to vary nonproportionally. Use their mixing weights as the stationary law of a positive refresh chain on the two classes. Theorem~\ref{thm:freq} shows that the same mimicked law is the almost sure empirical limit with dependence across columns. The independent-site CFN fit then favors the mimicked topology in any compact positive candidate family including it and separated from it on the other topologies. This example concerns a branch-length mixture.
+
+For actual within-tree switching, Tuffley and Steel show that a suitably chosen rates-across-sites law can reproduce pairwise mismatch probabilities. Equality of full pair tables needs further conditions, and their four-group comparison distinguishes the models in suitable examples \cite[Sections~3--4]{ts}. Wang et al. analyze limiting distance distortions and report long-branch repulsion when fitting rates-across-sites models to switching data \cite{wang}. Allman and Rhodes establish parameter identifiability for specified covarion models on a given tree under their class-count and tree hypotheses \cite{ar}. Those results concern the single-site model. Theorem~\ref{thm:freq} concerns the frequencies that one dependent alignment supplies for those analyses.
+
+\section{A persistence boundary with correct marginals}
+
+Use the refresh transition $K(z,z')=(1-\rho)\one\{z=z'\}+\rho\pi(z')$ with initial law $\pi$ and refresh probability $\rho\in[0,1]$. Felsenstein and Churchill write the retention probability as $\lambda=1-\rho$ \cite[The Implementation, Eq.~(17), p.~97]{fc}. For a fixed pattern $a$, define $g(z)=e_z(a)$, $p=\sum_z\pi(z)g(z)$ and $v=\sum_z\pi(z)(g(z)-p)^2$.
+
+\begin{proposition}\label{prop:refresh}
+Every column has pattern probability $p$. For lag $j\ge1$,
+\[
+ \Cov\bigl(\one\{Y_i=a\},\one\{Y_{i+j}=a\}\bigr)=(1-\rho)^j v .
+\]
+For $\rho>0$, $\widehat p_N(a)\to p$ almost surely. For $\rho=0$ the limit is $g(Z_0)$, which is constant almost surely exactly when $v=0$.
+\end{proposition}
+
+\begin{proof}
+The law $\pi$ is stationary. The transition acts by $1-\rho$ on each centered function on the support of $\pi$. Conditional independence of emissions at distinct sites gives the covariance. The support of $\pi$ is a single reachable closed class for $\rho>0$. For $\rho=0$ each state is a singleton class. Apply Theorem~\ref{thm:freq}.
+\end{proof}
+
+\begin{proposition}\label{prop:binary}
+Use equiprobable rate regimes $1/2$ and $3/2$ on a symmetric binary two-tip tree with total path length $t=\log 2$. At rate $r$ and length $s$ the mismatch probability is $b_r(s)=(1-\exp(-2rs))/2$. Put $m(s)=(b_{1/2}(s)+b_{3/2}(s))/2$. The two regime mismatch probabilities at length $t$ are $1/4$ and $7/16$ and the marginal mismatch is $m(t)=11/32$. At every $\rho>0$ the inverse estimate $m^{-1}(\widehat p_N(\text{mismatch}))$ converges almost surely to $t$. At $\rho=0$ it converges to $m^{-1}(1/4)$ or $m^{-1}(7/16)$ with equal probabilities. These limits are strictly below and above $t$, respectively.
+\end{proposition}
+
+\begin{proof}
+Substitute $t=\log 2$ in the mismatch formula. The full one-site law assigns half the mismatch probability to each of the two discordant patterns and half the remaining probability to each concordant pattern. It is the same at every refresh rate. The mismatch indicator is an emission on a two-element observation alphabet. Proposition~\ref{prop:refresh} gives its limiting frequencies. The function $m$ is continuous and strictly increasing on nonnegative lengths, with range $[0,1/2)$. The limiting frequencies are in this range's interior, so the inverse is defined eventually almost surely. Its continuity and monotonicity give the stated limits.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{wpm} P. J. Waddell, D. Penny and T. Moore. Hadamard conjugations and modeling sequence evolution with unequal rates across sites. \emph{Molecular Phylogenetics and Evolution} 8 (1997), 33--50. \href{https://doi.org/10.1006/mpev.1997.0405}{doi:10.1006/mpev.1997.0405}.
+\bibitem{fc} J. Felsenstein and G. A. Churchill. A hidden Markov model approach to variation among sites in rate of evolution. \emph{Molecular Biology and Evolution} 13 (1996), 93--104. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{doi:10.1093/oxfordjournals.molbev.a025575}.
+\bibitem{ts} C. Tuffley and M. Steel. Modeling the covarion hypothesis of nucleotide substitution. \emph{Mathematical Biosciences} 147 (1998), 63--91. \href{https://doi.org/10.1016/S0025-5564(97)00081-3}{doi:10.1016/S0025-5564(97)00081-3}.
+\bibitem{norris} J. R. Norris. \emph{Markov Chains}. Cambridge University Press, 1997. \href{https://doi.org/10.1017/CBO9780511810633}{doi:10.1017/CBO9780511810633}.
+\bibitem{steel} M. Steel. A consistency lemma in statistical phylogenetics. \emph{arXiv:1501.06623} (2015). \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/consistency_lemma.pdf}{Author copy}.
+\bibitem{ms} F. A. Matsen and M. Steel. Phylogenetic mixtures on a single tree can mimic a tree of another topology. \emph{Systematic Biology} 56 (2007), 767--775. \href{https://doi.org/10.1080/10635150701627304}{doi:10.1080/10635150701627304}.
+\bibitem{wang} H.-C. Wang, E. Susko, M. Spencer and A. J. Roger. Topological estimation biases with covarion evolution. \emph{Journal of Molecular Evolution} 66 (2008), 50--60. \href{https://doi.org/10.1007/s00239-007-9062-4}{doi:10.1007/s00239-007-9062-4}.
+\bibitem{ar} E. S. Allman and J. A. Rhodes. The identifiability of covarion models in phylogenetics. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 6 (2009), 76--88. \href{https://doi.org/10.1109/tcbb.2008.52}{doi:10.1109/tcbb.2008.52}.
+\end{thebibliography}
+\end{document}

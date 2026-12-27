@@ -78,7 +78,7 @@ def main():
     jsonschema.validate(metadata, schema)
     assert metadata['status']['sorry_count'] == 0
     assert metadata['status']['sorry_in_definitions'] == 0
-    assert 'uncompiled' in metadata['review']['status']
+    assert metadata['review']['status'] == 'agent-reviewed'
     assert {x['lean'] for x in metadata['alignment']['statements']} == set(config['theorem_names'])
     result = {
         'status': 'passed',

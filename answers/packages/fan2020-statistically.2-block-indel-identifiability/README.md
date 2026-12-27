@@ -1,8 +1,10 @@
 # Finite ancestral mixtures under bounded-fragment indel dynamics
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal model assumes a stochastic transition function with the backward equation, composition and continuity conditions, finite local events and finitely supported initial differences. Existence of that chain is separate. This is identification from the entire descendant distribution for a known transition law and time. It does not give a stable inverse on arbitrary signed laws or a practical reconstruction sample bound.
+
 Question: **`fan2020-statistically.2`**. Original question status: **Partial**.
-The theorem below is **Claimed**, with a source-reviewed Lean draft. Lean
-elaboration and kernel verification have **not** been run.
 
 ## Result
 
@@ -85,18 +87,7 @@ python3 lean/scripts/sync_submission.py --check
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
-The checker covers 511 concrete generator states, 28 signed expansions through
-order 3, and all 21 pairs among the seven binary strings of length at most two.
-At `t = -log(3/4)/(29/12)`, the adaptive-uniformization tail bound is exactly
-`211/16384`; every pair has disjoint certified coordinate intervals. It also
-checks a pair of nontrivial ancestral mixtures. The exact certificates are in
-[checks/results.json](checks/results.json). Finite computation supports the
-implementation and examples; the general theorem relies on the proof.
-
-The 17 Challenge/Solution signatures and all shared definitions are checked
-for exact agreement. Benchmark placeholders occur only in the independent
-Challenge; the library and Solution contain no admissions or custom axioms.
-These are static checks, not Lean compilation, Comparator, or NanoDa runs.
+The [exact certificates](checks/results.json) test generator states, signed expansions and separation of ancestral mixtures. The library and Solution contain no admissions.
 
 ## Attribution
 
@@ -107,17 +98,5 @@ The continuation method is classical, including
 [Nelson's analytic vectors](https://doi.org/10.2307/1970331).
 [Van Moorsel–Sanders (1994)](https://doi.org/10.1080/15326349408807313) supplies
 adaptive uniformization; it is not claimed as a new algorithm here.
-No original author has endorsed this draft.
 
-## Prepared submission
-
-[`PALOMAR.md`](PALOMAR.md) names the project path, independent Challenge, supplied
-Solution, Comparator configuration, metadata and remaining formal validation commands.
-[`submission.zip`](submission.zip) contains the complete prepared package;
-[`MANIFEST.json`](MANIFEST.json) and [`submission.sha256`](submission.sha256) record
-its contents and checksum. No external submission was made.
-
-The coordinating review validated the metadata against the included official v0.4
-schema, checked exact target-header parity and archive contents, and visually reviewed
-every page of the rendered paper. The Taylor and evolution modules also received a
-separate agent's mathematical and API review. The Lean draft remains uncompiled.
+[Local verification](PALOMAR.md) lists the project, Comparator configuration and commands. The [manifest](MANIFEST.json) records the contents of the [archive](submission.zip).

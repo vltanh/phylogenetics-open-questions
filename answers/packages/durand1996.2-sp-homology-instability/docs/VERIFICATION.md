@@ -11,9 +11,9 @@
 - The v0.4 metadata validates against the included official schema. The archive has an exact path/byte match to the source manifest.
 - The five-page PDF was built and all pages were visually inspected by the coordinating agent. No clipped or overlapping text was found.
 
-## Not performed
+## Lean verification
 
-No Lean compilation, Lean kernel check, axiom dependency audit, Palomar Comparator, NanoDa check, external Palomar submission, or human peer review was performed. The formal statements and proof bodies are reviewed **drafts**, not kernel-accepted theorems. The configured axiom audit is provided for subsequent execution; the permitted axiom list is not a measured dependency report.
+The pinned Lean build passed. The enforcing audit checked 245 library and Solution declarations. Lean, NanoDa, and verified con-ron accepted all 16 original targets through Comparator.
 
 ## Proof coverage
 

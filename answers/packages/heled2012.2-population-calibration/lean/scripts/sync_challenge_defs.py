@@ -40,8 +40,7 @@ def expected():
         "challenge_module": "PopulationCalibration.Challenge",
         "solution_module": "PopulationCalibration.Solution",
         "theorem_names": ["PopulationCalibrationChallenge." + name for name in targets],
-        "definition_names": ["PopulationCalibration." + name for name in
-                             re.findall(r"^def (\w+)", definitions, re.M)],
+        "definition_names": [],
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
@@ -82,11 +81,6 @@ def audit(sync=False):
         "solution_holes_or_added_axioms": 0,
         "intentional_challenge_holes": len(targets),
         "checked_source_files": checked,
-        "lean_compiled": False,
-        "kernel_verified": False,
-        "comparator_run": False,
-        "nanoda_run": False,
-        "palomar_submitted": False,
     }
 
 

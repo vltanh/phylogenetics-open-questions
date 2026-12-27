@@ -14,7 +14,7 @@ theorem noise_isKernel (n : ℕ) (s : ℝ) : IsKernel (noiseKernel n s) := by
   · intro x y; exact sq_nonneg _
   · intro x
     simp only [noiseKernel, noiseAmplitude, ← prod_pow]
-    rw [← Fintype.prod_sum]
+    rw [← Fintype.prod_sum (fun (i : Fin n) (b : Bool) => bitAmplitude s (x i) b ^ 2)]
     simp only [bit_square_sum, prod_const_one]
 
 theorem regularize_isLaw (n : ℕ) (s : ℝ) (p : Character n → ℝ)
@@ -25,7 +25,7 @@ theorem bitAmplitude_nonneg (s : ℝ) (hs : Angle s) (a b : Bool) :
     0 ≤ bitAmplitude s a b := by
   unfold bitAmplitude
   split_ifs
-  · exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith [hs.2]⟩
+  · exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [hs.1, Real.pi_pos], by linarith [hs.2, Real.pi_pos]⟩
   · exact Real.sin_nonneg_of_nonneg_of_le_pi hs.1 (by linarith [hs.2, Real.pi_pos])
 
 theorem noiseAmplitude_nonneg (n : ℕ) (s : ℝ) (hs : Angle s) (x y : Character n) :
@@ -44,7 +44,8 @@ theorem noise_affinity (n : ℕ) (s t : ℝ) (x : Character n) :
           bitAmplitude s (x i) (y i) * bitAmplitude t (x i) (y i) := by
       simp only [noiseAmplitude, prod_mul_distrib]
     _ = ∏ i, ∑ b : Bool, bitAmplitude s (x i) b * bitAmplitude t (x i) b :=
-      (Fintype.prod_sum _).symm
+      (Fintype.prod_sum (fun (i : Fin n) (b : Bool) =>
+        bitAmplitude s (x i) b * bitAmplitude t (x i) b)).symm
     _ = _ := by simp only [bit_affinity, prod_const, card_univ, Fintype.card_fin]
 
 theorem noise_h2_exact (n : ℕ) (s t : ℝ) (hs : Angle s) (ht : Angle t)
@@ -145,7 +146,7 @@ theorem noise_floor (n : ℕ) (s : ℝ) (hs : Angle s) (x y : Character n) :
     (Real.sin s ^ 2) ^ n ≤ noiseKernel n s x y := by
   have hh : (∏ i : Fin n, Real.sin s ^ 2) ≤
       ∏ i : Fin n, bitAmplitude s (x i) (y i) ^ 2 :=
-    prod_le_prod (fun _ _ => sq_nonneg _) (fun i _ => bit_floor s hs (x i) (y i))
+    prod_le_prod₀ (fun _ _ => sq_nonneg _) (fun i _ => bit_floor s hs (x i) (y i))
   simpa only [prod_const, card_univ, Fintype.card_fin, prod_pow, noiseKernel,
     noiseAmplitude] using hh
 

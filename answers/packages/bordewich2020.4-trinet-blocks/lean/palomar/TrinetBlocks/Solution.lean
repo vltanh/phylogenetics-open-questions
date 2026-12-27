@@ -1,7 +1,7 @@
 module
 public import TrinetBlocks.Results
-public section
-noncomputable section
+
+public noncomputable section
 
 namespace TrinetBlocksChallenge
 open TrinetBlocks
@@ -17,41 +17,37 @@ theorem trace_comp (d : Tree) (A B : Finset Nat) :
 theorem decode_ordinary {X : Finset Nat} {d : Tree} (hd : State X d) : Ordinary X (decode d) := by
   exact TrinetBlocks.decode_ordinary hd
 
-theorem ordinary_code {X : Finset Nat} {n : Tree} (hn : Ordinary X n) :
-    State X n ∧ decode n = n := by
-  exact TrinetBlocks.ordinary_code hn
+theorem ordinary_code {X : Finset Nat} {t : Tree} (h : Ordinary X t) : State X t ∧ decode t = t := by
+  exact TrinetBlocks.ordinary_code h
 
-theorem level_one_grammar (g : DAG) (X : Finset Nat) (hx : X.Nonempty) :
-    LevelOne g X ↔ ∃ n, Ordinary X n ∧ Iso (expand n) g := by
-  exact TrinetBlocks.level_one_grammar g X hx
+theorem key_eq_codeIso (a b : Tree) : key a = key b ↔ CodeIso a b := by
+  exact TrinetBlocks.key_eq_codeIso a b
 
-theorem network_key {X : Finset Nat} {m n : Tree} (hm : Ordinary X m) (hn : Ordinary X n) :
-    key m = key n ↔ Iso (expand m) (expand n) := by
-  exact TrinetBlocks.network_key hm hn
-
-theorem graph_restriction {X Y : Finset Nat} {n : Tree} (hn : Ordinary X n)
-    (hy : Y.Nonempty) (hsub : Y ⊆ X) :
-    CleanRestriction (expand n) Y (expand (restrictOrd Y n)) := by
-  exact TrinetBlocks.graph_restriction hn hy hsub
-
-theorem decode_trace {X : Finset Nat} {d : Tree} (hd : State X d) (Y : Finset Nat) :
+theorem decode_trace {X : Finset Nat} {d : Tree} (_hd : State X d) (Y : Finset Nat) :
     decode (trace Y d) = restrictOrd Y (decode d) := by
-  exact TrinetBlocks.decode_trace hd Y
+  exact TrinetBlocks.decode_trace _hd Y
 
-theorem decoded_graph_trace {X Y : Finset Nat} {d : Tree} (hd : State X d)
-    (hy : Y.Nonempty) (hsub : Y ⊆ X) :
+theorem decoded_graph_trace_of_ordinary_restriction
+    (ordinaryRestriction : ∀ {X Y : Finset Nat} {n : Tree}, Ordinary X n → Y.Nonempty → Y ⊆ X →
+      CleanRestriction (expand n) Y (expand (restrictOrd Y n)))
+    {X Y : Finset Nat} {d : Tree} (hd : State X d) (hy : Y.Nonempty) (hsub : Y ⊆ X) :
     CleanRestriction (expand (decode d)) Y (expand (decode (trace Y d))) := by
-  exact TrinetBlocks.decoded_graph_trace hd hy hsub
+  exact TrinetBlocks.decoded_graph_trace_of_ordinary_restriction ordinaryRestriction hd hy hsub
 
-theorem amalgamate_exists {X Y : Finset Nat} {p q : Tree} (hp : State X p) (hq : State Y q)
-    (hs : trace (X ∩ Y) p = trace (X ∩ Y) q) :
+theorem separator_necessary {X Y : Finset Nat} {p q d : Tree}
+    (hp : trace X d = p) (hq : trace Y d = q) :
+    trace (X ∩ Y) p = trace (X ∩ Y) q := by
+  exact TrinetBlocks.separator_necessary hp hq
+
+theorem separator_extension_disjoint {X Y : Finset Nat} {p q : Tree}
+    (hp : State X p) (hq : State Y q) (hxy : Disjoint X Y) :
     ∃ d, State (X ∪ Y) d ∧ trace X d = p ∧ trace Y d = q := by
-  exact TrinetBlocks.amalgamate_exists hp hq hs
+  exact TrinetBlocks.separator_extension_disjoint hp hq hxy
 
-theorem amalgamate_iff {X Y : Finset Nat} {p q : Tree} (hp : State X p) (hq : State Y q) :
-    (∃ d, State (X ∪ Y) d ∧ trace X d = p ∧ trace Y d = q) ↔
-      trace (X ∩ Y) p = trace (X ∩ Y) q := by
-  exact TrinetBlocks.amalgamate_iff hp hq
+theorem separator_extension_singleton {X Y : Finset Nat} {x : ℕ} {p q : Tree}
+    (hp : State X p) (hq : State Y q) (hxy : X ∩ Y = {x}) :
+    ∃ d, State (X ∪ Y) d ∧ trace X d = p ∧ trace Y d = q := by
+  exact TrinetBlocks.separator_extension_singleton hp hq hxy
 
 theorem shared_binet : key (restrictOrd {0,1} (attachment 0 1 2)) =
     key (restrictOrd {0,1} (attachment 1 0 3)) := by
@@ -62,21 +58,18 @@ theorem opposite_orders : ¬ ∃ n, Ordinary {0,1,2,3} n ∧
     key (restrictOrd {0,1,3} n) = key (attachment 1 0 3) := by
   exact TrinetBlocks.opposite_orders
 
-theorem bag_optimum (t : Bags) (ht : Valid t) {p : Tree} (hp : State (rootBag t) p) :
+theorem bag_optimum_of_separator_extension (glue : SeparatorExtension)
+    (t : Bags) (ht : Valid t) {p : Tree} (hp : State (rootBag t) p) :
     (∃ d, State (allTaxa t) d ∧ trace (rootBag t) d = p ∧
       score (allConstraints t) (decode d) = value t p) ∧
     (∀ d, State (allTaxa t) d → trace (rootBag t) d = p →
       score (allConstraints t) (decode d) ≤ value t p) := by
-  exact TrinetBlocks.bag_optimum t ht hp
+  exact TrinetBlocks.bag_optimum_of_separator_extension glue t ht hp
 
-theorem state_count (X : Finset Nat) : ∃ states : Finset Tree,
-    (∀ d, d ∈ states ↔ State X d) ∧ states.card ≤ stateBound X.card := by
-  exact TrinetBlocks.state_count X
-
-theorem weighted_witness (t : Bags) (ht : Valid t) :
+theorem weighted_witness_of_separator_extension (glue : SeparatorExtension) (t : Bags) (ht : Valid t) :
     ∃ n, Ordinary (allTaxa t) n ∧ score (allConstraints t) n = optimum t ∧
       ∀ m, Ordinary (allTaxa t) m → score (allConstraints t) m ≤ optimum t := by
-  exact TrinetBlocks.weighted_witness t ht
+  exact TrinetBlocks.weighted_witness_of_separator_extension glue t ht
 
 theorem edge_comparisons (b : Nat) (sizes : List (Nat × Nat))
     (h : ∀ e ∈ sizes, e.1 ≤ stateBound b ∧ e.2 ≤ stateBound b) :
@@ -101,11 +94,11 @@ theorem incidence_decomposition {k : Nat} (parent : Fin k → Fin k)
 theorem state_growth (b : Nat) : stateBound b ≤ (576 * (b+1))^b := by
   exact TrinetBlocks.state_growth b
 
-theorem feasible_iff (t : Bags) (ht : Valid t)
+theorem feasible_iff_of_separator_extension (glue : SeparatorExtension) (t : Bags) (ht : Valid t)
     (hpos : ∀ c ∈ allConstraints t, 0 < c.weight) :
     (∃ n, Ordinary (allTaxa t) n ∧ ∀ c ∈ allConstraints t,
       key (restrictOrd c.scope n) = key c.target) ↔
     optimum t = ((allConstraints t).map Constraint.weight).sum := by
-  exact TrinetBlocks.feasible_iff t ht hpos
+  exact TrinetBlocks.feasible_iff_of_separator_extension glue t ht hpos
 
 end TrinetBlocksChallenge

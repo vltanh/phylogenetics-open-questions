@@ -1,15 +1,45 @@
-# How often do random quartet mixtures favor a different tree?
+# How often do random quartet mixtures favor another tree?
 
-Matsen and Steel ask about random branch lengths immediately after asking how often a mixture comes closer to the wrong single-tree model. On p. 767 they describe the inferred separation of adjacent alternating branches as mixed branch repulsion. Their Proposition 6 gives conditions for *exact* equality, and their pp. 769–770 and Lemma 8 explain how a strict wrong-topology preference persists on a neighborhood. Their question specifies neither a sampling law nor a reconstruction loss. Here are probabilities for two explicit laws under their binary symmetric model (CFN) on 12|34. The fitting loss below is Euclidean distance between all 16 site-pattern probabilities, with freely optimized single-tree edge parameters. [Original, pp. 767–771 and Proposition 6](https://doi.org/10.1080/10635150701627304)
+In the binary symmetric model, exact quartet mimicry under a joint density on lengths has probability zero even if the weight is chosen afterwards. For the alternating equal mixture with independent uniform $R,S,U$, the strict Euclidean error probability is $1-\log 2$ over all contrasts. For independent rate-two exponential lengths and uniform weight, population Euclidean and likelihood error frequencies have convergent rational enclosures. Both choose a wrong split on a region of probability greater than $1.412\cdot10^{-10}$.
 
-**Exact equality.** For any joint density on the ten positive finite edge lengths, with a fixed nontrivial mixing weight, exact mimicry of either wrong quartet has probability zero. The same holds with a joint density on lengths and weight. To see this, write each edge fidelity as exp(−2t). The pair correlation qᵢⱼ for one component is the product of the path fidelities, and the mixture takes the weighted mean of each correlation. A single 13|24 tree satisfies q₁₂q₃₄−q₁₄q₂₃=0. This polynomial in the mixture parameters is nonzero as a polynomial even for any fixed weight: take the two components identical, with internal fidelity u strictly between zero and one. Its value is the product of the four pendant fidelities times (1−u²). Relabel for 14|23. The union of the two polynomial zero sets has Lebesgue measure zero; the smooth length-to-fidelity change preserves null sets locally. This identifies the event under full-dimensional sampling, as distinct from tuning the weight *after* seeing the lengths.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Original question](../../../questions/matsen2007.3.json) · [Companion phase diagram](../matsen2007.2-euclidean-repulsion/README.md)
 
-**An explicit frequency for inferred repulsion.** In the alternating family of PR 317, take an equal mixture with pendant fidelities (R,S,R,S) and (S,R,S,R), and the same internal fidelity U in both components. Start with R,S,U independent uniform on (0,1), corresponding marginally to exponential lengths of rate two. Let a=(3−√5)/2. Condition on min(R,S)/max(R,S)>a, the whole open contrast range covered by the existing phase theorem. Then the probability that the uniquely nearest tree has wrong split 13|24 is
+## Sampling experiments
 
-    [1 − a − log(2/(1+a²))] / (1−a).
+The generating split is $12\mid34$. On the alternating family the equal-weight classes have fidelities $(R,S,R,S,U)$ and $(S,R,S,R,U)$. Euclidean fitting of the full pattern distribution favors $13\mid24$ exactly for $U>2RS/(R^2+S^2)$. At equality both splits minimize. Here $1-\log 2$ is about 30.7%.
 
-Indeed Z=min(R,S)/max(R,S) is uniform on (0,1): each of the two ordered triangles has Jacobian max(R,S) in coordinates (Z,max). The theorem's contrast condition becomes Z>a. Its strict wrong-split boundary is U>2Z/(1+Z²). Integrating its conditional probability 1−2Z/(1+Z²) from a to 1 and normalizing gives the formula. The equality case has probability zero. Without conditioning, the numerator gives the exact probability of simultaneous membership in this contrast range and wrong reconstruction. The branch lengths of the two components are dependent under this particular law. [Existing phase theorem and proof, PR 317](https://github.com/vltanh/phylogenetics-open-questions/blob/4d15f0265ae4884780bee73b4003161dc414472a/drafts/matsen2007.2-euclidean-repulsion/docs/paper.tex)
+Under independent sampling the explicit simultaneous error event uses a different active pair in each class. Its probability is a lower bound for the full error frequency. Section 4 gives an arbitrary-precision procedure using real quantifier elimination. It excludes ties with the true topology, including shared fitted distributions. The procedure is a mathematical algorithm. The [rational checks](audit.py) compute the explicit regions, the alternating probability bounds, the elimination witness and a Jacobian determinant. They compare Fourier predictions to direct hidden-state sums. Run `python3 -B audit.py` from this directory.
 
-**A full-dimensional random-length bound.** Now choose all ten branch lengths independently exponential of rate two, and the mixing weight independently uniform on (0,1). Every fidelity and the weight are independent uniforms. PR 317 certifies an open ball of radius 1/1000 in site-pattern Euclidean distance about its rational example, on which 13|24 strictly wins. The example has R=4/5, S=2/5, U=124587/128000 and weight 1/2. Couple each of its five component edge-flip bits to the corresponding perturbed bit via common uniform randomness, and couple the component selections too. If all eleven coordinates change by less than h, the probability that the coupled patterns differ is at most h+5h/2. Consequently the Euclidean distance between the probability vectors is at most their ℓ₁ distance, at most 7h. At h=1/8000 the entire parameter box fits in the certified ball and in the unit cube. Its probability is 4000⁻¹¹. This conservative, strictly positive lower bound concerns the population objective. It gives no finite-alignment error rate. [PR 317, quantitative robustness theorem](https://github.com/vltanh/phylogenetics-open-questions/blob/4d15f0265ae4884780bee73b4003161dc414472a/drafts/matsen2007.2-euclidean-repulsion/docs/paper.tex)
+## Proof map
 
-These calculations are a partial answer to `matsen2007.3`. The unconditional Euclidean probability for eleven independent uniforms and the frequency for a specified likelihood-based inference rule remain to be quantified. The search compared `matsen2007.1–.3`, PR 317, and the follow-up on extension to larger trees; the latter studies which topologies can mimic, without assigning a probability law to branch lengths. Matsen and Steel supplied the original problem and the invariants. The Formal Phylogenetics project supplied the phase theorem and robustness certificate used in the two quantitative results. Codex derived the probability statements. No independent assessment is recorded. [Matsen, Mossel and Steel](https://doi.org/10.1007/s11538-007-9293-y)
+Lean proves the common-root eliminant, full fitted-edge envelope, sorted-target comparison, attainable cubic minimum, threshold integral, joint error inequalities and sound and eventually decisive score brackets. The manuscript gives the model interpretation, changes of variables, probability and likelihood estimates, generic finiteness and uniqueness, and the semialgebraic volume procedure. The rational checks are separate.
+
+[Envelope](lean/RandomCFN/Envelope.lean) uses the geometric mean of each pair of fitted moments. [Minimum](lean/RandomCFN/Minimum.lean) and [Phase](lean/RandomCFN/Phase.lean) apply to the sorted coordinates of Section 2. [Frequency](lean/RandomCFN/Frequency.lean) handles the remaining split, integration and the algebraic certificate. [Window](lean/RandomCFN/Window.lean) bounds the errors and [Brackets](lean/RandomCFN/Brackets.lean) separates strict comparisons from ties.
+
+From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit covers the library and [Solution](lean/palomar/RandomCFN/Solution.lean). The [Challenge](lean/palomar/RandomCFN/Challenge.lean) imports definitions and uses statement placeholders for the independent comparison.
+
+| Declaration in `RandomCFNChallenge` | Manuscript or source |
+|---|---|
+| `lower` | Section 2, fitted-edge lower envelope |
+| `projected` | Section 2, fitted-edge lower envelope |
+| `swap` | Section 2, fitted-edge lower envelope |
+| `sideMin` | Section 2, global minimum |
+| `within` | Section 2, global minimum |
+| `minimum` | Section 2, global minimum |
+| `root` | Section 2, sharp phase comparison |
+| `attain` | Section 2, sharp phase comparison |
+| `best` | Section 2, sharp phase comparison |
+| `wrong` | Section 2, sharp phase comparison |
+| `third` | Section 2, strict third split comparison |
+| `threshold` | Section 2, unconditional probability |
+| `frequency` | Section 2, unconditional probability |
+| `zero` | Section 2, unconditional probability |
+| `eliminate` | Section 1, common finite root |
+| `nonzero` | Section 1, polynomial witness |
+| `invariant` | Section 3, joint error certificate |
+| `interval` | Section 3, joint error certificate |
+| `certificate` | Section 3, joint error certificate |
+| `mass` | Section 3, joint error certificate |
+| `bracket` | Section 4, strict risk and common predictions |
+| `winning` | Section 4, strict risk and common predictions |
+| `losing` | Section 4, strict risk and common predictions |
