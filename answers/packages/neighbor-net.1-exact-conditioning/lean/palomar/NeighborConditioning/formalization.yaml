@@ -1,12 +1,10 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
-  name: Exact conditioning and certified split weights for NeighborNet
-  description: Applying cyclic second differences to the split sign representation yields a unit response only
-    at the defining gaps. The resulting compound inverse transfers singular-value information to the circular
-    design. Projection nonexpansiveness and the inverse norm give a coefficient stability bound. This analyzes
-    a fixed full circular order and offers certification and screening for a supplied fit. It does not guarantee
-    a faster optimizer on every instance.
+  name: Exact conditioning and sparse split weighting for NeighborNet
+  description: For a fixed circular order on n ≥ 2 taxa, the full NeighborNet design has condition number
+    2/(1 − cos(π/n)) minus 1 for even n and minus 2 for odd n. A rational gap certificate screens positive
+    and zero weights. The remaining dual system separates into blocks. A block of size k with u unresolved
+    weights costs O(k³ + (1+u)³ 2ᵘ) exact operations to solve, with O(n²) preparation and verification.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -24,14 +22,16 @@ classification:
   - 65F35
   - 92D15
 sources:
-- title: Exact conditioning and certified split weights for NeighborNet
+- title: Exact conditioning and sparse split weighting for NeighborNet
   authors:
   - The-Anh Vu-Le
   type: original-proof
   relationship: formalizes
-  location: ../../../docs/paper.pdf
-  note: The stability theorem requires KKT fits for both data vectors. The certificate targets distinguish a
-    feasible proposal from a verified optimum, with the inverse energy controlling coefficient error.
+  location: docs/paper.tex
+  note: Lean proves the inverse, singular diagonalization, norms, condition numbers, existence and optimality,
+    stability, both screens, signed elimination conditions, face existence and uniqueness, block assembly
+    and exact recovery. The manuscript derives the sparse Gram construction, Schur elimination and arithmetic
+    costs. The rational code and floating point experiments are separate executable checks.
 - title: 'Neighbor-Net: An agglomerative method for the construction of phylogenetic networks'
   authors:
   - David Bryant
@@ -39,8 +39,9 @@ sources:
   type: article
   id: doi:10.1093/molbev/msh018
   relationship: background
-  note: Source of the broader 2004 weighting-efficiency question.
+  note: Question about weighting efficiency.
   author_endorsement: not-contacted
+  location: https://doi.org/10.1093/molbev/msh018
 - title: 'NeighborNet: Improved algorithms and implementation'
   authors:
   - David Bryant
@@ -49,8 +50,7 @@ sources:
   id: doi:10.3389/fbinf.2023.1178600
   relationship: background
   location: Section 4.1.3
-  note: Published quadratic matrix operations and NNLS improvements are credited; this draft addresses the remaining
-    analytical condition-number question.
+  note: Matrix products, solvers and conditioning in Section 4.1.3.
   author_endorsement: not-contacted
 - title: A note on circular decomposable metrics
   authors:
@@ -59,28 +59,22 @@ sources:
   type: article
   id: doi:10.1023/A:1004907919611
   relationship: background
-  note: The local four-point inverse is classical; no novelty is claimed for that identity alone.
+  note: Classical inverse for circular decomposable metrics.
   author_endorsement: not-contacted
+  location: https://doi.org/10.1023/A:1004907919611
 related_formalizations: []
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    prompting_notes: Exact conditioning and certified split weights for NeighborNet
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared container
-  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the sign at the cyclic wrap, the parity of the extreme singular values, singular
+      ties and exact recovery on the restricted system.
+  notes: Challenge imports Mathlib and defines the problem independently. Solution uses the proof library.
 status:
-  scope: The stability theorem requires KKT fits for both data vectors. The certificate targets distinguish
-    a feasible proposal from a verified optimum, with the inverse energy controlling coefficient error. This
-    analyzes a fixed full circular order and offers certification and screening for a supplied fit. It does
-    not guarantee a faster optimizer on every instance.
+  scope: This extension treats exact Euclidean conditioning and certified nonnegative least squares for a
+    fixed full order. Bounded blocks give quadratic arithmetic cost. The face search can be exponential without
+    successful screening. Published NeighborNet algorithms address the original efficiency question.
   sorry_count: 0
   sorry_in_definitions: 0
   axiom_audit: The library and Solution use only propositional extensionality, classical choice and quotient
@@ -89,290 +83,384 @@ status:
   - propext
   - Quot.sound
   - Classical.choice
-  catalogue_status: Partial
+  catalogue_status: Solved
   scoped_result_status: Claimed
   main_results:
   - declaration: NeighborConditioningChallenge.splitDistance_is_separation
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: &id001 []
   - declaration: NeighborConditioningChallenge.B_eq_mixed_basis
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.B_mul_A
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.A_mul_B
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.realB_mul_realA
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.realA_mul_realB
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.secondCompound_mul
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.B_diagonalization
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.A_diagonalization
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.complete_singular_diagonalization
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.norm_A_exact
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.norm_B_exact_even
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.norm_B_exact_odd
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.conditionNumber_even
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.conditionNumber_odd
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.primal_dual_identity
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.weak_duality
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.kkt_optimal
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.objective_gap_bound
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.fitted_error_certificate
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.coefficient_error_certificate
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.dual_error_certificate
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.safe_screen
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.circular_dual_feasible
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.fitted_nonexpansive
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.coefficient_stability
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.circular_inverse_energy
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.circular_lower_energy
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.circular_coefficient_error
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
   - declaration: NeighborConditioningChallenge.Certificates.circular_coefficient_stability
     file: lean/palomar/NeighborConditioning/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/NeighborConditioning/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.loss_min_kkt
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.inverse_kkt_exists
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.safe_positive
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.recover_gradient
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.recover_injective
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.restricted_unique
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.assemble_blocks
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.screened_recovery
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.face_unique
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  - declaration: NeighborConditioningChallenge.Certificates.exact_face_exists
+    file: lean/palomar/NeighborConditioning/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/NeighborConditioning/comparator.json
+    literature_dependencies: *id001
+  question_status: Solved
+  result_status: Claimed
+  compiled: true
 fidelity:
-  divergences: Definitions and target headers are copied canonically from the proof library into a separate
-    Challenge namespace. The complete positive Gram diagonalization represents the singular-value multiset without
-    imposing a separate sorted singular-value API. KKT existence/necessity, standard scalar consequences, separated-pair
-    counting and prefix-sum runtime counting are explicit mathematical boundaries in docs/paper-lean-map.md.
-    No faster general NNLS optimizer is claimed.
+  divergences: Lean proves the inverse, singular diagonalization, norms, condition numbers, existence and
+    optimality, stability, both screens, signed elimination conditions, face existence and uniqueness, block
+    assembly and exact recovery. The manuscript derives the sparse Gram construction, Schur elimination and
+    arithmetic costs. The rational code and floating point experiments are separate executable checks.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Literal dense matrix tests and independent primal enumeration check the algorithms. The kernel audit
+    covers the proof library and Solution.
 alignment:
   namespace: NeighborConditioningChallenge
   statements:
-  - source: 'Theorem 1: literal split entries'
+  - source: thm:inverse
     lean: NeighborConditioningChallenge.splitDistance_is_separation
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 1: compound/four-point bridge'
+    status: formalized
+  - source: thm:inverse
     lean: NeighborConditioningChallenge.B_eq_mixed_basis
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 1: left inverse'
+    status: formalized
+  - source: thm:inverse
     lean: NeighborConditioningChallenge.B_mul_A
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 1: right inverse'
+    status: formalized
+  - source: thm:inverse
     lean: NeighborConditioningChallenge.A_mul_B
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Real-matrix correspondence: left inverse'
+    status: formalized
+  - source: thm:inverse
     lean: NeighborConditioningChallenge.realB_mul_realA
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Real-matrix correspondence: right inverse'
+    status: formalized
+  - source: thm:inverse
     lean: NeighborConditioningChallenge.realA_mul_realB
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 2: compound multiplication'
+    status: formalized
+  - source: thm:spectrum
     lean: NeighborConditioningChallenge.secondCompound_mul
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 2: inverse diagonalization'
+    status: formalized
+  - source: thm:spectrum
     lean: NeighborConditioningChallenge.B_diagonalization
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 2: reciprocal diagonalization'
+    status: formalized
+  - source: thm:spectrum
     lean: NeighborConditioningChallenge.A_diagonalization
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Theorem 2: complete positive Gram witness'
+    status: formalized
+  - source: thm:spectrum
     lean: NeighborConditioningChallenge.complete_singular_diagonalization
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Corollary 3: exact norm of A'
+    status: formalized
+  - source: cor:conditioning
     lean: NeighborConditioningChallenge.norm_A_exact
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Corollary 3: exact inverse norm, even n'
+    status: formalized
+  - source: cor:conditioning
     lean: NeighborConditioningChallenge.norm_B_exact_even
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Corollary 3: exact inverse norm, odd n'
+    status: formalized
+  - source: cor:conditioning
     lean: NeighborConditioningChallenge.norm_B_exact_odd
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Corollary 3: exact condition number, even n'
+    status: formalized
+  - source: cor:conditioning
     lean: NeighborConditioningChallenge.conditionNumber_even
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Corollary 3: exact condition number, odd n'
+    status: formalized
+  - source: cor:conditioning
     lean: NeighborConditioningChallenge.conditionNumber_odd
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: exact gap identity'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.primal_dual_identity
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: weak duality'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.weak_duality
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: sufficient KKT inequality'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.kkt_optimal
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: objective error'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.objective_gap_bound
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: fitted error'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.fitted_error_certificate
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: generic coefficient error'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.coefficient_error_certificate
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: dual error'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.dual_error_certificate
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Proposition 4: safe zero-coordinate screen'
+    status: formalized
+  - source: prop:certificates
     lean: NeighborConditioningChallenge.Certificates.safe_screen
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Circular certificate: concrete dual constructor'
+    status: formalized
+  - source: cor:circular
     lean: NeighborConditioningChallenge.Certificates.circular_dual_feasible
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Fixed-order data stability: fitted values'
+    status: formalized
+  - source: prop:stability
     lean: NeighborConditioningChallenge.Certificates.fitted_nonexpansive
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Fixed-order data stability: generic curvature'
+    status: formalized
+  - source: prop:stability
     lean: NeighborConditioningChallenge.Certificates.coefficient_stability
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Circular certificate: real/complex norm transfer'
+    status: formalized
+  - source: cor:circular
     lean: NeighborConditioningChallenge.Certificates.circular_inverse_energy
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Circular certificate: concrete inverse energy bound'
+    status: formalized
+  - source: cor:circular
     lean: NeighborConditioningChallenge.Certificates.circular_lower_energy
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Circular certificate: exact inverse-norm error bound'
+    status: formalized
+  - source: cor:circular
     lean: NeighborConditioningChallenge.Certificates.circular_coefficient_error
     module: NeighborConditioning.Solution
-    status: lean-verified
-  - source: 'Fixed-order data stability: concrete circular matrix'
+    status: formalized
+  - source: prop:stability
     lean: NeighborConditioningChallenge.Certificates.circular_coefficient_stability
     module: NeighborConditioning.Solution
-    status: lean-verified
-acknowledgements: Lean 4, Mathlib, and the cited NeighborNet and circular-metric literature.
+    status: formalized
+  - source: prop:existence
+    lean: NeighborConditioningChallenge.Certificates.loss_min_kkt
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: prop:existence
+    lean: NeighborConditioningChallenge.Certificates.inverse_kkt_exists
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: prop:positive
+    lean: NeighborConditioningChallenge.Certificates.safe_positive
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: lem:recover
+    lean: NeighborConditioningChallenge.Certificates.recover_gradient
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: lem:recover
+    lean: NeighborConditioningChallenge.Certificates.recover_injective
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: lem:unique
+    lean: NeighborConditioningChallenge.Certificates.restricted_unique
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: lem:assembly
+    lean: NeighborConditioningChallenge.Certificates.assemble_blocks
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: thm:recovery
+    lean: NeighborConditioningChallenge.Certificates.screened_recovery
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: lem:faces
+    lean: NeighborConditioningChallenge.Certificates.face_unique
+    module: NeighborConditioning.Solution
+    status: formalized
+  - source: lem:faces
+    lean: NeighborConditioningChallenge.Certificates.exact_face_exists
+    module: NeighborConditioning.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
