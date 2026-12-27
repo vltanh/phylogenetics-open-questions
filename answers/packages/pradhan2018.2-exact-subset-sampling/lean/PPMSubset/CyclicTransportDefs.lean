@@ -6,7 +6,7 @@ open scoped BigOperators
 namespace PPMSubset.Cyclic
 noncomputable section
 
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 variable {a : Option α → Finset α → Prop} {S : Finset α}

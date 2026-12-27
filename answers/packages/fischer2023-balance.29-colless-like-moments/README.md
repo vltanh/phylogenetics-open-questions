@@ -1,10 +1,23 @@
 # Finite Colless-like moments and a uniform variance bound
 
-This package covers fischer2023-balance.29 in *Tree Balance Indices*, Chapter 16, p. 175. Martínez Coronado’s Lemma 1.31 resolves the original finite expectation and variance questions after the binary subtree-size reduction. The accompanying paper gives clade-sum formulas, explicit four-tip lower bounds, a complete variance degeneracy criterion, and the optimal exact dissimilarity query count.
+For binary phylogenetic trees under Yule or uniform labelled sampling (PDA), the paper gives finite clade sums for the mean and variance of every Colless-like index. If $L$ is the four-tip caterpillar score, the variance is at least $nL^2/45$ under Yule and $nL^2/80$ under PDA for every $n ≥ 4$. The algorithm uses exactly floor((N−1)²/4) dissimilarity queries for both models through size $N$. A deterministic oracle algorithm needs all those queries in the worst case to compute even one final mean.
 
-- [PDF manuscript](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Attributions, hypotheses and checks](docs/REPORT.md)
-- [Exact algorithm](checks/moments.py) and [independent enumeration](checks/verify.py)
-- [Lean statements](lean/CollessMoments/Main.lean) and [standalone Palomar manifest](lean/palomar/CollessMoments/formalization.yaml)
+## Compute the moments
 
-Run `python3 checks/verify.py` to reproduce the finite checks. Lean compilation was deferred, with eleven implementation proofs unfinished.
+    cd checks
+    python3 -c 'from moments import simultaneous; print({m: (x[0][4],x[1][4]) for m,x in simultaneous(("Yule","PDA"),4,lambda i,j: 1).items()})'
+
+With a constant positive toll on unequal sizes, the four-leaf means and variances are $(4/3, 8/9)$ under Yule and $(8/5, 16/25)$ under PDA.
+
+## Manuscript and Lean
+
+[Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
+
+Lean, NanoDa and verified Con-Ron accepted all 11 original targets. The proof library derives both split laws, both closed clade counts, the exact moment recurrences, the variance bounds and the necessary and sufficient set of query addresses.
+
+    cd lean
+    lake build
+
+[Palomar metadata](lean/palomar/CollessMoments/formalization.yaml) · [Standalone archive](submission.zip)
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)

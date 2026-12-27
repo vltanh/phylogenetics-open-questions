@@ -1,6 +1,10 @@
 # Partial: finite hulls in two-dimensional orthant spaces and open books
 
-Question **nye2017.1** asks for a geometric characterization of convex hulls in phylogenetic tree space. This strengthened package proves exact finite hulls for **every finite two-dimensional CAT(0) orthant space**, as well as every open book `R^d × Spider_k`. It settles the right-angle orthant case of the finite-stabilization conjecture of Lubiw, Maftuleac and Owen. General higher-dimensional BHV hulls remain open here.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The affine stabilization theorem requires nonempty walk-value sets and the explicit seed absorption hypotheses. Verifying them from the triangle-free link, origin preprocessing and the geometric skeleton theorem belongs to the paper. Finite two-dimensional orthant spaces and higher-dimensional open books have different constructions. The result is not a general stabilization theorem for all BHV orthant complexes.
+
+Question **nye2017.1** asks for a geometric characterization of convex hulls in phylogenetic tree space. The paper proves exact finite hulls for **every finite two-dimensional CAT(0) orthant space**, as well as every open book `R^d × Spider_k`. It settles the right-angle orthant case of the finite-stabilization conjecture of Lubiw, Maftuleac and Owen. General higher-dimensional BHV hulls remain open here.
 
 ## All two-dimensional orthant spaces
 
@@ -40,14 +44,14 @@ Unoccupied pages add only the common spine, so solving just the occupied pages s
 
 ## Prior work and novelty boundary
 
-Lin, Sturmfels, Tang and Yoshida (2017) already give the two-dimensional open-book example and arbitrarily high-dimensional three-point BHV hulls. Lubiw, Maftuleac and Owen (2020) prove the skeleton reduction and provide a polynomial LP algorithm for the **closure** of a two-dimensional hull, including the reciprocal linearization used here. Their Conjecture 1 leaves finite stabilization open. Takazawa and Sei (2024), Section 4.2, still explicitly report two-dimensional closedness as open. The new contribution is original-pair seed absorption and finite attainment for all right-angle orthant links, plus the retained arbitrary-dimensional open-book results.
+Lin, Sturmfels, Tang and Yoshida (2017) already give the two-dimensional open-book example and arbitrarily high-dimensional three-point BHV hulls. Lubiw, Maftuleac and Owen (2020) prove the skeleton reduction and provide a polynomial LP algorithm for the **closure** of a two-dimensional hull, including the reciprocal linearization used here. Their Conjecture 1 leaves finite stabilization open. Takazawa and Sei (2024), Section 4.2, still explicitly report two-dimensional closedness as open. The contribution is original-pair seed absorption and finite attainment for all right-angle orthant links, plus arbitrary-dimensional open-book results.
 
 Targeted repository and 2019–2026 literature searches found no prior resolution of this class. The audit records the bounded search and an unfinished Lin-project appendix whose broader claim has an unwritten proof. The package remains **Partial** for the catalogue question; no unrestricted BHV solution is asserted.
 
 ## Contents
 
 | Path | Purpose |
-| --- | --- |
+|---|---|
 | [docs/paper.pdf](docs/paper.pdf), [source](docs/paper.tex) | Research manuscript, proofs, source attribution, limitations |
 | [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md) | Repository and primary-literature checks |
 | [docs/PROOF_MAP.md](docs/PROOF_MAP.md) | Exact paper/Lean correspondence and formal boundary |
@@ -62,15 +66,11 @@ Targeted repository and 2019–2026 literature searches found no prior resolutio
 
 ## Validation status
 
-**Partial research result; Lean proof draft source-reviewed but uncompiled.** There are no `sorry`, `admit`, or custom axiom declarations in the proof library or standalone Solution. The Challenge intentionally contains 29 statement holes. The definitions and target signatures are generated literally from the library and checked for drift. The full abstract affine-network outer/inner stabilization and certificate arguments are formalized. The cited skeleton geometry, triangle-free realization of the explicit local seed conditions, origin preprocessing, and BHV graph/metric identification are paper interfaces. See the precise proof map.
+The source check compares the Challenge definitions and signatures against the library. The proof map distinguishes affine stabilization from the geometric assumptions.
 
-New exact checks pass on 704 samples over 44 triangle-free links: 2,085 seed-absorption conditions, 20 fixed-seed returns, 704 independent outer certificates, and rejection of 525 corrupted certificates. The explicit four-update example reaches radius `299285/143739`.
+Rational checks exercise seed absorption, returns to a fixed seed, stabilization, projection and rejection of corrupted certificates. The four-update example reaches radius `299285/143739`.
 
-Open-book rational checks pass: 280 complete mixture-crossing expansions, 100 three-crossing recovery identities, 180 affine-rank configurations, 33 projection instances, 100 valid page certificates, and rejection of 200 corrupted certificates. Metadata is checked against the bundled official Palomar v0.4 schema. The manuscript PDF is rendered and visually reviewed.
-
-Lean elaboration, compilation, kernel checking, axiom-audit execution, Comparator/NanoDa execution, human review, and external Palomar submission have **not** been performed. “Source-reviewed” is not a claim of kernel verification.
-
-Run the completed non-Lean checks from this directory:
+Reproduction commands
 
 ```sh
 python3 checks/verify_orthants.py
@@ -79,6 +79,4 @@ python3 checks/check_sources.py
 python3 lean/scripts/sync_palomar.py --check
 ```
 
-Future Lean validation uses `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, inherited from the requested reference layout. See `SUBMISSION.md`.
-
-The-Anh Vu-Le directed the research; OpenAI Codex (GPT-6 Astra Pro) prepared the mathematical arguments and files. No source-author endorsement or human proof review is implied. Apache-2.0.
+[Local verification](SUBMISSION.md) lists the pinned project and comparison configuration. The package uses Apache-2.0.

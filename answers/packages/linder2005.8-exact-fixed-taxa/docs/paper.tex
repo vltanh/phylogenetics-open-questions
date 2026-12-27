@@ -1,0 +1,485 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact likelihood maximization on a fixed number of taxa}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a prescribed tree on a fixed number of leaves, symmetric
+substitution likelihood can be maximized exactly in deterministic
+polynomial bit time. The alphabet size and pattern counts may both
+be given in binary. We group unobserved states during pruning and
+sample stationary sets on faces of the attenuation cube. Exact
+comparison of factored scores detects ties and decides attainment
+at finite or strictly positive finite branch lengths. For a rational
+threshold, a bound on the number of sites gives a simpler algorithm
+that returns an algebraic witness whenever one exists. With an
+unbounded number of leaves the decision problem belongs to the
+existential theory of the reals.
+\end{abstract}
+
+\section{Model and input}
+Linder and Warnow~\cite[\S1.4.2, pp.~1-22 and 1-23]{lw} ask about
+the complexity of optimizing parameters on a prescribed tree.
+They raise the possibility of hardness even with four leaves.
+Their Jukes--Cantor formulation uses substitution probabilities
+in $(0,3/4)$, defines the score as a supremum, and asks whether
+a threshold can be reached. Equality to the supremum therefore
+needs an attainment test.
+
+Let $T$ be a prescribed tree with $n\ge2$ labeled leaves. Use
+independent sites with a uniform root state, alphabet size
+$r\ge2$ and one attenuation $x_e$ per edge shared across sites.
+The symmetric transition matrix is
+\[
+ K_{x}(a,b)=(1-x)/r+x\mathbf 1\{a=b\}.
+\]
+The total substitution probability is $(r-1)(1-x)/r$. For
+a continuous-time length $t$ and fixed scale $\kappa>0$,
+$x=\exp(-\kappa t)$. We distinguish the closed domain $[0,1]$,
+finite lengths $(0,1]$ and strictly positive finite lengths
+$(0,1)$ for each attenuation. The value zero denotes saturation
+at infinite length. With $r=4$, the open domain is exactly the
+range in the source question.
+
+All leaf states are observed. Input may be an explicit alignment
+or a list of labeled patterns $s$ with binary counts $c_s$.
+The alphabet size may itself be a binary integer. Observed
+states are indices in $\{0,\ldots,r-1\}$. For root-to-leaf
+orientation, $P_s(x)$ sums $r^{-1}\prod_{e=(u,v)}
+K_{x_e}(a_u,a_v)$ over all vertex labelings agreeing with $s$.
+Symmetry makes the root position immaterial. For the observed
+patterns $O$, omitting zero counts, define
+\[
+ L(x)=\prod_{s\in O} P_s(x)^{c_s},\qquad N=\sum_{s\in O}c_s.
+\]
+This is the probability of a specified alignment, with no
+multinomial coefficient. All thresholds below refer to this
+likelihood. An empty product equals one.
+
+\section{Pruning with a large alphabet}
+Root the tree at an internal vertex. A tip $i$ sends its parent
+the vector $K_{x_e}(a,s_i)$ indexed by parent state $a$. Multiply
+child vectors entrywise at a fork. At an edge leading to a
+subtree with vector $v$, send the parent
+\[
+ w(a)=\sum_b K_{x_e}(a,b)v(b)
+     =\frac{1-x_e}{r}\sum_b v(b)+x_e v(a).
+\]
+Average the final vector over root states. This computes $P_s$
+by distributing products over the independent subtree labelings
+given each parent state. Forks can be grouped in pairs at the
+same vertex, including for a multifurcation.
+
+\begin{lemma}\label{lem:pack}
+Suppressing a degree-two vertex multiplies the incident path
+attenuations. For each pattern, $P_s$ is a rational polynomial of
+degree at most the number $d$ of edges. It is nonnegative on the
+cube and positive when all $x_e<1$. Its value depends on $s$
+only through the partition of leaves by equal states. It can
+be computed using at most $n+1$ entries per vector.
+\end{lemma}
+\begin{proof}
+Expanding the matrix product gives
+$K_x K_y=K_{xy}$, since the uniform averaging matrix is idempotent.
+Pruning then proves the degree and sign claims by induction.
+A tip contributes an affine factor, a fork adds the degree
+bounds of its inputs, and a transition raises the bound by at
+most one. Every transition entry is positive when $x_e<1$.
+
+Let $k(i)$ be the least leaf index carrying state $s_i$ and
+$A$ the image of $k$. The map $i\mapsto k(i)$ describes the
+partition exactly. Keep one vector entry for each $j\in A$
+and an extra entry $*$ for the unobserved states. For a tip,
+only the entry $k(i)$ receives the equality term $x_e$.
+At a fork multiply corresponding entries. At an edge and at
+the root use
+\[
+ \sum_b v(b)=\sum_{j\in A}v_j+(r-|A|)v_* .
+\]
+Indeed $j\mapsto s_j$ is injective on $A$ and covers the
+observed states. All other states give equal messages at tips,
+and both operations preserve that equality. If no state is
+absent the extra entry has weight zero. This proves the
+polynomial identity without iterating over the alphabet.
+Consequently counts in an equality class can be added in the
+product for $L$. The base is the probability of one labeled
+pattern, without any orbit multiplier.
+\end{proof}
+
+For fixed $n$, suppress redundant degree-two vertices, leaving
+at most $2n-3$ edges. For a single edge between two leaves one
+can insert a root and use two factors. An attenuation on a
+suppressed path can be distributed by adjoining identity
+transitions when zero lengths are allowed. For the open domain,
+put $u=(1+x)/2$ and use $u,x/u$ to split any $0<x<1$.
+Repeated splits preserve algebraicity and have polynomial bit
+cost even on a long path. For example, on a path of $h$ edges
+take the successive ratios $u_j/u_{j-1}$ with
+$u_j=1-j(1-x)/h$ for $0\le j\le h$. Products telescope to $x$.
+Thus arbitrary subdivisions have the same attainable scores.
+
+After grouping, at most the Bell number of $n$ classes remain.
+For a Jukes--Cantor quartet there are $15$. At fixed $n$,
+pruning in the polynomial ring has bounded degree and a bounded
+number of arithmetic operations, with coefficient bit lengths
+$O_n(1+\log r)$ after clearing denominators. The only input
+scalars needed are small integers, $1/r$ and the missing-state
+multiplicity. Equality classes and their total counts can be
+computed in polynomial time in the listed input size.
+
+\section{Deciding a rational threshold}
+\begin{theorem}\label{thm:threshold}
+A positive rational threshold $a/b$ with positive integers
+$a,b$ is attainable only if $a r^N\le b$. At fixed $n$, in
+any of the stated domains, the threshold problem has a
+deterministic polynomial-bit-time algorithm that gives an
+algebraic attenuation vector meeting the threshold whenever
+one exists.
+\end{theorem}
+\begin{proof}
+The sum of the entries of every pruning vector is at most one
+on the cube. A tip has sum one by column stochasticity.
+Transitions preserve this sum. At a fork, multiplying by a
+nonnegative vector whose entries are at most one cannot
+increase the sum. Thus $P_s\le1/r$ and $L\le r^{-N}$.
+For feasibility $a r^N\le b$ is necessary, so in particular
+$N\le\lfloor\log_2 b\rfloor$. Reject if the latter bound fails,
+then check the former by integer arithmetic. For a nonpositive
+threshold use $x_e=1/2$ throughout.
+
+For the surviving inputs expand $L$ using
+Lemma~\ref{lem:pack}. Its degree is at most
+$d\lfloor\log_2 b\rfloor$. The number of monomials of this
+degree or less is polynomial in the input length for fixed
+$d$. Each factor has a common denominator and boundedly many
+coefficients of $O_n(1+\log r)$ bits. Multiplying at most
+$N$ factors uses $O_n(1+N(1+\log r))$ bits per coefficient
+after clearing denominators, since the absolute coefficient
+sum is submultiplicative. Ordinary repeated polynomial
+multiplication therefore suffices.
+
+Form the real polynomial inequality $bL(x)\ge a$ with the
+corresponding strict or weak coordinate bounds. Semialgebraic
+sampling in fixed dimension~\cite[Theorem 3.6 and its
+consequence]{basu} decides emptiness and produces a point
+using polynomially many bit operations. Here the dimension is
+fixed while the degree and coefficient bit lengths are
+polynomial. One can take the ambient algebraic set to be
+the whole space, or a hyperplane with a dummy zero coordinate.
+The sampling algorithm permits strict inequalities. A witness
+can therefore be returned even when the optimum is on an
+excluded face but the threshold lies below it.
+\end{proof}
+
+The denominator bound uses an ordinary binary fraction. A
+threshold given by a product of large powers may require an
+exponentially long denominator in that representation. The
+optimization problem below has no threshold to bound $N$.
+\section{Stationary sets and compressed scores}
+
+Fix a relative face $F$ by specifying for each coordinate whether
+it equals zero, equals one, or belongs to $(0,1)$. Let $m=|O|$.
+On points with every observed factor positive, write
+\[
+ \ell(x)=\sum_{s\in O}c_s\log P_s(x),\qquad
+ G_i(x)=\sum_{s\in O}c_s(\partial_iP_s(x))
+                   \prod_{q\in O\setminus\{s\}}P_q(x).
+\]
+Define $S_F$ to consist of the points of $F$ with these
+positivity conditions and $G_i=0$ for each free coordinate.
+At a vertex there are no derivative conditions.
+
+\begin{lemma}\label{lem:score}
+For nonnegative polynomial factors of degree at most $d$ on
+the cube that are simultaneously positive somewhere, every
+global maximizer belongs to some $S_F$. For $m,d\ge1$,
+$\deg G_i\le dm-1$. The likelihood is constant on each
+connected component of $S_F$.
+\end{lemma}
+\begin{proof}
+The continuous product attains its maximum on the compact cube.
+The maximum is positive, and every count in $O$ is positive,
+so every observed factor at a maximizer is positive.
+Differentiating the polynomial evaluations and the logarithms
+gives
+\begin{equation}\label{eq:score}
+ \partial_i\ell=G_i\Big/\prod_{s\in O}P_s.
+\end{equation}
+Each summand of $G_i$ has the claimed degree bound, since
+differentiating a nonconstant polynomial lowers its degree
+by at least one and constant factors have derivative zero.
+Each free coordinate can be varied in a neighborhood within
+the cube. Positivity persists near the maximizer by continuity.
+The log likelihood has a local maximum there, so its derivative
+in each such coordinate vanishes. This proves membership in
+the stationary set on its face.
+
+Connected semialgebraic sets are semialgebraically path
+connected~\cite{bpr}. A semialgebraic path admits a finite
+subdivision into continuous arcs differentiable on their
+interiors, by one-variable semialgebraic decomposition applied
+to the coordinates. For such an arc $\gamma$ in $S_F$ the
+derivative of $\ell\circ\gamma$ on the interior is
+\[
+ \frac{\sum_i \gamma_i' G_i(\gamma)}
+      {\prod_{s\in O} P_s(\gamma)} = 0 .
+\]
+Pinned coordinates have zero velocity and the free coordinates
+have zero score. The mean value theorem gives constancy on the
+closed arc, hence on the entire path. Exponentiation gives
+the likelihood claim.
+\end{proof}
+
+For each face use semialgebraic sampling~\cite{bpr,basu} with
+the free coordinates as variables and with
+$Q=\sum_{i\ {\rm free}}G_i^2$ as the defining polynomial.
+Impose the strict bounds on the coordinates and probabilities.
+An identically zero $Q$ permits the whole ambient space.
+A vertex face can be checked directly.
+Theorem 3.6 of~\cite{basu} and its one-point-per-component
+consequence give an exact algorithm for these samples.
+At fixed $n$ the number of polynomials, degree and dimension
+are bounded independently of $r$ and the counts. For example,
+on a resolved Jukes--Cantor quartet $d=5$, so $\deg G_i\le74$.
+Clearing denominators gives polynomial coefficient bit lengths,
+including the dependence on the binary counts. The algorithm
+uses polynomial bit time and supplies a bounded number of
+algebraic sample points of bounded degree and polynomial
+description length. Singular and positive-dimensional
+stationary sets require no isolation assumption on their points.
+
+\begin{lemma}\label{lem:compare}
+For a fixed number of positive real algebraic bases of bounded
+degree given by isolating representations, the sign of a linear
+form in their logarithms with binary signed integer coefficients
+is decidable in deterministic polynomial bit time.
+\end{lemma}
+\begin{proof}
+Write $\Lambda=\sum_{j=1}^h b_j\log\alpha_j$. Remove zero
+coefficients and bases equal to one. An empty sum is zero.
+For one term compare its base with one and use the sign of
+the coefficient. Otherwise let $D$ be the degree of the real
+number field generated by the bases, at most the product of
+their degrees. For $B=\max_j|b_j|$, Matveev's real-field
+bound~\cite[Corollary 2.3]{mat} gives
+\[
+ \log|\Lambda|>
+ -C(h)D^2\log(eD)\log(eB)\prod_{j=1}^h A_j
+ \qquad (\Lambda\ne0)
+\]
+for an explicit constant $C(h)$ and
+$A_j\ge\max\{D\,h(\alpha_j),|\log\alpha_j|,0.16\}$,
+where $h(\alpha)$ denotes logarithmic height. The bound applies
+to dependent logarithms as well.
+
+An integer defining polynomial of bounded degree and polynomial
+coefficient bit length gives a polynomial upper bound on
+$h(\alpha_j)$ and $|\log\alpha_j|$. Indeed the leading
+coefficient of a primitive minimal factor divides the leading
+coefficient of the polynomial. The roots of that factor obey
+the Cauchy bound, as do their reciprocals after removing
+zero roots and reversing coefficients. This bounds all terms
+in the logarithmic height formula. Thus we can choose integer
+upper bounds for $D,A_j,\log(eD),\log(eB)$ and a polynomially
+bounded precision $M$ with $|\Lambda|>2^{-M}$ whenever
+$\Lambda\ne0$.
+
+Enclose $\Lambda$ in a rational interval $[l,u]$ of width
+less than $2^{-M}$. Its sign is negative if $u<0$, positive
+if $l>0$, and zero otherwise, since an interval containing
+zero then excludes every possible nonzero value.
+To obtain the enclosure, refine each algebraic number by
+root isolation and bisection to relative precision, using
+$O(M+\log(2hB))$ bits of precision and the root bounds above.
+Scale rational endpoints by powers of two to $v\in[1,2]$.
+For $z=(v-1)/(v+1)\in[0,1/3]$ the series
+\[
+ \log v=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1}
+\]
+has tail after terms $0,\ldots,J-1$ bounded by
+$2z^{2J+1}/((2J+1)(1-z^2))$. The same estimate applies to
+$\log 2$. The scale exponents have polynomial magnitude.
+Allowing guard bits for them and for the signed coefficients
+gives the required width with polynomially many terms and
+polynomial bit lengths throughout.
+\end{proof}
+
+\begin{theorem}\label{thm:fixed}
+For fixed $n$, an exact maximizing attenuation vector on the
+closed cube and the maximum likelihood as a product of algebraic
+powers are computable in deterministic polynomial bit time in
+the prescribed tree, binary alphabet size and alignment or
+binary pattern counts. One can decide attainment in each finite
+domain and return a maximizing vector there when it exists.
+\end{theorem}
+\begin{proof}
+Use the grouped polynomials of Lemma~\ref{lem:pack}.
+They meet the hypotheses of Lemma~\ref{lem:score}, for example
+at the all-zero attenuation vector. Sample the stationary
+sets on all $3^d$ relative faces. Each maximum has a sample on
+the same face with the same likelihood. Conversely all samples
+are feasible on the cube.
+
+For a candidate $z$ and each sample $w$ apply
+Lemma~\ref{lem:compare} to $\ell(w)-\ell(z)$. A candidate
+wins exactly when every resulting lower endpoint is at most
+zero. A sample ties it precisely when its interval contains
+zero. Each comparison uses at most $2m$ bases. A polynomial of bounded degree evaluated at an algebraic
+sample has bounded degree and polynomial description length.
+For example, express the sample coordinates as rational functions
+of its real univariate representation. Substitution and a
+resultant with its defining polynomial give a defining polynomial
+of bounded degree and polynomial bit length for each base,
+after removing factors on which the denominator vanishes.
+The isolating interval is obtained by refinement and separation
+of distinct roots~\cite{bpr}. The best score is returned as the
+list of base probabilities at a winning point together with
+their binary exponents. Expanding this number could take
+exponentially many bits.
+
+Both finite domains contain the open cube, which is dense in
+the closed cube. For any feasible $x$ and threshold below
+$L(x)$, points $(1-t)x+t\mathbf1/2$ for sufficiently small
+$t>0$ lie in the open cube and beat the threshold. Hence
+both suprema equal the computed maximum. For equality,
+a finite optimum exists exactly when some winning sample has
+no attenuation pinned at zero. A strictly positive finite
+optimum requires a winning sample on the completely free face.
+Exact comparison retains ties across all these faces. Return
+the chosen algebraic attenuations. Their corresponding finite
+lengths are $-\log(x_e)/\kappa$.
+\end{proof}
+
+\section{An unbounded number of leaves}
+\begin{theorem}\label{thm:gates}
+For prescribed trees of arbitrary size, with binary alphabet
+size and binary pattern counts, the rational-threshold problem
+in each of the stated domains belongs to $\exists\mathbb R$.
+\end{theorem}
+\begin{proof}
+Construct real variables for the parameter vector and impose
+the chosen bounds. For each listed pattern use the recurrence
+in Lemma~\ref{lem:pack}. Introduce variables for the entries
+of each vector, allowing even unused leaf indices plus the
+extra absent-state slot. A tip imposes affine equations. At a
+fork each output variable is the product of its corresponding
+child entries. At a transition first give the weighted sum
+its own variable $z$ by a linear equality. For every slot
+$a$ impose
+\[
+ w_a=(1-x_e)z/r+x_e v_a .
+\]
+Average the root vector using the same weights. Each gate is
+an equality of degree at most two. Substitution along the tree
+forces every computed entry and the labeled pattern probability.
+
+For binary exponents, start with one for the empty string.
+Given the power for the higher bits, square it with one gate
+and multiply by the base if the remaining low bit is one.
+The identity $z^{2j+b}=(z^j)^2z^b$ proves correctness. A chain
+of product gates combines the results and a final inequality
+tests the threshold. Conversely evaluation provides a solution
+of all gate equations at any feasible vector meeting the
+threshold. With $O(n+1)$ entries per vector and linear work
+per exponent bit, the formula has polynomial length. Clearing
+the rational coefficients also takes polynomial time.
+\end{proof}
+\section{Boundary examples}
+Consider the labeled Jukes--Cantor quartet $12\mid34$.
+\begin{proposition}\label{prop:quartet}
+On the face where all pendant attenuations are one, take $a>0$
+constant columns and $b>0$ columns with each cherry constant
+but the cherries in different states. The unique maximizing
+interior-edge attenuation is
+\[
+ x_*=\max\{0,(3a-b)/(3(a+b))\}.
+\]
+On the unrestricted quartet take every labeled pattern once.
+The unique maximizing distribution is uniform, and no finite-length
+attenuation vector attains the supremum.
+\end{proposition}
+\begin{proof}
+Identity transitions on the pendants force each internal
+state. The pattern probabilities on the face are $(1+3x)/16$
+and $(1-x)/16$ respectively. Let $f(x)$ be the product
+of their powers $a,b$. Since $0\le x_*<1$, $f(x_*)>f(1)=0$.
+For $0\le y<1$ different from $x_*$, apply $\log t\le t-1$
+to each factor ratio, with strict inequality for a changed
+factor. This gives
+\[
+ \log\frac{f(y)}{f(x_*)}
+ <
+ \frac{(y-x_*)\big(3a-b-3(a+b)x_*\big)}
+      {(1+3x_*)(1-x_*)}\le0.
+\]
+The final numerator vanishes at a positive $x_*$ and is
+nonpositive when $x_*=0$.
+
+For the full data, the probabilities are nonnegative by
+Lemma~\ref{lem:pack}. Their sum is one by summing first over
+leaf states in the pruning formula. At all-zero attenuation
+each is $1/256$. A zero probability makes the product zero.
+Otherwise summing $\log(256P_s)\le256P_s-1$ over the patterns
+shows that equality with the all-zero score requires the
+uniform distribution. Under any finite lengths, the probability
+that leaves 1 and 2 both have a specified state is
+$(1+3x_1x_2)/16>1/16$, where $x_1,x_2$ are their pendant
+attenuations. This follows by summing over the other leaves
+and the internal states. It rules out uniformity.
+\end{proof}
+
+\section{Scope and related work}
+Steel's Cavender--Farris quartet~\cite[Eq.~(1) and
+pp.~562--564]{steel} illustrates nonuniqueness of a global
+optimizer. Sainudiin and Yoshida~\cite[\S\S20.3 and 20.4]{sy}
+give rigorous interval enclosures on supplied branch-length
+boxes. Sainudiin~\cite[\S5.3 and Table 2]{s} treats bounded
+boxes for Jukes--Cantor quartet topologies. Chor, Hendy and
+Snir~\cite{chs} solve polynomial score equations for clocked
+Jukes--Cantor triplets. Ho\c{s}ten, Khetan and Sturmfels~\cite{hks}
+study algebraic likelihood equations in a general setting.
+
+Foroughmand-Araabi and Goliaei~\cite[Theorem 2 and
+Corollary 9]{fg} study explicit alignments on growing binary
+trees. Their approximation scheme concerns negative log
+likelihood and its version with the uniform-root contribution
+removed. Their randomized reduction for the binary model
+implies that a fully polynomial approximation scheme returning
+feasible rational probabilities would give $\mathrm{RP}=\mathrm{NP}$.
+The dimension bound in our exact optimization algorithm depends
+on the number of leaves. We do not resolve the exact complexity
+of unrestricted-size Jukes--Cantor optimization, and we make no
+claim about the practical running time of real algebraic sampling.
+
+The accompanying Lean proofs cover the pruning identities,
+degree bounds, score calculus, constancy along piecewise
+differentiable paths, the optimization and attainment tests
+given path representatives, the sign test given a separating
+bound, gate correctness and the quartet calculations. The
+semialgebraic sampling and path theorems, algebraic number
+algorithms, logarithm bounds and bit-complexity arguments are
+used in the manuscript. The arithmetic checks evaluate
+examples and compare pruning formulas.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{lw} C. R. Linder and T. Warnow. An overview of phylogeny reconstruction. In \emph{Handbook of Computational Molecular Biology}, 2005. \href{https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf}{Chapter}.
+\bibitem{steel} M. Steel. The maximum likelihood point for a phylogenetic tree is not unique. \emph{Systematic Biology} 43 (1994), 560--564. \href{https://doi.org/10.1093/sysbio/43.4.560}{DOI}.
+\bibitem{bpr} S. Basu, R. Pollack and M.-F. Roy. \emph{Algorithms in Real Algebraic Geometry}. 2nd ed., Springer, 2006. Chapters 13 and 16. \href{https://doi.org/10.1007/3-540-33099-2}{DOI}.
+\bibitem{basu} S. Basu. Algorithms in real algebraic geometry: a survey. \emph{Panoramas et Syntheses} 51 (2017), 107--153. \href{https://arxiv.org/abs/1409.1534}{Author's version}.
+\bibitem{mat} E. M. Matveev. An explicit lower bound for a homogeneous rational linear form in the logarithms of algebraic numbers II. \emph{Izvestiya: Mathematics} 64 (2000), 1217--1269. \href{https://doi.org/10.1070/IM2000v064n06ABEH000314}{DOI}.
+\bibitem{sy} R. Sainudiin and R. Yoshida. Applications of interval methods to phylogenetics. In \emph{Algebraic Statistics for Computational Biology}, 2005, pp.~359--374. \href{https://doi.org/10.1017/CBO9780511610684.024}{DOI}.
+\bibitem{s} R. Sainudiin. Enclosing the maximum likelihood of the simplest DNA model evolving on fixed topologies. Towards a rigorous framework for phylogenetic inference. Cornell Biometrics Unit Technical Report BU-1653-M, 2004. \href{https://hdl.handle.net/1813/32255}{Report}.
+\bibitem{chs} B. Chor, M. D. Hendy and S. Snir. Maximum likelihood Jukes--Cantor triplets: analytic solutions. \emph{Molecular Biology and Evolution} 23 (2006), 626--632. \href{https://doi.org/10.1093/molbev/msj069}{DOI}.
+\bibitem{hks} S. Ho\c{s}ten, A. Khetan and B. Sturmfels. Solving the likelihood equations. \emph{Foundations of Computational Mathematics} 5 (2005), 389--407. \href{https://arxiv.org/abs/math/0408270}{Author's version}.
+\bibitem{fg} M.-H. Foroughmand-Araabi and S. Goliaei. Small maximum likelihood on fixed Cavender--Farris--Neyman trees: an approximation scheme and limits to fully polynomial approximation. Preprint, 2026. \href{https://arxiv.org/abs/2611.15784v1}{arXiv}.
+\end{thebibliography}
+\end{document}

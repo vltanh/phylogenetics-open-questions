@@ -1,58 +1,162 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "Constant-factor inapproximability of maximum agreement subnetworks"
-  description: >-
-    A draft formalization of an exact objective shift from bounded three-dimensional
-    matching to maximum agreement subnetwork, the graft product identity, and the
-    resulting fixed-factor promise gap.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: Approximation barriers for agreement between two phylogenetic networks
+  description: Exact matching offsets, a graph substitution identity, rational promise separation and an independent-set
+    reduction for unsubdivided agreement between phylogenetic networks.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["cs.DS", "math.CO", "q-bio.PE"]
-  msc2020: ["68W25", "68Q17", "92D15"]
+  arxiv:
+  - cs.DS
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 68W25
+  - 68Q17
+  - 92D15
 sources:
-  - title: "Computing the maximum agreement of phylogenetic networks"
-    authors: ["Charles Choy", "Jesper Jansson", "Kunihiko Sadakane", "Wing-Kin Sung"]
-    id: "doi:10.1016/j.entcs.2003.12.009"
-    type: article
-    location: "Electronic Notes in Theoretical Computer Science 91 (2004), 134–147"
-    relationship: background
-  - title: "The maximum agreement of two nested phylogenetic networks"
-    authors: ["Jesper Jansson", "Wing-Kin Sung"]
-    id: "doi:10.1007/978-3-540-30551-4_51"
-    type: conference
-    location: "ISAAC 2004, LNCS 3341, 581–593"
-    relationship: background
-  - title: "The hardness of approximation: Gap location"
-    authors: ["Erez Petrank"]
-    id: "doi:10.1007/BF01202286"
-    type: article
-    location: "Computational Complexity 4 (1994), 133–157"
-    relationship: background
+- title: Approximation barriers for agreement between two phylogenetic networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: Finite graph reductions and score identities for the display and unsubdivided conventions.
+- title: Computing the maximum agreement of phylogenetic networks
+  authors:
+  - Charles Choy
+  - Jesper Jansson
+  - Kunihiko Sadakane
+  - Wing-Kin Sung
+  id: doi:10.1016/j.entcs.2003.12.009
+  type: published
+  location: https://doi.org/10.1016/j.entcs.2003.12.009
+  relationship: background
+  note: Section 1.1 specifies subgraph containment after topological restriction. Section 5 asks about polynomial-time
+    approximation for two unbounded-level inputs.
+  author_endorsement: not-contacted
+- title: The maximum agreement of two nested phylogenetic networks
+  authors:
+  - Jesper Jansson
+  - Wing-Kin Sung
+  id: doi:10.1007/978-3-540-30551-4_51
+  type: published
+  location: https://doi.org/10.1007/978-3-540-30551-4_51
+  relationship: background
+  note: The extended chapter specifies post-deletion contractions in Section 1.1 and gives exact hardness in Theorem
+    14.
+  author_endorsement: not-contacted
+- title: 'The hardness of approximation: Gap location'
+  authors:
+  - Erez Petrank
+  id: doi:10.1007/BF01202286
+  type: published
+  location: https://doi.org/10.1007/BF01202286
+  relationship: background
+  note: Definitions 2.1 and 4.2 and Theorem 4.4 supply the external degree-three matching gap.
+  author_endorsement: not-contacted
+- title: Linear Degree Extractors and the Inapproximability of Max Clique and Chromatic Number
+  authors:
+  - David Zuckerman
+  id: doi:10.4086/toc.2007.v003a006
+  type: published
+  location: https://doi.org/10.4086/toc.2007.v003a006
+  relationship: background
+  note: Theorem 1.1 supplies the external clique hardness used by complementation.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: >-
-    Draft statements for the three mathematical targets. The graph construction,
-    embedding and score proofs have not been checked by Lean. No proof of the
-    cited NP-hardness result or machine running-time model is included.
-  sorry_count: 12
-  sorry_in_definitions: 9
-  axioms: []
+  question_status: Claimed
+  result_status: Claimed
+  scope: Claimed for fixed-factor inapproximability under both the display and unsubdivided subgraph conventions.
+    The finite score reductions, amplification and rational gap are kernel-checked. Applications of external complexity
+    results and running times are in the text.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: "Codex researched the source, developed the reduction and graft product, wrote the manuscript, test code and Lean draft, and had the mathematical proof reread by a separate agent."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof references and explicit finite graph tests.
+    prompting_notes: Test the definitions against the source question. Verify path embeddings, the matching shift
+      and compact guard, graph substitution, polynomial size and rational separation. For unsubdivided embeddings,
+      check restriction supersets, contraction order, protected vertices and projection of the agreement labels.
+  notes: Challenge imports the graph definitions and their validation library. Solution imports the project proofs.
 review:
-  status: agent-reviewed
-  reviewers: ["OpenAI Codex coordinating agent"]
-  notes: "The coordinating agent reread the mathematical charging, routing, and graft product arguments. Lean elaboration, the kernel audit and Comparator are deferred."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: All library and Solution declarations pass the standard-axiom audit. Finite examples compute parent choices
+    and tree agreement, route matchings, and test literal restrictions by explicit contraction and directed distances.
+fidelity:
+  divergences: Lean defines topological displays by injective path embeddings. It checks the literal objective
+    with arbitrary restriction supersets and contraction sequences. The algorithmic encoding, external gap-hardness
+    theorems, asymptotic comparisons and complexity-class conclusions are stated in the manuscript.
 alignment:
-  namespace: "MasnHardnessChallenge"
+  namespace: MasnHardnessChallenge
+  verification_status: Lean verified
   statements:
-    - {source: "Theorem 2", lean: "MasnHardnessChallenge.exact_offset_reduction", status: draft}
-    - {source: "Lemma 3", lean: "MasnHardnessChallenge.graft_opt", status: draft}
-    - {source: "Theorem 1, promise-gap transformation", lean: "MasnHardnessChallenge.fixed_factor_gap", status: draft}
+  - source: lem:equiv
+    lean:
+    - span_opt
+  - source: thm:board
+    lean:
+    - board_score
+  - source: thm:specified
+    lean:
+    - specified
+  - source: cor:offset
+    lean:
+    - exact_offset_reduction
+  - source: thm:compact
+    lean:
+    - short_guard
+  - source: thm:prod
+    lean:
+    - graft_general
+  - source: cor:prod
+    lean:
+    - graft_opt
+  - source: lem:power
+    lean:
+    - power_score
+  - source: thm:gap
+    lean:
+    - fixed_factor_gap
+  - source: thm:literal
+    lean:
+    - literal_score
+  - source: thm:literal-gap
+    lean:
+    - literal_gap
+theorems:
+- id: span_opt
+  lean: MasnHardnessChallenge.span_opt
+- id: board_score
+  lean: MasnHardnessChallenge.board_score
+- id: specified
+  lean: MasnHardnessChallenge.specified
+- id: exact_offset_reduction
+  lean: MasnHardnessChallenge.exact_offset_reduction
+- id: short_guard
+  lean: MasnHardnessChallenge.short_guard
+- id: graft_general
+  lean: MasnHardnessChallenge.graft_general
+- id: graft_opt
+  lean: MasnHardnessChallenge.graft_opt
+- id: power_score
+  lean: MasnHardnessChallenge.power_score
+- id: fixed_factor_gap
+  lean: MasnHardnessChallenge.fixed_factor_gap
+- id: literal_score
+  lean: MasnHardnessChallenge.literal_score
+- id: literal_gap
+  lean: MasnHardnessChallenge.literal_gap

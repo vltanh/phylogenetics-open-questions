@@ -1,66 +1,37 @@
-# Constant-factor inapproximability of maximum agreement subnetworks
+# Approximation barriers for agreement between two phylogenetic networks
 
-A draft answer to **choy2004.2** proves that a polynomial-time approximation
-with any fixed factor for topological maximum agreement subnetwork on two
-networks implies $P=NP$, even when one input is a binary tree. The question
-leaves the factor unspecified. Guarantees for factors that grow with input
-size remain open in this review.
+For [choy2004.2](https://doi.org/10.1016/j.entcs.2003.12.009), the approximation ratio matters. A common labelled leaf gives a factor $n$ for $n>0$ common labels. **No fixed factor is attainable in polynomial time unless $\mathsf P=\mathsf{NP}$.** The reductions apply to rooted networks of unbounded level and outdegree at most two.
 
-- [Manuscript (PDF)](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Finite checks](checks/verify.py) and [recorded results](checks/results.json)
-- [Lean draft](lean/MasnHardness/Draft.lean) and [Palomar project](lean/palomar/MasnHardness/)
-- [Standalone Palomar source archive](palomar-source.tar.gz)
+| How agreement is defined | Reduction and guarantee |
+| --- | --- |
+| A common display allows suppression after edge selection. | A tree and a network have score $11(q+1)+\nu$ for bounded three-dimensional matching of optimum $\nu$ on parts of size $q$. Grafting multiplies scores and amplifies the source gap. |
+| A labelled subgraph uses single arcs after preliminary restriction. | From a graph $G$ on $s$ vertices the instance has $n=4s+1$ labels and optimum $2\alpha(G)+1$. Even a factor $n^{1-\varepsilon}$ is NP-hard for every fixed $0<\varepsilon<1$. |
 
-## Source and prior work
+The common-display construction also excludes a polynomial-time guarantee of $2^{(\log_2 N)^{1-\eta}}$ in the total vertex count $N$ for fixed $0<\eta<1$, assuming NP is outside deterministic quasipolynomial time. The best growing guarantees remain undetermined.
 
-Choy, Jansson, Sadakane and Sung pose the question in §5, p. 146 of their
-2004 conference paper. Its §1.1 refers to a subgraph of each topological
-restriction. The recurrence and traceback in §3 use topological containment.
-The manuscript includes a two-label example separating an unsubdivided
-subgraph interpretation from that operational objective. The result uses the
-explicit definition in Jansson and Sung’s later account, which allows
-suppressing unary vertices after edge deletion. [Original paper](https://doi.org/10.1016/j.entcs.2003.12.009) · [Expanded Choy et al. paper](https://doi.org/10.1016/j.tcs.2004.12.012) · [Jansson–Sung, §1.1](https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf#page=3)
+## Scope and sources
 
-Theorem 14 of Jansson and Sung establishes NP-hardness for two inputs, even
-with one tree. Their construction supplies the spine, permutation routing
-and merge funnels. The new construction uses fallback pairs and charges a
-lost separator against at most six triple labels. Its score is the maximum
-degree-three matching size plus a linear offset. Leaf-wise grafting
-multiplies the optimum exactly. The hardness proof starts with Petrank’s
-quality-one gap for degree-three matching and derives the corresponding
-matching-cardinality gap. [Jansson–Sung, §4.1 and Theorem 14](https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf#page=13) · [Petrank, Definitions 2.1 and 4.2, Theorem 4.4](https://csaws.cs.technion.ac.il/~erez/Papers/gap.pdf)
+The [paper](docs/paper.pdf) and its [source](docs/paper.tex) distinguish the literal subgraph condition of [Choy et al., §1.1](https://doi.org/10.1016/j.entcs.2003.12.009) from the topological operation in the recurrence and the [Jansson and Sung chapter, §§1.1 and 4.1](https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf). The display convention discards unused branches. The literal model allows the restriction set to contain extra labels. The lower witnesses use exactly the output labels and the upper bound allows every contraction order.
 
-The repository's earlier [source review](../moulton2017.3-relabelled-distance-moments/STATUS.md)
-flagged the original construction's padding as an obstacle to transferring
-an approximation gap. Searches of the catalogue, package history and open
-and closed PRs by stable ID and by agreement-subnetwork terminology found
-no earlier answer to this approximation question. Primary-source searches
-covered the authors’ follow-up and later work using agreement terminology.
-Agreement forest and agreement graph distances have different objectives.
+The [proof map](docs/FORMALIZATION.md) and [scope report](docs/REPORT.md) record the AI review and Lean verification of the finite reductions. The time bounds and complexity consequences use [Petrank's matching gap](https://csaws.cs.technion.ac.il/~erez/Papers/gap.pdf) and [Zuckerman's clique hardness](https://theoryofcomputing.org/articles/v003a006/) in the manuscript. Lean checks the graph constructions, scores, substitutions, polynomial vertex bounds and rational thresholds.
 
-## Checks and Lean status
+## Reproduce an example
 
-Run the check from this package.
+Run this from the package root to compare the matching witness with an independent maximization over parent choices.
 
-    python checks/verify.py
+```python
+import sys
+sys.path.insert(0, "code")
+from networks import optimum
+from topological import routing
 
-The check enumerates every display and reduced set of labels on the two
-one-slot reductions, constructs a concrete route for every matching on all
-193 degree-three families with two entries in each part, and checks the graft
-identity on 16 small network pairs. In the one-slot checks each identical
-pendant guard cluster is represented by its weight. Such a cluster may be
-kept whole whenever it is represented, so the weighted checks preserve the
-optimum. The check keeps unary vertices in the constructed graph and
-suppresses them when reading each displayed tree.
+family = {(0, 0, 0)}
+left, right, route = routing(1, family, short=True)
+keep, parents = route(family)
+assert left.displayed(keep, {}) == right.displayed(keep, parents)
+assert len(keep) == optimum(left, right) == 23
+```
 
-The source project pins Lean v4.37.0-rc1 and Mathlib revision
-31ce06eaadf4a200c0e1407c5f10953cf606b8f8. The three theorem proofs and nine
-graft well-formedness obligations are unfinished. The Lean gap statement
-expresses the uniform transformation, polynomial vertex bound and rational
-score separation. The proof of polynomial construction time and the
-complexity-class implication remain in the manuscript. Lean elaboration,
-the kernel audit and the Palomar Comparator were deferred.
+The [executable checks](checks/verify.py) include the [unsubdivided reduction](code/literal.py), [topological reduction](code/topological.py) and [graph routines](code/networks.py). See [recorded results](checks/results.json) and [verification commands](VERIFICATION.md).
 
-The-Anh Vu-Le directed the research. OpenAI Codex developed the argument and
-drafted the paper, finite checks and Lean code. Credit for the posed problem,
-exact hardness construction and source gap belongs to the cited authors.
+The [Lean project](lean/MasnHardness.lean) includes the [Challenge](lean/palomar/MasnHardness/Challenge.lean), [Solution](lean/palomar/MasnHardness/Solution.lean), [Comparator configuration](lean/palomar/MasnHardness/comparator.json) and [formalization metadata](lean/palomar/MasnHardness/formalization.yaml). The-Anh Vu-Le directed the research. Automated assistance contributed to the proofs, writing, code and verification.

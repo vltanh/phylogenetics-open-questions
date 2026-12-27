@@ -1,10 +1,20 @@
 import Mathlib
 
-/-! Source-reviewed draft. No compilation or kernel replay has been performed.
-The generic split complex below is instantiated by compatible nontrivial splits.
-The classical split-equivalence/scaffold equivalence is an explicit background
-interface in the manuscript, not a new axiom declared in this project. -/
+/-! The split complex models compatible nontrivial splits. The scaffold
+equivalence supplies the hypotheses in the generic distance bounds. -/
 namespace NNINeighborhoods
+
+/-- A list retains multiplicity. Equal distances of different targets count
+separately, while no target is counted twice in a component's input list. -/
+noncomputable def costPolynomial (costs : List ℕ) : Polynomial ℕ :=
+  (costs.map (fun c => Polynomial.X ^ c)).sum
+
+def pairCosts (xs ys : List ℕ) : List ℕ :=
+  xs.flatMap (fun x => ys.map (fun y => x + y))
+
+def componentCosts : List (List ℕ) → List ℕ
+  | [] => [0]
+  | costs :: rest => pairCosts costs (componentCosts rest)
 
 inductive WalkN {V : Type*} (R : V → V → Prop) : ℕ → V → V → Prop
   | refl (v : V) : WalkN R 0 v v
@@ -30,7 +40,7 @@ structure DistanceCertificate {V : Type*} (R : V → V → Prop) (origin : V)
   descent : ∀ v, label v ≠ 0 → ∃ w, R v w ∧ label w + 1 = label v
 
 /-- A local shape's polynomial is its full-disagreement sphere histogram. -/
-def localPolynomial (i : ℕ) : Polynomial ℕ :=
+noncomputable def localPolynomial (i : ℕ) : Polynomial ℕ :=
   match i with
   | 0 => 1
   | 1 => 2 * Polynomial.X
@@ -50,7 +60,7 @@ def multiplicity (i : ℕ) : ℕ :=
   | 0 => 1 | 1 => 3 | 2 => 15 | 3 => 90 | 4 => 15 | 5 => 630 | 6 => 315
   | 7 => 5040 | 8 => 2520 | 9 => 2520 | 10 => 315 | _ => 0
 
-def portPolynomial (d : ℕ) : Polynomial ℕ :=
+noncomputable def portPolynomial (d : ℕ) : Polynomial ℕ :=
   match d with
   | 3 => localPolynomial 0
   | 4 => multiplicity 1 * localPolynomial 1
@@ -81,13 +91,13 @@ def scaffoldCount (n : ℕ) (p : DegreeProfile) : ℕ :=
     (n + internalVertices n p - 2).factorial / profileDenominator n p
   else 0
 
-def profileDecoration (p : DegreeProfile) : Polynomial ℕ :=
+noncomputable def profileDecoration (p : DegreeProfile) : Polynomial ℕ :=
   ∏ i, portPolynomial (i.val + 4) ^ p i
 
 def profilesFive : Finset DegreeProfile :=
   (Fintype.piFinset (fun _ : Fin 5 => Finset.range 6)).filter (fun p => excess p ≤ 5)
 
-def pairPolynomial (n : ℕ) : Polynomial ℕ :=
+noncomputable def pairPolynomial (n : ℕ) : Polynomial ℕ :=
   ∑ p ∈ profilesFive, scaffoldCount n p * profileDecoration p
 
 end NNINeighborhoods

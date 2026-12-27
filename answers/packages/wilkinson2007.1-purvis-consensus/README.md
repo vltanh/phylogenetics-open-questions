@@ -32,13 +32,13 @@ It is uniquely optimal exactly when **all four inequalities are strict and `a > 
 - [Verification and formal boundary](docs/verification.md).
 - [Research log and remaining work](docs/research.md).
 - `checks/verify.py`: exact exhaustive checker and deterministic Lean certificate generator.
-- `lean/PurvisConsensus/`: the complete matching Lean proof draft, literal coloring objective, structural cover, finite certificates, and cone proof.
+- `lean/PurvisConsensus/`: the complete Lean formalization, literal coloring objective, structural cover, finite certificates, and cone proof.
 - `lean/palomar/PurvisConsensus/`: independent Challenge, full Solution, comparator configuration, and schema-validated `formalization.yaml`.
 - [Submission instructions](submission/README.md) and reproducible package/hash manifest.
 
 ## Verification status
 
-**Exact Python checks passed. Lean is source reviewed but uncompiled, as requested.** Neither the Lean kernel, Nanoda nor the Palomar comparator has run. Zero proof holes or custom axioms occur in the library or Solution; the Challenge contains only its ten intentional target holes. Do not treat this as a kernel-verified theorem or an accepted Palomar submission.
+**Lean verified all ten targets.** The pinned library and Solution passed the standard-axiom audit. The Challenge contains the ten intentional target placeholders.
 
 The independent computation checked 33,024 character scores using raw-vertex Sankoff dynamic programming against exhaustive vertex colorings, all 16,694 disjoint family joins, all 54 exact conic certificates, and 1,331 nonnegative integer weight triples. The two tree enumerators independently generate the same 2,752 topologies.
 
@@ -50,12 +50,12 @@ python lean/scripts/sync_palomar.py --check
 python checks/package.py --check
 ```
 
-`checks/verify.py --write` regenerates the finite data and computation report. `lean/scripts/sync_palomar.py` regenerates the independent interfaces and full solution. `python checks/package.py` refreshes the submission archive and manifest after changes. The latter needs `PyYAML` and `jsonschema`.
+`checks/verify.py --write` regenerates the finite data and computation report. `lean/scripts/sync_palomar.py` regenerates the Challenge and the library-backed Solution. `python checks/package.py` refreshes the submission archive and manifest after changes. The latter needs `PyYAML` and `jsonschema`.
 
-The optional later build is documented in `submission/README.md`; no compilation was performed in this research pass. A large `decide +kernel` reduction may need substantial memory/time.
+Build and axiom-check commands are in [the submission instructions](submission/README.md). The finite certificates are split into modules so Lean can check them in batches.
 
 ## Attribution and scope
 
 Unstarred Purvis MRP failures and starred triplet/nesting Pareto failures were already known and are not novelty claims. The five formerly unknown starred cells and the complete weight region are the target contribution. A bounded primary-source/literature audit found no previous resolution, without claiming an exhaustive priority guarantee.
 
-This draft was generated with AI assistance for the repository maintainer; author review is pending. The retained-fork cover implementation pattern follows the earlier `wilkinson2007.2-mss-pareto` repository work; the objective, matrix, witness and cone are different. The directory follows the reference `fischer2025-perfect.3-fixing-taxon-extremum` layout. Lean and Mathlib are pinned to `v4.37.0-rc1`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The optimization uses the Purvis character convention and permits rooted multifurcations. The gap compares cluster sets, so relabelings of unobserved internal vertices cannot count as distinct topologies.

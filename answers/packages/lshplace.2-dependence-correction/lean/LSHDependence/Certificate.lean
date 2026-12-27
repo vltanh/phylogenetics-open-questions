@@ -52,8 +52,7 @@ theorem calibrated_le (w d observed : ι → ℝ) (hw : GoodWeights w) (t : ℝ)
     apply (le_div_iff₀ hα).mpr
     exact hbound
   have hlog := Real.log_le_log (Real.exp_pos (-2*t)) hratio
-  have hexp : Real.log (decay t) = -2*t := by simp [decay]
-  rw [hexp] at hlog
+  rw [Real.log_exp] at hlog
   unfold calibrated corrDistance
   linarith
 

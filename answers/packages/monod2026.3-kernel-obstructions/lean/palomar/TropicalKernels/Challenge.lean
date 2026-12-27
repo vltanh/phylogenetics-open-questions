@@ -185,13 +185,13 @@ noncomputable section
 
 /-- Paired half-coordinates turn the supremum distance into oscillation distance. -/
 def cubeCoordinates (x : Fin 3 → ℝ) : Fin 6 → ℝ :=
-  ![x 0 / 2, -x 0 / 2, x 1 / 2, -x 1 / 2, x 2 / 2, -x 2 / 2]
+  ![x 0 / ((2 : ℕ) : ℝ), -x 0 / ((2 : ℕ) : ℝ), x 1 / ((2 : ℕ) : ℝ), -x 1 / ((2 : ℕ) : ℝ), x 2 / ((2 : ℕ) : ℝ), -x 2 / ((2 : ℕ) : ℝ)]
 
 def cubeDistance (x y : Fin 3 → ℝ) : ℝ :=
   max |x 0 - y 0| (max |x 1 - y 1| |x 2 - y 2|)
 
 def cubeIndex {q : ℕ} (k : Fin q) : Fin 6 :=
-  if hk : k.val < 6 then ⟨k.val, hk⟩ else 0
+  if hk : k.val < 6 then ⟨k.val, hk⟩ else ⟨0, Nat.zero_lt_succ 5⟩
 
 def cubeHeights {q : ℕ} (x : Fin 3 → ℝ) (R : ℝ) (k : Fin q) : ℝ :=
   (R + 1) * ((k.val : ℝ) + 1) + R + cubeCoordinates x (cubeIndex k)
@@ -288,8 +288,8 @@ theorem finite_cube_caterpillar_embedding {α : Type*} [Fintype α]
       (caterpillar (@cubeHeights q (x j) (cubeRadius x))) = cubeDistance (x i) (x j) := by
   sorry
 
-theorem no_universal_exponential (p λ : ℝ) (hp : 0 < p) (hλ : 0 < λ) :
-    ¬ CaterpillarUniversalPSD (fun r => Real.exp (-λ * r ^ p)) := by
+theorem no_universal_exponential (p lam : ℝ) (hp : 0 < p) (hlam : 0 < lam) :
+    ¬ CaterpillarUniversalPSD (fun r => Real.exp (-lam * r ^ p)) := by
   sorry
 
 theorem all_power_negative_type_failure (p : ℝ) (hp : 0 < p) :
@@ -325,10 +325,10 @@ theorem witness_kernel_negative (q : ℝ) (hlo : 199 / 200 ≤ q) (hhi : q < 1) 
     qform (fun i j => q ^ witnessExponent i j) witnessWeight < 0 := by
   sorry
 
-theorem witness_laplace_every_bandwidth (λ : ℝ) (hλ : 0 < λ) :
-    qform (fun i j => Real.exp (-λ * tropicalDist
-      (fun k => (1 / (1000 * λ)) * witness i k + 3 / (1000 * λ))
-      (fun k => (1 / (1000 * λ)) * witness j k + 3 / (1000 * λ))))
+theorem witness_laplace_every_bandwidth (lam : ℝ) (hlam : 0 < lam) :
+    qform (fun i j => Real.exp (-lam * tropicalDist
+      (fun k => (1 / (1000 * lam)) * witness i k + 3 / (1000 * lam))
+      (fun k => (1 / (1000 * lam)) * witness j k + 3 / (1000 * lam))))
         witnessWeight < 0 := by
   sorry
 

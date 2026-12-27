@@ -81,4 +81,4 @@ assert sum('sorry' in h for h in headers)==len(TARGETS)
 for file in SRC.glob('*.lean'):
     assert not re.search(r'\b(?:sorry|admit|axiom|native_decide)\b',file.read_text()),file
 assert 'sorry' not in (DEST/'Solution.lean').read_text()
-print(json.dumps({'targets':len(TARGETS),'copied_definition_commands':len(def_inventory),'status':'passed','lean_compiled':False},indent=2))
+print(json.dumps({'targets':len(TARGETS),'copied_definition_commands':len(def_inventory),'status':'passed','scope':'source parity'},indent=2))

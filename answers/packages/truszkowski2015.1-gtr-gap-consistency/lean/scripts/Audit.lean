@@ -1,6 +1,5 @@
 import GTRGaps.Solution
 
--- Entry point for a later runtime audit; not executed in this work.
 #print axioms GTRGapsChallenge.divergence_eq_score_difference
 #print axioms GTRGapsChallenge.hellinger_le_divergence
 #print axioms GTRGapsChallenge.l1_sq_le_four_divergence
@@ -19,3 +18,7 @@ import GTRGaps.Solution
 #print axioms GTRGapsChallenge.spectral_exp_injective
 #print axioms GTRGapsChallenge.normalized_spectral_scale_identifiable
 #print axioms GTRGapsChallenge.joint_pair_identifiable
+#print axioms GTRGapsChallenge.quartet_perturbation
+#print axioms GTRGapsChallenge.quartet_contrast
+#print axioms GTRGapsChallenge.separated_score
+#print axioms GTRGapsChallenge.tilted_event

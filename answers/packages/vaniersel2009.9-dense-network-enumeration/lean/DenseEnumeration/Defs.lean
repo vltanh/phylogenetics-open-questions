@@ -91,11 +91,11 @@ noncomputable def differences (P : Profile) (A : Taxa) : Finset Taxa := by
   classical
   exact ((sn P A ×ˢ sn P A).filter (fun uv => uv.2 ⊆ uv.1)).image (fun uv => uv.1 \ uv.2)
 
-noncomputable def homeChoices (P : Profile) : Nat → Taxa → Finset (List Taxa)
-  | 0, S => {[S]}
-  | r+1, S => by
-      classical
-      exact (sn P S).biUnion (fun B => (homeChoices P r (S \ B)).image (List.cons B))
+noncomputable def homeChoices (P : Profile) (r : Nat) : Taxa → Finset (List Taxa) := by
+  classical
+  exact Nat.rec (motive := fun _ => Taxa → Finset (List Taxa))
+    (fun S => {[S]})
+    (fun _ prior S => (sn P S).biUnion (fun B => (prior (S \ B)).image (List.cons B))) r
 
 def retics (N : Network) (B : Taxa) : Taxa :=
   B.filter (fun v => (parents N.arcs v).card = 2)

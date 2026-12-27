@@ -2,7 +2,8 @@
 """Exact fixed-horizon quartet-CF evidence. No independence between rows is assumed.
 
 The CLI exactly profiles fixed four-cycle orders, tree rays, or a finite list of
-fully specified CF tables. Row envelopes relax shared larger-network parameters.
+fully specified CF tables. The network grid evaluates all rooted binary candidates
+up to a hybridization cap using shared branch and inheritance coordinates.
 """
 from __future__ import annotations
 
@@ -13,9 +14,16 @@ from math import factorial
 from pathlib import Path
 
 
+def as_text(value):
+    """Serialize exact rational bounds even for high-degree grid products."""
+    from decimal import Decimal
+    a = str(Decimal(value.numerator))
+    return a if value.denominator == 1 else a + "/" + str(Decimal(value.denominator))
+
+
 def rational(x):
     if isinstance(x, bool) or isinstance(x, float):
-        raise ValueError("Use integer or string rational values, not floating point values.")
+        raise ValueError("Use integers or strings encoding rational values.")
     return Fraction(x)
 
 
@@ -111,6 +119,9 @@ def cycle_recover(p, nondisplayed, inheritance=None):
 
 
 def evaluate(payload):
+    if payload.get("mode") == "network_grid":
+        from network_grid import evaluate as evaluate_grid
+        return evaluate_grid(payload)
     rows = payload.get("rows", [])
     if not rows:
         raise ValueError("Provide a nonempty, prespecified quartet universe in rows.")
@@ -128,8 +139,8 @@ def evaluate(payload):
     mode = payload["mode"]
     output = {
         "mode": mode,
-        "alpha": str(alpha),
-        "threshold": str(1 / alpha),
+        "alpha": as_text(alpha),
+        "threshold": as_text(1 / alpha),
         "fixed_horizon_only": True,
         "assumptions": "Correct CFs; independent identically distributed whole loci; rows, weights, supplied major/nondisplayed categories and finite candidate tables fixed before test loci or chosen on independent training loci.",
     }
@@ -146,7 +157,7 @@ def evaluate(payload):
             score = sum(w * e for w, e in zip(weights, components))
             scores.append((model["name"], score))
         e = min(v for _, v in scores)
-        output["model_evidence"] = {name: str(v) for name, v in scores}
+        output["model_evidence"] = {name: as_text(v) for name, v in scores}
         output["null_scope"] = "Exactly the supplied fixed numerical CF tables; not the associated continuous topology classes."
     elif mode in {"tree_rays", "four_cycles", "saturated"}:
         details = []
@@ -160,19 +171,19 @@ def evaluate(payload):
                     raise ValueError("four_cycles requires a prespecified nondisplayed category in every row.")
                 u, fitted, case = cycle_envelope(c, row["nondisplayed"])
                 detail = {"name": row["name"], "nondisplayed": row["nondisplayed"],
-                          "fitted_cfs_in_closure": [str(x) for x in fitted],
+                          "fitted_cfs_in_closure": [as_text(x) for x in fitted],
                           "pooling_case": case,
                           "positive_parameter_attainment": all(fitted[row["nondisplayed"]] < fitted[i]
                               for i in range(3) if i != row["nondisplayed"]) and fitted[row["nondisplayed"]] > 0}
             elif "major" in row:
                 u, s = ray_envelope(c, row["major"])
-                detail = {"name": row["name"], "major": row["major"], "fitted_major_cf": str(s)}
+                detail = {"name": row["name"], "major": row["major"], "fitted_major_cf": as_text(s)}
             else:
                 u, majors = tree_envelope(c)
                 detail = {"name": row["name"], "maximizing_major_categories": majors}
             component = a / u
             e += w * component
-            detail.update(numerator=str(a), likelihood_envelope=str(u), evidence=str(component))
+            detail.update(numerator=as_text(a), likelihood_envelope=as_text(u), evidence=as_text(component))
             details.append(detail)
         output["rows"] = details
         output["null_scope"] = {
@@ -181,9 +192,9 @@ def evaluate(payload):
             "saturated": "Full-simplex row relaxation: evidence is at most one and cannot reject.",
         }[mode]
     else:
-        raise ValueError("mode must be finite_models, tree_rays, four_cycles, or saturated.")
-    output["evidence"] = str(e)
-    output["conservative_p_bound"] = str(min(Fraction(1), 1 / e)) if e else "1"
+        raise ValueError("mode must be finite_models, tree_rays, four_cycles, saturated, or network_grid.")
+    output["evidence"] = as_text(e)
+    output["conservative_p_bound"] = as_text(min(Fraction(1), 1 / e)) if e else "1"
     output["reject"] = e >= 1 / alpha
     output["not_covered"] = "Optional stopping, informative missingness, gene-tree error, unrestricted continuous network fitting, and interpreting rejection alone as a reticulation count."
     return output

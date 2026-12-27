@@ -1,12 +1,12 @@
 import RFEnvelopes.Main
 
-/-! Claimed draft proofs of the standalone Challenge statements. Source-reviewed,
-uncompiled. The RF statements explicitly quantify over decomposition certificates. -/
+/-! The RF statements quantify over decomposition certificates.
+-/
 namespace RFEnvelopesChallenge
 open RFEnvelopes RFEnvelopes.Tree
 
 -- BEGIN TARGET energy
- theorem energy {α : Type*} [DecidableEq α] (g s : Tree α) (h : SameTaxa g s) :
+ theorem energy {α : Type*} [DecidableEq α] (g s : RFEnvelopes.Tree α) (h : SameTaxa g s) :
     intermediates s g + depthSum s g + 2 * g.size - 2 = s.sackin + equalEdges s g := by
   exact same_energy g s h
 -- END TARGET energy
@@ -35,7 +35,7 @@ open RFEnvelopes RFEnvelopes.Tree
 -- END TARGET component_equality
 
 -- BEGIN TARGET rf_bounds
- theorem rf_bounds {α : Type*} [DecidableEq α] (g s : Tree α)
+ theorem rf_bounds {α : Type*} [DecidableEq α] (g s : RFEnvelopes.Tree α)
     (d : RFDecomposition g s) :
     2 * intermediates s g ≤ (halfRF g s : ℤ) * (halfRF g s + 3) ∧
     2 * crossings s g ≤ (halfRF g s : ℤ) * (halfRF g s + 3) ∧
@@ -44,7 +44,7 @@ open RFEnvelopes RFEnvelopes.Tree
 -- END TARGET rf_bounds
 
 -- BEGIN TARGET rf_equality
- theorem rf_equality {α : Type*} [DecidableEq α] (g s : Tree α)
+ theorem rf_equality {α : Type*} [DecidableEq α] (g s : RFEnvelopes.Tree α)
     (d : RFDecomposition g s) (hk : 0 < halfRF g s) :
     (2 * intermediates s g = (halfRF g s : ℤ) * (halfRF g s + 3) ↔ SingleMaximal g s d) ∧
     (2 * crossings s g = (halfRF g s : ℤ) * (halfRF g s + 3) ↔ SingleMaximal g s d) ∧
@@ -67,7 +67,7 @@ open RFEnvelopes RFEnvelopes.Tree
 -- END TARGET sharpness
 
 -- BEGIN TARGET pendant
- theorem pendant (g s : Tree ℕ) (h : SameTaxa g s) (x : ℕ) (hx : x ∉ s.labels) :
+ theorem pendant (g s : RFEnvelopes.Tree ℕ) (h : SameTaxa g s) (x : ℕ) (hx : x ∉ s.labels) :
     SameTaxa (fork (leaf x) g) (fork (leaf x) s) ∧
     intermediates (fork (leaf x) s) (fork (leaf x) g) = intermediates s g ∧
     crossings (fork (leaf x) s) (fork (leaf x) g) = crossings s g ∧

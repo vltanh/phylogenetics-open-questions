@@ -1,6 +1,7 @@
 import PPMSubset.Defs
 
 open scoped BigOperators
+open Classical
 
 namespace PPMSubset
 noncomputable section
@@ -29,7 +30,7 @@ theorem parentOf_mem (C : Family α β) (h : Partition C) (x : α) :
     simpa [hx] using hp
   · intro hx
     rcases h x with ⟨w, hw, hu⟩
-    apply mem_children.mpr
+    apply (mem_children _ _ _).mpr
     exact (hu _ (parentOf_mem C h x)).trans (hu _ hx).symm
 
 @[simp] theorem parentOf_children (p : α → β) :
@@ -54,7 +55,8 @@ theorem parent_count_eq_families (a : β → Finset α → Prop) :
   classical
   unfold parentCount familyCount
   rw [Fintype.card_congr (parentFamilyEquiv a), Fintype.card_subtype]
-  simp [Finset.card_eq_sum_ones, Finset.sum_filter]
+  rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
 
 @[simp] theorem mem_support (C : Family α β) (x : α) :
     x ∈ Support C ↔ ∃ v, x ∈ C v := by simp [Support]
@@ -147,7 +149,7 @@ theorem ranked_product_expansion (a : β → Finset α → Prop) (S : Finset α)
   classical
   unfold rankedProduct localPoly
   rw [Fintype.prod_sum]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro C hC
   by_cases hall : ∀ v, a v (C v) ∧ C v ⊆ S
@@ -155,7 +157,7 @@ theorem ranked_product_expansion (a : β → Finset α → Prop) (S : Finset α)
     have hs : Support C ⊆ S := (support_subset_iff C S).mpr (fun v => (hall v).2)
     simp only [if_pos (hall _)]
     rw [prod_monomial_one]
-    simp [ha, hs, Rank, Polynomial.coeff_monomial, eq_comm]
+    simp [ha, hs, Rank, Polynomial.coeff_monomial, Finsupp.single_apply, eq_comm]
   · obtain ⟨v, hv⟩ := not_forall.mp hall
     have hz : (∏ v : β, if a v (C v) ∧ C v ⊆ S then
         Polynomial.monomial (C v).card (1 : ℤ) else 0) = 0 := by
@@ -177,7 +179,7 @@ theorem alternating_powerset (S : Finset α) :
   rw [h]
   by_cases hs : S = ∅
   · simp [hs]
-  · have hn : S.card ≠ 0 := Finset.card_ne_zero.mpr hs
+  · have hn : S.card ≠ 0 := Finset.card_ne_zero.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
     simp [hs, zero_pow hn]
 
 /-- Sum over sets of labels missing from a plan. -/
@@ -232,7 +234,7 @@ theorem family_count_mobius (a : β → Finset α → Prop) :
   by_cases ha : Admissible a C
   · by_cases hr : Rank C = Fintype.card α
     · simp only [ha, hr, true_and, hdis, mul_ite, mul_one, mul_zero]
-      rw [avoid_sum]
+      rw [avoid_sum (Support C)]
       have hp := partition_iff_cover_rank C
       simp only [hr, and_true] at hp
       simp [ha, hp]
@@ -250,13 +252,15 @@ theorem ranked_rooted {n : ℕ} (p : Fin n → Fin (n + 1)) (h : Ranked n p) :
     Rooted n p := by
   intro v hv
   induction v using Nat.strong_induction_on with
-  | h v ih =>
+  | ind v ih =>
     by_cases hz : v = 0
     · exact ⟨0, by simp [hz]⟩
     · have hvpos : 0 < v := Nat.pos_of_ne_zero hz
       have hstep : parentStep n p v < v := by
-        simp only [parentStep, dif_pos ⟨hvpos, hv⟩]
-        have := h ⟨v - 1, by omega⟩
+        unfold parentStep
+        rw [dif_pos (show 0 < v ∧ v ≤ n from ⟨hvpos, hv⟩)]
+        refine lt_of_le_of_lt (h ⟨v - 1, by omega⟩) ?_
+        change v - 1 < v
         omega
       obtain ⟨k, hk⟩ := ih _ hstep (by omega)
       refine ⟨k + 1, ?_⟩
@@ -309,10 +313,10 @@ theorem path_mass_cons {a b : ℚ} (rest : List ℚ) (hb : b ≠ 0)
     _ = 1 / a := by simp [hb]
 
 /-- Every complete positive count-guided path has exactly reciprocal total mass. -/
-theorem path_mass_uniform (prefix : List ℚ) :
-    (∀ x ∈ prefix, x ≠ 0) →
-      pathMass (prefix ++ [1]) = 1 / (prefix ++ [1]).head! := by
-  induction prefix with
+theorem path_mass_uniform (pre : List ℚ) :
+    (∀ x ∈ pre, x ≠ 0) →
+      pathMass (pre ++ [1]) = 1 / (pre ++ [1]).head! := by
+  induction pre with
   | nil => intro h; norm_num [pathMass]
   | cons a tail ih =>
     intro h
@@ -322,7 +326,7 @@ theorem path_mass_uniform (prefix : List ℚ) :
       have hb : b ≠ 0 := h b (by simp)
       have ht : ∀ x ∈ b :: rest, x ≠ 0 := by
         intro x hx; exact h x (List.mem_cons_of_mem a hx)
-      have hi : pathMass ((b :: rest) ++ [1]) = 1 / b := by
+      have hi : pathMass (b :: (rest ++ [1])) = 1 / b := by
         simpa using ih ht
       simpa using path_mass_cons (a := a) (b := b) (rest ++ [1]) hb hi
 
@@ -374,7 +378,9 @@ theorem prefix_count_positive {n : ℕ} {γ : Type*} [Fintype γ]
       subst q
       exact ⟨hp, fun _ _ => rfl⟩
   unfold prefixCount completions
-  rw [he, Finset.card_singleton]
+  convert congrArg Finset.card he using 1
+  · congr 2
+  · simp
 
 theorem prefix_count_step {n : ℕ} {γ : Type*} [Fintype γ] [DecidableEq γ]
     (P : (Fin n → γ) → Prop) (p : Fin n → γ) (k : Fin n) :
@@ -383,7 +389,7 @@ theorem prefix_count_step {n : ℕ} {γ : Type*} [Fintype γ] [DecidableEq γ]
   exact completion_partition (fun q => P q ∧ ∀ i, i.val < k.val → q i = p i)
     (fun q => q k)
 
-/-- The next-prefix numerator is exactly the selected next-parent class. -/
+/-- The next-pre numerator is exactly the selected next-parent class. -/
 theorem prefix_count_next {n : ℕ} {γ : Type*} [Fintype γ]
     (P : (Fin n → γ) → Prop) (p : Fin n → γ) (k : Fin n) :
     prefixCount P p (k.val + 1) =
@@ -418,7 +424,7 @@ theorem ratio_product (z : ℕ → ℚ) (n : ℕ) (hz : ∀ k, k ≤ n → z k �
         ring
       _ = z (n + 1) / z 0 := by simp [hn]
 
-/-- Exact uniformity of actual prefix-count self-reduction on finite parent maps. -/
+/-- Exact uniformity of actual pre-count self-reduction on finite parent maps. -/
 theorem self_reduction_uniform {n : ℕ} {γ : Type*} [Fintype γ]
     (P : (Fin n → γ) → Prop) (p : Fin n → γ) (hp : P p) :
     (∏ k ∈ Finset.range n,

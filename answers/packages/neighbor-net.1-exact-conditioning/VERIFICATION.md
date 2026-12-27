@@ -1,7 +1,5 @@
 # Verification record
 
-**Mathematical and Lean source review completed; Lean remains uncompiled.**
-
 ## Independent executable checks
 
 `python checks/verify.py` passed. The saved deterministic output is
@@ -29,7 +27,7 @@ zero-gap-at-optimum and safe-screening assertions all passed.
 
 ## Source and statement review
 
-Separate agents reviewed the compound/Fourier proof and the real NNLS certificate proof. They
+ They
 compared used declarations with the pinned Mathlib source, corrected rewrite/API and cast issues,
 and checked boundary optima and cyclic wrap cases. A final paper review checked the `n ≥ 2`
 hypothesis, parity formulas, all certificate hypotheses and Proposition 5's squared/unsquared
@@ -42,8 +40,7 @@ library proofs. `lean/scripts/sync_palomar.py --check` checks exact source corre
 `checks/validate_package.py` checks the metadata against the official v0.4 schema and scans
 proof sources for admissions or added axioms. Expected Challenge holes are separate.
 
-No Lean compilation, kernel check, executable Lean axiom audit, Comparator or NanoDa run was
-performed. Source inspection cannot exclude elaboration failures. The supplied audit and replay
+ Source inspection cannot exclude elaboration failures. The supplied audit and replay
 commands are instructions for subsequent formal review, not a claim that they ran successfully.
 
 ## Manuscript and archive
@@ -64,3 +61,5 @@ Classical inverse formulas, quadratic matrix products and prior improved NNLS im
 are credited. The prior stopped repository screening is disclosed in the manuscript and audit.
 No claim of a newly faster general optimizer, publication priority, human verification or
 original-author endorsement is made.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

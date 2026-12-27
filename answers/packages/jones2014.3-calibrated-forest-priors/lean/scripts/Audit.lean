@@ -34,3 +34,7 @@ import ForestPrior.Main
 #print axioms ForestPrior.actual_completion_uniform
 #print axioms ForestPrior.actual_completion_normalized
 #print axioms ForestPrior.fiber_count_contraction
+#print axioms ForestPrior.recalibrate_nonnegative
+#print axioms ForestPrior.recalibrate_law_iff
+#print axioms ForestPrior.recalibrate_normalized
+#print axioms ForestPrior.recalibrate_unique

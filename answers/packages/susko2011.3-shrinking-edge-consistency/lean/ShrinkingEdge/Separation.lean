@@ -6,7 +6,7 @@ open scoped BigOperators
 noncomputable section
 
 theorem event_mass_bounds {α : Type*} [Fintype α] (p : α → ℝ)
-    (hp : IsLaw p) (e : α → Prop) :
+    (hp : IsLaw p) (e : α → Prop) [DecidablePred e] :
     0 ≤ (∑ a, if e a then p a else 0) ∧
       (∑ a, if e a then p a else 0) ≤ 1 := by
   classical
@@ -24,7 +24,7 @@ theorem event_mass_bounds {α : Type*} [Fintype α] (p : α → ℝ)
     · exact hp.1 a
 
 theorem event_mass_lipschitz {α : Type*} [Fintype α] (p q : α → ℝ)
-    (e : α → Prop) :
+    (e : α → Prop) [DecidablePred e] :
     |(∑ a, if e a then p a else 0) - (∑ a, if e a then q a else 0)| ≤ l1 p q := by
   classical
   rw [← Finset.sum_sub_distrib]
@@ -41,12 +41,13 @@ theorem corr_abs_le_one (r : ℕ) (hr : 2 ≤ r) (p : Pattern r → ℝ)
   have hr2 : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have hr0 : (0 : ℝ) < r - 1 := by linarith
   have hm := event_mass_bounds p hp (fun x => leaf x i = leaf x j)
+  have hn : (0 : ℝ) ≤ r := by positivity
+  have hl := mul_nonneg hn hm.1
+  have hu := mul_le_mul_of_nonneg_left hm.2 hn
   rw [abs_le, corr]
   constructor
-  · apply (le_div_iff₀ hr0).2
-    nlinarith
-  · apply (div_le_iff₀ hr0).2
-    nlinarith
+  · exact (le_div_iff₀ hr0).2 (by linarith)
+  · exact (div_le_iff₀ hr0).2 (by linarith)
 
 theorem corr_lipschitz (r : ℕ) (hr : 2 ≤ r) (p q : Pattern r → ℝ)
     (i j : Fin 4) :
@@ -69,7 +70,7 @@ theorem product_lipschitz (a b c d ε : ℝ)
     |a * b - c * d| ≤ 2 * ε := by
   calc
     _ = |(a - c) * b + c * (b - d)| := by congr 1; ring
-    _ ≤ |(a - c) * b| + |c * (b - d)| := abs_add _ _
+    _ ≤ |(a - c) * b| + |c * (b - d)| := abs_add_le _ _
     _ = |a - c| * |b| + |c| * |b - d| := by rw [abs_mul, abs_mul]
     _ ≤ |a - c| * 1 + 1 * |b - d| := by
       exact add_le_add (mul_le_mul_of_nonneg_left hb (abs_nonneg _))
@@ -93,7 +94,9 @@ theorem gap2_lipschitz (r : ℕ) (hr : 2 ≤ r) (p q : Pattern r → ℝ)
       ring
     _ ≤ |corr r p 0 1 * corr r p 2 3 - corr r q 0 1 * corr r q 2 3| +
         |corr r p 0 3 * corr r p 1 2 - corr r q 0 3 * corr r q 1 2| := abs_sub _ _
-    _ ≤ (4 * (r : ℝ) / (r - 1)) * l1 p q := by linarith
+    _ ≤ 2 * (((r : ℝ) / (r - 1)) * l1 p q) +
+        2 * (((r : ℝ) / (r - 1)) * l1 p q) := add_le_add h1 h2
+    _ = _ := by ring
 
 theorem gap3_lipschitz (r : ℕ) (hr : 2 ≤ r) (p q : Pattern r → ℝ)
     (hp : IsLaw p) (hq : IsLaw q) :
@@ -112,7 +115,9 @@ theorem gap3_lipschitz (r : ℕ) (hr : 2 ≤ r) (p q : Pattern r → ℝ)
       ring
     _ ≤ |corr r p 0 1 * corr r p 2 3 - corr r q 0 1 * corr r q 2 3| +
         |corr r p 0 2 * corr r p 1 3 - corr r q 0 2 * corr r q 1 3| := abs_sub _ _
-    _ ≤ (4 * (r : ℝ) / (r - 1)) * l1 p q := by linarith
+    _ ≤ 2 * (((r : ℝ) / (r - 1)) * l1 p q) +
+        2 * (((r : ℝ) / (r - 1)) * l1 p q) := add_le_add h1 h2
+    _ = _ := by ring
 
 end
 end ShrinkingEdge

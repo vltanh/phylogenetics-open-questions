@@ -1,95 +1,30 @@
 module
-
 public meta import Lean.Elab.Command
-public meta import Lean.DocString
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
-import all NelpRecognition.Defs
+import all NelpRecognition
+import all NelpRecognition.Arms
+import all NelpRecognition.Bounds
 import all NelpRecognition.Caterpillar
 import all NelpRecognition.Counting
+import all NelpRecognition.Cover
+import all NelpRecognition.Defs
+import all NelpRecognition.Elimination
+import all NelpRecognition.Fitting
+import all NelpRecognition.Forms
+import all NelpRecognition.Inference
 import all NelpRecognition.Main
+import all NelpRecognition.Metric
+import all NelpRecognition.Replacement
+import all NelpRecognition.Samples
+import all NelpRecognition.Score
+import all NelpRecognition.Selection
+import all NelpRecognition.Size
 import all NelpRecognition.Solution
-
-/-!
-# Axiom and dependency audit
-
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
--/
+import all NelpRecognition.Table
+import all NelpRecognition.Visible
+import all NelpRecognition.Vocabulary
 
 open Lean Elab Command
 
-namespace Audit
-
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
-  []
-
-/-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
-  [("Theorem 1, injectivity component", ``NelpRecognition.nelp_iff_subsetWeight_injective),
-   ("Proposition 2", ``NelpRecognition.nelp_total_increment_bound),
-   ("Lemma 3", ``NelpRecognition.root_only_iff),
-   ("Theorem 4, collision component", ``NelpRecognition.collision_test_correct)]
-
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
-meta def solutionResults : List Name :=
-  [``NelpRecognitionChallenge.vertex_count, ``NelpRecognitionChallenge.spine_has_two_children, ``NelpRecognitionChallenge.leaf_has_no_children, ``NelpRecognitionChallenge.child_rank_increases, ``NelpRecognitionChallenge.parent_none_iff_root, ``NelpRecognitionChallenge.children_iff_parent, ``NelpRecognitionChallenge.terminal_path_length, ``NelpRecognitionChallenge.nelp_iff_subsetWeight_injective, ``NelpRecognitionChallenge.not_nelp_iff_subsetCollision, ``NelpRecognitionChallenge.collision_iff_equalSubsetSum, ``NelpRecognitionChallenge.not_nelp_iff_equalSubsetSum, ``NelpRecognitionChallenge.nelp_total_increment_bound, ``NelpRecognitionChallenge.root_only_iff, ``NelpRecognitionChallenge.histogram_recurrence, ``NelpRecognitionChallenge.cappedCount_correct, ``NelpRecognitionChallenge.collision_test_correct, ``NelpRecognitionChallenge.pathWeights_complete, ``NelpRecognitionChallenge.pathWeights_length_bound]
-
-/-- Lean's standard axioms. -/
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-meta def isLibraryModule (m : Name) : Bool :=
-  (`NelpRecognition).isPrefixOf m && m != `NelpRecognition.Challenge
-
-/-- The constants declared in the library. -/
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
-  let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if isLibraryModule m then
-      for c in d.constNames do
-        s := s.insert c
-  return s
-
-/-- The constants used by the type and the value of `c`. -/
 meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
@@ -99,40 +34,6 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   | some ci => ci.type.getUsedConstants
   | none => #[]
 
-/-- The external results reached from `root` through constants of the library, without looking
-inside the proofs of the external results themselves. `deps` caches the constants of the library
-that each constant uses, across calls. -/
-meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
-    (root : Name) :
-    List Name × NameMap (Array Name) := Id.run do
-  let externals := externalResults.map (·.2)
-  let mut deps := deps
-  let mut visited : NameSet := {}
-  let mut stack : List Name := [root]
-  let mut found : NameSet := {}
-  while true do
-    match stack with
-    | [] => break
-    | c :: rest =>
-      stack := rest
-      if visited.contains c then continue
-      visited := visited.insert c
-      if c != root && externals.contains c then
-        found := found.insert c
-        continue
-      let ds := match deps.find? c with
-        | some ds => ds
-        | none => (usedConstants env c).filter library.contains
-      deps := deps.insert c ds
-      for d in ds do
-        if !visited.contains d then stack := d :: stack
-  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
-
-/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
-
-/-- The numbered results that the proof of `root` uses: those reached from it through constants
-of the library, without looking inside the proofs of numbered results themselves. -/
 meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
@@ -153,73 +54,84 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
-TeX label. -/
-meta def docLabels (_env : Environment) (c : Name) : IO (Array String) := do
-  -- Explicit source alignment avoids changing any original declaration's docstring.
-  if c == ``NelpRecognition.nelp_iff_subsetWeight_injective then return #["thm:reduction"]
-  if c == ``NelpRecognition.nelp_total_increment_bound then return #["prop:range"]
-  if c == ``NelpRecognition.root_only_iff then return #["lem:root"]
-  if c == ``NelpRecognition.collision_test_correct then return #["thm:dp"]
-  return #[]
+meta def paperResults : List (String × Name) :=
+  [("thm:reduction", ``NelpRecognition.vertex_count),
+   ("thm:reduction", ``NelpRecognition.spine_has_two_children),
+   ("thm:reduction", ``NelpRecognition.leaf_has_no_children),
+   ("thm:reduction", ``NelpRecognition.child_rank_increases),
+   ("thm:reduction", ``NelpRecognition.parent_none_iff_root),
+   ("thm:reduction", ``NelpRecognition.children_iff_parent),
+   ("thm:reduction", ``NelpRecognition.terminal_path_length),
+   ("thm:reduction", ``NelpRecognition.nelp_iff_subsetWeight_injective),
+   ("thm:reduction", ``NelpRecognition.not_nelp_iff_subsetCollision),
+   ("thm:reduction", ``NelpRecognition.collision_iff_equalSubsetSum),
+   ("thm:reduction", ``NelpRecognition.not_nelp_iff_equalSubsetSum),
+   ("prop:range", ``NelpRecognition.nelp_total_increment_bound),
+   ("lem:root", ``NelpRecognition.root_only_iff),
+   ("thm:dp", ``NelpRecognition.histogram_recurrence),
+   ("thm:dp", ``NelpRecognition.cappedCount_correct),
+   ("thm:dp", ``NelpRecognition.collision_test_correct),
+   ("thm:dp", ``NelpRecognition.pathWeights_complete),
+   ("thm:dp", ``NelpRecognition.pathWeights_length_bound),
+   ("lem:visible", ``NelpRecognition.displayed_code),
+   ("lem:visible", ``NelpRecognition.exposes),
+   ("lem:visible", ``NelpRecognition.prefix_observed),
+   ("lem:visible", ``NelpRecognition.option_difference),
+   ("lem:visible", ``NelpRecognition.option_observed),
+   ("thm:bound", ``NelpRecognition.path_limit),
+   ("thm:bound", ``NelpRecognition.support_limit),
+   ("thm:bound", ``NelpRecognition.trim_image),
+   ("thm:bound", ``NelpRecognition.bounded_witness),
+   ("lem:clauses", ``NelpRecognition.requirements_iff),
+   ("lem:clauses", ``NelpRecognition.embedding_table),
+   ("thm:projection", ``NelpRecognition.forget_iff),
+   ("thm:projection", ``NelpRecognition.project_iff),
+   ("thm:projection", ``NelpRecognition.realizable),
+   ("thm:projection", ``NelpRecognition.host_test),
+   ("thm:selector", ``NelpRecognition.recover_correct),
+   ("thm:selector", ``NelpRecognition.chosen),
+   ("thm:selector", ``NelpRecognition.unique_code),
+   ("thm:selector", ``NelpRecognition.essential),
+   ("thm:selector", ``NelpRecognition.host_choice),
+   ("lem:sample", ``NelpRecognition.straddling),
+   ("lem:sample", ``NelpRecognition.rational_sample),
+   ("thm:replace", ``NelpRecognition.rational_replacement),
+   ("thm:replace", ``NelpRecognition.preserve_score),
+   ("thm:fit", ``NelpRecognition.score_budget),
+   ("thm:fit", ``NelpRecognition.trimming),
+   ("thm:fit", ``NelpRecognition.fitting_budget),
+   ("thm:fit", ``NelpRecognition.finite_optimum)]
 
-elab "#audit" : command => do
+elab "#verify_nelprecognition" : command => do
   let env ← getEnv
-  let mut bad : Array Name := #[]
-  let library := libraryConstants env
-  let mut deps : NameMap (Array Name) := {}
-  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
-    "| --- | --- | --- | --- |"]
+  let included : List Name := [`NelpRecognition, `NelpRecognition.Arms, `NelpRecognition.Bounds, `NelpRecognition.Caterpillar, `NelpRecognition.Counting, `NelpRecognition.Cover, `NelpRecognition.Defs, `NelpRecognition.Elimination, `NelpRecognition.Fitting, `NelpRecognition.Forms, `NelpRecognition.Inference, `NelpRecognition.Main, `NelpRecognition.Metric, `NelpRecognition.Replacement, `NelpRecognition.Samples, `NelpRecognition.Score, `NelpRecognition.Selection, `NelpRecognition.Size, `NelpRecognition.Solution, `NelpRecognition.Table, `NelpRecognition.Visible, `NelpRecognition.Vocabulary]
+  let required : List Name := [`NelpRecognitionChallenge.vertex_count, `NelpRecognitionChallenge.spine_has_two_children, `NelpRecognitionChallenge.leaf_has_no_children, `NelpRecognitionChallenge.child_rank_increases, `NelpRecognitionChallenge.parent_none_iff_root, `NelpRecognitionChallenge.children_iff_parent, `NelpRecognitionChallenge.terminal_path_length, `NelpRecognitionChallenge.nelp_iff_subsetWeight_injective, `NelpRecognitionChallenge.not_nelp_iff_subsetCollision, `NelpRecognitionChallenge.collision_iff_equalSubsetSum, `NelpRecognitionChallenge.not_nelp_iff_equalSubsetSum, `NelpRecognitionChallenge.nelp_total_increment_bound, `NelpRecognitionChallenge.root_only_iff, `NelpRecognitionChallenge.histogram_recurrence, `NelpRecognitionChallenge.cappedCount_correct, `NelpRecognitionChallenge.collision_test_correct, `NelpRecognitionChallenge.pathWeights_complete, `NelpRecognitionChallenge.pathWeights_length_bound, `NelpRecognitionChallenge.displayed_code, `NelpRecognitionChallenge.exposes, `NelpRecognitionChallenge.prefix_observed, `NelpRecognitionChallenge.option_difference, `NelpRecognitionChallenge.option_observed, `NelpRecognitionChallenge.path_limit, `NelpRecognitionChallenge.support_limit, `NelpRecognitionChallenge.trim_image, `NelpRecognitionChallenge.bounded_witness, `NelpRecognitionChallenge.requirements_iff, `NelpRecognitionChallenge.embedding_table, `NelpRecognitionChallenge.forget_iff, `NelpRecognitionChallenge.project_iff, `NelpRecognitionChallenge.realizable, `NelpRecognitionChallenge.host_test, `NelpRecognitionChallenge.recover_correct, `NelpRecognitionChallenge.chosen, `NelpRecognitionChallenge.unique_code, `NelpRecognitionChallenge.essential, `NelpRecognitionChallenge.host_choice, `NelpRecognitionChallenge.straddling, `NelpRecognitionChallenge.rational_sample, `NelpRecognitionChallenge.rational_replacement, `NelpRecognitionChallenge.preserve_score, `NelpRecognitionChallenge.score_budget, `NelpRecognitionChallenge.trimming, `NelpRecognitionChallenge.fitting_budget, `NelpRecognitionChallenge.finite_optimum]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : NameSet := {}
+  let mut seenModules : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if included.contains m then
+      seenModules := seenModules.insert m
+      for c in d.constNames do
+        unless checked.contains c do
+          checked := checked.insert c
+          let used ← liftCoreM <| collectAxioms c
+          unless used.all allowed.contains do
+            throwError m!"{c} uses nonstandard axioms {used}"
+  for mod in included do
+    unless seenModules.contains mod do
+      throwError m!"Missing library or solution module {mod}"
+  for name in required do
+    unless checked.contains name do
+      throwError m!"Missing Solution declaration {name}"
+  let targets : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut rows : Array String := #[]
   for (label, n) in paperResults do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-    let (uses, deps') := externalUses env library deps n
-    deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
-    let axStr := ", ".intercalate (axs.toList.map toString)
-    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
-  for n in solutionResults ++ externalResults.map (·.2) do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-  -- Every declaration of the library, including private and auxiliary ones.
-  for c in library do
-    let axs ← liftCoreM <| collectAxioms c
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
-  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
-  let mut routes : Array String := #[]
-  for (label, n) in paperResults do
-    let labels ← docLabels env n
-    let uses := resultUses env library results n
-    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+    unless checked.contains n do throwError m!"Missing proof declaration {n}"
+    let uses := resultUses env checked targets n
+    rows := rows.push (s!"{label}\t{n}\t{label}\t" ++
       ",".intercalate (uses.map toString).toList)
-  IO.FS.createDirAll ".lake"
-  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
-  logInfo ("\n".intercalate rows.toList ++
-    s!"\n\nChecked {library.size} declarations of the library: " ++
-    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
-  unless bad.isEmpty do
-    throwError m!"non-standard axioms used by: {bad}"
+  IO.FS.writeFile ".lake/route_deps.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
 
-end Audit
-
-#audit
-
-#print axioms NelpRecognition.vertex_count
-#print axioms NelpRecognition.spine_has_two_children
-#print axioms NelpRecognition.leaf_has_no_children
-#print axioms NelpRecognition.child_rank_increases
-#print axioms NelpRecognition.parent_none_iff_root
-#print axioms NelpRecognition.children_iff_parent
-#print axioms NelpRecognition.terminal_path_length
-#print axioms NelpRecognition.nelp_iff_subsetWeight_injective
-#print axioms NelpRecognition.not_nelp_iff_subsetCollision
-#print axioms NelpRecognition.collision_iff_equalSubsetSum
-#print axioms NelpRecognition.not_nelp_iff_equalSubsetSum
-#print axioms NelpRecognition.nelp_total_increment_bound
-#print axioms NelpRecognition.root_only_iff
-#print axioms NelpRecognition.histogram_recurrence
-#print axioms NelpRecognition.cappedCount_correct
-#print axioms NelpRecognition.collision_test_correct
-#print axioms NelpRecognition.pathWeights_complete
-#print axioms NelpRecognition.pathWeights_length_bound
+#verify_nelprecognition

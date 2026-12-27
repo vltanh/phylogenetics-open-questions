@@ -2,7 +2,7 @@
 """Source-only scope and placeholder audit; this is not a kernel or axiom audit."""
 import re
 from pathlib import Path
-from sync_targets import TARGETS
+from sync_targets import DEFS, TARGETS, outputs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +36,13 @@ def main():
     for p in files:
         assert not forbidden.search(uncomment(p.read_text())), f"forbidden proof token: {p}"
     challenge = uncomment((ROOT / "palomar/RootBlobImage/Challenge.lean").read_text())
-    assert re.findall(r"^import (.+)$", challenge, re.M) == ["Mathlib"]
+    assert re.findall(r"^import (.+)$", challenge, re.M) == ["RootBlobImage.Statement" + m for m in DEFS]
+    expected = outputs()
+    for module in DEFS:
+        name = "Statement" + module + ".lean"
+        src = (ROOT / "palomar/RootBlobImage" / name).read_text()
+        assert src == expected[name], name
+        assert not forbidden.search(uncomment(src)), name
     assert len(re.findall(r"\bsorry\b", challenge)) == len(TARGETS)
     assert len(re.findall(r"^theorem ", challenge, re.M)) == len(TARGETS)
     print(f"{len(files)} library/Solution files have no proof placeholders or custom axioms; "

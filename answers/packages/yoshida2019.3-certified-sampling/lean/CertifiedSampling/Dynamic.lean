@@ -75,7 +75,7 @@ theorem selection_trace (hx : StrictMono x) (S : Finset ℝ) (hS : S.Nonempty)
         rw [Finset.card_erase_of_mem hbmem, hcard]
         omega
       have hT : T.Nonempty := Finset.card_pos.mp (by rw [hcardT]; omega)
-      have hsubT : T ⊆ Finset.univ.image x := Finset.erase_subset.trans hsub
+      have hsubT : T ⊆ Finset.univ.image x := (Finset.erase_subset b S).trans hsub
       rcases ih T hT hsubT hcardT with ⟨i, hhiT, p⟩
       rcases Finset.mem_image.mp (hsub hbmem) with ⟨j, hj, hjs⟩
       have hmemT : hi T hT ∈ S.erase b := hi_mem hT
@@ -94,8 +94,11 @@ theorem selection_trace (hx : StrictMono x) (S : Finset ℝ) (hS : S.Nonempty)
       have hcost : prefixLoss D S hS w =
           prefixLoss D T hT w + gapCost D w (x i) (x j) := by
         have hh := prefix_insert_right hT D w hless
-        rw [hset] at hh
-        simpa only [hhiT, hjs] using hh
+        have he := congrArg (fun R : {U : Finset ℝ // U.Nonempty} =>
+          prefixLoss D R.val R.property w)
+          (Subtype.ext hset : (⟨insert b T, Finset.insert_nonempty b T⟩ :
+            {U : Finset ℝ // U.Nonempty}) = ⟨S, hS⟩)
+        exact he.symm.trans (by simpa only [hhiT, hjs] using hh)
       refine ⟨j, hjs.symm, ?_⟩
       rw [hcost]
       exact Trace.snoc p j hij
@@ -106,7 +109,7 @@ theorem bellman_lower {B : ℕ → Fin n → ℝ} (hB : BellmanCertificate D w x
   | one j => exact (hB.1 j).le
   | @snoc q i c p j hij ih =>
     have hv := trace_valid p
-    exact (hB.2.1 q hv.1 i j hv.2 hij).trans (add_le_add_right ih _)
+    exact (hB.2.1 q hv.1 i j hv.2 hij).trans (by simpa only [add_comm] using add_le_add_right ih (gapCost D w (x i) (x j)))
 
 theorem bellman_attained {B : ℕ → Fin n → ℝ} (hB : BellmanCertificate D w x B)
     (q : ℕ) (hq : 1 ≤ q) (j : Fin n) (hj : q ≤ j.val+1) :
