@@ -1,197 +1,742 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Bridge markers and exact symmetry counts for binary semi-directed networks},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Level-parameter isomorphism and exact symmetry counts for binary semi-directed networks}
-\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
-\date{4 December 2026}
+\newcommand{\Iso}{\operatorname{Iso}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\markset}{\mathcal M}
+\newcommand{\pos}{\operatorname{pos}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{Bridge markers and exact symmetry counts for binary semi-directed networks}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We give an exact isomorphism algorithm for binary semi-directed
-networks, with linear running time for every fixed maximum blob
-level. Its exponential dependence is on the cycle ranks of
-the individual blobs. The same algorithm returns a factored exact
-count of vertex isomorphisms, including label-preserving
-automorphisms. It accommodates parallel arcs and the exceptional
-root loop as well as normalized networks.
+A fixed leaf and the bridges of a binary semi-directed network restrict
+every isomorphism, even along a chain of blobs with identical descendant
+taxa. In a blob of cycle rank $r\ge 1$, fixing these attachments leaves
+$2r-2$ free vertices. Isomorphism and exact vertex-map counting reduce
+to independent comparisons of coloured simple graphs of maximum degree
+three with at most $8(r-1)$ vertices. A nonzero count is $2^d$ with
+$d\le\sum_B\max(0,r_B-1)$. Refinement and parity equations give
+an elementary algorithm taking $O(N+\sum_{B:r_B\ge2}r_B2^{(r_B-1)/2})$
+time on ranked inputs. It is linear when refinement leaves boundedly
+many vertices per blob in cells larger than pairs. Trivalent
+isomorphism algorithms give a polynomial alternative at arbitrary level.
+A BLISS implementation handles a synthetic blob of rank $10^4$ and
+instances with exponentially many symmetries. These timing observations
+give evidence for specific families, with no universal latency guarantee.
 \end{abstract}
 
-\section{Setting and result}
-Van Iersel et al. \cite[Section~4.2, p.~23]{question} observe that
-isomorphism of binary semi-directed networks is polynomial-time
-solvable by trying possible root locations, and ask whether
-practical running times are possible or require subclasses.
-Holtgrefe's PhyloZoo \cite[Section~2.1]{phylozoo} supports
-mixed-graph isomorphism through NetworkX. Huber et al.
-\cite[Section~5]{huber} use the tree of blobs for encoding,
-and Holtgrefe et al. \cite[Section~2.3 and Corollary~2.6]{encoding}
-use bounded generator size. Our algorithm combines the labelled
-bridge tree with a stand-alone search on compressed path
-descriptions. It does not enumerate roots of the original graph.
+\section{Question and model}
+Van Iersel et al.\ \cite[Section~4.2, p.~23]{question} ask whether a
+practical isomorphism test for binary semi-directed networks requires
+subclasses. They note a polynomial reduction by trying root locations.
+Their Appendix~B motivates testing both positive and negative comparisons
+and distinguishing decision from counting. A mixed-graph implementation
+is available in PhyloZoo \cite{phylozoo}. Ribas, Pons and An\'e
+\cite[Corollary~17]{orchard} give an invariant for orchard networks.
+Our approach uses the tree of blobs \cite[Section~5]{huber} and
+the degree constraints behind bounded-size generators
+\cite[Section~2.3]{encoding}. It applies without testing possible roots
+or imposing a level bound.
 
-We compare binary single-rootable semi-directed networks with
-taxon-labelled leaves. A vertex isomorphism is a bijection fixing
-the leaf labels that preserves the endpoints, type, orientation,
-and multiplicity of every edge. Parallel occurrences are
-indistinguishable. This covers the multigraph convention of
-Linz and Wicke \cite[Section~2]{tier} and the normalized case.
-Let \(N\) be the total number of vertices and edge occurrences in
-the two inputs, and let \(r_B\) be the cycle rank of a blob
-\(B\), computed on its underlying multigraph. Write \(k=\max_B r_B\).
-In the binary single-rootable setting, each reticulation
-contributes one independent cycle in its blob, so this is the
-usual maximum reticulation level. To see this, orient by a rooted
-partner. Every entering reticulation arc is on a cycle, and
-every ordinary vertex except the unique entry to a blob receives
-its one incoming arc inside that blob. Hence the difference \( |E|-|V|+1 \) is the number of reticulations.
-Suppressing a root or suppressing a degree-two path preserves
-this count within the surviving blob.
+Use the single-root convention of Linz and Wicke \cite[Section~2]{tier}.
+In a rooted binary directed acyclic graph, delete the stem above the
+first split, suppress the split and keep directions only into reticulations.
+The children $p,q$ of the suppressed split can coincide, in which case a
+directed loop remains. Parallel occurrences are permitted. We allow the
+isolated single taxon. Vertices of the resulting network have degree
+three except for the distinctly labelled leaves of degree one, or
+degree zero in the isolated case. A loop contributes two incidences.
+Rank the common taxon labels with a distinguished label $0$ at a vertex
+$a$. A label-set disagreement gives an immediate rejection.
 
-\begin{theorem}\label{thm:main}
-Given two such networks with ranked integer leaf labels, one
-can decide isomorphism and return a factored count of all
-label-preserving vertex isomorphisms in
+For vertices $x,y$, write $E(x,y)$ for the ordered pair consisting of
+the number of undirected occurrences joining them and the number of
+arcs from $x$ to $y$. Undirected loops occur once in this table.
+A vertex isomorphism preserves the labels (including absence) and the
+entire ordered table. Parallel occurrences carry no independent permutations.
+Adjacency means that at least one of $E(x,y),E(y,x)$ is nonzero.
+For $x\ne y$, write $m(x,y)$ for the total number of occurrences joining them.
+A bridge is an occurrence whose removal disconnects the underlying graph.
+A blob is a connected component remaining after deletion of all bridges,
+including singleton components. Its rank is $r_B=|E_B|-|V_B|+1$,
+where $|E_B|$ counts occurrences. This is the number of reticulations
+in the corresponding rooted blob. Indeed the bridges of the rooted partner
+point away from the source, each reticulation has both incoming occurrences
+in its blob, and every other vertex except the unique entry contributes
+one internal incoming occurrence. For a reticulation arc, the other root-to-head path completes
+an undirected cycle, possibly a digon. The split at the top has no
+incoming occurrence after deleting the stem. Suppressing it on a cycle preserves
+the rank, and suppression between bridges joins them into one bridge.
+
+\section{Determining the correspondence}
+
+For precision, delete the first split and retain the remaining directed
+arc multiplicities $A(x,y)$ and a strictly increasing topological numbering
+$d$. Each vertex other than $p,q$ has a parent in $A$ and each
+unlabelled vertex has a child there. For $x\ne y$,
 \[
- O\left(N+\sum_{B:\,r_B\ge2} 2^{O(r_B)}\right)
- \ \subseteq\ O(N+2^{O(k)}N)
+ m(x,y)=A(x,y)+A(y,x)+\mathbf 1_{\{\{x,y\}=\{p,q\}\}} .
 \]
-time. The sum may be taken over the blobs of either network
-when their ranks agree; a discrepancy identifies a negative
-instance directly. The count includes automorphisms when both
-inputs are the same. The algorithm uses linear time for each
-fixed \(k\).
+A directed occurrence $x\to y$ in the mixed graph comes from $A$
+or the suppressed root link. Its head has a second incoming occurrence
+in the partner. If $y$ is a root child and $p\ne q$, this requires
+a parent in $A$. If $y$ is neither root child and has a parent of
+multiplicity one in $A$, it has another parent. These are the partner
+conditions used below. They suffice even without the other
+restrictions of a rooted partner. For the isolated taxon take
+$p=q=a$ and $A=0$.
+
+\begin{lemma}\label{lem:partner}
+The network is connected and each bridge is undirected.
+Every taxon-free side of a bridge contains $p$.
+\end{lemma}
+\begin{proof}
+In a nonempty set $S$ missing at least one of $p,q$, take a
+vertex $x$ of minimum $d$. If it is a root child, the other root
+child lies outside and the root link crosses the partition.
+Otherwise $x$ has a parent outside. This proves connectedness.
+If there is a single crossing occurrence, it has inside endpoint
+$x$ and supplies the only incoming occurrence of $x$ in the
+partner. No internal arc enters $x$ by minimality. No arc of $A$
+leaves $S$, since the crossing occurrence is already accounted for.
+The inside endpoint cannot be a reticulation. A crossing arc of $A$
+therefore loses its direction. If the root link crosses, the same
+argument applies on both sides and both endpoints are ordinary.
+This gives the undirected bridge property of \cite[Lemma~3.1]{tier}.
+Finally, if $S$ contains no taxon, a vertex of maximum $d$ in $S$
+has an outgoing arc to its complement, a contradiction. Thus a
+taxon-free side contains both root children.
+\end{proof}
+
+Orient each bridge side $S$ away from $a$, so $a\notin S$. Its
+key is $(\card S,L(S))$, where $L(S)$ is the set of its taxon labels.
+The position $\pos(v)$ is the set of keys of sides containing $v$.
+An endpoint receives the key of its incident bridge together with a bit
+indicating whether it lies inside the side. Write $\markset(v)$ for
+the set of such markers. A marked vertex has a taxon label or at
+least one marker. The colour of a vertex in a blob consists of its
+label and marker set.
+
+\begin{lemma}\label{lem:keys}
+In a connected network with distinct taxon labels and a common vertex
+on all taxon-free bridge sides, the keys identify individual bridges
+and their ordered endpoints. Isomorphisms preserve positions and
+markers. Marked vertices have unique colours. The union of occupied
+positions in two inputs has size at most the sum of their vertex counts.
+\end{lemma}
+\begin{proof}
+The sides away from $a$ are laminar. Indeed, both sides of a bridge
+are connected, as any piece failing to reach the endpoint on its
+side could not reach the rest of the graph. If sides $S,T$
+overlap without inclusion, there is an edge crossing $T$ in $S$
+and another in its complement, using $a\notin S\cup T$. This
+contradicts uniqueness of the crossing pair for $T$.
+Sides with equal keys intersect in a labelled vertex or in the
+common vertex on taxon-free sides. Equal size then forces equality.
+Each key selects the sole crossing pair. Every isomorphism carries
+a bridge side to one of the same key, by transporting the partition
+and using the inverse for the converse. Thus it preserves the
+listed data. A marker fixes its endpoint, just as a taxon fixes
+its leaf. The position bound follows by taking the image of the
+disjoint union of the vertex sets.
+\end{proof}
+
+For the union $I$ of occupied positions, let $G_i,H_i$ denote
+the induced tables at position $i$, with the colours above.
+Use the empty table on a missing side.
+
+\begin{theorem}\label{thm:glue}
+Restriction gives a bijection
+\[
+  \Iso(G,H)\ \simeq\ \prod_{i\in I}\Iso(G_i,H_i).
+\]
+In particular, the global test is the conjunction of the local tests
+and the global count is the product of their counts.
 \end{theorem}
+\begin{proof}
+Restriction is defined by Lemma~\ref{lem:keys}. In the other direction
+take the union of the chosen maps. This is a bijection and preserves
+all internal entries. Adjacent vertices in different positions
+are separated by a bridge side, hence are its endpoints. Their
+opposite markers identify the corresponding edge and its two table
+entries. Applying this argument to the inverse preserves absent
+edges as well. The constructions are inverse and taking cardinalities
+gives the formula.
+\end{proof}
 
-\section{Correspondence of the bridge trees}
-Remove the bridges of each network. The remaining connected
-pieces are its blobs, including isolated vertices. Contract
-each piece to a vertex to form the bridge tree. Keep the
-degree-two vertices of this tree, since their blobs matter
-to exact isomorphism. Every bridge is undirected: in a rooted
-partner the two parent paths of its reticulation head give
-an underlying cycle containing each reticulation arc, so no such
-arc can be a bridge. This is also \cite[Lemma~3.1]{tier}.
+\begin{lemma}\label{lem:geometry}
+The nonempty positions are exactly the blobs. In a nonsingleton
+blob of a binary network every internal degree is at least two.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:keys}, distinct positions are separated by a bridge
+and each bridge joins different positions. To see connectedness
+within a position, enlarge any proper nonempty subset of its vertices
+by including every exterior branch across an incident bridge.
+Such a branch contains no other vertex of that position.
+A crossing edge of the enlarged set must run between the original
+subset and its complement in the position, proving connectedness.
 
-Every leaf of the bridge tree is a labelled taxon with at
-most one exception. In a rooted partner, contracting blobs
-gives a directed rooted tree: a bridge must have the component
-containing the root on its upstream side. A leaf blob away
-from the source contains a taxon, since vertices in the blob
-must lead to a taxon and there is no outgoing bridge. A
-source-side leaf blob may contain no taxon. Use a distinguished
-dummy label for it if present. Every genuine taxon leaf is
-a singleton blob. This convention also handles the exceptional
-root loop and a single labelled vertex.
-Root each bridge tree at the same genuine taxon, chosen by
-its label. At each vertex order the child branches by
-the smallest label below the corresponding branch. The minima
-are distinct since the child subtrees have disjoint labels.
-The resulting ordered labelled trees can be compared directly
-and, if equal, fix a unique correspondence of the bridge-tree
-vertices and edges.
+For a singleton subset in a nonsingleton position there is therefore
+at least one incident occurrence inside the position. If it were
+the only one, it would be the unique crossing occurrence of the
+enlarged set. A bridge cannot have both endpoints in the position.
+\end{proof}
 
-To achieve linear time with ranked labels, compute all
-minima in a postorder traversal and use radix sorting of
-integer pairs consisting of the parent index and the child
-minimum. The implementation uses ordinary sorting of the
-available string labels and branch keys. Once the tree is
-aligned, give each bridge endpoint within a blob a marker
-identifying its corresponding incident edge of the bridge
-tree. A mixed-graph isomorphism must respect all these markers.
-Conversely, arbitrary choices of compatible isomorphisms
-for the corresponding marked blobs glue uniquely across
-bridges. The total count is the product of the blob counts.
+\section{Deleting fixed vertices}
 
-\section{Compressed blob comparison}
-A nonsingleton cyclic blob has vertices of in-blob degree
-two or three, counting multiplicities. Degree-two vertices
-have exactly one bridge marker because the full degree is
-three. No branch vertex of in-blob degree three has one.
-The degree sum gives exactly \(2r_B-2\) branch vertices.
-We handle \(r_B=1\) directly and otherwise contract each
-maximal path through degree-two vertices to an edge between
-branch vertices. Parallel edges and loops in the resulting
-core are kept with multiplicity.
+Let $P$ be the set of colours of marked vertices and $F$ the
+remaining vertices. Record the fixed table on $P$, including
+the set $P$ itself. Each free vertex $u$ retains its colour and
+the ordered pair $(E(u,v),E(v,u))$ for each fixed colour at $v$.
+Only nonzero entries need storage. The decorated core is the
+induced table on $F$ with these enlarged colours.
 
-For a directed traversal of a maximal path, record the
-ordered word of signs of its mixed edges interleaved with
-the unique markers at its internal vertices. A traversal
-records a sign \(+1\) on an arc traversed forward, \(-1\)
-on an arc traversed backward, and \(0\) on an undirected
-edge. Reversing the path reverses the word and negates
-its edge signs. Store both orders for distinct endpoints.
-For a loop store the lexicographically smaller of the two
-orientations. Each core edge is identified by its path
-word and endpoints, with equal occurrences counted as a multiset.
+\begin{lemma}\label{lem:freeze}
+Whenever the colours in $P$ are unique, comparison fails if the
+fixed tables differ. Otherwise restriction to the decorated core
+is a bijection on isomorphism sets. An entirely marked table
+admits at most one vertex map to a table of the same kind.
+\end{lemma}
+\begin{proof}
+An isomorphism respects the fixed table and all entries of the
+decorations. Conversely extend a core bijection by the unique
+colour match on fixed vertices. The entries with two fixed
+endpoints agree by the table test, mixed entries agree by the
+decorations and the remaining entries agree by the core test.
+These extensions and restrictions undo each other.
+\end{proof}
 
-The total length of all words in these representations is
-linear in the input size. They can be assigned shared integer
-codes in linear time: an empty interior word has just one
-edge sign, and any nonempty interior word has a unique first
-marker among the directed path words at its blob except
-for the opposite traversal of a one-marker path. Thus only
-a constant number of candidate words across both inputs
-share any first marker. Compare those directly. The
-implementation uses exact tuple keys for this interning.
+\begin{lemma}\label{lem:size}
+A nonsingleton binary blob of cycle rank $r$ has $r\ge1$ and
+exactly $2r-2$ free vertices.
+\end{lemma}
+\begin{proof}
+Use Lemmas~\ref{lem:keys} and~\ref{lem:geometry}. A free vertex
+retains its full degree three. A marked vertex has internal degree
+at most two, since it is a taxon or has an exterior incidence.
+The lower bound forces degree two. If $m$ vertices are marked,
+$b$ are free and there are $e$ internal occurrences, the equations
+$2e=2m+3b$ and $e+1=m+b+r$ give $b+2=2r$.
+\end{proof}
 
-An isomorphism on branch vertices extends to an isomorphism
-of the marked blobs exactly when it preserves these multisets.
-If it extends, the maps of internal vertices are forced by
-their markers. A loop reversal preserving its word can
-only fix all its marked vertices, as their labels are
-distinct; possible swaps of two indistinguishable parallel
-occurrences do not give additional vertex maps.
-For rank one the blob is a cycle, possibly with a loop or
-two parallel edges. Choose the vertex of its least port marker
-as anchor. Compare cyclic records in both directions and
-count distinct vertex maps, deduplicating the identical
-maps that a one-vertex or two-vertex cycle can give.
-A cycle always has such a port unless it is the entire
-graph, which would have no labelled leaves.
+\section{A simple graph for each comparison}
 
-For a higher-rank blob, fix the image of one branch vertex,
-with at most \(2r_B-2\) choices. Traverse the core from
-that vertex. When processing a mapped vertex, try each
-permutation of its not-yet-mapped neighbors onto the
-unused neighbors of its image, checking the stored edge
-multisets against already made assignments. Initially
-there are at most \(3!\) permutations. At each later
-vertex, an already mapped neighbor has supplied its
-entry into the search, so at most \(2!\) permutations
-remain. Loops and parallel edges can only lower the
-number of distinct neighbors. Reject every mismatch and
-count the completed mappings. Every valid mapping arises
-in this enumeration once: the unknown neighbors are
-chosen in a fixed order and a completed mapping fixes
-all those choices. There are \(2^{O(r_B)}\) states even
-with polynomial overhead per state, and constant-time
-comparisons of the word codes after preprocessing. This
-establishes the per-blob bound and the theorem.
+On the free table make a vertex of colour $(\mathrm{vertex},c(u),E(u,u))$
+for each free $u$ with decorated colour $c(u)$. For every unordered
+adjacent pair of distinct vertices $u,v$, insert the path
+\[
+             u,\quad (u,v),\quad (v,u),\quad v .
+\]
+The intermediate vertices, called darts, have colours
+$(\mathrm{dart},E(u,v))$ and $(\mathrm{dart},E(v,u))$ respectively.
+There is one path per support pair, regardless of multiplicity.
 
-The factored count has linear total bit length: a core
-contributes at most its single-exponential number of
-mappings, each cycle at most two, and the bridge
-correspondence adds no multiplicity. If a single integer
-is needed, a balanced product gives the usual additional
-integer multiplication cost. A practical polynomial-time
-worst-case comparison for arbitrary unbounded level, as
-opposed to this level-dependent bound, remains a separate
-question.
+\begin{lemma}\label{lem:paint}
+The construction gives a bijection between table isomorphisms
+and coloured graph isomorphisms. Together with the fixed table
+test it preserves the number of isomorphisms of the marked blob.
+\end{lemma}
+\begin{proof}
+A table bijection $f$ lifts by sending $(u,v)$ to $(f(u),f(v))$.
+A colour-preserving bijection must map original vertices to
+original vertices. Each dart has a unique original neighbour
+and a unique dart neighbour. These determine both endpoints
+of its image, and its colour reads off the ordered entry.
+The inverse handles missing support pairs. Original colours
+retain loop entries. Lemma~\ref{lem:freeze} supplies the extension
+to the marked blob.
+\end{proof}
 
-\begin{thebibliography}{9}
+\begin{lemma}\label{lem:degree}
+The graph is simple and undirected. On a table of support degree
+at most three with $b$ vertices, it has maximum degree at most
+three and at most $4b$ vertices. For a nonsingleton binary blob of
+rank $r$ the bound is $8(r-1)$.
+\end{lemma}
+\begin{proof}
+The paths join distinct originals through private dart pairs.
+A dart has degree two. An original has one neighbour for
+each distinct other support neighbour. Deleting marked vertices
+cannot increase this degree, so at most $3b$ darts occur.
+Apply Lemma~\ref{lem:size}.
+\end{proof}
+
+\begin{theorem}\label{thm:decision}
+For binary semi-directed networks of arbitrary level, decide
+isomorphism by comparing the fixed tables and coloured simple graphs
+at all positions. Counting all coloured vertex maps at each position
+and taking their product, with zero for any failed test, gives exactly
+the number of label-preserving vertex isomorphisms.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:partner} provides the conditions of
+Lemma~\ref{lem:keys}. In the factorisation of Theorem~\ref{thm:glue},
+apply Lemma~\ref{lem:paint} with the unique colours of the marked
+vertices. Singleton positions compare by their labels, markers
+and any loop.
+\end{proof}
+
+A nonsingleton rank-one position has an empty free table by
+Lemma~\ref{lem:size}. Thus no ambiguity comes from cycle traversal.
+
+\section{Counting by stabilisers}
+
+For a coloured table $T$ let $K(U)$ be its vertex automorphisms
+fixing every vertex outside $U$. If $x\notin U$, let $D$ be its
+set of neighbours in $U$. The next argument uses the fixed-edge
+principle for trivalent graphs \cite[Section~2]{luks} and the
+stabiliser technique in \cite[Lemma~3]{question}.
+
+\begin{theorem}\label{thm:power}
+If $1\le\card D\le2$ and $u\in D$, then
+\[
+ \card{K(U)}=\card{K(U)u}\cdot\card{K(U\setminus D)} .
+\]
+In a connected table of support degree at most three, suppose
+uniquely marked vertices include a vertex of support degree at most
+two. With $b$ free vertices, the automorphism order is $2^d$ with
+$2d\le b$. Consequently on the binary inputs the number of vertex
+isomorphisms is zero or $2^d$ with
+\[
+                     d\le \sum_B \max(0,r_B-1).
+\]
+\end{theorem}
+\begin{proof}
+Every element of $K(U)$ maps $D$ into itself. Its action on $D$
+is determined by the image of $u$, since there is at most one
+remaining neighbour. For each possible image choose a representative
+attaining it. Composition with that representative maps $K(U\setminus D)$
+bijectively onto the fibre over the image. A factor two in the
+recurrence consumes two vertices of $U$.
+
+Start with $U$ consisting of all free vertices and call the designated
+marked vertex $a_0$. To find a pivot while $U$ is nonempty, consider
+the subset of its complement consisting of $a_0$ and vertices with
+a distinct neighbour in the complement. A crossing edge of this
+subset must lead to $U$, since an adjacent vertex in the complement
+would itself qualify. Its inside endpoint $x$ has at most two
+neighbours in $U$, either by the seed condition or because a known
+neighbour already occupies one place. Remove $D$ and repeat. The
+final pointwise stabiliser is trivial. This proves the bound.
+
+In the network, Lemmas~\ref{lem:partner} and~\ref{lem:keys}
+give the fixed markers. By Lemma~\ref{lem:geometry} each blob
+is connected. Each has a seed, either the distinguished taxon
+or a bridge endpoint towards it. Such a vertex has support degree
+at most two inside its blob. Lemma~\ref{lem:size} gives $b=2r_B-2$
+for nonsingletons. Singleton factors are at most one.
+Composition with an isomorphism identifies each nonempty fibre
+with an automorphism group. Take the product by Theorem~\ref{thm:glue}.
+\end{proof}
+
+\section{Running times}
+
+Let $N$ count the vertices and edge occurrences in both inputs.
+The estimates use a word RAM with ranked integer vertex and taxon
+identifiers. The exponent of a nonzero result fits in a word.
+To output the binary integer one can append $d$ zero bits to a
+leading one. Decimal conversion is a separate cost.
+
+\subsection{Linear preprocessing}
+Detect bridges by depth-first search with low links \cite{tarjan},
+excluding only the parent occurrence when processing parallel
+edges. Contract each component of the remaining graph, retaining
+degree-two nodes of the resulting tree. Root it at the distinguished
+taxon. All leaves other than the root are taxa, with at most one
+exception. Indeed, each unlabelled leaf is a taxon-free end blob,
+and disjoint such blobs would contradict Lemma~\ref{lem:partner}.
+Give the exception a common dummy label. Treat the isolated taxon
+directly.
+
+\begin{lemma}\label{lem:order}
+Nonempty disjoint sets of ranks have different least elements.
+\end{lemma}
+\begin{proof}
+A common minimum would belong to both sets.
+\end{proof}
+
+Compute descendant minima in postorder. Lemma~\ref{lem:order}
+lets us order each node's children by the minimum of each branch.
+An isomorphism preserves this order, including the possible dummy.
+The rooted ordered trees must agree, and comparison fixes each
+bridge's corresponding endpoints. Conversely, a tree match and
+local maps respecting the matched endpoints suffice by gluing.
+This implementation never materialises the sets of bridge keys.
+The tree path to a blob identifies its position, and the incident
+tree edge identifies each marker within that blob.
+
+Radix sort child records by parent identifier and minimum rank.
+The ordered tree comparison, the fixed table comparisons and the
+construction of colours then take linear time. Indeed the fixed
+table is sparse and every decoration has at most three nonzero
+boundary entries. Bounded-length tuples of ranked identifiers
+can be interned jointly by radix sorting. A size or rank disagreement
+between matched blobs rejects the pair.
+
+\subsection{A direct search}
+For each matched blob, expose all fixed vertices first, checking
+the fixed table. Process the active markers, meaning those incident
+to at least one free vertex, and then process each discovered free
+vertex in queue order. The free neighbours exposed at each step
+are those still undiscovered. Every free component touches a marker
+by connectivity. A marker has at most two internal neighbours, and
+a discovered free vertex has a known predecessor. Thus at most two
+neighbours are exposed in a step.
+
+Precompute the nonempty steps on the first input. For each
+partial map try every bijection of the new neighbours to the
+unused free neighbours of the pivot's image. Require equal
+decorations, loop weights and support degrees. Check both ordered
+entries to all already mapped neighbours and between the new
+vertices. These tests take constant time per extension. At completion
+every support pair is preserved. Equal support degrees exclude
+extra target pairs. Every isomorphism produces exactly one sequence
+of choices, since its values dictate every extension.
+
+At a depth exposing $c$ free vertices, there have been at most
+$\lfloor c/2\rfloor$ binary choices. The successive nonempty
+steps strictly increase $c$. A depth-first traversal with a used-image
+table and an undo stack therefore takes
+\[
+  O\left(\sum_{c=0}^{2r-2} 2^{\lfloor c/2\rfloor}\right)=O(2^r)
+\]
+time including failed extensions, using a binary counter with
+amortised constant increment cost. Summing gives
+$O(N+\sum_{B:r_B\ge2}2^{r_B})$ time and linear space.
+In particular this is linear at every fixed maximum level.
+
+\subsection{Polynomial bounds without a level promise}
+For a comparison of rank $r\ge2$, put $b=2r-2$. One may use
+Theorem~\ref{thm:decision} with a coloured subcubic solver directly.
+Here is an explicit conversion to \emph{uncoloured} trivalent
+isomorphism, to specify the worst-case bound independently of
+colour support in a solver.
+
+Once the fixed table agrees, retain the free vertices and the
+active markers. Compare the lists of active markers, which must
+agree. Keep every free-to-free and free-to-marker support pair,
+encoding its ordered weights by the dart construction. Discard
+marker-to-marker entries already checked in the fixed table.
+Place the active markers in a common order. Attach each by one
+new edge to its own vertex on a path in that order. Colour the first
+path vertex differently from the rest. The path and each active
+marker are then fixed in order. Use disjoint colour classes for
+path vertices, markers, free vertices with their loop weights,
+and darts with their weights. No vertex has degree above three.
+There are at most $3b$ active markers. All components meet this
+path and the graph has $O(b)$ vertices. The palette has constant
+size because the degrees bound the weights. Restriction and unique
+extension work exactly as for the decorated table.
+
+To erase the finite palette, replace every edge $uv$ by a path
+$u,a,b',c,d,v$. Attach to $b'$ and $c$ pendant paths of lengths
+encoding the colours of $u$ and $v$, using distinct constant lengths
+of at least three. The only adjacent pairs of degree-three vertices
+are the pairs $b',c$. From either centre, the colour path ends in
+a leaf at distance at least three without intermediate branching.
+Following the other arm instead reaches the original vertex at
+distance two. If that vertex has degree two, continuation reaches
+another centre before a leaf. Thus both arms are recognisable,
+the original coloured graph can be read back, and every map
+extends uniquely. The encoding remains simple, connected and
+subcubic with linear size.
+
+Galil et al.\ \cite{galil} give a deterministic
+$O(b^3\log(2+b))$ trivalent test. To count using only a decision
+oracle, start with a positive comparison. Use the recurrence of
+Theorem~\ref{thm:power} on the first input. When two fresh neighbours
+are exposed, test whether the current stabiliser can interchange
+them. This is one isomorphism test with a special colour on the
+first neighbour on one side and the second on the other. Previously
+exposed vertices can be fixed using only a constant extra palette.
+Keep a discovery forest rooted at the ordered active markers.
+On the two darts of each discovery edge mark parent and child
+roles, and at the parent distinguish its children by local indices
+one and two. Record these roles only for edges leading to vertices
+already fixed. The fixed vertices are determined by induction down
+the forest, and maps fixing them preserve all the roles. Thus the
+query has the same linear-size encoding. Each query contributes
+one bit to the exponent when the answer is positive. At most $r-1$
+queries are needed after the initial comparison.
+
+Choosing the less expensive bound per blob yields the deterministic
+estimates
+\begin{align*}
+ \text{decision}\quad&
+ O\left(N+\sum_{B:r_B\ge2}\min\{2^{r_B},r_B^3\log(2+r_B)\}\right),\\
+ \text{factored count}\quad&
+ O\left(N+\sum_{B:r_B\ge2}\min\{2^{r_B},r_B^4\log(2+r_B)\}\right).
+\end{align*}
+The sum is over one input after checking that the ranks match.
+These estimates concern an algorithm using the cited trivalent
+routine. The implementation below uses BLISS for large blobs.
+
+\subsection{Bounds for traversal records}
+One can organise a traversal by contracting maximal paths through
+marked vertices of internal degree two, keeping parallel paths
+and loops in the core. Record internal markers in order, interleaving
+edge signs $1,-1,0$ for forward, backward and undirected occurrences.
+Read the reverse record from the other end. For a loop use the
+lesser record in a common lexicographic order. A branch bijection
+preserving the endpoint-indexed multisets of records extends
+uniquely. The markers force every internal image, and exchanging
+identical records without internal markers exchanges only occurrences.
+The converse follows by following each path. For a cycle start at a
+fixed marker and compare both directions, identifying coincident
+vertex maps on a loop or digon.
+
+\begin{lemma}\label{lem:aux}
+Reversing a sequence of edge signs and negating its entries is an
+involution. If distinct anchored cycle maps have distinct traversal
+directions, there are at most two. If the maps of a connected
+$b$-vertex core inject into records consisting of a starting
+image, an initial order from six choices and $b-1$ further bits,
+there are at most $6b\,2^{b-1}$ maps for $b>0$.
+\end{lemma}
+\begin{proof}
+Reversal commutes with entrywise negation and each operation
+squares to the identity. The remaining bounds follow by counting
+the possible records. The starting core vertex has at most three
+distinct neighbours. Later vertices have a known predecessor,
+leaving at most two neighbours to order. With a fixed traversal
+schedule, the record determines the resulting map.
+\end{proof}
+
+\subsection{Refinement and paired vertices}
+
+In a decorated core, start by grouping vertices of each colour into
+corresponding cells. Reject any difference in cell sizes. Call a cell
+\emph{small} if it has at most two members in one input. For each
+small cell $C$, refine every cell by the multiset of entries from
+$C$ to a vertex, recording both directions. As $|C|$ is known, omit
+zero entries. Split both sides together, requiring equal sizes for
+each new colour. Process all new small cells, including any produced
+by splitting a pair. Refined colours are preserved by every allowed
+map. In each core every component touches a fixed marker. Its
+neighbours form small cells from the start, since the marker has
+at most two neighbours in the core and its identity is in their
+colour.
+
+\begin{theorem}\label{thm:pairs}
+When all cells are small, decision and exact counting take linear
+time. If the comparisons are consistent, the count is $2^h$, where
+$h$ is the number of components of the parity equations disjoint
+from the prescribed zero.
+\end{theorem}
+\begin{proof}
+Index the two slots of a cell by bits. Repeat a singleton in both
+slots and prescribe its orientation to be zero. An allowed bijection
+is then specified uniquely by a bit $f_i$ at each cell $i$, mapping
+slot $x$ to $x\oplus f_i$. This preserves the ordered entries between
+$i$ and $j$ precisely when the corresponding matrices satisfy
+\[
+    L_{ij}(x,y)=R_{ij}(x\oplus f_i,y\oplus f_j)
+                     \qquad(x,y\in\{0,1\}).
+\]
+Use the same rule for $i=j$. A nonempty set of allowed translations
+is a translate of the subgroup preserving $L_{ij}$, since subtracting
+any one solution identifies it with that subgroup. Every subgroup
+of the binary plane is the whole plane, the origin or a line
+generated by $(1,0)$, $(0,1)$ or $(1,1)$. Thus testing the four
+possibilities gives either rejection or constraints that fix a bit
+or prescribe the sum of two bits modulo two.
+
+Represent a fixed bit by a signed edge to a common zero vertex.
+In each component propagate from zero if present and from an arbitrary
+start otherwise. A conflicting edge proves impossibility. Given one
+solution, another differs by a bit constant on each component and
+zero on the component of the prescribed vertex. All these choices
+work independently. Only pairs of cells meeting the support of one
+of the tables require inspection. Their matrices have bounded size
+and the number of such pairs is linear by the degree bound.
+\end{proof}
+
+\begin{theorem}\label{thm:width}
+Let $w_B$ count the vertices of one decorated core still in cells of
+size greater than two after refinement. Decision and factored counting
+on ranked inputs take
+\[
+ O\left(N+\sum_{B:r_B\ge2}r_B\,2^{\lfloor w_B/4\rfloor}\right)
+\]
+time. In particular, this is linear when the $w_B$ are bounded,
+without a bound on blob rank.
+\end{theorem}
+\begin{proof}
+Consider a core of size $b$ that passes refinement. A path from a
+marker to a large cell gives a first step from a small cell $C$ into
+a large cell $D$. Its vertex in $C$ already has an incidence to
+the marker or a small cell. The number $d$ of distinct support
+neighbours in $C$ is positive and constant on $D$. A singleton
+$C$ is impossible, since it has at most two available places.
+Write $x,y$ for the numbers of neighbours in $D$ of the members
+of the pair $C$. Then
+\[
+               3\le |D|d=x+y\le5.
+\]
+Consequently $d=1$, and $x=y$ requires $|D|\ge4$. In fact both
+members of $C$ have a preceding incidence, since they agree on
+the boundary and on incidences with small cells. Hence each sends
+at most two support edges to $D$.
+
+Try the correspondences on $C$ preserving the individual counts
+into $D$. Distinct counts force at most one choice. Each choice
+splits $C$ into singletons on both sides and resumes refinement.
+Every member of $D$ sees exactly one of those singletons, so its
+new cell has size at most two. No existing cell grows. Thus one
+child decreases the unresolved size strictly, and when there are
+two children each decreases it by at least four. The subproblems
+partition the maps by their values on $C$. Sum their counts,
+using Theorem~\ref{thm:pairs} at terminal comparisons.
+
+For unresolved size $w$, put
+$P(w)=(4+(w\bmod 4))\,2^{\lfloor w/4\rfloor}$.
+It is strictly increasing and $P(w+4)=2P(w)$. Induction on the
+search tree gives strictly fewer than $P(w)$ nodes, counting
+rejections as leaves. The initial rejection can be handled directly.
+Each node takes $O(b)$ time. Initialise the cells by the ranked
+colours, then use a queue of small cells and a list of the vertices
+in each current cell. A splitter touches at most six support
+neighbours. Move only vertices with nonempty signatures and keep
+the residual list. At a split enqueue the small parts. Each vertex
+can occur as a splitter member at most once in a pair and once as
+a singleton, discarding obsolete queue entries. This gives linear
+work including a scan for the next branch. The count at a node fits
+in $O(b)$ bits by the binary choices in the traversal, so adding
+counts also fits this budget. Summing over the matched blobs
+with $b=2r_B-2$ gives the bound.
+\end{proof}
+
+Since $w_B\le2r_B-2$, the elementary bound is at most
+$O(N+\sum_{B:r_B\ge2}r_B 2^{(r_B-1)/2})$. This estimate and
+the polynomial estimates apply to different algorithms. The
+smaller bound may be selected separately in each blob.
+
+\section{Implementation and evidence}
+
+The Python implementation uses exact tuple keys and comparison
+sorting on strings. It offers the direct traversal, the pair solver and BLISS
+\cite{bliss,bliss2} through igraph \cite{igraph}. For BLISS it
+builds the coloured graph of Lemma~\ref{lem:paint}, uses a shared
+palette, verifies each returned witness on the coloured expansion
+and obtains the order from the first graph on successful comparisons.
+The output counts vertex bijections. The verification script
+independently enumerates whole-graph permutations on small inputs
+after invariant colour refinement, compares bridge detection with
+deletion of individual occurrences and tests the plain trivalent
+expansion. Fixtures include parallel arcs, the exceptional root
+loop, repeated taxon-free sides, long paths of marked vertices
+and independent symmetric blobs.
+
+For a family with a large symmetry group in one blob, start with
+a split to vertices $u_1,v_1$. At layer $j$, both $u_j,v_j$ send
+arcs to each of a pair of reticulations $x_j,y_j$. Their children
+are $u_{j+1},v_{j+1}$, or distinct labelled leaves at the last
+layer. Suppression of the initial split leaves the undirected
+edge $u_1v_1$. With $m$ layers the internal graph is bridgeless
+and has rank $2m$. It admits exactly $2^m$ symmetries. The first
+pair $u_1,v_1$ can be interchanged, and for each $j<m$ the
+matched pairs $(x_j,u_{j+1}),(y_j,v_{j+1})$ can be interchanged
+together. These are independent choices. Distances from the
+labelled leaves distinguish the successive layers, the last
+reticulations are fixed and matching edges enforce the stated
+coupling. Thus there are no further maps.
+
+\begin{table}[ht]
+\centering
+\caption{Median wall time in milliseconds for the BLISS implementation.
+The count includes the decision and returns the local factors.}
+\begin{tabular}{lrrrr}
+\toprule
+Family & Taxa & Largest rank & Decision & Count\\
+\midrule
+ copy & 100 & 100 & 3.060 & 3.115 \\
+ swap & 100 & 100 & 2.005 & 2.006 \\
+ copy & 100 & 1000 & 22.472 & 17.913 \\
+ swap & 100 & 1000 & 8.517 & 8.499 \\
+ copy & 100 & 10000 & 282.557 & 294.418 \\
+ swap & 100 & 10000 & 189.175 & 191.856 \\
+ layers & 2 & 100 & 3.067 & 3.775 \\
+ layers & 2 & 500 & 68.326 & 96.683 \\
+ layers & 2 & 1000 & 387.917 & 574.947 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table uses CPython 3.14.10, igraph 1.0.0 and an AMD Ryzen
+9 9955HX3D. Each row is the median of three comparisons of the
+same pair after parsing, including bridge detection. For the
+\emph{copy} and \emph{swap} families generate a random rooted
+binary tree of lineages by repeatedly splitting a uniformly
+chosen lineage, then coalesce uniform pairs until the required
+number of leaves remains. Suppress the source and forget tree
+directions. A copy permutes the vertex identifiers and edge
+order. A swap additionally exchanges two leaf labels whose
+neighbours are in the same large blob but whose local directed
+incidence profiles are distinguished by colour refinement. The
+bridge trees still match. The \emph{layers} comparisons use
+relabelled copies of the symmetric examples. The implementation,
+seed, observations and construction parameters accompany the
+paper. Variance from input choice and machine load limits
+interpretation of the timings.
+
+On the layered family the pair solver has $w_B=0$. The final
+reticulations are fixed by their leaf attachments. Each preceding
+pair of tree vertices is identified by its arcs into that pair of
+reticulations. Its parents, when present, form a pair joined to it
+by a matching. Induction identifies cells of size at most two
+throughout. The matching forces equal orientations and the complete
+bipartite layer permits either relative orientation. This recovers
+the exponent $m$ without traversing the $2^m$ maps.
+Using the same timing protocol, the pair solver took median
+decision and count times of $20.930$ and $18.567$ ms at rank
+$1000$ and $284.588$ and $277.068$ ms at rank $10000$.
+The latter count is $2^{5000}$.
+
+These measurements show that high level and exponentially many
+maps need not make individual comparisons slow. They do not
+characterise the hardest binary networks. In particular, the
+polynomial bound uses a different trivalent algorithm from the
+one timed here. A specified practical worst-case target across
+all binary inputs remains open.
+
+\paragraph{Formal scope.}
+Lean checks the graph reductions, the numerical and degree bounds
+and the stabiliser identities, using the displayed partner data
+and the half-edge equation for rank. The pair proofs check matrix
+translations, the solution count given a consistent orientation and
+a component indexing, the incidence arithmetic and the search
+recurrence. The graph implementation of refinement, runtime analysis, uncoloured
+translation, software and timings are separate from the kernel proofs.
+
+\begin{thebibliography}{99}
 \bibitem{question}
 L.~van Iersel, R.~Janssen, M.~Jones, Y.~Murakami and C.~Reichling.
-Metropolis--Hastings sampling of phylogenetic networks: correcting for symmetries.
+Metropolis-Hastings sampling of phylogenetic networks, correcting for
+symmetries.
 \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}, 2026.
 \bibitem{phylozoo}
-N.~Holtgrefe. PhyloZoo: a unified framework for phylogenetic network analysis in Python.
-\emph{Bioinformatics}, 42:btag748, 2026.
+N.~Holtgrefe.
+PhyloZoo, a unified framework for phylogenetic network analysis in Python.
+\emph{Bioinformatics} 42, btag748, 2026.
 \href{https://doi.org/10.1093/bioinformatics/btag748}{doi:10.1093/bioinformatics/btag748}.
+\bibitem{orchard}
+G.~Ribas, J.~C.~Pons and C.~An\'e.
+A $\mu$-distance for semidirected orchard phylogenetic networks.
+\href{https://arxiv.org/abs/2605.06243v1}{arXiv:2605.06243v1}, 2026.
 \bibitem{huber}
 K.~T.~Huber, L.~van Iersel, M.~Jones, V.~Moulton and L.~Veenema-Nipius.
 When are quarnets sufficient to reconstruct semi-directed phylogenetic networks?
-\emph{Bulletin of Mathematical Biology}, 87:136, 2025.
+\emph{Bulletin of Mathematical Biology} 87, 136, 2025.
 \href{https://doi.org/10.1007/s11538-025-01510-5}{doi:10.1007/s11538-025-01510-5}.
 \bibitem{encoding}
 N.~Holtgrefe, K.~T.~Huber, L.~van Iersel and V.~Moulton.
@@ -199,7 +744,31 @@ Encoding level-3 semi-directed networks by quarnets and quinnets.
 \href{https://arxiv.org/abs/2610.07855v1}{arXiv:2610.07855v1}, 2026.
 \bibitem{tier}
 S.~Linz and K.~Wicke. Exploring spaces of semi-directed level-1 networks.
-\emph{Journal of Mathematical Biology}, 87, 2023.
+\emph{Journal of Mathematical Biology} 87, 2023.
 \href{https://doi.org/10.1007/s00285-023-02004-5}{doi:10.1007/s00285-023-02004-5}.
+\bibitem{luks}
+E.~M.~Luks. Isomorphism of graphs of bounded valence can be tested in
+polynomial time. \emph{J. Comput. Syst. Sci.} 25, 42--65, 1982.
+\href{https://doi.org/10.1016/0022-0000(82)90009-5}{doi:10.1016/0022-0000(82)90009-5}.
+\bibitem{tarjan}
+R.~Tarjan. Depth-first search and linear graph algorithms.
+\emph{SIAM J. Comput.} 1, 146--160, 1972.
+\href{https://doi.org/10.1137/0201010}{doi:10.1137/0201010}.
+\bibitem{galil}
+Z.~Galil, C.~M.~Hoffmann, E.~M.~Luks, C.~P.~Schnorr and A.~Weber.
+An $O(n^3\log n)$ deterministic and an $O(n^3)$ Las Vegas isomorphism
+test for trivalent graphs. \emph{J. ACM} 34, 513--531, 1987.
+\href{https://doi.org/10.1145/28869.28870}{doi:10.1145/28869.28870}.
+\bibitem{bliss}
+T.~Junttila and P.~Kaski. Engineering an efficient canonical labeling tool
+for large and sparse graphs. \emph{ALENEX}, 135--149, 2007.
+\bibitem{bliss2}
+T.~Junttila and P.~Kaski. Conflict propagation and component recursion
+for canonical labeling. \emph{TAPAS}, 151--162, 2011.
+\href{https://users.aalto.fi/~tjunttil/bliss/}{BLISS documentation}.
+\bibitem{igraph}
+The igraph authors.
+\href{https://python.igraph.org/en/1.0.0/api/igraph.GraphBase.html}
+{Python igraph 1.0.0, graph isomorphism and automorphism methods}.
 \end{thebibliography}
 \end{document}

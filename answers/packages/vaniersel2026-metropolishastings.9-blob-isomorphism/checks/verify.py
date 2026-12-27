@@ -10,7 +10,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from blob_iso import Network, count_isomorphisms
+from blob_iso import (
+    Network, bridge_ids, count_isomorphisms, decompose,
+    exact_product, freeze, graph_type, paint, schedule,
+)
+from checks.networks import exchange_layers, random_network, repeated_source
+from checks.uncoloured import plain_count
 
 
 def undirected(u, v):
@@ -22,7 +27,7 @@ def directed(u, v):
 
 
 def relabel(data, rng, labels=True):
-    vertices = sorted({v for u, w, _ in data["edges"] for v in (u, w)})
+    vertices = sorted({v for u, w, _ in data["edges"] for v in (u, w)} | set(data["leaves"].values()))
     mapping = {v: 100 + w for v, w in zip(vertices, rng.sample(vertices, len(vertices)), strict=True)}
     rows = []
     for u, v, d in data["edges"]:
@@ -116,33 +121,124 @@ def long_core(taxa, retics):
     return {"edges": edges, "leaves": leaves}
 
 
+def brute_bridges(graph):
+    result = set()
+    for j, (u, v, _) in enumerate(graph.edges):
+        seen, todo = {u}, [u]
+        for x in todo:
+            for edge, y, _ in graph.incident[x]:
+                if edge != j and y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+        if v not in seen:
+            result.add(j)
+    return result
+
+
+def check_shape(network):
+    assert bridge_ids(network) == brute_bridges(network)
+    _, blobs = decompose(network)
+    for graph, marks in blobs:
+        core = freeze(graph, marks)
+        rank = sum(map(len, graph.values())) // 2 + 1 - len(graph)
+        if len(graph) > 1:
+            assert len(core.rows) == 2 * (rank - 1)
+        colours, edges = paint(core, {})
+        assert len(colours) <= 8 * max(0, rank - 1)
+        assert len(set(frozenset(e) for e in edges)) == len(edges)
+        assert all(a != b for a, b in edges)
+        assert max(Counter(v for e in edges for v in e).values(), default=0) <= 3
+        plan = schedule(core)
+        assert sum(len(s) == 2 for _, _, s in plan) <= max(0, rank - 1)
+
+
+def plain_whole(first, second):
+    tree, left = decompose(first)
+    other, right = decompose(second)
+    if tree != other:
+        return 0
+    return prod(plain_count(freeze(*x), freeze(*y)) for x, y in zip(left, right, strict=True))
+
+
+def compare(first, second, expected=None, *, plain=False):
+    actual = naive_count(first, second)
+    if expected is not None:
+        assert actual == expected
+    for method in (("python", "pairs", "bliss", "auto") if graph_type() else ("python", "pairs", "auto")):
+        factors = count_isomorphisms(first, second, method)
+        assert exact_product(factors) == actual
+        assert all(x > 0 and (x & (x - 1)) == 0 for x in factors)
+        assert bool(count_isomorphisms(second, first, method, decision=True)) == bool(actual)
+    if plain and graph_type():
+        assert plain_whole(first, second) == actual
+    return actual
+
+
 def main():
     rng = Random(89123)
     cases = [scaffold(i) for i in range(1, 5)] + [cyclic()]
-    cases += [long_core(i, level) for i in range(0, 4) for level in range(2, 6)]
+    cases += [long_core(i, level) for i in range(4) for level in range(2, 6)]
+    cases += [exchange_layers(i) for i in range(1, 6)]
+    cases += [repeated_source(i) for i in (1, 5)]
+    cases += [{"edges": [], "leaves": {"single": 0}}]
     checks, rejected = 0, 0
     for fixture in cases:
         first = Network(fixture)
-        for _ in range(6):
+        check_shape(first)
+        for i in range(6):
             for same in (True, False):
                 trial = Network(relabel(fixture, rng, labels=same))
-                factors = count_isomorphisms(first, trial)
-                exact = naive_count(first, trial)
-                assert (prod(factors) if factors else 0) == exact
-                assert exact > 0 or not same
+                result = compare(first, trial, plain=i == 0)
+                assert result > 0 or not same
                 checks += 1
-                rejected += exact == 0
+                rejected += result == 0
+    for n, r in product(range(1, 7), range(7)):
+        if n + r < 2:
+            continue
+        for i in range(8):
+            data = random_network(n, r, rng, interleave=bool(i % 2))
+            first = Network(data)
+            check_shape(first)
+            copy = Network(relabel(data, rng))
+            second = Network(random_network(n, r, rng, interleave=bool(i % 2)))
+            assert compare(first, copy, plain=i == 0) > 0
+            rejected += compare(first, second, plain=i == 0) == 0
+            checks += 2
+
+    # Fixed entries and dart orientations are separate rejection conditions.
+    left = Network(cyclic())
+    changed = cyclic()
+    changed["edges"][0] = undirected(0, 0)
+    compare(left, Network(changed), 0, plain=True)
+    changed = cyclic()
+    changed["edges"][5] = directed(4, 3)
+    compare(left, Network(changed), 0, plain=True)
+    mixed = exchange_layers(3)
+    changed = exchange_layers(3)
+    changed["edges"][4] = directed(3, 1)
+    compare(Network(mixed), Network(changed), 0, plain=True)
     for count in (1, 2, 4, 20, 1800):
-        fixture = scaffold(count)
-        factors = count_isomorphisms(Network(fixture), Network(relabel(fixture, rng)))
-        assert prod(factors) == 2**count
-    fixture = long_core(12000, 5)
-    assert prod(count_isomorphisms(Network(fixture), Network(relabel(fixture, rng)))) == 1
+        data = scaffold(count)
+        factors = count_isomorphisms(Network(data), Network(relabel(data, rng)))
+        assert exact_product(factors) == 2**count
+    data = long_core(12000, 5)
+    assert exact_product(count_isomorphisms(Network(data), Network(relabel(data, rng)))) == 1
+    data = repeated_source(2200)
+    assert exact_product(count_isomorphisms(Network(data), Network(relabel(data, rng)))) == 1
     recorded = json.loads((ROOT / "examples/four-blobs.json").read_text())
     assert recorded["leaves"] == scaffold(4)["leaves"]
-    assert prod(count_isomorphisms(Network(recorded), Network(scaffold(4)))) == 16
-    print(json.dumps({"whole_graph_comparisons": checks, "rejected_permutations": rejected,
-                      "automorphism_product_blobs": 1800, "long_core_ports": 12000}, indent=2))
+    assert exact_product(count_isomorphisms(Network(recorded), Network(scaffold(4)))) == 16
+
+    if graph_type():
+        choice = exchange_layers(128)
+        a, b = Network(choice), Network(relabel(choice, rng))
+        assert count_isomorphisms(a, b, "bliss") == [2**128]
+        print("BLISS and plain expansions checked.", file=sys.stderr)
+    else:
+        print("Install igraph for BLISS and plain expansion checks.", file=sys.stderr)
+    print(json.dumps({"whole_graph_comparisons": checks + 3, "rejected_permutations": rejected + 3,
+                      "automorphism_product_blobs": 1800, "long_core_ports": 12000,
+                      "repeated_source_digons": 2200}, indent=2))
 
 
 if __name__ == "__main__":
