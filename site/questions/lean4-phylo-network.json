@@ -2704,15 +2704,113 @@
    "text": "Replace NANUQ's Steps 1 and 2 by other ways of determining the supported 4-taxon networks, such as an invariants-based analysis of aligned genomic sequences, or determine rooted triple networks from sequences and use a rooted triple distance in place of the quartet distance.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Variants of NANUQ, p. 21",
-   "answer": "Allman, Baños and Rhodes (2022) recover the reduced rooted triples and induced quartet networks from population logDet distances under an ultrametric level-1 coalescent mixture. After unrooting and contracting the small cycles these give the quartet topologies needed by NANUQ's distance. Section 7 sketches a rooted-triple variant. A calibrated finite-data replacement and its pipeline were left for further work. The Lean formalization lean4-nanuq proves that Steps 3 to 5 recover the network of Theorem 34 from these quartet topologies: on the distance computed from them, Neighbor-Net returns the weighted split system $2^{-k}\\omega_{N^-}$ of Corollary 24, and only it, and every output of the Circular Network Algorithm on that system is a frontier-minimal splits graph whose frontier is the graph of Theorem 34. So a replacement of Steps 1 and 2 that infers these topologies with probability tending to one gives a statistically consistent method.",
+   "answer": "Allman, Baños and Rhodes (2022) recover the reduced rooted triples and induced quartet networks from population logDet distances under an ultrametric level-1 coalescent mixture. After unrooting and contracting the small cycles these give the quartet topologies needed by NANUQ's distance. Section 7 sketches a rooted-triple variant. The Lean library lean4-nanuq gives the downstream guarantee for the true quartet classes, including the exact Neighbor-Net weights and every permitted frontier drawing. On a rooted binary level-one network with at least four taxa, displayed rooted pair supports determine every NANUQ quartet class. Independent blocks of aligned sequences give simultaneous confidence sets under a weak law on population pair frequencies and consistent point calls under strict separation as the sum of squared block weights tends to zero. For polarized single-change markers with known asymmetric reading errors the full observation law implies the required signal. Both estimators use the original quartet distance and recover the labelled frontier of NANUQ Theorem 34 in the consistency limit.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "This resolves the alternative of replacing Steps 1 and 2 by inference of supported quartet networks from sequences. The block method permits dependence within each block and prespecified normalized weights. Its finite-sample error bound for point decisions requires a margin at the chosen radius. Confidence sets permit exact ties. The independent marker model requires positive mass on every parent choice and marked vertex, with the false positive and false negative probabilities summing to less than one at each taxon. The target forgets the root, contracts small cycles and loses four-cycle directions. A separate rooted-triple distance is outside this result.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Inferring NANUQ quartets from aligned sequences with finite-sample guarantees",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/nanuq.6-sequence-quartets",
+       "shows": "On a rooted binary level-one network with at least four taxa, displayed rooted pair supports determine every NANUQ quartet class. Independent blocks of aligned sequences give simultaneous confidence sets under a weak law on population pair frequencies and consistent point calls under strict separation as the sum of squared block weights tends to zero. For polarized single-change markers with known asymmetric reading errors the full observation law implies the required signal. Both estimators use the original quartet distance and recover the labelled frontier of NANUQ Theorem 34 in the consistency limit.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "SequenceQuartets",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/nanuq.6-sequence-quartets/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-27",
+          "note": "The graph input is a rooted finite binary level-one phylogenetic network. Recovered includes exact distance, singleton Step 4 weights, drawing existence and the label-preserving boundary conclusion for all Step 5 drawings. Alignment restricts normalized weights and independence at block level. MarkerSample specifies the pattern probabilities, with positivity and attenuation assumptions in the signal theorems.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/GraphDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/PipelineDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/AlignmentDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/MarkerDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/palomar/SequenceQuartets/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 c444108ee656fd78a24b268d9e9d20b80d522b8f048355612494fc603ccb2cc6.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/palomar/SequenceQuartets/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/palomar/SequenceQuartets/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-27",
+          "note": "The arc lemma and laminarity proof supply the converse for distinct witness choices. Monotonicity transports lower and upper supports to quartet regions. Trace positivity converts matrix separation into feature separation. Block sampling and the marker product calculation feed the common concentration and shrinking-radius proofs. Checked the paper routes against declaration dependencies. The coalescent model interpretation and Python computations are external.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/Anchor.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/Resolve.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/Matrices.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/Emission.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/SequenceQuartets/MarkerInference.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/lean/palomar/SequenceQuartets/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-27",
+        "note": "The parent choices witnessing a pair against different outsiders need not agree. A separating arc fixes a pair and an excluded leaf in every choice. If the quartet split failed, the cluster avoiding the forced outsider would cross that separating cluster in the very same tree. The tolerance proof allows either sign for a single exceptional matrix, while the double-support case needs distinct supported vectors. The marker calculation uses conditional independence only at distinct taxa. Weighted Hoeffding bounds count independent units, even when the sites within one block coincide.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://doi.org/10.1186/s13015-019-0159-2", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/checks/verify.py", "https://doi.org/10.1007/s00285-022-01734-2"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-27",
+        "note": "The first alternative asks for supported quartet networks as Step 3 input. Each rule gives the tree split or the opposite corners of an undirected cycle. The alignment method conditions on explicit pair-frequency laws. The polarized model derives its signal at the site level. Simultaneous coverage allows ties, and point consistency gives the Theorem 34 frontier at fixed separated parameters. The procedure retains the quartet distance.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://doi.org/10.1186/s13015-019-0159-2", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/checks/infer.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Apply the population logDet triple rules to the four triples inside each quartet, then the local cases in Proposition 1. Unroot the reconstructed rooted quartet, suppress the root or unary paths, contract residual 2- or 3-cycles, and discard 4-cycle directions. A rooted 4-cycle hidden by root suppression becomes a contracted 3-cycle, while any surviving unrooted 4-cycle is used without directions. Thus the result gives the reduced theoretical quartet calls for NANUQ Step 3. For contracted triples with a $3_2$-cycle, Proposition 4 gives the equal pair of distances, without asserting that those distances are the larger pair. The result applies under the ultrametric level-1 coalescent mixture and generic hybridization hypotheses. The cited work leaves calibrated finite-alignment decisions and the proposed rooted-triple distance pipeline open.",
      "publication": "published",
-     "check": "independently_checked",
+     "check": "checked",
      "works": [
       {
        "title": "NANUQ: A Method for Inferring Species Networks from Gene Trees Under the Coalescent Model",
@@ -2742,14 +2840,34 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "Lemma 14 gives equality for the noncherries without a four-cycle. The proof of Proposition 5 gives nonzero positive semidefinite cherry advantages component by component for the four-cycle. Proposition 1 supplies the local rooted quartet construction. The logDet ordering of the repeated pair is deliberately unrestricted for a three-cycle with two descendants. PhyNEST optimizes a distinct composite objective.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://doi.org/10.1186/s13015-019-0159-2", "https://doi.org/10.1007/s00285-022-01734-2", "https://doi.org/10.1093/sysbio/syae054", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The logDet theorem uses generic hybridization parameters on an ultrametric binary level-one network. With a $3_2$-cycle the outgroup distances coincide, but their order relative to the third distance is unrestricted. The local cases in Proposition 1 use the reduced rooted triples to recover the undirected rooted quartet modulo small cycles.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://doi.org/10.1186/s13015-019-0159-2", "https://doi.org/10.1007/s00285-022-01734-2", "https://doi.org/10.1093/sysbio/syae054"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-27",
+        "note": "The population theorem gives the required quartet classes under its ultrametric model after root suppression and contraction of small cycles. Its parameters and exact equality conditions alone do not specify finite-alignment calibration. The literature contribution is partial.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://doi.org/10.1186/s13015-019-0159-2", "https://doi.org/10.1007/s00285-022-01734-2", "https://github.com/vltanh/phylogenetics-open-questions/blob/c8b37d1e5751de3e93e3279f8bd48726c26fedc1/answers/packages/nanuq.6-sequence-quartets/docs/REPORT.md"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -2758,7 +2876,7 @@
         "note": "Suppressing the root can shorten a cycle. Contracting any resulting triangle and forgetting surviving cycle directions produces the reduced quartet object needed for NANUQ. Population distances do not provide a calibrated finite-sample equality test or the separate rooted-triple distance construction.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1207", "https://doi.org/10.1186/s13015-019-0159-2", "https://doi.org/10.1007/s00285-022-01734-2", "https://doi.org/10.1093/sysbio/syae054"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
