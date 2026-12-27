@@ -1,62 +1,178 @@
 version: v0.4
 project:
-  name: Reticulated-cherry attachment and bounded triple reconstruction with near-stacks
-  description: Structural uniqueness after recognizing a cherry, two recognition witnesses, and an exact bounded network census.
+  name: Reconstructing binary normal networks from rooted triples in the presence of near-stacks
+  description: Two binary normal networks on the same labelled leaf set without near-sibling reticulations display
+    identical rooted triples if and only if they are isomorphic by a map fixing the leaves. Near-stacks are unrestricted.
+    A recognition algorithm reconstructs a network or rejects the proposed complete triple set in $O(n^5)$ time
+    and $O(n^3)$ space.
   authors:
-  - Formal Phylogenetics research draft
-  license: Apache-2.0
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
 classification:
   arxiv:
   - math.CO
   - q-bio.PE
   msc2020:
-  - 05C85
+  - 05C05
+  - 05C75
   - 92D15
 sources:
-- title: Reticulated-cherry attachment and bounded triple reconstruction with near-stacks
+- title: Reconstructing binary normal networks from rooted triples in the presence of near-stacks
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
+  id: https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/francis2026.1-near-stack-triples
   location: ../../../docs/paper.pdf
-  relationship: other
-  note: The paper, witness checks and bounded census are bundled.
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Conjecture 1.4 concerns binary normal networks with no near-siblings. Only the complete set of displayed
+    rooted triples and the labelled leaf set are given.
 - title: Binary normal networks without near reticulations can be reconstructed from their rooted triples
   authors:
   - Andrew Francis
   - Charles Semple
-  type: published
-  location: Conjecture 1.4, Definition 4.2, Lemmas 3.2, 4.3 and 5.1
+  id: doi:10.1007/s00285-026-02483-2
+  type: article
+  location: Conjecture 1.4 on page 4, Definition 4.2 and Section 7 question (ii)
   relationship: background
-  note: Gives the domain, triple condition and open conjecture.
   author_endorsement: not-contacted
+  note: Conjectured reconstruction allowing arbitrary near-stacks but no near-siblings.
+- title: Caterpillars on three and four leaves are sufficient to reconstruct binary normal networks
+  authors:
+  - Simone Linz
+  - Charles Semple
+  id: doi:10.1007/s00285-020-01533-7
+  type: article
+  location: Theorem 2 and Lemma 2
+  relationship: background
+  author_endorsement: not-contacted
+  note: Reconstruction with additional four-leaf data and ordinary cherry recognition.
 status:
-  scope: Six unfinished theorem targets. Elaboration and compilation are deferred.
-  sorry_count: 6
+  scope: This draft resolves Francis and Semple's Conjecture 1.4. Lean proves the unbounded equivalence for embedded
+    subdivisions and for switchings, the recognition and reduction theorems, the visibility test for reattachment
+    and the recurrence for triple display. The running time and the bounded enumeration are treated in the paper.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-source audit, structural proofs, exact enumeration and draft Lean statements.
+    tool_setup: Pinned Lake build, all-module axiom audit and local Comparator replay.
 fidelity:
-  divergences: Display uses the equivalent switching definition. The finite census is executable in Python and has an unfinished Lean theorem target.
+  divergences: Integers encode vertices and labels of finite networks. The subdivision predicate specifies paths
+    with divergent forks in an indegree-one subgraph. The proof checks equivalence with switchings, the inverses
+    on valid inputs at the level of cherry and attachment criteria, and the display recurrence. The manuscript
+    derives running time and discusses the executable census.
 review:
-  status: unreviewed
-theorems:
-- id: weak_candidate_unique
-  lean: NearStackChallenge.weak_candidate_unique
-- id: eligible_head_unique
-  lean: NearStackChallenge.eligible_head_unique
-- id: minimal_collision_has_no_shared_cherry
-  lean: NearStackChallenge.minimal_collision_has_no_shared_cherry
-- id: witness_five_false_positive
-  lean: NearStackChallenge.witness_five_false_positive
-- id: witness_seven_misses_cherries
-  lean: NearStackChallenge.witness_seven_misses_cherries
-- id: no_small_collision
-  lean: NearStackChallenge.no_small_collision
+  status: AI reviewed and Lean verified
+  notes: The proof map gives hypotheses and links to implementation declarations.
+alignment:
+  namespace: NearStackChallenge
+  statements:
+  - source: Lemma 1
+    lean: NearStackChallenge.embedding_iff
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 1
+    lean: NearStackChallenge.weak_disjoint
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 1
+    lean: NearStackChallenge.weak_candidate_unique
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: NearStackChallenge.cherry_iff
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: NearStackChallenge.ordinary_reduction
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: NearStackChallenge.retic_reduction
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 2
+    lean: NearStackChallenge.eligible_head_order
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 2
+    lean: NearStackChallenge.eligible_head_unique
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 2
+    lean: NearStackChallenge.unique_attachment
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 1
+    lean: NearStackChallenge.minimal_collision_has_no_shared_cherry
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 3
+    lean: NearStackChallenge.quartet_rigidity
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: NearStackChallenge.representative_test
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: NearStackChallenge.candidate_visibility
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: NearStackChallenge.recognition
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: NearStackChallenge.reconstruction
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: NearStackChallenge.iso_triples
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: NearStackChallenge.conjecture_one_four
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: NearStackChallenge.embedded_reconstruction
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: NearStackChallenge.no_small_collision
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 4
+    lean: NearStackChallenge.table_terminal
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 4
+    lean: NearStackChallenge.table_paired
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Lemma 4
+    lean: NearStackChallenge.table_outgroup
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 3
+    lean: NearStackChallenge.witness_five_false_positive
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 3
+    lean: NearStackChallenge.witness_seven_misses_cherries
+    module: NearStack.Solution
+    status: lean-verified
+  - source: Proposition 3
+    lean: NearStackChallenge.witness_seven_rules
+    module: NearStack.Solution
+    status: lean-verified

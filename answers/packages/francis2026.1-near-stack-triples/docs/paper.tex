@@ -1,38 +1,36 @@
-\documentclass[10pt]{article}
-\usepackage[margin=1.05in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
 \newcommand{\R}{\mathcal R}
-
-\title{Reticulated-cherry attachment and bounded triple reconstruction with near-stacks}
-\author{Formal Phylogenetics research draft}
-\date{December 2026}
-
+\title{Reconstructing binary normal networks from rooted triples in the presence of near-stacks}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-Francis and Semple conjecture that binary normal networks without
-near-sibling reticulations are determined by their displayed rooted
-triples. We show that the visibility set of the other parent of a
-genuine reticulated cherry is determined by two triple conditions even
-when near-stacks are present. For the conjectured class, reattachment
-with this visibility set is unique after reduction. Thus any smallest
-counterexample would have no ordinary cherry and no common oriented
-reticulated cherry. The published five-condition recognition test can
-give a false positive on five leaves and can miss every genuine
-reticulated cherry on a seven-leaf example with no ordinary cherry.
-Exact enumeration finds no collision through ten leaves, including
-all leaf labellings.
+We prove Conjecture~1.4 of Francis and Semple. Among binary normal
+phylogenetic networks without near-sibling reticulations, the complete
+set of displayed rooted triples determines the network up to an
+isomorphism fixing the leaves. Near-stacks are unrestricted.
+The main step is a recognition criterion for an oriented reticulated
+cherry. It computes the visible leaves of the other parent from triples
+and uses a single representative of this set to test the pair.
+A rigidity argument on four leaves rules out a false positive even
+when the putative cherry lies below a reticulation. Recognition and
+reconstruction take \(O(n^5)\) time and \(O(n^3)\) space for \(n\) leaves.
+Explicit examples show why the recognition criterion for networks
+without either near-reticulation pattern can fail in this class.
 \end{abstract}
 
 \section{Setup and scope}
 
 We use simple rooted binary phylogenetic networks with leaf set \(X\).
-The root has indegree zero and outdegree two, a tree vertex has
+In a nonsingleton network the root has indegree zero and outdegree
+two, a tree vertex has
 indegree one and outdegree two, and a reticulation has indegree two
 and outdegree one. A tree-child network has a child of indegree one
 at every nonleaf. It is normal if there are no shortcuts, namely arcs
@@ -57,17 +55,48 @@ prove injectivity of \(N\mapsto\R(N)\) with both near-sibling and
 near-stack pairs excluded. Conjecture 1.4 asks for the same conclusion
 with only near-sibling pairs excluded.
 
+
+A switching retains exactly one incoming arc at each reticulation
+and all other arcs. Every nonroot then has one parent. Acyclicity
+and finiteness imply that every vertex has a unique root path.
+Write \(xy\mid z\) for the rooted triple with close pair \(x,y\)
+and outgroup \(z\). Isomorphisms preserve arcs in both directions
+and fix every leaf. We allow the one-vertex network for a singleton
+leaf set. All labels and all other vertices can be encoded by distinct
+integers, using the same labels in networks on a common leaf set.
+
+\begin{lemma}\label{lem:embedding}
+For distinct leaves \(x,y,z\), the network has a subgraph that is a
+subdivision of \(xy\mid z\) if and only if some switching has a vertex
+reaching \(x,y\) but not \(z\).
+\end{lemma}
+\begin{proof}
+A subdivision consists of an upper fork leading to \(z\) and a
+lower fork, whose branches end at \(x,y\). Its arcs prescribe at
+most one parent per vertex. Complete these choices to a switching.
+The two branches at each fork stay separate because every nonroot
+has a unique parent, so the lower fork misses \(z\).
+Conversely, let \(v\) reach \(x,y\) but miss \(z\) in a switching.
+The paths from the root to \(v,z\) diverge at a fork, since \(z\)
+is a leaf. Below or at \(v\) the paths to \(x,y\) diverge at a
+second fork. The paths from the first fork through the second
+and to the three leaves form the required subdivision. Equivalently,
+one can specify the two forks and their outgoing paths inside any
+subgraph of indegree at most one. Divergent branches cannot meet
+again, and unused arcs may be discarded.
+\end{proof}
+
 \section{Visibility and reattachment}
 
 For leaves \(a,b\), call a nonempty \(W\subseteq X-\{a,b\}\) a weak
 candidate if it satisfies the first two conditions of Francis
-and Semple's Definition 4.2:
+and Semple's Definition 4.2.
 \begin{description}
 \item[(W1)] If \(c\in W\) and \(x\in X-(W\cup\{b\})\), then
 \(bc\mid x\in\R(N)\) and \(ac\mid b\notin\R(N)\).
 \item[(W2)] If \(c,d\in W\) are distinct, then \(bc\mid d\notin\R(N)\).
 \end{description}
-Any \(c\in W\) determines \(W\) among weak candidates: it contains
+Any \(c\in W\) determines \(W\) among weak candidates. It contains
 exactly \(c\) and those \(x\in X-\{a,b,c\}\) for which
 \(bc\mid x\notin\R(N)\).
 
@@ -78,16 +107,12 @@ the unique weak candidate.
 \end{proposition}
 \begin{proof}
 The set \(W=V_N(g)\) satisfies (W1) and (W2) by Francis and
-Semple's Lemma 3.2(ii)--(iii), valid in any normal network.
+Semple's Lemma 3.2(ii) and (iii), valid in any normal network.
 An intersecting weak candidate equals \(W\) by the common-seed
 formula. Suppose there is a disjoint weak candidate \(W'\), and
 choose \(c\in W\), \(d\in W'\). Then \(bd\mid c\) is displayed and
 \(ad\mid b\) is forbidden by (W1) for \(W'\).
 
-An embedded triple can be extended to a switching by retaining
-its incoming arc at each visited reticulation and picking the
-remaining incoming arcs arbitrarily. After doing this, binary
-tree-child ensures a spanning rooted tree up to unary suppression.
 In a switching displaying \(bd\mid c\), the reticulation \(r_b\)
 cannot retain \(g\) as its parent. Indeed \(c\) is visible from \(g\),
 so the least common ancestor of \(b,c\) would be \(g\), and the
@@ -101,83 +126,478 @@ separation from \(c\), this switching displays \(ad\mid b\).
 This contradicts (W1) for \(W'\).
 \end{proof}
 
-Reduce an oriented reticulated cherry by deleting \(b,r_b\) and
-suppressing the two unary tree vertices \(p_a,g\). This is the
-isolation of \((a,b)\) followed by ordinary deletion of \(b\).
-Both operations preserve normality by Bordewich, Huber, Moulton
-and Semple~\cite[Lemma 3.2]{bordewich}. The first part of Francis and
-Semple's Lemma 5.1 preserves the absence of near-sibling reticulations
-without using absence of near-stacks: any new near-sibling pattern
-would have one of its three arcs subdivided in the original network.
-The subdivision at the incoming arc of \(a\) cannot be one of those
-arcs since its head is a leaf. Subdividing either arc into an old
-reticulation at \(g\) would make it a sibling of \(r_b\).
-Subdividing the arc between the two tree vertices of the pattern
-at \(g\) would make \(r_b\) a near-sibling of the reticulation
-child of the upper tree vertex. These alternatives are excluded.
-The displayed triple set of the reduced network is the restriction
-of \(\R(N)\) to \(X-\{b\}\). Equivalently, restricting a switching
-to the old leaves discards the branch to \(b\) through \(r_b\)
-and suppresses \(p_a,g\).
+\begin{lemma}\label{lem:restriction}
+In a binary normal network distinct leaves \(a,b\) form a cherry
+if and only if neither \(ax\mid b\) nor \(bx\mid a\) is displayed
+for any third leaf \(x\).
+Assume the network has no near-siblings. Deleting \(b\) from an
+ordinary cherry on more than two leaves and suppressing its parent,
+or deleting \(b,r_b\) from an oriented reticulated cherry and
+suppressing \(p_a,g\), gives a binary normal network without
+near-siblings. The triple set is the restriction to \(X-\{b\}\).
+In the reticulated case the remaining child \(v\) of \(g\) has
+indegree one, no reticulation child and visibility set \(V_N(g)\)
+in the reduction.
+\end{lemma}
+\begin{proof}
+A cherry stays together in every switching. Conversely assume the
+two alternatives are absent. Consider an arc \(p\to u\), where
+\(p\) has two children, \(u\) reaches \(a\) in every switching
+and \(u\) has no path to \(b\). Let \(d\) be the other child.
+Retain both arcs and choose \(x\) visible from \(d\).
+If \(x\ne b\), then \(x\ne a\) by separation of the branches.
+The absence of \(ax\mid b\) puts \(b\) below \(p\), hence below
+\(d\), giving \(bx\mid a\). Thus \(b\) is visible from \(d\).
+If the parent of \(a\) were a reticulation, take that parent as
+\(u\) and apply the argument to both incoming arcs. It puts \(b\)
+below the indegree-one side child of each parent in every switching.
+The parents would then be comparable, giving a shortcut.
+Thus the parent of \(a\) has two children and reaches \(b\) by
+the same argument with \(u=a\). Similarly the parent of \(b\)
+reaches \(a\). As the parents of the leaves are unique, acyclicity
+forces them to coincide. This is the cherry criterion of
+Francis and Semple~\cite[Lemma 4.1]{francis}.
+
+For an ordinary cherry, replacing its parent by \(a\) preserves
+the network conditions and restricts every switching. The incident
+arc to that parent has indegree-one head and becomes a pendant arc.
+For a reticulated cherry the incomparable parents \(p_a,g\) of
+\(r_b\) are nonroot tree vertices. The surviving child \(v\) of
+\(g\) has indegree one by tree-child. It has no reticulation child,
+since such a child and \(r_b\) would be near-siblings or there
+would be a shortcut into \(r_b\). Replace the paths through \(p_a,g\)
+by arcs ending at \(a,v\), respectively. The endpoints \(a,v\)
+are distinct and each has only the indicated incoming arc.
+Surviving indegrees and outdegrees are unchanged. A cycle would
+expand to a cycle, and a shortcut into a surviving reticulation
+would expand to a shortcut. The replaced arcs have indegree-one
+heads, so tree-child persists. No new near-sibling pattern arises,
+since its middle arc would have to end at a vertex with a reticulation
+child. This gives the normal reduction used in
+\cite[Lemma 3.2]{bordewich}.
+
+The incoming arcs of every surviving reticulation are unchanged.
+Every switching restricts, and the choices in the reduction extend
+by either choice at \(r_b\). A suppressed vertex contributes only
+the cluster of its surviving child on the retained leaves.
+This proves the triple restriction. On retained leaves, paths through
+\(g\) correspond exactly to paths through \(v\), and \(b\) can
+be reached via \(p_a\) avoiding \(g\). Thus \(V(v)=V_N(g)\)
+in the reduction.
+\end{proof}
 
 \begin{proposition}\label{prop:reattach}
-Let \(D\) be a reduced network on \(X-\{b\}\). In a normal extension
-without near-siblings, suppose a new reticulation leaf \(b\) forms
-the oriented reticulated cherry \((a,b)\) and its other parent has
-visibility set \(W\). If such an extension exists, its attachment
-edges in \(D\) are unique.
+In a binary normal network \(D\), let \(v\) have indegree one
+and no reticulation child. If \(V_D(v)\subseteq V_D(w)\) then
+\(w\) reaches \(v\) in every switching. Consequently, in a
+normal extension without near-siblings, the attachment edges of
+a deleted oriented reticulated cherry are unique given the anchor
+\(a\) and the other-parent visibility set \(W\).
 \end{proposition}
 \begin{proof}
-The parent \(p_a\) is placed on the pendant edge of \(a\).
-Write \(u\to v\) for the other attachment edge, so \(g\) subdivides
-it. On old leaves the path sets correspond by suppressing
-insertions on original edges, and an extended path uses \(g\)
-exactly when its original path uses \(u\to v\). The new leaf \(b\)
-is reachable through \(p_a\) along a path avoiding \(g\).
-The head \(v\) has indegree one: attaching \(g\) above a
-reticulate \(v\) would create sibling reticulations. If \(v\)
-had a reticulation child, that child and \(r_b\) would become
-near-siblings at \(g\). Both required conditions on \(v\) also hold
-when \(v\) is a leaf. Since \(u\to v\) is the only incoming arc of
-\(v\), we have \(V_D(v)=W\).
+Fix a switching. Any vertex that reaches every member of \(V_D(v)\)
+must reach \(v\). This holds immediately for a leaf. Otherwise, the
+two children of \(v\) have indegree one. From each child follow
+indegree-one descendants to a leaf. These leaves are visible from
+\(v\) and their paths diverge at \(v\) in every switching.
+Apply this observation to \(w\). In particular, equality of visible
+sets for eligible vertices implies mutual reachability, hence equality.
 
-There is at most one indegree-one vertex with visibility set
-\(W\) and with no reticulation child. Otherwise, two such
-vertices \(v,w\) occur on every root path to any \(c\in W\),
-so one precedes the other. Say \(v\) precedes \(w\). Every
-tree path from \(v\) to a leaf contains \(w\); otherwise it
-would yield a leaf in \(V_D(v)-V_D(w)\).
-But \(v\) is an internal binary tree vertex with two
-indegree-one children. Each child has a tree path to a leaf,
-and the two paths remain disjoint, so both cannot contain \(w\).
-This proves uniqueness of \(v\), and hence of its incoming arc.
+The parent of \(a\) subdivides its pendant arc. By
+Lemma~\ref{lem:restriction}, the other parent subdivides an arc
+whose head has indegree one, no reticulation child and visibility
+set \(W\). There is at most one such head by the preceding argument.
+Its incoming arc is unique. A leaf-fixing isomorphism preserves
+visibility, degrees and reticulation children, so it matches both
+attachments and extends by matching the subdivisions and the
+reticulation.
 \end{proof}
 
 \begin{theorem}\label{thm:minimal}
-If there is a pair of nonisomorphic binary normal networks without
-near-siblings having the same displayed triples, any such pair on a
-smallest leaf set has no ordinary cherry and has no common oriented
+Suppose there are nonisomorphic binary normal networks without
+near-siblings on the same leaf set having identical displayed
+triples. In any such pair with fewest leaves neither network
+has an ordinary cherry, and they have no common oriented
 reticulated cherry.
 \end{theorem}
 \begin{proof}
-An ordinary cherry can be recognized from \(\R\) by Francis and
-Semple's Lemma 4.1. Its deletion preserves normality and introduces
-no near-siblings, since suppression replaces an internal cherry
-parent by a leaf. The two reduced networks have the same restricted
-triple set, and the deleted leaf has a unique reattachment.
-This contradicts minimality if there is a common ordinary cherry.
+By Lemma~\ref{lem:restriction}, an ordinary cherry in one network
+is present in both. On two leaves it is the entire network, since
+a third branch would have a visible leaf outside the cherry.
+Otherwise the reductions are isomorphic by minimality and the
+deleted leaf has a unique reattachment.
 For a common oriented reticulated cherry, Proposition~\ref{prop:visibility}
 gives the same other-parent visibility set. The two reductions stay
-in the class and have the same restricted triple set, so they are
-isomorphic by minimality. Proposition~\ref{prop:reattach} implies
-that the two extensions are also isomorphic.
+in the class and have the same restricted triple set by
+Lemma~\ref{lem:restriction}, so they are isomorphic by minimality.
+Proposition~\ref{prop:reattach} extends that isomorphism, again
+a contradiction.
 \end{proof}
+
+
+\section{Recognizing reticulated cherries}
+
+In this section \(xy\mid z\) denotes the assertion that in some
+switching a vertex reaches \(x,y\) and misses \(z\). For distinct
+leaves this is membership in \(\R(N)\). The same convention gives
+\(xx\mid z\) precisely when \(x\ne z\), and \(xy\mid x\) is always
+false. These conventions allow the tests to use coinciding labels
+without adding any data.
+
+Write \(D(v)\) for the vertices reachable from \(v\), including \(v\),
+and \(V(v)=V_N(v)\). A leaf belongs to \(V(v)\) exactly when
+\(v\) reaches it in every switching, since any root path extends to a
+switching. Given a switching and an arc \(p\to r\), we can retain
+that arc and make \(r\) reach all of \(D(r)\) by selecting, for each
+proper descendant, an incoming arc from within \(D(r)\). The choices
+outside \(D(r)\) stay fixed, so the paths to vertices outside \(D(r)\)
+stay fixed too. In particular, leaves below \(v\) can be grouped
+against any leaf outside \(D(v)\). We will also use changes of a
+single incoming choice. Such a change moves the entire switched
+subtree of the reticulation, preserving its internal paths and the
+root paths to all leaves outside that subtree.
+
+\begin{lemma}\label{lem:rigid}
+Let \(a,c,y,u\) be leaves with \(a\ne c\). If
+\[
+ ac\mid y,\quad ac\mid u,\quad yu\mid a,\quad yu\mid c
+\]
+are all absent, then \(ay\mid u\) and \(au\mid y\) cannot both hold.
+\end{lemma}
+\begin{proof}
+In each switching the least common ancestor of \(a,c\) contains
+\(y,u\) below it. The latter leaves must lie on different child
+branches, since their least common ancestor contains \(a,c\) as well.
+Thus the branches pair \(a,y\) and \(c,u\), or \(a,u\) and \(c,y\).
+If a label is repeated these alternatives cannot interchange because
+the repeated label stays on the same branch as itself.
+
+For distinct labels, changing a single incoming choice preserves this
+pairing. If at most one of the four leaves moves, the rooted triple on
+three stationary leaves determines the pairing. If all move, their
+subtree retains its internal paths. Otherwise the moving subtree is
+a proper cluster on the four labels and contains at least two of them.
+It must consist of a whole pair on these labels, and the same holds
+after the move. Any two switchings are connected by changing the
+incoming choices on which they differ, one at a time. This proves the
+claim.
+\end{proof}
+
+\paragraph{The test.}
+Fix distinct leaves \(a,b\). Compute
+\[
+ U=\{x\in X-\{a,b\}:\neg(ax\mid b)\}, \qquad
+ W=\{w\in U:\ \forall x\in U,\ \neg(bx\mid w)\}.
+\]
+Require that \(W\) be a weak candidate and that \(ab\mid y\) hold
+for every \(y\in X-\{a,b\}\). Choose \(c\) to be the least member of
+\(W\) in a fixed order. Require the following implications for
+all \(x,y\in X-\{b\}\).
+\begin{align*}
+ (xy\mid a)\ \lor\ (xy\mid c) &\ \Longrightarrow\ xy\mid b, \tag{R1}\\
+ ax\mid y &\ \Longrightarrow\ bx\mid y, \tag{R2}\\
+ cx\mid y &\ \Longrightarrow\ (bx\mid y)\ \lor\
+          (\exists w\in W,\ cx\mid w), \tag{R3}\\
+ bx\mid c &\ \Longrightarrow\ ax\mid b, \tag{R4}\\
+ bx\mid a &\ \Longrightarrow\ cx\mid b. \tag{R5}
+\end{align*}
+The implications for a single representative suffice.
+
+\begin{theorem}\label{thm:recognition}
+In a binary normal network without near-sibling reticulations,
+\((a,b)\) is an oriented reticulated cherry with reticulation leaf
+\(b\) if and only if it passes the test. In that case \(W\) is
+the visibility set of the other parent. More generally, a proposed
+nonempty weak candidate \(W'\) and any \(c\in W'\) satisfy the test
+conditions, using \(W'\) in place of the computed \(W\), exactly
+when the cherry is genuine and \(W'\) is this visibility set.
+\end{theorem}
+\begin{proof}
+\textit{Necessity.}
+Let \(p\) be the parent of \(a\), and \(p,g\) the parents of the
+reticulation above \(b\). Retaining the arc from \(p\) gives all
+the triples \(ab\mid y\). Write \(W_0=V(g)\), which satisfies
+(W1) and (W2) by Proposition~\ref{prop:visibility}. In particular
+\(W_0\subseteq U\).
+
+Fix any \(c\in W_0\). A cluster witnessing \(bx\mid c\) must
+use the arc from \(p\), since it has to contain the parent chosen for
+the reticulation and \(c\) lies below \(g\). Switching \(b\) to \(g\)
+leaves the cluster containing \(a,x\) and missing \(b\), proving
+(R4). For (R5), a cluster containing \(b,x\) but missing \(a\) must
+instead reach \(g\), hence \(c\), and miss \(p\). Switching \(b\)
+to \(p\) leaves \(c,x\) together and excludes \(b\).
+Consequently every \(c\in W_0\) lies in \(W\), by the definition of
+\(U\). For \(w\in U-W_0\), a leaf \(x\in W_0\) gives \(bx\mid w\)
+by (W1), so \(w\notin W\). This proves \(W=W_0\).
+
+For (R1), a cluster containing \(x,y\) but missing \(a\) misses
+\(p\). Attaching \(b\) there gives the conclusion. For \(c\) the
+corresponding parent is \(g\). For (R2), a cluster containing
+\(a,x\) with \(x\ne a\) contains \(p\), so attach \(b\) there.
+The case \(x=a\) follows from the cherry at \(p\) in this switching.
+
+For (R3), take a vertex \(v\) witnessing \(cx\mid y\). If \(v\)
+reaches \(g\) in the switching, attach \(b\) there. If \(g\) reaches
+\(v\) and misses \(y\), the same attachment gives a witness at \(g\).
+These vertices are comparable since both reach \(c\). In the
+remaining case \(g\) reaches \(y\), so its child \(q\) other than
+the reticulation reaches \(y\). The child \(q\) has indegree one
+and has no reticulation child, by tree-child and the near-sibling
+exclusion. If \(v\) reached all of \(W\), it would reach all of
+\(V(q)\), hence \(q\) itself. Indeed this is immediate for a leaf,
+and otherwise the two indegree-one children of \(q\) lead by tree
+paths to leaves in \(V(q)\) on opposite branches. This contradicts
+the choice of \(v\), so some \(w\in W\) is missed and \(cx\mid w\)
+holds.
+
+\smallskip\noindent\textit{A consequence of Lemma~\ref{lem:rigid}.}
+Let \(H\) be any reticulation with parents \(P,Q\), and
+\(b\in V(H)\). The parents are incomparable by normality. Their
+visibility sets are disjoint and neither meets \(D(H)\).
+Indeed, a leaf reachable from \(H\) can be routed through either
+parent, avoiding the other. For every \(y\in V(P),u\in V(Q)\)
+we have \(\neg(yu\mid b)\), since a vertex grouping \(y,u\)
+must reach both parents in that switching.
+
+Suppose \(d,e\) are distinct leaves outside \(D(H)\), with
+\(\neg(de\mid b)\), and for every such \(y,u\) we have
+\(\neg(yu\mid d)\) and \(\neg(yu\mid e)\). If \(S\subseteq X\)
+satisfies \(db\mid x\) for all \(x\in X-(S\cup\{b\})\), then
+\[
+         V(P)\subseteq S\quad\text{or}\quad V(Q)\subseteq S.
+         \tag{J}
+\]
+In fact, a cluster witnessing \(de\mid y\) misses \(P\). Routing
+\(H\) through \(P\) would give \(de\mid b\), since \(d,e\)
+are outside \(D(H)\) and \(b\) is visible from \(H\).
+Similarly \(de\mid u\) is absent. If both inclusions fail,
+choose \(y,u\) outside \(S\). In a witness of \(db\mid y\) the
+cluster must reach the chosen parent of \(H\), and this cannot be
+\(P\). It therefore reaches \(Q\) and \(u\), giving \(du\mid y\).
+Likewise \(db\mid u\) gives \(dy\mid u\). This contradicts
+Lemma~\ref{lem:rigid} for \(d,e,y,u\).
+
+For either parent, say \(P\), the child \(q\) other than \(H\)
+has indegree one and no reticulation child. If \(V(P)\subseteq
+V(t)\) for some vertex \(t\), then \(t\) reaches every leaf in
+\(V(q)\) in every switching. By Proposition~\ref{prop:reattach}, \(t\)
+therefore reaches \(q\), so either \(t=q\) or \(t\) reaches \(P\).
+In particular, \(V(P)\subseteq\{a\}\) forces \(q=a\).
+Also \(V(P)\subseteq V(t)\) is impossible when \(t\) has a
+reticulation child and cannot reach \(P\).
+
+\smallskip\noindent\textit{Sufficiency when the parent of \(b\) is a reticulation.}
+Assume the test passes. Let this reticulation be \(H\). Apply (J)
+with \(d=a,e=c,S=\{a\}\). Its hypotheses follow from (W1), (R1)
+and the absence of \(yu\mid b\) just proved. Thus \(a\) is the other
+child of one parent of \(H\), as required.
+
+\smallskip\noindent\textit{A putative tree parent.}
+Suppose instead that \(p\), the parent of \(b\), has a second child
+\(r\). That child must be a reticulation. Otherwise any leaf in
+\(V(r)\) lies below \(p\) in every switching, and a cluster grouping
+\(b\) with any distinct leaf must reach \(p\). The tests \(ab\mid y\)
+force \(V(r)=\{a\}\), contradicting \(bc\mid a\).
+Write \(t\) for the other parent of \(r\). Thus \(p,t\) are
+incomparable, \(b\notin D(t)\), and \(V(t)\) misses \(D(r)\).
+Choose \(z\in V(t)\).
+
+First suppose \(a\notin D(r)\). We claim
+\[
+               W=V(r).             \tag{C}
+\]
+Take \(x\in V(r)\) and suppose \(x\notin W\). A switched cluster
+grouping \(b\) with a leaf in \(V(r)\) must reach \(r\).
+Hence \(bc\mid x\) from (W1) implies \(c\notin V(r)\).
+For any leaf \(y\notin V(r)\cup\{b\}\) we have \(bx\mid y\).
+Choose a switching in which \(r\) misses \(y\) and route \(r\)
+through \(p\). This gives both \(bx\mid c\) and \(bx\mid a\).
+By (R4) and (R5) we obtain \(ax\mid b\) and \(cx\mid b\).
+
+If \(z=a\), the latter triple implies \(ac\mid b\). Indeed, if
+\(c\in D(r)\), use \(t\) to group \(a,c\) against \(b\).
+Otherwise the cluster grouping \(c,x\) must reach \(r\) and its
+chosen parent, which has to be \(t\) since the cluster misses \(b\).
+It therefore reaches \(a\). Both alternatives contradict (W1).
+If \(z\ne a\), a witness of \(ax\mid b\) similarly reaches \(t\),
+hence \(z\). Switch \(r\) to \(p\). Neither \(a\) nor \(z\)
+lies below \(r\), and the witness misses \(p\), so this gives
+\(az\mid x\). By (R2) we obtain \(bz\mid x\), impossible since
+\(b\in V(p), z\in V(t), x\in V(r)\). Thus \(V(r)\subseteq W\).
+For \(w\in W-V(r)\) the same construction of \(bx\mid w\) with
+\(x\in V(r)\) contradicts (W2), proving (C).
+
+\smallskip\noindent\textit{The other parent of the sibling.}
+In either case exactly one of \(a,c\) belongs to \(D(r)\).
+If \(a\notin D(r)\) this follows from (C). If \(a\in D(r)\),
+then \(c\notin D(t)\), since \(t\) would group \(a,c\) against
+\(b\). Write \(d\) for the one below \(r\) and \(e\) for the
+other. In both cases \(e\notin D(t)\), by \(\neg(de\mid b)\).
+We derive the following facts.
+\begin{enumerate}
+\item \(be\mid y\) for every \(y\in V(t)\). If \(e=a\) use the
+test on \(ab\). If \(e=c\), then \(a\in D(r)\) and \(V(t)\)
+misses \(W\), since \(a,w\) would otherwise be grouped at \(t\)
+against \(b\) for some \(w\in W\). Apply (W1).
+\item \(bz\mid y\) for every leaf \(y\) outside
+\(V(t)\cup D(r)\cup\{b\}\).
+Take a switching where \(t\) misses \(y\), route \(r\) through
+\(t\), and make \(r\) reach all of \(D(r)\).
+This gives \(dz\mid y\). For \(d=a\), apply (R2).
+For \(d=c\), apply (R3) and use (C). A cluster grouping \(c,z\)
+must reach \(r\), since \(c\in V(r)\) and \(z\notin D(r)\).
+Hence it cannot miss any member of \(W\).
+\item \(ez\mid b\) is absent. A witness would reach \(t\), since
+\(e\notin D(t)\) and \(z\in V(t)\). Routing \(r\) through \(t\)
+and forcing its descendant \(d\) below it gives \(ed\mid b\),
+a contradiction.
+\item If \(y,u\) are leaves outside \(D(r)\cup\{b\}\) with
+\(\neg(yu\mid b)\), then \(yu\mid e\) and \(yu\mid z\) are
+absent. By (R1), \(yu\mid e\) and \(yu\mid d\) are absent.
+A witness for \(yu\mid z\) misses \(t\). Again route \(r\)
+through \(t\) and force \(d\) below \(r\). The witness still
+groups \(y,u\), and it misses \(d\) since it lies outside \(D(r)\)
+and misses \(t\). This would give \(yu\mid d\).
+\end{enumerate}
+
+The tree vertex \(p\) has a parent \(H\), as it is a reticulation
+parent and cannot be the root. Suppose \(H\) is the root or a tree
+vertex. Its other child has indegree one by the near-sibling
+exclusion and normality. Take a leaf \(y\) at the end of a tree
+path through that child. Then \(y\in V(H)\) and \(y\notin D(p)\).
+Both \(e,z\) are outside \(D(p)\), so a cluster grouping \(b\)
+with either must reach \(H\). Consequently \(be\mid y\) and
+\(bz\mid y\) are both absent. The first fact above rules out
+\(y\in V(t)\), and the second rules out \(y\notin V(t)\).
+
+It remains possible that \(H\) is a reticulation, giving the
+near-stack \(H\to p\to r\). Here \(b\in V(H)\), and the
+leaves below \(H\) are \(b\) and the leaves below \(r\).
+Let \(P,Q\) be the parents of \(H\). Their visible leaves
+lie outside \(D(H)\), and for \(y\in V(P),u\in V(Q)\) we have
+\(\neg(yu\mid b)\). Applying (J) with the pair \(z,e\) and
+\(S=(V(t)\cup D(r))\cap X\) is justified by the second, third and
+fourth facts above. Thus \(V(P)\) or \(V(Q)\) lies in \(V(t)\).
+But \(t\) has reticulation child \(r\) and reaches neither parent
+of \(H\), since either would give a path to \(p\). This contradicts
+the observation following (J). The tree-parent case is impossible,
+so a passing pair is genuine. Sufficiency holds for every weak
+candidate satisfying the implications with a chosen \(c\in W\).
+Proposition~\ref{prop:visibility} identifies any passing candidate
+with the visibility set.
+\end{proof}
+
+\section{Reconstruction}
+
+\begin{theorem}\label{thm:reconstruction}
+Binary normal networks without near-sibling reticulations on the
+same labelled leaf set display the same rooted triples if and only if they are isomorphic by a map fixing the leaves. This is Conjecture~1.4 of Francis and Semple~\cite{francis}.
+\end{theorem}
+\begin{proof}
+An isomorphism carries a switching to a switching with identical
+leaf clusters, and its inverse does the same. By Lemma~\ref{lem:embedding}
+this gives equality of embedded triples. For the converse take a
+smallest counterexample pair. Theorem~\ref{thm:minimal}
+rules out ordinary cherries and any shared oriented reticulated
+cherry. By Theorem~\ref{thm:recognition}, whose sufficiency uses
+Lemma~\ref{lem:rigid} and Proposition~\ref{prop:reattach}, every oriented
+reticulated cherry is common to both networks.
+
+To see that a network without either type of cherry has no arcs,
+argue upwards from the leaves. At each vertex with a child, the
+vertex must be a reticulation and its child a leaf. Indeed, its
+indegree-one child must be a leaf by induction. If the vertex has
+another child, that child is either a leaf or a reticulation with
+leaf child, giving one of the prohibited cherries. A reticulation
+itself would require a non-reticulation parent, so no arcs exist.
+Both networks are therefore the same labelled singleton, a
+contradiction.
+\end{proof}
+
+\paragraph{A reconstruction algorithm.}
+Given a nonempty label set and a proposed complete triple set,
+repeatedly take an ordinary cherry if one is available, otherwise
+an oriented pair passing the test. Delete \(b\) and every triple
+mentioning \(b\), recording the pair and, in the reticulated case,
+\(W\). Stop with a singleton or two leaves. A reticulation requires
+at least three leaves, since it and its two parents have pairwise
+disjoint nonempty visibility sets. Thus the terminal network is
+unique. Reverse the deletions by introducing an ordinary cherry
+or applying the visibility rule of Proposition~\ref{prop:reattach}.
+Reject a failed search, an impossible reattachment, or a violation
+of the network conditions. Finally check exact equality with the
+input triples. A valid input passes at every stage by the reduction
+and recognition proofs. Any accepted output realizes the input by
+the final check.
+
+With \(n\) labels, the search uses \(O(n^5)\) word operations
+given constant-time triple lookup. For a fixed ordered pair, the
+sets \(U,W\) and (W1), (W2) require \(O(n^2)\) lookups. Precompute
+for each \(x\) whether \(cx\mid w\) holds for any \(w\in W\).
+Then (R1) through (R5) cost \(O(n^2)\) in all. Try \(O(n^2)\)
+pairs in each of \(O(n)\) rounds. There are \(O(n)\) vertices
+throughout, since each reversed deletion inserts at most four.
+Visibility sets can be found by graph searches omitting each
+vertex in turn.
+
+\begin{lemma}\label{lem:table}
+For vertices \(x,y,z\) let \(T(x,y,z)\) mean that a vertex of some
+switching reaches \(x,y\) and misses \(z\). If \(z=x\) or \(z=y\)
+the entry is false. For \(x=y\), the entry is true exactly when
+some root path to \(z\) avoids \(x\). For distinct arguments,
+replace the last vertex in a fixed topological order by each of
+its parents in turn. The entry is the disjunction of the resulting
+entries.
+\end{lemma}
+\begin{proof}
+If a cluster contains \(x\) and misses \(z\), its switching's
+root path to \(z\) avoids \(x\). Conversely, complete an avoiding
+path to a switching and take the cluster at \(x\).
+For distinct arguments let \(w\) be the latest vertex.
+In a witnessing switching the cluster vertex is earlier than \(w\),
+since it reaches both paired vertices. Replacing \(w\) by its
+selected parent preserves membership or nonmembership in the
+cluster. Conversely, select the arc into \(w\) from the parent
+in a true predecessor entry. This changes no paths to any of
+the earlier vertices. The cluster still reaches the other paired
+vertex or vertices, and reaches \(w\) exactly when it reaches
+the selected parent.
+\end{proof}
+
+Compute the vertices on every root path to a vertex by intersecting
+the corresponding sets at its parents and adjoining that vertex.
+The root has the singleton set consisting of itself. The recurrence
+of Lemma~\ref{lem:table} evaluates the final triple table in
+\(O(n^3)\) time and space by increasing topological rank, with
+at most two predecessors per entry. It agrees with the switching
+definition on leaves. The Python implementation compares the table
+with explicit switchings and checks a leaf-fixing bijection between
+each test network and the reconstruction.
 
 \section{The published recognition test with near-stacks}
 
-Definition 4.2 in~\cite{francis} imposes (W1)--(W2) and three
-more conditions. Its Lemma 4.3 also requires \(ab\mid x\) for every
-other leaf \(x\). The following table lists the children of each
+Definition 4.2 in~\cite{francis} imposes (W1), (W2) and the following
+conditions. Put \(O=X-(W\cup\{a,b\})\). For \(c\in W\) and
+\(x,y\in O\), with \(x\ne y\) when both occur, require
+\begin{description}
+\item[(W3)] \(cx\mid a\) if and only if \(bx\mid a\).
+\item[(W4)] If \(bx\mid y\) holds and \(ax\mid y\) fails,
+then \(cx\mid y\) holds.
+\item[(W5)] If \(ac\mid t\) holds for every \(t\in O\),
+then neither \(ax\mid c\) nor \(ax\mid b\) holds.
+\end{description}
+The test also requires \(ab\mid x\) for every other leaf \(x\).
+Its source assumes that near-stacks and near-siblings are both absent.
+
+\begin{proposition}\label{prop:witness}
+Among binary normal networks without near-siblings, the test from
+Definition 4.2 and Lemma 4.3 of~\cite{francis} can accept a false
+pair on five leaves. On seven leaves it can miss every reticulated
+cherry of a network with no ordinary cherry.
+\end{proposition}
+\begin{proof}
+The following table lists the children of each
 internal vertex. Numbers without \(v\) denote leaf labels.
 The root of each is \(v_1\).
 \[
@@ -197,7 +617,7 @@ v_{11} &      & 4,v_{12}\\
 v_{12} &      & 6
 \end{array}
 \]
-The first network has reticulations \(v_4,v_8\); the second has
+The first network has reticulations \(v_4,v_8\). The second has
 \(v_6,v_9,v_{12}\). The table gives binary tree-child networks.
 Incoming parents of each reticulation are incomparable and the
 two-child local pattern defining near-siblings is absent, as verified
@@ -212,20 +632,19 @@ For the seven-leaf witness, there are no ordinary cherries.
 The two oriented reticulated cherries are \((4,6)\) and \((5,6)\).
 For either one, the other parent has singleton visibility set
 consisting of the other anchor leaf (respectively \(5\) or \(4\)).
-These singleton sets pass (W1)--(W4) but fail (W5). The seed formula
-gives all possible candidates: seeds \(0,1,2,3\) give
+These singleton sets obey (W1) through (W4) but fail (W5). The seed formula
+exhausts the candidates. Seeds \(0,1,2,3\) give
 \(\{0\},\{1,2\},\{2\},\{3\}\), respectively, and all four sets
 fail (W1) for either orientation. The final seed gives the genuine
 visibility set. For example when \(a=4,b=6,c=5\), every
 \(45\mid x\) with \(x\in\{0,1,2,3\}\) is displayed, as is
-\(04\mid 5\), witnessing failure of (W5).
+\(04\mid 6\), witnessing failure of (W5).
 
 The checks compute every rooted triple in two ways on each witness.
 Both consider all switchings. One uses leaf clusters and the other
-uses lengths of common root-path prefixes. These results exhibit
-failure of both directions of the recognition test under the weaker
-class assumption; they give no equality of triple sets between
-different networks.
+uses lengths of common root-path prefixes. For the first witness there are four choices of incoming arcs, and
+for the second there are eight.
+\end{proof}
 
 \section{Exhaustive bounded verification}
 
@@ -257,8 +676,7 @@ are equal, the canonical triple code is equal and the code comparison
 includes their matching permutation. Likewise, if a triple-set
 automorphism fails to be a network automorphism, two minimizing
 presentations of the same shape expose this. At each canonical triple
-signature, all associated network codes agreed in the following
-exhaustive run:
+signature, all associated network codes agree. The table gives the census.
 \[
 \begin{array}{r|r|r}
 \text{leaves} & \text{unlabelled shapes} & \text{shapes with near-stacks}\\\hline
@@ -273,17 +691,9 @@ exhaustive run:
 10&247235&181025
 \end{array}
 \]
-The unrestricted conjecture remains open. The reduction gives a
-precise missing step: obtaining a common oriented reticulated
-cherry from a pair of equal signatures when there is no ordinary
-cherry, or exhibiting a larger collision.
-
-\paragraph{Reproducibility and credits.}
-The package contains the finite verifier and an uncompiled Lean
-draft for the structural and witness statements. Andrew Francis and
-Charles Semple posed the conjecture. The-Anh Vu-Le directed the
-research. OpenAI Codex (GPT-6.2) assisted with the audit, proofs,
-witnesses, runnable verification and draft Lean statements.
+The classification of small networks is an independent computational
+check. The proof of the conjecture uses the recognition and reduction
+arguments for arbitrary finite networks.
 
 \begin{thebibliography}{9}
 \raggedright
