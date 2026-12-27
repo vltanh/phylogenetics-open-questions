@@ -1,4 +1,11 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+@[expose] public section
+set_option autoImplicit false
 
 open scoped BigOperators Classical
 open MeasureTheory

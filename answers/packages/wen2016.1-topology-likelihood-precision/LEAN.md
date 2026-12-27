@@ -1,7 +1,7 @@
-# Draft Lean scope
+# Lean formalization
 
-The draft models a finite rooted binary network in backward topological order. An independent uniform array provides lineage routes, Kingman waiting times by inversion, and pairs by uniform indexing. The gene-tree topology is the set of its labelled clades. A switching instead takes one route for all lineages at a reticulation and immediately completes all edge mergers. This interpreter implements deletion of nonselected parent arcs followed by suppression of unary paths.
+The library entry point is [NetworkPrecision.lean](lean/NetworkPrecision.lean). [Core](lean/NetworkPrecision/Core.lean) describes the graph, finite draw array, genealogy, switching traversal, integer calendar and sampling experiments. [Common](lean/NetworkPrecision/Common.lean) defines the route shift, graph display by reachability, weighted laws, protected mass, likelihood products and rational simulation quantities.
 
-Eight theorem bodies are explicit proof holes. The targets cover the finite coupling and single-topology bound, strict integer lengths with contemporaneous tips, the likelihood gap, the threshold decisions for both approximation models, and additive and relative sampling guarantees. The paper derives NP-hardness by applying the published Tree Containment theorem to the threshold decision. Its bit-complexity and simulator operation-count arguments are given in the paper.
+The [Challenge](lean/palomar/NetworkPrecision/Challenge.lean) imports the definitions. The [Solution](lean/palomar/NetworkPrecision/Solution.lean) imports the proof library. Public targets in `NetworkPrecision` use proofs in `NetworkPrecision.Proof`. The calendar proof is independent of the enumeration and decidable equality on leaf labels. The exported calendar statement takes the same typeclass parameters as the other binary-network targets.
 
-The Lean toolchain and Mathlib are pinned. Lean elaboration and compilation, Comparator and NanoDa were deferred.
+[The proof map](docs/FORMALIZATION.md) describes what Lean checks. The [statement index](docs/theorem-map.tsv) connects numbered results to [Comparator](lean/palomar/NetworkPrecision/comparator.json) and the [metadata](lean/palomar/NetworkPrecision/formalization.yaml). [Verification](VERIFICATION.md) gives the commands for building and checking the library.
