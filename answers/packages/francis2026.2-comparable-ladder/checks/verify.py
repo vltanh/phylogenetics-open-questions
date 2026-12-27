@@ -4,6 +4,10 @@ import argparse
 from functools import lru_cache
 from itertools import combinations, product
 import random
+import json
+from pathlib import Path
+from reconstruct import (parents_of, triple, is_normal, near_status, lift, eligible,
+                         reconstruct, solve, displayed_by_paths, candidates, cherries)
 
 A, B, C, D = range(4)
 ROOT, P, Q, V, T, S, U = range(-1, -8, -1)
@@ -61,18 +65,6 @@ def extend(core, lists):
             graph[leaf] = set()
             vertex -= 1
     return graph
-
-
-def parents_of(graph):
-    parents = {v: set() for v in graph}
-    for v, children in graph.items():
-        for w in children:
-            parents[w].add(v)
-    return parents
-
-
-def triple(a, b, c):
-    return min(a, b), max(a, b), c
 
 
 def displayed_triples(graph):
@@ -154,7 +146,7 @@ def check_extensions():
     assert displayed_triples(one) == displayed_triples(two)
     two = relabel(two, {4: 8, 8: 4})
     assert displayed_triples(one) != displayed_triples(two)
-    print('PASS: 26 one-leaf masks, 169 pairings, 125 multi-leaf extensions and two tree grafts')
+    print('PASS: slot profiles, pairings and tree extensions')
 
 
 def graft_three(graph, anchor, x, y):
@@ -166,73 +158,6 @@ def graft_three(graph, anchor, x, y):
     graph[low - 1] = {x, y}
     graph[x] = set()
     graph[y] = set()
-
-
-def bottom_up(graph):
-    incoming = parents_of(graph)
-    waiting = {v: len(children) for v, children in graph.items()}
-    ready = [v for v, degree in waiting.items() if degree == 0]
-    order = []
-    while ready:
-        v = ready.pop()
-        order.append(v)
-        for p in incoming[v]:
-            waiting[p] -= 1
-            if waiting[p] == 0:
-                ready.append(p)
-    return order
-
-
-def reachability(graph, order):
-    reach = {}
-    for v in order:
-        reach[v] = graph[v].union(*(reach[w] for w in graph[v]))
-    return reach
-
-
-def is_normal(graph):
-    parents = parents_of(graph)
-    order = bottom_up(graph)
-    if len(order) != len(graph):
-        return False
-    roots = [v for v in graph if not parents[v]]
-    if len(roots) != 1 or len(graph[roots[0]]) != 2:
-        return False
-    if any((len(ps), len(graph[v])) not in {(1, 0), (1, 2), (2, 1)}
-           for v, ps in parents.items() if v != roots[0]):
-        return False
-    retics = {v for v in graph if len(parents[v]) == 2}
-    if any(children and children <= retics for children in graph.values()):
-        return False
-    reach = reachability(graph, order)
-    # Every non-tree shortcut must have its head at a reticulation.
-    for v in retics:
-        a, b = parents[v]
-        if a in reach[b] or b in reach[a]:
-            return False
-    return True
-
-
-def near_status(graph):
-    parents = parents_of(graph)
-    retics = {v for v in graph if len(parents[v]) == 2}
-    if len(retics) < 2:
-        return False, False, False
-    reach = reachability(graph, bottom_up(graph))
-    stack = any(y in retics for r in retics for c in graph[r] for y in graph[c])
-    comparable = False
-    noncomparable = False
-    for p, children in graph.items():
-        if len(parents[p]) != 1:
-            continue
-        for v in children & retics:
-            for c in children - retics:
-                for w in graph[c] & retics:
-                    if w in reach[v] or v in reach[w]:
-                        comparable = True
-                    else:
-                        noncomparable = True
-    return comparable, noncomparable, stack
 
 
 def canonical(graph):
@@ -250,27 +175,6 @@ def canonical(graph):
             code.append(children)
         remaining.difference_update(v for _, v in ready)
     return len(leaves), tuple(code)
-
-
-def lift(graph, a, b, donor):
-    """Reverse a normal cherry or reticulated cherry reduction."""
-    result = {v: children.copy() for v, children in graph.items()}
-    parent_a, = (p for p, children in graph.items() if a in children)
-    inner = min(result) - 1
-    result[parent_a].remove(a)
-    result[parent_a].add(inner)
-    result[b] = set()
-    if donor is None:
-        result[inner] = {a, b}
-    else:
-        u, v = donor
-        assert (u, v) != (parent_a, a)
-        result[u].remove(v)
-        result[u].add(inner - 1)
-        result[inner] = {a, inner - 2}
-        result[inner - 1] = {v, inner - 2}
-        result[inner - 2] = {b}
-    return result
 
 
 @lru_cache(None)
@@ -325,10 +229,136 @@ def run_census(max_n):
               f'{comparable_count} with comparable near-siblings', flush=True)
 
 
+@lru_cache(None)
+def unrestricted(n):
+    """All labelled class members by reversing legal cherry reductions."""
+    if n == 2:
+        return enumerate_normal(2)
+    found = {}
+    for b in range(n):
+        for lower in unrestricted(n-1):
+            g = relabel(lower, {i: i+1 for i in range(b, n-1)})
+            for a in set(range(n)) - {b}:
+                for donor in [None] + [(u, v) for u in g for v in g[u] if v != a]:
+                    h = lift(g, a, b, donor)
+                    if eligible(h):
+                        found[canonical(h)] = h
+    return tuple(found.values())
+
+
+def graph_answers(graph):
+    parents = parents_of(graph)
+    labels = {x for x in graph if not graph[x]}
+    leaves = {x: next(iter(parents[x])) for x in labels}
+    simple = {(a, b) for a, b in combinations(sorted(labels), 2) if leaves[a] == leaves[b]}
+    oriented = set()
+    for b, r in leaves.items():
+        if len(parents[r]) != 2:
+            continue
+        for p in parents[r]:
+            a, = graph[p] - {r}
+            if a not in labels:
+                continue
+            q, = parents[r] - {p}
+            # Intersection of ancestor sets over every root path.
+            dominators = {}
+            remaining = set(graph)
+            while remaining:
+                for v in list(remaining):
+                    if parents[v] <= dominators.keys():
+                        dom = set.intersection(*(dominators[k] for k in parents[v])) if parents[v] else set()
+                        dominators[v] = dom | {v}
+                        remaining.remove(v)
+            oriented.add((a, b, frozenset(x for x in labels if q in dominators[x])))
+    return simple, oriented
+
+
+def check_table_image(all_rows):
+    labels = set(range(4))
+    choices = [triple(x, y, z) for x, y in combinations(labels, 2) for z in labels - {x, y}]
+    for bits in product((False, True), repeat=len(choices)):
+        rows = frozenset(row for row, keep in zip(choices, bits) if keep)
+        try:
+            got = solve(labels, rows)
+        except ValueError:
+            assert rows not in all_rows
+        else:
+            assert all_rows[rows] == canonical(got)
+
+
+def chain(k):
+    """Binary normal network on 2k+1 leaves with a chain of k reticulations."""
+    assert k >= 1
+    graph = {i: set() for i in range(2*k+1)}
+    graph[-1] = {-4*k, -4*k-1}
+    for i in range(1, k+1):
+        p = -4*i
+        q, r, t = p-1, p-2, p-3
+        graph[p] = {p+4 if i > 1 else 0, r}
+        graph[q] = {1+i, r}
+        graph[r] = {t if i > 1 else 1}
+        if i > 1:
+            graph[t] = {q+4, k+i}
+    return graph
+
+
+def check_chains():
+    for k in range(1, 10):
+        graph = chain(k)
+        assert eligible(graph) and near_status(graph) == (k > 1, False, False)
+        rows = displayed_triples(graph)
+        assert displayed_by_paths(graph) == rows
+        assert canonical(solve(set(range(2*k+1)), rows)) == canonical(graph)
+
+
+def check_reconstruction(max_n):
+    check_chains()
+    assert solve({3}, []) == {3: set()}
+    assert solve({1, 9}, []) == {-1: {1, 9}, 1: set(), 9: set()}
+    for sample in ({"labels": [0, 0], "triples": []},
+                   {"labels": [1, 2, 3], "triples": [[1, 2, 2]]},
+                   {"labels": [1, 2, 3], "triples": [[1, 2, 4]]},
+                   {"labels": [], "triples": []}):
+        try:
+            reconstruct(sample)
+        except ValueError:
+            continue
+        raise AssertionError(sample)
+    example = json.loads(Path(__file__).with_name('example.json').read_text())
+    graph = extend(CORE, {(V, S): [4]})
+    assert frozenset(map(tuple, example["triples"])) == displayed_triples(graph)
+    assert canonical(solve(example["labels"], example["triples"])) == canonical(graph)
+    for e in [(V, S), (S, U)]:
+        for n in range(5, 10):
+            g = extend(CORE, {e: list(range(4, n))})
+            assert near_status(g) == (True, False, False)
+            assert canonical(solve(set(range(n)), displayed_triples(g))) == canonical(g)
+    expected = {3: (6, 0), 4: (69, 0), 5: (1170, 120), 6: (30645, 5040)}
+    for n in range(3, max(max_n, 4)+1):
+        labels = set(range(n))
+        count = 0
+        seen = {}
+        for g in unrestricted(n):
+            rows = displayed_triples(g)
+            code = canonical(g)
+            assert rows not in seen
+            seen[rows] = code
+            count += near_status(g)[0]
+            assert (set(cherries(labels, rows)), set(candidates(labels, rows))) == graph_answers(g)
+            assert displayed_by_paths(g) == rows
+            assert canonical(solve(labels, rows)) == code
+        if n == 4:
+            check_table_image(seen)
+        if n in expected:
+            assert (len(seen), count) == expected[n]
+        print(f"PASS: n={n}, all eligible={len(seen)}, with comparable near-siblings={count}", flush=True)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--census', type=int, choices=range(3, 7))
     args = parser.parse_args()
     check_extensions()
+    check_reconstruction(args.census or 5)
     if args.census:
         run_census(args.census)

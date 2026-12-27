@@ -1,22 +1,24 @@
-# Pendant extensions of the Figure 8 rooted-triple collision
+# Reconstructing normal networks from rooted triples with comparable near-siblings
 
-This package gives a partial answer to `francis2026.2`. Exactly seven pairs
-of slots on the two four-leaf cores support the same ordered lists of
-independent pendant grafts while preserving the displayed-rooted-triple
-collision. Neither arc of the near-stack path is among them.
+Within binary normal networks with no near-stacks and no incomparable near-siblings, the displayed rooted triples determine the network up to a rooted label-preserving isomorphism. Comparable near-siblings may form arbitrarily long chains. The candidate test follows such a chain until a path around the highest reticulation becomes available.
 
-The proof is in [TeX](docs/paper.tex) and [PDF](docs/paper.pdf).
-The [source audit](docs/RESEARCH.md) gives the published scope and remaining
-question. The checker uses only the Python standard library.
+[The paper](docs/paper.pdf) gives the recognition test, reconstruction by deletion and reattachment, and the characterization of pendant extensions of the Figure 8 collision. See the [TeX source](docs/paper.tex), [question and scope](docs/RESEARCH.md), [proof map](docs/FORMALIZATION.md) and [Lean build instructions](lean/README.md).
+
+## Reconstruct a network
 
 ```sh
-python checks/verify.py
-python checks/verify.py --census 6
-python checks/build_submission.py
+python3 -B checks/reconstruct.py checks/example.json
 ```
 
-The first check recomputes all single-leaf profiles and exercises longer
-attachments and rooted tree grafts. The optional exhaustive census caps
-the reticulation count at two. The Lean and Palomar project has immutable
-dependency pins and four unfinished proofs. Lean and Comparator compilation
-were deferred.
+Use a JSON object with a nonempty `labels` array of distinct nonnegative integers and a `triples` array giving the complete displayed triple set. Each row `[x, y, z]` denotes `xy|z`, with the first pair interchangeable. For example, `{"labels":[0,1,2],"triples":[[0,1,2]]}` describes a tree with cherry 0, 1.
+
+The [solver](checks/reconstruct.py) returns the root and directed edges, assigning negative identifiers to internal vertices. It checks the resulting network and computes its displayed triples by disjoint paths. Rows that cannot arise in this class cause rejection. The visibility formula selects a single candidate set per ordered pair, and the fourth test needs one representative. The algorithm takes O(n⁵) word operations and O(n³) space for n labels. Its final display check takes O(n³) time.
+
+## Reproduce the finite checks
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/verify.py --census 6
+```
+
+The [checks](checks/verify.py) compare switching calculations, candidate tests and reconstruction. The larger census includes a separate search in the broader class of binary normal networks with at most two reticulations. The reconstruction theorem has no reticulation bound.

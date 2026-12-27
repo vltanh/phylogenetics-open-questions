@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace ComparableLadder
 
@@ -11,7 +15,7 @@ inductive Slot
 def slots : List Slot :=
   [.stem, .rootP, .rootQ, .pA, .pV, .qV, .qT, .vS, .tD, .tU, .sB, .sU, .uC]
 
-/-- The seven allowable slot matches, in internal-position coordinates. -/
+/-- Allowable slot matches, in internal-position coordinates. -/
 def matchSlot : Slot → Option Slot
   | .stem => some .stem
   | .rootP => some .rootQ
