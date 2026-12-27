@@ -1,6 +1,0 @@
-import SteinerRealization.Solution
-
-#print axioms SteinerRealizationChallenge.protected_card_le
-#print axioms SteinerRealizationChallenge.transport_realizes
-#print axioms SteinerRealizationChallenge.finite_realization_reduction
-#print axioms SteinerRealizationChallenge.explicit_table_arithmetic

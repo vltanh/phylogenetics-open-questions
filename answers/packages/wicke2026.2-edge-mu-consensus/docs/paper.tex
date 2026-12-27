@@ -1,0 +1,618 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact edge-\texorpdfstring{$\mu$}{mu} medians of rooted level-one networks}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Wicke et al.\ suggest minimizing network dissimilarities other
+than their component-set distances. We minimize the rooted
+edge-$\mu$ distance of Maxfield, Xu and An\'e over all simple binary rooted level-one networks,
+allowing arbitrary trees of blobs, hybrid exits, nested cycles
+and cycle orders. The weighted profile may have other network
+structures. On each label subset it suffices to distinguish
+path vectors that can match a restriction of an input vector
+after doubling some number of times. A shared hybrid subtree
+then has a polynomial number of relevant states per subset.
+This gives a single-exponential exact search, also allowing
+ordinary multifurcations outside cycles. For fixed scaffolds
+and hybrid exits a separate algorithm is fixed-parameter
+tractable in the largest cycle degree. A nested example
+explains the interaction between hybrid choice and order.
+\end{abstract}
+
+\section{Source and optimization domain}
+Wicke et al.~\cite[\S4, pp.~30--31]{wicke} propose distance-based
+alternatives to L1N consensus and cite the measure of Maxfield,
+Xu and An\'e~\cite{mxa}. In their terminology the edge-$\mu$
+representation is a multiset of edge vector sets and root
+component vectors. For a fully directed, single-root network,
+there are no bidirectional root-component edge sets.
+Each edge contributes a singleton vector set at its head, with
+tag \texttt{t} for a tree edge and \texttt{h} for a hybrid edge.
+There is also one root vector tagged \texttt{r}. We identify
+each singleton vector set with its tagged vector. The vector
+$\mu_N(v)$ at vertex $v$ counts directed paths from $v$ to
+each labeled leaf, allowing the empty path at that leaf.
+Writing $m_N(k)$ for the multiplicity of a tagged vector $k$,
+Maxfield et al.'s distance becomes
+\begin{equation}
+ d_{\mu_E}(N,N')=\sum_k|m_N(k)-m_{N'}(k)|.
+ \label{eq:distance}
+\end{equation}
+This is exactly their multiset symmetric difference on this
+rooted class~\cite[Definitions~13--14]{mxa}. It counts path
+information from across blobs, beyond the blob, circular-order,
+hybrid-clade and split sets used by L1N.
+
+We first consider a conditional problem. Fix a rooted tree $T$ on the labeled leaf set $X$, with some
+internal non-root vertices designated as blobs. Other interior
+vertices are ordinary branching vertices. Each designated
+blob $b$ has at least two outgoing edges. One outgoing edge
+$h_b$ is designated the hybrid exit, with child vertex denoted
+by the same symbol. The other outgoing edges have child set
+$Q_b$. A completion replaces $b$ by a cycle with the original
+entry vertex, a new hybrid vertex, and one new ordinary vertex
+for each exit in $Q_b$. The two directed paths from the entry
+to the hybrid carry the ordinary vertices in two ordered lists,
+which partition $Q_b$. The path with no ordinary vertex is
+allowed and consists of one edge. The incoming cut edge meets
+the entry vertex and the outgoing hybrid exit leaves the
+hybrid vertex. Every remaining cut edge leaves its designated
+ordinary cycle vertex. Each such completion is a rooted
+level-1 network, and this parametrizes all simple rooted cycle
+expansions of the given scaffold and hybrid exit assignments.
+The lists are interchangeable.
+
+The input profile consists of rooted, single-root networks $N_i$
+with common labeled leaves and weights $w_i\ge0$ of positive total
+$W$. Their scaffold and hybrid exits need not match the candidate
+family. We minimize $\sum_i w_i d_{\mu_E}(N,N_i)$ over all the
+candidate completions. If ordinary scaffold vertices are
+binary, the candidates are binary, with the root outside all cycles.
+
+\section{Path counts separate the variable components}
+
+\begin{lemma}[Fixed entry vectors]\label{lem:entry}
+The vector $u_v$ at the entry of the scaffold vertex $v$ is
+the same in every completion. It is the coordinate unit vector
+at a leaf, the sum of the immediate child entries at an ordinary
+vertex, and at a blob $b$ it is
+\[
+ u_b=2u_{h_b}+\sum_{c\in Q_b}u_c.
+\]
+All cut-edge features, the root feature and the two hybrid
+edge features of each blob are consequently fixed.
+\end{lemma}
+\begin{proof}
+Across cut edges the unique underlying scaffold route is fixed.
+Within an expanded cycle, the entry has precisely one directed
+path to the ordinary vertex of a specified ordinary exit,
+and precisely two paths to the hybrid vertex. From an exit
+port each path continues into that port's subtree, independently
+of orders at $b$. Induction in postorder gives the entry
+formula and the invariance. Both hybrid edges have as head
+the same hybrid vertex, with vector $u_{h_b}$, while the
+head of every cut edge is exactly the child entry vertex.
+\end{proof}
+
+Consider one cycle path, with ordinary exit positions listed
+from the entry toward the hybrid. Its tree edge into an ordinary
+cycle vertex with suffix $S\subseteq Q_b$ has tagged feature
+\begin{equation}
+ k_b(S)=\left(\texttt{t},\,u_{h_b}+\sum_{c\in S}u_c\right).
+ \label{eq:suffix}
+\end{equation}
+The suffix is nonempty. The direction of both paths is away
+from the entry, so each ordinary vertex reaches its suffix
+and has one remaining path to the hybrid vertex.
+These features account for exactly the non-fixed edges
+after Lemma~\ref{lem:entry}.
+
+\begin{lemma}[Suffix vectors]\label{lem:suffix}
+For any fixed hybrid vector, adding the sum of exit vectors
+over a subset of ordinary ports distinguishes all subsets
+when those exit vectors have disjoint nonempty supports.
+\end{lemma}
+\begin{proof}
+If two subsets differ, choose a port in their symmetric
+difference and a positive coordinate of its vector. The
+hybrid contribution is common, and all other ports contribute
+zero at that coordinate.
+\end{proof}
+
+\begin{lemma}[Unique owner and multiplicity]\label{lem:owner}
+A feature $k_b(S)$ cannot occur as a variable feature of
+another candidate blob. Each occurs at most once among the
+variable edges of a given completion.
+\end{lemma}
+\begin{proof}
+Each entry vector has positive support precisely on the
+labels below its scaffold vertex. At a blob, different
+child-port supports are pairwise disjoint and nonempty.
+The vector in~\eqref{eq:suffix} has support in at least two
+child branches of $b$ and nowhere outside $b$.
+The least common ancestor of its support in $T$ is therefore
+$b$, which identifies its owner. At fixed $b$ distinct
+nonempty subsets $S$ give distinct vectors by Lemma~\ref{lem:suffix}. Within each
+path its suffixes are distinct, and nonempty suffixes of two
+different paths are disjoint and cannot be equal.
+\end{proof}
+
+\section{Exact independent order optimization}
+Let $m_0$ be the fixed-edge/root multiset of Lemma~\ref{lem:entry}.
+Write $g(k)$ for the cost of a unit increase at key $k$.
+
+\begin{lemma}[Unit increment]\label{lem:increment}
+For nonnegative integers $m,t$, the difference
+$|m+1-t|-|m-t|$ equals $-1$ if $m<t$ and $1$ otherwise.
+\end{lemma}
+\begin{proof}
+If $m<t$ then $m+1\le t$. Otherwise $t\le m$. Removing the
+absolute values in these cases gives the two values.
+\end{proof}
+
+\begin{lemma}[Profile loss]\label{lem:loss}
+Raising the background by one on each key of a finite set
+adds the sum of $g(k)$ over that set to the loss. For any
+variable tagged vector $k$, changing its multiplicity
+from $m_0(k)$ to $m_0(k)+1$ changes the profile loss by
+\begin{align}
+ g(k)&=\sum_i w_i\bigl(|m_0(k)+1-m_{N_i}(k)|
+                      -|m_0(k)-m_{N_i}(k)|\bigr)\nonumber\\
+     &=W-2\sum_{i:\,m_{N_i}(k)>m_0(k)}w_i .\label{eq:increment}
+\end{align}
+\end{lemma}
+\begin{proof}
+Cancel all unchanged summands, exchange the sums over profile
+and changed keys and apply Lemma~\ref{lem:increment}.
+\end{proof}
+The identity covers a feature that already occurs in the fixed
+multiset. Lemma~\ref{lem:owner} shows that a variable choice
+changes each coordinate at most once in the candidate, so
+the total loss is exactly the fixed background loss plus
+the sum of~\eqref{eq:increment} across the chosen suffixes.
+The root and hybrid exit decisions were fixed before
+construction, so every choice of one cycle order per blob
+yields a valid simultaneous completion.
+
+For a particular blob let $A_b(S)$ denote the minimum sum of
+suffix costs over permutations of $S\subseteq Q_b$. Each finite
+minimum is attained since any finite set admits a listing.
+The empty list gives $A_b(\varnothing)=0$.
+
+\begin{lemma}[Chain recurrence]\label{lem:chain}
+For nonempty $S$ the optimum satisfies
+\[
+ A_b(S)=g(k_b(S))+\min_{c\in S} A_b(S\setminus\{c\}).
+\]
+\end{lemma}
+\begin{proof}
+Prepending any $c$ to an optimal listing of the remaining
+ports gives the corresponding upper bound. Deleting the
+first port of an optimal listing gives the opposite bound
+at that choice.
+\end{proof}
+
+\begin{lemma}[Complementary sides]\label{lem:split}
+For any minimizing split of the ports by the sum of the two
+chain minima, some lists on those sides attain the least
+cost over all ordered splits.
+\end{lemma}
+\begin{proof}
+Take minimizing listings of both parts. Every competitor
+pays at least the chain minimum on each of its own parts,
+whose sum is at least the chosen split value.
+\end{proof}
+Store a minimizing first choice in each chain table.
+\begin{theorem}[A conditional rooted edge-$\mu$ median]\label{thm:median}
+The optimum over all permitted completions is
+\begin{equation}
+ \sum_i w_i\sum_k|m_0(k)-m_{N_i}(k)|
+ + \sum_b \min_{S\subseteq Q_b}
+              \bigl(A_b(S)+A_b(Q_b\setminus S)\bigr).
+ \label{eq:global}
+\end{equation}
+The minimizing cycle lists are recovered from the stored
+choices. After computing and indexing input vector
+multiplicities, the algorithm uses
+$O(n|V(T)|+\sum_b(n+q_b)2^{q_b})$ operations with vector
+lookups charged $O(n)$, where $n=|X|$ and $q_b=|Q_b|$.
+In particular the exact search is fixed-parameter tractable
+in the largest candidate cycle degree.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:chain} applies to the suffix description~\eqref{eq:suffix}.
+Choose the two complementary sets and optimize the two lists
+independently by Lemma~\ref{lem:split}. By Lemma~\ref{lem:owner} and~\eqref{eq:increment}
+there is no multiplicity interaction across blobs or paths.
+This proves~\eqref{eq:global} and the decoding claim.
+
+Entry vectors and the fixed multiset use a postorder
+traversal with vector arithmetic. Precomputing the threshold
+supports in~\eqref{eq:increment} requires summing profile
+weights for each indexed tagged vector whose multiplicity
+exceeds the fixed background count. To compute the first
+term of~\eqref{eq:global}, use the sum of the two multiset
+sizes minus twice their overlap, evaluating that overlap
+from the input multiplicities. For each blob form its
+$2^{q_b}$ subset vectors from a prior subset by adding one
+entry vector. Minimizing over deleted members for every
+subset costs $O(q_b2^{q_b})$, and the complementary split
+scan has $2^{q_b}$ choices. Candidate vectors can be discarded
+when that blob is complete. The input representations
+themselves can be computed by the source's postorder path
+recurrence. The reference uses hashed vector keys. A deterministic
+ordered index can use an additional logarithmic comparison
+factor for each lookup. The bound counts integer and rational
+arithmetic operations and does not treat arbitrary coordinate
+bit lengths as constant hardware time.
+\end{proof}
+
+\section{Why varying hybrid exits changes the problem}
+Consider two nested four-cycles. The first has hybrid leaf
+$b$, one ordinary leaf $c$ and the entire second blob as
+its other ordinary exit. There is an outgroup leaf $a$
+at the root outside both cycles. The second blob has leaves
+$d,e,f$ as exits. Call the first blob's choices $A$ and $B$.
+In $A$ the two ordinary exits occur on one path in the order
+(inner blob, $c$). In $B$ they are on separate paths.
+Compare inner choice $D$ with hybrid $d$ and ordinary path
+$(e,f)$, and choice $E$ with hybrid $e$ and ordinary path
+$(d,f)$. In both cases the other inner path is empty.
+Use just the completion $(A,D)$ as input, with weight one.
+
+The four losses for rows $A,B$ and columns $D,E$ are
+\[
+ \begin{pmatrix}
+ 0&14\\
+ 2&14
+ \end{pmatrix}.
+\]
+At fixed inner choice $D$ the two outer orders differ in
+one ordinary tree-edge vector. For changing $D$ to $E$ with
+either outer order, the root tag, two entering tree edges,
+two hybrid edges, one inner ordinary tree edge and one outer
+ordinary tree edge all replace one unmatched tagged vector.
+The other features are unchanged. This count also follows
+directly from the rooted path multiset.
+\begin{lemma}[Interaction]\label{lem:interaction}
+The displayed loss cannot be a sum of functions of the outer
+and inner choices separately.
+\end{lemma}
+\begin{proof}
+An additive table has equal diagonal and off-diagonal sums,
+whereas $0+14\ne 14+2$.
+\end{proof}
+
+\section{Joint search over rooted networks}
+We next choose the whole network. The default candidates are
+simple binary rooted level-one networks, with no stem, on the
+same nonempty label set $X$. A nonsingleton root has outdegree
+two, tree vertices have indegree one and outdegree two, and
+reticulations have indegree two and outdegree one. Leaves have
+one parent except for the singleton network. A gall can start
+at the root. Triangles are allowed. In the optional larger
+class, ordinary branching vertices outside cycles can have
+any outdegree at least two. All vertices on the galls retain
+their binary degrees.
+
+\paragraph{Decomposition.}
+In the binary class the undirected blocks with a cycle are
+vertex-disjoint simple cycles. Indeed in a block with one
+reticulation there is at most one excess edge over a spanning
+tree. A topological first vertex has no parent in the block
+and every other vertex except the reticulation has at most
+one. A biconnected block of cycle rank one is a cycle. Distinct
+cycles meeting in a vertex would require degree at least four.
+Every reticulation lies on a cycle, by tracing paths to its
+parents from the root and taking their last common vertex.
+In a cycle the sinks of the induced orientation require
+reticulations, so there is exactly one sink and exactly one
+source. The source is the entry and the two sides meet at
+the reticulation. Each ordinary side vertex and the reticulation
+has a single exit bridge. A bridge is directed away from the
+root since all vertices are reachable. Thus the disjoint
+hanging subnetworks partition the labels below the entry.
+Recursing below the bridges gives a leaf, a fork over disjoint
+subsets or a gall with a hybrid subtree and ordered lists of
+ordinary subtrees. The same description applies directly to the
+larger class. Conversely joining disjoint such pieces by bridges
+and, at a gall, using a single common reticulation gives exactly
+the allowed degrees and blocks. The ordinary lists cannot both
+be empty, since parallel edges are forbidden.
+
+\subsection{When a price per vertex is exact}
+Let $O$ be the set of all vectors that occur under any tag in
+an input. Write $\beta_{\texttt{r}}=\beta_{\texttt{t}}=1$ and
+$\beta_{\texttt{h}}=2$. These constants will be the entire
+multiplicities of the keys present in a candidate.
+
+\begin{lemma}[Tagged counts]\label{lem:tag}
+In a ranked directed acyclic graph suppose each nonterminal
+vertex has a nonunary child with a unique parent. Terminal
+vertices have a positive coordinate private among terminals
+and counts elsewhere are sums of child counts. Two vertices
+with equal count vectors and the same unary status coincide.
+\end{lemma}
+\begin{proof}
+Follow the specified children from $x$ to a terminal. Its
+private coordinate can be positive at $y$ only if $y$ reaches
+that same terminal, by the decreasing natural rank and sum rules.
+Tracing the unique parents backwards shows that $x$ and $y$
+are comparable. Along any nontrivial path vectors decrease weakly
+coordinatewise. At a branching vertex another child has some
+positive count, so there is strict decrease in some coordinate.
+Equality between distinct comparable vertices therefore requires
+the upper vertex to be unary, its child to be nonunary, and this
+child to be the lower vertex. This contradicts equal unary status.
+\end{proof}
+
+Every candidate has this child property. At a gall entry at
+least one side starts with an ordinary vertex, and every
+other cycle vertex except the entry has a bridge child.
+Unary vertices are precisely reticulations. Hence by
+Lemma~\ref{lem:tag}, each present key $(t,u)$ has multiplicity
+$\beta_t$. A reticulation and its child have the same vector
+but distinct tags.
+
+\begin{lemma}[Multiset charges]\label{lem:charge}
+For a candidate with multiplicity $c(k)$ on a set $D$ of keys
+and zero elsewhere, its loss is
+\[
+ B+\sum_{k\in D}\sum_i w_i\bigl(|c(k)-m_{N_i}(k)|-m_{N_i}(k)\bigr),
+ \qquad B=\sum_i w_i\sum_k m_{N_i}(k).
+\]
+\end{lemma}
+\begin{proof}
+Sum over the finite union of the supports. Subtract the loss
+at zero separately for every key, cancel the terms outside
+$D$, and exchange the remaining sums.
+\end{proof}
+
+Define $p_t(u)$ to be the inner sum in Lemma~\ref{lem:charge}
+with $k=(t,u)$ and $c(k)=\beta_t$. It is $\beta_t W$ minus
+$2\sum_i w_i\min(\beta_t,m_{N_i}(k))$. Outside $O$ the discount
+is zero. Inputs may have higher multiplicities. The search
+charges each candidate vertex once using its incoming tag or
+the root tag. The vertex charge of a hybrid covers both edges.
+
+\subsection{Signatures of a partial network}
+For any nonnegative integer vector $u$, put $S=\mathrm{supp}(u)$.
+It is \emph{visible} if for some $z\in O$ and integer $k\ge0$,
+\[
+ z|_S=2^k u|_S .
+\]
+Its signature records $S$ and, if visible, the full vector.
+All other vectors on that support receive the same symbol
+$\bot$. Write $u\sim v$ for equality of signatures.
+
+\begin{lemma}[Disjoint sums]\label{lem:merge}
+If $u\sim u'$ and $v\sim v'$ and $u,v$ have disjoint supports,
+then $u+v\sim u'+v'$.
+\end{lemma}
+\begin{proof}
+The supports of corresponding operands agree. If either sum
+is visible, restricting the witness to the two supports shows
+both of its operands visible, forcing equality of corresponding
+operands. Otherwise the common support suffices.
+\end{proof}
+
+\begin{lemma}[Doubling]\label{lem:double}
+If $u\sim u'$ then $2u\sim 2u'$.
+\end{lemma}
+\begin{proof}
+A witness of visibility for a double witnesses visibility of
+the original vector with exponent increased by one. If neither
+double is visible their supports suffice.
+\end{proof}
+
+\begin{lemma}[Local prices]\label{lem:price}
+For a fixed tag $t$ the price $p_t(u)$ depends only on the
+signature of $u$.
+\end{lemma}
+\begin{proof}
+Every member of $O$ witnesses its own visibility at $k=0$.
+Equal signatures either give equal vectors or put both outside
+$O$, where the price is constant.
+\end{proof}
+
+A table is a finite set of rows $(u,c)$ consisting of a vector
+and a rational cost. Write $T'\preceq T$ when $T'\subseteq T$
+and every row of $T$ has a row in $T'$ with the same signature
+and no greater cost. Use rational weights for the finite
+implementation. The identities and minima hold over real
+weights as well.
+
+\begin{lemma}[Thinning]\label{lem:thin}
+Retaining a single minimum-cost member of each signature
+class produces a table $\rho T\preceq T$ with distinct
+signatures.
+\end{lemma}
+\begin{proof}
+Choose a minimizer in each nonempty finite fiber, using the
+same choice for every occurrence of the fiber. Every row lies
+in such a fiber and its representative costs at most as much.
+\end{proof}
+
+\begin{lemma}[Table size]\label{lem:size}
+Let all coordinates of the input vectors be less than $2^b$
+and put $K=1+b|O|$. On any fixed nonempty support the thinned
+table has at most $K$ rows.
+\end{lemma}
+\begin{proof}
+A positive integer coordinate forces each witnessing exponent
+to be less than $b$. A witness pair $(z,k)$ determines at most
+one visible vector on the given support. Lemma~\ref{lem:thin}
+allows one row per such vector and at most one invisible row.
+\end{proof}
+
+\subsection{The common hybrid subtree}
+A component table $F(S)$ for $\varnothing\ne S\subseteq X$
+stores the entry vector and the total internal charges, excluding
+the charge of that entry. Take the union of the following choices
+and thin after every join and union.
+
+\paragraph{Leaves and forks.}
+For a singleton $i$ take $(e_i,0)$. For an ordinary binary fork
+partition $S$ into nonempty sets $A,C$. For $(u,a)\in F(A)$
+and $(v,c)\in F(C)$ output
+\[
+ (u+v,\ a+c+p_{\texttt{t}}(u)+p_{\texttt{t}}(v)).
+\]
+For the larger class maintain a separate table of fork choices
+on each support. Permit a row of this fork table on $C$ as
+the second operand, joining the child on $A$ to that same
+fork with no charge on $v$. Such extensions generate all
+multifurcations without fusing a gall entry with a fork.
+
+\paragraph{Arms.}
+The context $h$ is the vector of a fixed hybrid subtree. The
+table $R(h,U)$ stores the sum of \emph{ordinary} exit vectors
+on one arm and the corresponding charges. Its empty row is
+$(0,0)$ when $U=\varnothing$. Otherwise choose any nonempty
+$C\subseteq U$, a row $(u,a)$ of $F(C)$, and a row $(v,c)$ of
+$R(h,U\setminus C)$. Prepending the first exit gives
+\[
+ (u+v,\ a+c+p_{\texttt{t}}(u)+p_{\texttt{t}}(h+u+v)).
+\]
+The second price is for the ordinary vertex on the cycle.
+Its vector includes the hybrid subtree once. Keeping $h$
+separate from the arm sum leaves the supports disjoint.
+
+\paragraph{Galls.}
+Choose a nonempty proper subset $H$ of $S$, a row
+$(h,d)\in F(H)$ and a split $A\sqcup C=S\setminus H$ allowing
+an empty side. Combine $(u,a)\in R(h,A)$ and $(v,c)\in R(h,C)$
+to obtain
+\[
+ (2h+u+v,\ d+a+c+p_{\texttt{t}}(h)+p_{\texttt{h}}(h)).
+\]
+Both arms use the \emph{same} hybrid subtree. Its internal
+cost $d$ occurs once and its count vector twice. The final
+score for $(u,a)\in F(X)$ is $B+a+p_{\texttt{r}}(u)$.
+
+\paragraph{Plans.}
+The formulas define a finite expression built from leaves,
+empty arms, binary unions, pair operations (fork, extension
+and arm) and gall operations. The first operand of a pair
+is evaluated with zero context, and its second operand inherits
+the context of the pair. A gall evaluates its hybrid operand
+at zero and evaluates both arms with the resulting vector.
+For arbitrary plans, filter every pair to require disjoint
+supports of its operands and disjointness from the context.
+Apply this filter to the two arms with their shared context
+at a gall. The subset construction above satisfies these tests
+by design. Its unthinned table describes exactly the decompositions
+already established, with the displayed charges, by induction
+on component size and arm length.
+
+\begin{theorem}[Replacement]\label{thm:replace}
+Suppose prices depend only on signatures and $h\sim g$.
+For every plan, its thinned evaluation at $g$ is $\preceq$
+its full evaluation at $h$.
+\end{theorem}
+\begin{proof}
+Induct on the plan. Base tables are identical. Unions preserve
+the relation. Thinning any intermediate table preserves it by
+Lemma~\ref{lem:thin} and transitivity. For a pair, replace each
+row by its inductive representative. All support tests are
+unchanged. Lemma~\ref{lem:merge} preserves the output signature
+and the signature of every sum used in a charge, even for an
+arm evaluated in the equivalent context. Costs therefore
+cannot increase. For a gall, first replace the hybrid row,
+then use induction for both arms in the new common context.
+Lemma~\ref{lem:double} handles the doubled hybrid contribution
+and Lemma~\ref{lem:merge} handles both disjoint additions.
+The hybrid cost enters only once. For the subset direction
+each retained row is obtained from actual operand rows.
+In a pair, switching equivalent contexts preserves every
+charge and changes neither the operands nor their output
+sum. In a gall, use the actual retained hybrid row in the
+full evaluation, with its own context on both arms. Thus all
+retained rows are attainable.
+\end{proof}
+
+\begin{theorem}[Joint optimum]\label{thm:joint}
+For every plan with nonempty full evaluation at zero context,
+the thinned evaluation contains a full row minimizing the
+internal cost plus the root charge over the full table.
+\end{theorem}
+\begin{proof}
+Choose a full minimizer. By Lemma~\ref{lem:price} and
+Theorem~\ref{thm:replace} a retained row represents it,
+with the same root price and at most its internal cost.
+This row occurs in the full evaluation, so equality holds.
+\end{proof}
+
+\begin{theorem}[Rooted median]\label{thm:network}
+Over either candidate class a minimizing network is recoverable
+using $O(4^n K^3)$ row combinations and $O(3^n K^2)$ stored
+rows, apart from the input index. Each combination takes time
+polynomial in the input size.
+\end{theorem}
+\begin{proof}
+A rooted tree supplies a feasible network, even for one label.
+By decomposition, Lemmas~\ref{lem:tag} and~\ref{lem:charge},
+and Theorem~\ref{thm:joint}, taking the best final score
+gives the required minimum. Store the chosen operands at
+each retained row. Follow both arm pointers at a gall and
+construct their common hybrid operand once.
+
+By Lemma~\ref{lem:size}, a component or fork table holds at
+most $K$ rows. Cache each arm for a vector from the table on
+$H$ and a disjoint set $U$. The choices of labels outside,
+in $H$, or in $U$ give at most $3^n$ assignments with at most
+$K$ contexts and $K$ rows per assignment. Empty arms have
+one row. For an arm extension the four regions are outside,
+hybrid, first exit and residual arm. For a gall they are
+outside, hybrid, left and right. Each assignment uses at most
+$K^3$ row combinations, including the choice of context.
+Forks use at most $O(3^n K^2)$ combinations. Enumerate choices
+once per table, accumulating minima as rows arrive. For a
+nonempty support index all integral restrictions $z|_S/2^k$
+positive throughout $S$, extended by zeros, with $z\in O$ and
+$0\le k<b$. This tests visibility by dictionary lookup.
+Input path counts have bit length linear in the size of a
+DAG, since each path is determined by its vertex set in
+topological order. Each gall partitions its labels among at
+least two smaller components, so a candidate has $O(n)$
+vertices. Its vectors have $O(n)$ bits per coordinate and the
+weighted costs have polynomial bit length by a common
+denominator. These bounds allow deterministic ordered indices.
+\end{proof}
+
+\paragraph{Scope.}
+The joint search covers rooted level-one candidates. The
+semi-directed case with uncertain roots uses vector sets that
+need a different treatment. The formal proofs cover the vector
+and multiset formulas, the chain recurrence for optimal values,
+the interaction table, the ranked graph lemma, plan evaluation
+and the table bound. The graph decomposition, its realization
+as a plan, the numerical construction of the interaction
+table and the resource analysis are manuscript arguments.
+Independent path enumeration checks the scores of decoded
+networks against enumeration by unordered partitions of exits.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{wicke}
+K. Wicke et al.
+\emph{Consensus methods for trees of blobs and level-1 phylogenetic networks}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.31.763369}{doi:10.64898/2026.10.31.763369}.
+
+\bibitem{mxa}
+M. Maxfield, J. Xu and C. An\'e.
+A dissimilarity measure for semidirected networks.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+22(2), 684--696, 2025.
+\href{https://doi.org/10.1109/TCBBIO.2025.3534780}{doi:10.1109/TCBBIO.2025.3534780}.
+\end{thebibliography}
+\end{document}

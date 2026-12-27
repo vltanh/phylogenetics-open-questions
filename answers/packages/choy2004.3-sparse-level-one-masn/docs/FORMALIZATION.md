@@ -1,0 +1,21 @@
+# Proof map
+
+[Paper](paper.pdf) · [TeX](paper.tex) · [Statement table](theorem-map.tsv) · [References](paper_routes.tsv) · [Checks](VERIFICATION.md)
+
+The [statement table](theorem-map.tsv) pairs manuscript labels with proofs and independent targets. The [audit](../lean/scripts/Audit.lean) traces dependencies through helpers and records the supporting lemmas used in each proof. The [scope report](REPORT.md) explains the passage from the mathematical table charge to a deterministic implementation.
+
+## From the graph to tree agreement
+
+* [Defs](../lean/SparseMasn/Defs.lean) defines the directed graph, simple-cycle level condition, labels, switchings, unordered tree equivalence and sparse transcript. [Statements](../lean/SparseMasn/Statements.lean) defines gall paths, their intersection condition, grammar regions and compressed evaluation.
+* [Paths](../lean/SparseMasn/Paths.lean), [Cycles](../lean/SparseMasn/Cycles.lean) and [Galls](../lean/SparseMasn/Galls.lean) derive the shared-cycle implication `Network.strict_blocks` by joining simple paths. [Overlap](../lean/SparseMasn/Overlap.lean) identifies common descendants of the two children of a split. [Splits](../lean/SparseMasn/Splits.lean) proves uniqueness of the split and its ancestor-rank formula. [Size](../lean/SparseMasn/Size.lean), [Ancestors](../lean/SparseMasn/Ancestors.lean) and [Ranks](../lean/SparseMasn/Ranks.lean) bound graph size, ancestor counts and rank multiplicities.
+* [Traces](../lean/SparseMasn/Traces.lean), [Switch](../lean/SparseMasn/Switch.lean) and [Restore](../lean/SparseMasn/Restore.lean) prove the equivalence between switched displays and selected paths. [Regions](../lean/SparseMasn/Regions.lean) chooses legal children with disjoint regions. [Representation](../lean/SparseMasn/Representation.lean) grafts traces and proves both directions of grammar correctness. [Descriptors](../lean/SparseMasn/Descriptors.lean) replaces region comparisons with local tests.
+* [Languages](../lean/SparseMasn/Languages.lean) gives optimal witnesses and closure of accepted trees under moves and joins. [Recursion](../lean/SparseMasn/Recursion.lean) proves the recurrence and fixed-point uniqueness. [Support](../lean/SparseMasn/Support.lean) identifies positive entries and bounds their number. [Sparse](../lean/SparseMasn/Sparse.lean) counts visits, child-row loads and reversed arcs. [Main](../lean/SparseMasn/Main.lean) exposes `grammar_exists`, `recurrence_exact`, `sparse_evaluation` and `height_bound`.
+
+## From sparse support to a worst-case bound
+
+* [Residues](../lean/SparseMasn/Residues.lean) charges crossed rank intervals. [Active](../lean/SparseMasn/Active.lean) bounds the marks needed to control branching in the ancestors of the seed set. [Frontier](../lean/SparseMasn/Frontier.lean) proves that each vertex reaches at most one first marked vertex. [RegionsOfStates](../lean/SparseMasn/RegionsOfStates.lean) transfers this to flags and fork children.
+* [Crossings](../lean/SparseMasn/Crossings.lean) proves that a nonempty match against a closed branch, with disjoint local labels, must reach a single mark on the opposite side. [Weights](../lean/SparseMasn/Weights.lean) proves the frontier and side updates. [Shortcut](../lean/SparseMasn/Shortcut.lean) proves both inequalities of the omitted-cell formula.
+* [Evaluation](../lean/SparseMasn/Evaluation.lean) proves that only border values enter an omitted lookup. Any solution of the retained recurrence gives the exact full scores. [Tables](../lean/SparseMasn/Tables.lean) proves that the auxiliary table equations implement the side maxima, with zeros outside the stored indices.
+* [Work](../lean/SparseMasn/Work.lean) proves the charge inequalities, including the choice of stride. [Agreement](../lean/SparseMasn/Agreement.lean) gives `subquadratic_agreement`. [Results](../lean/SparseMasn/Results.lean) groups graph and separator guarantees as manuscript targets.
+
+The [Challenge](../lean/palomar/SparseMasn/Challenge.lean) and [Solution](../lean/palomar/SparseMasn/Solution.lean) use the [Comparator target order](../lean/palomar/SparseMasn/comparator.json) and share only definitions and their imports across the proof boundary. [Metadata](../lean/palomar/SparseMasn/formalization.yaml) specifies sources and scope.

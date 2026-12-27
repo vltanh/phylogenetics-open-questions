@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.73in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A fossil observation likelihood for the scale of a fixed molecular time tree}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 4 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Yang asks how to use uncertain fossil calibrations in
+likelihood-based molecular dating. For a dated tree shape known up to
+one scale, we combine a strict-clock sequence likelihood with an
+observation likelihood for independent fossil surveys. An oldest find
+can have an interval age, and a registered survey can return no finds.
+The fossil log likelihood is concave in the absolute scale and has a
+unique maximizer when any find is reported. A censored exponential
+pivot gives an explicit confidence interval with finite-sample
+coverage. Selecting only surveys with finds changes the likelihood
+and can give multiple local maxima.
+\end{abstract}
+
+\section{Model and observation likelihood}
+PAML 4 \cite{paml}, p.~1589, asks how fossil uncertainty can
+enter likelihood-based estimates when the original likelihood analysis
+uses exact node ages. Its Bayesian approach uses soft calibration
+bounds. Here we specify a sampling law for the fossil observations.
+
+Fix a rooted ultrametric shape with positive relative heights $a_i$
+at selected calibration nodes, and let their actual ages be
+$t_i=a_i R$ for an unknown scale $R\ge0$. The branch durations
+are $R d_e$ with known shape coefficients $d_e$.
+With strict-clock rate $\mu>0$ and contemporaneous samples, the
+sequence likelihood depends on $R,\mu$ through $q=\mu R$.
+For each proposed $R>0$, optimizing $\mu$ is equivalent to optimizing
+$q$. Conditional on the fixed shape and substitution model, this
+makes the profiled sequence factor independent of $R$, as in the
+usual rate--time confounding \cite{yangrannala}. The fossil data
+supply information about the absolute scale.
+
+Prespecify a registry of independent fossil surveys. Survey $i$
+looks for fossils assignable to the lineage or clade that originates
+at $t_i$, recording fossils only older than a known boundary $b_i\ge0$.
+During exposed ages from $b_i$ through $t_i$, recoveries form a
+constant-rate Poisson process of known positive intensity $\lambda_i$.
+The hypothesis that fossilizable assignable material appears at the
+modeled divergence is part of this experiment. If $t_i<b_i$ the
+survey has zero exposure. Recovery processes are also independent
+of the alignment conditional on the tree and process parameters.
+
+A report either contains no finds or locates the age of the oldest
+find in a cell $[l_i,u_i]$ with $b_i\le l_i<u_i<\infty$. The
+cell boundaries are predeclared and the reported cell is the one
+containing the oldest find, up to ties of probability zero. A survey
+with a find has zero likelihood at $t_i\le l_i$. Otherwise its
+factor is
+\[
+ f_i(t_i)=e^{-\lambda_i(t_i-u_i)_+}
+      \bigl(1-e^{-\lambda_i(\min(t_i,u_i)-l_i)}\bigr).
+\]
+There are no recoveries older than $u_i$ and at least one within
+the exposed part of the cell. Those two Poisson intervals are
+disjoint. A no-find survey instead contributes
+$f_i(t_i)=e^{-\lambda_i(t_i-b_i)_+}$.
+The product $\prod_i f_i(a_i R)$ therefore supplies a fossil
+likelihood factor for joint molecular and fossil inference.
+
+\section{Maximum likelihood and a finite-sample interval}
+\begin{theorem}\label{thm:max}
+For the registered surveys above, the fossil log likelihood is
+concave in $R$, with value $-\infty$ where an observed cell
+has zero probability. If there is a find, the log likelihood has
+a unique maximizer. It is located by the monotone one-sided
+score, allowing an optimum at a survey boundary.
+\end{theorem}
+\begin{proof}
+A no-find contribution is the negative hinge
+$-\lambda_i(a_iR-b_i)_+$. On the positive domain of a
+find, $-\lambda_i(a_iR-u_i)_+$ is also concave.
+The map $x\mapsto \log(1-e^{-\lambda_i x})$ is increasing
+and strictly concave for $x>0$. Its argument
+$\min(a_iR,u_i)-l_i$ is concave. Thus all terms are concave.
+There is a blowup to $-\infty$ at the largest lower cell
+endpoint in scale units, and the log likelihood tends to
+$-\infty$ as $R\to\infty$ when at least one oldest find is
+reported. On any open subinterval not containing a breakpoint,
+either an active cell is unsaturated and yields strict concavity,
+or all found cells are saturated and the derivative is strictly
+negative. A constant segment of maximizers is impossible.
+\end{proof}
+Below a find's upper cell endpoint, its scale derivative equals
+$\lambda_i a_i/(e^{\lambda_i(a_iR-l_i)}-1)$. Above that
+endpoint it equals $-\lambda_i a_i$. The left and right
+derivatives at each endpoint provide a direct bracket for
+bisection on the score. The no-find case alone is maximized
+over $0\le R\le\min_i b_i/a_i$ on the closed fossil domain.
+If the sequence profile needs $R>0$, a zero-only maximizer
+represents the boundary supremum.
+
+For an interval report let $U_i=u_i$, and for no finds let
+$U_i=b_i$. For exact oldest ages one may use the observed age
+itself as $U_i$ and as the lower bound. Let $R_{\rm lo}$ be the
+maximum of $l_i/a_i$ from the reports with finds, or zero if
+there are none. Define
+\[
+  Z(R)=\sum_i\lambda_i(a_iR-U_i)_+ .
+\]
+\begin{theorem}\label{thm:conf}
+For $k$ registered independent surveys, let $c$ be the
+$1-\alpha$ quantile of $\operatorname{Gamma}(k,1)$ with rate 1.
+The set of $R\ge R_{\rm lo}$ with $Z(R)\le c$ has coverage
+at least $1-\alpha$ at each true scale. Its upper endpoint
+before imposing $R_{\rm lo}$ is the unique positive solution
+of $Z(R)=c$ and is obtained by one sort and a linear scan.
+\end{theorem}
+\begin{proof}
+Couple the first recovered fossil after origination to
+$E_i\sim\operatorname{Exp}(\lambda_i)$ independently.
+If exposure exists, the find occurs when
+$E_i\le t_i-b_i$. With a find, $U_i$ is at least its age
+$t_i-E_i$. Without one, $(t_i-b_i)_+\le E_i$.
+Thus at the true $R$, $Z(R)\le\sum_i\lambda_i E_i$
+pathwise. The latter sum has the gamma law in the statement.
+The lower age constraints hold deterministically.
+Each knot $U_i/a_i$ contributes an additional slope
+$\lambda_i a_i$. For $c>0$, sweep the ordered knots until
+the accumulated linear increase reaches $c$, and invert in
+that segment. The slope is then strictly positive.
+\end{proof}
+Rates known only to lie above specified positive lower bounds
+can be replaced by those lower bounds in $Z$, preserving the
+coverage inequality. This substitution is an interval guarantee,
+separate from the rate-specific likelihood optimizer.
+The set may be empty if data impose conflicting bounds.
+
+\section{Conditioning on successful fossil discovery}
+If a clade's survey is in the data only because it has a find,
+the conditional likelihood divides by
+$1-e^{-\lambda_i(t_i-b_i)}$. The log of this denominator is
+strictly concave on $t_i>b_i$. Subtracting it from a
+saturated find's affine log likelihood gives a strictly convex
+piece. With a mix of active and saturated cells even
+unimodality can fail. As an example take three independent
+surveys with $a_i=1$, boundaries $(1,0,0)$, rates
+$(1,0.03,0.03)$ and age cells $[1,1.001]$,
+$[0.98,2]$, $[0.98,2]$. The conditioned score at scales
+$1.0005,1.001,1.1,1.8$ is approximately
+$95.562,-907.260,4.340,-0.488$, using the right derivative
+at $1.001$.
+The first upper-cell breakpoint is a strict local maximum.
+There is a second local maximum between 1.1 and 1.8.
+The coverage proof above uses the registered survey design
+and retains no-find outcomes.
+
+\section{Prior work and checks}
+Strauss and Sadler \cite{strauss} and Marshall \cite{marshall}
+give confidence limits for fossil ranges or absolute time from
+a relative ultrametric tree. Marshall's approach uses fossil
+range coverage for the best represented calibration lineage.
+Cutler \cite{cutler} uses hard fossil bounds in a molecular
+likelihood with an overdispersed clock. Wilkinson et al.\
+\cite{wilkinson} combine stochastic fossil recovery and a
+molecular model in a Bayesian analysis. Tao et al.\ \cite{tao}
+obtain effective bounds and confidence intervals from uncertain
+calibrations in RelTime. The present result adds an explicit
+interval-censoring likelihood and a pooled finite-sample
+bound for independently registered first-recovery surveys.
+
+Synthetic checks compare 80 maxima with likelihood scans,
+verify 200 exact linear-spline inversions, and enumerate
+16,314 possible survey summaries using exact dyadic masses.
+The highest noncoverage in this enumeration was $0.015625$
+at the nominal $0.05$ level. Inferring the tree shape or
+survey recovery rates from the same data, dependent recoveries,
+and uncertain fossil assignments are outside these guarantees.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{paml} Z. Yang. PAML 4: Phylogenetic analysis by maximum
+likelihood. \emph{Mol. Biol. Evol.} 24, 1586--1591, 2007.
+\href{https://doi.org/10.1093/molbev/msm088}{DOI}.
+\bibitem{yangrannala} Z. Yang and B. Rannala. Bayesian estimation
+of species divergence times under a molecular clock using multiple
+fossil calibrations with soft bounds. \emph{Mol. Biol. Evol.}
+23, 212--226, 2006. \href{https://doi.org/10.1093/molbev/msj024}{DOI}.
+\bibitem{strauss} D. Strauss and P. M. Sadler. Classical confidence
+intervals and Bayesian probability estimates for ends of local taxon
+ranges. \emph{Math. Geol.} 21, 411--427, 1989.
+\href{https://doi.org/10.1007/BF00897326}{DOI}.
+\bibitem{marshall} C. R. Marshall. A simple method for bracketing
+absolute divergence times on molecular phylogenies using multiple
+fossil calibration points. \emph{Am. Nat.} 171, 726--742, 2008.
+\href{https://doi.org/10.1086/587523}{DOI}.
+\bibitem{cutler} D. J. Cutler. Estimating divergence times in the
+presence of an overdispersed molecular clock.
+\emph{Mol. Biol. Evol.} 17, 1647--1660, 2000.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026264}{DOI}.
+\bibitem{wilkinson} R. D. Wilkinson et al. Dating primate divergences
+through an integrated analysis of palaeontological and molecular data.
+\emph{Syst. Biol.} 60, 16--31, 2011.
+\href{https://doi.org/10.1093/sysbio/syq054}{DOI}.
+\bibitem{tao} Q. Tao, K. Tamura, B. Mello and S. Kumar.
+Reliable confidence intervals for RelTime estimates of evolutionary
+divergence times. \emph{Mol. Biol. Evol.} 37, 280--290, 2020.
+\href{https://doi.org/10.1093/molbev/msz236}{DOI}.
+\end{thebibliography}
+\endgroup
+\end{document}

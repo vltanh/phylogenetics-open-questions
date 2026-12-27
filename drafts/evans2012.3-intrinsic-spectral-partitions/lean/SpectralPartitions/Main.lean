@@ -1,3 +1,0 @@
-import SpectralPartitions.RankTwo
-import SpectralPartitions.Kernel
-import SpectralPartitions.Star

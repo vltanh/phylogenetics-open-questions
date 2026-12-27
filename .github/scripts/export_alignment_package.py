@@ -17,7 +17,7 @@ allowed = {
 assert question in allowed, question
 target = Path(destination).resolve()
 assert not target.exists(), f'Refusing to overwrite {target}'
-source = repo / 'drafts' / question
+source = repo / 'answers' / 'packages' / question
 
 def ignored(_directory, names):
     temporary = {name for name in names if name.endswith(
@@ -27,7 +27,7 @@ def ignored(_directory, names):
         'axiom-audit.log', 'comparator-report.json', 'SUBMISSION.json'})
 
 shutil.copytree(source, target, ignore=ignored, symlinks=False)
-shutil.copyfile(repo / 'docs' / 'LICENSE', target / 'LICENSE')
+shutil.copyfile(repo / 'LICENSE', target / 'LICENSE')
 scripts = target / '.github' / 'scripts'
 scripts.mkdir(parents=True)
 for name in ('check_alignment_package.py', 'check_alignment_axioms.py',
@@ -42,8 +42,8 @@ end = workflow.index('    steps:', start)
 workflow = workflow[:start] + workflow[end:]
 workflow = workflow.replace('name: Alignment formal proofs', 'name: Palomar proof package')
 workflow = workflow.replace('    name: ${{ matrix.package }}', f'    name: {question}')
-workflow = workflow.replace('drafts/${{ matrix.package }}/lean', 'lean')
-workflow = workflow.replace('"drafts/${{ matrix.package }}"', '"."')
+workflow = workflow.replace('answers/packages/${{ matrix.package }}/lean', 'lean')
+workflow = workflow.replace('"answers/packages/${{ matrix.package }}"', '"."')
 workflow = workflow.replace('${{ matrix.package }}', question)
 workflows = target / '.github' / 'workflows'
 workflows.mkdir()

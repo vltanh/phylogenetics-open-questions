@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Distinct-row lower bounds for directed perfect phylogeny"
+  description: >-
+    Answers Gusfield's 1991 question about the entry-query lower bound when all
+    object rows are distinct. For every n >= 3 and m >= n - 1, a compatible
+    staircase matrix has m(n - 2) - 1 one-cell perturbations that preserve
+    row distinctness and destroy compatibility. Positive certificates and
+    deterministic algorithms must inspect that many entries. A finite uniform
+    seed randomized algorithm with per-input error epsilon requires at least
+    (1 - 2 epsilon) times that many expected queries. The formal randomized
+    statements are integer inequalities on seed counts. Compatible distinct
+    rows imply n <= m + 1; matrices with at most two rows are always compatible.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["68Q25", "05C05", "92D15"]
+
+sources:
+  - title: "Distinct-row lower bounds for directed perfect phylogeny"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/gusfield1991.1-distinct-row-query-complexity"
+    relationship: other
+    note: "Accompanying docs/paper.pdf; the new statements and their proofs are matched to Lean declarations."
+  - title: "Efficient algorithms for inferring evolutionary trees"
+    authors: ["Dan Gusfield"]
+    id: "doi:10.1002/net.3230210104"
+    type: article
+    location: "Networks 21(1) (1991), 19-28"
+    relationship: background
+    note: "Section 1.3 asks whether the entry-query lower bound holds for distinct objects; Lemma 1 supplies the classical laminarity characterization used as the definition here."
+    author_endorsement: not-contacted
+  - title: "Fast algorithms for inferring evolutionary trees"
+    authors: ["Richa Agarwala", "David Fernandez-Baca", "Giora Slutzki"]
+    id: "doi:10.1089/cmb.1995.2.397"
+    type: article
+    location: "Journal of Computational Biology 2(3) (1995), 397-407"
+    relationship: background
+    note: "Sparse-list and online algorithms, distinguished from the dense entry-query model."
+    author_endorsement: not-contacted
+  - title: "Directed Perfect Phylogeny (Binary Characters)"
+    authors: ["Jesper Jansson"]
+    type: article
+    location: "Encyclopedia of Algorithms (2008), 246-248"
+    relationship: background
+    note: "Survey of laminar-column compatibility, the unrestricted query lower bound, and sparse input handling."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All numbered new results of docs/paper.tex: the promise-preserving hard
+    matrix, exact critical-cell count, certificate and adaptive deterministic
+    query bounds, finite-seed randomized bounds and constants, and the two
+    trivial dimension regimes. Compatibility means laminar column supports.
+    The known equivalence with graph-theoretic tree realizations and the
+    known linear-time upper algorithm are cited, not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "One parallel research agent selected the pre-2000 catalogue question, audited sources, derived the proof, and wrote Lean, the paper, and checks; a coordinating agent reviewed and packaged the work."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared container"
+      prompting_notes: "Prioritize a long-standing tractable theoretical question, strengthen the result, and provide a paper with matching verified Lean and a Palomar package."
+  spend_usd: "not tracked"
+  notes: "No human line-by-line proof review or original-author endorsement is claimed."
+
+fidelity:
+  divergences: >-
+    No divergence in the new numbered statements or proofs. The Lean index
+    types use n=k+3 and m=k+2+e, exactly covering n>=3,m>=n-1. Randomization
+    is represented by integer seed/error/query counts; expectation is their
+    quotient by the positive seed count. Compatibility is the classical
+    laminarity condition, as explicitly defined in the paper.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "The paper-to-theorem map is in README.md and the paper. Verification checks formal proofs, not independent novelty or original-author approval."
+
+alignment:
+  namespace: "DistinctPhylogenyChallenge"
+  statements:
+    - source: "Lemmas 4-6: hard family and all promise-preserving changes"
+      lean: "DistinctPhylogenyChallenge.staircase_hard_family"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Theorem 1(1): positive certificates"
+      lean: "DistinctPhylogenyChallenge.certificate_lower_bound"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Theorem 1(2): deterministic query lower bound"
+      lean: "DistinctPhylogenyChallenge.deterministic_lower_bound"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Corollary 2: deterministic uniform constant"
+      lean: "DistinctPhylogenyChallenge.deterministic_uniform_lower_bound"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Theorem 1(3): randomized lower bound"
+      lean: "DistinctPhylogenyChallenge.randomized_lower_bound"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Theorem 1(3): error at most one third"
+      lean: "DistinctPhylogenyChallenge.randomized_one_third_lower_bound"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Proposition 3: dimension obstruction"
+      lean: "DistinctPhylogenyChallenge.distinct_compatible_dimension"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+    - source: "Proposition 3: at most two rows"
+      lean: "DistinctPhylogenyChallenge.at_most_two_rows_compatible"
+      module: "DistinctPhylogeny.Solution"
+      status: proved
+
+acknowledgements: "Lean 4 and Mathlib."

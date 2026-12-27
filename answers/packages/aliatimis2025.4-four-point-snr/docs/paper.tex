@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Signal, noise and finite reconstruction risk of two quartet contrasts}
+\author{The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the raw Hamming-distance four-point gaps of Aliatimis et al., we quantify the signal-to-noise ratio under the multispecies coalescent and a strict-clock Jukes--Cantor model. We give low- and high-substitution asymptotics, finite error bounds, and a bivariate local-to-polytomy limit. An exact bivariate generating function computes the finite joint decision probability by integrating the shared genealogy of all sites at a locus before combining independent loci.
+\end{abstract}
+
+\section{Model and two contrasts}
+We address the question in Aliatimis et al. \cite[Discussion, p.~20]{aybg}. Let $S$ be a rooted ultrametric four-tip tree with unrooted split $ab\mid cd$ and positive unrooted internal length $s$. The times are in coalescent units, with rate one for each pair of ancestral lineages occupying the same population. There is one sampled lineage per tip and an ancestral population of unlimited duration. At each of $m$ independent loci draw one gene genealogy $G$ from the multispecies coalescent. Conditional on $G$, the $K$ sites at that locus are independent under JC with a uniform root and edge attenuation $e^{-\mu\ell_e}$ for edge length $\ell_e$ and $\mu>0$. The transition matrix along an edge with attenuation $x$ is $(1-x)\mathbf 1\mathbf 1^{\mathsf T}/4+xI$.
+
+At a site let $I_{ij}$ indicate a difference between states at tips $i,j$, and define the gap vector $Z=(Z_1,Z_2)$ by
+\[
+ Z_1=I_{ac}+I_{bd}-I_{ab}-I_{cd},\qquad
+ Z_2=I_{ad}+I_{bc}-I_{ab}-I_{cd}.                                   \tag{1}
+\]
+For the raw Hamming distances averaged over the $mK$ observations, the two competing four-point gaps are the entries of $\bar Z=(mK)^{-1}\sum_{i,j}Z_{ij}$. The rule using the smallest of the three matching sums recovers the true quartet strictly when both entries are positive. We can also score ties explicitly. This is a four-point decision about the unrooted quartet.
+
+Let $S_{ij}$ be the species path length. In this clock model the two gaps have the same mean, since swapping members of a cherry in the rooted quartet interchanges the rivals. With $g_{ij}$ the gene path length, its marginal law is $S_{ij}+2E$ for $E\sim\operatorname{Exp}(1)$. If two sampled ancestors have entered the same population, their induced two-lineage merger rate is one, also while there are other lineages in that population. Taking the conditional expectation using $\E[I_{ij}\mid G]=\tfrac34(1-e^{-\mu g_{ij}})$ gives
+\[
+ \Delta=\E Z_1=\E Z_2
+ =\frac{3}{4(1+2\mu)}\left(
+ e^{-\mu S_{ab}}+e^{-\mu S_{cd}}-e^{-\mu S_{ac}}-e^{-\mu S_{bd}}\right)>0.       \tag{2}
+\]
+In a balanced rooted quartet both cross pairs have the root height as their MRCA, and at least one within-side pair merges strictly earlier. In a comb one term cancels and the lower cherry merges earlier than its union with the next tip. Equation (2) uses the raw Hamming normalization of \cite[Eq.~(3), Proposition 5]{aybg}. The right-hand side of their Proposition 4 equals the gap on the $4/3$ scale, so (2) includes the raw-distance factor $3/4$. Scaling both the signal and standard deviation by the same constant preserves their ratio.
+
+\section{Contrast-specific uncertainty and decision}
+Put $C=\Cov_G(\E[Z\mid G])$ and $B=\E_G[\Cov(Z\mid G)]$. Then the covariance per averaged locus is $V_K=C+B/K$ and the covariance of $\bar Z$ is $V_K/m$. This is the two-contrast projection of \cite[Proposition 5, Eqs.~(8)--(11)]{aybg}. Each of $B,C,V_K$ has equal diagonal entries by the cherry symmetry. Write $v=(V_K)_{11}$ and $\rho=(V_K)_{12}/v$ when $v>0$. Define the marginal signal-to-noise ratio $r_m=\sqrt m\Delta/\sqrt v$. For fixed $m,K$ it can be computed from (2) and the published pair covariance formulas, or by the joint law below. It is the gap-specific variance and covariance that enter the decision.
+
+\begin{theorem}
+For the four-point rule with ties counted as failures,
+\[
+ \Pr(\text{failure})\le\min\left\{1,\frac{2}{1+r_m^2},
+ 2\exp\left[-\frac{m\Delta^2}{2\{v+(2+\Delta)\Delta/3\}}\right]\right\}.   \tag{3}
+\]
+For any triangular sequence of such models with bounded site contrasts, suppose $\sqrt m\Delta_m/\sqrt{v_m}\to r$, $v_m\to v_*>0$, and $\rho_m\to\rho_*\in(-1,1)$. Then the probability of correct quartet selection tends to $\Phi_2(r,r;\rho_*)$, the centered unit-variance bivariate normal CDF with correlation $\rho_*$. This limit is independent of the policy for ties. In particular, if the covariance converges to that at a fully exchangeable star, $\rho_*=1/2$.
+\end{theorem}
+\begin{proof}
+The locus averages are independent and each coordinate lies in $[-2,2]$. One-sided Chebyshev (Cantelli) and one-sided Bernstein give the two scalar bounds in (3) for each gap, and the union bound applies to the two comparisons. The row variables in the triangular sequence are uniformly bounded. The univariate Lindeberg theorem on projections, followed by Cram\'er--Wold, gives a bivariate normal for the centered standardized sum. The hypothesized covariance has no degeneracy, so the decision boundaries have probability zero in the limit. Symmetry about the origin gives the stated probability. On an exchangeable star the three matching sums have common variance $a$ and common pairwise covariance $b$. The two differences from the first sum have variance $2(a-b)$ and covariance $a-b$.
+\end{proof}
+For an entire resolved tree under the same model, the induced four-tip genealogies still follow the quartet coalescent. Marginalizing other samples leaves the rate-one merger hazard for each marked pair that shares a population, and the equality of their species populations follows the pruned species tree. A union bound over induced quartets therefore gives a whole-tree guarantee for a procedure that outputs the tree whenever every quartet decision is correct. Indeed a pair is a cherry exactly when it is grouped together in every quartet containing it and two other leaves. A noncherry pair has at least two distinct internal vertices on its path, each with a side branch leading to another tip. Taking one tip from each side branch witnesses separation. Repeated cherry pruning then determines the resolved tree from its quartet splits.
+
+The local limit separates the effect of the marginal ratio from the dependence of the competing gaps. For example, with fixed $K,\mu$ and a resolved quartet approaching a fully symmetric star, the means can be of order $m^{-1/2}$. In that limit a single one-sided normal probability does not describe the quartet decision. For any fixed finite species times and $\mu>0$, both contrasts have nonzero variance and the bivariate covariance is positive definite: conditional on almost every genealogy all labeled site patterns have positive probability, and the possible contrasts span two affine dimensions.
+
+\section{Small and large substitution rates}
+Let $L_0,L_1,L_2$ denote the gene-tree internal edge length assigned to the three possible quartet splits, with zero for a split absent from that genealogy. Put $z=e^{-s}/3$.
+
+\begin{lemma}
+Under the unit-rate coalescent, $\E L_0=s+z$ and $\E L_1=\E L_2=z$.
+\end{lemma}
+\begin{proof}
+In a balanced species tree with two cherry-to-root durations $A,B$, a discordant split is possible only when both cherries fail to coalesce before the root, with probability $e^{-(A+B)}$. In a common population of four lineages, the first pair determines the unrooted split, each with probability $1/3$. A specified first pair now contributes an expected internal length of one. Indeed the resulting size-two lineage spends mean $1/3$ before the next merger, and with probability $1/3$ the two other singletons merge, yielding two size-two edges for a further mean-one interval. This gives $\E L_1=\E L_2=e^{-(A+B)}/3$.
+
+In the comb, let $s$ be the duration in which the bottom sister pair alone can merge. Discordance requires this merger to fail. During the subsequent interval of length $t$ with three lineages in one population, a specified first pair is chosen with probability $1/3$. If no merger occurs before the root, the preceding four-lineage calculation applies. If a different pair merges first, the specified discordant length is zero. If a specified discordant pair is formed before the root, with remaining time $w$ until the root, its expected contribution is $\E\min(E,w)+\Pr(E>w)\cdot 1=1$, where $E$ is rate one. The additional one is the three-lineage expectation just calculated after two of the three below-root lineages have survived to the root with the outgroup. This gives $\E L_1=\E L_2=e^{-s}/3$ in either root placement. Equivalently, in the comb this follows from the conditional discordant edge mean reported in \cite[p.~i187 and Supplementary Lemma S1]{castles} at a common rate.
+
+On each gene quartet $g_{ac}+g_{bd}-g_{ab}-g_{cd}=2(L_0-L_1)$. Taking expectations using $\E g_{ij}=S_{ij}+2$ makes the added constants disappear, and the species-tree difference is $2s$. This yields the concordant mean.
+\end{proof}
+
+\begin{theorem}
+For fixed $S,K$ and $m$, as $\mu\downarrow0$,
+\[
+ r_m\sim\frac{\sqrt3\,s}{2\sqrt{s+2z}}\sqrt{mK\mu},
+ \qquad
+ \rho\longrightarrow \frac{s+z}{s+2z}.
+ \tag{4}
+\]
+For $\mu\to\infty$, let $s_0$ be the minimum species pair distance and let $\eta$ be the net number of distance-$s_0$ terms in the positive pair sum minus the rival pair sum in (2). In a resolved clock quartet $\eta>0$. Then
+\[
+ r_m\sim \frac{\sqrt3\,\eta}{2}\sqrt{mK}\,
+          \frac{e^{-\mu s_0}}{1+2\mu},
+ \qquad \rho\longrightarrow\tfrac12.                              \tag{5}
+\]
+\end{theorem}
+\begin{proof}
+At small $\mu$, conditional on a genealogy only a single substitution contributes to first order. The total event rate per length is $3\mu/4$. The probability of two or more events is of order $\mu^2$ after averaging, since the total gene length has finite second moment. A single pendant change gives $(0,0)$. A single change giving the true split has $Z=(2,2)$, and either false split gives $(-2,0)$ or $(0,-2)$. Thus $B_{11}=3\mu(\E L_0+\E L_1)+O(\mu^2)$ and $B_{12}=3\mu\E L_0+O(\mu^2)$. The conditional mean is $O(\mu)$ times total gene length, so $C=O(\mu^2)$. Equation (2) gives $\Delta=(3/2)\mu s+O(\mu^2)$. Substitute the lemma to obtain (4).
+
+At large $\mu$, almost every genealogy has positive pendant lengths, and its site distribution tends to the uniform independent four-tip distribution. Dominated convergence gives $C\to 0$ and the corresponding limiting $B$. Uniform-state pair mismatch indicators have variance $3/16$ each and are uncorrelated even when two indicators share one tip. Thus $B_{11}\to 3/4$ and $B_{12}\to 3/8$. The smallest species pair distance is attained at a true cherry, and the resolved tree implies that its minimal exponential terms survive the subtraction in (2). This yields (5).
+\end{proof}
+
+\section{Exact joint law at finite sample size}
+Let $F_G(u,v)=\E[u^{Z_1}v^{Z_2}\mid G]$. Its Laurent support consists of the seven points
+\[
+ \{(-2,0),(-1,0),(0,-2),(0,-1),(0,0),(1,1),(2,2)\}.
+\]
+These are the outcomes of the four-tip equality partitions. The locus generating function is
+\[ H_K(u,v)=\E[F_G(u,v)^K]. \]
+Sites at a locus share a genealogy, so the power precedes the integral. The total score polynomial is $H_K^m$.
+
+\begin{theorem}
+For every fixed quartet and finite $m,K$, the strict-recovery probability equals
+\[
+ \sum_{i>0,j>0}[u^iv^j] H_K(u,v)^m.                                 \tag{6}
+\]
+For uniformly broken ties, sum over $i,j\ge0$ with weight $1/(1+\mathbf1\{i=0\}+\mathbf1\{j=0\})$. The coefficients of $H_K$ are computable in a number of arithmetic and fixed-size matrix operations polynomial in $K$, with at most 18 ranked histories. The operations use the exponential of matrices of order four. The probabilities in (6) can consequently be evaluated to arbitrary prescribed accuracy for rational model parameters. The evaluation is exact with rational arithmetic for a star of height zero and rational $\mu$.
+\end{theorem}
+\begin{proof}
+For each ranked binary genealogy, run the ordinary finite-state pruning polynomial in the gene edge attenuations, grouping each site pattern by (1). Raise this joint polynomial to power $K$. A rooted quartet has six edge attenuation variables. Each exponent index is at most $K$, and both gap indices have magnitude at most $2K$. This gives $O((K+1)^8)$ possible polynomial terms. A root-suppression improvement combines the two edges incident to the root under the JC composition law, using five attenuation variables and $O((K+1)^7)$ terms. Successive multiplication by the constant-size one-site polynomial uses $O((K+1)^9)$ arithmetic operations in the rooted representation. For the covariance alone, only $H_1,H_2$ are needed. In fact $V_1=C+B$ and $V_2=C+B/2$ give $C=2V_2-V_1$ and $B=2(V_1-V_2)$, with either $V_j$ obtained from the appropriately scaled score moments of $H_j$.
+
+Now fix a history of three ordered pair mergers and one attenuation monomial. At a species-speciation epoch, index the four states by the number of mergers completed so far in that history. After $j$ mergers, let $r_j$ be the number of currently permitted coalescing pairs, and $k_j$ the sum of the exponents of edges whose lineages are then alive. On the fixed history the monomial contributes attenuation rate $\mu k_j$ during that stage. In each finite epoch take the upper bidiagonal matrix with diagonal $-(r_j+\mu k_j)$ and entry $1$ from $j$ to $j+1$ if the prescribed merger takes place within a population then, zero otherwise. Excluding other pair mergers from the upper diagonal while retaining them in $r_j$ ensures that the joint history density has the correct exponential waiting term. Initial histories inconsistent with an epoch state have zero incoming mass. Starting at stage zero, multiply a row vector by the matrix exponential for each finite epoch in order. This integrates all timings consistent with that history. Above the root the prescribed pair is always allowed and the remaining intervals give factors $1/(r_j+\mu k_j)$, one for each remaining merger. Summing the resulting monomial contributions over all ranked histories gives $H_K$. This is the same coalescent-history decomposition used for single-site probabilities in \cite[Sect.~6 and supplement]{ck}.
+
+The matrix exponentials are exact finite representations of these integrals. If numerical error bounds are needed, uniformize each finite-epoch matrix $Q$ at a positive rate $\lambda\ge\max_j(r_j+\mu k_j)$ and use the nonnegative Poisson-weighted powers of $I+Q/\lambda$. Their row sums are at most one. The Poisson tail bounds entrywise truncation error, and repeated matrix products and the finite coefficient sums can be enclosed using rational interval arithmetic. In the height-zero star there are no positive-length finite epochs, so all monomial integrals are products of rational upper-population factors. Finally convolution across the $m$ independent loci gives the asserted coefficient rules. All output scores lie in $[-2mK,2mK]^2$, so finite convolution also has cost polynomial in the numeric values of $m,K$.
+\end{proof}
+
+\paragraph{Checks and prior scope.}
+Direct symbol enumeration checks the single-site polynomial on fixed balanced and comb genealogies. The other checks cover the history weights, rational star probabilities, two-site linkage, and the nonstar rate limits. The program uses rational arithmetic for the height-zero star and double-precision uniformization for positive species epochs. It evaluates (2) separately for the numerical signal-to-noise ratio so the mean does not require subtraction of the rounded probabilities. The certified uniformization error bound applies to the interval version of the mathematical algorithm. Lean verifies the site support, strict decision implication in both directions, finite covariance projection, exchangeable-star covariance identity, and recovery of the covariance components from one- and two-site loci. Dasarathy, Nowak and Roch \cite[Theorem 4]{dnr} prove a high-probability sample requirement for METAL using log-corrected distances and general tree reconstruction. Aliatimis et al. \cite[Propositions 4--6]{aybg} supply the signal and all-pairs covariance under their clock. The present analysis concerns the two raw Hamming contrasts, their rate-dependent joint uncertainty and the finite unrooted quartet decision.
+
+\begin{thebibliography}{9}
+\bibitem{aybg} G. Aliatimis, R. Yoshida, B. Boyac\i\ and J. A. Grant. Covariance decomposition for distance based species tree estimation. \emph{BMC Bioinformatics} 27 (2026), 228. \href{https://doi.org/10.1186/s12859-026-06495-z}{DOI}.
+\bibitem{castles} Y. Tabatabaee, C. Zhang, T. Warnow and S. Mirarab. Phylogenomic branch length estimation using quartets. \emph{Bioinformatics} 39 (2023), i185--i193. \href{https://doi.org/10.1093/bioinformatics/btad221}{DOI}.
+\bibitem{ck} J. Chifman and L. Kubatko. Identifiability of the unrooted species tree topology under the coalescent model with time-reversible substitution processes, site-specific rate variation, and invariable sites. \emph{Journal of Theoretical Biology} 374 (2015), 35--47. \href{https://doi.org/10.1016/j.jtbi.2015.03.006}{DOI}.
+\bibitem{dnr} G. Dasarathy, R. Nowak and S. Roch. Data requirement for phylogenetic inference from multiple loci: a new distance method. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 12 (2015), 422--432. \href{https://doi.org/10.1109/TCBB.2014.2361685}{DOI}.
+\end{thebibliography}
+\end{document}

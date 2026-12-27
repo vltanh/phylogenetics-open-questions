@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\stir}[2]{\left[{#1\atop #2}\right]}
+\title{Normalized network priors across allopolyploid origin counts}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The number of node heights in an allopolyploid network depends on its
+number of hybrid origins. For a fixed nonempty sample of labelled diploids
+and allotetraploids, we normalize the exponential absolute-age score of
+AlloppNET on ranked histories with paired donor feet. A history with $m$
+events contributes a factor $1/m!$ to the integrated score. A finite
+recurrence computes the normalizer and the origin-count masses, including
+for samples with no diploids when the count weight is defined there.
+For samples containing a diploid, we give an alternative waiting-time
+model with the classical Ewens origin-count law. For either model,
+forgetting the donor marks multiplies the density by $2^{H-s}$ when $s$
+of the $H$ donor pairs have a common parent. These formulas permit
+comparisons of network densities across dimensions.
+\end{abstract}
+
+\section{The network density question}
+
+Jones, Sagitov and Oxelman~\cite{jones2013} and Jones~\cite{jones2017}
+ask for a density on species networks when hybridization changes the
+dimension of the time vector. We work with their paired-leg representation.
+The sample fixes $d_0$ labelled diploid taxa and $t_0$ labelled
+allotetraploid taxa, with $d_0+t_0>0$. Each tetraploid component has one
+diploid origin involving a pair of donor legs. A donor lineage need not
+have a sampled diploid descendant. When the donor feet are siblings,
+identifying them at the origin gives parallel incoming arcs, which we retain.
+
+Two choices matter for normalization. The reference measure must specify
+how histories with marked donor legs are counted, and a density of absolute
+event ages must respect chronological ordering. Section~\ref{sec:ages}
+treats the topology and time factors in the BEAST implementation~\cite{beast}.
+Section~\ref{sec:waiting} develops a process using waiting times instead.
+
+The prior is conditional on the sampled taxa. Questions of extinction,
+sampling and the choice of a biologically appropriate MUL-tree prior
+require additional assumptions. Forward models include birth and
+hybridization~\cite{zhang2018}, a Yule model with Poisson hybridizations
+conditioned on one event~\cite{bartoszek2013}, and a proposed
+birth--death--reticulation model with allopolyploidy~\cite{may2026}.
+
+\section{A ranked network chart}
+
+Read time backwards. Begin with $d_0$ diploid and $t_0$ tetraploid
+lineages. In state $(d,t)$ a legal event is one of the following indexed
+choices.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Event & Multiplicity & Next state\\
+\midrule
+Merge an unordered diploid pair & $\binom d2$ & $(d-1,t)$\\
+Merge an unordered tetraploid pair & $\binom t2$ & $(d,t-1)$\\
+Replace a tetraploid by its donors & $t$ & $(d+2,t-1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last event creates a hybrid origin in forward time. Mark the two
+donor feet by $0,1$ at their common rank. Unordered pairs are indexed in
+lexicographic order in the active list. Use fixed orders for the initial
+labels and deterministic updates of the active lists. Stop at $(1,0)$.
+
+A complete indexed history $u$ records all choices. Each merger creates a
+ranked vertex with the chosen children. Each origin creates a tetraploid
+parent with the selected child and introduces the paired leaves in the
+diploid history. The final diploid lineage supplies the root. Conversely,
+read a ranked network from youngest to oldest. At each ordinary vertex
+its children identify a unique pair in the active list. At an origin its
+tetraploid child identifies the index and the marks identify the new feet.
+Updating the lists gives the same available children for the next rank.
+By induction these scans are inverse, up to the names of internal vertices.
+The rank orders events, so an arbitrary ordering of component trees or
+children contributes no multiplicity.
+
+\begin{lemma}\label{lem:finite}
+Complete histories with $H$ origins have $N_D$ diploid mergers, $N_T$
+tetraploid mergers and $m$ event heights, where
+\[
+ N_D=d_0+2H-1,\quad N_T=t_0-H,\quad
+ m=d_0+t_0+2H-1\le d_0+3t_0-1.
+\]
+The legal index recursion to this depth lists each history once.
+The supported counts are $\{0\}$ when $t_0=0$ and
+$\{1,\ldots,t_0\}$ otherwise.
+\end{lemma}
+\begin{proof}
+The potential $d+3t$ drops by one at diploid mergers and origins, and by
+three at tetraploid mergers. The terminal potential is one. Counting
+lineages at termination gives the identities. At positive $t$ an origin
+is available. With $t=0$ and $d>1$ a diploid pair exists. Hence the search
+cannot stop elsewhere. The branches have distinct first events, and
+induction on remaining depth proves completeness and absence of duplicates.
+A positive initial tetraploid count can reach zero only by an origin.
+For $1\le h\le t_0$, first merge tetraploids down to $h$, then take $h$
+origins and finish with diploid mergers. This works even when $d_0=0$.
+For $t_0=0$ only the last stage is needed.
+\end{proof}
+
+Write $x_1,\ldots,x_m>0$ for successive gaps and
+$y_i=\sum_{j\le i}x_j$ for event ages. Use counting measure on complete
+ranked histories and Lebesgue measure on their gaps. The transformation
+to strictly ordered ages has triangular Jacobian with diagonal entries one.
+Ties between different events are null sets. The feet of a single origin
+share one age by definition. Empty products and zero-dimensional integrals
+use the unit mass.
+
+\section{Normalizing absolute event ages}\label{sec:ages}
+
+In \texttt{AlloppNetworkPrior.java} the event score sums log exponential
+densities at the internal diploid and tetraploid ages and at one foot per
+hybrid origin. The separate count factor is
+$(7\sqrt{d_0})^{-H}$~\cite{beast}. For $r>0$, let
+\[
+ A_r(b,x)=\prod_{i=1}^m r\exp\{-r(b+y_i)\}.
+\]
+The base age $b$ permits recursion past the first event. Given a finite
+list $\mathcal U$ of histories and nonnegative weights $w(u)$, write
+\[
+ Z(w)=\sum_{u\in\mathcal U}\frac{w(u)}{m(u)!}.
+\]
+
+\begin{theorem}\label{thm:ages}
+For every $c\ge0$, the integral of $cA_r(b,x)$ over the $m$ gaps equals
+$c\exp(-rmb)/m!$. If $Z(w)>0$, the density
+\[
+ f_w(u,x)=\frac{w(u)}{Z(w)} A_r(0,x)
+\]
+has total mass one and is positive on every positively weighted history.
+For any two such histories, possibly of different dimensions, the prior
+ratio is the ratio of their weighted age products.
+\end{theorem}
+\begin{proof}
+For $m=0$ the integral is $c$. At length $m+1$, fix the first gap $x$
+and apply the induction hypothesis to the suffix at base age $b+x$.
+The remaining integrand is
+\[
+ \frac{cr}{m!}\exp\{-r(m+1)(b+x)\}.
+\]
+Integrating over $x\ge0$ gives the claimed expression since
+$r(m+1)>0$. At base zero the integrated numerator is $w(u)/m(u)!$.
+Summation and division by $Z(w)$ give normalization. Every exponential is
+positive, and the same $Z(w)$ cancels in a ratio.
+\end{proof}
+
+The conditional law of the gaps for a fixed history can also be sampled
+by independent exponentials with rates $(m-i+1)r$ for $i=1,\ldots,m$.
+Their product is $m!A_r(0,x)$, since $x_i$ occurs in $m-i+1$ ages.
+
+\begin{theorem}\label{thm:dp}
+Let $\mathcal U$ contain all marked histories and $w(u)=v(H(u))$ for
+nonnegative $v$. Set
+\[
+ g(h)=\frac{v(h)}{(d_0+t_0+2h-1)!}
+\]
+at supported counts. Let $D(d,t,h)$ be $g(h)$ at $(d,t)=(1,0)$ and
+otherwise set
+\begin{align*}
+ D(d,t,h)={}&\binom d2 D(d-1,t,h)+\binom t2 D(d,t-1,h)\\
+             &+ tD(d+2,t-1,h+1),
+\end{align*}
+omitting terms with zero coefficient. Then $Z(w)=D(d_0,t_0,0)$.
+Every strictly positive count weight gives a normalized network prior,
+and the integrated score in any count class is given by restricting
+$v$ to that class.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:finite} the finite recursion reaches exactly the complete
+histories, all with the stated factorial at their terminal count. Starting
+at a state with $h$ origins already taken, group suffixes by their first
+event. Every choice of the same type has identical completion weights.
+The multiplicities give the recurrence, with only origins increasing $h$.
+This proves the terminal-weight sum by induction on remaining depth.
+Theorem~\ref{thm:ages} identifies this sum with the integrated score,
+including when the weight vanishes outside one class. There is at least
+one complete history, so strictly positive weights give a positive
+normalizer.
+\end{proof}
+
+Memoizing on $(d,t,h)$ uses $O((d_0+2t_0+1)(t_0+1)^2)$ states because
+$d\le d_0+2t_0$ and $h,t\le t_0$. A factorial table and the supplied
+weight vector give constant arithmetic work per state. The decreasing
+potential bounds recursion depth, so no extra depth index is needed
+in this implementation. To compute a probability, divide the restricted
+sum by the unrestricted one. Unit weights suffice to define a prior
+without a tuned count factor. For $d_0>0$ the BEAST factor is obtained
+by setting $v(h)=(7\sqrt{d_0})^{-h}$. Its normalization here refers to
+the topology and event-time score in the marked chart, conditional on
+the sample and rate. Population parameters, hyperpriors and storage
+conventions of a posterior sampler are separate.
+
+For example, if $(d_0,t_0)=(0,1)$ the sole origin is followed by one
+diploid merger. Its age score integrates to $1/2$, and its normalized
+age density is $2r^2\exp\{-r(y_1+y_2)\}$ for $0<y_1<y_2$.
+
+\section{A waiting-time prior}\label{sec:waiting}
+
+Assume $d_0\ge1$ and $a,\theta,\lambda>0$. Give a particular diploid
+merger, tetraploid merger or origin the respective rate $\lambda c(e)$
+with $c(e)$ equal to $a,2,\theta$. Write
+$q(d,t)=a\binom d2+2\binom t2+\theta t$.
+In a nonterminal state, draw the next gap at rate $\lambda q$ and choose
+an indexed event with probability $c(e)/q$.
+
+\begin{theorem}\label{thm:normal}
+The resulting density on complete histories and their gaps is
+\[
+ f(u,x)=\prod_{j=1}^m \lambda c(e_j)
+       \exp\{-\lambda q(d_j,t_j)x_j\},
+\]
+where $(d_j,t_j)$ is the state before event $j$.
+Each complete history has positive weight, and the density is positive
+on all positive gap vectors. Its total mass is one. Its origin-count
+generating function depends only on $t_0$ and $\theta$ and satisfies
+\[
+ P_0(z)=1,\qquad P_{n+1}(z)=\frac{n+\theta z}{n+\theta}P_n(z).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:finite} gives finite termination. The diploid count stays
+positive. Outside the terminal state either $t>0$ or $d\ge2$, so $q>0$.
+Integrating each event factor gives $c(e)/q$ and these probabilities sum
+to one. Integrate a whole path by stripping off the first gap. At fixed
+first gap the integral of the suffix is its product of jump probabilities,
+multiplied by the first event factor. Its last integration supplies the
+remaining jump probability. This induction applies with any nonnegative
+constant multiplier, starting from the empty history. All factors on a
+legal path are positive.
+
+Weight each path by $z^H$. Grouping by the first indexed event gives the
+recursion for the generating function. At $t>0$, substitution of $P_t$
+for all diploid counts gives contributions
+\[
+ \frac{a\binom d2 P_t(z)}q,\qquad
+ \frac{(t(t-1)+t\theta z)P_{t-1}(z)}q.
+\]
+Their sum is $P_t(z)$ by the displayed recurrence. At $t=0$ diploid
+mergers leave the value one until termination. Induction on remaining
+depth proves the formula, and $P_{t_0}(1)=1$ proves normalization.
+\end{proof}
+
+\begin{theorem}\label{thm:count}
+The origin-count law of the waiting-time prior is
+\[
+ P_t(z)=\prod_{i=0}^{t-1}\frac{i+\theta z}{i+\theta},
+ \qquad
+ p_t(h)=\Prb(H=h)=
+ \frac{\stir{t}{h}\theta^h}{\theta(\theta+1)\cdots(\theta+t-1)}.
+\]
+Here $t=t_0$ and $\stir{t}{h}$ is an unsigned Stirling number of the
+first kind. The empty case has $p_0(0)=1$. When $t>0$, the law has
+positive mass exactly on $1\le h\le t$.
+\end{theorem}
+\begin{proof}
+Iteration in Theorem~\ref{thm:normal} gives the product. Its coefficients
+satisfy
+\[
+ p_{n+1}(h+1)=\frac{n p_n(h+1)+\theta p_n(h)}{n+\theta},
+ \qquad p_{n+1}(0)=0.
+\]
+The identity $\stir{n+1}{h+1}=n\stir n{h+1}+\stir n h$ proves the
+formula by induction. Equivalently, sum integrated jump weights with
+an indicator of the desired count. The same recursion follows by
+separating origins from mergers, so these coefficients give the actual
+integrals. Positivity of each history and Lemma~\ref{lem:finite} give
+the support.
+\end{proof}
+
+The product is the classical Ewens count law~\cite{ewens,griffiths}.
+It is the generating function of a sum of independent Bernoulli variables
+with success probabilities $\theta/(\theta+i)$. The coefficient recurrence
+uses $O(t_0^2)$ arithmetic operations and $O(t_0)$ working storage.
+
+\section{Donor orientations and count calibration}
+
+For a fixed ranked network remove the donor incidences while retaining all
+other incidences and the origin ranks. Record the parent ranks $(r_i,s_i)$
+of each origin's two donor feet. Forgetting their marks replaces each
+ordered pair by an unordered pair, retaining multiplicity. Let $s$ be
+the number of pairs with $r_i=s_i$.
+
+\begin{theorem}\label{thm:quotient}
+A valid unmarked vector has exactly $2^{H-s}$ distinct marked lifts.
+If the marked density is constant on these lifts, the pushforward
+density is $2^{H-s}$ times its value. Conversely an unmarked weight
+is split among the lifts by dividing by $2^{H-s}$. Summation over
+orientation fibres preserves total mass.
+\end{theorem}
+\begin{proof}
+A pair with distinct parent ranks has two orientations. A sibling pair
+has one. Arbitrary choices on the unequal pairs yield distinct vectors
+and exhaust every possible lift. A swap preserves both parental time
+inequalities and the incidence count at each parent. The choices are
+therefore independent, and the ranks fix all other internal vertices.
+Summing equal values gives the stated multiplier, and division by that
+multiplier gives the inverse weight split. In the total sum over fibres
+each marked vector contributes exactly once.
+\end{proof}
+
+Both count-weighted age scores and waiting-time scores are constant on
+these fibres. Thus both constructions induce proper densities on unmarked
+networks. A model assigning a score directly to each unmarked history can
+instead use the divided weights in Theorem~\ref{thm:ages}. A restriction
+such as requiring sampled diploid descendants on both sides of the root
+can be imposed by an indicator on histories provided positive mass remains.
+These additional weights can depend on ancestry and need not satisfy
+the count-only recurrence of Theorem~\ref{thm:dp}.
+
+\begin{theorem}\label{thm:reweight}
+Let $p(h)$ be the count law of either prior and let $\pi$ be a probability
+mass function supported on the positive classes of $p$. On these classes,
+\[
+ f_\pi(u,x)= f(u,x)\,\frac{\pi(H(u))}{p(H(u))}
+\]
+is a normalized density with count law $\pi$. It preserves the original
+conditional law in every class of positive target mass. This holds with
+or without donor marks.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:count} supplies the explicit masses in the waiting-time
+case. For any supplied positive mass $p(h)$ the factor $\pi(h)/p(h)$
+is constant throughout the class, so the integrated mass becomes $\pi(h)$.
+Summing gives one and dividing by $\pi(h)>0$ recovers the conditional
+law. The factor is also constant on the orientation fibres, so summation
+as in Theorem~\ref{thm:quotient} commutes with recalibration.
+\end{proof}
+
+A point mass gives a prior conditioned on the desired count. A
+reversible-jump acceptance calculation must also include the proposal
+probabilities, likelihood ratio and transformation Jacobian.
+
+\section{Formal correspondence}
+
+Lean uses event indices with explicit legality and a finite enumeration.
+The absolute-age integrals and waiting-time integrals act on the density
+functions themselves by successive Lebesgue integration over nonnegative
+gaps. The donor calculation is on the ranked parent-pair chart.
+The correspondence between histories and graphs, the triangular
+coordinate change, and the arithmetic costs are arguments in the paper.
+The reference implementation checks the graph encoding in both directions
+and compares the normalizer with rational enumeration. It does not
+identify arbitrary BEAST memory states or impose an equivalence on
+unranked graphs.
+
+\begin{thebibliography}{9}
+\bibitem{jones2013} G. Jones, S. Sagitov and B. Oxelman (2013).
+Statistical inference of allopolyploid species networks in the presence of incomplete lineage sorting.
+\emph{Systematic Biology} 62, 467--478. \href{https://doi.org/10.1093/sysbio/syt012}{doi:10.1093/sysbio/syt012}.
+\bibitem{jones2017} G. Jones (2017).
+Bayesian phylogenetic analysis for diploid and allotetraploid species networks.
+\href{https://doi.org/10.1101/129361}{bioRxiv 129361}.
+\bibitem{beast} BEAST Development Team.
+\texttt{AlloppNetworkPrior.java}, \texttt{AlloppDiploidHistory.java} and \texttt{AlloppLeggedTree.java}.
+\href{https://github.com/beast-dev/beast-mcmc/tree/1d463b07feb41afcb722aa1edcb8b3c0beb8026d/src/dr/evomodel/alloppnet/speciation}{Source snapshot 1d463b07feb41afcb722aa1edcb8b3c0beb8026d}.
+\bibitem{zhang2018} C. Zhang, H. A. Ogilvie, A. J. Drummond and T. Stadler (2018).
+Bayesian inference of species networks from multilocus sequence data.
+\emph{Molecular Biology and Evolution} 35, 504--517.
+\href{https://doi.org/10.1093/molbev/msx307}{doi:10.1093/molbev/msx307}.
+\bibitem{bartoszek2013} K. Bartoszek, G. Jones, B. Oxelman and S. Sagitov (2013).
+Time to a single hybridization event in a group of species with unknown ancestral history.
+\emph{Journal of Theoretical Biology} 322, 1--6.
+\href{https://doi.org/10.1016/j.jtbi.2013.01.001}{doi:10.1016/j.jtbi.2013.01.001}.
+\bibitem{may2026} M. R. May and C. J. Rothfels (2026).
+An explicit birth-death-reticulation model for studying the diversification of phylogenetic networks.
+\href{https://doi.org/10.64898/2026.09.11.750987}{bioRxiv preprint}.
+\bibitem{ewens} W. J. Ewens (1972).
+The sampling theory of selectively neutral alleles.
+\emph{Theoretical Population Biology} 3, 87--112.
+\href{https://doi.org/10.1016/0040-5809(72)90035-4}{doi:10.1016/0040-5809(72)90035-4}.
+\bibitem{griffiths} R. C. Griffiths and S. Lessard (2005).
+Ewens' sampling formula and related formulae: combinatorial proofs, extensions to variable population size and applications to ages of alleles.
+\emph{Theoretical Population Biology} 68, 167--177.
+\end{thebibliography}
+
+\end{document}
