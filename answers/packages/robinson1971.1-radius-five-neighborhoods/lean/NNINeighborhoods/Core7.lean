@@ -1,0 +1,448 @@
+import NNINeighborhoods.Core7Data
+import NNINeighborhoods.Core6
+import NNINeighborhoods.TableChecks
+
+namespace NNINeighborhoods
+
+set_option Elab.async false
+set_option maxRecDepth 8000
+
+private def treeAt6WordWords (j : ℕ) : ℕ :=
+  0x3c1c0c3c2c0c3c300c3c2c283c2c24221c0c1e1c0c3c1c183c38183c38303c38283c2418221c181e1c183c1c143c34143c34303c28143c3424221c141e1c1432120c2c120c32300c2c28122c241232220c1e120c2e0e0c2e2c0c300e0c2e2c282e2c242e220c1e0e0c3a1a0a3a2a0a3a300a3a2a28241a0a3a2a221e1a0a3a1a183a38183a38303a3828241a183a22181e1a1834140a2a140a34300a2a281434240a2a22141e140a3a1a123a32123a32303a2812241a123a32221e1a122e0e0a2e2a0a300e0a2e2a282e240a2e2a221e0e0a3616063626063630062816063626243626221e16063818062618063830063828062624182622181e18063616143634143634302816143634243622141e16143616123632123632302816123624123632221e16122e0e062e2606300e062e28062e26242e26221e0e06
+
+def treeAt6Word (i : ℕ) : ℕ := readField treeAt6WordWords 24 170 i
+
+def treeAt6 (i : ℕ) : List ℕ :=
+  let w := treeAt6Word i
+  [(w >>> 0) &&& 255, (w >>> 8) &&& 255, (w >>> 16) &&& 255]
+
+private lemma previous6 : table 105 treeAt6 = trees6 := by
+  apply Array.ext'
+  decide +kernel
+
+private def displace7Words (j : ℕ) : ℕ :=
+  (if j < 1 then
+   0x800a002a000400000040012002c00280030028002800280040000000000000000000000c00200020004001c0008000000000180000006000a000400000010000000000300000002000800080020002001800200030000000000480020010000800380000000000c00280000002003800880140014000400080000000009c0000000000000000000001000000000000000000000000000002000000000008010000200000000002004a003c00200000000001400480000004000c000000200000094000000100040000002000100020004000000100020020000000000120024001000600080000017000000040000001000000360000003000d0000001000080010016000000000010000000800400020006000000100040008001c00080000000000800000120014000000000000002005c00000000002004c00100000000000c00000000016000400600010008001400000000000000c0008000000c000c0000007000a00040018001000400000030001001e003400100070000000000200000034000000180000000000c00000000006000000200180002001000680010006000000000020004000c00080000002002000100020002000400380000000002c000000300020000000800600000000000800000000000000000a
+  else (if j < 2 then
+    0x1a00040018002000e000c0010007000400000058009000c000400000200006001001180000002001000100010000005c0000001000000000000000004400000000000000000140000005000c00080000000000a00040020018000200000000005000a003000000000002000000080150012001c00a00010034000c0000001000c000c0010001000c0000001000d000000240000002000200080000000000600080010001002a00000008007001400000000000000800000030003001400580000006000400080018009000200080008007006000000030005000000000020000000400080000003000e0000000000200000024000000100020020001000000000040001000200000008000800d000400000008001000000040010000000800040010000000a003800000000000000000000020004000000000000000004800080070006001800080010000009000200000002002c0000003000e000c0000000000200000000000000a001400100050000002400000000000001000200040006002800000030000000000000100044000000000000000000400000000000000400200020000000c00080000006000000000000002000c0038000000400040000001000000000008000001c00900028005000000080000000000400000048000
+   else 0x40000000000000040000000000000000000000000200000108014))
+
+def displace7 (i : ℕ) : ℕ := readField displace7Words 15 256 i
+
+private def index7Words (j : ℕ) : ℕ :=
+  (if j < 5 then
+   (if j < 2 then
+    (if j < 1 then
+     0x4400000000000000000d6c000031c03440298033800000000000000000000000000000000000000000000000000000000000000003140000150825703ce070c027835304be0784044029f052c09c40de80b5047601fc158829e04fa07cc0dd021804f4056c1c902b3009001280c302c10580062c1580183030a012c15a005005440a68156000000000000000027b000009f813b0000000000000000000000000000000000000008681aa8000000000000000000000000000000000064e0c7c0588107015203641a7833001b4022410d8350042802e817d000b042602101a70356042a0000000000005fe0000000037d05020000190026c041809ac181031803c002a818d81de0632028c0b7832f06620bec05100a505f20bf817a820f03d405a8119826803fe08c011a832a06640cac0f4030502d808d8132026603f40bf00b802fd02d00c1011702f4000000000000000000000000fc02120422082800001fd040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    else 0x1328000000005a4000000000000000000000004dc08e0000013c03f2031c10101720000000011780000000000000000000000000000000eb017c000000002720000000000000000000000013a024e000008f80000000000000000000000000009bc000024b000008e40000000000009d413680000000000003d005f04a20924023023c04a001f011f823700000000000004200ba00000000286050a0b1403a807d00f000001bf82c20702016803100610598011002381ac007e01c415f019a05880b1816a828700ac0a0c13f8000070c02481a0830806dc000019d028a0000044000a03700000000000000000000000000003340000000019e800005ae06701b4836a06e200001a1834406660000030019b0000087c02e035a06760cf01690338000006540ce819700000000000000005a00b5816c00000000000000000000000000014e825e073205880000000000000000000000000000000000000000000000000000)
+   else (if j < 3 then
+     0x28e000000000000324061802580f90114071402ac0f8001801580c881948321000002b8059800000000000000000000000000000000000000000000000000000000000000000000000147800000000e2c0000000000000000000385000000000000000059609641c4015d000000001c60384068e0a2416402f204b40dac144025603b009480ac0290051807580ad02f005ce09500ab00d105760af005f815e05d00cd400000000000000000000000000000000000ec05d40bcc17582f105c402b417480a80574000019182bd056a0000000032c04440bd81ae831e00d206900000000016c02000000000000000000000000000000000000000000000000000000000000000000000000000001af0243028e088c000000000000000000000004080cfc000000000000df809380e80504000000000e3000000001ac021e01c40d640930027043a0d5c112035f043803900150000025003a4185009401ce048c070812000000000000000000000d240000190041c00000000055000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    else (if j < 4 then
+      0x9780330000000008100000000000009c01cd000000f00a78006021800400000000000007c40000109037605cc000013d01940000006003b019200a4084000000000414014010d00220034004803d000e0010000000000000000000000000000aa415903a500580090015803a006c00f81d703780728000013e000500100a6000000000000000000000000000075c189000000000e4416a000000000cb417b838e05a20a481c681bc072a0a64000000003d2000014a8291000000000000000000006b4000007200000000000000000000000000000000f606d80c000450000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000322000000001b5036e0604000000000000000000000000000d980be022b031c000000001b8036006c8000000000000ce40c9836f046807f80bf818c032805e80000182000000000e480000000000013101e4011c00000f281c500000000046830300000000180025d042e077c0b2826102c20720047826306a4021c045025b03ba078c0e501c200000000000000000000000000000003320c4c04e805e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b2065000000000000
+     else 0x3c036c0000000000000000000000018003d800000000000000c01c8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a1000000000590000000002ec00000000002000004ac09f802f02c605e00000000000004d007f00000000000001c015f0000059c0ba817102cc05e40000000000004ec0000000028605000000000000000000000000000000000000000000000000000000000000001ae0000000008840538068063a068c0000000000000000000000000000000000000000000000000000000000001cd82de07480b0c00002a800000000142010f00260000000018d000000000a70000000001480000000000009280000000048200000000049030800000050145020c06ac000007000000000000000002fc0000000000003680000000004300f200000000000000000000000000000000000000000000000000000000000000000000159000000001040000000000000668000040e00001a10351042c0000000039004aa0a5006400000000033819f0000000008041018209000000000000000000000000660000000003180000000000000000000000000000000000000000000000000000000000000000000)))
+  else (if j < 7 then
+    (if j < 6 then
+     0x216003c03a01af035201bc000000000000000000000000000000000000000000000000000000000000000000000000d9c116000002960000123839305920960113822d0488090812001460388071810c814c02b80da01b10354052e051007a8053049003d0113007706c20d8011281480082000000002b70734000017202dd00000000000000000000000000000007580dd800002b9000000001778000000000000000000000000000000000000001b40d400000000000000000000000000000001b1000001000bd800000ec00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000045000001b180000000000000000000000055c000000006d8094c0000231066c07ec000000000000658000000000b6000000000af00380c9408c0000000000000000000000000000000000065c0be00000082017000000000000000000000000000000000000000000000000000000000000000000000000000000001a6000000000358000000004200000000034b000000000000000000000000000000068a0000068020b00000d341a300d5019e0000000000000000000000000001ae00000000000000000000000000000000000000000
+    else 0x135000000000000000000000000000000000000000000000000000000000000016e0000000000000000000000011e8273000000000000177000005040000000000009140c4004d02920428000000000000038000000000000000000000000000000000000000000c3404b8000000000000000000000000000000000000000000000000000000000000000061200000000090039c0c1c04881cc01260c38183000001300000000000000000000000000000000000000000000000000000000000000000000000002600000000000000680e3c14981d3025202c005c812d01da055004f00ee010a074801800bb010c00c4126812c0102027009881cf049e00b40a9803503a202dc05a00bc039602640aa80a102a20280041814d030e0c9803f01d90554026c18a0311038e01301d3008c0000046400e8000074e0000000000001160000102834006020e8c173000000000e7c00002e3054800000000000074000000ed831605460aac1538000000000000000000062a027c000000000000000000031703aa0c3c04d01dc062000000398000035c000000001d403b4000000000000000000000000000000000017701a705da0624036004e035409180a5006e)
+   else (if j < 8 then
+     0x4ee000014002ec057e000000000000000000000002ad056c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013c01f403de06fc0d9811c054a025400b8113061604e4169838905ca0a3409b8135033003fc0be810301ba07b40e0016b075404680f582b8027400801d081f6023c04c80f600e6023e0dd00fa8125055c045c01902670208040407e01f703cc08e80970270000007b80dc813e02e807040df0000000000000000000075a0de81bc838000000ebc0000000000000001d4000006e60000000020d0000037c011037c00000ec01d480000000000006e0000023600840000383000004741bd838206ee0dc81c380d80516038006f00000000008c00d801f00000000000000006900000000000000000540000024c00000000000000000000000000000000000d90114822a06ca0000000019f00c8032c103034a03f8035019b836d04640000000025c00000000000000000000000000000002c000940908000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    else (if j < 9 then
+      0x8a80000032000007b80000000039400001240000034c089000000000054069000001820000088810e002c040008b0136005c04a8009001a00000000000013301fa00040000000000000dc000000000000000000000000000000000000001f003bc0000000018803e8000000000000000000000001e0030c000000000000a9807d80f3000003e400000000000000007500f2074403c400000bd01840314000000007560dd40000000000009e40000000055e00000f10260000005b413481d0000005480d2806a0000000000000000000000000000000000000000000000000000000000000000068416d806605b800000328000000006800d3019e00c601ac0000000000000000000000000000000000000000000000000000000000000000000059c0000000000000000160000000000000000000039c00ae0648000039d05c0063c165000000a2029018d0000059e015000000590000000000002cd058e00001500000073c0b6814e029b072e0e5816c839802440b8401302df000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+     else 0x0))))
+
+def index7 (i : ℕ) : ℕ := readField index7Words 15 256 i
+
+def recover7 (t : CoreTree) : ℕ :=
+  let k := t.foldl (fun x y => x * 256 + y) 0
+  index7 ((k / 527 + displace7 (k % 527)) % 2311)
+
+private abbrev Valid7 (i : ℕ) : Prop :=
+  recover7 (treeAt7 i) = i ∧
+  CorrectRow 7 945 treeAt7 rowAt7 i ∧
+  CorrectLevel rowAt7 0 labelAt5 i ∧
+  CorrectLevel rowAt7 3 labelAt6 i
+
+private lemma expand7_0_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 0 6 := by
+  decide +kernel
+
+private lemma expand7_6_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 6 7 := by
+  decide +kernel
+
+private lemma expand7_0_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 0 13 := by
+  exact checked_join expand7_0_6 expand7_6_7
+
+private lemma expand7_13_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 13 6 := by
+  decide +kernel
+
+private lemma expand7_19_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 19 7 := by
+  decide +kernel
+
+private lemma expand7_13_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 13 13 := by
+  exact checked_join expand7_13_6 expand7_19_7
+
+private lemma expand7_0_26 : Checked (Expansion 6 9 treeAt6 treeAt7) 0 26 := by
+  exact checked_join expand7_0_13 expand7_13_13
+
+private lemma expand7_26_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 26 6 := by
+  decide +kernel
+
+private lemma expand7_32_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 32 7 := by
+  decide +kernel
+
+private lemma expand7_26_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 26 13 := by
+  exact checked_join expand7_26_6 expand7_32_7
+
+private lemma expand7_39_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 39 6 := by
+  decide +kernel
+
+private lemma expand7_45_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 45 7 := by
+  decide +kernel
+
+private lemma expand7_39_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 39 13 := by
+  exact checked_join expand7_39_6 expand7_45_7
+
+private lemma expand7_26_26 : Checked (Expansion 6 9 treeAt6 treeAt7) 26 26 := by
+  exact checked_join expand7_26_13 expand7_39_13
+
+private lemma expand7_0_52 : Checked (Expansion 6 9 treeAt6 treeAt7) 0 52 := by
+  exact checked_join expand7_0_26 expand7_26_26
+
+private lemma expand7_52_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 52 6 := by
+  decide +kernel
+
+private lemma expand7_58_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 58 7 := by
+  decide +kernel
+
+private lemma expand7_52_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 52 13 := by
+  exact checked_join expand7_52_6 expand7_58_7
+
+private lemma expand7_65_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 65 6 := by
+  decide +kernel
+
+private lemma expand7_71_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 71 7 := by
+  decide +kernel
+
+private lemma expand7_65_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 65 13 := by
+  exact checked_join expand7_65_6 expand7_71_7
+
+private lemma expand7_52_26 : Checked (Expansion 6 9 treeAt6 treeAt7) 52 26 := by
+  exact checked_join expand7_52_13 expand7_65_13
+
+private lemma expand7_78_6 : Checked (Expansion 6 9 treeAt6 treeAt7) 78 6 := by
+  decide +kernel
+
+private lemma expand7_84_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 84 7 := by
+  decide +kernel
+
+private lemma expand7_78_13 : Checked (Expansion 6 9 treeAt6 treeAt7) 78 13 := by
+  exact checked_join expand7_78_6 expand7_84_7
+
+private lemma expand7_91_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 91 7 := by
+  decide +kernel
+
+private lemma expand7_98_7 : Checked (Expansion 6 9 treeAt6 treeAt7) 98 7 := by
+  decide +kernel
+
+private lemma expand7_91_14 : Checked (Expansion 6 9 treeAt6 treeAt7) 91 14 := by
+  exact checked_join expand7_91_7 expand7_98_7
+
+private lemma expand7_78_27 : Checked (Expansion 6 9 treeAt6 treeAt7) 78 27 := by
+  exact checked_join expand7_78_13 expand7_91_14
+
+private lemma expand7_52_53 : Checked (Expansion 6 9 treeAt6 treeAt7) 52 53 := by
+  exact checked_join expand7_52_26 expand7_78_27
+
+private lemma expand7_0_105 : Checked (Expansion 6 9 treeAt6 treeAt7) 0 105 := by
+  exact checked_join expand7_0_52 expand7_52_53
+
+private lemma block7_0_64 :
+    Checked Valid7 0 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 0 64 ![0, 0, 0, 0, 10, 14, 43] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 0 64 ![0, 0, 0, 0, 9, 12, 21] := by
+  decide +kernel
+
+private lemma block7_64_64 :
+    Checked Valid7 64 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 64 64 ![0, 0, 0, 0, 13, 24, 42] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 64 64 ![0, 0, 0, 0, 10, 22, 22] := by
+  decide +kernel
+
+private lemma block7_128_64 :
+    Checked Valid7 128 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 128 64 ![0, 0, 0, 0, 15, 22, 41] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 128 64 ![0, 0, 0, 0, 9, 22, 23] := by
+  decide +kernel
+
+private lemma block7_64_128 :
+    Checked Valid7 64 128 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 64 128 ![0, 0, 0, 0, 28, 46, 83] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 64 128 ![0, 0, 0, 0, 19, 44, 45] := by
+  obtain ⟨l, l5, l6⟩ := block7_64_64
+  obtain ⟨r, r5, r6⟩ := block7_128_64
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_0_192 :
+    Checked Valid7 0 192 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 0 192 ![0, 0, 0, 0, 38, 60, 126] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 0 192 ![0, 0, 0, 0, 28, 56, 66] := by
+  obtain ⟨l, l5, l6⟩ := block7_0_64
+  obtain ⟨r, r5, r6⟩ := block7_64_128
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_192_64 :
+    Checked Valid7 192 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 192 64 ![0, 0, 0, 0, 10, 16, 45] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 192 64 ![0, 0, 0, 0, 10, 12, 19] := by
+  decide +kernel
+
+private lemma block7_256_64 :
+    Checked Valid7 256 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 256 64 ![0, 0, 0, 0, 2, 15, 42] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 256 64 ![0, 0, 0, 0, 7, 10, 22] := by
+  decide +kernel
+
+private lemma block7_192_128 :
+    Checked Valid7 192 128 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 192 128 ![0, 0, 0, 0, 12, 31, 87] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 192 128 ![0, 0, 0, 0, 17, 22, 41] := by
+  obtain ⟨l, l5, l6⟩ := block7_192_64
+  obtain ⟨r, r5, r6⟩ := block7_256_64
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_320_64 :
+    Checked Valid7 320 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 320 64 ![0, 0, 0, 0, 13, 20, 43] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 320 64 ![0, 0, 0, 0, 13, 25, 21] := by
+  decide +kernel
+
+private lemma block7_384_64 :
+    Checked Valid7 384 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 384 64 ![0, 0, 0, 0, 2, 25, 38] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 384 64 ![0, 0, 0, 0, 0, 23, 26] := by
+  decide +kernel
+
+private lemma block7_320_128 :
+    Checked Valid7 320 128 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 320 128 ![0, 0, 0, 0, 15, 45, 81] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 320 128 ![0, 0, 0, 0, 13, 48, 47] := by
+  obtain ⟨l, l5, l6⟩ := block7_320_64
+  obtain ⟨r, r5, r6⟩ := block7_384_64
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_192_256 :
+    Checked Valid7 192 256 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 192 256 ![0, 0, 0, 0, 27, 76, 168] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 192 256 ![0, 0, 0, 0, 30, 70, 88] := by
+  obtain ⟨l, l5, l6⟩ := block7_192_128
+  obtain ⟨r, r5, r6⟩ := block7_320_128
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_0_448 :
+    Checked Valid7 0 448 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 0 448 ![0, 0, 0, 0, 65, 136, 294] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 0 448 ![0, 0, 0, 0, 58, 126, 154] := by
+  obtain ⟨l, l5, l6⟩ := block7_0_192
+  obtain ⟨r, r5, r6⟩ := block7_192_256
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_448_64 :
+    Checked Valid7 448 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 448 64 ![0, 0, 0, 0, 15, 26, 48] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 448 64 ![0, 0, 0, 0, 6, 25, 16] := by
+  decide +kernel
+
+private lemma block7_512_64 :
+    Checked Valid7 512 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 512 64 ![0, 0, 0, 0, 18, 26, 43] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 512 64 ![0, 0, 0, 0, 8, 25, 21] := by
+  decide +kernel
+
+private lemma block7_448_128 :
+    Checked Valid7 448 128 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 448 128 ![0, 0, 0, 0, 33, 52, 91] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 448 128 ![0, 0, 0, 0, 14, 50, 37] := by
+  obtain ⟨l, l5, l6⟩ := block7_448_64
+  obtain ⟨r, r5, r6⟩ := block7_512_64
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_576_64 :
+    Checked Valid7 576 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 576 64 ![0, 0, 0, 0, 13, 18, 42] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 576 64 ![0, 0, 0, 0, 8, 15, 22] := by
+  decide +kernel
+
+private lemma block7_640_64 :
+    Checked Valid7 640 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 640 64 ![0, 0, 0, 0, 15, 20, 36] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 640 64 ![0, 0, 0, 0, 12, 25, 28] := by
+  decide +kernel
+
+private lemma block7_576_128 :
+    Checked Valid7 576 128 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 576 128 ![0, 0, 0, 0, 28, 38, 78] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 576 128 ![0, 0, 0, 0, 20, 40, 50] := by
+  obtain ⟨l, l5, l6⟩ := block7_576_64
+  obtain ⟨r, r5, r6⟩ := block7_640_64
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_448_256 :
+    Checked Valid7 448 256 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 448 256 ![0, 0, 0, 0, 61, 90, 169] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 448 256 ![0, 0, 0, 0, 34, 90, 87] := by
+  obtain ⟨l, l5, l6⟩ := block7_448_128
+  obtain ⟨r, r5, r6⟩ := block7_576_128
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_704_64 :
+    Checked Valid7 704 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 704 64 ![0, 0, 0, 0, 10, 29, 50] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 704 64 ![0, 0, 0, 0, 6, 27, 14] := by
+  decide +kernel
+
+private lemma block7_768_64 :
+    Checked Valid7 768 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 768 64 ![0, 0, 0, 0, 4, 24, 42] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 768 64 ![0, 0, 0, 0, 0, 23, 22] := by
+  decide +kernel
+
+private lemma block7_704_128 :
+    Checked Valid7 704 128 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 704 128 ![0, 0, 0, 0, 14, 53, 92] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 704 128 ![0, 0, 0, 0, 6, 50, 36] := by
+  obtain ⟨l, l5, l6⟩ := block7_704_64
+  obtain ⟨r, r5, r6⟩ := block7_768_64
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_832_64 :
+    Checked Valid7 832 64 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 832 64 ![0, 0, 0, 0, 18, 26, 43] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 832 64 ![0, 0, 0, 0, 9, 25, 21] := by
+  decide +kernel
+
+private lemma block7_896_49 :
+    Checked Valid7 896 49 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 896 49 ![0, 0, 0, 0, 10, 15, 32] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 896 49 ![0, 0, 0, 0, 5, 13, 17] := by
+  decide +kernel
+
+private lemma block7_832_113 :
+    Checked Valid7 832 113 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 832 113 ![0, 0, 0, 0, 28, 41, 75] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 832 113 ![0, 0, 0, 0, 14, 38, 38] := by
+  obtain ⟨l, l5, l6⟩ := block7_832_64
+  obtain ⟨r, r5, r6⟩ := block7_896_49
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_704_241 :
+    Checked Valid7 704 241 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 704 241 ![0, 0, 0, 0, 42, 94, 167] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 704 241 ![0, 0, 0, 0, 20, 88, 74] := by
+  obtain ⟨l, l5, l6⟩ := block7_704_128
+  obtain ⟨r, r5, r6⟩ := block7_832_113
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_448_497 :
+    Checked Valid7 448 497 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 448 497 ![0, 0, 0, 0, 103, 184, 336] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 448 497 ![0, 0, 0, 0, 54, 178, 161] := by
+  obtain ⟨l, l5, l6⟩ := block7_448_256
+  obtain ⟨r, r5, r6⟩ := block7_704_241
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+private lemma block7_0_945 :
+    Checked Valid7 0 945 ∧
+    Total (contribution 7 5 treeAt7 0 labelAt5) 0 945 ![0, 0, 0, 0, 168, 320, 630] ∧
+    Total (contribution 7 6 treeAt7 3 labelAt6) 0 945 ![0, 0, 0, 0, 112, 304, 315] := by
+  obtain ⟨l, l5, l6⟩ := block7_0_448
+  obtain ⟨r, r5, r6⟩ := block7_448_497
+  exact ⟨checked_join l r,
+    total_join l5 r5 (by decide +kernel),
+    total_join l6 r6 (by decide +kernel)⟩
+
+theorem universe7_insertion : trees7.toList = insertionTrees 7 := by
+  rw [insertionTrees, ← universe6_insertion, ← previous6]
+  exact (insertion_rows 6 9 105 treeAt6 treeAt7 (checked_all expand7_0_105)).symm
+
+theorem universe7_count : trees7.size = 945 := by
+  exact table_size 945 treeAt7
+
+private lemma valid7 (i : ℕ) (hi : i < 945) : Valid7 i := checked_all block7_0_945.1 i hi
+
+theorem universe7_nodup : trees7.toList.Nodup := by
+  exact table_nodup 945 treeAt7 recover7 (fun i hi => (valid7 i hi).1)
+
+theorem core5_rows_exact : RowsExact 7 trees7 coreData5 := by
+  exact rows_exact_of_table 7 945 treeAt7 rowAt7 0 labelAt5 (fun i hi => (valid7 i hi).2.1)
+
+theorem core5_certificate : RowConditions coreData5 := by
+  exact levels_of_table 7 945 treeAt7 rowAt7 0 labelAt5
+    (by decide) (by decide +kernel) (fun i hi => (valid7 i hi).2.1)
+    (fun i hi => (valid7 i hi).2.2.1)
+
+theorem core5_full_change : fullChangeSix trees7 coreData5 =
+    [0, 0, 0, 0, 168, 320] := by
+  exact table_six 7 945 5 treeAt7 rowAt7 0 labelAt5 (by decide)
+    ![0, 0, 0, 0, 168, 320, 630] block7_0_945.2.1
+
+theorem core5_shape_multiplicity : shapeMultiplicity 7 5 trees7 =
+    630 := by
+  exact table_shape 7 945 5 treeAt7 0 labelAt5
+    ![0, 0, 0, 0, 168, 320, 630] block7_0_945.2.1
+
+theorem core5_source_shape :
+    coreShape 7 (trees7.getD coreData5.source []) = 5 := by
+  change coreShape 7 ((table 945 treeAt7).getD 0 []) = 5
+  rw [table_get 945 treeAt7 [] 0 (by decide)]
+  decide +kernel
+
+theorem core6_rows_exact : RowsExact 7 trees7 coreData6 := by
+  exact rows_exact_of_table 7 945 treeAt7 rowAt7 3 labelAt6 (fun i hi => (valid7 i hi).2.1)
+
+theorem core6_certificate : RowConditions coreData6 := by
+  exact levels_of_table 7 945 treeAt7 rowAt7 3 labelAt6
+    (by decide) (by decide +kernel) (fun i hi => (valid7 i hi).2.1)
+    (fun i hi => (valid7 i hi).2.2.2)
+
+theorem core6_full_change : fullChangeSix trees7 coreData6 =
+    [0, 0, 0, 0, 112, 304] := by
+  exact table_six 7 945 6 treeAt7 rowAt7 3 labelAt6 (by decide)
+    ![0, 0, 0, 0, 112, 304, 315] block7_0_945.2.2
+
+theorem core6_shape_multiplicity : shapeMultiplicity 7 6 trees7 =
+    315 := by
+  exact table_shape 7 945 6 treeAt7 3 labelAt6
+    ![0, 0, 0, 0, 112, 304, 315] block7_0_945.2.2
+
+theorem core6_source_shape :
+    coreShape 7 (trees7.getD coreData6.source []) = 6 := by
+  change coreShape 7 ((table 945 treeAt7).getD 3 []) = 6
+  rw [table_get 945 treeAt7 [] 3 (by decide)]
+  decide +kernel
+
+end NNINeighborhoods

@@ -1,0 +1,167 @@
+version: v0.4
+project:
+  name: Every rank weight above one destroys the cluster property in ranked tree space
+  description: For a ranked-tree family on $k+3$ taxa sharing a cherry, the exact preserving distance is $k(1+\rho)$
+    and the unrestricted distance is $\min\{k(1+\rho),2k+2\}$ for every $\rho\ge0$. Every preserving path is
+    strictly suboptimal exactly when $k(\rho-1)>2$. Thus every fixed rank weight above one violates even the
+    existence of a preserving shortest path.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C12
+  - 05C05
+  - 92D15
+sources:
+- title: Every rank weight above one destroys the cluster property in ranked tree space
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Lean verifies the ranked clade constructions, both walks, the universal count bounds, both attained
+    minima and the strict threshold. The graph interpretation uses the binary hierarchy correspondence.
+- title: Computing nearest neighbour interchange distances between ranked phylogenetic trees
+  authors:
+  - Lena Collienne
+  - Alex Gavryushkin
+  id: doi:10.1007/s00285-021-01567-5
+  type: article
+  location: Journal of Mathematical Biology 82, article 8 (2021)
+  relationship: background
+  note: Defines weighted RNNI and asks the weighted cluster question in Section 5; Proposition 2 proves a different,
+    algorithm-specific failure of FindPath.
+  author_endorsement: not-contacted
+- title: Discrete coalescent trees
+  authors:
+  - Lena Collienne
+  - Kieran Elmes
+  - Mareike Fischer
+  - David Bryant
+  - Alex Gavryushkin
+  id: doi:10.1007/s00285-021-01685-0
+  type: article
+  location: Journal of Mathematical Biology 83, article 60 (2021)
+  relationship: background
+  note: Theorem 2 proves the strong cluster property at rho=1; credited background, not a novelty claim.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean verifies the ranked clade constructions, both walks, the universal count bounds, both attained
+    minima and the strict threshold. The graph interpretation uses the binary hierarchy correspondence. The
+    family rules out the cluster property for every rank weight above one. The classification between zero and
+    one and the general shortest-path complexity remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axiom_note: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
+  result_classification: Partial
+  proof_status: passed
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local container
+    prompting_notes: Every rank weight above one destroys the cluster property in ranked tree space
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean verifies the ranked clade constructions, both walks, the universal count bounds, both attained
+    minima and the strict threshold. The graph interpretation uses the binary hierarchy correspondence.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: WeightedClusterChallenge
+  statements:
+  - source: 'Lemma 1: P family validity'
+    lean: WeightedClusterChallenge.valid_P
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 1: Q family validity'
+    lean: WeightedClusterChallenge.valid_Q
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 1: H family validity'
+    lean: WeightedClusterChallenge.valid_H
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 1: I family validity'
+    lean: WeightedClusterChallenge.valid_I
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 1: common cherry in P'
+    lean: WeightedClusterChallenge.contains_P
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 1: common cherry in Q'
+    lean: WeightedClusterChallenge.contains_Q
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 2: explicit preserving path'
+    lean: WeightedClusterChallenge.preserving_walk
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 3: explicit unrestricted shortcut'
+    lean: WeightedClusterChallenge.shortcut_walk
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 4: all-path move-count lower bounds'
+    lean: WeightedClusterChallenge.preserving_counts
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 4: cost lower bound'
+    lean: WeightedClusterChallenge.preserving_lower
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Lemma 4: exact preserving minimum'
+    lean: WeightedClusterChallenge.preserving_exact
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Theorem 5: finite-k obstruction'
+    lean: WeightedClusterChallenge.obstruction_of_gap
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Theorem 5: every rank weight above one'
+    lean: WeightedClusterChallenge.high_weight_cluster_failure
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Corollary 6: additive penalty'
+    lean: WeightedClusterChallenge.additive_gap
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Corollary 6: arbitrary prescribed penalty'
+    lean: WeightedClusterChallenge.arbitrarily_large_gap
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: 'Corollary 6: finite-k ratio bound'
+    lean: WeightedClusterChallenge.ratio_bound
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: Theorem 7, move count alternative
+    lean: WeightedClusterChallenge.unrestricted_counts
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: Theorem 7, exact unrestricted distance
+    lean: WeightedClusterChallenge.unrestricted_exact
+    module: WeightedCluster.Solution
+    status: lean-verified
+  - source: Theorem 7, strict obstruction threshold
+    lean: WeightedClusterChallenge.obstruction_iff
+    module: WeightedCluster.Solution
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib; original authors for the weighted ranked-tree problem and prior rho=1
+  theorem.

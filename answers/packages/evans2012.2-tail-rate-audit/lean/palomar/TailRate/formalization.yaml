@@ -1,0 +1,208 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A finite Gaussian tail-rate audit and a phylogenetic spectral-gap obstruction
+  description: Above x the density error C/√y is uniformly bounded by C/√x. Integrating and multiplying by the
+    reference-tail correction introduces a cross term Cλ/x^(3/2), giving the advertised coarse bound for x≥1.
+    The relative estimate concerns fixed spectra satisfying the density input and a simple leading eigenvalue.
+    Near collision of leading values, the prefactor can invalidate any uniform decaying relative guarantee.
+  authors:
+  - Anonymous
+  license: Apache-2.0
+  responsible_maintainers: []
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60F10
+  - 60G15
+  - 92D15
+sources:
+- title: A finite Gaussian tail-rate audit and a phylogenetic spectral-gap obstruction
+  authors:
+  - Anonymous
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The tail theorem transfers a supplied density estimate. The positive star construction verifies a physical
+    family, and no_uniform_half_error chooses the gap separately at each evaluation point.
+- title: The phylogenetic Kantorovich–Rubinstein metric for environmental sequence samples
+  authors:
+  - Steven N. Evans
+  - Frederick A. Matsen
+  id: doi:10.1111/j.1467-9868.2011.01018.x
+  type: article
+  location: Section 3.1, p. 580
+  relationship: background
+  note: Question evans2012.2; finite Gaussian weighted chi-square functional with a simple largest eigenvalue.
+  author_endorsement: not-contacted
+- title: Asymptotic behavior of tails and quantiles of quadratic forms of Gaussian vectors
+  authors:
+  - Stefan Jaschke
+  - Claudia Klüppelberg
+  - Alexander Lindner
+  id: doi:10.1016/S0047-259X(03)00100-3
+  type: article
+  location: Theorem 3.1, (3.8)–(3.9); author preprint printed pp. 6–7
+  relationship: background
+  note: External density relative error O(x^(-1/2)). The central specialization θ=δ=0, Λ_i=2λ_i yields exactly
+    the source density and spectral multiplier. Cited, not formalized or asserted as a new theorem.
+  author_endorsement: not-contacted
+- title: Values of Mills' ratio of area to bounding ordinate and of the normal probability integral for large
+    values of the argument
+  authors:
+  - Robert D. Gordon
+  id: doi:10.1214/aoms/1177731721
+  type: article
+  location: Annals of Mathematical Statistics 12 (1941), 364–366
+  relationship: background
+  note: External normal-tail bounds; independently checked statement in Fan arXiv:1212.4899 Theorem 1. Not formalized
+    here.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The tail theorem transfers a supplied density estimate. The positive star construction verifies a physical
+    family, and no_uniform_half_error chooses the gap separately at each evaluation point. The relative estimate
+    concerns fixed spectra satisfying the density input and a simple leading eigenvalue. Near collision of leading
+    values, the prefactor can invalidate any uniform decaying relative guarantee.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  main_results:
+  - declaration: TailRate.integral_relative_error
+    file: lean/TailRate/Transfer.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.relative_error_compose
+    file: lean/TailRate/Transfer.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.tail_rate
+    file: lean/TailRate/Transfer.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.eventual_tail_rate
+    file: lean/TailRate/Transfer.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.hwang_normalization
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.spectral_factor_scale
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.star_depths_pos
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.centered_star_eq
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.star_characteristic
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.physical_star_normalization
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.rank_two_ratio_small
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+  - declaration: TailRate.no_uniform_half_error
+    file: lean/TailRate/Gap.lean
+    sorry_count: 0
+    comparator_config: palomar/TailRate/comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - ChatGPT (model identifier not independently recorded)
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared runtime
+    prompting_notes: A finite Gaussian tail-rate audit and a phylogenetic spectral-gap obstruction
+  spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Every numbered statement in docs/paper.pdf has an exact Lean target. The JKL theorem and Mills
+    bounds appear as cited external input in both manuscript and metadata and as visible hypotheses of TailInputs,
+    not as added axioms or as proved Gaussian-distribution facts. The no-uniform-rate statement is strengthened
+    to arbitrary probability measures on R^2 and uses an actual quadratic-form event, matching the paper.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: TailRateChallenge
+  statements:
+  - source: Lemma 1
+    lean: TailRateChallenge.integral_relative_error
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Lemma 2
+    lean: TailRateChallenge.relative_error_compose
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Theorem 3
+    lean: TailRateChallenge.tail_rate
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Corollary 4
+    lean: TailRateChallenge.eventual_tail_rate
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Lemma 5(a)
+    lean: TailRateChallenge.hwang_normalization
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Lemma 5(b)
+    lean: TailRateChallenge.spectral_factor_scale
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Theorem 6(a)
+    lean: TailRateChallenge.star_depths_pos
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Theorem 6(b)
+    lean: TailRateChallenge.centered_star_eq
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Theorem 6(c)
+    lean: TailRateChallenge.star_characteristic
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Theorem 6(d)
+    lean: TailRateChallenge.physical_star_normalization
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Theorem 7
+    lean: TailRateChallenge.rank_two_ratio_small
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+  - source: Corollary 8
+    lean: TailRateChallenge.no_uniform_half_error
+    module: TailRate.Solution
+    status: lean-verified
+    note: Exact statement copied from the named source declaration.
+acknowledgements: Lean 4 and Mathlib. No source-author contact.
