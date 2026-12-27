@@ -1,5 +1,7 @@
-import GuideDegradation.Merging
+module
+public import GuideDegradation.Merging
 
+@[expose] public section
 namespace GuideDegradation
 open Finset
 

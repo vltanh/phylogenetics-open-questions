@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=.91in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Local completion of missing entries for root-known galled-trees}
+\author{The-Anh Vu-Le (research direction) \and OpenAI Codex (AI-assisted draft)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact algorithm for completing a partially observed binary matrix to a galled-tree with a given root. The components of an efficiently computed possible-conflict graph separate the completion search and the minimum-gall objective. Within each component only the most specified projected partial row types need to be searched. Adjacent identical partial columns can be compressed and reconstructed while preserving the optimum. The exponent depends on the maximum number of missing cells in the retained row types of one component.
+\end{abstract}
+
+\section{Model and complete-data results}
+
+Gusfield, Eddhu and Langley \cite[Sections 1.1, 2.1, 7--9 and 11]{gel} ask how to handle missing entries in the matrix $M$ (p.~211). Their model specifies a full ancestral sequence, normalized to $0^m$ by complementing observed bits in the appropriate columns. Sites have a fixed order. A site can mutate once, each recombination uses a single crossover, and recombination cycles have disjoint vertices. We use independent missing symbols $?$ in ordered haploid binary rows. Observed bits and the root remain fixed. We seek a galled-tree for some completion and minimize its number of galls over such completions. Constant ancestral columns can be left unmutated and kept in their original order. When every column has an observed derived state, this agrees with the paper's assumption that every input site contains a $1$ after normalization and has a mutation. Sample copies with identical completed rows may be attached as separate leaves using zero-mutation arcs.
+
+For a complete normalized matrix $X$, sites $i<j$ conflict when the observed pairs include $01,10,11$ \cite[Definition 5, p.~179]{gel}. Appending the all-zero root as an additional row gives the usual four-pair test. We use both of the following published results.
+\begin{itemize}
+\item Song's root-known criterion \cite[Corollary 1, journal pp.~190--191]{song}: each nontrivial component of the conflict graph of $X$ passes two independent tests. The open intervals $(i,j)$ of its conflicting pairs have a common point. There is also a nonempty set of row indices which is one of the four pattern classes of every conflicting pair in that component and excludes the appended root. We use actual site order, including separated duplicate columns.
+\item For a feasible complete matrix, a minimum galled-tree has exactly one gall per nontrivial conflict component \cite[Theorems 6--7 and Section 8]{gel}. The original complete-data construction gives a network, with Section 9 accounting for nonadjacent duplicate columns.
+\end{itemize}
+These two facts also apply to repeated complete rows, since common membership of two sets of row indices is unchanged by duplicating an identical row. The construction can work on distinct completed rows and attach copies at the end.
+
+\section{Possible conflicts and independent completions}
+
+Let $U$ be the partial input matrix. Form a graph $G^{+}(U)$ on ordered columns, with edge $ij$ if \emph{some} completion of all of $U$ makes the pair conflict. For a fixed pair, create a bipartite graph from the three required patterns $01,10,11$ to rows, connecting a pattern to each row with compatible observed bits at $i,j$. A matching saturating the three patterns exists exactly when the edge belongs to $G^{+}(U)$. In one direction the three realized patterns have distinct witnesses. In the other direction set the bits in the matched rows to their matched pattern and complete all remaining missing cells arbitrarily. This test uses $O(n)$ time per pair because the pattern side has size three.
+
+\begin{theorem}[Independent completion in possible-conflict components]\label{decomp}
+Let $C_1,\ldots,C_s$ be the components of $G^{+}(U)$. There is a root-known galled completion of $U$ if and only if there is one of each projected matrix $U|_{C_i}$, with its inherited column order. When feasible, the minimum gall count of $U$ is the sum of the minimum gall counts of the projected matrices.
+\end{theorem}
+\begin{proof}
+For any completion $X$, the complete conflict graph is a subgraph of $G^{+}(U)$. Every nontrivial component of the complete graph lies in one $C_i$, and is also a complete conflict component of $X|_{C_i}$. Within this component the row sets for the required patterns are identical in the projection. The interval test uses the inequalities between the latest left endpoint and the earliest right endpoint. These inequalities are the same after any order-preserving renumbering. The component tests are thus equivalent in the complete matrix and its projections by Song's criterion. The complete-data theorem also gives additivity of the minimum gall count for that completion.
+
+Any choices of one completion per block can be put side by side in the original columns, using the original row indices. Independent completion of the missing bits ensures this is a valid global completion. Since all feasible complete-data costs add, independently minimizing them gives a minimum feasible total. Infeasibility in one block precludes any global completion.
+\end{proof}
+
+The possible graph can be strictly larger than every feasible complete graph. Its edges delimit the independent subproblems and are not themselves a certificate of incompleteness or infeasibility.
+
+\section{Compressing rows and adjacent sites}
+
+Say a partial row $q$ extends $p$ when all bits specified in $p$ are specified identically in $q$. Use this order on distinct row patterns in one projected block. Keep just the maximal patterns and a map assigning each discarded row a representative maximal extension. These representative maps can differ across blocks.
+
+\begin{theorem}[Partial-row reduction]\label{rows}
+For a projected partial matrix, keeping only maximal partial row types under extension preserves feasibility and the optimum number of galls. Any solution of the reduced matrix extends to all original row positions by giving a discarded row the completed label of its maximal extension.
+\end{theorem}
+\begin{proof}
+From a feasible completion of the original, keep one original completed row per maximal partial type. In its network retain the ancestors of the selected sample leaves, together with their incident incoming arcs from retained parents. Each retained recombination keeps both parents and its original labels, and every retained vertex leads to a selected leaf. The resulting network has no added gall. A lost mutation can have no $1$ in the selected sample at that site. Under the observed-derived-state hypothesis, each such observation is still in some maximal type, so a required mutation is retained. This proves that reduction cannot increase the optimum.
+
+Conversely a completed row of an extending type is a legal completion for the less specified type. Add such row copies to the output of the reduced network by branching at the applicable sample, with zero-mutation edges. This introduces no gall. Thus the unreduced optimum cannot exceed the reduced one. The same arguments give equivalence of existence.
+\end{proof}
+
+\begin{theorem}[Adjacent partial-column reduction]\label{cols}
+Replacing any run of identical adjacent partial columns by one representative preserves feasibility and the optimum number of galls. A solution of the compressed input extends by copying the completed representative to each column in its run.
+\end{theorem}
+\begin{proof}
+Project an original solution to the retained coordinates. Each original recombination either still has retained coordinates on both sides of its crossover, or all retained sites inherit from just one parent. In the latter case keep only the contributing parent arc. Every retained coordinate has the projected label and no new mutation or cycle is introduced. Prune nodes which are no longer ancestors of any sampled leaf. This yields a feasible network with no more galls.
+
+Conversely, in a compressed solution place every breakpoint at the corresponding boundary between full runs, so all copies of a coordinate are inherited from the same parent. Copy its mutation to the new coordinates on the same edge. This produces consistent labels at every node, preserves every observed bit and does not change the galls. The two directions give the result.
+\end{proof}
+
+Separated identical columns can impose stronger breakpoint bounds. For example, take four rows on sites $a,b,a$ that realize all four pairs on $a,b$. The intervals for conflicts $(1,2)$ and $(2,3)$ are disjoint and those pairs belong to the same conflict component. The original matrix has no galled-tree. Projecting to the first two columns admits one gall.
+
+\section{Algorithm and bounds}
+
+First normalize the given root and compress identical adjacent partial columns. Compute the possible-conflict graph of the compressed matrix. For each component $C$, project the rows in order and retain its maximal partial types. Let $d_C$ count the missing cells in those retained types. Enumerate their $2^{d_C}$ completions; use the complete root-known criterion and keep an optimal one. Expand row types per block, combine the blocks in the original row indices and inflate compressed site runs. Apply the complete-data constructor to the selected completion to recover a galled-tree. Its gall count is optimal over the galled completions. If a local search finds no feasible completion then none exists globally. For a zero-gall optimum on a block one can use the incomplete directed perfect phylogeny solver to avoid enumeration \cite[Theorem 11]{idp}.
+
+The graph and a straightforward dominated-row pass take $O(nm^2+n^2m)$ total time. If $P(n,m)$ bounds a polynomial-time complete-data test and reconstruction, the overall bound is
+\[
+ O\left(nm^2+n^2m+P(n,m)\left(1+\sum_C 2^{d_C}\right)\right).
+\]
+In particular the running time is fixed-parameter tractable in $\max_C d_C$. This parameter does not count duplicate or dominated partial rows and can stay small when independent blocks have many missing entries in total. For example, take arbitrarily many consecutive two-site blocks and add rows $01,10,11,?1$ on each block, with zeros outside that block. Conflicts can occur only within blocks. Each such block has a forced gall, and the missing projected row is dominated. Repeating those rows introduces arbitrarily many missing entries without increasing the exponent.
+
+\section{Scope and related work}
+
+Gusfield, Frid and Brown \cite[Sections 2.1--2.3]{gfb} optimize incompatibility, site removal or a recombination lower bound over missing-entry fillings. Their recombination program in Section 2.3 minimizes the Hudson--Kaplan bound, which leaves the galled feasibility constraint open. Gusfield's slides \cite[slides 26--27]{slides} describe an ILP for phasing genotypes under a bounded galled model. Missing entries here are independent admissible bits, without paired-phase constraints. The zero-gall case with known root is already solved by Pe'er et al.\ \cite{idp}. With an unspecified root, Steel's partial-binary-character compatibility problem \cite{steel} is already NP-complete at the zero-gall budget. Its two observed state classes can be separated by a single tree edge exactly when the remaining leaves can be assigned the two states and that character changes once on any choice of root. Gusfield's later complete-data unknown-root algorithm \cite{unknown} permits a root chosen from the completed rows, which need not identify a common root from the original partial rows before completion.
+
+The result gives exact root-known reconstruction under the stated parameter. It does not determine the complexity for unrestricted missingness with known root. It also does not identify a maximum-likelihood imputation or optimize over completions with no galled-tree but a potentially cheaper unrestricted network.
+
+\section*{Credit}
+Dan Gusfield, Satish Eddhu and Charles Langley posed the missing-data question. The-Anh Vu-Le directed this research. OpenAI Codex developed the reductions, manuscript, reference implementation, exact checks, draft Lean and Palomar files.
+
+\begin{thebibliography}{9}
+\bibitem{gel} D. Gusfield, S. Eddhu, and C. Langley. Optimal, efficient reconstruction of phylogenetic networks with constrained recombination. \emph{J. Bioinform. Comput. Biol.} 2, 173--213, 2004. \href{https://doi.org/10.1142/S0219720004000521}{DOI}.
+\bibitem{song} Y.~S. Song. A concise necessary and sufficient condition for the existence of a galled-tree. \emph{IEEE/ACM Trans. Comput. Biol. Bioinf.} 3(2), 186--191, 2006. \href{https://doi.org/10.1109/TCBB.2006.15}{DOI}.
+\bibitem{idp} I. Pe'er, T. Pupko, R. Shamir, and R. Sharan. Incomplete directed perfect phylogeny. \emph{SIAM J. Comput.} 33, 590--607, 2004. \href{https://doi.org/10.1137/S0097539702406510}{DOI}.
+\bibitem{gfb} D. Gusfield, Y. Frid, and D. Brown. Integer programming formulations and computations solving phylogenetic and population genetic problems with missing or genotypic data. \emph{COCOON}, 2007. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/cocoon157a.pdf}{Author copy}.
+\bibitem{slides} D. Gusfield. Oxford ILP lecture slides, slides 26--27. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/oxfordilp.pdf}{Author copy}.
+\bibitem{steel} M. Steel. The complexity of reconstructing trees from qualitative characters and subtrees. \emph{J. Classification} 9, 91--116, 1992. \href{https://doi.org/10.1007/BF02618470}{DOI}.
+\bibitem{unknown} D. Gusfield. Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured recombination. \emph{J. Comput. Syst. Sci.} 70, 381--398, 2005. \href{https://doi.org/10.1016/j.jcss.2004.12.009}{DOI}.
+\end{thebibliography}
+\end{document}

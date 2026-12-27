@@ -32,14 +32,13 @@ def is_acyclic(kinds, arcs):
     return len(queue) == len(kinds)
 
 
-def canonical(kinds, arcs):
-    """Cut one incoming arc per reticulation and minimize paired-marker trees."""
+def marked_codes(kinds, arcs):
+    """Cut one incoming arc per reticulation and encode the paired markers."""
     retics = [v for v, kind in enumerate(kinds) if kind == RETIC]
     in_slots = {v: [] for v in retics}
     for i, (_, v) in enumerate(arcs):
         if v in in_slots:
             in_slots[v].append(i)
-    best = None
     for slots in product(*(in_slots[v] for v in retics)):
         for numbering in permutations(range(len(retics))):
             cut = {i: k for i, k in zip(slots, numbering, strict=True)}
@@ -58,9 +57,11 @@ def canonical(kinds, arcs):
             for v in reversed(order):
                 branches = sorted(markers[v] + [code[w] for w in kept[v]])
                 code[v] = kinds[v] if kinds[v][0] == 3 else (0, *branches)
-            if best is None or code[0] < best:
-                best = code[0]
-    return best
+            yield code[0]
+
+
+def canonical(kinds, arcs):
+    return min(marked_codes(kinds, arcs))
 
 
 def detach(arcs, t, h):

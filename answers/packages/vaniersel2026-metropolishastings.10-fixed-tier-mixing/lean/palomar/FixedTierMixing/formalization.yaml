@@ -1,126 +1,559 @@
-{
-  "version": "v0.4",
-  "project": {
-    "name": "Polynomial mixing at fixed reticulation count via a local network walk",
-    "description": "A finite mixing comparison via staged tree cores and simple traces.",
-    "authors": [
-      "The-Anh Vu-Le (project direction)",
-      "OpenAI Codex (AI-assisted research and drafting)"
-    ],
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ],
-    "license": "Apache-2.0"
-  },
-  "classification": {
-    "arxiv": [
-      "math.PR",
-      "q-bio.PE"
-    ],
-    "msc2020": [
-      "60J10",
-      "05C90",
-      "92D15"
-    ]
-  },
-  "sources": [
-    {
-      "title": "Polynomial mixing at fixed reticulation count via a local network walk",
-      "authors": [
-        "The-Anh Vu-Le",
-        "OpenAI Codex"
-      ],
-      "type": "original-proof",
-      "location": "docs/paper.pdf",
-      "relationship": "formalizes"
-    },
-    {
-      "title": "Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for Symmetries",
-      "authors": [
-        "Leo van Iersel",
-        "Remie Janssen",
-        "Mark Jones",
-        "Yukihiro Murakami",
-        "Christopher Reichling"
-      ],
-      "type": "preprint",
-      "id": "arXiv:2608.12430",
-      "location": "Section 4.2 (p. 23)",
-      "relationship": "background"
-    }
-  ],
-  "status": {
-    "scope": "Detailed balance, degree-ball and path bounds, Poincaré comparison, and trace inequalities.",
-    "sorry_count": 7,
-    "sorry_in_definitions": 0,
-    "axioms": [],
-    "axiom_audit_status": "Deferred with Lean compilation."
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "OpenAI Codex"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "Primary sources, graph and rational transition checks, and TeX."
-      }
-    ],
-    "notes": "OpenAI Codex worked under The-Anh Vu-Le's direction."
-  },
-  "review": {
-    "status": "draft",
-    "notes": "Python checks ran. Lean and Comparator compilation were deferred."
-  },
-  "fidelity": {
-    "divergences": "The Lean draft states the finite comparison inequalities with explicit hypotheses. Network graph staging, the lift of Aldous transitions, harmonic extension, and the end-to-end Markov chain bounds are argued in the manuscript. Seven theorem bodies are unfinished."
-  },
-  "alignment": {
-    "namespace": "FixedTierMixing",
-    "statements": [
-      {
-        "source": "Section 2, detailed balance for uniform topology",
-        "lean": "FixedTierMixing.metropolis_weight_symmetric",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 1, route-fiber and edge-load bounds",
-        "lean": "FixedTierMixing.degree_ball_bound",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Lemma 2 and Theorem 1, Cauchy–Schwarz along paths",
-        "lean": "FixedTierMixing.path_energy",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Lemma 2, distinguished-leaf path load",
-        "lean": "FixedTierMixing.root_transport_congestion",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 1, master Poincaré comparison",
-        "lean": "FixedTierMixing.master_variance_comparison",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 2, density of simple states",
-        "lean": "FixedTierMixing.simple_tier_density",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 2, gap bound for the simple trace",
-        "lean": "FixedTierMixing.trace_gap_comparison",
-        "module": "FixedTierMixing.Solution",
-        "status": "draft"
-      }
-    ]
-  }
-}
+version: v0.4
+project:
+  name: Mixing of symmetry-corrected walks on leaf-labelled phylogenetic networks
+  description: Finite comparison and total variation bounds for Metropolis kernels with product coordinates
+    and controlled incidence across layers. Rooted tree growth, marker placements, simple pendant edits, slow
+    targets and induced chains.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60J10
+  - 05C90
+  - 92D15
+sources:
+- title: Mixing of symmetry-corrected walks on leaf-labelled phylogenetic networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Finite comparison, rooted tree words, local placement and return-time arguments.
+  author_endorsement: n/a
+- title: 'Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for Symmetries'
+  authors:
+  - Leo van Iersel
+  - Remie Janssen
+  - Mark Jones
+  - Yukihiro Murakami
+  - Christopher Reichling
+  type: preprint
+  id: arXiv:2608.12430
+  location: Definitions 7 and 10 through 13, Section 3.1.1, Theorem 3 and Section 4.2
+  relationship: background
+  author_endorsement: not-contacted
+- title: Heading in the right direction? Using head moves to traverse phylogenetic network space
+  authors:
+  - Remie Janssen
+  type: paper
+  id: doi:10.7155/jgaa.00559
+  location: Definition 13, Theorem 2, Propositions 3 and 4
+  relationship: background
+  author_endorsement: not-contacted
+- title: An O(n²) bound for the relaxation time of a Markov chain on cladograms
+  authors:
+  - Jason Schweinsberg
+  type: paper
+  id: doi:10.1002/rsa.1029
+  location: Theorem 1
+  relationship: background
+  author_endorsement: not-contacted
+status:
+  scope: Coordinate-specific route charges and inverse decoding bounds, finite weighted proposals, reversibility,
+    comparison and explicit total variation estimates under the display and staging hypotheses. The proofs include
+    the rooted tree code bijection and local paths, marker bounds, protected forks, legal simple pendant moves,
+    layer incidence, simulation, slow target laws, induced kernels and expected return bounds.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: FixedTierMixing.metropolis_weight_symmetric
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.degree_ball_bound
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.path_energy
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.root_transport_congestion
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.master_variance_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.simple_tier_density
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.trace_gap_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.metropolis_law
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.flow_floor
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.reversible_decay
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.tv_decay
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.tv_mixing
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.localized_path
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.routed_card
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.tree_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.route_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.master_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.mh_mixing
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.simulate_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.mh_bottleneck
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.two_peaks
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.hitting_exists
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.hitting_rows
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.expected_return
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.induced_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.coordinate_path
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.encoded_tree
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.code_path
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.code_unique
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.tree_embedding
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.tree_codes
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.hazard_bound
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.marker_hazards
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.marker_cherry
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.preserve_fork
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.pendant_head
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.pendant_tail
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.product_variance
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.embedded_variance
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.product_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.product_mixing
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.pendant_cover
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.short_staging
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.network_bound
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.staged_layers
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.layers_cost
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.display_variance
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.layer_comparison
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.layer_mixing
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.proposal_law
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.coordinate_variance
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.charged_display
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.marked_paths
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.rotation_bound
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.density_burn
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.warm_mixing
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.ratio_obstruction
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+  - declaration: FixedTierMixing.sampler_mixing
+    file: palomar/FixedTierMixing/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FixedTierMixing/comparator.json
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Primary sources, enumeration and rational transition tests, pinned Lake build, transitive axiom
+      and proof dependency audit. Comparator replay uses local exports, Lean, NanoDa and verified Con-Ron.
+  notes: The Challenge imports definitions and Mathlib. The Solution imports the proof library.
+fidelity:
+  divergences: The network bound in Lean accepts elementary choices, a product display and local stage data.
+    The manuscript constructs these data on topology classes and proves the inverse rotation from a marked split,
+    move counts, quotient identification, ladder route and assembly of pendant edits. The conversion from finite
+    estimates to asymptotic times, the elementary simulation lengths for pure proposals and the alternative
+    cladogram relaxation input are outside the formal scope. The finite product argument is independent of these
+    inputs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The review distinguishes ordered draws from topology neighbors, checks the holding floors and vertical
+    ratios, examines stacked reticulations, triangles, protected branches and the small tier exceptions, and
+    compares the finite bounds with the paper.
+alignment:
+  namespace: FixedTierMixing
+  verification_status: Lean verified
+  statements:
+  - lean: FixedTierMixing.metropolis_weight_symmetric
+    source: lem:baseline
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.degree_ball_bound
+    source: lem:baseline
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.path_energy
+    source: lem:baseline
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.root_transport_congestion
+    source: lem:baseline
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.master_variance_comparison
+    source: lem:comparison
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.simple_tier_density
+    source: thm:trace
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.trace_gap_comparison
+    source: thm:trace
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.metropolis_law
+    source: lem:mh
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.flow_floor
+    source: lem:mh
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.reversible_decay
+    source: lem:decay
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.tv_decay
+    source: thm:decay
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.tv_mixing
+    source: thm:decay
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.localized_path
+    source: lem:path
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.routed_card
+    source: lem:comparison
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.tree_comparison
+    source: lem:tree
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.route_comparison
+    source: lem:comparison
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.master_comparison
+    source: thm:mixing
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.mh_mixing
+    source: thm:source
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.simulate_comparison
+    source: lem:simulation
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.mh_bottleneck
+    source: thm:slow
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.two_peaks
+    source: thm:slow
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.hitting_exists
+    source: lem:hitting
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.hitting_rows
+    source: lem:hitting
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.expected_return
+    source: lem:cost
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.induced_comparison
+    source: thm:trace
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.coordinate_path
+    source: lem:growth
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.encoded_tree
+    source: lem:word
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.code_path
+    source: lem:word
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.code_unique
+    source: lem:word
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.tree_embedding
+    source: lem:word
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.tree_codes
+    source: lem:word
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.hazard_bound
+    source: lem:hazards
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.marker_hazards
+    source: lem:hazards
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.marker_cherry
+    source: lem:blocked
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.preserve_fork
+    source: lem:protected
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.pendant_head
+    source: lem:edits
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.pendant_tail
+    source: lem:edits
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.product_variance
+    source: lem:product
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.embedded_variance
+    source: lem:portal
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.product_comparison
+    source: thm:product
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.product_mixing
+    source: thm:product
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.pendant_cover
+    source: lem:pendant
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.short_staging
+    source: lem:small
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.network_bound
+    source: thm:network
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.staged_layers
+    source: lem:staging
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.layers_cost
+    source: lem:layers
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.display_variance
+    source: lem:display
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.layer_comparison
+    source: thm:layer
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.layer_mixing
+    source: thm:layer
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.proposal_law
+    source: lem:proposal
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.coordinate_variance
+    source: lem:charges
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.charged_display
+    source: lem:sparse
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.marked_paths
+    source: lem:decode
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.rotation_bound
+    source: thm:rotation
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.density_burn
+    source: lem:warm
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.warm_mixing
+    source: thm:warm
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.ratio_obstruction
+    source: thm:ratio
+    module: FixedTierMixing.Solution
+    status: lean-verified
+  - lean: FixedTierMixing.sampler_mixing
+    source: thm:sampler
+    module: FixedTierMixing.Solution
+    status: lean-verified

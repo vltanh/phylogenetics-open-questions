@@ -10,7 +10,7 @@ def lattice_witness(rows, x_min, x_max, scale=1):
     x_min and x_max inclusively bound the scaled integer x numerator. The
     polygon is assumed bounded. An empty result certifies no point in the range.
     """
-    if scale <= 0:
+    if type(scale) is not int or scale <= 0:
         raise ValueError("Grid scale must be positive.")
     rows = list(rows)
     for x in range(x_min, x_max + 1):
@@ -84,7 +84,7 @@ def mesh_witness(rows):
 def guarded_strings(thresholds, guard_weight=None):
     """For each positive j, a pair of alternating words of length 2j+1."""
     thresholds = list(thresholds)
-    if any(j < 1 or not isinstance(j, int) for j in thresholds):
+    if any(j < 1 or type(j) is not int for j in thresholds):
         raise ValueError("Thresholds must be positive integers.")
     left = ["#"]
     right = ["#"]
@@ -104,49 +104,77 @@ def envelope(thresholds, guard_weight, extension, opening):
     )
 
 
-def gap_dp(left, right, guard_weight, extension, opening, free_ends=False):
-    """Independent global alignment recurrence with a charge per gap column and per run."""
-    if min(extension, opening) < 0:
-        raise ValueError("Expected nonnegative gap penalties.")
-    # Scale rational penalties once so that every inner operation is integral.
+# PAM250 with eight added to each substitution score.
+PAM = {
+    a: dict(zip("AWCY", scores))
+    for a, scores in zip(
+        "AWCY", ((10, 2, 6, 5), (2, 25, 0, 8), (6, 0, 20, 8), (5, 8, 8, 18))
+    )
+}
+
+
+def pam_strings(levels):
+    """Build the PAM inputs and return the reward for their aligned delimiters."""
+    levels = tuple(levels)
+    if any(type(j) is not int or j < 1 for j in levels):
+        raise ValueError("Expected positive integer levels.")
+    width = 62 * sum(levels)
+    guard = ("C" * width + "Y") * (width + 1)
+    left = [guard]
+    right = [guard]
+    for j in levels:
+        left.extend(("A" * (5 * j) + "W" * j, guard))
+        right.extend(("W" * j + "A" * (5 * j), guard))
+    credit = (len(levels) + 1) * (width + 1) * (20 * width + 18)
+    return "".join(left), "".join(right), credit
+
+
+def gap_dp(left, right, guard_weight, extension, opening, free_ends=False,
+           *, scores=None, band=None):
+    """Maximize over alignment paths within the optional row displacement bound."""
     from math import lcm
 
+    if min(extension, opening) < 0:
+        raise ValueError("Expected nonnegative gap penalties.")
     extension, opening = map(Fraction, (extension, opening))
     scale = lcm(extension.denominator, opening.denominator)
     ext = int(extension * scale)
     start = ext + int(opening * scale)
     n, m = len(left), len(right)
-    impossible = -(2 * (n + m) + 3) * (1 + start + guard_weight * scale)
-    previous = [(impossible, impossible, impossible)] * (m + 1)
-    previous[0] = (0, impossible, impossible)
-    for j in range(1, m + 1):
-        previous[j] = (
-            impossible,
-            impossible,
-            0 if free_ends else -start - (j - 1) * ext,
-        )
-    last_column = max(previous[-1])
-    for i in range(1, n + 1):
-        current = [(impossible, 0 if free_ends else -start - (i - 1) * ext, impossible)]
-        for j in range(1, m + 1):
-            diag = max(previous[j - 1])
-            l, r = left[i - 1], right[j - 1]
-            w = guard_weight if l == r == "#" else int(l == r)
-            a, b, c = previous[j]
-            x, y, z = current[-1]
-            current.append(
-                (
-                    diag + w * scale,
-                    max(a - start, b - ext, c - start),
-                    max(x - start, y - start, z - ext),
-                )
+    if band is None:
+        band = max(n, m)
+    if type(band) is not int or band < abs(n - m):
+        raise ValueError("The band must contain the final endpoint.")
+    absent = (float("-inf"),) * 3
+    previous = {}
+    best = 0
+    for i in range(n + 1):
+        current = {}
+        for j in range(max(0, i - band), min(m, i + band) + 1):
+            if i == j == 0:
+                current[0] = (0, *absent[1:])
+                continue
+            diag = absent[0]
+            if i and j:
+                a, b = left[i - 1], right[j - 1]
+                if scores is None:
+                    weight = guard_weight if a == b == "#" else int(a == b)
+                else:
+                    weight = scores[a][b]
+                prev = max(previous.get(j - 1, absent))
+                if free_ends:
+                    prev = max(0, prev)
+                diag = prev + weight * scale
+                best = max(best, diag)
+            a, b, c = previous.get(j, absent)
+            x, y, z = current.get(j - 1, absent)
+            current[j] = (
+                diag,
+                max(a - start, b - ext, c - start),
+                max(x - start, y - start, z - ext),
             )
         previous = current
-        last_column = max(last_column, max(current[-1]))
-    optimum = (
-        max(last_column, max(map(max, previous))) if free_ends else max(previous[-1])
-    )
-    return Fraction(optimum, scale)
+    return Fraction(best if free_ends else max(previous[m]), scale)
 
 
 def strip_counts(chosen):
@@ -171,7 +199,7 @@ def unit_guarded_strings(thresholds):
     match score and every mismatch has zero score. Penalties are nonnegative.
     """
     levels = tuple(thresholds)
-    if any(not isinstance(j, int) or j < 1 for j in levels):
+    if any(type(j) is not int or j < 1 for j in levels):
         raise ValueError("Thresholds must be positive integers.")
     ordinary = sum(2 * j + 1 for j in levels)
     guard = ("C" * ordinary + "D") * (ordinary + 1)
@@ -188,7 +216,7 @@ def miss_distribution(M, p):
     from collections import defaultdict
 
     p = Fraction(p)
-    if M < 2 or not 0 <= p <= 1:
+    if type(M) is not int or M < 2 or not 0 <= p <= 1:
         raise ValueError("Expected M >= 2 and 0 <= p <= 1.")
     mass = {(1, 1, 0): Fraction(1)}
     for _ in range(M - 1):

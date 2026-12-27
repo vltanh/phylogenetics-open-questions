@@ -23,7 +23,7 @@ theorem marked_clusters (x n : ℕ) :
       (insert x (Finset.range (n+1))).image (fun a => ({a} : Finset ℕ)) ∪
       (Finset.range (n+1)).image (fun j => insert x (Finset.range (j+1))) := by
   induction n with
-  | zero => simp [markedComb, clusters, labels, Finset.insert_comm, Finset.union_comm]
+  | zero => ext; simp [markedComb, clusters, labels, Finset.insert_comm, Finset.union_comm, or_comm, or_left_comm, or_assoc]
   | succ n ih =>
       have hr : ({n+1} : Finset ℕ) ∪ insert x (Finset.range (n+1)) =
           insert x (Finset.range (n+2)) := by

@@ -1,6 +1,6 @@
 # DIALIGN-T: a calibrated scan objective for consistent fragments
 
-**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+**Result status: Partial.** The scan bound is calibrated under independent stationary row backgrounds. Exact scan probabilities, efficient catalogue search and biological evaluation remain open.
 
 Question **`dialign-t.1` (Subramanian et al., 2005)** asks for a segment-alignment objective that accounts for consistency when estimating random occurrence. This package gives a constructive, certified answer under an explicit iid null model, together with an exact algorithm and an unrestricted exact-tail hardness boundary.
 
@@ -39,28 +39,20 @@ Two exhaustive DNA examples show that the original fragment product has no unive
 
 The first exposes shared-letter dependence; the second exposes compatible-placement restrictions.
 
-## Files and verification status
+## Manuscript and Lean proofs
 
-- `docs/paper.tex` and `docs/paper.pdf`: complete draft, dated November 29, 2026.
-- `lean/ConsistentScan/`: source-reviewed Lean proof drafts, with no admissions or custom axioms.
-- `CLAIM_MAP.md`: every numbered paper result mapped to exact declarations, with external background separated.
-- `lean/palomar/ConsistentScan/`: independent Challenge, Solution, Comparator configuration and schema-v0.4 metadata.
-- `checks/reference.py`: exact rational implementation of literal shape construction, consistency checking, placement enumeration, polynomial-table elimination, tails and bounds.
-- `checks/score_shape.py`: usable JSON command-line calculator.
-- `SOURCE_NOTES.md`: source, prior-work and question-selection audit.
-- `PALOMAR.md`: reproducible validation/submission instructions.
-- `submission.zip`: complete reproducible package with SHA-256 manifest.
+- [Manuscript](docs/paper.pdf) develops the objective, proves the scan bounds and gives the graph subdivision argument for hardness on simple graphs.
+- [Lean](lean/ConsistentScan/Main.lean) proves the finite placement, probability and calibration results. [Comparator](lean/palomar/ConsistentScan/comparator.json) lists the 27 targets accepted by Lean, NanoDa and verified Con-Ron.
+- [Standalone package](submission.zip) contains the manuscript, algorithm, proofs and dependency lockfile.
 
-**Lean has not been compiled.** “Verified draft” here means mathematical/source review and executable finite checks, not elaboration, kernel verification, Comparator execution or NanoDa validation. Those steps remain explicitly unrun. The Challenge's deliberate placeholders are confined to its 27 submission targets; the Comparator also checks 41 substantive definitions. The Solution never imports the admitted Challenge.
-
-The dependency pins are Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The lockfile records all transitive dependencies.
+The dependency pins are Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
 ## Run the exact algorithm
 
 From this directory, with Python 3 and no third-party runtime packages:
 
 ```sh
-python checks/score_shape.py checks/example.json
+python3 algorithm/score_shape.py algorithm/example.json
 ```
 
 The example has two actual length-two fragments sharing the middle row, with three different row backgrounds. It returns eight compatible placements, elimination width one, fixed-placement tail `25/576`, exact first moment/scan bound `25/72`, and catalogue-adjusted bound `25/36` for prior `1/2`. The independently enumerated actual scan probability is `1037/4608`.
@@ -69,20 +61,10 @@ JSON coordinates are zero-based `(row, block, offset)` triples. Background entri
 
 A JSON `threshold` gives a fixed-threshold scan bound. If it is the score of an observed placement and a valid predeclared catalogue `prior` is supplied, the adjusted output has the adaptive guarantee. Supplying a number alone does not verify those scientific modeling conditions.
 
-## Reproduce the checks
+## Build and verify the standalone package
 
 ```sh
-python checks/verify.py
-python lean/scripts/sync_interfaces.py --check
-python checks/package_audit.py
+sha256sum -c MANIFEST.sha256
+cd lean
+lake build
 ```
-
-The independent finite checks passed:
-
-- 63 distinct literal placements, including nonzero slack and adjacent labeled blocks;
-- six exact distributions with nonuniform backgrounds, asymmetric matrices and negative scores, compared with direct enumeration;
-- 71 graph instances realized as literal fragments, checking the tail-to-partition identity;
-- all 512 full-sequence outcomes for an adaptively searched two-shape catalogue, with overlapping placements;
-- both bias examples above.
-
-The metadata was additionally validated against the official v0.4 schema. All PDF pages were rendered and visually inspected. These are finite and source-level checks; they are not a substitute for the outstanding Lean kernel check or a biological evaluation.

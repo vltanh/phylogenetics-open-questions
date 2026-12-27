@@ -1,8 +1,14 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace FixedTierMixing
+
+variable {V : Type*}
 
 noncomputable def offDiagWeight (adjacent : V → V → Prop)
     (degree : V → ℕ) (x y : V) : ℝ := by

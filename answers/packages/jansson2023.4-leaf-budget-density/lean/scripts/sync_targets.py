@@ -76,4 +76,4 @@ if __name__ == '__main__':
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
     check_admissions()
-    print(f'{len(TARGETS)} synchronized targets; source admission check passed; Lean not compiled')
+    print(f'{len(TARGETS)} synchronized targets; source admission check passed')

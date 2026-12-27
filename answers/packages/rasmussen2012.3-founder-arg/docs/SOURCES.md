@@ -1,0 +1,7 @@
+# Sources and scope
+
+- Rasmussen and Kellis propose relaxing the intralocus recombination restriction in the Discussion, p. 762. Their Methods, pp. 762 to 763, define a daughter bound and partition the locus tree into bounded daughter components and the unbounded original locus. The ancestral recombination graph uses the same dated boundaries and attaches each daughter founder to its mother component. [Rasmussen and Kellis](https://doi.org/10.1101/gr.123901.111)
+- Teshima and Innan allow crossovers within either copy in a single population where both parental chromosomes carry the relevant region. Their process conditions on a copy-frequency trajectory, supports interlocus conversion, and separately considers recurrent duplications. Thornton's earlier model includes crossovers between copies. SimPhy keeps the absence of intralocus recombination on its dated locus trees. [Teshima and Innan](https://pmc.ncbi.nlm.nih.gov/articles/PMC3296243/) [Thornton](https://pmc.ncbi.nlm.nih.gov/articles/PMC2034660/) [SimPhy](https://doi.org/10.1093/sysbio/syv082)
+- Hobolth and Stone give the endpoint-conditioned virtual count distribution in Eq. (2.9) and the path and time sampling procedure in Algorithm 5. For the locus-tree bridge, the terminal event requires one chromosome carrying the ancestral site union at the daughter boundary. [Hobolth and Stone](https://doi.org/10.1214/09-AOAS247)
+
+The state bound is combinatorial in sites and ancestral material. Scalable inference from sequence data over unknown locus histories remains open.

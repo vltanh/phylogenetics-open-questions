@@ -29,7 +29,7 @@ def enumeration (j : ℕ) (q : List ℝ) (s h : ℕ) : ℝ :=
     else 0
 
 def convolution (f g : ℕ → ℕ → ℝ) (s h : ℕ) : ℝ :=
-  ∑ ab ∈ Finset.antidiagonal s, ∑ cd ∈ Finset.antidiagonal h,
+  ∑ ab ∈ Finset.HasAntidiagonal.antidiagonal s, ∑ cd ∈ Finset.HasAntidiagonal.antidiagonal h,
     f ab.1 cd.1 * g ab.2 cd.2
 
 def atomTable (j : ℕ) (q : ℝ) (s h : ℕ) : ℝ :=

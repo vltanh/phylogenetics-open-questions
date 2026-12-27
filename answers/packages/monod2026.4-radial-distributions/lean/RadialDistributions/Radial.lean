@@ -2,7 +2,7 @@ import RadialDistributions.Atlas
 
 noncomputable section
 open scoped BigOperators ENNReal
-open MeasureTheory Set Filter Real
+open MeasureTheory Set Filter Topology Real
 
 namespace RadialDistributions
 
@@ -41,10 +41,9 @@ theorem shell_power_integrable (d : ℕ) (p b : ℝ) (hp : 0 < p) (hb : 0 < b) :
     IntegrableOn (fun r => shellWeight p b r * r ^ d) (Ioi (0 : ℝ)) := by
   have hi := (integrableOn_rpow_mul_exp_neg_mul_rpow
     (s := p + (d : ℝ) - 1) (by have := Nat.cast_nonneg (α := ℝ) d; linarith) hp hb).const_mul (p * b)
-  apply hi.congr_fun
-  · intro r hr
-    exact (shell_power_identity d p b r hr).symm
-  · exact measurableSet_Ioi
+  apply hi.congr
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
+  exact (shell_power_identity d p b r hr).symm
 
 theorem shell_power_integral (d : ℕ) (p b : ℝ) (hp : 0 < p) (hb : 0 < b) :
     (∫ r in Ioi (0 : ℝ), shellWeight p b r * r ^ d) = gammaScale d p b := by
@@ -78,6 +77,7 @@ theorem ballIntegral_power_volume (d : ℕ) (p b c : ℝ)
         ∫ r in Ioi (0 : ℝ), c * (shellWeight p b r * r ^ d) := by
       apply setIntegral_congr_fun measurableSet_Ioi
       intro r hr
+      dsimp only
       rw [hV r hr]
       ring
     _ = c * gammaScale d p b := by rw [integral_const_mul, shell_power_integral d p b hp hb]

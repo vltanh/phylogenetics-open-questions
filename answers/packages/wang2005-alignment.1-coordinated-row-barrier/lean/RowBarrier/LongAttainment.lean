@@ -45,7 +45,8 @@ theorem block_changes (S : Finset α) (P Q : Finset ℕ) (hPQ : P ≠ Q) :
   have hA : changedRows (blockTransfer S P Q) P = S := by
     ext i
     by_cases hi : i ∈ S <;> simp [changedRows, blockTransfer, hi, hPQ, Ne.symm hPQ]
-  simp [rowChanges, hA, changedRows]
+  rw [rowChanges, hA]
+  simp [changedRows]
 
 theorem block_score_inflation (g d : ℚ) (L : ℕ) (S : Finset α) (P Q : Finset ℕ)
     (hP : P.card = L) (hQ : Q.card = L) (hPQ : Disjoint P Q) :
@@ -83,7 +84,8 @@ theorem hom_score_base (g d : ℚ) (L : ℕ) (P Q : Finset ℕ)
     (hP : P.card = L) (hQ : Q.card = L) (hPQ : Disjoint P Q) :
     homScore g d (fun _ : α => P) (fun _ : β => Q) =
       (L : ℚ) * baseline g (Fintype.card α) (Fintype.card β) := by
-  simpa [blockTransfer, increment] using
+  have he : blockTransfer (∅ : Finset α) P Q = fun _ => P := by funext i; simp [blockTransfer]
+  simpa [he, increment] using
     hom_transfer_score (α := α) (β := β) g d L ∅ P Q hP hQ hPQ
 
 theorem hom_score_joined (g d : ℚ) (L : ℕ) (P : Finset ℕ) (hP : P.card = L) :

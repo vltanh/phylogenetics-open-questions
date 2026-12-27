@@ -54,7 +54,7 @@ theorem power_four_bound (h : ℕ) (t : RTree)
               rw [energy_split, heq, G_equal, add_zero]
             have hbalanced : BalancedAboveFour (.node l r) ↔
                 BalancedAboveFour l ∧ BalancedAboveFour r := by
-              simp [BalancedAboveFour, hb, heq]
+              simp [BalancedAboveFour, heq]
             rw [hsplit]
             constructor
             · linarith
@@ -73,7 +73,6 @@ theorem power_four_bound (h : ℕ) (t : RTree)
             have hir := energy_lower r
             have hpos : 0<energy (.node l r) := by
               rw [energy_split]
-              push_cast at hg ⊢
               linarith
             have hnot : ¬ BalancedAboveFour (.node l r) := by
               intro hs
