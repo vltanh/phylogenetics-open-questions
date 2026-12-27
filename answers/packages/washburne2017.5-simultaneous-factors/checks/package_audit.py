@@ -59,7 +59,7 @@ def main():
     assert manifest["name"] == "SimultaneousFactors"
     audit = (LEAN / "scripts" / "Audit.lean").read_text()
     for path in (LEAN / "SimultaneousFactors").glob("*.lean"):
-        assert f"import all SimultaneousFactors.{path.stem}" in audit
+        assert f"import SimultaneousFactors.{path.stem}" in audit
     assert "throwError" in audit and "standardAxioms" in audit
     for t in targets:
         assert "``SimultaneousFactors." + t[1] in audit

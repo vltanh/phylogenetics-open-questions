@@ -23,8 +23,7 @@ theorem forced_fill_correct {n : ℕ} (P : PartialSystem n) (hP : LinearHoles P)
           intro a b ha hb
           have hh := holes_unique_in_scope P hP e (by decide)
             (a.trans e) (b.trans e) (taxa_trans_subset a e) (taxa_trans_subset b e) ha hb
-          ext i
-          exact e.injective (congrArg (fun f : Cell n => f i) hh)
+          exact trans_scope_injective e hh
         have heq := local_five_unique (partialPull P e) hu W (pull R e)
           hW (pull_treeLike R e hR) heW (pull_extends R P e heR)
         rw [hvalue,heq]

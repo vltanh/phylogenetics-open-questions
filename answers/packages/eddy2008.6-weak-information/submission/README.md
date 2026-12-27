@@ -1,0 +1,1 @@
+The standalone archive bundles the pinned Lean project, draft Challenge and Solution modules, Palomar metadata, manuscript, and exact finite checks. Verify it with `sha256sum -c SHA256SUMS`. Nine theorem proofs are unfinished. Lean and Comparator were deferred.

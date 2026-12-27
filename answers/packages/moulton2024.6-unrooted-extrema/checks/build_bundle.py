@@ -1,4 +1,4 @@
-"""Reproducible complete submission archive; all hashes verified without self-inclusion."""
+"""Reproducible complete submission archive with a source manifest and an archive digest."""
 from pathlib import Path
 import argparse,gzip,hashlib,io,tarfile
 ROOT=Path(__file__).resolve().parents[1]
@@ -34,6 +34,7 @@ def main():
     assert (ROOT/'docs/paper.pdf').is_file(),'Missing final PDF'
     if args.check:
         assert MAN.read_text()==manifest,'Stale source manifest'
+        assert (ROOT/'submission/ARCHIVE_SHA256').read_text() == hashlib.sha256(archive).hexdigest()+'  source.tar.gz\n'
         assert OUT.read_bytes()==archive,'Archive does not reproduce'
     else:
         MAN.write_text(manifest);OUT.write_bytes(archive)

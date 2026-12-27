@@ -142,20 +142,26 @@ lemma kernel_row (hr : 0 < r) (u : ℝ) (a : Fin r) :
     ∑ b, kernel r u a b = 1 := by
   classical
   have hr0 : (r : ℝ) ≠ 0 := by positivity
-  simp [kernel, Finset.sum_add_distrib, div_eq_mul_inv, hr0] <;> ring
+  simp only [kernel, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+  <;> ring
 
 lemma kernel_column (hr : 0 < r) (u : ℝ) (b : Fin r) :
     ∑ a, kernel r u a b = 1 := by
   classical
   have hr0 : (r : ℝ) ≠ 0 := by positivity
-  simp [kernel, Finset.sum_add_distrib, div_eq_mul_inv, hr0] <;> ring
+  simp only [kernel, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+  <;> ring
 
 lemma step_nonneg (hu : 0 ≤ u) (hu1 : u ≤ 1)
     (hx : ∀ j a, 0 ≤ x j a) : ∀ j a, 0 ≤ step u x j a := by
   intro j a
   exact Finset.sum_nonneg (fun b _ => mul_nonneg (kernel_nonneg hu hu1 a b) (hx j b))
 
-lemma step_le_one (hr : 0 < r) (hu : 0 ≤ u) (hu1 : u ≤ 1)
+lemma step_le_one {x : Message k r} (hr : 0 < r) (hu : 0 ≤ u) (hu1 : u ≤ 1)
     (hx : ∀ j a, x j a ≤ 1) : ∀ j a, step u x j a ≤ 1 := by
   intro j a
   calc
@@ -175,7 +181,7 @@ lemma prune_bounds (hr : 0 < r) (t : Tree k r) (p : Cfg t)
     (hp : admissible t p) :
     (∀ j a, 0 ≤ prune t p j a ∧ prune t p j a ≤ 1) ∧
       (∀ j, (∑ a, prune t p j a) ≤ 1) := by
-  induction t generalizing p with
+  induction t with
   | leaf x =>
       constructor
       · intro j a; simp only [prune]; split_ifs <;> norm_num
@@ -244,7 +250,7 @@ lemma round_edge_spec (hH : 2 ≤ H) (hu : 0 ≤ u) (hu1 : u ≤ 1) :
   have hslo : eta H ≤ smooth H u := by unfold smooth; nlinarith
   have hshi : smooth H u ≤ 1 := by unfold smooth; nlinarith
   have hs0 : 0 ≤ (H : ℝ)^2 * smooth H u := mul_nonneg hs.le (he.le.trans hslo)
-  have hHη : (H : ℝ)^2 * eta H = H := by unfold eta; field_simp; ring
+  have hHη : (H : ℝ)^2 * eta H = H := by unfold eta; field_simp <;> ring
   have hfloor0 : H ≤ ⌊(H : ℝ)^2 * smooth H u⌋₊ := by
     apply (Nat.le_floor_iff hs0).2
     calc
@@ -258,12 +264,12 @@ lemma round_edge_spec (hH : 2 ≤ H) (hu : 0 ≤ u) (hu1 : u ≤ 1) :
   have hlo : smooth H u - 1 / (H : ℝ)^2 < roundEdge H u := by
     unfold roundEdge
     apply (lt_div_iff₀ hs).2
-    field_simp
-    nlinarith
+    rw [sub_mul, div_mul_cancel₀ _ hs.ne', mul_comm (smooth H u)]
+    linarith
   refine ⟨?_,?_,?_⟩
   · exact Finset.mem_image.mpr ⟨_,Finset.mem_Icc.mpr ⟨hfloor0,hfloor1⟩,rfl⟩
-  · exact (div_le_iff₀ hs).2 hf
-  · have heq : 1/(H : ℝ)^2 = eta H * eta H := by unfold eta; field_simp; ring
+  · exact (div_le_iff₀ hs).2 (by simpa only [mul_comm] using hf)
+  · have heq : 1/(H : ℝ)^2 = eta H * eta H := by unfold eta; field_simp <;> ring
     have hm := mul_le_mul_of_nonneg_left hslo he.le
     rw [← heq] at hm
     nlinarith
@@ -285,31 +291,37 @@ theorem grid_kernel_domination (hr : 0 < r) (hH : 2 ≤ H)
   have hg1 := (grid_bounds hH hg).2
   have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
   have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hs0 : 0 ≤ smooth H u := by unfold smooth; positivity
+  have hs0 : 0 ≤ smooth H u := by
+    unfold smooth
+    exact add_nonneg he.le (mul_nonneg (by linarith) hu)
   have hs1 : smooth H u ≤ 1 := by unfold smooth; nlinarith
+  have hfac : 0 ≤ 1-eta H := by linarith
+  have hfac1 : 1-eta H ≤ 1 := by linarith
   have hstep : (1-eta H)*kernel r (smooth H u) a b ≤
       kernel r (roundEdge H u) a b := by
-    unfold kernel
     by_cases hab : a=b
-    · simp only [if_pos hab]
-      have hrec : 0 ≤ 1-1/(r : ℝ) := by
-        have := one_div_le_one_div_of_le zero_lt_one hr1
-        norm_num at this
+    · have hrec : 0 ≤ 1-1/(r : ℝ) := by
+        have h := one_div_le_one_div_of_le zero_lt_one hr1
         linarith
-      have hm := mul_nonneg (sub_nonneg.mpr hgu) hrec
-      have hk := kernel_nonneg hs0 hs1 a b
-      simp only [kernel,if_pos hab] at hk
-      nlinarith
-    · simp only [if_neg hab,zero_add]
+      have hmono : kernel r (smooth H u) a b ≤ kernel r (roundEdge H u) a b := by
+        have hm := mul_nonneg (sub_nonneg.mpr hgu) hrec
+        simp only [kernel, if_pos hab, div_eq_mul_inv, one_mul] at hm ⊢
+        nlinarith only [hm]
+      exact (mul_le_of_le_one_left (kernel_nonneg hs0 hs1 a b) hfac1).trans hmono
+    · simp only [kernel, if_neg hab, zero_add]
       exact (mul_div_assoc _ _ _).symm.trans_le
         (div_le_div_of_nonneg_right hug hr0.le)
   have hη : 0 ≤ eta H / r := by positivity
   rw [kernel_smooth] at hstep
-  nlinarith
+  calc
+    (1-eta H)^2 * kernel r u a b = (1-eta H)*((1-eta H)*kernel r u a b) := by ring
+    _ ≤ (1-eta H)*((1-eta H)*kernel r u a b + eta H / r) :=
+      mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hη) hfac
+    _ ≤ _ := hstep
 
 lemma step_domination (hc : 0 ≤ c) (hd : 0 ≤ d)
     (hu : 0 ≤ u) (hu1 : u ≤ 1)
-    (hy : ∀ j a, 0 ≤ y j a)
+    {x y : Message k r} (hy : ∀ j a, 0 ≤ y j a)
     (hm : ∀ a b, d * kernel r v a b ≤ kernel r u a b)
     (hx : dominates c x y) : dominates (d*c) (step u x) (step v y) := by
   intro j a
@@ -325,7 +337,7 @@ lemma step_domination (hc : 0 ≤ c) (hd : 0 ≤ d)
 
 lemma rounded_on_grid (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
     (hp : admissible t p) : onGrid H t (rounded H t p) := by
-  induction t generalizing p with
+  induction t with
   | leaf x => trivial
   | fork l r ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
@@ -335,7 +347,7 @@ lemma rounded_on_grid (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
 
 lemma grid_admissible (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
     (hp : onGrid H t p) : admissible t p := by
-  induction t generalizing p with
+  induction t with
   | leaf x => trivial
   | fork l r ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
@@ -349,7 +361,7 @@ lemma grid_admissible (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
 theorem rounded_pruning_domination (hr : 0 < r) (hH : 2 ≤ H)
     (t : Tree k r) (p : Cfg t) (hp : admissible t p) :
     dominates ((1-eta H)^(2*edges t)) (prune t (rounded H t p)) (prune t p) := by
-  induction t generalizing p with
+  induction t with
   | leaf x => simp [dominates,prune,rounded,edges]
   | fork l r ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
@@ -376,8 +388,10 @@ theorem rounded_pruning_domination (hr : 0 < r) (hH : 2 ≤ H)
       have hh := mul_le_mul (DL j a) (DR j a)
         (mul_nonneg (mul_nonneg (sq_nonneg _) (pow_nonneg ha _)) (RR j a)) hleft0
       change (1-eta H)^(2*(edges l+edges r+2)) *
-        (step u (prune l p) j a * step v (prune r q) j a) ≤ _
-      convert hh using 1 <;> simp [pow_add,pow_mul] <;> ring
+        (step u (prune l p) j a * step v (prune r q) j a) ≤
+        step (roundEdge H u) (prune l (rounded H l p)) j a *
+          step (roundEdge H v) (prune r (rounded H r q)) j a
+      convert hh using 1 <;> simp only [Nat.mul_add, pow_add, pow_mul] <;> ring
 
 lemma base_bounds (hH : 2 ≤ H) : 0 < base H ∧ base H < 1 := by
   rcases eta_bounds hH with ⟨he,he1⟩
@@ -436,14 +450,15 @@ theorem bin_depth_sufficient (hr : 0 < r) (hH : 2 ≤ H) (E : ℕ) :
       _ = (1+eta H)^(H*L) := (pow_mul _ _ _).symm
   have hpower : ((r : ℝ)*H)^(E+1) ≤ (1+eta H)^(binDepth r H E) := by
     have hh := pow_le_pow_left₀ (mul_nonneg hr0.le hH0.le) hblock (E+1)
-    convert hh using 1 <;> simp [binDepth,L,pow_mul,Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc]
+    rw [← pow_mul] at hh
+    convert hh using 2 <;> simp [binDepth,L,Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc]
   calc
     (base H)^(binDepth r H E) = 1/((1+eta H)^(binDepth r H E)) := by
       simp [base,one_div_pow]
     _ ≤ 1/(((r : ℝ)*H)^(E+1)) :=
       one_div_le_one_div_of_le (by positivity) hpower
     _ = (eta H/r)^(E+1) := by
-      rw [one_div_pow]
+      rw [← one_div_pow]
       congr 1
       unfold eta
       field_simp
@@ -492,7 +507,18 @@ lemma raw_mem_iff {l r : Tree k q} (H : ℕ) (L : Finset (Cfg l)) (R : Finset (C
     (u,p,v,s) ∈ raw H L R ↔
       u ∈ edgeGrid H ∧ p ∈ L ∧ v ∈ edgeGrid H ∧ s ∈ R := by
   classical
-  simp [raw]
+  let flatten : (ℝ × Cfg l) × (ℝ × Cfg r) → ℝ × Cfg l × ℝ × Cfg r :=
+    fun z => (z.1.1, z.1.2, z.2.1, z.2.2)
+  let pairs := (edgeGrid H ×ˢ L) ×ˢ (edgeGrid H ×ˢ R)
+  change (u, p, v, s) ∈ @Finset.image _ _ (Classical.decEq _) flatten pairs ↔ _
+  rw [@Finset.mem_image _ _ (Classical.decEq _) flatten pairs _]
+  constructor
+  · rintro ⟨⟨⟨u', p'⟩, v', s'⟩, hx, hx'⟩
+    change (u', p', v', s') = (u, p, v, s) at hx'
+    cases hx'
+    simpa [pairs, Finset.mem_product, and_assoc] using hx
+  · intro hx
+    exact ⟨((u, p), v, s), by simpa [pairs, Finset.mem_product, and_assoc], rfl⟩
 
 lemma forks_le_edges (t : Tree k r) : forks t ≤ edges t := by
   induction t with
@@ -507,7 +533,7 @@ lemma grid_kernel_lower (hr : 0 < r) (hH : 2 ≤ H)
   split_ifs <;> linarith
 
 lemma grid_step_lower (hr : 0 < r) (hH : 2 ≤ H)
-    (hu : u ∈ edgeGrid H) (hx : ∀ j a, 0 ≤ x j a) (j : Fin k) (a : Fin r) :
+    (hu : u ∈ edgeGrid H) {x : Message k r} (hx : ∀ j a, 0 ≤ x j a) (j : Fin k) (a : Fin r) :
     (eta H/r)*(∑ b, x j b) ≤ step u x j a := by
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
@@ -518,7 +544,7 @@ lemma grid_prune_lower (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
     (hp : onGrid H t p) :
     (∀ j, (eta H/r)^(edges t) ≤ ∑ a, prune t p j a) ∧
     (0 < forks t → ∀ j a, (eta H/r)^(edges t) ≤ prune t p j a) := by
-  induction t generalizing p with
+  induction t with
   | leaf x =>
       constructor
       · intro j; simp [edges,prune]
@@ -530,7 +556,7 @@ lemma grid_prune_lower (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
       have hR := ihr q hq
       have L0 := (prune_bounds hr l p (grid_admissible hH _ _ hp)).1
       have R0 := (prune_bounds hr right q (grid_admissible hH _ _ hq)).1
-      have hd : 0 ≤ eta H / (r : ℝ) := by positivity
+      have hd : 0 ≤ eta H / (r : ℝ) := div_nonneg (eta_bounds hH).1.le (by positivity)
       have hall : ∀ j a, (eta H/r)^(edges (.fork l right)) ≤
           prune (.fork l right) (u,p,v,q) j a := by
         intro j a
@@ -600,7 +626,7 @@ lemma grid_message_range (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
 -- TARGET table_feasible
 theorem table_feasible (t : Tree k r) (p : Cfg t) (hp : p ∈ table H B t) :
     onGrid H t p := by
-  induction t generalizing p with
+  induction t with
   | leaf x => trivial
   | fork l r ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
@@ -612,7 +638,7 @@ theorem table_feasible (t : Tree k r) (p : Cfg t) (hp : p ∈ table H B t) :
 lemma table_nonempty (hH : 2 ≤ H) (t : Tree k r) : (table H B t).Nonempty := by
   classical
   induction t with
-  | leaf x => exact ⟨(),by simp [table]⟩
+  | leaf x => exact ⟨(),by exact Finset.mem_singleton_self ()⟩
   | fork l r ihl ihr =>
       rcases ihl with ⟨p,hp⟩
       rcases ihr with ⟨q,hq⟩
@@ -632,12 +658,12 @@ theorem table_card_bound (t : Tree k r) :
   | leaf x =>
       simp only [table,Finset.card_singleton]
       have hpos : 0 < (B+2)^(k*r) := pow_pos (by omega) _
-      omega
-  | fork l r =>
+      exact hpos
+  | fork l right =>
       have h := trim_card_bound
-        (fun p => msgKey H B (prune (.fork l r) p))
-        (raw H (table H B l) (table H B r))
-      simpa [table,Fintype.card_fun,pow_mul] using h
+        (fun p => msgKey H B (prune (.fork l right) p))
+        (raw H (table H B l) (table H B right))
+      simpa [table,Fintype.card_fun,← pow_mul,Nat.mul_comm r k] using h
 
 -- TARGET table_coverage
 /-- Coverage follows from the recursive construction, not from an approximation
@@ -646,8 +672,8 @@ theorem table_coverage (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
     (hE : edges t ≤ E) (p : Cfg t) (hp : onGrid H t p) :
     ∃ q ∈ table H (binDepth r H E) t,
       dominates ((base H)^(forks t)) (prune t q) (prune t p) := by
-  induction t generalizing p with
-  | leaf x => exact ⟨(),by simp [table],by simp [dominates,prune,forks]⟩
+  induction t with
+  | leaf x => exact ⟨(),by exact Finset.mem_singleton_self (),by simp [dominates,prune,forks]⟩
   | fork l right ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
       rcases hp with ⟨hu,hp,hv,hq⟩
@@ -675,10 +701,10 @@ theorem table_coverage (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
       have ha := (base_bounds hH).1
       have L0 := (prune_bounds hr l p (grid_admissible hH _ _ hp)).1
       have R0 := (prune_bounds hr right q (grid_admissible hH _ _ hq)).1
-      have SL := step_domination (pow_nonneg ha.le _) zero_le_one
+      have SL := step_domination (v := u) (pow_nonneg ha.le _) zero_le_one
         (he.le.trans huA.1) huA.2 (fun j a => (L0 j a).1)
         (fun a b => by simp) DL
-      have SR := step_domination (pow_nonneg ha.le _) zero_le_one
+      have SR := step_domination (v := v) (pow_nonneg ha.le _) zero_le_one
         (he.le.trans hvA.1) hvA.2 (fun j a => (R0 j a).1)
         (fun a b => by simp) DR
       simp only [one_mul] at SL SR
@@ -736,9 +762,10 @@ theorem continuous_coverage (hr : 0 < r) (hH : 2 ≤ H)
     intro a
     have hm := mul_le_mul_of_nonneg_left (Dgrid j a) (pow_nonneg ha.le (forks t))
     convert hm.trans (Dtable j a) using 1 <;> ring
-  have hs := Finset.sum_le_sum (fun a _ => hcoord a)
+  have hs := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin r))) (fun a _ => hcoord a)
   have hd := div_le_div_of_nonneg_right hs (by positivity : (0 : ℝ) ≤ r)
-  simpa [site,Finset.mul_sum,mul_div_assoc] using hd
+  rw [← Finset.mul_sum] at hd
+  simpa only [site,mul_div_assoc] using hd
 
 lemma bucket_log_bounds (ha : 0 < a) (ha1 : a ≤ 1)
     (hx0 : a^B ≤ x) (hx1 : x ≤ 1) :
@@ -780,7 +807,8 @@ theorem weighted_bin_score (hH : 2 ≤ H) (t : Tree k r) (c : Fin k → ℕ) (p 
           ≤ ∑ j, (c j : ℝ)*(-Real.log (site t p j)-Real.log (base H)) :=
         Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hh j).2 (Nat.cast_nonneg _))
       _ = loss t c p+(mass c : ℝ)*(-Real.log (base H)) := by
-        simp [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul]
+        simp only [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul,mul_neg]
+        rw [sub_eq_add_neg]
 
 -- TARGET winner_loss_bound
 theorem winner_loss_bound (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
@@ -792,13 +820,13 @@ theorem winner_loss_bound (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
   have hwp := table_feasible _ _ hw.1
   have hpp := table_feasible _ _ hp
   have ha := base_bounds hH
-  have hλ : 0 ≤ -Real.log (base H) := neg_nonneg.mpr (Real.log_nonpos ha.1.le ha.2.le)
+  have hLogNonneg : 0 ≤ -Real.log (base H) := neg_nonneg.mpr (Real.log_nonpos ha.1.le ha.2.le)
   calc
     loss t c (winner H B t c) ≤
         (-Real.log (base H))*(score H B t c (winner H B t c) : ℝ) :=
       (weighted_bin_score hH t c _ (grid_site_range hr hH t _ hwp le_rfl)).1
     _ ≤ (-Real.log (base H))*(score H B t c p : ℝ) :=
-      mul_le_mul_of_nonneg_left (by exact_mod_cast hw.2 p hp) hλ
+      mul_le_mul_of_nonneg_left (by exact_mod_cast hw.2 p hp) hLogNonneg
     _ ≤ loss t c p+(mass c : ℝ)*(-Real.log (base H)) :=
       (weighted_bin_score hH t c p (grid_site_range hr hH t _ hpp le_rfl)).2
 
@@ -815,7 +843,7 @@ lemma loss_of_site_domination (t : Tree k r) (c : Fin k → ℕ)
     loss t c q ≤ ∑ j, (c j : ℝ)*(-Real.log (site t p j)-Real.log d) :=
       Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hh j) (Nat.cast_nonneg _))
     _ = loss t c p-(mass c : ℝ)*Real.log d := by
-      simp [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul]
+      simp only [loss,mass,Nat.cast_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_mul]
 
 -- TARGET additive_guarantee
 theorem additive_guarantee (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
@@ -832,7 +860,11 @@ theorem additive_guarantee (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
   have hw := winner_loss_bound hr hH t c q hq
   have hlog : Real.log ((1-eta H)^(2*edges t)*(base H)^(forks t)) =
       (2*(edges t : ℝ))*Real.log (1-eta H)+(forks t : ℝ)*Real.log (base H) := by
-    rw [Real.log_mul (by positivity) (by positivity),Real.log_pow,Real.log_pow]
+    have hs : 0 < 1-eta H := by linarith [he.2]
+    rw [Real.log_mul (pow_ne_zero _ hs.ne') (pow_ne_zero _ ha.1.ne'),
+      Real.log_pow, Real.log_pow]
+    push_cast
+    ring
   rw [hlog] at hc
   push_cast
   push_cast at hc
@@ -857,7 +889,7 @@ theorem baseline_loss (hr : 2 ≤ r) (t : Tree k r) (c : Fin k → ℕ)
     linarith
   calc
     (mass c : ℝ)/2 = ∑ j, (c j : ℝ)*(1/2 : ℝ) := by
-      simp [mass,Nat.cast_sum,Finset.sum_mul]; ring
+      simp only [mass,Nat.cast_sum,div_eq_mul_inv,Finset.sum_mul,one_mul]
     _ ≤ loss t c p :=
       Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hsite j) (Nat.cast_nonneg _))
 
@@ -868,7 +900,7 @@ lemma log_error_bound (hH : 2 ≤ H) (t : Tree k r) :
   have ht : 0 < 1-eta H := by linarith
   have hlog := Real.log_le_sub_one_of_pos (inv_pos.mpr ht)
   rw [Real.log_inv] at hlog
-  have hinv : (1-eta H)⁻¹ ≤ 2 := (inv_le_iff₀ ht).2 (by linarith)
+  have hinv : (1-eta H)⁻¹ ≤ 2 := (inv_le_iff_one_le_mul₀ ht).2 (by linarith)
   have hid : (1-eta H)⁻¹*(1-eta H) = 1 := inv_mul_cancel₀ (ne_of_gt ht)
   have hm := mul_le_mul_of_nonneg_right hinv he.le
   have hs : -Real.log (1-eta H) ≤ 2*eta H := by nlinarith
@@ -879,15 +911,15 @@ lemma log_error_bound (hH : 2 ≤ H) (t : Tree k r) :
   have hM1 := mul_le_mul_of_nonneg_left hs (show (0 : ℝ) ≤ 2*edges t by positivity)
   have hM2 := mul_le_mul_of_nonneg_left hbase (show (0 : ℝ) ≤ (forks t : ℝ)+1 by positivity)
   have hM3 := mul_le_mul_of_nonneg_right hI he.le
-  push_cast
-  unfold eta at *
-  rw [div_eq_mul_inv]
-  nlinarith
+  calc
+    _ ≤ 4*(edges t : ℝ)*eta H+((forks t : ℝ)+1)*eta H := by nlinarith only [hM1,hM2]
+    _ ≤ (5*(edges t : ℝ)+1)*eta H := by nlinarith only [hM3]
+    _ = _ := by rw [eta,mul_one_div]
 
 -- TARGET fptas_guarantee
 /-- Universal comparison with every positive continuous parameter assignment.
 The explicit integer H is chosen by the caller as ceil(12(E+1)/epsilon). -/
-theorem fptas_guarantee (hr : 2 ≤ r) (hH : 2 ≤ H) (hε : 0 ≤ ε)
+theorem fptas_guarantee {H : ℕ} (hr : 2 ≤ r) (hH : 2 ≤ H) (hε : 0 ≤ ε)
     (t : Tree k r) (c : Fin k → ℕ)
     (hprecision : 12*((edges t : ℝ)+1) ≤ ε*H)
     (p : Cfg t) (hp : admissible t p) (hpp : positive t p) :

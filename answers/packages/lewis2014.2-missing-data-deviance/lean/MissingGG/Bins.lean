@@ -93,7 +93,7 @@ theorem expect_invariant_of_pushforward {Λ : Type*} [Fintype Λ]
 histogram is deterministic and therefore contributes no entropy uncertainty. -/
 theorem constant_histogram_gap {J : Type*} [Fintype J]
     (P : Law Ω) (y : J → ℝ) (ε : ℝ) : jensenGap P (fun _ => y) ε = 0 := by
-  simp only [jensenGap, entropyMoment, mean, expect_const]
-  simp [entropy, expect_const]
+  have hm : mean P (fun _ => y) = y := by funext j; exact expect_const P (y j)
+  rw [jensenGap, hm, entropyMoment, expect_const, sub_self]
 
 end MissingGG

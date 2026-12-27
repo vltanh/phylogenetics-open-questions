@@ -188,25 +188,20 @@ theorem finite_laplace_determination (B : ℕ) (ps qs : List LaplacePiece)
   funext k
   have hk := congrFun hz k
   rw [sampleSum_append, sampleSum_negate] at hk
+  change _ = (0 : ℝ) at hk
   linarith
 
 def pieceFromEdge (ν : ℝ) (e : ExpEdge) : LaplacePiece where
   rate := e.rate / ν
   leftCoeff := (e.amplitude/ν) * Real.exp (-e.rate*e.birth)
   leftNode := Real.exp (-ν*e.birth)
-  rightCoeff := match e.death with
-    | none => 0
-    | some d => (e.amplitude/ν) * Real.exp (-e.rate*d)
-  rightNode := match e.death with
-    | none => 1
-    | some d => Real.exp (-ν*d)
+  rightCoeff := e.death.elim 0 (fun d => (e.amplitude/ν) * Real.exp (-e.rate*d))
+  rightNode := e.death.elim 1 (fun d => Real.exp (-ν*d))
 
 def edgeLaplaceIntegralFormula (ν : ℝ) (e : ExpEdge) (k : ℕ) : ℝ :=
   e.amplitude / (e.rate + ν*(k:ℝ)) *
     (Real.exp (-(e.rate+ν*(k:ℝ))*e.birth) -
-      match e.death with
-      | none => 0
-      | some d => Real.exp (-(e.rate+ν*(k:ℝ))*d))
+      e.death.elim 0 (fun d => Real.exp (-(e.rate+ν*(k:ℝ))*d)))
 
 theorem endpoint_exponential_identity (ν κ t : ℝ) (k : ℕ) :
     Real.exp (-(κ+ν*(k:ℝ))*t) =
@@ -225,7 +220,7 @@ theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
   have hn : (k:ℝ) + e.rate/ν ≠ 0 := ne_of_gt (by positivity)
   cases hd : e.death <;>
     simp only [pieceFromEdge, LaplacePiece.sample, edgeLaplaceIntegralFormula,
-      hd, zero_mul, sub_zero, endpoint_exponential_identity]
+      hd, Option.elim, zero_mul, sub_zero, endpoint_exponential_identity]
   all_goals field_simp [hν0,hr,hn] <;> ring
 
 def profileSamples (ν : ℝ) (es : List ExpEdge) : Sequence :=

@@ -1,9 +1,9 @@
 # Paper / Lean alignment and proof boundary
 
-**Partial; source-reviewed and uncompiled.** The full manuscript is a mathematical claim. The Palomar submission covers the precise core/conditional statements below. It is not a fully formalized MSC, CFN, NJ, or ASTRAL implementation.
+Lean proves deterministic clock and edge inequalities, a conditional small-ball estimate, finite Laplace sums, an exponential cap, the quartet margin and budget implications. The tagged lineage coupling, continuous probability arguments, neighbor joining guarantee and bootstrap transfer use manuscript arguments.
 
 | Paper result | Lean declarations | Exact coverage and interfaces |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 1: finite-sequence NJ–ASTRAL guarantee | `gene_budget`, `estimated_margin_from_budget`, `locus_budget`, with the lemmas below | Proves budget and probability-gap propagation. The model-specific error estimate, Hoeffding bound, and exact-MQSST correctness implication are explicit analytic/background inputs; the whole pipeline theorem is not a submitted Lean theorem. |
 | Lemma 2: clock envelope | `clock_envelope`, `event_times_monotone`, `event_span_lower`, `root_suppression_lower` | Fully proves deterministic recurrence and span inequalities. Integrated-hazard MSC construction and assignment of each graph edge to an event span are manuscript model arguments. |
 | Lemma 3: one clipped exponential | `clipped_clock_event_split`, `exponential_clipped_smallball` | Proves the event decomposition and scalar probability inequality from exact exponential lower/upper tails. `ExponentialMarginal` defines those tails; it does not assume the new small-ball conclusion. |
@@ -12,8 +12,9 @@
 | Finite-sequence correlation tolerance | `clipped_product_lower` | Proves the clipping inequality. The CFN path-correlation identity, logarithm stability, Atteson safety radius, and independent-site Hoeffding inequality are background/analytic inputs, not postulated final conclusions. |
 | Lemma 6: arbitrary-error margin | `arbitrary_error_margin`, `one_way_error_sharp`, `one_way_error_nonnegative` | Fully proves the exact three-label joint-mass inequality and an attaining family. It applies to arbitrary nonnegative masses, hence probability couplings after normalization. |
 | Corollary 7: polynomial taxon dependence | `moment_product_telescope`, `moment_product_lt_three`, `moment_factor_compare` | Proves the telescope and factor comparison. The finite-product insertion into the explicit constant, binomial summation, and asymptotic notation are elementary manuscript consequences and are not separately submitted theorem claims. |
+| Theorem 8, tagged edge and capped error | `edge_clock_bound`, `cap_union` | Deterministic inequalities. The coalescent coupling, tail integration and bootstrap guarantee use manuscript arguments. |
 
-## Analytic interface: independent scaling
+## Independent scaling
 
 The only product-distribution interface in the joint small-ball statement is
 `IndependentScaleTransfer`. For a fixed coordinate `i`, it says that a scalar bound
@@ -27,17 +28,6 @@ The paper proves the interface using independence and the elementary exponential
 moment integral. The current source does not contain the continuous product-measure
 instantiation. This is an explicit remaining formalization task.
 
-## No impossible support hypothesis
+## Verification
 
-The exponential marginal is defined on the real sample space by its exact tails.
-It does **not** require every real point to be positive. Negative points are handled
-by the lower-tail event, whose mass at zero is zero. This prevents a vacuous
-statement caused by an impossible pointwise support condition.
-
-## Validation claims
-
-- Challenge and Solution declarations are copied and checked verbatim.
-- Shared definitions are copied verbatim by `sync_challenge_defs.py`.
-- Static scans find no `sorry`, `admit`, new `axiom`, or `unsafe` declaration outside the Challenge.
-- The Challenge has intentional holes for the comparator input.
-- Source review is not elaboration, kernel checking, NanoDa validation, or Palomar acceptance. None of those has been run.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.

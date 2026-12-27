@@ -31,7 +31,8 @@ theorem positive_le_clip {a c : ℝ} (hc : 0 < c) (ha : c ≤ clip a) : c ≤ a 
 
 theorem setMin_le (S : Finset V) (x : V → ℝ) {i : V} (hi : i ∈ S) :
     setMin S x ≤ x i := by
-  simp only [setMin, dif_pos ⟨i, hi⟩]
+  have nonempty : S.Nonempty := ⟨i, hi⟩
+  rw [setMin, dif_pos nonempty]
   exact Finset.inf'_le x hi
 
 theorem le_setMin (S : Finset V) (hS : S.Nonempty) (x : V → ℝ) (c : ℝ)
@@ -173,7 +174,7 @@ theorem repair_binary (H : Finset (Finset V)) (hH : WellFormed H)
         intro i hi
         exact (hy i).resolve_left (fun hz => hc ⟨i, hi, hz⟩)
       refine ⟨pick S, pick_mem S (hH S hS), Finset.mem_union_right _ ?_⟩
-      exact Finset.mem_image.mpr ⟨S, by simp [U, hS, hall], rfl⟩
+      exact Finset.mem_image.mpr ⟨S, Finset.mem_filter.mpr ⟨hS, hall⟩, rfl⟩
   have hcard : D.card ≤ C.card + U.card :=
     (Finset.card_union_le C (U.image pick)).trans
       (Nat.add_le_add_left Finset.card_image_le C.card)

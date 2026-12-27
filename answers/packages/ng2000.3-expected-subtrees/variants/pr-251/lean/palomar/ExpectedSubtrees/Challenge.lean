@@ -179,4 +179,33 @@ theorem coherent_iff_two {n : ℕ} (I : Finset (BetweenConstraint n)) :
     Coherent I ↔ TwoCoherent I := by
   sorry
 
+theorem short_penalty {n : ℕ} (T : LeafTree n) (t : BetweenConstraint n) :
+    bit (¬ ((rank T t.first < rank T t.middle ∧ rank T t.middle < rank T t.last) ∨
+      (rank T t.last < rank T t.middle ∧ rank T t.middle < rank T t.first))) ≤
+      6 - (2 * bit (Displays T (anchorQuery t.first t.middle)) +
+      3 * bit (Displays T (anchorQuery t.middle t.first)) +
+      2 * bit (Displays T (anchorQuery t.middle t.last)) +
+      2 * bit (Displays T (firstQuery t)) + 3 * bit (Displays T (lastQuery t))) := by
+  sorry
+
+theorem short_error {n k : ℕ} (μ : Mixture n k) (t : BetweenConstraint n)
+    {ε : ℝ} (ha : 1 / 2 - ε ≤ mass μ (anchorQuery t.first t.middle))
+    (hb : 1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.first))
+    (hc : 1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.last))
+    (he : 1 / 2 - ε ≤ mass μ (firstQuery t)) (hf : 1 / 2 - ε ≤ mass μ (lastQuery t)) :
+    ∑ i, μ.weight i * bit (¬ ((rank (μ.tree i) t.first < rank (μ.tree i) t.middle ∧
+        rank (μ.tree i) t.middle < rank (μ.tree i) t.last) ∨
+      (rank (μ.tree i) t.last < rank (μ.tree i) t.middle ∧
+        rank (μ.tree i) t.middle < rank (μ.tree i) t.first))) ≤ 12 * ε := by
+  sorry
+
+theorem short_decode {n k : ℕ} (μ : Mixture n k) (I : Finset (BetweenConstraint n))
+    {ε : ℝ} (he : 12 * ε * I.card < 1)
+    (hm : ∀ t ∈ I, 1 / 2 - ε ≤ mass μ (anchorQuery t.first t.middle) ∧
+       1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.first) ∧
+       1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.last) ∧
+       1 / 2 - ε ≤ mass μ (firstQuery t) ∧ 1 / 2 - ε ≤ mass μ (lastQuery t)) :
+    Satisfiable I := by
+  sorry
+
 end ExpectedSubtreesChallenge

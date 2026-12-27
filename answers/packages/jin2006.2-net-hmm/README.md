@@ -1,7 +1,11 @@
 # Site dependence in a network likelihood
 
-Jin, Nakhleh, Snir and Tuller use iid alignment columns in §2.2. Their second research direction in §5 asks for a network likelihood that models dependence between columns and specifically suggests an HMM. Snir and Tuller's NET-HMM supplies this model in §2, pp. 629–630, equation (2), and describes likelihood and decoding algorithms in §2.3. [Original question, p. 2609](https://doi.org/10.1093/bioinformatics/btl452) · [NET-HMM, pp. 625–644](https://doi.org/10.1142/S021972000900428X)
+Jin, Nakhleh, Snir and Tuller use iid alignment columns in §2.2. Their second research direction in §5 asks for a network likelihood that models dependence between columns and specifically suggests an HMM. Snir and Tuller’s NET-HMM supplies this model in §2.2 and gives likelihood and decoding algorithms in §2.3, pp. 629–632. [Original question, p. 2609](https://doi.org/10.1093/bioinformatics/btl452) · [NET-HMM, pp. 625–644](https://doi.org/10.1142/S021972000900428X)
 
 A hidden state specifies the displayed tree used by a site, and its emission distribution gives the likelihood of a column on that tree. Initial-state and successive-state transition probabilities define a distribution on paths through the alignment. The likelihood sums the path probabilities weighted by the column emissions. For example, a persistent two-state chain with different emission distributions can induce dependence between successive columns. One may maximize over paths for decoding. The model supplies a concrete answer to the development request, which asks for neither a unique dependence model nor a guarantee of identifying its parameters.
 
-PR #365 had cited this paper in its source audit for `jin2006.1`. Its own result treats best-tree likelihood messages. PR #30 analyzes aggregation of HMM states. The catalogue relationship credits the 2009 authors for the dependence model. OpenAI Codex compared the two primary articles and searched the Formal Phylogenetics catalogue and open and closed PRs at the user's direction. [PR #365](https://github.com/vltanh/phylogenetics-open-questions/pull/365) · [PR #30](https://github.com/vltanh/phylogenetics-open-questions/pull/30)
+For each path $h_1,\ldots,h_n$, the contribution is
+$$
+p(I\to h_1)L(S_1\mid\Upsilon(h_1),q)\prod_{i=2}^n p(h_{i-1}\to h_i)L(S_i\mid\Upsilon(h_i),q).
+$$
+As printed, equation (2) omits $L(S_1\mid\Upsilon(h_1),q)$. That factor initializes the forward recurrence in equation (3). Without it, a one-column alignment would have likelihood one for every observed column. [Snir and Tuller, pp. 629–632](https://doi.org/10.1142/S021972000900428X)

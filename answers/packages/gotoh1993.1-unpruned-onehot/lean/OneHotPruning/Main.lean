@@ -2,28 +2,6 @@ import OneHotPruning.LastMove
 
 namespace OneHotPruning
 
-instance signatureFinite {α : Type*} [DecidableEq α] [Finite α] :
-    Finite (Signature α) := by
-  apply Finite.of_injective (fun s : Signature α => (s.lo, s.hi))
-  intro a b h
-  exact Signature.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
-
-/-- The unpruned terminal source semantics: all and only signatures realized by
-literal legal paths consuming the two profiles. This definition has no pruning
-or retained-state assumption. Transition congruence in Execution justifies the
-usual state-merged three-predecessor implementation of this path semantics. -/
-noncomputable def terminalCandidates (k : ℕ) :
-    Finset (CoveredSignature ((Fin k × Fin 3) × (Fin k × Fin 3))) := by
-  classical
-  letI := Fintype.ofFinite (CoveredSignature ((Fin k × Fin 3) × (Fin k × Fin 3)))
-  exact Finset.univ.filter (fun s => ∃ p, Realizes s.val p)
-
-noncomputable def coveredBlockFamily (k : ℕ) :
-    Finset (CoveredSignature ((Fin k × Fin 3) × (Fin k × Fin 3))) := by
-  classical
-  exact Finset.univ.image (fun x : Fin k → Fin 3 =>
-    coveredTimeSignature (stampA x) (stampB x))
-
 theorem coveredBlockFamily_card (k : ℕ) : (coveredBlockFamily k).card = 3 ^ k := by
   classical
   unfold coveredBlockFamily

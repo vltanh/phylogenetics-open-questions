@@ -43,4 +43,8 @@ def repeated {I A : Type*} [Fintype I] (bad : Finset A)
   ∃ S ∈ (Finset.univ : Finset I).powersetCard 3,
     ∃ a ∈ bad, ∀ i ∈ S, z i = a
 
+/-- Contribution of a proposed split set to a sample's compatibility score. -/
+def votes {A : Type*} [DecidableEq A] {k : ℕ} (S : Finset A) (z : Fin k → A) : ℕ :=
+  ∑ i, if z i ∈ S then 1 else 0
+
 end SparseCompatibility

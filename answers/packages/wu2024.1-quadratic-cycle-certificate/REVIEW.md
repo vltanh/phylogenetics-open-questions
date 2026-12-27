@@ -1,48 +1,17 @@
-# Review and validation record
+# Verification
 
-**Source-reviewed, uncompiled draft.** No executed Lean kernel, transitive
-axiom audit, Comparator/NanoDa, human specialist review or external submission.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-## Completed by the developing agent
+## Scope
 
-- Derived the actual single-lineage conditional-parent CF map and checked it
-  against the published coalescent/identifiability formulas.
-- Proved necessity and constructive sufficiency of the explicit quadratic
-  certificate, including all-zero and partially-zero internal-edge strata.
-- Checked the full collapsed fiber, pivot independence, and the positive
-  normalized algebraic-but-infeasible example.
-- Compared finite-interval product, product-order, division and finite-vector
-  proof APIs against Mathlib commit
-  `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-- Exact calculations pass 1,073 model instances, 126,360 raw CF coordinates,
-  141,098 polynomial equations, 988 identified and 85 collapsed instances,
-  340 alternative collapsed-fiber witnesses, 140 normalized table mutations,
-  five invalid-domain boundary examples and four malformed-input guards.
-- An independent literal-tree first-coalescence implementation agrees on
-  5,030 quartet laws, rather than only testing the recurrence implementation.
+Lean proves the complete singleton image and fibre theorems, the paired contrast and incoming-edge inverses, and the coefficient kernel criterion for arbitrary finite first-event and parental-choice rules. The rules use explicit probabilities and a common variable for each parameter. Assigning those rules to a network uses the cited coalescent model and quartet restriction. The graph traversal, Python implementation and runtime analysis are outside Lean. The construction applies to the repeated clade samples in Wu and Solís-Lemus as well as to singleton cycles. It generates polynomial equations for a candidate network. The complete image test is for singleton blocks. Statistical calibration and topology search are outside the algebraic result.
 
-## Packaging checks
+## Argument
 
-The source synchronization script copies every definition and full proof into
-an independent Solution importing only Mathlib. It also checks all 22 exact
-statement headers. The static validator scans library/Solution admissions,
-dependency pins and official v0.4 metadata. These checks do not establish
-elaboration or kernel correctness.
+The interval recurrences determine the singleton rows, with the open endpoint interval handling collapse. For a hybrid pair the path concatenation identity factors the mixed difference as shared survival times an observable product. Cross multiplication requires no division. Induction on each rule commutes evaluation with polynomial construction. Coefficients outside the union of supports vanish, and polynomial equality on the product of infinite parameter sets forces every remaining coefficient to vanish.
 
-## Independent source and document review
+## Checks
 
-The coordinating agent independently checked the paper, model definitions,
-reconstruction and final theorem source against each other and found no
-mathematical gap. The coordinating agent then independently reviewed the
-necessity and helper proofs, the certificate executable and the separate
-coalescent enumerator, and reran the exact and static checks successfully.
-The complete six-page PDF was rendered and visually checked;
-no clipping, overflow or unresolved references remain. Static validation
-passes all 22 exact target signatures, the official metadata schema and pins.
+Only the first merger is needed for a quartet split. Before any merger, k possible pairs give no-event factor x^k and the first pair is uniform. Assigning each surviving hybrid lineage independently accounts for opposite-parent terms omitted by a shared-parent mixture. Mixed differences cancel the single-index terms. In the repeated-sample examples, exact expansion kills each basis vector and independent modular elimination certifies the rank. On singleton blocks the gap gives the path survival and every usable pivot gives the same inheritance probability.
 
-## Pending before external use
-
-Elaborate all Lean sources, execute the prepared
-axiom audit and strict Comparator/NanoDa validation, and obtain specialist
-mathematical/novelty review. The CF formula interpretation and Python program
-boundaries are explicit in `docs/COVERAGE.md`.
+The [check results](checks/results.json) record rational expansion, endpoint tests and rank comparison. The rank calculation uses a separate elimination order modulo 1000003. A nonzero minor modulo that prime is nonzero over the rationals because the coefficients have denominators coprime to the prime.

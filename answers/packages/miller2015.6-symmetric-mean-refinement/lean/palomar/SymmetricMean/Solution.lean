@@ -10,12 +10,16 @@ def Leaves : List ℕ → Type
   | b :: bs => Fin b × Leaves bs
 
 instance leavesFintype : (bs : List ℕ) → Fintype (Leaves bs)
-  | [] => inferInstance
+  | [] => inferInstanceAs (Fintype Unit)
   | b :: bs => by
     letI := leavesFintype bs
     exact inferInstanceAs (Fintype (Fin b × Leaves bs))
 
-instance leavesDecidableEq (bs : List ℕ) : DecidableEq (Leaves bs) := Classical.decEq _
+instance leavesDecidableEq : (bs : List ℕ) → DecidableEq (Leaves bs)
+  | [] => inferInstanceAs (DecidableEq Unit)
+  | b :: bs => by
+    letI := leavesDecidableEq bs
+    exact inferInstanceAs (DecidableEq (Fin b × Leaves bs))
 
 /-- Rooted-clade compatibility, with empty sets harmless. -/
 def Compatible {α : Type*} [DecidableEq α] (A B : Finset α) : Prop :=
@@ -53,6 +57,10 @@ def rowPerm {ι β : Type*} [DecidableEq ι] (i : ι) (e : Equiv.Perm β) :
   invFun x := (x.1, if x.1 = i then e.symm x.2 else x.2)
   left_inv := by rintro ⟨j, x⟩; by_cases h : j = i <;> simp [h]
   right_inv := by rintro ⟨j, x⟩; by_cases h : j = i <;> simp [h]
+
+@[simp] lemma rowPerm_apply {ι β : Type*} [DecidableEq ι] (i : ι)
+    (e : Equiv.Perm β) (x : ι × β) :
+    rowPerm i e x = (x.1, if x.1 = i then e x.2 else x.2) := rfl
 
 /-- The occupied leaves in root child i. -/
 def sectionAt {ι β : Type*} [DecidableEq ι] [DecidableEq β]
@@ -109,12 +117,14 @@ def relabel {α : Type*} [Fintype α] [DecidableEq α]
   empty_zero := by simp [T.empty_zero]
   compatible A B hA hB := by
     have h := compatible_image (T.compatible _ _ hA hB) g g.injective
-    simpa only [Finset.image_image, Equiv.apply_symm_apply, Finset.image_id] using h
+    have identity : (⇑g ∘ ⇑g.symm) = id := funext g.apply_symm_apply
+    simpa only [Finset.image_image, identity, Finset.image_id] using h
 
 @[simp] lemma relabel_image_length {α : Type*} [Fintype α] [DecidableEq α]
     (g : Equiv.Perm α) (T : CladeTree α) (S : Finset α) :
     (relabel g T).length (S.image g) = T.length S := by
-  simp [relabel,Finset.image_image]
+  have identity : (⇑g.symm ∘ ⇑g) = id := funext g.symm_apply_apply
+  simp [relabel,Finset.image_image,identity]
 
 
 end SymmetricMeanChallenge
@@ -163,19 +173,26 @@ lemma isAuto_row (b : ℕ) (bs : List ℕ) (i : Fin b)
     IsAuto (b :: bs) (rowPerm i e) := by
   classical
   refine ⟨Equiv.refl _, fun j => if j = i then e else Equiv.refl _, ?_, ?_⟩
-  · intro j; split_ifs <;> first | exact he | exact isAuto_id bs
-  · rintro ⟨j, x⟩; by_cases h : j = i <;> simp [rowPerm, h]
+  · intro j
+    by_cases h : j = i
+    · simpa only [ite_eq_left h] using he
+    · simpa only [ite_eq_right h] using isAuto_id bs
+  · rintro ⟨j, x⟩
+    change (j, if j = i then e x else x) = (j, (if j = i then e else Equiv.refl _) x)
+    by_cases h : j = i <;> simp [h]
 
 /-- The actual wreath action is transitive, even without positivity assumptions. -/
 theorem auto_transitive (bs : List ℕ) (x y : Leaves bs) :
     ∃ g : Equiv.Perm (Leaves bs), IsAuto bs g ∧ g x = y := by
   induction bs with
-  | nil => exact ⟨Equiv.refl _, trivial, Subsingleton.elim _ _⟩
+  | nil =>
+    have equal : x = y := @Subsingleton.elim Unit inferInstance x y
+    exact ⟨Equiv.refl _, trivial, equal⟩
   | cons b bs ih =>
     obtain ⟨e, he, hxy⟩ := ih x.2 y.2
     refine ⟨Equiv.prodCongr (Equiv.swap x.1 y.1) e, isAuto_prod b bs _ _ he, ?_⟩
     apply Prod.ext
-    · simp
+    · exact Equiv.swap_apply_left x.1 y.1
     · exact hxy
 
 @[simp] lemma mem_sectionAt {ι β : Type*} [DecidableEq ι] [DecidableEq β]
@@ -218,11 +235,15 @@ lemma full_row_of_other (b : ℕ) (bs : List ℕ) {S : Finset (Leaves (b :: bs))
   let g : Equiv.Perm (Leaves (b :: bs)) := rowPerm i e
   have hg : IsAuto (b :: bs) g := isAuto_row b bs i e he
   have hfix : g (j,z) = (j,z) := by
-    simp [g, rowPerm, Ne.symm hij]
+    change (j, if j = i then e z else z) = (j,z)
+    rw [ite_eq_right (Ne.symm hij)]
   have hov : (j,z) ∈ S.image g := Finset.mem_image.mpr ⟨(j,z),hjz,hfix⟩
   have hEq := orbit_eq_of_overlap (b :: bs) hS g hg hjz hov
   have hh := equal_of_image_mem S g hEq hix
-  simpa [g, rowPerm, hxy] using hh
+  have move : g (i,x) = (i,y) := by
+    change (i, if i = i then e x else x) = (i,y)
+    simp [hxy]
+  rwa [move] at hh
 
 /-- A clade meeting two root children must be the complete leaf set. -/
 theorem full_of_two_rows (b : ℕ) (bs : List ℕ) {S : Finset (Leaves (b :: bs))}
@@ -239,11 +260,14 @@ theorem full_of_two_rows (b : ℕ) (bs : List ℕ) {S : Finset (Leaves (b :: bs)
     let g : Equiv.Perm (Leaves (b :: bs)) := Equiv.prodCongr p (Equiv.refl _)
     have hg : IsAuto (b :: bs) g := isAuto_prod b bs p _ (isAuto_id bs)
     have hfix : g (j,z) = (j,z) := by
-      simp [g, p, Equiv.swap_apply_of_ne_of_ne (Ne.symm hij) (Ne.symm hkj)]
+      change (Equiv.swap i k j, z) = (j, z)
+      rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hij) (Ne.symm hkj)]
     have hov : (j,z) ∈ S.image g := Finset.mem_image.mpr ⟨(j,z),hjz,hfix⟩
     have hEq := orbit_eq_of_overlap (b :: bs) hS g hg hjz hov
     have hh := equal_of_image_mem S g hEq hiy
-    simpa [g,p] using hh
+    change (Equiv.swap i k i, y) ∈ S at hh
+    rw [Equiv.swap_apply_left] at hh
+    exact hh
 
 lemma compatible_sections {ι β : Type*} [DecidableEq ι] [DecidableEq β]
     {S T : Finset (ι × β)} (h : Compatible S T) (i : ι) :
@@ -269,17 +293,18 @@ lemma section_image_row {ι β : Type*} [DecidableEq ι] [DecidableEq β]
     have hji : j = i := congrArg Prod.fst h
     subst j
     have hxy : e x = y := by simpa [rowPerm] using congrArg Prod.snd h
-    exact ⟨x,(mem_sectionAt S i x).mpr hx,hxy⟩
+    exact ⟨x,hx,hxy⟩
   · rintro ⟨x,hx,hxy⟩
-    refine ⟨(i,x),(mem_sectionAt S i x).mp hx,?_⟩
-    simp [rowPerm,hxy]
+    refine ⟨(i,x),hx,?_⟩
+    simp [hxy]
 
 lemma section_orbit_compatible (b : ℕ) (bs : List ℕ)
     {S : Finset (Leaves (b :: bs))} (hS : OrbitCompatible (b :: bs) S) (i : Fin b) :
     OrbitCompatible bs (sectionAt S i) := by
   intro e he
-  have h := compatible_sections (hS (rowPerm i e) (isAuto_row b bs i e he)) i
-  rwa [section_image_row] at h
+  have h := compatible_sections (ι := Fin b) (β := Leaves bs) (hS (rowPerm i e) (isAuto_row b bs i e he)) i
+  have heq := section_image_row (ι := Fin b) (β := Leaves bs) S i e
+  exact heq ▸ h
 
 /-- Main combinatorial theorem, for every finite sequence of branching factors. -/
 theorem orbit_clade_is_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
@@ -291,7 +316,8 @@ theorem orbit_clade_is_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
     apply Finset.eq_univ_iff_forall.mpr
     intro x
     obtain ⟨y,hy⟩ := hne
-    simpa only [Subsingleton.elim x y] using hy
+    have same : x = y := @Subsingleton.elim Unit inferInstance x y
+    simpa only [same] using hy
   | cons b bs ih =>
     obtain ⟨⟨i,x⟩,hix⟩ := hne
     by_cases htwo : ∃ j : Fin b, ∃ y : Leaves bs, j ≠ i ∧ (j,y) ∈ S
@@ -309,7 +335,10 @@ theorem orbit_clade_is_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
             exact htwo ⟨v.1,v.2,hn,hv⟩
           refine Finset.mem_image.mpr ⟨v.2,?_,?_⟩
           · apply (mem_sectionAt S i v.2).mpr
-            simpa [← hvi] using hv
+            rcases v with ⟨j, z⟩
+            change j = i at hvi
+            subst j
+            exact hv
           · exact Prod.ext hvi.symm rfl
         · rintro hv
           obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hv
@@ -320,7 +349,9 @@ theorem invariant_hierarchy_refines (bs : List ℕ)
     (H : Finset (Finset (Leaves bs))) (hlam : Hierarchy H)
     (hinv : InvariantHierarchy bs H) :
     ∀ S ∈ H, S.Nonempty → S ∈ sourceClades bs := by
+  classical
   intro S hS hne
+  unfold sourceClades
   apply Finset.mem_filter.mpr
   refine ⟨Finset.mem_univ _, orbit_clade_is_cylinder bs S hne ?_⟩
   intro g hg
@@ -389,8 +420,11 @@ theorem auto_image_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
     · obtain ⟨p,e,he,hform⟩ := hg
       right
       refine ⟨p i,A.image (e i),ih A hA (e i) (he i),?_⟩
+      change ((A.image fun x : Leaves bs => (i,x)).image
+        (fun z : Fin b × Leaves bs => (g z : Fin b × Leaves bs))) =
+        (A.image (e i)).image (fun x : Leaves bs => (p i,x))
       rw [Finset.image_image,Finset.image_image]
-      apply Finset.image_congr rfl
+      apply Finset.image_congr
       intro x hx
       exact hform (i,x)
 
@@ -405,12 +439,14 @@ theorem orbit_clade_iff_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
 /-- The complete source hierarchy itself is invariant. -/
 theorem source_hierarchy_invariant (bs : List ℕ) :
     Hierarchy (sourceClades bs) ∧ InvariantHierarchy bs (sourceClades bs) := by
+  classical
+  have listed (S : Finset (Leaves bs)) : S ∈ sourceClades bs ↔ Cylinder bs S := by
+    simp [sourceClades]
   constructor
   · intro S hS T hT
-    exact cylinders_compatible bs S T (Finset.mem_filter.mp hS).2 (Finset.mem_filter.mp hT).2
+    exact cylinders_compatible bs S T ((listed S).mp hS) ((listed T).mp hT)
   · intro g hg S hS
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      auto_image_cylinder bs S (Finset.mem_filter.mp hS).2 g hg⟩
+    exact (listed (S.image g)).mpr (auto_image_cylinder bs S ((listed S).mp hS) g hg)
 
 end SymmetricMeanChallenge
 
@@ -497,7 +533,7 @@ theorem law_risk_invariant {α : Type*} [Fintype α] [DecidableEq α]
       (hpres.integral_comp hemb _).symm
     _ = ∫ Y, d T Y ^ 2 ∂μ := by
       apply integral_congr_ae
-      exact Filter.Eventually.of_forall (fun Y => by rw [hiso T Y])
+      exact Filter.Eventually.of_forall (fun Y => congrArg (fun z : ℝ => z ^ 2) (hiso T Y))
 
 /-- Population version with explicit geometric/probabilistic background hypotheses. -/
 theorem population_mean_refinement (bs : List ℕ)
@@ -560,9 +596,14 @@ lemma isAuto_symm (bs : List ℕ) (g : Equiv.Perm (Leaves bs)) (hg : IsAuto bs g
     obtain ⟨p,e,he,hform⟩ := hg
     refine ⟨p.symm, fun j => (e (p.symm j)).symm, fun j => ih _ (he _), ?_⟩
     intro x
+    change Equiv.Perm (Fin b × Leaves bs) at g
+    change Fin b × Leaves bs at x
     apply g.injective
-    rw [Equiv.apply_symm_apply, hform]
-    simp
+    calc
+      g (g.symm x) = x := g.apply_symm_apply x
+      _ = g (p.symm x.1, (e (p.symm x.1)).symm x.2) := by
+        exact (by simp : x = (p (p.symm x.1), e (p.symm x.1) ((e (p.symm x.1)).symm x.2))).trans
+          (hform (p.symm x.1, (e (p.symm x.1)).symm x.2)).symm
 
 /-- Every source cylinder has a depth, and every depth-clade is a cylinder. -/
 theorem cylinder_iff_level (bs : List ℕ) (S : Finset (Leaves bs)) :
@@ -615,8 +656,10 @@ theorem level_transitive (bs : List ℕ) (d : ℕ) (S T : Finset (Leaves bs))
       obtain ⟨e,he,heAB⟩ := ih d A B hA hB
       let p : Equiv.Perm (Fin b) := Equiv.swap i j
       refine ⟨Equiv.prodCongr p e,isAuto_prod b bs p e he,?_⟩
+      change ((A.image fun x : Leaves bs => (i,x)).image (Equiv.prodCongr p e)) =
+        B.image (fun x : Leaves bs => (j,x))
       rw [← heAB,Finset.image_image,Finset.image_image]
-      apply Finset.image_congr rfl
+      apply Finset.image_congr
       intro x hx
       simp [p]
 
@@ -647,8 +690,11 @@ theorem auto_image_level (bs : List ℕ) (d : ℕ) (S : Finset (Leaves bs))
       obtain ⟨i,A,hA,rfl⟩ := hS
       obtain ⟨p,e,he,hform⟩ := hg
       refine ⟨p i,A.image (e i),ih d A hA (e i) (he i),?_⟩
+      change ((A.image fun x : Leaves bs => (i,x)).image
+        (fun z : Fin b × Leaves bs => (g z : Fin b × Leaves bs))) =
+        (A.image (e i)).image (fun x : Leaves bs => (p i,x))
       rw [Finset.image_image,Finset.image_image]
-      apply Finset.image_congr rfl
+      apply Finset.image_congr
       intro x hx
       exact hform (i,x)
 
@@ -681,7 +727,8 @@ theorem fixed_tree_iff_levels (bs : List ℕ) (T : CladeTree (Leaves bs)) :
         intro hc
         have hh := auto_image_cylinder bs (S.image g) hc g.symm (isAuto_symm bs g hg)
         apply hS
-        simpa only [Finset.image_image,Equiv.symm_apply_apply,Finset.image_id] using hh
+        have identity : (⇑g.symm ∘ ⇑g) = id := funext g.symm_apply_apply
+        simpa only [Finset.image_image,identity,Finset.image_id] using hh
       have hiz : T.length (S.image g) = 0 := by
         apply le_antisymm _ (T.nonnegative _)
         exact le_of_not_gt (fun hp => hi (hsupport _ hp))

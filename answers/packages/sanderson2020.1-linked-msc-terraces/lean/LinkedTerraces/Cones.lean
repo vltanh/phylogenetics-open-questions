@@ -34,7 +34,7 @@ theorem positive_inclusion_columns {A : Matrix R E ℝ} {B : Matrix R F ℝ}
   have hc : IsCompact cube := isCompact_Icc
   have hclosed : IsClosed (B.mulVec '' cube) := (hc.image (continuous_mulVec B)).isClosed
   let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
-  let x : ℕ → E → ℝ := fun n k => (Pi.single j 1) k + ε n
+  let x : ℕ → E → ℝ := fun n k => (Pi.single j (1:ℝ) : E → ℝ) k + ε n
   have hepos : ∀ n, 0 < ε n := by intro n; dsimp [ε]; positivity
   have hele : ∀ n, ε n ≤ 1 := by
     intro n
@@ -44,14 +44,14 @@ theorem positive_inclusion_columns {A : Matrix R E ℝ} {B : Matrix R F ℝ}
   have hxpos : ∀ n, Positive (x n) := by
     intro n k
     dsimp [x]
-    have hs : 0 ≤ (Pi.single j (1 : ℝ)) k := by
+    have hs : 0 ≤ (Pi.single j (1 : ℝ) : E → ℝ) k := by
       simp only [Pi.single_apply]
       split_ifs <;> norm_num
     linarith [hepos n]
   have hxbound : ∀ n k, x n k ≤ 2 := by
     intro n k
     dsimp [x]
-    have hs : (Pi.single j (1 : ℝ)) k ≤ 1 := by
+    have hs : (Pi.single j (1 : ℝ) : E → ℝ) k ≤ 1 := by
       simp only [Pi.single_apply]
       split_ifs <;> norm_num
     linarith [hele n]
@@ -68,18 +68,19 @@ theorem positive_inclusion_columns {A : Matrix R E ℝ} {B : Matrix R F ℝ}
         exact hb.trans (bounded_observation hA (hxbound n))
     · rw [zero_invisible_preserves hB, he]
   have heps : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  have hxlim : Tendsto x atTop (𝓝 (Pi.single j (1 : ℝ))) := by
+  have hxlim : Tendsto x atTop (𝓝 (Pi.single j (1 : ℝ) : E → ℝ)) := by
     apply tendsto_pi_nhds.2
     intro k
-    have ht : Tendsto (fun n => (Pi.single j (1 : ℝ)) k + ε n) atTop
-        (𝓝 ((Pi.single j (1 : ℝ)) k + 0)) := tendsto_const_nhds.add heps
+    have ht : Tendsto (fun n => (Pi.single j (1 : ℝ) : E → ℝ) k + ε n) atTop
+        (𝓝 ((Pi.single j (1 : ℝ) : E → ℝ) k + 0)) := tendsto_const_nhds.add heps
     simpa only [add_zero] using ht
   have hlim := (continuous_mulVec A).continuousAt.tendsto.comp hxlim
   have hcol : A.mulVec (Pi.single j 1) ∈ B.mulVec '' cube :=
     hclosed.mem_of_tendsto hlim (Eventually.of_forall hmem)
   obtain ⟨y, hy, he⟩ := hcol
   refine ⟨y, hy.1, ?_⟩
-  simpa [Matrix.mulVec_single] using he
+  rw [Matrix.mulVec_single] at he
+  simpa only [MulOpposite.op_one, one_smul] using! he
 
 /-- Exact equality of strictly positive length images is equivalent to a finite cone certificate. -/
 theorem positive_images_iff_certificate {A : Matrix R E ℝ} {B : Matrix R F ℝ}
