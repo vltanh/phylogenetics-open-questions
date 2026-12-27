@@ -1,235 +1,538 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp correction bounds for selected rooted subnetworks},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\ind}{\mathcal I}
+\newcommand{\cl}{\mathcal N}
+\newcommand{\card}[1]{\lvert #1\rvert}
 \title{Sharp correction bounds for selected rooted subnetworks}
 \author{The-Anh Vu-Le}
-\date{December 2026 \\ Research draft}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-The DIMPLE authors ask whether a merger can revise erroneous
-subnetwork relationships. For rooted networks encoded by their
-trinets, the minimum Hamming distance between selected topology
-profiles is exactly the smallest number of selected subsets
-containing any required triple, even with the true tree of blobs
-held fixed between the competing networks. This is sharp via a
-rooted gall swap that changes exactly the records containing
-one prescribed triple. Local trinet majority corrects adversarial
-subnetwork errors and erasures up to the sharp threshold, and
-then allows each selected subnetwork to be revised by restriction
-from the reconstructed network. Positive record weights admit
-an exact ambiguity threshold from a two-way partition of the
-weights of occurrences of a triple. The result includes recoverable
-binary level-at-most-two networks and binary orchard networks.
+A merger that revises erroneous subnetworks must distinguish competing
+networks while preserving evidence for their reticulations. We give a
+revision rule refining the maximum-compatible-subset objective of
+DIMPLE. Only unchanged observations can support inferred events. The
+first adversarial failure is the cheaper of losing the evidence for an
+event and making two restriction profiles indistinguishable. With
+unit costs, $t$ corruptions and $e$ erasures, exact uniform recovery
+requires profile distance greater than $2t+e$ and event support greater
+than $t+e$ when support records can be changed. Under standard rooted
+restriction, triple multiplicities give the exact profile distance
+for recoverable binary level-at-most-two networks and binary orchard
+networks. A strict trinet vote repairs every record below the ambiguity
+threshold. In simple galls it achieves the sharp bound for the
+provenance-constrained merger as well.
 \end{abstract}
 
-\section{Observed records and revisions}
-Guang et al.~\cite[Section 5, p.~16]{dimple} propose letting
-DIMPLE's merger revise erroneous subnetwork relationships.
-Their native merger first selects displayed trees and compatible
-constraints, then applies a heuristic backbone and reticulation
-search~\cite[Sections 2.3--2.4]{dimple}. We specify a robustness
-guarantee for its selected-subnetwork topology data under a
-different error model. A record has a known selected taxon set
-$Y_i\subseteq X$ and, when correct, supplies the exact rooted
-topological restriction $N|Y_i$. An arbitrary replacement of
-that entire topology is one error. An erasure means that the
-record is unavailable and its index is known. One does not need
-independence between records. Subsets may recur at distinct
-indices, with no assumptions on how the candidate schedule
-was generated. Replication only counts when the corresponding
-observations are indexed separately.
+\section{Revising a subnetwork}
+Guang et al.~\cite[Section~5, p.~16]{dimple} ask how to let a merger
+revise erroneous subnetwork relationships. In their framework a
+megablob contributes indexed subnetworks on overlapping taxon sets.
+Definition~4 in Section~2.3 asks for a network agreeing with a maximum
+number of inputs, with each reticulation supported by an agreeing
+input and no event represented twice. For the chosen subset the network
+must maximize pseudo-likelihood given the gene trees. Section~2.4.2
+describes a heuristic using displayed trees, a backbone and reticulation
+insertions. We address the merger objective directly.
 
-The convention is the standard lowest-stable-ancestor rooted
-restriction used for trinets. Take paths from the lowest stable
-ancestor of $Y$ to its leaves and repeatedly suppress
-in-degree-one out-degree-one vertices and parallel
-arcs~\cite[Section 1.2]{orchard}. In this convention
-further restriction is transitive. Indeed, the smaller
-lowest stable ancestor survives the path trimming and
-degree-two simplifications for the larger set, since it
-cannot have a single distinct successor on all its paths.
-Path avoidance of surviving vertices is preserved
-~\cite[Lemmas 2.1--2.2]{orchard}. Smaller path reduction
-then agrees with direct restriction as in the coverage
-argument~\cite{coverage}. The true rooted tree of blobs
-(ToB) may be given without error. Native DIMPLE seed
-generation has additional reticulation-edge cleanup steps;
-the oracle here is the standard rooted topology.
-
-\section{Separation and its sharp witness}
-For a triple $T$ let
+Fix nonempty taxon sets $Y_i\subseteq X$ at a finite set of positions
+$i\in\ind$. Position $i$
+has a known alphabet of legal records, including the rooted labelled
+restriction $c_i(N)=N|Y_i$ of every admissible candidate $N\in\cl$.
+Equality means rooted topology isomorphism fixing the labels. Repeated
+sets have separate indices. The guide $g(N)$ can be a tree of blobs
+or a constant if no guide is used. All comparisons are within a common
+guide. A known erasure set leaves active indices $A\subseteq\ind$.
+Write $o$ for the observation, extending it arbitrarily by legal values
+off $A$. The weight $w_i\ge0$ charges changing the entire record at $i$.
+Write $w(S)=\sum_{i\in S}w_i$. Set
 \[
- I(T)=\{i:T\subseteq Y_i\},\qquad
- d=\min_T |I(T)|.
+ K_N=\{i\in A:c_i(N)=o_i\},\qquad
+ \cost(N,o)=w(A\setminus K_N).
 \]
-For the general classes use all taxon triples. For rooted
-simple galls with an externally specified hybrid port $h$,
-one may use only the triples through $h$. Each rooted
-simple gall is given by its two ordered lists of ordinary
-exits on directed root-to-hybrid paths. They are unordered
-as a pair, and one list may be empty.
 
-\begin{lemma}[A prescribed difference set]\label{lem:witness}
-For every required triple $\{h,x,y\}$ there are two different
-simple rooted galls with the same true rooted ToB whose
-restrictions differ exactly on those subsets containing
-all three labels.
+\paragraph{Event evidence.}
+Admissibility excludes candidates representing an event twice. Fix the rule identifying
+events in restrictions. For each reticulation $r$ of $N$, let $S_{Nr}$
+be the set of indices at which $c_i(N)$ represents $r$. Given $N$, the
+set $C$ of records kept unchanged must satisfy
+\[
+ C\subseteq K_N,\qquad C\cap S_{Nr}\ne\varnothing
+       \quad\text{for every reticulation }r\text{ of }N.
+\]
+This is feasibility for the specified guide. An observation with the
+right topology must carry the corresponding evidence. If event tags
+matter separately, include them in record equality. Section~2 treats
+joint attribution. A repaired or imputed record cannot be used as
+evidence to admit its own candidate.
+
+\paragraph{Exact merger.}
+For each admissible $N$ of the given guide, test feasibility at $C=K_N$.
+Among passing candidates minimize $\cost(N,o)$, then maximize the supplied
+score $\ell(N)$, retaining all remaining ties. Report infeasibility if
+none passes. Return $N$, $K_N$, the changed indices $A\setminus K_N$
+and the full revised profile $(c_i(N))_{i\in\ind}$, including imputations.
+This rule preserves every agreement, even of zero weight.
+
+\begin{proposition}[Finite binary search]\label{prop:size}
+For binary networks on $n$ leaves a candidate with $r$ reticulations
+has $2(n+r)-1$ vertices. If the input contains $p$ available
+reticulation occurrences and each occurrence represents at most one
+event, a feasible candidate has at most $2(n+p)-1$ vertices.
+\end{proposition}
+\begin{proof}
+Let $f$ count branching vertices including the root. Summing the arc
+indicators over tails gives $2f+r$ and summing over heads gives
+$f-1+2r+n$. Equating the sums yields $f=r+n-1$. The vertex count
+follows by adding forks, reticulations and leaves. Witnesses for the
+distinct events inject into the occurrence pool, so $r\le p$.
+\end{proof}
+
+Thus a complete, possibly expensive, search enumerates simple directed
+graphs up to this bound, testing the rooted binary degrees, acyclicity,
+leaf labelling, guide and candidate admissibility, and identifying
+isomorphic candidates. One can use the available occurrence pool of
+the actual input for enumeration. The mathematical class of possible
+truths stays fixed across inputs. The bound prunes only candidates
+that cannot pass the feasibility test for the current observations.
+A smaller catalogue gives the optimum within that catalogue.
+
+\begin{theorem}[Maximum retention and score]\label{thm:max}
+On a finite catalogue containing a feasible pair, the exact merger
+returns at least one candidate. It returns precisely those $N$ for
+which $(N,K_N)$ is feasible, maximizes $w(C)$ over all feasible
+$(M,C)$, and maximizes score among all pairs attaining this weight.
+\end{theorem}
+\begin{proof}
+Feasibility of $(M,C)$ implies feasibility of $(M,K_M)$ since
+$C\subseteq K_M$ and additional agreements cannot lose evidence.
+Nonnegative weights give $w(C)\le w(K_M)=w(A)-\cost(M,o)$.
+Thus minimizing cost over passing candidates gives the maximum
+retained weight. Every pair attaining that weight extends to one with
+the same weight and score at $K_M$. This proves both directions.
+The finite nonempty feasible list attains its minimum cost, and its
+minimizers attain their maximum score.
+\end{proof}
+
+For unit weights, a constant guide and a complete catalogue the rule
+refines Definition~4. That definition asks for a highest score only
+among networks feasible for the particular selected $C$. Comparing
+scores across all maximizing sets is a stronger tie rule that implies
+the requested conditional comparison. This interpretation takes
+$\ell(N)$ to be the pseudo-likelihood for fixed parameters, or its
+attained maximum over the allowed parameters of topology $N$.
+Finite topology search alone does not ensure continuous parameter
+optima exist. An unattained supremum cannot supply the maximizing
+parameters. In that case the retention optimum remains valid, and
+the likelihood claim requires a separate attainment argument. The
+reference accepts supplied rational scores and performs no continuous
+optimization.
+
+\section{Sharp conditions for robustness}
+Call the rule uniformly correct at budget $B\ge0$ if for every truth $N$
+and every legal $o$ with $\cost(N,o)\le B$, the set of winners for
+$g(N)$ is exactly $\{N\}$. Fix the schedule, guide map, score, candidate
+class, evidence rules and alphabets in advance. Corruptions can choose
+any legal value independently at each affected position. A position
+is forced if its alphabet has only one value.
+
+\begin{lemma}[Survival of provenance]\label{lem:reserve}
+Every truth passes the feasibility test throughout budget $B$ exactly
+when, for every $N,r$, either $w(A\cap S_{Nr})>B$ or $A\cap S_{Nr}$
+contains a forced position.
 \end{lemma}
 \begin{proof}
-Use $h$ as hybrid port and put $x,y$ last on the same arm,
-in opposite orders in the two candidates. Choose every
-other position identically. Both candidates have a single
-blob with the same star ToB, and are tree-child and hence
-orchard. If $h$ is present, retaining both $x,y$ preserves
-their order along the same arm. If either of these ordinary
-taxa is absent, the switch is erased by degree-two
-suppression. When $h$ is omitted, both arms become rooted
-caterpillar branches. The last two retained labels of an
-arm are siblings, so swapping $x,y$ is invisible then too.
+To remove every witness for $r$, the adversary must change every
+record in $A\cap S_{Nr}$. A forced position prevents this. Otherwise
+the attack can replace each of these records by any different legal
+value and leave all other records alone. Its cost is exactly the
+indicated weight, including zero for missing evidence.
 \end{proof}
 
-\begin{theorem}[Exact minimum distance]\label{thm:dist}
-For recoverable binary level-at-most-two networks, rooted binary
-orchard networks and rooted simple galls, the minimum Hamming
-distance of the indexed restriction profiles is $d$.
-The same minimum holds when comparing only pairs with the
-same guide, and for known-hybrid galls using the anchored
-triples to compute $d$.
-\end{theorem}
-\begin{proof}
-Any distinct candidates in these classes differ in at least
-one required trinet. For the level-at-most-two and orchard
-classes this is the full trinet encoding theorem
-~\cite[Corollary 1]{level2}\cite[Theorem 1.3(i)]{orchard}.
-For known-hybrid galls, each anchored trinet gives the relative
-arm and any within-arm order of its ordinary pair. These
-records determine both arm lists. A different trinet $T$
-implies different restrictions at every index in $I(T)$
-by transitivity. This proves the lower bound, regardless
-of the guide. For a triple attaining $d$,
-Lemma~\ref{lem:witness} gives a same-guide pair differing
-precisely on its indices. For a fixed externally prescribed
-guide other than the star, the same lower bound applies,
-while a minimum need not attain it.
-\end{proof}
-
-\section{Repair with errors, erasures and weights}
-For each required triple, project each of its available
-enclosing records to a trinet and take the strict majority
-topology. Reconstruct the full network from the resulting
-deck, then replace each selected topology by its restriction
-from that network. For galls the deck determines the arm
-labels and orders directly. For recoverable binary
-level-at-most-two networks the van Iersel et al.\ algorithm
-reconstructs the full network from its
-trinets~\cite[Algorithm 1 and Theorem 3]{algorithm}. For
-orchard networks the analogous program takes $O(|V|^6)$
-time given the full deck~\cite[Theorem 1.3(ii)]{orchard}.
-
-\begin{theorem}[Sharp correction and erasure guarantee]\label{thm:repair}
-With at most $t$ corrupted records and at most $e$ known
-erasures, every clean network in the specified classes is
-uniquely recoverable if $2t+e<d$. Strict local trinet
-majority followed by full-deck reconstruction achieves
-this bound and repairs every selected topology. If
-$2t+e\ge d$ there is an ambiguous input with those budgets
-and with a common true guide.
-\end{theorem}
-\begin{proof}
-For any required triple there are at least $d-e$ surviving
-votes. At most $t$ can come from corrupt records. Hence its
-true trinet has strictly more than half the weight of the
-surviving votes. The reconstructed network is the truth and
-every repaired restriction follows. This proof also gives a
-nonuniform criterion: at each triple more enclosing records
-must be correct than corrupt after erasures. It may hold
-above the uniform error budget.
-
-Conversely, take a witness pair for a triple with $d$
-occurrences. Erase up to $e$ of the differing indices.
-Because $2t+e\ge d$, the remaining differing indices
-can be partitioned into two groups of size at most $t$.
-Give the received profile the first candidate's values on
-one group and the second's on the other. On all agreeing
-records use their common value. Either candidate can be the
-truth under the same guide, and each respects the budget.
-\end{proof}
-
-Below this radius the true network uniquely minimizes
-the number of disagreeing observed records over the
-candidate class. This is the topology-compatibility part of
-the maximum-compatible-subset objective. The guarantee does
-not certify the separate event-provenance and pseudo-likelihood
-conditions of DIMPLE's Definition 4. For a simple gall its
-true hybrid is nevertheless visible in the correct anchored
-records used by the decoder.
-
-For positive record weights $w_i$ let $E$ be the observed
-erasure set and $w(J)=\sum_{i\in J}w_i$. An adversary can
-replace records of total weight at most $B$. Put
-$K_T=I(T)\setminus E$ and define
+For $U\subseteq A$ write
 \[
- b_T=\min_{J\subseteq K_T}\max\{w(J),w(K_T\setminus J)\},
- \qquad B^* = \min_T b_T .
+ b(U)=\min_{J\subseteq U}\max\{w(J),w(U\setminus J)\},\qquad
+ D_A(N,M)=\{i\in A:c_i(N)\ne c_i(M)\}.
 \]
+The empty set has $b(\varnothing)=0$. A minimum over no candidate
+pairs or no event constraints is interpreted as $+\infty$.
 
-\begin{theorem}[Exact weighted ambiguity budget]\label{thm:weighted}
-For the fixed erased indices $E$, the weighted decoder is
-uniformly correct for $B<B^*$. For $B\ge B^*$ there is a
-same-guide ambiguous input. Strict weighted trinet majority
-achieves the bound.
+\begin{theorem}[Uniform repair]\label{thm:uniform}
+Uniform correctness at $B$ is equivalent to survival of provenance
+and $b(D_A(N,M))>B$ for every distinct same-guide pair.
+The criterion is independent of the score.
 \end{theorem}
 \begin{proof}
-For each required triple, the corrupt surviving indices
-$J\subseteq K_T$ have weight at most $B$. If also
-$w(K_T\setminus J)\le B$, the choice of $J$ would imply
-$b_T\le B$, a contradiction. Thus the correct vote weight
-is larger than $B$ and larger than the corrupt weight.
-Decode as before. At the threshold, choose a triple
-attaining $B^*$ and a partition attaining $b_T$.
-Lemma~\ref{lem:witness} gives a pair disagreeing on
-exactly the triple's indices. Mix the two values on the
-two parts of the surviving indices. The weight of errors
-under each possible truth is at most $B$.
+Lemma~\ref{lem:reserve} characterizes when the truth always passes.
+For a pair $N,M$ let $U=D_A(N,M)$. If an observation is within
+budget of both, choose $J\subseteq U$ to be the positions in $U$
+where it differs from $N$. Then $w(J)\le B$, and all of $U\setminus J$
+disagrees with $M$, so $w(U\setminus J)\le B$. Conversely such a split
+gives a legal observation by using $M$ on $J$ and $N$ elsewhere.
+The same data and guide cannot have two different singleton winner
+sets. Hence the pair condition is necessary. If both conditions hold,
+the truth passes and every distinct competitor costs strictly more
+than $B$. This proves sufficiency even when an infinite candidate class
+is used, since the truth itself attains the strict optimum.
 \end{proof}
 
-For integer weights, compute $b_T$ by subset sum on the
-weights of $K_T$: if $z$ is the largest attainable
-subset weight at most $w(K_T)/2$, then $b_T=w(K_T)-z$.
-The bitset reference implements this exact check. Voting
-itself only uses weighted sums and does not require subset
-sum. With equal weights $b_T=\lceil|K_T|/2\rceil$.
-With indivisible unequal weights the exact threshold can
-exceed half the surviving coverage weight. For example,
-weights $9,2,2$ on three records give threshold $9$.
-A minimum uniform multiplicity $d$ also gives a direct
-design target. Each disjoint capacity-$s$ partition can
-supply at most the packed binomial count per round, so
-requiring multiplicity $d$ multiplies the basic lower
-bound for coverage rounds by $d$. Distinct schedules or
-replicated observations must actually supply the desired
-indices for the bound to apply.
+\begin{proposition}[Joint provenance]\label{prop:joint}
+Replace the separate evidence tests by any upward closed predicate
+$P_N(C)$ on unchanged positions. The rule still applies. Survival
+is equivalent to demanding for every $C$ with $\neg P_N(C)$ that
+$w(A\setminus C)>B$ or $A\setminus C$ contain a forced position.
+The pair condition is unchanged.
+\end{proposition}
+\begin{proof}
+Use a requirement for each bad $C$ with support $\ind\setminus C$.
+A set $K$ satisfying $P_N$ cannot be contained in any bad $C$, so
+it hits every support. Conversely a bad $K$ misses the support for
+$C=K$. This gives the same feasible pairs, and applying
+Theorem~\ref{thm:uniform} gives the claimed margins.
+\end{proof}
 
-\section{Scope and verification}
-The decoder projects at most $\sum_i\binom{|Y_i|}{3}$
-trinets, takes local votes and then invokes the applicable
-full-deck algorithm. This is a certified edit rule for
-the standard rooted topology records and the stated
-classes. Auxiliary gene trees and lengths, a wrong guide,
-and higher-level classes outside full-trinet encoding are
-separate sources of information or error.
+For example, the existence of a simultaneous assignment of distinct
+observed event occurrences to the reticulations is upward closed.
+Suppose each of two events can use an occurrence at position $0$,
+but that occurrence can be used only once. Further witnesses for
+the respective events occur at $1$ and $2$. With weights $4,1,1$,
+each event separately costs $5$ to erase by substitutions. The joint
+assignment can already fail at cost $2$ by changing positions $1,2$.
 
-The reference verifies the weighted ambiguity formula
-and actual mixed ambiguous observations on enumerated
-synthetic galls, the sharp same-guide witness and robust
-reconstruction. Guang et al.\ posed the question.
-The-Anh Vu-Le directed this work. OpenAI Codex drafted the
-proof, reference, checks and Lean statements.
+\begin{lemma}[Unit partitions]\label{lem:partition}
+For a finite $U$, a split into parts of cardinality at most $t$ exists
+exactly when $\card{U}\le2t$.
+\end{lemma}
+\begin{proof}
+Add the part sizes for necessity. For sufficiency take the first part
+of size $\min(t,\card{U})$.
+\end{proof}
+
+\begin{theorem}[Errors and erasures with provenance]\label{thm:unit}
+With unit costs let $F$ denote the initial indices and allow up to $e$
+known erasures and $t$ further corruptions. Suppose every position
+supporting an event permits an alternative to its true value.
+Uniform correctness for every such erasure pattern is equivalent to
+\[
+ \card{S_{Nr}\cap F}>t+e\quad\text{for every }N,r,\qquad
+ \card{D_F(N,M)}>2t+e\quad\text{for every distinct same-guide pair}.
+\]
+\end{theorem}
+\begin{proof}
+For fixed erasures apply Theorem~\ref{thm:uniform} and
+Lemma~\ref{lem:partition}. The remaining support must exceed $t$
+and the remaining difference size must exceed $2t$. For any relevant
+set $U\subseteq F$, its smallest remaining size is
+$\max(0,\card{U}-e)$, attained by erasing as many of its members as
+permitted. The conditions follow since any single failed constraint
+suffices to defeat uniformity.
+\end{proof}
+
+\section{Distance and ambiguity from trinet coverage}
+A local method can avoid enumerating all candidates. Let $T$ range
+over a nonempty finite set of required triples and put
+\[
+ I(T)=\{i:T\subseteq Y_i\},\quad U_T=I(T)\cap A,\qquad
+ d_A=\min_T\card{U_T}.
+\]
+The correct trinet at $T$ is $\tau_T(N)$. We first separate the
+combinatorics from the choice of restriction. Suppose that a projection
+$\pi_{i,T}$ on record values satisfies
+$\pi_{i,T}(c_i(N))=\tau_T(N)$ whenever $i\in I(T)$.
+Off-model records may project to an invalid symbol.
+Suppose the deck $(\tau_T(N))_T$ determines $N$ within its guide.
+
+\begin{lemma}[Disagreement propagates]\label{lem:propagate}
+If two candidates differ at $T$ then $U_T\subseteq D_A(N,M)$.
+\end{lemma}
+\begin{proof}
+Equal records at an enclosing index would project to the same trinet.
+\end{proof}
+
+The preceding hypotheses therefore imply the \emph{separation}
+condition that each distinct same-guide pair differs at every index
+of some $U_T$. A separate \emph{witness} condition requires for every
+$T$ a distinct same-guide pair with difference set exactly $U_T$.
+Only the separation condition is needed for a lower bound.
+
+\begin{theorem}[Minimum Hamming distance]\label{thm:distance}
+Under separation and the witness condition, the minimum Hamming
+distance between profiles of distinct same-guide candidates is $d_A$.
+\end{theorem}
+\begin{proof}
+Every such pair differs in at least $\card{U_T}$ positions for some
+$T$, hence in at least $d_A$ positions. A witness for a minimizing
+triple attains the bound.
+\end{proof}
+
+\begin{theorem}[Unit ambiguity]\label{thm:ambiguity}
+Under separation and the witness condition on $F$, a common
+observation can arise from distinct same-guide truths with at most
+$e$ erasures and $t$ corruptions of each profile if and only if
+$d_F\le 2t+e$.
+\end{theorem}
+\begin{proof}
+Outside erasures, assign each differing position to one truth with
+which the observation disagrees. By Lemma~\ref{lem:partition}, at
+most $2t$ differing positions survive. Theorem~\ref{thm:distance}
+gives $d_F\le2t+e$. Conversely take a pair attaining this distance.
+Erase $\min(e,d_F)$ differing records. Split the remaining differences
+into parts of size at most $t$, using the first candidate on one
+part, the second on the other and their common value wherever they
+agree.
+\end{proof}
+
+\begin{theorem}[Weighted ambiguity]\label{thm:weighted}
+Under separation and the witness condition for the fixed active set
+$A$, two distinct same-guide truths can produce a common observation
+within weighted budget $B$ exactly when
+\[
+ \exists T,\ \exists J\subseteq U_T,\quad
+ w(J)\le B\quad\text{and}\quad w(U_T\setminus J)\le B .
+\]
+The first such budget is $B^*=\min_T b(U_T)$.
+\end{theorem}
+\begin{proof}
+Take a separating $U_T$ for any ambiguous pair. Its positions where
+the observation differs from the first candidate have weight at most
+$B$. The rest must differ from the second. Conversely, mix the
+profiles of a witness pair, taking the second value on $J$ and
+the first off $J$. Each error cost fits the budget. Minimizing the
+larger part weight first over subsets and then over triples attains
+the threshold by finiteness.
+\end{proof}
+
+\begin{proposition}[Subset sum]\label{prop:sum}
+If $z$ is the largest attainable subset weight at most $w(U)/2$,
+then $b(U)=w(U)-z$.
+\end{proposition}
+\begin{proof}
+The empty set qualifies and a maximizing subset exists. The lighter
+part of any split weighs at most $z$, so the heavier weighs at least
+$w(U)-z$. A maximizing subset and its complement give equality.
+\end{proof}
+
+For integer weights a bitset of attainable sums starts with bit $0$
+and takes its union with a copy shifted by $w_i$ for each $i\in U$.
+The largest bit at most half the total gives $z$. For weights $9,2,2$
+this gives $b(U)=9$, larger than half the total. Computing the exact
+threshold may be costly, while the votes themselves require only
+weighted sums.
+
+\section{Local trinet revision}
+Project every active enclosing record to each required trinet.
+At each $T$ accept only a topology whose votes have strictly more
+than half the total weight. Reconstruct a candidate from the resulting
+deck and guide, checking its projections. Report failure on missing
+majorities or an unrealizable deck. Return its restrictions on all
+scheduled sets. For a provenance-constrained result, verify the
+unchanged evidence before accepting the candidate.
+
+\begin{lemma}[Strict majorities]\label{lem:majority}
+With unit votes, initial coverage at least $d$, at most $e$ erasures
+and at most $t$ erroneous surviving votes, the true value has strict
+majority if $2t+e<d$. For weighted votes on $U$, if erroneous votes
+weigh at most $B$ and no split has both weights at most $B$, correct
+votes outweigh erroneous votes.
+\end{lemma}
+\begin{proof}
+In the unit case the surviving count is at least $d-e>2t$. In the
+weighted case, a correct part of weight at most $B$ would give the
+forbidden split against the erroneous part.
+\end{proof}
+
+\begin{theorem}[Voting and revision]\label{thm:vote}
+Assume projection and deck encoding. If $\cost(N,o)\le B$
+and $B<b(U_T)$ for every $T$, the true trinet
+has a strict weighted majority at each $T$. The unique same-guide
+candidate realizing those votes is $N$, and revision recovers all
+$c_i(N)$. The same conclusion holds if, at each $T$, unchanged
+enclosing records have more than half the active enclosing weight.
+\end{theorem}
+\begin{proof}
+At any $T$ every incorrect vote comes from a changed record.
+Nonnegativity bounds their total weight by $B$.
+Lemma~\ref{lem:majority} gives the strict majority. The local hypothesis
+directly gives that majority even without a global bound.
+Two different trinet values cannot each have strict majority since
+their vote sets are disjoint. Hence a successful candidate must have
+the true deck, which determines the truth within the guide. The truth
+itself realizes that deck, giving existence and all the required
+restrictions.
+\end{proof}
+
+Thus $2t+e<d_F$ is a sharp unit guarantee for topology recovery
+under the witness hypothesis. The weighted topology guarantee is
+$B<B^*$. For the exact merger, satisfying these bounds leaves the
+separate provenance condition. Without a uniform budget, successful
+local recovery need not certify that the resulting candidate optimizes
+global retention.
+
+\section{Simple galls}
+A rooted simple gall has two directed paths from the root to the
+reticulation. Its child is the hybrid leaf $h$. The internal vertices
+on the paths each have one ordinary leaf, giving two ordered arms
+from root to reticulation. One arm can be empty. Take at least three
+taxa. The guide is the common star obtained by contracting the blob.
+Let $H\subseteq X$ be any nonempty set of allowed hybrid labels.
+Required triples are $\{h,x,y\}$ with $h\in H$ and all labels distinct.
+A singleton $H$ describes a known hybrid. Repeated orderings of a
+required triple do not affect any minimum or vote test.
+
+Use the standard rooted restriction of
+\cite[Definition~2]{algorithm} and \cite[Section~1, p.~5]{orchard}.
+On nonempty $Y$ keep the paths from its lowest stable ancestor to
+its leaves, then suppress indegree-one outdegree-one vertices and
+merge parallel arcs until neither operation applies. The ancestor
+is the deepest vertex on every root-to-selected-leaf path.
+A singleton gives its leaf. With $h$ and an ordinary leaf present
+both paths to the hybrid survive, preserving the filtered arm orders.
+Without $h$ the surviving parts are rooted caterpillars. When just
+one arm is occupied the path graph starts on that arm.
+
+Write $x\prec y$ for strict precedence along a common arm.
+The relation is transitive and irreflexive on ordinary labels.
+They admit two colours with distinct labels comparable exactly
+when their colours agree. Conversely such a relation on a finite
+set gives the unordered pair of linear orders. On a fixed selected
+set the following predicates code its restriction. Arguments of every
+true predicate must be selected.
+\begin{itemize}
+\item A marker $(a,x)$ holds if $a=h$ and $x\ne a$.
+\item An order $(a,x,y)$ holds if $a=h$ and $x\prec y$.
+\item A rooted tree triple $xy|z$ holds for distinct ordinary labels
+when $x,y$ are comparable and neither $x\prec z$ nor $y\prec z$.
+\end{itemize}
+The last rule describes the tree after omitting $h$. A comparable pair
+lies below a common split excluding $z$ precisely when $z$ is on
+the other arm or precedes both. If $x,y$ are on different arms no
+such split exists. These predicates are determined by the restriction.
+Conversely a marker identifies the hybrid and order entries recover
+the filtered arms. Without a marker the tree triples determine the
+rooted binary tree. Indeed a nonsingleton proper set $C$ is a cluster
+exactly when $xy|z$ holds for every distinct $x,y\in C$ and
+$z\notin C$. For the reverse direction choose $x,y$ from different
+child subtrees of the least common ancestor of $C$. Every outside
+$z$ must lie outside its descendants. Together with the singleton
+and full clusters this determines the tree by inclusion.
+
+\begin{lemma}[Gall projection and encoding]\label{lem:gall}
+Projecting a gall code onto a subset gives the direct code. The required
+trinet deck determines the gall.
+\end{lemma}
+\begin{proof}
+Each restriction merely tests membership of all predicate arguments.
+For nested sets the smaller membership tests imply the larger ones.
+Take any required triple anchored at the true $h$. Its marker
+identifies $h$, even when the two ordinary leaves lie on different
+arms. For every distinct ordinary $x,y$, the triple through $h$
+then gives the truth of $x\prec y$. The resulting relation determines
+the gall.
+\end{proof}
+
+\begin{lemma}[Prescribed swap]\label{lem:swap}
+For any required triple $\{h,x,y\}$ with $h\in H$ there are distinct
+galls at hybrid $h$ whose restrictions differ exactly on subsets
+containing the triple.
+\end{lemma}
+\begin{proof}
+Put $x,y$ alone on one arm, in opposite orders, and place all
+remaining ordinary labels in a common order on the other arm.
+Markers agree. The differing order entries use exactly $h,x,y$.
+The rooted tree triples agree because $x,y$ form a terminal cherry
+when $h$ is dropped. More explicitly, a comparable pair on the
+other arm has unchanged comparisons with every third label, the
+pair $x,y$ has every third ordinary label on the other arm, and
+cross-arm pairs are incomparable. Thus the two orders give precisely
+the claimed differences.
+\end{proof}
+
+\begin{theorem}[Sharp gall repair]\label{thm:gall}
+For the allowed-hybrid gall family the minimum same-guide profile
+distance is $d_A$. Take the sole reticulation to be witnessed whenever
+its hybrid and at least one ordinary label occur together. The
+provenance-constrained merger is uniformly correct precisely when
+$B<b(U_T)$ for all required triples. Throughout this range the local
+vote and the global merger recover the same truth and revised profile.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:gall} and Lemma~\ref{lem:propagate} give separation.
+Lemma~\ref{lem:swap} provides witnesses, so Theorem~\ref{thm:distance}
+applies. If a triple permits a split at budget $B$, its witness pair
+violates the pair condition in Theorem~\ref{thm:uniform}. Conversely,
+a split of any pair's difference set restricts to a split on a
+separating $U_T$ by nonnegativity. If no triple permits one, then
+$w(U_T)>B$ for each triple since even the empty part is allowed.
+For any candidate take a triple through its hybrid. All those
+enclosing positions witness its reticulation. Provenance therefore
+survives, and Theorem~\ref{thm:uniform} identifies the winner.
+Theorem~\ref{thm:vote} identifies the same profile.
+\end{proof}
+
+\section{Further network classes and scope}
+For general rooted networks on at least three leaves under the same
+path restriction, take all triples. The transitivity argument in the coverage
+analysis~\cite{coverage} applies here. For nested nonempty $T\subseteq Y$
+with $\card T\ge2$, the lowest stable ancestor of $T$ lies at or below
+that of $Y$. All paths from the former to $T$ remain in the larger path
+graph. Series contractions and parallel merges preserve path existence
+and avoidance of surviving vertices, as in
+\cite[Lemmas~2.1 and~2.2]{orchard}. The smaller ancestor survives since
+a unique successor on all those paths would be a deeper stable
+ancestor. Each reduction on the larger graph either has no effect on
+the smaller path graph or performs the same permissible reduction
+there. Full simplification has a unique outcome up to isomorphism.
+Indeed the operations terminate, series contractions commute or
+shorten the same chain, and parallel merges commute. With degrees
+counted with multiplicity a series vertex cannot be incident to a
+parallel pair, so simultaneous operations of different kinds commute.
+These local diamonds give uniqueness by induction on reduction length.
+This proves the projection property.
+
+The full trinet deck encodes recoverable binary networks of level
+at most two~\cite[Corollary~1]{level2} and binary orchard networks
+\cite[Theorem~1.3]{orchard}. Simple galls are recoverable tree-child
+networks in both classes. Hence disagreement propagates and the
+prescribed gall pair supplies witnesses in each class, even when
+the two competing candidates must have the same true tree of blobs.
+The minimum ranges across such pairs. A particular prescribed guide
+can yield a strictly larger distance. The exact distance, ambiguity
+and voting results therefore apply to these classes. The decoder
+uses at most $\sum_i\binom{\card{Y_i}}{3}$ projections for unordered
+triples and then a full-deck reconstruction. The level-two algorithm
+of van Iersel et al.~\cite[Algorithm~1 and Theorem~3]{algorithm}
+recovers the network, and the orchard reconstruction of Semple and
+Toft~\cite[Theorem~1.3(ii)]{orchard} takes $O(\card{V}^6)$ time for
+vertex set $V$. Event survival in these larger classes must be checked
+according to the chosen provenance rule.
+
+The global criterion uses only indexed restrictions and the specified
+provenance and score data. It also applies to restriction conventions
+that do not compose. The trinet specialization needs composition and
+deck encoding. The guarantees concern adversarial record replacements
+and erasures for fixed guide information, not estimation of the guide,
+event identities or likelihood parameters from noisy gene trees.
+No speed or empirical accuracy claim about the heuristic follows.
+
+\paragraph{Verification scope.}
+The Lean proofs cover the finite graph size identity, the merger and
+its sharp criteria, projection-based voting, and simple galls in the
+arm relation and predicate representation. The interpretation of the
+predicates as path restrictions, general path transitivity and the
+applications of published full-deck theorems are mathematical arguments
+outside Lean. The executable checks compare the predicate and arm
+codes with direct DAG restrictions, enumerate feasible subsets and
+adversarial observations, and compare voting with global revisions.
 
 \begin{thebibliography}{9}
 \bibitem{dimple}
@@ -240,25 +543,25 @@ bioRxiv, 2026.
 \href{https://doi.org/10.64898/2026.10.12.758494}{doi:10.64898/2026.10.12.758494}.
 
 \bibitem{coverage}
-T.-A. Vu-Le. Which selected subnetworks identify a rooted
-network? Research draft, 2026.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1853}{DIMPLE.1 package}.
+T.-A. Vu-Le. Which selected subnetworks identify a rooted network?
+Research draft, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1853}{DIMPLE.1}.
 
 \bibitem{level2}
 L. van Iersel and V. Moulton.
 Trinets encode tree-child and level-2 phylogenetic networks.
 \emph{Journal of Mathematical Biology} 68, 1707--1729, 2014.
-\href{https://arxiv.org/abs/1210.0362}{arXiv:1210.0362}.
+\href{https://doi.org/10.1007/s00285-013-0683-5}{doi:10.1007/s00285-013-0683-5}.
 
 \bibitem{algorithm}
 L. van Iersel, S. Kole, V. Moulton and L. Nipius.
 An algorithm for reconstructing level-2 phylogenetic networks
-from trinets. \emph{Information Processing Letters}, 2022.
-\href{https://arxiv.org/abs/2109.11244}{arXiv:2109.11244}.
+from trinets. \emph{Information Processing Letters} 178, 106300, 2022.
+\href{https://doi.org/10.1016/j.ipl.2022.106300}{doi:10.1016/j.ipl.2022.106300}.
 
 \bibitem{orchard}
-C. Semple and G. Toft. Trinets encode orchard phylogenetic
-networks. \emph{Journal of Mathematical Biology} 83, 28, 2021.
-\href{https://arxiv.org/abs/2012.02231}{arXiv:2012.02231}.
+C. Semple and G. Toft. Trinets encode orchard phylogenetic networks.
+\emph{Journal of Mathematical Biology} 83, 28, 2021.
+\href{https://doi.org/10.1007/s00285-021-01654-7}{doi:10.1007/s00285-021-01654-7}.
 \end{thebibliography}
 \end{document}
