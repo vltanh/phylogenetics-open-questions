@@ -4,7 +4,7 @@ Audit date: 29 November 2026 (user-facing date). Base commit: `0960bcc7ac47dc7e2
 
 ## Repository exclusion check
 
-The parent agent inspected 309 remote references and 286 pull requests, including open, closed and merged work, and searched question IDs, paths and histories. This agent independently searched local commit messages and files for `leimeister2017`, `FSWM`, `filtered spaced-word`, and `spaced-word` combinations; GitHub PR searches for `leimeister` and `FSWM` returned no results. At that snapshot, `leimeister2017.1` had no prior attempted directory or PR.
+The parent agent inspected 309 remote references and 286 pull requests, including open, closed and merged work, and searched question IDs, paths and histories.  At that snapshot, `leimeister2017.1` had no prior attempted directory or PR.
 
 A final prepublication recheck on 30 November 2026 refreshed the remote to 421
 references. The parent agent found no existing branch for this selected question;
@@ -17,7 +17,7 @@ The initially assigned `bromberg2016.2` was immediately excluded because branch 
 ## Primary literature checked
 
 | Source | What it establishes / relationship |
-| --- | --- |
+|---|---|
 | Leimeister, Sohrabi-Jahromi, Morgenstern, [FSWM, 2017](https://doi.org/10.1093/bioinformatics/btw776); [author PDF](https://gobics.de/burkhard/papers/fswm_advanced.pdf) | Source question. Scores and estimates divergence at don't-care positions. Discussion explicitly identifies threshold tradeoff and high-divergence underestimation. Section 2.2 also performs greedy one-to-one occurrence assignment, which the modified collector omits. The nucleotide score matrix is taken from its displayed matrix. |
 | Devillers, Schbath, [2012](https://doi.org/10.1089/cmb.2011.0070); [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244807/) | Established mixture-based distinction of spurious and significant matches through maximal-exact-match lengths. A genomic two-component mixture is not a novel idea here. |
 | Lau et al., [Read-SpaM, 2019](https://doi.org/10.1186/s12859-019-3205-7) | Uses FSWM-style scoring for reads; explains retained background and conserved-region bias, and describes fragment averaging as a rough mitigation. This does not prove the present selection/holdout calibration. |
@@ -40,3 +40,5 @@ The candidate contribution is a precise modification of the FSWM observation pro
 - The identified fraction is the fraction after selection. The original fraction requires acceptance information.
 - One full probe can be nonidentifiable. If no signal survives, `P` is unidentifiable. If `P = Q`, the selected fraction is unidentifiable.
 - Neither high-divergence empirical improvement nor single-genome consistency is established. The original catalogue question remains **Partial**.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

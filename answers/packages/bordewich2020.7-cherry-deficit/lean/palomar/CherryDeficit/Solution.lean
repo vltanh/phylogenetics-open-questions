@@ -47,4 +47,29 @@ theorem completion_count (pairs d : ℕ) (hp : 0 < pairs) :
     Nat.multichoose pairs (d+1) = Nat.choose (pairs+d) (d+1) := by
   exact CherryDeficit.completion_count pairs d hp
 
+theorem display_on {X : Finset ℕ} {N : Network} {t : Tree} (h : TreeChild X N) (ht : Displays X N t) : On X t :=
+  CherryDeficit.display_on h ht
+
+theorem co_rows {X : Finset ℕ} (hn : 2 ≤ X.card) {P : List Tree} (ht : ∀ t ∈ P, On X t) :
+    CoDisplay X P ↔ ∃ D, Valid X D ∧ ∀ t ∈ P, Matches D t :=
+  CherryDeficit.co_rows hn ht
+
+theorem circuit_iff {V C : Type} (f : Formula V C) : sat f ↔ twoAcyclic (circuit f) :=
+  CherryDeficit.circuit_iff f
+
+theorem diagram_reduction {ι : Type} [Fintype ι] (E : ι → ι → Prop) :
+    twoAcyclic E ↔ ∃ D, Valid (taxa (Copy ι)) D ∧ ∀ t ∈ tests (parallel E), Matches D t :=
+  CherryDeficit.diagram_reduction E
+
+theorem binary_reduction {V C : Type} [Fintype V] [Fintype C] (f : Formula V C) :
+    let X := taxa (Copy (Node V C))
+    let U := tests (parallel (circuit f))
+    3 ≤ U.card ∧ (∀ t ∈ U, On X t) ∧ (sat f ↔ CoDisplay X U.toList) :=
+  CherryDeficit.binary_reduction f
+
+theorem output_bounds {ι : Type} [Fintype ι] (E : ι → ι → Prop) :
+    (taxa ι).card ≤ 2 + 2*Fintype.card ι ∧
+    (tests E).card ≤ 1 + Fintype.card ι * (2 + Fintype.card ι) :=
+  CherryDeficit.output_bounds E
+
 end CherryDeficitChallenge

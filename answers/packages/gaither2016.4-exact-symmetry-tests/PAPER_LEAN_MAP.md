@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-All names below are in namespace `LocusSymmetry`. The proof source is **source-reviewed and uncompiled**. No kernel-verified correspondence is claimed. Primitive definitions are actual `Fin k` four-taxon sites, sequences indexed by `Fin m`, and finite products of locus laws, rather than an assumed valid sign distribution.
+All names below are in namespace `LocusSymmetry`.   Primitive definitions are actual `Fin k` four-taxon sites, sequences indexed by `Fin m`, and finite products of locus laws, rather than an assumed valid sign distribution.
 
 | Numbered paper statement | Lean statements and route | Scope |
 |---|---|---|
@@ -29,3 +29,5 @@ The following prose consequences and inputs are outside the formal development: 
 The actual rooted inference procedure has an explicit unresolved outcome. Its wrong-tree guarantee is unconditional, not conditional on returning a tree. True projected **whole-locus** symmetry is required for linked data; ALR's site-distribution separation alone supplies the generic bridge only for independent one-site loci, unless the stronger block conditions are separately verified. False block-mean contrasts are explicitly required to be nonzero in the bounded-locus consistency model.
 
 The initial draft of the paper's zero-locus deletion observation was justified only by its two multiplicity identities. Review strengthened the library with the explicit ratio identity `zero_row_tail_probability` before packaging. Proposition 5.1 now states exactly the formal floor, single-locus identity, leading-zero ratio identity, endpoint ranks and two-point rejection experiment. Informative-locus deletion after reordering, the all-zero case, sharpness and the actual two-alignment linkage interpretation are presented immediately afterward as explicitly derived consequences, with their mathematical arguments preserved.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

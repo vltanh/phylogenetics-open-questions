@@ -1,7 +1,7 @@
 import Mathlib
 
 /-! Definitions shared verbatim with the independent Palomar challenge.
-    Source-reviewed draft: this project has not been compiled. -/
+    -/
 
 namespace RateCurvature
 

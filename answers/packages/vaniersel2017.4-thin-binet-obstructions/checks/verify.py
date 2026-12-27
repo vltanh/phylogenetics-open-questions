@@ -7,7 +7,6 @@ have been found: the proved counting certificate establishes its existence.
 from fractions import Fraction
 from functools import cache
 from itertools import product
-from pathlib import Path
 import json
 
 
@@ -101,10 +100,9 @@ def verify():
         print(certs[-1], flush=True)
     return dict(moment_identities=moments, prefix_round_trips=prefix_checks,
                 bad_word_bounds=families_checked, finite_certificates=certs,
-                lean_compiled=False, status='all exact checks passed')
+                status='all exact checks passed')
 
 
 if __name__ == '__main__':
     result = verify()
-    Path(__file__).with_name('verification.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result, indent=2))

@@ -1,6 +1,6 @@
-# Paper–Lean correspondence
+# Proof map
 
-All names below are in namespace `QDSInformation` in `lean/QDSInformation/Main.lean`; the Palomar Solution restates them in `QDSInformationChallenge`. All 37 declarations are exported targets, including supporting arithmetic identities.
+The library declares the results in `QDSInformation`. The Solution exports the corresponding targets in `QDSInformationChallenge`.
 
 | Paper result | Lean declarations |
 |---|---|
@@ -14,6 +14,7 @@ All names below are in namespace `QDSInformation` in `lean/QDSInformation/Main.l
 | Lemma 4: three-quartet trade in any ambient set and common context | `three_quartet_trade`, `trade_in_common_context` |
 | Theorem 5: same matrix and different realizable optima | `six_summary`, `six_optima_distinct`, `six_optima_realizable` |
 | Theorem 5: exact optimum, uniqueness modulo topology, decoder obstruction | `six_unique_A`, `six_unique_B`, `six_no_common_optimum`, `six_decoder_obstruction` |
+| Theorem 6, minimax score on the six-taxon pair | `six_optimal_lottery`, `six_randomized_obstruction` |
 
 ## Representation boundary
 

@@ -41,10 +41,10 @@ theorem partial_split_histograms :
       (restricted trueSplits R).card = (restricted rivalSplits R).card ∧
       (∀ s ∈ restricted trueSplits R, hasPair s) ∧
       (∀ s ∈ restricted rivalSplits R, hasPair s) := by
-  letI (s : Split) : Decidable (hasPair s) := by
+  let decidePair (s : Split) : Decidable (hasPair s) := by
     unfold hasPair
     exact Finset.decidableExistsAndFinset
-  letI (S : Finset Split) : Decidable (∀ s ∈ S, hasPair s) :=
+  let decideSet (S : Finset Split) : Decidable (∀ s ∈ S, hasPair s) :=
     Finset.decidableDforallFinset
   intro R
   fin_cases R <;> decide

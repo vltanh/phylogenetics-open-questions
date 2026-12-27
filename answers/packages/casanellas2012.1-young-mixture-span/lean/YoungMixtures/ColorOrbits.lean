@@ -18,10 +18,13 @@ theorem pattern_le_iff (color : B → C) (w x : I → B) :
     intro i j hij
     have hm : (i,j) ∈ (patternKey color w).2 := by simp [patternKey, hij]
     have hx := hr hm
+    change (i,j) ∈ (patternKey color x).2 at hx
     simpa [patternKey] using hx
   · rintro ⟨hc,hr⟩
     refine ⟨funext hc, ?_⟩
     rintro ⟨i,j⟩ hij
+    change (i,j) ∈ (patternKey color w).2 at hij
+    change (i,j) ∈ (patternKey color x).2
     have h : w i = w j := by simpa [patternKey] using hij
     simpa [patternKey] using hr i j h
 
@@ -88,7 +91,7 @@ theorem pattern_eq_iff_young_orbit (color : B → C) (w x : I → B) :
     apply (pattern_eq_iff color w (g ∘ w)).mpr
     refine ⟨fun i => (hg (w i)).symm, ?_⟩
     intro i j
-    exact ⟨congrArg g, g.injective⟩
+    exact ⟨congrArg g, fun hh => g.injective hh⟩
 
 theorem pattern_young_action (color : B → C) (g : Equiv.Perm B)
     (hg : g ∈ youngGroup color) (x : I → B) :

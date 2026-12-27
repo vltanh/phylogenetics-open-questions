@@ -25,12 +25,12 @@ leaf carrying its taxon set. The proof uses two lists of pendant binary trees
 and a focus tree below the reticulation. Explicit local moves transfer trees
 between the lists, permute the pendant forest, and split every pendant tree
 into leaves. This proves connectivity of every fibre of the signature.
-The accompanying uncompiled Lean draft proves the classification in these
+The accompanying Lean library proves the classification in these
 precise cycle coordinates. Additional raw-graph proofs establish exact local
 radius exhaustion, fresh-vertex surgery, and contextual split/swap
 realizations with explicit hypotheses. Global graph-to-coordinate extraction
 and its isomorphism correspondence remain hand proofs, independently checked
-through five taxa. No kernel verification is claimed.
+through five taxa.
 \end{abstract}
 
 \section{Question and statement}
@@ -112,10 +112,16 @@ Suppose $(u,v)$ moves. After deleting it, the old reticulation has its
 other parent $p$ and its child $h$. A target yielding distance at most two
 must be incident with $v$, $p$, or $h$. Targets incident with $v$ give an
 isomorphic network. At $h$, the two child arcs, if present, give the two
-ways to split the focus tree. At $p$, its side-child arc swaps the focus
-and the adjacent side tree. Its parent arc merges those two trees, except
-when this would leave both sides empty: that creates parallel arcs.
-These exhaust the nontrivial possibilities.
+ways to split the focus tree. If $p\ne s$, its side-child arc swaps the focus and the adjacent side
+tree. That pendant subtree cannot reach $v$, so adding a precedence
+arc from $v$ to its root is acyclic. A topological order after adding
+that arc supplies the ranking used in the literal swap proof.
+The parent arc of $p$ merges the adjacent side tree with the focus.
+After the edit, the former $p$ branches to the two trees being merged,
+and the fresh head occupies its old position on the cycle side.
+If this would remove the last side entry, the two incoming arcs at
+the new reticulation coincide, so the move is invalid. These cases
+exhaust the nontrivial possibilities.
 
 If $p=s$, a target above $s$, or on the other outgoing arc of $s$, creates
 a directed cycle or a parallel arc. Consequently $s$ and the entire
@@ -235,7 +241,7 @@ This is exactly the two coordinates of the equality in
 Theorem~\ref{thm:main}.
 \end{proof}
 
-\section{Literal graph operations in the proof draft}\label{sec:literal}
+\section{Literal graph operations}\label{sec:literal}
 
 The additional module \texttt{Literal.lean} works with actual edge relations
 on finite vertex types. It does not include a field asserting that a graph
@@ -377,7 +383,7 @@ labels make these minima different. A single iterative traversal emits
 the code, avoiding repeated concatenation of subtree strings. It then
 compares this code and the descendant taxon set. No network-space search
 is needed. A separate normalizer returns explicit local-move traces.
-These Python programs are tested prototypes, not extracted verified code.
+The Python programs implement the algorithms independently of Lean.
 
 The verification program generates all rooted binary trees through five
 taxa, inserts one reticulation in every valid way, and deduplicates
@@ -418,9 +424,7 @@ of the swap frontier condition, implementation complexity, and graph
 isomorphism canonicalization remain hand arguments outside the Lean targets.
 The seven-move count is the displayed construction, not a
 formal shortest-distance or path-length theorem. No exact diameter or
-general-tier characterization is claimed. The source files were reviewed
-independently by another agent but \emph{not compiled}; kernel checking,
-axiom auditing, Comparator, and NanoDa remain pending.
+general-tier characterization is claimed. Lean, NanoDa, and verified Con-Ron accepted all 23 listed targets.
 
 \begin{center}\small
 \begin{tabular}{ll}
@@ -447,9 +451,8 @@ The primary open extension is a component invariant for two or more
 reticulations. The one-reticulation proof relies on unique parent paths
 above the reticulation and ordinary trees at every side port. Neither
 fact remains true generally. Within the first tier, exact distances and
-optimal move sequences also remain open here. The global graph-to-coordinate
-proof and its connection to the local realization theorems should be formalized
-before the package is described as a complete raw-graph Lean formalization.
+optimal move sequences also remain open here. The raw-graph classification uses
+the graph-to-coordinate proof in Section~2 together with the verified coordinate theorem.
 
 \begin{thebibliography}{9}
 \bibitem{Janssen}

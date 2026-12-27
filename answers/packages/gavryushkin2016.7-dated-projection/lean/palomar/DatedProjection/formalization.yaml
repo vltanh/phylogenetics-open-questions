@@ -2,12 +2,17 @@
 version: v0.4
 project:
   name: Exact projections and convex geometry for dated phylogenetic time trees
-  description: 'Partial answer to gavryushkin2016.7. Explicit expanded-coordinate completion for fixed
-    and variable sampling dates and sampled ancestors: closed convex CAT(0) product geometry, exact computational
-    reductions, and an O(n^2) unique fixed-date metric projection. Source-reviewed, uncompiled Lean draft
-    with explicit geometric foundation interfaces.'
+  description: The maximum operation preserves the ultrametric inequality. A support tree connecting earliest
+    representatives realizes the projection by a diagonal clamp. Nested partitions bound the feasible diagonals,
+    giving uniqueness. A leaf ray turns the CAT(0) inequality into concavity of first ancestry times. For varying
+    dates a sum over merger costs telescopes to a loss over clade minima. Optimal late sets decrease because
+    each label has at most one active ancestral interval per level. The integral of the cutoff costs recovers
+    the loss, and the integer slope bound makes rational threshold search exact. The metric counts a moving
+    sampled ancestor and its attachment as separate coordinates, with an external time origin. The zero-date
+    slice embeds ordinary t-space. General efficient geodesics and means remain open, even though both projection
+    problems admit efficient algorithms.
   authors:
-  - The-Anh Vu-Le (research direction; AI-assisted draft)
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -25,28 +30,31 @@ classification:
 sources:
 - title: Exact projections and convex geometry for dated phylogenetic time trees
   authors:
-  - The-Anh Vu-Le (research direction; AI-assisted draft)
+  - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Source-reviewed research draft; exact conditional formal boundary in THEOREMS.md; not kernel checked.
+  note: Lean proves the weak-ultrametric clamp, coordinate selection and chain bounds, spectral projection certificate,
+    scalar ray inequality and the cutoff minimization theorem for finite nonempty clades satisfying the path
+    identity. The paper constructs the support tree, spectral map and event selections, uses the cited CAT(0)
+    geometry and translates the clade objective back to metric distance. The algorithm, uniqueness of the schedule
+    and bit complexity are manuscript arguments.
 - title: The space of ultrametric phylogenetic trees
   authors:
   - Alex Gavryushkin
   - Alexei J. Drummond
   id: doi:10.1016/j.jtbi.2016.05.001
   type: article
-  location: Sections 1 and 6; Theorem 8 and proof; final arXiv:1410.3544v5
+  location: Sections 1 and 6 and the proof of Theorem 8, arXiv:1410.3544v5
   relationship: background
   author_endorsement: not-contacted
 - title: Exact Euclidean time-tree geodesics from spectral flag certificates
   authors:
-  - The-Anh Vu-Le (research direction; AI-assisted draft)
+  - The-Anh Vu-Le
   type: original-proof
   location: https://github.com/vltanh/phylogenetics-open-questions/pull/307
   relationship: background
-  note: Repository draft for a different question; calibration and supporting-tree background reproduced
-    self-contained here.
+  note: Supporting-tree calibration and common support.
 - title: Bayesian inference of sampled ancestor trees for epidemiology and fossil calibration
   authors:
   - Alexandra Gavryushkina
@@ -65,8 +73,6 @@ sources:
   location: GSA Annual Meeting 2016 abstract and indexed presentation summary
   relationship: background
   author_endorsement: not-contacted
-  note: Partial prior literature approach to sampled-ancestor coordinates and ranked rearrangements; not
-    a continuous projection theorem.
 - title: Probability measures on metric spaces of nonpositive curvature
   authors:
   - Karl-Theodor Sturm
@@ -77,17 +83,20 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Partial for the original extension-and-efficiency question. Claimed full geometric extension
-    under the explicitly specified expanded-coordinate metric and exact reductions to ordinary t-space.
-    General efficient t-geodesic computation remains open. Fixed-date nearest projection is explicit and
-    polynomial. Lean formalizes the pairwise construction, coordinate contraction, matrix and conditional
-    metric certificate, scalar concavity step and supporting algebra; geometric realization and published
-    CAT(0) foundations are explicit inputs.
+  scope: Lean proves the weak-ultrametric clamp, coordinate selection and chain bounds, spectral projection
+    certificate, scalar ray inequality and the cutoff minimization theorem for finite nonempty clades satisfying
+    the path identity. The paper constructs the support tree, spectral map and event selections, uses the cited
+    CAT(0) geometry and translates the clade objective back to metric distance. The algorithm, uniqueness of
+    the schedule and bit complexity are manuscript arguments. The metric counts a moving sampled ancestor and
+    its attachment as separate coordinates, with an external time origin. The zero-date slice embeds ordinary
+    t-space. General efficient geodesics and means remain open, even though both projection problems admit efficient
+    algorithms.
   sorry_count: 0
   sorry_in_definitions: 0
-  compilation: not run
-  kernel_check: not run
-  axiom_audit: prepared, not run
+  compilation: passed
+  kernel_check: passed
+  axiom_audit: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
   main_results:
   - declaration: DatedProjectionChallenge.dated_isTimeTree
     file: palomar/DatedProjection/Solution.lean
@@ -121,48 +130,56 @@ status:
     file: palomar/DatedProjection/Solution.lean
     sorry_count: 0
     comparator_config: palomar/DatedProjection/comparator.json
+  - declaration: DatedProjectionChallenge.level_nested
+    file: palomar/DatedProjection/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/DatedProjection/comparator.json
+  - declaration: DatedProjectionChallenge.cut_schedule
+    file: palomar/DatedProjection/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/DatedProjection/comparator.json
+  - declaration: DatedProjectionChallenge.loss_integral
+    file: palomar/DatedProjection/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/DatedProjection/comparator.json
+  - declaration: DatedProjectionChallenge.joint_minimum
+    file: palomar/DatedProjection/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/DatedProjection/comparator.json
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 Astra Pro
     framework: OpenAI ChatGPT multi-agent workflow
-    tool_setup: Coordinating agent derived geometric extensions; authoring agent independently developed
-      the paper, Lean components, implementation and exact checks; separate geodesic agent independently
-      reviewed the full argument and principal Mathlib APIs. No Lean compiler invoked.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: API tools and shared Linux workspace
-    prompting_notes: Choose untouched metric questions, strengthen results toward the source authors intentions,
-      and prepare one question directory with paper, source-reviewed Lean and Palomar package; compilation
-      not requested.
-  notes: Human directed research scope. AI systems drafted the arguments and artifacts; no human line-by-line
-    verification or priority certification is claimed.
+    prompting_notes: Exact projections and convex geometry for dated phylogenetic time trees
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: THEOREMS.md specifies every formal interface. The pairwise clipping operation is formalized
-    directly. The Euclidean coordinate contraction is proved for an injective source-event selector; its
-    geometric event construction and path globalization are on paper. Matrix Pythagorean and metric uniqueness
-    proofs receive the independently explained spectral chord bound, common-apartment attainment and feasible
-    diagonal bounds; none assumes nearestness. Ray concavity is proved from the exact expanded CAT(0)
-    inequality. The partition complex, supporting-tree construction, spectral realization, ambient CAT(0)
-    theorem and general product/convex/barycenter library are not fully implemented in Lean. The expanded
-    metric counts a moving ancestral label and its attachment separately; no alternative physical-node
-    convention is substituted.
+  divergences: Lean proves the weak-ultrametric clamp, coordinate selection and chain bounds, spectral projection
+    certificate, scalar ray inequality and the cutoff minimization theorem for finite nonempty clades satisfying
+    the path identity. The paper constructs the support tree, spectral map and event selections, uses the cited
+    CAT(0) geometry and translates the clade objective back to metric distance. The algorithm, uniqueness of
+    the schedule and bit complexity are manuscript arguments. The metric counts a moving sampled ancestor and
+    its attachment as separate coordinates, with an external time origin. The zero-date slice embeds ordinary
+    t-space. General efficient geodesics and means remain open, even though both projection problems admit efficient
+    algorithms.
 review:
-  status: agent-reviewed; source-only; uncompiled
-  reviewers:
-  - coordinating research agent
-  - independent geodesic research agent
-  - authoring research agent
-  notes: Full mathematical argument reviewed independently. Two concrete Mathlib/tactic corrections and
-    explicit nonnegative mean weights applied. Exact rational matrix, cutoff, event-selection, ray and
-    boundary checks passed. Compilation, kernel/axiom checks, Comparator/NanoDa, human specialist review
-    and priority confirmation remain pending.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: DatedProjectionChallenge
-  target_count: 32
-  statement_map: THEOREMS.md
-  proof_status: source-reviewed-uncompiled
-acknowledgements: Lean 4, Mathlib, the original t-space and sampled-ancestor authors, CAT(0) literature,
-  and the credited repository PR307 calibration.
+  statement_map: ../../../THEOREMS.md
+  proof_status: lean-verified
+acknowledgements: Lean 4, Mathlib, the original t-space and sampled-ancestor authors, CAT(0) literature, and
+  the credited repository PR307 calibration.

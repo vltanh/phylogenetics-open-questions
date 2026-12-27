@@ -1,0 +1,11 @@
+import DisplayCount.Solution
+
+#print axioms DisplayCount.display_fiber_card_of_projection
+#print axioms DisplayCount.display_count_of_disjoint_fibers
+#print axioms DisplayCount.connector_assignments_with_forced_choices
+#print axioms DisplayCount.sum_local_choice_products
+#print axioms DisplayCount.sum_local_choices_as_polynomial
+#print axioms DisplayCount.independence_polynomial_identity_of_switching_counts
+#print axioms DisplayCount.decode_signed_expansion
+#print axioms DisplayCount.decode_graph_coefficients_of_expansion
+#print axioms DisplayCount.recover_coefficients_of_display_count_identity

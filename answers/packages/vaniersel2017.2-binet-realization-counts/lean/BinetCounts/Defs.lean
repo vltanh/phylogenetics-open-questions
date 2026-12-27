@@ -15,14 +15,12 @@ inductive Net where
   | leaf (label : ℕ)
   | fork (left right : Net)
   | gall (head : Net) (leftTail right : List Net) (bottom : Net)
-  deriving DecidableEq, Repr
 
 /-- The two ordered lists of side subtrees of a gall, with a nonempty first side. -/
 structure Side where
   head : Net
   leftTail : List Net
   right : List Net
-  deriving DecidableEq, Repr
 
 /-- An ordered rooted binary tree; the leaf-label minimum convention removes
 local left/right symmetry for phylogenetic-tree assemblies. -/
@@ -35,7 +33,6 @@ inductive BTree (α : Type) where
 a terminal right child has an ordinary-network decoration. -/
 inductive SerialTree (α β : Type) where
   | node (left : α ⊕ SerialTree α β) (right : β ⊕ SerialTree α β)
-  deriving DecidableEq, Repr
 
 /-- Syntactic connected-top atom: a single leaf or gall. Its relation
 connectivity is established in ParallelBridge. -/
@@ -113,6 +110,11 @@ def decodeHigh : Side ⊕ SerialTree Side Net → Side
   | .inl s => s
   | .inr tree => Side.single tree.decode
 
+private instance decideNetListNil (xs : List Net) : Decidable (xs = []) := by
+  cases xs
+  · exact isTrue rfl
+  · exact isFalse (List.cons_ne_nil _ _)
+
 /-- A singleton connected gall is absorbed into the series bracketing. -/
 def highFrom (head : Net) (leftTail right : List Net)
     (encodedHead : Net ⊕ SerialTree Side Net) : Side ⊕ SerialTree Side Net :=
@@ -130,9 +132,8 @@ def Net.encodeSeries : Net → Net ⊕ SerialTree Side Net
   | .gall h lt rt b =>
       .inr (.node (highFrom h lt rt h.encodeSeries) b.encodeSeries)
 
-/-- Leaf labels in the structural traversal. This is used only to impose that
-labels are distinct and to choose a canonical orientation of unordered forks. -/
 mutual
+  /-- Leaf labels in structural traversal order. -/
   def Net.labels : Net → List ℕ
     | .leaf a => [a]
     | .fork l r => l.labels ++ r.labels

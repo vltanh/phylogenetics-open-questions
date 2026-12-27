@@ -51,7 +51,7 @@ theorem defect_bound (a s g : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
     unfold geometricPGF
     rw [hden]
     field_simp [hD.ne']
-    <;> ring
+    ring
   have hz : 0 ≤ geometricPGF a (1-v) := by
     unfold geometricPGF
     rw [hden]
@@ -66,6 +66,7 @@ theorem defect_bound (a s g : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
   have hvhi : v/a ≤ 15*s^2/a :=
     div_le_div_of_nonneg_right (multiple_species_bound s hs hs1) ha.le
   have hgZ := mul_le_mul_of_nonneg_left hz1 hg
+  have hkeep := mul_nonneg (sub_nonneg.mpr hg1) hz
   unfold defectProbability
   change 1-(1-g)*geometricPGF a (1-v) ≤ _
   nlinarith
@@ -151,7 +152,7 @@ theorem thinning_tail (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
   simp_rw [he]
   rw [tsum_mul_left,tsum_geometric_of_lt_one hr0 hr1]
   field_simp [ne_of_gt (sub_pos.mpr hr1)]
-  <;> ring
+
 
 /-- Formal part of `lem:thinning`. -/
 theorem thinning_normalized (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
@@ -163,7 +164,7 @@ theorem thinning_normalized (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
   have hD := (thinning_bounds a u ha ha1 hu hu1).1
   unfold thinningZero thinningPositive thinningDen at *
   field_simp [hD.ne']
-  <;> ring
+  ring
 
 theorem parameter_bounds (C : ℝ) (hC : 10000 ≤ C) :
     0 < birthParameter C ∧ birthParameter C ≤ 1/2 ∧
@@ -179,7 +180,7 @@ theorem parameter_bounds (C : ℝ) (hC : 10000 ≤ C) :
   · exact (div_le_iff₀ h6p).mpr (by norm_num at h6; nlinarith)
   · unfold leafSurvival birthParameter
     field_simp [hCp.ne']
-    <;> ring
+
 
 /-- Simple rational bounds suffice; there is no numerical threshold test. Formal part of `lem:thinning`. -/
 theorem parameter_thinning_bounds (C : ℝ) (hC : 10000 ≤ C) :
@@ -238,6 +239,6 @@ theorem coupling_parameter_identity (C : ℝ) (hC : 0 < C) :
     15*(leafSurvival C)^2/birthParameter C+outgroupSurvival C = 16/C^7 := by
   unfold leafSurvival birthParameter outgroupSurvival
   field_simp [hC.ne']
-  <;> ring
+  ring
 
 end FastMulRFS.Counterexample

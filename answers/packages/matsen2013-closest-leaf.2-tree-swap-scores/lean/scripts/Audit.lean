@@ -12,7 +12,7 @@ import all TreeSwap.Solution
 /-!
 An enforcing axiom audit, adapted from the repository's reference layout.
 Run `lake env lean scripts/Audit.lean` after `lake build`.
-This script has not been compiled or run in this source-reviewed draft.
+
 The Challenge is intentionally not imported: it has the independent definitions
 and target placeholders used by Palomar, not the submitted proofs.
 -/

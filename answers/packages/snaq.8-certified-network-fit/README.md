@@ -2,18 +2,18 @@
 
 **Question:** `snaq.8` (Solís-Lemus–Ané, 2016). **Status: Partial.**
 
-**Scoped result: Claimed complete continuous likelihood profile for a four-taxon
-four-cycle with a prescribed cyclic order**, plus the finite-sample certificate interface.
-The known CF image and classical pooling principles are credited; Lean remains an uncompiled draft.
+For a four-taxon four-cycle with prescribed cyclic order, the result gives the exact continuous likelihood profile and a finite-sample certificate interface.
+
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 **Published answer already exists:** Cai and Ané (2021), [DOI](https://doi.org/10.1093/bioinformatics/btaa863),
 introduced network-CF goodness-of-fit tests, implemented in
 [QuartetNetworkGoodnessFit.jl](https://juliaphylo.github.io/QuartetNetworkGoodnessFit.jl/stable/).
-This package supplies a finite-sample application and formal proof draft using established
+This package supplies a finite-sample application and formal proof using established
 universal-inference and e-value methods. It does not claim the first network goodness-of-fit test
 or a new general composite-likelihood inference theorem.
 
-[Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Lean draft](lean/NetworkFit/) ·
+[Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Lean proofs](lean/NetworkFit/) ·
 [Exact scorer](checks/network_fit.py) · [Prior-work audit](RESEARCH.md) · [Submission](SUBMISSION.md)
 
 ## Result
@@ -30,8 +30,7 @@ Any nonnegative **certified lower bound** on that infimum is equally safe. The s
 point is an **upper bound** and does not certify rejection of the full parameter class.
 
 The construction uses existing universal inference, composite-likelihood inference, and arithmetic
-e-value merging. Its retained contribution is the explicit network-CF certificate interface,
-exact tree-ray and four-cycle computation, source-reviewed proof development, and precise scope boundaries.
+e-value merging. The package applies them to a network-CF certificate and computes exact tree-ray and four-cycle profiles.
 
 | Component | What is established |
 | --- | --- |
@@ -94,30 +93,11 @@ across-locus dependence require additional models.
 
 ## Validation and formal fidelity
 
-Exact rational checks pass for:
+The rational checks cover predictive and count masses, tree-ray bounds for empty rows and boundary maxima, dependent quartet rows, finite composite-model paths, relaxation inequalities and exact type-I error calculations. The four-cycle checks test parameter round trips, strict approximations of boundary points, closed-face enumeration, rational grids, empty rows and free-order saturation.
 
-- 3,280 ordered words and their predictive/count-mass identities.
-- 51,408 tree-ray likelihood bounds, including empty rows and boundary maximizers.
-- 8,400 dependent-locus paths and 48 exact type-I checks, 27 with nonzero rejection probability.
-- Three deeper nonzero rejection calculations through 60 loci.
-- 486 finite composite-model paths, including relaxation inequalities.
-- 375 four-cycle parameter round trips and 381 strict approximations of boundary points.
-- 5,313 four-cycle profiles checked against independent closed-face enumeration and 45,720 exact
-  rational-grid comparisons; all four pooling cases, including empty rows, occur.
-- 1,771 free-order saturation checks and 24 exact four-cycle type-I calculations, all with nonzero rejection.
+The Challenge copies the definitions without importing project proofs. The Solution applies the library theorems. Lean verifies finite laws, fibre marginals, iid whole-locus projection, normalized predictive masses, the global infimum certificate, tree-ray maxima, the four-cycle image and fibre, and the exact positive-parameter likelihood supremum.
 
-All eleven numbered paper results have matching Lean source proofs. **36 Palomar targets** have
-literally matching library/Challenge/Solution headers, and the Challenge copies the definitions
-without importing project proofs. No proof module or Solution contains an admission or custom
-axiom. The finite law, fibre marginal, iid whole-locus projection, normalized predictive mass, global
-infimum, tree-ray maximum, four-cycle image/fibre, and exact positive-parameter likelihood supremum
-are represented explicitly.
-
-**Lean compilation was not performed, as requested.** Source checks and mathematical review do
-not establish successful elaboration, a kernel proof, or a runtime axiom audit. Comparator, NanoDa,
-human review, external submission, and acceptance remain pending. The proof draft was independently
-read by another agent. The paper identifies the coalescent interpretation and external optimization
-certificates as scientific/implementation interfaces, not formalized graph or process theorems.
+The supplied null marginals must be positive and agree with the candidate CF table. The coalescent interpretation and certified optimization for arbitrary coupled graphs lie outside the formal scope.
 
 ## Prior work and next steps
 
@@ -137,6 +117,4 @@ Useful remaining work is certified optimization for coupled multi-quartet networ
 power comparisons with QGoF, and observation models for gene-tree error. Saturated marginal
 relaxations can have no power, so enlarging the rowwise null is not automatically useful.
 
-The project follows `fischer2025-perfect.3-fixing-taxon-extremum`, with Lean/Mathlib pinned at
-`v4.37.0-rc1` and a dependency manifest. All work is in this one question directory. AI-assisted
-authorship and review are documented in the metadata. No source author was contacted.
+The manifest pins Lean and Mathlib to `v4.37.0-rc1`.

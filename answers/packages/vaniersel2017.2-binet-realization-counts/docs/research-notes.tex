@@ -1,4 +1,3 @@
-\pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -23,15 +22,15 @@
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \title[Unfinished counting programme]{Research notes: a candidate counting programme\linebreak for dense binet realizations}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026. Unfinished research notes; not the submission paper.}
+\date{November 29, 2026}
 \subjclass[2020]{Primary 05C30; Secondary 05C85, 06A07, 92D15}
 \keywords{phylogenetic network, binet, exact counting, series-parallel order, uniform sampling}
 \renewcommand{\proofname}{Proposed proof sketch}
 \begin{document}
 \begin{abstract}
-\textbf{Status: unfinished programme.} The statements and proof sketches below are retained as proposed extensions, not established results of the accompanying structural paper. The global canonical-fibre transport and finite assembly-surjectivity arguments are not yet covered by the Lean draft. The counting question remains open in this package.
+These notes propose a count and sampler for binary level-1 networks with a prescribed dense binet collection. The construction requires a full network-fibre bijection and surjectivity of deletion on canonical assemblies.
 
-A dense compatible collection of binary level-1 binets usually has many network realizations. Van Iersel, Moulton, de Swart and Wu asked whether these realizations can be counted. We propose a candidate algorithm using $O(n^3)$ arithmetic operations and $O(n^2)$ integer storage. The directed reticulate binets form a series-parallel order. Its reduced decomposition separates two sources of ambiguity: rooted tree assemblies of incomparable components, and ordered binary bracketings of serial components. A parallel block with $k$ components has $(2k-3)!!$ ordinary assemblies and $2^{k-1}k!$ assemblies as the upper portion of a gall. The proposed coefficients and interval recurrence are intended to count every leaf-labelled network once. The same programme would characterize unique realizability and provide exact uniform sampling. The proposed extension permits triangular galls, arbitrary numbers of reticulations, and arbitrary leaf-set sizes. It concerns complete exact binet data and binary level-1 targets.
+A dense compatible collection of binary level-1 binets usually has many network realizations. Van Iersel, Moulton, de Swart and Wu asked whether these realizations can be counted. We propose a candidate algorithm using $O(n^3)$ arithmetic operations and $O(n^2)$ integer storage. The directed reticulate binets form a series-parallel order. Its reduced decomposition separates two sources of ambiguity: rooted tree assemblies of incomparable components, and ordered binary bracketings of serial components. For a parallel block with $k$ components the proposed recurrence uses $(2k-3)!!$ ordinary assemblies and $2^{k-1}k!$ assemblies as the upper portion of a gall. The proposed coefficients and interval recurrence are intended to count every leaf-labelled network once. The same programme would characterize unique realizability and provide exact uniform sampling. The proposed extension permits triangular galls, arbitrary numbers of reticulations, and arbitrary leaf-set sizes. It concerns complete exact binet data and binary level-1 targets.
 \end{abstract}
 \maketitle
 
@@ -150,33 +149,22 @@ At a parallel node sample a uniform rooted-tree assembly by the unique deletion/
 At a serial interval choose the cut with probability equal to its summand in~\eqref{eq:series} divided by $F_{i,j}$. Then sample the high and bottom objects independently according to the appropriate recursive rule. Every realization belongs to exactly one cut class, and the product of its conditional probabilities cancels the cardinality of that class. It therefore has probability $1/F_{i,j}$. The global claim follows by induction. No floating-point probability is needed: choose a uniform integer below the sum of the integer weights and locate its cumulative interval.
 \end{proof}
 
-\section{Examples, verification and scope}
-A completely tree-type collection on $n$ taxa has $t_n$ realizations. A completely reticulate collection whose relation is a total order has the Catalan number $C_{n-1}$ of realizations: all atomic factors are singletons and \eqref{eq:series} becomes the ordinary binary-bracketing recurrence. If $k$ incomparable taxa all precede one bottom taxon, the count is $g_k=2^{k-1}k!$. Thus even a single reticulation can have factorially many realizations with the same dense binets.
+\section{Examples and scope}
+The candidate recurrence gives $t_n$ for a completely tree-type collection
+on $n$ taxa. For a fully reticulate collection whose relation is a total
+order it gives the Catalan number $C_{n-1}$, as the atomic factors
+are singletons and \eqref{eq:series} reduces to the binary-bracketing
+recurrence. If $k$ incomparable taxa precede a single bottom taxon it
+gives $g_k=2^{k-1}k!$.
 
-The reference implementation accepts a JSON collection, rejects missing or duplicate pairs and incompatible profiles, computes the count and uniqueness criterion, and can return sampled adjacency lists. An independent root-grammar enumerator, which does not use the fast recurrence, gives:
-\begin{center}
-\begin{tabular}{rrrr}
-\toprule
-Taxa & Networks & Different binet profiles & Largest fibre\\
-\midrule
-1&1&1&1\\
-2&3&3&1\\
-3&36&19&4\\
-4&723&195&24\\
-5&20280&2791&192\\
-\bottomrule
-\end{tabular}
-\end{center}
-Every enumerated fibre agrees with the exact recurrence. All three-state pair assignments through four taxa were also checked, so these tests compare the compatibility recognizer with enumeration on incompatible inputs. A separate checker expands actual DAGs, computes lowest stable ancestors, restricts paths, suppresses unary vertices and parallel arcs, and checks the resulting binets; it agrees on all 4,449 pair observations for networks on two through four taxa. These finite checks support the implementation and interpretation; the all-size arguments above remain proposed proof sketches pending completion of the stated transport and assembly gates.
+The proposed algorithm concerns exact dense collections and binary level-1
+networks. Its proof still needs the graph-fibre bijection and the assembly
+counting steps. The accompanying structural formalization verifies
+flattening and expansion, series encoding and decoding, pair-signature
+identities and the finite bracketing recurrence.
 
-\subsection*{Formalization boundary}
-The accompanying Lean draft uses the same canonical root-component grammar and the same binet restriction law. Its structural modules include concrete flattening and expansion maps, mutually inverse serial encoding and decoding, and preservation of the actual labelled pair relation. It is not enough to check the arithmetic recurrence alone: the graph-fibre bijections, finite assembly counts, interval cardinalities, and their composition must all be covered. The alignment ledger explicitly excludes these proposed global statements; only the separate structural paper is submitted as a theorem target. No Lean compilation or kernel acceptance is asserted for this draft.
-
-\subsection*{Intended scope of the proposed extension}
-The input is dense and error-free, and the target class is binary level~1. The proposed extension would not count higher-level realizations, optimize a noisy collection, or assert that arbitrary phylogenetic networks are determined by binets. Conditioning on the full binet collection is different from the unconditional leaf-count enumeration of \cite{counting}. A literature search found that enumeration and the original compatibility results, but no published solution of this particular fibre-counting question. This is a limited novelty assessment, not a claim that the proposed extension has been proved or peer reviewed.
-
-\subsection*{Credits}
-The-Anh Vu-Le directed the question selection and requested the paper, Lean draft and submission package. OpenAI Codex agents developed the arguments, implementation, manuscript and draft formalization. No human specialist review is claimed.
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the arguments
+and implementation.
 
 \begin{thebibliography}{9}
 \bibitem{binets}

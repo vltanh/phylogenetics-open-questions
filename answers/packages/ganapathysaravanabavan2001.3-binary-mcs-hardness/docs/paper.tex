@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Maximum compatible subset is hard with one binary input}
+\author{Research direction: The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given leaf-labelled trees on the same set, the maximum
+compatible subset is the largest set on which their
+restrictions share a common refinement. We reduce Exact
+Cover by 3-Sets to this problem on two trees. One input is
+fully binary and only one vertex of the other may have
+degree above the binary bound. The construction gives the
+same hardness for rooted and unrooted trees. We also check
+a small instance of the earlier published reduction where
+the printed threshold test gives a false positive.
+\end{abstract}
+
+\section{Problem}
+The restriction $T|X$ of a rooted tree to a leaf subset
+is the subtree on the retained leaves, suppressing internal
+vertices with only one child. The root of a nonempty
+restriction is the least common ancestor of the retained
+leaves. A rooted tree refines another if internal edge
+contractions recover the other tree with its root and
+leaf labels. Unrooted restrictions use the minimal
+connected subtree spanning the retained leaves and suppress
+degree-two vertices. The MCS threshold decision problem
+asks whether there is a subset of size at least $K$ for
+which every restriction admits a common refinement.
+
+Ganapathysaravanabavan and Warnow ask whether exact
+polynomial algorithms are possible when only some of the
+inputs have bounded degree \cite[Definition 3 and
+\S4]{GW01}. Hein et al. state hardness for two inputs
+when one may have unbounded degree \cite[Theorem 6]{HJWZ}.
+Their bounded input in Figure 8 has a four-child vertex.
+The printed threshold argument has the issue documented
+in the appendix. The independent two-tree reduction of
+Guillemot et al. \cite[Proposition 32 and Corollary 34]{GNBP}
+uses two roots of unrestricted degree. We give a
+construction with only one such vertex and a binary
+first input.
+
+\begin{theorem}\label{thm:main}
+The MCS threshold decision problem is NP-complete for two
+rooted trees on identical labelled leaves when one tree
+is binary and in the other tree only the root may have
+more than two children. The problem is also NP-complete
+for two unrooted trees on identical labelled leaves when
+one tree is binary and the other tree has at most one
+vertex of degree greater than three.
+\end{theorem}
+
+Membership in NP follows from a selected label subset and
+a common refinement. Each restriction and the refinement
+certificate have linear size in the number of leaves.
+Containment of all required rooted clades or unrooted
+splits can be checked in polynomial time.
+
+\section{Rooted construction}
+Take an Exact Cover by 3-Sets instance on a set $U$ of size
+$3q$, with sets $S_1,\ldots,S_s$, each of cardinality three.
+Use a nonempty set collection, $q\ge1$, $p=q+2$, and $b=2p+2$. Each set index $i$ has
+a private list $D_i$ of $b$ labels and for each
+$u\in S_i$ a private list $P_{i,u}$ of $p$ labels. All lists
+are disjoint. Fix any order on the set indices and on the
+elements in each triple. For a list of subtrees
+$(V_1,\ldots,V_m)$, its rooted caterpillar is $V_1$ joined
+above the rooted caterpillar on the remaining list,
+with the singleton list interpreted as its subtree.
+
+In the first tree $B$, make one gadget per set $S_i$.
+Its three payload subtrees are rooted caterpillars on
+the lists $P_{i,u}$, joined by any rooted binary tree on
+those three subtrees. Above this payload subtree, attach
+the labels in $D_i$ in order along a rooted caterpillar
+spine. Join the roots of the gadgets by any binary
+backbone. The resulting rooted tree is binary.
+
+The second tree $C$ has a root with the following child
+subtrees. For each $i$, there is a rooted caterpillar on
+$D_i$ in the same order as in $B$. For each element $u$
+that occurs in an input triple, there is a rooted
+caterpillar on the concatenation of the lists $P_{i,u}$
+over all $i$ for which $u\in S_i$. These are all the
+children and each is binary. The label set of each input
+has $s(b+3p)$ leaves. The reduction outputs the threshold
+\[
+ K=sb+q(p-2).
+\]
+The construction is polynomial in the size of the cover
+instance.
+
+\begin{lemma}\label{lem:local}
+For a compatible subset $X$ of the constructed trees the
+following hold.
+\begin{enumerate}
+\item If gadget $i$ retains any payload leaf, it retains
+at most one leaf of $D_i$.
+\item For each element $u$, at most one $i$ has
+$|X\cap P_{i,u}|\ge2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Rooted restrictions preserve refinement, so two different
+binary restrictions on the same labels rule out
+compatibility. For the first assertion, take two retained
+private labels and a retained payload leaf. In $C$ the two
+private labels form the displayed pair of this triple.
+In $B$ the lower private label forms the pair with the
+payload leaf. For the second, take two retained labels
+from each of two different occurrence lists of the same
+element. In $B$ the four-leaf restriction has a cherry
+from each list. In $C$ the four leaf restriction is a
+rooted caterpillar under that element's child subtree,
+with only one cherry. The binary shapes differ.
+\end{proof}
+
+\begin{lemma}\label{lem:packing}
+A compatible subset of cardinality at least $K$ exists
+if and only if the 3-sets have an exact cover.
+\end{lemma}
+\begin{proof}
+Suppose an exact cover uses $q$ sets. For each chosen set
+keep its entire payload and for each other set keep its
+entire private list. Every nonempty child of the root
+of $C$ now restricts to a clade of $B$ with the same
+caterpillar shape. Each retained element list is from
+exactly one occurrence, and each private list was ordered
+identically. Contracting the scaffold above these clades
+in $B$ gives the restriction of $C$. The size is
+$(s-q)b+3pq=K$.
+
+For the converse call a set fully represented if it
+retains at least two leaves for each of its three
+elements. By Lemma~\ref{lem:local}, the fully represented
+sets are pairwise disjoint. A gadget with no payload
+keeps at most $b$ labels. A gadget that retains some
+payload but is not fully represented keeps at most
+$2p+1$ payload leaves and at most one private label,
+hence at most $b$ labels. A fully represented gadget
+keeps at most $3p+1=b+p-1$ labels. If there is no exact
+cover, the number of fully represented sets is at most
+$q-1$. Any compatible subset then has size at most
+\[
+ sb+(q-1)(p-1)=K-1
+\]
+since $p=q+2$. This proves the threshold equivalence.
+\end{proof}
+
+\section{Unrooted construction}
+Write $N$ for the number of original labels. Attach the
+root of the same rooted binary anchor tree with $N+1$
+new labels to the root of each input by one edge.
+Forget the roots. Both old roots now have their
+old number of children plus one incident edge, and the
+anchor root has degree three. The first unrooted input
+is binary. The second has only its old root as a possible
+vertex of degree greater than three.
+
+Every rooted feasible subset extends to an unrooted
+feasible subset including all anchor labels by joining
+its common refinement to the same anchor tree. An
+unrooted optimum must retain an anchor label, since
+$N+1$ anchors are themselves feasible. Restrict any
+common refinement to the retained original labels and
+one retained anchor label $a$. Root at the neighbor
+of $a$ before deleting $a$. This fixes the orientation
+of every surviving split and gives a common refinement
+of the original rooted restrictions on the retained
+original labels. More explicitly, clusters correspond
+to sides of splits away from $a$, and unrooted
+refinement preserves every such split. The unrooted
+optimum thus increases by exactly $N+1$. Increasing $K$
+by the same amount proves the unrooted case of
+Theorem~\ref{thm:main}.
+
+\section{Scope and attribution}
+Unconstrained exact algorithms for the promised
+mixed-degree class would imply P equals NP. The reduction
+allows any order on the private lists and on the
+occurrence lists as long as the two inputs agree within
+each list. It uses the common-refinement objective of
+the source, in which a binary input already fixes the
+topology on any feasible retained set. The problem is
+nevertheless polynomial when the number of inputs and
+all their degrees have constant upper bounds
+\cite[Theorem 1]{GW01}.
+
+Ganeshkumar Ganapathysaravanabavan and Tandy Warnow raised
+the mixed-degree question. Jotun Hein, Tao Jiang,
+Lusheng Wang and Kaizhong Zhang introduced the private-stem
+gadget used as the starting point for this construction.
+
+Lean proves the crossing-cluster obstruction, the exact
+threshold arithmetic, the split orientation and the anchor
+optimum identity. It also verifies the restricted cluster
+witness for the printed threshold. The tree constructions
+and the NP-completeness proof appear in the manuscript.
+
+\appendix
+\section{Checking the threshold in Figures 8 and 9 of Hein et al.}
+Consider three triples $\{1,2,3\}$, $\{1,4,5\}$, and
+$\{1,2,6\}$ on $\{1,\ldots,6\}$. They cover the ground set,
+but each pair intersects. Each element occurs at most
+three times as in the printed construction. Here $s=3$ and
+$q=2$. The threshold in the proof of Theorem 6 of Hein et
+al. \cite[pp.~162--163]{HJWZ} is $5s+q=17$.
+
+Keep all six lower labels and the upper label $s_{1,1}$
+of the first set gadget. For each other gadget keep its
+five upper labels. This is a 17-label subset. In the
+second tree, each of the three retained element blocks
+has just the two labels for one occurrence. These
+three cherries also occur in the first tree. The three
+private branches in the second tree restrict to one
+singleton and two five-leaf caterpillars, all displayed
+by the first tree. Thus the first restriction refines
+the second. This example meets the printed threshold
+without an exact cover. Lemmas~\ref{lem:local}
+and~\ref{lem:packing} allow mixed choices and bound their
+contribution explicitly.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{GW01}
+G. Ganapathysaravanabavan and T. Warnow. Finding a Maximum
+Compatible Tree for a Bounded Number of Trees with Bounded
+Degree Is Solvable in Polynomial Time.
+\emph{WABI}, LNCS 2149, 156--163 (2001).
+\bibitem{HJWZ}
+J. Hein, T. Jiang, L. Wang and K. Zhang. On the complexity
+of comparing evolutionary trees. \emph{Discrete Applied
+Mathematics} 71, 153--169 (1996).
+\href{https://doi.org/10.1016/S0166-218X(96)00062-5}{doi:10.1016/S0166-218X(96)00062-5}.
+\bibitem{GNBP}
+S. Guillemot, F. Nicolas, V. Berry and C. Paul. On the
+approximability of the Maximum Agreement SubTree and
+Maximum Compatible Tree problems. \emph{Discrete Applied
+Mathematics} 157, 1555--1570 (2009).
+\href{https://doi.org/10.1016/j.dam.2008.06.007}{doi:10.1016/j.dam.2008.06.007}.
+\end{thebibliography}
+\end{document}

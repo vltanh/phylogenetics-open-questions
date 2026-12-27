@@ -22,7 +22,8 @@ lemma count_bound (g d p q x y u v sa sb m : ℚ)
   have h2 := mul_le_mul_of_nonneg_left hm (sub_nonneg.mpr hdg)
   have hu : u = p - x := by linarith
   have hv : v = q - y := by linarith
-  rw [hu, hv] at h1 h2
+  rw [hu, hv] at h1
+  rw [hu] at h2
   nlinarith
 
 lemma drop_corrections (g d p q x y : ℚ)

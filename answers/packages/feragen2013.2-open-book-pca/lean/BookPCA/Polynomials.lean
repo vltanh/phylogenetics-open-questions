@@ -145,16 +145,24 @@ theorem branch_degrees (D : Sample I K) (M : Moments) (br : Branch I) (t : I × 
     (upperPolynomial D M br t).natDegree ≤ 3 := by
   cases br <;> simp only [branchNumerator, branchDenominator, lowerPolynomial, upperPolynomial,
     polyA, polyB, polyC, polyDenom, polyLine]
-    <;> repeat' constructor <;> compute_degree!
+  all_goals
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> compute_degree!
 
 theorem boundary_stationary_degree (D : Sample I K) (M : Moments) (t : I × Bool) :
     ((branchNumerator D M (.boundary t)).derivative * branchDenominator M (.boundary t) -
       branchNumerator D M (.boundary t) * (branchDenominator M (.boundary t)).derivative).natDegree ≤ 5 := by
-  dsimp [branchNumerator, branchDenominator, polyA, polyB, polyC, polyDenom, polyLine]
-  simp only [Polynomial.derivative_sub, Polynomial.derivative_add, Polynomial.derivative_mul,
-    Polynomial.derivative_pow, Polynomial.derivative_C, Polynomial.derivative_X,
-    Polynomial.derivative_one, Nat.cast_ofNat]
-  compute_degree!
+  let N := branchNumerator D M (.boundary t)
+  let Dp := branchDenominator M (.boundary t)
+  have hn : N.natDegree ≤ 4 := (branch_degrees D M (.boundary t) t).1
+  have hd : Dp.natDegree ≤ 2 := by
+    change (1 + (X : Polynomial ℝ)^2).natDegree ≤ 2
+    compute_degree!
+  have hnd := Polynomial.natDegree_derivative_le N
+  have hdd := Polynomial.natDegree_derivative_le Dp
+  change (N.derivative * Dp - N * Dp.derivative).natDegree ≤ 5
+  refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_)
+  · exact (Polynomial.natDegree_mul_le).trans (by omega)
+  · exact (Polynomial.natDegree_mul_le).trans (by omega)
 
 /-- The degree-seven leading terms cancel in the stationary-intercept branch. -/
 theorem stationary_degree (D : Sample I K) (M : Moments) (br : Branch I) :
@@ -170,7 +178,7 @@ theorem stationary_degree (D : Sample I K) (M : Moments) (br : Branch I) :
     let d0 := M.a0
     let d2 := M.a0 + M.a2
     let d4 := M.a2
-    have he : (branchNumerator D M (.stationary : Branch I)).derivative * branchDenominator M .stationary -
+    have he : (branchNumerator D M (.stationary : Branch I)).derivative * branchDenominator M (.stationary : Branch I) -
         branchNumerator D M .stationary * (branchDenominator M (.stationary : Branch I)).derivative =
         Polynomial.C (n1 * d0) + Polynomial.C (2*n2*d0 - 2*n0*d2)*X +
         Polynomial.C (3*n3*d0 - n1*d2)*X^2 + Polynomial.C (4*n4*d0 - 4*n0*d4)*X^3 +

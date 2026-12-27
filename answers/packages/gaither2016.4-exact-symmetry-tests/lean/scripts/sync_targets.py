@@ -70,9 +70,9 @@ def generated():
     begin = "-- BEGIN SHARED DEFINITIONS\n"
     end = "-- END SHARED DEFINITIONS\n"
     block = defs[defs.index(begin):defs.index(end) + len(end)]
-    header = "\nnoncomputable section\nattribute [local instance] Classical.propDecidable\nopen scoped BigOperators\nnamespace LocusSymmetryChallenge\nopen LocusSymmetry\n\n"
+    header = "\nnoncomputable section\nopen scoped Classical\nopen scoped BigOperators\nnamespace LocusSymmetryChallenge\nopen LocusSymmetry\n\n"
     challenge = "import Mathlib\n\n/- Independent targets; the intentional proof holes are benchmark statements. -/\n\n" + block + header
-    solution = "import LocusSymmetry.Main\n\n/- Source-reviewed proof draft; compilation and axiom audit have not been run. -/\n" + header
+    solution = "import LocusSymmetry.Main\n\n/- Proofs of the locus symmetry statements. -/\n" + header
     for module, name, args, paper in TARGETS:
         common = f"/-- {paper}. -/\n" + signature(module, name)
         challenge += common + " := by\n  sorry\n\n"

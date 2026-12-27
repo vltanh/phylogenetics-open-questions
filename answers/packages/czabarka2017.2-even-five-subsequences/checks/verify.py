@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Exact computations for the even five-leaf tree partial result.
-
-All fractions are rational and the n<=18 check enumerates *every* unlabelled
-rooted binary shape, not a sample. The DP for n<=2000 computes maxima with
-an induction on attainable subtree counts, not an enumeration of shapes.
-"""
+"""Exact diagnostics for induced even patterns and five-leaf energy."""
 from fractions import Fraction as F
 from functools import lru_cache
 from math import comb
@@ -71,6 +66,68 @@ def bestshape_count(n):
             total+=x*(x+1)//2
     return total
 
+@lru_cache(maxsize=None)
+def value(n, k):
+    if n < k:
+        return 0
+    if k == 1:
+        return n
+    return from_split(n // 2, n - n // 2, k)
+
+
+def from_split(a, b, k):
+    i, j = k // 2, (k + 1) // 2
+    root = value(a, i) * value(b, j)
+    if i != j:
+        root += value(a, j) * value(b, i)
+    return value(a, k) + value(b, k) + root
+
+
+def prune(t, bits):
+    if not bits:
+        return None
+    if t == (1,):
+        return t
+    left, right = t
+    width = nleaves(left)
+    a = prune(left, bits & ((1 << width) - 1))
+    b = prune(right, bits >> width)
+    if a is None or b is None:
+        return a or b
+    return tuple(sorted((a, b), key=repr))
+
+
+def all_patterns():
+    from collections import Counter
+    for n in range(1, 11):
+        optimum = Counter()
+        for tree in shapes(n):
+            counts = Counter()
+            for bits in range(1, 1 << n):
+                k = bits.bit_count()
+                if prune(tree, bits) == balanced(k):
+                    counts[k] += 1
+            if tree == balanced(n):
+                assert all(counts[k] == value(n, k) for k in range(1, n + 1))
+            assert counts[5] == copies(tree)
+            optimum |= counts
+        assert all(optimum[k] == value(n, k) for k in range(1, n + 1))
+    for n in range(2, 193):
+        for k in range(2, n + 1):
+            expected = value(n, k)
+            assert max(from_split(a, n - a, k) for a in range(1, n // 2 + 1)) == expected
+            def relative(j):
+                return n * (1 - F(value(n - 1, j), value(n, j)))
+            i = k - 1
+            floor = F(1, 2) if i == 4 or (i == 3 and n >= 6) else F(1, i)
+            assert relative(k) - relative(i) >= floor
+            assert relative(k) <= k
+            assert 2**k * (value(n//2, k) + value(n-n//2, k)) <= 2 * expected
+    assert from_split(4, 6, 8) == value(10, 8) == 9
+    return {'all_masks_through': 10, 'split_and_growth_through': 192,
+            'eight_in_ten': [from_split(a, 10-a, 8) for a in range(1, 6)]}
+
+
 def main():
     enumeration=[]
     for n in range(1,19):
@@ -94,7 +151,6 @@ def main():
         assert bestshape_count(n)==1
         if n<=500:
             large.append({'n':n,'pattern':'triple-power-of-two','max':best(n),'shapes':1})
-    # The new full n theorem is verified for every integer n<=2000.
     # At each n>=5, the only maximizing root-split size is floor(n/2).
     for n in range(1,2001):
         assert best(n)==copies(balanced(n)), ('even tree not optimal',n)
@@ -104,12 +160,12 @@ def main():
                if best(a)+best(n-a)+comb(a,2)*comb(n-a,3)+comb(a,3)*comb(n-a,2)==best(n)]
             assert winning_roots == [n//2], (n,winning_roots)
     # For each nonbalanced root with n>=7, the explicit universal
-    # energy separation is positive; check it independently of best().
+    # energy separation is positive. Check it independently of best().
     for n in range(7,2001):
         assert F((n*n-4)*(7*n-27),252)-F(n,63)>F(n**3,108)
-    out={'method':'independent exact rational enumeration/dynamic programming',
+    out={'all_patterns': all_patterns(), 'method':'independent exact rational enumeration/dynamic programming',
          'exhaustive_shapes':enumeration,'subsequences':sorted(large,key=lambda x:x['n']),
-         'dp_checked_n':2000,'all_n_balanced_optimal_through':2000,'every_maximizing_root_balanced_from_n':5,'formal_lean_compilation':'not run'}
+         'dp_checked_n':2000,'all_n_balanced_optimal_through':2000,'every_maximizing_root_balanced_from_n':5}
     path=__import__('pathlib').Path(__file__).with_name('results.json')
     path.write_text(json.dumps(out,indent=2)+'\n')
     print(json.dumps({'enumerated_through':18,'shapes_at_18':len(shapes(18)),
