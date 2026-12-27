@@ -30,10 +30,13 @@ def mixtureSlope {ι : Type*} (s : Finset ι) (c d : ι → ℝ) : ℝ :=
   ∑ i ∈ s, c i * d i
 
 def radialScore {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (w g : E) : ℝ := ⟪w, g⟫_ℝ / ‖w‖
+    (w g : E) : ℝ := ⟪w, g⟫ / ‖w‖
 
 def contourScore {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (w g : E) : ℝ := ⟪w, g⟫_ℝ / (‖w‖ * ‖g‖)
+    (w g : E) : ℝ := ⟪w, g⟫ / (‖w‖ * ‖g‖)
+
+def moveFactor (u : ℝ) : ℝ :=
+  Real.exp (-|u| / 2) + 1 - min 1 (Real.exp u)
 -- END SHARED DEFINITIONS
 
 end GTRScore

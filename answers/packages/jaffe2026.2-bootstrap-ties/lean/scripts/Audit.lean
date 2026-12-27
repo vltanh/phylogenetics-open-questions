@@ -1,0 +1,14 @@
+import UnstickingBootstrap.Proofs
+
+#print axioms UnstickingBootstrap.sample_log_bound
+#print axioms UnstickingBootstrap.log_union_envelope
+#print axioms UnstickingBootstrap.product_score_derivative
+#print axioms UnstickingBootstrap.nonnegative_rescaling_of_maximum
+#print axioms UnstickingBootstrap.joint_maximum_mean
+#print axioms UnstickingBootstrap.ordinary_bootstrap_coefficient
+#print axioms UnstickingBootstrap.paired_correction_cancels_leading_mean
+#print axioms UnstickingBootstrap.exponential_three_page_contrasts
+#print axioms UnstickingBootstrap.exponential_correction_strict_improvement
+#print axioms UnstickingBootstrap.maximum_stability
+#print axioms UnstickingBootstrap.near_tie_recovers_active
+#print axioms UnstickingBootstrap.clipping_preserves_log_bound

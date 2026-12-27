@@ -3,7 +3,11 @@ from argparse import ArgumentParser
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, product
 
-from solve import Network, all_networks, graft, sn_hierarchy, solve, triplet, triplets_for_tree, universal
+from solve import (
+    Network, all_networks, expand, find_run, graft, insert_above, ladder,
+    limit, reduce_runs, side_pair, sides, sn_hierarchy, solve, solve_reflective,
+    trial, triplet, triplets_for_tree, universal,
+)
 
 
 EXACT = Network(11, frozenset(range(5)),
@@ -178,6 +182,7 @@ def test_canonical():
     for mask in range(1, 8):
         sub = frozenset(t for k, t in enumerate((a, b, c)) if mask >> k & 1)
         optimum = solve(ids, sub)
+        assert solve_reflective(ids, sub).displayed() == sub
         optimum.check()
         assert optimum.level() == mask.bit_count() - 1
         assert optimum.displayed() == sub
@@ -218,6 +223,89 @@ def test_placement():
     print(f"{count:,} attachment subsets checked")
 
 
+def test_reflective():
+    for leaves, data in [([], set()), (range(4), {(0, 1, 2)}),
+                         (range(4), {(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 3, 2)})]:
+        for solver in (solve, solve_reflective):
+            try:
+                solver(leaves, data)
+            except ValueError:
+                continue
+            raise AssertionError("an invalid or nonuniform input was accepted")
+    singleton = solve_reflective([9], [])
+    singleton.check()
+    assert singleton.leaves == {9} and singleton.level() == 0
+    assert list(all_networks(1, 0)) == [universal(1)]
+    for n in range(1, 8):
+        net = universal(n)
+        net.check()
+        assert len(net.displayed()) == n * (n - 1) * (n - 2) // 2
+        assert sum(len(p) == 2 for p in net.ancestors().values()) <= n - 1
+
+    minima = {}
+    for r in (0, 1):
+        for net in all_networks(4, r):
+            minima.setdefault(net.displayed(), r)
+    for required, level in minima.items():
+        result = solve_reflective(range(4), required)
+        result.check()
+        assert result.level() == level
+        assert displayed_by_paths(result) == result.displayed() == required
+
+    # A tree graft preserves the local separation with arbitrary taxon names.
+    planted = [tree_as_network((i, (i + 7, i + 15)), (i, i + 7, i + 15))
+               for i in range(5)]
+    exact, cheaper = (graft(top, planted) for top in (EXACT, CONTAIN))
+    for n, k in ((exact, 3), (cheaper, 2)):
+        n.check()
+        assert n.level() == k
+    assert exact.displayed() < cheaper.displayed()
+    assert not trial(5, given_profile(), 1)
+    print("Reflective profiles, degree identities and tree substitutions passed.")
+
+
+def test_runs():
+    n = 23
+    net = ladder(range(n - 1), n - 1)
+    data = net.displayed()
+    active, reduced, paths = reduce_runs(net.leaves, data, 1)
+    assert len(active) == sides(1) + 2
+    assert len(paths) > 1 and all(len(p) == sides(1) + 2 for p in paths)
+    assert reduced == frozenset(t for t in data if set(t) <= active)
+    assert not find_run(active, reduced, 1)
+    for found in (trial(n, data, 1), solve_reflective(net.leaves, data)):
+        found.check()
+        assert found.leaves == net.leaves and found.level() == 1
+        assert found.displayed() == data
+
+    # A second reticulation breaks the first side, forcing a nontrivial relabelling.
+    path = find_run(net.leaves, data, 2)
+    assert path == tuple(range(sides(2) + 2))
+    base = ladder(range(1, n - 1), n - 1)
+    p = base.ancestors()[1][0]
+    q = base.ancestors()[2][0]
+    hybrid = base.ancestors()[n - 1][0]
+    u = max(base.ancestors()) + 1
+    t = u + 1
+    edges = tuple(e for e in base.arcs if e not in {(base.root, hybrid), (p, q)})
+    witness = Network(base.root, base.leaves,
+                      edges + ((base.root, t), (t, hybrid), (p, u), (u, t), (u, q)))
+    witness.check()
+    assert base.displayed() <= witness.displayed()
+    assert side_pair(witness, path) == (2, 3)
+    restored = expand(witness, [path])
+    restored.check()
+    assert restored.leaves == net.leaves and data <= restored.displayed()
+    assert restored.level() <= 2
+    assert sum(len(ps) == 2 for ps in restored.ancestors().values()) == 2
+
+    root_case = insert_above(universal(2), 0, 3)
+    root_case.check()
+    assert root_case.displayed() == {(0, 1, 3)}
+    assert limit(1) == 9360
+    print("Run reduction, relabelling, expansion and root insertion passed.")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--exhaustive", action="store_true")
@@ -226,6 +314,12 @@ if __name__ == "__main__":
     verify_switching_square()
     test_canonical()
     test_placement()
+    test_reflective()
+    test_runs()
     if args.exhaustive:
+        constructed = solve_reflective(range(5), given_profile())
+        constructed.check()
+        assert constructed.level() == 2
+        assert given_profile() < displayed_by_paths(constructed)
         exhaust_gap()
     print("Witnesses and canonical minimum-level checks passed.")

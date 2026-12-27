@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Certifying protected regions in EGMA gap-block refinement}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A high local consistency score can hide profitable gap moves that cross
+a region's boundary. We give a certificate for protecting the residue
+matches already realized in a region under Wang and Li's EGMA score.
+For each fixed rotation geometry, a displacement index reduces the
+gain of any participating row set to a signed directed cut. Minimum
+cuts certify whole families when their signed interactions can be made
+submodular by relabeling rows. An upper bound gives safe pruning for
+arbitrary signs, and branching on a cover of the positive pair sums
+recovers the exact answer. The certificate accounts separately for
+terminal all-gap cleanup.
+\end{abstract}
+
+\section{The source problem and the score}
+
+Wang and Li's EGMA~\cite{egma}, \S 4, p.~252, asks for a local objective
+that can identify and protect well-aligned regions while avoiding
+unproductive moves. The same authors' earlier AIMSA~\cite{aimsa},
+\S\S 2.2--2.5, already describes a sliding-window local COFFEE
+criterion and buffering around selected high-scoring regions.
+RASCAL~\cite{rascal} likewise restricts refinement to less reliable
+regions. These approaches motivate the use of local evidence. Here
+the quantity to certify is the largest score improvement of a move
+that would break an already supported correspondence in the region.
+
+Use the fixed global pairwise library of EGMA~\cite[\S\S 2.1--2.3]{egma}.
+For rows $i,j$ let $M_{ij}$ be its strictly order-preserving list of
+matched residue indices and $w_{ij}\ge 0$ its sequence-pair weight.
+For reverse order use $M_{ji}$ with the coordinates swapped and the
+same weight. Let $p_i(x)$ denote the alignment column of residue $x$
+in row $i$, and let $L>0$ be the current declared width. With
+$W=\sum_{i<j}w_{ij}>0$, the source objective is
+\[
+  Q=\frac{P}{WL},\qquad
+  P=\sum_{i<j}w_{ij}\sum_{(x,y)\in M_{ij}}
+                  [p_i(x)=p_j(y)].
+\]
+The brackets denote an indicator. This is the full-width denominator
+in EGMA Eq.~(1), as in AIMSA \S 2.2. The original COFFEE expression
+uses lengths of the pairwise projections~\cite[Eq.~(1)]{coffee}.
+
+Iteration M, \S 2.6 and Fig.~2, shifts a rectangular gap block across
+an intervening segment. The rows of a block may be nonadjacent.
+We specify the start and destination common to the participating rows,
+and the gap width $d>0$. This gives one fixed rotation geometry.
+The rows must have $d$ gaps at the appropriate end of the rotation
+window. Each residue in the intervening body $J=[l,h)$ moves by the
+same signed shift $s$ if its row is selected, where $s=-d$ for
+moving a leading gap block right and $s=d$ for the reverse. All other
+residues keep their columns. This describes a legal local row-word
+preserving rewrite in each selected row. The reference program uses
+a superset of eligible rows based on presence of the source gap block
+and, optionally, a per-row residue-count radius. Native destination
+rules can shrink the admissible family. A negative certificate on
+the superset applies to every native selector it contains. Exact
+optimality refers to the stated family of row subsets.
+
+\section{The displacement objective}
+
+For each potentially moved row $i$ and every other row $j$, define
+\[
+ T_{ij}(J,e)=\#\{(x,y)\in M_{ij}:p_i(x)\in J,\
+                         p_i(x)-p_j(y)=e\},\qquad
+ a_{ij}=w_{ij}\big(T_{ij}(J,-s)-T_{ij}(J,0)\big).
+\]
+An unavailable row is fixed unselected. Its outward coefficients
+can be zero. Write $x_i=1$ if row $i$ is selected.
+
+\begin{theorem}[Exact geometry score]\label{t:delta}
+The numerator gain of a common rotation on a selected row set is
+\begin{equation}
+ D(x)=\sum_{i\ne j} a_{ij}x_i(1-x_j).
+ \label{eq:cut}
+\end{equation}
+It can be evaluated from the library displacement counts and the row
+selector, without computing the new alignment columns.
+\end{theorem}
+
+\begin{proof}
+If neither row moves, its pair score is unchanged. When both rows move,
+the entire window is permuted in the same way in both rows. The order of
+its columns as a matrix changes, but the set of residue pairs within
+a common column stays the same. When only row $i$ moves, all new matches
+involving its moved residues had previous displacement $-s$, and all
+previous supported matches of those residues had displacement zero.
+Outside $J$, the row's residues stay in place. Summing these changes
+across the selected-to-unselected row pairs yields \eqref{eq:cut}.
+\end{proof}
+
+On a frozen alignment, bucket every library edge by ordered pair
+$(i,j)$ and its current signed displacement, storing its column in row
+$i$. The sorted matching order within each pair gives sorted
+columns inside every bucket, even in the reverse orientation. Given
+sorted libraries, building the index takes $O(N+E)$ operations with
+indexed or hashed lookups, where $N$ is the number of residue positions
+and $E$ the number of library pairs of residues. An explicit matrix
+requires a scan of its cells to obtain the positions. The reference
+program sorts the supplied pairs when its input presents them as sets.
+Use two binary searches per count. For $k$ rows and $r$ available rows,
+computing the coefficients needs at most $O(kr\log(L+1))$ operations
+after geometry eligibility has been determined.
+After a coordinate-preserving round, update only the library edges
+incident to moved residues. With ordered rank data structures the cost
+for $e$ such edges is $O(e\log(E+1))$. If both ends move, even an
+unchanged displacement may require updating the stored position in
+the bucket. Reindex when the column coordinate system changes.
+
+\section{Optimizing the row selector}
+
+Some rows can be fixed to either value for a given query. Terms in
+\eqref{eq:cut} touching fixed rows reduce to unary terms and constants.
+For a free pair put $b_{ij}=a_{ij}+a_{ji}$. Its contribution to $2D$ is
+\begin{equation}
+ (a_{ij}-a_{ji})(x_i-x_j)+b_{ij}|x_i-x_j|.
+ \label{eq:binary}
+\end{equation}
+
+\begin{theorem}[Minimum-cut regime]\label{t:regular}
+If $b_{ij}\le0$ for all free pairs, maximizing \eqref{eq:cut}
+is equivalent to one minimum source-sink cut. This sign condition
+is necessary and sufficient for submodularity of $-D$ in the original
+Boolean labels.
+Complementation of some free row labels makes $-D$ submodular if and
+only if every cycle in the graph of nonzero $b_{ij}$ has an even number
+of positive $b_{ij}$ edges. One cut suffices after such a relabeling.
+\end{theorem}
+
+\begin{proof}
+At fixed values of the other free variables, the two-variable
+submodularity inequality for $-D$ reads $0\le-(a_{ij}+a_{ji})$
+after canceling constant and unary terms. If this holds for every
+pair, use nonnegative edge capacity $-b_{ij}$ for the disagreement
+term of $-2D$, and collect all unary terms. Encode a positive unary
+coefficient on a vertex by an arc to the sink, with source-side
+vertices labeled one. A negative unary coefficient gives an arc from
+the source with its absolute value and a fixed additive constant.
+Hence every labeling is represented with the correct cost up to the
+fixed constant. This is the binary submodular graph-cut construction
+of Kolmogorov and Zabih~\cite[Theorem~4.1]{kz}.
+
+Complementing the label at exactly one endpoint changes
+$|x_i-x_j|$ to one minus disagreement, reversing the coefficient and
+adding a constant. Thus positive edges require opposite choices of
+complementation, and negative edges require the same choice. Traverse
+each connected component and assign these parities. The assignment is
+consistent exactly when the parity difference along every closed
+cycle is zero, which is the stated condition.
+\end{proof}
+
+For arbitrary signs, branch on any set of free vertices meeting every
+edge with a positive $b_{ij}$. A cover can be obtained by taking both
+endpoints of each edge in a maximal matching of that positive-edge graph.
+After fixing those bits, every remaining free pair has nonpositive
+$b_{ij}$, so one cut gives the exact optimum in each branch. A supplied
+smaller set whose deletion leaves the parity condition of
+Theorem~\ref{t:regular} also suffices. With $h$ branched variables the
+exact algorithm needs at most $2^h$ cuts per query. The disjoint-row
+Max Cut construction for the same EGMA objective in repository PR
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1455}{1455}
+uses a common rotation geometry and shows why a general polynomial
+exact guarantee would be surprising.
+
+For an inexpensive certificate, \eqref{eq:binary} also gives an upper
+bound by replacing each remaining positive disagreement coefficient
+$b_{ij}|x_i-x_j|$ by the constant $b_{ij}$. A cut then computes the
+maximum of an upper function. A nonpositive upper value rules out
+improvement, even when no parity relabeling exists. One may first
+test the parity condition, where the same interface returns an exact
+upper bound, and then use the constant replacement or branch.
+Write the constructed cut cost as $K-2\widehat D(x)$, where
+$\widehat D$ is the exact or upper gain function. To certify
+$\widehat D(x)\le u$ for every admissible selector, it suffices to
+exhibit a feasible flow of value at least $K-2u$. Every cut has cost
+at least that flow value.
+
+\section{Protection and normalization}
+
+A protected window $H$ specifies the set of positive-weight library
+pairs already aligned in columns of $H$. Protection preserves those
+residue correspondences. Their absolute column indices may change.
+For one geometry, only pairs co-aligned in $H\cap J$ can be broken. If
+such a pair involves rows $i,j$, it is broken exactly when $x_i\ne x_j$:
+both move by the same shift or both stay, while moving just one
+separates them. Therefore test each distinct affected row pair under
+the two forced assignments $(x_i,x_j)=(1,0)$ and $(0,1)$, skipping
+impossible assignments. One can begin with an unconstrained upper
+bound for the family. If it is nonpositive, neither orientation needs
+a separate calculation.
+
+\begin{theorem}[Safe regional screening]\label{t:screen}
+For a fixed-width rotation geometry, all selectors breaking a
+protected correspondence can be rejected without excluding a strictly
+improving move exactly when the maximum gain over the forced assignments
+above is nonpositive, with an empty set of assignments also safe.
+Using nonpositive upper bounds in place of maxima gives a sufficient
+certificate. Rejecting a region against a specified menu of geometries
+requires the certificate for every geometry whose moving body can
+intersect that region.
+\end{theorem}
+
+\begin{proof}
+The set of damaging selectors is the union of the forced families.
+On a fixed width, strict score improvement is equivalent to a
+positive numerator gain. Taking the maximum over this union proves
+both assertions, since an upper bound on each family bounds their
+union. If a destination rule makes the genuine family smaller,
+certificates on the all-subset superset remain sufficient.
+\end{proof}
+
+If trailing all-gap cleanup is enabled, let $\ell$ be the next width.
+The strict improvement margin becomes
+\begin{equation}
+                    L D(x)-P(\ell-L).
+ \label{eq:margin}
+\end{equation}
+For a geometry, precompute each row's rightmost occupied column when
+unselected and when selected. An enabled cleanup produces as next width
+the maximum of the row endpoints in their chosen states. There are at
+most $2k$ positive candidate values $\ell$. For a chosen value, exclude
+any row state whose endpoint exceeds $\ell$. Enforce equality by
+requiring one admissible row state with endpoint $\ell$, taking the
+union over these possibilities. Each possibility just fixes
+additional row bits. Maximize $D$ as before and use
+\eqref{eq:margin}, which has constant threshold for that width.
+This gives the exact protection test for cleanup. In particular,
+a zero gain may still improve the score by reducing width.
+
+The certificate is snapshot-specific. With the library fixed, a
+rotation's numerator test depends only on its window contents and
+any eligibility reads. Later edits outside those inputs leave the
+fixed-width numerator test unchanged. At variable width, recompute
+\eqref{eq:margin} when its global numerator or width inputs change.
+The source's residue-count radius alone does not bound the rotation's
+width in literal columns, since a traversed segment can contain
+long internal gaps.
+
+\section{A fully supported window can be unsafe}
+
+\begin{proposition}[Perfect local support gives no freeze guarantee]\label{p:failure}
+For every $t\ge1$, a window of $t$ consecutive columns can have every
+co-aligned pair supported by the library while a gap rotation across
+its boundary, traversing only three residues, breaks one protected pair
+and strictly improves EGMA's score.
+\end{proposition}
+
+\begin{proof}
+Use two rows of width $t+3$. Row one has residues $0,\ldots,t+1$
+at the first $t+2$ positions, followed by a gap. Row two is occupied
+throughout. The library contains $(i,i)$ for $i<t$, plus
+$(t,t+1)$ and $(t+1,t+2)$. These pairs are strictly increasing
+in both coordinates, so they define a legitimate global pairwise
+alignment after the remaining residue of row two has its own
+column. The first $t$ columns have perfect support.
+
+Move the trailing gap of row one just before its residue $t-1$.
+The destination is a boundary before a residue. Only residues
+$t-1,t,t+1$ shift, to the right by one. The match at $t-1$ is lost and
+the two extra library pairs are gained. The stationary row maintains
+width $t+3$. The numerator increases by one pair weight, so the move
+improves the score.
+\end{proof}
+
+For a length-only example, use
+$(\text{gap},0,1,2)$ and $(0,1,2,\text{gap})$ with supported pairs
+$(0,1)$ and $(2,2)$. Moving the first leading gap to the end breaks
+the first pair and gains the second. The rate increases after removing
+the last all-gap column even though the numerator stays constant.
+
+\section{Scope and checks}
+
+The screening rule evaluates move families before enumerating eligible
+row subsets. The result concerns gap-block geometries of EGMA's M
+iteration and the fixed library used to score them. The preceding
+score-reuse package evaluates exact interactions between supplied edits
+after those edits have been proposed. It gives a separate boundary for
+general interacting batches. The present regional certificate concerns
+one common rotation geometry at a time.
+
+The reference program implements the displacement index, cut
+recoding, positive-edge branching, the safe upper bound and the
+terminal-width tests. It checks them against literal row rotations
+and full projection scoring. In a synthetic 24-row regular case,
+one cut certifies a family with $2^{24}-2$ nonempty proper
+row sets. That is a count of covered selections. Integration into the
+Java implementation and empirical runtime and alignment accuracy
+remain open.
+
+\begin{thebibliography}{9}
+\bibitem{egma}
+Y. Wang and K.-B. Li.
+Multiple sequence alignment using an exhaustive and greedy algorithm.
+\emph{J. Bioinform. Comput. Biol.} 3(2), 243--255, 2005.
+\href{https://doi.org/10.1142/S021972000500103X}{DOI}.
+\bibitem{aimsa}
+Y. Wang and K.-B. Li.
+An adaptive and iterative algorithm for refining multiple sequence alignment.
+\emph{Comput. Biol. Chem.} 28(2), 141--148, 2004.
+\href{https://doi.org/10.1016/j.compbiolchem.2004.02.001}{DOI}.
+\bibitem{rascal}
+J. D. Thompson, J.-C. Thierry and O. Poch.
+RASCAL: rapid scanning and correction of multiple sequence alignments.
+\emph{Bioinformatics} 19(9), 1155--1161, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg133}{DOI}.
+\bibitem{coffee}
+C. Notredame, L. Holm and D. G. Higgins.
+COFFEE: an objective function for multiple sequence alignments.
+\emph{Bioinformatics} 14(5), 407--422, 1998.
+\href{https://doi.org/10.1093/bioinformatics/14.5.407}{DOI}.
+\bibitem{kz}
+V. Kolmogorov and R. Zabih.
+What energy functions can be minimized via graph cuts?
+\emph{IEEE Trans. Pattern Anal. Mach. Intell.} 26(2), 147--159, 2004.
+\href{https://doi.org/10.1109/TPAMI.2004.1262177}{DOI}.
+\end{thebibliography}
+\end{document}

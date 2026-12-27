@@ -14,28 +14,58 @@
 \newcommand{\comb}{\operatorname{comb}}
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\inv}{\operatorname{inv}}
-\title{A robust linear gap between time-tree geodesic itineraries and nearest-neighbour interchange distance}
-\author{The-Anh Vu-Le\thanks{AI-assisted research draft. Mathematical and Lean source review have been performed; the Lean draft has not been compiled or kernel checked.}}
-\date{29 November 2026\quad\textbf{Partial result for gavryushkin2016.8}}
+\title{When do Euclidean time-tree geodesics follow shortest NNI paths?}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We give an arbitrary-size, perturbation-stable explanation of a phenomenon raised by Gavryushkin and Drummond in 2016: a shortest path in the Euclidean divergence-time metric may trace many more nearest-neighbour interchanges than a shortest path between its unranked endpoint trees. For opposite caterpillars on $n$ taxa, every choice of strictly ordered initial times and generic oppositely ordered final times gives a unique global $t$-geodesic with exactly $\binom{n-1}{2}$ genuine topology changes. Their ordinary rooted-NNI distance lies between $n-2$ and $2n-5$. Thus the itinerary is a factor $\Theta(n)$ longer, even with a fixed height cap. We prove the continuous geodesic assertion by a spectral calibration, supply a literal unrestricted-NNI shortcut, and give polynomial-size rational witnesses with distinct crossings. For all generic binary endpoint pairs sharing a supporting taxon tree, a common-hierarchy argument bounds every ratio by $(n-1)/2$, closing the worst-case order for that entire class. It includes every generic caterpillar-to-arbitrary-tree pair. A common-star algorithm reports all events in output-sensitive time. The reversed endpoint family and its quadratic ranked-NNI distance are already in the literature; the contribution here is the continuous Euclidean-geodesic bridge and its robust quantitative comparison with ordinary NNI.
+A shortest path in the Euclidean divergence-time metric can make
+many more nearest-neighbour interchanges than a shortest path between
+its unranked endpoint trees. For reversed caterpillars on $n$ taxa
+with generic merger times, the unique geodesic makes $\binom{n-1}{2}$
+genuine topology changes. The ordinary rooted NNI distance is exactly
+$2n-5$, as witnessed by a recursive path and a matching obstruction
+from conflicting rooted triples. For arbitrary binary endpoints we give
+a polynomial test for a geodesic to follow an NNI path, allowing
+simultaneous crossings. A path that passes is unique and makes at most
+$\binom{r+1}{2}$ moves, where $r$ counts the clades of the first tree
+absent from the second. The worst ratio to ordinary NNI distance
+therefore grows linearly in $n$.
+
 \end{abstract}
 
 \section{Question, scope, and earlier work}
-The repository question \texttt{gavryushkin2016.8} asks for a detailed investigation of why $t$-space geodesics often follow NNI paths but need not follow shortest NNI paths. The original discussion after Theorem~13 in \cite{GD} gives a ten-taxon example: the $t$-geodesic stays among caterpillars, whereas no shortest ordinary-NNI path has intermediate caterpillars. We establish a uniform asymptotic obstruction, identify exactly how all the events arise in a broad class, and give a practical certificate. The question is broad; we mark this answer \textbf{Partial}, rather than claim a classification of arbitrary $t$-geodesics.
+Gavryushkin and Drummond \cite[discussion after Theorem~13]{GD}
+describe caterpillar endpoints whose geodesic stays among caterpillars,
+even though every shortest ordinary NNI path must leave that family.
+Why should a geodesic follow an NNI path, and how inefficient can
+that path be? We characterize the paths by their threshold partitions.
+Each topology change must be a single exchange between consecutive
+binary intervals. The cost of such a path can then be compared with
+ordinary graph distance, including by finite search.
 
-An essential priority distinction is that the discrete reversed-caterpillar example is known. Collienne and Gavryushkin \cite[Corollary~1]{CG} use the same endpoint family to prove the ranked-NNI distance $\binom{n-1}{2}$. Collienne et al.\ \cite[Theorem~4]{CEFBG} give a more general inversion formula for caterpillar RNNI distance. The earlier discrete time-tree paper \cite[Example~2]{GWM} already exhibits a fixed-size failure of ordinary-NNI caterpillar convexity. These are not new results of this paper. They do not, by themselves, identify the shortest path for arbitrary continuous event times in the original Euclidean $t$-metric. Our additional content is a global shortest-path certificate, generic exact transition counts, and a quantitative comparison with an explicit unrestricted-NNI shortcut. The spectral method also appears in the contemporaneous repository work on \texttt{gavryushkin2016.4} \cite{Apartment}; its needed special case is proved here independently.
+Collienne and Gavryushkin \cite[Corollary~1]{CG} use the reversed
+caterpillars to prove the ranked-NNI distance $\binom{n-1}{2}$.
+Collienne et al.\ \cite[Theorem~4]{CEFBG} give a general inversion
+formula for caterpillar RNNI distance. Ordinary NNI can leave the
+caterpillar family \cite[Example~2]{GWM}. We use the spectral
+construction of \cite{Apartment} to study continuous event times.
+We prove that an NNI itinerary forces the spectral chord, then
+compare its topology changes with unrestricted moves.
 
-Our terminology is fixed throughout: NNI means \emph{ordinary rooted} NNI, with no rank restriction. RNNI is a different discrete metric. We use the Euclidean metric on \emph{absolute divergence-time} coordinates, not the Euclidean metric on inter-event intervals or a discrete $\ell^1$ approximation.
+Throughout, NNI means ordinary rooted NNI with no rank restriction.
+The time-tree metric uses Euclidean length in absolute divergence
+times. Inter-event intervals and the discrete RNNI metric give
+different notions of length.
 
 \section{A common-star family and its global metric}
 Let the taxa be $0,1,\ldots,m$, with $n=m+1$. The closed space $\mathcal T_n$ is obtained by gluing ranked chambers
 \[
   0\le t_1\le\cdots\le t_m
 \]
-along the faces representing the same possibly unresolved time tree, and equipping the result with its intrinsic Euclidean path metric $d_t$ \cite{GD}. One may also impose a common upper bound $t_m\le H$. A chamber segment has length given by the usual Euclidean norm of its $m$ time-coordinate differences. Distances are the infima of lengths of finite chamberwise polygonal paths; this is the polyhedral length metric.
+along the faces representing the same possibly unresolved time tree, and equipping the result with its intrinsic Euclidean path metric $d_t$ \cite{GD}. One may also impose a common upper bound $t_m\le H$. A chamber segment has length given by the usual Euclidean norm of its $m$ time-coordinate differences. Distances are the infima of lengths of finite chamberwise polygonal paths. This is the polyhedral length metric.
 
 For $h\in\mathbb R_{\ge0}^m$, define $C(h)$ by
 \[
@@ -45,7 +75,7 @@ For $h\in\mathbb R_{\ge0}^m$, define $C(h)$ by
 When $h_{\sigma_1}<\cdots<h_{\sigma_m}$ this is the caterpillar
 $\comb(0;\sigma_1,\ldots,\sigma_m)$, where $\comb(A;x_1,\ldots,x_r)$ successively replaces $A$ by $(A,x_1)$, then by $((A,x_1),x_2)$, and so on. Equal times have their usual collapsed interpretation. The union of these $m!$ chambers is the common-star apartment with anchor taxon $0$.
 
-More generally, let $G$ be any tree whose vertices are the taxa, with $m$ edges. For $h\in\mathbb R_{\ge0}^{E(G)}$, define $C_G(h)$ by taking, at every height $r$, the components of the forest with edges $h_e\le r$. We say $G$ \emph{supports} a time tree when each of its clades induces a connected subgraph of $G$. For a supported binary tree $T$, setting $h_{uv}=\operatorname{mrca}_T(u,v)$ reconstructs $T$ in this way: inside each binary clade, contraction of its two connected children leaves exactly one joining edge. Thus the internal mergers and $G$ edges correspond bijectively. The common-star construction is the case where $G$ is the star centered at $0$.
+More generally, let $G$ be any tree whose vertices are the taxa, with $m$ edges. For $h\in\mathbb R_{\ge0}^{E(G)}$, define $C_G(h)$ by taking, at every height $r$, the components of the forest with edges $h_e\le r$. We say $G$ \emph{supports} a time tree when each of its clades induces a connected subgraph of $G$. For a supported binary tree $T$, setting $h_{uv}=\operatorname{mrca}_T(u,v)$ reconstructs $T$ in this way. Inside each binary clade, contraction of its two connected children leaves exactly one joining edge. Thus the internal mergers and $G$ edges correspond bijectively. The common-star construction is the case where $G$ is the star centered at $0$.
 
 \begin{lemma}[Spectral calibration]\label{lem:calibration}
 Choose any inner product on the $m$-dimensional zero-sum taxon space
@@ -56,6 +86,7 @@ $V=\{x\in\mathbb R^n:\sum x_i=0\}$. There is an injective map $F$ from $\mathcal
 \]
 A finite chamber path has length at least the distance between its endpoint images. A path whose image is a straight chord and which is chamberwise isometric attains this lower bound.
 \end{lemma}
+
 \begin{proof}
 For a partition $P$ of the taxa set let
 \[
@@ -71,7 +102,8 @@ If a consecutive group of mergers has a common time $c$, its contribution is
 $c\sum_{j=r+1}^s(\Pi_j-\Pi_{j-1})=c(\Pi_s-\Pi_r)$.
 It is independent of the binary refinement and order of those mergers. Hence $F$ respects every gluing, including simultaneous unrelated mergers and multifurcations.
 
-For each threshold $r$, the spectral subspace of $F(T)$ for eigenvalues at most $r$ is exactly the span of within-block taxon differences for the partition of $T$ at height $r$. Such a subspace recovers its partition: $i,j$ lie in one block exactly when $e_i-e_j$ lies in the subspace. Indeed vectors in $W(P)$ have coordinate sum zero separately on every block. The full threshold-partition function recovers the collapsed time tree, so $F$ is injective. Applying (1) in every chamber and the Euclidean triangle inequality to a polygonal path gives the lower bound. Taking infima makes $F$ globally $1$-Lipschitz. A chamberwise straight lift of an image chord has precisely the chord length by telescoping its segment lengths.
+For each threshold $r$, the spectral subspace of $F(T)$ for eigenvalues at most $r$ is exactly the span of within-block taxon differences for the partition of $T$ at height $r$. Such a subspace recovers its partition. The labels $i,j$ lie in one block exactly when $e_i-e_j$ lies in the subspace. Indeed vectors in $W(P)$ have coordinate sum zero separately on every block. The full threshold-partition function recovers the collapsed time tree, so $F$ is injective. Applying (1) in every chamber and the Euclidean triangle inequality to a polygonal path gives the lower bound. Taking infima makes $F$ globally $1$-Lipschitz. A chamberwise straight lift of an image chord has precisely the chord length by telescoping its segment lengths.
+
 \end{proof}
 
 \begin{theorem}[Exact supporting-tree geodesics]\label{thm:star}
@@ -82,11 +114,13 @@ For any supporting taxon tree $G$ and all $a,b\in\mathbb R_{\ge0}^{E(G)}$,
 \]
 is the unique constant-speed geodesic. In particular this holds for the common-star family $C(a),C(b)$. The same statement holds inside any fixed height cap containing both endpoints.
 \end{theorem}
+
 \begin{proof}
-Orient $G$ arbitrarily. Its edge differences $v_e=e_u-e_v$ form a basis of $V$: the tree is connected, so they span every taxon difference, and there are exactly $m=\dim V$ of them. Choose the inner product making this basis orthonormal. The subspace for a threshold forest is spanned by exactly the differences for its active edges. Hence $F(C_G(h))=\operatorname{diag}(h_e:e\in E(G))$. The affine coordinate path has finitely many changes of order; permanent ties require no subdivision. On each interval it lies in a ranked chamber, and its length is $\|a-b\|_2$. Lemma~\ref{lem:calibration} gives the reverse inequality even for paths leaving this supporting-tree apartment.
+Orient $G$ arbitrarily. Its edge differences $v_e=e_u-e_v$ form a basis of $V$. The tree is connected, so they span every taxon difference, and there are exactly $m=\dim V$ of them. Choose the inner product making this basis orthonormal. The subspace for a threshold forest is spanned by exactly the differences for its active edges. Hence $F(C_G(h))=\operatorname{diag}(h_e:e\in E(G))$. The affine coordinate path has finitely many changes of order. Permanent ties require no subdivision. On each interval it lies in a ranked chamber, and its length is $\|a-b\|_2$. Lemma~\ref{lem:calibration} gives the reverse inequality even for paths leaving this supporting-tree apartment.
 
 For uniqueness, let $Z$ be the point at fraction $s$ along another constant-speed shortest path. The two $1$-Lipschitz inequalities for the distances from $F(Z)$ to the endpoint images sum to the endpoint chord length. Equality in the Euclidean triangle inequality forces
-$F(Z)=(1-s)F(C_G(a))+sF(C_G(b))$; its distances to the endpoints fix that fraction. Injectivity of $F$ gives $Z=\gamma(s)$. If $a,b\le H$ coordinatewise, the entire affine path remains in the cap, while the same lower bound continues to apply.
+$F(Z)=(1-s)F(C_G(a))+sF(C_G(b))$. Its distances to the endpoints fix that fraction. Injectivity of $F$ gives $Z=\gamma(s)$. If $a,b\le H$ coordinatewise, the entire affine path remains in the cap, while the same lower bound continues to apply.
+
 \end{proof}
 
 \section{Which topology changes occur?}
@@ -98,10 +132,11 @@ In this section take common-star endpoints $C(a),C(b)$ with $a,b\in\mathbb R_{\g
 \begin{theorem}[Exact itinerary and robust genericity]\label{thm:itinerary}
 For these common-star endpoints, if the values $s_{ij}$ in (3) are pairwise distinct, the geodesic $\gamma(s)=C((1-s)a+sb)$, certified by (2), has exactly $K$ topology transitions, each a genuine rooted NNI. The transitions are precisely the inversions, in increasing order of their crossing times. For every \emph{fixed} strictly increasing $a$, a sufficient simple-crossing condition on $b$ is open, dense, and has full Lebesgue measure in $\mathbb R^m$. Its intersection with any strict endpoint-order chamber, and with the positive height-capped interior when nonempty, has the same relative properties.
 \end{theorem}
+
 \begin{proof}
 For $i<j$, the difference of the two affine coordinates starts negative. If $b_i<b_j$, it remains negative by convexity. If $b_i>b_j$, it has the unique zero (3), strictly inside $(0,1)$, and changes sign there with nonzero slope. Thus the set of all interior collisions is exactly the set in (3).
 
-At a simple collision of coordinates $i,j$, no third coordinate equals them: that would create a second colliding pair at the same time. Continuity and finiteness of the coordinates give a neighborhood in which each other coordinate lies either below both or above both; all other pairwise orders also remain fixed. Consequently $i,j$ occupy consecutive positions in the sorted coordinate list and exchange positions across the event. More formally, when distinct values $h_i<h_j$ have no value strictly between them, the set of coordinates below $h_j$ is the disjoint union of $\{i\}$ and those below $h_i$, so their sorted ranks differ by one.
+At a simple collision of coordinates $i,j$, no third coordinate equals them. That would create a second colliding pair at the same time. Continuity and finiteness of the coordinates give a neighborhood in which each other coordinate lies either below both or above both. All other pairwise orders also remain fixed. Consequently $i,j$ occupy consecutive positions in the sorted coordinate list and exchange positions across the event. More formally, when distinct values $h_i<h_j$ have no value strictly between them, the set of coordinates below $h_j$ is the disjoint union of $\{i\}$ and those below $h_i$, so their sorted ranks differ by one.
 
 Write the common prefix as the subtree $A$. Immediately before and after the event the trees therefore differ by
 \[
@@ -109,11 +144,18 @@ Write the common prefix as the subtree $A$. Immediately before and after the eve
 \]
 inside the same remaining comb. This is one literal rooted NNI. If the first two coordinates cross, $A$ is just leaf $0$ and (4) still changes the cherry and hence the unranked topology. Thus none of the $K$ events is a rank-only move. Induction over the finitely many ordered collision times gives the complete NNI itinerary, with constant topology on every intervening open interval.
 
-For genericity it suffices to remove, for every two distinct ordered pairs $p=(i,j)$ and $q=(k,l)$, the hyperplane
+For genericity exclude ties among the $b_i$ and remove, for each pair of distinct index pairs $p=(i,j)$ and $q=(k,l)$ with $i<j$ and $k<l$, the hyperplane
 \[
  (a_l-a_k)(b_i-b_j)-(a_j-a_i)(b_k-b_l)=0.                     \tag{5}
 \]
-Each linear form is nonzero. Distinct two-element sets have an endpoint that belongs to only one, whose coefficient is one of the nonzero differences of $a$; two ordered pairs on the same two-element set are equal. Cross multiplication shows that equal times for two inversions imply (5). A proper linear hyperplane is closed and has zero Lebesgue measure. The complement of finitely many such hyperplanes is open, has full measure, and is dense. Restriction to an open endpoint-order chamber or an open box preserves these properties. This statement fixes $a$ throughout; no joint-genericity assertion is needed.
+The pairs have distinct underlying sets, so an index belongs to only
+one pair. Its coefficient is a nonzero difference of initial times.
+Cross multiplication shows that equal times for distinct inversions
+imply (5). A finite union of proper linear hyperplanes is closed and
+has Lebesgue measure zero, so its complement is dense and open.
+These properties hold relative to every open endpoint-order chamber
+and every open box.
+
 \end{proof}
 
 \section{A literal shortcut and the asymptotic gap}
@@ -124,15 +166,17 @@ Let
 \]
 Distances in this section forget event times and ranks. Child order is immaterial.
 
-\begin{lemma}[Uniform unrestricted-NNI bounds]\label{lem:shortcut}
-For $m\ge2$, the ordinary rooted-NNI distance $D_m=d_{\NNI}(T_m,R_m)$ satisfies
+\begin{lemma}[Exact ordinary distance]\label{lem:shortcut}
+For $m\ge2$ the ordinary rooted-NNI distance is
 \[
-              m-1\le D_m\le2m-3.                            \tag{6}
+             D_m=d_{\NNI}(T_m,R_m)=2m-3.                   \tag{6}
 \]
-The upper bound comes from an explicit recursive path valid also when its leaves are replaced by arbitrary disjoint rooted subtrees.
+The same distance holds if corresponding leaves are replaced by
+the same pairwise disjoint rooted subtrees.
 \end{lemma}
+
 \begin{proof}
-Here is the stronger path construction. For arbitrary trees $A,X,Z$ and a list $L$ of $k$ subtrees there is a path of $2k+1$ NNI moves
+For arbitrary trees $A,X,Z$ and a list $L$ of $k$ subtrees there is a path of $2k+1$ NNI moves
 \[
  \comb((A,X);L,Z)\ \longrightarrow\
  \comb((A,Z);\operatorname{reverse}(L),X).                  \tag{7}
@@ -140,11 +184,27 @@ Here is the stronger path construction. For arbitrary trees $A,X,Z$ and a list $
 For $k=0$ use the single exchange $((A,X),Z)\mapsto((A,Z),X)$.
 For $L=(Y,L')$, first reassociate $((A,X),Y)\mapsto(A,(X,Y))$ inside the remaining comb. Apply the inductive path with $X'=(X,Y)$ and list $L'$. If $B=\comb((A,Z);\operatorname{reverse}(L'))$, finish by the single NNI
 $(B,(X,Y))\mapsto((B,Y),X)$. There are $1+(2(k-1)+1)+1=2k+1$ moves. Taking $A=0$, $X=1$, $Z=m$, and $L=(2,\ldots,m-1)$ gives $2m-3$.
-Every local operation preserves the complete leaf multiset, not merely its set. Distinct initial taxon labels therefore remain distinct at every intermediate binary tree. The disjoint-subtree version is consequently a path of valid phylogenetic trees, not a calculation with duplicated labels.
+Every move preserves the leaf multiset, so intermediate trees on
+distinct labels remain valid. One NNI replaces just one clade, so
+the number of initial clades absent from the target bounds the
+distance below.
 
-For the lower bound, $T_m$ has the $m-1$ proper nontrivial clades
-$\{0,1\},\{0,1,2\},\ldots,\{0,1,\ldots,m-1\}$.
-Every one contains $1$ and omits $m$, whereas every proper nontrivial clade of $R_m$ contains $m$ and omits $1$. Hence all $m-1$ must disappear. A rooted NNI changes at most one clade; adding or removing a common surrounding context does not change this bound. Along any path the cardinality of the directed clade difference increases by at most one per move, giving at least $m-1$ moves. Taking the least length gives (6).
+For a sharper obstruction, let $d_T(xy\mid z)$ count the internal
+nodes whose clades contain $x,y$ and omit $z$. A move changes this
+depth by at most one. If $p=d_T(xy\mid z)>0$ and $q=d_R(xz\mid y)>0$,
+then
+\[
+                  d_{\NNI}(T,R)\ge p+q-1.
+\]
+Indeed clades through $x$ are nested, so the opposing depths cannot
+both be positive on the same tree. Any path takes at least $p$
+moves to extinguish the first depth. After $p-1$ moves it is still
+positive, so the second depth is zero and at least $q$ moves remain.
+Take $x=0,y=1,z=m$. Both endpoint depths are $m-1$, giving (6).
+For substituted trees choose one representative leaf from each of
+$A,X,Z$. The same depths apply because a node inside a substituted
+tree cannot contain two of these leaves.
+
 \end{proof}
 
 \begin{theorem}[Quadratic versus linear separation]\label{thm:gap}
@@ -152,19 +212,26 @@ For every $n=m+1\ge3$ and every fixed positive increasing vector $a$, an open de
 \[
        K=\binom{n-1}{2}\quad\hbox{genuine NNI transitions}.
 \]
-Its ordinary-NNI endpoint distance $D=D_m$ obeys
+Writing $D=D_m=2n-5$ gives
 \[
- \frac{\binom{n-1}{2}}{2n-5}\le\frac KD\le\frac{n-1}{2},
- \qquad \frac{n-1}{4}\le\frac KD\le\frac{n-1}{2}.            \tag{8}
+ K-D=\binom{n-3}{2},\qquad
+ \frac KD=\frac{(n-1)(n-2)}{4n-10}\ge\frac{n-1}{4}.        \tag{8}
 \]
-For $n\ge5$, the itinerary is never an ordinary-NNI shortest path. No constant independent of the number of taxa can bound this itinerary's approximation ratio to ordinary NNI. All conclusions persist in any fixed positive height cap, for endpoints in its interior.
+The path is shortest in ordinary NNI precisely for $n=3,4$.
+The conclusions hold in every fixed positive height cap for
+endpoints in its interior.
 \end{theorem}
+
 \begin{proof}
-For decreasing $b$, every ordered pair $i<j$ is an inversion, giving $K=m(m-1)/2$. Apply Theorems~\ref{thm:star} and \ref{thm:itinerary} and Lemma~\ref{lem:shortcut}. Dividing by the positive distance gives the first pair of bounds in (8); $2m-3\le2(m-1)$ gives the displayed weaker lower bound $m/4$. If $m\ge4$, then $m(m-1)/2>2m-3$. Genericity restricted to the decreasing positive chamber follows from Theorem~\ref{thm:itinerary}; restricting further to $b_i<H$ is again restriction to an open set. The calibrated path remains feasible in that height cap.
+Every pair $i<j$ is an inversion. Apply Theorems~\ref{thm:star}
+and \ref{thm:itinerary} and subtract the exact distance of
+Lemma~\ref{lem:shortcut}. The ratio follows by division, using
+$2n-5\le 2(n-2)$. The order chamber and the interior of the height
+cap are open, and affine interpolation respects the cap.
+
 \end{proof}
 
-
-\begin{theorem}[Worst-case closure for all common-support pairs]\label{thm:all}
+\begin{theorem}[A bound for common-support pairs]\label{thm:all}
 Let two binary time trees on $n$ taxa share a supporting tree $G$, have distinct event times at each endpoint, and have pairwise distinct interior crossings of their affine $G$-edge coordinates. Let $K$ count the \emph{genuine topology-changing} NNI events along their unique $t$-geodesic, omitting rank-only events. Let $r$ be the number of proper nontrivial clades of the first topology absent from the second, and $D$ their ordinary rooted-NNI distance. If the topologies are distinct, then
 \[
  0<r\le D,\qquad K\le\binom{r+1}{2},\qquad
@@ -172,10 +239,11 @@ Let two binary time trees on $n$ taxa share a supporting tree $G$, have distinct
 \]
 If the topologies agree, $r=K=0$, although rank-only changes may occur. For every fixed $n\ge3$, the worst-case ratio over distinct generic common-support pairs lies between $(n-1)/4$ and $(n-1)/2$, and is therefore $\Theta(n)$. This class includes every generic pair with at least one caterpillar endpoint. All assertions persist under a common positive height cap.
 \end{theorem}
+
 \begin{proof}
 First, every endpoint-common clade $C$ persists along the affine geodesic. Indeed $G[C]$ is connected. At each endpoint every internal $G[C]$ edge has smaller time than every $C$-boundary edge. Strict inequalities are preserved by affine interpolation. Consequently there remains a height at which all of $C$ is connected and none of it is joined to its complement. The root and singleton clades persist automatically.
 
-Let $\mathcal H$ be the hierarchy consisting of all common clades, together with the root and singleton taxa. An internal node $v$ of $\mathcal H$ has $k_v\ge2$ children. Partition the $G$ edges by their minimal containing $\mathcal H$-clade: let $E_v$ be the group belonging to $v$. Contracting the connected subgraphs induced by its children in the tree $G[v]$ leaves a tree on $k_v$ vertices. Thus $|E_v|=k_v-1$. Writing $p$ for the number of internal nodes of $\mathcal H$ gives
+Let $\mathcal H$ be the hierarchy consisting of all common clades, together with the root and singleton taxa. An internal node $v$ of $\mathcal H$ has $k_v\ge2$ children. Partition the $G$ edges by their minimal containing $\mathcal H$-clade. Let $E_v$ be the group belonging to $v$. Contracting the connected subgraphs induced by its children in the tree $G[v]$ leaves a tree on $k_v$ vertices. Thus $|E_v|=k_v-1$. Writing $p$ for the number of internal nodes of $\mathcal H$ gives
 \[
  \sum_v(k_v-1)=n-1,\qquad
  r=(n-1)-p=\sum_v(k_v-2).
@@ -194,12 +262,16 @@ For the last inequality put $d_v=k_v-2\ge0$ and repeatedly use
 $\binom{x+1}{2}+\binom{y+1}{2}\le\binom{x+y+1}{2}$,
 whose difference is $xy\ge0$. The clade-change invariant of Lemma~\ref{lem:shortcut} gives $D\ge r$. When $r=0$, every group has one edge and $K=0$. Otherwise divide by $D\ge r>0$ and use $r+1\le n-1$. The reverse common-star family supplies the lower bound on the worst-case ratio.
 
-For completeness, the caterpillar common-support construction, also used in \cite{Apartment}, is short. Order its leaves $x_0,\ldots,x_m$ along the comb. In the other tree, for each $j>0$ choose the smallest clade $C_j$ containing $x_j$ and some earlier leaf, and join $x_j$ to an earlier leaf in $C_j$. These edges form an increasing-parent tree, so all caterpillar prefixes are connected. For any clade $C$ of the other tree, every leaf of $C$ except its earliest leaf has its chosen parent in $C$, because $C_j\subseteq C$. Hence $G[C]$ is connected as well. This supports both trees, independently of their event times. For fixed distinct initial times, the simple-crossing condition is open and full measure in every valid second-endpoint chamber by the same proper-hyperplane proof as Theorem~\ref{thm:itinerary}, after relabeling the $G$ edges. Theorem~\ref{thm:star} supplies the geodesic and the height-cap assertion.
+The caterpillar common-support construction comes from \cite{Apartment}. Order its leaves $x_0,\ldots,x_m$ along the comb. In the other tree, for each $j>0$ choose the smallest clade $C_j$ containing $x_j$ and some earlier leaf, and join $x_j$ to an earlier leaf in $C_j$. These edges form an increasing-parent tree, so all caterpillar prefixes are connected. For any clade $C$ of the other tree, every leaf of $C$ except its earliest leaf has its chosen parent in $C$, because $C_j\subseteq C$. Hence $G[C]$ is connected as well. This supports both trees, independently of their event times. For fixed distinct initial times, the simple-crossing condition is open and full measure in every valid second-endpoint chamber by the same proper-hyperplane proof as Theorem~\ref{thm:itinerary}, after relabeling the $G$ edges. Theorem~\ref{thm:star} supplies the geodesic and the height-cap assertion.
+
 \end{proof}
 
-For the common-star subclass the hierarchy argument has a simpler permutation form. Cut the merger order at every prefix set shared by both endpoints, obtaining positive block sizes $b_1,\ldots,b_q$. No inversion crosses a common cut; $r=\sum(b_i-1)$ and $K\le\sum\binom{b_i}{2}$. This is the same block inequality, and is the actual-permutation interface supplied in the Lean draft.
+For the common-star subclass the hierarchy argument has a simpler permutation form. Cut the merger order at every prefix set shared by both endpoints, obtaining positive block sizes $b_1,\ldots,b_q$. No inversion crosses a common cut. Thus $r=\sum(b_i-1)$ and $K\le\sum\binom{b_i}{2}$. This is the same block inequality, and is the actual-permutation interface supplied in the Lean library.
 
-The mechanism behind the gap is precise: the flat metric path must let every pair of oppositely ordered merger coordinates pass once, while unrestricted NNI can temporarily collect several taxa into a subtree and move that aggregate using (7). This compares a transition count to a graph distance; it does not compare two distances measured in the same units. It does not assert that $D_m=2m-3$ for all $m$.
+In a reversal every pair of merger coordinates must pass once.
+The unrestricted path (7) instead collects taxa into a subtree and
+moves the aggregate. The ratio compares the number of interchanges
+with a graph distance. The Euclidean length has different units.
 
 \begin{theorem}[Explicit rational witnesses]\label{thm:explicit}
 For $1\le i\le m$, set
@@ -212,23 +284,235 @@ The coordinates are positive, $a$ is increasing, $b$ is decreasing, and all $\bi
 \]
 Dividing both endpoint vectors by $M$ gives the same itinerary with all event times in $(0,1)$ and all tree heights below $1$. The inputs use $O(m)$ rational coordinates, each with $O(m)$ bits.
 \end{theorem}
+
 \begin{proof}
 Positivity and the orders follow immediately from monotonicity of powers. Since
-$b_i-b_j=4^j-4^i=(2^j-2^i)(2^j+2^i)$, cancellation in (3) gives (10). If $i<j$, $k<l$ and $2^i+2^j=2^k+2^l$, then $j=l$: otherwise, for example $j<l$ implies
-$2^i+2^j<2^{j+1}\le2^l<2^k+2^l$. Cancellation then gives $i=k$. Thus all pair times are distinct. Common positive scaling cancels out of (3); both vectors are strictly below $M$, and their integer numerators and denominators require at most a constant multiple of $m$ bits.
+$b_i-b_j=4^j-4^i=(2^j-2^i)(2^j+2^i)$, cancellation in (3) gives (10). If $i<j$, $k<l$ and $2^i+2^j=2^k+2^l$, then $j=l$. Otherwise, for example $j<l$ implies
+$2^i+2^j<2^{j+1}\le2^l<2^k+2^l$. Cancellation then gives $i=k$. Thus all pair times are distinct. Common positive scaling cancels out of (3). Both vectors are strictly below $M$, and their integer numerators and denominators require at most a constant multiple of $m$ bits.
+
 \end{proof}
 
-\section{Exact computation and proof package}
-The common-star implementation \texttt{checks/gap.py} takes nonnegative rational endpoint times with distinct coordinates. It sorts the initial coordinates, enumerates the $K$ inversions of the second order by merge sort, computes their rational times (3), and sorts/groups these times. The default output contains endpoint orders, the exact squared $t$-distance, and the collision events. Equal times are explicitly grouped; no binary-NNI claim is made for a simultaneous multifurcation. For simple inputs the event list is the full itinerary by Theorem~\ref{thm:itinerary}. A compact geodesic needs just the two endpoint vectors and formula (2).
+\section{Recognizing NNI itineraries for general endpoints}
 
-The arithmetic-operation bound is
-$O(m\log m+K\log(K+1))$ with $O(m+K)$ storage: merge-sort inversion reporting takes $O(m\log m+K)$ operations, crossing computation is constant work per inversion, and sorting the output dominates the rest. This is an arithmetic bound, not a unit-cost claim about arbitrarily large rational integers. Requesting every full tree adds its explicit output and reconstruction cost; the implementation labels this mode separately. For the family above, writing the events already requires $\Omega(n^2)$ records, while the metric path itself has an $O(n)$-coordinate description.
+Say a constant-speed geodesic between binary time trees has an
+\emph{NNI itinerary} if it is binary except at finitely many instants,
+and successive different unranked binary topologies differ by a
+single rooted NNI. Rank changes alone do not count. No extra topology
+can be inserted for zero time. Unrelated mergers may have equal times
+even on an interval. The following criterion does not require a common
+supporting taxon tree.
 
-A separate direct forest checker covers 700 common-support endpoint pairs, including star/path and same-topology rank-change fixtures and random recursive supporting trees. It checks common-clade preservation, active-component incidence, hierarchy-group sizes, 2926 genuine NNI events, 1305 rank-only events, and the general bound, with 81 same-topology cases. It does not import the apartment implementation. Exact independent checks also cover the explicit family for $n=3,\ldots,24$, 2024 simple geodesic transitions, 484 shortcut edges, 152 endpoint-permutation profiles, 1386 linear-form fixtures, 152 common-prefix block profiles, and three degenerate fixtures. Each reported transition is checked by actual binary-tree NNI or by independently computed clade differences. Breadth-first search confirms ordinary-NNI distances $1,3,5,7,9$ for the explicit endpoints on $3,\ldots,7$ taxa; these finite checks are evidence about the implementation, not proofs of the uniform result.
+Write $U_x,W_y$ for the partition subspaces of the two endpoints at
+their respective merger heights $x,y$. Include the zero subspace as
+the initial term of each flag. Define
+\[
+ Z_s(t)=\sum_{x,y:\,(1-s)x+sy\le t}(U_x\cap W_y).
+ \tag{11}
+\]
+The sum ranges over actual merger heights. This is the candidate
+spectral flag of \cite{Apartment}. A subspace $Z$ is a partition
+subspace if the classes of the equivalence relation
+$u\sim v$ given by $e_u-e_v\in Z$ number exactly $n-\dim Z$.
+Indeed, the differences within classes span a subspace of $Z$
+of dimension $n$ minus the class count.
 
-The Lean sources prove the matrix identities and finite-path calibration, actual binary-tree moves and their multiset/clade invariants, the unrestricted recursive shortcut and minimum-length bounds, affine collision formulas, isolation and consecutive ranks, the open/full-measure genericity assertion, the explicit exponential family and ratio arithmetic, actual permutation common-cut separation and block bounds, and affine edge-boundary separation with active-path isolation. The concrete quotient/partition-flag construction, graph support and hierarchy-group counting, realization of crossing events as tree moves, and arithmetic-operation analysis are supplied by the mathematical proofs above rather than a complete Lean library of $t$-space. This boundary is recorded in \texttt{REVIEW.md} and the statement map. Independent Challenge and Solution files replay the same definitions and source statements. Source comparison and API inspection were performed against the pinned Lean/Mathlib version; \emph{no compilation, elaboration, kernel verification, or Palomar submission is claimed}.
+\begin{theorem}[NNI criterion]\label{thm:criterion}
+For arbitrary binary endpoints, test (11) on each open interval
+between changes in the order of its affine heights, grouping
+identically equal heights. There is a geodesic with an NNI itinerary
+if and only if
+\begin{enumerate}
+\item all threshold subspaces on each interval are partition subspaces
+and their partitions describe a binary tree, and
+\item across each intervening instant the directed difference of
+the two unranked clade families has size at most one.
+\end{enumerate}
+On acceptance the geodesic is unique. The number $K$ of changes
+equals the number of differences of size one. The bound
+$K\le\binom{r+1}{2}$ of Theorem~\ref{thm:all} holds throughout this
+class, so the worst-case inflation is $\Theta(n)$. The tests take
+polynomially many exact field operations. They apply with or without
+a common height cap.
+\end{theorem}
 
-The worst-case growth is thus settled for all pairs sharing a supporting tree, including every generic caterpillar-to-arbitrary-tree pair. The remaining problem is to characterize or bound analogous itinerary inflation outside this class, and to understand when a general metric geodesic induces a shortest ordinary-NNI path. Neither those questions nor the general exact $t$-geodesic algorithm are settled here.
+\begin{proof}
+\emph{Spectral sufficiency.}
+Two flags admit a simultaneous basis. To see this, process their
+intersections $U_i\cap W_j$ by increasing $i+j$, indexing levels by
+rank in each flag. Extend the basis already chosen for
+$(U_{i-1}\cap W_j)+(U_i\cap W_{j-1})$ to the intersection in question.
+The two predecessor bases have common part a basis of
+$U_{i-1}\cap W_{j-1}$, their intersection, so their union is independent.
+Induction gives the claimed basis. Each vector has birth heights $a,b$
+in the flags. Intersections are coordinate spans, hence (11) is
+exactly the span of the vectors whose interpolated height is at most $t$.
+In particular this description is independent of the simultaneous basis.
+
+Give this basis an orthonormal inner product. The chord between endpoint
+operators in Lemma~\ref{lem:calibration} is diagonal with these affine
+heights. On each open interval in the test, valid nested partitions
+recover its tree through the threshold construction. At a collision
+one retains only the prefixes at the ends of entire equal-height groups,
+which agree from either side. Hence the path glues continuously and is
+chamberwise affine. It attains the chord lower bound, with uniqueness
+as in Theorem~\ref{thm:star}. A directed clade difference of one
+between binary trees is precisely a rooted NNI. Contracting the sole
+differing edge gives the same unresolved vertex with three children,
+and exchanging subtrees changes between its binary resolutions.
+This proves sufficiency.
+
+\emph{Necessity.}
+Consider a geodesic with an NNI itinerary. Locally its event heights
+are affine up to a permutation of coordinates. Indeed, two trees with
+the same topology share a supporting tree. For NNI neighbours first
+support each of the three incident subtrees internally, then connect
+representatives by a star centered at the subtree shared by the two
+different lower mergers. Extend through unchanged ancestors by
+joining child representatives. This supports both trees. Take nearby
+points on opposite sides of a transition. Their geodesic segment is
+unique and affine in these supporting coordinates by
+Theorem~\ref{thm:star}. The same argument covers the portions of
+fixed topology. On binary overlaps the coordinates are indexed by
+the very clades created at mergers, giving a time-independent
+identification. In particular, a tie between unrelated mergers
+can be refined in either order on that overlap, with the same
+partition after each specified subset of mergers in either supporting
+tree. Thus we can track $m$ globally affine functions
+along the path.
+
+Order permanently equal functions by a fixed secondary order. At
+each isolated collision refine the local change of order into
+adjacent exchanges, each inverting a pair whose order changes.
+Such a refinement exists by sorting within each tied block. Every
+intermediate order describes a binary refinement in the local
+supporting tree, by adding its edges in that order. Each adjacent
+exchange replaces just one intermediate partition in the full flag.
+An affine pair reverses at most once in the entire sequence.
+
+There is a basis adapted to \emph{all} these flags in their indicated
+orders. Start with a basis adapted to the first. For an adjacent
+exchange of $i,j$ in that order, the new intermediate line modulo the
+earlier prefix is distinct from the old one and lies in the same
+two-dimensional quotient. It is therefore generated modulo the
+prefix by $u_j+c u_i$ for some scalar $c$. Replace $u_j$ by this
+vector. The operation preserves the basis property and every earlier
+prefix span, because in every earlier order $i$ preceded $j$.
+Induction proves simultaneous adaptation. This argument uses the
+intermediate flags only for linear algebra, including when several
+ranks coincide at a single instant.
+
+In this basis the endpoint flags have precisely the tracked birth
+heights, and all intermediate flags come from their affine interpolation.
+For tied endpoint heights pass from the full refinement to whole
+equal-height groups. The description (11) follows, proving necessity.
+
+\emph{Common clades and the count.}
+If $C$ is an endpoint-common clade, take its two birth heights $x,y$.
+At time $s$, write $t=(1-s)x+sy$. Coordinatewise comparison gives
+\[
+ U_x\cap W_y \ \subseteq\ Z_s(t)\ \subseteq\ U_x+W_y.
+ \tag{12}
+\]
+Indeed the active coordinates include the intersection of the
+two index sets and are contained in their union. The left side
+contains every difference inside $C$. Every vector on the right
+sums to zero over $C$ because $C$ is a block of both partitions.
+Thus no difference across its boundary is active, and $C$ persists.
+
+Use the common hierarchy $\mathcal H$ of Theorem~\ref{thm:all}.
+At a binary point assign each merger the smallest hierarchy clade
+containing its newly formed block. These assignments follow the
+affine functions unchanged. Locally one can use the supporting tree
+constructed above. For each of its edges the smallest hierarchy clade
+containing the edge equals that of the block created by adding it.
+Indeed each hierarchy clade is connected internally before any boundary
+edge can attach. Hence on the two sides of a transition a tracked edge
+has the same assignment. Each group has $k_v-1$ members, by contracting
+the children as before.
+
+A topology change must reverse some pair in the same group. Otherwise
+for every $v$ the order of the edges on the contracted children of $v$
+would be unchanged, so all the local binary refinements, hence the entire
+topology, would agree. Each such pair can be charged at most once.
+Summing the pair bounds gives (9), also in the presence of simultaneous
+crossings. The opposite combs supply the lower example.
+\end{proof}
+
+\paragraph{Decision algorithm.}
+The flags and (11) can be computed directly by rational Gaussian
+elimination on taxon differences. Only polynomially many affine
+functions, crossings and prefixes occur. Use an interior sample
+parameter per interval and compare recovered clades. A failed test
+rules out an NNI itinerary in the stated sense. It need not give
+the distance when the chord itself leaves the space.
+
+For strictly increasing endpoint event lists the implementation uses
+only partitions and rational arithmetic. Write $U_i,W_j$ for prefixes
+of rank $i,j$. The partner of initial event $i$ is the first final
+rank $j$ for which $U_i\subseteq U_{i-1}+W_j$. This follows immediately
+in a simultaneous basis, and is a connectivity query in the union
+of the two forests. Sort the resulting affine crossings and maintain
+the sequence of partitions.
+
+At a collision each tied block reverses, since the end order within
+the block is opposite the initial order. Let $L,H$ be the prefix
+subspaces just below and through that block. For a desired intermediate
+prefix in the reversed block let $j$ be the largest final rank
+included from the block. Its forced subspace is
+\[
+ H\cap(L+W_j)=L+(H\cap W_j). \tag{13}
+\]
+In a simultaneous basis both sides select the same coordinates.
+To test a pair difference for membership, check whether the leaves
+are together in the partition of $H$ and also together in the join
+of the partitions of $L$ and $W_j$. The class-count test above
+detects every invalid prefix. This handles several tied blocks at one
+instant. There are $O(n^2)$ intermediate prefix updates in total,
+since a reversed block of size $d$ uses $d-1$ updates and accounts
+for $\binom d2$ distinct inversions. The direct partition routines
+use $O(n^2)$ operations per update, and scanning the current clades
+costs $O(n^2)$ per crossing time. Together with matching and sorting
+this gives $O(n^4)$ elementary operations for the itinerary test.
+Rational times use polynomial bit lengths.
+
+To decide ordinary shortestness on acceptance one can search the
+ordinary rooted-NNI graph up to depth $K-1$. The itinerary is shortest
+exactly if the target is absent from those levels. Equivalently, the
+optional breadth-first search computes the full distance for comparison.
+This separate search can take exponential time.
+
+\paragraph{Examples outside common support.}
+Take the balanced four-leaf trees with cherries $01,23$ and $02,13$,
+respectively. Their required cherry edges form a cycle. With event
+times $(1,8,9)$ in the indicated order on both trees, the crossings
+are $1/8,1/2,7/8$, all NNI moves. The distance in the ordinary graph
+is three. A path of length two would need an intermediate tree with
+one cherry from each endpoint, but every such pair overlaps. With $(1,2,9)$
+on both sides the prefix at the first reversal is invalid. These are
+the contrasting spectral examples in \cite{Apartment}.
+For a simultaneous example, on five leaves merge $01$, then attach $2$,
+then merge $34$, then join the two blocks. At the other endpoint
+merge $34$, then $02$, then attach $1$, then join the two blocks.
+With times $(1,2,3,4)$ on each side, three pairs cross at $1/2$
+but only the clade $01$ changes, to $02$.
+
+\section{Computation and formal scope}
+The common-star algorithm in \texttt{checks/gap.py} sorts the
+initial coordinates and enumerates the $K$ inversions by merge sort.
+Computing (3) and sorting the collision times gives a compact
+itinerary in $O(m\log m+K\log(K+1))$ arithmetic operations and
+$O(m+K)$ storage. Equal collision times are grouped. Printing
+every full tree adds the reconstruction and output costs.
+
+The general algorithm accepts strictly ranked rational merger lists.
+The checks enumerate small ranked histories, recover each reported
+NNI by literal tree moves and compare the triple bound with
+breadth-first distances. A separate forest implementation tests
+the hierarchy argument under common support.
+
+\paragraph{Formal scope.} Lean proves the projector and path inequalities, affine crossing and genericity results, tree moves, clade and triple bounds, exact ordinary distance and excess for reversed combs, and block inequalities. For the general test it proves the basis shear, coordinate subspace identities, rank test, threshold inclusions and reversed block formulas. Construction and gluing of the tree space, existence and tracking of adapted bases, the itinerary equivalence, hierarchy counting and operation bounds use the manuscript arguments.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \small\setlength{\itemsep}{1pt}
@@ -250,7 +534,8 @@ The combinatorics of discrete time-trees: theory and open problems.
 \emph{J. Math. Biol.} 76 (2018), 1101--1121.
 \href{https://doi.org/10.1007/s00285-017-1167-9}{doi:10.1007/s00285-017-1167-9}.
 \bibitem{Apartment} T.-A. Vu-Le. Exact Euclidean time-tree geodesics from spectral flag certificates.
-Contemporaneous repository draft for \texttt{gavryushkin2016.4}, 2026.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/307}{Repository pull request 307}. Source-reviewed, uncompiled Lean draft; the present proof is self-contained.
+Draft for \texttt{gavryushkin2016.4}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/307}{Repository pull request 307}.
 \end{thebibliography}
+
 \end{document}

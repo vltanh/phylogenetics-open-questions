@@ -88,4 +88,40 @@ theorem pell_instances (k : ℕ) :
       ((1*(pell k).1*((pell k).1+2*(pell k).2):ℕ):ℝ) = pellRatio k) := by
   exact RatioObstruction.pell_instances k
 
+theorem decision_share (S V D : ℝ) (h : 2 * V + D = 0 ∨
+    2 * (2 * V + D) ≤ 4 * S + 2 * V + 2 * D)
+    (hD : 0 ≤ D) (hS : 0 ≤ S) : S + V ≤ 3 * S := by
+  exact RatioObstruction.decision_share S V D h hD hS
+
+theorem color_energy (r s t gu bu gv bv : ℝ) (hs : s * (r + 1) = r - 1) :
+    gu + 2*t + s*(2*t-gv) - r*(bu + t - (2*s-1)*(t-bv)) =
+      (gu-2*bu) - (r-2)*bu - s*(gv-2*bv) - (r-2)*bv := by
+  exact RatioObstruction.color_energy r s t gu bu gv bv hs
+
+theorem sibling_energy (a b z A B c : ℝ) :
+    ((2*(A+B+(a-b)^2) + 2*(A+(a-z)^2) - 2*(2*A*(1+c)+B+(b-z)^2)) +
+     (2*(B+A+(b-a)^2) + 2*(B+(b-z)^2) - 2*(2*B*(1+c)+A+(a-z)^2))) / 2 =
+       2*(a-b)^2 - 2*c*(A+B) := by
+  exact RatioObstruction.sibling_energy a b z A B c
+
+theorem variance_budget (d : ℕ) (V e : ℕ → ℝ)
+    (h : ∀ i < d, e i = 8 * (V i - V (i+1))) (hv : 0 ≤ V d) :
+    ∑ i ∈ Finset.range d, e i ≤ 8 * V 0 := by
+  exact RatioObstruction.variance_budget d V e h hv
+
+theorem sharp_certificate (r s a b gu bu gv bv t : ℝ)
+    (hs : s*(r+1) = r-1) (hp : 0 < s) (ha : a < r-2) (hb : s*b < r-2)
+    (hu : gu-2*bu ≤ a*bu) (hv : -(b*bv) ≤ gv-2*bv)
+    (pu : 0 ≤ bu) (pv : 0 ≤ bv)
+    (hcut : 0 ≤ gu + 2*t + s*(2*t-gv) - r*(bu + t - (2*s-1)*(t-bv))) :
+    bu = 0 ∧ bv = 0 := by
+  exact RatioObstruction.sharp_certificate r s a b gu bu gv bv t hs hp ha hb hu hv pu pv hcut
+
+theorem third_limit (k : ℕ) (hk : 0 < k) :
+    let r := 2 + 1/(k:ℝ)
+    let s := ((k:ℝ)+1)/(3*k+1)
+    s*(r+1) = r-1 ∧ 1/3 < s ∧ s < 1/3 + 1/(k:ℝ) ∧
+    8/(9*(k:ℝ)) < r-2 ∧ s*(4/(9*(k:ℝ))) < r-2 := by
+  exact RatioObstruction.third_limit k hk
+
 end RatioObstructionChallenge

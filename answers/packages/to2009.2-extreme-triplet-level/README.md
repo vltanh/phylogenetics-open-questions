@@ -1,29 +1,27 @@
-# Containing and reflecting a full triplet profile can require different levels
+# Minimizing network level for full rooted triplet profiles
 
-This draft advances [to2009.2](../../../questions/to2009.2.json). The input is the full triplet profile of some rooted binary network. A containing network may display additional triplets. A reflecting network must display exactly the input profile.
+**Claimed. AI reviewed and Lean verified.** The [question](../../../questions/to2009.2.json) asks for the minimum level among binary networks displaying every demanded rooted triplet, given the promise that some network displays exactly that profile.
 
-- A five-taxon profile has minimum containing level **2** and minimum reflecting level **3**. The package gives both explicit witnesses and a reproducible obstruction to a level-two reflector. Replacing any taxon with a rooted binary tree preserves the gap.
-- The two optima agree whenever the minimum containing level is zero or one and the input is reflective.
-- The minimum containing level factors over the canonical SN hierarchy. If the largest number of children of any node in that hierarchy is $b$, an optimum containing network can be constructed in $2^{O(b\log(b+1))}\operatorname{poly}(n)$ time.
+Finding this minimum is **NP-hard**, even on full profiles with no proper nonsingleton SN-set. The [paper](docs/paper.pdf) gives a polynomial reduction from Vertex Cover. The [Lean reduction](lean/ReflectiveLevel/Reduction.lean) proves that its table is reflective and SN-trivial, computes its size and proves the equivalence at the specified level cap. The complexity conclusion uses the classical hardness of Vertex Cover and the polynomial implementation in the [TeX source](docs/paper.tex).
 
-The unrestricted complexity on reflective inputs remains open in this investigation. See the [draft PDF](docs/paper.pdf) and [TeX source](docs/paper.tex).
+The [treerank conjecture](../../../questions/to2009.3.json) holds for extremely dense inputs. At a chain length independent of the cover bound, the optimum encodes the minimum cover size. An L-reduction from cubic Vertex Cover gives **APX-hardness**. A polynomially recognizable family admits a $95/92$ approximation from the triplet rows alone. The [rounding proofs](lean/ReflectiveLevel/Rounding.lean) cover the error bound, access tests and ratio calculation. The paper proves the recognition algorithm, the component estimates and the complexity consequences.
 
-## Source comparison
+There is an exact algorithm with running time $2^{O((k+1)^4\log(k+2))}\operatorname{poly}(|X|)$ for optimum containing level $k$. The canonical SN hierarchy splits the instance into local total-reticulation problems. Long runs of labels that agree on their outside triplets can be shortened and later restored without spending reticulations. Each remaining search uses a number of labels bounded in terms of $k$.
 
-| Primary source | Exact scope |
-| --- | --- |
-| [To and Habib (2009), author manuscript](https://arxiv.org/abs/0901.1657) | Section 1 asks about minimizing the level among consistent networks on extremely dense inputs. Section 2 uses rooted binary DAGs and defines consistency by triplet subdivision. |
-| [van Iersel and Kelk (2011), Algorithmica](https://doi.org/10.1007/s00453-009-9333-0) | Section 5, Theorem 4, computes the minimum level under exact reflection for a fixed cap. Section 5.2, Observation 3 and Lemma 4, give the maximal SN hierarchy of a full profile. The five-taxon example separates that objective from the requested containment objective. The manuscript reconciles their three-exit normalization with the original definition. |
-| [Habib and To (2012)](https://doi.org/10.1142/S0219720012500138) | Theorem 2 gives polynomial-time construction at each fixed cap for dense inputs. The exponent depends on the cap, which leaves the problem with unbounded optimum open. |
-| [van Iersel and Kelk (2011), When Two Trees Go to War](https://arxiv.org/abs/1004.5332) | Theorems 2–3 and Corollary 4 give NP-hardness and APX-hardness for the dense union of two binary trees' triplets. The reduction does not provide that this union equals the exact display profile of a network. |
-| [Gambette, Berry and Paul (2008)](https://igm.univ-mlv.fr/~gambette/2008GambetteBerryPaul.pdf) | Section 4 gives a level-one exact-profile recognition approach and uses “extremely dense for a level” with an additional minimum-level condition. It does not supply the unbounded containment classification asked here. |
+Containment and exact reflection agree through level one. A profile on five taxa has minimum containing level two and minimum reflecting level three. The gap persists after tree substitution, hence at every size at least five.
 
-The catalogue search found the [dense hardness record](../../../questions/to2009.1.json) and [fixed-cap local-density package](../to2009.6-local-triplet-density) for other variants. Open and closed PR searches found [PR 629](https://github.com/vltanh/phylogenetics-open-questions/pull/629) on sparse local density, [PR 634](https://github.com/vltanh/phylogenetics-open-questions/pull/634) on uniqueness and counts, and no exact match under this ID.
+## Verification and scope
 
-## Checks and Lean
+The [Lean project](lean/README.md) uses directed subdivisions and biconnected vertex sets. The [proof map](docs/FORMALIZATION.md) explains the statements and the [dependency record](docs/route_differences.tsv) identifies the more general lemmas used in the graph proofs. The [source audit](docs/SOURCE_AUDIT.md) distinguishes the objective and input promise from the dense and exact-reflection problems in the literature.
 
-Run `python3 checks/verify.py`. The verifier checks the two witnesses with independent switching-tree and directed-path implementations, enumerates all 105 binary trees on five taxa to verify the compact switching-square certificate, and checks the attachment result over 2,386 subsets. It also reconstructs all seven nonempty three-taxon profiles and a 24-taxon reflective input of arity three. The optional `--exhaustive` switch checks all 942,060 topologically ordered DAGs on the five labeled taxa with zero, one or two reticulations.
+Run the graph checks with Python 3.10 or later and assertions enabled.
 
-The pinned draft Lean project and [standalone Palomar archive](submission/palomar-source.tar.gz) contain eight corresponding Challenge and Solution targets. All library proofs, including the transfer of the published SN structural result, remain unfinished. Lean elaboration and Comparator were deferred.
+```sh
+python3 -B checks/approximate.py
+python3 -B checks/reduction.py --exhaustive
+python3 -B checks/verify.py --exhaustive
+```
 
-The-Anh Vu-Le directed the investigation. OpenAI Codex developed the proof, certificate, implementation, manuscript and Lean draft. Thu-Hien To and Michel Habib posed the original question.
+The [reduction](checks/reduction.py) constructs the table, reflector and cover witnesses and checks the charge extraction. The [solver](checks/solve.py) exposes `solve_reflective` for promised inputs and `solve` for dense tables with uniform SN quotients. The [verification guide](docs/VERIFICATION.md) covers the example commands, Lean audit, [Comparator](lean/palomar/ReflectiveLevel/comparator.json), [metadata](lean/palomar/ReflectiveLevel/formalization.yaml) and [source archive](submission/palomar-source.tar.gz).
+
+See the [credits](docs/CREDITS.md) and [license](lean/LICENSE).

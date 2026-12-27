@@ -1,196 +1,252 @@
 module
 
-public import Mathlib
-
-/-! Draft comparison statements for the minimum level of an extremely dense triplet input. -/
+public import ReflectiveLevel.HardDefs
 
 @[expose] public section
 
-namespace ReflectiveLevel
-
-abbrev Profile (X : Type) := X → X → X → Prop
-
-def DistinctTriple {X : Type} (a b c : X) : Prop :=
-  a ≠ b ∧ a ≠ c ∧ b ≠ c
-
-def Dense {X : Type} (T : Profile X) : Prop :=
-  ∀ a b c, DistinctTriple a b c → T a b c ∨ T a c b ∨ T b c a
-
-def WellFormed {X : Type} (T : Profile X) : Prop :=
-  (∀ a b c, T a b c ↔ T b a c) ∧ ∀ a b c, T a b c → DistinctTriple a b c
-
-structure Network (X : Type) (s : ℕ) where
-  root : Fin s
-  label : X → Fin s
-  arcs : Finset (Fin s × Fin s)
-
-variable {X : Type} {s : ℕ}
-
-def Network.Arc (N : Network X s) (u v : Fin s) : Prop := (u, v) ∈ N.arcs
-
-def Network.InDegree (N : Network X s) (v : Fin s) : ℕ :=
-  (N.arcs.filter fun e => e.2 = v).card
-
-def Network.OutDegree (N : Network X s) (v : Fin s) : ℕ :=
-  (N.arcs.filter fun e => e.1 = v).card
-
-def Network.Reticulation (N : Network X s) (v : Fin s) : Prop :=
-  N.InDegree v = 2
-
-def Binary (N : Network X s) : Prop :=
-  Function.Injective N.label ∧
-  (∀ v, N.OutDegree v = 0 ↔ ∃ x, N.label x = v) ∧
-  (∀ v, Relation.ReflTransGen N.Arc N.root v) ∧
-  (∀ v, ¬ Relation.TransGen N.Arc v v) ∧
-  (if s = 1 then True else
-    N.InDegree N.root = 0 ∧ N.OutDegree N.root = 2 ∧
-    ∀ v, v ≠ N.root →
-      (N.InDegree v = 1 ∧ (N.OutDegree v = 0 ∨ N.OutDegree v = 2)) ∨
-      (N.InDegree v = 2 ∧ N.OutDegree v = 1))
-
-def DirectedPath (N : Network X s) (u v : Fin s) (P : List (Fin s)) : Prop :=
-  P.head? = some u ∧ P.reverse.head? = some v ∧ P.Nodup ∧
-  ∀ i a b, P[i]? = some a → P[i + 1]? = some b → N.Arc a b
-
-def IntersectionIn {α : Type} (p q : List α) (allowed : α → Prop) : Prop :=
-  ∀ x, x ∈ p → x ∈ q → allowed x
-
-def Displays (N : Network X s) : Profile X :=
-  fun a b c => DistinctTriple a b c ∧
-    ∃ u v : Fin s, u ≠ v ∧ ∃ qa qb stem off : List (Fin s),
-      DirectedPath N v (N.label a) qa ∧ DirectedPath N v (N.label b) qb ∧
-      DirectedPath N u v stem ∧ DirectedPath N u (N.label c) off ∧
-      IntersectionIn qa qb (· = v) ∧ IntersectionIn qa stem (· = v) ∧
-      IntersectionIn qb stem (· = v) ∧ IntersectionIn stem off (· = u) ∧
-      IntersectionIn qa off (fun _ => False) ∧ IntersectionIn qb off (fun _ => False)
-
-def Network.Adjacent (N : Network X s) (u v : Fin s) : Prop :=
-  N.Arc u v ∨ N.Arc v u
-
-/-- Nontrivial biconnected vertex sets. Checking all such sets is equivalent to checking
-the maximal ones, since each extends to a maximal one on the finite vertex set. -/
-def Biconnected (N : Network X s) (A : Finset (Fin s)) : Prop :=
-  3 ≤ A.card ∧ ∀ w ∈ A, ∀ u ∈ A, ∀ v ∈ A,
-    u ≠ w → v ≠ w → Relation.ReflTransGen
-      (fun i j => i ∈ A ∧ j ∈ A ∧ i ≠ w ∧ j ≠ w ∧ N.Adjacent i j) u v
-
-noncomputable def ReticulationCount (N : Network X s) : ℕ := by
-  classical
-  exact (Finset.univ.filter N.Reticulation).card
-
-noncomputable def LevelAtMost (N : Network X s) (k : ℕ) : Prop := by
-  classical
-  exact ∀ A, Biconnected N A → (A.filter N.Reticulation).card ≤ k
-
-def Contains (T U : Profile X) : Prop :=
-  ∀ a b c, T a b c → U a b c
-
-def ConsistentCap (T : Profile X) (k : ℕ) : Prop :=
-  ∃ s (N : Network X s), Binary N ∧ LevelAtMost N k ∧ Contains T (Displays N)
-
-def ReflectCap (T : Profile X) (k : ℕ) : Prop :=
-  ∃ s (N : Network X s), Binary N ∧ LevelAtMost N k ∧ Displays N = T
-
-def Reflective (T : Profile X) : Prop :=
-  ∃ k, ReflectCap T k
-
-def SNSet (T : Profile X) (A : Finset X) : Prop :=
-  ∀ a b c, a ∈ A → b ∈ A → c ∉ A → ¬ T a c b ∧ ¬ T b c a
-
-def SNTrivial [Fintype X] (T : Profile X) : Prop :=
-  ∀ A : Finset X, SNSet T A → A.card ≤ 1 ∨ A.card = Fintype.card X
-
-def ProperChild (T : Profile X) (A C : Finset X) : Prop :=
-  C.Nonempty ∧ C ⊂ A ∧ SNSet T C ∧
-    ∀ B, C ⊂ B → B ⊂ A → ¬ SNSet T B
-
-structure Hierarchy (X : Type) where
-  arity : Finset X → ℕ
-  child : (A : Finset X) → Fin (arity A) → Finset X
-
-def ValidHierarchy (T : Profile X) (H : Hierarchy X) : Prop :=
-  ∀ A, SNSet T A → 2 ≤ A.card →
-    Function.Injective (H.child A) ∧
-    ∀ C, ProperChild T A C ↔ ∃ i, H.child A i = C
-
-def Quotient (T : Profile X) (H : Hierarchy X) (A : Finset X) :
-    Profile (Fin (H.arity A)) :=
-  fun i j k => DistinctTriple i j k ∧
-    ∃ a ∈ H.child A i, ∃ b ∈ H.child A j, ∃ c ∈ H.child A k, T a b c
-
-def UniformQuotients (T : Profile X) (H : Hierarchy X) : Prop :=
-  ∀ A, SNSet T A → 2 ≤ A.card → ∀ i j k, DistinctTriple i j k →
-    ∀ a ∈ H.child A i, ∀ b ∈ H.child A j, ∀ c ∈ H.child A k,
-      Quotient T H A i j k ↔ T a b c
-
-def GapKeys : List (Fin 5 × Fin 5 × Fin 5) :=
-  [(0,1,2), (0,1,3), (0,1,4), (0,2,3), (0,2,4),
-   (0,3,4), (1,2,3), (1,2,4), (1,3,4), (2,3,4)]
-
-def GapMasks : List ℕ := [5,1,7,3,6,3,3,6,3,6]
-
-def Gap : Profile (Fin 5) :=
-  fun a b c => ∃ i j l : Fin 5, ∃ row m : ℕ,
-    GapKeys[row]? = some (i,j,l) ∧ GapMasks[row]? = some m ∧
-    (((a = i ∧ b = j ∨ a = j ∧ b = i) ∧ c = l ∧ m % 2 = 1) ∨
-     ((a = i ∧ b = l ∨ a = l ∧ b = i) ∧ c = j ∧ m / 2 % 2 = 1) ∨
-     ((a = j ∧ b = l ∨ a = l ∧ b = j) ∧ c = i ∧ m / 4 % 2 = 1))
-
-end ReflectiveLevel
+open ReflectiveLevel Finset Sum
 
 namespace ReflectiveLevelChallenge
 
-open ReflectiveLevel
-
-variable {X : Type} [Fintype X] {s : ℕ}
-
-/-- Lemma 1. Binary restriction preserves the exact triplets and does not increase level. -/
-theorem restriction_preserves_profile (N : Network X s) (binary : Binary N)
+theorem restriction_preserves_profile {X : Type} [Fintype X] {s : ℕ}
+    (N : Network X s) (binary : Binary N)
     (Y : Finset X) (nonempty : Y.Nonempty) (k : ℕ) (cap : LevelAtMost N k) :
-    ∃ t (M : Network {x // x ∈ Y} t), Binary M ∧ LevelAtMost M k ∧
+    ∃ (t : ℕ) (M : Network {x // x ∈ Y} t), Binary M ∧ LevelAtMost M k ∧
       ∀ a b c : {x // x ∈ Y}, Displays M a b c ↔ Displays N a.val b.val c.val := by
   sorry
 
-/-- Theorem 2. The optimum containing level is exactly the maximum quotient optimum. -/
-theorem factor_containment (T : Profile X) (wf : WellFormed T) (dense : Dense T)
+theorem exact_profile_bound {X : Type} [Fintype X] {s : ℕ}
+    (T : Profile X) (trivial : SNTrivial T) (N : Network X s) (binary : Binary N)
+    (k : ℕ) (cap : LevelAtMost N k) (fits : Contains T (Displays N)) :
+    ∃ t, ∃ M : Network X t, Binary M ∧ LevelAtMost M k ∧ ReticulationCount M ≤ k ∧
+      Displays M = Displays N := by
+  sorry
+
+theorem sn_trivial_reticulation_bound {X : Type} [Fintype X]
+    (T : Profile X) (_wf : WellFormed T) (_dense : Dense T)
+    (trivial : SNTrivial T) (k : ℕ) (feasible : ConsistentCap T k) :
+    ∃ (t : ℕ) (N : Network X t), Binary N ∧ ReticulationCount N ≤ k ∧ Contains T (Displays N) := by
+  sorry
+
+theorem canonical_hierarchy {X : Type} (T : Profile X) :
+    ∃ H, ValidHierarchy T H := by
+  sorry
+
+theorem least_closure {X : Type} [Fintype X] (T : Profile X) (A : Finset X) :
+    A ⊆ closure T A ∧ SNSet T (closure T A) ∧
+      ∀ B, SNSet T B → A ⊆ B → closure T A ⊆ B := by
+  sorry
+
+theorem pair_closure {X : Type} [Fintype X] [DecidableEq X] (T : Profile X)
+    (w : WellFormed T) (d : Dense T) (A : Finset X) (sn : SNSet T A) (big : 2 ≤ A.card) :
+    ∃ x ∈ A, ∃ y ∈ A, x ≠ y ∧ closure T {x,y} = A := by
+  sorry
+
+theorem quotient_trivial {X : Type} [Fintype X] (T : Profile X)
+    (wf : WellFormed T) (dense : Dense T) (H : Hierarchy X) (valid : ValidHierarchy T H)
+    (A : Finset X) (sn : SNSet T A) (big : 2 ≤ A.card) :
+    SNTrivial (Quotient T H A) := by
+  sorry
+
+theorem reflective_uniform {X : Type} [Fintype X]
+    (T : Profile X) (H : Hierarchy X)
+    (reflective : Reflective T) (canonical : ValidHierarchy T H) :
+    UniformQuotients T H := by
+  sorry
+
+theorem factor_with_nonempty {X : Type} [Fintype X] (T : Profile X)
+    (wf : WellFormed T) (dense : Dense T) (H : Hierarchy X)
+    (canonical : ValidHierarchy T H) (uniform : UniformQuotients T H) (k : ℕ) :
+    ConsistentCap T k ↔ Nonempty X ∧
+      ∀ A, SNSet T A → 2 ≤ A.card → ConsistentCap (Quotient T H A) k := by
+  sorry
+
+theorem factor_containment {X : Type} [Fintype X] [Nonempty X]
+    (T : Profile X) (wf : WellFormed T) (dense : Dense T)
     (H : Hierarchy X) (canonical : ValidHierarchy T H) (uniform : UniformQuotients T H) (k : ℕ) :
     ConsistentCap T k ↔ ∀ A, SNSet T A → 2 ≤ A.card → ConsistentCap (Quotient T H A) k := by
   sorry
 
-/-- Theorem 3. SN-trivial instances admit a witness with at most k reticulations
-whenever they have a level-at-most-k consistent witness. -/
-theorem sn_trivial_reticulation_bound (T : Profile X) (wf : WellFormed T) (dense : Dense T)
-    (trivial : SNTrivial T) (k : ℕ) (feasible : ConsistentCap T k) :
-    ∃ t (N : Network X t), Binary N ∧ ReticulationCount N ≤ k ∧ Contains T (Displays N) := by
+theorem factor_reflection {X : Type} [Fintype X] (T : Profile X)
+    (wf : WellFormed T) (dense : Dense T) (H : Hierarchy X)
+    (canonical : ValidHierarchy T H) (uniform : UniformQuotients T H) (k : ℕ) :
+    ReflectCap T k ↔ Nonempty X ∧
+      ∀ A, SNSet T A → 2 ≤ A.card → ReflectCap (Quotient T H A) k := by
   sorry
 
-/-- Theorem 3. The q-1 reticulation universal construction supplies the finite search cap. -/
+theorem empty_taxon_counterexample (k : ℕ) :
+    ∃ (T : Profile Empty) (H : Hierarchy Empty),
+      WellFormed T ∧ Dense T ∧ ValidHierarchy T H ∧ UniformQuotients T H ∧
+      ¬ ConsistentCap T k ∧
+      ∀ A, SNSet T A → 2 ≤ A.card → ConsistentCap (Quotient T H A) k := by
+  sorry
+
 theorem universal_cap (q : ℕ) (nonempty : 1 ≤ q) :
-    ∃ t (N : Network (Fin q) t), Binary N ∧ ReticulationCount N ≤ q - 1 ∧
+    ∃ (t : ℕ) (N : Network (Fin q) t), Binary N ∧ ReticulationCount N ≤ q - 1 ∧
       ∀ a b c, DistinctTriple a b c → Displays N a b c := by
   sorry
 
-/-- Theorem 3. Vertex bound from the binary degree sums. -/
-theorem binary_size (N : Network X s) (binary : Binary N) :
+theorem binary_size {X : Type} [Fintype X] {s : ℕ}
+    (N : Network X s) (binary : Binary N) :
     s + 1 = 2 * Fintype.card X + 2 * ReticulationCount N := by
   sorry
 
-/-- Theorem 4. Containment and reflection agree at either cap zero or cap one
-under the reflective promise. -/
-theorem cap_one_agreement (T : Profile X) (reflective : Reflective T) (k : ℕ) (bound : k ≤ 1) :
+theorem code_count (X : Type) [Fintype X] [DecidableEq X] (n : ℕ) :
+    Fintype.card (Code X n) = n * (n ^ Fintype.card X * ((n + 1) * (n + 1)) ^ n) := by
+  sorry
+
+theorem complete_test {X : Type} [Fintype X] (T : Profile X) (k : ℕ) :
+    TestCap T k ↔ Budget T k := by
+  sorry
+
+theorem detect_run {X : Type} (T : Profile X) (k : ℕ) (x : X) (h : Reflective T)
+    (cf : CherryFree T) : Run T k x ↔ Deep T (sides k + 1) x := by
+  sorry
+
+theorem large_run {X : Type} [Fintype X] (T : Profile X) (k : ℕ)
+    (h : Reflective T) (cf : CherryFree T) (fit : Budget T k)
+    (large : limit k < Fintype.card X) : ∃ x, Run T k x := by
+  sorry
+
+theorem shorten_run {X : Type} [Fintype X] (T : Profile X) (k : ℕ) (x : X)
+    (h : Reflective T) (cf : CherryFree T) (r : Run T k x) :
+    Reflective (Minus T x) ∧ CherryFree (Minus T x) ∧ (Budget T k ↔ Budget (Minus T x) k) := by
+  sorry
+
+theorem verdict_exists {X : Type} [Fintype X] (T : Profile X) (k : ℕ) :
+    ∃ answer, Verdict k T answer := by
+  sorry
+
+theorem verdict_correct {X : Type} [Fintype X] (T : Profile X) (k : ℕ) (answer : Bool)
+    (h : Reflective T) (cf : CherryFree T) (v : Verdict k T answer) :
+    answer = true ↔ Budget T k := by
+  sorry
+
+theorem level_test {X : Type} [Fintype X] (T : Profile X)
+    (h : Reflective T) (H : Hierarchy X) (v : ValidHierarchy T H) (k : ℕ) :
+    ConsistentCap T k ↔ ∀ A, SNSet T A → 2 ≤ A.card → Local (Quotient T H A) k := by
+  sorry
+
+theorem rank_one_rigidity {X : Type} [Fintype X] {s : ℕ}
+    (T : Profile X) (reflective : Reflective T) (trivial : SNTrivial T)
+    (N : Network X s) (binary : Binary N) (low : ReticulationCount N ≤ 1)
+    (fits : Contains T (Displays N)) : Displays N = T := by
+  sorry
+
+theorem cap_one_agreement {X : Type} [Fintype X]
+    (T : Profile X) (reflective : Reflective T) (k : ℕ) (bound : k ≤ 1) :
     ConsistentCap T k ↔ ReflectCap T k := by
   sorry
 
-/-- Theorem 5. For the explicit five-taxon masks, the two minimum levels are two and three. -/
 theorem five_taxon_gap :
     ConsistentCap Gap 2 ∧ ¬ ConsistentCap Gap 1 ∧ ReflectCap Gap 3 ∧ ¬ ReflectCap Gap 2 := by
   sorry
 
-/-- Theorem 2 background (van Iersel–Kelk, Observation 3).
-A reflective profile has uniform triplet masks across distinct maximal SN children. -/
-theorem reflective_uniform (T : Profile X) (H : Hierarchy X)
-    (reflective : Reflective T) (canonical : ValidHierarchy T H) :
-    UniformQuotients T H := by
+theorem graft_gap {X : Type} [Fintype X] (f : X → Fin 5) (surj : Function.Surjective f)
+    (U : Profile X) (tree : ReflectCap U 0) : Separated (Plant f U) := by
+  sorry
+
+theorem arbitrary_size_gap (n : ℕ) (large : 5 ≤ n) :
+    ∃ T : Profile (Fin n), Separated T := by
+  sorry
+
+theorem comb_profile (n : ℕ) : ReflectCap (Hard.comb (n+1)) 0 := by
+  sorry
+
+theorem full_input {V D : Type} [Fintype V] [Fintype D] (G : D → Bool → V) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0) (n : ℕ) :
+    ReflectCap (Hard.Input G d U n) (2 * Fintype.card (Hard.Mob V D)) ∧
+      SNTrivial (Hard.Input G d U n) := by
+  sorry
+
+theorem cover_upper {V D : Type} [Fintype V] [Fintype D] (G : D → Bool → V) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0) (n : ℕ) (C : Finset V)
+    (h : Hard.Cover G C) :
+    Budget (Hard.Input G d U n) (Fintype.card (Hard.Mob V D) + 4 * C.card + 3) := by
+  sorry
+
+theorem cover_lower {V D : Type} [Fintype V] [Fintype D] (G : D → Bool → V)
+    (distinct : ∀ e, G e false ≠ G e true) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0) (b n : ℕ)
+    (long : sides b < n) (fit : ConsistentCap (Hard.Input G d U n) b) :
+    ∃ A : Finset (Hard.Copy V), A.card + 2 * Fintype.card (Hard.Mob V D) ≤ 2 * b ∧
+      ∀ e : Hard.Copy D, Hard.endpoint G e false ∈ A ∨ Hard.endpoint G e true ∈ A := by
+  sorry
+
+theorem cover_equivalence {V D : Type} [Fintype V] [Fintype D] (G : D → Bool → V)
+    (distinct : ∀ e, G e false ≠ G e true) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0) (k : ℕ) :
+    Hard.coverAt G k ↔ ConsistentCap (Hard.Instance G d U k) (Hard.threshold V D k) := by
+  sorry
+
+theorem vertex_cover_reduction {V D : Type} [Fintype V] [Fintype D] (G : D → Bool → V)
+    (distinct : ∀ e, G e false ≠ G e true) (d : V) {n : ℕ}
+    (order : Hard.Block V → Fin (n+1)) (inj : Function.Injective order) (k : ℕ) :
+    Reflective (Hard.table G d order k) ∧ SNTrivial (Hard.table G d order k) ∧
+      (Hard.coverAt G k ↔ ConsistentCap (Hard.table G d order k) (Hard.threshold V D k)) := by
+  sorry
+
+theorem instance_size (V D : Type) [Fintype V] [Fintype D] (k : ℕ) :
+    Fintype.card (Hard.Mob V D) = 8 * Fintype.card V + 8 * Fintype.card D ∧
+    Fintype.card (Hard.Label V D (Hard.span V D k)) =
+      (8 * Fintype.card V + 1) * (5 * Hard.threshold V D k + 4) +
+        Fintype.card (Hard.Mob V D) := by
+  sorry
+
+theorem local_certificates {X : Type} [Fintype X] (T : Profile X)
+    (h : Reflective T) (H : Hierarchy X) (valid : ValidHierarchy T H) (k : ℕ) :
+    ConsistentCap T k ↔ ∀ A, SNSet T A → 2 ≤ A.card →
+      TestCap (Quotient T H A) (min k (H.arity A - 1)) := by
+  sorry
+
+theorem cover_rounding {V D : Type} [Fintype V] [Fintype D]
+    (G : D → Bool → V) (distinct : ∀ e, G e false ≠ G e true) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0) (b : ℕ)
+    (fit : ConsistentCap (Hard.Instance G d U (Fintype.card V)) b) :
+    ∃ C : Finset V, Hard.Cover G C ∧ Fintype.card (Hard.Mob V D) + 4 * C.card ≤ b := by
+  sorry
+
+theorem cover_distortion {V D : Type} [Fintype V] [Fintype D]
+    (G : D → Bool → V) (distinct : ∀ e, G e false ≠ G e true) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0) (t L : ℕ)
+    (ht : Hard.coverAt G t) (least : ∀ C, Hard.Cover G C → t ≤ C.card)
+    (opt : ConsistentCap (Hard.Instance G d U (Fintype.card V)) L)
+    (minL : ∀ b, ConsistentCap (Hard.Instance G d U (Fintype.card V)) b → L ≤ b) :
+    Fintype.card (Hard.Mob V D) + 4 * t ≤ L ∧
+    L ≤ Fintype.card (Hard.Mob V D) + 4 * t + 3 ∧
+    (L - Fintype.card (Hard.Mob V D)) / 4 = t ∧
+    ∀ b, ConsistentCap (Hard.Instance G d U (Fintype.card V)) b →
+      ∃ C : Finset V, Hard.Cover G C ∧ C.card - t ≤ b - L := by
+  sorry
+
+theorem cubic_distortion (v e t L : ℕ) (positive : 0 < v) (cubic : 2 * e = 3 * v)
+    (covers : e ≤ 3 * t) (lb : 8 * v + 8 * e + 4 * t ≤ L)
+    (ub : L ≤ 8 * v + 8 * e + 4 * t + 3) :
+    L ≤ 47 * t ∧ 22 * v ≤ L := by
+  sorry
+
+theorem recover_access {V D : Type} [Fintype V] (G : D → Bool → V) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0)
+    (n : ℕ) (m : Hard.Mob V D) (z : Hard.Zone V) (i j : Fin n) :
+    Hard.Input G d U n (inl (z,j)) (inr m) (inl (z,i)) ↔
+    Hard.allowed G m z ∧ i < j := by
+  sorry
+
+theorem recover_mobile {V D : Type} [Fintype V] [Fintype D] (G : D → Bool → V) (d : V)
+    (U : Profile (Hard.Block V)) (tree : ReflectCap U 0)
+    (n : ℕ) (large : 3 ≤ n) (x : Hard.Label V D n) :
+    (∃ m, x = inr m) ↔
+    ∃ y, x ≠ y ∧ ∀ z, DistinctTriple x y z →
+      Hard.Input G d U n x y z ∧ Hard.Input G d U n x z y ∧ Hard.Input G d U n y z x := by
+  sorry
+
+theorem cubic_approximation {ι : Type} (S : Finset ι) (ne : S.Nonempty)
+    (v t c : ι → ℕ) (bounds : ∀ i ∈ S,
+      (6 ≤ v i ∧ v i = 2 * t i ∧ c i = t i) ∨
+      (4 ≤ v i ∧ v i + 2 ≤ 2 * t i ∧ 3 * c i ≤ 2 * v i + 1))
+    (L b : ℕ) (lb : 20 * (∑ i ∈ S, v i) + 4 * (∑ i ∈ S, t i) ≤ L)
+    (cost : b ≤ 20 * (∑ i ∈ S, v i) + 4 * (∑ i ∈ S, c i) + 3) :
+    92 * b ≤ 95 * L := by
   sorry
 
 end ReflectiveLevelChallenge

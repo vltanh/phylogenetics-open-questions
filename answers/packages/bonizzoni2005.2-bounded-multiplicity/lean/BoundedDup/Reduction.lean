@@ -19,6 +19,7 @@ theorem minimizers_equivalence {α : Type*} (b : Tree (Tree α)) (h : OverlapPla
     (D : Set (α → Path)) (loc : α → Path) :
     Minimizes D (fun s => cost s (flatten b)) loc ↔
       Minimizes D (fun s => forestCost s b) loc := by
+  dsimp only [Minimizes]
   constructor
   · rintro ⟨hd, hm⟩
     refine ⟨hd, fun other ho => ?_⟩
@@ -34,6 +35,7 @@ theorem minimum_value_equivalence {α : Type*} (b : Tree (Tree α))
     (h : OverlapPlan b) (D : Set (α → Path)) (k : ℕ) :
     MinimumValue D (fun s => cost s (flatten b)) (k + innerCount b) ↔
       MinimumValue D (fun s => forestCost s b) k := by
+  dsimp only [MinimumValue]
   constructor
   · rintro ⟨⟨loc, hd, hv⟩, hm⟩
     constructor

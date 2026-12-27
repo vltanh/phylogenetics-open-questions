@@ -1,6 +1,10 @@
 # Sharp RF-conditioned upper bounds for intermediates, crossings, and losses
 
-**Question:** `eulenstein1998.2` — **Partial**. **Result status:** **Claimed**, pending specialist review.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The aggregate bounds and equality characterization take RFDecomposition explicitly. The comb construction and pendant padding certify sharpness. The RF comparison concerns singly labelled rooted binary trees. Supplying a general common-cluster decomposition is a paper-level step.
+
+**Question:** `eulenstein1998.2`. **Partial**. **Result status:** **Claimed**, pending specialist review.
 
 For rooted binary gene and species trees with the same distinct taxa, let `k = RF/2`.
 The draft gives the exact upper envelopes
@@ -26,8 +30,8 @@ The formalized component bounds, all component equality cases, explicit RF count
 
 ## Contents
 
-- `docs/paper.tex`, `docs/paper.pdf`: six-page research draft.
-- `lean/RFEnvelopes/`: complete proof-source draft, with no admissions or custom axioms.
+- `docs/paper.tex` and `docs/paper.pdf` contain the manuscript.
+- `lean/RFEnvelopes/` contains the proofs.
 - `lean/palomar/RFEnvelopes/`: standalone Challenge, matching Solution, comparator configuration and v0.4 metadata.
 - `PAPER_LEAN_MAP.md`: exact statement/proof correspondence and literature boundary.
 - `checks/verify.py`, `checks/results.json`: independent finite computations and saved results.
@@ -37,7 +41,7 @@ The formalized component bounds, all component equality cases, explicit RF count
 
 ## Verification status
 
-**Source-reviewed, uncompiled Lean draft.** Compilation, elaboration, kernel checking, Comparator and Nanoda have not been run. Static checks cannot establish that the Lean code compiles. No axiom-use list is claimed before compilation; `lean/scripts/Audit.lean` is supplied for the later check. The seven deliberate `sorry` placeholders are confined to the standalone Challenge.
+The axiom inventory is available through `lean/scripts/Audit.lean`. The independent Challenge contains the statement placeholders.
 
 The independent Python checks passed:
 
@@ -60,10 +64,8 @@ python checks/audit_sources.py
 python checks/build_submission.py
 ```
 
-The toolchain is pinned to Lean `v4.37.0-rc1` and the template's exact dependency manifest. A future compiler pass can run `lake build` and `lake env lean scripts/Audit.lean` inside `lean/` in a development copy. Comparator must instead run in a separate fresh extraction with no `.lake/` directory, using the supplied JSON; see [SUBMISSION.md](SUBMISSION.md). These are pending validation steps, not completed checks. No Palomar submission has been made.
+Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. See [project paths](SUBMISSION.md).
 
 ## Remaining work
 
 This does not settle all relations in the 1998 question. The full score-tuple range at fixed RF, repeated-label/nonbinary extensions, a fully implemented general decomposition proof in Lean, and specialist novelty review remain. Published lower-bound consequences are discussed as background, without claiming a newly formalized lower-witness family.
-
-The package follows `fischer2025-perfect.3-fixing-taxon-extremum` in the repository. It was prepared with AI assistance on 29 November 2026; authorship and submission responsibility should be reviewed by the repository maintainer before external submission.

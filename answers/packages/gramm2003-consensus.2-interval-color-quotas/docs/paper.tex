@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\title{Coloring compressed type graphs with interval quotas}
+\author{Formal Phylogenetics project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm asked for further problems where an integer program with parameter-bounded dimension proves fixed-parameter tractability. Dodgson score already supplies an example in a 1989 paper, and equitable coloring by neighborhood diversity supplies another. The construction extends to multiple kinds of colors, binary multiplicities and overlapping interval quotas on vertex types. A cyclic allocation gives at most $d+1$ explicit row patterns per occupied support on $d$ types. With an unbounded number of distinct color requirements, binary-encoded complete bipartite graphs already realize Subset Sum.
+\end{abstract}
+\section{Two published answers}
+Gramm \cite[\S5.1.3, p.~60; \S9.1, pp.~156--157]{gramm} compresses Closest String by column type and asks whether more problems admit a fixed-parameter algorithm via an integer linear program whose number of variables depends only on a parameter. The criterion concerns the dimension of the program and a bound $f(p)L^{O(1)}$ in the binary input length $L$. Merely having a polynomial for each fixed $p$ allows the exponent of $L$ to grow with $p$.
+
+Bartholdi, Tovey and Trick \cite[\S3, p.~162, Eq.~(3.1)]{btt} give precisely such a program for computing a candidate's Dodgson score in an election with $m$ candidates and strict preference orders. For each order type $i$ and admissible upward move length $j$, the integer $x_{ij}$ counts its ballots on which the preferred candidate moves up $j$ places. The row sums are the supplied ballot multiplicities. Against each opponent, the number of moves crossing that opponent must cover the deficit of votes needed for a strict pairwise majority. The minimum of $\sum_{ij}j x_{ij}$ is the score. There are at most $m\,m!$ variables regardless of the number of voters. With the fixed-dimensional integer programming algorithm \cite{lenstra}, feasibility with a score bound is FPT in $m$. Binary search up to $(m-1)$ times the voter count gives the optimum. This encoding also accepts binary multiplicities since their bit lengths enter the right-hand sides. The 1989 paper predates Gramm's question and explicitly invokes Lenstra.
+
+Cordasco, Gargano and Rescigno \cite[Theorem 4 and \S2.2 in the preprint]{cgr} prove FPT for equitable coloring parameterized by neighborhood diversity $d$. Their variables count colors with each independent support in the type graph and the number of vertices supplied by its types. There are $O(d2^d)$ variables. They distribute the vertices of one support by cycling over its colors. The equal-class-size formulation takes $k\mid n$. For general $n$, adding a disjoint clique of size $k\lceil n/k\rceil-n$ allows each smaller color class to be padded by one vertex. A coloring of the padded graph has at most one padded vertex in each class, giving the required floor and ceiling sizes after deletion. Equation (1) represents these sizes directly. The original existence question is answered by the published examples.
+
+\section{Binary type sizes and color templates}
+The input specifies $d$ vertex types with positive binary multiplicities $N_i$, each inducing a clique or an independent set. Two distinct types are either completely joined or anticomplete. A color template $j$ comes with the binary number $m_j$ of distinct colors of that kind, a permutation of the types and a list of quotas. Each quota $(I,l,u)$ requires $l\le\sum_{i\in I}v_i\le u$ for every color of that kind, where $v_i$ counts its type-$i$ vertices and $I$ is an interval in this template's order. Quotas in the same order may overlap. The template may optionally prescribe the allowed exact nonempty supports; otherwise all nonempty supports are permitted. Every color must be used. Binary multiplicities describe the blowup graph without enumerating its vertices.
+
+\begin{lemma}\label{round}
+Given $m>0$ rows and nonnegative integral column totals $y_1,\ldots,y_d$, one can distribute these totals over the rows so that every row's sum on every interval of columns is either the floor or the ceiling of the interval total divided by $m$. There are at most $d+1$ consecutive runs of equal row vectors. Their multiplicities and vectors can be computed in polynomial time in the binary input length.
+\end{lemma}
+\begin{proof}
+Write a consecutive block of $y_i$ tokens of type $i$ and assign positions $0,1,\ldots$ to rows by residue modulo $m$. Every interval of types is a consecutive interval of positions, whose residues occur either $\lfloor h/m\rfloor$ or $\lceil h/m\rceil$ times for length $h$. To implement this without writing tokens set $P_i=\sum_{k\le i}y_k$, $P_0=0$. Row $s$ receives $F_s(P_i)-F_s(P_{i-1})$ vertices of type $i$ where $F_s(p)=\lfloor(p+m-1-s)/m\rfloor$ for $0\le s<m$. This count of residues in $[0,p)$ changes with $s$ only at $p\bmod m$. Sort the $d$ prefix residues along with $0,m$; between successive breakpoints output one vector and the length of its run.
+\end{proof}
+
+Let $\mathcal A_j$ consist of the allowed supports that are independent in the type graph (clique types are allowed as individual support elements). Introduce nonnegative integers $x_{jS}$ for $S\in\mathcal A_j$ and $y_{jSi}$ for $i\in S$. Put other coordinates equal to zero. For $i$ in a support put $c_i=1$ for a clique type and $c_i=N_i$ otherwise. The system is
+\begin{equation}\label{ilp}
+\begin{aligned}
+ \sum_S x_{jS}&=m_j,& \sum_{j,S} y_{jSi}&=N_i,\\
+ x_{jS}&\le y_{jSi}\le c_i x_{jS} &&(i\in S),\\
+ l x_{jS}&\le\sum_{i\in I}y_{jSi}\le u x_{jS}
+ &&((I,l,u)\text{ in template }j).
+\end{aligned}
+\end{equation}
+
+\begin{theorem}
+The expanded graph admits the prescribed proper coloring if and only if (\ref{ilp}) is feasible. With $t$ templates this gives a constructive FPT algorithm in $d+t$, using at most $t(d+1)(2^d-1)$ integer variables. It returns a certificate with at most $(d+1)t(2^d-1)$ row-pattern runs, even for binary multiplicities.
+\end{theorem}
+\begin{proof}
+Group any coloring by template and exact support, count its colors and sum their type contributions. Properness forces independent support and at most one vertex of any clique type per color. Every used type contributes at least once per color. Summing the per-color quotas gives (\ref{ilp}). Conversely a zero count forces all its coordinates to zero. In a positive group apply Lemma~\ref{round} to its coordinates in the template order. Since aggregate interval sums lie between $l x_{jS}$ and $u x_{jS}$, both integer roundings respect the quota. The same holds for the exact support and the clique upper bounds using singleton intervals. Each row is independent. Using fresh colors in each group and assigning successive as-yet unused vertices of each type to its row slots consumes every vertex. This proves both directions.
+
+For each template there are at most $2^d-1$ supports, and at most $d+1$ unknowns per support. The program can be written in $f(d,t)L^{O(1)}$ bits, with only input coefficients and $0,1$ except for signs. Lenstra's fixed-dimensional algorithm supplies the FPT guarantee, including recovery of an integral point (or binary search on bounded coordinates). The decoder uses Lemma~\ref{round}, so its output length depends polynomially on the bit lengths, times a function of $d,t$. An explicit color name for each expanded vertex would require time proportional to their number. Equitable $k$-coloring for $1\le k\le\sum_i N_i$ is the single-template case with a single full interval bounded by the floor and ceiling of $(\sum_i N_i)/k$. In particular, the lower bound on row size ensures all $k$ colors are used. The consecutive-ones quota matrix also admits integer decomposition by total unimodularity \cite{gr}; the explicit residue decoder gives the rows and their repetition counts.
+\end{proof}
+
+One cannot replace intervals by all subsets in this particular aggregate test: two colors with exact full support on three independent types of size three pass the aggregate constraints requiring exactly three vertices from each of the three pairs of types per color. A single integral row satisfying them would have to equal $(3/2,3/2,3/2)$. These three pairs admit no simultaneous interval order.
+
+\begin{theorem}
+With binary type sizes and arbitrarily many templates, deciding feasibility is weakly NP-complete already on complete bipartite graphs when each template gives a single color required to have one prescribed positive size. The number of vertex types alone cannot give FPT on this input representation unless $P=NP$.
+\end{theorem}
+\begin{proof}
+For positive Subset Sum weights $w_1,\ldots,w_t$ and target $0<a<\sum_j w_j$, set $b=\sum_jw_j-a$ and describe $K_{a,b}$ by its two independent types. Give color $j$ the exact size $w_j$ as a full-interval quota. Every color must stay within one side. Its choices form a feasible coloring exactly when the weights assigned to the first side sum to $a$. Conversely such a subset allocates all vertices. The reduction has polynomial binary length, and the subset itself verifies feasibility. The usual subset-sum dynamic program runs in pseudopolynomial time on this slice. Trivial targets can be decided before reduction. This is the equality version of Knapsack in \cite[problem 18]{karp}.
+\end{proof}
+\section{Verification}
+The reference implementation uses Z3 to solve the aggregate integer constraints. A separate checker verifies a compact certificate. The exact checks compare the decoder with token allocation, small colorings with exhaustive assignments and the hardness construction with Subset Sum. Lean verifies the column totals, simultaneous interval rounding and the bound on distinct row vectors. The argument for consecutive runs, the full coloring equivalence and the hardness construction is given in the manuscript.
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, dissertation, T\"ubingen, 2003. \href{https://d-nb.info/973911271/34}{Original text}.
+\bibitem{btt} J. Bartholdi III, C. A. Tovey and M. A. Trick, Voting schemes for which it can be difficult to tell who won the election, Social Choice and Welfare 6 (1989), 157--165. \href{https://doi.org/10.1007/BF00303169}{Journal}.
+\bibitem{cgr} G. Cordasco, L. Gargano and A. A. Rescigno, Iterated type partitions, IWOCA 2020. \href{https://arxiv.org/abs/2001.08122}{Authors' preprint}.
+\bibitem{lenstra} H. W. Lenstra Jr., Integer programming with a fixed number of variables, Mathematics of Operations Research 8 (1983), 538--548. \href{https://doi.org/10.1287/moor.8.4.538}{Journal}.
+\bibitem{gr} D. Gijswijt and G. Regts, Polyhedra with the integer Carath\'eodory property, Journal of Combinatorial Theory B 102 (2012), 62--70. \href{https://arxiv.org/abs/1004.4552}{Authors' preprint}.
+\bibitem{karp} R. M. Karp, Reducibility among combinatorial problems, in \emph{Complexity of Computer Computations} (1972), 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Original chapter}.
+\end{thebibliography}
+\end{document}

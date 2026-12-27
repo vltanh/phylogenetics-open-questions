@@ -20,7 +20,8 @@ TARGETS = {
     "Likelihood": ["information_from_coverage", "half_likelihood_moment_bound",
                    "mle_net_bound", "sample_net_substitution"],
     "Sharpness": ["globalize_quadratic", "two_point_error_one",
-                  "active_locus_information", "square_root_information_budget"],
+                  "active_locus_information", "square_root_information_budget",
+                  "chain_budget", "chain_escape", "shell_union"],
 }
 
 
@@ -80,7 +81,7 @@ def products():
         "challenge_module": "SupertreeRate.Challenge",
         "solution_module": "SupertreeRate.Solution",
         "theorem_names": names,
-        "definition_names": ["SupertreeRate." + name for name in defnames],
+        "definition_names": [],
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }

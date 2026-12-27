@@ -13,6 +13,7 @@ theorem spread_neg {E : Type*} [Fintype E] [Nonempty E] (x : E → ℝ) :
   obtain ⟨b, _, hb⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty x
   rw [spread_eq_of_bounds (fun e => -x e) b a]
   · simp [spread, ha, hb]
+    ring
   · intro e
     have := Finset.le_sup' x (Finset.mem_univ e)
     rw [ha] at this
@@ -136,7 +137,7 @@ theorem translated_variation_volume {d : ℕ} [NeZero d]
         ((fun y : Fin d → ℝ => x + y) ⁻¹' {z | variation z ≤ r}) := by
     ext y
     rfl
-  rw [heq, measure_preimage_neg, measure_preimage_add]
+  rw [heq, Measure.measure_preimage_neg, measure_preimage_add]
   simpa using variation_ball_volume (E := Fin d) r hr
 
 theorem fan_deep_ball_volume {J E : Type*} [Fintype J] [DecidableEq J]
@@ -167,7 +168,7 @@ theorem tropicalDistance_triangle {E : Type*} [Fintype E] [Nonempty E]
   have h2 := difference_le_spread (fun e => v e - w e) a b
   change (u a - v a) - (u b - v b) ≤ tropicalDistance u v at h1
   change (v a - w a) - (v b - w b) ≤ tropicalDistance v w at h2
-  unfold tropicalDistance spread
+  unfold tropicalDistance spread at h1 h2 ⊢
   rw [ha, hb]
   linarith
 
@@ -181,16 +182,15 @@ theorem chart_ball_volume_bound {E : Type*} [Fintype E] [Nonempty E]
   · obtain ⟨x, hx⟩ := hne
     have hsub : chartBall rank a r ⊆ {y | variation (fun i => x i - y i) ≤ 2 * r} := by
       intro y hy
-      rw [← cone_distance rank hsurj]
+      change variation (fun i => x i - y i) ≤ 2 * r
+      rw [← cone_distance rank hsurj x y]
       have ht := tropicalDistance_triangle (embed rank (levels x)) a (embed rank (levels y))
       rw [tropicalDistance_symm (embed rank (levels x)) a] at ht
       linarith [hx.2, hy.2]
-    calc
-      volume (chartBall rank a r) ≤
-          volume {y | variation (fun i => x i - y i) ≤ 2 * r} := measure_mono hsub
-      _ = _ := translated_variation_volume x (2 * r) (by positivity)
+    rw [← translated_variation_volume x (2 * r) (by positivity)]
+    exact measure_mono hsub
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, measure_empty]
-    exact zero_le _
+    exact bot_le
 
 theorem fan_ball_volume_bound {J E : Type*} [Fintype J] [Fintype E] [Nonempty E]
     {d : ℕ} [NeZero d] (rank : J → E → Fin (d + 1))

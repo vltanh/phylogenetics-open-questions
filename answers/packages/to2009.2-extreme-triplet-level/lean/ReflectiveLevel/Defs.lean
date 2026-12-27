@@ -1,10 +1,20 @@
 module
 
-public import Mathlib
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
+set_option autoImplicit false
+
 namespace ReflectiveLevel
 
 abbrev Profile (X : Type) := X → X → X → Prop
@@ -85,10 +95,10 @@ def Contains (T U : Profile X) : Prop :=
   ∀ a b c, T a b c → U a b c
 
 def ConsistentCap (T : Profile X) (k : ℕ) : Prop :=
-  ∃ s (N : Network X s), Binary N ∧ LevelAtMost N k ∧ Contains T (Displays N)
+  ∃ s, ∃ N : Network X s, Binary N ∧ LevelAtMost N k ∧ Contains T (Displays N)
 
 def ReflectCap (T : Profile X) (k : ℕ) : Prop :=
-  ∃ s (N : Network X s), Binary N ∧ LevelAtMost N k ∧ Displays N = T
+  ∃ s, ∃ N : Network X s, Binary N ∧ LevelAtMost N k ∧ Displays N = T
 
 def Reflective (T : Profile X) : Prop :=
   ∃ k, ReflectCap T k
@@ -136,4 +146,3 @@ def Gap : Profile (Fin 5) :=
      ((a = j ∧ b = l ∨ a = l ∧ b = j) ∧ c = i ∧ m / 4 % 2 = 1))
 
 end ReflectiveLevel
--- END SHARED DEFINITIONS

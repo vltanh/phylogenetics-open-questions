@@ -1,6 +1,5 @@
 import GTRScore.Main
 
--- Run after compilation. No axiom report has yet been produced.
 #print axioms GTRScore.damped_linear
 #print axioms GTRScore.generator_row_bound
 #print axioms GTRScore.reset_mass_lower
@@ -18,3 +17,9 @@ import GTRScore.Main
 #print axioms GTRScore.scalar_contour_bound
 #print axioms GTRScore.gaussian_thresholds
 #print axioms GTRScore.posterior_tail_certificate
+#print axioms GTRScore.column_log_time_bound
+#print axioms GTRScore.gtr_log_time_bound
+#print axioms GTRScore.one_row_compare
+#print axioms GTRScore.shorten_four
+#print axioms GTRScore.profile_comparison
+#print axioms GTRScore.profile_drift
