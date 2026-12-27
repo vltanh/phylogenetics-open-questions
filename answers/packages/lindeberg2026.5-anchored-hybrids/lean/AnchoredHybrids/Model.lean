@@ -1,8 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace AnchoredHybridsDraft
 
-open Finset
+open Finset Relation
 
 structure DAG (V : Type*) [DecidableEq V] where
   arcs : Finset (V × V)
