@@ -1,12 +1,49 @@
-"""Compare the profile algorithm to independent original-family enumeration."""
+"""Exercise exact subset search, polynomial search and block lookup against small oracles."""
 
+import argparse
+import json
+import os
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
 from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations, product
 from random import Random
-from time import perf_counter
 
-from linked_dp import pattern_runs, solve, solve_uncompressed
+from linked_dp import pattern_runs, representatives, solve, solve_uncompressed
+
+HERE = Path(__file__).resolve().parent
+
+
+def build(directory):
+    binary = Path(directory) / "linked_search"
+    run([os.environ.get("CXX", "g++"), "-std=c++20", "-O3", "-Wall", "-Wextra",
+         "-Wpedantic", "-Werror", str(HERE / "linked_search.cpp"), "-o", str(binary)],
+        check=True)
+    return binary
+
+
+def temporary():
+    folder = Path(os.environ.get("TMPDIR", Path.home() / ".local/state/agent-scratch/linked-pattern"))
+    folder.mkdir(exist_ok=True, parents=True)
+    return TemporaryDirectory(dir=folder)
+
+
+def invoke(binary, n, columns, alpha, *flags):
+    header = f"{n} {len(columns)} {alpha.numerator} {alpha.denominator}\n"
+    rows = "".join(" ".join(map(str, row)) + "\n" for row in zip(*columns))
+    result = run([str(binary), *map(str, flags)], input=header + rows,
+                 text=True, capture_output=True, check=False)
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def decoded(result):
+    def convert(t):
+        return t if isinstance(t, int) else tuple(map(convert, t))
+    return (Fraction(result["value"], result["den"]), convert(result["red"]),
+            convert(result["blue"]), tuple(map(int, result["history"])))
 
 
 @lru_cache(maxsize=None)
@@ -87,10 +124,21 @@ def root_path(tree, target):
     return None
 
 
-def inspect_witness(taxa, columns, alpha, answer):
-    actual, red, backbone, parents = answer
-    alphabet = tuple(sorted({state for column in columns for state in column}))
+
+def leaves(tree):
+    if isinstance(tree, int):
+        return [tree]
+    assert len(tree) == 2
+    return leaves(tree[0]) + leaves(tree[1])
+
+
+def valid_displays(taxa, answer, length):
+    _, red, backbone, parents = answer
+    assert len(parents) == length and set(parents) <= {0, 1}
+    assert sorted(leaves(red) + leaves(backbone)) == list(range(taxa + 2))
+    assert len(leaves(backbone)) >= 5
     paths = [root_path(backbone, taxa + k) for k in range(2)]
+    assert all(paths) and paths[0][0] == paths[1][0]
     prefix = 0
     for a, b in zip(*paths):
         if a != b:
@@ -98,16 +146,69 @@ def inspect_witness(taxa, columns, alpha, answer):
         prefix += 1
     assert sum(map(len, paths)) - 2 * prefix >= 4
     displays = [prune(backbone, taxa, taxa + k, red) for k in range(2)]
+    assert all(sorted(leaves(tree)) == list(range(taxa)) for tree in displays)
+    return displays
+
+
+def inspect_witness(taxa, columns, alpha, answer):
+    actual, _, _, parents = answer
+    alphabet = tuple(sorted({state for column in columns for state in column}))
+    displays = valid_displays(taxa, answer, len(columns))
     score = sum(min(sankoff(displays[k], column, alphabet)) for k, column in zip(parents, columns))
     score += alpha * sum(a != b for a, b in zip(parents, parents[1:]))
-    assert len(parents) == len(columns) and actual == score, (actual, score, answer, columns)
+    assert actual == score == minimum_cost(columns, alphabet, *displays, alpha)
 
 
-def verify():
+def kruskal(taxa, columns):
+    components = list(range(taxa))
+    cost = 0
+    edges = [(sum(c[x] != c[y] for c in columns), x, y)
+             for x, y in combinations(range(taxa), 2)]
+    for d, x, y in sorted(edges):
+        a, b = components[x], components[y]
+        if a != b:
+            cost += d
+            components = [b if z == a else z for z in components]
+    return cost
+
+
+def heuristic(binary, taxa, columns, alpha, *flags):
+    result = invoke(binary, taxa, columns, alpha, *flags)
+    answer = decoded(result)
+    inspect_witness(taxa, columns, alpha, answer)
+    assert result["mst"] == kruskal(taxa, columns)
+    assert answer[0] <= result["seed"] <= result["mst"]
+    m = max(4, len(set(zip(*columns)))) if "--collapse" in flags else taxa
+    assert result["retained"] == m
+    assert m * result["mst"] <= 2 * (m-1) * answer[0]
+    return answer[0], result["mst"]
+
+
+def exact_case(taxa, columns, alpha, binary=None):
+    expected = oracle(taxa, columns, alpha)
+    answer = solve(taxa, columns, alpha)
+    assert answer[0] == expected, (taxa, columns, alpha, answer, expected)
+    inspect_witness(taxa, columns, alpha, answer)
+    if binary:
+        seed, d = heuristic(binary, taxa, columns, alpha)
+        wide, _ = heuristic(binary, taxa, columns, alpha, "--all-pairs", "--width", 5)
+        compact, d0 = heuristic(binary, taxa, columns, alpha, "--collapse")
+        m = max(4, len(set(zip(*columns))))
+        assert expected <= compact and m * d0 <= 2 * (m-1) * expected
+        assert expected <= wide <= seed and taxa * d <= 2 * (taxa-1) * expected
+    return expected
+
+
+def verify(binary):
     rng = Random(20261203)
-    comparisons = 0
+    binary_patterns = [(0, *p) for p in product(range(2), repeat=3)]
+    for columns in product(binary_patterns, repeat=3):
+        for alpha in (0, Fraction(1, 4), Fraction(3, 2)):
+            exact_case(4, columns, alpha)
+    print("Binary quartet histories agree with explicit search and independent rescoring")
+
     for taxa in (4, 5, 6, 7):
-        trials = 40 if taxa <= 5 else 12 if taxa == 6 else 2
+        trials = 40 if taxa <= 5 else 12 if taxa == 6 else 3
         for trial in range(trials):
             alphabet = tuple(range(2 + trial % 2))
             alpha = (0, Fraction(1, 2), 1, 4)[trial % 4]
@@ -121,14 +222,11 @@ def verify():
                         columns.append((rng.choice(alphabet),) * taxa)
             if trial % 3 == 0:
                 columns.append((0,) * taxa)
-            answer = solve(taxa, columns, alpha)
-            expected = oracle(taxa, columns, alpha)
-            assert answer[0] == expected, (taxa, columns, alpha, answer, expected)
-            inspect_witness(taxa, columns, alpha, answer)
-            comparisons += 1
-    print(f"{comparisons} global optima agree with original-family enumeration and witness rescoring")
+            exact_case(taxa, columns, alpha, binary)
+    print("Heterogeneous, renamed and constant patterns agree with the topology oracle")
+    print("Prim bounds, heuristic witnesses and exact objective ratios hold")
 
-    for taxa, multiplicity in ((6, 5), (7, 5), (7, 6), (8, 6), (8, 8)):
+    for taxa, multiplicity in ((6, 2), (6, 5), (7, 5), (7, 6), (8, 6), (8, 8)):
         for trial in range(4):
             types = [0] * multiplicity + list(range(1, taxa - multiplicity + 1))
             rng.shuffle(types)
@@ -140,28 +238,55 @@ def verify():
             reduced = solve(taxa, columns, alpha)
             uncompressed = solve_uncompressed(taxa, columns, alpha)
             assert reduced[0] == uncompressed[0]
+            keep, _ = representatives(taxa, columns)
+            assert len(keep) == max(4, len(set(zip(*columns))))
             inspect_witness(taxa, columns, alpha, reduced)
-    print("20 duplicate-row cap instances agree with uncompressed DP and witness rescoring")
+            w, d = heuristic(binary, taxa, columns, alpha, "--collapse", "--all-pairs")
+            m = len(keep)
+            assert reduced[0] <= w <= d and m * d <= 2 * (m-1) * reduced[0]
+    print("Row reduction agrees with the full table, including the padding cases")
 
-    first, second = ((0, 1), (2, 3)), ((0, 2), (1, 3))
+    for taxa in (4, 5, 6):
+        units = [tuple(int(i == j) for i in range(taxa)) for j in range(taxa)]
+        assert exact_case(taxa, units, Fraction(2, 5), binary) == taxa
+        assert kruskal(taxa, units) == 2 * (taxa - 1)
+    print("Unit-vector matrices attain the spanning-tree lower certificate")
+
+    columns = [tuple(int(i % 3 == j % 3) for i in range(1024)) for j in range(18)]
+    restored = solve(1024, columns, 1)
+    assert restored[0] == len(columns)
+    inspect_witness(1024, columns, 1, restored)
+    big = invoke(binary, 1024, columns, 1, "--collapse")
+    assert big["retained"] == 4 and decoded(big)[0] == len(columns)
+    inspect_witness(1024, columns, 1, decoded(big))
+    print("Cherry expansion restores every label in the large duplicate-row fixture")
+
     p, q = (0, 0, 1, 1), (0, 1, 0, 1)
-    assert minimum_cost((p, q, p, q), (0, 1), first, second, Fraction(1, 4)) == Fraction(19, 4)
-    assert minimum_cost((p, p, q, q), (0, 1), first, second, Fraction(1, 4)) == Fraction(17, 4)
-    print("Quartet regression confirms separated repeats cannot be merged")
+    assert exact_case(4, (p, q, p, q), Fraction(1, 4), binary) == Fraction(19, 4)
+    assert exact_case(4, (p, p, q, q), Fraction(1, 4), binary) == Fraction(17, 4)
+    alternating = (p, q) * 500
+    assert len(pattern_runs(alternating)[0]) == 1000
+    assert exact_case(4, alternating, Fraction(1, 4), binary) == Fraction(4999, 4)
+    assert heuristic(binary, 4, alternating, Fraction(1, 4))[0] == Fraction(4999, 4)
+    print("Nonconsecutive repeats retain their order across long alternating inputs")
 
-    for taxa in (7, 8, 80):
-        if taxa < 80:
-            patterns = ((0, 0, 0, 1, 1, 0, 1, 1), (0, 0, 1, 0, 1, 1, 0, 1))
-        else:
-            patterns = ((1, 0) + (0,) * 78, (0, 1) + (0,) * 78)
-        columns = [tuple(x ^ (i % 2) for x in p[:taxa]) for p in patterns for i in range(12)]
-        start = perf_counter()
-        answer = solve(taxa, columns, 1)
-        elapsed = perf_counter() - start
-        inspect_witness(taxa, columns, 1, answer)
-        print(f"{taxa} taxa, {len(columns)} columns -> {len(pattern_runs(columns)[0])} runs: "
-              f"optimum {answer[0]} in {elapsed:.3f}s")
+    for width in range(1, 11):
+        for length in (0, 1, width, 2 * width + 1, 63, 64, 65, 128, 131):
+            taxa = 7
+            q = rng.choice((1, 2, 4, 12, 64))
+            columns = [tuple(rng.randrange(q) for _ in range(taxa)) for _ in range(length)]
+            alpha = rng.choice((0, Fraction(1, 3), Fraction(8, 5), 100))
+            result = invoke(binary, taxa, columns, alpha, "--width", width, "--bench", 1)
+            assert result["pairs"] == 36
+            value, _ = heuristic(binary, taxa, columns, alpha,
+                                 "--width", width, "--cuts", 1, "--all-pairs")
+            assert value == Fraction(result["value"], alpha.denominator)
+    print("Blocked and direct scans agree at word and block boundaries, including padding")
 
 
 if __name__ == "__main__":
-    verify()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", type=Path)
+    options = parser.parse_args()
+    with temporary() as folder:
+        verify(options.binary.resolve() if options.binary else build(folder))

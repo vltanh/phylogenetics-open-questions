@@ -1,95 +1,321 @@
 version: v0.4
 project:
-  name: Exact linked-parsimony search with few column-pattern runs
-  description: Exact one-recombination parsimony with duplicate-row reduction and
-    tagged attachment tests.
+  name: Fast linked parsimony with one recombination
   authors:
-  - Formal Phylogenetics research draft
-  license: Apache-2.0
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
+  description: For the one-recombination unit-cost objective with nonnegative rational switch penalty,
+    a Hamming minimum spanning tree gives a 2(1-1/n)-approximation. A single order bounds the mutation
+    cost on both displays. Ordered mismatch blocks accelerate exact pair scoring. The exact profile search
+    shares work across histories and uses one representative per full row with padding to four.
+    On a cover with m retained taxa the approximation factor is 2(1-1/m).
+repository:
+  role: substantive-development
 classification:
   arxiv:
   - q-bio.PE
+  - math.CO
   - cs.DS
   msc2020:
+  - 05C85
+  - 68W25
   - 92D15
-  - 68W05
-  - 68W40
 sources:
-- title: Exact linked-parsimony search with few column-pattern runs
+- title: Fast linked parsimony with one recombination
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: The manuscript and Python checks are bundled.
+  note: For the one-recombination unit-cost objective with nonnegative rational switch penalty, a Hamming
+    minimum spanning tree gives a 2(1-1/n)-approximation. A single order bounds the mutation cost on both
+    displays. Ordered mismatch blocks accelerate exact pair scoring. The exact profile search shares work
+    across histories and uses one representative per full row with padding to four.
 - title: Reconstructing Phylogenetic Networks with One Recombination
   authors:
   - Ernst Althaus
   - Rouven Naujoks
-  type: published
-  location: Sections 2, 4.2–4.5 and 6, pp. 276–277, 279–284, 287
+  id: doi:10.1007/978-3-540-68552-4_21
+  type: article
+  location: WEA 2008, Sections 2, 4.2 to 4.5 and 6, p. 287
   relationship: background
   author_endorsement: not-contacted
-  note: Defines the linked score and asks for faster search.
-status:
-  scope: Eight target theorem statements with explicit unfinished proofs.
-  sorry_count: 8
-  sorry_in_definitions: 0
-  axioms: []
+- title: 'Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology'
+  authors:
+  - Walter M. Fitch
+  id: doi:10.1093/sysbio/20.4.406
+  type: article
+  location: Fitch recurrence
+  relationship: background
+  author_endorsement: not-contacted
+- title: Shortest Connection Networks and Some Generalizations
+  authors:
+  - Robert C. Prim
+  id: doi:10.1002/j.1538-7305.1957.tb01515.x
+  type: article
+  location: Greedy cut rule
+  relationship: background
+  author_endorsement: not-contacted
+- title: A fast algorithm for Steiner trees
+  authors:
+  - L. Kou
+  - G. Markowsky
+  - L. Berman
+  id: doi:10.1007/BF00288961
+  type: article
+  location: Terminal spanning trees
+  relationship: background
+  author_endorsement: not-contacted
+- title: Speeding Up HMM Decoding and Training by Exploiting Sequence Repetitions
+  authors:
+  - Yury Lifshits
+  - Shay Mozes
+  - Oren Weimann
+  - Michal Ziv-Ukelson
+  location: https://logic.pdmi.ras.ru/~yura/papers/lifshits2007speeding.pdf
+  type: preprint
+  relationship: background
+  author_endorsement: not-contacted
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Mathematical derivation, executable checks, manuscript and Lean draft.
-fidelity:
-  divergences: Uses natural site costs and a rational switch penalty. The root of
-    the augmented backbone represents a subdivision off the tag-to-tag path. Run targets
-    receive the canonically repeated vector of displayed site costs. The algorithm
-    pseudocode, witness reconstruction and operation bounds are in the manuscript
-    and Python program.
+    tool_setup: Lean proofs on rooted binary trees, tagged displays, reachability after cut exchange,
+      ordered dynamic programs and subtree profiles. Local proof dependency checks and axiom inspection
+      cover the library and Solution.
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: For the one-recombination unit-cost objective with nonnegative rational switch penalty, a Hamming
+    minimum spanning tree gives a 2(1-1/n)-approximation. A single order bounds the mutation cost on both
+    displays. Ordered mismatch blocks accelerate exact pair scoring. The exact profile search shares work
+    across histories and uses one representative per full row with padding to four.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: LinkedPatternChallenge.discardConstants
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.constantRunParents
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.tagDistanceTest
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.fourCopies
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.fitchEdge
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.dummyReduction
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.profileReplacement
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.completeTaggedSearch
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.treeSeed
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.deleteTaxa
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.rowKernel
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.patternCost
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.mismatchBit
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.blockMinimum
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.acceleratedScore
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.spliceProfiles
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.bestProfile
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.sharedSearch
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.exactKernelSearch
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.greedyTree
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.tourLowerBound
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.approximation
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.refinement
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.nestedProfiles
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.restrictParents
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
+  - declaration: LinkedPatternChallenge.reducedApproximation
+    file: palomar/LinkedPattern/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/LinkedPattern/comparator.json
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex
-  notes: Exact Python comparisons and static archive checks passed. Lean and Comparator
-    compilation were deferred.
+  status: AI reviewed and Lean verified
+  notes: The manuscript gives a polynomial heuristic for arbitrary inputs and exact acceleration for the
+    pair scan of Algorithm 1. Explicit topology enumeration, independent display scoring, Kruskal weights
+    and matched scans test the implementations.
+fidelity:
+  divergences: Lean uses a rooted tagged representation of the distinct-edge search and a declarative
+    minimum-cost condition at each key. The correspondence with unrooted drawings, implementation details,
+    operation counts, machine arithmetic and timing experiments are outside Lean. The timing baseline
+    is a direct implementation of the recurrence, separate from the authors' pruned executable.
 alignment:
   namespace: LinkedPatternChallenge
   statements:
-  - source: Lemma 1, drop constant columns
-    lean: LinkedPatternChallenge.discardConstants
+  - lean: LinkedPatternChallenge.discardConstants
+    source: lem:runs
     module: LinkedPattern.Solution
-    status: draft
-  - source: Lemma 1, constant parent on each canonical pattern run
-    lean: LinkedPatternChallenge.constantRunParents
+    status: lean-verified
+  - lean: LinkedPatternChallenge.constantRunParents
+    source: lem:runs
     module: LinkedPattern.Solution
-    status: draft
-  - source: Section 3, capped distances exactly test augmentation legality
-    lean: LinkedPatternChallenge.tagDistanceTest
+    status: lean-verified
+  - lean: LinkedPatternChallenge.tagDistanceTest
+    source: lem:path
     module: LinkedPattern.Solution
-    status: draft
-  - source: Lemma 2, duplicate-row cap preserves the optimum
-    lean: LinkedPatternChallenge.fourCopies
+    status: lean-verified
+  - lean: LinkedPatternChallenge.fourCopies
+    source: lem:rows
     module: LinkedPattern.Solution
-    status: draft
-  - source: Section 3, rooted Fitch edge message
-    lean: LinkedPatternChallenge.fitchEdge
+    status: lean-verified
+  - lean: LinkedPatternChallenge.fitchEdge
+    source: lem:fitch
     module: LinkedPattern.Solution
-    status: draft
-  - source: Section 3, active and inactive tagged leaves reproduce one displayed score
-    lean: LinkedPatternChallenge.dummyReduction
+    status: lean-verified
+  - lean: LinkedPatternChallenge.dummyReduction
+    source: lem:dummy
     module: LinkedPattern.Solution
-    status: draft
-  - source: Section 3, weighted baseline dominance in a fixed context
-    lean: LinkedPatternChallenge.profileReplacement
+    status: lean-verified
+  - lean: LinkedPatternChallenge.profileReplacement
+    source: lem:splice
     module: LinkedPattern.Solution
-    status: draft
-  - source: Theorem 1, equality of the scores in tagged and displayed representations
-    lean: LinkedPatternChallenge.completeTaggedSearch
+    status: lean-verified
+  - lean: LinkedPatternChallenge.completeTaggedSearch
+    source: lem:dummy
     module: LinkedPattern.Solution
-    status: draft
-acknowledgements: Ernst Althaus, Rouven Naujoks, Walter M. Fitch, Lean and Mathlib.
+    status: lean-verified
+  - lean: LinkedPatternChallenge.treeSeed
+    source: lem:seed
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.deleteTaxa
+    source: lem:delete
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.rowKernel
+    source: lem:rows
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.patternCost
+    source: lem:runs
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.mismatchBit
+    source: lem:bit
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.blockMinimum
+    source: thm:scan
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.acceleratedScore
+    source: thm:scan
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.spliceProfiles
+    source: lem:splice
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.bestProfile
+    source: lem:splice
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.sharedSearch
+    source: thm:exact
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.exactKernelSearch
+    source: thm:exact
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.greedyTree
+    source: lem:prim
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.tourLowerBound
+    source: thm:approx
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.approximation
+    source: thm:approx
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.refinement
+    source: thm:approx
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.nestedProfiles
+    source: lem:bit
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.restrictParents
+    source: lem:delete
+    module: LinkedPattern.Solution
+    status: lean-verified
+  - lean: LinkedPatternChallenge.reducedApproximation
+    source: thm:reduced
+    module: LinkedPattern.Solution
+    status: lean-verified

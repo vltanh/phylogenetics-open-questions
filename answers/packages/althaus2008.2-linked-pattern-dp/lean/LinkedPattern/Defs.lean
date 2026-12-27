@@ -1,8 +1,24 @@
-import Mathlib
+module
+
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.List.Duplicate
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 
+@[expose] public section
+
 namespace LinkedPattern
+
+open Finset
+open scoped BigOperators
 
 noncomputable section
 
