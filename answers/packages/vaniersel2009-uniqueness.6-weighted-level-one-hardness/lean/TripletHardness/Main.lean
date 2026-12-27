@@ -15,7 +15,7 @@ lemma maskScore_rank {n : ℕ} (W : Weights n) (r : Fin n → ℕ) :
 lemma orderScore_le_opt {n : ℕ} (W : Weights n) (r : Fin n → ℕ) :
     orderScore W r ≤ orderOpt W := by
   have h := Finset.le_sup' (maskScore W) (rankMask_mem r)
-  simpa [orderOpt,maskScore_rank] using h
+  simpa only [orderOpt,maskScore_rank] using h
 
 lemma orderOpt_attained {n : ℕ} (W : Weights n) :
     ∃ r : Fin n → ℕ, orderScore W r = orderOpt W := by
@@ -72,7 +72,7 @@ theorem repair_injective {n : ℕ} {W : Weights n} (hW : Nonnegative W)
       networkScore W N ≤ 8 * total W + orderScore W r := by
   rcases repair hW N with ⟨r,hr⟩
   exact ⟨refineRank r,refineRank_injective r,
-    hr.trans (add_le_add_left (orderScore_refine hW r) _)⟩
+    hr.trans (add_le_add_right (orderScore_refine hW r) _)⟩
 
 lemma orderScore_zero {n : ℕ} (W : Weights n) : orderScore W (fun _ => 0) = 0 := by
   simp [orderScore,bit]
@@ -154,7 +154,7 @@ theorem exact_optimum {n : ℕ} {W : Weights n} (hW : Nonnegative W) :
     rw [canonical_score,hr]
   · rintro q ⟨N,rfl⟩
     rcases repair hW N with ⟨r,hr⟩
-    exact hr.trans (add_le_add_left (orderScore_le_opt W r) _)
+    exact hr.trans (add_le_add_right (orderScore_le_opt W r) _)
 
 /-- Both constants of the L-reduction, with an actual decoded rank. -/
 theorem reduction_bounds {n : ℕ} {W : Weights n} (hW : Nonnegative W) (hdiag : Loopless W)

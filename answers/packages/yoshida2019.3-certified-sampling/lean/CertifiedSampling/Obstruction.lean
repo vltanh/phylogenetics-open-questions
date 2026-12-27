@@ -2,9 +2,9 @@ import CertifiedSampling.Curve
 
 namespace CertifiedSampling
 
-theorem combine_three (V : Fin 3 → Point) (λ : Fin 3 → ℝ) (c : Fin 3) :
-    combine Finset.univ Finset.univ_nonempty V λ c =
-      max (λ 0+V 0 c) (max (λ 1+V 1 c) (λ 2+V 2 c)) := by
+theorem combine_three (V : Fin 3 → Point) (coeff : Fin 3 → ℝ) (c : Fin 3) :
+    combine Finset.univ Finset.univ_nonempty V coeff c =
+      max (coeff 0+V 0 c) (max (coeff 1+V 1 c) (coeff 2+V 2 c)) := by
   apply le_antisymm
   · apply combine_le
     intro i hi
@@ -12,9 +12,9 @@ theorem combine_three (V : Fin 3 → Point) (λ : Fin 3 → ℝ) (c : Fin 3) :
     · exact le_max_left _ _
     · exact (le_max_left _ _).trans (le_max_right _ _)
     · exact (le_max_right _ _).trans (le_max_right _ _)
-  · exact max_le (le_combine Finset.univ_nonempty V λ c (Finset.mem_univ 0))
-      (max_le (le_combine Finset.univ_nonempty V λ c (Finset.mem_univ 1))
-        (le_combine Finset.univ_nonempty V λ c (Finset.mem_univ 2)))
+  · exact max_le (le_combine Finset.univ_nonempty V coeff c (Finset.mem_univ 0))
+      (max_le (le_combine Finset.univ_nonempty V coeff c (Finset.mem_univ 1))
+        (le_combine Finset.univ_nonempty V coeff c (Finset.mem_univ 2)))
 
 /-- Three synthetic vertices contain the entire real interval, not just a finite sample. -/
 theorem enclosing_representation {a b t : ℝ} (hat : a ≤ t) (htb : t ≤ b) :
@@ -23,17 +23,17 @@ theorem enclosing_representation {a b t : ℝ} (hat : a ≤ t) (htb : t ≤ b) :
   funext c
   rw [combine_three]
   fin_cases c
-  · dsimp [curve, enclosingVertices, enclosingCoefficients]
+  · change 2*t = max (0+2*a) (max (2*(t-b)+2*b) (t-b+2*a))
     have h₁ : 0+2*a ≤ 2*(t-b)+2*b := by linarith
     have h₂ : t-b+2*a ≤ 2*(t-b)+2*b := by linarith
     rw [max_eq_left h₂, max_eq_right h₁]
     ring
-  · dsimp [curve, enclosingVertices, enclosingCoefficients]
+  · change t = max (0+(2*a-b)) (max (2*(t-b)+b) (t-b+b))
     have h₁ : 2*(t-b)+b ≤ t-b+b := by linarith
     have h₂ : 0+(2*a-b) ≤ t-b+b := by linarith
     rw [max_eq_right h₁, max_eq_right h₂]
     ring
-  · dsimp [curve, enclosingVertices, enclosingCoefficients]
+  · change (0:ℝ) = max (0+0) (max (2*(t-b)+0) (t-b+0))
     have h₁ : 2*(t-b)+0 ≤ t-b+0 := by linarith
     have h₂ : t-b+0 ≤ 0+0 := by linarith
     rw [max_eq_right h₁, max_eq_left h₂]
@@ -44,7 +44,13 @@ theorem curve_strict {t : ℝ} (ht : t < 0) : IsStrictlyOrdered (curve t) := by
 
 theorem enclosing_strict {a b : ℝ} (hab : a ≤ b) (hb : b < 0) (i : Fin 3) :
     IsStrictlyOrdered (enclosingVertices a b i) := by
-  fin_cases i <;> constructor <;> dsimp [enclosingVertices] <;> linarith
+  fin_cases i
+  · change 2*a < 2*a-b ∧ 2*a-b < 0
+    constructor <;> linarith
+  · change 2*b < b ∧ b < 0
+    constructor <;> linarith
+  · change 2*a < b ∧ b < 0
+    constructor <;> linarith
 
 theorem ordered_enclosing_representation (x : Point) {a b : ℝ}
     (hlower : 2*a ≤ x 0) (hgap : x 0-x 1 ≤ b) (hupper : x 1 ≤ b)
@@ -54,21 +60,21 @@ theorem ordered_enclosing_representation (x : Point) {a b : ℝ}
   funext c
   rw [combine_three]
   fin_cases c
-  · dsimp [enclosingVertices, orderedCoefficients]
+  · change x 0 = max (0+2*a) (max (x 0-2*b+2*b) (x 1-b+2*a))
     have h₁ : 0+2*a ≤ x 0-2*b+2*b := by linarith
     have h₂ : x 1-b+2*a ≤ x 0-2*b+2*b := by linarith
     rw [max_eq_left h₂, max_eq_right h₁]
     ring
-  · dsimp [enclosingVertices, orderedCoefficients]
+  · change x 1 = max (0+(2*a-b)) (max (x 0-2*b+b) (x 1-b+b))
     have h₁ : x 0-2*b+b ≤ x 1-b+b := by linarith
     have h₂ : 0+(2*a-b) ≤ x 1-b+b := by linarith
     rw [max_eq_right h₁, max_eq_right h₂]
     ring
-  · dsimp [enclosingVertices, orderedCoefficients]
+  · change x 2 = max (0+0) (max (x 0-2*b+0) (x 1-b+0))
     have h₁ : x 0-2*b+0 ≤ 0 := by linarith
     have h₂ : x 1-b+0 ≤ 0 := by linarith
     rw [hroot]
-    exact (max_eq_left (max_le h₁ h₂)).symm
+    simpa only [zero_add] using (max_eq_left (max_le h₁ h₂)).symm
 
 /-- Linear scans produce a zero-error triangle for the entire strict caterpillar cone. -/
 theorem fixed_topology_triangle {I : Type*} [Fintype I] [Nonempty I] (U : I → Point)
@@ -83,10 +89,10 @@ theorem fixed_topology_triangle {I : Type*} [Fintype I] [Nonempty I] (U : I → 
     linarith
   have hb₁ : ∀ i, U i 1 ≤ sampleUpper U := by
     intro i
-    exact (le_max_left _ _).trans (Finset.le_sup' _ (Finset.mem_univ i))
+    exact (le_max_left _ _).trans (Finset.le_sup' (fun j => max (U j 1) (U j 0 - U j 1)) (Finset.mem_univ i))
   have hb₂ : ∀ i, U i 0-U i 1 ≤ sampleUpper U := by
     intro i
-    exact (le_max_right _ _).trans (Finset.le_sup' _ (Finset.mem_univ i))
+    exact (le_max_right _ _).trans (Finset.le_sup' (fun j => max (U j 1) (U j 0 - U j 1)) (Finset.mem_univ i))
   have hbneg : sampleUpper U < 0 := by
     apply (Finset.sup'_lt_iff Finset.univ_nonempty).2
     intro i hi
@@ -121,9 +127,9 @@ theorem repeat_distance (x y : Point) :
     max_assoc, min_assoc]
 
 theorem repeat_combination {A : Type*} (S : Finset A) (hS : S.Nonempty)
-    (V : A → Point) (λ : A → ℝ) (c : Fin 6) :
-    repeatCoordinates (combine S hS V λ) c =
-      S.sup' hS (fun s => λ s+repeatCoordinates (V s) c) := by
+    (V : A → Point) (coeff : A → ℝ) (c : Fin 6) :
+    repeatCoordinates (combine S hS V coeff) c =
+      S.sup' hS (fun s => coeff s+repeatCoordinates (V s) c) := by
   fin_cases c <;> rfl
 
 /-- Positive weights exclude every omitted cyclic observation at zero loss. -/
@@ -132,10 +138,8 @@ theorem loss_zero_iff (D S : Finset ℝ) (hS : S.Nonempty) (w : ℝ → ℝ)
   constructor
   · intro hz t ht
     have hterm : w t*residual S hS t ≤ loss D S hS w := by
-      apply Finset.single_le_sum
-      · intro s hs
-        exact mul_nonneg (le_of_lt (hw s hs)) (residual_nonneg hS s)
-      · exact ht
+      exact Finset.single_le_sum (f := fun s => w s * residual S hS s)
+        (fun s hs => mul_nonneg (le_of_lt (hw s hs)) (residual_nonneg hS s)) ht
     have hpos := hw t ht
     have hnonneg := residual_nonneg hS t
     have hr : residual S hS t = 0 := by nlinarith

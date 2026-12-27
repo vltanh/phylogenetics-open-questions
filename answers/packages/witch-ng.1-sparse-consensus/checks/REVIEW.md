@@ -1,25 +1,7 @@
-# Verification record
+# Checking the matcher
 
-The recorded checks were completed on 29 November 2026 (America/Chicago).
+The [pinned dense matcher](https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/matching.rs) has Git blob `52b893343040660775c1b6166ab98dd59274d928`. The [integration script](../implementation/prepare.py) compares it with the sparse solver and the independent dense recurrence on compressed grids and seeded binary64 cases. The boundary tests include a zero key and an absorbed increment at $2^{53}$. Overflow in the sparse candidate sum is rejected.
 
-- `results.json` records exact-rational sparse/dense differential checks,
-  independent brute-force optimality checks, generated HMM-ensemble cases,
-  finite binary64 replays, and a sparse single-chain operation count.
-- `selector_results.txt` records a separately implemented selector audit against
-  literal dense traceback for every prefix of 20,493 small matrices.
-- `package_results.json` records byte-identical shared definitions, identical
-  statements for all 12 Challenge/Solution/library targets, absence of proof
-  admissions in the proof library and Solution, pinned dependencies, and v0.4
-  metadata-schema validation. The Challenge has its 12 intentional target holes.
-- The parent independently checked the source scoring factors, exact tie rule,
-  proof scope, and proposed integration interface. A separate cross-question
-  agent read all four Lean modules and the Python/Rust source, finding a
-  noncomputability declaration issue that was corrected in both definition
-  copies. Neither review is a Lean elaboration or kernel check.
-- The six-page paper PDF was rendered and all six pages inspected. No clipped
-  content, broken equations, missing references, or TeX overfull/underfull
-  warnings remained.
+[verify.py](verify.py) checks rational weights, binary64 cases, HMM ensembles and the single-chain scale example. [independent_selector_check.py](independent_selector_check.py) enumerates prefixes on small grids and compares the selected endpoint against literal dense traceback.
 
-Lean, Comparator, NanoDa, and Rust compilation were not run. No Palomar
-submission or full WITCH-NG pipeline benchmark was performed. The recorded
-binary64 agreement is finite evidence, not a floating-point equivalence theorem.
+The [protocol](../implementation/INTEGRATION.md) specifies the release build and isolated and end-to-end timers. [report.py](../implementation/report.py) validates the paired measurements and alignment digests. The separate upstream [control](../implementation/control.py) checks the generated workloads using the original source. The integration benchmark includes HMM fitting and profile search. Grid timings isolate consensus on unit-weight maps.

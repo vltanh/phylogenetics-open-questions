@@ -2,6 +2,8 @@ module
 public import Mathlib
 @[expose] public section
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace BipartitionCover
 open scoped BigOperators
 
@@ -97,3 +99,5 @@ def CompatibleSplitSides {α : Type*} [DecidableEq α]
 
 end BipartitionCover
 -- END SHARED DEFINITIONS
+
+end

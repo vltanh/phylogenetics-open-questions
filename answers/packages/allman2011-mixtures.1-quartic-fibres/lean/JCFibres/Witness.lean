@@ -3,6 +3,8 @@ import JCFibres.WitnessDefs
 
 namespace JCFibres
 
+set_option Elab.async false
+
 theorem radical_square : radical ^ 2 = 208677757430449 := by
   exact Real.sq_sqrt (by norm_num)
 
@@ -31,7 +33,8 @@ theorem sample_quartic (t : ℝ) :
 theorem sample_regular : Regular sampleObs := by
   refine ⟨by rw [sample_delta]; norm_num, by rw [sample_covariance]; norm_num, ?_⟩
   intro h
-  have hh := congrArg (fun p : ℝ[X] => p.eval 0) h
+  have hh := congrArg (fun p : Polynomial ℝ => p.eval 0) h
+  change (quartic sampleObs).eval 0 = (0 : Polynomial ℝ).eval 0 at hh
   rw [sample_quartic] at hh
   norm_num at hh
 
@@ -54,7 +57,8 @@ theorem sample_roots (s t : ℝ) (hs : s^2=208677757430449) :
   have he : (quartic sampleObs).eval t = 0 ↔
       2*t-1=0 ∨ 3*t-4=0 ∨ t-rootAt s 0=0 ∨ t-rootAt s 3=0 := by
     rw [sample_quartic, hq]
-    norm_num [mul_eq_zero] <;> tauto
+    norm_num [mul_eq_zero]
+    tauto
   rw [he]
   constructor
   · rintro (h | h | h | h)
@@ -65,27 +69,88 @@ theorem sample_roots (s t : ℝ) (hs : s^2=208677757430449) :
   · rintro ⟨i,rfl⟩
     fin_cases i <;> norm_num [rootAt]
 
-theorem candidate_observations (s : ℝ) (hs : s^2=208677757430449) (k : Fin 6) :
-    observe (candidateAt s k) = sampleObs := by
+private lemma observation0 (s : ℝ) (hs : s^2=208677757430449) :
+    observe (candidateAt s 0) = sampleObs := by
   have h3 : s^3=208677757430449*s := by linear_combination s*hs
   have h4 : s^4=208677757430449^2 := by
     linear_combination (s^2+208677757430449)*hs
-  have h5 : s^5=208677757430449^2*s := by
-    linear_combination (s^3+208677757430449*s)*hs
-  have h6 : s^6=208677757430449^3 := by
-    linear_combination (s^4+208677757430449*s^2+208677757430449^2)*hs
-  fin_cases k <;> apply Obs.ext
+  apply Obs.ext
   all_goals try (funext i j; fin_cases i <;> fin_cases j)
   all_goals norm_num [candidateAt, sampleObs, sample, observe, cherry]
   all_goals ring_nf
-  all_goals simp only [hs,h3,h4,h5,h6]
+  all_goals simp only [hs,h3,h4]
   all_goals ring
+
+private lemma observation1 (s : ℝ) (hs : s^2=208677757430449) :
+    observe (candidateAt s 1) = sampleObs := by
+  have h3 : s^3=208677757430449*s := by linear_combination s*hs
+  have h4 : s^4=208677757430449^2 := by
+    linear_combination (s^2+208677757430449)*hs
+  apply Obs.ext
+  all_goals try (funext i j; fin_cases i <;> fin_cases j)
+  all_goals norm_num [candidateAt, sampleObs, sample, observe, cherry]
+  all_goals ring_nf
+  all_goals simp only [hs,h3,h4]
+  all_goals ring
+
+private lemma observation2 (s : ℝ) (hs : s^2=208677757430449) :
+    observe (candidateAt s 2) = sampleObs := by
+  have h4 : s^4=208677757430449^2 := by
+    linear_combination (s^2+208677757430449)*hs
+  have h6 : s^6=208677757430449^3 := by
+    linear_combination (s^4+208677757430449*s^2+208677757430449^2)*hs
+  apply Obs.ext
+  all_goals try (funext i j; fin_cases i <;> fin_cases j)
+  all_goals norm_num [candidateAt, sampleObs, sample, observe, cherry]
+  all_goals ring_nf
+  all_goals simp only [hs,h4,h6]
+  all_goals ring
+
+private lemma observation3 (s : ℝ) :
+    observe (candidateAt s 3) = sampleObs := by
+  apply Obs.ext
+  all_goals try (funext i j; fin_cases i <;> fin_cases j)
+  all_goals norm_num [candidateAt, sampleObs, sample, observe, cherry]
+
+private lemma observation4 (s : ℝ) (hs : s^2=208677757430449) :
+    observe (candidateAt s 4) = sampleObs := by
+  have h3 : s^3=208677757430449*s := by linear_combination s*hs
+  have h4 : s^4=208677757430449^2 := by
+    linear_combination (s^2+208677757430449)*hs
+  apply Obs.ext
+  all_goals try (funext i j; fin_cases i <;> fin_cases j)
+  all_goals norm_num [candidateAt, sampleObs, sample, observe, cherry]
+  all_goals ring_nf
+  all_goals simp only [hs,h3,h4]
+  all_goals ring
+
+private lemma observation5 (s : ℝ) (hs : s^2=208677757430449) :
+    observe (candidateAt s 5) = sampleObs := by
+  have h3 : s^3=208677757430449*s := by linear_combination s*hs
+  have h4 : s^4=208677757430449^2 := by
+    linear_combination (s^2+208677757430449)*hs
+  apply Obs.ext
+  all_goals try (funext i j; fin_cases i <;> fin_cases j)
+  all_goals norm_num [candidateAt, sampleObs, sample, observe, cherry]
+  all_goals ring_nf
+  all_goals simp only [hs,h3,h4]
+  all_goals ring
+
+theorem candidate_observations (s : ℝ) (hs : s^2=208677757430449) (k : Fin 6) :
+    observe (candidateAt s k) = sampleObs := by
+  fin_cases k
+  · exact observation0 s hs
+  · exact observation1 s hs
+  · exact observation2 s hs
+  · exact observation3 s
+  · exact observation4 s hs
+  · exact observation5 s hs
 
 theorem candidate_nonzero (s : ℝ) (hl : 14445683 < s) (hu : s < 14445684)
     (k : Fin 6) : Nonzero (candidateAt s k) := by
   fin_cases k <;> norm_num [Nonzero,candidateAt,edgeList]
-  all_goals repeat' constructor
-  all_goals first | linarith | (intro h; linarith)
+  all_goals repeat' apply And.intro
+  all_goals linarith only [hl,hu]
 
 theorem candidate_encodings (s : ℝ) (hs : s^2=208677757430449)
     (hl : 14445683 < s) (hu : s < 14445684) (k : Fin 6) :
@@ -108,7 +173,7 @@ theorem good_candidate_interior (s : ℝ) (hl : 14445683 < s) (hu : s < 14445684
     (k : Fin 6) (hk : k=1 ∨ k=3 ∨ k=4) : Interior (candidateAt s k) := by
   rcases hk with rfl | rfl | rfl
   all_goals norm_num [Interior,candidateAt,edgeList]
-  all_goals repeat' constructor
+  all_goals repeat' apply And.intro
   all_goals linarith
 
 theorem bad_candidates (s : ℝ) (hl : 14445683 < s) (hu : s < 14445684) :
@@ -133,53 +198,75 @@ theorem candidate_biological_iff (s : ℝ) (hl : 14445683 < s) (hu : s < 1444568
   constructor
   · intro h
     have hb := bad_candidates s hl hu
-    fin_cases k <;> simp_all
+    fin_cases k
+    · exact (hb.1 h).elim
+    · decide
+    · exact (hb.2.1 h).elim
+    · decide
+    · decide
+    · exact (hb.2.2 h).elim
   · intro hk
     exact interior_biological (good_candidate_interior s hl hu k hk)
 
 theorem encode_swap (v : Params) : encode (swap v) = (ratioB v,ratioA v) := by rfl
 
+private lemma selected_encodings (P : Fin 6 → Params) (r : Fin 4 → ℝ)
+    (h : ∀ i, encode (P i) = (r (candidatePairs i).1, r (candidatePairs i).2))
+    (k : Fin 6) :
+    encode (![P 1,swap (P 1),P 3,swap (P 3),P 4,swap (P 4)] k) =
+      (r (validPairs k).1,r (validPairs k).2) := by
+  have hs (i : Fin 6) : encode (swap (P i)) =
+      (r (candidatePairs i).2, r (candidatePairs i).1) := by
+    change Prod.swap (encode (P i)) = _
+    rw [h i]
+    rfl
+  fin_cases k
+  · exact h 1
+  · exact hs 1
+  · exact h 3
+  · exact hs 3
+  · exact h 4
+  · exact hs 4
+
+private lemma selected_property (P : Fin 6 → Params) (Q : Params → Prop)
+    (hswap : ∀ v, Q v → Q (swap v)) (h1 : Q (P 1)) (h3 : Q (P 3))
+    (h4 : Q (P 4)) (k : Fin 6) :
+    Q (![P 1,swap (P 1),P 3,swap (P 3),P 4,swap (P 4)] k) := by
+  fin_cases k
+  · exact h1
+  · exact hswap _ h1
+  · exact h3
+  · exact hswap _ h3
+  · exact h4
+  · exact hswap _ h4
+
 theorem valid_encodings (s : ℝ) (hs : s^2=208677757430449)
     (hl : 14445683 < s) (hu : s < 14445684) (k : Fin 6) :
     encode (validAt s k) = (rootAt s (validPairs k).1,rootAt s (validPairs k).2) := by
-  have hh := candidate_encodings s hs hl hu
-  have hA (i : Fin 6) : ratioA (candidateAt s i)=rootAt s (candidatePairs i).1 :=
-    congrArg Prod.fst (hh i)
-  have hB (i : Fin 6) : ratioB (candidateAt s i)=rootAt s (candidatePairs i).2 :=
-    congrArg Prod.snd (hh i)
-  fin_cases k <;> simp [validAt,validPairs,encode_swap,hh,hA,hB,candidatePairs]
+  exact selected_encodings (candidateAt s) (rootAt s) (candidate_encodings s hs hl hu) k
 
 theorem valid_interior (s : ℝ) (hl : 14445683 < s) (hu : s < 14445684)
     (k : Fin 6) : Interior (validAt s k) := by
   have h1 := good_candidate_interior s hl hu 1 (by simp)
   have h3 := good_candidate_interior s hl hu 3 (by simp)
   have h4 := good_candidate_interior s hl hu 4 (by simp)
-  fin_cases k
-  · exact h1
-  · exact interior_swap h1
-  · exact h3
-  · exact interior_swap h3
-  · exact h4
-  · exact interior_swap h4
+  exact selected_property (candidateAt s) Interior (fun _ h => interior_swap h) h1 h3 h4 k
 
 theorem valid_biological (s : ℝ) (hl : 14445683 < s) (hu : s < 14445684)
     (k : Fin 6) : Biological (validAt s k) := by
   have h1 := interior_biological (good_candidate_interior s hl hu 1 (by simp))
   have h3 := interior_biological (good_candidate_interior s hl hu 3 (by simp))
   have h4 := interior_biological (good_candidate_interior s hl hu 4 (by simp))
-  fin_cases k
-  · exact h1
-  · exact biological_swap h1
-  · exact h3
-  · exact biological_swap h3
-  · exact h4
-  · exact biological_swap h4
+  exact selected_property (candidateAt s) Biological (fun _ h => biological_swap h) h1 h3 h4 k
 
 theorem valid_observations (s : ℝ) (hs : s^2=208677757430449) (k : Fin 6) :
     observe (validAt s k) = sampleObs := by
-  fin_cases k <;> simp [validAt,observe_swap,candidate_observations s hs]
+  have h := candidate_observations s hs
+  exact selected_property (candidateAt s) (fun v => observe v = sampleObs)
+    (fun v hv => (observe_swap v).trans hv) (h 1) (h 3) (h 4) k
 
 theorem validPairs_injective : Function.Injective validPairs := by
+  unfold Function.Injective
   decide
 
 theorem validAt_injective (s : ℝ) (hs : s^2=208677757430449)
@@ -204,13 +291,18 @@ theorem pairs_complete (i j : Fin 4) (hij : i≠j) :
   revert i j
   decide
 
-theorem valid_cover (s : ℝ) (k : Fin 6) (hk : k=1 ∨ k=3 ∨ k=4) :
-    (∃ i : Fin 6, validAt s i=candidateAt s k) ∧
-    (∃ i : Fin 6, validAt s i=swap (candidateAt s k)) := by
+private lemma selected_cover (P : Fin 6 → Params) (k : Fin 6) (hk : k=1 ∨ k=3 ∨ k=4) :
+    let V := ![P 1,swap (P 1),P 3,swap (P 3),P 4,swap (P 4)]
+    (∃ i : Fin 6, V i=P k) ∧ (∃ i : Fin 6, V i=swap (P k)) := by
   rcases hk with rfl | rfl | rfl
   · exact ⟨⟨0,rfl⟩,⟨1,rfl⟩⟩
   · exact ⟨⟨2,rfl⟩,⟨3,rfl⟩⟩
   · exact ⟨⟨4,rfl⟩,⟨5,rfl⟩⟩
+
+theorem valid_cover (s : ℝ) (k : Fin 6) (hk : k=1 ∨ k=3 ∨ k=4) :
+    (∃ i : Fin 6, validAt s i=candidateAt s k) ∧
+    (∃ i : Fin 6, validAt s i=swap (candidateAt s k)) := by
+  exact selected_cover (candidateAt s) k hk
 
 theorem six_preimages_exact (v : Params) :
     Biological v ∧ observe v = sampleObs ↔ v ∈ witnessSet := by

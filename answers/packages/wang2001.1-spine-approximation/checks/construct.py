@@ -180,6 +180,138 @@ def decomposed_network(rows: list[int], site_masks: dict[int, int]) -> tuple[Net
     return network, list(components.values())
 
 
+def peak(profiles: set[int]) -> set[int]:
+    """Nonzero maximal profiles in the inclusion order."""
+    return {p for p in profiles if p and
+            not any(p != q and is_subset(p, q) for q in profiles)}
+
+
+def union(profiles: set[int]) -> int:
+    merged = 0
+    for p in profiles:
+        merged |= p
+    return merged
+
+
+@dataclass(frozen=True)
+class Cut:
+    profile: int
+    column: int
+
+
+@dataclass(frozen=True)
+class Pay:
+    target: set[int]
+    donors: set[int]
+    allowance: int
+
+
+def schedule(profiles: set[int]) -> list[Cut | Pay]:
+    """Strip singletons to exhaustion, then take the upper layers."""
+    steps: list[Cut | Pay] = []
+    current = profiles.copy()
+    while len(current) > 1:
+        once, multiple = 0, 0
+        for p in current:
+            multiple |= p & once
+            once |= p
+        private = once & ~multiple
+        if private:
+            column = private & -private
+            p = next(q for q in current if q & column)
+            steps.append(Cut(p, column))
+            current.remove(p)
+            current.add(p ^ column)
+            continue
+        top = peak(current)
+        lower = current - top
+        second = peak(lower)
+        residual = lower - second
+        donors = peak(residual)
+        steps.append(Pay(current, donors, len(top) + len(second) + len(donors)))
+        current = residual
+    return steps
+
+
+def replay(rows: list[int], steps: list[Cut | Pay]) -> Network:
+    """Realize every profile, recording each new state at a reusable vertex."""
+    network = Network()
+    seen = {0: 0}
+
+    def mix(p: int, a: int, b: int) -> None:
+        assert p not in seen and a != b
+        event = network.add(p, seen[a], seen[b])
+        seen[p] = network.add(p, event)
+
+    for step in reversed(steps):
+        if isinstance(step, Cut):
+            p = step.profile
+            assert p not in seen
+            seen[p] = network.add(p, seen[p ^ step.column])
+            continue
+
+        before = network.reticulations
+        if step.target <= seen.keys():
+            continue
+        # Stop the backward scan at the largest available prefix union.
+        requests = []
+        base = 0
+        for p in sorted(step.donors):
+            donor = base | p
+            if donor in seen:
+                requests.clear()
+            elif donor != base:
+                requests.append((donor, p, base))
+            base = donor
+
+        for donor, p, prefix in requests:
+            mix(donor, p, prefix)
+            if step.target <= seen.keys():
+                break
+        if not step.target <= seen.keys():
+            active = union(step.target)
+            if active not in seen:
+                seen[active] = network.add(active, seen[base])
+            for p in sorted(step.target - seen.keys()):
+                mix(p, 0, active)
+        assert step.target <= seen.keys()
+        assert network.reticulations - before <= step.allowance
+
+    for label, row in enumerate(rows):
+        network.add(row, seen[row], taxon=label)
+    return network
+
+
+def scheduled_network(rows: list[int], masks: dict[int, int]) -> tuple[Network, int, int]:
+    """Choose a support order independent of the input column order."""
+    order = sorted(masks)
+    packed = [sum(1 << j for j, s in enumerate(order) if s >> i & 1)
+              for i in range(len(rows))]
+    steps = schedule(set(packed))
+    network = replay(packed, steps)
+    for vertex in network.vertices:
+        vertex.state = sum(masks[s] for j, s in enumerate(order) if vertex.state >> j & 1)
+    costs = [s.allowance for s in steps if isinstance(s, Pay)]
+    return network, len(costs), sum(costs)
+
+
+def contained(edge: tuple[int, int], other: tuple[int, int]) -> bool:
+    labels = edge[0] | edge[1]
+    return all((labels & site) in (0, labels) for site in other)
+
+
+def packing(masks: dict[int, int]) -> list[tuple[int, int]]:
+    """Greedy separated conflicts, in support order."""
+    chosen: list[tuple[int, int]] = []
+    supports = sorted(masks)
+    for i, a in enumerate(supports):
+        for b in supports[i + 1:]:
+            edge = (a, b)
+            if conflict(a, b) and all(contained(edge, e) or contained(e, edge) for e in chosen):
+                chosen.append(edge)
+    return chosen
+
+
 def solve(strings: list[str]) -> dict:
     if not strings:
         raise ValueError("give at least one binary row")
@@ -193,11 +325,28 @@ def solve(strings: list[str]) -> dict:
     site_masks = column_supports(rows, width)
     split, components = decomposed_network(rows, site_masks)
     direct = direct_network(rows)
-    best = split if split.reticulations <= direct.reticulations else direct
-    lower = max(len(components), len(set(rows)) - len(site_masks) - 1,
+    peel, rounds, allowance = scheduled_network(rows, site_masks)
+    choices = {"components": split, "global": direct, "schedule": peel}
+    name = min(choices, key=lambda key: choices[key].reticulations)
+    best = choices[name]
+    basic = max(len(components), len(set(rows)) - len(site_masks) - 1,
                 *(len(comp.fibres) - comp.column_count for comp in components))
+    excess = sum(max(0, len(c.fibres) - 1 - c.column_count) for c in components)
+    aggregate = excess + int(excess > 0)
+    witness = packing(site_masks)
+    adjusted = 2 * allowance + 3 * rounds * (rounds - 1)
+    charge = (adjusted + 18 * rounds - 1) // (18 * rounds) if rounds else 0
+    lower = max(basic, aggregate, len(witness), rounds, charge)
     return {
         "lower_bound": lower,
+        "basic_lower_bound": basic,
+        "aggregate_lower_bound": aggregate,
+        "packing": witness,
+        "rounds": rounds,
+        "charge_lower_bound": charge,
+        "schedule_allowance": allowance,
+        "schedule_cost": peel.reticulations,
+        "selected": name,
         "upper_bound": best.reticulations,
         "global_spine_bound": direct.reticulations,
         "component_spine_bound": split.reticulations,

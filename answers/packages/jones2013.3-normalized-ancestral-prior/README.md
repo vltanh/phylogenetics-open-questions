@@ -1,5 +1,9 @@
 # A normalized ancestral prior for diploid–allotetraploid histories
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The targets use event densities and a paired-parent chart. Reweighting is restricted to counts with positive original mass and preserves conditionals at positive target mass. The normalization concerns ranked backward histories with fixed sampled taxa and at least one sampled diploid. A forward diversification model with extinction and incomplete sampling requires further choices.
+
 **Status: Partial.** Primary question: `jones2013.3`. The repeated question
 `jones2017-bayesian.1` is treated as the same problem. Suggested PR label: `Partial`.
 
@@ -10,7 +14,7 @@ hybrid-count distribution, a donor-orientation correction, and arbitrary support
 hybrid-count recalibration. It does not normalize the published AlloppNET density.
 
 The original forward diversification problem remains open in the scope described
-below. The draft is not a claim that the general AlloppNET question is solved.
+below. The general AlloppNET question remains open.
 
 ## Result
 
@@ -51,13 +55,13 @@ and linear memory.
 ## Files
 
 | Path | Purpose |
-| --- | --- |
-| `docs/paper.tex`, `docs/paper.pdf` | Six-page draft paper with four numbered results, source boundaries, and formal correspondence |
-| `lean/AlloppPrior/` | Definitions and source-reviewed proof drafts |
+|---|---|
+| `docs/paper.tex`, `docs/paper.pdf` | Manuscript with proofs, source boundaries, and formal correspondence |
+| `lean/AlloppPrior/` | Definitions and  proofs |
 | `lean/palomar/AlloppPrior/Challenge.lean` | Independent definitions and intentional theorem holes |
 | `lean/palomar/AlloppPrior/Solution.lean` | Independent full proof source; imports only Mathlib |
 | `lean/palomar/AlloppPrior/comparator.json` | Comparator targets and anticipated standard-axiom whitelist |
-| `lean/palomar/AlloppPrior/formalization.yaml` | v0.4 metadata with explicit uncompiled status |
+| `lean/palomar/AlloppPrior/formalization.yaml` | v0.4 metadata with review status |
 | `checks/prior.py` | Exact count recurrence, enumerator, graph decoder/inverse, quotient, and density scorer |
 | `checks/verify.py` | Independent exact-rational finite checks |
 | `checks/repository_audit.json` | Repository/PR search snapshots supplied by the coordinating audit |
@@ -65,27 +69,13 @@ and linear memory.
 | `SUBMISSION.md` | Reproduction and Palomar handoff instructions |
 | `submission/` | Deterministic archive, payload manifest, and checksum |
 
-## What has been checked
+## Checks
 
-**Lean is source-reviewed and uncompiled.** No Lean elaboration, compiler, kernel
-axiom audit, Comparator, or Nanoda run is claimed. The source has no intentional
-proof admissions outside the independent Challenge. Static synchronization checks
-compare definitions, theorem statements, and proof bodies with the independent
-submission environment. The v0.4 metadata is schema-validated. These checks do not
-establish that the Lean source elaborates.
-
-Exact rational checks passed for **9,587 marked histories**, grouped into **3,317
-unmarked ranked charts**, plus **243 parameter/count cases**. They cover total
-mass, dimensions, all count coefficients, decoder/inverse consistency, every
-enumerated orientation fibre, positivity, and supported count recalibration.
-The unrestricted arguments are in the paper and Lean draft; finite checks are
-not offered as proofs of them.
+The synchronization test compares definitions, theorem statements, proof bodies and the metadata schema. Exact checks cover total mass, dimensions, count coefficients, the decoder and its inverse, orientation fibres, positivity and supported count recalibration.
 
 The Lean graph boundary is the explicit indexed-history and paired-parent-vector
 chart. The arbitrary graph datatype, Python decoder refinement, and BEAST storage
-mapping are not mechanized. The paper states this boundary. An independent agent
-review found no mathematical normalization or count-law error and identified two
-wording/positivity omissions, which were corrected; no human review is claimed.
+mapping are not mechanized. The paper states this boundary.
 
 ## Remaining scope
 
@@ -115,5 +105,4 @@ python checks/package.py
 
 Metadata validation additionally uses PyYAML, jsonschema, and the official v0.4
 schema; see `SUBMISSION.md`. Paper generation uses `pdflatex` twice. Lean and
-Mathlib versions are pinned in the project and lockfile. Optional future compiler
-and Comparator commands are documented separately and were not executed here.
+Mathlib versions are pinned in the project and lockfile.

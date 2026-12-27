@@ -58,7 +58,7 @@ lemma join_card {P : Partition} (hP : WellFormed P)
       (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hu))
   have h1 := Finset.card_erase_add_one hA
   have h2 := Finset.card_erase_add_one hB'
-  rw [join, Finset.card_insert_of_not_mem hU]
+  rw [join, Finset.card_insert_of_notMem hU]
   omega
 
 lemma join_swap (P : Partition) (A B : Block) : join P A B = join P B A := by

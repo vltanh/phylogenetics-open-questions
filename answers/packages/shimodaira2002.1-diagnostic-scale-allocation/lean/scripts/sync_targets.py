@@ -8,20 +8,27 @@ import re
 ROOT=Path(__file__).resolve().parents[1]
 targets=json.loads((ROOT/'scripts/targets.json').read_text())
 sources='\n'.join(p.read_text() for p in sorted((ROOT/'ScaleDesign').glob('*.lean')))
-definitions=(ROOT/'ScaleDesign/Defs.lean').read_text().removeprefix('import Mathlib\n')
+definitions=(ROOT/'ScaleDesign/Defs.lean').read_text().removeprefix('import Mathlib\n\nnoncomputable section\n')
 headers={}
+inline_proofs=set()
 for target in targets:
     name=target['name']
-    match=re.search(r'^theorem '+re.escape(name)+r'\b([\s\S]*?) := by\n',sources,re.M)
+    match=re.search(r'^theorem '+re.escape(name)+r'\b([\s\S]*?) := by\b( ring)?',sources,re.M)
     if not match:
         raise AssertionError(f'Missing theorem header: {name}')
-    headers[name]=match.group(0).removesuffix(' := by\n')
+    headers[name]='theorem '+name+match.group(1)
+    if match.group(2):
+        inline_proofs.add(name)
 
-challenge='import Mathlib\n\n-- BEGIN SHARED DEFINITIONS\n'+definitions+'-- END SHARED DEFINITIONS\n\n'
+challenge='import Mathlib\n\nnoncomputable section\n\n-- BEGIN SHARED DEFINITIONS\n'+definitions+'-- END SHARED DEFINITIONS\n\n'
 challenge+='namespace ScaleDesignChallenge\nopen ScaleDesign Set\n\n'
 solution='import ScaleDesign.Main\n\nnamespace ScaleDesignChallenge\nopen ScaleDesign Set\n\n'
 for target in targets:
     name=target['name'];header=headers[name]
+    if name in inline_proofs:
+        challenge+=header+' := by ring\n\n'
+        solution+=header+' := by ring\n\n'
+        continue
     challenge+=header+' := by\n  sorry\n\n'
     solution+=header+' := by\n  exact ScaleDesign.'+name+' '+target['args']+'\n\n'
 challenge+='end ScaleDesignChallenge\n'

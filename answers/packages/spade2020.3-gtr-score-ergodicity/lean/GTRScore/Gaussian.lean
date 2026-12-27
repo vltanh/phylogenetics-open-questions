@@ -10,12 +10,12 @@ A mu plus the likelihood score. -/
 theorem gaussian_radial_bound {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (w v h g : E) (a C : ℝ)
     (hscore : g = -v + h)
-    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫_ℝ)
+    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫)
     (herror : ‖h‖ ≤ C) :
-    ⟪w, g⟫_ℝ ≤ -a * ‖w‖ ^ 2 + C * ‖w‖ := by
-  have hh : ⟪w, h⟫_ℝ ≤ C * ‖w‖ := by
+    ⟪w, g⟫ ≤ -a * ‖w‖ ^ 2 + C * ‖w‖ := by
+  have hh : ⟪w, h⟫ ≤ C * ‖w‖ := by
     calc
-      ⟪w, h⟫_ℝ ≤ ‖w‖ * ‖h‖ := real_inner_le_norm w h
+      ⟪w, h⟫ ≤ ‖w‖ * ‖h‖ := real_inner_le_norm w h
       _ ≤ ‖w‖ * C := mul_le_mul_of_nonneg_left herror (norm_nonneg _)
       _ = C * ‖w‖ := by ring
   rw [hscore, inner_add_right, inner_neg_right]
@@ -58,7 +58,7 @@ theorem gaussian_thresholds {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (w v h g : E) (a b C M : ℝ)
     (ha : 0 < a) (hb : 0 ≤ b) (hC : 0 ≤ C) (hM : 0 ≤ M)
     (hscore : g = -v + h)
-    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫_ℝ)
+    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫)
     (hop : ‖v‖ ≤ b * ‖w‖) (herror : ‖h‖ ≤ C)
     (hcut : max 1 (max (2 * C / a) (2 * M / a)) ≤ ‖w‖) :
     g ≠ 0 ∧ radialScore w g ≤ -M ∧
@@ -78,8 +78,8 @@ theorem gaussian_thresholds {E : Type*} [NormedAddCommGroup E]
   have hd := gaussian_radial_bound w v h g a C hscore hcoercive herror
   have hn := gaussian_norm_bound w v h g b C hscore hop herror
   have hcm := mul_le_mul_of_nonneg_right hc hr.le
-  have hd2 : ⟪w, g⟫_ℝ ≤ -(a / 2) * ‖w‖ ^ 2 := by nlinarith
-  have hdneg : ⟪w, g⟫_ℝ < 0 := by
+  have hd2 : ⟪w, g⟫ ≤ -(a / 2) * ‖w‖ ^ 2 := by nlinarith
+  have hdneg : ⟪w, g⟫ < 0 := by
     have hp : 0 < (a / 2) * ‖w‖ ^ 2 := by positivity
     linarith
   have hg : g ≠ 0 := by
@@ -92,7 +92,7 @@ theorem gaussian_thresholds {E : Type*} [NormedAddCommGroup E]
     have hmm := mul_le_mul_of_nonneg_right hm hr.le
     nlinarith
   · unfold contourScore
-    exact scalar_contour_bound a b C ‖w‖ ‖g‖ ⟪w, g⟫_ℝ
+    exact scalar_contour_bound a b C ‖w‖ ‖g‖ ⟪w, g⟫
       ha hb hr (norm_pos_iff.2 hg) hc hd hn
   · exact div_neg_of_neg_of_pos (neg_neg_of_pos ha) (by linarith)
 
@@ -103,7 +103,7 @@ theorem posterior_tail_certificate {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (v h g : E → E) (a b C : ℝ)
     (ha : 0 < a) (hb : 0 ≤ b) (hC : 0 ≤ C)
     (hscore : ∀ w, g w = -v w + h w)
-    (hcoercive : ∀ w, a * ‖w‖ ^ 2 ≤ ⟪w, v w⟫_ℝ)
+    (hcoercive : ∀ w, a * ‖w‖ ^ 2 ≤ ⟪w, v w⟫)
     (hop : ∀ w, ‖v w‖ ≤ b * ‖w‖)
     (herror : ∀ w, ‖h w‖ ≤ C) :
     (∀ M : ℝ, 0 < M → ∃ R : ℝ, 0 < R ∧

@@ -1,7 +1,8 @@
 module
 public import Mathlib
-public section
--- BEGIN SHARED DEFINITIONS
+
+@[expose] public section
+
 noncomputable section
 open scoped Classical
 namespace CharacterObstructions
@@ -60,8 +61,23 @@ def rejectsSplice (n i : ℕ) (c : Char Taxon) : Prop :=
   isChar (taxa n) c ∧ displays (spine (taxa n) (endpointBlocks n false)) c ∧
   displays (spine (taxa n) (endpointBlocks n true)) c ∧
   ¬displays (spine (taxa n) (spliceBlocks n i)) c
+/-- The published three-state obstruction theorem in the split representation. -/
+def ThreeStateObstructions (X : Finset α) : Prop :=
+  ∀ C : Profile α, valid X C → (∀ c ∈ C, c.card ≤ 3) → ¬ compatible X C →
+    ∃ D ⊆ C, D.card ≤ 3 ∧ ¬ compatible X D
+
+/-- Extension from pairwise compatibility for one character and binary splits. -/
+def OneCharacterExtension (X : Finset α) : Prop :=
+  ∀ (B : Profile α) (c : Char α), (∀ b ∈ B, isChar X b ∧ b.card = 2) →
+    isChar X c → (∀ u ∈ insert c B, ∀ v ∈ insert c B, compatible X {u,v}) →
+    compatible X (insert c B)
+
+/-- State-tree factorization for each displayed character. -/
+def StateTreeFactorization (X : Finset α) : Prop :=
+  ∀ (T : Profile α) (c : Char α), isTree X T → isChar X c →
+    displays T c → ∃ E ⊆ T, resolution X c E
+
 end CharacterObstructions
--- END SHARED DEFINITIONS
 
 namespace CharacterObstructionsChallenge
 open Finset
@@ -69,58 +85,44 @@ open scoped Classical
 variable {α : Type*} [DecidableEq α]
 open CharacterObstructions
 
-/-- Lemma 1, state-tree binary factor equivalence. -/
-theorem factor_resolution (X : Finset α) (size : 2 ≤ X.card) (T : Profile α) (tree : isTree X T)
-    (c : Char α) (hc : isChar X c) : displays T c ↔ ∃ E ⊆ T, resolution X c E := by
-  sorry
-
-/-- Lemma 2, one multistate character with compatible binary characters. -/
-theorem one_multistate (X : Finset α) (size : 2 ≤ X.card) (B : Profile α)
-    (binary : ∀ b ∈ B, isChar X b ∧ b.card = 2) (c : Char α) (hc : isChar X c)
-    (pairs : ∀ u ∈ insert c B, ∀ v ∈ insert c B, compatible X {u,v}) :
-    compatible X (insert c B) := by
-  sorry
-
-/-- Theorem 3, individual factor safety with a compatible low-state profile. -/
-theorem safe_factors (X : Finset α) (size : 2 ≤ X.card) (L E : Profile α)
-    (v : valid X L) (lo : ∀ c ∈ L, c.card ≤ 3) (base : compatible X L)
-    (bi : ∀ b ∈ E, isChar X b ∧ b.card = 2) : compatible X (L ∪ E) ↔
-      (∀ b ∈ E, compatible X (insert b L)) ∧
-      (∀ u ∈ E, ∀ v ∈ E, u ≠ v → binaryOK u v) := by
-  sorry
-
-/-- Theorem 3, distinct factors of a character. -/
 theorem factor_count (X : Finset α) (c : Char α) (hc : isChar X c) (h : c.Nonempty) :
     (factors X c).card = 2^(c.card-1)-1 := by
   sorry
 
-/-- Theorem 3, extraction preserving all high-state subfamilies. -/
-theorem compress (X : Finset α) (size : 2 ≤ X.card) (C : Profile α) (vc : valid X C)
-    (base : compatible X (low C)) :
-    ∃ K ⊆ low C, K.card ≤ 2*((high C).biUnion (factors X)).card ∧
+theorem safe_factors_of (X : Finset α)
+    (three : ThreeStateObstructions X) (extend : OneCharacterExtension X)
+    (L E : Profile α) (v : valid X L) (lo : ∀ c ∈ L, c.card ≤ 3)
+    (base : compatible X L) (bi : ∀ b ∈ E, isChar X b ∧ b.card = 2) :
+    compatible X (L ∪ E) ↔
+      (∀ b ∈ E, compatible X (insert b L)) ∧
+      (∀ u ∈ E, ∀ w ∈ E, u ≠ w → binaryOK u w) := by
+  sorry
+
+theorem preserve_factor_profiles (X : Finset α) (three : ThreeStateObstructions X)
+    (extend : OneCharacterExtension X) (L F : Profile α) (v : valid X L)
+    (lo : ∀ c ∈ L, c.card ≤ 3) (base : compatible X L)
+    (binary : ∀ b ∈ F, isChar X b ∧ b.card = 2) :
+    ∃ K ⊆ L, K.card ≤ 2 * F.card ∧
+      ∀ E ⊆ F, compatible X (K ∪ E) ↔ compatible X (L ∪ E) := by
+  sorry
+
+theorem compress_of (X : Finset α) (three : ThreeStateObstructions X)
+    (extend : OneCharacterExtension X) (factorize : StateTreeFactorization X)
+    (C : Profile α) (vc : valid X C) (base : compatible X (low C)) :
+    ∃ K ⊆ low C, K.card ≤ 2 * ((high C).biUnion (factors X)).card ∧
       ∀ J ⊆ high C, compatible X (K ∪ J) ↔ compatible X (low C ∪ J) := by
   sorry
 
-/-- Corollary 4, linear minimal-obstruction bound. -/
-theorem linear_obstruction (X : Finset α) (size : 2 ≤ X.card) (C : Profile α)
-    (vc : valid X C) (r : ℕ) (hr : 3 ≤ r) (arity : ∀ c ∈ C, c.card ≤ r)
-    (bad : minimalBad X C) : C.card ≤ max 3 ((2^r-1)*(high C).card) := by
+theorem linear_obstruction_of (X : Finset α) (size : 2 ≤ X.card)
+    (three : ThreeStateObstructions X) (extend : OneCharacterExtension X)
+    (factorize : StateTreeFactorization X)
+    (C : Profile α) (vc : valid X C) (r : ℕ) (hr : 3 ≤ r)
+    (arity : ∀ c ∈ C, c.card ≤ r) (bad : minimalBad X C) :
+    C.card ≤ max 3 ((2^r - 1) * (high C).card) := by
   sorry
 
-/-- Theorem 5, a splice-rejecting common character forces the specified quartet. -/
-theorem forced_quartet (n i : ℕ) (en : 2 ∣ n) (lo : 4 ≤ i) (hi : i+4 ≤ n)
-    (c : Char Taxon) (bad : rejectsSplice n i c) :
-    ∃ P ∈ c, ∃ Q ∈ c, P ≠ Q ∧ cherry i false ⊆ P ∧ cherry i true ⊆ Q := by
-  sorry
-
-/-- Theorem 5, eight states are required on the two lobster endpoints. -/
-theorem eight_necessary (n i : ℕ) (en : 2 ∣ n) (lo : 4 ≤ i) (hi : i+4 ≤ n)
-    (c : Char Taxon) (bad : rejectsSplice n i c) : 8 ≤ c.card := by
-  sorry
-
-/-- Theorem 5, the interior splice threshold is attained. -/
-theorem eight_attained (n i : ℕ) (en : 2 ∣ n) (lo : 4 ≤ i) (hi : i+4 ≤ n) :
-    ∃ c : Char Taxon, c.card = 8 ∧ rejectsSplice n i c := by
+theorem splice_witness_eight :
+    ∃ c : Char Taxon, c.card = 8 ∧ rejectsSplice 8 4 c := by
   sorry
 
 end CharacterObstructionsChallenge

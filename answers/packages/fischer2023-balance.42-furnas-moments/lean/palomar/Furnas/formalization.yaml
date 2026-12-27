@@ -1,7 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Furnas ranks under Yule and uniform sampling
-  description: Exact finite moments, Yule deficit law and a singular PDA rank limit.
+  description: Normalized ordered root splits, both Furnas rank formulas and moment blocks, the full finite
+    moment recurrence with the published rank range for an equal-size pair, and algebraic steps for the Yule
+    and PDA limiting laws.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -18,7 +21,7 @@ sources:
 - title: Furnas ranks under Yule and uniform sampling
   type: other
   relationship: other
-  location: ../../../docs/paper.pdf
+  location: docs/paper.pdf
 - title: Tree Balance Indices, Chapter 22
   type: book
   relationship: background
@@ -33,69 +36,76 @@ sources:
   location: https://algo.inria.fr/flajolet/Publications/BrFl08.pdf
 related_formalizations: []
 status:
-  scope: 10 uncompiled compared statements, with 10 explicit holes in implementation proofs.
-  sorry_count: 10
+  scope: Normalized ordered root splits, both Furnas rank formulas and moment blocks, the full finite moment
+    recurrence with the published rank range for an equal-size pair, and algebraic steps for the Yule and PDA
+    limiting laws.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
 fidelity:
-  divergences: A canonical unordered bracket code counts shapes, and the rank follows the within-size
-    left-light formula with one-based ranks. Finite moments, the scaled Yule CDF and variance, and the
-    singular fixed probability measure in the PDA case are explicit. Operation counts are in the paper
-    and the accompanying executable algorithm.
+  divergences: The source rank range is an explicit equal-block premise. The manuscript establishes the asymptotic
+    convergence, leading constants, affine fixed law and its singularity. Lean verifies the scaled-deficit
+    threshold inversion and the first-cylinder discrepancy used in those arguments.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted twelve scoped targets.
 alignment:
   namespace: FurnasChallenge
   statements:
-  - source: Theorem 1, exact moments in unequal and equal blocks including suffix sums.
-    lean: FurnasChallenge.finiteMoments
+  - lean: FurnasChallenge.cat_eq
+    source: Theorem 1, Catalan normalization
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 1, one-based singleton conventions.
-    lean: FurnasChallenge.singleton
+    status: proved
+  - lean: FurnasChallenge.root_probability
+    source: Theorem 1, law of the ordered daughter sizes
     module: Furnas.Solution
-    status: stated
-  - source: Section 2, existence of the classical Wedderburn–Etherington constants.
-    lean: FurnasChallenge.enumerationConstants
+    status: proved
+  - lean: FurnasChallenge.singleton
+    source: Theorem 1, the two singleton moments
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 2, scaled Yule deficit law.
-    lean: FurnasChallenge.yuleCDF
+    status: proved
+  - lean: FurnasChallenge.rank_unequal_real
+    source: Theorem 1, rectangular rank formula over the reals
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 2, Yule mean equivalent.
-    lean: FurnasChallenge.yuleMean
+    status: proved
+  - lean: FurnasChallenge.fractional_unequal
+    source: Theorem 3, finite affine formula conditional on unequal daughters
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 2, Yule variance equivalent.
-    lean: FurnasChallenge.yuleVariance
+    status: proved
+  - lean: FurnasChallenge.split_rank_moment
+    source: Theorem 1, folding over the smaller daughter size
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 3, uniquely specified PDA distribution.
-    lean: FurnasChallenge.pdaLimit
+    status: proved
+  - lean: FurnasChallenge.rank_equal_real
+    source: Theorem 1, triangular rank formula under its upper bound
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 3, weak convergence and bounded-rank moments.
-    lean: FurnasChallenge.pdaConvergence
+    status: proved
+  - lean: FurnasChallenge.equal_block_moment
+    source: Theorem 1, suffix sums for the equal-size rank block
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 3, full support, no atoms and singularity.
-    lean: FurnasChallenge.pdaType
+    status: proved
+  - lean: FurnasChallenge.unequal_block_moment
+    source: Theorem 1, the first two moments of the unequal block
     module: Furnas.Solution
-    status: stated
-  - source: Theorem 3, explicit positive PDA moment limits.
-    lean: FurnasChallenge.pdaMoments
+    status: proved
+  - lean: FurnasChallenge.finite_moments_of_rank_support
+    source: Theorem 1, the exact full recurrence under the published equal-block rank range
     module: Furnas.Solution
-    status: stated
+    status: proved
+  - lean: FurnasChallenge.yule_deficit_threshold
+    source: Theorem 2, inversion of the limiting deficit transformation
+    module: Furnas.Solution
+    status: proved
+  - lean: FurnasChallenge.first_cylinder_discrepancy
+    source: Theorem 3, discrepancy of the first symbol probabilities
+    module: Furnas.Solution
+    status: proved

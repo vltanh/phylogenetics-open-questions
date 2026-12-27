@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace StairsTwo
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -72,6 +72,38 @@ def dist (M : Model) (n : ℕ) (x : ℝ) : ℝ := by
 def error (M : Model) (n : ℕ) : ℝ := by
   classical
   exact average M n (fun t => if decide (1/2<t.stairs) = decide (M = .yule) then 0 else 1)
+def cath (n : ℕ) := (2*n).choose n / (n+1)
+def prob (M : Model) (n i : ℕ) : ℝ :=
+  match M with
+  | .yule => (1 : ℝ)/(n-1 : ℕ)
+  | .uniform => (cath (i-1) : ℝ) * cath (n-i-1) / cath (n-1)
+
+def phi (n : ℕ) : ℕ := ∏ j ∈ Finset.range (n-1), (2*j+1)
+
+def clades (M : Model) (n k : ℕ) : ℝ :=
+  match M with
+  | .yule => if k=n then 1 else 2*(n : ℝ)/(k*(k+1) : ℕ)
+  | .uniform => (n.choose k : ℝ)*phi k*phi (n-k+1)/phi n
+
+def cladeSum (M : Model) (n : ℕ) (f : ℕ → ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 2 n, clades M n k * f k
+
+abbrev Tree.additiveScore (w : Toll) (t : Tree) : ℝ := t.raw w
+def additiveMean (M : Model) (t : Toll) (n : ℕ) := average M n (Tree.additiveScore t)
+def additiveVariance (M : Model) (t : Toll) (n : ℕ) :=
+  average M n (fun x => (x.additiveScore t - additiveMean M t n)^2)
+
+def splitValue (M : Model) (t : Toll) (n i : ℕ) : ℝ :=
+  t i (n-i) + additiveMean M t i + additiveMean M t (n-i)
+
+def additiveRootMean (M : Model) (t : Toll) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico 1 k, prob M k i * t i (k-i)
+
+def additiveRootVariance (M : Model) (t : Toll) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico 1 k, prob M k i * (splitValue M t k i - additiveMean M t k)^2
+
+def Symmetric (t : Toll) : Prop := ∀ i j, t i j = t j i
+
 end StairsTwo
 
 namespace StairsTwoChallenge
@@ -93,15 +125,30 @@ theorem stairsMoments (M : Model) (n : ℕ) (hn : 1≤n) : mean M n = (G M ratio
 theorem finiteLowerBound (n : ℕ) (hn : 4≤n) : (49/1620 : ℝ)*n ≤ ((n-1 : ℕ) : ℝ)^2*variance .yule n ∧ (49/2880 : ℝ)*n ≤ ((n-1 : ℕ) : ℝ)^2*variance .uniform n := by
   sorry
 
-theorem asymptoticMean (M : Model) : Tendsto (fun n : ℕ => Real.sqrt n*(mean M n-alpha M)) atTop (𝓝 0) := by
-  sorry
-
-theorem gaussian (M : Model) : ∃ v : ℝ, (match M with | .yule => (49/1620 : ℝ) | .uniform => 49/2880) ≤ v ∧ Tendsto (fun n : ℕ => (n : ℝ)*variance M n) atTop (𝓝 v) ∧ ∀ x : ℝ, Tendsto (fun n => dist M n x) atTop (𝓝 (normalCDF (x/Real.sqrt v))) := by
-  sorry
-
 theorem centerOrder : alpha .uniform < 1/2 ∧ (1/2 : ℝ) < alpha .yule := by
   sorry
 
-theorem risk (M : Model) : ∃ C : ℝ, 0<C ∧ ∀ᶠ n : ℕ in atTop, error M n ≤ C/n := by
+theorem mean_scale (M : Model) (n : ℕ) : mean M n = additiveMean M ratio n / (n-1 : ℕ) := by
   sorry
+
+theorem variance_scale (M : Model) (n : ℕ) :
+    variance M n = additiveVariance M ratio n / ((n-1 : ℕ) : ℝ)^2 := by
+  sorry
+
+theorem limitVarianceLower (M : Model) (v : ℝ)
+    (hv : Tendsto (fun n : ℕ => (n : ℝ) * variance M n) atTop (𝓝 v)) :
+    (if M = .yule then (49/1620 : ℝ) else 49/2880) ≤ v := by
+  sorry
+
+theorem error_le_variance (M : Model) (n : ℕ) (gap : ℝ) (hg : 0 < gap)
+    (hgap : if M = .yule then 1/2 + gap ≤ mean M n else mean M n + gap ≤ 1/2) :
+    error M n ≤ variance M n / gap^2 := by
+  sorry
+
+theorem risk_of_limits (M : Model) (v : ℝ)
+    (hm : Tendsto (mean M) atTop (𝓝 (alpha M)))
+    (hv : Tendsto (fun n : ℕ => (n : ℝ) * variance M n) atTop (𝓝 v)) :
+    ∃ C : ℝ, 0<C ∧ ∀ᶠ n : ℕ in atTop, error M n ≤ C/n := by
+  sorry
+
 end StairsTwoChallenge

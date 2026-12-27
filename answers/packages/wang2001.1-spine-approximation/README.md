@@ -1,29 +1,34 @@
-# A certified approximation for binary-character recombination networks
+# A sublinear approximation for rooted recombination networks
 
-[wang2001.1](../../../questions/wang2001.1.json) asks for an approximation guarantee for a minimum-recombination perfect phylogenetic network. This [draft](docs/paper.pdf) constructs a network in polynomial time for the original unordered binary-character setting with an observed all-zero row fixed as the ancestral state. Recombination chooses the parental state separately at each coordinate. The guarantee counts recombination nodes. An input-independent constant for unbounded conflict components remains open.
+[Wang, Zhang and Zhang (2001)](https://doi.org/10.1089/106652701300099119) ask for a performance guarantee when minimizing the number of recombinations in a perfect phylogenetic network. The [paper](docs/paper.pdf) gives a polynomial approximation on unordered binary characters with an observed all-zero ancestral row, irreversible ordinary gains and independent parental choice at each site.
 
-Let $H$ be the number of distinct rows and $L$ the longest inclusion-chain size among their sets of derived characters. Define $H_i,L_i$ on each nontrivial component of the conflict graph. The algorithm constructs a network with exactly
+For $H$ distinct rows, let $L$ be the size of a longest inclusion chain of their sets of derived characters. With $d$ the maximum number of distinct column supports in a nontrivial conflict component (zero if there is none), the returned cost $c$ satisfies
+
 $$
-A=\min\bigl(H-L,\ \sum_i(H_i-L_i)\bigr)
+ c\le \min\{H-L, 9\operatorname{OPT}^2,(d+1)\operatorname{OPT}\}.
 $$
-recombinations. It supplies a certified lower bound $B$ from the published conflict-component and haplotype bounds. The returned approximation ratio is $A/B$ when the optimal cost is positive. If each component has at most $d$ distinct column supports, the ratio is at most $2^d-2$. This gives a constant factor on every fixed-width class. The algorithm is exact when there is a saturated global chain or when every nontrivial component uses one recombination in its chain construction.
 
-A longest chain gives the best count for a single mutation path with terminal recombination and copy nodes. For the decomposed construction, observed profile fibres and their support unions form a laminar family that supports grafting the local networks. This adapts the published incompatible-character decomposition to the specific constructive approximation. Global optimality of the separate subproblems is unnecessary. The manuscript credits the earlier structural result and distinguishes its counterexamples to unrestricted additive optimality. [Wang, Zhang and Zhang, 2001](https://doi.org/10.1089/106652701300099119) [Gusfield, Hickerson and Eddhu, 2007, Theorem 3.2](https://doi.org/10.1016/j.dam.2005.05.044) [Myers and Griffiths, 2003, Eq. (4)](https://doi.org/10.1093/genetics/163.1.375) [Gusfield et al., 2007, Theorem 1 and §5.3](https://doi.org/10.1089/cmb.2006.0137)
+The algorithm returns a tree when the optimum is zero. For positive optimum the ratio is at most $\min\{3\sqrt{H-L},d+1\}$. A universal constant guarantee remains open.
 
-## Exact replay
+The algorithm strips private sites from the set of distinct rows. When all remaining sites are shared, it removes the maximal profiles and then the maximal profiles of the remainder. Each such round consumes a different recombination in any realizing network. For $r$ rounds with total allowance $K$, the remaining markers give $2K+3r^2\le (18\operatorname{OPT}+3)r$. Reversing the schedule restores the missing rows by ordinary gains, donor unions and coordinatewise mixing. The algorithm compares this network with a global mutation path and paths attached along the conflict components. Projected profile counts, separated conflicts and the schedule provide a lower bound $B$ and a checkable ratio $c/B$ when $B>0$.
 
-From this directory with Python 3.10 or later:
+## Run the construction
+
+From this directory with Python 3.10 or later, run
 
 ```sh
-python3 checks/construct.py 0000 1000 0100 1100 0010 0001 0011
-PYTHONDONTWRITEBYTECODE=1 python3 checks/verify.py
-sha256sum -c palomar-source.zip.sha256
+python3 -B checks/construct.py 00000 11111 11000 11001 10011 00010 10111
+python3 -B checks/verify.py
 ```
 
-The example has optimum two. The command outputs the upper and lower counts and an explicit DAG in topological order, with zero-based original row labels at the leaves. Validation checks that each normal edge has no losses, each active character has just one gain, each reticulation receives a parental bit at every coordinate, and each state class has the required directed paths. Replay also checks the longest-chain search against a brute-force oracle and the exact constructions for full cubes and 64 independent-component fixtures. Full counts are in [results.json](checks/results.json).
+The example has basic lower bound one. Its paid rounds give a lower bound of two, equal to the cost of the best construction. The [program](checks/construct.py) reports bounds, the selected construction and a network in topological order. Vertices store a state, earlier parent indices and a zero-based taxon index at each leaf. Each conflict in `packing` is a pair of support masks whose bit $i$ refers to input label $i$.
 
-## Lean and Palomar
+The [executable checks](checks/verify.py) compare the bounds with exact optima through four sites and validate the labelled graphs, directed state paths and cost. See the [replay summary](checks/results.json).
 
-The [definitions](lean/WangNetworkSpine/Defs.lean) specify an all-zero rooted matrix, the conflict components, inclusion chains, labelled network validity, and the exact counts. The [theorems](lean/WangNetworkSpine/Main.lean) state the construction, certificate and exactness classes for the compressed matrix, along with their lower-bound obligations. The proof of preprocessing with duplicate columns, coordinatewise inheritance under grafting, and the reference algorithm's operation counts are in the manuscript. The draft has thirteen unfinished proofs. Lean and Comparator compilation were deferred. The standalone [Palomar source archive](palomar-source.zip) pins Lean 4.37.0-rc1 and Mathlib and contains the matching Challenge and Solution source.
+## Proof and sources
 
-Lusheng Wang, Kaizhong Zhang and Louxin Zhang formulated the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the constructive certificate, proof and reference implementation and drafted the Lean.
+The [Lean proof map](docs/FORMALIZATION.md) links the numbered results to their proofs. [Verification](VERIFICATION.md) describes the pinned build, axiom audit, proof reference comparison and Comparator replay. The [source notes](docs/SOURCES.md) distinguish the unordered model from restrictions on crossover order.
+
+The [Challenge](lean/palomar/WangNetworkSpine/Challenge.lean) contains the benchmark statements. The [Solution](lean/palomar/WangNetworkSpine/Solution.lean) applies the library proofs. The [Comparator configuration](lean/palomar/WangNetworkSpine/comparator.json) and [metadata](lean/palomar/WangNetworkSpine/formalization.yaml) accompany the [source archive](palomar-source.zip).
+
+Lusheng Wang, Kaizhong Zhang and Louxin Zhang formulated the problem. The-Anh Vu-Le directed the research. OpenAI Codex assisted with the mathematics, manuscript, executable and formalization.

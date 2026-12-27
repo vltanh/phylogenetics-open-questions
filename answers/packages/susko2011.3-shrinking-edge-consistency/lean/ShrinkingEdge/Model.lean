@@ -120,7 +120,7 @@ theorem hidden_dot (r : ℕ) (hr : 0 < r) (y z : ℝ) :
       apply Finset.sum_congr rfl
       intro i _
       exact kernel_dot r hr y z i i
-    _ = _ := by simp [kernel, hr']; field_simp; ring
+    _ = _ := by simp [kernel]; field_simp
 
 theorem quartetLaw_total (r : ℕ) (hr : 0 < r) (a b y c d : ℝ) :
     (∑ x, quartetLaw r a b y c d x) = 1 := by
@@ -161,7 +161,10 @@ theorem quartetLaw_pos (r : ℕ) (hr : 0 < r) (a b y c d : ℝ)
     dsimp [hiddenLaw, tensor4]
     positivity
   apply lt_of_lt_of_le hterm
-  exact Finset.single_le_sum (fun u _ => by
+  unfold quartetLaw
+  exact Finset.single_le_sum (f := fun u : Fin r × Fin r =>
+      hiddenLaw r y u * tensor4 (kernel r a u.1) (kernel r b u.1) (kernel r c u.2)
+        (kernel r d u.2) x) (fun u _ => by
     have h₀ := kernel_nonneg r a h.1 u.1 x.1
     have h₁ := kernel_nonneg r b h.2.1 u.1 x.2.1
     have h₂ := kernel_nonneg r c h.2.2.2.1 u.2 x.2.2.1
@@ -192,28 +195,34 @@ theorem quartet_match_probabilities (r : ℕ) (hr : 0 < r) (a b y c d : ℝ) :
       (fun h => tensor4 (kernel r a h.1) (kernel r b h.1)
         (kernel r c h.2) (kernel r d h.2)) E
   repeat' constructor
-  · simp only [leaf, Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [show (∑ x, if x.1 = x.2.1 then quartetLaw r a b y c d x else 0) = _ from calcPair _]
+  · change (∑ x : Pattern r, if x.1 = x.2.1 then quartetLaw r a b y c d x else 0) = _
+    unfold quartetLaw
+    rw [calcPair (fun x => x.1 = x.2.1)]
     simp_rw [fun h => (ht h).1, kernel_dot r hr]
     simp [kernel, ← Finset.sum_mul, hidden_total r hr]
-  · simp only [leaf, Matrix.cons_val_zero, Matrix.cons_val_two]
-    rw [show (∑ x, if x.1 = x.2.2.1 then quartetLaw r a b y c d x else 0) = _ from calcPair _]
+  · change (∑ x : Pattern r, if x.1 = x.2.2.1 then quartetLaw r a b y c d x else 0) = _
+    unfold quartetLaw
+    rw [calcPair (fun x => x.1 = x.2.2.1)]
     simp_rw [fun h => (ht h).2.1, kernel_dot r hr]
     exact hidden_dot r hr y (a*c)
-  · simp only [leaf, Matrix.cons_val_zero, Matrix.cons_val_three]
-    rw [show (∑ x, if x.1 = x.2.2.2 then quartetLaw r a b y c d x else 0) = _ from calcPair _]
+  · change (∑ x : Pattern r, if x.1 = x.2.2.2 then quartetLaw r a b y c d x else 0) = _
+    unfold quartetLaw
+    rw [calcPair (fun x => x.1 = x.2.2.2)]
     simp_rw [fun h => (ht h).2.2.1, kernel_dot r hr]
     exact hidden_dot r hr y (a*d)
-  · simp only [leaf, Matrix.cons_val_one, Matrix.cons_val_two]
-    rw [show (∑ x, if x.2.1 = x.2.2.1 then quartetLaw r a b y c d x else 0) = _ from calcPair _]
+  · change (∑ x : Pattern r, if x.2.1 = x.2.2.1 then quartetLaw r a b y c d x else 0) = _
+    unfold quartetLaw
+    rw [calcPair (fun x => x.2.1 = x.2.2.1)]
     simp_rw [fun h => (ht h).2.2.2.1, kernel_dot r hr]
     exact hidden_dot r hr y (b*c)
-  · simp only [leaf, Matrix.cons_val_one, Matrix.cons_val_three]
-    rw [show (∑ x, if x.2.1 = x.2.2.2 then quartetLaw r a b y c d x else 0) = _ from calcPair _]
+  · change (∑ x : Pattern r, if x.2.1 = x.2.2.2 then quartetLaw r a b y c d x else 0) = _
+    unfold quartetLaw
+    rw [calcPair (fun x => x.2.1 = x.2.2.2)]
     simp_rw [fun h => (ht h).2.2.2.2.1, kernel_dot r hr]
     exact hidden_dot r hr y (b*d)
-  · simp only [leaf, Matrix.cons_val_two, Matrix.cons_val_three]
-    rw [show (∑ x, if x.2.2.1 = x.2.2.2 then quartetLaw r a b y c d x else 0) = _ from calcPair _]
+  · change (∑ x : Pattern r, if x.2.2.1 = x.2.2.2 then quartetLaw r a b y c d x else 0) = _
+    unfold quartetLaw
+    rw [calcPair (fun x => x.2.2.1 = x.2.2.2)]
     simp_rw [fun h => (ht h).2.2.2.2.2, kernel_dot r hr]
     simp [kernel, ← Finset.sum_mul, hidden_total r hr]
 
@@ -222,7 +231,9 @@ theorem corr_of_match (r : ℕ) (hr : 2 ≤ r) (p : Pattern r → ℝ)
     (hz : (∑ x, if leaf x i = leaf x j then p x else 0) = z + (1-z)/r) :
     corr r p i j = z := by
   have hr0 : (r : ℝ) ≠ 0 := by exact_mod_cast (by omega : r ≠ 0)
-  have hr1 : (r : ℝ) - 1 ≠ 0 := by have : (2 : ℝ) ≤ r := by exact_mod_cast hr; linarith
+  have hr1 : (r : ℝ) - 1 ≠ 0 := by
+    have hh : (2 : ℝ) ≤ r := by exact_mod_cast hr
+    linarith
   unfold corr
   rw [hz]
   field_simp

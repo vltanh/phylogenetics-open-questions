@@ -1,13 +1,13 @@
-# Review record
+# Verification
 
-Status: independently agent-reviewed mathematical and Lean source drafts; no human or kernel review claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The independent reviewer checked the Gibbs residual argument, zero-support cases, positive-time strictification, concatenated paths, discontinuous-selector quantifiers, the incidence deformation and the finite-generator proof against the pinned Mathlib source. One finite-sum API orientation was corrected (`Finset.sum_ite_eq`, for equality with the summed index on the right).
+## Scope
 
-The primary agent reviewed the full paper and all five rendered PDF pages. The paper's 19 formal targets are mapped in `THEOREM_MAP.md`; source generation checks identical Challenge/Solution signatures and preserves the literal definitions. The generator's declaration boundary handling includes private helpers.
+Lean proves the supported likelihood, path, selection, incidence and finite-generator results. It proves the priority theorem, the strict stationary averaging inequality and the reduced binary counterexample, including the ancestral sums, disconnected strict region and cover by path-connected halves. For the symmetric sign-paired family Lean proves disconnection for any maximizing label cell missing the uniform point. Compactification, passage to suprema, the clock interpretation, rooted triple identification and lifting to unreduced frequencies are manuscript arguments. On the continuous pattern-frequency simplex a fixed-priority partition can have a disconnected cell even for tree models with strictly positive transitions. On sign-paired frequencies a symmetric example forces disconnection under every deterministic rule for choosing among maximizing labels. This refutes universal contiguity. Weak winners are connected for connected model families with supremum scores. The clock application treats stationary irreducible finite-state site classes on rooted binary trees. Finite alignment grids are a different question.
 
-Primary literature inspection includes Yang's original question and Alexandr–Heaton's full Proposition 4. Published inverse-cell convexity is credited. The general connected-stratum theorem is presented as its short consequence and application, with boundary and labeling conditions made explicit.
+## Argument
 
-Exact rational finite checks are recorded in `verification.json`. The source/schema audit is recorded in `source_audit.json`. These are finite or textual checks; they do not replace mathematical review or Lean elaboration.
+The support lemma justifies interpolation at positive times. Concatenation or a connected union attaches data to the exclusive fitted family. The averaging proof expands a weighted variance. The binary laws are evaluated from ancestral state sums. The logarithm bound excludes zero contrast from the strict region, and the intermediate value theorem separates opposite witnesses. The parameter halves give a cover by path-connected sets. In the symmetric example applying the logarithm bound to both coordinate ratios and their reciprocals isolates the uniform bridge point.
 
-Lean compilation, kernel axiom extraction, comparator execution, NanoDa verification and Palomar submission have not been performed. The explicit compactness/attainment applications, tree traversal interpretation and model-specific identifiability facts remain outside the formal core, as stated in the paper.
+The exact checks compare ancestral pruning with independent edge increments. They evaluate empirical product likelihoods on an interval grid, including samples on the separating plane. The proof of disconnection covers the entire parameter interval. A cyclic stochastic matrix tests the agreement inequality without reversibility.

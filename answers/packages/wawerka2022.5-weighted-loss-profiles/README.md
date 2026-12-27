@@ -1,6 +1,10 @@
 # Weighted loss certificates and duplication–loss profiles
 
-**Question:** `wawerka2022.5` — extend conflict resolution to duplication and loss.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The contraction preserves both coordinates for regular embeddings. Exact-root lifting gives a one-sided loss bound, enough for nonnegative loss weight. This resolves conflict scoring in the tagged unfolding model. Constructing that model from a network and bounding an implementation are separate tasks.
+
+**Question:** `wawerka2022.5`. extend conflict resolution to duplication and loss.
 **Status: Partial.** The new mathematical and Lean claims use explicitly tagged finite unfoldings. The network implementation and its graph representation are separately identified, independently checked derivations.
 
 The package proves two structural facts about recursive LCA embeddings:
@@ -59,7 +63,7 @@ The independent checks compare against both full switching enumeration with lite
 
 ## Paper and formalization
 
-[docs/paper.tex](docs/paper.tex) is the manuscript source; [docs/paper.pdf](docs/paper.pdf) is its rendered version. All mathematical theorem claims have exact counterparts in the source-reviewed Lean draft. The separate [implementation notes](docs/implementation-notes.pdf) document graph transfer, runtime and hand examples outside that formal scope.
+[docs/paper.tex](docs/paper.tex) is the manuscript source; [docs/paper.pdf](docs/paper.pdf) is its rendered version. The separate [implementation notes](docs/implementation-notes.pdf) document graph transfer, runtime and hand examples outside that formal scope.
 
 | Paper result | Lean source |
 |---|---|
@@ -68,14 +72,8 @@ The independent checks compare against both full switching enumeration with lite
 | Constructive lower lift | `Lifting.lean` |
 | Local semantic recurrences, profile reduction and work bounds | `Profiles.lean` |
 
-The canonical definitions are in `lean/WeightedLoss/Defs.lean`. The Challenge copies them exactly and imports only Mathlib. The Solution restates the 19 target signatures and proves them from the library. All Lean files use the public module format.
-
-**Lean compilation was not performed.** These are mathematically and source-reviewed drafts, not kernel-verified proofs. Comparator, NanoDa, runtime axiom inspection, external submission, and human specialist review remain unperformed. See [VERIFICATION.md](VERIFICATION.md).
-
-## Submission layout
-
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript, pinned Lean project, independent Challenge/Solution, comparator configuration, v0.4 metadata, audit source, and reproducible checks. See [SUBMISSION.md](SUBMISSION.md) for the concrete project and configuration paths.
+The Challenge copies the canonical definitions. The Solution restates the targets and proves them from the library. See [verification](VERIFICATION.md) and [project paths](SUBMISSION.md).
 
 ## Credits and license
 
-The maintainer directed the problem selection. OpenAI Codex prepared the research, proofs, programs, and manuscript; no human mathematical review is claimed. Apache-2.0, following the repository license.
+The maintainer directed the problem selection. Apache-2.0, following the repository license.

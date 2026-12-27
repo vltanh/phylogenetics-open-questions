@@ -13,6 +13,7 @@ from distances import (
     profile_agreement_gap,
     summarize,
     transition,
+    winners,
 )
 
 
@@ -85,6 +86,59 @@ def bench():
         )
 
 
+
+def simultaneous_bound():
+    """Maximize the sum of expected rewards directly at each ordered observation."""
+    ages = ((2, 1), (3, 1), (3, 2))
+    laws = {(r, T, t): distribution(4, r, T, t)
+            for r in range(5) for T, t in ages}
+    truth = (laws[2, 3, 1], laws[2, 2, 1])
+    mass = [F(0), F(0)]
+    target = [F(0), F(0)]
+    upper = [F(0), F(0)]
+    residuals = {}
+    for data in product(range(5), repeat=3):
+        ori = orientations(data)
+        def likelihood(law):
+            p, S = law
+            return [p[x] * S[y][z] for x, y, z in ori]
+
+        fixed = list(map(likelihood, truth))
+        unknown = list(map(likelihood, laws.values()))
+        known = [likelihood(laws[2, T, t]) for T, t in ages]
+        for k, pool in enumerate([unknown, known]):
+            best = list(map(max, zip(*pool)))
+            assert winners(best, compare) == winners(fixed[k], compare)
+            mass[k] += sum(fixed[k]) / 3
+
+        chord = winners([chord_score(4, y, z) for x, y, z in ori], chord_cmp)
+        kur = winners([kur_score(4, y, z) for x, y, z in ori], compare)
+        for hit in [False, True]:
+            def payoff(L):
+                if not hit:
+                    return L
+                return [sum(L) if value == max(L) else F(0) for value in L]
+
+            a, b = map(payoff, fixed)
+            separate = (sum(a[i] for i in chord) / len(chord)
+                        + sum(b[i] for i in kur) / len(kur)) / 3
+            shared = max(x + y for x, y in zip(a, b)) / 3
+            target[hit] += separate
+            upper[hit] += shared
+            gap = separate - shared
+            if gap:
+                key = tuple(sorted(data))
+                residuals[key, hit] = residuals.get((key, hit), F(0)) + gap
+
+    assert mass == [1, 1]
+    expected = [F(411759, 268435456), F(52484319, 2147483648)]
+    assert [x - y for x, y in zip(target, upper)] == expected
+    assert residuals == {(data, hit): expected[hit] / 2
+                         for data in [(0, 1, 3), (1, 3, 4)] for hit in [False, True]}
+    print("Exact pooled reward gaps", *expected)
+
+
 if __name__ == "__main__":
     score_comparisons()
     bench()
+    simultaneous_bound()

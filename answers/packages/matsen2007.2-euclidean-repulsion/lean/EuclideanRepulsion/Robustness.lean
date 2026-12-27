@@ -86,7 +86,7 @@ theorem global_gap_both (x y z D v w τ : ℝ) (hv : 0 ≤ v) (hD : D < 1)
       ring
     rw [heq] at hg
     have hmono := gap_mono_rival D x y z v w hzy hresolved.le
-    exact (min_le_min le_rfl (add_le_add_left hmono _)).trans hg
+    exact (min_le_min le_rfl (add_le_add le_rfl hmono)).trans hg
 
 theorem rational_gap_bounds :
     uniformLoss (B (4/5) (2/5) (124587/128000)) (A (4/5) (2/5))

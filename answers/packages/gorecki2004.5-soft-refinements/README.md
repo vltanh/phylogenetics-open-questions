@@ -1,21 +1,55 @@
-# Reconciliation with soft polytomies on both sides of a species graph
+# Reconciliation on a fixed transfer graph with unresolved and simultaneous branchings
 
-**Partial answer to `gorecki2004.5`.** Given a rooted gene tree and a time-consistent species graph with unresolved vertical branchings, compute the minimum 2004-style fixed-graph DLT score among all rooted binary refinements of *both* trees. Preserve the original transfer endpoints, directions and their order along each species branch. A species branching receives one shared refinement however many times it occurs in the network unfolding. The algorithm is fixed-parameter tractable in the total unresolved species degree excess and maximum gene degree, even with arbitrarily many unresolved gene vertices of bounded degree.
+For a supplied time-consistent species graph, the draft minimizes duplication, loss and transfer cost with independently marked hard and soft gene and species vertices. Hard events place descendants on ancestral copies with at most one descendant per copy per exit. Arbitrary hard degrees take polynomial time. The algorithm is fixed-parameter tractable in total soft species degree excess and maximum soft gene degree and returns a witnessing scenario.
 
-Górecki's §6, p. 324 asks about nonbinary trees on both sides and motivates this with taxonomies. The paper does not specify whether a multifurcation represents incomplete resolution or simultaneous speciation. Here a soft polytomy permits all rooted binary refinements on its original child branches. A hard polytomy would need an event definition and loss costs for a simultaneous split into several species. Its score can differ, even without transfers. The source's binary fixed-graph objective is recovered exactly on binary input, under the scoring convention detailed in the companion package. [Original formulation](https://doi.org/10.1145/974614.974656) · [Binary cost conventions and reproduction of the original table](../gorecki2004.4-leaf-occurrences/README.md)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Original question](../../../questions/gorecki2004.5.json) · [Binary cost conventions](../gorecki2004.4-leaf-occurrences/README.md)
 
-## Algorithm
+## Inputs and witness
 
-Supply a host already restricted to the sampled species as in §3.4.1 or use the equal-label-set input of §3.5. Suppress unary recipients while preserving the horizontal mark on the corresponding edge. In this representation, only *ordinary* branchings may have more than two exits. Assign each distinct host branching of degree $d$ one rooted binary refinement on its $d$ distinct child positions. There are $(2d-3)!!$ choices. All copies of that host branching in the unfolding inherit the same choice. Such resolutions are time-consistent: choose an interval around the original speciation containing no earlier or later incident transfer endpoints, keep its original root, and insert its new speciation vertices successively just after that root and before the earliest child. Finite time labels can be scaled to create all needed gaps. Extra horizontal edges are never introduced.
+In [refine.py](refine.py), `solve(gene, graph, root, costs, loss_rule="2018")` accepts a normalized time-consistent graph with unary recipients suppressed. Apply the family restriction first if the problem requires it. Leaves are strings. Host vertex IDs map to leaf labels, `("speciation", *children)` for soft branching, `("hard", *children)` for simultaneous branching or `("donor", vertical, horizontal)`. Each original species branching has one resolution shared by all unfolded copies. The input must already satisfy the timing and endpoint conditions of [Górecki](https://doi.org/10.1145/974614.974656). The solver checks reachability and acyclicity of the normalized graph.
 
-For a fixed binary host use the two exact/below cost tables of the binary scoring algorithm. At a gene vertex with $d$ children, index the children by occurrences, even if some subtrees or species names agree. Compute a pair of tables for each nonempty subset $U$ of child indices. A singleton uses its child's existing table. For a larger subset try each bipartition $A,B$ and use the ordinary binary recurrence, joining the tables for $A$ and $B$. Take the entrywise minimum for each host state. Every binary refinement has a unique top bipartition, and any pair of refinements on its disjoint sides can be joined. Induction on subset size proves exactness. The table for the full subset represents the whole polytomy. Take the smallest root score, then minimize over the fixed global host refinements. Minimizing the host refinement independently in different subtrees would allow incompatible host topologies.
+Gene tuples allow rooted binary resolutions. Use `Hard((child, ...))` for a simultaneous event. Each departing ancestral copy can send at most one child down a given exit. Its unused ordinary exits incur losses. At a donor the default charges for a horizontal departure without vertical continuation. The `"2004"` option omits that initial loss. Both conventions charge transfer plus loss on intermediate horizontal passage. Costs are nonnegative integers or fractions in duplication, loss and transfer order.
 
-Let $P$ be the product of $(2d_s-3)!!$ over multifurcating species vertices, let $S_b$ be one binary refined host, let $D$ be the largest gene degree, and let $|G|$ denote the number of gene vertices. The time bound is $O(P\,|S_b|\,|G|\,3^D)$ elementary cost operations: iterating a subset and its bipartitions gives at most $3^d$ pairs of disjoint sides. Host refinements can be streamed. If $r=\sum_s(d_s-2)$ over multifurcating species vertices, then the number of such vertices and their degrees are bounded by functions of $r$, so $P$ depends only on $r$. The code returns the optimum value. Storing minimizers and the winning host refinement gives a witnessing resolution and scenario.
+```python
+from refine import Hard, solve
 
-## Prior work and checks
+graph = dict(a="a", b="b", c="c", root=("hard", "a", "b", "c"))
+value, host, witness = solve(Hard(("a", "b", "c")), graph, "root", (1, 1, 1))
+assert value == 0
+```
 
-Scornavacca, Jacox and Szöllősi address soft gene polytomies by minimizing dated DTL cost over gene-tree resolutions for a supplied binary species tree. Vernot et al. treat nonbinary species trees in duplication–loss reconciliation. Stolzer et al. incorporate transfers and incomplete lineage sorting for nonbinary species trees using a different event model. These results distinguish the two sources of unresolved branching and the role of a supplied transfer graph. The repository, package map and open and closed PRs were searched for the stable ID and source title. [Scornavacca et al., §§2–3](https://academic.oup.com/bioinformatics/article/33/7/980/2883389) · [Vernot et al., methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC3205801/) · [Stolzer et al., §2](https://doi.org/10.1093/bioinformatics/bts386)
+The return value consists of the optimum, the resolved host and a pair of a start vertex and nested choices. A branch lists a route and child plan per child. Route zero stays and positive routes are exit positions starting at one. A `("pass", p, plan)` step follows exit `p` on a path. `Leaf` identifies the gene occurrence by input traversal order starting at zero. Prepend any path to the start vertex to choose an unfolded copy. An infeasible instance returns `(inf, None, None)`. Use `soft_score` for the value alone.
 
-Run `python verify.py` in this directory. The executable subset algorithm matched enumeration of pairs of binary refinements on 36 cases, including repeated species, an explicit transfer, and a four-way species branching. The checker also reproduced the rooted resolution counts 1, 3, 15 and 105 for degrees 2 through 5. The exact scoring oracle is shared with the repeated-label package.
+Run `python3 -B verify.py` for checks against explicit unfolded placements, exhaustive assignments, the source example, a conflict between independent resolutions and the costs of decoded witnesses. The [Jacox et al. paper](https://pubmed.ncbi.nlm.nih.gov/28073758/) concerns gene resolutions. [Stolzer et al.](https://doi.org/10.1093/bioinformatics/bts386) model incomplete lineage sorting as well as transfer.
 
-The Formal Phylogenetics project supplied the question and source paper. OpenAI Codex implemented and checked the transfer-graph adaptation at the user's direction. The binary reconciliation and gene-polytomy precedents are credited above. This is a conditional research claim without independent mathematical assessment.
+## Proof map
+
+Lean proves the capacity and LCA equivalence, row packing, binary local fees, exact reduction of attainable hard-event costs to capacitated assignment, midpoint convexity, search cuts and the assignment dual certificate. It proves the independent child and alternative minimization principles for the soft recurrence. The manuscript establishes the graph interpretation, recursive enumeration, Hungarian algorithm, traceback and complexity. Scores in Lean are integers after scaling rational weights.
+
+[Defs](lean/BranchDLT/Defs.lean) uses a distinguished stay option. In [Opt](lean/BranchDLT/Opt.lean) the set of costs for an unavailable child state is empty. The capacity coefficient is nonnegative for both local toll rules. [Bellman](lean/BranchDLT/Bellman.lean) treats feasible child costs as independent once the shared host and top partition are fixed.
+
+From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit covers the library and [Solution](lean/palomar/BranchDLT/Solution.lean). The [Challenge](lean/palomar/BranchDLT/Challenge.lean) imports definitions and uses statement placeholders for the independent comparison.
+
+| Declaration in `BranchDLTChallenge` | Manuscript or source |
+|---|---|
+| `endpoint` | Section 3, oriented option pairs |
+| `orient` | Section 3, oriented option pairs |
+| `balance` | Lemma 1, balanced assignments |
+| `convex` | Lemma 1, balanced assignments |
+| `monotoneCapacity` | Lemma 1, balanced assignments |
+| `sizeLoad` | Section 2, LCA and simultaneous copies |
+| `pack` | Section 2, LCA and simultaneous copies |
+| `ancestry` | Section 2, LCA and simultaneous copies |
+| `compose` | Section 4, shared resolutions and child minima |
+| `envelope` | Section 4, shared resolutions and child minima |
+| `shared` | Section 4, shared resolutions and child minima |
+| `vertical` | Sections 2 and 3, event costs and capacities |
+| `horizontal` | Sections 2 and 3, event costs and capacities |
+| `binary` | Sections 2 and 3, event costs and capacities |
+| `splitPrice` | Sections 2 and 3, event costs and capacities |
+| `tighten` | Sections 2 and 3, event costs and capacities |
+| `searchValue` | Sections 2 and 3, event costs and capacities |
+| `hardOpt` | Section 3, exact reduction at a hard vertex |
+| `rise` | Section 3, convex search and duality |
+| `cut` | Section 3, convex search and duality |
+| `assignment` | Section 3, convex search and duality |

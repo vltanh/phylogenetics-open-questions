@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+
+set_option autoImplicit false
+@[expose] public section
 
 open scoped BigOperators
 

@@ -1,0 +1,496 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\wt}{\omega}
+\title{Certified tree pruning for critical fragment-indel likelihoods}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The edge-specific fragment insertion--deletion forward equation
+tracks a common vector of all observed prefixes and a large
+configuration space for fragment marks. We instead sum over
+internal words on the tree, retaining finite dictionaries and
+using the original left- and right-homologous flank convention.
+The complete row mass of the three-state branch kernel is
+\(a+(1-a)\rho^{n+1}\) for parent length \(n\), fragment
+extension \(\rho\), and fragment survival \(a\).
+This identity makes every unused branch row mass available
+exactly and gives two-sided likelihood bounds that converge
+under dictionary enlargement. The work is linear in the number
+of edges when dictionary sizes and word lengths are fixed.
+A tilted two-state transfer supplies explicit conditions
+for using edit-ball dictionaries. Silent histories are included
+automatically.
+\end{abstract}
+
+\section{The flank convention and branch kernel}
+
+Metzler, Flei\ss ner, Wakolbinger and von Haeseler
+\cite[Sect.~3.6, pp.~263--264]{mfw} extend the tree-indexed
+heirs-line scan to geometric fragments with fresh fragmentation
+on each edge. Their forward equation~(18) couples all mark
+configurations for a given observed prefix through transitions
+with no leaf emission. They ask how to make that evaluation
+practicable beyond a few input words.
+
+We use the unnormalized right-flank mass underlying
+Definition~4(b) and Sect.~3.6 of \cite{mfw}. Each branch
+uses the critical pair model of Metzler
+\cite[Sects.~2.3, 3.2 and Table~1]{metzler}.
+Let \(P\) be its three-state transition matrix with states
+\(M,I,D\) for a homologous pair, a child-only letter,
+and a parent-only letter. The scan starts just after a
+homologous left marker. It must reach the right marker
+as the next match immediately after the two specified
+interior words have been consumed. The two markers
+themselves have no character emission in the score.
+Write \(u=\lambda t\), \(a=e^{-u}\), \(q=1-\rho\), where
+\(0\le\rho<1\) and \(0<u<\infty\). The matrix is
+\[
+ P=
+ \begin{pmatrix}
+ 1-q(1+u-a)/(1+u) & qu/(1+u) & q(1-a)/(1+u)\\
+ qa/(1+u) & 1-q/(1+u) & q(1-a)/(1+u)\\
+ qua/((1-a)(1+u)) & q(1-a(1+u))/((1-a)(1+u)) &
+ 1-q/(1+u)
+ \end{pmatrix}.
+\]
+Let \(\pi\) be the positive stationary law of the
+reversible substitution chain, and set
+\(\wt(x)=\prod_i\pi(x_i)\) for any finite word \(x\).
+For an edge \(e\), denote by \(K_e(x,y)\) the raw paired
+word mass divided by the parent factor \(\wt(x)\).
+It is computed by the same pair forward table, with
+match weights \(Q_e(x_i,y_j)\) for the branch substitution
+transition, deletion weights one, and insertion weights
+\(\pi(y_j)\). The terminal right-marker transition is
+included in every entry. In particular, each entry costs
+\(O((1+|x|)(1+|y|))\) arithmetic operations.
+We preserve the raw mark event at each edge. Normalizing
+each row or normalizing separately by the two endpoint
+lengths would change the weighting of internal words.
+
+\begin{lemma}[Right-marker row mass]\label{lem:row}
+For a parent word \(x\) of length \(n\),
+\[
+ b_e(x):=\sum_y K_e(x,y)=a+(1-a)\rho^{n+1}.
+\]
+\end{lemma}
+\begin{proof}
+Sum over child letters and ignore their total length.
+One parent-consuming step consists of zero or more \(I\)
+states followed by \(M\) or \(D\). From a previous
+parent-consuming state \(s\in\{M,D\}\), its transition
+to \(r\in\{M,D\}\) is
+\[
+ G_{sr}=P_{sr}+P_{sI}(1-P_{II})^{-1}P_{Ir}.
+\]
+Here \(P_{II}<1\); the geometric series accounts for
+all finite insertion runs. Substitution of the Table~1
+entries gives
+\[
+ G=\rho I+(1-\rho)
+   \begin{pmatrix}a&1-a\\a&1-a\end{pmatrix}.
+\]
+The matrix with identical rows in this expression is
+idempotent. Therefore \((G^{n+1})_{MM}=a+(1-a)\rho^{n+1}\).
+The \((n+1)\)st parent consumption is required to be a
+match and supplies the right marker. Any preceding child
+characters are integrated exactly once. This proves the row
+identity and in particular substochasticity.
+\end{proof}
+
+\begin{lemma}[Reversal of the raw marked branch]\label{lem:reverse}
+For a reversible substitution chain,
+\[
+      \wt(x)K_e(x,y)=\wt(y)K_e(y,x).
+\]
+\end{lemma}
+\begin{proof}
+Group the local alignment path into gap runs between
+successive matches, including both markers as matches.
+Within each run, reverse its state order and exchange
+\(I\) with \(D\). This preserves the pair of gap
+lengths with the two words exchanged. The Table~1
+identity \(P_{II}=P_{DD}\) preserves all internal
+transition factors: cross transitions map to themselves
+and same-state transitions exchange. The two boundary
+factors are preserved since
+\[
+  \frac{P_{MI}}{P_{DM}}=\frac{P_{MD}}{P_{IM}}
+             =\frac{1-a}{a}.
+\]
+An empty gap run is unchanged. The bijection preserves
+the matched character pairs after exchange, and gap
+characters have independent stationary weights. For
+each match, \(\pi(x_i)Q_e(x_i,y_j)=\pi(y_j)Q_e(y_j,x_i)\).
+Summation proves the result. The gap-run argument
+works at the level of summed homology structures,
+where the branch symmetry was discussed in
+\cite[Sect.~2.2]{metzler}.
+\end{proof}
+
+\section{Factorization of the tree score}
+
+Take the given tree with no changes to branch lengths or
+subdivision vertices. Let \(r\) be a root, \(w_v\) the
+fixed observed words, and let internal words be unrestricted.
+The branch-product representation of the raw tree score is
+\[
+       F(T,w)=
+       \sum_{(x_v):x_v=w_v\ \text{when observed}}
+         \wt(x_r) \prod_{(v,c)} K_{vc}(x_v,x_c),
+       \tag{1}\label{eq:tree}
+\]
+where each edge is oriented away from \(r\).
+Root positions carry the critical length counting measure
+with stationary letters. There is no normalization of the
+root length inside this unnormalized marked score.
+
+For clarity we give the model bridge to the heirs-line
+calculation. In the construction of
+\cite[Sects.~3.1--3.4 and 3.6]{mfw}, different edges
+generate fragment histories independently given the word
+from which they start. Their left boundaries are homologous,
+and a full root-born all-\(H\) event is the right marker.
+Project a full history onto an edge by reading its two
+endpoint rows between those boundaries, in the local TKF
+gap order. The branch probability after summing branch
+genealogy and fragmentation consistent with this local
+alignment is precisely the transition product with terminal
+match of \cite[Sect.~3.2]{metzler}. Letters attached to a
+root or a new birth have weights \(\pi\); retained letters
+on that edge have substitution weights \(Q_e\).
+Conversely, fixing all words and all local two-word
+histories fixes the tree history in the construction:
+at a branching node the occurrences in its fixed word
+give the common row, in order, to every adjacent history.
+One may synchronize adjacent histories by these
+shared occurrences. Since the underlying graph is a tree,
+joining a new edge attaches it along just one already
+ordered row. This gives the tree history for which
+the scan of Sect.~3.2 prescribes the order of heirs
+lines. It does not introduce a multiplicity from
+interleaving independent child histories. Equivalently one
+can sample each local chain lazily in that prescribed
+order. Scheduling the independent local random draws
+does not change their product probability. The all-\(H\)
+boundary is present exactly when all its projected
+boundaries are matches. This explains (1), and its
+equivalence to summing the normalized scan before any
+conditional length division. Histories with no leaf
+emission still enter the branch sums through internal
+words and local alignments.
+
+By Lemma~\ref{lem:reverse}, changing the vertex chosen
+as root reverses the oriented edges on the path between
+old and new roots; the \(\wt\) factors telescope along
+that path in every summand of (1). We therefore root
+at a measured tip, with word \(x_\ast\).
+This uses no arbitrary root-length prior. The root weight
+\(\wt(x_\ast)\) can be divided out temporarily, giving a
+score in \([0,1]\) since branch rows have mass at most one.
+Conversely, multiplying by it restores the raw word
+score. Summing all leaf letters at given lengths just
+replaces \(K_e\) by its length-only kernel and the
+anchor word by its length. The normalizer for fixed
+observed lengths is the latter score. The length-only
+kernel for parent length \(n\) and child length \(m\) is
+computed by the same pair table with all emission weights
+set to one. Finite-node trees, nonnegative sums and
+anchoring justify all reordering of the sums.
+
+\section{A certified finite tree evaluation}
+
+For each unobserved vertex \(v\), choose a finite word
+set \(U_v\). Give each observed vertex only its observed
+word and define its exact evidence factor by that
+constraint. We evaluate subtrees by two messages
+\(\ell_v(x)\) and \(h_v(x)\) for \(x\in U_v\).
+They bound the score of satisfying that subtree,
+given the word at \(v\). At observed leaves the
+conditional score for their observed word is one.
+If a child \(c\) is an observed leaf, its contribution
+to both messages at \(v\) is exactly \(K_{vc}(x,w_c)\).
+For every unobserved child \(c\) use the lower and upper
+edge contributions
+\[
+ \begin{split}
+ L_{vc}(x)&=\sum_{y\in U_c}K_{vc}(x,y)\ell_c(y),\\
+ H_{vc}(x)&=\sum_{y\in U_c}K_{vc}(x,y)h_c(y)
+              +b_{vc}(x)-\sum_{y\in U_c}K_{vc}(x,y).
+ \end{split}
+ \tag{2}\label{eq:message}
+\]
+The messages at \(v\) are the products of the respective
+edge contributions. An observed root can have a child
+and is evaluated on its observed word. The empty product
+is one.
+
+\begin{theorem}[Finite dictionaries with certified error]\label{thm:cert}
+The resulting root interval, multiplied by
+\(\wt(x_\ast)\), contains the exact raw flank likelihood.
+Its lower endpoint is the exact score of all histories
+with internal words in the retained dictionaries. The upper
+endpoint uses only the corresponding pair kernel entries and
+their row totals. Under nested exhaustive enlargement of
+all dictionaries, the lower endpoints increase to the
+true score and the upper endpoints decrease to it.
+\end{theorem}
+\begin{proof}
+For a given parent word the exact edge contribution is
+the sum of the branch kernel against the true child
+message. A true message lies in \([0,1]\), by induction
+using the substochastic row sums. Restricting to the
+dictionary and using lower child messages therefore gives
+a lower bound. The omitted row mass is exactly
+\(b_{vc}(x)-\sum_{y\in U_c}K_{vc}(x,y)\), so
+treating every omitted continuation as having likelihood
+one gives the upper bound. Multiplication preserves the
+bounds. The lower computation is the exact sum on the
+restricted Cartesian set by tree elimination.
+
+When a previously excluded word becomes retained, the
+upper computation replaces its default continuation one
+by a value at most one. Retained child upper messages
+also fall under enlargement, so upper monotonicity follows
+by induction. The tails of each branch row vanish for
+each fixed parent word. Extend lower and upper child
+messages by zero and one outside the dictionaries,
+respectively. By induction these bounded functions converge
+pointwise to the true messages. Dominated convergence
+against a summable branch row proves convergence of the
+edge contributions. Taking finite products and evaluating
+the anchor gives the assertion.
+\end{proof}
+
+The construction can instead track only hidden lengths
+for the fixed-length denominator. Given a positive
+lower denominator, combine word and denominator intervals
+by monotone division, with ratios constrained to \([0,1]\).
+With positive rate, positive fragment-end probability,
+and a positive stationary alphabet, each pair of finite
+words can be realized by deletion and insertion with
+positive weight. Thus the denominator and raw likelihood
+are positive for every fixed input. The convergent
+intervals also eventually give any specified positive
+relative error. No bound on the required dictionary size
+is implied by convergence.
+
+If \(M_v=|U_v|\) and \(B_v\) bounds the retained word
+lengths at \(v\), the arithmetic complexity is
+\[
+ O\left(\sum_{\{v,c\}}
+    M_v M_c (1+B_v)(1+B_c)\right)
+\]
+after fringe dictionaries have been chosen. This includes
+ordinary pair forward calculations for each required pair;
+an observed vertex has \(M_v=1\). Evaluating one pair
+table at a time requires its usual linear-space rolling
+rows, and the two tree messages use \(O(\sum_v M_v)\)
+additional words. This procedure has no global prefix
+product and no global mark matrix. The dependence on
+number of edges is linear at bounded dictionary size and
+word length. Large dictionaries can remain necessary for
+a useful relative likelihood bound.
+
+\section{Edit-ball dictionaries}
+
+A simple choice is to retain all words within
+Levenshtein radius \(R_v\) of the observed anchor.
+For anchor length \(L\) and alphabet size \(d\),
+the size for a fixed radius \(R\) is at most
+\[
+  \sum_{j=0}^{R} \bigl((2d+1)(L+R+1)\bigr)^j.
+\]
+To see this, generate each word by an edit script of
+length at most \(R\). At each edit the current word has
+length at most \(L+R\), and there are no more than
+\((2d+1)(L+R+1)\) possible one-letter insertions,
+deletions and substitutions. Removing duplicates gives
+the dictionary. This yields polynomial running time in
+\(L\) at any fixed radius, with no exponent in the
+number of observed taxa.
+
+Here is a data-independent upper bound on the missing
+edge events for such a choice. Write
+\(\eta_e=\max_b(1-Q_e(b,b))\), the largest mismatch
+probability at a match. If \(1<z<1/P_{II}\), define
+\[
+ B_{sr}(z)=
+ \left(P_{sr}+\frac{P_{sI}zP_{Ir}}{1-zP_{II}}\right)
+ \begin{cases}
+  1+\eta_e(z-1),& r=M,\\
+  z,& r=D,
+ \end{cases}
+ \qquad
+ d_s(z)=P_{sM}+\frac{P_{sI}zP_{IM}}{1-zP_{II}},
+\]
+where \(s,r\in\{M,D\}\). In a path contributing to a
+pair score, count each insertion, deletion or mismatched
+match as one edit, and do not count the two markers.
+Every such path gives an edit script for the pair of
+words. Summing all paths against \(z\) to the power of
+this edit count is bounded, at a fixed parent word of
+length \(n\), by
+\[
+       e_M^{\mathsf T} B(z)^n d(z).
+\]
+Indeed each child-only run has the displayed geometric
+weight, then one step consumes a parent letter and
+uses the indicated match or deletion factor. The last
+run ends at the unscored match marker, giving \(d(z)\).
+The bound is exact for that weighted moment when all
+match mismatch probabilities equal \(\eta_e\).
+Consequently
+\[
+   \sum_{y: \operatorname{edit}(x,y)>R} K_e(x,y)
+        \le z^{-(R+1)} e_M^{\mathsf T} B(z)^{|x|}d(z).
+   \tag{3}\label{eq:edit}
+\]
+
+Choose nondecreasing radii along each root-to-node path,
+with radius zero at the anchor. If a path first leaves
+the retained dictionaries on an edge to an unobserved
+vertex \(c\) with parent \(v\), the triangle inequality
+gives \(\operatorname{edit}(x_v,x_c)>R_c-R_v\).
+Each permitted parent word has length at most \(L+R_v\).
+For each edge one can maximize the right side of
+\eqref{eq:edit}, with \(R=R_c-R_v\), over those finitely
+many parent lengths and sum the resulting bounds.
+This union bound is an absolute bound on the missing
+anchor-normalized likelihood: generate substochastic
+kernels by adjoining an absorbing failed-marker outcome;
+the complete successful histories form a subset of the
+event of a first departure along at least one root path.
+It is valid on an arbitrary finite tree. Alternatively
+use the sharper observation-dependent bounds of
+Theorem~\ref{thm:cert}. At fixed finite tree and fixed
+word lengths the right side of \eqref{eq:edit} reflects
+both substitution and fragment bursts. Its admissible
+\(z\) depends on \(P_{II}\), which can be close to one.
+A low indel rate alone does not allow one to ignore a
+large fragment-extension probability.
+
+\begin{corollary}[A short-branch regime with many tips]\label{cor:short}
+Suppose every observed word equals the anchor word of
+length \(L\). Retaining just that word at every
+unobserved vertex loses at most
+\[
+ \sum_e \bigl(2(1-\rho_e)(L+1)u_e + L\eta_e\bigr)
+\]
+in the anchor-normalized raw score.
+\end{corollary}
+\begin{proof}
+The likelihood restricted to these dictionaries includes
+the path of \(L\) consecutive matches on every branch
+followed by the right marker. Its normalized probability
+is at least \(\prod_e P_{MM,e}^{L+1}(1-\eta_e)^L\).
+All omitted probability is at most one minus this
+product. Use \(1-a_e\le u_e\) in the formula for
+\(1-P_{MM,e}\) to obtain \(1-P_{MM,e}\le
+2(1-\rho_e)u_e\), and bound a product deficit by the
+sum of its factor deficits.
+\end{proof}
+
+For example, if the words have length 100 and there are
+128 leaves in an unrooted binary tree, there are 253
+edges. Under \(u_e\le 10^{-8}\) and
+\(\eta_e\le 10^{-8}\) on each edge, the bound is
+less than \(0.000765\) for every \(\rho_e\in[0,1)\).
+This is an explicit sufficient short-branch regime.
+Data with disagreement among leaves can instead use
+the general node dictionaries and interval recursion.
+
+\section{Prior work and scope}
+
+Holmes \cite{holmes} gives branch-transducer composition
+on trees. Westesson et al.\ \cite{protpal} use
+a bounded state-space approximation that retains sampled
+paths in subtree transducers. Ortheus \cite{ortheus}
+uses the product of edge scores for latent ancestral
+sequence reconstruction and searches a sequence graph
+induced by alignments. These works supply the branch
+composition and progressive-profile precedents. The
+closed raw FID row sum in Lemma~\ref{lem:row} gives
+an exact omitted continuation bound for the distinct
+dictionary restriction here.
+
+Flei\ss ner et al.\ \cite{fmh} and Mikl\'os et al.\
+\cite{miklos} use variable-fragment TKF2 with a stationary
+length law and latent histories for annealing or MCMC.
+The present algorithm evaluates the critical FID observed-word
+score and uses the actual unnormalized edge flank factors.
+The related repository construction of critically flanked,
+endpoint-length-conditioned bridges \cite{prior03}
+uses a separate proper length prior. The fixed-quartet
+certificate \cite{prior05} restricts the simultaneous
+prefix product. The dictionary method uses the tree
+separator instead. The signed one-state result for
+inherited fragments \cite{priorL} concerns a model
+with inherited, indivisible fragment boundaries.
+
+This resolves a bounded-dictionary regime and gives a
+general convergent numerical scheme. It leaves a
+polynomial-time guarantee at arbitrary lengths and divergences
+open. The computations do not require deleting silent
+heirs lines in a low-rate approximation.
+
+\section*{Attribution}
+Dirk Metzler, Roland Flei\ss ner, Anton Wakolbinger and
+Arndt von Haeseler posed the question and supplied the
+critical fragment model. The-Anh Vu-Le directed the
+research for Formal Phylogenetics. OpenAI Codex
+developed the new results, reference checks and draft Lean
+statements. Lean and Comparator execution were deferred.
+
+\begin{thebibliography}{12}
+\bibitem{mfw} D. Metzler, R. Flei\ss ner, A. Wakolbinger and
+A. von Haeseler. Stochastic insertion-deletion processes and
+statistical sequence alignment. In \emph{Interacting Stochastic
+Systems}, 247--267, Springer, 2005.
+\href{https://doi.org/10.1007/3-540-27110-4_11}{doi:10.1007/3-540-27110-4\_11}.
+\bibitem{metzler} D. Metzler. Statistical alignment based on
+fragment insertion and deletion models.
+\emph{Bioinformatics} 19 (2003), 490--499.
+\href{https://doi.org/10.1093/bioinformatics/btg026}{doi:10.1093/bioinformatics/btg026}.
+\bibitem{holmes} I. Holmes. Using guide trees to construct
+multiple-sequence evolutionary HMMs.
+\emph{Bioinformatics} 19 (2003), i147--i157.
+\href{https://doi.org/10.1093/bioinformatics/btg1019}{doi:10.1093/bioinformatics/btg1019}.
+\bibitem{protpal} O. Westesson, G. Lunter, B. Paten and
+I. Holmes. Accurate reconstruction of insertion-deletion
+histories by statistical phylogenetics.
+\emph{PLoS ONE} 7 (2012), e34572.
+\href{https://doi.org/10.1371/journal.pone.0034572}{doi:10.1371/journal.pone.0034572}.
+\bibitem{ortheus} B. Paten et al. Genome-wide nucleotide-level
+mammalian ancestor reconstruction.
+\emph{Genome Res.} 18 (2008), 1829--1843.
+\href{https://doi.org/10.1101/gr.076521.108}{doi:10.1101/gr.076521.108}.
+\bibitem{fmh} R. Flei\ss ner, D. Metzler and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny
+reconstruction. \emph{Syst. Biol.} 54 (2005), 548--561.
+\href{https://doi.org/10.1080/10635150590950371}{doi:10.1080/10635150590950371}.
+\bibitem{miklos} I. Mikl\'os et al. How reliably can we
+predict the reliability of protein structure predictions?
+\emph{BMC Bioinformatics} 9 (2008), 137.
+\href{https://doi.org/10.1186/1471-2105-9-137}{doi:10.1186/1471-2105-9-137}.
+\bibitem{prior03} Formal Phylogenetics. Joint sampling with
+exact critical FID bridges.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1099}{Repository draft, PR 1099}.
+\bibitem{prior05} Formal Phylogenetics. Certified quartet
+scoring for fragment insertion and deletion.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1408}{Repository draft, PR 1408}.
+\bibitem{priorL} Formal Phylogenetics. Signed one-state likelihood
+for whole-fragment indels.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1077}{Repository draft, PR 1077}.
+\end{thebibliography}
+\end{document}
