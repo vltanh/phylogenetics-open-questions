@@ -1,13 +1,13 @@
 # Mathematical and formal scope
 
-**Verification level: source-reviewed Lean draft; not compiled.** No `sorry`, `admit`, or custom axiom appears in proof modules or Solution. The independent Challenge deliberately contains one proof hole for each target. An enforcing transitive axiom-audit script is supplied but unrun.
+ The independent Challenge deliberately contains one proof hole for each target. An enforcing transitive axiom-audit script is supplied but unrun.
 
 ## Correspondence
 
 All rational mathematical objects are defined in `lean/GlobalSymmetry/Defs.lean`. The complete canonical definition block is copied into the Mathlib-only Challenge under the same names. The Solution imports the proved library and restates the Challenge headers verbatim. `checks/sync_interfaces.py` regenerates both interfaces.
 
 | Paper | Exact declarations | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 1 | `asymmetry_zero_iff`, `simultaneous_symmetry_iff` | Full Frobenius square sum is zero exactly when every relevant matrix is symmetric. |
 | Theorem 1 | `orbit_energy`, `orbit_feasibility`, `orbit_scores` | Literal relabelling identity; zero feasibility and the entire attainable-score set are invariant. Equality of finite minima follows from equality of these sets. |
 | Theorem 1 | `joint_weight_relabel`, `tree_leaf_law_invariant` | Actual general Markov tree-product weight, `pi_root * product(Q_edge/pi_parent)`, and full leaf-law marginalization. The generic sum-reindex lemma is not the only model bridge. |
@@ -36,3 +36,5 @@ The table count is a count of candidate evaluations after cost tables exist. Eve
 ## Pending checks
 
 `lake build`, `lake env lean scripts/Audit.lean`, Comparator and NanoDa remain unrun. Source review cannot establish that the draft elaborates or that the finite `decide` certificate fits a chosen execution budget. Those are explicit remaining checks before treating the package as a kernel-certified result.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

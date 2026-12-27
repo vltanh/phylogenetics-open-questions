@@ -63,7 +63,7 @@ for a,b in zip(profiles,profiles[173:]+profiles[:173]):
  yy,ww,ss,tt=a;yp,wp,sp,tp=b;e=max(abs(ss-sp),abs(tt-tp))
  assert abs(yy-yp)<=e/2 and abs(ww-wp)<=e/2;stability+=1
 
-# Exact CLI radical inversion; includes irrational recovered parameters from rational F.
+# Exact CLI radical inversion includes irrational recovered parameters from rational F.
 radical_cases=0
 for a,b,c,d in product((s.Rational(1,4),s.Rational(1,2),s.Rational(3,4)),repeat=4):
  q=chart(a,b,c,d,s.Integer(0));p=ordered_inverse(q)

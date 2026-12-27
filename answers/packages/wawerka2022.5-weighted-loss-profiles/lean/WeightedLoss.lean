@@ -1,5 +1,3 @@
 module
 
-public import WeightedLoss.Profiles
-
-@[expose] public section
+public import WeightedLoss.GraphSearch

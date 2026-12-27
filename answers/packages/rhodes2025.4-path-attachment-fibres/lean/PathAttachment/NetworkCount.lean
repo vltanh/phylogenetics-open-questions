@@ -1,6 +1,22 @@
 module
 
-public import Mathlib
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.SplitIfs
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.LinearCombination
 
 @[expose] public section
 
@@ -8,15 +24,17 @@ noncomputable section
 
 namespace PathAttachment
 
-/-! Actual finite directed-graph degree counts and a literal acyclic binary
-ladder. This file is a source-reviewed draft; it has not been compiled. -/
+/-! Degree counts for finite directed graphs and an acyclic binary ladder. -/
 
 inductive VertexRole where
   | source
   | branch
   | hybrid
   | sink
-  deriving DecidableEq
+
+instance instDecidableEqVertexRole : DecidableEq VertexRole := by
+  intro a b
+  cases a <;> cases b <;> first | exact isTrue rfl | exact isFalse (by intro h; cases h)
 
 noncomputable def inDegree {V : Type*} [Fintype V]
     (arc : V → V → Prop) (v : V) : ℕ := by
@@ -71,10 +89,10 @@ theorem binary_degree_count {V : Type*} [Fintype V]
     rw [(h v).1, (h v).2]
     cases role v <;> decide
   have hs :
-      (∑ v, outDegree arc v + (if role v = .hybrid then 1 else 0) +
-        (if role v = .sink then 1 else 0)) =
-      ∑ v, inDegree arc v + (if role v = .source then 1 else 0) +
-        (if role v = .branch then 1 else 0) :=
+      (∑ v, (outDegree arc v + (if role v = .hybrid then 1 else 0) +
+        (if role v = .sink then 1 else 0))) =
+      ∑ v, (inDegree arc v + (if role v = .source then 1 else 0) +
+        (if role v = .branch then 1 else 0)) :=
     Finset.sum_congr rfl (fun v _ => hv v)
   simp only [Finset.sum_add_distrib] at hs
   have hb := degree_sum_balance arc
@@ -189,7 +207,7 @@ theorem ladder_binary_degrees (k : ℕ) (hk : 0 < k) :
       rw [inDegree_eq_card (ladderArc k) v ∅]
       · simp
       · intro u
-        simp only [Finset.not_mem_empty, iff_false, ladderArc]
+        simp only [Finset.notMem_empty, iff_false, ladderArc]
         exact ladder_source_predecessors hv₁
     let t : Fin (2 * k) := ⟨k + (v.val - 1), by omega⟩
     have hout : outDegree (ladderArc k) v = 1 := by
@@ -246,7 +264,7 @@ theorem ladder_binary_degrees (k : ℕ) (hk : 0 < k) :
         rw [outDegree_eq_card (ladderArc k) v ∅]
         · simp
         · intro u
-          simp only [ladderArc, heq, Finset.not_mem_empty, iff_false]
+          simp only [ladderArc, heq, Finset.notMem_empty, iff_false]
           exact ladder_sink_successors hk
       simpa [ladderRole, hv₁, hv₂, requiredIn, requiredOut] using And.intro hin hout
 

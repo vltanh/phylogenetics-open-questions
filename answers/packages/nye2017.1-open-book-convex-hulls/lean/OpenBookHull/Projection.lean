@@ -71,7 +71,7 @@ theorem projection_certificate_sound {S : Set (Chart d)} (z y : Chart d)
   have hd := sqDist_nonnegative p y
   linarith
 
-theorem global_certificate_sound {K : Type*} [DecidableEq K]
+theorem global_certificate_sound {K : Type*} [instDecidableEqK : DecidableEq K]
     {A : K → Set (Chart d)} (hA : Nonnegative A) (targetPage : K)
     (z : Chart d) (y : K → Chart d)
     (hc : ∀ j, (bookHull A j).Nonempty → ProjectionCertificate (finitePageSeeds A j)
@@ -88,7 +88,7 @@ theorem global_certificate_sound {K : Type*} [DecidableEq K]
     have hp' : Hull (finitePageSeeds A j) p := by
       have heq := bookHull_polytope hA j
       rw [← hull_eq_convexHull] at heq
-      simpa only [heq] using hp
+      simpa only [heq] using! hp
     exact (hbest j ⟨p, hp⟩).trans (projection_certificate_sound _ _ (hc j ⟨p, hp⟩) hp')
 
 end OpenBookHull

@@ -34,7 +34,7 @@ theorem constant_segment (n t : ℕ) (mode : Mode) (w : Words)
       intro hr
       obtain ⟨hp,hp',hc⟩ := h r (by omega)
       have h1 : Trace n t mode w (walk p m r) (walk p m (r+1)) c := by
-        have hh := Trace.cons (walk p m r) m hm hp
+        have hh := Trace.cons (mode:=mode) (w:=w) (walk p m r) m hm hp
           (by simpa [walk_succ] using hp')
           (Trace.nil (advance (walk p m r) m))
         simpa [walk_succ,hc] using hh
@@ -67,12 +67,18 @@ theorem stretch_column (n t : ℕ) (mode : Mode) (w : Words) (p : Point) (m : Ma
     have hd (b : Bool) : δ b=0 ∨ δ b=1 := by cases b <;> simp [δ]
     have hw (a d : ℕ) (ha : a+d≤n) (hd' : d=0 ∨ d=1) :
         t*a+r*d≤n*t ∧ t*a+(r+1)*d≤n*t := by
-      rcases hd' with h | h <;> rw [h] at * <;> nlinarith
+      rw [Nat.mul_comm n t]
+      have hm := Nat.mul_le_mul_left t ha
+      rcases hd' with rfl | rfl
+      · simpa using hm
+      · simp only [Nat.mul_add, Nat.mul_one] at hm
+        simp only [Nat.mul_one]
+        omega
     have hx := hw p.x (δ m.x) (by simpa [within,advance,plus,maskPoint] using hp'.1) (hd _)
     have hy := hw p.y (δ m.y) (by simpa [within,advance,plus,maskPoint] using hp'.2.1) (hd _)
     have hz := hw p.z (δ m.z) (by simpa [within,advance,plus,maskPoint] using hp'.2.2) (hd _)
     refine ⟨⟨hx.1,hy.1,hz.1⟩,⟨hx.2,hy.2,hz.2⟩,?_⟩
-    unfold stepCost columnCost blockIndex walk scale plus
+    dsimp only [stepCost, columnCost, blockIndex, walk, scale, plus, maskPoint]
     rw [stretched_letter w.x t p.x r m.x ht hr,
       stretched_letter w.y t p.y r m.y ht hr,
       stretched_letter w.z t p.z r m.z ht hr]

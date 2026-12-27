@@ -1,8 +1,10 @@
 import MultistateParsimony.Multicut
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 theorem singleton_blocks_distinct (w : α × Finset α) (hw : ValidWitness w) :
     ({w.1} : Finset α) ≠ w.2 ∧
@@ -124,7 +126,7 @@ theorem cut_separates_pair_iff (D E : Finset α) (x y : α) :
   have h : CutSeparates {D,E} x y ↔
       ¬ (x ∈ D ↔ y ∈ D) ∨ ¬ (x ∈ E ↔ y ∈ E) := by simp [CutSeparates]
   rw [h]
-  simp only [cutPattern,Prod.mk.injEq,decide_eq_decide]
+  simp only [cutPattern, ne_eq, Prod.mk.injEq, decide_eq_decide]
   tauto
 
 /-- Compatible cuts leave at least one of their four Boolean cells empty. -/
@@ -179,7 +181,19 @@ private theorem four_pattern_unique :
     ∀ p q r s m : Bool × Bool,
       p ≠ q → p ≠ r → q ≠ r → s ≠ p → s ≠ r →
       p ≠ m → q ≠ m → r ≠ m → s ≠ m → s = q := by
-  decide
+  intro p q r s m hpq hpr hqr hsp hsr hpm hqm hrm hsm
+  let cells : Finset (Bool × Bool) := {p, q, r, m}
+  have hc : cells.card = 4 := by
+    dsimp [cells]
+    rw [card_insert_of_notMem (by simp [hpq, hpr, hpm]),
+      card_insert_of_notMem (by simp [hqr, hqm]),
+      card_insert_of_notMem (by simp [hrm])]
+    rfl
+  have hfull : cells = univ := Finset.eq_of_subset_of_card_le (subset_univ _) (by
+    rw [hc, card_univ]
+    norm_num [Fintype.card_prod])
+  have hs : s ∈ cells := hfull.symm ▸ mem_univ s
+  simpa [cells, hsp, hsr, hsm] using hs
 
 /-- With exactly two compatible selected cuts and three observed states,
 every state class occupies one Boolean cell. This is the low-score convexity
@@ -329,14 +343,16 @@ theorem singleton_multicut_two_implies_deck (S : SplitSystem α)
   obtain ⟨F,hF,hcross⟩ := hsep
   simp only [mem_insert,mem_singleton] at hF
   apply (mem_deck_iff S w.1 w.2).mpr
-  rcases hF with rfl | rfl
-  · have he := erased_split_from_patterns D w hw a b hcross
+  rcases hF with hFD | hFE
+  · subst F
+    have he := erased_split_from_patterns D w hw a b hcross
       (fun y hy => cut_pattern_left (hA y hy))
       (fun y hy => cut_pattern_left (hB y hy))
     rcases he with he | he
     · exact ⟨D,hDS,he⟩
     · exact ⟨complement D,hc D hDS,he⟩
-  · have he := erased_split_from_patterns E w hw a b hcross
+  · subst F
+    have he := erased_split_from_patterns E w hw a b hcross
       (fun y hy => cut_pattern_right (hA y hy))
       (fun y hy => cut_pattern_right (hB y hy))
     rcases he with he | he

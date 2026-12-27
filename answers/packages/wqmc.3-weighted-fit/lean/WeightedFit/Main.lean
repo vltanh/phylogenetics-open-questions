@@ -8,7 +8,7 @@ public import WeightedFit.Attachment
 namespace WeightedFit
 
 noncomputable def catSevenWeight (l : Seven) (q : Fin 35) : ℝ :=
-  2*catSevenI l q/(catSevenP l q+2*catSevenI l q)
+  localQuartetWeight (catSevenI l q) (catSevenP l q)
 
 lemma catSevenI_pos {l : Seven} (hl : PositiveSeven l) (q : Fin 35) :
     0<catSevenI l q := by
@@ -16,7 +16,7 @@ lemma catSevenI_pos {l : Seven} (hl : PositiveSeven l) (q : Fin 35) :
   fin_cases q <;> simp [catSevenI] <;> positivity
 lemma catSevenWeight_pos {l : Seven} (hl : PositiveSeven l) (q : Fin 35) :
     0<catSevenWeight l q := by
-  unfold catSevenWeight
+  unfold catSevenWeight localQuartetWeight
   have hi:=catSevenI_pos hl q
   have hp:=catSevenP_pos hl q
   positivity

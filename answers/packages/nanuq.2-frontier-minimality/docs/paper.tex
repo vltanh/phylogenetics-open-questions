@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[left=0.96in,right=0.96in,top=0.77in,bottom=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\dartpic}[1]{\begin{tikzpicture}[scale=.57,baseline=0,line join=round]
+\foreach \i/\x/\y in {0/0/0,1/-1/1,2/-1/3,3/-3/3,4/-3/1,5/-4/-1,6/-3/-2,7/-2/0,13/0/2,14/-4/1,15/-1/-2}
+  \coordinate (v\i) at (\x,\y);
+\ifnum#1=1
+  \foreach \a/\b/\c/\d in {0/13/2/1,3/14/5/4,6/15/0/7}
+    \fill[teal!17] (v\a) -- (v\b) -- (v\c) -- (v\d) -- cycle;
+  \foreach \i in {13,14,15} \fill[teal!80!black] (v\i) circle (2pt);
+  \draw[teal!80!black,very thick] (v0)--(v13)--(v2) (v3)--(v14)--(v5) (v6)--(v15)--(v0);
+\fi
+\draw[thick] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--cycle (v1)--(v4)--(v7);
+\foreach \i in {0,...,7} \fill (v\i) circle (2pt);
+\foreach \i/\t/\x/\y in {0/a/2/-2,2/b/0/5,3/c/-5/5,5/d/-6/-2,6/e/-3/-4}
+  \draw (v\i) -- (\x,\y) node[fill=white,inner sep=1pt] {$\t$};
+\end{tikzpicture}}
+\title{Frontier minima and edge minima in circular split graphs}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a split system from a single level-one cycle on five taxa,
+outer-labelled isometric split graphs with parallelogram faces have
+the same minimum frontier of 13 edges at total sizes 15, 17, 19 and 21.
+The quadrangular edge minimum is 15. A circular system on $6k$ taxa
+has at least $3^k$ distinct frontier minima, of which at least $2^k$
+are quadrangular edge minima. Distinctness holds for labelled graphs
+without reference to the drawing.
+\end{abstract}
+
+\section{The two minima}
+
+Allman, Ba\~nos and Rhodes \cite[Definition 29 and the discussion after
+Corollary 31]{nanuq} ask about the equivalence of frontier and edge
+minimality, and about uniqueness. We use the split network of
+Huson, Rupp and Scornavacca \cite[Section 5.5]{hrs}. Its graph is
+finite, simple, connected and bipartite. The edge colours are the
+prescribed splits. Removing a colour separates the graph into the
+two sides of that split, as detected by the labels. Shortest paths
+between any two vertices use distinct colours and have the same
+colour set. In a plane drawing all labels are on the outer face.
+An unlabelled vertex can have degree two.
+
+The frontier counts distinct edges on the outer face, so a bridge
+there contributes once. A quadrangular graph here means a plane
+split graph whose bounded faces are quadrilaterals with opposite
+sides of like colour. The Circular Network Algorithm minimizes the
+total number of edges in this class \cite[Lemma 3]{dress}. We consider
+systems containing all trivial splits on at least three taxa.
+Two realizations are distinct if there is no isomorphism preserving
+the taxa and split colours.
+
+\begin{lemma}\label{lem:criteria}
+For a circular system $S$, write $C$ for the splits compatible with all
+others, $I=S\setminus C$, and $P$ for the ordered incompatible pairs.
+A realization is frontier-minimal exactly when its frontier has
+$\card C+2\card I$ edges. Every quadrangular realization has at least
+$\card S+\card P$ edges.
+\end{lemma}
+\begin{proof}
+For the first assertion use the sharp frontier bound of
+\cite[Proposition 30]{nanuq}. Equality suffices by applying the lower
+bound to each competitor. For the second, the colour class of $s$
+has at least one edge more than the number of splits incompatible
+with $s$. Indeed the ends of its edges on one side form a connected
+subgraph via the intervening parallelograms. For each incompatible
+$t$ those ends lie on both sides of $t$, so a spanning tree on them
+uses $t$. This is the colour-class bound of
+\cite[EdgeBound]{library}. Summing over $s$ gives the claim.
+\end{proof}
+
+\section{A level-one separation with quadrangular faces}
+
+Around a five-cycle put $a,b,c,d,e$ in order, with $a$ below the
+hybrid. In addition to singleton splits, the cycle gives the splits
+with the following chosen sides by \cite[Lemma 32, equations (3) and (4)]{nanuq}.
+\[
+ A_1=ab,\quad A_2=abc,\quad B_2=bc,\quad B_3=bcd.
+\]
+Incompatibility means that all four side intersections are nonempty.
+The incompatible pairs are $A_1B_2,A_1B_3,A_2B_3$.
+In particular $B_2\subset A_2$. The qualification on cross-family
+incompatibility is discussed in \cite[Report E12]{library}.
+The bounds in Lemma~\ref{lem:criteria} are therefore $5+2\cdot4=13$
+and $9+2\cdot3=15$.
+
+Use the bits $A_1,A_2,B_2,B_3$ from most to least significant.
+A pendant edge changes just its own singleton bit. All singleton
+bits vanish on core vertices. Join consecutive indices cyclically.
+\[
+\begin{array}{c|rrrrrrrr}
+ i&0&1&2&3&4&5&6&7\\ \hline
+ \text{code}&12&13&15&7&5&1&0&4\\
+ x&0&-1&-1&-3&-3&-4&-3&-2\\
+ y&0&1&3&3&1&-1&-2&0\\
+ \text{pendant}&a&&b&c&&d&e&
+\end{array}
+\]
+Draw the pendant endpoints at $(2,-2),(0,5),(-5,5),(-6,-2),(-3,-4)$
+respectively. A link between two codes has the colour of the
+unique bit in which they differ.
+
+\begin{lemma}\label{lem:octagon}
+Both the bare octagon and its completion with diagonals $(1,4)$ and
+$(4,7)$ give the stated connected colour cuts.
+The octagon fails isometry. The indicated diagonals are the only
+one-bit diagonals, and together give parallelograms.
+\end{lemma}
+\begin{proof}
+Deleting a core bit leaves the two runs of its values on the cycle,
+each connected. Pendant colours isolate their own leaves.
+The codes at $1,4$ differ in one bit but these vertices have distance
+three on the cycle. Taking the exclusive or of nonconsecutive
+codes gives a power of two only for the indicated pairs. The resulting
+cells are $(1,2,3,4),(4,5,6,7),(0,1,4,7)$ with opposite sides parallel
+and equally coloured. The counts also force both diagonals in a
+quadrangulation on these vertices with this boundary.
+\end{proof}
+
+At any subset of the following corners add the fourth point $w$
+of the parallelogram and the edges $uw,wz$. Retain all the edges
+of the completed graph. Write $r$ for the number of choices made.
+\[
+\begin{array}{c|c|c|c}
+ (u,v,z)&w&\text{code of }w&\text{position of }w\\ \hline
+ (0,1,2)&13&14&(0,2)\\
+ (3,4,5)&14&3&(-4,1)\\
+ (6,7,0)&15&8&(-1,-2)
+\end{array}
+\]
+
+\begin{center}
+\begin{tabular}{cc}
+\dartpic{0}&\dartpic{1}\\
+$15$ edges&$21$ edges
+\end{tabular}\\[2pt]
+\small The same splits and the same minimum frontier. Shading marks
+the optional faces.
+\end{center}
+
+\begin{lemma}\label{lem:patch}
+Each choice gives a plane graph with $13+r$ vertices, $15+2r$
+edges, $3+r$ bounded parallelogram faces and frontier size $13$.
+Its codes are distinct. For every ordered pair of distinct vertices
+$x,y$ there is a neighbour of $x$ one bit closer to $y$.
+\end{lemma}
+\begin{proof}
+Here is a finite verification procedure on the tables.
+For every disjoint pair of segments, one supporting line puts the
+other segment strictly to one side or their projections on a coordinate
+axis are disjoint. No third vertex lies on any segment. Each listed
+cell has positive orientation, equal diagonal midpoints and all other
+vertices strictly outside at least one of its sides. Thus its interior
+is a face. Euler's formula gives exactly $3+r$ bounded faces. Each new
+cell replaces two frontier edges by two others. The pendants meet no
+bounded face. For the last test compare the bit count of the exclusive
+or with $y$ at $x$ and at each neighbour. In every case with nonzero
+count the smaller count occurs. The finite tests include all choices
+of optional corners.
+\end{proof}
+
+\begin{theorem}\label{thm:strict}
+In every construction in the table the shortest walk length between
+any two vertices equals their Hamming distance.
+\end{theorem}
+\begin{proof}
+Each step changes exactly one bit. Induct on Hamming distance,
+using Lemma~\ref{lem:patch} for the step and equality of vertices
+when the distance is zero. No shorter walk can change all required bits.
+\end{proof}
+
+Consequently every shortest path uses exactly the separating colours.
+Within a side the path avoids its defining colour, so each colour
+cut has exactly the prescribed components. Parity of the number of
+set bits gives a bipartition. The frontier and edge bounds apply.
+The choice $r=0$ minimizes both criteria. All other choices minimize
+the frontier but have strictly more edges, even within the
+quadrangular class. The new codes detect the choice because the
+taxon labels orient every split and determine the code of each
+vertex under a colour-preserving isomorphism.
+
+\section{How many minima can the same data admit?}
+
+In cyclic order $a,b,c,d,e,f$, use the singleton splits together with
+three pairwise incompatible splits. Their chosen sides $bcd$, $cde$
+and $def$ have bit weights $1$, $2$ and $4$. Attach the pendant edges
+in taxon order at the following corners.
+\[
+\begin{array}{c|rrrrrr}
+ \text{code}&0&1&3&7&6&4\\ \hline
+ x&0&2&3&2&0&-1\\
+ y&0&0&2&4&4&2
+\end{array}
+\]
+Take pendant endpoints $(-2,-4),(4,-4),(7,2),(4,8),(-2,8),(-5,2)$.
+The modes $0,1,2$ leave the hexagon bare, add code $2$, or add
+code $5$, respectively. Each added point is at $(1,2)$.
+Join it to its one-bit neighbours.
+
+\begin{lemma}\label{lem:hex}
+All modes give the same connected colour cuts and have frontier
+size 12. The nonzero modes give the two minimum quadrangular
+fillings of this fixed boundary in split coordinates, each of size 15.
+\end{lemma}
+\begin{proof}
+Each core bit induces two connected runs on the hexagon and each
+added point attaches to its own side for every bit. The spokes go to
+$0,3,6$ or $1,7,4$ respectively. The listed coordinates give a convex
+hexagon, with pendant edges pointing outwards. Each spoke triple
+gives three parallelograms with opposite colours equal. There is no
+one-bit diagonal, so a quadrangulation needs an interior vertex.
+If the core has $v$ vertices and $e$ edges, the face count and
+boundary length give $4(e-v+1)=2e-6$. Thus $e=2v-5\ge9$.
+Equality requires one interior point and three spokes. The only
+unused three-bit codes are $2$ and $5$, each with precisely three
+one-bit neighbours on the boundary. The singleton bits are fixed
+on the core.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+The node codes within a mode are injective. For any target, a step
+reduces Hamming distance by at most one. At each other vertex
+a step reducing it by one exists. The set of codes determines the mode.
+\end{lemma}
+\begin{proof}
+A pendant has its private bit and a core vertex has its named code.
+Each edge flips a single bit. On the bare core, successive edge
+colours repeat with period three, so a shorter path around the
+boundary never repeats a bit. An added point has distance one to
+each of the alternating corners and distance two to the others,
+via a common neighbour. Pendant steps contribute one per pendant
+endpoint of a nonconstant path. The mode is read from the presence
+of the two optional codes.
+\end{proof}
+
+For $k\ge1$ take $k$ blocks with disjoint taxon sets, identify their
+corners of code zero, and use disjoint colour sets. For every split
+put all other blocks on the side of its zero corner. The chosen
+sides $bcd,cde,def$ and the singletons are intervals in the
+concatenated taxon order. The embedding is obtained by drawing
+each block in a separate angular sector at the shared corner.
+Indeed all other core vertices satisfy $x+y>0$.
+Shorten the pendants at those vertices to stay inside this half-plane.
+Place the pendant at zero on a short ray in direction $(2,-1)$,
+outside the core. An invertible linear map then fits the block in
+the sector and preserves all parallelograms.
+
+\begin{theorem}\label{thm:glue}
+In the resulting graph, distances are sums of the block Hamming
+distances between the corresponding codes.
+\end{theorem}
+\begin{proof}
+Write a vertex as a word with at most one nonzero block. Unless
+the words coincide, take a differing block that contains the
+nonzero entry of the starting word if there is one.
+Lemma~\ref{lem:local} gives a step decreasing the distance sum by one
+while keeping all other entries zero. Induction gives a path of the
+claimed length. No edge decreases the sum by more than one.
+\end{proof}
+
+\begin{theorem}\label{thm:count}
+The $3^k$ mode words give different sets of vertex codes.
+For $j$ filled blocks the total edge count is $12k+3j$.
+There are $2^k$ words in which every block is filled.
+\end{theorem}
+\begin{proof}
+Project the set of codes to each block. Every local vertex occurs
+with zeros elsewhere, so Lemma~\ref{lem:local} recovers the mode.
+A block contributes twelve edges and each filling adds three.
+Edges are disjoint across blocks. The mode choices are independent,
+with three options in general and two for a filling.
+\end{proof}
+
+The cut and isometry conditions follow from the distance formula,
+as in the five-cycle. Gluing at a vertex preserves the exposed edges
+of each block. All $3^k$ graphs attain the lower frontier bound
+$6k+2(3k)=12k$. The only incompatible pairs are within blocks,
+so $\card S=9k$ and $\card P=6k$. The $2^k$ entirely filled graphs
+attain the global quadrangular lower bound $15k$. This family
+concerns general circular systems. The five-cycle separation uses
+a split system of a level-one network.
+
+\paragraph{Scope of the verification.}
+The formal results cover the plane-graph bounds from the cited
+library, the finite tests on the supplied coordinates and colours,
+the shortest walk lengths and the mode and edge arithmetic.
+The conversion of the coordinate tests into plane drawings, Euler
+count, placement in sectors and interpretation of the codes as
+labelled isomorphism invariants are geometric and combinatorial
+arguments given here. The executable checks independently recover
+the local faces by following the cyclic orders of the edges.
+
+\begin{thebibliography}{9}
+\bibitem{nanuq} E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+\href{https://doi.org/10.1186/s13015-019-0159-2}{NANUQ, a method
+for inferring species networks from gene trees under the coalescent model}.
+Algorithms for Molecular Biology 14, 24 (2019).
+\bibitem{dress} A. W. M. Dress and D. H. Huson.
+\href{https://doi.org/10.1109/TCBB.2004.27}{Constructing splits graphs}.
+IEEE/ACM Transactions on Computational Biology and Bioinformatics 1,
+109--115 (2004).
+\bibitem{hrs} D. H. Huson, R. Rupp and C. Scornavacca.
+\href{https://doi.org/10.1017/CBO9780511974076}{Phylogenetic Networks}.
+Cambridge University Press (2010).
+\bibitem{library} \href{https://github.com/formal-phylogenetics/lean4-nanuq/tree/77547226704aebc0654c8eb269e627c98b71276f}{NANUQ in Lean}.
+See Proposition30 in SplitsGraphs, EdgeBound in the formalization of
+Dress and Huson, and the report on Lemma 32.
+\end{thebibliography}
+\end{document}

@@ -1,12 +1,23 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Defs
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Sum
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
 
 open scoped BigOperators
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace SparseMasn
 
 /-- A path specifies its subsequent vertices, excluding the start. -/
@@ -57,7 +68,7 @@ def Network.LevelOne (N : Network n v) : Prop :=
 
 /-- Trim target h for a proper arm vertex u of a gall with split s. -/
 def Network.ArmTarget (N : Network n v) (u h : Fin v) : Prop :=
-  N.Hybrid h ∧ ∃ s (firstArm secondArm : List (Fin v)),
+  N.Hybrid h ∧ ∃ (s : Fin v) (firstArm secondArm : List (Fin v)),
     Follows N.Edge s (firstArm ++ [h]) ∧
     Follows N.Edge s (secondArm ++ [h]) ∧
     firstArm ≠ secondArm ∧
@@ -187,12 +198,11 @@ The fixed local recurrence options per visit and fixed words per charge appear i
 constant. -/
 def SparseRows.charges (G : Grammar n v) (H : Grammar n w) (P : SparseRows n v w) : ℕ :=
   v + w + ∑ u : State v,
-    (P.row u).length + ((G.descend u).map (fun child => (P.row child).length)).sum +
+    ((P.row u).length + ((G.descend u).map (fun child => (P.row child).length)).sum +
     ((P.row u).map (fun z =>
-      (Finset.univ.filter (fun parent : State w => z ∈ H.descend parent)).card)).sum
+      (Finset.univ.filter (fun parent : State w => z ∈ H.descend parent)).card)).sum)
 
 def SparseRows.storage (P : SparseRows n v w) : ℕ :=
   v + w + ∑ u : State v, (P.row u).length
 
 end SparseMasn
--- END SHARED DEFINITIONS

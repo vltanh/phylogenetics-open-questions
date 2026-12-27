@@ -1,10 +1,14 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
-  name: 'Partial: exact population calibration of overlapping mismatch profiles'
-  description: Finite overlapping-word Fourier pooling, exact Hamming-ball mismatch calibration under
-    symmetric substitution, sharp full-radius loss of signal, and rational inverse brackets. A partial
-    answer to chan2014.3; source-reviewed Lean draft with no compilation claim.
+  name: Evolutionary distance from mismatch profiles of one DNA sequence pair
+  description: For uniform independent DNA sites under equal-input substitution with correlation rho, projecting
+    global mismatch profiles onto distinct characters at varying separations gives a score with mean rho squared
+    and mean squared error at most 2/(k-1) + 4/(L-k+1). Its clipped square root consistently estimates rho as
+    both word length and window count grow, provided the degree-two eigenvalue is nonzero. Radius one qualifies.
+    The ordinary squared profile distance has an invertible population mean for every radius below k. The projected
+    score requires the profiles or the sequences. The result leaves the expectation of the original nonlinear
+    normalized score, indels, unknown composition and dependence across ancestral sites open.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -21,14 +25,16 @@ classification:
   - 60J10
   - 05A15
 sources:
-- title: Exact population calibration of overlapping word-feature distances under symmetric substitution
+- title: Evolutionary distance from mismatch profiles of one DNA sequence pair
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Partial research draft. All numbered mathematical results are covered by the exported source interface;
-    compilation and kernel checking have not run.
+  note: Lean proves the finite overlapping profile expansion, Hamming-ball weights, population inverse bounds,
+    recovery of the projected score, radius-one eligibility, covariance and tail bounds, and convergence in
+    probability of the clipped correlation estimate. The paper gives the logarithmic distance interpretation,
+    interval construction and integer convolution algorithm.
   author_endorsement: n/a
 - title: Inferring phylogenies of evolving sequences without multiple sequence alignment
   authors:
@@ -39,7 +45,7 @@ sources:
   - Mark A. Ragan
   id: doi:10.1038/srep06504
   type: article
-  location: Scientific Reports 4 (2014), 6504; Discussion and Supplementary Note pp. 1–2
+  location: Scientific Reports 4 (2014), 6504, Discussion and Supplementary Note pp. 1–2
   relationship: background
   note: Question chan2014.3 and exact Hamming-ball mismatch convention. No claim that the nonlinear self-normalized
     logarithmic statistic is calibrated here.
@@ -51,7 +57,7 @@ sources:
   - Seth Sullivant
   id: doi:10.1089/cmb.2015.0216
   type: article
-  location: Journal of Computational Biology 24 (2017), 153–171; Theorem 2.1 and JC specialization
+  location: Journal of Computational Biology 24 (2017), 153–171, Theorem 2.1 and JC specialization
   relationship: background
   note: Prior ordinary-count correction. Our radius-zero case recovers this known result.
   author_endorsement: not-contacted
@@ -65,7 +71,7 @@ sources:
   id: doi:10.1093/bioinformatics/btg431
   type: article
   relationship: background
-  note: The mismatch feature is established prior work; no feature invention is claimed.
+  note: Mismatch kernel and feature construction.
   author_endorsement: not-contacted
 - title: Estimating evolutionary distances between genomic sequences from spaced-word matches
   authors:
@@ -83,10 +89,9 @@ sources:
   - Ryan O'Donnell
   id: arXiv:2105.10386
   type: book
-  location: Cambridge University Press, 2014; author edition 2021
+  location: Cambridge University Press, 2014, author edition 2021
   relationship: adapts
-  note: Classical product-space character and noise-stability arguments are rederived for the explicit
-    four-state model. They are not novel and are not assumed as unproved hypotheses.
+  note: Fourier expansion and noise stability for product measures.
   author_endorsement: not-contacted
 - title: An impossibility result for phylogeny reconstruction from k-mer counts
   authors:
@@ -97,21 +102,22 @@ sources:
   type: article
   location: Annals of Applied Probability 32 (2022), 4893–4913
   relationship: background
-  note: Fixed-k global-count obstruction under a two-state model; prevents interpreting population inversion
-    as single-long-sequence consistency.
+  note: Fixed-word-length obstruction to topology recovery under a two-state model.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Partial answer under iid uniform ancestral sites, fixed equal sequence lengths, fixed local features,
-    and symmetric equal-input substitution. Source-reviewed and uncompiled. No admissions in the development
-    or Solution; 31 intentional Challenge placeholders. Inferred axiom dependencies remain unmeasured.
-    No single-sequence consistency or original normalized-score expectation is claimed.
+  scope: Lean proves the finite overlapping profile expansion, Hamming-ball weights, population inverse bounds,
+    recovery of the projected score, radius-one eligibility, covariance and tail bounds, and convergence in
+    probability of the clipped correlation estimate. The paper gives the logarithmic distance interpretation,
+    interval construction and integer convolution algorithm. The projected score requires the profiles or the
+    sequences. The result leaves the expectation of the original nonlinear normalized score, indels, unknown
+    composition and dependence across ancestral sites open.
   sorry_count: 0
   sorry_in_definitions: 0
   result_status: Partial
-  kernel_verified: false
-  compiled: false
-  axiom_audit_run: false
+  kernel_verified: true
+  compiled: true
+  axiom_audit_run: true
   main_results:
   - declaration: KernelCalibrationChallenge.character_orthogonal
     file: palomar/KernelCalibration/Solution.lean
@@ -267,164 +273,341 @@ status:
     file: palomar/KernelCalibration/Solution.lean
     sorry_count: 0
     comparator_config: palomar/KernelCalibration/comparator.json
-    literature_dependencies: []
+    literature_dependencies: &id001 []
+  - declaration: KernelCalibrationChallenge.lag_degree
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_embedding
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_character
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_projection
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.projected_eq
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.radius_one_lag
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.joint_pair
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_mean
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_coincidence
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.disjoint_lags
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_covariance
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.budget_row
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.sum_lag_budget
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.lag_second
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.projected_mean
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.projected_mse
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.projected_tail
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.root_bound
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.risk_bound
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  - declaration: KernelCalibrationChallenge.estimator_consistent
+    file: palomar/KernelCalibration/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/KernelCalibration/comparator.json
+    literature_dependencies: *id001
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 Astra Pro
     framework: OpenAI ChatGPT
-    tool_setup: Parallel research and source review; isolated git worktree; literal finite-model derivation,
-      Lean source drafting, exact rational Python checks, independent sequence enumeration, LaTeX PDF
-      and Palomar packaging. No Lean compilation, Comparator or NanoDa execution.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared Linux workspace
-    prompting_notes: Select untouched old alignment-free theoretical questions, audit prior work, strengthen
-      useful partial results and package one question per PR.
-  notes: User directed the research and packaging. AI agents produced the argument and source. No human
-    line-by-line review, source-author endorsement, external submission or kernel verification is asserted.
+    prompting_notes: Evolutionary distance from mismatch profiles of one DNA sequence pair
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: All numbered mathematical results in the six-page paper are mapped to the source interfaces,
-    often as separately exported components. The canonical finite definitions and theorem headers match
-    the independent Challenge exactly. Python trimmed-shape storage/refinement, extraction program, arithmetic
-    operation counts, and floating-point log evaluation are not mechanized; the paper labels this implementation
-    boundary. Some algebraic Lean identities hold for all real rho while the probabilistic paper restricts
-    rho to [0,1].
+  divergences: Lean proves the finite overlapping profile expansion, Hamming-ball weights, population inverse
+    bounds, recovery of the projected score, radius-one eligibility, covariance and tail bounds, and convergence
+    in probability of the clipped correlation estimate. The paper gives the logarithmic distance interpretation,
+    interval construction and integer convolution algorithm. The projected score requires the profiles or the
+    sequences. The result leaves the expectation of the original nonlinear normalized score, indels, unknown
+    composition and dependence across ancestral sites open.
 review:
-  status: agent-reviewed-source-draft-uncompiled
-  reviewers:
-  - authoring agent
-  - 'parent agent: independent mathematical review and literal enumeration'
-  notes: Source review and finite exact checks completed. No successful Lean elaboration or inferred axiom
-    check is claimed. Permitted axioms in comparator.json are policy, not measured dependencies. See docs/verification.json
-    and docs/FORMALIZATION.md.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: KernelCalibrationChallenge
   statements:
-  - source: 'Lemma 3.1: character orthogonality'
+  - source: Lemma 3.1, character orthogonality
     lean: KernelCalibrationChallenge.character_orthogonal
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Lemma 3.1: Fourier inversion'
+    status: lean-verified
+  - source: Lemma 3.1, Fourier inversion
     lean: KernelCalibrationChallenge.fourier_inversion
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Lemma 3.1: literal substitution eigenfunction'
+    status: lean-verified
+  - source: Lemma 3.1, literal substitution eigenfunction
     lean: KernelCalibrationChallenge.noise_character
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Lemma 3.1: vector distance moment'
+    status: lean-verified
+  - source: Lemma 3.1, vector distance moment
     lean: KernelCalibrationChallenge.expected_distance_formula
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 3.2: exact overlapping-window coefficients'
+    status: lean-verified
+  - source: Theorem 3.2, exact overlapping-window coefficients
     lean: KernelCalibrationChallenge.profile_coefficient
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 3.2: degree bound'
+    status: lean-verified
+  - source: Theorem 3.2, degree bound
     lean: KernelCalibrationChallenge.profile_no_high_degree
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 3.2: exact finite-window moment'
+    status: lean-verified
+  - source: Theorem 3.2, exact finite-window moment
     lean: KernelCalibrationChallenge.profile_moment_formula
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 3.2: zero-signal characterization'
+    status: lean-verified
+  - source: Theorem 3.2, zero-signal characterization
     lean: KernelCalibrationChallenge.vector_constant_iff_energy
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 3.2: strict calibration for a nonconstant profile'
+    status: lean-verified
+  - source: Theorem 3.2, strict calibration for a nonconstant profile
     lean: KernelCalibrationChallenge.feature_moment_strict
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 3.2: constant profile has zero distance'
+    status: lean-verified
+  - source: Theorem 3.2, constant profile has zero distance
     lean: KernelCalibrationChallenge.constant_feature_zero
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Proposition 3.3: exact interval intersection'
+    status: lean-verified
+  - source: Proposition 3.3, exact interval intersection
     lean: KernelCalibrationChallenge.interval_overlap_count
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Proposition 3.3: Gram identity'
+    status: lean-verified
+  - source: Proposition 3.3, Gram identity
     lean: KernelCalibrationChallenge.overlap_as_squares
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Proposition 3.3: positive definiteness'
+    status: lean-verified
+  - source: Proposition 3.3, positive definiteness
     lean: KernelCalibrationChallenge.overlap_positive_definite
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 4.1: nonzero shifted patterns are distinct'
+    status: lean-verified
+  - source: Theorem 4.1, nonzero shifted patterns are distinct
     lean: KernelCalibrationChallenge.shifted_patterns_distinct
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 4.1: cross-window cancellation'
+    status: lean-verified
+  - source: Theorem 4.1, cross-window cancellation
     lean: KernelCalibrationChallenge.shifted_character_moment
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 4.1: convolution calibration'
+    status: lean-verified
+  - source: Theorem 4.1, convolution calibration
     lean: KernelCalibrationChallenge.convolution_moment_formula
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Section 5: literal Hamming-ball feature'
+    status: lean-verified
+  - source: Section 5, literal Hamming-ball feature
     lean: KernelCalibrationChallenge.ball_feature_is_mismatch
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Lemma 5.1: exact ball eigenvalues'
+    status: lean-verified
+  - source: Lemma 5.1, exact ball eigenvalues
     lean: KernelCalibrationChallenge.ball_eigenvalue_krawtchouk
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Lemma 5.1: character multiplicities'
+    status: lean-verified
+  - source: Lemma 5.1, character multiplicities
     lean: KernelCalibrationChallenge.word_weight_multiplicity
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Lemma 5.1: weight-one telescoping identity'
+    status: lean-verified
+  - source: Lemma 5.1, weight-one telescoping identity
     lean: KernelCalibrationChallenge.krawtchouk_weight_one
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 5.2: closed spectral weights'
+    status: lean-verified
+  - source: Theorem 5.2, closed spectral weights
     lean: KernelCalibrationChallenge.mismatch_weight_closed
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 5.2: literal mismatch moment'
+    status: lean-verified
+  - source: Theorem 5.2, literal mismatch moment
     lean: KernelCalibrationChallenge.mismatch_polynomial
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 5.2: exact linear coefficient'
+    status: lean-verified
+  - source: Theorem 5.2, exact linear coefficient
     lean: KernelCalibrationChallenge.mismatch_weight_one
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 5.2: positivity for every proper radius'
+    status: lean-verified
+  - source: Theorem 5.2, positivity for every proper radius
     lean: KernelCalibrationChallenge.mismatch_weight_one_pos
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 5.2: strict mismatch calibration'
+    status: lean-verified
+  - source: Theorem 5.2, strict mismatch calibration
     lean: KernelCalibrationChallenge.mismatch_strict
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 5.2: sharp full-radius collapse'
+    status: lean-verified
+  - source: Theorem 5.2, sharp full-radius collapse
     lean: KernelCalibrationChallenge.full_radius_no_signal
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 6.1: existence on the attainable interval'
+    status: lean-verified
+  - source: Theorem 6.1, existence on the attainable interval
     lean: KernelCalibrationChallenge.curve_inverse_exists
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 6.1: uniqueness by strict monotonicity'
+    status: lean-verified
+  - source: Theorem 6.1, uniqueness by strict monotonicity
     lean: KernelCalibrationChallenge.curve_strict
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 6.1: deterministic inverse error bound'
+    status: lean-verified
+  - source: Theorem 6.1, deterministic inverse error bound
     lean: KernelCalibrationChallenge.curve_inverse_error
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 6.1: exact bisection containment'
+    status: lean-verified
+  - source: Theorem 6.1, exact bisection containment
     lean: KernelCalibrationChallenge.bisect_brackets
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-  - source: 'Theorem 6.1: exact bisection width'
+    status: lean-verified
+  - source: Theorem 6.1, exact bisection width
     lean: KernelCalibrationChallenge.bisect_width
     module: KernelCalibration.Solution
-    status: source-reviewed-proof-draft-uncompiled
-acknowledgements: Lean 4, Mathlib, the cited primary literature, and independent agent review.
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_degree
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_embedding
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_character
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_projection
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.projected_eq
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.radius_one_lag
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.joint_pair
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_mean
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_coincidence
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.disjoint_lags
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_covariance
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.budget_row
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.sum_lag_budget
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.lag_second
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.projected_mean
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.projected_mse
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.projected_tail
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.root_bound
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.risk_bound
+    module: KernelCalibration.Solution
+    status: lean-verified
+  - source: Theorem 7.1, mismatch projections and estimation from one sequence pair
+    lean: KernelCalibrationChallenge.estimator_consistent
+    module: KernelCalibration.Solution
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib.

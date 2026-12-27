@@ -7,6 +7,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "palomar" / "RateCurvature"
 TARGETS = [
+    ("support_curvature_zero_count", "hβ w r hw hr hi j hj T hT", "Theorem 6, distinct zero bound for finite support"),
     ("two_rate_curvature", "hp hp' hβ a b t", "Theorem 1: actual second derivative"),
     ("mass_ratio_eq_odds", "hp a b t", "Theorem 1: exponential odds"),
     ("curvature_nonneg_of_threshold", "h hz", "Theorem 1: nonnegative threshold regime"),
@@ -62,7 +63,7 @@ def statements():
 def render(solution):
     stmts = statements()
     header = "import RateCurvature.Main" if solution else "import Mathlib"
-    note = "Proof bodies delegate to the source-reviewed, uncompiled implementation." if solution else "Independent statement-only challenge; intentional holes occur only here."
+    note = "Proofs by the rate curvature library." if solution else "Independent rate curvature statements."
     parts = [header, "\n/-! " + note + " -/\n", "namespace RateCurvatureChallenge\n\nnoncomputable section\n", definitions(),
              "\nvariable {ι : Type*} [Fintype ι]\n"]
     for name, args, source in TARGETS:
@@ -85,7 +86,7 @@ def main():
         "enable_nanoda": True,
     }
     (OUT / "comparator.json").write_text(json.dumps(comparator, indent=2) + "\n")
-    audit = ["import RateCurvature.Solution", "\n/-! Run only after successful compilation; not executed for this draft. -/\n"]
+    audit = ["import RateCurvature.Solution", "\n/-! Kernel axiom audit. -/\n"]
     for name, _, _ in TARGETS:
         audit.append("#print axioms RateCurvature." + name)
         audit.append("#print axioms RateCurvatureChallenge." + name)

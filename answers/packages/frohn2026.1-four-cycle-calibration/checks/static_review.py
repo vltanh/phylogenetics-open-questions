@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check source/package consistency without running or certifying Lean."""
+"""Check source declarations, theorem coverage, metadata and document links."""
 from pathlib import Path
 import argparse
+import ast
 import json
 import re
 import tomllib
@@ -38,7 +39,7 @@ def declarations(text, only=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--sources-only', action='store_true', help='PDF rendering is pending')
+    parser.add_argument('--sources-only', action='store_true', help='skip the PDF header check')
     args = parser.parse_args()
     configs = list((LEAN / 'palomar').glob('*/comparator.json'))
     assert len(configs) == 1
@@ -51,15 +52,15 @@ def main():
     ch, so = declarations(challenge), declarations(solution)
     expected = [n.rsplit('.', 1)[1] for n in config['theorem_names']]
     assert list(ch) == expected == list(so)
-    challenge_imports = re.findall(r'^import\s+(\S+)', challenge, re.M)
+    challenge_imports = re.findall(r'^(?:public )?import\s+(\S+)', challenge, re.M)
     pure_modules = {lib + '.' + p.stem for p in (LEAN / lib).glob('*Defs.lean')}
     assert challenge_imports and set(challenge_imports) <= pure_modules
     for module in pure_modules:
         pure = uncomment((LEAN / Path(*module.split('.'))).with_suffix('.lean').read_text())
         assert not re.search(r'^\s*(?:theorem|lemma|axiom)\s', pure, re.M), module
-        imports = re.findall(r'^import\s+(\S+)', pure, re.M)
+        imports = re.findall(r'^(?:public )?import\s+(\S+)', pure, re.M)
         assert set(imports) <= pure_modules | {'Mathlib'}, (module, imports)
-    assert re.findall(r'^import\s+(\S+)', solution, re.M) == [lib + '.Main']
+    assert re.findall(r'^(?:public )?import\s+(\S+)', solution, re.M) == [lib + '.Main']
     assert not re.search(r'^\s*(?:theorem|lemma|axiom)\s',
                          uncomment((LEAN / lib / 'Defs.lean').read_text()), re.M)
 
@@ -71,8 +72,14 @@ def main():
         for name, value in declarations(path.read_text(), only=expected).items():
             assert name not in source, 'duplicate library theorem: ' + name
             source[name] = value
-    assert len(public_names) == len(set(public_names)) == len(expected)
-    assert set(public_names) == set(expected), 'incomplete public inventory'
+    sync_script = (LEAN / 'scripts' / 'sync_targets.py').read_text()
+    helpers = next(ast.literal_eval(node.value) for node in ast.parse(sync_script).body
+                   if isinstance(node, ast.Assign) and
+                   any(isinstance(t, ast.Name) and t.id == 'SUPPORTING_LEMMAS'
+                       for t in node.targets))
+    assert len(public_names) == len(set(public_names))
+    assert helpers.isdisjoint(expected)
+    assert set(public_names) == set(expected) | helpers, 'incomplete theorem inventory'
     normalize = lambda text: re.sub(r'\s+', ' ', text).strip()
     for name in expected:
         assert normalize(ch[name][0]) == normalize(so[name][0]) == normalize(source[name][0]), name
@@ -109,6 +116,8 @@ def main():
 
     # Check local Markdown links. External links and in-document anchors are excluded.
     for path in ROOT.rglob('*.md'):
+        if '.lake' in path.parts:
+            continue
         for target in re.findall(r'\]\(([^\s)]+)\)', path.read_text()):
             if '://' in target or target.startswith('#') or target.startswith('mailto:'):
                 continue
@@ -117,7 +126,7 @@ def main():
                       'proof_and_solution_files': len(files) + 1,
                       'challenge_placeholders': len(expected),
                       'mathlib_revision': PIN, 'metadata_schema': 'v0.4',
-                      'lean_compiled': False, 'kernel_verified': False, 'pdf_check_pending': args.sources_only}, indent=2))
+                      'pdf_header_checked': not args.sources_only}, indent=2))
 
 
 if __name__ == '__main__':
