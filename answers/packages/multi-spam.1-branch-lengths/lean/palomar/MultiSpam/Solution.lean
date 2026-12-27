@@ -1,8 +1,4 @@
-module
-
-public import MultiSpam.Main
-
-@[expose] public section
+import MultiSpam.Main
 
 open scoped BigOperators
 open Classical
@@ -58,15 +54,15 @@ theorem iid_weight_split {I X : Type*} [Fintype I] (p : X → ℝ)
 
 theorem coordinate_sum_factor {I X : Type*} [Fintype I] [Fintype X]
     (p : X → ℝ) (i : I) (B : ({j : I // j ≠ i} → X) → Prop) (φ : X → ℝ) :
-    rawMean p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
+    rawMean (I := I) p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
       siteMean p φ * (∑ y : {j : I // j ≠ i} → X, iidWeight p y * indicator (B y)) := by
   exact MultiSpam.coordinate_sum_factor p i B φ
 
 theorem coordinate_factor {I X : Type*} [Fintype I] [Fintype X]
     (p : X → ℝ) (hp : ∑ z, p z = 1) (i : I)
     (B : ({j : I // j ≠ i} → X) → Prop) (φ : X → ℝ) :
-    rawMean p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
-      siteMean p φ * rawMean p (fun x => indicator (B (fun j => x j))) := by
+    rawMean (I := I) p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
+      siteMean p φ * rawMean (I := I) p (fun x => indicator (B (fun j => x j))) := by
   exact MultiSpam.coordinate_factor p hp i B φ
 
 theorem selected_coordinate_factor {I X : Type*} [Fintype I] [Fintype X]
@@ -105,9 +101,9 @@ theorem selected_keep_coordinate {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (i : I) (φ : (V → S) → ℝ) :
-    selectedMean p (blockAccepts s t offset)
+    selectedMean (I := I) p (blockAccepts s t offset)
       (fun x => indicator (keep s minimum t offset x i) * φ (x i)) =
-    siteMean p φ * selectedMean p (blockAccepts s t offset)
+    siteMean p φ * selectedMean (I := I) p (blockAccepts s t offset)
       (fun x => indicator (keep s minimum t offset x i)) := by
   exact MultiSpam.selected_keep_coordinate s minimum t lower offset p hp i φ
 
@@ -116,8 +112,8 @@ theorem selected_keep_pooled {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (φ : (V → S) → ℝ) :
-    selectedMean p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) =
-      siteMean p φ * selectedMean p (blockAccepts s t offset)
+    selectedMean (I := I) p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) =
+      siteMean p φ * selectedMean (I := I) p (blockAccepts s t offset)
         (retained (keep s minimum t offset) (fun _ => 1)) := by
   exact MultiSpam.selected_keep_pooled s minimum t lower offset p hp φ
 
@@ -126,10 +122,10 @@ theorem pooled_recovery {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (φ : (V → S) → ℝ)
-    (hden : selectedMean p (blockAccepts s t offset)
+    (hden : selectedMean (I := I) p (blockAccepts s t offset)
       (retained (keep s minimum t offset) (fun _ => 1)) ≠ 0) :
-    selectedMean p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) /
-      selectedMean p (blockAccepts s t offset)
+    selectedMean (I := I) p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) /
+      selectedMean (I := I) p (blockAccepts s t offset)
         (retained (keep s minimum t offset) (fun _ => 1)) = siteMean p φ := by
   exact MultiSpam.pooled_recovery s minimum t lower offset p hp φ hden
 
@@ -184,11 +180,11 @@ theorem retained_jc_distance {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (a b : V) (length : ℝ) (hJC : siteMean p (mismatch a b) = jcMismatch length)
-    (hden : selectedMean p (blockAccepts s t offset)
+    (hden : selectedMean (I := I) p (blockAccepts s t offset)
       (retained (keep s minimum t offset) (fun _ => 1)) ≠ 0) :
-    jcInverse (selectedMean p (blockAccepts s t offset)
+    jcInverse (selectedMean (I := I) p (blockAccepts s t offset)
       (retained (keep s minimum t offset) (mismatch a b)) /
-      selectedMean p (blockAccepts s t offset)
+      selectedMean (I := I) p (blockAccepts s t offset)
         (retained (keep s minimum t offset) (fun _ => 1))) = length := by
   exact MultiSpam.retained_jc_distance s minimum t lower offset p hp a b length hJC hden
 

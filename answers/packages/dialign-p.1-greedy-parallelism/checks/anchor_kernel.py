@@ -138,6 +138,35 @@ def greedy(instance: Instance) -> tuple[list[bool], list[Anchor]]:
     return decisions, accepted
 
 
+def _probe(job):
+    sequences, prefix, block = job
+    return feasible(sequences, prefix + block)
+
+
+def greedy_runs(instance: Instance, map_jobs=map):
+    """Return greedy decisions, accepted anchors and synchronous feasibility rounds.
+
+    Pass a pool's ordered map method for parallel probes. All jobs within
+    one round use the same accepted prefix. Stable priority order breaks ties.
+    """
+    ordered = sorted(instance.anchors, key=lambda a: -a.weight)
+    accepted, decisions = [], []
+    rounds = 0
+    while len(decisions) < len(ordered):
+        rest = ordered[len(decisions):]
+        take = not decisions or not decisions[-1]
+        blocks = (rest[:k+1] if take else [a] for k, a in enumerate(rest))
+        jobs = ((instance.sequences, accepted, b) for b in blocks)
+        answers = list(map_jobs(_probe, jobs))
+        rounds += 1
+        end = next((k for k, ok in enumerate(answers) if ok != take), len(rest))
+        assert end > 0
+        decisions.extend([take]*end)
+        if take:
+            accepted.extend(rest[:end])
+    return decisions, accepted, rounds
+
+
 def export(instance: Instance, destination: Path):
     destination.mkdir(parents=True, exist_ok=True)
     fasta = "".join(f">{name}\n{seq}\n" for name, seq in

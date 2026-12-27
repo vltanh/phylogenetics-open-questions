@@ -1,7 +1,7 @@
 import LocusSymmetry.ExactTest
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 

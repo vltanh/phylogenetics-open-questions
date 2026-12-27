@@ -1,18 +1,9 @@
-# Prepared submission
+# Local verification
 
-Question: `wawerka2022.5`
-Research status: **Partial**
-Formal status: **source-reviewed, uncompiled draft**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The prepared project is `lean/`. Its files are:
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-- `palomar/WeightedLoss/Challenge.lean`: independent statements with exact copied canonical definitions; Mathlib is its only import;
-- `palomar/WeightedLoss/Solution.lean`: matching target statements proved from the supplied library;
-- `palomar/WeightedLoss/comparator.json`: 19 targets and only standard permitted axioms;
-- `palomar/WeightedLoss/formalization.yaml`: v0.4 provenance, fidelity, and alignment metadata;
-- `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`: pinned project;
-- `scripts/Audit.lean`: future axiom audit commands.
+- `lean/palomar/WeightedLoss/comparator.json`
 
-Every Lean source starts with `module`, uses public imports, and exposes its public declarations. The Challenge is below the current 1,000-line/100-KiB limit. The standalone submission snapshot should use project path `lean`; the repository PR has one question directory and its project path is `wawerka2022.5-weighted-loss-profiles/lean`.
-
-The current work prepares files for review and submission; it does not submit them. Compilation, Comparator/NanoDa checks, human review, and external acceptance are outstanding. The manuscript and metadata explicitly retain the graph implementation/formalization boundary.
+The contraction preserves both coordinates for regular embeddings. Exact-root lifting gives a one-sided loss bound, enough for nonnegative loss weight.

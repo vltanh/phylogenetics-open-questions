@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\title{Geometric mixtures in a fragment evolution model}
+\author{The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the Arribas-Gil--Metzler--Plouhinec fragment model by giving each fast fragment a geometric length subtype. The transition matrix on fragment kinds is the original TKF92-based boundary matrix. A diagonal plus rank-one-block transition structure makes exact alignment likelihoods and EM sufficient statistics linear in the number of subtypes per grid cell. A continuous beta mixture produces genuinely power-law gaps. Gaussian quadrature of the length-biased mixture gives a finite geometric mixture with exactly the same stationary likelihood on a prescribed finite alignment window.
+\end{abstract}
+
+\section{Fragment boundaries and their geometric lift}
+
+Arribas-Gil, Metzler and Plouhinec \cite{original}, Section 5, pp.~292--293, ask to give their two-speed alignment model several geometric fast-fragment length distributions. Slow regions have substitutions with their own rate and no indels. Each slow fragment acts as an immortal link for a stretch of fast fragments. Fast links are born and die by the TKF92 mechanism \cite{tkf}; each surviving homologous fragment retains its length. The thesis version \cite[Sections 2.2.1--2.2.2 and Equation (2.2)]{thesis} gives the corresponding column transition matrix explicitly. The approach here preserves the same fragment history and changes the law of lengths at those histories. An added pair of gap states had already been used by ProbCons-ext \cite{probcons}; our construction lifts insertions, deletions and homologous fast fragments together as tied types of one evolutionary model. It also retains the separate slow match regime and the original stationary prefix likelihood.
+
+The fragment kinds are $S$ (slow match), $M$ (fast match), $D$ (fast deletion), and $I$ (fast insertion). Let $B$ be their transition matrix at fragment boundaries. It is Equation (2.2) of \cite{thesis} with both mean lengths set to one. For clarity, for fragment birth and death rates $0<\lambda<\mu$, time $t>0$, and
+\[
+ v=\lambda/\mu,\quad z=e^{-\mu t},\quad
+ \beta=\frac{1-e^{-(\mu-\lambda)t}}{\mu-\lambda e^{-(\mu-\lambda)t}},\quad
+ u=\lambda\beta,\quad d=\frac{\mu\beta}{1-z},
+\]
+define $G=(1-v,vz,v(1-z),0)$ and $e_I=(0,0,0,1)$. Rows $S,M,I$ are $(1-u)G+u e_I$. Row $D$ is $dG+(1-d)e_I$. These are the probabilities of a next ancestral fragment or slow boundary when the preceding link has no surviving insertions, and of a first or further surviving insertion otherwise. The common stationarity vector at boundaries is $\rho B=\rho$.
+
+Let $S$ have a single geometric continuation $r_S$. For each fast fragment draw a subtype $j$ with probability $w_j>0$, $\sum_j w_j=1$, independently at birth. A subtype-$j$ fragment has length $\ell\ge1$ with probability $(1-r_j)r_j^{\ell-1}$ for $0\leq r_j<1$. The subtype and length persist during the fragment's life. The same marking is applied to fast fragments present in the ancestor, with the stationary mixture at fragment boundaries. The birth and death rates depend on neither length nor subtype. Consequently the marks on successive alignment fragments are conditionally independent given their kinds. A fast match carries the same subtype on both homologous copies. Each site emits an independent pair or singleton using its kind's original substitution or stationary emission law.
+
+\begin{theorem}[Exact fragment lift]
+For each kind $a$, let $w_{ai},r_{ai}$ denote the weight and continuation of its subtypes, with the same mixture for each fast kind and a single subtype for $S$. The column chain has $1+3K$ states for $K$ fast subtypes, and transition probabilities
+\begin{equation}\label{eq:transition}
+ T_{ai,bj}=r_{ai}\,\mathbf 1\{(a,i)=(b,j)\}+(1-r_{ai})B_{ab}w_{bj}.
+\end{equation}
+It has stationary distribution $\pi_{ai}=\rho_a w_{ai}/((1-r_{ai})Z)$ with $Z=\sum_{a,i}\rho_a w_{ai}/(1-r_{ai})$. For $K=1$ it gives the original four-state model with mean lengths $1/(1-r_S)$ and $1/(1-r_1)$.
+\end{theorem}
+\begin{proof}
+Condition on continuing the current fragment or ending it. The former keeps the state and has probability $r_{ai}$. The latter samples a fragment kind by $B$ and a subtype by its birth law. In particular, ending and beginning a fragment of the same kind and subtype is a separate latent event. Subtype-neutral fragment dynamics leave $B$ unchanged. Row sums in \eqref{eq:transition} are one. For each target state the continuation contributes $r_{bj}\pi_{bj}$ and the boundary flow contributes $w_{bj}\sum_a(\rho_a/Z)B_{ab}=w_{bj}\rho_b/Z=(1-r_{bj})\pi_{bj}$. This proves stationarity. Setting $K=1$ gives the original row as the unit-length row multiplied by the probability of ending the current fragment, plus its ordinary continuation diagonal. This is exactly the dependence on mean fragment length in Equation (2.2) of \cite{thesis}.
+\end{proof}
+
+\section{Likelihood and estimation}
+
+The original observed likelihood sums all paths whose consumption of the two sequences hits $(n,m)$. There is no forced terminal transition. This is the probability of that prefix-hit-and-emission event, as in Equations (2.3)--(2.5) of \cite{thesis}. We keep this convention, including its stationary start. Let $d_b$ be $(1,1)$ for a match kind, $(1,0)$ for $D$ and $(0,1)$ for $I$. At grid site $x$, let $e_b(x)$ be the corresponding emission probability and $F_{ai}(x)$ the ending forward weight. Set $R_a(x)=\sum_i(1-r_{ai})F_{ai}(x)$.
+
+\begin{theorem}[Linear-subtype likelihood and posterior counts]\label{thm:dp}
+The likelihood, the backward weights and the sufficient statistics of fragment choices can be computed by $O(K(n+1)(m+1))$ arithmetic operations for a fixed alphabet and fixed number of kinds. From a noninitial predecessor $x-d_b$ the forward recurrence is
+\[
+ F_{bj}(x)=e_b(x)\left[r_{bj}F_{bj}(x-d_b)+w_{bj}\sum_a B_{ab}R_a(x-d_b)\right].
+\]
+Predecessor $(0,0)$ uses $\pi_{bj}$ and invalid predecessors give zero. For a nonempty observation $L=\sum_{a,i}F_{ai}(n,m)$.
+\end{theorem}
+\begin{proof}
+Sum \eqref{eq:transition} against the predecessor weights, using $R_a$ to compute all boundary terms. For backward weights $H_{bj}$ set $U_{bj}(x)=e_b(x+d_b)H_{bj}(x+d_b)$ with out-of-range values zero. Then $G_b(x)=\sum_j w_{bj}U_{bj}(x)$ and the continuation and boundary terms of $H_{ai}(x)$ are $r_{ai}U_{ai}(x)$ and $(1-r_{ai})\sum_b B_{ab}G_b(x)$, with final value one. Prefixes and suffixes meet at a continuation with mass $F_{ai}r_{ai}U_{ai}$, and at a boundary with kind pair $a,b$ with mass $R_aB_{ab}G_b$. The mass of entries into subtype $(b,j)$ is $w_{bj}U_{bj}\sum_a R_aB_{ab}$. For exits from $(a,i)$ use $F_{ai}(1-r_{ai})\sum_b B_{ab}G_b$. These masses divided by $L$ give the corresponding expected counts at a cell. The initial counts use $\pi_{ai}$ followed by the first emission and its backward weight. Emission counts follow from forward times backward. Sums over grid cells give the sufficient statistics. The stored totals per cell and the sums over the four kinds take $O(K)$ per cell.
+\end{proof}
+
+For independent observations let $J_{ai},E_{ai},C_{ai},A_{ai}$ denote expected entries at a reset, exits, continuations and initial selections. Write $N_{ab}$ for the boundary counts. The complete-data expectation, up to terms independent of the parameters, is
+\begin{align*}
+ Q={}&\sum_{ab}N_{ab}\log B_{ab}+
+ \sum_{ai}\left[(J_{ai}+A_{ai})\log w_{ai}+C_{ai}\log r_{ai}
+                +(E_{ai}-A_{ai})\log(1-r_{ai})\right]\\
+ &+\sum_{ai} A_{ai}\log\rho_a-\left(\sum_{ai}A_{ai}\right)\log Z
+     +Q_{\mathrm{emission}}.
+\end{align*}
+In the expected complete log likelihood, a zero posterior count contributes zero, and a positive posterior count assigned zero probability contributes minus infinity. These separated terms include the initial length bias. For example, one can fix the evolutionary rates during mixture updates, take a line search on the positive simplex of subtype weights and the interval-constrained ordered continuations, and alternate with the low-dimensional rate and substitution updates. A single evaluation of $Q$ with the statistics fixed is linear in $K$. Jensen's inequality on the posterior over paths and boundary flags guarantees nondecrease of the observed likelihood for every update that increases $Q$. This is generalized EM. It requires no simulation of whole alignments. With a fixed external starting distribution the usual entries-over-total and continuations-over-(continuations-plus-exits) pooled updates are recovered. Under the stationary model the initial terms belong in $Q$. Identifiability from unaligned observations is a separate statistical question.
+
+\section{Complete gaps and exact finite-window power tails}
+
+For a fresh fast fragment write $L_f$ for its length and $r$ for the continuation draw. Its survival probabilities are $\Prob(L_f\ge \ell)=\mathbb E[r^{\ell-1}]$. A complete insertion gap consists of successive $I$ fragments. The number $N$ of those fragments is geometric with continuation $B_{II}$, independent of their lengths. Therefore its generating function is $(1-B_{II})F(z)/(1-B_{II}F(z))$ if $F$ is the fragment-length generating function. The same statement holds for deletion gaps with $B_{DD}$. This accounts for adjacent same-direction fragments with no observed boundary. A finite mixture has exponential tails, with a longer component dominating its fragment tail. The complete gap also has an exponential moment, by taking $z>1$ close enough to one such that $B_{II}F(z)<1$ or $B_{DD}F(z)<1$.
+
+\paragraph{Identifiability from gap lengths.}
+For either gap direction write $b$ for its boundary self-transition,
+$F$ for the fresh-fragment generating function, and $G$ for the
+complete-gap generating function. When $b$ is known,
+$F=G/(1-b+bG)$. The coefficients of $F$ give the fresh survival
+moments. A mixture with at most $K$ positive atoms is determined
+as a distribution by moments through $2K-1$. Indeed, the union of
+two candidate supports has at most $2K$ points, and Lagrange
+interpolation on this union isolates each atom's mass with a
+polynomial of degree at most $2K-1$. Repeated nodes represent the
+sum of their weights, and permuting component labels preserves the law.
+If $b$ is also unknown, complete-gap lengths alone can confound it
+with the fragment continuation. For one component with continuation
+$r$, the gap is geometric with continuation $b+r-br$. For
+example, $(b,r)=(1/2,1/3)$ and $(1/3,1/2)$ give the same gap law.
+
+If the continuation distribution is $P=\operatorname{Beta}(\alpha,\gamma)$ on $(0,1)$, then
+\[
+ \Prob(L_f\ge \ell)=\frac{\mathrm B(\alpha+\ell-1,\gamma)}{\mathrm B(\alpha,\gamma)}
+ \sim \frac{\Gamma(\alpha+\gamma)}{\Gamma(\alpha)}\ell^{-\gamma}.
+\]
+Take $\alpha>0,\gamma>1$ so the column-stationary length bias exists. A complete gap has the same tail times $\mathbb E N$. For fixed $k$, the sum of $k$ independent fragments exceeds $x$ with probability asymptotic to $k\Prob(L_f>x)$. The lower bound follows from their maximum. For the upper bound, either one exceeds $(1-\varepsilon)x$ or two exceed $\varepsilon x/k$, whose joint probability is of smaller order. Then take $\varepsilon\downarrow0$. To average over $k$ use the uniform union bound $k\Prob(L_f>x/k)\leq C k^{1+\gamma}x^{-\gamma}$ and the finite moments of $N$.
+
+\begin{theorem}[Exact finite-window compilation]\label{thm:quad}
+For a given bound $H\geq1$ on the number of emitted alignment columns, choose $K$ with $2K-1\geq H$. For any beta mixture above there is a positive $K$-component geometric mixture with exactly the same likelihood for every observed sequence pair with $n+m\le H$ under the stationary prefix-hit convention. All prefix hidden probabilities with at most $H$ columns agree after summing latent continuation values and retaining the same fragment boundaries.
+\end{theorem}
+\begin{proof}
+Apply Gaussian quadrature \cite[Section 3.5(v)]{dlmf} to the length-biased probability law $\nu(dr)=c\,P(dr)/(1-r)$, where $c^{-1}=\mathbb E_P[(1-r)^{-1}]$. It is $\operatorname{Beta}(\alpha,\gamma-1)$ and has positive density on $(0,1)$. Its $K$-point rule has nodes $r_j\in(0,1)$ and positive weights $v_j$ and matches moments through $2K-1$. Set $w_j=v_j(1-r_j)/c$. The denominator is unchanged because $c=\mathbb E_\nu[1-r]$ and the rule matches degree one. Thus $\sum_j w_j=1$, $\sum_j w_j/(1-r_j)=1/c$ and the column-stationary normalization $Z$ is unchanged.
+
+Condition on a specific fragment-kind and boundary path, with every run of observed length $\ell$. Its subtype factor is one of
+\[
+\begin{array}{ll}
+ \text{initial and censored:}& c^{-1}\mathbb E_\nu[r^{\ell-1}],\\
+ \text{initial and exited:}& c^{-1}\mathbb E_\nu[(1-r)r^{\ell-1}],\\
+ \text{fresh and censored:}& c^{-1}\mathbb E_\nu[(1-r)r^{\ell-1}],\\
+ \text{fresh and exited:}& c^{-1}\mathbb E_\nu[(1-r)^2r^{\ell-1}].
+\end{array}
+\]
+The missing stationary factor is the initial $\rho_a/Z$, common to both models. An exited run must be followed by another emitted column, so $\ell+1\leq H$ for the last polynomial. All other degrees are at most $H$. The subtype-blind emissions and boundary probabilities are unchanged. Replace each integral by its quadrature sum, multiply the factors along a path and sum paths. This proves exact matching for paths in the window and their likelihood sums. Since each emission consumes at least one character, $n+m\le H$ places all contributing paths in the window.
+\end{proof}
+
+For example, $P=\operatorname{Beta}(1,2)$ has length-biased law uniform on $[0,1]$. The two-point nodes $\tfrac12(1\pm1/\sqrt3)$ and weights $v_j=1/2$ give fast-fragment mixture weights $1-r_j$, preserving all prefix likelihoods through three total input letters. Increasing $K$ gives equality on successively larger windows. A fixed finite mixture still has an exponential tail. The stationary prefix likelihoods in a bounded window therefore cannot distinguish these tail classes without additional assumptions. Moment matching of a positive continuous law through degree $2K$ with just $K$ nodes is impossible: the squared polynomial vanishing at all nodes has zero quadrature mass and positive continuous mass.
+
+\paragraph{Verification.}
+The reference computes the finite forward and backward recurrences
+with exact rational arithmetic on synthetic emissions. Tests cover
+the boundary limits at zero birth rate and zero time, the empty
+prefix, length-one components, and posterior statistics from
+direct latent-path enumeration. The two-node quadrature check
+also evaluates its moments exactly by the polynomial relation
+$r^2=r-1/6$. The general quadrature theorem uses the positive
+Gauss quadrature construction for the length-biased beta law.
+
+\begin{thebibliography}{9}
+\bibitem{original} A. Arribas-Gil, D. Metzler and J.-L. Plouhinec. Statistical alignment with a sequence evolution model allowing rate heterogeneity along the sequence. \emph{IEEE/ACM TCBB} 6(2), 281--295, 2009. \href{https://doi.org/10.1109/TCBB.2007.70246}{doi:10.1109/TCBB.2007.70246}.
+\bibitem{thesis} A. Arribas-Gil. \emph{Estimation dans des mod\`eles \`a variables cach\'ees: alignement de s\'equences biologiques et mod\`eles d'\'evolution}, doctoral thesis, Chapter 2, pp.~43--71, 2007. \href{https://halweb.uc3m.es/esp/personal/personas/aarribas/eng/docs/these_arribas_gil.pdf}{Author copy}.
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein. Inching toward reality: an improved likelihood model of sequence evolution. \emph{Journal of Molecular Evolution} 34, 3--16, 1992. \href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+\bibitem{probcons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and S. Batzoglou. ProbCons: Probabilistic consistency-based multiple sequence alignment. \emph{Genome Research} 15, 330--340, 2005. \href{https://doi.org/10.1101/gr.2821705}{doi:10.1101/gr.2821705}.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions. \href{https://dlmf.nist.gov/3.5#v}{Section 3.5(v), Gauss quadrature}.
+\end{thebibliography}
+\end{document}

@@ -9,8 +9,8 @@ import all BalancedDeletion.Boundary
 import all BalancedDeletion.Main
 import all BalancedDeletion.Solution
 
-/-! Run after a future build with `lake env lean scripts/Audit.lean`.
-This script has not been executed for the source-reviewed draft. Challenge is
+/-! Run with `lake env lean scripts/Audit.lean`.
+The Challenge is
 intentionally not imported: its theorem holes are not part of the solution.
 The module-aware traversal follows the reference repository audit pattern. -/
 

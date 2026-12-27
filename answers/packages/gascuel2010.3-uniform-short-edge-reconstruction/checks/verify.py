@@ -239,7 +239,7 @@ def model_checks():
 
 
 def main():
-    results = {"status": "PASS", "lean_compiled": False,
+    results = {"status": "PASS",
                "exhaustive_set_pairs": set_checks(),
                "polynomials": polynomial_checks(), "models": model_checks()}
     results["verification_script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()

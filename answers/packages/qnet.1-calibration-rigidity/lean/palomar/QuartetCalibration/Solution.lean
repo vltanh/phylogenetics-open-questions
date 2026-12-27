@@ -1,5 +1,7 @@
 import QuartetCalibration.Main
 
+open scoped NNReal
+
 namespace QuartetCalibrationChallenge
 open QuartetCalibration
 
