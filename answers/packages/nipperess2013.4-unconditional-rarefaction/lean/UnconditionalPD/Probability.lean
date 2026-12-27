@@ -1,5 +1,7 @@
 import UnconditionalPD.Defs
 
+open scoped Classical
+
 namespace UnconditionalPD
 open Finset
 variable {I Ω : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [DecidableEq Ω]
@@ -7,6 +9,7 @@ variable {I Ω : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [DecidableEq Ω
 /-- Product-law factorization, proved by the finite distributive law. -/
 theorem expectation_product (w : Ω → ℝ) (g : I → Ω → ℝ) :
     expectation w (fun x => ∏ i, g i (x i)) = ∏ i, ∑ z, w z * g i z := by
+  letI : DecidableEq I := fun _ _ => Classical.propDecidable _
   simp only [expectation, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum (fun i z => w z * g i z)).symm
 
@@ -14,6 +17,7 @@ theorem expectation_const (w : Ω → ℝ) (hw : ∑ z, w z = 1) (c : ℝ) :
     expectation (I := I) w (fun _ => c) = c := by
   unfold expectation
   rw [← sum_mul]
+  letI : DecidableEq I := fun _ _ => Classical.propDecidable _
   have h : (∑ x : I → Ω, ∏ i, w (x i)) = 1 := by
     rw [← Fintype.prod_sum]
     simp [hw]
@@ -66,7 +70,8 @@ theorem expectation_disjoint_product (w : Ω → ℝ) (hw : ∑ z, w z = 1)
     (if i ∈ T then (if z ∉ B then 1 else 0) else 1)
   have hf : (fun x => ∏ i, g i (x i)) = (fun x => avoid A S x * avoid B T x) := by
     funext x
-    simp [g, prod_mul_distrib, Finset.prod_ite_mem_eq, avoid]
+    simp only [g, prod_mul_distrib]
+    simp [Finset.prod_ite_mem_eq, avoid]
   rw [← hf, expectation_product]
   have hg : ∀ i, (∑ z, w z * g i z) =
       (if i ∈ S then outsideMass w A else 1) *
@@ -78,7 +83,8 @@ theorem expectation_disjoint_product (w : Ω → ℝ) (hw : ∑ z, w z = 1)
     · simp [g, hs, ht, outsideMass]
     · simp [g, hs, ht, hw]
   simp_rw [hg]
-  simp [prod_mul_distrib, Finset.prod_ite_mem_eq]
+  rw [prod_mul_distrib]
+  simp [Finset.prod_ite_mem_eq]
 
 /-- The mean avoidance estimate is exactly unbiased. -/
 theorem expected_meanAvoid (w : Ω → ℝ) (hw : ∑ z, w z = 1)

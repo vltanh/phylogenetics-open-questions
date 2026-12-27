@@ -1,0 +1,461 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\weak}{\mathcal W}
+\newcommand{\strong}{\mathcal S}
+\newcommand{\pairs}{\mathcal P}
+\title{Parametric module allocation on graphs of bounded pathwidth}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every $\varepsilon>0$, the number of affine pieces of the optimum allocation
+cost is at most $f(p,k,\varepsilon)m^{1+\varepsilon}$ for $m$ modules, $p$
+processors and pathwidth $k$. The algorithm lists the pieces and stores an
+optimal allocation for each by back pointers within the same arithmetic bound.
+A direct listing of the assignments takes additional time linear in their total
+length. The proof bounds parametric shortest paths in layered graphs of fixed
+layer size. It counts disjoint collections of shortest paths, starting with
+the largest collections. Where an extra path fits, a comparison with that
+larger collection controls the cost. Elsewhere, repeated contacts force
+competing collections through common sets of vertices.
+\end{abstract}
+
+\section{Question and result}
+Bodlaender, Fellows, Hallett, Wareham and Warnow
+\cite[Sections 3.5 and 5]{thin} ask whether the exponent in parametric
+module allocation can be independent of the processor count. Their module
+graph has bounded \emph{pathwidth}. The parametric output follows
+Fern\'andez-Baca and Medepalli \cite{ma}. A module receives one processor,
+with arbitrary reuse. Each module and each communication edge contributes
+an affine function of a common parameter $t$, indexed by the processors
+chosen for its incident modules. Edge tables may include a charge for
+sharing a processor. The output over $t\ge0$ lists the maximal affine
+pieces of the minimum cost and a representative assignment for each piece.
+At a breakpoint either adjacent assignment suffices. Distinct assignments
+with identical costs throughout an interval need only one representative.
+
+\begin{theorem}\label{main}
+On graphs of pathwidth at most $k$ the output for $m\ge1$ modules and
+$p\ge1$ processors has $L\le f(p,k,\varepsilon)m^{1+\varepsilon}$ pieces
+for every $\varepsilon>0$. With a linear size path decomposition the pieces
+and witnesses by back pointers take at most this many arithmetic operations,
+allowing an increase of $f$. Writing the assignments in full costs
+$O(mL)$ more. The functions of the parameters are computable.
+\end{theorem}
+
+The parameter dependence can be large. The theorem allows arbitrary real
+affine coefficients and answers the question for bounded pathwidth. The
+case of bounded treewidth alone, as in the broader input class of \cite{ma},
+is outside the assertion. Section~\ref{limits} gives separate bounds when
+$p$ grows and when the slopes lie on a lattice.
+
+\begin{theorem}\label{layers}
+In a simple directed graph on layers $0,\ldots,n$, $n\ge1$, with at most $w$
+vertices per layer, every arc going to the next layer and affine arc costs,
+the shortest path value for fixed reachable outer endpoints has at most
+$g(w,\varepsilon)n^{1+\varepsilon}$ pieces on the real line.
+\end{theorem}
+
+\section{Sampling and disjoint paths}
+Fix a finite increasing sequence of parameter samples. Assume at each sample
+that sums over distinct arc multisets with multiplicities at most $w+1$
+are distinct. This can be enforced for the proof of Theorem~\ref{layers}.
+Take a sample in the interior of each positive length piece, away from
+crossings of different cost lines. Perturb the arc constants slightly,
+avoiding finitely many proper hyperplanes while preserving all strict
+comparisons at the samples. Every winning path still belongs to the
+original optimal line there. Different pieces thus require different winning
+paths. Missing arcs may be supplied before perturbation at sufficiently
+high cost on the finite sample set. This makes every pair of vertices on
+distinct layers in forward order reachable. The argument below is uniform
+in the number and placement of the samples.
+
+A block consists of consecutive steps, including both boundary layers.
+At a sample, a \emph{weak} $s$-tuple on a block consists of $s$
+vertex-disjoint paths across it, each shortest for its own endpoints.
+A \emph{strong} tuple is weak and minimizes the total cost for its two
+boundary sets, allowing all pairings and even competitors that share
+vertices. Identify a tuple by its paths, ordered by the starting vertices
+in a fixed order. A disjoint tuple is determined by its initial set and
+its arcs. For either condition, restriction to a subblock preserves the
+condition. In the strong case a cheaper set of connections could be
+spliced in, permuting the tails if necessary. Disjointness of the
+original paths makes the winning arc multiset unique as a tuple.
+
+A fixed tuple is weak on an interval of sample indices, possibly empty.
+The same holds for strength or for simultaneous weakness of specified
+tuples. Each comparison defining such a condition is affine. Consequently
+a list of $z$ potential objects of these kinds gives at most $2z+1$
+consecutive cells of constant active lists. At any sample the active
+list on a block has size bounded solely in terms of $w$. Indeed each
+ordered pair of vertices determines at most one shortest path. Write $D$
+for a computable bound depending only on $w$, allowing enlargement for
+ordered endpoint choices, pairs of tuples or a bounded product of lists.
+In estimates with a subdivision factor $b$, a constant allowed to depend
+on $b$ as well is written $D_b$. The distinction will matter.
+
+\begin{lemma}\label{perm}
+For a weak $s$-tuple the maximum number of pairwise step-disjoint
+subblocks where its restriction fails strength at this sample is less than $s!$.
+\end{lemma}
+\begin{proof}
+Take such subblocks in order. Extend each except the last through the
+gap before the next one. Strength on a larger block would imply strength
+on the smaller block. Name vertices at the cuts by their original path.
+On each extended block choose cheaper connections and let the induced
+permutation act on the current path names. If a cumulative permutation
+repeats, including the initial identity, the intervening cheaper connections
+concatenate into paths with the original individual pairings and smaller
+total cost. This contradicts individual shortest paths. Equivalently, if
+$G_{ij}(\pi)$ is the minimum cost in excess of the original sum for
+permutation $\pi$ between cuts $i,j$, then $G_{ij}(1)=0$ and
+$G_{i\ell}(\sigma\circ\pi)\le G_{ij}(\pi)+G_{j\ell}(\sigma)$.
+There are $s!$ permutations.
+\end{proof}
+
+\begin{lemma}\label{overlay}
+Let $X,Y$ be simultaneous weak tuples of sizes $s,s+1$, with no
+disjointness condition between the tuples. The relation recording which
+path of $X$ meets which path of $Y$ changes at most $2s(s+1)$ times
+between successive layers. On any block where it is constant, some path
+of $Y$ can be adjoined to $X$ as a weak $(s+1)$-tuple.
+\end{lemma}
+\begin{proof}
+If two shortest paths meet at two layers they agree in between by
+uniqueness. Each pair therefore meets on an interval of layers. At the
+first layer of a constant block one path of $Y$ avoids every path of
+$X$, and it continues to avoid them throughout.
+\end{proof}
+
+\section{Counting by size and by restrictions}
+Fix $b\ge2$. At depth $d$ consider all blocks of length at most $b^d$,
+all graphs of the stipulated width and all generic sample lists. Each
+quantity below is the maximum number of \emph{distinct} objects on one
+block, each witnessed at some sample. Include length zero with the
+natural empty connections. The maxima are finite since there are finitely
+many path systems at each bounded length.
+
+For $s=w,w-1,\ldots,1$ use the following rows, in order.
+\begin{enumerate}
+\item $\pairs_{s,j}$ counts pairs as in Lemma~\ref{overlay} with at most
+$j$ changes, for $0\le j\le 2s(s+1)$. Use increasing $j$.
+The last row counts all simultaneous pairs.
+\item $\strong_s$ counts strong $s$-tuples.
+\item $\weak_{s,j}$ counts weak $s$-tuples for which the maximum in
+Lemma~\ref{perm} is at most $j$, for $1\le j<s!$, in increasing order.
+Write $\weak_{s,0}=\strong_s$. Thus $\weak_{s,s!-1}$ counts all weak
+$s$-tuples, including when $s=1$.
+\end{enumerate}
+Rows requiring more than $w$ disjoint paths are zero. The count of
+pairs at $j=0$ is at most $D$ times one plus the count of weak
+$(s+1)$-tuples at the \emph{same} depth. To see this, partition the samples
+by their active weak $(s+1)$-tuples. Within a cell, $Y$ is on this fixed
+list and $X$ is obtained by deleting one path from a member of the list
+by Lemma~\ref{overlay}.
+
+Let $R$ be a row and $F$ one plus the sum of all earlier rows. The
+required inequalities have the form
+\begin{equation}\label{triangle}
+ R(d+1)\le A b R(d)+B_b F(d).
+\end{equation}
+Here $A$ depends only on $w$. In proving each inequality one may charge
+$D_b F(d+1)$ to the second term, since the earlier inequalities give
+$F(d+1)\le D_b F(d)$. This also handles the initial pair rows. Subdivide
+a positive length block at depth $d+1$ into at most $b$ nonempty children
+of length at most $b^d$. Blocks already of length at most $b^d$ need no
+subdivision.
+
+\begin{lemma}\label{focus}
+Inequality~\eqref{triangle} holds for the positive $j$ rows of either kind.
+\end{lemma}
+\begin{proof}
+At a witnessing sample let the weight of a subblock be its number of
+changes for pairs, or its maximum number of disjoint failures for weak
+tuples. These weights are superadditive on adjacent blocks. If every
+child has weight less than $j$, list for each child all objects counted
+in its row at $j-1$. Track their intervals of simultaneous weakness for
+pairs or ordinary weakness for tuples. The weight test need only hold at
+the witness. In every resulting cell the candidate lists have bounded
+size per child, so all concatenations cost a factor at most $D_b$.
+The number of cells is at most $1+2b F(d)$.
+
+Otherwise choose a child of weight $j$. The entire prefix and the entire
+suffix outside this child each have weight zero. Use the row at $j$
+on this child and the zero rows on the two outside blocks, charging
+their lengths at depth $d+1$. Track the same activity intervals as before,
+using weakness even for candidates from the strong row. In a cell there
+are only $D$ possible concatenations since there are at most three parts.
+For this choice of child there are at most
+$1+2(R(d)+2F(d+1))$ cells. Summing over the possible children proves
+the bound. The factor $D_b$ in the first case never multiplies $R(d)$.
+\end{proof}
+
+\section{The strong row}
+Fix $s$ and put $h=s^2+1$. Call a child \emph{rich} at a sample if a
+weak $(s+1)$-tuple exists on it, and \emph{scarce} otherwise.
+Partition the samples by the active weak $(s+1)$-tuples and active pairs
+of Lemma~\ref{overlay} in each child. Both lists are covered by earlier
+rows. Within a cell the rich children are fixed. On each rich child the
+whole list of weak $s$-tuples is fixed as well, by projecting the pair list.
+
+For each maximal run of rich children list all concatenations of their
+weak $s$-tuples, joining equal boundary sets. Refine by all comparisons
+of the total costs within each pair of outer sets of the run. Among
+these candidates retain only the cheapest for each pair of sets.
+Every restriction of a global strong tuple survives this operation.
+There are at most $D_b$ candidates, each with an affine cost, so the
+number $U$ of cells of this preliminary partition is at most
+$D_b F(d)$. Within one such cell each rich run has at most $D$ retained
+choices independent of its length.
+
+Index the scarce children by $1,\ldots,r$ in order within a preliminary
+cell. Let $d_i$ be the starting layer of scarce child $i$ and let
+$d_0=0$, $d_{r+1}=n$ for a block of length $n$. The first two cuts can
+coincide. Use the windows starting at each scarce child and containing
+that child and at most the next $h$ scarce children, taking all $h$ successors
+when available. Include all intervening rich runs and the adjacent rich
+runs on both sides. The case $r=0$ is already decided by the retained list.
+
+\paragraph{Local comparisons.}
+Within each window first split the preliminary cell by the active
+\emph{strong} $s$-tuples of its scarce children alone. Form all window
+routes by joining these candidates with the retained choices for rich
+runs. This list contains every restriction of a global strong tuple at
+any sample of this local cell. Its size is bounded by a function of $w$
+alone, since at most $h+1$ scarce children and $h+2$ rich runs occur.
+For every pair of listed systems perform the following tests.
+\begin{enumerate}
+\item For each pair of individual paths take the first common vertex
+in each scarce child where they meet. Compare their individual costs
+between any two such designated contacts in distinct children.
+\item Compare total costs between any two of the cuts $d_i$ in the
+window, including the outer cuts when present.
+\end{enumerate}
+In the second test only the cuts delimiting the listed children and
+runs are needed. There are at most $D$ tests per local cell, even if a
+child is very long. Refine by their signs, then take the common
+refinement of the window partitions.
+
+\begin{lemma}\label{contact}
+In a final cell any two globally strong $s$-tuples with the same
+outer sets, possibly optimal at different samples, agree throughout.
+\end{lemma}
+\begin{proof}
+Write $X$ for the tuple at $u$ and $Y$ for the tuple at $v$.
+On every scarce child both restrictions are active together because
+the local cell tracks the full active strong list there. Every path of
+$Y$ must meet some path of $X$ in that child. A path avoiding $X$ would
+augment it to a weak $(s+1)$-tuple.
+
+Whenever the occupied sets differ at $d_i$ for a scarce child $i$,
+choose a path of $Y$ starting that child outside the $X$ set. Assign to
+$i$ its pair of path names in the full tuples, using any path of $X$
+it meets there. A pair cannot be assigned twice among $h$ consecutive
+scarce children. Indeed, the designated contacts of the pair are in
+one window, and between them the two paths differ at the start of the
+later child. Individual optimality forces opposite strict cost comparisons
+at $u$ and $v$, contrary to the first test. There are only $s^2$ pairs.
+Consequently every $h$ consecutive scarce starts include a cut of
+equal occupied sets.
+
+From any such cut, starting also at $d_0$, there is another such cut
+within the next $h$ indices or the final cut is within reach.
+The entire stretch lies in a window, including any initial or terminal
+rich run. If the arc sets on this stretch differed, strength for its
+common boundary sets would force opposite strict total comparisons,
+contrary to the second test. Iteration gives agreement of all arcs.
+\end{proof}
+
+\begin{lemma}\label{charge}
+Inequality~\eqref{triangle} holds for $\strong_s$.
+\end{lemma}
+\begin{proof}
+Across all preliminary cells, there are at most $bU$ windows counted
+with their preliminary cell. Each local refinement requires at most
+$D(1+z)$ extra boundaries when $z$ child activity changes occur in
+that window inside the cell. Track a change by the child, the tuple
+and the adjacent sample indices. Each change is in the interior of at
+most one preliminary cell and belongs there to at most $h+1$ windows.
+There are at most $2b\strong_s(d)$ changes before this multiplicity.
+Thus the total number of final cells is at most
+\[
+ U+D\bigl(bU+2(h+1)b\strong_s(d)\bigr).
+\]
+By Lemma~\ref{contact} each final cell contributes at most one tuple
+per pair of boundary sets. This gives~\eqref{triangle}. In particular
+the charge for a change on a scarce child is independent of the number
+of preliminary cells and of the lengths of rich runs.
+\end{proof}
+
+\section{The exponent and the algorithm}
+\begin{proof}[Proof of Theorem~\ref{layers}]
+Let $F_i$ be one plus the sum through row $i$, with $F_0=1$.
+Combining the row inequalities, there are integers $A=A(w)$ and
+$B=B(w,b)$ large enough that
+\[
+ F_{i+1}(d+1)\le Ab F_{i+1}(d)+B F_i(d).
+\]
+Indeed, add $F_i(d+1)\le D_b F_i(d)$ to the row estimate.
+The constants are effective. For instance the number of simultaneous
+weak tuples is bounded by $(w^2)^s$ for a given size $s$, by specifying
+ordered endpoints. Products of these bounds over the indicated parts
+bound the lists. Each pairwise affine test needs at most two boundaries.
+All row maxima at depth zero are bounded by a common $M=M(w)\ge1$.
+
+Induction on $d$ gives
+\[
+ F_i(d)\le M(B+1)^i(Ab+1)^d.
+\]
+The second summand of the recurrence fits into the slack from the
+$+1$ in the last base. For a positive integer $a$ take
+$b\ge\max(2,(A+1)^a)$. Then $(Ab+1)^a\le b^{a+1}$.
+With $d$ least such that $n\le b^d$, one has $b^d\le bn$. Hence
+\[
+ F_i(d)^a\le \bigl(M(B+1)^i\bigr)^a b^{a+1} n^{a+1}.
+\]
+The number of rows depends solely on $w$. The strong row for $s=1$
+counts every individually optimal path at the samples. Taking
+$1/a\le\varepsilon$ and applying the sampling argument proves the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use empty first and last bags. On a path decomposition of width $k$
+a state assigns processors to a bag. Thus $w\le p^{k+1}$.
+Join consecutive states when they agree on the intersection. Charge each
+term exactly once, on entering the first bag containing its endpoints.
+The intervals of occurrence of each module ensure that paths are
+precisely allocations, with identical costs. There is a decomposition
+of linear size by introducing and forgetting each module once.
+When a decomposition is needed, use the algorithms of Bodlaender and
+of Bodlaender and Kloks \cite{tree,path} to find one in time linear in
+$m$ for fixed $k$. The graph has $O((k+1)m)$ edges, since a module
+forgotten earliest among the remaining modules has at most $k$ remaining
+neighbours. Reading longer supplied descriptions adds their input cost.
+
+Compute envelopes for all ordered endpoints by balanced bisection.
+For a possible middle vertex, add the two envelopes by merging breakpoint
+lists. Keep the resulting lines with pointers to the two witnesses.
+For fixed outer endpoints take the lower envelope of the union of the
+resulting lists over middle vertices. Each candidate is a feasible path
+line everywhere, and for every parameter some candidate attains the
+optimum. Unreachable entries are empty. Slopes in each list decrease.
+Merge in slope order, discard dominated parallel lines and maintain a
+stack of lines and their first optimal parameters. A new smaller slope
+pops the last line whenever their intersection is at or before the
+last start. Otherwise that intersection is the new start. On $[0,\infty)$
+the first start is zero. Each line enters and leaves at most once.
+
+The work at a node of length $\ell$ is at most
+$g'(w,\varepsilon)\ell^{1+\varepsilon}$ by Theorem~\ref{layers}
+on its children, absorbing the bounded cost of merging lists.
+Padding to a power of two by a forced zero cost tail gives a geometric
+sum over the levels with ratio $2^{-\varepsilon}$. A witness expands
+by a traversal of the binary tree in $O(m)$ time. With rational data,
+every stored line is a sum of input lines and every breakpoint is
+the intersection of two such sums. The bit cost per operation is
+polynomial in the input encoding length, with absolute degree.
+The symbolic counting proof requires neither perturbation nor
+enumeration of path tuples in the algorithm itself.
+\end{proof}
+
+\section{Other parameter regimes}\label{limits}
+\paragraph{Growing processor count.}
+Gajjar and Radhakrishnan \cite[Theorem 1]{gr} give acyclic instances
+on $N$ vertices with integer affine costs of polynomial bit length and
+$N^{\Omega(\log N)}$ shortest path pieces. Let $W\ge1$ bound the
+absolute arc coefficients. Every crossing of distinct nonparallel
+path lines is within $[-2NW,2NW]$ since their slope difference has
+magnitude at least one. Translate the parameter to $t-R$ with
+$R=2NW+1$. Every piece has positive length inside $[0,2R]$.
+
+Use a path of $N$ modules and a processor for each vertex. A legal
+assignment starts at the source, follows arcs and finishes at the
+sink, with zero cost waiting available at the sink. Delete outgoing
+arcs of the sink before adding this waiting step. Acyclicity permits
+padding every path to exactly $N$ positions. The order of the modules
+fixes the argument order of the communication table. Charge the
+translated arc or waiting cost plus $Wt+(R+1)W$ at every legal step.
+All slopes and constants are nonnegative and the extra total is common.
+For each forbidden step or wrong endpoint charge a constant greater
+than $(N-1)$ times the maximum legal step cost at $2R$, and take all
+other unary costs zero. Throughout $[0,2R]$ every violation costs
+more than a legal path. This gives polynomial size tables and
+superpolynomial explicit output at pathwidth one when $p=m=N$.
+
+\paragraph{Lattice slopes.}
+If each term's slopes lie in a translate of a common lattice of spacing
+$\delta>0$, let $S$ be the sum of the individual slope ranges divided
+by $\delta$. Subtracting each minimum leaves integer units summing to
+between zero and $S$. Only a least intercept can contribute at a fixed
+slope, so $L\le S+1$, in the spirit of \cite{car}. On a supplied tree
+decomposition of width $k$ the usual static allocation oracle minimizes
+over assignments to a forgotten vertex and adds child costs conditional
+on the bag, charging each term at a single containing bag. Lexicographic
+weights handle ties and back pointers recover an assignment.
+
+The method of Eisner and Severance \cite{es} uses $O(L+1)$ oracle calls.
+At zero minimize cost then slope. For the eventual optimum minimize
+slope then intercept. Identical lines finish the interval. Otherwise
+query at the intersection of the two known supports, again breaking
+ties by minimum slope. If the common value is optimal, affine comparison
+at the endpoints certifies the intervening segments. If it is higher,
+the answer supports a new interval to the right of the intersection.
+Recurse on the two resulting pairs. Each split introduces a distinct
+intermediate slope. Thus even on a tree decomposition the arithmetic
+bound is $O((S+1)p^{k+1}\operatorname{poly}(k+1)m)$ on a nice
+decomposition of $O((k+1)m)$ bags.
+
+\section{Verification scope}
+The Lean statements use paths as functions of the layer. The predicate
+\texttt{Short} includes strict optimality on subintervals, and
+\texttt{Strong} includes the total comparison for restrictions with
+the same boundary sets. These properties follow by splicing and the
+generic sample assumption. The development proves the permutation
+bound using the excess inequalities, the interval and spare path
+lemmas, the contact and agreement arguments, the change and window
+estimates, the numerical recurrence and the allocation cost identity.
+The manuscript supplies generic sampling, construction and compression
+of the candidate lists, the realization of the comparison hypotheses
+from those lists, the assembly of the row inequalities, and the algorithm
+and its complexity. The growing width example uses the external lower
+bound and a reduction on paper. The accompanying programs compute exact
+envelopes and test the route arguments on finite instances.
+
+\begin{thebibliography}{9}
+\bibitem{thin} H. L. Bodlaender, M. R. Fellows, M. T. Hallett,
+H. T. Wareham and T. J. Warnow.
+\href{https://doi.org/10.1016/S0304-3975(98)00342-9}{The hardness of perfect
+phylogeny, feasible register assignment and other problems on thin colored
+graphs}. Theoretical Computer Science 244 (2000), 167--188.
+\bibitem{ma} D. Fern\'andez-Baca and A. Medepalli.
+\href{https://doi.org/10.1109/12.277293}{Parametric module allocation on
+partial $k$-trees}. IEEE Transactions on Computers 42 (1993), 738--742.
+\bibitem{tree} H. L. Bodlaender.
+\href{https://doi.org/10.1137/S0097539793251219}{A linear-time algorithm
+for finding tree-decompositions of small treewidth}. SIAM Journal on
+Computing 25 (1996), 1305--1317.
+\bibitem{path} H. L. Bodlaender and T. Kloks.
+\href{https://doi.org/10.1006/jagm.1996.0049}{Efficient and constructive
+algorithms for the pathwidth and treewidth of graphs}. Journal of
+Algorithms 21 (1996), 358--402.
+\bibitem{gr} K. Gajjar and J. Radhakrishnan.
+\href{https://arxiv.org/abs/1811.05115}{Parametric shortest paths in planar
+graphs}. arXiv:1811.05115, Theorem 1 and Section 6.
+\bibitem{car} P. J. Carstensen.
+\href{https://doi.org/10.1007/BF02591893}{Complexity of some parametric
+integer and network programming problems}. Mathematical Programming 26
+(1983), 64--75.
+\bibitem{es} M. J. Eisner and D. G. Severance.
+\href{https://doi.org/10.1145/321978.321982}{Mathematical techniques for
+efficient record segmentation in large shared databases}.
+Journal of the ACM 23 (1976), 619--635.
+\end{thebibliography}
+\end{document}

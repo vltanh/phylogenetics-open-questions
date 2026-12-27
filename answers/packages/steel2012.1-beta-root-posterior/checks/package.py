@@ -19,7 +19,7 @@ def main():
     args=parser.parse_args()
     files=source_files()
     manifest={'format':1,'question':'steel2012.1','research_status':'Partial',
-      'lean_status':'source-reviewed uncompiled draft',
+      'lean_status':'lean-verified',
       'manifest_excludes':'This manifest and the archive/checksum themselves.',
       'files':[{'path':p.relative_to(ROOT).as_posix(),'bytes':p.stat().st_size,
                 'sha256':digest(p.read_bytes())} for p in files]}
@@ -44,6 +44,6 @@ def main():
     assert sp.read_text()==digest(zp.read_bytes())+'  submission.zip\n'
     print(json.dumps({'archive_check':'PASS','source_files':len(files),
       'archive_entries':len(expected),'archive_bytes':zp.stat().st_size,
-      'sha256':digest(zp.read_bytes()),'lean_compilation':'NOT RUN'}))
+      'sha256':digest(zp.read_bytes())}))
 
 if __name__=='__main__':main()

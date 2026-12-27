@@ -21,11 +21,11 @@ DNA = "ACGT"
 class Automaton:
     """A finite nonnegative word-weight function, without silent transitions.
 
-    start already includes the model's prior/size multiplier. Each transition
+    The start vector includes the model's prior/size multiplier. Each transition
     is (source, destination, symbol, coefficient). An ordinary finite HMM can
     put its transition-times-emission probabilities in these coefficients.
     A profile chain is a special case. Nonnegative envelope automata need not
-    themselves be stochastic; they are upper bounds, not fitted HMMs.
+    themselves be stochastic.
     """
 
     name: str
@@ -37,11 +37,12 @@ class Automaton:
         n = len(self.start)
         if n == 0 or len(self.finish) != n:
             raise ValueError("start and finish must have the same positive length")
-        if any(x < 0 for x in self.start + self.finish):
-            raise ValueError("all coefficients must be nonnegative")
+        if any(type(x) not in (int, F) or x < 0 for x in self.start + self.finish):
+            raise ValueError("expected nonnegative rational coefficients")
         seen = set()
         for u, v, a, weight in self.transitions:
-            if not (0 <= u < n and 0 <= v < n) or weight < 0:
+            if (type(u) is not int or type(v) is not int or not (0 <= u < n and 0 <= v < n)
+                    or type(weight) not in (int, F) or weight < 0 or not isinstance(a, str) or len(a) != 1):
                 raise ValueError("invalid transition")
             if (u, v, a) in seen:
                 raise ValueError("combine parallel transitions before construction")
@@ -64,17 +65,20 @@ class Automaton:
 
 def envelope(a: Automaton, b: Automaton) -> Automaton:
     """Coefficientwise maximum, with missing transitions assigned zero."""
-    if len(a.start) != len(b.start):
-        raise ValueError("models must use the same padded state space")
+    size = max(len(a.start), len(b.start))
+
+    def pad(xs):
+        return xs + (F(0),) * (size - len(xs))
+
     edges: dict[tuple[int, int, str], F] = {}
     for model in (a, b):
         for u, v, symbol, weight in model.transitions:
             key = (u, v, symbol)
             edges[key] = max(edges.get(key, F(0)), weight)
     return Automaton(
-        f"max({a.name},{b.name})",
-        tuple(max(x, y) for x, y in zip(a.start, b.start)),
-        tuple(max(x, y) for x, y in zip(a.finish, b.finish)),
+        "envelope",
+        tuple(max(x, y) for x, y in zip(pad(a.start), pad(b.start))),
+        tuple(max(x, y) for x, y in zip(pad(a.finish), pad(b.finish))),
         tuple((*key, value) for key, value in sorted(edges.items())),
     )
 
@@ -98,14 +102,15 @@ def build_index(models: list[Automaton], ids: Iterable[int] | None = None) -> No
     labels = list(range(len(models))) if ids is None else list(ids)
     if not labels or len(labels) != len(set(labels)):
         raise ValueError("provide at least one distinct valid model identifier")
-    if any(i < 0 or i >= len(models) for i in labels):
+    if any(type(i) is not int or i < 0 or i >= len(models) for i in labels):
         raise ValueError("invalid model identifier")
 
-    def go(xs: list[int]) -> Node:
-        if len(xs) == 1:
-            return Node(models[xs[0]], xs[0], xs[0])
-        split = len(xs) // 2
-        left, right = go(xs[:split]), go(xs[split:])
+    def go(lo: int, hi: int) -> Node:
+        if hi == lo + 1:
+            i = labels[lo]
+            return Node(models[i], i, i)
+        split = (lo + hi) // 2
+        left, right = go(lo, split), go(split, hi)
         return Node(
             envelope(left.bound, right.bound),
             min(left.minimum_id, right.minimum_id),
@@ -113,7 +118,7 @@ def build_index(models: list[Automaton], ids: Iterable[int] | None = None) -> No
             right=right,
         )
 
-    return go(labels)
+    return go(0, len(labels))
 
 
 @dataclass
@@ -128,12 +133,12 @@ class Selection:
 def top_k(index: Node, word: str, k: int) -> Selection:
     """Return exact largest scores, breaking ties by ascending model ID.
 
-    An exact leaf can be emitted when it is first in the optimistic frontier:
-    every unseen leaf has score no larger than its ancestor envelope, and its
+    An exact leaf can be emitted when it is first in the optimistic frontier.
+    Every unseen leaf has score no larger than its ancestor envelope, and its
     ID is no smaller than that ancestor's minimum ID. Thus no post-normalizing
     over the whole ensemble is needed to select the top k.
     """
-    if k < 1:
+    if type(k) is not int or k < 1:
         raise ValueError("k must be positive")
     serial = count()
     queue: list[tuple[F, int, int, Node]] = []
@@ -157,6 +162,8 @@ def top_k(index: Node, word: str, k: int) -> Selection:
             expanded += 1
             push(node.left)
             push(node.right)
+    if len(ranked) != k:
+        raise ValueError("k exceeds the number of indexed candidates")
     return Selection(
         ranked, evaluations, leaf_evaluations, expanded,
         -queue[0][0] if queue else None,
@@ -172,6 +179,8 @@ def profile_from_rows(name: str, rows: list[str], alphabet: str = DNA) -> Automa
     """Ungapped profile with one pseudocount per alphabet symbol per site."""
     if not rows or len({len(row) for row in rows}) != 1:
         raise ValueError("a nonempty rectangular alignment is required")
+    if not alphabet or len(set(alphabet)) != len(alphabet):
+        raise ValueError("alphabet must be nonempty with distinct symbols")
     length, n = len(rows[0]), len(rows)
     if any(set(row) - set(alphabet) for row in rows):
         raise ValueError("unexpected symbol")

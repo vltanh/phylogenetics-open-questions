@@ -104,8 +104,15 @@ theorem reference_mass_stochastic :
 
 theorem midpoint_marginal (a b c : DNA) :
     (∑ x : DNA, midpointMass a b c x) = referenceMass a b c := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;>
-    norm_num [midpointMass, referenceMass, kernel, doubleKernel, Fin.sum_univ_succ]
+  unfold midpointMass referenceMass
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro z _
+  simp only [mul_assoc]
+  rw [← kernel_composition z a, Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  ring
 
 theorem leaf_marginal (a b c : DNA) :
     (∑ x : DNA, leafMass a b c x) = referenceMass a b c := by
@@ -256,8 +263,14 @@ theorem paired_swap_parity (m : ℕ) (b : Fin (2 * m)) :
 theorem paired_swap_involution (m : ℕ) (b : Fin (2 * m)) :
     pairedSwap m (pairedSwap m b) = b := by
   apply Fin.ext
-  unfold pairedSwap
-  split_ifs <;> dsimp at * <;> omega
+  have hp := paired_swap_parity m b
+  rw [pairedSwap]
+  by_cases hb : b.val % 2 = 0
+  · rw [dif_neg (mt hp.mp (not_not.mpr hb))]
+    simp [pairedSwap, hb]
+  · rw [dif_pos (hp.mpr hb)]
+    simp [pairedSwap, hb]
+    omega
 
 theorem marker_swap (leaf : Bool) (m : ℕ) (b : Fin (2 * m)) (x : DNA) :
     markerRow leaf false b.val x = markerRow leaf true (pairedSwap m b).val x := by
@@ -289,9 +302,10 @@ theorem both_ghost_databases_equal (m k : ℕ) (word : Fin k → DNA) :
     apply Finset.sup_le
     intro r hr
     rw [block_window_swap]
-    exact le_trans (Finset.le_sup (Finset.mem_univ r))
-      (le_trans (Finset.le_sup (Finset.mem_univ (pairedSwap m b)))
-        (Finset.le_sup (Finset.mem_univ leaf)))
+    apply Finset.le_sup_of_le (Finset.mem_univ leaf)
+    apply Finset.le_sup_of_le (Finset.mem_univ (pairedSwap m b))
+    apply Finset.le_sup_of_le (Finset.mem_univ r)
+    exact le_rfl
   · apply Finset.sup_le
     intro leaf hleaf
     apply Finset.sup_le
@@ -301,15 +315,16 @@ theorem both_ghost_databases_equal (m k : ℕ) (word : Fin k → DNA) :
     have heq := block_window_swap leaf m k (pairedSwap m b) r word
     rw [paired_swap_involution] at heq
     rw [← heq]
-    exact le_trans (Finset.le_sup (Finset.mem_univ r))
-      (le_trans (Finset.le_sup (Finset.mem_univ (pairedSwap m b)))
-        (Finset.le_sup (Finset.mem_univ leaf)))
+    apply Finset.le_sup_of_le (Finset.mem_univ leaf)
+    apply Finset.le_sup_of_le (Finset.mem_univ (pairedSwap m b))
+    apply Finset.le_sup_of_le (Finset.mem_univ r)
+    exact le_rfl
 
 theorem any_vote_aggregation_ties (m k : ℕ) (words : List (Fin k → DNA))
     (aggregate : List ℚ≥0 → ℝ) :
     aggregate (words.map (branchDatabase false m k)) =
       aggregate (words.map (branchDatabase true m k)) := by
-  congr 1
+  apply congrArg aggregate
   apply List.map_congr_left
   intro word hword
   exact both_ghost_databases_equal m k word

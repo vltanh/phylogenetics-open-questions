@@ -1,10 +1,10 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 -- BEGIN SHARED DEFINITIONS
 namespace CollessLocal
 open Finset
-local attribute [instance] Classical.propDecidable
+attribute [local instance] Classical.propDecidable
 
 inductive Tree where
   | leaf

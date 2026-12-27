@@ -47,6 +47,9 @@ theorem selectedHalf_degree {V E : Type*} [Fintype E] [DecidableEq V] [Decidable
   unfold edgeDegree
   simp_rw [hterm]
   simp [Finset.sum_ite, K, selectedDegree, nsmul_eq_mul, div_eq_mul_inv]
+  congr 1
+  ext e
+  simp
 
 /-- Ordinary selected degrees sum to twice the number of selected pairs. -/
 theorem selectedDegree_sum {V E : Type*} [Fintype V] [Fintype E]
@@ -124,7 +127,7 @@ theorem five_selected_degrees {V E : Type*} [Fintype V] [Fintype E]
     linarith
   have hzero : (∑ x : V, (2 - (selectedDegree u v selected x : ℝ))) = 0 := by
     rw [Finset.sum_sub_distrib, hsum]
-    simp [hn, hq]
+    norm_num [hn, hq]
   intro x
   have hx := (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => hnonneg x)).mp hzero x
     (Finset.mem_univ x)
@@ -204,7 +207,7 @@ theorem maximum_pair_positivity_iff {V E : Type*} [Fintype V] [Fintype E]
         exact pair_only_dense hn6
       rcases pair_density_obstruction u v w selected hne hd hpair hcount with ⟨e, he⟩
       exact (not_lt_of_ge (hw e)) he
-    have hq5 : selected.card = 5 := by rw [hq, hn5]; norm_num
+    have hq5 : selected.card = 5 := by rw [hq, hn5]; norm_num [show Nat.choose 5 2 = 10 by decide]
     exact ⟨hn5, five_selected_degrees u v selected hne hn5 hq5
       (selectedDegree_le_two u v w selected hd hpair hw)⟩
   · rintro ⟨hn5, hdeg⟩

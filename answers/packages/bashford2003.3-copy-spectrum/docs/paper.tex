@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Cut spectra and quartet ranks after tensor copying}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The copy-at-branching operator replaces one tensor slot by two identical
+indices. For any number of such copies of an arbitrary coefficient tensor,
+we describe the squared Schmidt spectrum across every cut. It is the
+union of the squared spectra of explicit conditional matrices. When
+each original variable has at least two observed copies followed by
+independent invertible stochastic maps, the largest quartet flattening
+rank for a pair from distinct copy groups is exactly the support size
+of its latent joint marginal. This gives a criterion for recovering
+the copy groups without assumptions on how the latent variables were related.
+\end{abstract}
+
+\section{Branching and the cut spectrum}
+Let $\Sigma$ be a nonempty finite alphabet of cardinality $k$ and use the
+orthonormal coordinate basis $(e_i)_{i\in\Sigma}$. The operator
+\[
+\delta e_i=e_i\otimes e_i
+\]
+is Bashford et al.'s Eq.~(10) \cite{bashford}.
+Concluding item (iv) asks about the fully branched tensor in Eq.~(15)
+and about the result of inserting $\delta$ into a slot in a general
+multi-slot state.
+
+Let $I$ index the original slots and $U$ the output slots.
+A surjection $f:U\to I$ specifies how many copies of each slot are made,
+with fibre size one permitting an untouched slot. For
+$T:\Sigma^I\to\mathbb C$, the copied tensor places coefficient $T(a)$
+at output assignment $a\circ f$ for each $a\in\Sigma^I$ and zero elsewhere.
+This extension by zero is an isometry in the coefficient norm.
+For an output bipartition $U=L\sqcup R$ put
+\[
+S=f(L)\cap f(R),\quad A=f(L)\setminus S,\quad B=f(R)\setminus S .
+\]
+The flattening $M$ has rows in $\Sigma^L$ and columns in $\Sigma^R$.
+For $s\in\Sigma^S$, let $T_s$ be the matrix with rows in $\Sigma^A$ and
+columns in $\Sigma^B$ obtained by fixing the shared slots to $s$.
+A squared Schmidt value of the coefficient tensor is an eigenvalue of
+$MM^*$. We include its multiplicity and suppress zero values when
+speaking of the nonzero spectrum.
+
+\begin{theorem}[Cut spectrum]\label{thm:spectrum}
+After independent permutations of its rows and columns, $M$ is the
+block-diagonal matrix with blocks $T_s$, padded with zero rows and columns.
+In particular,
+\begin{align*}
+\rk M&=\sum_s\rk T_s,\\
+\det(xI-MM^*)&=x^{k^{|L|}-k^{|S|+|A|}}\prod_s \det(xI-T_sT_s^*) .
+\end{align*}
+Thus its nonzero squared Schmidt spectrum is the disjoint union,
+with multiplicity, of those of $T_s$. For $T\ne0$, let
+$q_s=\|T_s\|_F^2/\|T\|_F^2$. With entropy computed from the squared
+Schmidt values of unit-normalized tensors, and zero terms omitted,
+\[
+E(M)= -\sum_s q_s\log q_s+\sum_{s:q_s>0}q_s E(T_s).
+\]
+\end{theorem}
+
+\begin{proof}
+A row with different coordinate values on two left copies of the same
+slot vanishes, and the analogous property holds for columns. Consistent
+rows correspond bijectively to a pair of assignments on $S$ and $A$,
+and consistent columns to assignments on $S$ and $B$. A row and a column
+can contribute only when their $S$-assignments agree, and the entry in
+that case is precisely the appropriate entry of $T_s$. This proves the
+matrix assertion including empty $S,A$ or $B$, since an empty set has
+one assignment. The rank and characteristic polynomial follow by
+taking the direct sum, including the zero row block of $MM^*$.
+The normalized squared Schmidt values are $q_s$ times the corresponding
+within-block normalized values, and summing $-x\log x$ proves the entropy
+identity.
+\end{proof}
+
+If only one slot is copied, this identifies exactly what changes when its
+two copies are separated, and what stays the same if they lie on the
+same side. In Eq.~(15) the only original slot is the root. Every
+nontrivial bipartition of the fully copied tensor has rank equal to
+the number of nonzero root coefficients $p_i$ and normalized squared
+Schmidt spectrum $|p_i|^2/\sum_j |p_j|^2$ on its nonzero support.
+The spectrum is independent of the branching arrangement and the cut.
+Here the norm is the coefficient norm. These are pure-state tensor
+invariants of the amplitudes of a probability array, and the weights
+in the entropy formula are squared coefficient norms.
+
+\section{A quartet test for copy groups}
+Now let the original tensor be a joint probability mass function $p$ of
+random variables $(X_i)_{i\in I}$ in $\Sigma$, with $k\ge2$.
+Assume that every fibre of $f$ contains at least two output slots.
+After copying, apply one invertible column-stochastic matrix $C_u$ to
+each output slot $u$, independently given the original state assignment.
+The model permits arbitrary dependence among the $X_i$.
+For distinct $u,v,w,z\in U$, let $M_{uv\mid wz}$ flatten the joint marginal
+on these four observed variables, with row pair $(u,v)$ and column pair
+$(w,z)$.
+
+\begin{theorem}[Quartet ranks]\label{thm:quartets}
+If $f(u)=f(v)$, then every $M_{uv\mid wz}$ has rank at most $k$.
+If $f(u)\ne f(v)$, then
+\[
+\max_{\substack{w,z\notin\{u,v\}\\w\ne z}}\rk M_{uv\mid wz}
+ =
+\left|\supp\big(\mathcal L(X_{f(u)},X_{f(v)})\big)\right|.
+\]
+The test that groups two outputs when all their quartet ranks are at
+most $k$ recovers the copy groups exactly if and only if every pair
+of distinct original variables has joint support size greater than $k$.
+Full pairwise support is sufficient for this criterion.
+\end{theorem}
+
+\begin{proof}
+Marginalization drops the other output matrices because their columns
+sum to one. The remaining terminal maps multiply the original
+flattening by $C_u\otimes C_v$ on the left and by
+$(C_w\otimes C_z)^\mathsf T$ on the right. Both factors are invertible,
+so ranks can be computed before applying them.
+
+Before the channels, if $f(u)=f(v)$, the flattened array has at most
+$k$ nonzero rows because the two values must agree. If the slots
+come from distinct variables, there is a nonzero row exactly for
+each pair in their joint support. The existence of that row follows
+from nonnegativity and its row sum being the marginal probability.
+Thus the rank is at most that support size for every choice of
+$w,z$. Choose $w$ as a second copy of $f(u)$ and $z$ as a second
+copy of $f(v)$. They are distinct and outside $\{u,v\}$. The matrix
+then is diagonal, with the joint marginal probabilities on the
+diagonal. Its rank is the support size. Comparing these two cases
+gives the test and its exact success condition.
+\end{proof}
+
+The test uses only four-variable marginals. For $|U|$ outputs it
+uses at most three flattening ranks per four-element subset,
+giving $O(|U|^4 k^6)$ field operations with ordinary elimination
+on the given quartet arrays. For two binary variables whose states
+are almost surely equal, their joint support has size at most $k$.
+The criterion accordingly allows a failure, and merging those
+variables into one parent even gives the same observed law. The
+threshold result does not assert that all support degeneracies
+lead to nonidentifiability.
+
+\section{Related results and scope}
+Sumner and Jarvis \cite[\S\S10--11]{tangle} treat two-state taxa,
+showing that the tangle of a three-slot state just after copying
+one slot is a multiple of the squared two-slot determinant, and
+using the relative invariant to define a three-taxon distance.
+The correction in \cite{erratum} replaces their printed Eq.~(20).
+Their later quartet method combines log-det terms with triplet tangles
+\cite{quartets}. These provide published answers within the scope
+of the original question. A general Markov invariant construction
+in \cite{plethysms} treats arbitrary state counts and numbers of taxa.
+
+Quartet flattening criteria for tree Markov laws are classical
+\cite{ar,sfb}. Those identify splits in a tree with transition operators
+throughout it. Theorem~\ref{thm:quartets} only models the final replication
+and the separate terminal channels, while allowing the prior tensor
+to have arbitrary dependence. Chen et al.\ \cite[Prop.~4.3]{latent}
+also group variables in a discrete latent model. They use nonnegative
+tensor rank with three pure children per latent variable and assumptions
+on their underlying causal structure. Theorem~\ref{thm:quartets} is an
+ordinary matrix-rank criterion using two copies per latent variable
+and an exact pair-support hypothesis.
+
+The cut-spectrum calculation covers arbitrary repeated pure copying and
+the quartet criterion covers its terminal independent channels.
+General interleaving of transitions and descendants in different copy
+groups and classification under all local invertible operations are
+separate questions.
+
+The-Anh Vu-Le directed the catalogue contribution. OpenAI Codex
+developed the argument and prepared the manuscript, executable checks,
+and Lean statement draft.
+
+\begin{thebibliography}{9}
+\bibitem{bashford} J. D. Bashford, P. D. Jarvis, J. G. Sumner and M. A. Steel.
+$U(1)\times U(1)\times U(1)$ symmetry of the Kimura 3ST model and
+phylogenetic branching processes.
+\emph{J. Phys. A} 37 (2004), L81--L89.
+\href{https://doi.org/10.1088/0305-4470/37/8/L01}{doi:10.1088/0305-4470/37/8/L01}.
+\bibitem{tangle} J. G. Sumner and P. D. Jarvis.
+Entanglement invariants and phylogenetic branching.
+\emph{J. Math. Biol.} 51 (2005), 18--36.
+\href{https://doi.org/10.1007/s00285-004-0309-z}{doi:10.1007/s00285-004-0309-z}.
+\bibitem{erratum} J. G. Sumner and P. D. Jarvis.
+Erratum to Entanglement invariants and phylogenetic branching.
+\emph{J. Math. Biol.} 53 (2006), 490.
+\href{https://doi.org/10.1007/s00285-006-0010-5}{doi:10.1007/s00285-006-0010-5}.
+\bibitem{quartets} J. G. Sumner and P. D. Jarvis.
+Using the tangle: a consistent construction of phylogenetic distance matrices for quartets.
+\emph{Math. Biosci.} 204 (2006), 49--67.
+\href{https://doi.org/10.1016/j.mbs.2006.05.008}{doi:10.1016/j.mbs.2006.05.008}.
+\bibitem{plethysms} J. G. Sumner, M. A. Charleston, L. S. Jermiin and P. D. Jarvis.
+Markov invariants, plethysms, and phylogenetics.
+\emph{J. Theor. Biol.} 253 (2008), 601--615.
+\href{https://doi.org/10.1016/j.jtbi.2008.04.001}{doi:10.1016/j.jtbi.2008.04.001}.
+\bibitem{ar} E. S. Allman and J. A. Rhodes.
+Quartets and parameter recovery for the general Markov model of sequence mutation.
+\emph{Appl. Math. Res. Express} (2004), 107--131.
+\href{https://doi.org/10.1155/S1687120004020283}{doi:10.1155/S1687120004020283}.
+\bibitem{sfb} J. Snyman, C. Fox and D. Bryant.
+Parsimony and the rank of a flattening matrix.
+\emph{J. Math. Biol.} 86 (2023), 44.
+\href{https://doi.org/10.1007/s00285-023-01875-y}{doi:10.1007/s00285-023-01875-y}.
+\bibitem{latent} Z. Chen et al.
+Learning discrete latent variable structures with tensor rank conditions.
+\emph{NeurIPS} (2024).
+\href{https://arxiv.org/abs/2406.07020}{arXiv:2406.07020}.
+\end{thebibliography}
+\end{document}

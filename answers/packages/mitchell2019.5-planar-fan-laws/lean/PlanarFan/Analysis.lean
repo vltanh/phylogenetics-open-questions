@@ -1,9 +1,11 @@
 import PlanarFan.Geometry
 
-open scoped BigOperators Topology
+open scoped BigOperators Topology ENNReal
 open MeasureTheory Filter
 
 noncomputable section
+open scoped Classical
+
 namespace PlanarFan
 
 lemma normalizer_pos : 0 < normalizer := by
@@ -27,7 +29,7 @@ lemma normalTail_zero : normalTail 0 = (1 : ℝ) / 2 := by
   simp [normalTail]
 
 lemma normalTail_hasDerivAt (x : ℝ) : HasDerivAt normalTail (-normalPdf x) x := by
-  simpa [normalTail] using
+  simpa only [zero_sub] using!
     (hasDerivAt_const x ((1 : ℝ) / 2)).sub
       (normalPdf_continuous.integral_hasStrictDerivAt 0 x).hasDerivAt
 
@@ -40,20 +42,20 @@ lemma edgePrimitive_hasDerivAt (c A B r : ℝ) :
   have hc : Continuous (fun s : ℝ => normalPdf (s-B) * normalTail (c*s-A)) :=
     (normalPdf_continuous.comp (continuous_id.sub continuous_const)).mul
       (normalTail_continuous.comp ((continuous_const.mul continuous_id).sub continuous_const))
-  simpa [edgePrimitive] using (hc.integral_hasStrictDerivAt 0 r).hasDerivAt
+  simpa [edgePrimitive] using! (hc.integral_hasStrictDerivAt 0 r).hasDerivAt
 
 lemma edgeSquaredCDF_hasDerivAt (c A B t : ℝ) (ht : 0 < t) :
     HasDerivAt (edgeSquaredCDF c A B) (edgeDensity c A B t) t := by
   have h := (edgePrimitive_hasDerivAt c A B (Real.sqrt t)).comp t
     (Real.hasDerivAt_sqrt (ne_of_gt ht))
-  simpa [edgeSquaredCDF, edgeDensity, div_eq_mul_inv] using h
+  simpa [edgeSquaredCDF, edgeDensity, div_eq_mul_inv] using! h
 
 lemma tailProfile_hasDerivAt {n : ℕ} (c w : Fin n → ℝ) (A D x : ℝ) :
     HasDerivAt (tailProfile c w A D) (profileSlope c w D x) x := by
   have hsum : HasDerivAt (fun y => ∑ i, w i * normalTail (c i * y))
       (∑ i, w i * (-normalPdf (c i * x) * c i)) x := by
     exact HasDerivAt.fun_sum (fun i _ =>
-      ((normalTail_hasDerivAt (c i*x)).comp x
+      by simpa using! ((normalTail_hasDerivAt (c i*x)).comp x
         ((hasDerivAt_id x).const_mul (c i))).const_mul (w i))
   have h := ((hasDerivAt_const x A).add ((hasDerivAt_id x).const_mul D)).add hsum
   convert h using 1
@@ -94,6 +96,6 @@ lemma gaussian_polar_factor (r theta mx my : ℝ) :
     nlinarith [hscaled]
   dsimp [normalPdf]
   rw [div_mul_div_comm, ← Real.exp_add]
-  rw [he, ← pow_two normalizer, normalizer_sq]
+  rw [neg_div, neg_div, ← sub_eq_add_neg, ← neg_div, he, ← pow_two normalizer, normalizer_sq]
 
 end PlanarFan

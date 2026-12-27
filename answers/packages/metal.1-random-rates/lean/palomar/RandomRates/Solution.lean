@@ -135,7 +135,9 @@ theorem mean_sub (f g : Fin (n + 1) → ℝ) :
 
 theorem mean_mul_const (f : Fin (n + 1) → ℝ) (a : ℝ) :
     mean L (fun i => f i * a) = mean L f * a := by
-  simp [mean, ← Finset.sum_mul, mul_assoc]
+  unfold mean
+  rw [Finset.sum_mul]
+  simp only [mul_assoc]
 
 theorem mean_const_mul (a : ℝ) (f : Fin (n + 1) → ℝ) :
     mean L (fun i => a * f i) = a * mean L f := by
@@ -407,7 +409,7 @@ theorem rootFactor_lt_one_of_rate {c : ℝ} (hc : 0 < c)
     unfold equilibrium
     exact (div_lt_one (by linarith : 0 < c + 2 * L.rate j)).mpr (by linarith)
   have hm := mean_strict_mono L (fun i => equilibrium_le_one hc (L.rate_nonneg i)) j hstrict
-  simpa using hm
+  simpa [rootFactor] using hm
 
 theorem nextFactor_lt_one_of_parent {c t F : ℝ} (hc : 0 < c) (ht : 0 ≤ t)
     (hF0 : 0 ≤ F) (hF1 : F < 1) : nextFactor L c t F < 1 := by
@@ -422,7 +424,7 @@ theorem nextFactor_lt_one_of_parent {c t F : ℝ} (hc : 0 < c) (ht : 0 ≤ t)
     unfold singleNext
     nlinarith
   have hm := mean_strict_mono L (fun i => (each i).le) 0 (each 0)
-  simpa using hm
+  simpa [nextFactor] using hm
 
 theorem nextFactor_lt_one_of_rate {c t F : ℝ} (hc : 0 < c) (ht : 0 < t)
     (hF0 : 0 ≤ F) (hF1 : F ≤ 1) (j : Fin (n + 1)) (hj : 0 < L.rate j) :
@@ -441,7 +443,7 @@ theorem nextFactor_lt_one_of_rate {c t F : ℝ} (hc : 0 < c) (ht : 0 < t)
     nlinarith
   have hm := mean_strict_mono L
     (fun i => single_le_one hc (L.rate_nonneg i) ht.le hF0 hF1) j hstrict
-  simpa using hm
+  simpa [nextFactor] using hm
 
 theorem rootFactor_one_iff {c : ℝ} (hc : 0 < c) :
     rootFactor L c = 1 ↔ ∀ i, L.rate i = 0 := by
@@ -481,8 +483,8 @@ theorem mixture_gain_identity (c t F : ℝ) :
     nextFactor L c t F - (edgePass L t) ^ 2 * F =
       mean L (fun i => (pass (L.rate i) t - edgePass L t) ^ 2) * F +
       mean L (fun i => singleNext c (L.rate i) t F - (pass (L.rate i) t) ^ 2 * F) := by
-  rw [variance_identity, mean_sub, mean_mul_const]
-  unfold nextFactor edgePass
+  unfold edgePass nextFactor
+  rw [variance_identity L (fun i => pass (L.rate i) t), mean_sub, mean_mul_const]
   ring
 
 theorem mixture_floor {c t F : ℝ} (hc : 0 < c) (ht : 0 ≤ t) (hF : 0 ≤ F) :
@@ -581,7 +583,7 @@ theorem edgeLength_zero_iff {g child parent : ℝ} (hg : 0 < g) (hc : 0 < child)
     apply Real.log_injOn_pos (Set.mem_Ioi.mpr hc) (Set.mem_Ioi.mpr hprod)
     linarith
   · intro h
-    rw [h] at he
+    rw [h] at he ⊢
     linarith
 
 theorem population_edge_zero_iff {c t F : ℝ} (hc : 0 < c) (ht : 0 < t)
@@ -743,7 +745,7 @@ theorem decorate_product (es : List (Edge n)) (F : ℝ) :
     | nil => simp [decoratePath, metricPathProduct, pathAttenuation]
     | cons f fs =>
       simp only [decoratePath, metricPathProduct, pathAttenuation]
-      rw [ih]
+      rw [ih, pathAttenuation]
 
 theorem decorate_final (es : List (Edge n)) (F : ℝ) (hne : es ≠ []) :
     metricPathFinal F (decoratePath es F) = 1 := by
@@ -929,7 +931,7 @@ theorem nextFactor_scaled_lower (L : RateLaw n) {c t F K : ℝ}
       (1 - Real.exp (-c * t)) + Real.exp (-c * t) * F := by
     calc
       _ = Real.exp (-c * t) * F + (F / K) * (1 - Real.exp (-c * t)) := by ring
-      _ ≤ Real.exp (-c * t) * F + 1 * (1 - Real.exp (-c * t)) := add_le_add_left hmul _
+      _ ≤ Real.exp (-c * t) * F + 1 * (1 - Real.exp (-c * t)) := add_le_add_right hmul _
       _ = _ := by ring
   have hh := mul_le_mul_of_nonneg_left hsmall (sq_nonneg (edgePass L t))
   calc
@@ -1072,8 +1074,9 @@ theorem finite_union_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
       (f := fun j => if A j x then p x else 0)
       (fun j _ => by split_ifs <;> first | exact hp x | positivity)
       (Finset.mem_univ i)
+    rw [ite_eq_left (show ∃ j, A j x from ⟨i, hi⟩)]
     simpa [hi] using hh
-  · simp only [hx, if_false]
+  · simp only [hx, ite_false]
     exact Finset.sum_nonneg (fun j _ => by split_ifs <;> first | exact hp x | positivity)
 
 /-- Generic probability transfer from coordinate bounds. Concentration.lean
@@ -1102,7 +1105,7 @@ independent-sum closure, and Chernoff bound, rather than assuming a tail bound.
 namespace RandomRatesChallenge
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 noncomputable section
 
@@ -1114,7 +1117,7 @@ theorem weighted_centered_subgaussian (X : ι → Ω → ℝ) (a : ι → ℝ)
     (hb : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) 1) :
     HasSubgaussianMGF
       (fun ω => ∑ i, a i * (X i ω - ∫ x, X i x ∂μ))
-      (∑ i, (⟨a i ^ 2, sq_nonneg (a i)⟩ : ℝ≥0) * (1 / 4)) μ := by
+      (∑ i, NNReal.mk (a i ^ 2) (sq_nonneg (a i)) * (1 / 4)) μ := by
   classical
   have hunit (i : ι) : HasSubgaussianMGF
       (fun ω => X i ω - ∫ x, X i x ∂μ) (1 / 4 : ℝ≥0) μ := by
@@ -1139,7 +1142,7 @@ theorem weighted_hoeffding (X : ι → Ω → ℝ) (a : ι → ℝ)
       2 * Real.exp (-2 * eps ^ 2 / (∑ i, a i ^ 2)) := by
   classical
   let Y : Ω → ℝ := fun ω => ∑ i, a i * (X i ω - ∫ x, X i x ∂μ)
-  let c : ℝ≥0 := ∑ i, (⟨a i ^ 2, sq_nonneg (a i)⟩ : ℝ≥0) * (1 / 4)
+  let c : ℝ≥0 := ∑ i, NNReal.mk (a i ^ 2) (sq_nonneg (a i)) * (1 / 4)
   have hY : HasSubgaussianMGF Y c μ :=
     weighted_centered_subgaussian X a hi hm hb
   have hc : (c : ℝ) = (∑ i, a i ^ 2) / 4 := by

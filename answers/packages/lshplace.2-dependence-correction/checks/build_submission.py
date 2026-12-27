@@ -10,7 +10,7 @@ from pathlib import Path
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = ROOT.parent
+REPO = next((p for p in ROOT.parents if (p / "LICENSE").is_file()), ROOT)
 ARCHIVE = ROOT / "submission.tar.gz"
 MANIFEST = ROOT / "submission-manifest.sha256"
 CHECKSUM = ROOT / "submission.tar.gz.sha256"
@@ -67,7 +67,7 @@ def main() -> None:
     if args.check:
         for path, data in expected:
             if not path.exists() or path.read_bytes() != data:
-                raise SystemExit(f"stale or absent: {path.name}; rebuild the archive")
+                raise SystemExit(f"Rebuild the archive to synchronize {path.name}")
         with tarfile.open(ARCHIVE, "r:gz") as saved:
             stored = {entry.name: saved.extractfile(entry).read() for entry in saved.getmembers()}
         wanted = payload()

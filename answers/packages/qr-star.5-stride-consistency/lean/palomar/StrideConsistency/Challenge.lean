@@ -2,8 +2,8 @@ module
 public import Mathlib
 
 @[expose] public section
-open Filter MeasureTheory ProbabilityTheory
-open scoped BigOperators Topology ProbabilityTheory
+open Classical Filter MeasureTheory ProbabilityTheory
+open scoped BigOperators Topology ProbabilityTheory ENNReal
 
 -- BEGIN SHARED DEFINITIONS
 namespace StrideConsistency
@@ -94,7 +94,7 @@ def MinimumBlock (blocks : Finset (Finset α)) (observed B : Finset α) : Prop :
     ∀ C ∈ blocks, observed ⊆ C → B.card ≤ C.card
 
 /-- A necessary condition for every nonterminal STRIDE duplication call.
-    Singleton calls are allowed too; they never change a rooting score. -/
+    Singleton calls have zero conflict cost. -/
 def PairCall (blocks : Finset (Finset α)) (U X Y B : Finset α) : Prop :=
   X.Nonempty ∧ Y.Nonempty ∧ B ≠ U ∧
     MinimumBlock blocks X B ∧ MinimumBlock blocks Y B
@@ -113,7 +113,7 @@ def FirstSplitMatches : Tree α → Tree α → Prop
       (x.taxa ⊆ b.taxa ∧ y.taxa ⊆ a.taxa)
   | .fork _ _, .tip _ => False
 
-/-- The nonterminal local test: common minimum block, expected grandchild
+/-- The nonterminal local test requires a common minimum block, expected grandchild
     occupancy, and the matching child split in both duplicate subtrees. -/
 def StrongPairCall (blocks : Finset (Finset α)) (U : Finset α)
     (expected x y : Tree α) : Prop :=
@@ -139,7 +139,11 @@ def BlocksCover (blocks : Finset (Finset α)) (U : Finset α) (s : Tree α) : Pr
 /-- The duplicated block intersects both sides of the proposed root edge. -/
 def Straddles (U R C : Finset α) : Prop := ¬C ⊆ R ∧ ¬C ⊆ U \ R
 
-noncomputable def score (U R : Finset α) : List (Finset α) → ℕ
+instance (U R C : Finset α) : Decidable (Straddles U R C) := by
+  unfold Straddles
+  infer_instance
+
+def score (U R : Finset α) : List (Finset α) → ℕ
   | [] => 0
   | C :: cs => (if Straddles U R C then 1 else 0) + score U R cs
 
@@ -154,21 +158,72 @@ def RootWitnesses (A B : Finset α) (calls : List (Finset α)) : Prop :=
   (1 < A.card → A ∈ calls) ∧ (1 < B.card → B ∈ calls)
 
 /-- A compact description of the scalar quantities in the positive-loss bound. -/
-def secondMomentBound (n Λ H : ℝ) : ℝ := n^2 * (2 * Real.exp (2*Λ*H) - Real.exp (Λ*H))
+noncomputable def secondMomentBound (n Λ H : ℝ) : ℝ := n^2 * (2 * Real.exp (2*Λ*H) - Real.exp (Λ*H))
 
 def countConstant (n : ℝ) : ℝ := 12*n
 
-def witnessBound (b Λ ρ L : ℝ) : ℝ := b * Real.exp (-2*(Λ+ρ)*L)
+noncomputable def witnessBound (b Λ ρ L : ℝ) : ℝ := b * Real.exp (-2*(Λ+ρ)*L)
 
-def lossBudget (n Λ ρ H : ℝ) : ℝ :=
+noncomputable def lossBudget (n Λ ρ H : ℝ) : ℝ :=
   countConstant n * ρ * H * secondMomentBound n Λ H
 
-def margin (n b Λ ρ H L : ℝ) : ℝ :=
+noncomputable def margin (n b Λ ρ H L : ℝ) : ℝ :=
   witnessBound b Λ ρ L - lossBudget n Λ ρ H
 
-def lossRadius (n b Λ H L : ℝ) : ℝ :=
+noncomputable def lossRadius (n b Λ H L : ℝ) : ℝ :=
   min Λ (b * Real.exp (-4*Λ*L) /
     (2 * countConstant n * H * secondMomentBound n Λ H))
+
+/-- Canonical caterpillar, balanced and pseudo-caterpillar ADR classes.
+    The coordinates are zero-based in Table 5 order. -/
+def qrClasses (s : Fin 3) : List (List (Fin 15)) :=
+  if s = 0 then [[0],[1],[2],[3,12],[4,11],[5,8],[6,7,9,10,13,14]]
+  else if s = 1 then [[0],[1,2],[3,12],[4,5,8,11],[6,7,9,10,13,14]]
+  else [[0],[1,2],[3,12],[7,10],[4,5,6,8,9,11,13,14]]
+
+def qrArrows (s : Fin 3) : List (ℕ × ℕ) :=
+  if s = 0 then [(0,1),(0,3),(1,4),(3,4),(4,6),(2,1),(2,5),(5,4)]
+  else if s = 1 then [(0,1),(0,2),(1,3),(2,3),(3,4)]
+  else [(0,1),(0,2),(0,3),(1,4),(2,4),(3,4)]
+
+abbrev QRPair := Fin 15 × Fin 15
+
+/-- Each pair charges a positive excess of the second entry over the first.
+    Both orientations within a class give the absolute difference. -/
+def qrPairs (s : Fin 3) : List QRPair :=
+  let c := qrClasses s
+  c.flatMap (fun b => b.product b) ++
+    (qrArrows s).flatMap (fun e => (c.getD e.1 []).product (c.getD e.2 []))
+
+/-- The unique label outside the cherries, in alphabetical order from zero. -/
+def qrMiddle (i : Fin 15) : Fin 5 :=
+  [2,3,4,1,3,4,1,2,4,1,2,3,0,0,0].getD i.val 0
+
+/-- Units of 1/90. Profiles 0 to 4 specify the singleton label.
+    Profile 5 has a forced de cherry with exchangeable abc. Profile 6 is uniform. -/
+def qrUnits (p : Fin 7) (i : Fin 15) : ℕ :=
+  if p = 6 then 6
+  else if p = 5 then (if i = 0 ∨ i = 3 ∨ i = 12 then 30 else 0)
+  else if (qrMiddle i).val = p.val then 10 else 5
+
+def qrTrue (s : Fin 3) (p : Fin 7) : Prop :=
+  p = 6 ∨ (s = 0 ∧ p = 4) ∨ (s = 1 ∧ p = 5) ∨ (s = 2 ∧ p = 2)
+
+def qrWrong (s : Fin 3) (p : Fin 7) : Prop :=
+  p.val < 5 ∧ ¬ qrTrue s p
+
+def qrWeights (s : Fin 3) (w : QRPair → ℝ) : Prop :=
+  ∀ z ∈ qrPairs s, 1/8 ≤ w z ∧ w z ≤ 2
+
+noncomputable def qrCost (s : Fin 3) (w : QRPair → ℝ) (x : Fin 15 → ℝ) : ℝ :=
+  ((qrPairs s).map fun z => w z * max 0 (x z.2 - x z.1)).sum
+
+def qrNear (p : Fin 7) (A ε : ℝ) (x : Fin 15 → ℝ) : Prop :=
+  ∀ i, |x i - A * qrUnits p i / 90| ≤ ε
+
+noncomputable def qrMean {Ω : Type*} (X : Fin 15 → ℕ → Ω → ℝ)
+    (m : ℕ) (ω : Ω) (i : Fin 15) : ℝ :=
+  (∑ j ∈ Finset.range m, X i j ω) / (m : ℝ)
 
 end StrideConsistency
 -- END SHARED DEFINITIONS
@@ -178,29 +233,29 @@ open StrideConsistency
 variable {α : Type*} [DecidableEq α]
 
 /-- Lemma 1. Independent proof target. -/
-theorem noLoss_detected_clade {s g : Tree α} (valid : s.Valid)
+theorem noLoss_detected_clade {s g : StrideConsistency.Tree α} (valid : s.Valid)
     (history : NoLoss s g) {B : Finset α}
     (call : Detected s.blocks s.taxa ∅ g B) : B ∈ s.clades := by
   sorry
 
 /-- Lemma 1, list form. Independent proof target. -/
-theorem noLoss_sound_calls {s g : Tree α} (valid : s.Valid) (history : NoLoss s g)
+theorem noLoss_sound_calls {s g : StrideConsistency.Tree α} (valid : s.Valid) (history : NoLoss s g)
     (calls : List (Finset α))
     (actual : ∀ C ∈ calls, Detected s.blocks s.taxa ∅ g C) : SoundCalls s calls := by
   sorry
 
 /-- Lemma 2. Independent proof target. -/
-theorem isolated_duplication_strong {a b : Tree α}
-    (valid : (Tree.fork a b).Valid) (ha : 1 < a.taxa.card) :
-    StrongPairCall (Tree.fork a b).blocks (Tree.fork a b).taxa a a a := by
+theorem isolated_duplication_strong {a b : StrideConsistency.Tree α}
+    (valid : (StrideConsistency.Tree.fork a b).Valid) (ha : 1 < a.taxa.card) :
+    StrongPairCall (StrideConsistency.Tree.fork a b).blocks (StrideConsistency.Tree.fork a b).taxa a a a := by
   sorry
 
 /-- Theorem 3. Independent proof target. -/
-theorem root_certificate_edges_iff {a b : Tree α} (valid : (Tree.fork a b).Valid)
+theorem root_certificate_edges_iff {a b : StrideConsistency.Tree α} (valid : (StrideConsistency.Tree.fork a b).Valid)
     {calls : List (Finset α)} (sound : SoundCalls (.fork a b) calls) :
     RootWitnesses a.taxa b.taxa calls ↔
-      ∀ R ∈ (Tree.fork a b).blocks, RootSplit (Tree.fork a b).taxa R →
-        (score (Tree.fork a b).taxa R calls = 0 ↔ R = a.taxa ∨ R = b.taxa) := by
+      ∀ R ∈ (StrideConsistency.Tree.fork a b).blocks, RootSplit (StrideConsistency.Tree.fork a b).taxa R →
+        (score (StrideConsistency.Tree.fork a b).taxa R calls = 0 ↔ R = a.taxa ∨ R = b.taxa) := by
   sorry
 
 /-- Lemma 4. Independent proof target. -/
@@ -211,7 +266,7 @@ theorem robust_batch {U A R : Finset α} {good bad : List (Finset α)} {W E : �
   sorry
 
 /-- Lemma 5(a). Independent proof target. -/
-theorem detector_count_bound {s g : Tree α} (valid : s.Valid)
+theorem detector_count_bound {s g : StrideConsistency.Tree α} (valid : s.Valid)
     (accepted : Finset (Fin g.innerNodes × Fin 3 × {B // B ∈ s.blocks})) :
     accepted.card ≤ 12*s.taxa.card*g.tips := by
   sorry
@@ -247,15 +302,15 @@ theorem integrated_loss_budget {Ω : Type*} [MeasurableSpace Ω]
   sorry
 
 /-- Lemma 8(a). Independent proof target. -/
-theorem pointwise_score_gap {α : Type*} [DecidableEq α] {a b : Tree α}
-    (valid : (Tree.fork a b).Valid) (calls : List (Finset α))
+theorem pointwise_score_gap {α : Type*} [DecidableEq α] {a b : StrideConsistency.Tree α}
+    (valid : (StrideConsistency.Tree.fork a b).Valid) (calls : List (Finset α))
     (R : Finset α) (loss witness : Prop) {E : ℝ}
     (loss_free : ¬loss → SoundCalls (.fork a b) calls)
     (witness_good : witness → ¬loss)
-    (witness_call : witness → ∃ C ∈ calls, Straddles (Tree.fork a b).taxa R C)
-    (budget : (score (Tree.fork a b).taxa a.taxa calls:ℝ) ≤ E) :
+    (witness_call : witness → ∃ C ∈ calls, Straddles (StrideConsistency.Tree.fork a b).taxa R C)
+    (budget : (score (StrideConsistency.Tree.fork a b).taxa a.taxa calls:ℝ) ≤ E) :
     (if witness then (1:ℝ) else 0) - (if loss then E else 0) ≤
-      (score (Tree.fork a b).taxa R calls:ℝ) - score (Tree.fork a b).taxa a.taxa calls := by
+      (score (StrideConsistency.Tree.fork a b).taxa R calls:ℝ) - score (StrideConsistency.Tree.fork a b).taxa a.taxa calls := by
   sorry
 
 /-- Lemma 8(b). Independent proof target. -/
@@ -310,6 +365,170 @@ theorem iid_scores_eventually_unique {Ω ι α : Type*} [MeasurableSpace Ω]
     ∀ᵐ ω ∂μ, ∀ᶠ m in atTop, ∀ r,
       (∑ i ∈ Finset.range m, (score U A (calls i ω):ℝ)) <
         ∑ i ∈ Finset.range m, (score U (roots r) (calls i ω):ℝ) := by
+  sorry
+
+/-- Lemma 12. Independent proof target. -/
+theorem qr_table_true (s : Fin 3) (p : Fin 7) (ht : qrTrue s p) :
+    ∀ z ∈ qrPairs s, qrUnits p z.2 ≤ qrUnits p z.1 := by
+  sorry
+
+/-- Lemma 12. Independent proof target. -/
+theorem qr_table_wrong (s : Fin 3) (p : Fin 7) (hw : qrWrong s p) :
+    ∃ z ∈ qrPairs s, qrUnits p z.1 + 5 ≤ qrUnits p z.2 := by
+  sorry
+
+/-- Lemma 12. Independent proof target. -/
+theorem qr_table_size (s : Fin 3) : (qrPairs s).length ≤ 225 := by
+  sorry
+
+/-- Lemma 12. Independent proof target. -/
+theorem qr_profile_total (p : Fin 7) : (∑ i : Fin 15, qrUnits p i) = 90 := by
+  sorry
+
+/-- Lemma 13. Independent proof target. -/
+theorem qr_forced_cherry (s : Fin 3) (i j : Fin 15)
+    (hcase : (i = 3 ∧ j = 12) ∨ (s = 1 ∧ i = 1 ∧ j = 2))
+    (w : QRPair → ℝ) (x : Fin 15 → ℝ) (hx : ∀ t, 0 ≤ x t)
+    (hs : ∀ t, t ≠ 0 → t ≠ i → t ≠ j → x t = 0) :
+    qrCost s w x =
+      w (i,j) * max 0 (x j - x i) + w (j,i) * max 0 (x i - x j) +
+      w (0,i) * max 0 (x i - x 0) + w (0,j) * max 0 (x j - x 0) := by
+  sorry
+
+/-- Lemma 14. Independent proof target. -/
+theorem qr_caterpillar_rival (w : QRPair → ℝ) (x : Fin 15 → ℝ)
+    (hx : ∀ t, 0 ≤ x t) (hs : ∀ t, t ≠ 0 → t ≠ 1 → t ≠ 2 → x t = 0) :
+    qrCost 0 w x = w (0,1) * max 0 (x 1 - x 0) +
+      w (2,1) * max 0 (x 1 - x 2) := by
+  sorry
+
+/-- Lemma 14. Independent proof target. -/
+theorem qr_strict_failure (x y z a b : ℝ) (ha : 0 < a) (hb : 1/2 ≤ b) (h : y < z) :
+    max 0 (y-x) < a * max 0 (z-y) + a * max 0 (y-z) +
+      b * max 0 (y-x) + b * max 0 (z-x) := by
+  sorry
+
+/-- Lemma 14. Independent proof target. -/
+theorem qr_rival_sum (x y z b : ℝ) (hb : 1/2 ≤ b) (h : y ≠ z) :
+    (max 0 (y-x) + max 0 (y-z)) + (max 0 (z-x) + max 0 (z-y)) <
+      2 * (max 0 (z-y) + max 0 (y-z) + b * max 0 (y-x) + b * max 0 (z-x)) := by
+  sorry
+
+/-- Lemma 15. Independent proof target. -/
+theorem qr_upper {s : Fin 3} {p : Fin 7} {w : QRPair → ℝ} {x : Fin 15 → ℝ}
+    {A ε : ℝ} (ha : 0 ≤ A) (he : 0 ≤ ε) (ht : qrTrue s p) (hw : qrWeights s w)
+    (hm : qrNear p A ε x) : qrCost s w x ≤ 900 * ε := by
+  sorry
+
+/-- Lemma 15. Independent proof target. -/
+theorem qr_nonnegative {s : Fin 3} {w : QRPair → ℝ} (hw : qrWeights s w)
+    (x : Fin 15 → ℝ) : 0 ≤ qrCost s w x := by
+  sorry
+
+/-- Lemma 15. Independent proof target. -/
+theorem qr_lower {s : Fin 3} {p : Fin 7} {w : QRPair → ℝ} {x : Fin 15 → ℝ}
+    {A ε : ℝ} (ha : 0 ≤ A) (ht : qrWrong s p) (hw : qrWeights s w)
+    (hm : qrNear p A ε x) : (A/18 - 2*ε)/8 ≤ qrCost s w x := by
+  sorry
+
+/-- Lemma 16. Independent proof target. -/
+theorem qr_rising (k : ℕ) {a : ℝ} (ha : 0 < a) (hb : a ≤ 1) :
+    HasSum (fun j : ℕ => a * (1-a)^j * (j+1).ascFactorial k)
+      ((k.factorial : ℝ)/a^k) := by
+  sorry
+
+/-- Lemma 16. Independent proof target. -/
+theorem qr_falling (k : ℕ) {a : ℝ} (ha : 0 < a) (hb : a ≤ 1) :
+    HasSum (fun j : ℕ => a * (1-a)^j * j.descFactorial k)
+      ((k.factorial : ℝ)*(1-a)^k/a^k) := by
+  sorry
+
+/-- Lemma 16. Independent proof target. -/
+theorem qr_raw_upper (k : ℕ) {a : ℝ} (ha : 0 < a) (hb : a ≤ 1) :
+    (∑' j : ℕ, a * (1-a)^j * ((j:ℝ)+1)^k) ≤ (k.factorial : ℝ)/a^k := by
+  sorry
+
+/-- Lemma 16. Independent proof target. -/
+theorem qr_clean_lower (k m : ℕ) {a : ℝ} (ha : 0 < a) (hb : a ≤ 1) :
+    ((k.factorial : ℝ)/a^k) * (1 - (k + (k+1:ℝ)*m)*a) ≤
+      ∑' j : ℕ, a * (1-a)^j * (j+1).descFactorial k *
+        (1-a^2)^(m*(j+1)-k) := by
+  sorry
+
+/-- Lemma 17. Independent proof target. -/
+theorem qr_envelope {p : Fin 7} {A G ε : ℝ} {x : Fin 15 → ℝ}
+    (hg : A - ε ≤ G) (ha : G ≤ A)
+    (hx : ∀ i, G * qrUnits p i / 90 ≤ x i ∧ x i ≤ G * qrUnits p i / 90 + (A-G)) :
+    qrNear p A ε x := by
+  sorry
+
+/-- Lemma 17. Independent proof target. -/
+theorem qr_product {A B G H u v : ℝ}
+    (ha : 0 ≤ A) (hu : 0 ≤ u)
+    (hg : A * (1-u) ≤ G) (hh : B * (1-v) ≤ H) (hh' : 0 ≤ H) (hhb : H ≤ B) :
+    A * B * (1-u-v) ≤ G * H := by
+  sorry
+
+/-- Lemma 17. Independent proof target. -/
+theorem qr_normalized {x : Fin 15 → ℝ} (h : ∑ i, x i ≠ 0) :
+    ContinuousAt (fun y : Fin 15 → ℝ => fun i => y i / ∑ j, y j) x := by
+  sorry
+
+/-- Lemma 18. Independent proof target. -/
+theorem qr_separation {κ : Type*} [Fintype κ] (s t : κ → Fin 3)
+    (w v : κ → QRPair → ℝ) (x y : κ → Fin 15 → ℝ)
+    (p : κ → Fin 7) (A : κ → ℝ) {ε : ℝ}
+    (he : 0 ≤ ε) (ha : ∀ q, 0 ≤ A q)
+    (hw : ∀ q, qrWeights (s q) (w q)) (hv : ∀ q, qrWeights (t q) (v q))
+    (ht : ∀ q, qrTrue (s q) (p q)) (hm : ∀ q, qrNear (p q) (A q) ε (x q))
+    (q : κ) (r : Fin 7) (hr : qrWrong (t q) r) (hn : qrNear r (A q) ε (y q))
+    (gap : (Fintype.card κ : ℝ) * (900 * ε) < (A q / 18 - 2*ε) / 8) :
+    (∑ i, qrCost (s i) (w i) (x i)) < ∑ i, qrCost (t i) (v i) (y i) := by
+  sorry
+
+/-- Lemma 14. Independent proof target. -/
+theorem qr_beaten {κ : Type*} [Fintype κ] (x y z : κ → ℝ)
+    (h : ∀ i, y i + z i ≤ 2 * x i) (q : κ) (hq : y q + z q < 2 * x q) :
+    (∑ i, y i) < (∑ i, x i) ∨ (∑ i, z i) < ∑ i, x i := by
+  sorry
+
+/-- Lemma 17. Independent proof target. -/
+theorem qr_rescale {p : Fin 7} {A G T η : ℝ} {x : Fin 15 → ℝ}
+    (he : η ≤ 1) (ht : 0 < T) (ha : T ≤ A)
+    (hg : A * (1-η) ≤ G) (hu : G ≤ T)
+    (hx : ∀ i, G * qrUnits p i / 90 ≤ x i ∧ x i ≤ G * qrUnits p i / 90 + (T-G)) :
+    qrNear p 1 η (fun i => x i / T) := by
+  sorry
+
+/-- Lemma 18. Independent proof target. -/
+theorem qr_rate_gap (K : ℕ) {η D A : ℝ}
+    (hd : 0 < D) (ha : D ≤ A)
+    (h : η * (108 * (7200 * (K:ℝ) + 2)) < 1) :
+    (K:ℝ) * (900 * (6*η*D)) < (A/18 - 2*(6*η*D))/8 := by
+  sorry
+
+/-- Theorem 19. Independent proof target. -/
+theorem qr_eventual_unique {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ]
+    (μ : Measure Ω) (X : ι → κ → Fin 15 → ℕ → Ω → ℝ)
+    (M : ι → κ → Fin 15 → ℝ)
+    (f : (Fin 15 → ℝ) → Fin 15 → ℝ)
+    (s : ι → κ → Fin 3) (w : ι → κ → QRPair → ℝ) (truth : ι)
+    (p : κ → Fin 7) (A : κ → ℝ) {δ ε : ℝ}
+    (he : 0 ≤ ε) (hd : δ < ε) (ha : ∀ q, 0 ≤ A q)
+    (hw : ∀ e q, qrWeights (s e q) (w e q))
+    (hint : ∀ e q i, Integrable (X e q i 0) μ)
+    (hind : ∀ e q i, Pairwise (fun j k => IndepFun (X e q i j) (X e q i k) μ))
+    (hid : ∀ e q i j, IdentDistrib (X e q i j) (X e q i 0) μ μ)
+    (hmean : ∀ e q i, M e q i = ∫ ω, X e q i 0 ω ∂μ)
+    (hf : ∀ e q, ContinuousAt f (M e q))
+    (ht : ∀ q, qrTrue (s truth q) (p q))
+    (hm : ∀ q, qrNear (p q) (A q) δ (f (M truth q)))
+    (witness : ∀ e, e ≠ truth → ∃ q r, qrWrong (s e q) r ∧
+      qrNear r (A q) δ (f (M e q)) ∧
+      (Fintype.card κ : ℝ) * (900 * ε) < (A q / 18 - 2*ε) / 8) :
+    ∀ᵐ ω ∂μ, ∀ᶠ m in atTop, ∀ e, e ≠ truth →
+      (∑ q, qrCost (s truth q) (w truth q) (f (qrMean (X truth q) m ω))) <
+        ∑ q, qrCost (s e q) (w e q) (f (qrMean (X e q) m ω)) := by
   sorry
 
 end StrideConsistencyChallenge

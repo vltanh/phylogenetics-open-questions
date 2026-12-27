@@ -67,8 +67,6 @@ theorem square_score_continuous (a b : ℕ) (hab : a < b)
 theorem square_profile_attained (a b : ℕ) (hab : a < b)
     (pi : Letter → ℝ) (x y : List Letter) (f : Feature) :
     ∃ t : Square, ∀ u : Square, squareScore a b pi x y f u ≤ squareScore a b pi x y f t := by
-  letI : CompactSpace UnitInterval :=
-    (isCompact_Icc : IsCompact (Set.Icc (0 : ℝ) 1)).compactSpace
   letI : Nonempty Square := ⟨(⟨0, by constructor <;> norm_num⟩,
     ⟨0, by constructor <;> norm_num⟩)⟩
   obtain ⟨t, _, ht⟩ := (isCompact_univ : IsCompact (Set.univ : Set Square)).exists_isMaxOn
@@ -125,6 +123,8 @@ theorem one_mismatch_strict_improvement (x z : ℝ) (hx : 0 < x) (hx1 : x ≤ 1)
 theorem actual_history_tie :
     tieLeft ≠ tieRight ∧ Fits [0, 0] [0] tieLeft ∧ Fits [0, 0] [0] tieRight ∧
       tieLeft.feature = tieRight.feature := by
-  decide
+  refine ⟨by decide, ⟨rfl,rfl⟩, ⟨rfl,rfl⟩, ?_⟩
+  funext i
+  fin_cases i <;> rfl
 
 end TKFConvergence

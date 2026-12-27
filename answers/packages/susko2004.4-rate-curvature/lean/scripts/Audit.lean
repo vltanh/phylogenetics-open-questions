@@ -1,7 +1,9 @@
 import RateCurvature.Solution
 
-/-! Run only after successful compilation; not executed for this draft. -/
+/-! Kernel axiom audit. -/
 
+#print axioms RateCurvature.support_curvature_zero_count
+#print axioms RateCurvatureChallenge.support_curvature_zero_count
 #print axioms RateCurvature.two_rate_curvature
 #print axioms RateCurvatureChallenge.two_rate_curvature
 #print axioms RateCurvature.mass_ratio_eq_odds

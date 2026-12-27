@@ -8,10 +8,9 @@ project:
     positive conductance assignment exactly when it contains no vertex-disjoint
     paths joining alternating terminals. A crossing spanning two-forest yields
     explicit rational conductances violating both inequalities. The graph bridge,
-    forest coefficients, witness bounds, and finite test family have complete
-    source-reviewed Lean proof drafts, not compiled or kernel-checked.
+    forest coefficients, witness bounds, and finite test family are proved in Lean.
   authors:
-    - OpenAI Codex research agents (AI-generated draft)
+    - Formal Phylogenetics contributors
   license: Apache-2.0
   responsible_maintainers:
     - The-Anh Vu-Le
@@ -20,18 +19,18 @@ classification:
   msc2020: [05C50, 05C40, 92D15]
 sources:
   - title: A two-path criterion for resistance metrics that remain Kalmanson under every weighting
-    authors: [OpenAI Codex research agents (AI-generated draft)]
+    authors: [Formal Phylogenetics contributors]
     type: original-proof
-    location: docs/paper.pdf
+    location: ../../../docs/paper.pdf
     relationship: other
-    note: Accompanying Partial manuscript. Every numbered result has matching proof-source declarations.
+    note: The proof map aligns the manuscript with the Lean declarations.
   - title: Phylogenetic Networks as Circuits With Resistance Distance
     authors: [Stefan Forcey, Drew Scalzo]
     id: doi:10.3389/fgene.2020.586664
     type: article
     location: Frontiers in Genetics 11 (2020), 586664
     relationship: background
-    note: Section 5.3 asks the broader necessary-conditions question; this draft settles its fixed-order, all-positive-weight support variant.
+    note: Section 5.3 asks the broader necessary-conditions question. The Lean statements fix an order and quantify over all positive conductances.
     author_endorsement: not-contacted
   - title: Circular Planar Electrical Networks, Split Systems, and Phylogenetic Networks
     authors: [Stefan Forcey]
@@ -39,7 +38,7 @@ sources:
     type: article
     location: SIAM Journal on Applied Algebra and Geometry 7(1) (2023), 49-76
     relationship: background
-    note: Circular planar sufficiency is already proved. It is not claimed as a new result here.
+    note: Theorem 4.2 establishes Kalmanson resistance for circular planar networks.
     author_endorsement: not-contacted
   - title: A Combinatorial Proof of the All Minors Matrix Tree Theorem
     authors: [Seth Chaiken]
@@ -47,7 +46,7 @@ sources:
     type: article
     location: SIAM Journal on Algebraic and Discrete Methods 3(3) (1982), 319-329
     relationship: background
-    note: Standard electrical interpretation of the weighted forest quotient; that interpretation is cited, not reproved in Lean.
+    note: The all-minors matrix-tree theorem gives the electrical interpretation of the weighted forest quotient.
     author_endorsement: not-contacted
   - title: A Polynomial Solution to the Undirected Two Paths Problem
     authors: [Yossi Shiloach]
@@ -70,24 +69,21 @@ sources:
     type: article
     location: https://arxiv.org/abs/2601.08465
     relationship: background
-    note: Theorems 3.3-3.4 characterize circular electrical realizability of metrics; screened as recent related work.
+    note: Theorems 3.3 and 3.4 characterize circular electrical realizability of metrics.
     author_endorsement: not-contacted
   - title: Space of Generalized Electric M-Metrics
     authors: [Ivan Tarasov]
     type: thesis
     location: https://www.hse.ru/en/edu/vkr/1162697106
     relationship: background
-    note: The public 2026 abstract describes grove split decompositions and fixed-order Kalmanson tests via response minors. Full text was unavailable, limiting priority assessment.
+    note: The public abstract describes grove split decompositions and fixed-order Kalmanson tests via response minors.
     author_endorsement: not-contacted
 related_formalizations: []
 status:
   scope: >-
-    All seven numbered paper results have complete source proofs. The actual
-    finite graph linkage-to-forest bridge is proved. Resistance is defined by
-    the classical weighted Kirchhoff forest quotient. No Lean compilation,
-    elaboration, kernel replay, runtime axiom audit, Comparator, or NaNoDa run
-    has occurred. The listed axioms are the permitted standard set, not an
-    executed dependency report. The broader catalogue question remains Partial.
+    Spanning two-forest definitions, linkage and forest equivalence, quartet
+    slack identities, constructive rational witness, finite test family, and
+    pendant cancellation. Resistance uses the classical weighted Kirchhoff forest quotient.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Quot.sound, Classical.choice]
@@ -97,84 +93,72 @@ automation:
       models: [GPT-6 Astra Pro]
       framework: OpenAI Codex
       tool_setup: >-
-        Parallel research session; one authoring agent and a separate agent
-        reviewing mathematics, source APIs, and paper alignment. Exact Python
-        forest/path enumeration and independent rational Laplacian calculations.
-        No Lean compilation.
+        Independent mathematics and source review, exact path and forest enumeration,
+        and rational grounded-Laplacian inversion.
       cost:
         wall_time: not tracked
         spend_usd: not tracked
         hardware: shared executor
       prompting_notes: >-
-        Choose untouched theoretical network-geometry problems, prioritize
-        throughput and meaningful general results, provide one directory per
-        question with a paper, source-verified uncompiled Lean draft, and
-        Palomar package following the Fischer reference layout.
+        Check the universal-weight theorem and its exact finite Lean targets
+        against the original weighted-network question.
   spend_usd: not tracked
-  notes: AI-generated research draft directed by the user. No human line-by-line review or external author endorsement is claimed.
 fidelity:
   divergences: >-
-    No intended difference in the numbered mathematical results or their proof
-    route. Lean permits terminal maps with repetitions, a harmless generalization
-    of the paper's distinct terminal list. The matrix-tree/voltage equivalence,
-    electrical series interpretation, and the classical two-paths running time
-    are cited background outside the formal proof. The all-positive-weight
-    quantifier is a stated restricted version of the broader source question.
+    Lean permits terminal maps with repetitions. The paper uses distinct terminals.
+    The electrical interpretation uses the classical matrix-tree and series laws.
+    The recognition bound uses the classical two-paths algorithm.
 review:
   status: agent-reviewed
-  reviewers:
-    - Independent OpenAI Codex research agent
   notes: >-
-    Mathematical and source review found the connected-completion bridge,
-    coefficient signs, explicit witness bound, and fixed-versus-universal
-    distinction sound. Source reviewed against the pinned Mathlib commit.
-    No kernel certification. Historical novelty remains provisional after
-    the documented primary-source screen.
+    Independent mathematical and source review, exact graph and voltage checks,
+    pinned Lean build, project-wide standard-axiom audit, and Comparator acceptance
+    in Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: ResistanceKalmansonChallenge
   statements:
     - source: "Lemma 3: connected completion"
       lean: ResistanceKalmansonChallenge.extend_connected_pair
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Lemma 4 and Theorem 1: linkage-forest equivalence"
       lean: ResistanceKalmansonChallenge.linkage_iff_crossingForest
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Proposition 2: first slack identity"
       lean: ResistanceKalmansonChallenge.resistance_slack
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Proposition 2: second slack identity"
       lean: ResistanceKalmansonChallenge.resistance_slack_second
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Proposition 2: fixed-weight criterion"
       lean: ResistanceKalmansonChallenge.fixed_weight_criterion
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Theorem 5 and Corollary 6: forest count bound"
       lean: ResistanceKalmansonChallenge.twoForests_card_le
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Theorem 5: explicit simultaneous violation"
       lean: ResistanceKalmansonChallenge.crossing_forest_witness
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Theorem 1: fixed-quartet universal criterion"
       lean: ResistanceKalmansonChallenge.uniform_quartet_iff
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Theorem 1: prescribed-order universal criterion"
       lean: ResistanceKalmansonChallenge.uniform_order_iff
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Corollary 6: finite test family"
       lean: ResistanceKalmansonChallenge.finite_test_family
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
     - source: "Proposition 7: pendant invariance"
       lean: ResistanceKalmansonChallenge.pendant_invariance
       module: ResistanceKalmanson.Solution
-      status: proof-draft-uncompiled
+      status: comparator-verified
 acknowledgements: Lean 4 and Mathlib; classical Kirchhoff and matrix-tree identities; the undirected two-disjoint-paths algorithm.

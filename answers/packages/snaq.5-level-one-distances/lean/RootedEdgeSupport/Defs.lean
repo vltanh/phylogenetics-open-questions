@@ -1,4 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Rotate
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Lattice.Nat
+
+@[expose] public section
 
 namespace RootedEdgeSupport
 
@@ -18,7 +27,7 @@ noncomputable def editDistance {V : Type u} (adjacent : V → V → Prop)
 The graph and the marker operation are inputs to this interface. -/
 structure MoveGraph (S : Type v) where
   adjacent : S → S → Prop
-  reversible : Symmetric adjacent
+  reversible : ∀ ⦃x y⦄, adjacent x y → adjacent y x
   connected : ∀ x y, ∃ n, MovePath adjacent x y n
 
 structure MarkerModel (R : Type u) (S : Type v) (P : Type w) where
@@ -78,7 +87,7 @@ open Classical in
 noncomputable def occurrences (tree form : CrownTree) : ℕ :=
   (tree.subtrees.filter (fun t => decide (Same form t))).length
 
-/-- Eq. (1) as half the multiset difference, on the particular trees where no two
+/- Eq. (1) as half the multiset difference, on the particular trees where no two
 subtrees in one input are equivalent (each has a distinct leaf set). -/
 open Classical in
 noncomputable def nakhlehNoDuplicates (first second : CrownTree) : ℕ :=
@@ -92,7 +101,7 @@ def cycleOrbit {A : Type u} [DecidableEq A] (blocks : List (Finset A)) :
   (Finset.range blocks.length).image (blocks.rotate ·) ∪
     (Finset.range blocks.length).image (blocks.reverse.rotate ·)
 
-inductive EdgeKey (A : Type u) [DecidableEq A]
+inductive EdgeKey (A : Type u)
   | bridge (split : Finset (Finset A))
   | cycle (order : Finset (List (Finset A))) (hybrid : Option (Finset A))
       (endpoints : Finset (Finset A))

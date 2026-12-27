@@ -1,90 +1,10 @@
-import Mathlib
+import IndelSpectra.Defs
+import IndelSpectra.WordDefs
 
 namespace IndelSpectraChallenge
-
-
-/- Source module: Defs. -/
+open IndelSpectra
 noncomputable section
 open scoped BigOperators
-
-/-- Mass of a finite set under a real nonnegative weight function. -/
-def mass {Ω : Type*} (s : Finset Ω) (p : Ω → ℝ) : ℝ := ∑ x ∈ s, p x
-
-/-- A finite mixture of conditional point masses. -/
-def mixtureMass {Ω : Type*} (s : Finset Ω) (p k : Ω → ℝ) : ℝ :=
-  ∑ x ∈ s, p x * k x
-
-/-- The exact fair-binomial point probability. -/
-def fairBinomial (n k : ℕ) : ℝ := (n.choose k : ℝ) / (2 : ℝ)^n
-
-/-- Distance from the lower mode after reflecting a binomial coordinate upward. -/
-def binomialRadius (n r : ℕ) : ℕ := max r (n-r) - n/2
-
-/-- Explicit loss in the central-binomial exponential lower bound. -/
-def binomialPenalty (n r : ℕ) : ℝ :=
-  4*(binomialRadius n r : ℝ)*((binomialRadius n r : ℝ)+1)/(n : ℝ)
-
-/-- Common point-mass bound when trials are at most `M` and the penalty at most `A`. -/
-def binomialLower (M : ℕ) (A : ℝ) : ℝ :=
-  Real.exp (-A)/(2*Real.sqrt ((M : ℝ)+1))
-
-/-- Product of the independent coordinate-binomial point probabilities. -/
-def coinKernel {ι : Type*} [Fintype ι] (n r : ι → ℕ) : ℝ :=
-  ∏ j, fairBinomial (n j) (r j)
-
-/-- The genuine finite outcome space of independent binomial coordinates. -/
-abbrev BinomialOutcome {ι : Type*} (n : ι → ℕ) := ∀ j, Fin (n j + 1)
-
-def binomialOutcomeWeight {ι : Type*} [Fintype ι] (n : ι → ℕ)
-    (z : BinomialOutcome n) : ℝ := ∏ j, fairBinomial (n j) (z j).val
-
-def shiftedBinomialPoint {ι : Type*} (n : ι → ℕ) (b : ι → ℤ)
-    (z : BinomialOutcome n) : ι → ℤ := fun j => b j + ((z j).val : ℤ)
-
-/-- Literal pushforward mass of independent binomial counts plus an integer baseline. -/
-def shiftedBinomialMass {ι : Type*} [Fintype ι] (n : ι → ℕ) (b y : ι → ℤ) : ℝ := by
-  classical
-  exact ∑ z : BinomialOutcome n,
-    if shiftedBinomialPoint n b z = y then binomialOutcomeWeight n z else 0
-
-def shiftedBinomialSupport {ι : Type*} [Fintype ι] (n : ι → ℕ)
-    (b : ι → ℤ) : Finset (ι → ℤ) := by
-  classical
-  exact Finset.univ.image (shiftedBinomialPoint n b)
-
-def shiftedBinomialMixtureSupport {Ω ι : Type*} [Fintype ι]
-    (s : Finset Ω) (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) : Finset (ι → ℤ) := by
-  classical
-  exact s.biUnion (fun x => shiftedBinomialSupport (n x) (b x))
-
-/-- Event mass for a summable, possibly unbounded revealed-history law. -/
-def countableMass {Ω : Type*} (p : Ω → ℝ) (A : Ω → Prop) : ℝ := by
-  classical
-  exact ∑' x, if A x then p x else 0
-
-def countableShiftedMass {Ω ι : Type*} [Fintype ι] (p : Ω → ℝ)
-    (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) (y : ι → ℤ) : ℝ :=
-  ∑' x, p x * shiftedBinomialMass (n x) (b x) y
-
-/-- Common mass on a finite set. The full countable overlap is its supremum. -/
-def overlapOn {Ω : Type*} (s : Finset Ω) (p q : Ω → ℝ) : ℝ :=
-  ∑ x ∈ s, min (p x) (q x)
-
-/-- Error-sum contribution of a randomized binary test, with output-2 probability t. -/
-def testErrorOn {Ω : Type*} (s : Finset Ω) (p q t : Ω → ℝ) : ℝ :=
-  ∑ x ∈ s, (p x * t x + q x * (1 - t x))
-
-/-- Pointwise mass extracted at each member of a finite list of atom slots. -/
-def extracted {Ω J : Type*} [DecidableEq Ω] [Fintype J]
-    (atom : J → Ω) (α : ℝ) (x : Ω) : ℝ :=
-  ∑ j, if atom j = x then α else 0
-
-end
-
-/- Source module: Probability. -/
-noncomputable section
-open scoped BigOperators
-
 variable {Ω : Type*} [DecidableEq Ω]
 
 theorem mass_nonneg (s : Finset Ω) (p : Ω → ℝ)
@@ -152,10 +72,9 @@ theorem residual_nonneg {J : Type*} [Fintype J] (atom : J → Ω)
     (hatom : ∀ j, η ≤ p (atom j)) (hbudget : (Fintype.card J : ℝ)*α ≤ η)
     (x : Ω) : 0 ≤ p x - extracted atom α x := by
   sorry
-
 end
 
-/- Source module: Binomial. -/
+
 noncomputable section
 open scoped BigOperators
 
@@ -191,10 +110,9 @@ theorem coinKernel_lower {ι : Type*} [Fintype ι] (n r : ι → ℕ) (c : ℝ)
     (hc : 0 ≤ c) (hlocal : ∀ j, c ≤ fairBinomial (n j) (r j)) :
     c^(Fintype.card ι) ≤ coinKernel n r := by
   sorry
-
 end
 
-/- Source module: CentralBinomial. -/
+
 noncomputable section
 open scoped BigOperators
 
@@ -289,10 +207,9 @@ theorem fairBinomial_paper_lower (n r : ℕ) (C : ℝ) (hC : 0 ≤ C)
     (hcenter : |(r : ℝ)-(n : ℝ)/2| ≤ C*Real.sqrt (n : ℝ)) :
     Real.exp (-16*(C+1)^2)/(6*Real.sqrt (n : ℝ)) ≤ fairBinomial n r := by
   sorry
-
 end
 
-/- Source module: ShiftedBinomial. -/
+
 noncomputable section
 open scoped BigOperators Classical
 
@@ -356,22 +273,10 @@ theorem shiftedBinomialMass_lower {ι : Type*} [Fintype ι]
         binomialPenalty (n j) (y j-b j).toNat ≤ A) :
     (binomialLower M A)^(Fintype.card ι) ≤ shiftedBinomialMass n b y := by
   sorry
-
 end
 
-/- Source module: WordWalk. -/
-def wordEnd {A S : Type*} (step : S → A → S) (s : S) : List A → S
-  | [] => s
-  | a :: w => wordEnd step (step s a) w
 
-def wordReward {A S G : Type*} [AddMonoid G]
-    (step : S → A → S) (emit : S → A → G) (s : S) : List A → G
-  | [] => 0
-  | a :: w => emit s a + wordReward step emit (step s a) w
 
-def wordScan {A S G : Type*} [AddMonoid G]
-    (step : S → A → S) (emit : S → A → G) (s : S) (w : List A) : S × G :=
-  (wordEnd step s w, wordReward step emit s w)
 
 theorem wordEnd_append {A S : Type*} (step : S → A → S)
     (s : S) (u v : List A) :
@@ -408,25 +313,6 @@ theorem protected_loop_endpoint {A S : Type*}
       wordEnd step q (pre ++ marker ++ u ++ marker ++ post) := by
   sorry
 
-structure WordReplacement (A G : Type*) where
-  left : List A
-  right : List A
-  delta : G
-  chosen : Bool
-
-namespace WordReplacement
-
-def selected {A G : Type*} (p : WordReplacement A G) : List A :=
-  if p.chosen then p.right else p.left
-
-def increment {A G : Type*} [Zero G] (p : WordReplacement A G) : G :=
-  if p.chosen then p.delta else 0
-
-end WordReplacement
-
-/-- Simultaneous switches add their increments exactly, even when arbitrary
-residual blocks are interspersed.  A residual block uses equal left/right
-words and zero increment. -/
 theorem many_word_replacements {A S G : Type*} [AddCommGroup G]
     (step : S → A → S) (emit : S → A → G)
     (pairs : List (WordReplacement A G)) (q : S)
@@ -440,18 +326,6 @@ theorem many_word_replacements {A S G : Type*} [AddCommGroup G]
       wordReward step emit q (pairs.map WordReplacement.left).flatten +
         (pairs.map WordReplacement.increment).sum := by
   sorry
-
-def basisCount {I : Type*} [DecidableEq I] (i : I) : I → ℤ :=
-  fun j => if j = i then 1 else 0
-
-/-- The edge counts of the literal run through a labelled directed graph. -/
-def walkCounts {A S : Type*} [DecidableEq A] [DecidableEq S]
-    (step : S → A → S) (s : S) (w : List A) : S × A → ℤ :=
-  wordReward step (fun r a => basisCount (r, a)) s w
-
-def flowBoundary {A S : Type*} [Fintype A] [Fintype S]
-    [DecidableEq S] (step : S → A → S) (c : S × A → ℤ) (v : S) : ℤ :=
-  ∑ e, c e * ((if v = e.1 then 1 else 0) - (if v = step e.1 e.2 then 1 else 0))
 
 theorem flowBoundary_zero {A S : Type*} [Fintype A] [Fintype S]
     [DecidableEq S] (step : S → A → S) (v : S) :
@@ -484,9 +358,6 @@ theorem closed_walk_circulation {A S : Type*} [Fintype A] [Fintype S]
     ∀ v, flowBoundary step (walkCounts step s w) v = 0 := by
   sorry
 
-def suffixStepCore {A : Type*} (width : ℕ) (s : List A) (a : A) : List A :=
-  (a :: s).take width
-
 theorem take_append_truncated {A : Type*} (width : ℕ) (u v : List A) :
     (u ++ v.take width).take width = (u ++ v).take width := by
   sorry
@@ -495,15 +366,6 @@ theorem suffix_reader_formula {A : Type*} (width : ℕ) (s w : List A) :
     wordEnd (suffixStepCore width) (s.take width) w =
       (w.reverse ++ s).take width := by
   sorry
-
-def SuffixState (A : Type*) (width : ℕ) := {s : List A // s.length = width}
-
-def suffixStep {A : Type*} (width : ℕ) (s : SuffixState A width) (a : A) :
-    SuffixState A width :=
-  ⟨suffixStepCore width s.val a, by simp [suffixStepCore, s.property]⟩
-
-def constantSuffix {A : Type*} (width : ℕ) (a : A) : SuffixState A width :=
-  ⟨List.replicate width a, by simp⟩
 
 theorem suffix_end_value {A : Type*} (width : ℕ)
     (s : SuffixState A width) (w : List A) :
@@ -514,9 +376,6 @@ theorem constant_marker_resets {A : Type*} (width length : ℕ) (a : A)
     (hlen : width ≤ length) (s : SuffixState A width) :
     wordEnd (suffixStep width) s (List.replicate length a) = constantSuffix width a := by
   sorry
-
-def kmerEmission {A G : Type*} (width : ℕ) (feature : List A → G)
-    (s : SuffixState A width) (a : A) : G := feature (s.val.reverse ++ [a])
 
 theorem emitted_word_length {A : Type*} (width : ℕ)
     (s : SuffixState A width) (a : A) :
@@ -539,13 +398,10 @@ theorem kmer_template_difference {A G : Type*} [AddCommGroup G]
         (pre ++ List.replicate length a ++ u ++ List.replicate length a ++ post) = delta := by
   sorry
 
-
-/- Source module: Main. -/
 noncomputable section
 open scoped BigOperators
 variable {Ω : Type*} [DecidableEq Ω]
 
-/-- The finite conditional-binomial smoothing conclusion, from its two actual good events. -/
 theorem finite_smoothing_from_local_bound {ι : Type*} [Fintype ι]
     (s u v : Finset Ω) (p : Ω → ℝ) (n r : Ω → ι → ℕ) (c : ℝ)
     (hu : u ⊆ s) (hv : v ⊆ s) (hp : ∀ x ∈ s, 0 ≤ p x)
@@ -655,10 +511,9 @@ theorem common_product {J : Type*} (t : Finset J) (p q r : J → ℝ)
 theorem scale_cancellation {N b c : ℝ} (hN : 0 < N) :
     (N*b)*(c/N) = b*c := by
   sorry
-
 end
 
-/- Source module: CountableSmoothing. -/
+
 noncomputable section
 open scoped BigOperators Classical
 
@@ -739,7 +594,6 @@ theorem countable_shifted_box_overlap {Ω Ξ ι : Type*} [Fintype ι]
     (box.card : ℝ)*((1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι)) ≤
       overlapOn box (countableShiftedMass p n₁ b₁) (countableShiftedMass q n₂ b₂) := by
   sorry
-
 end
 
 end IndelSpectraChallenge

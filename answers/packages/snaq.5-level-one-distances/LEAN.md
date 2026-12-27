@@ -1,5 +1,18 @@
-# Lean draft
+# Lean proof package
 
-The pinned Lean toolchain is `leanprover/lean4:v4.37.0-rc1`. Mathlib is pinned at `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and the transitive revisions are in `lean/lake-manifest.json`. The Palomar archive is standalone. It includes the manuscript, Lean sources, Comparator configuration and the pin files.
+Use the [pinned toolchain](lean/lean-toolchain) and [dependency manifest](lean/lake-manifest.json) from the package root.
 
-There are eleven matching Challenge and Solution signatures, with ten unfinished Solution proofs. No definitions use `sorry` and no axioms are introduced. Lean and Comparator compilation were deferred. The graph interface takes separate connected semidirected move graphs on the original and augmented taxon sets. It takes the recovery equation and the legal marker relocation as inputs, with proofs in manuscript Theorem 1. The orientation statement uses path depth from the input entry. Tree shapes and the subtree equivalence in Theorem 2 are explicit. For Theorem 3 the inputs identify bridge splits and cycle endpoints with occurrences; distinctness of different blob partitions and the graph-to-incidence assignment are justified in the manuscript. Rotation, reversal, exact matching and support use the finite key representation. The complexity bound and constructive CET and NNI witness in Theorem 2 are manuscript-level, with the witness also checked in Python.
+```sh
+cd lean
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+cd ..
+python3 -B checks/comparator.py
+```
+
+[Challenge](lean/palomar/RootedEdgeSupport/Challenge.lean) states the targets using the definition modules and deliberate proof holes. [Solution](lean/palomar/RootedEdgeSupport/Solution.lean) proves the same statements from the [library](lean/RootedEdgeSupport.lean). The declaration audit covers the library and Solution, including private dependencies. Comparator uses separate kernel exports.
+
+* [Scope and assumptions](docs/REPORT.md)
+* [Proof map](docs/FORMALIZATION.md) and [statement table](docs/theorem-map.tsv)
+* [Reproduction guide](docs/VERIFICATION.md)
+* [Comparator configuration](lean/palomar/RootedEdgeSupport/comparator.json) and [formalization metadata](lean/palomar/RootedEdgeSupport/formalization.yaml)

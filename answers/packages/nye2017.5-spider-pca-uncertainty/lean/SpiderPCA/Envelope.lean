@@ -2,7 +2,7 @@ import SpiderPCA.Defs
 
 noncomputable section
 namespace SpiderPCA
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 lemma envelope_nonneg (xs : List (Point α)) (j : α) : 0 ≤ envelope xs j := by
   induction xs with
@@ -87,7 +87,7 @@ theorem endpoint_band_misses (xs : List (Point α)) (j : α) (R : ℝ) (hR : 0 <
 
 open MeasureTheory
 /-- Exact zero coverage; sample size, dependence, and resample count are unrestricted. -/
-theorem zero_endpoint_coverage {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+theorem zero_endpoint_coverage {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω] (μ : Measure Ω)
     (xs : Ω → List (Point α)) (j : α) (R : ℝ) (hR : 0 < R)
     (hxs : ∀ᵐ ω ∂μ, ∀ x ∈ xs ω, x.ray = j → x.radius < R)
     (C : Ω → Set ℝ) (hC : ∀ ω, C ω ⊆ Set.Iic (envelope (xs ω) j)) :
@@ -99,7 +99,7 @@ theorem zero_endpoint_coverage {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
 
 /-- Calibrated upper endpoint: an exact maximum CDF gives an exact error probability.
 The CDF hypothesis, rather than an unproved iid-model bridge, is explicit. -/
-theorem calibrated_maximum_bound {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+theorem calibrated_maximum_bound {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω] (μ : Measure Ω)
     (M : Ω → ℝ) (R q : ℝ) (m : ℕ) (hR : 0 < R) (hq : 0 < q) (hq1 : q ≤ 1)
     (hCDF : ∀ t, 0 < t → t ≤ R → μ {ω | M ω < t} = (ENNReal.ofReal (t / R))^m) :
     μ {ω | M ω / q < R} = (ENNReal.ofReal q)^m := by

@@ -19,7 +19,7 @@ theorem matrixInvariant_mul (G : Subgroup (Equiv.Perm B))
   intro g hg a b
   simp only [Matrix.mul_apply]
   calc
-    _ = ∑ s, M (g a) (g s) * N (g s) (g b) := (g.sum_comp _).symm
+    _ = ∑ s, M (g a) (g s) * N (g s) (g b) := (Equiv.sum_comp g _).symm
     _ = _ := by
       apply Finset.sum_congr rfl
       intro s hs
@@ -34,6 +34,19 @@ theorem proper_leaves_pos (T : Tree) (hT : T.Proper) : 0 < Fintype.card T.Leaves
   have h := T.proper_edge_bound hT
   omega
 
+private theorem card_leaf : Fintype.card Tree.leaf.Leaves = 1 := by
+  let e : Tree.leaf.Leaves ≃ Unit := Equiv.refl Unit
+  exact (Fintype.card_congr e).trans Fintype.card_unique
+
+private theorem card_node {J : Type} (fin : Fintype J) (children : J → Tree) :
+    Fintype.card (Tree.node J fin children).Leaves =
+      @Finset.sum J ℕ _ (@Finset.univ J fin) (fun j => Fintype.card (children j).Leaves) := by
+  letI := fin
+  let e : (Tree.node J fin children).Leaves ≃ Sigma (fun j => (children j).Leaves) :=
+    Equiv.refl _
+  exact (Fintype.card_congr e).trans Fintype.card_sigma
+
+
 theorem node_child_card_bound {J : Type} [Fintype J] (children : J → Tree)
     (hchildren : ∀ j, (children j).Proper) (j : J) :
     Fintype.card (children j).Leaves + Fintype.card J ≤
@@ -45,7 +58,7 @@ theorem node_child_card_bound {J : Type} [Fintype J] (children : J → Tree)
     (fun i => Fintype.card (children i).Leaves) (Finset.mem_univ j)
   simp only [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ j),
     Finset.card_univ, smul_eq_mul, mul_one] at hh
-  simp only [Leaves, Fintype.card_sigma]
+  rw [card_node]
   omega
 
 theorem proper_one_leaf (T : Tree) (hT : T.Proper) (hcard : Fintype.card T.Leaves = 1) :
@@ -59,6 +72,7 @@ theorem proper_one_leaf (T : Tree) (hT : T.Proper) (hcard : Fintype.card T.Leave
       let j : J := Classical.choice inferInstance
       have h := node_child_card_bound children hT.2 j
       have hp := (children j).proper_leaves_pos (hT.2 j)
+      rw [card_node] at h hcard
       omega
 
 section Semiring
@@ -96,7 +110,7 @@ theorem singleton_children_conditional {J : Type} [Fintype J] (children : J → 
   letI : Nonempty (children j).Leaves := Fintype.card_pos_iff.mp
     ((children j).proper_leaves_pos (hchildren j))
   letI : Subsingleton (children j).Leaves :=
-    Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    Fintype.card_le_one_iff_subsingleton.mp (le_of_eq (hone j))
   let l : (children j).Leaves := Classical.choice inferInstance
   rw [singleton_child_message _ (hchildren j) (hone j) _ _ _ _ l,
     Fintype.prod_subsingleton _ l]
@@ -111,7 +125,11 @@ theorem conditional_two_or_fewer (G : Subgroup (Equiv.Perm B))
   | leaf =>
       refine ⟨fun _ b s => if b = s then 1 else 0,?_,?_⟩
       · intro l g hg b s; simp
-      · intro b x; simp [conditional]
+      · intro b x
+        letI : Subsingleton Tree.leaf.Leaves :=
+          Fintype.card_le_one_iff_subsingleton.mp (le_of_eq card_leaf)
+        rw [Fintype.prod_subsingleton _ (show Tree.leaf.Leaves from ())]
+        rfl
   | node J fin children =>
       letI := fin
       letI := hT.1
@@ -120,6 +138,7 @@ theorem conditional_two_or_fewer (G : Subgroup (Equiv.Perm B))
         intro j
         have h := node_child_card_bound children hT.2 j
         have hp := (children j).proper_leaves_pos (hT.2 j)
+        rw [card_node] at h hcard
         omega
       refine ⟨fun l => (θ l.1).1,fun l => (hθ l.1).1,?_⟩
       intro b x
@@ -156,7 +175,7 @@ theorem binary_root_star (G : Subgroup (Equiv.Perm B))
     letI : Nonempty (children a).Leaves := Fintype.card_pos_iff.mp
       ((children a).proper_leaves_pos (hchildren a))
     letI : Subsingleton (children a).Leaves :=
-      Fintype.card_le_one_iff_subsingleton.mp (by omega)
+      Fintype.card_le_one_iff_subsingleton.mp (le_of_eq ha)
     let l₀ : (children a).Leaves := Classical.choice inferInstance
     have hprod (s : B) : (∏ l, A l s (x l)) =
         Q s (x ⟨a,l₀⟩) * ∏ l : (children b).Leaves, N l s (x ⟨b,l⟩) := by
@@ -187,6 +206,7 @@ theorem binary_root_star (G : Subgroup (Equiv.Perm B))
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro s hs
+    conv_rhs => rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro r hr
     ring
@@ -199,7 +219,7 @@ theorem three_leaf_star (G : Subgroup (Equiv.Perm B)) (T : Tree)
       (∀ l, MatrixInvariant G (A l)) ∧
       ∀ x, T.distribution (Equiv.refl _) (fun _ => c) θ x = ∑ s, c * ∏ l, A l s (x l) := by
   cases T with
-  | leaf => simp [Leaves] at hcard
+  | leaf => rw [card_leaf] at hcard; omega
   | node J fin children =>
       letI := fin
       letI := hT.1
@@ -209,11 +229,14 @@ theorem three_leaf_star (G : Subgroup (Equiv.Perm B)) (T : Tree)
           intro j
           have h := node_child_card_bound children hT.2 j
           have hp := (children j).proper_leaves_pos (hT.2 j)
+          rw [card_node] at h hcard
           omega
         refine ⟨fun l => (θ l.1).1,fun l => (hθ l.1).1,?_⟩
         intro x
         change (∑ s, c * (Tree.node J fin children).conditional θ s x) = _
-        simp_rw [singleton_children_conditional children hT.2 hone]
+        apply Finset.sum_congr rfl
+        intro s hs
+        exact congrArg (fun v => c * v) (singleton_children_conditional children hT.2 hone θ s x)
       · have hj2 : (Finset.univ : Finset J).card = 2 := by
           simp only [Finset.card_univ]; omega
         obtain ⟨a,b,hab,huniv⟩ := Finset.card_eq_two.mp hj2
@@ -225,8 +248,9 @@ theorem three_leaf_star (G : Subgroup (Equiv.Perm B)) (T : Tree)
         have ha0 := (children a).proper_leaves_pos (hT.2 a)
         have hb0 := (children b).proper_leaves_pos (hT.2 b)
         have habsum : Fintype.card (children a).Leaves + Fintype.card (children b).Leaves = 3 := by
-          simpa only [Leaves,Fintype.card_sigma,huniv,Finset.sum_insert,
-            Finset.sum_singleton,Finset.mem_singleton,hab,not_false_eq_true] using hcard
+          rw [card_node] at hcard
+          simpa only [huniv,Finset.sum_insert,Finset.sum_singleton,Finset.mem_singleton,
+            hab,not_false_eq_true] using hcard
         by_cases ha : Fintype.card (children a).Leaves = 1
         · exact binary_root_star G children a b hab hcover hT.2 ha (by omega) θ hθ c
         · exact binary_root_star G children b a hab.symm

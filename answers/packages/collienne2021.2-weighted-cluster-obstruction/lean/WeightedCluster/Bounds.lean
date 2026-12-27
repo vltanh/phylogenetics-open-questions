@@ -80,6 +80,7 @@ theorem rank_cherry_bound {N : ℕ} {T U : Hierarchy N} (e : RankEdge T U)
     by_cases ha : r = e.lower
     · subst r
       simp only [s, Equiv.swap_apply_left]
+      have hc := e.consecutive
       omega
     · by_cases hb : r = e.upper
       · subst r
@@ -122,13 +123,13 @@ private theorem sum_lt_index (N j : ℕ) (hj : j < N) :
   let a : Fin N := ⟨j, hj⟩
   have hset : (Finset.univ.filter (fun r : Fin N => r.val < j)) = Finset.Iio a := by
     ext r
-    simp [a]
+    simp [a, Fin.lt_def]
   calc
     (∑ r : Fin N, if r.val < j then (1 : ℝ) else 0) =
         ∑ r ∈ Finset.univ.filter (fun r : Fin N => r.val < j), (1 : ℝ) := by
           rw [Finset.sum_filter]
     _ = ((Finset.univ.filter (fun r : Fin N => r.val < j)).card : ℝ) := by simp
-    _ = (j : ℝ) := by rw [hset, Fin.card_Iio]; rfl
+    _ = (j : ℝ) := by rw [hset, Fin.card_Iio]
 
 theorem badValue_P (k j : ℕ) (hj : j ≤ k) : badValue (P k j) = (j : ℝ) := by
   classical
@@ -157,7 +158,7 @@ theorem cherryValue_P (k j : ℕ) (hj : j ≤ k) :
   have hr : P k j r = cherry := by
     ext x
     change pRaw j (j + 1) x ↔ x ≤ 1
-    simp only [pRaw]
+    unfold pRaw
     omega
   exact cherryValue_at (valid_P k j hj) r hr
 
@@ -168,8 +169,9 @@ theorem preserving_counts (k a b : ℕ)
     cherryValue (P k k) ≤ cherryValue (P k 0) + (b : ℝ) at hp
   rw [badValue_P k k le_rfl, badValue_P k 0 (by omega),
     cherryValue_P k k le_rfl, cherryValue_P k 0 (by omega)] at hp
+  norm_num at hp
   constructor
-  · exact_mod_cast (by linarith [hp.1] : (k : ℝ) ≤ (a : ℝ))
+  · exact hp.1
   · exact_mod_cast (by linarith [hp.2] : (k : ℝ) ≤ (b : ℝ))
 
 theorem preserving_lower (k : ℕ) (ρ : ℝ) (hρ : 0 ≤ ρ) (a b : ℕ)

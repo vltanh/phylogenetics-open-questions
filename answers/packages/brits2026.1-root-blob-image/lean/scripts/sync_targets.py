@@ -39,6 +39,9 @@ TARGETS = [
     ("Paths", "path_mixture_factor", "weight length t b", "Finite-path lift: literal finite-sum factorization"),
     ("Paths", "path_lift", "weight length bound hw hs hlen hbound ha f hf", "General rational lift for finite path mixtures"),
     ("Paths", "jc_path_lift", "weight length bound hw hs hlen hbound hq0 hq1", "Universal JC lift for all finite two-terminal path mixtures"),
+    ("Semidirected", "k3_rate_image_iff", "a", "Theorem 12. Exact continuous-time K3P image"),
+    ("Paths", "jc_marginal", "weight q hs g", "Corollary 11. Conditioning on the exterior law"),
+    ("Paths", "jc_glue", "weight length bound hw hs hlen hbound hq0 hq1 g", "Corollary 11. Exact JC lift for every exterior response"),
 ]
 
 
@@ -112,14 +115,17 @@ def header_regressions():
 
 def outputs():
     header_regressions()
-    chunks = []
+    copies = {}
     for module in DEFS:
         src = (ROOT / "RootBlobImage" / (module + ".lean")).read_text()
-        # Definitions keep their original namespace, including structure identity.
-        src = re.sub(r"^import [^\n]+\n", "", src, flags=re.M)
-        src = re.sub(r"^noncomputable section\n", "", src, flags=re.M)
-        chunks.append(src.strip())
-    challenge = "import Mathlib\n\nnoncomputable section\n\n" + "\n\n".join(chunks)
+        for dep in DEFS:
+            src = src.replace("import RootBlobImage." + dep + "\n",
+                              "import RootBlobImage.Statement" + dep + "\n")
+        assert all(line == "import Mathlib" or line.startswith("import RootBlobImage.Statement")
+                   for line in src.splitlines() if line.startswith("import "))
+        copies["Statement" + module + ".lean"] = src
+    challenge = "".join("import RootBlobImage.Statement" + m + "\n" for m in DEFS)
+    challenge += "\nnoncomputable section\n"
     challenge += "\n\nnamespace RootBlobImageChallenge\nopen RootBlobImage\n\n"
     solution = "import RootBlobImage.Main\n\nnamespace RootBlobImageChallenge\nopen RootBlobImage\n\n"
     for module, name, args, _ in TARGETS:
@@ -137,7 +143,7 @@ def outputs():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    return {"Challenge.lean": challenge, "Solution.lean": solution,
+    return {**copies, "Challenge.lean": challenge, "Solution.lean": solution,
             "comparator.json": json.dumps(config, indent=2) + "\n"}
 
 
@@ -154,7 +160,7 @@ def main():
         else:
             path.write_text(content)
     print(f"{len(TARGETS)} complete canonical target headers and independent definitions match; "
-          "record-update/header regressions pass; Lean not run")
+          "record-update/header regressions pass")
 
 
 if __name__ == "__main__":

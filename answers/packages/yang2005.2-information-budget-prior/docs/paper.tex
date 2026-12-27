@@ -1,0 +1,290 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{\operatorname{TV}}
+\title{An information budget for shrinking phylogenetic branch priors}
+\author{The-Anh Vu-Le\\Research direction and catalogue curation}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We allocate a common prior budget for internal branches in units of
+one-site Fisher length. This gives proper positive-length priors that
+shrink with alignment length, number of fitted branches, and
+information about the affected edges. When the observations come from
+the common collapsed tree, the expected total variation between
+posterior and prior topology weights is bounded by a quantity
+independent of tree size and the number of resolutions. For fixed
+separated resolutions the same priors retain consistency. In
+fixed-generator group-based models, adding length on any edge is a
+parameter-independent noise channel on leaf patterns. The entire
+branch-length Fisher matrix therefore decreases as that edge gets
+longer. The shortest corner of a length box gives a sharp information
+envelope.
+\end{abstract}
+
+\section{Source and related work}
+
+Yang and Rannala~\cite{source}, p.~469, ask how a prior for internal
+branches can depend on alignment length, tree size and overall
+information (\texttt{yang2005.2}). They propose that more extensive
+or better resolved comparisons need shorter prior internal lengths.
+Yang~\cite{yang2007} studies means \(c n^{-\gamma}\) in a rooted
+three-taxon clock model. His simulations support the star-null
+condition \(\gamma>1/2\); the paper motivates the upper endpoint
+by analogy and reports numerical limits under a true binary tree.
+His later empirical paper~\cite{yang2008},
+\S1 and equation~(2.1), uses a common internal-branch mean
+\(0.1 n^{-2/3}\) in larger analyses. These give the alignment-length
+component. The compound tree-length and edge-proportion priors of
+Rannala, Zhu and Yang~\cite{rannala}, discussion of proposed priors,
+control the tree-length induced by many edges. That mechanism alone
+has no sequence-length or Fisher-information calibration.
+Garba et al.~\cite{garba}, \S3 and equation~(3.3), give the
+Fisher metric in branch-length coordinates and study tree-space
+geometry. Martyn and Steel~\cite{martyn} study the effect of pendant
+and internal lengths on the data needed to resolve trees.
+
+We formulate a common budget for changes away from a collapsed
+backbone. This yields a finite-data guarantee for the full topology
+posterior under that backbone, as well as an explicit factor for
+allocating the budget among edges. The catalogue's neighboring
+\texttt{yang2005.1} packages concern limiting posterior laws under
+fixed priors. The present construction changes the branch prior
+with the design.
+
+\section{The prior and a finite-sample guarantee}
+
+Let \(n\geq 1\) and let \(\mathcal T\) be a finite set of candidate
+topologies, with prior mass \(w_\tau\). For each \(\tau\), let \(\ell\) vary over a compact box
+\(\prod_{e=1}^{q_\tau}[0,B_{\tau e}]\) of fitted internal lengths.
+For each fitted edge, \(B_{\tau e}>0\). The other lengths and the
+substitution model are fixed design quantities. They agree on the contracted tree, so that the finite
+site-pattern distribution satisfies \(p_{\tau,0}=p_0\). Positivity of
+all site-pattern probabilities and continuous differentiability on
+the box are assumed, using one-sided derivatives on its boundary.
+In a DNA model with strictly positive pendant lengths and positive
+transition probabilities at those lengths, the positivity requirement
+holds even with zero internal lengths.
+
+Let \(J_{\tau e}>0\) bound the one-site Fisher entry
+\[
+ \mathcal I_{\tau,ee}(\ell)=
+  \sum_x\frac{(\partial_e p_{\tau,\ell}(x))^2}{p_{\tau,\ell}(x)}
+\]
+throughout the box. One can take a positive floor for a zero envelope.
+Choose \(c>0\) and \(1/2<\gamma<1\). For \(q_\tau>0\), give each edge
+an independent exponential on \([0,B_{\tau e}]\), truncated and
+renormalized, with nominal scale
+\begin{equation}
+ \mu_{\tau e}(n)=
+   \frac{c n^{-\gamma}}{q_\tau\sqrt{J_{\tau e}}}.
+ \label{eq:prior}
+\end{equation}
+An unexpanded topology with \(q_\tau=0\) has no fitted lengths.
+The effective mean on a nondegenerate interval is
+\(\mu-B/(\exp(B/\mu)-1)\). It is at most \(\mu\), and
+strictly increasing in \(\mu\) for fixed \(B\), since the likelihood
+ratio between two truncated exponential densities is increasing in
+the length when the scale increases. Each candidate with fitted
+edges spends the same total nominal budget \(c n^{-\gamma}\) on its edgewise Fisher lengths
+\(\sqrt{J_{\tau e}}\ell_e\). For a fully resolved unrooted
+\(N\)-taxon tree expanded from a star, \(q_\tau=N-3\).
+For a fixed cap, increasing \(J_{\tau e}\) or \(q_\tau\) lowers that
+edge's prior mean when the remaining inputs are held fixed.
+
+\begin{theorem}[Posterior variation under the common backbone]
+\label{thm:calibration}
+For an iid sample \(X\) of \(n\) sites from the collapsed distribution
+\(p_0\), the topology posterior obeys
+\[
+  \mathbb E_{p_0^{\otimes n}}
+  \TV\big(\Pi(\tau\mid X),w\big)
+  \leq \min\{1,\tfrac32 c n^{1/2-\gamma}\}.
+\]
+The bound is uniform in the number of candidates and the number of
+fitted edges. The same result holds for a shared nuisance distribution
+on fixed design quantities when the envelopes are uniform over its
+support and the sampling law on the left uses that common mixture
+of collapsed iid laws.
+\end{theorem}
+
+\begin{proof}
+Define \(d(p,q)=\|\sqrt p-\sqrt q\|_2\). The norm of the derivative of
+\(\sqrt p\) along edge \(e\) is \(\sqrt{\mathcal I_{ee}}/2\).
+Integrating while increasing the coordinates from zero one at a time
+gives
+\[
+ d(p_{\tau,\ell},p_0)\leq
+   \tfrac12\sum_e\sqrt{J_{\tau e}}\ell_e .
+\]
+For probability vectors, Cauchy--Schwarz gives \(\TV(p,q)\leq d(p,q)\).
+Also \(d(p^{\otimes n},q^{\otimes n})^2\leq n d(p,q)^2\), since the
+affinity \(\sum_x\sqrt{p(x)q(x)}\) raises to the \(n\)-th power.
+Integrating over \(\ell\) and applying~\eqref{eq:prior} bounds the
+distance of each topology's predictive distribution \(M_\tau\) from
+\(P_0=p_0^{\otimes n}\) by \(c n^{1/2-\gamma}/2\).
+This remains true after integrating a common nuisance distribution,
+by convexity of total variation.
+
+Write \(P(\tau,X)=w_\tau M_\tau(X)\), \(Q(\tau,X)=w_\tau P_0(X)\), and
+\(\delta=\TV(P,Q)=\sum_\tau w_\tau\TV(M_\tau,P_0)\).
+Let \(P_X\) be the data marginal of \(P\).
+The expectation of the posterior distance under \(P_X\) equals
+\(\TV(P,w\otimes P_X)\). The triangle inequality bounds it by
+\(\delta+\TV(P_0,P_X)\leq 2\delta\). Changing the averaging law from
+\(P_X\) to \(P_0\) costs at most \(\TV(P_X,P_0)\leq\delta\), because
+the posterior distance is between zero and one. This proves the result.
+\end{proof}
+
+\begin{theorem}[Fixed separated alternatives remain identifiable]
+\label{thm:resolved}
+Suppose the finite design and parameter boxes are fixed as \(n\)
+grows and the true distribution is represented by a topology
+\(\tau_*\) at a point in its box and by no point in any competing box.
+Assume fixed positive \(w_{\tau_*}\), the above uniform site positivity,
+and nondegenerate fitted length intervals. Then the posterior probability
+of \(\tau_*\) converges almost surely to one under the prior in
+\eqref{eq:prior}.
+\end{theorem}
+
+\begin{proof}
+Compactness and continuity give a strictly positive minimum
+Kullback--Leibler discrepancy \(\delta_*\) from the truth to a wrong box.
+Empirical frequencies converge almost surely. Because the finite
+alphabet has uniformly bounded log probabilities on the compact boxes,
+the per-site log likelihood converges uniformly to its expectation.
+Take a fixed positive-volume subbox relative to the true model box
+inside a neighborhood with discrepancy at most \(\delta_*/4\).
+Truncated exponential prior mass of this subbox is at least
+\(\exp(-C n^\gamma)\) for some finite \(C\): use a lower bound of
+the density on the subbox and absorb its constant volume. Thus the
+integrated log likelihood for the true topology falls at most
+\(n\delta_*/4+o(n)\) short of the log likelihood at the true distribution,
+whereas wrong models fall at least \(n\delta_*+o(n)\) short.
+The posterior odds of the wrong models tend to zero. When the true
+topology has no fitted edges the same argument uses unit parameter mass.
+\end{proof}
+
+For JC69 with a fixed generator and strictly positive edge lengths on
+the true binary tree, all pairwise marginal fidelities recover the
+additive patristic distances. The resulting binary topology is unique,
+so different topology boxes satisfy the separation assumption if the
+true model belongs to its own box. The finite-sample bound applies to
+growing designs. The consistency theorem treats fixed separated designs.
+
+\section{Obtaining an exact group-based Fisher envelope}
+
+Root the tree temporarily. For a group-based model with a fixed
+additive stochastic semigroup on a finite abelian group, the state at a
+child is the parent state plus an independent group increment on the
+edge~\cite{evans}. For JC69 this uses the four-element group with
+addition given by xor. For fixed real edge lengths, let \(I(\ell)\)
+denote the Fisher matrix for all edge lengths.
+
+\begin{theorem}[Edge noise contracts the Fisher matrix]
+\label{thm:contraction}
+If \(\ell'\geq\ell\) coordinatewise and both leaf laws are positive,
+then for every real direction \(v\),
+\[
+   v^{\mathsf T} I(\ell')v\leq v^{\mathsf T}I(\ell)v.
+\]
+In particular the diagonal Fisher envelope throughout a length box
+is exactly its value at the componentwise shortest corner.
+\end{theorem}
+\begin{proof}
+It suffices to add a fixed nonnegative length on one edge. In the
+increment model this is independent extra convolution on that edge.
+Equivalently, apply the same random group shift to all leaf states
+on the descendant side and leave the other leaves alone. This is
+a Markov kernel \(K(y\mid x)\) on observed leaf patterns, independent
+of the branch-length parameter vector. Thus \(p'=Kp\) and for a
+directional derivative \(g=\partial_v p\) the new derivative is
+\(g'=Kg\). This includes the derivative with respect to the increased
+edge length, since the added length is fixed. At a boundary, apply
+the identity to one-sided coordinate derivatives and take their
+real linear combinations. By Cauchy--Schwarz,
+\[
+ \frac{(\sum_x K(y\mid x)g(x))^2}{\sum_x K(y\mid x)p(x)}
+ \leq \sum_x K(y\mid x)\frac{g(x)^2}{p(x)}.
+\]
+Sum over \(y\) and use the row normalization of the kernel. Apply the
+same argument for each increased edge and choose the unit
+coordinate directions for the envelope claim.
+\end{proof}
+
+For JC69 an edge fidelity is \(u_e=\exp(-4\ell_e/3)\).
+Pattern probability is affine in a chosen fidelity with all other
+fidelities fixed. Its slope is the difference between the pattern
+probabilities with that fidelity set to one and zero, obtained by
+ordinary pruning. The length derivative is this slope times
+\(-4u_e/3\). Thus rational fidelity bounds give exact rational
+envelopes using only their largest-fidelity corner. State-label
+symmetry allows one representative per partition of the leaves
+into at most four blocks, with the appropriate multiplicity.
+This computation is exponential in the number of leaves, despite
+using just one corner. For large designs a loose explicit upper bound
+is available: if each entry of every pendant transition matrix is
+at least \(\eta>0\), every pattern has probability at least
+\(\eta^N\). The slope vector in one fidelity is a difference of
+probability vectors, so its squared Euclidean norm is at most two.
+Hence \(J_e\leq (32/9)\eta^{-N}\) is a valid conservative envelope.
+
+\section{Checks and application scope}
+
+The quartet with all pendant fidelities \(1/2\) at the collapsed
+internal edge has one-site internal information
+\(376708/336765\). Lowering pendant fidelities to \(1/3\) gives
+\(5272/25515\); the nominal prior mean increases by approximately
+\(2.33\) at fixed \(n,q,c,\gamma\). The synthetic checks compare split-channel
+laws and derivatives, directional Fisher contractions, box-corner
+values and finite null posterior expectations. Independent checks
+enumerate hidden states and evaluate truncated moments and toy
+posterior expectations by high-precision arithmetic.
+
+Lean proves the shared group shift, finite Fisher contraction,
+the square-root path and iid variation bounds, the posterior
+comparison and finite-prior calibration, the nominal allocation
+identity, and the separated odds implication. The manuscript
+establishes the group-based stochastic representation, continuous
+prior and common-mixture bounds, and the fixed-design likelihood
+separation and prior-mass estimates.
+
+The calibration uses specified branch boxes or a common nuisance
+distribution. External design information or a separate pilot can
+supply a conservative envelope, and the stated bound applies under
+the corresponding conditional assumptions. Learning the same
+bounds from the observations used in the likelihood, optimizing
+the constant \(c\) for a particular biological data set, and extending
+the sharp corner result to unknown non-group-based generators
+are separate problems.
+
+\begin{thebibliography}{9}
+\bibitem{source} Z. Yang and B. Rannala. Branch-length prior influences Bayesian
+posterior probability of phylogeny. \emph{Syst. Biol.} 54, 455--470 (2005).
+\href{https://doi.org/10.1080/10635150590945313}{DOI}.
+\bibitem{yang2007} Z. Yang. Fair-balance paradox, star-tree paradox, and
+Bayesian phylogenetics. \emph{Mol. Biol. Evol.} 24, 1639--1655 (2007).
+\href{https://doi.org/10.1093/molbev/msm081}{DOI}.
+\bibitem{yang2008} Z. Yang. Empirical evaluation of a prior for Bayesian
+phylogenetic inference. \emph{Phil. Trans. R. Soc. B} 363, 4031--4039 (2008).
+\href{https://doi.org/10.1098/rstb.2008.0164}{DOI}.
+\bibitem{rannala} B. Rannala, T. Zhu and Z. Yang. Tail paradox, partial
+identifiability, and influential priors in Bayesian branch length inference.
+\emph{Mol. Biol. Evol.} 29, 325--335 (2012).
+\href{https://doi.org/10.1093/molbev/msr210}{DOI}.
+\bibitem{garba} M. K. Garba, T. M. W. Nye, J. Lueg and S. F. Huckemann.
+Information geometry for phylogenetic trees. \emph{J. Math. Biol.} 82, 19 (2021).
+\href{https://doi.org/10.1007/s00285-021-01553-x}{DOI}.
+\bibitem{martyn} I. Martyn and M. Steel. The impact and interplay of long and
+short branches on phylogenetic information content. \emph{J. Theor. Biol.}
+314, 157--163 (2012). \href{https://doi.org/10.1016/j.jtbi.2012.08.040}{DOI}.
+\bibitem{evans} S. N. Evans and T. P. Speed. Invariants of some probability
+models used in phylogenetic inference. \emph{Ann. Statist.} 21, 355--377 (1993).
+\href{https://digicoll.lib.berkeley.edu/record/85826/files/302.pdf}{Author report}.
+\end{thebibliography}
+\end{document}

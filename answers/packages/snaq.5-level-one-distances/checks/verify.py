@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from edge_support import Network, edge_keys, support
+import graphs
 
 
 def circle(order, hybrid):
@@ -76,6 +77,7 @@ def caterpillar_metrics(n):
 
 
 def main():
+    graphs.check()
     old = circle("ABCD", 0)
     rotated = circle("CDAB", 2)
     reversed_order = circle("ADCB", 0)
