@@ -156,7 +156,7 @@ theorem insertAt_frontier [DecidableEq α] (x : α) (t : BTree α)
     cases p with
     | nil =>
       ext v
-      simp [BTree.insertAt, BTree.frontier, or_comm, or_left_comm, or_assoc]
+      simp [BTree.insertAt, BTree.frontier]
     | cons b p =>
       cases b with
       | false =>
@@ -164,13 +164,13 @@ theorem insertAt_frontier [DecidableEq α] (x : α) (t : BTree α)
         simp only [BTree.insertAt, BTree.frontier, List.toFinset_append]
         rw [h]
         ext v
-        simp [or_assoc]
+        simp
       | true =>
         have h := ihR p ((right_mem_slots l r p).mp hp)
         simp only [BTree.insertAt, BTree.frontier, List.toFinset_append]
         rw [h]
         ext v
-        simp [or_assoc, or_left_comm]
+        simp
 
 /-- Fresh-largest-leaf grafts preserve the canonical unordered-tree representative. -/
 theorem ordered_insertAt (x : ℕ) (t : BTree ℕ) (ht : t.Ordered)

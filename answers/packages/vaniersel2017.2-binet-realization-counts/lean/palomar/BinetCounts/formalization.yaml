@@ -1,8 +1,10 @@
 version: v0.4
 project:
-  name: Structural decompositions towards counting binary level-1 binet realizations
-  description: Parallel and serial inverses, relation components, signature preservation, concrete insertion
-    and deletion recovery, slot identities, and the finite decorated-bracketing recurrence.
+  name: Counting and sampling binary level-one networks from dense binet data
+  description: For every dense binary binet profile on $n$ labelled taxa, the full number of simple binary
+    level-one realizations up to label-preserving isomorphism is computable in $O(n^2)$ tests and integer
+    arithmetic operations. The count is zero exactly for incompatible profiles. A reduced series-parallel
+    decomposition gives a uniqueness criterion and a uniform sampler.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,14 +19,16 @@ classification:
   - 05C85
   - 92D15
 sources:
-- title: Structural decompositions towards counting binary level-1 binet realizations
+- title: Counting and sampling binary level-one networks from dense binet data
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
-  relationship: other
-  note: Parallel and serial inverses, relation components, signature preservation, concrete insertion
-    and deletion recovery, slot identities, and the finite decorated-bracketing recurrence.
+  location: docs/paper.tex
+  relationship: formalizes
+  note: Lean counts the full fibre of canonical root-component expressions under the recursive binet law.
+    It proves the tree multiplicity, forest slot count, serial and parallel decomposition, word-fibre recurrence
+    and continuation formula. The paper identifies expressions with networks and proves forest multiplicity,
+    compression, recognition, cost and uniform generation.
 - title: 'Binets: fundamental building blocks for phylogenetic networks'
   authors:
   - Leo van Iersel
@@ -35,8 +39,7 @@ sources:
   type: article
   location: Bulletin of Mathematical Biology 79 (2017), 1135-1154
   relationship: background
-  note: Original question and local binet restriction law; the count question remains unresolved in this
-    checkpoint.
+  note: The dense binet question in Section 8 and the local pair law in Lemma 4.
   author_endorsement: not-contacted
 - title: Counting phylogenetic networks of level 1 and 2
   authors:
@@ -47,121 +50,194 @@ sources:
   type: article
   location: Journal of Mathematical Biology 81 (2020), 1357-1395
   relationship: background
-  note: Section 5.1 root-component grammar. Use the simple-network convention of version 3, excluding
-    parallel arcs.
+  note: The simple root-component grammar in Section 5.1 of arXiv:1909.10460v3.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Parallel and serial inverses, relation components, signature preservation, concrete insertion
-    and deletion recovery, slot identities, and the finite decorated-bracketing recurrence.
+  scope: A prescribed pair gives a tree binet or a directed reticulate binet. Triangles are allowed and parallel
+    arcs are excluded. The arithmetic bound uses an indexed pair table and unit-cost integer operations.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    tool_setup: Mathematical analysis, Lean proofs, executable checks and local kernel replay.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare the fibre recurrence with explicit network restrictions, prove the continuation
+      identity and check canonical deletion.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: Lean uses the root-component grammar and its pair restriction rule. The simple level-1
-    graph interpretation is from the cited literature. Whole-profile transport to independent decorations
-    and surjectivity of canonical assembly deletion remain open.
+  divergences: Lean counts the full fibre of canonical root-component expressions under the recursive binet
+    law. It proves the tree multiplicity, forest slot count, serial and parallel decomposition, word-fibre
+    recurrence and continuation formula. The paper identifies expressions with networks and proves forest
+    multiplicity, compression, recognition, cost and uniform generation.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts
-    the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution undergo declaration and kernel checks. Independent enumeration checks pair
+    restrictions, exact counts, compatibility, uniqueness, reticulation counts and probabilities of sampled
+    realizations.
 alignment:
   namespace: BinetCountsChallenge
   statements:
-  - source: 'Theorem 2.1: parallel inverse and connected atoms.'
+  - source: thm:parallel
     lean: BinetCountsChallenge.parallel_forward
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 2.1: the reverse parallel identity.'
+    status: formalized
+  - source: thm:parallel
     lean: BinetCountsChallenge.parallel_reverse
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 2.1: entrywise forest inverses.'
+    status: formalized
+  - source: thm:parallel
     lean: BinetCountsChallenge.parallel_forests
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 2.1: actual relation connected components.'
+    status: formalized
+  - source: thm:parallel
     lean: BinetCountsChallenge.parallel_components
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 3.1: serial forward identity and reducedness.'
+    status: formalized
+  - source: thm:serial
     lean: BinetCountsChallenge.serial_forward
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 3.1: serial reverse identity and atomic fixed points.'
+    status: formalized
+  - source: thm:serial
     lean: BinetCountsChallenge.serial_reverse
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 3.1: the validity pullback, not independent factor validity.'
+    status: formalized
+  - source: thm:serial
     lean: BinetCountsChallenge.serial_valid_equivalence
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 3.2: signature algebra and concrete gall identity.'
+    status: formalized
+  - source: thm:signature
     lean: BinetCountsChallenge.signature_algebra
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 3.2: the complete pair signature of decoded bracketings.'
+    status: formalized
+  - source: thm:signature
     lean: BinetCountsChallenge.serial_signature
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Proposition 3.3: ordinary atoms have no complete oriented cut.'
+    status: formalized
+  - source: prop:cut
     lean: BinetCountsChallenge.ordinary_atom_no_cut
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Proposition 3.3: side atoms have no complete oriented cut.'
+    status: formalized
+  - source: prop:cut
     lean: BinetCountsChallenge.side_atom_no_cut
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 4.1: actual tree slots are distinct and have the stated size.'
+    status: formalized
+  - source: thm:insertion
     lean: BinetCountsChallenge.tree_slots
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 4.1: deletion, occurrence recovery and frontier identity.'
+    status: formalized
+  - source: thm:insertion
     lean: BinetCountsChallenge.graft_recovery
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 4.1: joint injectivity of tree and position.'
+    status: formalized
+  - source: thm:insertion
     lean: BinetCountsChallenge.graft_injective
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 4.1: fresh largest leaf preserves canonical orientation.'
+    status: formalized
+  - source: thm:insertion
     lean: BinetCountsChallenge.graft_ordered
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Proposition 4.2: the forest-pair slot identity only.'
+    status: formalized
+  - source: prop:forest
     lean: BinetCountsChallenge.forest_slots
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 5.1: concrete root-cut bijection.'
+    status: formalized
+  - source: thm:bracketing
     lean: BinetCountsChallenge.bracketing_root
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 5.1: singleton and long-word fibre identifications.'
+    status: formalized
+  - source: thm:bracketing
     lean: BinetCountsChallenge.bracketing_base
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 5.1: finiteness of the actual word fibres.'
+    status: formalized
+  - source: thm:bracketing
     lean: BinetCountsChallenge.bracketing_finite
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 5.1: empty words have no low or high objects.'
+    status: formalized
+  - source: thm:bracketing
     lean: BinetCountsChallenge.bracketing_empty
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 5.1: exact root-cut cardinality recurrence.'
+    status: formalized
+  - source: thm:bracketing
     lean: BinetCountsChallenge.bracketing_cardinality
     module: BinetCounts.Solution
-    status: proved
-  - source: 'Theorem 5.1: high versus low and singleton cardinalities.'
+    status: formalized
+  - source: thm:bracketing
     lean: BinetCountsChallenge.bracketing_cardinality_base
     module: BinetCounts.Solution
-    status: proved
-acknowledgements: Lean 4, Mathlib, and the cited primary research. No original-author endorsement was
-  requested or obtained.
+    status: formalized
+  - source: thm:trees
+    lean: BinetCountsChallenge.delete_largest
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:trees
+    lean: BinetCountsChallenge.graft_on
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:trees
+    lean: BinetCountsChallenge.ungraft_on
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:trees
+    lean: BinetCountsChallenge.tree_count
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:roots
+    lean: BinetCountsChallenge.root_choices
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:roots
+    lean: BinetCountsChallenge.forest_choices
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:roots
+    lean: BinetCountsChallenge.side_choices
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:full
+    lean: BinetCountsChallenge.table_correct
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:full
+    lean: BinetCountsChallenge.network_count
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:full
+    lean: BinetCountsChallenge.networkAt_iff
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:full
+    lean: BinetCountsChallenge.count_iff
+    module: BinetCounts.Solution
+    status: formalized
+  - source: lem:walk
+    lean: BinetCountsChallenge.walk_shift
+    module: BinetCounts.Solution
+    status: formalized
+  - source: lem:walk
+    lean: BinetCountsChallenge.renew_left
+    module: BinetCounts.Solution
+    status: formalized
+  - source: lem:walk
+    lean: BinetCountsChallenge.renew_right
+    module: BinetCounts.Solution
+    status: formalized
+  - source: lem:walk
+    lean: BinetCountsChallenge.walk_recurrence
+    module: BinetCounts.Solution
+    status: formalized
+  - source: thm:walk
+    lean: BinetCountsChallenge.serial_walk
+    module: BinetCounts.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
