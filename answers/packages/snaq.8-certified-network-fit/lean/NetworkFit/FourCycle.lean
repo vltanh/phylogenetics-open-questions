@@ -1,4 +1,8 @@
-import NetworkFit.Defs
+module
+
+public import NetworkFit.Defs
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -52,12 +56,12 @@ theorem cycle_recover (p : Fin 3 → ℝ) (hp : CycleInterior p) (g : ℝ)
   · exact ⟨hgpos, hglt, by linarith, by linarith, by linarith, by linarith⟩
   · have ha : (1-g)*(1-(1-(p 1-p 0)/(1-g))) = p 1-p 0 := by
       field_simp [hden.ne']
-      <;> ring
+      ring
     have hb : g*(1-(1-(p 2-p 0)/g)) = p 2-p 0 := by
       field_simp [hgpos.ne']
-      <;> ring
+      ring
     funext i
-    fin_cases i <;> simp [cycleCF, ha, hb] <;> linarith
+    fin_cases i <;> simp [cycleCF] <;> linarith
 
 /-- Complete inheritance fibre, including every finite positive realization. -/
 theorem cycle_fibre (p : Fin 3 → ℝ) (hp : CycleInterior p) (g x y : ℝ) :
@@ -70,11 +74,9 @@ theorem cycle_fibre (p : Fin 3 → ℝ) (hp : CycleInterior p) (g x y : ℝ) :
     have ha : p 1-p 0 = (1-g)*(1-x) := by
       rw [← heq]
       simp [cycleCF]
-      <;> ring
     have hb : p 2-p 0 = g*(1-y) := by
       rw [← heq]
       simp [cycleCF]
-      <;> ring
     have hden : 0 < 1-g := sub_pos.mpr hg1
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [hb]
@@ -83,10 +85,10 @@ theorem cycle_fibre (p : Fin 3 → ℝ) (hp : CycleInterior p) (g x y : ℝ) :
       nlinarith [mul_pos hden hx0]
     · rw [ha]
       field_simp [hden.ne']
-      <;> ring
+      ring
     · rw [hb]
       field_simp [hg0.ne']
-      <;> ring
+      ring
   · rintro ⟨hg0, hg1, rfl, rfl⟩
     exact cycle_recover p hp g hg0 hg1
 
@@ -186,7 +188,6 @@ theorem empirical_maximum (a b c : ℕ) (hz : a+b+c ≠ 0)
     · have hkr : (k : ℝ) ≠ 0 := by exact_mod_cast hk
       have heq : (k : ℝ)*(r/((k : ℝ)/n)) = n*r := by
         field_simp [hkr, hn.ne']
-        <;> ring
       exact heq.le
   apply quartet_tangent a b c p _ hp hq (hpq a) (hpq b) (hpq c)
   change (a : ℝ)*(p 0/((a : ℝ)/n)-1) +
@@ -223,7 +224,7 @@ theorem pair_pool_maximum (a b c : ℕ) (hab : b<a) (hc : a+b ≤ 2*c)
       ((a : ℝ)+b+c)*((a : ℝ)-b)*(p 0-p 1)/((a : ℝ)+b) := by
     rw [hp2]
     field_simp [hd.ne', hn.ne', hcr.ne']
-    <;> ring
+    ring
   rw [heq]
   have habr : (b : ℝ) < a := by exact_mod_cast hab
   exact div_nonpos_of_nonpos_of_nonneg
@@ -253,7 +254,7 @@ theorem all_pool_maximum (a b c : ℕ) (hbc : b ≤ c) (hc : 2*c ≤ a+b)
 theorem cycle_fit_feasible (a b c : ℕ) (hbc : b ≤ c) :
     CycleWedge (cycleFit a b c) := by
   by_cases hz : a+b+c=0
-  · simp only [cycleFit, if_pos hz]
+  · simp only [cycleFit, ite_eq_left hz]
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro i; fin_cases i <;> norm_num
     all_goals norm_num
@@ -261,26 +262,25 @@ theorem cycle_fit_feasible (a b c : ℕ) (hbc : b ≤ c) :
   have hbcr : (b : ℝ) ≤ c := by exact_mod_cast hbc
   by_cases hab : a ≤ b
   · have habr : (a : ℝ) ≤ b := by exact_mod_cast hab
-    simp only [cycleFit, if_neg hz, if_pos hab]
+    simp only [cycleFit, ite_eq_right hz, ite_eq_left hab]
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro i; fin_cases i <;> dsimp <;> positivity
     · dsimp
       field_simp [hn.ne']
-      <;> ring
     · exact div_le_div_of_nonneg_right habr hn.le
     · exact div_le_div_of_nonneg_right (habr.trans hbcr) hn.le
   by_cases hc : a+b ≤ 2*c
   · have hcr : (a : ℝ)+b ≤ 2*(c : ℝ) := by exact_mod_cast hc
-    simp only [cycleFit, if_neg hz, if_neg hab, if_pos hc]
+    simp only [cycleFit, ite_eq_right hz, ite_eq_right hab, ite_eq_left hc]
     refine ⟨?_, ?_, le_rfl, ?_⟩
     · intro i; fin_cases i <;> dsimp <;> positivity
     · dsimp
       field_simp [hn.ne']
-      <;> ring
+      ring
     · change ((a : ℝ)+b)/(2*((a : ℝ)+b+c)) ≤ (c : ℝ)/((a : ℝ)+b+c)
       apply (div_le_div_iff₀ (by positivity) hn).2
       nlinarith
-  · simp only [cycleFit, if_neg hz, if_neg hab, if_neg hc]
+  · simp only [cycleFit, ite_eq_right hz, ite_eq_right hab, ite_eq_right hc]
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro i; fin_cases i <;> norm_num
     all_goals norm_num
@@ -295,11 +295,11 @@ theorem cycle_fit_maximum (a b c : ℕ) (hbc : b ≤ c)
     have hc : c=0 := by omega
     simp [ha, hb, hc, quartetLikelihood, cycleEnvelope]
   by_cases hab : a ≤ b
-  · simpa [cycleEnvelope, cycleFit, hz, hab] using empirical_maximum a b c hz p hp.1 hp.2.1
+  · simpa only [cycleEnvelope, cycleFit, ite_eq_right hz, ite_eq_left hab] using empirical_maximum a b c hz p hp.1 hp.2.1
   by_cases hc : a+b ≤ 2*c
-  · simpa [cycleEnvelope, cycleFit, hz, hab, hc] using
+  · simpa only [cycleEnvelope, cycleFit, ite_eq_right hz, ite_eq_right hab, ite_eq_left hc] using
       pair_pool_maximum a b c (by omega) hc p hp
-  · simpa [cycleEnvelope, cycleFit, hz, hab, hc] using
+  · simpa only [cycleEnvelope, cycleFit, ite_eq_right hz, ite_eq_right hab, ite_eq_right hc] using
       all_pool_maximum a b c hbc (by omega) p hp
 
 theorem cycleEnvelope_positive (a b c : ℕ) (hbc : b ≤ c) :
@@ -348,7 +348,7 @@ theorem cycle_bound_closure (counts : Counts) (p : Fin 3 → ℝ) (hp : CycleWed
   apply le_of_tendsto hlim
   have ht0 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
   have ht1 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), t < 1 :=
-    (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
   filter_upwards [ht0, ht1] with t ht0 ht1
   obtain ⟨g, x, y, hpar, heq⟩ :=
     (cycle_image (cyclePerturb p t)).1 (cycle_perturb_interior p hp t ht0 ht1.le)

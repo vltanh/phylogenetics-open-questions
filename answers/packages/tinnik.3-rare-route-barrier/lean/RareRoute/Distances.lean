@@ -7,23 +7,6 @@ tree. The displayed trees here have distinct labels. -/
 
 namespace RareRoute.MTree
 
-def present (a : ℕ) : MTree → Bool
-  | .leaf b => decide (a=b)
-  | .node _ s _ t => present a s || present a t
-
-def separates (p q : Bool) : ℕ := if p=q then 0 else 1
-
-def pairDistance (a b : ℕ) : MTree → ℕ
-  | .leaf _ => 0
-  | .node x s y t => pairDistance a b s + pairDistance a b t +
-      x * separates (present a s) (present b s) +
-      y * separates (present a t) (present b t)
-
-def fourSums (t : MTree) : ℕ × ℕ × ℕ :=
-  (pairDistance 0 1 t + pairDistance 2 3 t,
-   pairDistance 0 3 t + pairDistance 1 2 t,
-   pairDistance 1 3 t + pairDistance 0 2 t)
-
 theorem pairDistance_symm (a b : ℕ) (t : MTree) :
     pairDistance a b t = pairDistance b a t := by
   induction t with
@@ -149,8 +132,6 @@ theorem side_source_present_x (second : Bool) (metric source j : ℕ) (hs : 2 �
       · have hnew : ¬source ≤ j+1+1 := by omega
         simp [grow, hsel, present, ih, hz, hprev, hnew]
 
-def baseDepth (a : ℕ) : ℕ := if a=2 then 2 else 3
-
 theorem side_base_distance_x (second : Bool) (metric source a : ℕ)
     (hs : 2 ≤ source) (ha : a<3) :
     pairDistance a 3 (base second metric source) = baseDepth a := by
@@ -181,10 +162,10 @@ theorem side_distance_x (second : Bool) (metric source j a : ℕ)
     have hax : a ≠ 3 := by omega
     have hxz : 3 ≠ j+4 := by omega
     by_cases hsel : source = j+2
-    · have hprev : ¬source ≤ j+1 := by omega
-      have hnew : source ≤ j+1+1 := by omega
-      simp [grow, hsel, pairDistance, present, separates, hga, hgx, hd,
-        haz, hax, hxz, hprev, hnew] <;> omega
+    · subst source
+      have hprev : ¬j+2 ≤ j+1 := by omega
+      simp [grow, pairDistance, present, separates, hga, hgx, hd,
+        haz, hax, hxz, hprev] <;> omega
     · by_cases hprev : source ≤ j+1
       · have hnew : source ≤ j+1+1 := by omega
         simp [grow, hsel, pairDistance, present, separates, hga, hgx, hd,
@@ -227,7 +208,8 @@ theorem fourSums_side (second : Bool) (k source : ℕ)
   change pairDistance 0 3 (emittedRaw second k source) = k+3+3 at hax
   change pairDistance 1 3 (emittedRaw second k source) = k+3+3 at hbx
   change pairDistance 2 3 (emittedRaw second k source) = k+2+3 at hcx
-  simp only [fourSums, hab, hac, hbc, hax, hbx, hcx] <;> omega
+  rw [fourSums, hab, hac, hbc, hax, hbx, hcx]
+  congr 1 <;> omega
 
 /-- The four-point calculation, applied to the contraction of the literal
 selected graph. The two repeated larger sums exceed the smaller sum by twice

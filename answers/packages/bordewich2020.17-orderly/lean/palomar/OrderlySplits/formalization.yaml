@@ -1,8 +1,13 @@
 version: v0.4
 project:
-  name: Orderly split bases through eleven taxa and a necessary four-block obstruction
-  description: Computer-assisted classification through eleven taxa, global crossing-triple
-    obstructions, small integer witnesses and an infinite Walsh example.
+  name: Orderly split bases are exactly the circular bases
+  description: Spanning supplies splits separating a specified pair with unequal counts in disjoint equally
+    sized groups. Bisection of both sides at every crossing would contradict that test at a smallest nontrivial
+    side of size greater than two. Pair closure and independence then force nested separators. Ranking the taxa
+    by missing separators makes the remaining sides intervals. The order distance counts both directions of
+    each strict comparison, allows ties and quantifies over all nonnegative split weights. The equivalence uses
+    maximum linear independence without flatness or an upper size bound. The four-taxon calculation in Section
+    3 distinguishes orderliness from closedness under the convention of Equation (1) of Moulton and Spillner.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -16,10 +21,13 @@ classification:
   - 05C85
   - 51F05
 sources:
-- title: Orderly split bases through eleven taxa and a necessary four-block obstruction
+- title: Orderly split bases are exactly the circular bases
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean proves the all-size equivalence, the closedness test for at least five taxa, the crossing-triple
+    criterion, the restriction rank bound, the integral witness bound and the Walsh examples. The paper gives
+    the complexity consequences. Finite SAT refutations and direct enumeration serve as separate checks.
 - title: Algorithms and Complexity in Phylogenetics, Moulton Section 3.6
   type: article
   relationship: background
@@ -28,85 +36,119 @@ sources:
   type: article
   relationship: background
   id: doi:10.1007/s11083-021-09579-y
+  note: Equation (1), Lemma 5, Theorems 1 and 3 and the remark after Proposition 2.
 - title: When can splits be drawn in the plane?
   type: article
   relationship: background
   id: doi:10.1137/15M1040852
-- title: Tree-representation of set families and applications to combinatorial decompositions
-  type: article
+- title: Lectures on Modern Convex Optimization
+  type: book
   relationship: background
-  id: doi:10.1016/j.ejc.2011.09.032
+  location: https://www2.isye.gatech.edu/~nemirovs/lmco_run.pdf#page=343
+  note: Section 5.4, rational linear feasibility.
 related_formalizations: []
 status:
-  scope: Uncompiled definitions and ten statements, including the certified small-size
-    classification and the universal character system.
-  sorry_count: 10
+  scope: Lean proves the all-size equivalence, the closedness test for at least five taxa, the crossing-triple
+    criterion, the restriction rank bound, the integral witness bound and the Walsh examples. The paper gives
+    the complexity consequences. Finite SAT refutations and direct enumeration serve as separate checks. The
+    order distance counts both directions of each strict comparison, allows ties and quantifies over all nonnegative
+    split weights. The equivalence uses maximum linear independence without flatness or an upper size bound.
+    The four-taxon calculation in Section 3 distinguishes orderliness from closedness under the convention of
+    Equation (1) of Moulton and Spillner.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local workspace
+    prompting_notes: Orderly split bases are exactly the circular bases
   spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The clausal proofs were replayed in DRAT-trim. They have not been imported
-    into Lean, and the implementation theorems use sorry. Complexity and the tree
-    representation proof are presented in the paper.
+  divergences: Lean proves the all-size equivalence, the closedness test for at least five taxa, the crossing-triple
+    criterion, the restriction rank bound, the integral witness bound and the Walsh examples. The paper gives
+    the complexity consequences. Finite SAT refutations and direct enumeration serve as separate checks. The
+    order distance counts both directions of each strict comparison, allows ties and quantifies over all nonnegative
+    split weights. The equivalence uses maximum linear independence without flatness or an upper size bound.
+    The four-taxon calculation in Section 3 distinguishes orderliness from closedness under the convention of
+    Equation (1) of Moulton and Spillner.
 review:
-  status: not-reviewed
-  notes: Independent clausal certificates and directly enumerated finite checks. Human
-    peer review, Lean elaboration and kernel replay remain pending.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: OrderlySplitsChallenge
   statements:
-  - source: Equation 1, four-block cut dependence
-    lean: OrderlySplitsChallenge.circuit
+  - lean: OrderlySplitsChallenge.circuit
     module: OrderlySplits.Solution
-    status: draft
-  - source: Lemma 1, circularity of independent corner-closed systems
-    lean: OrderlySplitsChallenge.corner_closed_circular
+    status: lean-verified
+    source: Equation 1, dependence of the cut columns
+  - lean: OrderlySplitsChallenge.corner_closed_circular
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 2, crossing-triple obstruction for orderly independent systems
-    lean: OrderlySplitsChallenge.orderly_triples
+    status: lean-verified
+    source: Section 4, ordering a corner-closed independent system
+  - lean: OrderlySplitsChallenge.orderly_triples
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 2, block-size obstruction
-    lean: OrderlySplitsChallenge.product_bound
+    status: lean-verified
+    source: Section 4, criterion by exclusion of crossing triples
+  - lean: OrderlySplitsChallenge.product_bound
     module: OrderlySplits.Solution
-    status: draft
-  - source: Section 2, two-taxon-side basis exclusion
-    lean: OrderlySplitsChallenge.small_sides
+    status: lean-verified
+    source: Section 2, product inequality
+  - lean: OrderlySplitsChallenge.small_sides
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 3, all quartets realize at least six proper types
-    lean: OrderlySplitsChallenge.quartet_span
+    status: lean-verified
+    source: Section 7, exclusion of bases with only short sides
+  - lean: OrderlySplitsChallenge.quartet_span
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 3, an orderly noncircular basis must realize all seven types on
-      a quartet
-    lean: OrderlySplitsChallenge.bad_quartet
+    status: lean-verified
+    source: Section 10, quartet restriction
+  - lean: OrderlySplitsChallenge.bad_quartet
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 3, classification through eleven taxa
-    lean: OrderlySplitsChallenge.through_eleven
+    status: lean-verified
+    source: Section 10, necessary condition with impossible antecedent by Theorem 1
+  - lean: OrderlySplitsChallenge.through_eleven
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 4, bounded integral witnesses of non-orderliness
-    lean: OrderlySplitsChallenge.bounded_witness
+    status: lean-verified
+    source: Section 10, finite range of Theorem 1
+  - lean: OrderlySplitsChallenge.bounded_witness
     module: OrderlySplits.Solution
-    status: draft
-  - source: Theorem 5, orderly noncircular Walsh character system
-    lean: OrderlySplitsChallenge.walsh_family
+    status: lean-verified
+    source: Section 8, integral witnesses of failure
+  - lean: OrderlySplitsChallenge.walsh_family
     module: OrderlySplits.Solution
-    status: draft
+    status: lean-verified
+    source: Section 9, Walsh character cuts
+  - lean: OrderlySplitsChallenge.full_classification
+    module: OrderlySplits.Solution
+    status: lean-verified
+    source: Theorem 1, equivalence for all finite sets
+  - lean: OrderlySplitsChallenge.closure_test
+    module: OrderlySplits.Solution
+    status: lean-verified
+    source: Theorem 1, closure criterion for at least five taxa
+  - lean: OrderlySplitsChallenge.balanced_triple
+    module: OrderlySplits.Solution
+    status: lean-verified
+    source: Section 3, equality of sizes and absence of corners
+  - lean: OrderlySplitsChallenge.restriction_rank
+    module: OrderlySplits.Solution
+    status: lean-verified
+    source: Section 10, lower bound for arbitrary restrictions
+  - lean: OrderlySplitsChallenge.rank_witness
+    module: OrderlySplits.Solution
+    status: lean-verified
+    source: Section 8, preserving the comparison pattern
+  status: lean-verified

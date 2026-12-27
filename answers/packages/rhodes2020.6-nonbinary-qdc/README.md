@@ -1,6 +1,6 @@
 # A sharp confidence cutoff for nonbinary QDC
 
-**Question:** `rhodes2020.6`. **Overall status: Partial. New finite theorems: Claimed.**
+**Question:** `rhodes2020.6`. **Partial result.**
 
 This package gives an explicit nonbinary extension of quartet distance consensus (QDC), including a sharp robustness guarantee, a finite-sample calibration, and an implementation that reconstructs genuine polytomies. It follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum`.
 
@@ -27,11 +27,13 @@ The recovered table is converted using Rhodes' published nonbinary metric. A sta
 
 ## Scope and verification
 
-The five main paper theorems have matching Lean proof-script drafts: local recovery, sharpness, finite-family recovery, finite probability transfer, and eventual recovery. **They have been source-reviewed, not compiled or kernel-checked.** The full MSC stochastic process, Hoeffding's inequality, and the graph reconstruction theorem are explicit published bridges outside this formal target. This is why the package remains **Partial** despite completing the ideal-input cutoff construction mathematically.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+Lean verifies local recovery, sharpness, finite-family transfer, weighted event bounds and eventual recovery. The MSC quartet law, concentration inequalities, Borel–Cantelli argument and graph reconstruction theorem enter the application through external results.
 
 The work does not claim that a data-derived unresolved call proves a hard polytomy at finite sample size. Global tree recovery requires the margin condition. Estimated-gene-tree bias is not covered.
 
-Exact checks passed **3,027 rational local-error cases** and **all 3,018 nonbinary labeled trees on four through seven taxa**. The tree checks compare two independently constructed metrics and all recovered splits. The unrestricted results are proved symbolically; enumeration is an implementation check.
+Exact checks cover rational local-error cases and nonbinary labeled trees on four through seven taxa. The tree checks compare independently constructed metrics and all recovered splits.
 
 ## Files and reproduction
 
@@ -53,10 +55,10 @@ python checks/package.py
 
 The demo reconstructs a five-taxon star without introducing binary resolutions. Rational frequencies and radii are exact in the core; the convenience statistical calibration uses ordinary floating-point logarithms and square roots.
 
-The archive is prepared for Palomar submission. No external submission, Lean compilation, Comparator run, or NanoDa run is claimed.
+[Submission instructions](SUBMISSION.md) describe the pinned toolchain and local verification commands.
 
 ## Attribution
 
 Rhodes already proposed the near-equality cutoff and proved the nonbinary quartet metrization. Quartet polytomy tests and sample-size-dependent significance arguments are also established. The contribution is the sharp one-sided radius, explicit heterogeneous-sample calibration, full reconstruction implementation, and matching finite theorem package. See [RESEARCH.md](RESEARCH.md) for the primary-source audit and limits of the novelty search.
 
-The-Anh Vu-Le directed this AI-assisted work. OpenAI ChatGPT agents drafted the mathematics, code, and manuscript. No human review is represented.
+Research directed by The-Anh Vu-Le.

@@ -1,10 +1,10 @@
 # Gaussian tree likelihood without a determinant floor
 
-**Question status: Partial — `roychoudhury2015.1`.**
+**Partial answer for `roychoudhury2015.1`.**
 
 This package gives a direct quantitative proof of covariance and mean consistency for approximate global Gaussian likelihood minimizers over any family containing the truth. Candidate covariance matrices may approach singularity or grow without bound: the empirical likelihood itself supplies a barrier. The proof does not use Wald's sufficient conditions.
 
-The [paper](docs/paper.pdf) and [complete Lean proof source](lean/GaussianBoundary/Main.lean) cover the same numbered results. The Lean draft has been reviewed against the pinned Mathlib source and independently reviewed by another agent. **It has not been compiled or kernel-verified.** No person has reviewed it line by line.
+The [manuscript](docs/paper.pdf) and [Lean library](lean/GaussianBoundary/Main.lean) give the scalar barrier, the Gaussian spectral and mean bounds, the consistency implication, and the Brownian clade-cone results.
 
 ## Result
 
@@ -41,26 +41,27 @@ The tree specialization verifies the standard Brownian formula `C = ∑ₑ wₑ 
 
 ## Why Partial
 
-The original question asks for the full tree-estimator conclusion of [RoyChoudhury, Willis and Bunge (2015)](https://doi.org/10.1016/j.jspi.2015.01.001). Its publisher preview confirms the Gaussian Brownian model and determinant restriction, but the complete article was unavailable during this work. The meaning of its parameter `κ` and its precise tree metric have not been verified. We therefore do not equate the model above with every parameter of that article.
+[RoyChoudhury, Willis and Bunge (2015)](https://doi.org/10.1016/j.jspi.2015.01.001) use the mean vector `κ · 1` and Brownian covariance. Their parameter metric is the sum of BHV distance on internal edges and Euclidean distance on the pendant lengths, root stem and `κ`. The consistency theorem here applies to the Gaussian mean and covariance of every feasible comparison sequence from that model. The clade-cone theorem also gives convergence of the augmented additive distances.
 
-To close the catalogue row, obtain the complete original model, match its nuisance parameters and metric, and discharge the corresponding tree-identification/continuity interface. Exact likelihood attainment also needs checking if the original formulation requires it. Zero-length internal edges can make a resolved topology nonidentifiable; covariance and contracted-distance consistency still apply.
+A full answer requires tree-parameter convergence in that product metric and exact likelihood attainment where the estimator is defined as a maximizer. The original domain gives pendant edges strictly positive lengths. The closed cones for the geometric argument include zero pendant lengths. At a true unresolved tree, several resolved cones can contain the same covariance.
 
-The standard Gaussian geometry is credited to the existing literature. [Zwiernik, Uhler and Richards (2017)](https://doi.org/10.1111/rssb.12217) already study unrestricted positive-definite fixed linear covariance families and Brownian models with known tree structure. We claim a quantitative bridge and matching formal draft toward the catalogue question, not discovery of generic Gaussian MLE consistency.
+[Zwiernik, Uhler and Richards (2017)](https://doi.org/10.1111/rssb.12217) analyze positive-definite linear covariance families and Brownian models with a given topology. The certificate here applies to arbitrary joint families of covariance matrices and mean vectors.
 
 ## Package and verification
 
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
-
 - [Manuscript source](docs/paper.tex) and [PDF](docs/paper.pdf).
-- [43-target independent Challenge](lean/palomar/GaussianBoundary/Challenge.lean), [Solution](lean/palomar/GaussianBoundary/Solution.lean), [comparator configuration](lean/palomar/GaussianBoundary/comparator.json), and [formalization metadata](lean/palomar/GaussianBoundary/formalization.yaml).
-- [Exact theorem map](docs/theorem-map.md), [literature and source limitations](docs/literature.md), [selection record](docs/selection.md), [verification record](docs/verification.md), and [submission notes](docs/submission.md).
+- [Independent Challenge](lean/palomar/GaussianBoundary/Challenge.lean), [Solution](lean/palomar/GaussianBoundary/Solution.lean), [comparator configuration](lean/palomar/GaussianBoundary/comparator.json), and [formalization metadata](lean/palomar/GaussianBoundary/formalization.yaml).
+- [Theorem map](docs/theorem-map.md), [literature](docs/literature.md), [scope](docs/selection.md), [verification](docs/verification.md), and [submission notes](docs/submission.md).
 - [Independent rational and high-precision checks](checks/verify.py).
 
-Run the non-Lean checks from this directory:
+Run the checks from this directory:
 
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/sync_challenge_defs.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-The Lean library and Solution contain no `sorry`, `admit`, custom axioms, or `native_decide`. Only the independent Challenge contains its 43 intentional target placeholders. The toolchain and Mathlib revision are pinned. Lean, Lake, Comparator, NanoDa, and the axiom audit were not executed.
+The library and Solution use the permitted standard Lean axioms. The independent Challenge contains the intentional target placeholders.

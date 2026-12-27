@@ -1,9 +1,12 @@
 import GlobalSymmetry.Defs
 
+noncomputable section
+
+open scoped Classical
+
 namespace GlobalSymmetry
 open scoped BigOperators
-noncomputable section
-set_option maxHeartbeats 0
+set_option maxHeartbeats 2300000
 set_option maxRecDepth 100000
 
 /-- Independent finite certificate over the actual 24 by 24 permutation
@@ -17,7 +20,8 @@ theorem fixture_coefficients :
       384 ≤ (coef0 s trap4 - 64) - |coef1 s| - |coef2 s - 16|) ∧
     (∀ u : Perm4, u ≠ trap4 →
       384 ≤ (coef0 trap4 u - 64) - |coef1 trap4| - |coef2 trap4 - 16|) := by
-  decide
+  simp only [coef0, coef1, coef2, pairCost, asymmetry, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  decide +kernel
 
 /-- Exact finite coefficient expansion valid for every rational perturbation. -/
 theorem fixture_polynomial (t : ℚ) (s u : Perm4) :

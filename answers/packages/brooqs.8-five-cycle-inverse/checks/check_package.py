@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source alignment and official metadata validation; this does not run Lean."""
+"""Source alignment and official metadata validation."""
 from pathlib import Path
 import importlib.util
 import json,re,subprocess,sys
@@ -20,5 +20,9 @@ for p in proofs:
 challenge=(root/'lean/palomar/FiveCycle/Challenge.lean').read_text()
 assert len(re.findall(r'^  sorry$',challenge,re.M))==len(mod.TARGETS)
 assert 'import FiveCycle' not in challenge
-print(f'PASS: official v0.4 schema; {len(mod.TARGETS)} aligned targets; {len(proofs)} admission-free proof-source files.')
-print('Lean compilation, kernel replay, runtime axiom audit, Comparator and NanoDa were not run.')
+for module in ("SixCycle","GeneralCycle"):
+    base=root/"lean"/"palomar"/module
+    subprocess.run([sys.executable, str(root/"lean"/"scripts"/("check_"+module[:-5].lower()+"_extension.py"))],check=True)
+    meta=yaml.safe_load((base/"formalization.yaml").read_text())
+    jsonschema.validate(meta,json.loads((root/"checks/formalization-v0.4.schema.json").read_text()))
+print("Challenge signatures, proof sources, comparator targets and metadata passed.")

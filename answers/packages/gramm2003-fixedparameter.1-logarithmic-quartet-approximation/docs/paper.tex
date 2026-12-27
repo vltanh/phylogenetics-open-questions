@@ -12,7 +12,7 @@
 \date{December 1, 2026}
 \begin{document}\maketitle
 \begin{abstract}
-Given one resolved topology on every four taxa, find a binary tree minimizing the number of disagreements. We give a deterministic polynomial-time $O(\log n)$ approximation. We first solve the rooted triplet version by fitting the order in which leaves branch from a pivot-to-root path. A pivot with balanced reference subtrees and few erroneous reports always exists. Either its fitted order gives a cheap balanced decomposition, or any output on the subproblem costs only a constant times the local optimum. The resulting recursion has logarithmic depth. Trying every outgroup transfers the bound to quartets. An implementation uses a greedy triangle packing and requires no linear programming. This improves the linear bound previously obtained in the catalogue. A constant approximation remains open.
+Given one resolved topology on every four taxa, find a binary tree minimizing the number of disagreements. We give a deterministic polynomial-time $O(\log n)$ approximation. We first solve the rooted triplet version by fitting the order in which leaves branch from a pivot-to-root path. A pivot with balanced reference subtrees and few erroneous reports always exists. Either its fitted order gives a cheap balanced decomposition, or any output on the subproblem costs only a constant times the local optimum. The resulting recursion has logarithmic depth. Trying every outgroup transfers the bound to quartets. An implementation uses a greedy triangle packing and requires no linear programming. This improves the linear bound previously obtained in the catalogue. The constant-factor case remains open in this work.
 \end{abstract}
 
 \section{The question}
@@ -89,7 +89,7 @@ Charge each triple when it first becomes forced or when a fallback tree resolves
 \begin{proof}[Proof of the quartet part of Theorem~\ref{main}]
 Apply the outgroup transfer of \cite[Theorem~1]{prior}. For each anchor $a$, turn the rows containing $a$ into a rooted table on the other $n-1$ labels by interpreting $xy\mid za$ as $xy\mid z$. Append $a$ as the outgroup to the rooted solution, score the output on the entire input, and return the least-cost output. If $T^*$ has full cost $k$, and $e_a$ of those errors contain $a$, then $\sum_a e_a=4k$ as in \cite[Lemma~2.2]{WYL}. Some anchor has $e_a\le4k/n$. Its rooted solution differs from the rooted restriction of $T^*$ on at most $(1+F_C(n-1))e_a$ triplets.
 
-If two trees disagree on an unanchored four-set then its four rooted triplets (with the fixed outgroup) differ somewhere. Indeed a cherry in the rooted restriction pairs against both other leaves and determines the unrooted split. Each differing rooted triplet counts once for its anchored quartet and in at most $n-4$ unanchored four-sets. Add the original $k$ and use the least full-input score to obtain $G_C(n)$. Taking the better-scoring output of this algorithm and the earlier catalogue $n$-approximation \cite{prior} gives the stated minimum. Equivalently use exact enumeration for the finitely many $n$ for which $G_C(n)>n$. A ratio bounded independently of $n$ remains open.
+If two trees disagree on an unanchored four-set then its four rooted triplets (with the fixed outgroup) differ somewhere. Indeed a cherry in the rooted restriction pairs against both other leaves and determines the unrooted split. Each differing rooted triplet counts once for its anchored quartet and in at most $n-4$ unanchored four-sets. Add the original $k$ and use the least full-input score to obtain $G_C(n)$. Taking the better-scoring output of this algorithm and the earlier catalogue $n$-approximation \cite{prior} gives the stated minimum. Equivalently use exact enumeration for the finitely many $n$ for which $G_C(n)>n$. The paper leaves open a ratio bounded independently of $n$.
 \end{proof}
 \begin{corollary}\label{dense}
 Suppose every support has a nonempty \emph{set} of distinct resolved reports, and every report receives unit weight. For either triplets or quartets, a factor $f$ for one report per support gives factor $f+1$ on these dense instances.
@@ -98,6 +98,20 @@ Suppose every support has a nonempty \emph{set} of distinct resolved reports, an
 Select any one observed representative per support. Put $B=\sum_i(|S_i|-1)$, where $S_i$ is the set of reports on support $i$. Every tree incurs one error for each report it fails to display, so its full cost is $B$ plus the number of supports whose displayed resolution is absent. This latter count is bounded by its representative errors. Conversely each erroneous representative is a distinct error in the full table. Thus $B\le\OPT_{\rm full}$, $\OPT_{\rm rep}\le\OPT_{\rm full}$ and the representative solution costs at most $B+f\OPT_{\rm rep}$ on the full table.
 \end{proof}
 The complete single-report case has $B=0$. These statements assume complete support coverage and use unit penalties. Variable multiplicities and arbitrary weights need a separate argument.
+
+\section{Lean formalization}
+The Lean development verifies the pivot comparison identities, the balanced
+leaf count, the oversized-block inequalities, the geometric recursion
+cutoff, the incidence counts on finite error supports, and minimum
+selection in the outgroup scan. The rooted charging theorem
+uses the local bounds and the decomposition of the total loss as hypotheses.
+The quartet scan theorem uses each candidate's label set and loss bound as
+hypotheses. The preceding sections give the full proofs on binary trees,
+the dense-input reduction and the running-time analysis.
+
+\paragraph{Contributions.}
+The-Anh Vu-Le directed the research. OpenAI Codex contributed the argument,
+implementation and Lean formalization.
 
 \begin{thebibliography}{99}
 \bibitem{list} T. Jiang, P. Kearney and M. Li. Some open problems in computational molecular biology. \emph{J. Algorithms} 34 (2000), 194--201. \href{https://doi.org/10.1006/jagm.1999.1050}{Publisher}.

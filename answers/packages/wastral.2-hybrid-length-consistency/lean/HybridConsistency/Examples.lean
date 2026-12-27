@@ -21,7 +21,7 @@ theorem exact_example_parameters :
   have h3 := exp_neg_nat_log_two 3
   have h5 := exp_neg_nat_log_two 5
   norm_num at h1 h2 h3 h5
-  simp [mscContrast, h1, h2, h3, h5]
+  norm_num [mscContrast, h1, h2, h3, h5]
 
 theorem strict_rescue_example :
     rescueSupport = ![(1 / 6 : ℝ), 5 / 24, 7 / 72] ∧

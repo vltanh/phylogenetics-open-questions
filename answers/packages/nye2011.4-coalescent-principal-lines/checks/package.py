@@ -1,4 +1,4 @@
-"""Synchronize independent Palomar source; --check performs static verification only."""
+"""Compare the independent theorem statements and the Solution to the library."""
 from pathlib import Path
 import argparse
 import json
@@ -10,7 +10,10 @@ import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ['Defs', 'SamplingDefs', 'Algebra', 'Model', 'Sampling']
-TARGETS = ['pair_coordinate_difference', 'pair_coordinate_square', 'sample_mean_centered_square', 'empirical_projection_mean_eq', 'empirical_projection_second_eq', 'empirical_projected_score_eq', 'empirical_centering_identity', 'empirical_centered_pair_score_eq', 'fixed_center_remainder', 'max_folded_identity', 'min_folded_identity', 'ray_zero_score_is_maximum', 'ray_zero_score_folded', 'origin_score_complement', 'origin_score_when_concordant_largest', 'residual_minimum_when_concordant_largest', 'moment_mass_one', 'moment_first_difference', 'moment_total_second', 'concordant_second_gap', 'concordant_second_strict', 'majority_threshold', 'population_pair_score_polynomial', 'critical_concordant_probability', 'critical_conditional_mean', 'critical_origin_score', 'critical_majority_score', 'critical_score_jump', 'critical_score_jump_positive', 'frechet_anchor_score', 'critical_frechet_score', 'centered_population_score', 'centered_population_preference', 'critical_centered_score', 'discordant_average_difference_covariance', 'discordant_average_variance', 'discordant_half_difference_variance', 'root_score_average_variance', 'root_score_average_difference_covariance', 'anchored_discordant_half_difference_variance', 'centered_symmetric_variance', 'conditional_mean_equation', 'star_covariance_entries', 'star_covariance_decomposition', 'minimum_common_shift', 'star_score_decomposition', 'nonnegative_affine_velocity_eq_zero', 'coalescent_exp_bounds', 'critical_exponential', 'coalescent_majority_threshold', 'coalescent_concordant_preference', 'actual_critical_jump_positive', 'iid_vector_clt', 'iid_folded_clt', 'iid_threeway_clt', 'sampling_limit_with_remainder', 'binary_score_integral', 'binary_score_weak_limit', 'score_two_atom_limit', 'binary_score_variation', 'binary_score_variation_pos', 'probability_integral_transform', 'bootstrap_probability_limit', 'shifted_fold_identity', 'symmetrized_fold_identity', 'shifted_fold_not_constant']
+TARGETS = [name for module in MODULES
+           for name in re.findall(r'^theorem (\w+)\b',
+                                  (ROOT / 'lean/CoalescentPCA' / f'{module}.lean').read_text(), re.M)]
+assert TARGETS and len(TARGETS) == len(set(TARGETS))
 
 
 def module_body(name):
@@ -42,7 +45,8 @@ def outputs():
               'definition_names': [], 'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
               'enable_nanoda': True}
     audit = 'import CoalescentPCA\nimport CoalescentPCA.Solution\n\n'
-    audit += '\n'.join('#print axioms CoalescentPCA.'+n for n in TARGETS) + '\n'
+    for namespace in ('CoalescentPCA', 'CoalescentPCAChallenge'):
+        audit += ''.join(f'#print axioms {namespace}.{n}\n' for n in TARGETS)
     return {'lean/palomar/CoalescentPCA/Challenge.lean': challenge,
             'lean/palomar/CoalescentPCA/Solution.lean': solution,
             'lean/palomar/CoalescentPCA/comparator.json': json.dumps(config, indent=2)+'\n',
@@ -53,9 +57,8 @@ def verify():
     for name, expected in outputs().items():
         assert (ROOT/name).read_text() == expected, name
     for p in (ROOT/'lean').rglob('*.lean'):
-        if p.name == 'Challenge.lean':
+        if p.name == 'Challenge.lean' or '.lake' in p.parts:
             continue
-        # Comments may describe intended audits; inspect only source lines.
         assert not re.search(r'^\s*(axiom|unsafe)\b|\b(sorry|admit|sorryAx|native_decide)\b', p.read_text(), re.M), p
     schema = json.loads((ROOT/'checks/formalization.schema.json').read_text())
     metadata = yaml.safe_load((ROOT/'lean/palomar/CoalescentPCA/formalization.yaml').read_text())
@@ -67,13 +70,13 @@ def verify():
     manifest = json.loads((ROOT/'lean/lake-manifest.json').read_text())
     assert manifest['name'] == 'CoalescentPCA'
     assert manifest['packages'][0]['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-    print(f'Static sources, definitions, {len(TARGETS)} signatures, metadata, and pins match. Lean was not run.')
+    print(f'Static sources, definitions, {len(TARGETS)} signatures, metadata, and pins match.')
 
 
 def bundle():
     excluded = {'.aux', '.log', '.out', '.toc', '.pyc'}
     paths = sorted(p for p in ROOT.rglob('*') if p.is_file() and p.suffix not in excluded
-                   and '__pycache__' not in p.parts and p.name not in {'submission.zip', 'SHA256SUMS', 'ARCHIVE_SHA256'})
+                   and '.lake' not in p.parts and '__pycache__' not in p.parts and p.name not in {'submission.zip', 'SHA256SUMS', 'ARCHIVE_SHA256'})
     digest = ''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in paths)
     (ROOT/'SHA256SUMS').write_text(digest)
     paths.append(ROOT/'SHA256SUMS')

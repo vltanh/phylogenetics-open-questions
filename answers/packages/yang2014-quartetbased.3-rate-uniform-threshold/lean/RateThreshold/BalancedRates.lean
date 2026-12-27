@@ -26,11 +26,9 @@ theorem balanced_rate_strict {a b s r : ℝ}
   have hv : 0 < v := Real.exp_pos _
   have hu' : u < 1 := by
     apply Real.exp_lt_one_iff.mpr
-    dsimp
     nlinarith [mul_pos hr ha]
   have hv' : v < 1 := by
     apply Real.exp_lt_one_iff.mpr
-    dsimp
     nlinarith [mul_pos hr hb]
   have hy : fidelity r s ≤ u*v := by
     dsimp [fidelity, u, v]
@@ -70,11 +68,12 @@ theorem balanced_saturation_limits {a b s : ℝ}
     unfold balancedMean balancedPendant balancedSame balancedCross
     fun_prop
   constructor
-  · simpa [balancedTrue] using hp.continuousAt.tendsto.comp hxyz
+  · simpa [balancedTrue, Function.comp_def] using hp.continuousAt.tendsto.comp hxyz
   constructor
-  · simpa [balancedFalse] using hf.continuousAt.tendsto.comp hxyz
-  · simpa [balancedMean, balancedPendant, balancedSame, balancedCross] using
-      hd.continuousAt.tendsto.comp hxyz
+  · simpa [balancedFalse, Function.comp_def] using hf.continuousAt.tendsto.comp hxyz
+  · have h := hd.continuousAt.tendsto.comp hxyz
+    norm_num [balancedMean, balancedPendant, balancedSame, balancedCross, Function.comp_def] at h ⊢
+    exact h
 
 theorem balanced_threshold_unique {a b s θ : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hs : 0 < s)
@@ -102,7 +101,10 @@ theorem balanced_true_derivative (a b s : ℝ) :
       (((hx.pow 2).mul (hz.pow 2)).const_mul 9)).sub
       (((((hx.mul hz).mul hy).mul (hx.add_const 1)).mul
         (hz.add_const 1)).const_mul 4)).const_mul 3 |>.div_const 64
-  convert h using 1 <;> simp [balancedTrue, fidelity] <;> ring
+  convert h using 1
+  · funext r
+    simp [balancedTrue] <;> ring
+  · norm_num [fidelity] <;> ring
 
 theorem balanced_cross_derivative (a b s : ℝ) :
     HasDerivAt (fun r => balancedCross (fidelity r a) (fidelity r b) (fidelity r s))
@@ -113,7 +115,10 @@ theorem balanced_cross_derivative (a b s : ℝ) :
   have h := (((hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub hx).mul
       (((((hx.mul hz).mul hy).mul (hz.add_const 1)).const_mul 4).add
         ((hx.add_const 1).mul ((hz.pow 2).add_const 3)))).const_mul 3 |>.div_const 64
-  convert h using 1 <;> simp [balancedCross, fidelity] <;> ring
+  convert h using 1
+  · funext r
+    simp [balancedCross] <;> ring
+  · norm_num [fidelity] <;> ring
 
 theorem balanced_same_derivative (a b s : ℝ) :
     HasDerivAt (fun r => balancedSame (fidelity r a) (fidelity r b) (fidelity r s))
@@ -125,7 +130,10 @@ theorem balanced_same_derivative (a b s : ℝ) :
       ((hz.mul (hx.add_const 1)).sub ((hx.mul hy).mul (hz.add_const 1)))).const_mul 3
       |>.div_const 8
   have h := (balanced_cross_derivative a b s).add hcorr
-  convert h using 1 <;> simp [balancedSame, fidelity] <;> ring
+  convert h using 1
+  · funext r
+    simp [balancedSame] <;> ring
+  · norm_num [fidelity] <;> ring
 
 /-- Equal first derivatives control a minimum, including at switching points. -/
 theorem common_min_right_slope {f g : ℝ → ℝ} {d : ℝ}
@@ -179,7 +187,6 @@ theorem balanced_geometry_necessary {a b s θ : ℝ}
     filter_upwards [@self_mem_nhdsWithin ℝ _ 0 (Set.Ioi 0)] with r hr
     have hi := mul_le_mul_of_nonneg_left (h r hr).2
       (inv_nonneg.mpr (le_of_lt hr))
-    dsimp only
     nlinarith
   linarith
 
@@ -196,6 +203,11 @@ theorem balanced_percentage_iff {a b s c : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hs : 0 < s) :
     BalancedRateUniform a b s (c/100) ↔ c = 100/3 ∧ (a+b)/6 ≤ s := by
   rw [balanced_rate_uniform_iff ha hb hs]
-  constructor <;> rintro ⟨h, h'⟩ <;> constructor <;> try assumption <;> linarith
+  constructor
+  · rintro ⟨h,hs'⟩
+    have hc := (div_eq_iff (by norm_num : (100:ℝ) ≠ 0)).mp h
+    exact ⟨by linarith, hs'⟩
+  · rintro ⟨rfl,hs'⟩
+    exact ⟨by norm_num, hs'⟩
 
 end RateThreshold

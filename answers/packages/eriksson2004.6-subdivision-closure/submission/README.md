@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Source-reviewed proof draft; Lean uncompiled; not submitted.**
+Lean, NanoDa and verified Con-Ron accepted all 18 original targets.
 
 | Field | Value |
 | --- | --- |
@@ -24,8 +24,7 @@ headers and uses the substantive proof library without admissions or added
 axioms. Every main paper claim has a declaration map.
 
 The ZIP contains the complete question directory, including the manuscript,
-PDF, sources, dependency pins, independent computations and results, metadata,
-audit and Comparator files, offline schema, research log, and license. Build
+PDF, proof sources, dependency pins, executable checks, metadata, Comparator configuration, offline schema and license. Build
 intermediates are excluded. Fixed ZIP timestamps reproduce the archive from
 unchanged payload bytes; recompiling the PDF can change PDF metadata bytes.
 
@@ -45,23 +44,14 @@ detecting missing, surplus, duplicate, and changed entries. It also validates
 statement headers, shared definitions, source admission scans, dependency
 pins and root manifest name, and v0.4 metadata.
 
-## Formal gates remaining
+## Build the proof project
 
-From the extracted project path:
+From the extracted Lean project:
 
 ```sh
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
 ```
 
-The independent `python3 scripts/sync_challenge_defs.py --check` has already
-passed. After compilation, run
-[leanprover/comparator](https://github.com/leanprover/comparator) against the
-provided configuration using its documented CLI and dependencies. It is not
-an added dependency of this Lake project.
-
-The configuration requests NanoDa and permits `propext`, `Quot.sound`, and
-`Classical.choice`. The audit has not been executed, so no actual used-axiom
-list is asserted. Record the build, audit, Comparator, and NanoDa outcomes
-before calling this package kernel-verified. No Palomar submission has occurred.
+The Challenge and Solution use the target names in
+[`comparator.json`](../lean/palomar/SubdivisionClosure/comparator.json).

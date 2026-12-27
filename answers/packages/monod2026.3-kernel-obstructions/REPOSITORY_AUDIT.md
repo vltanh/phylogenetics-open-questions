@@ -8,7 +8,7 @@ The catalogue has 29 rows in **Tropical geometry and tropical statistics**, of w
 ## Excluded existing work
 
 | Question | Prior work found | Selection consequence |
-| --- | --- | --- |
+|---|---|---|
 | `lin2018.1` | [PR 6](https://github.com/vltanh/phylogenetics-open-questions/pull/6): nonstar unique tropical medians | Already approached; excluded. |
 | `lin2018.2` | [PR 44](https://github.com/vltanh/phylogenetics-open-questions/pull/44): ordinary-vertex classification and exponential output | Already approached; excluded. |
 | `lin2018.3` | Catalogue already marks it solved by the tropical Fermat-Weber polytrope literature | Published answer; excluded. |
@@ -38,8 +38,10 @@ The catalogue has 29 rows in **Tropical geometry and tropical statistics**, of w
 
 `bhatt2026.3` is a broad stochastic-evolution programme. It was not opened as a separate package that would duplicate the sampling work or the existing evolutionary-calibration PR.
 
-Each selected question has its own primary-literature discussion, exact claim boundary, theorem correspondence and validation record. The batch uses **Partial** for progress on these broad catalogue questions even when an individual theorem is stated for unrestricted taxon counts. Source-reviewed Lean drafts are not described as kernel-verified when they have not been compiled.
+Each selected question has its own primary-literature discussion, exact claim boundary, theorem correspondence and validation record. The batch uses **Partial** for progress on these broad catalogue questions even when an individual theorem is stated for unrestricted taxon counts.
 
 ## Final follow-up
 
 The final review refreshed the PR screen through PR 392 and found no competing `monod2026.3` approach. This follow-up does not change the documented initial 286-PR/308-ref snapshot or the limits of a negative novelty search.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

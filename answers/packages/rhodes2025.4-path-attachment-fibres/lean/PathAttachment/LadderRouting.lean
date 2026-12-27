@@ -1,4 +1,8 @@
-import PathAttachment.Routing
+module
+
+public import PathAttachment.Routing
+
+@[expose] public section
 
 noncomputable section
 
@@ -8,6 +12,76 @@ namespace PathAttachment
 positive source law. All arcs and parental probabilities are explicit. -/
 
 def routePrefix (w : ℕ → ℝ) (m : ℕ) : ℝ := ∑ i ∈ Finset.range m, w i
+
+def prefixDistribution (w : ℕ → ℝ) (m i : ℕ) : ℝ :=
+  if i < m then w i / routePrefix w m else 0
+
+def ladderEpsilon (k : ℕ) (c : ℝ) : ℝ := c / (k + 1 : ℕ)
+
+def ladderHeight (k : ℕ) (c : ℝ) (v : ℕ) : ℝ :=
+  if v < k then 0 else ladderEpsilon k c * (v - k + 2 : ℕ)
+
+def ladderProgram (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
+    (v : Fin (2 * k)) : RankedStep v :=
+  if hsrc : v.val < k then .source
+  else if hhyb : v.val + 1 < 2 * k then
+    have lo : k ≤ v.val := Nat.le_of_not_lt hsrc
+    have pos : 0 < v.val := Nat.lt_of_lt_of_le hk lo
+    have pred : (if v.val = k then 0 else v.val - 1) < v.val := by
+      split
+      · exact pos
+      · exact Nat.sub_lt pos Nat.one_pos
+    have above : 1 < k := Nat.lt_of_add_lt_add_left
+      (show k + 1 < k + k from (Nat.two_mul k) ▸
+        Nat.lt_of_le_of_lt (Nat.add_le_add_right lo 1) hhyb)
+    have prev : v.val - k + 1 < v.val :=
+      (Nat.add_lt_add_left above (v.val-k)).trans_eq (Nat.sub_add_cancel lo)
+    let p : Fin (2 * k) := ⟨if v.val = k then 0 else v.val - 1, Nat.lt_trans pred v.isLt⟩
+    let q : Fin (2 * k) := ⟨v.val - k + 1, Nat.lt_trans prev v.isLt⟩
+    .mix p q pred prev
+      (ladderHeight k c v.val - ladderHeight k c p.val)
+      (ladderHeight k c v.val - ladderHeight k c q.val)
+      (routePrefix w q.val / routePrefix w (q.val + 1))
+  else
+    have bound : 2 ≤ 2*k := Nat.mul_le_mul_left 2 hk
+    have pred : 2*k - 2 < v.val :=
+      (Nat.sub_lt_iff_lt_add bound).mpr (Nat.lt_add_one_of_le (Nat.le_of_not_lt hhyb))
+    let p : Fin (2 * k) := ⟨2 * k - 2, Nat.lt_trans pred v.isLt⟩
+    .pass p pred
+      (ladderHeight k c v.val - ladderHeight k c p.val)
+
+def stepMean {N : ℕ} (P : ∀ v : Fin N, RankedStep v) (M : Fin N → ℝ) (v : Fin N) : ℝ :=
+  match P v with
+  | .source => 0
+  | .pass p _ len => len + M p
+  | .mix p q _ _ lenP lenQ gamma => gamma * (lenP + M p) + (1 - gamma) * (lenQ + M q)
+
+def stepMass {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
+    (F : Fin N → ℝ) (s v : Fin N) : ℝ :=
+  match P v with
+  | .source => if s = v then 1 else 0
+  | .pass p _ _ => F p
+  | .mix p q _ _ _ _ gamma => gamma * F p + (1 - gamma) * F q
+
+def ladderDistribution (k : ℕ) (w : ℕ → ℝ) (v i : ℕ) : ℝ :=
+  if v < k then (if i = v then 1 else 0)
+  else if v + 1 < 2 * k then prefixDistribution w (v - k + 2) i
+  else prefixDistribution w k i
+
+def ladderSink (k : ℕ) (hk : 0 < k) : Fin (2 * k) := ⟨2 * k - 1,
+  Nat.sub_lt (Nat.mul_pos (by decide) hk) Nat.one_pos⟩
+
+def Route.AllLengths {ι : Type*} : Route ι → ℝ → Prop
+  | .source _, c => c = 0
+  | .pass len r, c => r.AllLengths (c - len)
+  | .mix _ r s, c => r.AllLengths c ∧ s.AllLengths c
+
+def stepLengths {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
+    (H : Fin N → ℝ) (v : Fin N) : Prop :=
+  match P v with
+  | .source => H v = 0
+  | .pass p _ len => H v - len = H p
+  | .mix p q _ _ lenP lenQ _ => H v - lenP = H p ∧ H v - lenQ = H q
 
 theorem routePrefix_succ (w : ℕ → ℝ) (m : ℕ) :
     routePrefix w (m + 1) = routePrefix w m + w m := by
@@ -21,9 +95,6 @@ theorem routePrefix_pos (k : ℕ) (w : ℕ → ℝ)
   · intro i hi
     exact hw i (by have := Finset.mem_range.mp hi; omega)
   · exact ⟨0, Finset.mem_range.mpr hm₀⟩
-
-def prefixDistribution (w : ℕ → ℝ) (m i : ℕ) : ℝ :=
-  if i < m then w i / routePrefix w m else 0
 
 theorem prefixDistribution_one (w : ℕ → ℝ) (hw : w 0 ≠ 0) (i : ℕ) :
     prefixDistribution w 1 i = if i = 0 then 1 else 0 := by
@@ -42,7 +113,7 @@ theorem prefix_mixture (w : ℕ → ℝ) (m i : ℕ)
   by_cases hi : i < m
   · have hni : i ≠ m := by omega
     have hin : i < m + 1 := by omega
-    simp only [prefixDistribution, if_pos hi, if_pos hin, if_neg hni, mul_zero, add_zero]
+    simp only [prefixDistribution, ite_eq_left hi, ite_eq_left hin, ite_eq_right hni, mul_zero, add_zero]
     field_simp [hprev, hnext]
   · by_cases heq : i = m
     · subst i
@@ -52,11 +123,6 @@ theorem prefix_mixture (w : ℕ → ℝ) (m i : ℕ)
       linarith
     · have hin : ¬ i < m + 1 := by omega
       simp [prefixDistribution, hi, heq, hin]
-
-def ladderEpsilon (k : ℕ) (c : ℝ) : ℝ := c / (k + 1 : ℕ)
-
-def ladderHeight (k : ℕ) (c : ℝ) (v : ℕ) : ℝ :=
-  if v < k then 0 else ladderEpsilon k c * (v - k + 2 : ℕ)
 
 theorem ladderEpsilon_pos (k : ℕ) (c : ℝ) (hc : 0 < c) :
     0 < ladderEpsilon k c := by
@@ -68,37 +134,21 @@ theorem ladderHeight_increases {k u v : ℕ} (c : ℝ) (hc : 0 < c)
   have heps := ladderEpsilon_pos k c hc
   rcases h with h | h
   · have hv : ¬ v < k := by omega
-    rw [ladderHeight, if_pos h.1, ladderHeight, if_neg hv]
+    rw [ladderHeight, ite_eq_left h.1, ladderHeight, ite_eq_right hv]
     apply mul_pos heps
     positivity
   · have hu : ¬ u < k := by omega
     have hv : ¬ v < k := by omega
     have hn : u - k + 2 < v - k + 2 := by omega
-    rw [ladderHeight, if_neg hu, ladderHeight, if_neg hv]
+    rw [ladderHeight, ite_eq_right hu, ladderHeight, ite_eq_right hv]
     exact mul_lt_mul_of_pos_left (by exact_mod_cast hn) heps
 
 theorem ladderHeight_sink (k : ℕ) (hk : 0 < k) (c : ℝ) :
     ladderHeight k c (2 * k - 1) = c := by
   have hn : ¬ 2 * k - 1 < k := by omega
   have hid : 2 * k - 1 - k + 2 = k + 1 := by omega
-  rw [ladderHeight, if_neg hn, hid]
+  rw [ladderHeight, ite_eq_right hn, hid]
   exact div_mul_cancel₀ c (by positivity)
-
-def ladderProgram (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
-    (v : Fin (2 * k)) : RankedStep v :=
-  if hsrc : v.val < k then .source
-  else if hhyb : v.val + 1 < 2 * k then
-    let p : Fin (2 * k) := ⟨if v.val = k then 0 else v.val - 1, by
-      split_ifs <;> have := v.isLt <;> omega⟩
-    let q : Fin (2 * k) := ⟨v.val - k + 1, by have := v.isLt; omega⟩
-    .mix p q (by dsimp [p]; split_ifs <;> omega) (by dsimp [q]; omega)
-      (ladderHeight k c v.val - ladderHeight k c p.val)
-      (ladderHeight k c v.val - ladderHeight k c q.val)
-      (routePrefix w q.val / routePrefix w (q.val + 1))
-  else
-    let p : Fin (2 * k) := ⟨2 * k - 2, by omega⟩
-    .pass p (by have := v.isLt; dsimp [p]; omega)
-      (ladderHeight k c v.val - ladderHeight k c p.val)
 
 theorem ladder_program_arc (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
     (u v : Fin (2 * k)) :
@@ -110,8 +160,8 @@ theorem ladder_program_arc (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
   · by_cases hhyb : v.val + 1 < 2 * k
     · by_cases heq : v.val = k
       · have hk₂ : 2 ≤ k := by omega
-        simp only [dagArc, ladderProgram, hsrc, hhyb, ↓reduceDIte, heq,
-          ↓reduceIte, Fin.ext_iff, Nat.sub_self, Nat.zero_add, ladderArc]
+        simp only [dagArc, ladderProgram, hsrc, hhyb, ↓reduceDIte]
+        simp only [heq, ↓reduceIte, Fin.ext_iff, Nat.sub_self, Nat.zero_add, ladderArc]
         exact (ladder_first_predecessors hk₂).symm
       · have hvgt : k < v.val := by omega
         simp only [dagArc, ladderProgram, hsrc, hhyb, ↓reduceDIte, heq,
@@ -153,13 +203,13 @@ theorem ladder_program_valid (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
         intro he
         have hh := congrArg Fin.val he
         dsimp [p, q] at hh
-        split_ifs at hh <;> omega
+        split_ifs at hh; omega
       have hpa : ladderNatArc k p.val v.val := by
         apply (ladder_program_arc k hk w c p v).mp
-        simp [dagArc, ladderProgram, hsrc, hhyb, p, q]
+        simp [dagArc, ladderProgram, hsrc, hhyb, p]
       have hqa : ladderNatArc k q.val v.val := by
         apply (ladder_program_arc k hk w c q v).mp
-        simp [dagArc, ladderProgram, hsrc, hhyb, p, q]
+        simp [dagArc, ladderProgram, hsrc, hhyb, q]
       have hprev := routePrefix_pos k w hw q.val hq₀ (by omega)
       have hnext := routePrefix_pos k w hw (q.val + 1) (by omega) (by omega)
       have hwq := hw q.val hq₁
@@ -179,25 +229,12 @@ theorem ladder_program_valid (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
       simp only [ladderProgram, hsrc, hhyb, ↓reduceDIte, RankedStep.Valid]
       exact sub_pos.mpr (ladderHeight_increases c hc hpa)
 
-def stepMean {N : ℕ} (P : ∀ v : Fin N, RankedStep v) (M : Fin N → ℝ) (v : Fin N) : ℝ :=
-  match P v with
-  | .source => 0
-  | .pass p _ len => len + M p
-  | .mix p q _ _ lenP lenQ gamma => gamma * (lenP + M p) + (1 - gamma) * (lenQ + M q)
-
-def stepMass {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
-    (F : Fin N → ℝ) (s v : Fin N) : ℝ :=
-  match P v with
-  | .source => if s = v then 1 else 0
-  | .pass p _ _ => F p
-  | .mix p q _ _ _ _ gamma => gamma * F p + (1 - gamma) * F q
-
 theorem dag_mean_unique {N : ℕ} (P : ∀ v : Fin N, RankedStep v) (M : Fin N → ℝ)
     (hM : ∀ v, stepMean P M v = M v) (v : Fin N) :
     (dagRoute P v).meanLength = M v := by
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     have he := hM v
     cases hs : P v with
     | source => simpa [stepMean, hs, dagRoute, Route.meanLength] using he
@@ -219,10 +256,10 @@ theorem dag_mass_unique {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
   classical
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     have he := hF v
     cases hs : P v with
-    | source => simpa [stepMass, hs, dagRoute, Route.mass] using he
+    | source => by_cases h : s = v <;> simpa [stepMass, hs, dagRoute, Route.mass, h] using he
     | pass p hp len =>
       rw [dagRoute, hs]
       change (dagRoute P p).mass s = F v
@@ -247,11 +284,6 @@ theorem ladder_program_mean (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
     · simp only [stepMean, ladderProgram, hsrc, hhyb, ↓reduceDIte]
       ring
 
-def ladderDistribution (k : ℕ) (w : ℕ → ℝ) (v i : ℕ) : ℝ :=
-  if v < k then (if i = v then 1 else 0)
-  else if v + 1 < 2 * k then prefixDistribution w (v - k + 2) i
-  else prefixDistribution w k i
-
 theorem ladder_distribution_source {k v : ℕ} (w : ℕ → ℝ) (i : ℕ) (hv : v < k) :
     ladderDistribution k w v i = if i = v then 1 else 0 := by
   simp [ladderDistribution, hv]
@@ -275,8 +307,8 @@ theorem ladder_distribution_step (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : �
           ladder_distribution_source w s.val (by omega)
         have hcur : ladderDistribution k w k s.val = prefixDistribution w 2 s.val := by
           simp [ladderDistribution, hkh]
-        simp only [stepMass, ladderProgram, hsrc, hhyb, ↓reduceDIte, heq,
-          ↓reduceIte, Nat.sub_self, Nat.zero_add]
+        simp only [stepMass, ladderProgram, hsrc, hhyb, ↓reduceDIte]
+        simp only [heq, ↓reduceIte, Nat.sub_self, Nat.zero_add]
         change (routePrefix w 1 / routePrefix w 2) * ladderDistribution k w 0 s.val +
           (1 - routePrefix w 1 / routePrefix w 2) * ladderDistribution k w 1 s.val =
           ladderDistribution k w k s.val
@@ -290,7 +322,7 @@ theorem ladder_distribution_step (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : �
         have hp₀ : ¬ v.val - 1 < k := by omega
         have hp₁ : v.val - 1 + 1 < 2 * k := by omega
         have hidx : v.val - 1 - k + 2 = q := by dsimp [q]; omega
-        have hidx' : v.val - k + 2 = q + 1 := by dsimp [q]; omega
+        have hidx' : v.val - k + 2 = q + 1 := rfl
         have hprev : ladderDistribution k w (v.val - 1) s.val =
             prefixDistribution w q s.val := by
           simp [ladderDistribution, hp₀, hp₁, hidx]
@@ -331,8 +363,6 @@ theorem ladder_program_mass (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
   intro u
   exact ladder_distribution_step k hk w c hw s u
 
-def ladderSink (k : ℕ) (hk : 0 < k) : Fin (2 * k) := ⟨2 * k - 1, by omega⟩
-
 /-- The literal ranked ladder has the prescribed independent-parent source
 law and the same total off-backbone length c on average. Each edge length is
 a strict positive difference of a node potential; therefore every complete
@@ -359,24 +389,12 @@ theorem weighted_ladder_realization (k : ℕ) (hk : 0 < k)
     have hhyb : ¬ (ladderSink k hk).val + 1 < 2 * k := by dsimp [ladderSink]; omega
     simp [ladderDistribution, hsrc, hhyb, prefixDistribution, htotal]
 
-def Route.AllLengths {ι : Type*} : Route ι → ℝ → Prop
-  | .source _, c => c = 0
-  | .pass len r, c => r.AllLengths (c - len)
-  | .mix _ r s, c => r.AllLengths c ∧ s.AllLengths c
-
-def stepLengths {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
-    (H : Fin N → ℝ) (v : Fin N) : Prop :=
-  match P v with
-  | .source => H v = 0
-  | .pass p _ len => H v - len = H p
-  | .mix p q _ _ lenP lenQ _ => H v - lenP = H p ∧ H v - lenQ = H q
-
 theorem dag_all_lengths {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
     (H : Fin N → ℝ) (hH : ∀ v, stepLengths P H v) (v : Fin N) :
     (dagRoute P v).AllLengths (H v) := by
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     have he := hH v
     cases hs : P v with
     | source => simpa [stepLengths, hs, dagRoute, Route.AllLengths] using he

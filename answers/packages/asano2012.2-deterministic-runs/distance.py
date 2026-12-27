@@ -1,7 +1,7 @@
 """Exact rooted hardwired multiset RF. Vertices are integers in topological order."""
 from fractions import Fraction
-from heapq import merge
 from itertools import groupby
+from native import native_intervals
 
 
 def runs(intervals):
@@ -15,69 +15,10 @@ def runs(intervals):
     return result
 
 
-def union_rows(rows, size):
-    """Cover native intervals in a sparse binary segment tree."""
-    # None denotes empty, True denotes full, and a pair denotes a mixed node.
-    def cover(node, lo, hi, start, end):
-        if node is True or end <= lo or hi <= start:
-            return node
-        if start <= lo and hi <= end:
-            return True
-        left, right = node if node is not None else (None, None)
-        mid = (lo + hi) // 2
-        left = cover(left, lo, mid, start, end)
-        right = cover(right, mid, hi, start, end)
-        return True if left is True and right is True else (left, right)
-
-    root = None
-    for row in rows:
-        for start, end in row:
-            root = cover(root, 0, size, start, end)
-    pieces = []
-    stack = [(root, 0, size)]
-    while stack:
-        node, lo, hi = stack.pop()
-        if node is True:
-            pieces.append((lo, hi))
-        elif node is not None:
-            mid = (lo + hi) // 2
-            stack.extend([(node[1], mid, hi), (node[0], lo, mid)])
-    return runs(pieces)
-
-
 def encode(children, leaves):
-    """leaves[v] is the unique taxon label on sink v."""
-    if not children or set(leaves) != {v for v, row in enumerate(children) if not row}:
-        raise ValueError("Label each sink of a nonempty network")
-    if len(set(leaves.values())) != len(leaves):
-        raise ValueError("Leaf labels must be distinct within each network")
-    for v, row in enumerate(children):
-        if any(w <= v or w >= len(children) for w in row) or len(row) != len(set(row)):
-            raise ValueError("Supply a simple DAG in topological order")
-    stack = [0]
-    visited = set()
-    order = []
-    while stack:
-        v = stack.pop()
-        if v in visited:
-            continue
-        visited.add(v)
-        if v in leaves:
-            order.append(leaves[v])
-        stack.extend(reversed(children[v]))
-    if len(visited) != len(children):
-        raise ValueError("Every vertex must be reachable from root 0")
-    positions = {label: i for i, label in enumerate(order)}
-    clusters = [None] * len(children)
-    for v in reversed(range(len(children))):
-        if v in leaves:
-            i = positions[leaves[v]]
-            clusters[v] = [(i, i + 1)]
-        elif len(children[v]) <= 2:
-            clusters[v] = runs(merge(*(clusters[w] for w in children[v])))
-        else:
-            clusters[v] = union_rows((clusters[w] for w in children[v]), len(order))
-    return order, clusters
+    """Return a native leaf order and the maximal interval rows."""
+    order, rows = native_intervals(children, leaves)
+    return order, [runs(row) for row in rows]
 
 
 def moment_rows(native_order, rows, ranks, degree):

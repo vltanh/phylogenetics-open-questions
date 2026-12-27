@@ -38,8 +38,6 @@ to be developed or assessed. The source question should remain partial.
 degnan2005.4 was a fallback but was not developed once this exact route closed.
 Generic importance-sampling observations were not packaged as a new solution.
 
-## Validation
+## Verification
 
-Exact finite checks and static synchronization passed. Lean was deliberately
-not compiled. The PDF was built from its TeX source. No Palomar submission
-or independent human review has occurred.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The finite generator calculation concerns initial rates of unmarked homogeneous binary mergers started from singletons. Continuous-time semigroups and construction of a full consistent process from component rates use separate probabilistic arguments.

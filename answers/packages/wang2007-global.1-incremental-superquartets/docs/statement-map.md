@@ -1,12 +1,11 @@
 # Paper–Lean correspondence
 
 Every mathematical definition is in `lean/SuperquartetCache/Defs.lean`, copied
-verbatim into the independent Challenge. Real-valued weights are used. All
-statements below are **reviewed drafts, uncompiled**. A name marked “target” is
+verbatim into the independent Challenge. Real-valued weights are used.  A name marked “target” is
 also restated verbatim in Challenge and Solution; helper proofs remain in the library.
 
 | Paper statement | Lean declarations | Interpretation |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 1, finite-sum update | `incremental_exact` (target) | Old matrix minus destroyed contributions plus born contributions equals the exact new matrix. No normalization hypothesis is needed. |
 | Theorem 1, confidences and maximizing pairs | `confidence_exact` (target), `best_pairs_exact` | Exact source denominator is retained. |
 | Theorem 1, complete deterministic merge trace | `greedy_trace_exact` (target) | Recursively defined full/incremental selectors return the same list of moves. |
@@ -39,3 +38,5 @@ semantics is part of the Lean model.
 
 There is no formalization of a claim that arbitrary independent weight tables are
 likelihood-realizable. Neither the paper nor the code claims that.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

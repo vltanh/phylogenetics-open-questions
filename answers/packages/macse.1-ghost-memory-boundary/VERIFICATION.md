@@ -1,14 +1,12 @@
-# Verification record
+# Verification
 
-Recorded 29 November 2026. The result is a source-reviewed mathematical and Lean draft, **not a compiled or kernel-verified formalization**. No check described below invokes Lean, Lake, Comparator, or NanoDa.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-## Mathematical and source review
+The ghost rule deletes a projected column if either member is a ghost. Positive directional opening increments are needed to distinguish every pair of memory states. The interleaving optimum takes fixed input profiles.
 
-The coordinating agent and an independent agent reviewed the private-pair construction, exact continuation quotient including zero-opening degeneracies, sufficient-memory lower bound, ordinary timestamp characterization, and literal profile-merge recurrence. `REVIEW.md` records the independent audit. The final finite-window statement uses repeated nonempty columns that are transparent to the selected pair; every history column contains a residue. It does not rely on empty alignment columns.
+A continuation first probes the differing pair and orientation, so other pairs cannot compensate for its opening cost. For ordinary histories the last update times constrain reachable comparisons. The recurrence proves a lower bound over merge scripts and constructs an attaining interleaving, including within-profile costs.
 
-The final Lean library, independent Challenge, and full-source Solution include those edits, the within-profile event-preservation proofs, and explicit decreasing measures for the recursive minimization. Relevant finite-product, cardinality, sum, and timestamp APIs were inspected in the exact pinned Mathlib source. This inspection does not guarantee elaboration or kernel acceptance.
-
-`THEOREM_MAP.md` maps all five numbered paper results to 23 submission targets. The proof source does not assume the substantive projection, private-state, quotient, or merge-optimality conclusions as hypotheses. The full biological FS+ correspondence is explicitly outside the proved model.
+Use `lake build` in `lean/`. The [comparison settings](lean/palomar/GhostMemory/comparator.json) specify the Challenge and Solution.
 
 ## Exact executable checks
 
@@ -38,15 +36,3 @@ All pass with exact integer arithmetic. Ordinary state counts for zero through f
 - Lean is pinned to `v4.37.0-rc1` and Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
 The configured standard-axiom ceiling is not a reported result of executed dependency inspection. `lean/scripts/Audit.lean` is supplied for that later step.
-
-## Manuscript and archive
-
-The five-page PDF was regenerated from `docs/paper.tex` with pdfLaTeX, cross-references were resolved, and all pages were rendered and visually inspected. The final LaTeX log has no unresolved references or overfull/underfull box warnings. Equations, the formalization table, and bibliography fit their pages.
-
-The coordinating agent separately reviewed the complete manuscript and all pages of the preceding six-page layout, and independently validated the metadata against the official v0.4 schema. The final five-page layout changes line spacing only; its complete visual check was performed by the preparing agent.
-
-`checks/package.py` builds `submission.zip` with fixed member timestamps and an exact SHA-256 payload manifest. Its `--check` mode verifies every archive member byte for byte against the working files and verifies `submission.sha256`. Caches, build outputs, and render intermediates are excluded. The Apache-2.0 license is included. This is a prepared submission package; no external Palomar submission has occurred.
-
-## Remaining validation
-
-Compilation, kernel validation, actual axiom reporting, Comparator/NanoDa execution, and human peer review remain pending. No source-author endorsement or exhaustive historical novelty certification is claimed. `CHECKPOINT.md` records the main unresolved research task: proving a faithful relationship between legal biological codon events and the specified ghost-transparent histories.
