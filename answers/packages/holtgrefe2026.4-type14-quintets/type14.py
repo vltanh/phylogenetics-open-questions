@@ -71,6 +71,9 @@ def decode_quintet(a, b, masses):
     """Recover direction relative to the reference a-left, then physical p."""
     top = (a, b)
     taxa = top + BOTTOM
+    expected = {signature(top,s,taxa) for s in SWITCHES}
+    if set(masses) != expected or any(x <= 0 for x in masses.values()) or sum(masses.values()) != 1:
+        raise ValueError("Expected a positive type-14 quintet law with total mass one")
     mixed = {s: masses[signature(top, s, taxa)] for s in SWITCHES if 0 < sum(s) < 3}
     logical_left = []
     for i in range(3):
@@ -81,17 +84,19 @@ def decode_quintet(a, b, masses):
     plus = prod(logical_left)
     minus = prod(1 - x for x in logical_left)
     all_left = masses[signature(top, (1, 1, 1), taxa)]
-    if plus == minus:
-        return "ambiguous", tuple(logical_left)
-    if all_left == plus:
-        return "reference", tuple(logical_left)
-    if all_left == minus:
-        return "reversed", tuple(1 - x for x in logical_left)
+    z = tuple(logical_left)
+    if all_left == plus and distribution(top, z, taxa) == masses:
+        return "ambiguous" if plus == minus else "reference", z
+    q = tuple(1-x for x in z)
+    if all_left == minus and distribution(top[::-1], q, taxa) == masses:
+        return "reversed", q
     raise ValueError("The input law is incompatible with the exact type-14 model")
 
 
 def sextet_witness(top, observation):
     """Identify the orientation by any all-one-side sextet topology."""
+    if len(top) != 3:
+        raise ValueError("A sextet witness needs exactly three top labels")
     taxa = tuple(top) + BOTTOM
     extremes = ((0, 0, 0), (1, 1, 1))
     if observation in {signature(top, bits, taxa) for bits in extremes}:
@@ -108,6 +113,12 @@ def main():
     data = json.loads(args.example.read_text())
     top = tuple(data["top"])
     probabilities = tuple(Fraction(value) for value in data["left_probabilities"])
+    if len(top) < 2 or len(set(top + BOTTOM)) != len(top)+3:
+        raise ValueError("Expected distinct labels with at least two top leaves")
+    if set(top) & {"L","R","L1","R1"} or set(top) & {f"port_{a}" for a in top}:
+        raise ValueError("Reserved switch vertex label")
+    if len(probabilities) != 3 or not all(0 < x < 1 for x in probabilities):
+        raise ValueError("Expected interior inheritance probabilities")
     compare = tuple(1 - x for x in probabilities)
     true_five = distribution(top, probabilities, (*top[:2], *BOTTOM))
     decoded, inheritance = decode_quintet(*top[:2], true_five)
