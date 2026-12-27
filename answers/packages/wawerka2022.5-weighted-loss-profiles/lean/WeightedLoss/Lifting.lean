@@ -29,12 +29,8 @@ theorem shiftLoss_mono {p q : Score} (a : SameDupLeLoss p q) {i j : ℕ}
 theorem leftWeight_le (t : Tag) : t.leftWeight ≤ 1 := by cases t <;> simp [Tag.leftWeight]
 theorem rightWeight_le (t : Tag) : t.rightWeight ≤ 1 := by cases t <;> simp [Tag.rightWeight]
 
-/-!
-These proofs construct the lift of an actual embedding of the pruned tree.
-There is no hypothesis that a profile is exact or that a switching is sound.
-An optional branch that disappears contributes zero to the relaxed path; an
-optional branch that remains contributes at most its actual unit length.
--/
+/-! `At` records an exact-root LCA embedding in a finite tagged host.
+`Down` continues a lineage to the root of an embedding. -/
 
 mutual
   theorem lift_branch {g : Gene} {l r : Host} (t : Tag) (θ : Switching)
@@ -70,7 +66,10 @@ mutual
         obtain ⟨bb, hb⟩ := lift_down θ b
         exact ⟨At.splitRev aa bb, joinScore_mono ha hb 0 0⟩
   termination_by (g.nodes, l.nodes + r.nodes + 1, 0)
-  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp [Gene.nodes]
+    all_goals decreasing_tactic
 
   theorem lift_down_branch {g : Gene} {l r : Host} (t : Tag) (θ : Switching)
       (a : Down g (.branch .solid (l.prune θ) (r.prune θ))) :
@@ -86,7 +85,9 @@ mutual
         obtain ⟨aa, ha⟩ := lift_down θ a
         exact ⟨Down.right aa, shiftLoss_mono ha (rightWeight_le t)⟩
   termination_by (g.nodes, l.nodes + r.nodes + 1, 1)
-  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
+  decreasing_by
+    all_goals subst_vars
+    all_goals decreasing_tactic
 
   theorem lift_down {g : Gene} {h : Host} (θ : Switching)
       (a : Down g (h.prune θ)) :
@@ -102,11 +103,11 @@ mutual
         | optionalLeft x =>
             by_cases hx : θ x.1 = x.2
             · revert a
-              rw [Host.prune, if_pos hx]
+              rw [Host.prune, ite_eq_left hx]
               intro a
               exact lift_down_branch (.optionalLeft x) θ a
             · revert a
-              rw [Host.prune, if_neg hx]
+              rw [Host.prune, ite_eq_right hx]
               intro a
               obtain ⟨b, hb⟩ := lift_down θ a
               refine ⟨Down.right b, ?_⟩
@@ -114,17 +115,20 @@ mutual
         | optionalRight x =>
             by_cases hx : θ x.1 = x.2
             · revert a
-              rw [Host.prune, if_pos hx]
+              rw [Host.prune, ite_eq_left hx]
               intro a
               exact lift_down_branch (.optionalRight x) θ a
             · revert a
-              rw [Host.prune, if_neg hx]
+              rw [Host.prune, ite_eq_right hx]
               intro a
               obtain ⟨b, hb⟩ := lift_down θ a
               refine ⟨Down.left b, ?_⟩
               simpa [Down.score, Tag.leftWeight, shiftLoss] using hb
   termination_by (g.nodes, h.nodes, 2)
-  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp [Host.nodes]
+    all_goals decreasing_tactic
 end
 
 theorem Subhost.trans {h k j : Host} (a : Subhost h k) (b : Subhost k j) :
@@ -217,7 +221,10 @@ mutual
         simp only [At.score, joinScore, Gene.internals]
         omega
   termination_by (g.nodes, h.nodes, 0)
-  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp [Gene.nodes, Host.nodes]
+    all_goals decreasing_tactic
 
   theorem Down.dup_bound {g : Gene} {h : Host} (a : Down g h) : a.score.1 ≤ g.internals := by
     cases a with
@@ -226,7 +233,10 @@ mutual
     | left a => exact a.dup_bound
     | right a => exact a.dup_bound
   termination_by (g.nodes, h.nodes, 1)
-  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
+  decreasing_by
+    all_goals subst_vars
+    all_goals try simp [Host.nodes]
+    all_goals decreasing_tactic
 end
 
 end WeightedLoss

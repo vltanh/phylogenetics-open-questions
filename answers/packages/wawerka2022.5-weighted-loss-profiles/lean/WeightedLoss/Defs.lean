@@ -4,16 +4,8 @@ public import Mathlib
 
 @[expose] public section
 
-/-!
-The semantic objects are finite, explicitly tagged unfoldings.  No hypothesis
-asserting correctness of a dynamic program or switching correspondence occurs
-in these definitions.  `At` is a recursive LCA embedding: either both child
-roots coincide with the host root, one does and the other is strictly below,
-or they occupy different host branches.  `Down` continues an entering lineage.
-
-The graph-to-unfolding representation and memoized graph implementation are
-discussed separately in the manuscript; the formal claims use this exact model.
--/
+/-! `At` records an exact-root LCA embedding in a finite tagged host.
+`Down` continues a lineage to the root of an embedding. -/
 
 namespace WeightedLoss
 
