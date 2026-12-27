@@ -1,148 +1,29 @@
 # Exact linked-site parsimony with arbitrary mutation costs
 
-**Question:** [`althaus2008.3`](../../../questions/althaus2008.3.json), advancing `althaus2008.1`.
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) ·
-[Reference implementation](checks/linked_parsimony.py) ·
-[Lean](lean/LinkedParsimony/Main.lean) · [Research log](RESEARCH_LOG.md)
+[Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Model and sources](RESEARCH_LOG.md) · [Verification](SUBMISSION.md)
 
-## Result and scope
+The model of [Althaus and Naujoks](https://doi.org/10.1007/978-3-540-68552-4_21) charges mutations on selected arcs and changes of parental origin between adjacent sites. The reconstruction algorithm for `althaus2008.1` and `althaus2008.3` optimizes both for any prescribed reticulation count and nonnegative rational mutation matrix. The matrix may be asymmetric, may violate the triangle inequality and may have a positive diagonal.
 
-For the Althaus-Naujoks objective, the program jointly optimizes ancestral
-sequences and parental-origin histories on any fixed binary network with any
-number of reticulations. Directed mutation matrices and coordinate-specific
-switching penalties are allowed. On `N` vertices, `r` reticulations, `q` states
-and `L` sites, the fixed-network arithmetic bound is
+For a fixed binary network with \(N\) vertices, \(r\) reticulations, \(q\) states and \(L\) sites, [the evaluator](checks/linked_parsimony.py) returns ancestral states and a switching history in \(O(L2^r(Nq^2+r))\) arithmetic operations. It includes unary vertices and free sinks of switched trees. The global algorithm enumerates ordered binary topologies and can take exponential time.
 
-`O(L * 2^r * (N*q^2 + r))`.
+## Choice of topology
 
-The `r*2^r` switching step uses materialized coordinate updates and stores
-attaining predecessor indices. This is an application of classical separable
-minimum transforms; no novelty claim is made for the underlying generic
-algorithm. The Lean `transform` is its denotational specification, and
-`transformWork` proves the separate table-circuit recurrence, not execution
-cost of that denotational function.
+* `reconstruct` scores arcs directly. The inputs are the taxon count, reticulation count, ordered columns, cost matrix and switch penalty. Each column contains a nonempty set of permitted states for each taxon.
+* `reconstruct_subdivisions` uses directed shortest paths and realizes them on a common expansion for a nonnegative matrix with zero diagonal.
+* [`solve_lengths`](checks/shared_lengths.py) allows arbitrary nonnegative diagonals. Supply a matrix per site. A shared length on each edge couples the sites. A finite bound and a dominance test limit the candidate lengths. The returned graph and labels include every inserted vertex.
 
-The package also supplies a complete literal topology enumeration on
-`2*n + 2*r - 1` vertices and an exact global reconstruction routine. It retains
-all original vertices and directed arcs, so it does not rely on a false
-weighted extension of unit-cost suppression or rerooting. Enumeration is
-exponential; scalability beyond the source's optimized implementation has
-not been demonstrated. Its counts are ordered encodings, not isomorphism
-classes.
+For example, run the following from `checks/` with Python 3.10 or later.
 
-There are two explicit cost semantics:
+```python
+from fractions import Fraction
+from shared_lengths import solve_lengths
 
-- `reconstruct` optimizes direct mutation costs on reduced binary topologies.
-- `reconstruct_subdivisions` optimizes direct costs on arbitrary unary
-  subdivisions of those skeletons. It uses shortest-path completion and
-  returns a literal expanded history with the original matrix. A simple
-  state path has at most `q-1` edges, so at most `q-2` unary vertices per
-  skeleton arc are needed when `q >= 2`. An unselected incoming reticulation
-  arc has a constant-state unary prefix, which costs zero; only its final
-  arc is unselected.
-
-The latter equivalence requires a nonnegative, zero-diagonal common mutation
-matrix. The fixed-network direct-cost scorer allows more general site- and
-arc-specific rational matrices. The ordinary directed triangle inequality
-exactly characterizes when all direct edges dominate their subdivisions.
-Without it, replacing a direct matrix by its completion changes the declared
-model.
-
-The original authors' Hamming-specific efficient pruning rules have not been
-generalized. The implementation instead uses the valid independent-column
-lower bound. The catalogue question remains partial for this reason and
-because graph and implementation boundaries remain outside the Lean proof.
-
-## Example
-
-For the two four-taxon binary columns `0011` and `0101`, unit mutation costs
-and switching penalty `1/4`, global one-reticulation search returns **9/4**
-with one parental switch. The optimal tree score is **3**. Search examines
-462 ordered network encodings and prunes 290 using the lower-bound criterion
-from Corollary 6. The output includes every ancestral state and the actual
-switching history.
-
-```sh
-python3 checks/linked_parsimony.py
-python3 checks/verify.py
-python3 lean/scripts/sync_palomar.py --check
+flip = [[1, 0], [0, 1]]
+sites = [[{0}, {0}], [{0}, {1}]]
+tree = solve_lengths(2, 0, sites, [flip, flip])
+network = solve_lengths(2, 1, sites, [flip, flip], Fraction(1, 2))
+assert tree["score"] == 1
+assert network["score"] == Fraction(1, 2)
 ```
 
-## Formalization
-
-The Lean draft proves the paper's numbered results, including concrete
-recursive tree-message correctness and witness reconstruction, column
-elimination, dense/coordinate transform equality, forward-history
-optimality and witnesses, safe pruning, predecessor-chain termination,
-the degree-balance arithmetic, subdivision/triangle equivalence and finite
-cycle removal. Every numbered result has a declaration map in the paper.
-
-Raw graph serialization to recursive trees, degree incidence counting,
-completeness of the literal topology generator, the graph-wide subdivision
-lifting argument, Python extraction and runtime analyses remain explicit
-paper/implementation boundaries. They are not assumed as Lean axioms or
-disguised as hypotheses that already assert the desired global result.
-
-The independent Challenge imports only Mathlib and copies the definitions.
-The Solution is also self-contained: it copies the same definitions and
-complete library proofs into the Challenge namespace. This is necessary
-because independently declared inductive tree types are not definitionally
-equal to their library counterparts. The synchronization script checks
-these copies. Only Challenge targets contain intentional placeholders.
-
-## Verification completed
-
-Exact rational checks passed:
-
-| Check | Count |
-| --- | ---: |
-| Materialized transforms compared with dense products | 200 |
-| Literal exhaustive vertex-labelling emission comparisons | 540 |
-| Complete switching-history optimum comparisons | 76 |
-| Literal small ordered network encodings | 76 |
-| Safe-pruning decisions | 152 |
-| Independent adjacency-subset enumeration comparisons | 4 |
-| Completion entries compared with all simple state paths | 1,100 |
-| Literal expanded histories, including inactive reticulation prefixes | 880 |
-
-Two complete global-search examples were also checked. The source audit
-synchronizes 16 independent targets and 32 library declarations, with no
-admissions or custom axioms in proof-bearing sources. Metadata validates
-against the official v0.4 schema. All seven PDF pages were rendered and
-visually inspected.
-
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The comparison uses `checks/integration-evidence/comparator-both.json`.
-
-## Palomar package
-
-Project path: `althaus2008.3-linked-parsimony/lean`.
-
-Files: [Challenge](lean/palomar/LinkedParsimony/Challenge.lean),
-[Solution](lean/palomar/LinkedParsimony/Solution.lean),
-[Comparator configuration](lean/palomar/LinkedParsimony/comparator.json),
-[Metadata](lean/palomar/LinkedParsimony/formalization.yaml).
-
-Lean and Mathlib are pinned at `v4.37.0-rc1`; the lockfile pins the actual
-dependencies. To execute the omitted checks in an appropriate environment:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/LinkedParsimony/comparator.json
-```
-
-The source files are prepared for submission, not registered or accepted.
-The manuscript explains the formal boundaries and the inherited classical
-algorithms. See [SUBMISSION.md](SUBMISSION.md) for the package manifest.
-
-## Primary sources
-
-- Althaus and Naujoks (2008),
-  [Reconstructing Phylogenetic Networks with One Recombination](https://doi.org/10.1007/978-3-540-68552-4_21).
-- Naujoks (2008), [dissertation, Section 1.9](https://d-nb.info/1051324181/34).
-- Kannan and Wheeler (2014),
-  [general-cost network parsimony](https://doi.org/10.1089/cmb.2013.0134).
-- Felzenszwalb and Huttenlocher (2012),
-  [separable minimum transforms](https://doi.org/10.4086/toc.2012.v008a019).
+On the tree, zero mutation cost would force the same leaf parity at both sites. The network can switch parents once and pay no mutations. The [checks](checks/verify.py) compare direct vertex assignments, dense transitions, unpruned topology enumeration and literal subdivisions.

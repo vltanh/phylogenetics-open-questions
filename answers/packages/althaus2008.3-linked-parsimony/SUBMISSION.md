@@ -1,9 +1,19 @@
 # Verification
 
-The finite site and transition recursions provide an optimal trace. The paper supplies the enumeration of candidates and the graph interpretation of the switching histories. The finite tests include directed nonmetric costs and distinguish subdivision from unchanged site scoring.
+The [toolchain](lean/lean-toolchain), [Lake manifest](lean/lake-manifest.json) and [comparison targets](lean/palomar/LinkedParsimony/comparator.json) specify the local environment. Use Python 3.10 or later. The metadata check requires PyYAML and jsonschema. Comparator uses local `leanexport`, `lake comparator`, `nanoda_bin` and `con-ron` executables.
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+Run from the package root.
 
-Run `python3 checks/verify.py` from the package root and `lake build` from `lean/`. The registered statements and metadata accompany [lean/palomar/LinkedParsimony/comparator.json](lean/palomar/LinkedParsimony/comparator.json). The comparison settings are in [checks/integration-evidence/comparator-both.json](checks/integration-evidence/comparator-both.json).
+```sh
+python3 -B checks/verify.py
+python3 -B lean/scripts/sync_palomar.py --check
+(cd lean && lake build && lake env lean scripts/Check.lean && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/metadata.py
+python3 -B checks/comparator.py
+sha256sum -c MANIFEST.sha256
+```
 
-Run `python3 checks/make_submission.py` from the package root to reproduce the archive and checksums.
+[Comparator](checks/comparator.py) replays the declaration audit, exports the two interfaces separately and requests Lean, NanoDa and verified Con-Ron. [Verification scope](docs/AUDIT.md) distinguishes mathematical statements from graph encoding and program checks.
+
+The deterministic archive builder is `python3 -B checks/make_submission.py`. The archive contains the manuscript, sources, licenses, metadata and executable checks. The [archive checksum](submission.zip.sha256) applies to the archive as distributed.

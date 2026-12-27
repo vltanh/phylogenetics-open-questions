@@ -1,4 +1,10 @@
-import LinkedParsimony.Transform
+module
+
+public import LinkedParsimony.Transform
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace LinkedParsimony
 
