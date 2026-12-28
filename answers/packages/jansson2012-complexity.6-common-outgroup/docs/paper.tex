@@ -1,309 +1,821 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
-\newtheorem{theorem}{Theorem}
+\usepackage[left=.94in,right=.94in,top=.84in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue!55!black}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\BUILD}{\textsc{Build}}
-\newcommand{\MinIS}{\textsc{MinIS}}
-\newcommand{\MinILC}{\textsc{MinILC}}
-\newcommand{\rt}{\mathcal R}
-\newcommand{\opt}{\operatorname{OPT}}
-\title{An exact common-outgroup algorithm for minimum-triplet supertrees\\
-and linear approximation losses for BUILD}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\newcommand{\BUILD}{BUILD}
+\newcommand{\MinIS}{MinIS}
+\newcommand{\MinILC}{MinILC}
+\newcommand{\tr}[3]{#1#2\mid #3}
+\newcommand{\sh}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\cuts}{\mathcal C}
+\title{Minimum-triplet supertrees, sharp \BUILD{} guarantees\\and approximation hardness}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the common-outgroup subclass of the minimally rooted-triplet-inducing
-supertree problem. If every input triplet has the form $xy\mid z$, the leaf set is
-the union of the input leaves, and there are $m$ ingroup leaves, the optimum number
-of displayed triplets is exactly $\binom m2$. A tree consisting of the outgroup
-and one unresolved ingroup clade attains this value. The lower bound follows from
-an injection that applies to every feasible output tree. This gives an exact
-linear-time algorithm for the whole subclass. On two explicit families with
-$N=2s+1$ leaves, standard BUILD displays $s^3-s$ triplets instead of the optimum
-$2s^2-s$. Its total-triplet ratio is $N/4-3/[4(N-2)]$. One family has only $N-3$
-input triplets; the other has additional-triplet approximation ratio exactly
-$(N-3)/2$. The latter is also the shared-triplet set of two explicit nonbinary
-input trees, so the obstruction applies to BUILD local consensus. A matching
-Lean proof draft, independent Palomar problem, executable solver, and exhaustive
-finite checks accompany the manuscript. Lean compilation has not been run.
+Given compatible rooted triplets on $n$ leaves, how few further triplets
+must a tree display? The worst-case approximation factor of \BUILD{} for
+additional triplets is $\max\{1,(n-3)/2\}$. For total displayed triplets
+it is $1+\lfloor n/2\rfloor\lfloor(n-1)/2\rfloor(n-5)_+/((n-1)(n-2))$.
+Both bounds are attained simultaneously for every $n\ge5$, even for the
+common triplets of a pair of trees. An exact common-outgroup algorithm
+provides the comparison trees. For general inputs a reduction from Minimum
+Label Cut rules out polynomial-time approximation within
+$2^{(\log n)^{1-\e}}$ for every fixed $0<\e<1$, unless $\mathrm P=\mathrm{NP}$.
+The hardness applies to either objective with linearly many required
+triplets, and to local consensus with a variable number of input trees.
 \end{abstract}
 
-\section{Question, prior work, and scope}
+\section{The approximation question}
 
-Jansson, Lemence, and Lingas asked for the complexity and polynomial-time
-approximability of finding a tree that displays a compatible triplet set and as
-few additional triplets as possible~\cite[Section~6, p.~290]{jll}.
-This is catalog question \texttt{jansson2012-complexity.6}.
-The general complexity part was subsequently resolved: Jansson, Rajaby, and
-Sung proved NP-hardness of \MinIS{} and supplied an $O^*(4^N)$ exact
-algorithm~\cite[Sections~4 and~6]{jrs}.
-They also experimentally compared BUILD with optimal local consensus
-trees~\cite[Section~8]{jrs}.
+A rooted triplet $\tr{x}{y}{z}$ says that $x$ and $y$ have a common
+ancestor strictly below their common ancestor with $z$. Jansson,
+Lemence and Lingas~\cite[Section~6, p.~290]{jll} asked about the complexity
+and approximability of inferring trees that make as few such statements
+beyond the given ones as possible. The distinction between \emph{additional}
+and \emph{total} statements matters. If a tree must display the supplied set
+$R$, subtracting $|R|$ leaves the minimizers unchanged but can change the
+approximation factor.
 
-The present result settles an entire input subclass and gives uniform
-worst-case guarantees against the specific BUILD heuristic. It does not settle
-the best approximation ratio achievable by arbitrary polynomial-time algorithms
-on general inputs. The construction extends the familiar seven-leaf
-counterexample attributed to Bryant and discussed in both sources: two
-three-leaf ingroup stars and an outgroup. The contribution here is the exact
-all-input common-outgroup optimum, its arbitrary-tree lower bound, and the
-resulting unbounded ratios for both objective conventions.
+Jansson, Rajaby and Sung~\cite[Sections~1.1, 4 and 6]{jrs} proved
+NP-hardness and gave an $O^*(4^n)$ algorithm for minimizing the total
+(\MinIS). They studied the corresponding local consensus problem
+(\MinILC), where $R$ is the intersection of the triplet sets of trees on a
+common leaf set, and measured the performance of \BUILD{} on sampled
+instances. Both papers discuss a counterexample due to Bryant. The
+hardness for minimizing internal vertices in~\cite{jll} concerns a
+different objective.
 
-\section{Trees, inputs, and objectives}
-
-We use rooted phylogenetic trees with distinct leaf labels and at least two
-children at every internal node. Polytomies are allowed, as in the definitions
-of \MinIS{} and \MinILC{} in~\cite[Section~1.1]{jrs}.
-For formal purposes, a tree is its family $H$ of internal descendant clusters:
-$L\in H$, every $C\in H$ has $|C|\ge2$, and any two clusters are nested or
-disjoint. Leaf singletons are implicit. This is the usual finite hierarchy
-representation of a rooted tree~\cite{semple}.
-The standard conversion attaches each cluster or singleton to its least strict
-containing cluster. It is background, rather than a separately formalized
-graph representation theorem.
-
-For distinct $x,y,w$, the rooted triplet $xy\mid w$ is displayed precisely when
-some $C\in H$ contains $x,y$ and excludes $w$. Write $r(H)$ for the set of
-displayed, unordered-pair triplets. Our input is a nonempty set
+The bounds below separate the behavior of \BUILD{} from the limits on
+\emph{all} polynomial-time algorithms. Write
 \[
- \rt=\{xy\mid z:\{x,y\}\in E\},\qquad L=U\mathbin{\dot\cup}\{z\},
- \qquad |U|=m\ge2.
+ D_n=(n-1)(n-2),\qquad
+ Z_n=\lfloor n/2\rfloor\lfloor(n-1)/2\rfloor\max\{0,n-5\}.
 \]
-Here $G=(U,E)$ is a simple undirected graph with no isolated vertices. The last
-condition is exactly the source convention $L=\bigcup_{t\in\rt}L(t)$:
-every ingroup leaf occurs in some input pair. We do not pad the leaf set with
-unobserved taxa. Repeated observations are deduplicated; the objective is set
-cardinality, not a weighted multiset objective.
+For $n\ge3$, Theorems~\ref{thm:extra}, \ref{thm:total} and~\ref{thm:sharp}
+give the exact worst-case factors. The reduction in
+Theorem~\ref{thm:transfer} gives a general lower bound using the hardness
+of Label Cut~\cite{label}. Finding the best factor possible between these
+bounds remains open.
 
-A tree is feasible when $\rt\subseteq r(H)$. There are two objectives:
+\subsection{Conventions}
+
+An internal vertex has at least two children. The leaves carry distinct
+labels in $L$, $|L|=n$. For a nonempty triplet input, $L$ is the union of
+the labels in $R$. In local consensus the input trees specify $L$ even
+if some labels do not occur in the intersection. We work on this fixed
+$L$ throughout, and permit $R=\varnothing$ there. The cases $n\le2$
+require no triplets.
+
+A tree $H$ is its family of internal descendant clusters. These sets
+have size at least two, include $L$, and are laminar, so intersecting
+members are nested. Conversely, adjoin the singletons and make the
+least strict superset of each nonroot member its parent. Such a superset
+is unique by laminarity. The maximal proper members below each cluster
+partition it, giving the required tree. We write $\sh(H)$ for its set
+of \emph{oriented} displays $(x,y,z)$, where $x,y,z$ are distinct and
+some $U\in H$ contains $x,y$ and misses $z$. Both orders of the paired
+leaves represent $\tr{x}{y}{z}$. Write $R^\pm$ for the required triples
+in both orders. For a feasible tree the objectives are
 \[
- \mathrm{total}(H)=|r(H)|,\qquad
- \mathrm{extra}(H)=|r(H)\setminus\rt|=|r(H)|-|E|.
+ T(H)=|\sh(H)|/2,\qquad
+ E(H)=|\sh(H)\setminus R^\pm|/2=T(H)-|R|.
 \]
-They have the same minimizers for a fixed input, but their multiplicative
-approximation ratios differ. We give both explicitly.
+An approximation factor $\alpha\ge1$ means a cost at most $\alpha$
+times the optimum, including at optimum zero.
 
-\section{Exact optimization for every common-outgroup input}
-
-Let $H_\star=\{L,U\}$. Its root has the leaf $z$ and one child whose children
-are all leaves in $U$. Its displayed triplets are exactly
-$\{xy\mid z:x,y\in U,\ x\ne y\}$, with the first pair unordered.
-
-\begin{samepage}
-\begin{theorem}[Exact common-outgroup optimum]\label{thm:opt}
-For every input above, $H_\star$ is a feasible phylogenetic tree and
-\[
- \opt_{\rm total}(\rt)=\binom m2,\qquad
- \opt_{\rm extra}(\rt)=\binom m2-|E|.
-\]
-In fact the total lower bound holds for any family of clusters that displays
-the input, even without the laminarity requirement.
-\end{theorem}
-\end{samepage}
-
+\begin{lemma}[Triplet witnesses]\label{lem:basic}
+Display is symmetric in the pair and excludes the other splits of the
+same three leaves. A least cluster spanning any given three leaves exists.
+\end{lemma}
 \begin{proof}
-Feasibility and the upper bound follow from the explicit description of
-$H_\star$. For the lower bound, let $H$ display $\rt$. For each $x\in U$,
-choose a neighbor $p(x)$ in $G$. Thus $p(x)\ne x$ and $xp(x)\mid z$ is
-displayed. Count oriented displays $(a,b,c)$, retaining the order of the
-paired leaves. Every unordered rooted triplet has exactly two such orientations.
+Interchange the paired leaves in a witnessing cluster. A witness for a
+different split would intersect it with a leaf on each side of the
+set difference, contradicting laminarity. The clusters spanning all
+three leaves form a finite chain containing $L$.
+\end{proof}
 
-For every ordered distinct pair $(x,y)\in U^2$, define
+\begin{lemma}[Oriented counts]\label{lem:count}
+The oriented display count is twice the number of displays whose pair
+is in increasing order under any leaf order. The same identity holds for
+the input, including a simple graph of required pairs with a common
+outgroup. On $m$ vertices the number of ordered distinct pairs is $m(m-1)$.
+\end{lemma}
+\begin{proof}
+Swapping the pair interchanges the two strict orderings bijectively by
+Lemma~\ref{lem:basic}. For a pair graph, sending a directed edge $(u,v)$
+to $(u,v,z)$ with fixed outgroup $z$ is a bijection onto the oriented
+input. Subtracting the diagonal from the Cartesian square gives the
+last count.
+\end{proof}
+
+
+\section{How many additional triplets does \BUILD{} display?}
+
+For $S\subseteq L$, its pair graph has vertex set $S$ and an edge
+$\{x,y\}$ whenever $\tr{x}{y}{z}\in R$ for some $z\in S$. Starting at
+$L$, \BUILD{}~\cite{aho} recurses on every connected component of this
+graph. A singleton is a leaf. A connected graph on a nonsingleton
+call signals incompatibility. The internal clusters of the output are
+the nonsingleton calls.
+
+\begin{lemma}[Connected pairs]\label{lem:path}
+Suppose $H$ is feasible. If distinct $x,y$ belong to one component
+of the pair graph on $S$, there exists $U\in H$ containing both and
+missing a leaf of $S$. Every nonsingleton call splits. Calls form a
+laminar family, with overlapping calls comparable by descent.
+\end{lemma}
+\begin{proof}
+For each path edge take a witnessing cluster for its defining triplet,
+so it misses the third leaf in $S$. Extend along a simple path from $x$,
+retaining the larger of the current cluster and the next witness. They
+intersect, hence are nested by the nesting in Lemma~\ref{lem:basic}.
+The retained cluster remains a witness from this path. It contains every
+path vertex seen so far and still misses some member of $S$.
+
+If the graph were connected, take for each $y\ne x$ in $S$ such a
+cluster containing $x,y$. They form a chain through $x$. The largest
+would contain all of $S$, a contradiction. For the assertion about
+calls, each step takes a subset and different children are disjoint.
+Two descent paths to overlapping calls must coincide until one ends.
+\end{proof}
+
+\begin{theorem}[The component recursion]\label{thm:run}
+For compatible $R$, \BUILD{} returns a feasible tree $B$. For each
+$S\in B$ and distinct $x,y\in S$, a strict subcluster of $S$ in $B$
+contains $x,y$ if and only if they are in the same pair-graph component
+at $S$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:path} gives termination and the hierarchy. Every proper
+subcluster in the hierarchy lies below some component child, and a
+component containing two leaves is itself a proper internal cluster.
+For a required $\tr{x}{y}{z}$ take the least cluster of $B$ spanning
+the three leaves (Lemma~\ref{lem:basic}). The pair is adjacent there,
+so a strict subcluster contains $x,y$. It misses $z$ by minimality.
+\end{proof}
+
+A direct implementation takes $O(n(n+|R|))$ time. A call on $S$ can
+construct components and restrict its triplets in time linear in $|S|$
+and its input size. A label or triplet participates in at most one
+call per depth, with depth less than $n$.
+
+\begin{theorem}[Additional triplets]\label{thm:extra}
+For a feasible $H$ let $L_0=\sh(B)\setminus\sh(H)$ and
+$G_0=\sh(H)\setminus\sh(B)$. Then
 \[
- \Phi(x,y)=
+ 2|L_0|\le (n-3)|G_0|,\qquad
+ 2E(B)\le \max\{2,n-3\}\,E(H).
+\]
+The latter inequality still holds if one discounts only a subset
+of the required triplets in both objectives.
+\end{theorem}
+\begin{proof}
+Fix $(x,y,z)\in L_0$. Let $S$ be the least cluster of $B$ spanning
+$x,y,z$, and $C$ a witness for $\tr{x}{y}{z}$. They meet at $x$.
+Since $z\notin C$, we have $C\subsetneq S$ by Lemma~\ref{lem:basic}.
+Theorem~\ref{thm:run} and Lemma~\ref{lem:path} give a cluster of $H$
+containing $x,y$ and missing some $w\in S$. It contains $z$ too, since
+otherwise $H$ would display $\tr{x}{y}{z}$. Thus $H$ displays
+$\tr{x}{z}{w}$.
+
+Any cluster of $B$ containing $x,z$ meets $C$ and extends it, so it
+contains $x,y,z$ and therefore $S$. It cannot miss $w$. Consequently
+$(x,z,w)$ and $(z,x,w)$ belong to $G_0$. Assign both of these oriented
+triples, each with the omitted leaf $y$, to our oriented member of $L_0$.
+There is no collision. From $(a,b,w)$ and $y$ the only possible origins
+are $(a,y,b)$ and $(b,y,a)$, which require incompatible splits in $B$
+by Lemma~\ref{lem:basic}. Within one origin the two assigned records
+are distinct. Each gain has $n-3$ choices of omitted leaf, giving the
+first inequality. The common displays left after the discount have the
+same count on both sides. Adding them at factor at least one gives
+the second inequality.
+\end{proof}
+
+
+\section{A sharper comparison for total triplets}
+
+For $x\in S$ define $K_H(S,x)$ to consist of $x$ and all $y\in S$
+such that some cluster of $H$ contains $x,y$ but misses a member of
+$S$. This is the child containing $x$ at the root of the tree induced
+on $S$. Put
+\[
+ f_s(p)=(p-1)(s-p)\quad(1\le p\le s),\qquad f_s(0)=0.
+\]
+A cell of size $p$ among $s$ leaves contributes $f_s(p)$ oriented
+displays per possible first leaf.
+
+\begin{lemma}[Restricted partitions]\label{lem:classes}
+For fixed $S\in B$ the sets $K_H(S,x)$ partition $S$ into proper cells,
+and the corresponding partition for $B$ refines this partition. Put
+\[
+ Q_H(S)=\{(x,y,z): x\in S,\ y\in K_H(S,x)\setminus\{x\},\
+                            z\in S\setminus K_H(S,x)\}.
+\]
+These are pairwise disjoint subsets of $\sh(H)$ as $S$ runs over $B$.
+For $B$ itself their union equals $\sh(B)$. In either case the count at
+$S$ is $\sum_{x\in S} f_{|S|}(|K_H(S,x)|)$ with the corresponding tree.
+\end{lemma}
+\begin{proof}
+The relation defining a cell is symmetric. For transitivity, the larger
+of two intersecting witnesses is again a witness by the nesting used in
+Lemma~\ref{lem:basic}. The maximal-cluster argument of Lemma~\ref{lem:path}
+makes the cells proper. A witness from $B$ through $x$ missing part
+of $S$ is a strict subcluster of $S$. It lies within a component child,
+so Lemma~\ref{lem:path} gives a witness in $H$. This proves refinement.
+
+For a triple in $Q_H(S)$, the witness joining $x,y$ misses $z$, since
+otherwise it would put $z$ in their cell. If another call $S'$ contains
+the same triple, $S,S'$ are nested. A strict smaller call containing
+$x,z$ would put them in the same $B$-cell at the larger call, hence
+in the same $H$-cell, a contradiction. For any display of $B$, the least
+cluster spanning its three leaves puts the pair in one cell and the
+outgroup in another. This gives coverage. Counting choices of $y,z$
+for each first leaf yields the formula.
+\end{proof}
+
+\begin{lemma}[Cost of a split]\label{lem:weights}
+For nonnegative integers $m+t=k<s\le n$,
+\[
+ D_n\bigl(m f_s(m)+t f_s(t)\bigr)
+ \le (D_n+Z_n)\,k f_s(k).
+\]
+Also $f_s(p)\le f_s(t)$ whenever $1\le p\le t$ and $t+p\le s$.
+\end{lemma}
+\begin{proof}
+The difference $f_s(t)-f_s(p)$ is $(t-p)(s+1-p-t)$ in the stated
+range. For the split, expansion gives
+\[
+ m f_s(m)+t f_s(t)-k f_s(k)=mt(3k-2s-2)\le mt(k-4).
+\]
+This holds even if one part is zero. Only $k>4$ needs a bound on the
+positive term. Since $s-k\ge1$, it suffices to show
+\[
+ D_n mt(k-4)\le Z_n k(k-1).
+\]
+For $k=n-1$, the product $mt$ is maximized at the most balanced split,
+giving exactly the required inequality. For $k\le n-2$ use
+$4mt\le k^2$, $(k-4)k\le(k-3)(k-1)$ and
+\[
+ D_n(k-3)\le 4\lfloor n/2\rfloor\lfloor(n-1)/2\rfloor(n-5)=4Z_n,
+\]
+since $n-1\le 2\lfloor n/2\rfloor$ and
+$n-2\le 2\lfloor(n-1)/2\rfloor$. Multiplication proves the claim.
+\end{proof}
+
+\begin{theorem}[Total triplets]\label{thm:total}
+Every feasible tree $H$ satisfies
+\[
+  D_n T(B)\le (D_n+Z_n)T(H).
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:run} supplies the component structure for $B$.
+Fix a call $S$ of size $s$ and a cell $K$ for $H$ of size $k<s$,
+as in Lemmas~\ref{lem:path} and~\ref{lem:classes}. Take a largest
+$B$-cell in $K$, of size $m$, and put $t=k-m$. Its leaves contribute
+$m f_s(m)$ to the count of $B$ at $S$. For every remaining leaf
+let $p$ be the size of its $B$-cell. Disjointness and maximality give
+$p\le t$ and $p\le m$. In particular $p+t\le k<s$, so
+$f_s(p)\le f_s(t)$ by Lemma~\ref{lem:weights}. The total contribution
+from $K$ is at most $m f_s(m)+t f_s(t)$. The same lemma compares this
+to $k f_s(k)$ with the stated factor. Sum over the $H$-cells and then
+the calls. Lemma~\ref{lem:classes} counts every $B$-display once and
+each $H$-display at most once. Divide the oriented counts by two as
+in Lemma~\ref{lem:count}.
+\end{proof}
+
+For $n\le5$ both inequalities force optimality. For odd $n\ge5$ the
+total factor is $n/4-3/(4(n-2))$. For even $n\ge6$ it is
+$n/4-1/(n-1)$.
+
+
+\section{Common outgroups and extremal trees}
+
+Suppose every triplet has outgroup $z$. Form a simple graph $G$ on
+the other $k$ leaves with edge $xy$ for each $\tr{x}{y}{z}\in R$.
+The leaf-union convention means that $G$ has no isolated vertices.
+Let $H_*$ be the tree with $z$ and a star on all ingroup leaves as
+children of the root.
+
+\begin{theorem}[A common outgroup]\label{thm:common}
+For every such input the tree $H_*$ is optimal. Its total and additional
+costs are $\binom{k}{2}$ and $\binom{k}{2}-|R|$ respectively.
+\end{theorem}
+\begin{proof}
+The only nonroot cluster of $H_*$ contains the ingroup, so this is a
+feasible hierarchy displaying exactly the stated pairs against $z$.
+Choose one neighbor $p(x)$ for each ingroup leaf $x$. For any feasible
+tree $H$, map ordered distinct ingroup pairs $(x,y)$ to
+\[
  \begin{cases}
-  (x,y,z),&\text{if }xy\mid z\text{ is displayed};\\
-  (x,p(x),y),&\text{otherwise}.
+ (x,y,z),&\text{if }H\text{ displays }\tr{x}{y}{z},\\
+ (x,p(x),y),&\text{otherwise}.
  \end{cases}
 \]
-The first case is a displayed triplet by definition. In the second case, let
-$C$ witness $xp(x)\mid z$. If $y\in C$, the same cluster would witness
-$xy\mid z$, contradicting the case assumption. Consequently $y\notin C$,
-so $xp(x)\mid y$ is displayed. The three leaves are distinct: $p(x)\ne x$,
-$y\ne x$, and $y=p(x)$ would contradict the case assumption.
-
-The map is injective. Its first coordinate recovers $x$. Its third coordinate
-distinguishes the cases, since $z\notin U$. In the first case its second
-coordinate recovers $y$; in the second case its third coordinate recovers $y$.
-There are therefore at least $m(m-1)$ oriented displays, or at least
-$\binom m2$ unordered triplets. Subtracting the fixed quantity $|E|$ gives
-the additional-triplet optimum.
+In the second case a witness for $\tr{x}{p(x)}{z}$ cannot contain $y$.
+It witnesses the indicated display, with $y\ne p(x)$. In both cases the
+first coordinate recovers $x$. A last coordinate $z$ means that $y$
+is second, and otherwise $y$ is last. This injection gives the lower
+bound by Lemma~\ref{lem:count}.
 \end{proof}
 
-The hypothesis that every ingroup leaf participates in an input pair matters.
-The injection needs $p(x)$ for every $x$. It is guaranteed by the source's
-leaf-union convention, rather than imposed as an extra promise on observed
-common-outgroup inputs.
+A single pass suffices to collect the graph and output $H_*$. With
+unit-cost labels and hashing the expected time and space are
+$O(n+|R|)$. If unused taxa are admitted, the formula can fail. For
+example $\tr{a}{b}{z}$ alone on $\{a,b,c,z\}$ admits a tree with sole
+proper cluster $\{a,b\}$ and just two displays.
 
-\section{What BUILD returns}
+\begin{lemma}[Component stars]\label{lem:component}
+For a common outgroup and no isolated ingroup vertices, $B$ consists of
+the root, the leaf $z$ and a star on each component of $G$.
+\end{lemma}
+\begin{proof}
+By the input correspondence of Lemma~\ref{lem:count}, the root pair
+graph adds an isolated $z$ to $G$. Lifting a path from $G$ preserves
+all its edges and every nontrivial path in the enlarged graph uses only
+ingroup edges. Thus the component calls of Lemma~\ref{lem:path} are
+exactly these sets. Each ingroup call lacks $z$, so the next graph has
+no edges and the recursion of Theorem~\ref{thm:run} ends in singletons.
+\end{proof}
 
-At its first call, BUILD~\cite{aho} connects $x$ and $y$ whenever $xy\mid w$ occurs in
-the current triplet set. It recurses on the connected components, restricting
-the triplets to each component~\cite[Section~2.2]{jll}.
-For a common outgroup, this graph consists of $G$ and the isolated vertex $z$.
-No ingroup component contains $z$, so every recursive triplet set is empty.
-Consequently BUILD returns a root with children $z$ and one unresolved star
-for each connected component of $G$. In Lean, \texttt{buildHierarchy} is
-this specialized closed form, using the actual reflexive-transitive graph-path
-relation. The derivation from the cited recursive algorithm is the preceding
-two-step specialization, not an assumed output structure.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.68cm,y=.7cm,thick,
+  v/.style={circle,fill=black,inner sep=1.3pt}]
+\begin{scope}
+\node[v] (r) at (3,2.5) {};
+\node[v] (c) at (2.5,1.45) {};
+\draw (r) -- (c) (r) -- (6,0) node[below] {$z$};
+\foreach \i/\l in {0/a,1/b,2/c,3/d,4/e,5/f}
+ \draw (c) -- (\i,0) node[below] {$\l$};
+\node at (3,-1.15) {$H_*$};
+\end{scope}
+\begin{scope}[xshift=6.7cm]
+\node[v] (r) at (3,2.5) {};
+\node[v] (u) at (1,1.45) {};
+\node[v] (v) at (4,1.45) {};
+\draw (u) -- (r) -- (v) (r) -- (6,0) node[below] {$z$};
+\foreach \i/\l in {0/a,1/b,2/c}
+ \draw (u) -- (\i,0) node[below] {$\l$};
+\foreach \i/\l in {3/d,4/e,5/f}
+ \draw (v) -- (\i,0) node[below] {$\l$};
+\node at (3,-1.15) {$B$};
+\end{scope}
+\end{tikzpicture}
+\caption{With two three-leaf ingroup cliques, $H_*$ displays 15 triplets
+and $B$ displays 24. Their intersection has size 6, so the additional
+costs are 9 and 18.}
+\end{figure}
 
-Fix $s\ge2$. Split $U=A\mathbin{\dot\cup}B$ with $|A|=|B|=s$ and
-$N=2s+1$. Consider two pair graphs: $G_{\rm dense}$ is the disjoint union of
-the complete graphs on $A$ and $B$; $G_{\rm sparse}$ is the disjoint union of
-two stars, one spanning each block. Both have exactly the connected components
-$A$ and $B$. Write $H_B=\{L,A,B\}$ for their common BUILD output.
-
-\begin{theorem}[Dense and sparse BUILD obstructions]\label{thm:build}
-Each family gives a compatible common-outgroup input, with
+\begin{lemma}[Two cliques]\label{lem:split}
+Partition the ingroup into cliques of sizes $m,t\ge2$, with no edges
+between them. The input is exactly the set of triplets shared by $H_*$
+and $B$, and
 \[
- |r(H_B)|=s(s-1)(s+1)=s^3-s,\qquad
- \opt_{\rm total}=s(2s-1)=2s^2-s.
+ 2|R|=m(m-1)+t(t-1),\qquad 2T(B)=m f_n(m)+t f_n(t).
 \]
-Their total-triplet approximation ratio is exactly
-\begin{equation}\label{eq:ratio}
- \frac{|r(H_B)|}{\opt_{\rm total}}
- =\frac{s^2-1}{2s-1}
- =\frac N4-\frac{3}{4(N-2)}.
-\end{equation}
-The sparse family has $|\rt|=2(s-1)=N-3$.
-The dense family has $|\rt|=s(s-1)$, with
+\end{lemma}
+\begin{proof}
+A path stays within its clique and every pair of distinct vertices
+in one clique is adjacent. Lemma~\ref{lem:component} therefore gives
+two proper clusters. By the witness criterion of Lemma~\ref{lem:basic},
+each oriented display chooses an ordered distinct pair in one cluster
+and a third leaf outside. These batches are disjoint. Counting by
+Lemma~\ref{lem:count} gives the second identity. The tree of
+Theorem~\ref{thm:common} keeps precisely those displays with outgroup
+$z$, giving the first identity and the intersection.
+\end{proof}
+
+\begin{theorem}[Simultaneous equality]\label{thm:sharp}
+For every $n\ge5$ there is a compatible input, also realized by a pair
+of consensus trees, with $E(H_*)>0$ and
 \[
- \opt_{\rm extra}=s^2,\qquad
- \mathrm{extra}(H_B)=s^2(s-1),\qquad
- \frac{\mathrm{extra}(H_B)}{\opt_{\rm extra}}=s-1=\frac{N-3}{2}.
+ 2E(B)=(n-3)E(H_*),\qquad
+ 2T(H_*)=D_n,\qquad 2T(B)=D_n+Z_n.
 \]
-Thus BUILD has no constant approximation factor for either objective. Its
-total-triplet factor is unbounded even with only linearly many input triplets.
+The comparison tree $H_*$ is optimal for both objectives.
 \end{theorem}
-
 \begin{proof}
-The no-isolated-vertex condition and the two components follow directly from
-the graph definitions. For the sparse graph, any two vertices of one block
-are joined by a path of length at most two through the star center; no edge
-crosses the blocks. BUILD therefore gives $H_B$ in both cases.
-
-A displayed triplet in $H_B$ has its paired leaves in one block and its third
-leaf outside that block. For each block there are $\binom s2$ choices for
-the pair and $s+1$ choices for the third leaf. Hence
-$|r(H_B)|=2\binom s2(s+1)$. Theorem~\ref{thm:opt} gives
-$\opt_{\rm total}=\binom{2s}2$, establishing~\eqref{eq:ratio}.
-The dense graph has $2\binom s2=s(s-1)$ edges and the sparse graph has
-$2(s-1)$ edges. Subtracting the dense input size yields the extra-score
-formulas.
-
-The formal draft also records integer witnesses for unboundedness. Given
-an integer $k\ge0$, $s=k+2$ makes the dense extra ratio greater than $k$.
-For the sparse total ratio, take $s=2k+3$. Direct expansion gives
-\[
- (s^3-s)-k(2s^2-s)=14k^2+37k+24>0.
-\]
-These avoid any appeal to an unformalized asymptotic limit.
+Take $m=\lfloor n/2\rfloor$, $t=\lfloor(n-1)/2\rfloor$ in
+Lemma~\ref{lem:split}. Then $m+t=n-1$ and both cliques have size at
+least two. Theorem~\ref{thm:run} gives a valid $B$ and
+Theorem~\ref{thm:common} gives the optimum. In the oriented counts of
+Lemma~\ref{lem:count}, the optimum adds the $2mt$ ordered cross pairs,
+while $B$ adds $m(m-1)t+t(t-1)m=mt(n-3)$ displays.
+Their difference is $mt(n-5)=Z_n$. The intersection identity gives
+the same feasible set in local consensus.
 \end{proof}
 
-For example, the supplied sparse instance has $s=4$, nine leaves and six
-triplets. The optimal tree displays 28 triplets, of which 22 are additional;
-BUILD displays 60, of which 54 are additional.
-
-\section{The same obstruction for two-tree local consensus}
-
-The \MinILC{} problem asks for a tree displaying the triplets shared by the
-input trees, while minimizing its displayed triplets~\cite[Section~1.1]{jrs}.
-The input trees may be nonbinary. Use precisely the two trees $H_\star$ and
-$H_B$ defined above, on the same $N$ leaves.
-
-\begin{corollary}[Two input trees suffice]\label{cor:consensus}
-The shared triplet set of $H_\star$ and $H_B$ is exactly the dense instance:
+\begin{lemma}[Cliques and stars]\label{lem:blocks}
+For $n=2s+1$, $s\ge2$, replacing each clique of size $s$ by a star
+on its vertices preserves $B$ and $H_*$. The respective input sizes
+are $s(s-1)$ and $2(s-1)$. Both inputs give
 \[
- r(H_\star)\cap r(H_B)
- =\{xy\mid z:\{x,y\}\subseteq A\text{ or }\{x,y\}\subseteq B\}.
+ T(B)=s(s-1)(s+1),\qquad T(H_*)=s(2s-1).
 \]
-Consequently $H_\star$ is an optimal local consensus tree, while BUILD local
-consensus has the total ratio in~\eqref{eq:ratio} and the additional ratio
-$(N-3)/2$. Both assertions hold for exactly two nonbinary input trees.
-\end{corollary}
-
+\end{lemma}
 \begin{proof}
-Every triplet of $H_\star$ has third leaf $z$. Among those triplets, $H_B$
-displays exactly the pairs within $A$ or within $B$. This proves the set
-identity and equality of the feasible sets. Theorems~\ref{thm:opt}
-and~\ref{thm:build} apply. The statement makes no claim about binary input trees.
+In each block choose a center and keep its edges to all other vertices.
+Every vertex has a neighbor, and a direct edge or a path through the
+center joins any pair in the block. Every path stays inside a block,
+so the component stars coincide. A dense oriented edge chooses its
+block and distinct indices. A sparse one chooses its block, a noncentral
+index and an orientation. Each block contributes $s(s-1)$ ordered pairs
+and each such pair admits $s+1$ outside leaves in the separated tree.
+Lemma~\ref{lem:count} and Theorem~\ref{thm:common} give the formulas.
 \end{proof}
 
-\section{Implementation, formal scope, and validation}
+\begin{theorem}[Sparse inputs and consensus]\label{thm:stars}
+The total factor $n/4-3/(4(n-2))$ occurs with just $n-3$ inputs for
+every odd $n\ge5$. For the dense balanced family the additional costs
+are $s^2$ and $s^2(s-1)$, including when the input consists of the
+common displays of the two comparison trees.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:component} for the actual recursive output in
+Lemma~\ref{lem:blocks}. Dividing the total costs gives
+$(s^2-1)/(2s-1)$, the stated expression. Subtracting the dense input
+size gives the additional costs. By Lemma~\ref{lem:count}, a shared
+oriented display must have outgroup $z$ in the tree of
+Theorem~\ref{thm:common} and a same-block pair in the separated tree,
+which gives precisely the dense input. For any integer $b\ge0$,
+$s=2b+3$ gives total factor greater than $b$ on the stars, and
+$s=b+2$ gives additional factor greater than $b$ on the cliques.
+\end{proof}
 
-The standard-library Python program \texttt{solver.py} accepts a nonempty JSON
-list of rooted triplets, validates that the three labels in each triplet are
-distinct and that the third label is shared, and removes duplicate unordered
-pairs. It returns an optimal Newick tree, both exact objective values, and
-BUILD's Newick tree and objective values. It builds adjacency lists and finds
-the pair-graph components by breadth-first search. With unit-cost labels and
-standard expected-constant-time hash operations, recognition, deduplication,
-construction, and score computation take $O(|\rt|+N)$ time and space.
-Expanded output of all $\binom m2$ triplets is unnecessary. The runtime analysis
-and Python implementation are outside Lean.
 
-The Lean model uses \texttt{Option V} for taxa, with \texttt{none} as $z$,
-actual finite cluster families, graph paths, and cardinalities of explicit
-subtypes of displayed triples. It does not assume a score formula or an
-optimal-tree normalization. \texttt{Parity.lean} identifies division of the
-oriented cardinality by two with selecting one representative under any leaf
-order. The core injection is in \texttt{LowerBound.lean}. Literal family
-scores, source-input sizes, BUILD component identities, and the two-tree
-shared-input identity have separate proofs.
+\section{Representing the forced triplets by a consensus input}
 
-The paper's finite claims are mapped to named statements in
-\texttt{docs/theorem-map.md}. The Palomar challenge imports only Mathlib and
-contains a verbatim copy of the theorem-free definitions; the solution copies
-the same definitions, imports the proof library, and has identical target
-statement headers. Solution and library sources contain no proof holes or
-new axioms. The package pins Lean and Mathlib to \texttt{v4.37.0-rc1}.
-These are source-reviewed proof drafts: no Lean compilation, kernel check,
-Comparator, NanoDa run, or Palomar submission is claimed.
+For compatible $R$ on a fixed $L$ let $F(R)$ be the intersection of the
+oriented displays of all feasible trees. Each feasible tree displays
+$F(R)$ by definition, and $R^\pm\subseteq F(R)$. This closure preserves
+the feasible set. A polynomial presentation of it will allow the
+hardness construction to be used for local consensus.
 
-An independent checker enumerates literal rooted trees by recursive partitions
-of leaf sets. It checks all 42,226 trees on three through seven labelled
-leaves. A min-over-supersets transform computes exact feasible minima for
-every one of the 28,263 pair graphs without isolated vertices on two through
-six ingroup leaves. Every minimum agrees with Theorem~\ref{thm:opt}.
-The checker also verifies 145,476 partner-map images, 32 larger explicit
-family instances, and the solver's invalid-input handling. These finite checks
-support the draft and do not replace the uniform proof or kernel validation.
+\begin{theorem}[Computing the closure]\label{thm:probes}
+One can construct in polynomial time a nonempty family of at most
+$1+n^3$ feasible trees whose shared oriented displays are $F(R)$.
+\end{theorem}
+\begin{proof}
+Include the \BUILD{} tree for $R$. For every ordered distinct $x,y,z$,
+try \BUILD{} on the input with $\tr{x}{y}{z}$ added, retaining the
+tree in case of success. By Theorem~\ref{thm:run} and
+Lemma~\ref{lem:path}, every feasible test succeeds. A returned tree can
+also be checked directly against the augmented input. These trees
+all display $F(R)$.
 
-The remaining general approximation question is still open in this package.
-The negative results here concern BUILD; the exact algorithm works because
-all input triplets share an outgroup. Neither fact gives a general
-approximation lower bound for other algorithms.
+Suppose $\tr{x}{y}{z}$ is absent in some feasible tree $H$. Let $S$
+be the least cluster containing the three leaves and
+$K=K_H(S,x)$. We have $y\notin K$, since a cluster joining $x,y$
+but missing part of $S$ would have to miss $z$ by minimality
+(Lemma~\ref{lem:basic}). If $z\in K$, $H$ displays $\tr{x}{z}{y}$.
+Otherwise insert $S\setminus K$ as a cluster. It contains $y,z$ and
+misses $x$. This preserves laminarity. A strict subcluster of $S$ in
+$H$ containing a member of $K$ must be contained in $K$, since that
+subcluster joins all its leaves in the cell relation of
+Lemma~\ref{lem:classes}. Every other strict subcluster lies in $S\setminus K$.
+A cluster containing or disjoint from $S$ poses no constraint. Thus the enlarged hierarchy displays $\tr{z}{y}{x}$ and
+retains all required displays. In either case one of the alternative
+tests succeeds, and its tree excludes $\tr{x}{y}{z}$ by
+Lemma~\ref{lem:basic}. This proves the reverse inclusion.
+\end{proof}
 
+\section{From Label Cut to compatible triplets}
+
+An undirected graph has vertex set $V$, $v=|V|$, distinct source
+$s$ and terminal $t$, and edge labels in $J$, $c=|J|$. Write
+$uv:j$ for an edge carrying label $j$. Each label costs one, however
+many edges it removes. A source side $S$ contains $s$ and excludes $t$.
+Let $\cuts(S)$ be the labels of edges with exactly one endpoint in $S$,
+and put $k(S)=|\cuts(S)|$.
+
+\begin{lemma}[Crossing labels]\label{lem:delete}
+Minimum Label Cut equals $\min_S k(S)$. A label is mandatory, meaning
+it is in every $\cuts(S)$, precisely when its own edges connect $s$
+to $t$. Deleting the edges of all mandatory labels reduces every cut
+cost by the same constant and leaves every label avoidable. Any
+approximation factor at least one for the residual graph transfers to
+the original graph.
+\end{lemma}
+\begin{proof}
+A label set disconnects the terminals exactly when it contains all
+crossing labels of some source side. For one direction take the
+vertices still reachable from $s$. For the other, a surviving path
+cannot leave that side. Applying the same test to all labels except
+$j$ proves the mandatory criterion for $j$. If $M$ is the mandatory
+set, the new crossing set at $S$ is $\cuts(S)\setminus M$. Thus
+every cost drops by $|M|$, and no remaining edge label crosses all
+cuts. Reinstating a nonnegative constant in both costs preserves any
+upper ratio bound of at least one.
+\end{proof}
+
+\subsection{The triplets}
+
+Choose an integer $q\ge2$, and put
+\[
+ r=q(v+1),\qquad b=v+cr,\qquad
+ a=6b^2+2+rcv^2,\qquad n=a+b.
+\]
+Use a leaf for each graph vertex, $a$ further leaves called
+\emph{anchors}, and a marker $m_{ji}$ for each $j\in J$ and
+$1\le i\le r$. The ordinary leaves are the vertices and markers.
+Take as input
+\[
+ R=\{\tr{s}{p}{t}:p\text{ an anchor}\}
+       \ \cup\ \{\tr{u}{v'}{m_{ji}}: uv':j,\ 1\le i\le r\}.
+\]
+Here and below the vertex count $v$ is distinct from an endpoint $v'$.
+Let $A=a(a-1)$ and $\Delta=Ar$.
+
+\begin{lemma}[Size of the reduction]\label{lem:input}
+The triplets are proper. There are at most $3a$ oriented requirements.
+If all vertices have incident edges and all labels occur, the leaf
+union has size $n$.
+\end{lemma}
+\begin{proof}
+The vertex, anchor and marker sets are disjoint, and the graph has no
+loops. There are $2a$ orientations of the anchor requirements and at
+most $rcv^2\le a$ ordered edge requirements. Every incident vertex,
+anchor and marker occurs under the stated hypotheses.
+\end{proof}
+
+For a feasible $H$, let $S_H$ contain each graph vertex $u$ for which
+some cluster contains $s,u$ and excludes $t$. The membership test
+allows $u=s$.
+
+\begin{lemma}[Extracting a cut]\label{lem:lower}
+The set $S_H$ is a source side. If $P$ contains no triple of the form
+$(p,p',m_{ji})$ for anchors $p,p'$, then
+\[
+ |\sh(H)\setminus P|\ \ge\ \Delta\, k(S_H).
+\]
+Both $P=R^\pm$ and $P=\varnothing$ meet the hypothesis.
+\end{lemma}
+\begin{proof}
+An anchor requirement puts $s$ in $S_H$, and $t$ cannot be present.
+For $j\in\cuts(S_H)$ choose a crossing edge $uv':j$ oriented from the
+source side as in Lemma~\ref{lem:delete}. Let $U$ witness
+$\tr{u}{v'}{m_{ji}}$ for a fixed $i$. It meets a cluster witnessing
+$u\in S_H$ but cannot be contained in it, since that would put $v'$
+in the source side. Thus $s\in U$ by the nesting of
+Lemma~\ref{lem:basic}. For each anchor $p$ a witness for
+$\tr{s}{p}{t}$ meets $U$ at $s$ and again cannot contain $U$.
+Consequently $U$ contains every anchor and misses $m_{ji}$.
+The $A$ ordered distinct anchor pairs give distinct displays for
+each of the $r$ markers of each crossing label. These displays count
+even after the discount. The input of Lemma~\ref{lem:input}
+requires none of them.
+\end{proof}
+
+
+\subsection{A witness for each cut}
+
+Given $S$, write $P_S=S$, $Q_S=V\setminus S$. Put
+\[
+ K=S\cup\{\text{anchors}\}\cup\{m_{ji}:j\notin\cuts(S)\},
+ \qquad Y=K\cup Q_S.
+\]
+Let $H_S$ consist of $L,Y,K,P_S,Q_S$, omitting duplicates and sets
+of size less than two. Figure~\ref{fig:cut} shows the arrangement.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.9cm,y=.74cm,thick,
+  v/.style={circle,fill=black,inner sep=1.6pt},
+  textnode/.style={align=center,font=\small},
+  clade/.style={fill=blue!6,draw=blue!55!black}]
+\node[v,label=above:$L$] (r) at (7,5.1) {};
+\node[v,label=above left:$Y$] (y) at (5,3.8) {};
+\node[v,label=above left:$K$] (k) at (3.3,2.4) {};
+\draw (r) -- (y) -- (k);
+\foreach \i in {9.5,10.3,11.1}
+ \draw[red!65!black] (r) -- (\i,0) node[v,fill=red!65!black] {};
+\foreach \i in {2.2,3,3.8}
+ \draw (k) -- (\i,0) node[v] {};
+\foreach \i in {4.7,5.5,6.3}
+ \draw[blue!65!black] (k) -- (\i,0) node[v,fill=blue!65!black] {};
+\draw (k) -- (.45,1.25) (y) -- (7.9,1.25);
+\draw[clade] (.45,1.25) -- (-.46,0) -- (1.36,0) -- cycle;
+\draw[clade] (7.9,1.25) -- (7,0) -- (8.8,0) -- cycle;
+\node[textnode] at (.45,-.58) {$P_S$};
+\node[textnode] at (3,-.58) {anchors};
+\node[textnode] at (5.5,-.74) {uncut\\markers};
+\node[textnode] at (7.9,-.58) {$Q_S$};
+\node[textnode] at (10.3,-.74) {crossing\\markers};
+\end{tikzpicture}
+\caption{The cut witness $H_S$. A triangle denotes a star on one side
+of the graph cut, or a single leaf if that side has size one. The
+markers of each crossing label attach at the root.}
+\label{fig:cut}
+\end{figure}
+
+\begin{lemma}[Realizing a cut]\label{lem:witness}
+The tree $H_S$ is feasible. Every cluster meeting the anchors contains
+$K$. If every label is avoidable, $F(R)$ contains no anchor-pair
+display against a marker.
+\end{lemma}
+\begin{proof}
+We have $P_S\subseteq K\subseteq Y$ and $Q_S\subseteq Y$ disjoint
+from $K$, so the sets in the construction are laminar. The cluster $K$
+witnesses every anchor requirement of Lemma~\ref{lem:input}. For a
+crossing label, $Y$ contains the two endpoints and excludes the
+corresponding marker. For an uncut label, both endpoints of every
+edge lie together in $P_S$ or $Q_S$. The relevant cluster survives
+the size filter because the two endpoints are distinct. These are
+valid displays by Lemma~\ref{lem:basic}.
+
+Only $K,Y,L$ can meet the anchors. For a given avoidable label choose
+a side avoiding it, as in Lemma~\ref{lem:delete}. Its markers belong
+to $K$, so no anchor pair displays against any of them in this witness.
+Such a display is absent from the intersection in Theorem~\ref{thm:probes}.
+\end{proof}
+
+\begin{lemma}[Cost of the witness]\label{lem:upper}
+For every source side $S$,
+\[
+    |\sh(H_S)|\le A(v+1)+\Delta\,k(S).
+\]
+\end{lemma}
+\begin{proof}
+By the cluster description in Lemma~\ref{lem:witness}, a display
+with an anchor in its pair has outgroup outside $K$. A display with
+at least two anchors must therefore use both as the pair. Its outgroup
+is a graph vertex or a marker of a crossing label, giving at most
+$A(v+rk(S))$ orientations.
+
+Every remaining oriented display has ordinary leaves in at least two
+positions. Using the distinct-leaf condition of Lemma~\ref{lem:basic}
+and the leaf sets of Lemma~\ref{lem:input}, their number is at most
+$3b^2(a+b)$ by choosing two such positions, their leaves, and the
+remaining leaf. Since $b\le a$ and $6b^2\le a-1$ this is at most
+$6b^2a\le A$. Adding the estimates proves the bound.
+\end{proof}
+
+\begin{theorem}[Threshold and approximation transfer]\label{thm:transfer}
+Let $P$ exclude every anchor-pair triple against a marker and put
+$W(H)=|\sh(H)\setminus P|$. For each integer $h\ge0$ the following
+statements are equivalent.
+\begin{enumerate}
+\item A source side has $k(S)\le h$.
+\item A feasible tree has $W(H)<\Delta(h+1)$.
+\end{enumerate}
+If the minimum cut cost $\tau$ is positive and $H$ is an
+$\alpha$-approximation for $W$, then
+$k(S_H)\le(1+1/q)\alpha\,\tau$.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:witness} and~\ref{lem:upper} a side of cost $k$
+gives a feasible tree of cost at most $\Delta k+A(v+1)$.
+Here $A(v+1)=\Delta/q<\Delta$. Conversely Lemma~\ref{lem:lower}
+extracts a source side of cost at most $W(H)/\Delta$.
+The strict threshold and integrality give the equivalence.
+For an approximation and a minimum side $S$,
+\[
+ \Delta\,k(S_H)\le W(H)\le\alpha W(H_S)
+       \le\alpha\Delta(\tau+1/q)\le\alpha\Delta\tau(1+1/q).
+\]
+\end{proof}
+
+
+\begin{theorem}[Local consensus]\label{thm:consensus}
+The factor transfer applies to a polynomial family of input trees
+under local consensus, for both the total and the additional objective.
+For the additional objective the discount is the actual intersection
+of their displayed triplets.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:delete} to remove the edges of mandatory labels,
+retaining the vertex and label sets. All labels are then avoidable.
+A zero residual optimum is recognized by a connectivity test and
+solved directly. Otherwise form the triplets of the residual graph.
+They are compatible by Lemma~\ref{lem:witness}. Supply the family in
+Theorem~\ref{thm:probes} as the local consensus instance. Its intersection
+$F(R)$ defines exactly the same feasible trees as the triplets. Even
+vertices or markers absent from the requirements occur in every input
+tree, as local consensus uses a specified common leaf set.
+
+Lemma~\ref{lem:witness} allows $P=F(R)$ in Theorem~\ref{thm:transfer}.
+Taking $P=\varnothing$ handles total cost. The extracted source side
+works on the residual graph and the original graph, whose terminals
+are unchanged. Reinstating the mandatory costs preserves the
+approximation factor by Lemma~\ref{lem:delete}.
+\end{proof}
+
+\subsection{Polynomial-time consequences}
+
+The slack $1/q$ can be made arbitrarily small by increasing a fixed
+$q$. To apply the reduction, normalize a Label Cut instance by discarding loops, repeated copies of
+the same labelled edge, unused labels and isolated nonterminals. If the
+terminals are disconnected, the optimum is zero and no labels need be
+removed. In the remaining instances every vertex has an incident edge.
+For fixed $q$ the construction is polynomial in the graph input length,
+and Lemma~\ref{lem:input} gives a compatible triplet set on its full
+leaf union with $|R|\le 3n/2$. Extraction scans the clusters of the
+returned tree. The threshold in Theorem~\ref{thm:transfer} is for
+oriented counts. In unordered units the budget is
+$\lfloor(\Delta(h+1)-1)/2\rfloor$.
+For $P=R^\pm$ this is a budget on additional triplets, and for
+$P=\varnothing$ on total triplets.
+
+Zhang, Tang, Zhao, Cai and Li~\cite[Theorem~3.3 in the author version]{label}
+give NP-hardness of approximation for Label Cut with factor
+\[
+ g_{\gamma}(M)=2^{(\log M)^{1-1/(\log\log M)^\gamma}},\qquad 0<\gamma<1/2,
+\]
+where $M$ is input length and logs are base two. The unit-cost
+undirected case suffices. In their Lemma~3.3 the gadgets are assembled
+from chains by series and parallel composition. After any removal of
+labels, two-terminal connectivity in a chain requires every edge, in
+series requires each piece, and in parallel requires at least one
+piece. Forgetting orientations therefore preserves the separation test.
+Their costs count distinct labels.
+
+Fix $q=2$. Theorems~\ref{thm:transfer} and~\ref{thm:consensus} imply
+that, unless $\mathrm P=\mathrm{NP}$, neither objective admits a
+polynomial-time $g_{\gamma}(n)$-approximation for any such $\gamma$. Indeed,
+$n\le M^d$ for a fixed $d$ for sufficiently large $M$. Given
+$\gamma<\gamma'<1/2$, one has
+\[
+ \tfrac32 g_{\gamma}(M^d)<g_{\gamma'}(M)
+\]
+eventually. To see this put $u=\log\log M$. Then
+$\log\log g_{\gamma}(M^d)=u+\log d-(u+\log d)^{1-\gamma}$, whereas
+$\log\log g_{\gamma'}(M)=u-u^{1-\gamma'}$. The latter exceeds the former
+by a quantity tending to infinity. The functions are eventually
+increasing, and bounded sizes can be handled exactly. The same argument
+works for the output encoding length, including the polynomial consensus
+family. In particular every fixed factor $2^{(\log n)^{1-\e}}$
+with $0<\e<1$ is ruled out.
+
+These reductions give NP-hardness even under the compatibility promise.
+For the decision versions a hierarchy is a polynomial-size certificate.
+Laminarity, display and counts can all be checked by enumeration, giving
+NP-completeness. For local consensus one first intersects the input
+displays. The hardness reduction uses a variable number of trees.
+The two-tree result of Theorem~\ref{thm:sharp} concerns the worst-case
+factor of \BUILD{}.
+
+\section{Formal model and computational checks}
+
+The Lean development represents a finite hierarchy by its internal
+clusters. The option type singles out one leaf, used as the outgroup
+in the graph subclass and as the source in the reduction. The code
+counts oriented displays by finite sets or equivalent finite types.
+The set of nonsingleton calls reachable by component steps defines
+\texttt{runBUILD}. The proof of feasibility derives termination by
+strict containment on every nonsingleton step. The inequalities compare
+finite cardinalities, and the approximation transfer clears the
+denominator of a rational factor. The probes for the consensus
+construction are retained exactly when the resulting hierarchy and
+its displays pass the feasibility tests.
+
+The finite proofs cover the hierarchy comparisons, tight examples,
+discounted reduction, source-side extraction and consensus construction.
+The tree representation argument, time and encoding bounds, the
+external hardness theorem and its asymptotic consequences are
+mathematical arguments in this paper. The accompanying Python solver
+uses an iterative traversal for general \BUILD{} and a graph algorithm
+for a common outgroup. It reports lower bounds by rounding up the
+cost inequalities. Its implementation is tested separately by
+enumerating small rooted trees, taking intersections, computing true
+minima over feasible trees and checking the cut witnesses directly.
+
+\small
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{aho}
+A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski and J.~D.~Ullman.
+Inferring a tree from lowest common ancestors with an application to
+the optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10 (1981), 405--421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+
 \bibitem{jll}
-J.~Jansson, R.~S.~Lemence, and A.~Lingas.
+J.~Jansson, R.~S.~Lemence and A.~Lingas.
 The complexity of inferring a minimally resolved phylogenetic supertree.
-\emph{SIAM Journal on Computing} 41(1), 272--291, 2012.
+\emph{SIAM Journal on Computing} 41 (2012), 272--291.
 \href{https://doi.org/10.1137/100811489}{doi:10.1137/100811489}.
 
 \bibitem{jrs}
-J.~Jansson, R.~Rajaby, and W.-K.~Sung.
+J.~Jansson, R.~Rajaby and W.-K.~Sung.
 Minimal phylogenetic supertrees and local consensus trees.
-\emph{AIMS Medical Science} 5(2), 181--203, 2018.
+\emph{AIMS Medical Science} 5 (2018), 181--203.
 \href{https://doi.org/10.3934/medsci.2018.2.181}{doi:10.3934/medsci.2018.2.181}.
 
-\bibitem{semple}
-C.~Semple and M.~Steel.
-\emph{Phylogenetics}. Oxford University Press, 2003.
-
-\bibitem{aho}
-A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski, and J.~D.~Ullman.
-Inferring a tree from lowest common ancestors with an application to the
-optimization of relational expressions.
-\emph{SIAM Journal on Computing} 10(3), 405--421, 1981.
-\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{label}
+P.~Zhang, L.~Tang, W.~Zhao, J.-Y.~Cai and A.~Li.
+Approximation and hardness results for label cut and related problems.
+\emph{Journal of Combinatorial Optimization} 21 (2011), 192--208.
+\href{https://doi.org/10.1007/s10878-009-9222-0}{doi:10.1007/s10878-009-9222-0}.
+\href{https://pages.cs.wisc.edu/~jyc/papers/label-cut.pdf}{Author version}.
 \end{thebibliography}
 \end{document}
