@@ -1,6 +1,4 @@
-"""Exact witnesses that three kinds of hypersurface of Theorem 1, which random sampling rarely hits,
-carry boundary points of I_X. A point d that is the limit of images Phi_X(theta_k) and is not in
-I_X (exact test) is a boundary point of I_X."""
+"""Check rational points on the image boundary where a stem reaches its upper bound."""
 import sys
 import sympy as sp
 sys.path.insert(0, __import__('os').path.dirname(__file__))

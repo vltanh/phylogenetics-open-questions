@@ -1,19 +1,19 @@
-"""Exact reference implementation for the 3-cycle whose three blocks have at least two taxa.
+"""Exact placement tests for a phylogenetic triangle.
 
-Coordinates of a data point, for blocks X, Y, Z:
-    d = (s_X, s_Y, s_Z, m_XY, m_XZ, m_YZ),
-three times the minor quartet concordance factors of Allman, Banos, Garrote-Lopez and Rhodes
-(2024), Proposition 12. Placement X (hybrid node above block X, inheritance gamma from the node of
-block Y) has parameters theta = (gamma, x, h1, h2, pX, pY, pZ) with gamma, x, pX, pY, pZ in (0,1)
-and h1, h2 in (0,1], and
+When each block supplies a pair, d = (s_X, s_Y, s_Z, m_XY, m_XZ, m_YZ).
+These coordinates are three times the repeated quartet concordance factors
+of Allman, Baños, Garrote-Lopez and Rhodes (2024), Proposition 36(a).
+The hybrid node above X inherits from Y with probability gamma.
+The tuple (gamma, x, h1, h2, pX, pY, pZ) has h1 and h2 in (0,1] and
+the remaining entries in (0,1). Placement X gives
 
     s_X = pX K, s_Y = pY L_Y, s_Z = pZ L_Z, m_XY = pX pY M_XY, m_XZ = pX pZ M_XZ, m_YZ = pY pZ x,
     K = u + v + c(3 - x), L_Y = gamma + (1-gamma) x, L_Z = 1 - gamma + gamma x,
     M_XY = u + x v + 2c, M_XZ = x u + v + 2c,  c = gamma(1-gamma), u = gamma^2 h1, v = (1-gamma)^2 h2.
 
-The image of placement X is decided exactly through the chart of docs/paper.md, Section 3: the
-fibre over d is the set of P in (s_Y, P_Z) at which six polynomials in P, each linear in the ratios
-(alpha, beta), have prescribed signs.
+The bounded coordinate P is related to the odds r in the paper by P = r/(1+r).
+Use allowed for stochastic points, strict to exclude all zero edge lengths and
+closed to test limiting factors in the positive orthant with 0 < tau < 1.
 """
 from fractions import Fraction
 import sympy as sp
@@ -30,8 +30,7 @@ H1 = sp.expand(2 - P*ta - P + al*(P**2*ta - P) + be*(-P**2 + 3*P - 2))
 H2 = sp.expand(1 + P - P*ta - P**2*ta + al*(2*P**2*ta - P**2 - P) + be*(P - 1))
 KC = sp.expand(P*(1 - P)*(1 - ta) - sX_*DEN)
 
-# the six constraints of the fibre: (polynomial, strict) with the sign condition poly > 0
-# (strict) or poly >= 0 (not strict)
+# Entries carry the strictness flag for the allowed mode.
 CONSTRAINTS = [(DEN, True), (N1, True), (N2, True), (-H1, False), (-H2, False), (KC, True)]
 
 
@@ -50,7 +49,7 @@ def ratios(d):
 
 
 def chart(Pv, tv, a, b, sX, sY, sZ):
-    """The parameters at the point P of the fibre (docs/paper.md, Lemma 3.1)."""
+    """The parameters at the point P of the fibre."""
     x = tv*Pv*(1 - Pv)/(1 - tv*Pv)
     g = Pv*(1 - tv)/(1 - 2*tv*Pv + tv*Pv**2)
     den = DEN.subs({P: Pv, ta: tv, al: a, be: b})
@@ -62,89 +61,212 @@ def chart(Pv, tv, a, b, sX, sY, sZ):
 
 
 def _q(v):
-    """An exact rational from an int, a Fraction, a decimal string or a SymPy rational."""
+    """Read exact fractions, integers and decimal strings."""
     if isinstance(v, sp.Rational):
         return v
-    if isinstance(v, sp.Basic):
-        raise ValueError(f'not an exact rational: {v}')
-    f = Fraction(v) if not isinstance(v, float) else Fraction(str(v))
+    if not isinstance(v, (int, Fraction, str)) or isinstance(v, bool):
+        raise ValueError(f'expected a rational or decimal string, got {v!r}')
+    f = Fraction(v)
     return sp.Rational(f.numerator, f.denominator)
 
 
-def fibre_X(d):
-    """The admissible P of placement X over the exact data point d, as a list of
-    ('cell', left, right, sample) and ('point', left, right, sample) items; empty if d is not in
-    the image of placement X. Exact: simultaneous real-root isolation with rational endpoints."""
-    d = [_q(v) for v in d]
-    sX, sY, sZ, mXY, mXZ, mYZ = d
-    if min(d) <= 0:
+def _cells(subs, lo, hi, mode, stems):
+    if mode not in ('allowed', 'strict', 'closed'):
+        raise ValueError(mode)
+    closed = mode == 'closed' and stems
+    if hi < lo or (hi == lo and not closed):
         return []
-    a, b, t = mXY/(sX*sY), mXZ/(sX*sZ), mYZ/(sY*sZ)
-    if not (0 < t < 1) or sZ >= 1:
+    probes = CONSTRAINTS if stems else CONSTRAINTS[:-1]
+    polys = [(sp.Poly(f.subs(subs), P, domain='QQ'),
+              i == 0 or mode == 'strict' or (mode == 'allowed' and strict))
+             for i, (f, strict) in enumerate(probes)]
+    if any(p.is_zero and strict for p, strict in polys):
         return []
-    lo, hi = sY, (1 - sZ)/(1 - t*sZ)
-    if not lo < hi:
-        return []
-    subs = {al: a, be: b, ta: t, sX_: sX}
-    polys = [(sp.Poly(sp.expand(c.subs(subs)), P), s) for c, s in CONSTRAINTS]
-    for p, s in polys:
-        if p.is_zero:
-            if s:
-                return []
-    aug = [p.as_expr() for p, s in polys if p.degree() > 0] + [P - lo, P - hi]
-    nonconst = [i for i, (p, s) in enumerate(polys) if p.degree() > 0]
-    ivs = sp.intervals(aug, eps=sp.Rational(1, 10**12), strict=True)
-    k_lo, k_hi = len(aug) - 2, len(aug) - 1
+
+    def passes(v, vanishes=()):
+        for i, (p, strict) in enumerate(polys):
+            x = 0 if i in vanishes else p.eval(v)
+            if x < 0 or (strict and x == 0):
+                return False
+        return True
+
+    if hi == lo:
+        return [('point', lo, lo, lo)] if passes(lo) else []
+    indices = [i for i, (p, _) in enumerate(polys) if p.degree() > 0]
+    augmented = [polys[i][0].as_expr() for i in indices] + [P - lo, P - hi]
     roots = []
-    for (l, r), van in ivs:
-        if k_lo in van or k_hi in van:
+    for (l, r), van in sp.intervals(augmented, strict=True, eps=sp.Rational(1, 10**10)):
+        if len(indices) in van or len(indices) + 1 in van:
             continue
         if r <= lo or l >= hi:
             continue
-        if not (lo < l and r < hi):
-            raise ArithmeticError('root isolation did not separate the interval endpoints')
-        roots.append((l, r, {nonconst[i] for i in van}))
-    roots.sort()
-
-    def ok(signs):
-        return all(sg > 0 if s else sg >= 0 for sg, (p, s) in zip(signs, polys))
-
+        if not (lo < l <= r < hi):
+            raise ArithmeticError('simultaneous root isolation failed to separate endpoints')
+        roots.append((l, r, {indices[i] for i in van}))
+    edges = [(lo, lo, set())] + sorted(roots) + [(hi, hi, set())]
     out = []
-    edges = [(lo, lo, set())] + roots + [(hi, hi, set())]
-    for (l1, r1, _), (l2, r2, _) in zip(edges, edges[1:]):
-        smp = (r1 + l2)/2
-        if ok([sp.sign(p.eval(smp)) for p, s in polys]):
-            out.append(('cell', r1, l2, smp))
-    for l, r, van in roots:
-        smp = (l + r)/2
-        signs = [0 if i in van else sp.sign(p.eval(smp)) for i, (p, s) in enumerate(polys)]
-        if ok(signs):
-            out.append(('point', l, r, smp))
+    for (_, right, _), (left, _, _) in zip(edges, edges[1:]):
+        if not right < left:
+            raise ArithmeticError('root isolators overlap')
+        sample = (right + left)/2
+        if passes(sample):
+            out.append(('cell', right, left, sample))
+    for l, r, van in (edges if closed else roots):
+        if not passes((l+r)/2, van):
+            continue
+        if l == r:
+            root = l
+        else:
+            p = polys[min(van)][0]
+            root, = {x for x in p.real_roots(radicals=False) if l < x < r}
+        out.append(('point', l, r, root))
     return out
 
 
+def fibre_X(d, mode='allowed'):
+    """Return accepted open-cell samples and isolated cuts for the bounded chart.
+
+    A ('cell', l, r, sample) has l and r at rational edges of isolators.
+    A ('point', l, r, root) gives the exact algebraic cut enclosed by [l,r].
+    """
+    d = tuple(map(_q, d))
+    sX, sY, sZ, *_ = d
+    if min(d) <= 0 or sY >= 1 or sZ >= 1:
+        return []
+    a, b, t = ratios(d)
+    if not 0 < t < 1:
+        return []
+    return _cells({al: a, be: b, ta: t, sX_: sX},
+                  sY, (1-sZ)/(1-t*sZ), mode, True)
+
+
+def image_status(data):
+    """Exact ambient topology of the X image at positive data."""
+    d = tuple(map(_q, data))
+    if min(d) <= 0:
+        raise ValueError("expected positive data")
+    product = ratios(d) == (1, 1, 1) and max(d[:3]) <= 1
+    inside = bool(fibre_X(d, 'allowed'))
+    interior = bool(fibre_X(d, 'strict'))
+    closure = bool(product or fibre_X(d, 'closed'))
+    return dict(attainable=inside, interior=interior, closure=closure,
+                frontier=closure and not interior)
+
+
 def relabel(d, hybrid):
-    """The data point seen from placement `hybrid` in {'X','Y','Z'}: the coordinates permuted so
-    that the hybrid block plays X (the image of placement Y is the image of placement X with the
-    labels X and Y exchanged; the two non-hybrid blocks are symmetric)."""
-    sX, sY, sZ, mXY, mXZ, mYZ = d
+    """Move the proposed hybrid block to the first position."""
+    X, Y, Z, XY, XZ, YZ = d
     if hybrid == 'X':
-        return (sX, sY, sZ, mXY, mXZ, mYZ)
+        return (X, Y, Z, XY, XZ, YZ)
     if hybrid == 'Y':
-        return (sY, sX, sZ, mXY, mYZ, mXZ)
+        return (Y, X, Z, XY, YZ, XZ)
     if hybrid == 'Z':
-        return (sZ, sX, sY, mXZ, mYZ, mXY)
+        return (Z, Y, X, YZ, XZ, XY)
     raise ValueError(hybrid)
 
 
-def placements(d):
-    """The placements of the hybrid node whose image contains the exact data point d."""
-    return [h for h in 'XYZ' if fibre_X(relabel(d, h))]
+def placements(d, mode='allowed'):
+    """Return the matching local placements in physical block order."""
+    return [h for h in 'XYZ' if fibre_X(relabel(d, h), mode)]
+
+
+def status(theta):
+    """Return exact placement and relative parameter frontier information for X."""
+    g, x, h, k, X, Y, Z = map(_q, theta)
+    if not (all(0 < t < 1 for t in (g, x, X, Y, Z)) and 0 < h <= 1 and 0 < k <= 1):
+        raise ValueError('parameters outside the stochastic domain')
+    d = forward((g, x, h, k, X, Y, Z))
+    return compare(d)
+
+
+def compare(d):
+    """Classify a stochastic data point of X."""
+    exact = placements(d)
+    if 'X' not in exact:
+        raise ValueError('data outside the image of placement X')
+    limiting = placements(d, 'closed')
+    return dict(placements=exact, limiting=limiting, identifiable=exact == ['X'],
+                frontier=exact == ['X'] and limiting != ['X'])
 
 
 def identifiable(theta, hybrid='X'):
-    """Whether the hybrid node is identifiable at parameters theta of placement `hybrid`."""
-    d = forward(theta)
     if hybrid != 'X':
-        raise ValueError('give parameters of placement X; relabel the blocks for the others')
-    return placements(d) == ['X']
+        raise ValueError('use parameters in the order of the chosen hybrid block')
+    return status(theta)['identifiable']
+
+
+def ratio_status(ratios_xyz):
+    """Membership and frontier within 0 < tau < 1, with no stem constraints."""
+    a, b, t = map(_q, ratios_xyz)
+    if not 0 < t < 1:
+        raise ValueError('the ratio frontier test uses 0 < tau < 1')
+    s = {al: a, be: b, ta: t}
+    lo, hi = sp.Integer(0), sp.Integer(1)
+    inside = bool(_cells(s, lo, hi, 'allowed', False))
+    end = (a == 1 and b >= 2-t) or (b == 1 and a >= 2-t)
+    limiting = bool(end or _cells(s, lo, hi, 'closed', False))
+    return dict(attainable=inside, limiting=limiting, frontier=limiting and not inside)
+
+
+def one_singleton(data):
+    """Use (m, A, B) in the order of the large blocks. Return local decisions."""
+    m, A, B = map(_q, data)
+    if min(m, A, B) <= 0:
+        raise ValueError('expected positive data')
+    r = m/(A*B)
+    F = 1-A-B+m
+
+    def I(a):
+        return a*r*r-3*r+2
+
+    def V(a, b):
+        return (1-b)*(2-r*b*(3-b))-a*(1-r*b)**2
+
+    def large(a, b):
+        if r <= 1:
+            return b < 1 and I(a) < 0 and F > 0
+        return (b < 1 and r*a < 2-b and V(a, b) > 0 and
+                (a <= 1 or (r*a)**2-(3*r-1)*a+1 < 0))
+
+    images = {'S': r < 1 and A < 1 and B < 1 and F > 0, 'A': large(A, B), 'B': large(B, A)}
+    labels = [name for name, ok in images.items() if ok]
+    boundary = {
+        'S': min(I(A), I(B)) == 0,
+        'A': r > 1 and A < 1 and V(B, A) == 0,
+        'B': r > 1 and B < 1 and V(A, B) == 0,
+    }
+    return dict(placements=labels, identifiable=len(labels) == 1,
+                frontier=[name for name in labels if boundary[name]])
+
+
+def two_singletons(s):
+    """Classify the repeated entry for the only large block B."""
+    s = _q(s)
+    labels = []
+    if 0 < s < 1:
+        labels.extend(('S1', 'S2'))
+    if 0 < s < sp.Rational(5, 4):
+        labels.append('B')
+    return dict(placements=labels, identifiable=labels == ['B'], frontier=s == 1)
+
+
+if __name__ == '__main__':
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    cases = parser.add_mutually_exclusive_group(required=True)
+    cases.add_argument('--parameters', nargs=7, metavar=('g', 'x', 'h', 'k', 'pX', 'pY', 'pZ'))
+    cases.add_argument('--data', nargs=6, metavar=('X', 'Y', 'Z', 'XY', 'XZ', 'YZ'))
+    cases.add_argument('--image', nargs=6, metavar=('X', 'Y', 'Z', 'XY', 'XZ', 'YZ'))
+    cases.add_argument('--ratios', nargs=3, metavar=('alpha', 'beta', 'tau'))
+    cases.add_argument('--single', nargs=3, metavar=('m', 'A', 'B'))
+    cases.add_argument('--double', metavar='B')
+    given = vars(parser.parse_args())
+    what, value = next((k, v) for k, v in given.items() if v is not None)
+    try:
+        answer = dict(parameters=status, data=compare, image=image_status,
+                      ratios=ratio_status, single=one_singleton, double=two_singletons)[what](value)
+    except (ValueError, ZeroDivisionError) as error:
+        parser.error(str(error))
+    print(json.dumps(answer))

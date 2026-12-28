@@ -1,7 +1,4 @@
-"""Exact checks for Theorem 10, the (1, 1, n-2) case: singletons S1, S2 and a block B.
-
-Hybrid above B: s_B = p_B K.  Hybrid above S1 (or S2): s_B = p_B L_Y or p_B L_Z.
-"""
+"""Check the range of the surviving coordinate with two singleton blocks."""
 import sympy as sp
 from common import g, x, u, v, h1, h2, c, K, LY, LZ, check, is_zero, summary
 

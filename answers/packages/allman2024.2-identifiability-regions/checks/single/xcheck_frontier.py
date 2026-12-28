@@ -1,10 +1,4 @@
-"""Numerical cross-checks of the frontier K*(rho, t) of Theorem 6 (floating point; not a proof).
-
-(a) against a multistart SLSQP optimizer of K over the constraint set (slsqp_frontier);
-(b) against dense sampling of the constraint surface (h1 or h2 solved from M = rho K L);
-(c) forward check: K(theta) <= K*(rho(theta), L(theta)) for random parameters, boundary-biased;
-(d) sharpness: explicit parameters with M = rho K L, L > t and K within 1e-6 of K*.
-"""
+"""Compare the gain bound with numerical constrained searches and limiting profiles."""
 import sys
 import numpy as np
 

@@ -1,7 +1,4 @@
-"""The hypersurfaces of Theorem 1 (docs/paper.md), in the coordinates (alpha, beta, tau, sX, sY, sZ):
-the factors of the resultants in P of pairs of edge polynomials that involve alpha or beta, the fold
-disc_P(Kc), the edge polynomials at the ends P = sY and P = PZ of the interval, and the empty
-interval 1 - sY - sZ + tau sY sZ = 0."""
+"""Candidate equations from elimination in P, endpoint substitution and the fold."""
 import sys
 import sympy as sp
 

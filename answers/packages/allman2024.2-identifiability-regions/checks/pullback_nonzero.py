@@ -1,6 +1,4 @@
-"""Each boundary polynomial of the images of placements Y and Z (Theorem 1, relabelled), composed
-with placement X's coordinate map, is not identically zero on the parameter space: it is nonzero at
-an exact rational parameter point. So its zero set is a proper hypersurface (Corollary 3)."""
+"""Evaluate the candidate equations for the physical relabellings at a rational point."""
 import sys
 import sympy as sp
 sys.path.insert(0, __import__('os').path.dirname(__file__))

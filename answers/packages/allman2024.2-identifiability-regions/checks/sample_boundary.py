@@ -1,9 +1,7 @@
-"""Numerical check of Theorems 1 and 2: boundary points found by bisection along random coordinate
-lines lie on the listed hypersurfaces, and which kinds occur. Usage:
-    python sample_boundary.py image [N] [SEED]   # I_X with the stem bounds (Theorem 1)
-    python sample_boundary.py ratio [N] [SEED]   # the ratio set R (Theorem 2)"""
+"""Sample image or ratio boundaries by bisection. Pass image or ratio, draw count and seed."""
 import sys
 import numpy as np
+import mpmath as mp
 import sympy as sp
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 import fast
@@ -16,20 +14,25 @@ N = int(sys.argv[2]) if len(sys.argv) > 2 else 300
 rng = np.random.default_rng(int(sys.argv[3]) if len(sys.argv) > 3 else 0)
 cand = candidates()
 if mode == 'ratio':
-    cand = {k: v for k, v in cand.items() if k.startswith('S')}
+    cand = {k: v for k, v in cand.items() if k.startswith(('S00', 'S01', 'S10')) and sp.total_degree(v) > 1}
     cand['alpha=1'] = al - 1; cand['beta=1'] = be - 1
     dim, member = 3, lambda q: in_R(*q)
 else:
     dim, member = 6, lambda q: in_image(*q)
 vars6 = (al, be, ta, sX, sY, sZ)
-fs = {k: sp.lambdify(vars6, v, 'numpy') for k, v in cand.items()}
-gs = {k: [sp.lambdify(vars6, sp.diff(v, w), 'numpy') for w in vars6] for k, v in cand.items()}
+fs = {k: sp.lambdify(vars6, v, 'mpmath') for k, v in cand.items()}
+gs = {k: [sp.lambdify(vars6, sp.diff(v, w), 'mpmath') for w in vars6] for k, v in cand.items()}
 
 
-def dist(k, pt):
-    pt6 = tuple(pt) + (0.5,)*(6 - len(pt))
-    g = np.sqrt(sum(float(f(*pt6))**2 for f in gs[k])) or 1.0
-    return abs(float(fs[k](*pt6)))/g
+def residual(k, pt):
+    """Scale the polynomial residual by its gradient norm at the proposed boundary.
+
+    Evaluate both at high precision to limit cancellation near the product triple.
+    """
+    pt6 = tuple(map(mp.mpf, pt)) + (mp.mpf('0.5'),)*(6 - len(pt))
+    val = abs(fs[k](*pt6))
+    g = mp.sqrt(mp.fsum(f(*pt6)**2 for f in gs[k]))
+    return float(val/g if g else val)
 
 
 found = 0; counts = {}; unexplained = []
@@ -54,13 +57,13 @@ while found < N:
     if not (1e-4 < bp[2] < 1 - 1e-4) or (dim == 6 and (min(bp[3:]) < 1e-9 or bp[5] > 1 - 1e-9)):
         continue   # the edge of the coordinate domain
     found += 1
-    hit = [kk for kk in cand if dist(kk, bp) < 1e-8]
+    hit = [kk for kk in cand if residual(kk, bp) < 1e-8]
     for kk in hit:
         counts[kk] = counts.get(kk, 0) + 1
     if not hit:
         unexplained.append(bp)
-print(f'mode {mode}: {found} boundary points; on no listed hypersurface (distance >= 1e-8): {len(unexplained)}')
+print(f'mode {mode}: {found} boundary estimates, minimum normalized residual >= 1e-8 for {len(unexplained)}')
 print('kinds hit:', dict(sorted(counts.items())))
 for bp in unexplained:
-    near = sorted((dist(kk, bp), kk) for kk in cand)[:2]
+    near = sorted((residual(kk, bp), kk) for kk in cand)[:2]
     print('  ', np.round(bp, 6), 'nearest', [(f'{d:.1e}', kk) for d, kk in near])

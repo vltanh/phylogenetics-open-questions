@@ -1,5 +1,4 @@
-"""The floating-point test (fast.py) agrees with the exact test (triangle.py) on random rational
-parameter points. Usage: python fast_vs_exact.py [N] [SEED]."""
+"""Compare floating-point and exact tests on rational inputs."""
 import random
 import sys
 import sympy as sp
@@ -16,3 +15,5 @@ for _ in range(N):
     if ex != fl:
         bad += 1; print('DIFFER', th, ex, fl)
 print(f'{N - bad} of {N} agree:', 'PASS' if bad == 0 else 'FAIL')
+
+sys.exit(1 if bad else 0)

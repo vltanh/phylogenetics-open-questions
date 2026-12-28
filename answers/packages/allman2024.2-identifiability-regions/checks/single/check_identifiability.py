@@ -1,4 +1,4 @@
-"""Exact checks for the identifiability theorems of the (1, n1, n2) case (Theorems 8 and 9)."""
+"""Check threshold, symmetry and fixed-point identities for the singleton case."""
 import sympy as sp
 from common import (g, x, u, v, h1, h2, rho, L, t, pA, pB, sA, sB, m, c, K, LY, LZ, MXY, K2, nU,
                     P_I, P_II, P_V, swapAB, check, is_zero, summary)

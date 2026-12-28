@@ -1,7 +1,8 @@
-"""Cross-check of the exact placement test (triangle.py) against the exact solver of the catalogue
-answer allman2024.1 (answers/packages/allman2024.1-stochastic-triangle-coordinates/checks/recover.py),
-which decides the same images through another chart of the fibre. Usage:
-    python crosscheck_allman2024_1.py PATH/TO/recover.py [N] [SEED]"""
+"""Compare rational decisions with the companion solver from allman2024.1.
+
+Run python crosscheck_allman2024_1.py PATH/TO/recover.py [N] [SEED].
+The solver in allman2024.1 uses a different coordinate on the same fibre.
+"""
 import importlib.util
 import random
 import sys
@@ -36,3 +37,5 @@ for i in range(N):
     counts[len(ours)] = counts.get(len(ours), 0) + 1
 print(f'agree on {agree} of {N} random rational parameter points; placements per point: {counts}')
 print('PASS' if agree == N else 'FAIL')
+
+sys.exit(0 if agree == N else 1)

@@ -1,12 +1,4 @@
-"""Monte Carlo cross-checks of the identifiability theorems (floating point; not a proof).
-
-(a) 1,500 draws (seed 4, parameters of the hybrid above A uniform), classified with the exact
-    images, and compared draw by draw with an optimizer-based test of Im(B) (SLSQP, 25 starts);
-(b) for every draw put in Im(B) or Im(S) by the exact test, explicit parameters of that placement
-    reproducing the data (constructive membership);
-(c) large samples: identifiable fractions for the hybrid above A and above S;
-(d) agreement of the frontier form (Theorem 6) and the polynomial form (Theorem 7) of Im(A).
-"""
+"""Compare floating-point classifications, optimizer results and explicit reconstructions."""
 import sys
 import math
 import numpy as np
@@ -134,7 +126,7 @@ if __name__ == '__main__':
     g, x, h1, h2, lA, lB = rng.uniform(0, 1, (6, N))
     m, a, b = theta_data_A(g, x, h1, h2, lA, lB)
     rho = m/(a*b)
-    # closed form of Theorem 9: rho > 1 and (s_A >= 1 or P_V' >= 0)
+    # closed form of large-block test: rho > 1 and (s_A >= 1 or P_V' >= 0)
     PVp = (b - m)**2 - (1 - a)*(2*b - (3 - a)*m)
     closed = (rho > 1) & ((a >= 1) | (PVp >= 0))
     identA = 0; disA = 0
@@ -143,7 +135,7 @@ if __name__ == '__main__':
         identA += img
         disA += (img != bool(closed[i]))
     print('hybrid above A, N = %d: rho > 1 in %.4f; identifiable (exact images) %d = %.4f; '
-          'closed form of Theorem 9 %d; draws where they differ %d; s_A >= 1 in %.4f'
+          'closed form of large-block test %d; draws where they differ %d; s_A >= 1 in %.4f'
           % (N, (rho > 1).mean(), identA, identA/N, closed.sum(), disA, (a >= 1).mean()))
     g, x, lA, lB = rng.uniform(0, 1, (4, N))
     mS, aS, bS = data_S(g, x, lA, lB)
@@ -155,12 +147,12 @@ if __name__ == '__main__':
         img = (not in_imA(mS[i], aS[i], bS[i])) and (not in_imB(mS[i], aS[i], bS[i]))
         identS += img
         disS += (img != bool(closedS[i]))
-    print('hybrid above S, N = %d: identifiable (exact images) %d = %.4f; closed form of Theorem 8 %d; '
+    print('hybrid above S, N = %d: identifiable (exact images) %d = %.4f; closed form of singleton test %d; '
           'draws where they differ %d; rho >= 2 sqrt2 - 2 and identifiable: %d; rho <= 2/3: %.4f'
           % (N, identS, identS/N, closedS.sum(), disS, (closedS & (rhoS >= 2*math.sqrt(2) - 2)).sum(),
              (rhoS <= 2/3).mean()))
 
-    print('\n(d) Theorem 6 (frontier) vs Theorem 7 (polynomial inequalities) on random data')
+    print('\n(d) Gain bound versus polynomial signs on random data')
     rng = np.random.default_rng(7)
     n = 1000000
     dis = 0; inn = 0

@@ -1,9 +1,9 @@
-"""Shared definitions for the singleton cases of the 3-cycle identifiability question.
+"""Definitions for singleton blocks on a phylogenetic triangle.
 
-Local parameterization (ABGR 2024, Prop. 12 and App. B), hybrid node above block X, hybrid edge
-of inheritance g to the node above Y, of 1-g to the node above Z:
-    c = g(1-g), u = g^2 h1, v = (1-g)^2 h2,
-    K = u + v + c(3-x), L_Y = g + (1-g)x, L_Z = 1-g+gx, M_XY = u + x v + 2c, M_XZ = x u + v + 2c.
+Allman, Baños, Garrote-Lopez and Rhodes (2024), Proposition 36(a), give
+the local map. The hybrid node above X inherits from Y with probability g
+and from Z with probability 1-g. The pair gain M_XY uses coefficients
+1, x and 2 on u, v and c, respectively.
 """
 import math
 import sympy as sp
@@ -64,9 +64,11 @@ def summary():
     print('%s: %d checks, %d failed' % ('ALL PASS' if not bad else 'FAIL', len(results), len(bad)))
     for n in bad:
         print('  failed:', n)
+    if bad:
+        raise SystemExit(1)
 
 
-# ---------- floating point versions (used only by the numerical cross-checks) ----------
+# Floating-point functions for numerical experiments
 
 def L0f(r):
     return (2 - r)/(2*r)
@@ -104,12 +106,12 @@ def kstar(r, s):
 
 
 def in_imS(m_, a, b):
-    """Theorem 5 (hybrid above the singleton)."""
+    """Hybrid above the singleton."""
     return m_ > 0 and 0 < a < 1 and 0 < a*b - m_ < (1 - a)*(1 - b)
 
 
 def in_imA(m_, a, b):
-    """Theorem 6 via the frontier: hybrid above A (first block)."""
+    """Hybrid above A by the gain bound."""
     if not (m_ > 0 and a > 0 and b > 0):
         return False
     k = kstar(m_/(a*b), b)
@@ -117,7 +119,7 @@ def in_imA(m_, a, b):
 
 
 def in_imA_poly(m_, a, b):
-    """Theorem 7: the same set by polynomial inequalities in the data."""
+    """Hybrid above A by polynomial inequalities."""
     if not (m_ > 0 and a > 0 and b > 0):
         return False
     if m_ < a*b:

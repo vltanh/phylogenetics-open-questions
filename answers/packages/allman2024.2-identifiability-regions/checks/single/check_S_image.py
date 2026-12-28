@@ -1,7 +1,4 @@
-"""Exact checks for Theorem 5 (image of the hybrid above the singleton S in the (1, n1, n2) case).
-
-Placement S = X, A = Y, B = Z:  s_A = p_A L_Y, s_B = p_B L_Z, m = p_A p_B x.
-"""
+"""Check the singleton image by interpolation and inversion of the P,Q chart."""
 import sympy as sp
 from common import g, x, pA, pB, sA, sB, m, rho, LY, LZ, check, is_zero, summary
 

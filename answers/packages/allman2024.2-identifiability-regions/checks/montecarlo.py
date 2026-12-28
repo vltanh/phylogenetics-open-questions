@@ -1,11 +1,11 @@
-"""Monte Carlo (numerical): how often the hybrid node is identifiable for uniform parameters of
-placement X, how often the published necessary conditions certify it, and how often the stem
-bounds matter. Usage: python montecarlo.py [N] [SEED].
+"""Estimate identifiability frequencies for uniform parameters of placement X.
 
-Published necessary conditions for a hybrid above another block W (Allman, Banos, Garrote-Lopez and
-Rhodes 2024): G (Proposition 9): rho_W1 + rho_W2 > 2 rho_12, with 1, 2 the other blocks;
-Proposition 8: rho_12 < 1; Eq. (4) of the proof of Theorem 11: rho_W1, rho_W2 > 2/3; and the
-non-hybrid blocks have s < 1. A placement W is certified impossible when one of them fails."""
+Run python montecarlo.py [N] [SEED] for a floating-point experiment.
+For a proposed hybrid W let a,b be the ratios involving W and t the other
+ratio. The screening test requires a+b > 2t, t < 1, a,b > 2/3 and both
+nonhybrid single entries below 1. See Allman, Baños, Garrote-Lopez and
+Rhodes (2024), Propositions 8 and 9 and the proof of Theorem 11.
+"""
 import sys
 import numpy as np
 sys.path.insert(0, __import__('os').path.dirname(__file__))
@@ -56,5 +56,5 @@ print(f'N = {N}; draws redone with 40-digit arithmetic: {selfmiss}')
 print(f'identifiable: {ident/N:.4f}')
 print(f'certified by the published conditions: {cert/N:.4f} ({cert/max(ident, 1):.3f} of the identifiable)')
 print(f'certified by the published conditions and max(rho_W1, rho_W2) > 1: {cert_max/N:.4f} ({cert_max/max(ident, 1):.3f} of the identifiable)')
-print(f'certified by the ratio test alone (Theorem 2): {cert_ratio/N:.4f} ({cert_ratio/max(ident, 1):.3f} of the identifiable)')
+print(f'certified by the ratio test alone: {cert_ratio/N:.4f} ({cert_ratio/max(ident, 1):.3f} of the identifiable)')
 print(f'the ratio test alone differs from the full test for some other placement: {ratio_only_differs/N:.4f}')

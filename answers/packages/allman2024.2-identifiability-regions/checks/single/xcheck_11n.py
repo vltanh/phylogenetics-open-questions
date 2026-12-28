@@ -1,5 +1,4 @@
-"""Monte Carlo for the case (1, 1, n-2) (numerical): for uniform parameters of the hybrid above the
-large block B, the fraction where it is identifiable, s_B = p_B K >= 1 (Theorem 10)."""
+"""Estimate the identifiable fraction under uniform parameters with two singleton blocks."""
 import numpy as np
 rng = np.random.default_rng(2026)
 N = 10**7

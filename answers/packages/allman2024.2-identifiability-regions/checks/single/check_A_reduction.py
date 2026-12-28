@@ -1,7 +1,4 @@
-"""Exact checks for the reduction lemmas of Theorem 6 (hybrid above A, B at the gamma node).
-
-  s_A = p_A K, s_B = p_B L, m = p_A p_B M,  K = u + v + c(3-x), L = L_Y, M = M_XY.
-"""
+"""Check the affine reduction for a hybrid above A with B at the inheritance side."""
 import sympy as sp
 from common import (g, x, u, v, rho, L, c, K, LY, MXY, x_of_gL, K1, K2, gU, nU, q, check,
                     is_zero, summary)
@@ -9,11 +6,11 @@ from common import (g, x, u, v, rho, L, c, K, LY, MXY, x_of_gL, K1, K2, gU, nU, 
 r = sp.symbols('r', real=True)
 M = MXY
 
-# Lemma 5.2: x < M/K < 1
+# x < M/K < 1
 check('M - K = -(1-x)(v + c)', is_zero(M - K + (1 - x)*(v + c)))
 check('M - xK = (1-x)(u + c(2-x))', is_zero(M - x*K - (1 - x)*(u + c*(2 - x))))
 
-# Lemma 5.3: G = M - rK is constant along d = (r - x, 1 - r) and K grows at rate 1 - x
+# G = M - rK is constant along d = (r - x, 1 - r) and K grows at rate 1 - x
 G = M - r*K
 dG = sp.diff(G, u)*(r - x) + sp.diff(G, v)*(1 - r)
 dK = sp.diff(K, u)*(r - x) + sp.diff(K, v)*(1 - r)
@@ -21,7 +18,7 @@ check('dG along d = 0', is_zero(dG))
 check('dK along d = 1 - x', is_zero(dK - (1 - x)))
 check('dG/du = 1 - r, dG/dv = x - r', is_zero(sp.diff(G, u) - (1 - r)) and is_zero(sp.diff(G, v) - (x - r)))
 
-# Lemma 5.4: values at the crossings of {G = 0} with v = (1-g)^2 and with u = g^2
+# values at the crossings of {G = 0} with v = (1-g)^2 and with u = g^2
 u2 = sp.solve(sp.Eq(G.subs(v, (1 - g)**2), 0), u)[0]
 Kexit2 = K.subs({v: (1 - g)**2, u: u2})
 check('K on {v = (1-g)^2, G = 0} = (1-g)(1-x)/(1-r)', is_zero(Kexit2 - (1 - g)*(1 - x)/(1 - r)))
@@ -66,12 +63,12 @@ check('sigma10 - sigma01 = (1-L)(1 + (1-g)(1-g-L))/((3-g-L)(1+g-g^2-gL))',
       is_zero(s10 - s01 - (1 - L)*(1 + (1 - g)*(1 - g - L))/((3 - g - L)*(1 + g - g**2 - g*L))))
 check('q = K(V01) (rho L - sigma01)', is_zero(q - KV['01']*(rho*L - s01)))
 
-# Lemma 5.6: K1 - K2 = (1-L)[g(1-L)(1-rho L) - (rho-1)L] / ((1-rho L) D1)
+# K1 - K2 = (1-L)[g(1-L)(1-rho L) - (rho-1)L] / ((1-rho L) D1)
 D1 = g*(1 - rho*L) - (1 - rho)*L
 check('K1 - K2 = (1-L)(g(1-L)(1-rho L) - (rho-1)L)/((1-rho L) D1)',
       is_zero(K1 - K2 - (1 - L)*(g*(1 - L)*(1 - rho*L) - (rho - 1)*L)/((1 - rho*L)*D1)))
 
-# Lemma 5.6: monotonicity
+# monotonicity
 check('dK1/dg = (rho-1) L (1-L)(2-L)/D1^2', is_zero(sp.diff(K1, g) - (rho - 1)*L*(1 - L)*(2 - L)/D1**2))
 check('dK2/dL = (rho-1)/(1-rho L)^2', is_zero(sp.diff(K2, L) - (rho - 1)/(1 - rho*L)**2))
 

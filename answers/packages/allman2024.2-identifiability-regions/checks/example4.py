@@ -1,5 +1,4 @@
-"""Example 4 of docs/paper.md, exactly: the hybrid node is identifiable at a rational parameter point
-while every published necessary condition for a hybrid above Y holds."""
+"""Check that the published sign tests listed below can leave a spurious rival."""
 import sys
 import sympy as sp
 sys.path.insert(0, __import__('os').path.dirname(__file__))
@@ -30,5 +29,5 @@ for W in 'YZ':
     c = published(W)
     print(f'hybrid above {W}:', {k: bool(v) for k, v in c.items()})
 ok &= all(published('Y').values())
-print('PASS' if ok else 'FAIL', '(identifiable, and every published condition allows a hybrid above Y)')
+print('PASS' if ok else 'FAIL', '(identifiable, and the listed sign conditions allow a hybrid above Y)')
 sys.exit(0 if ok else 1)

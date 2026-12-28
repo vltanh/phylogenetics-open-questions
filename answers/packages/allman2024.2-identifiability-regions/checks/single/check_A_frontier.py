@@ -1,6 +1,4 @@
-"""Exact checks for the frontier K*(rho, t) of the hybrid above A (Theorem 6) and its data form
-(Theorem 7).  Every sign claim used in the proof is reduced here to an identity whose sign is
-read off from factors that are positive on the stated range."""
+"""Check threshold identities and polynomials of the limiting faces."""
 import sympy as sp
 from common import (g, x, u, v, rho, L, t, sA, sB, m, K, LY, MXY, K1, K2, gU, nU, q, KU, f,
                     gpoly, P_I, P_II, P_III, P_IIIa, P_IV, P_V, check, is_zero, summary)
@@ -123,7 +121,7 @@ check('rho = 1: P_V = s_A (1 - s_B)^2 (s_A - (2 - s_B))',
       is_zero(P_V.subs(m, sA*sB) - sA*(1 - sB)**2*(sA - (2 - sB))))
 check('rho = 1: P_IIIa = 2 s_A s_B^2 (s_A - 1)', is_zero(P_IIIa.subs(m, sA*sB) - 2*sA*sB**2*(sA - 1)))
 
-print('== each boundary piece is the image of a face of the closed parameter box of A')
+print('== the face images satisfy polynomial identities')
 from common import pA, pB
 def data_on(face):
     th = {k: val for k, val in face.items() if k not in (pA, pB)}

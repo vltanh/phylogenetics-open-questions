@@ -1,8 +1,4 @@
-"""Floating-point version of the test of Lemma 3.1 (for sampling; the exact test is triangle.py).
-
-The six constraints are polynomials in P of degree at most 3 whose coefficients are linear in
-(alpha, beta) and s_X; their sign pattern is constant between consecutive real roots, so testing
-the midpoints of the cells and the roots themselves decides the existence of an admissible P."""
+"""Floating-point sampling of the bounded chart. Use triangle.py for exact tests."""
 import mpmath as mp
 import numpy as np
 from numpy.polynomial import polynomial as Pn
@@ -103,7 +99,7 @@ def to_ratios(d):
 def relabel(d, h):
     sX, sY, sZ, mXY, mXZ, mYZ = d
     return {'X': (sX, sY, sZ, mXY, mXZ, mYZ), 'Y': (sY, sX, sZ, mXY, mYZ, mXZ),
-            'Z': (sZ, sX, sY, mXZ, mYZ, mXY)}[h]
+            'Z': (sZ, sY, sX, mYZ, mXZ, mXY)}[h]
 
 
 def placements(d):

@@ -1,5 +1,4 @@
-"""Table of the switch points of K*(rho, t) and of the fixed point s*(rho) (floating point values of
-the closed forms; the fixed point is the root in (L_-, L_U) of rho(rho+1)s^3 - 6 rho s^2 + 3(rho+1)s - 2)."""
+"""Tabulate floating-point gain thresholds and the diagonal root of the cubic."""
 import math
 import numpy as np
 from common import L0f, Lcf, Lmf, LU0f, c3f
