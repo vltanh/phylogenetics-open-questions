@@ -4,6 +4,7 @@
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{bound}{Time and space}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\RF}{d_{\mathrm{RF}}}
 \title{Direct hardwired Robinson--Foulds distance\\ by forest leaf groups}
@@ -17,7 +18,9 @@ the groups it splits in the other network, it suffices to test a sparse
 set of labels and the leaves in its own component. Once the split groups
 agree, a possible difference between the clusters is confined to a single
 intersection of groups. Integer moments decide equality there. The
-algorithm streams word masks and uses linear space. A reduction from
+algorithm streams word masks and uses linear space. Pairing these keys
+with subtree moments on the dominator trees gives the same time bound
+for unweighted tripartitions. A reduction from
 Orthogonal Vectors limits the possible polynomial improvement on general
 inputs under the low dimensional hypothesis.
 \end{abstract}
@@ -49,7 +52,7 @@ $g=|X|+|Y|$. Each tree starts at the root or a multiple-parent vertex, so
                  g\leq \min\{h+4,2n\}.
 \]
 
-\begin{theorem}\label{thm}
+\begin{bound}
 With word-sized label identifiers, exact multiset RF can be computed
 directly in deterministic time
 \[
@@ -58,7 +61,7 @@ directly in deterministic time
 and $O(M+E)$ words on a word RAM with $w=\Theta(\log(M+E+2))$
 bits, sufficient to address the input. The algorithm does not store
 either collection of descendant sets.
-\end{theorem}
+\end{bound}
 
 In particular the time is linear when $g=O(w)$, even for unbounded
 reticulation indegree or many components without labelled sinks.
@@ -160,8 +163,8 @@ side. With at most one mark the marks are exactly the split groups
 of the other partition.
 \end{lemma}
 \begin{proof}
-Each mark certifies a real split. Lemma~\ref{shape} excludes a match
-if several groups of the other partition split. Otherwise delete
+Each mark certifies a real split. A row with several splits of the
+other partition cannot equal a row with at most one such split. Otherwise delete
 the local $X$ group if present, and the marked $Y$ group if present.
 Color every surviving $X$ vertex by the constant row value on it
 and every surviving $Y_j$ by $f(t_j)$. The tested edges respect
@@ -189,12 +192,13 @@ For a row of $A$ and a row of $B$ the keys agree exactly when the
 rows agree.
 \end{lemma}
 \begin{proof}
-Equal rows survive and have the same splits, representative values
+Lemma~\ref{marks} certifies the split identifiers for surviving
+rows. Equal rows survive and have the same splits, representative values
 and sums. Conversely, consider equal keys. In any unsplit group both
 rows agree with the same representative. Only the indicated cell
 could differ. If present, the selected labels of the first row in
 this cell are precisely those whose ranks belong to a half-open
-interval $[l,u)$, by Lemma~\ref{shape}. There may be gaps in the
+interval $[l,u)$ by the local subtree property. There may be gaps in the
 ranks of the cell. The polynomial
 \[
                    (2a+1-2l)(2a+1-2u)
@@ -206,15 +210,39 @@ and hence identical subsets. The argument includes empty intersections
 and needs no interval assumption on the second row in the first order.
 \end{proof}
 
-A key containing rows of both sides therefore represents a single
-common cluster. Every copy belongs to that key. Keys present on just
-one side need not distinguish its rows. Taking the minimum of the side
-counts for each shared key and subtracting their sum from $M/2$ gives
-the required distance.
+Give rejected rows a private key on each side, disjoint from the retained
+keys and from the rejected key on the opposite side. This preserves the
+cross-network equivalence without requiring that the two rows of a
+same-side pair be distinguishable.
+
+\begin{lemma}[Total overlap]\label{agg}
+Suppose cross-network key equality is equivalent to cross-network row
+equality. The sum of minimum side counts over shared keys is the common
+multiplicity of the row multisets. Twice the distance is $M$ minus twice
+that sum.
+\end{lemma}
+\begin{proof}
+Choose a left and a right witness for each shared key. Every occurrence of
+that key has the witness row by comparison with the opposite witness.
+Conversely, each occurrence of that row has the key by the same comparison.
+This pairs shared keys bijectively with shared rows and preserves both
+side counts. Sum their minima and use
+$|x-y|+2\min(x,y)=x+y$ for each row, including those with a zero count.
+\end{proof}
 
 \section{Implementation and cost}
 
-\begin{proof}[Proof of Theorem~\ref{thm}]
+\begin{lemma}[Joint refinement]\label{refine}
+Let $c$ be the current joint class and $b$ the next word. Assign the same
+index exactly to equal pairs $(c,b)$. Two new indices agree if and only if
+the old indices and the words both agree.
+\end{lemma}
+\begin{proof}
+Equality of ordered pairs is coordinatewise equality. Starting with a
+common index, iterating the update therefore tests equality on all words.
+\end{proof}
+
+\paragraph{Preprocessing.}
 Match labels by radix sorting. In linear time compute the
 forests, depth-first endpoints and topological orders.
 Use batches of $b=\max(1,\lfloor\log_2(M+2)/2\rfloor)$ bits. Since
@@ -278,12 +306,51 @@ squaring is constant cost with word multiplication, or squares of
 successive ranks can be tabulated by adding successive odd integers.
 The final keys have a constant number of base-$2^b$ digits. Stable
 radix sorting and a scan give the common multiplicity in linear time.
-These bounds prove the claim.
+This gives the stated time and space bounds.
+
+\section{Strict descendants in the same time bound}
+
+For common labels, write $R(v)$ for reachable labels and $S(v)$ for labels
+whose every root path passes through $v$. The unweighted tripartition has
+parts $S(v),R(v)\setminus S(v),U\setminus R(v)$. A dominator tree
+\cite{dom} represents dominance by ancestry. Its subtree at $v$ thus
+contains exactly $S(v)$ among the labelled leaves. A leaf in the input
+cannot dominate a different vertex, so all labels are still at leaves,
+though some tree leaves can be unlabelled.
+
+\begin{lemma}[Strict comparison]\label{trip}
+Suppose the ordinary keys test $R$ for equality across sides.
+In both dominator trees compute subtree moments of degrees zero through
+two using positions from the first tree's depth-first label order.
+Appending these moments tests tripartitions for equality across sides.
+For any eligibility predicate and vertex weights, charging each weight
+whose key lacks an eligible opposite match gives the same total as
+testing tripartitions directly.
+\end{lemma}
+\begin{proof}
+In the first tree each strict set is an interval of ranks, possibly empty.
+The separating polynomial of Lemma~\ref{keys} applies to this interval
+against any subset in the second tree. Pair equality therefore tests
+equality of both $R$ and $S$, equivalent to equality of the three parts.
+For a given vertex every possible opposite witness passes the same equality
+test with either representation. The existence test with eligibility and
+hence the charge are unchanged.
 \end{proof}
+
+Use indegrees as weights. Moret et al.\ \cite{moret} allow only vertices of
+positive indegree as witnesses. Nguyen et al.\ \cite{nguyen} also allow
+the root. For nonempty edge sets divide each charge by that network's edge
+count and average. The extra work for the trees, subtree sums and
+fixed-length radix keys is linear by \cite{dom}. The score thus has time
+$O((M+E)(1+g/w))$ and linear space. The Python example uses binary
+lifting to find the lowest common ancestor of each vertex's predecessors,
+taking $O((M+E)\log(2+M))$ time for tree construction. Its correctness
+follows because the proper dominators of a nonroot are the common
+dominators of its predecessors, by considering the last edge of each path.
 
 \section{A conditional obstruction}
 
-\begin{proposition}
+\begin{proposition}\label{ov}
 A deterministic $O((M+E)^{2-\delta})$ algorithm on unrestricted
 networks for some fixed $\delta>0$ would refute the low dimensional
 Orthogonal Vectors hypothesis.
@@ -324,9 +391,11 @@ The reduction leaves logarithmic improvements possible.
 The Lean statements cover forest reachability, propagation and
 deletion for scan forests satisfying the parent and scan-order
 conditions, split witnesses, interval separation, comparison of
-surviving rows, common multiplicities, RF arithmetic and the Boolean
-orthogonality criterion. The construction of the scan forests,
-depth-first indexing, the packed algorithms, graph reduction and
+surviving rows, total common multiplicity, RF arithmetic, the paired
+strict-set key and charge identity, and the path criterion in the
+orthogonality gadget. Unused coordinate indices are isolated in the
+formal gadget and can be omitted. The construction of the scan forests,
+depth-first indexing, the packed algorithms, the dominator interpretation, the reduction size and
 complexity analysis are arguments in this manuscript.
 
 \begin{thebibliography}{9}
@@ -341,5 +410,17 @@ SIAM Journal on Computing 22 (1993).
 \bibitem{ov} L. Chen and R. Williams.
 \href{https://arxiv.org/abs/1811.12017}{An Equivalence Class for
 Orthogonal Vectors}. SODA 2019.
+\bibitem{moret} B. M. E. Moret et al.
+Phylogenetic networks: modeling, reconstructibility, and accuracy.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+1 (2004), 13--23.
+\href{https://doi.org/10.1109/TCBB.2004.10}{doi:10.1109/TCBB.2004.10}.
+\bibitem{nguyen} N. B. Nguyen, C. T. Nguyen and W.-K. Sung.
+Fast algorithms for computing the tripartition-based distance between phylogenetic networks.
+\emph{Journal of Combinatorial Optimization} 13 (2007), 223--242.
+\href{https://doi.org/10.1007/s10878-006-9025-5}{doi:10.1007/s10878-006-9025-5}.
+\bibitem{dom} S. Alstrup, D. Harel, P. W. Lauridsen and M. Thorup.
+Dominators in linear time. \emph{SIAM Journal on Computing} 28 (1999), 2117--2132.
+\href{https://doi.org/10.1137/S0097539797317263}{doi:10.1137/S0097539797317263}.
 \end{thebibliography}
 \end{document}
