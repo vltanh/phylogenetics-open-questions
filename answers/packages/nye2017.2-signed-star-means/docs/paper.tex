@@ -1,0 +1,356 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\title{Signed Fr\'echet means on metric stars:\\exact minimizers and a continuity obstruction}
+\author{The-Anh Vu-Le\\\small Research draft; AI-assisted formalization}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Negative weights are needed to extend convex barycentric coordinates to affine
+coordinates, but a Fr\'echet mean with signed weights need not remain a unique,
+continuous statistic on a branching metric space. Motivated by the proposed
+negative-weight extension of principal component analysis in phylogenetic tree
+space, we determine every minimizer of a finite signed squared-distance objective
+on a metric star, with arbitrary numbers of rays and observations. The answer
+depends only on the total weight and one signed first moment per ray. For positive
+total weight it yields a linear arithmetic-time algorithm; we also classify the
+zero-total-weight case and prove nonexistence of a minimizer for negative total
+weight. On the three-ray star, a one-parameter family of weights summing to one
+has unique minimizers on different rays on either side of zero. Consequently no
+choice of a minimizing point can be continuous at zero. All numbered results are
+formalized in Lean. More generally, every positive-total-weight vector containing
+a negative coefficient admits a tripod sample with distinct global minimizers.
+The general negative-weight optimization and nested principal
+component construction in higher-dimensional BHV space remain open.
+\end{abstract}
+
+\section{The question and the scope of the answer}
+
+Phylogenetic analyses often return many weighted trees. To visualize variation,
+Nye, Tang, Weyenberg and Yoshida \cite{nye} replace an affine subspace by the locus
+of weighted Fr\'echet means of a small set of vertex trees. Their weights are
+nonnegative and sum to one. They ask whether the algorithms can be extended to
+negative weights, motivated by the nested structure of ordinary principal
+components. This is question \texttt{nye2017.2} in the accompanying catalogue.
+
+The mathematical issue precedes optimization: with negative weights the map from
+weights to a minimizing tree may be set-valued and may admit no continuous
+single-valued choice. We give a complete calculation on metric stars, the simplest
+branching tree spaces. The three-ray star is the internal-edge BHV space of
+unrooted four-taxon trees, equivalently the corresponding rooted three-taxon
+space \cite{bhv}. This identification is background from the BHV construction;
+our formalization constructs and checks the star distance directly.
+
+The result has two distinct uses. First, all minimizers on a star can be computed
+from a finite list of signed moments, including ties and degenerate weights.
+Second, the explicit discontinuity example rules out a universally continuous
+single-valued signed-mean extension even in the simplest non-Euclidean BHV
+space. It does not rule out set-valued methods, a rule defined away from ties, or
+a different definition of a principal component. It is a partial answer to the
+original research direction, not a solution of negative-weight PCA on arbitrary
+BHV spaces.
+
+\paragraph{Prior work.}
+Billera, Holmes and Vogtmann \cite{bhv} construct the nonpositively curved space of
+weighted phylogenetic trees. Sturm \cite{sturm} develops barycenters of probability
+measures in spaces of nonpositive curvature, and Ba\v{c}\'ak \cite{bacak} gives
+algorithms for nonnegative-weight means and medians in Hadamard spaces. Miller,
+Owen and Provan \cite{miller} study the polyhedral geometry involved in BHV
+averaging. These convexity results concern nonnegative weights. Hotz et al.
+\cite{hotz} analyze folded first moments and sticky means on open books; a metric
+star is their one-dimensional local geometry. Our signed-moment calculation uses
+the same elementary distance formula but allows arbitrary real weights, which
+changes the minimizer set.
+
+Pennec \cite{pennec} develops barycentric subspace analysis on manifolds, allowing
+affine rather than only convex coordinates. Nye et al. \cite{nye} point to that
+work as motivation for allowing negative weights in tree space. A branching
+metric star is not a Riemannian manifold, and the continuity obstruction below
+concerns global minima of the signed squared-distance objective. It does not
+refute results about local stationary barycentric equations on manifolds.
+We make no claim that the elementary failure of uniqueness for signed means is
+a new general phenomenon. The contribution here is an explicit complete
+classification for this geometry, its algorithmic form, and a checked obstruction
+that applies directly to the proposed extension.
+
+\section{Metric stars and their signed moments}
+
+Let $A$ be a nonempty set of ray labels. Represent a point by $(a,r)$ with
+$a\in A$ and $r\geq0$, identifying all representatives with $r=0$.
+Define
+\begin{equation}\label{distance}
+ d\bigl((a,r),(b,s)\bigr)=
+ \begin{cases}|r-s|,&a=b,\\r+s,&a\ne b.\end{cases}
+\end{equation}
+We work with representatives and explicitly identify those at zero distance.
+
+\begin{lemma}\label{metric}
+The function in \eqref{distance} is a pseudometric on representatives. Two
+representatives $(a,r),(b,s)$ are at distance zero if and only if
+$r=s$ and either $a=b$ or $r=0$.
+\end{lemma}
+\begin{proof}
+Symmetry and the distance from a point to itself are immediate. For the triangle
+inequality, if all three ray labels agree, use the triangle inequality on $\R$.
+If the first and last labels differ, either the middle label agrees with one of
+them, in which case use $r-s\leq|r-s|$ or $s-r\leq|r-s|$, or all labels differ,
+in which case the excess is twice the middle radius. If the first and last
+labels agree and the middle label differs, use $|r-s|\leq r+s$.
+The zero-distance assertion follows from nonnegativity of both radii.
+\end{proof}
+
+Fix observations $v_i=(a_i,r_i)$ and arbitrary real weights $w_i$, indexed by a
+finite set $I$. Define
+\begin{align*}
+ F(a,r)&=\sum_{i\in I}w_i d\bigl((a,r),v_i\bigr)^2, &
+ W&=\sum_{i\in I}w_i,\\
+ Q&=\sum_{i\in I}w_i r_i^2, &
+ B_a&=\sum_{i\in I}w_i
+       \begin{cases}r_i,&a_i=a,\\-r_i,&a_i\ne a.\end{cases}
+\end{align*}
+Write $M_a=\max\{0,B_a\}$. No assumption is made on the signs of $Q$ or $B_a$.
+
+\begin{lemma}\label{expansion}
+For every ray $a$ and radius $r\geq0$,
+\[
+ F(a,r)=Wr^2-2B_ar+Q.
+\]
+\end{lemma}
+\begin{proof}
+On the same ray, the squared distance is $(r-r_i)^2$; on a different ray it is
+$(r+r_i)^2$. Multiply by $w_i$ and sum. This is an identity, so negative weights
+require no inequality reversal.
+\end{proof}
+
+\section{Complete minimizer classification}
+
+\begin{theorem}\label{positive}
+Suppose $W>0$. A representative $(a,r)$ minimizes $F$ over the entire star if
+and only if
+\begin{equation}\label{criterion}
+ r=M_a/W\qquad\text{and}\qquad M_b\leq M_a\quad\hbox{for every }b\in A.
+\end{equation}
+On a prescribed ray $a$, the unique minimizing radius is $M_a/W$, and its
+objective value is $Q-M_a^2/W$. If $A$ is finite, a global minimizer exists.
+\end{theorem}
+\begin{proof}
+For $B_a\geq0$, complete the square:
+\[
+ Wr^2-2B_ar+Q=Q-B_a^2/W+W(r-B_a/W)^2.
+\]
+For $B_a\leq0$ and $r\geq0$, both $Wr^2$ and $-2B_ar$ are nonnegative,
+and equality with $Q$ holds only when $r=0$. Thus the minimizing radius on ray
+$a$ is $M_a/W$ in both cases. Comparison of ray minima reduces to comparison
+of $M_a^2$. Since every $M_a\geq0$, this is equivalent to comparison of $M_a$.
+A finite nonempty set of rays has a maximizing $M_a$.
+\end{proof}
+
+The origin is the sole minimizing metric point when every $B_a\leq0$. If the
+largest $B_a$ is positive, each ray attaining that largest value contributes one
+nonzero minimizing point. Equal positive maxima on different rays describe
+distinct metric points, not different names for the origin.
+
+\begin{proposition}\label{unique}
+Suppose $W>0$, $B_a>0$, and $B_b<B_a$ for all $b\ne a$. Then a point minimizes
+$F$ if and only if it has ray $a$ and radius $B_a/W$.
+\end{proposition}
+\begin{proof}
+For $b\ne a$, both $0$ and $B_b$ are strictly smaller than $B_a$, so
+$M_b<B_a=M_a$. Apply Theorem~\ref{positive}.
+\end{proof}
+
+\begin{theorem}\label{zero}
+Suppose $W=0$. A representative $(a,r)$ minimizes $F$ if and only if
+\[
+ B_b\leq0\ \text{for every }b\in A,
+ \qquad B_ar=0.
+\]
+\end{theorem}
+\begin{proof}
+If a minimizer $x=(a,r)$ exists, comparison with the origin gives $B_ar\geq0$.
+If $B_b>0$, the admissible radius $(B_ar+1)/B_b$ on ray $b$ has smaller
+objective value, a contradiction. Hence all $B_b\leq0$, and nonnegativity of
+$r$ gives $B_ar\leq0$, proving equality. Conversely, under the two displayed
+conditions, $F(a,r)=Q$ and $F(b,s)=Q-2B_bs\geq Q$ for all $s\geq0$.
+\end{proof}
+
+Thus when $W=0$, either no minimizer exists, or the minimizers consist of the
+origin together with every whole ray whose moment is zero.
+
+\begin{theorem}\label{negative}
+If $W<0$, no point minimizes $F$.
+\end{theorem}
+\begin{proof}
+For a proposed minimizer $(a,r)$ set
+$u=(2|B_a|+1)/(-W)>0$. Its change in objective when its radius is increased
+by $u$ equals
+\[
+ F(a,r+u)-F(a,r)=u(Wu+2Wr-2B_a)<0,
+\]
+because $Wu=-(2|B_a|+1)$, $Wr\leq0$, and $-B_a\leq|B_a|$.
+\end{proof}
+
+\section{An exact algorithm}
+
+For $m$ observations on $q$ named rays, accumulate
+\[
+ S=\sum_i w_i r_i,\qquad S_a=\sum_{i:a_i=a}w_i r_i,
+ \qquad W=\sum_iw_i,\qquad Q=\sum_iw_i r_i^2.
+\]
+Then $B_a=2S_a-S$. For positive $W$, scan the $q$ ray moments, find their
+largest positive part $M$, and output the origin if $M=0$; otherwise output
+$(a,M/W)$ for every ray with $B_a=M$. The minimum is $Q-M^2/W$.
+For zero $W$, Theorem~\ref{zero} determines whether there is a minimizer and
+which whole rays are minimizing. Negative $W$ is handled by
+Theorem~\ref{negative}.
+
+Accumulation and the final scan use $O(m+q)$ arithmetic operations and $O(q)$
+storage. This is an arithmetic-operation bound, not a bit-complexity bound:
+large rational numerators and denominators incur additional cost. The supplied
+Python implementation uses exact rational arithmetic. Lean verifies the
+mathematical classification; Python's execution semantics and this operation
+count are not mechanized.
+
+\section{A continuous selector is impossible}
+
+Consider the tripod $A=\{0,1,2\}$ with observations $v_a=(a,1)$ and weights
+\[
+ w_0(t)=-1,\qquad w_1(t)=1+t,\qquad w_2(t)=1-t.
+\]
+The total weight is identically one. Direct summation gives
+\[
+ B_0(t)=-3,\qquad B_1(t)=1+2t,\qquad B_2(t)=1-2t.
+\]
+
+\begin{theorem}\label{tripod}
+For $t>0$ the unique minimizing point is $(1,1+2t)$; for $t<0$ it is
+$(2,1-2t)$. At $t=0$ the minimizing points are exactly $(1,1)$ and $(2,1)$.
+\end{theorem}
+\begin{proof}
+For $t>0$, $B_1(t)>0$ and it strictly exceeds the other two moments. Apply
+Proposition~\ref{unique}. The negative case follows by the same calculation
+with ray $2$. At zero the positive moments on rays $1$ and $2$ are both one
+and that on ray $0$ is zero. Apply Theorem~\ref{positive}.
+\end{proof}
+
+\begin{theorem}\label{selector}
+There is no function from $\R$ to tripod representatives that chooses a
+minimizer for every $t$ and is continuous at $0$ for the pseudometric
+\eqref{distance}.
+\end{theorem}
+\begin{proof}
+If such an $f$ were continuous, there would be $\delta>0$ such that
+$d(f(t),f(0))<1$ whenever $|t|<\delta$. Choose $0<t<\delta$.
+The triangle inequality would give $d(f(t),f(-t))<2$. But
+Theorem~\ref{tripod} and the star metric give
+$d(f(t),f(-t))=2+4t>2$, a contradiction.
+\end{proof}
+
+The same contradiction uses only an arbitrarily short interval about zero.
+In particular, it is not caused by allowing unbounded weights or by total
+weight approaching zero. For $|t|<1/2$, the two positive weights remain in
+$(1/2,3/2)$ and the negative weight is fixed.
+
+\begin{theorem}\label{anynegative}
+Let $(w_i)_{i\in I}$ be any finite real weight vector with $W>0$ and at least
+one negative coefficient. There is a sample on the tripod with two distinct
+global minimizing metric points.
+\end{theorem}
+\begin{proof}
+Choose $j$ with $w_j<0$. Put observation $j$ at $(0,1)$ and every other
+observation at the origin. Then $B_0=w_j$ and $B_1=B_2=-w_j>0$.
+Theorem~\ref{positive} gives minimizing points on rays $1$ and $2$, both at
+radius $-w_j/W>0$. Their distance is $-2w_j/W>0$.
+\end{proof}
+
+Hence no individual negative coefficient is harmless if uniqueness is required
+for every possible sample, even when total weight remains strictly positive.
+
+\section{Formal verification and limits}
+
+The Lean project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. It uses
+representatives with a nonnegative real radius, a verified pseudometric, and
+the exact squared-distance objective. Its only zero-distance identifications
+are those in Lemma~\ref{metric}. The Lean continuity theorem is stated on these
+pseudometric representatives. Descending to, and lifting from, the separation
+quotient is the standard interpretation as a metric star; that quotient passage
+is not explicitly formalized. The nonunique minimizing witnesses have strictly
+positive distance, so they are distinct even after the origin is identified.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{SignedStar}\\
+\midrule
+Lemma~\ref{metric} & \texttt{starDist\_triangle}, \texttt{starDist\_eq\_zero\_iff}\\
+Lemma~\ref{expansion} & \texttt{objective\_expansion}\\
+Theorem~\ref{positive} & \texttt{minimizer\_iff}, \texttt{candidate\_value},\\
+ & \texttt{exists\_minimizer}\\
+Proposition~\ref{unique} & \texttt{unique\_ray\_minimizer\_iff}\\
+Theorem~\ref{zero} & \texttt{zero\_mass\_minimizer\_iff}\\
+Theorem~\ref{negative} & \texttt{negative\_mass\_no\_minimizer}\\
+Theorem~\ref{tripod} & \texttt{tripod\_positive\_minimizer},\\
+ & \texttt{tripod\_negative\_minimizer}, \texttt{tripod\_zero\_minimizer}\\
+Theorem~\ref{selector} & \texttt{no\_continuous\_selector}\\
+Theorem~\ref{anynegative} & \texttt{any\_negative\_weight\_nonunique}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proofs use expansion, completion of the square, finite maximization, and
+the triangle inequality, in the same order as the paper. The Palomar Challenge
+contains copied definitions and unproved target statements; the Solution
+contains the corresponding proofs. Only the Challenge intentionally contains
+\texttt{sorry}. The solution and library have no additional axioms.
+
+No high-dimensional BHV optimization algorithm, convergence theorem for signed
+Sturm iterations, or construction of nested principal components is claimed.
+An exact signed algorithm on arbitrary finite metric trees and a treatment of
+global BHV orthant changes are natural next problems. A method that crosses
+the tie in Theorem~\ref{tripod} must either accept a discontinuity, return a
+set, or change its target statistic.
+
+\paragraph{Acknowledgement and review.}
+The-Anh Vu-Le directed the project. OpenAI Codex generated the mathematical
+development, Lean formalization, implementation and manuscript. No human
+line-by-line mathematical review is claimed. The literature comparison and the
+interpretation of BHV geometry are scholarly context, not assertions of the
+Lean kernel.
+
+\begin{thebibliography}{9}
+\bibitem{bhv} L. Billera, S. Holmes and K. Vogtmann.
+Geometry of the space of phylogenetic trees.
+\emph{Adv. Appl. Math.} 27 (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{sturm} K.-T. Sturm. Probability measures on metric spaces of nonpositive
+curvature. \emph{Contemp. Math.} 338 (2003), 357--390.
+\href{https://doi.org/10.1090/conm/338/06080}{doi:10.1090/conm/338/06080}.
+\bibitem{bacak} M. Ba\v{c}\'ak. Computing medians and means in Hadamard spaces.
+\emph{SIAM J. Optim.} 24 (2014), 1542--1566.
+\href{https://doi.org/10.1137/140953393}{doi:10.1137/140953393}.
+\bibitem{miller} E. Miller, M. Owen and J. S. Provan.
+Polyhedral computational geometry for averaging metric phylogenetic trees.
+\emph{Adv. Appl. Math.} 68 (2015), 51--91.
+\href{https://doi.org/10.1016/j.aam.2015.04.002}{doi:10.1016/j.aam.2015.04.002}.
+\bibitem{hotz} T. Hotz et al. Sticky central limit theorems on open books.
+\emph{Ann. Appl. Probab.} 23 (2013), 2238--2258.
+\href{https://doi.org/10.1214/12-AAP899}{doi:10.1214/12-AAP899}.
+\bibitem{nye} T. M. W. Nye, X. Tang, G. Weyenberg and R. Yoshida.
+Principal component analysis and the locus of the Fr\'echet mean in the space of
+phylogenetic trees. \emph{Biometrika} 104 (2017), 901--922.
+\href{https://doi.org/10.1093/biomet/asx047}{doi:10.1093/biomet/asx047}.
+\bibitem{pennec} X. Pennec. Barycentric subspace analysis on manifolds.
+\emph{Ann. Statist.} 46 (2018), 2711--2746.
+\href{https://doi.org/10.1214/17-AOS1636}{doi:10.1214/17-AOS1636}.
+\end{thebibliography}
+\end{document}

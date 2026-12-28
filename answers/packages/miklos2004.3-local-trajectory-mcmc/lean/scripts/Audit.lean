@@ -1,0 +1,12 @@
+import TrajectoryMCMC.Solution
+
+#print axioms TrajectoryMCMC.longRate_detailedBalance
+#print axioms TrajectoryMCMC.normalized_length_prior
+#print axioms TrajectoryMCMC.embedded_jump_normalizes
+#print axioms TrajectoryMCMC.bridge_positive
+#print axioms TrajectoryMCMC.adjustment_sites
+#print axioms TrajectoryMCMC.owner_length
+#print axioms TrajectoryMCMC.independent_site_conditional
+#print axioms TrajectoryMCMC.star_balance_of_positive_marginals
+#print axioms TrajectoryMCMC.acceptance_certificate
+#print axioms TrajectoryMCMC.exponential_tail_bound

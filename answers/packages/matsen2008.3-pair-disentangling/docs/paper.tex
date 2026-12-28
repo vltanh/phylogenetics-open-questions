@@ -1,0 +1,383 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\res}[2]{#1|_{#2}}
+\title{Adaptive quadratic disentangling of two phylogenetic trees}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An unordered pair of binary phylogenetic trees is determined by its restrictions
+to at most six leaves. We give an explicit adaptive implementation that uses
+at most $25\binom{n-2}{2}$ restriction queries and $O(n^2)$ time in the indexed
+oracle model. A single-tree insertion procedure is first run until a restriction
+distinguishes the components. If this never happens, the two trees coincide.
+Otherwise one discordant quartet labels every later rooted-triple query through
+a constant-size bridge. The construction refines the published local matching
+argument, rather than claiming a new six-leaf identifiability theorem. Reading
+a complete sequential restriction table costs $\Theta(n^6)$; this cost is kept
+separate. We provide an exact implementation, exhaustive small-tree checks,
+and uncompiled Lean proof drafts for the local bridge, adaptive transcript
+argument, concrete leaf insertion and its query bound, and clade recovery.
+The finite-list orchestration and standard graph-to-quartet dictionary are
+explicit formalization boundaries.
+\end{abstract}
+
+\section{Question, source audit, and scope}
+
+Matsen, Mossel, and Steel proved that restrictions on at most six taxa
+disentangle a pair of binary phylogenetic trees. Their remarks after
+Corollary~25 give $O(n^7)$ for a straightforward implementation and ask for a
+faster algorithm \cite{mms}. This is catalogue question \texttt{matsen2008.3}.
+
+There is a relevant constructive predecessor. Humphries's Theorem~6.2.8
+chooses a small separating set, labels restrictions containing it, and uses
+replacement separating sets to recover other restrictions \cite{humphries}.
+For two trees this already contains the essential fixed-anchor idea; a cubic
+implementation can be extracted without a new combinatorial theorem.
+Sullivant's later work concerns bounds on the number of leaves needed for
+disentangling arbitrary multisets \cite{sullivant}. Breen-McKay's Chapter~5
+studies further set and multiset disentangling numbers \cite{breen}.
+The bounded audit of these sources did not locate the adaptive quadratic
+implementation below. This observation is not a certification of publication
+priority.
+
+The intended output is the topology of a nonempty set of at most two binary
+trees. Identical components are allowed. Branch lengths, mixing weights,
+statistical estimation from finite sequences, and recognition of an arbitrary
+inconsistent restriction table are outside the input promise. The output has
+one global exchange of component labels as its unavoidable ambiguity.
+
+\section{Input and access model}
+
+Let $X$ have $n\geq3$ labels, let $x\in X$ be an outgroup, and put
+$A=X\setminus\{x\}$. An oracle returns
+\[
+  \mathcal O(Y)=\{\res{T_0}{Y},\res{T_1}{Y}\},\qquad 4\leq |Y|\leq6,
+\]
+as a set, so identical restrictions appear once. All answers are promised to
+come from the same global pair. A local tree has at most six leaves and can
+be encoded by its at most fifteen quartet resolutions. A query, a local
+restriction, and a local matching therefore take constant time when labels
+fit machine words and the oracle is indexed.
+
+Rooting the trees at their edge incident with $x$ turns an anchored quartet
+$ab\mid cx$ into the rooted triple $ab\mid c$. We use this standard
+restriction dictionary. All calls made below remain calls on ordinary
+unrooted restrictions of at most six taxa.
+
+If a complete table is supplied sequentially, there are
+$\sum_{j=4}^{6}\binom nj=\Theta(n^6)$ records. Reading and indexing it takes
+$\Theta(n^6)$ time and space in the direct implementation, followed by the
+quadratic algorithm. The oracle bound does not claim that this whole table
+can be read in quadratic time. A sparse on-demand provider requires only the
+queried records. No bound on the cost of estimating one record from sequences
+is implied.
+
+\section{Local phase transport}
+
+Call a quartet \emph{discordant} if its two restrictions differ. If $q$ and
+$r$ are discordant and $|q\cup r|\leq6$, querying $q\cup r$ gives the matching
+between their two resolutions. Indeed, the two local component trees already
+have different restrictions on $q$, so a resolution on $q$ selects exactly
+one of them, and hence one resolution on $r$.
+
+\begin{lemma}[Five-leaf determinacy]\label{lem:five}
+On five distinct leaves $a,b,c,x,y$, the quartet on $a,b,c,x$ is determined
+by the four quartets on
+\[
+ \{a,b,x,y\},\quad\{a,c,x,y\},\quad\{b,c,x,y\},\quad\{a,b,c,y\}.
+\]
+Consequently, disagreement on the first quartet forces disagreement on at
+least one of the other four.
+\end{lemma}
+\begin{proof}
+A binary five-leaf tree has two disjoint cherries and one remaining leaf.
+There are five choices for the remaining leaf and three matchings of the
+other four leaves. Encode each of the five induced quartets by $0,1,2$,
+meaning respectively $01\mid23$, $02\mid13$, and $03\mid12$ in increasing
+order on that quartet. The fifteen vectors, indexed by the omitted leaf,
+are listed in Appendix~A. Their projections onto the first four coordinates
+are distinct. Thus the fifth coordinate is determined. Relabeling proves
+the assertion for any target coordinate. The Lean proof checks the finite
+fifteen-code statement and then derives the disagreement statement; it does
+not assume the determinacy conclusion as an axiom.
+\end{proof}
+
+\begin{lemma}[A three-link bridge]\label{lem:bridge}
+Fix a discordant anchored quartet $q_0$. Any other discordant anchored
+quartet $q$ can be joined to $q_0$ by at most three links between discordant
+quartets, each link having a union of at most six leaves. Such a path is found
+with at most eight auxiliary quartet queries.
+\end{lemma}
+\begin{proof}
+If $|q_0\cup q|\leq6$, use one link. Otherwise write
+$q_0=\{a,b,c,x\}$ and $q=\{d,e,f,x\}$, where the two triples are disjoint.
+Apply Lemma~\ref{lem:five} to $a,b,c,x,d$. At least one of
+\[
+ \{b,c,x,d\},\ \{a,c,x,d\},\ \{a,b,x,d\},\ \{a,b,c,d\}
+\]
+is discordant. Any of the first three gives a two-link path from $q_0$ to
+$q$. If only the last can be used, call it $r$. Apply the lemma a second
+time to $d,e,f,x,a$. A discordant quartet of the first three analogous
+types again gives a two-link path. Otherwise $s=\{d,e,f,a\}$ is discordant
+and the path is $q_0,r,s,q$. Its consecutive unions have sizes five, six,
+and five. The intermediate quartets $r,s$ need not contain the outgroup.
+This is the local construction used in the original proof \cite{mms}; we
+use it only for the queries requested by a single-tree learner.
+\end{proof}
+
+Fix an arbitrary ordering of the two resolutions on $q_0$. For a requested
+anchored quartet $q$, first query $q$. If its answer is a singleton, both
+components have that answer. If it is discordant, use the bridge and
+transport both labels along its links. One target query, at most eight
+auxiliary quartet queries, and at most three union queries give a bound of
+\emph{twelve} calls. Each link transports both labels using the same answer.
+
+\begin{corollary}[Oriented-query oracle]\label{cor:oriented}
+After a discordant anchored quartet has been found, the ordered rooted-triple
+answers of both hidden trees can be supplied at cost at most twelve original
+oracle calls per requested triple. The same global ordering is used for
+every request.
+\end{corollary}
+\begin{proof}
+At a discordant source quartet, a resolution belongs to exactly one global
+component. Each link preserves that component. Induction along the path
+therefore gives the claimed label. The finite seven-leaf Lean theorem proves
+both transported values simultaneously; other instances are relabelings.
+\end{proof}
+
+\section{The concrete single-tree learner}
+
+Represent a rooted tree by binary nodes with their smallest leaf label cached.
+Order children by this label. Starting with one leaf, insert the remaining
+taxa in increasing order. To insert $z$ into a current internal node with
+children $L,R$, choose their cached representatives $a,b$ and ask for the
+rooted triple on $a,b,z$:
+\[
+\begin{array}{c|l}
+az\mid b & \text{insert recursively into }L,\text{ then retain }R;\\
+bz\mid a & \text{insert recursively into }R,\text{ then retain }L;\\
+ab\mid z & \text{create a parent joining the current subtree and }z.
+\end{array}
+\]
+At a leaf, form a cherry without a query. Every insertion visits one path.
+Each visited node, including a node rebuilt on return, takes constant time
+with cached representatives. Repeatedly walking a subtree to obtain its
+representative would invalidate the quadratic time bound.
+
+\begin{lemma}[Erasure and insertion]\label{lem:insert}
+Let $T$ be a binary tree with distinct natural-number leaf labels, with children
+ordered by their minimum label. Let $z$ be its largest label and suppose
+deleting $z$ and suppressing its resulting unary parent gives a nonempty
+tree $U$. The insertion rule using the rooted triples of $T$ reconstructs
+$T$ exactly from $U$. On a tree with $m$ leaves, a single insertion uses at
+most $m-1$ queries.
+\end{lemma}
+\begin{proof}
+Use induction on $T$. Write an internal tree as $(L,R)$. If $z$ lies in
+$L$ and deleting it leaves a nonempty $L'$, the representative of $L'$ and
+$z$ are on the same side of the root, whereas the representative of $R$ is
+on the other side. Thus the query selects the left child. Queries involving
+only labels in $L$ have the same answers in $T$ and $L$, so induction applies.
+The right-child case is symmetric. If deleting a child removes it entirely,
+that child is the single leaf $z$. It cannot be the left child: its minimum
+would then be smaller than the right child's minimum despite $z$ being
+largest. Thus $T=(L,z)$; each query using two leaves of $L$ chooses attachment
+above, which recovers $T$. A one-leaf current tree gives a cherry directly.
+
+The bound is structural. A leaf needs zero queries. An internal node uses
+one query and either stops or descends into exactly one child. That child
+has at most $m-1$ leaves, so induction gives at most $m-1$ queries in total.
+The Lean definitions use the ordinary clade criterion for a rooted triple:
+$ab\mid c$ holds when some clade contains $a,b$ and excludes $c$. The proof
+establishes the three query directions and invariance inside a child from
+this definition before proving insertion correctness.
+\end{proof}
+
+Restriction to already inserted leaves is compatible with ordinary leaf
+deletion and suppression. Applying Lemma~\ref{lem:insert} successively
+therefore reconstructs any rooted tree on $N=n-1$ leaves. Its number of
+queries is at most
+\[
+ K(n)=\sum_{m=1}^{N-1}(m-1)=\binom{N-1}{2}=\binom{n-2}{2}.
+\]
+This sequential restriction argument is included in the mathematical proof;
+the current Lean package formalizes the individual insertion theorem and
+path count, but not the entire finite-list orchestration.
+
+\section{Adaptive detection and the quadratic bound}
+
+The first step must itself avoid a sweep over all $\binom{n-1}{3}$ anchored
+quartets. Run the single-tree learner, using the unordered oracle for each
+requested anchored quartet. Continue on singleton answers. At the first
+two-valued answer, stop and retain that quartet as $q_0$.
+
+\begin{theorem}[Bounded-learner reduction]\label{thm:reduction}
+Let $L$ be any deterministic single-object query learner of depth at most $K$,
+correct for both hidden objects. Simulate $L$ on their unordered query answers,
+stopping at the first disagreement. This detector is determined by the
+unordered observations alone, uses at most $K$ queries, and either produces
+a discordant query or returns an output equal to both correct outputs of $L$.
+If a discordant query enables a consistent oriented-query oracle costing at
+most $C$ original calls, then both objects are reconstructed with at most
+$(1+2C)K$ calls.
+\end{theorem}
+\begin{proof}
+Before the first disagreement, both objects give the same answer at each
+node of the deterministic decision tree, hence follow the same path. If
+the path reaches a leaf, correctness gives the same output for both objects.
+If it stops at an internal node, that node is a discordant query. This
+argument also shows that replacing the hidden ordered pair by another pair
+with the same unordered answers leaves the detector unchanged. Its path
+length is at most $K$. In the disagreement case, run $L$ twice with the two
+oriented oracles. Each run costs at most $CK$ original calls. The detector
+cost gives the stated bound. No discovery of a discordant anchor is assumed.
+\end{proof}
+
+\begin{theorem}[Quadratic two-tree reconstruction]\label{thm:main}
+For a promised nonempty set of at most two binary phylogenetic trees on
+$n\geq3$ taxa, the algorithm above returns that set using at most
+\[
+ 25\binom{n-2}{2}
+\]
+queries on at most six taxa. It takes $O(n^2)$ time and $O(n)$ working space
+apart from the oracle and optional query cache. A full sequential input table
+can be handled in $O(n^6)$ total time including ingestion.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:reduction} with the insertion learner,
+$K=\binom{n-2}{2}$ and $C=12$ from Corollary~\ref{cor:oriented}.
+If the detector completes, the two rooted trees, and hence the two original
+unrooted trees, coincide. Otherwise its discordant quartet is anchored at
+the fixed outgroup and supports the oriented oracle. The two subsequent
+learners recover the two globally ordered components. Each local operation
+has bounded size, and cached representatives make each node visit constant
+time. Each learner stores one current tree and a path stack; the two final
+trees together have linear size. Converting the internal node representation
+to output tuples once per completed learner takes linear time. Reading the
+full table gives the separately stated ingestion cost.
+\end{proof}
+
+The transcript itself supplies a data-dependent collection of $O(n^2)$
+restrictions that distinguishes the returned pair among promised inputs.
+Any other promised pair agreeing on those answers follows the same
+deterministic computation and has the same output. The algorithm makes
+no claim that one fixed collection of this size works for every pair.
+
+\section{Clade certificate and formal scope}
+
+The package also supplies an independent rooted-triple certificate. For
+distinct leaves $a,b$, set
+\[
+ C_{ab}=\{a,b\}\cup\{c: ab\mid c\text{ does not hold}\}.
+\]
+In a binary hierarchy, this is exactly the clade below the least common
+ancestor of $a,b$. Conversely every nonsingleton clade is some $C_{ab}$:
+choose $a,b$ in its two child clades. The singletons together with these
+sets therefore recover the entire hierarchy. The Lean theorem proves both
+directions from laminarity, binary branching, and the defining minimality
+property of the LCA. This gives a simple cubic verification route and makes
+the topological meaning of the output explicit.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.37\linewidth}p{0.55\linewidth}}
+\toprule
+Result & Supplied Lean source draft\\
+\midrule
+Five-leaf determinacy & Explicit fifteen-code check and arbitrary-label disagreement lemma\\
+Seven-leaf phase bridge & Explicit bridge, every union bound, both transported labels\\
+Adaptive detector & Bounded decision tree; both outcomes, observation invariance, $25K$ bound\\
+Concrete insertion & Actual clade semantics, largest-leaf erasure inverse, per-path query count\\
+Clade reconstruction & Every clade realized by an LCA pair and hierarchy recovery\\
+Complete implementation & Mathematical proof and exact Python validation; finite-list orchestration, relabeling glue, graph encoding, and RAM cost are not a full Lean program-refinement proof\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The challenge imports only the theorem-free shared definitions. Its fifteen
+targets match the solution statement text. Proof libraries and the solution
+contain no proof placeholders or additional axioms. Challenge holes mark
+the requested theorems. These are \emph{source-reviewed, uncompiled drafts}:
+Lean elaboration, kernel checking, the Comparator, and independent-kernel
+validation have not been run. The mathematical main algorithm theorem is
+not advertised as an end-to-end kernel-verified implementation. The exact
+formalization boundary is also recorded in the submission metadata.
+In particular, the formal bounded-learner reduction assumes the equations
+expressing correctness of its input learner. The individual insertion theorem
+is not yet connected to that reduction through repeated restrictions, the
+rooted-triple-to-five-leaf-code dictionary, global relabeling, and construction
+of the oriented two-tree learner. Those connections are proved in the
+mathematical argument above, but remain outside the exported Lean targets.
+
+\section{Reproducible checks and remaining questions}
+
+The reference program generates oracle answers from independent graph
+distances, not from its reconstruction algorithm. Validation includes all
+$5\,692$ unordered pairs of rooted trees corresponding to unrooted trees
+on $3$ through $6$ taxa, $1\,150$ seeded pairs on $7$ through $40$ taxa,
+$636$ additional disjoint-quartet alignment instances, and $600$ finite
+five-leaf determinacy cases. Every recovered pair is compared with the
+generating pair, every query has at most six leaves, and every observed
+query count satisfies the theorem's bound. The test script and exact counts
+are shipped with the manuscript. These finite checks supplement the general
+proof; they are neither a proof for all $n$ nor a Lean compilation result.
+
+The query constant is conservative. Improvements to the single-tree learner
+transfer through Theorem~\ref{thm:reduction}, so a sharper query bound is a
+separate, concrete direction. No optimality is claimed here. Handling noisy
+or partially inconsistent local restrictions requires a different problem
+statement. For more than two hidden trees, a discordant quartet need not
+separate all components; the two-label transport proof then does not apply.
+
+\appendix
+\section{The fifteen five-leaf codes}
+
+Each row gives the quartet resolution after omitting respectively
+$0,1,2,3,4$. Within a quartet, resolution codes refer to its increasing label
+order. These are the exact rows in \texttt{fiveCode}.
+\[
+\begin{array}{ccccc}
+0&0&0&2&2\\1&1&2&0&1\\2&2&1&1&0\\
+0&0&0&1&1\\1&1&1&0&2\\2&2&2&2&0\\
+0&0&0&0&0\\2&1&1&1&2\\1&2&2&2&1\\
+1&1&0&0&0\\2&0&1&1&1\\0&2&2&2&2\\
+2&2&0&0&0\\1&0&2&1&1\\0&1&1&2&2
+\end{array}
+\]
+
+\paragraph{Acknowledgements and authorship.}
+This is an AI-assisted research and formalization draft. The local matching
+construction is credited to Matsen--Mossel--Steel and the separating-set
+predecessor to Humphries. The source review and exact checks do not replace
+independent mathematical or publication-priority review.
+
+\begin{thebibliography}{9}
+\bibitem{mms} F.~A.~Matsen, E.~Mossel, and M.~Steel.
+\emph{Mixed-up Trees: the Structure of Phylogenetic Mixtures}.
+Bulletin of Mathematical Biology \textbf{70} (2008), 1115--1139.
+\href{https://doi.org/10.1007/s11538-007-9293-y}{doi:10.1007/s11538-007-9293-y}.
+Theorem~23, Lemma~24, Corollary~25, and remarks on p.~1129.
+\bibitem{humphries} P.~J.~Humphries.
+\emph{Combinatorial Aspects of Leaf-Labelled Trees}.
+PhD thesis, University of Canterbury, 2008. Chapter~6,
+especially Theorem~6.2.8, printed pp.~71--72.
+\href{https://ir.canterbury.ac.nz/server/api/core/bitstreams/2bed26e5-f6ae-41af-a58c-37ffb04da516/content}{University repository}.
+\bibitem{sullivant} S.~Sullivant.
+\emph{The Disentangling Number for Phylogenetic Mixtures}.
+SIAM Journal on Discrete Mathematics \textbf{26} (2012), 856--859.
+\href{https://doi.org/10.1137/110843459}{doi:10.1137/110843459};
+\href{https://arxiv.org/abs/1107.2880}{arXiv:1107.2880}.
+\bibitem{breen} M.~J.~Breen-McKay.
+\emph{A Combinatorial Approach to Problems in Evolutionary Biology and Sparse Networks}.
+PhD thesis, North Carolina State University, 2021. Chapter~5.
+\href{https://repository.lib.ncsu.edu/server/api/core/bitstreams/b70a546a-e58a-4f40-ab55-626e38eb5c64/content}{University repository}.
+\end{thebibliography}
+\end{document}

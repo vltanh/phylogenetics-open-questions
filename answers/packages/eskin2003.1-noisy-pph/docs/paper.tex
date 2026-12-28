@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Correcting and completing diploid genotypes on a perfect phylogeny}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact weighted MaxSAT algorithm for phasing diploid genotypes with missing or erroneous calls on a binary perfect phylogeny. It returns corrected calls, their phases and a labelled mutation tree. The root can be supplied or inferred. The solver starts with a relaxed formula and can add compatibility constraints only for site pairs that fail the perfect-phylogeny test. A fixed-tree score takes linear time per individual and gives a fixed-parameter search for blocks with few sites. The unit-cost decision problem with complete data is NP-complete even for homozygous observations.
+\end{abstract}
+
+\section{The observation model}
+Eskin, Halperin and Karp \cite[\S2.1, pp.~4--6 and \S8, p.~17]{eskin} define perfect-phylogeny haplotyping for a binary alphabet, with at most one changing edge per site and no prescribed root state. They ask how to handle errors and missing genotype entries. Their follow-up HAP work \cite[Haplotype Resolution and Resolving Missing Data]{hap} uses thresholds to discount rare conflicts and imputes missing calls with common haplotypes. Kimmel and Shamir \cite[\S3 and Theorem~3]{kimmel} prove NP-completeness for missing data with known ancestry and give an expected-time bound under a stochastic model. Their setting keeps the observed calls exact. Elberfeld, Schnoor and Tantau \cite[Theorem~3.1]{elberfeld} show tractability for a fixed leaf bound with the maximum number of omissions per column as parameter.
+
+There are $n$ individuals and $m$ binary sites. Two phased bits $x,y$ induce the genotype $g(x,y)=x$ if $x=y$ and $g(x,y)=2$ otherwise, using the original coding. A cost vector $c_{ij}$ assigns a cost in $\mathbb Z_{\ge0}\cup\{+\infty\}$ to each of the three possible calls at cell $(i,j)$. A trusted call has cost $+\infty$ for the other states. An ordinary call costs zero when kept and one when changed. A missing cell gives all entries cost zero. Seek two phased copies $h_{i,1},h_{i,2}$ per individual and a tree with binary vertex labels containing every copy, with each site changing on at most one edge. Minimize
+\begin{equation}
+ C(h)=\sum_{i,j} c_{ij}\bigl(g(h_{i,1,j},h_{i,2,j})\bigr).
+ \label{eq:cost}
+\end{equation}
+The tree may have unobserved vertex labels. Multiple copies can occupy the same vertex. An optional binary vector $r$ gives the exact root label. Infinite optimum means infeasibility. The cost concerns observation errors. Direct imperfect-phylogeny haplotyping allows additional evolutionary changes \cite[Eqs.~(2)--(7)]{sridhar}.
+
+\section{Compatibility and weighted MaxSAT}
+For any phased matrix $H$ and two sites $j,k$, let $V_{jk}(H)\subseteq\{0,1\}^2$ be the set of patterns realized among the $2n$ copies. For free ancestry write $U_{jk}=\{0,1\}^2$. With a known root $r$ write $U_{jk}=\{0,1\}^2\setminus\{(r_j,r_k)\}$.
+
+\begin{lemma}[Compatibility with optional ancestry]\label{lem:compat}
+A perfect phylogeny with the required root exists exactly when every $j<k$ has a pattern in $U_{jk}\setminus V_{jk}(H)$. In the free case, any observed haplotype can be the root.
+\end{lemma}
+\begin{proof}
+For a specified root, let $S_j$ be the set of phased copies differing from the root at site $j$. The tree induces $S_j$ as the sampled descendants of the edge changing that site. Such sets are laminar. Any two are disjoint, nested or equal. Conversely, process nonempty sets $S_j$ in decreasing cardinality and process equal sets in site order. For each $S_j$ add one child edge labelled $j$ at the end of the chain of the smallest previously inserted containing set, or at the root if none contains it. Place each sample at the end of the chain of its containing sets. The root label and the edge sites along each path yield the observed haplotype. Empty sets require no edges. Laminarity fails precisely when the three pairs other than $(r_j,r_k)$ all occur.
+
+For a free root, two changing edges split the tree into at most three regions and hence give at most three patterns. If one site is constant the pattern bound holds as well. Conversely, choose any observed copy as $r$. Its anchor pattern occurs at each site pair, so one of the other three patterns is absent. Apply the known-root result. If no copies were observed, choose any root.
+\end{proof}
+
+This is the usual four-gamete test with an optional root anchor \cite[\S2]{bafna}. Use two phase bits for each cell and one-hot call variables $z_{ij,d}$ for the three states $d$. For each of the four settings of the phase bits, a hard clause enforces $z_{ij,g(x,y)}$. A positive finite cost $c_{ij}(d)$ is the weight of the soft unit clause $\neg z_{ij,d}$. A disallowed call makes its unit clause hard. For each pair $j<k$ and $a=(a_1,a_2)\in U_{jk}$ add a selector $v_{jk,a}$. Require
+\begin{equation}
+ \bigvee_{a\in U_{jk}} v_{jk,a},\qquad
+ \neg v_{jk,a}\ \lor\ (H_{p,j}\ne a_1)\ \lor\ (H_{p,k}\ne a_2)
+ \quad\text{for every copy $p$ and pattern $a\in U_{jk}$}.
+ \label{eq:selectors}
+\end{equation}
+The full formula uses $O(nm+m^2)$ variables and $O(nm+nm^2+m^2)$ clauses.
+
+\begin{theorem}[Exact optimization by separated site pairs]\label{thm:sat}
+The formula projects exactly to feasible phases, with costs given by \eqref{eq:cost}. One may start with only the call clauses, optimize, and add \eqref{eq:selectors} for every site pair whose test fails in the returned optimum. An infeasible relaxation certifies full infeasibility. The first phase with no failed pair is globally optimal. At most $1+\binom{m}{2}$ solver calls are needed.
+\end{theorem}
+\begin{proof}
+The hard call triple determines the actual genotype state and the violated soft units charge its cost. In a site-pair block, active selectors describe patterns absent from all copies. An absent pattern can be selected and if there is no absent pattern the block is infeasible. Lemma~\ref{lem:compat} proves the equivalence. Since a relaxation drops hard clauses, its optimum is a lower bound on the full optimum. A compatible returned phase attains that bound. Each unsuccessful feasible solve installs at least one previously absent block, which cannot fail again.
+\end{proof}
+
+The code uses integer-weight RC2 \cite{rc2}, checks the recomputed genotype cost and expands the supports to a labelled tree. An eager version adds every site pair immediately. The solver call bound does not imply polynomial time.
+
+\section{Linear-time score on an event tree}
+Contract edges where no sites change and refine simultaneous changes into separate single-site edges. Add any unused site as a new child edge at the root, with no attached samples. There are now $m$ edges, one per site. Label the root 0 and the child of edge $j$ by $j$.
+
+\begin{theorem}[Small-block search]\label{thm:tree}
+Given this event tree and its root vector, the minimum cost is found in $O(nm)$ arithmetic operations for $n,m\ge1$. The exact optimum over all trees takes
+\[
+ O\bigl(nm(m+1)^{m-1}\bigr)
+ \quad\text{or}\quad
+ O\bigl(nm\,2^m(m+1)^{m-1}\bigr)
+\]
+operations for known or free ancestry, respectively.
+\end{theorem}
+\begin{proof}
+Process each individual separately. Its call at site $j$ is $r_j,2,1-r_j$ according as $0,1,2$ copies lie below edge $j$. At each node store the three costs to place $a=0,1,2$ copies in its subtree, excluding the cost on its incoming edge. Initially assigning any number of copies to the node costs zero. When adding a child, update entry $a$ by minimizing over $b=0,\ldots,a$ the current cost for $a-b$ copies plus the child's cost for $b$ copies plus the call cost induced on that child's edge by $b$. At the root use entry 2. Every placement decomposes in this way and every finite choice of terms can be assembled. This uses a constant number of terms per edge. The individual minima add because copy placements in different individuals are independent of each other on the fixed tree.
+
+The event-tree normal form preserves every possible sampled label. Conversely any event tree and placement is allowed. Cayley's count by Pr\"ufer codes is $(m+1)^{m-1}$. One can enumerate the codes and decode each in $O(m)$ operations using the degrees and a monotone pointer through unused vertex labels. The free case considers $2^m$ root vectors.
+\end{proof}
+
+\section{Hardness with complete homozygous observations}
+Chen et al.\ \cite[Theorems~2.1 and~3.1]{chen} prove NP-completeness of complete binary minimum flip. Its rooted compatibility condition is laminarity of the sets of ones.
+
+\begin{theorem}[Complete-data hardness]\label{thm:hard}
+The unit-cost decision problem is NP-complete for a prescribed all-zero ancestor and for free ancestry, even when all reported calls are homozygous and no calls are missing.
+\end{theorem}
+\begin{proof}
+In a binary minimum-flip instance interpret each row as a diploid genotype with homozygous calls. Keep the budget $K$. Any consistent phased correction supplies two identical copies of each corrected row at the same cost. Conversely, take any diploid phase. Replace each individual's second copy by its first. If the retained bit differs from the observed homozygous allele, the original pair's genotype call already differed. Thus the cost does not increase. All retained labels still lie on the same tree. With the all-zero ancestor the retained rows give a compatible phased correction.
+
+For free ancestry append $K+1$ all-zero homozygous rows. We can cap $K$ by $nm$, since the all-zero matrix is a feasible rooted correction. Any solution of cost at most $K$ leaves an entire appended row unchanged. Reroot at its all-zero haplotype, preserving the single-change property. Drop the anchors and retain first copies to recover the phased witness within budget. Conversely a rooted phased witness allows all appended rows unchanged. Membership in NP follows from checking the phased witness and its compatibility and cost.
+\end{proof}
+
+\section{Checks and scope}
+The reference checks compare the separated and eager encodings with event
+tree enumeration. They cover free and prescribed ancestry, missing data,
+forbidden calls and unequal costs. The fixed-tree score is compared with
+explicit placements of both copies. A synthetic instance with altered and
+missing calls exercises separation and its tree witness.
+
+The algorithms give an optimal compatible explanation under the supplied cell costs. Tied optima can have different phases. Recovery of the unobserved history requires assumptions about the error and evolutionary processes beyond this finite optimization problem.
+
+\begin{thebibliography}{9}
+\bibitem{eskin} E. Eskin, E. Halperin and R. M. Karp. Efficient reconstruction of haplotype structure via perfect phylogeny. \emph{J. Bioinform. Comput. Biol.} 1 (2003), 1--20. \href{https://doi.org/10.1142/S0219720003000174}{DOI}.
+\bibitem{hap} E. Halperin and E. Eskin. Haplotype reconstruction from genotype data using imperfect phylogeny. \emph{Bioinformatics} 20 (2004), 1842--1849. \href{https://cseweb.ucsd.edu/~eeskin/papers/hap-bioinformatics03.pdf}{Author copy}.
+\bibitem{kimmel} G. Kimmel and R. Shamir. The incomplete perfect phylogeny haplotype problem. \emph{J. Bioinform. Comput. Biol.} 3 (2005), 359--384. \href{https://doi.org/10.1142/S0219720005001090}{DOI}.
+\bibitem{elberfeld} M. Elberfeld, I. Schnoor and T. Tantau. Influence of tree topology restrictions on the complexity of haplotyping with missing data. \emph{Theor. Comput. Sci.} 432 (2012), 38--51. \href{https://doi.org/10.1016/j.tcs.2012.01.015}{DOI}.
+\bibitem{bafna} V. Bafna, D. Gusfield, G. Lancia and S. Yooseph. Haplotyping as perfect phylogeny: A direct approach. \emph{J. Comput. Biol.} 10 (2003), 323--340. \href{https://doi.org/10.1089/10665270360688048}{DOI}.
+\bibitem{sridhar} S. Sridhar, G. E. Blelloch, R. Ravi and R. Schwartz. Direct maximum parsimony phylogeny reconstruction from genotype data. \emph{BMC Bioinformatics} 8 (2007), 472. \href{https://doi.org/10.1186/1471-2105-8-472}{DOI}.
+\bibitem{chen} D. Chen, O. Eulenstein, D. Fern\'andez-Baca and M. Sanderson. Minimum-flip supertrees: Complexity and algorithms. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 3 (2006), 165--173. \href{https://doi.org/10.1109/TCBB.2006.26}{DOI}.
+\bibitem{rc2} A. Ignatiev, A. Morgado and J. Marques-Silva. RC2: an efficient MaxSAT solver. \emph{J. Satisf. Boolean Model. Comput.} 11 (2019), 53--64. \href{https://doi.org/10.3233/SAT190116}{DOI}.
+\end{thebibliography}
+
+\end{document}

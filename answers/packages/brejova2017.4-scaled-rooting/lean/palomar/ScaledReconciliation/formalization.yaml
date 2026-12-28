@@ -1,0 +1,146 @@
+version: v0.4
+project:
+  name: A three-variable description of scaled isometric reconciliation
+  description: A leaf criterion and three-variable chart description for scaled isometric reconciliation of
+    positive-length trees with prescribed or free root positions.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68W05
+sources:
+- title: A three-variable description of scaled isometric reconciliation
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf; Lemmas 1, 4 and 5, Theorems 2 and 6, and Corollary 3
+  relationship: formalizes
+  note: The manuscript states the prefix-ray criterion, unique map, dilation threshold and local chart equivalence.
+    Finite weighted-tree instantiation is proved in the manuscript.
+- title: Isometric gene tree reconciliation revisited
+  authors:
+  - Broňa Brejová
+  - Askar Gafurov
+  - Dana Pardubská
+  - Michal Sabo
+  - Tomáš Vinař
+  id: doi:10.1186/s13015-017-0108-x
+  type: article
+  location: Algorithms for Molecular Biology 12, 17 (2017); Definitions 1-5 and Conclusions; question brejova2017.4
+  relationship: background
+  author_endorsement: not-contacted
+  note: Defines ancestor-preserving isometric reconciliation with a species stem. Solves global scaling with
+    both inputs rooted and poses the free-root variants.
+- title: A Linear-Time Algorithm for the Isometric Reconciliation of Unrooted Trees
+  authors:
+  - Broňa Brejová
+  - Rastislav Královič
+  id: doi:10.3390/a13090225
+  type: article
+  location: Algorithms 13(9), 225 (2020), Sections 2.1 and 2.6–2.8
+  relationship: background
+  author_endorsement: not-contacted
+  note: Computes fixed-scale root pairs, with linear time under bounded gene degree and cubic time in general.
+    A prescribed gene root selects a fixed-coordinate slice.
+- title: Algorithms for isometric gene tree reconciliation
+  authors:
+  - Radoslav Chládek
+  type: thesis
+  location: Master's thesis (2019), Chapters 2-3 and Conclusion; https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/getfile.php/diplomova_praca_chladek.pdf?fid=806&id=454&type=application/pdf
+  relationship: background
+  author_endorsement: not-contacted
+  note: Uses linear programs with node-depth variables for interval edge lengths, enumerates root-edge pairs,
+    and suggests global scaling.
+related_formalizations: []
+status:
+  scope: Quotient of shared prefix rays, necessary and sufficient leaf offsets and pair-distance domination,
+    affine map and uniqueness, finite stem bound and proper ancestry. The finite dilation threshold, offset
+    linearization, scaled chart domains and local cell equivalence are verified under the chart-height identities.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: ScaledReconciliation.leaf_criterion_iff
+    file: ScaledReconciliation/PrefixCriterion.lean
+    sorry_count: 0
+    comparator_config: palomar/ScaledReconciliation/comparator.json
+  - declaration: ScaledReconciliation.reconciliation_unique
+    file: ScaledReconciliation/PrefixCriterion.lean
+    sorry_count: 0
+    comparator_config: palomar/ScaledReconciliation/comparator.json
+  - declaration: ScaledReconciliation.reconciliation_affine_point
+    file: ScaledReconciliation/PrefixCriterion.lean
+    sorry_count: 0
+    comparator_config: palomar/ScaledReconciliation/comparator.json
+  - declaration: ScaledReconciliation.reconciliation_cell_iff
+    file: ScaledReconciliation/Cells.lean
+    sorry_count: 0
+    comparator_config: palomar/ScaledReconciliation/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lean, Mathlib, exact rational tests and Comparator.
+fidelity:
+  divergences: Finite weighted-tree instantiation, root-chart coverage, elimination, program behavior and arithmetic-operation
+    bounds are manuscript and executable scope.
+review:
+  status: kernel-checked
+  notes: Independent mathematical and finite executable review. Comparator verifies the extracted Solution
+    in Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: ScaledReconciliationChallenge
+  status: kernel-checked
+  statements:
+  - source: 'Lemma 1: pairwise leaf-distance domination is exactly the shared-prefix bound'
+    lean: ScaledReconciliationChallenge.domination_iff_meet_bound
+    module: ScaledReconciliation.Solution
+  - source: 'Theorem 2: complete leaf criterion for existence of a reconciliation'
+    lean: ScaledReconciliationChallenge.leaf_criterion_iff
+    module: ScaledReconciliation.Solution
+  - source: 'Theorem 2: uniqueness of the reconciliation map'
+    lean: ScaledReconciliationChallenge.reconciliation_unique
+    module: ScaledReconciliation.Solution
+  - source: 'Theorem 2: every reconciliation has the affine depth formula'
+    lean: ScaledReconciliationChallenge.reconciliation_depth
+    module: ScaledReconciliation.Solution
+  - source: 'Theorem 2: explicit image of every gene-ray point'
+    lean: ScaledReconciliationChallenge.reconciliation_affine_point
+    module: ScaledReconciliation.Solution
+  - source: 'Corollary 3: a finite stem of length max(c,0) suffices'
+    lean: ScaledReconciliationChallenge.reconciliation_stem_bound
+    module: ScaledReconciliation.Solution
+  - source: 'Corollary 3: positive gene depth gaps give proper image ancestry'
+    lean: ScaledReconciliationChallenge.reconciliation_strict_ancestor
+    module: ScaledReconciliation.Solution
+  - source: 'Lemma 4: the finite dilation threshold eliminates all listed pair inequalities'
+    lean: ScaledReconciliationChallenge.dilationList_le_iff
+    module: ScaledReconciliation.Solution
+  - source: 'Lemma 4: the actual leaf-distance pairs give the exact common threshold'
+    lean: ScaledReconciliationChallenge.leaf_domination_iff_dilation
+    module: ScaledReconciliation.Solution
+  - source: 'Lemma 5: common root-distance offsets are the reference linear equations'
+    lean: ScaledReconciliationChallenge.commonOffsets_iff_reference
+    module: ScaledReconciliation.Solution
+  - source: 'Lemma 5: the scaled gene-root chart has exactly the original domain'
+    lean: ScaledReconciliationChallenge.scaledAdmissible_iff
+    module: ScaledReconciliation.Solution
+  - source: 'Lemma 5: inverse substitution recovers every root coordinate'
+    lean: ScaledReconciliationChallenge.commonOffsets_div_iff
+    module: ScaledReconciliation.Solution
+  - source: 'Theorem 6: complete three-variable cell for actual prefix-tree reconciliations'
+    lean: ScaledReconciliationChallenge.reconciliation_cell_iff
+    module: ScaledReconciliation.Solution
+acknowledgements: Lean 4 and Mathlib; the isometric reconciliation work of Brejová and collaborators and Chládek's
+  linear-programming formulation.

@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\title{Reference-free calibration of the AMAP gap factor on negative controls}
+\author{Formal Phylogenetics research draft\\Directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schwartz proposed choosing the AMAP gap factor automatically when the pair HMM is misspecified and a reference alignment is unavailable. We give a selection rule with finite-sample control of spurious matching on completely unrelated inputs. An exact critical gap factor governs whether any pair is matched. A bottleneck path bound extends the rule to a specified number of matches, even though the decoder's match count can increase as the gap factor rises. Null calibration uses unaligned negative controls and remains valid for an arbitrary fixed fitted scorer under the stated null sampling assumptions. Two normalized correlated pair models also show why unlabelled data alone cannot identify the gap factor maximizing actual alignment accuracy.
+\end{abstract}
+
+\section{AMAP and the calibration target}
+Schwartz \cite[Sec.~3.4, p.~49]{schwartz} asks for automatic gap-factor selection when the pair HMM fits poorly and reference alignments are unavailable. Section 3.2.2 gives the score in Eq.~(3.17). The neutral gap factor is $\gamma=1$, and Table 3.7 includes completely unrelated data as one case where spurious matching matters. We tune the same score for a prescribed null error level using raw negative controls.
+
+Let $\hat p_{ij}$ be the fitted match probability for positions $i,j$ in a pair of lengths $n,m$, and $g_i,h_j$ the fitted probabilities that the corresponding residues are unaligned in the pair. A global displayed alignment can be specified by its set $A$ of strictly increasing matches. In particular, the empty set is allowed. The gap-only baseline is $\gamma(\sum_i g_i+\sum_j h_j)$. The AMAP score minus this baseline is
+\[
+  \sum_{(i,j)\in A} \bigl(2\hat p_{ij}-\gamma(g_i+h_j)\bigr).
+  \tag{1}
+\]
+The fitted quantities can come from a misspecified pair HMM. The theorems below require nonnegative fitted match and gap probabilities and do not assume that $\hat p_{ij}$ is the true match probability. Decode by exact maximization of (1), breaking score ties in favor of the fewest matches. Ties within that count can use any deterministic rule.
+
+The target null is a pair for which \emph{every} match is false. The two strings may be constrained by a matched design, such as fixed lengths and compositions. We do not infer that design from the pair HMM used for alignment. The method calibrates a score-based chance of at least $k$ false matches on such a pair.
+
+\section{Critical gap factors}
+For each candidate match set $d_{ij}=g_i+h_j$, and write $r_{ij}=2\hat p_{ij}/d_{ij}$ if $d_{ij}>0$, $+\infty$ if $d_{ij}=0<\hat p_{ij}$, and zero if both are zero. For a positive integer $k$, set
+\[
+ T_k=\max_{C:\,|C|=k}\ \min_{(i,j)\in C}r_{ij},
+ \tag{2}
+\]
+where $C$ ranges over strictly increasing matches. Use zero if there is no such chain.
+
+\begin{theorem}[Critical threshold]\label{thm:critical}
+With the stated tie rule, the exact decoder has a match at a finite $\gamma\ge0$ if and only if $\gamma<T_1$. If it has at least $k$ matches, then $\gamma<T_k$. The threshold in (2) is exactly the point at which a chain of $k$ strictly positive increments ceases to exist.
+\end{theorem}
+\begin{proof}
+Removing one match yields another feasible alignment and changes (1) by the negative of its increment. A selected match cannot have negative increment by optimality or zero increment by the minimum-count tie rule. Conversely, if any match has positive increment, its singleton set beats the empty alignment. The sign of each increment is positive precisely when $\gamma<r_{ij}$, including the two zero-gap cases. This proves the assertions.
+\end{proof}
+
+The first threshold takes one scan of the fitted probabilities. For $k>1$, let $B_\ell(i,j)$ be the best bottleneck of an $\ell$-chain in the two prefixes, and put $B_0(i,j)=+\infty$ and $B_\ell(i,0)=B_\ell(0,j)=0$ for $\ell>0$. Use the update
+\[
+ B_\ell(i,j) =
+ \max\{B_\ell(i-1,j),B_\ell(i,j-1),
+           \min(B_{\ell-1}(i-1,j-1),r_{ij})\}.
+\]
+A chain either omits at least one of the last two positions or matches them to one another. The update therefore gives $T_k$ in $O(knm)$ arithmetic operations and $O(nm)$ storage. For the exact count of the champion score, (2) is generally a sufficient bound. It is monotone as a threshold test in $\gamma$.
+
+\begin{proposition}[Actual match counts need not decrease]\label{prop:nonmono}
+A coherent positive mixture of pairwise alignments on strings of length four has a unique one-match optimum at $\gamma=63/16$ and a unique two-match optimum at $\gamma=65/16$.
+\end{proposition}
+\begin{proof}
+Index positions from zero. Take a mixture of the full diagonal with weight $31/50$, the chain $(0,2),(1,3)$ with weight $14/50$, and the chain $(1,1),(3,2)$ with weight $5/50$. The gap probabilities have numerators $(5,0,19,14)$ on the left and $(19,14,0,5)$ on the right, with denominator 50. For both values of $\gamma$ the only positive match increments are those of $(1,1),(0,2),(1,3)$. The first conflicts with each of the other two, which can be used together. The two competing scores multiplied by 50 are $72-14\gamma$ and $56-10\gamma$. The first is greater below four, and the second is greater above four.
+\end{proof}
+
+For an exact multiple alignment with a nonnegative weighted sum of these pair scores, one all-null emptiness test also follows. Take $T_1$ to be the largest ratio over all residue pairs from row pairs of positive weight. If no weighted pair increment is positive, the all-singleton display maximizes the sum and has the fewest matches. If one positive increment exists, its inter-row match alone is feasible in a multiple alignment and improves the baseline. This extension concerns whether the \emph{entire} all-null display is empty. Its calibration requires exchangeability of whole raw collections. The pairwise $k$-match theorem uses removability of each match in its own pair and does not give a partial-null false discovery guarantee for an assembled multiple alignment.
+
+\section{Choosing the gap factor without alignment labels}
+Use the same fitted scorer and $k$ to calculate $T_k$ for $D$ raw negative controls and for a future pair. A scorer trained on independent pilot data may be held fixed throughout. Fix an error target $\alpha\in(0,1)$. Define $\widehat\gamma$ as the $r$th smallest control statistic for $r=\lceil(D+1)(1-\alpha)\rceil$. When $r>D$, or its statistic is infinite, output an empty match set by explicit abstention. This convention is also safe when a fitted gap denominator vanishes. For a finite cutoff one may use any data-chosen $\gamma\ge\widehat\gamma$, for example $\max\{1,\widehat\gamma\}$.
+
+\begin{theorem}[Finite null calibration]\label{thm:rank}
+If the control and test statistics are exchangeable under the null, the probability that the decoder reports at least $k$ false matches is at most $(D+1-r)/(D+1)\le\alpha$. For $k=1$, at finite $\widehat\gamma$ the triggering event for the calibrated decoder is exactly $T_1(\mathrm{test})>\widehat\gamma$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:critical}, a count of at least $k$ implies the strict inequality $T_k(\mathrm{test})>\widehat\gamma$. Add independent continuous tie breakers to the combined $D+1$ statistics. The test rank is uniform. The strict event puts it above rank $r$ regardless of the tie breakers, giving the bound. An infinite cutoff makes the report empty. The equivalence for $k=1$ at the cutoff follows from Theorem~\ref{thm:critical}.
+\end{proof}
+
+One design uses iid negative pairs from a known null distribution, matching relevant covariates. Another uses permutations within the test pair under an explicit conditional invariance null. For example, hold the focal string fixed and permute the partner string under a null that is uniform on its composition orbit. The observed pair and independent uniform transformations are exchangeable conditional on the orbit. The equivariance assumption concerns the raw inputs and the same scoring pipeline for all members. Within-pair permutations can give an invalid calibration if the true null retains ordering information destroyed by the permutations \cite[Thm.~2]{permutation}.
+
+For iid controls and an independent null test, one can instead ask for a conditional guarantee with confidence $1-\delta$ over calibration. Choose the smallest rank $r\le D$ for which
+\[
+ \Prb\{\operatorname{Bin}(D,1-\alpha)\ge r\}\le\delta .
+\]
+If there is no such rank, abstain. With probability at least $1-\delta$ over controls the conditional risk is at most $\alpha$. Indeed, scores $t$ for which the strict null tail $\Prb(T_k>t)$ exceeds $\alpha$ form a lower interval of probability at most $1-\alpha$. If the $r$th control order statistic is in that interval, at least $r$ controls fell in it. This is the one-sided tolerance-bound argument of \cite{wilks}. It makes a different probability statement from the marginal rank guarantee.
+
+If test and controls are independent but their score laws differ, let
+\[
+ \Delta=\sup_t\bigl(\Prb_{\rm test}(T_k>t)-\Prb_{\rm control}(T_k>t)\bigr)_+ .
+\]
+Then the marginal bound increases by at most $\Delta$. Conditional on any control cutoff, the test tail is at most its control-law counterpart plus $\Delta$, and the latter obeys Theorem~\ref{thm:rank} for an independent draw from the control law. Stochastically conservative decoy tails give $\Delta=0$. This separation is useful because misspecification of the scoring HMM can be arbitrary while mismatch between decoys and actual nulls enters the guarantee.
+
+\section{Can raw data identify the accuracy-optimal factor?}
+\begin{proposition}[A latent accuracy obstruction]\label{prop:noid}
+For any $0<\varepsilon<1/2$ there are two normalized pair-HMM data-generating laws with identical observable distributions of unaligned raw pairs. With one fixed fitted scorer, the two laws have disjoint sets of gap factors maximizing true expected AMA. Any possibly randomized selector using only unaligned raw data has worst-case expected AMA regret at least $1/2-\varepsilon$, for any sample size.
+\end{proposition}
+\begin{proof}
+Each pair contains one letter in each row. Write $D(a,b)=9/20$ when binary letters $a,b$ agree and $D(a,b)=1/20$ otherwise. In a latent matching branch of probability $\theta$, a match state emits both letters with distribution $D$. In the remaining branch, choose $a$ fairly, emit just $a$ in the corresponding first-row-only state, and then emit $b$ in a second-row-only state with conditional probability $9/10$ of copying $a$. The hidden split states store the bit, and both branches terminate after producing the pair. This is a finite normalized pair HMM. Both branches have observable law $D$ and the true conditional match probability is $\theta$ for every raw pair.
+
+Use a fixed fitted model with $\hat p=2/3$, for example the same construction with $\theta=2/3$. Its decoder reports a match for $\gamma<2$ and leaves both residues unaligned for $\gamma\ge2$. In the two true worlds $\theta=\varepsilon$ and $\theta=1-\varepsilon$, respectively, the accuracy-optimal displays are unaligned and aligned. Expected AMA for the respective two actions is $\theta$ and $1-\theta$ when ordered as match and no match. Since all raw draws have the same law in both worlds, a selector's probability $q$ of reporting the match is the same. Its two regrets are $(1-2\varepsilon)q$ and $(1-2\varepsilon)(1-q)$. Their maximum is at least $1/2-\varepsilon$, attained by a fair randomized action. The example keeps nontrivial correlation in the raw data.
+\end{proof}
+
+\section{Verification and scope}
+A synthetic scorer uses a terminating three-emission pair HMM with match-choice probability $1/2$, two single-side choices of $1/5$ each and stop probability $1/10$. Its match emits identical bits with probability $9/10$. Scoring truly independent uniform length-four pairs with this model at $\gamma=1$ reports matches on 246 of 256 possible pairs. On 68 independent raw controls the rank rule with $\alpha=1/10$ gives $66177/8390$ and, on that calibration draw, 36 of 256 null pairs still report matches. This is compatible with marginal, rather than conditional, control. Exact summation across calibration draws gives a marginal strict-tail risk of approximately $0.072658$. The tolerance rule with $\delta=1/10$ gives $60993/7174$ on the same controls and conditional null risk $20/256$. The bottleneck rule for $k=2$ has marginal upper-tail risk about $0.073385$ across calibration draws. For an illustrative planted diagonal, the rank rule retains a match on 12 of 16 identical string pairs. Neither null control nor this example guarantees power on other alternatives.
+
+The source already uses unrelated controls in its experiments. Parameter-advising work \cite{facet} learns accuracy estimators from reference examples and advises parameters at test time. ConsAlign \cite{consalign} proposes posterior-based automatic correction in a related structural RNA gamma-centroid objective. Neither construction calibrates the present AMAP null event under arbitrary scorer misspecification. The rank and tolerance steps are established calibration principles \cite{wilks,permutation,ltt}. Our contribution is the exact AMAP critical statistic, its count extension with a nonmonotonicity witness, and the accuracy nonidentification bound. The result leaves precision within related pairs and the choice of a biologically realistic null design open.
+
+\begin{thebibliography}{8}\small
+\bibitem{schwartz} A. S. Schwartz. Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments. UC Berkeley EECS-2007-39 (2007). \href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}{Dissertation}.
+\bibitem{facet} J. Kececioglu and D. DeBlasio. Accuracy estimation and parameter advising for protein multiple sequence alignment. J. Comput. Biol. 20 (2013). \href{https://doi.org/10.1089/cmb.2013.0007}{doi}.
+\bibitem{consalign} M. Tagashira. ConsAlign. Bioinformatics 39 (2023). \href{https://doi.org/10.1093/bioinformatics/btad255}{doi}.
+\bibitem{wilks} S. S. Wilks. Determination of sample sizes for setting tolerance limits. Ann. Math. Stat. 12, 91--96 (1941). \href{https://doi.org/10.1214/aoms/1177731788}{doi}.
+\bibitem{permutation} J. Hemerik and J. Goeman. Exact testing with random permutations. TEST 27, 811--825 (2018). \href{https://doi.org/10.1007/s11749-017-0571-1}{doi}.
+\bibitem{ltt} A. Angelopoulos et al. Learn then test. Ann. Appl. Stat. (2025). \href{https://doi.org/10.1214/24-AOAS1998}{doi}.
+\end{thebibliography}
+\end{document}

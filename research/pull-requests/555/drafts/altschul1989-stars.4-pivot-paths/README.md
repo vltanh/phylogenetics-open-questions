@@ -1,9 +1,0 @@
-# Do circular and ordinary simplex take the same pivots?
-
-**Partial · altschul1989-stars.4.** For the alignment problem of Altschul and Lipman, a Charnes–Cooper normalization produces an ordinary LP with the same sequence of simplex basis indices from a matched feasible start. This holds for least-index and largest-decrease entering rules with identical leaving ties, including degenerate pivots. Pivot counts therefore agree in distribution under every matched instance law. The expected time under an independently chosen ordinary-LP ensemble still depends on the two input laws, the pivot rule and implementation costs. [Original question](https://doi.org/10.1137/0149012) · [Draft paper](docs/paper.pdf)
-
-The normalized matrix has entries 0 and ±1. Tardos's theorem consequently gives a separate strongly polynomial arithmetic algorithm for rational inputs. The manuscript distinguishes it from the average simplex result of Adler, Megiddo and Todd. [Charnes and Cooper](https://doi.org/10.1002/nav.3800090303) · [Tardos](https://doi.org/10.1287/opre.34.2.250) · [Original average-case model](https://theory.stanford.edu/~megiddo/pdf/adlertodd.pdf)
-
-**Lean status is draft, uncompiled.** Eleven benchmark declarations encode the normalization and inverse, derivative, entering ordering, ratio-test parameters and leaving-index predicate, including zero-length steps. The full basis correspondence, coupling over input laws and the strongly polynomial result are given or cited in the paper. An exact rational checker independently compares 471 feasible bases and 797 improving entering choices, including 500 degenerate ratio tests. [Draft code](lean/PivotPaths/Comparison.lean) · [Executable comparison](checks/pivots.py)
-
-The standalone Palomar-format project path is `lean`. [Comparator](lean/palomar/PivotPaths/comparator.json) · [Metadata](lean/palomar/PivotPaths/formalization.yaml)

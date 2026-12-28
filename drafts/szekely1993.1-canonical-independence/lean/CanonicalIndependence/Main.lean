@@ -1,2 +1,0 @@
-import CanonicalIndependence.Walsh
-import CanonicalIndependence.Slices

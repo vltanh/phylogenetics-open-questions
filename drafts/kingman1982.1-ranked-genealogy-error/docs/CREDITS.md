@@ -1,7 +1,0 @@
-# Sources and review
-
-Kingman proposed the robustness question and treated genealogy limits in large exchangeable populations. Möhle supplied the fixed-sample triple-merger criterion and finite-dimensional distribution bounds. Möhle and Sagitov classified possible coalescent limits. Melfi and Viswanath studied the probability of a Wright–Fisher genealogy containing only single binary events, including its cubic-root threshold and subsequent critical Poisson estimate. The manuscript attributes these results to their authors. [Kingman](https://doi.org/10.2307/3213548) · [Möhle](https://doi.org/10.1239/aap/1013540343) · [Möhle and Sagitov](https://doi.org/10.1214/aop/1015345761) · [Melfi and Viswanath](https://doi.org/10.1016/j.tpb.2018.04.001)
-
-The catalogue row had no prior evidence, works or linked draft. Repository path and text searches and all-state PR searches found no question-specific package. The searches covered finite-sample convergence, simultaneous mergers, published probability recurrences, finite genealogy error and holding-time comparisons.
-
-The-Anh Vu-Le commissioned the study. The inference agent derived the whole-record comparison, wrote the paper and uncompiled Lean draft, and implemented the computations. The coordinating agent independently reviewed the general path factorization, boundary cases, both Wright–Fisher inequalities and the uniform expansion for growing samples.

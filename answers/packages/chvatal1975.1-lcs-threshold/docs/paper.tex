@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\lcs}{\operatorname{lcs}}
+\newcommand{\Prob}{\mathbb P}
+\title{A finite witness length for the binary LCS threshold\\and a test using feasible subsequences}
+\author{Formal Phylogenetics research project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chv\'atal and Sankoff conjectured that the limiting expected longest common subsequence length per letter for fair binary words exceeds $4/5$. Frazier's width 24 corner certificate gives a computer-assisted affirmative answer. We give an explicit finite consequence. Using a reflected suffix score and the potential range of that certificate, we show that the expected length per letter exceeds $0.800001$ for every length at least $335544320$ and exceeds $0.80005$ at length $2^{30}$. The calculation depends on an external integer check. Separately, complement symmetry gives a finite-sample test for scores bounded by the optimum. An exact replay of a recorded experiment illustrates the test.
+\end{abstract}
+
+\section{A finite version of the conjecture}
+
+Let $X,Y$ be independent uniform binary words of length $n$. A common subsequence is a word obtained by deletions from each. Let $L_n=\lcs(X,Y)$ be the greatest length of such a word and $\mu_n=\E L_n$. The maximum exists, since the empty word qualifies and every length is at most $n$. Interchanging the words, reversing both, or complementing both leaves the optimum unchanged. A change to one bit can cost at most one letter of an optimal subsequence, by dropping its match if present. Interchanging the original and modified words gives the absolute difference bound. These arguments allow unequal lengths too.
+
+Concatenating optimal subsequences from disjoint successive blocks gives $\mu_{n+k}\ge\mu_n+\mu_k$. Fekete's lemma applied to the negatives gives
+\[
+ c_2=\lim_{n\to\infty}\mu_n/n=\sup_{n\ge1}\mu_n/n .
+\]
+Thus $r<c_2$ if and only if some positive $n$ has $\mu_n/n>r$. At $r=4/5$ this asks for
+\[
+  5\sum_{x,y\in\{0,1\}^n}\lcs(x,y)>4n\,2^{2n}.
+\]
+Chv\'atal and Sankoff \cite[Table 6 and p.~315]{cs} report sample means per letter $0.80529$ at length $1000$ and $0.8082$ at length $5000$. Their question concerns the population limit.
+
+For context, the lower bounds $0.792665992$ in \cite{soiffer} and $0.7964$ reported in \cite{iukachev}, and the upper bounds $0.826280$ in \cite{lueker} and $0.821963$ in \cite{tomar}, permit values on either side of the threshold. Frazier \cite[Theorem 1.2]{F} gives $c_2\ge859206978/2^{30}$ by a finite integer certificate. The exact value of $c_2$ is a different question. Here we derive a specific finite witness length using the same data. The proof separates the transfer from the certificate verification.
+
+\section{From prefixes to a square}
+
+\begin{lemma}\label{cube}
+If $f$ is a function of $d$ independent fair bits with absolute difference at most one upon changing any bit, then for real $s$,
+\[
+ \E\exp(s(f-\E f))\le\cosh(s/2)^d\le\exp(ds^2/8).
+\]
+\end{lemma}
+
+\begin{proof}
+Condition on all but one bit. If $f$ has values $a,b$ given those bits, let $g=(a+b)/2$. The conditional exponential average is $\exp(s(g-\E g))\cosh(s(a-b)/2)$. The last factor is at most $\cosh(s/2)$ and $g$ has the same difference bound on the remaining cube. Induct from the constant case. Use $\cosh x\le\exp(x^2/2)$, for example by comparison of series.
+\end{proof}
+
+Write $p=(X,Y)$ and define
+\[
+ A_i(p)=\lcs(X_{1:i},Y_{1:n-i}),\qquad D_n(p)=\max_{0\le i\le n} A_i(p).
+\]
+The diagonal maximum $D_n$ allows adaptive choice of the split. For even $n$ the equal-length prefixes of that pair can score less. For example, $X=0000$ and $Y=1100$ give $A_1=1>A_2=0$.
+
+\begin{theorem}\label{square}
+For $s>0$,
+\[
+ s(2\E D_n-\mu_n)\le \log(n+1)+ns^2/4.
+\]
+Consequently $\mu_n\ge 2\E D_n-\sqrt{n\log(n+1)}$ for $n>0$.
+\end{theorem}
+
+\begin{proof}
+Let $Tp$ be the reversed words in opposite order and let $B_i=A_i\circ T$. A witness for $B_i$, read backward, uses the suffixes left over from $A_i$. Concatenation gives $A_i+B_i\le L_n$. Moreover $H_i=A_i-B_i$ has mean zero by the involution. Each bit belongs to only one of these two blocks, so the difference bound is one. Pointwise,
+\[
+ \exp(s(2D_n-L_n))\le\sum_{i=0}^n \exp(s H_i).
+\]
+Apply Jensen's inequality on the left and Lemma~\ref{cube} with $d=2n$ on the right, then take logarithms. Choose $s=2\sqrt{\log(n+1)/n}$ for the last assertion.
+\end{proof}
+
+\paragraph{Grouping nearby splits.}
+For an integer $k\ge0$, put $m=\lfloor n/(2k+1)\rfloor+1$. Then
+\[
+ s(2\E D_n-\mu_n-2k)\le\log m + ns^2/4.                   \tag{G}
+\]
+Indeed, $|A_i-A_j|\le k$ if $|i-j|\le k$. One prefix gets shorter and the other grows. Drop at most $k$ trailing matches in the shorter prefix and use the remainder. Interchanging the indices proves the reverse bound. Divide the indices into consecutive blocks of length $2k+1$, truncating the last block. Represent block $j$, starting from zero, by $\min(n,j(2k+1)+k)$. Every index is within $k$ of its representative. Apply the exponential argument to $2D_n-L_n-2k$, summing over representatives only.
+
+\paragraph{A drift condition.}
+Suppose there are real functions $Y_k$ on word pairs of length $n$ for $0\le k\le n-W$, with $Y_0\ge0$ and $Y_{n-W}\le D_n+K$. For each step suppose there is a permutation $e_k$ of these pairs such that
+\[
+ 2(Y_k(p)+r)\le Y_{k+1}(p)+Y_{k+1}(e_kp).                     \tag{1}
+\]
+Uniform averaging increases the expectation by at least $r$ per step. Thus $\E D_n\ge(n-W)r-K$. For $n\ge W$, $n>0$ and $s>0$, Theorem~\ref{square} gives
+\[
+ \frac{\mu_n}{n}\ge
+ \frac{2((n-W)r-K)-(\log(n+1)+ns^2/4)/s}{n}.                 \tag{2}
+\]
+If the condition holds for every $n\ge W$ with common constants, letting $n$ grow and then $s$ decrease to zero gives $c_2\ge2r$.
+
+\section{Applying the width 24 certificate}
+
+\begin{theorem}\label{finite}
+Given acceptance of Frazier's archived binary width 24 data \cite{data} by the integer check below,
+\[
+ c_2\ge\frac{859206978}{2^{30}}>\frac45,\qquad
+ \frac{\mu_{2^{30}}}{2^{30}}>\frac{80005}{100000}.
+\]
+
+Moreover $\mu_n/n>800001/1000000$ for every $n\ge335544320$.
+\end{theorem}
+
+\begin{proof}
+We describe the interpretation of the check using the corner construction of \cite[Sections 3 and 4]{F}. Take $w=12$, $W=2w$, $S=2^{30}$, $R=429603489$ and $r=R/S$. Each word has a window of the last $w$ letters read. Initially read $w$ letters of each. For prefixes of read lengths $i,j$, track lower bounds on the LCS table down the last column from $(i-w,j)$ to $(i,j)$ and along the last row from $(i,j-w)$ to $(i,j)$. Each arm has a base and a vector of $w$ binary increments. The endpoints coincide. Start with zero bases and increments.
+
+\paragraph{A step.}
+Reading a bit $b$ of the first word shifts its window, adds the oldest column increment $a$ to the column base, and shifts the column increments. The row base stays fixed. Within the second window $y$, let $T_k$ be the cumulative row increments before the update. Compute the new row relative to its base by
+\[
+ C_0=T_0=0,\qquad
+ C_k=\max(C_{k-1},T_k,T_{k-1}+\mathbf 1_{b=y_k}) .
+\]
+Each term gives a valid lower bound by extension or matching. Induction gives $T_k\le C_k\le T_k+1$ and $0\le C_k-C_{k-1}\le1$, since $T_k-T_{k-1}$ is binary. Append $C_w-T_w$ to the shifted column increments, so the endpoints agree. The retained column bounds stay valid. Reading the second word interchanges the roles. The mean of the bases increases by $a/2$, and is bounded above by the LCS of the prefixes read.
+
+\paragraph{Representatives.}
+Only the windows and increments are stored. Interchanging sides or complementing both windows preserves the rule up to permuting the directions or the fresh bit. On each side the letters under an initial run of one increments can be erased from the state description. Indeed the recursion has $C_k=T_k=k$ through such a run. When that side shifts, the remaining erased positions still have leading one increments. Hence erased letters do not affect the reward or successor equivalence class. Choose the least encoded representative under the symmetries with those positions set to zero, as in \cite[Proposition 3.8]{F}.
+
+\paragraph{Returning to equal heights.}
+A stored state has equal arm heights (sums of increments). Choose which side to advance before seeing the next bit. When $a=0$ the two updated heights agree. When $a=1$ the opposite arm is taller by one. Force advances on the taller side until its first one is removed. Each advance adds the same carry to both heights and removes the oldest increment of the chosen side. Thus the number $\ell_b$ of forced steps is fixed by the first child, at most $w$, and the sum of the increments removed on those steps is one. Put $\ell_b=0$ when $a=0$.
+
+The check requires all starting states and, at every stored state, a choice such that every leaf of these forced continuations is stored. Write $u$ for the stored integer potential divided by $S$, and $v_b$ for the mean potential over all $2^{\ell_b}$ continuations of child $b$, counting multiplicities. The required inequality is
+\[
+ u+\left(1+\frac{\ell_0+\ell_1}{2}\right)r
+       \le a+\frac{v_0+v_1}{2}.                            \tag{3}
+\]
+For an intermediate forced state with $\ell$ steps left, give it potential $v+1/2-\ell r$, where $v$ is its mean leaf potential. This depends only on the state, since the taller arm determines the direction and length of the continuation. Consequently the step inequality
+\[
+ 2(u+r)\le a+u_0+u_1
+\]
+holds with equality in a forced state, where $a$ always denotes the increment removed in that step and $u_0,u_1$ are child potentials. At a stored state, substitution of $v_b+a/2-\ell_b r$ gives exactly (3). This is the contraction argument of \cite[Lemma 4.4]{F}.
+
+\paragraph{Potential range and drift.}
+The archived layout represents a stored potential as $(o+271v)/S$ with $0\le v<2^{24}$ and $-496486956\le o\le7844514947$. Thus $-1\le u\le12$. A forced potential lies in $[-16,16]$ by the continuation formula and $0\le r\le1$. Let $Y_k$ be the mean of the bases plus the current potential plus $16$ after $k$ steps beyond the initialization. Choose a witnessing direction deterministically from the current state. Flipping the next bit on that side is an involution of the full input, since the history up to that choice uses only bits already read. The step inequality gives (1). Through $n-W$ steps neither input runs out. At the end the consumed lengths sum to $n$, so $Y_{n-W}\le D_n+32$. This proves the drift condition for every $n\ge W$.
+
+The limit claim follows. In (2) put $n=2^{30}$ and $s=1/3600$. Using $\log(n+1)=30\log 2+\log(1+2^{-30})<21$ gives
+\[
+ \frac{\mu_n}{n}>
+ \frac{2((n-24)429603489/2^{30}-32)-75600-n/14400}{n}>
+ \frac{80005}{100000}.
+\]
+For a uniform bound take $N=335544320$, $n\ge N$, $k=1280$ and $s=1/2650$. Since $n/2561+1\le 2^{17}n/N$,
+\[
+ \log m\le17\log2+\log(n/N)\le12+n/N-1.
+\]
+By (G),
+\[
+ \mu_n\ge 2((n-24)r-32)-2560-2650(11+n/N)-n/10600 .
+\]
+After subtracting $800001n/1000000$, this affine expression has positive slope and is greater than $290$ at $N$.
+\end{proof}
+
+\paragraph{Integer check.}
+The program \texttt{verify24.cpp} reads the archived file by a read-only mapping. An arm pair of common height $k$ has rank in the block of size $\binom{12}k^2$, ordered by increasing bit masks within each component, oldest position at the low bit. The key combines the dense window bucket and the arm rank. The high stream encodes the quotient of the key by $1024$ as the number of zeros before the corresponding one. The low stream gives the remainder. The program builds its own bucket inverse and positions for blocks of zeros. It checks every entry and every start. Lookup always chooses the first occurrence of a key. Hence even if a key occurs repeatedly, the potential used by lookup is among the entries tested.
+
+For the row step, let $d$ be the increment mask, $B$ the matching positions and $V=d\mathbin{\mathrm{or}}B$. The updated mask is the intersection of $V$ with the bitwise complement of $V-(2d+1)$ \cite{allison}. The checker compares this operation with the scalar recurrence for every window, mask and fresh bit. It evaluates (3) through the forced recursion, scaling the integer potentials by $2^{12}$ to allow exact halving, checking divisibility at each average. In these units a potential has magnitude at most $16\cdot2^{42}$. The sums and comparisons fit signed 64-bit arithmetic. The independent checks of the compressed representation and transitions are external computations.
+
+\section{A separate statistical test}
+
+Fix $m,n\ge1$ before sampling and draw $m$ independent pairs as in Section 1. Let $U$ be the sum of optimal lengths divided by $nm$. A score $S_0$ can depend on the whole sample, subject to $S_0\le U$ pointwise. For instance one can report the normalized total length of any feasible subsequences produced by a heuristic.
+
+\begin{theorem}\label{sample}
+For $t\ge0$ and any event $E$ implying $U\ge\mu_n/n+t$,
+\[
+ \Prob(E)\le \exp\left(-\frac{2n^2m}{2n-1}t^2\right)
+               \le \exp(-nmt^2).
+\]
+This applies to the rejection event $S_0\ge r+t$ under $c_2\le r$ and to noncoverage $c_2<S_0-t$.
+\end{theorem}
+
+\begin{proof}
+For each pair, condition on the first bit of its first word. Complementation of both words bijects the two slices preserving the LCS, so the score of the optimum has its full law on the slice with first bit zero. The remaining $2n-1$ bits are independent and fair there. Apply Lemma~\ref{cube} on that slice. Multiply the exponential averages over independent pairs and apply Markov's inequality to get, for $s\ge0$,
+\[
+ \Prob(E)\le \exp(-snmt)\cosh(s/2)^{(2n-1)m}
+ \le \exp(-snmt+(2n-1)ms^2/8).
+\]
+Use $s=4nt/(2n-1)$. Finally, $S_0\le U$ and $\mu_n/n\le c_2$ give the stated event inclusions.
+\end{proof}
+
+The weaker exponential bound follows directly by bounded differences on all input bits \cite{mcdiarmid}. Neither bound requires a difference condition on the heuristic.
+
+\paragraph{Recorded experiment.}
+The sample plan specifies $n=8192$, $m=256$, margin $t=1/250$ and threshold $r=4/5$. The archived input is a single operating-system capture via Python's \texttt{os.urandom}. Each pair occupies $2048$ consecutive bytes, first word then second, with least significant bits read first in each byte. The bit-string algorithm of \cite{allison} and a scalar prefix dynamic program independently give the same list of scores. Their sum gives
+\[
+ U=\frac{1699340}{8192\cdot256}=\frac{424835}{524288}
+    >\frac45+\frac1{250},\qquad U-\frac1{250}=\frac{52842231}{65536000}.
+\]
+Theorem~\ref{sample} bounds the fixed test's false rejection probability under the null, and the probability of noncoverage, by
+\[
+ \exp(-8589934592/255984375)<\exp(-524288/15625)=\exp(-33.554432).
+\]
+At the exact observed cutoff the excess over $4/5$ is $27023/2621440$. Substituting this value gives an upper-tail bound under the null of $\exp(-730242529/3276600)$, or $\exp(-730242529/3276800)$ without using symmetry. These frequency statements assume independent fair bits and a fixed design. Replaying bytes checks scores but cannot verify the source of randomness. The proof of Theorem~\ref{finite} uses no sample.
+
+\section{Verification boundary}
+
+The Lean library defines the LCS by witnesses in the sublist order and uses uniform finite sums. It proves the sensitivity and limit claims, the exponential bounds including the fixed test and observed cutoff, the reflection inequality, (2) and the limiting implication of (1). It checks the numerical range and contraction algebra and deduces both conclusions of Theorem~\ref{finite} from the stated drift condition. The identification of the corner process with that condition is the mathematical argument of Section 3. The certificate, file decoding, implementation of the recurrence, and recorded sample scores are external inputs to the formal results. In particular the width 24 calculation is distinct from the smaller certificate checked inside the Lean kernel in \cite[Theorem 1.1]{F}.
+
+\begin{thebibliography}{10}
+\bibitem{cs} V. Chv\'atal and D. Sankoff, Longest common subsequences
+of two random sequences, \emph{J. Appl. Probab.} 12 (1975), 306--315.
+\href{https://doi.org/10.2307/3212444}{DOI}.
+\bibitem{lueker} G. S. Lueker, Improved bounds on the average length
+of longest common subsequences, \emph{J. ACM} 56 (2009), art.~17,
+Sections 2--3 and Tables I--II.
+\href{https://doi.org/10.1145/1516512.1516519}{DOI}.
+\bibitem{soiffer} D. Soiffer, A. Salls, C. Miller, D. Reichman,
+G. S\'ark\"ozy and G. T. Heineman, Improved lower bounds on the expected
+length of longest common subsequences, \emph{IEEE ISIT} (2025).
+\href{https://doi.org/10.1109/ISIT63088.2025.11195592}{DOI}.
+\bibitem{tomar} T. S. Tomar, Certified upper bounds for the
+Chv\'atal--Sankoff constant, preprint version 2 (2026).
+\href{https://hexagonmath.org/2611.00467v2}{Preprint}.
+\bibitem{iukachev} D. Iukachev, Lower bound on the expected length of
+the longest common subsequence of binary strings, HSE University thesis
+(2026). \href{https://www.hse.ru/en/edu/vkr/1160598083}{Summary and text}.
+\bibitem{mcdiarmid} C. McDiarmid, On the method of bounded differences,
+\emph{Surveys in Combinatorics} 141 (1989), 148--188.
+\href{https://doi.org/10.1017/CBO9781107359949.008}{DOI}.
+\bibitem{allison} L. Allison and T. I. Dix, A bit-string longest-common-
+subsequence algorithm, \emph{Inform. Process. Lett.} 23 (1986), 305--310,
+Section 2. \href{https://doi.org/10.1016/0020-0190(86)90091-8}{DOI}.
+\bibitem{F} Z. Frazier, Certified lower bounds above 0.8 for the Chv\'atal--Sankoff constant via a symmetric dynamic-programming automaton, \href{https://hexagonmath.org/pdf/2612.00653v1}{Hexagon 2612.00653v1} (2026).
+\bibitem{data} Z. Frazier, Verified lower-bound certificates for the Chv\'atal--Sankoff constants, \href{https://doi.org/10.5281/zenodo.24492459}{Zenodo 24492459} (2026). \href{https://github.com/zfrzr/chvatal-sankoff/tree/corner-automata-2026/scripts/corner_automaton}{Programs and format}.
+\end{thebibliography}
+\end{document}

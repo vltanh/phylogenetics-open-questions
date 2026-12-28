@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\D}{\overline D}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\E}{\mathcal E}
+\newcommand{\R}{\mathbb R}
+\title{Sparse-anchor distance averaging can mislead neighbor joining\\[0.3em]\large A uniform counterexample family for a DISTIQUE question}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+DISTIQUE averages distance matrices obtained from selected pairs of anchor taxa, omitting undefined entries. Sayyari and Mirarab asked whether the missing entries become negligible when many disjoint anchor pairs are used. We give an explicit negative answer to the interpretation that an anchor-count threshold, independent of the species tree, guarantees correct neighbor joining. For every $m\ge4$ and every $t>0$, a binary caterpillar on $n=2m$ taxa, with internal lengths $t$ and $t/(100n^2)$, and a perfect matching of $m$ anchor pairs produce an incorrect neighbor-joining tree even from exact multispecies-coalescent quartet probabilities. The first merge is correct and the second is necessarily wrong, with explicit score margins. The construction permits arbitrarily small maximum internal length. The result concerns the stated distance-sum rule with a fixed matching and neighbor joining; it does not settle the complete consensus-preprocessed, repeated-anchor, FastME implementation.
+\end{abstract}
+
+\section{Question and scope}
+For four distinct species $a,b,u,v$, let $p(ab\mid uv)$ be the multispecies-coalescent (MSC) probability of the unrooted gene quartet $ab\mid uv$. The double-anchor distance is
+\[
+ D^{uv}_{ab}=-\log p(ab\mid uv).
+\]
+Given a family $M$ of anchor pairs, the distance-sum rule uses
+\begin{equation}\label{eq:average}
+ \D_{ab}=\frac{1}{|M_{ab}|}\sum_{\{u,v\}\in M_{ab}}D^{uv}_{ab},
+ \qquad M_{ab}=\{\{u,v\}\in M:\{u,v\}\cap\{a,b\}=\varnothing\},
+\end{equation}
+and $\D_{aa}=0$. Sayyari and Mirarab \cite[Methods, ``Distance-sum'']{SM16} conjectured that, with sufficiently many disjoint anchors, the effect of missing entries is negligible. Their individual double-anchor matrices, restricted to common taxa, are additive for the correct restricted topology. Equation~\eqref{eq:average}, however, changes the averaging set from pair to pair.
+
+The original paragraph says at most one matrix is missing. For a perfect matching, there is one missing matrix when $a,b$ form an anchor pair and \emph{two} when they belong to different pairs. Both denominators matter in the construction below.
+
+Our result gives no universal guarantee from the number of anchors alone. It is compatible with useful error bounds under a fixed separation margin, or with vanishing entrywise error in a specified asymptotic model. The witness has a short-edge scale depending on $n$. It also does not contradict the established consistency of the all-pairs construction or of the compatible tree-sum construction \cite{SM16}. The implementation discussed in that paper adds majority consensus preprocessing, repeated anchor rounds, and by default a FastME balanced-minimum-evolution search. Those additional operations are outside the theorem.
+
+\section{The positive tree and its anchors}
+Write $n=2m$ and label the leaves $0,1,\ldots,n-1$. Take the unrooted binary caterpillar whose internal vertices are $v_0,\ldots,v_{n-3}$. Leaves $0,1$ attach to $v_0$, leaf $j$ attaches to $v_{j-1}$ for $2\le j\le n-3$, and leaves $n-2,n-1$ attach to $v_{n-3}$. The internal edge $v_0v_1$ has length $t$; every other internal edge has length
+\begin{equation}\label{eq:eps}
+ \epsilon=\frac{t}{100n^2}.
+\end{equation}
+All pendant lengths can be any positive numbers. Only internal quartet lengths enter the calculation. This is a valid unrooted MSC quartet metric: it can be realized by a rooted species tree with positive temporal branches and suitable positive branch population sizes.
+
+Equivalently, internal edge $k$, $0\le k\le n-4$, has split
+\[
+ \{0,\ldots,k+1\}\mid\{k+2,\ldots,n-1\}.
+\]
+Its contribution to a quartet length is its edge length precisely when two quartet labels lie on each side. This explicit split-coordinate representation is used in the Lean definitions.
+
+Put $y=n-2$, $Y=n-1$, and $Z=\{2,\ldots,n-3\}$. Choose the perfect matching
+\begin{equation}\label{eq:anchors}
+ M=\{\{0,y\},\{1,Y\}\}\ \cup\ \{\{2,3\},\{4,5\},\ldots,\{n-4,n-3\}\}.
+\end{equation}
+Every taxon occurs in exactly one anchor pair. A uniform draw of one perfect matching therefore assigns positive probability to this matching; the deterministic theorem is conditional on its selection.
+
+For a matrix $D$ on a finite set $S$, the neighbor-joining criterion is
+\begin{equation}\label{eq:nj}
+ Q_D(a,b)=(|S|-2)D_{ab}-\sum_{z\in S}D_{az}-\sum_{z\in S}D_{bz}.
+\end{equation}
+After joining $0,1$ into $U$, ordinary neighbor joining uses
+\begin{equation}\label{eq:reduce}
+ D_{Ua}=\tfrac12(D_{0a}+D_{1a}-D_{01}),
+\end{equation}
+leaving all other off-diagonal entries unchanged.
+
+\begin{theorem}\label{thm:main}
+For every integer $m\ge4$ and real $t>0$, the tree~\eqref{eq:eps} and anchors~\eqref{eq:anchors}, using exact MSC quartet probabilities in~\eqref{eq:average}, have the following properties.
+\begin{enumerate}
+\item The unique first neighbor-joining pair is $\{0,1\}$. Its score is smaller than every other pair's by at least $47t/25$.
+\item After that contraction, every minimizing pair is either $\{U,y\}$ or $\{U,Y\}$. In fact $Q(U,y)+73t/150$ is at most the score of every pair outside this two-element set.
+\item Either second merge forces a quartet incompatible with the generating caterpillar. Consequently every completion by neighbor joining is incorrect, irrespective of ties.
+\end{enumerate}
+The internal lengths are all strictly positive, and $\epsilon<t$.
+\end{theorem}
+
+The strict inequalities also hold in a neighborhood of the population distance matrix. Thus convergence of empirical quartet frequencies to the MSC probabilities makes the fixed-matching neighbor-joining procedure converge to an incorrect topology. This probabilistic consequence uses the usual finite-dimensional law of large numbers and continuity of $-\log$ at positive probabilities; the deterministic theorem and its quantitative margins are the formal targets here. In particular, no threshold depending only on the number of disjoint anchor pairs guarantees consistency uniformly over positive species trees.
+
+\section{The MSC transform and the limiting matrix}
+Write
+\[
+ \beta=\log3,\qquad f(x)=\log(3-2e^{-x}).
+\]
+If a quartet's internal length is $x$, its matching gene topology has probability $1-\frac23e^{-x}$, and either discordant topology has probability $\frac13e^{-x}$. Hence the anchor transform is $\beta-f(x)$ in the matching case and $\beta+x$ otherwise, exactly as in \cite[Lemma 1]{SM16}.
+
+\begin{lemma}\label{lem:transform}
+For $x,h\ge0$, $f(x)\ge0$ and
+\[
+ 0\le f(x+h)-f(x)\le2h.
+\]
+Consequently either branch of the anchor transform changes by at most $2h$ when its quartet length increases from $x$ to $x+h$.
+\end{lemma}
+\begin{proof}
+Set $A=e^{-x}$ and $B=e^{-h}$. Then $0<A,B\le1$, $1-B\le h$, and $3-2A\ge1$. The argument of the logarithm increases by $2A(1-B)\le2h$. Applying $\log r\le r-1$ to its ratio gives
+\[
+ \log\frac{3-2AB}{3-2A}\le\frac{2A(1-B)}{3-2A}\le2h.
+\]
+Nonnegativity follows from monotonicity. The discordant transform changes by $h$.
+\end{proof}
+
+First put $\epsilon=0$, keeping the chosen caterpillar topology in the zero-length limits. Let $D^0$ denote~\eqref{eq:average}, let $g=f(t)$, and abbreviate
+\[
+ L=\frac{t}{m-1},\qquad H=\frac{t}{m-2}.
+\]
+The only positive edge in this limit separates $\{0,1\}$ from all other leaves. A quartet has internal length $t$ exactly when it contains both $0$ and $1$.
+
+\begin{lemma}\label{lem:table}
+The limiting average has the following complete off-diagonal table; its diagonal is zero.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Pair & Distance \\
+\midrule
+$0,1$ & $\beta-g$ \\
+$0,y$ or $1,Y$ & $\beta+L$ \\
+$0,Y$ or $1,y$ & $\beta$ \\
+$c,z$, $c\in\{0,1\}$ and $z\in Z$ & $\beta+H$ \\
+Any other pair & $\beta$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Its row sums are
+\[
+ r_0=r_1=(n-1)\beta-g+2t+L,\quad
+ r_y=r_Y=(n-1)\beta+L,\quad
+ r_z=(n-1)\beta+2H\ (z\in Z).
+\]
+\end{lemma}
+\begin{proof}
+For query $0,1$, every available anchor lies outside the cherry, so every term is $\beta-g$. For $0,y$, exactly one of the $m-1$ available anchors contains leaf $1$, contributing the increment $t$. For $0,Y$, the only anchor containing $1$ is unavailable, so no increment occurs. For $0,z$, exactly one of $m-2$ available anchors contains $1$. The cases involving $1$ are symmetric. A query containing neither $0$ nor $1$ cannot obtain both from one anchor, so all its entries are $\beta$. Summing the table gives the displayed rows, using $|Z|=n-4=2(m-2)$.
+\end{proof}
+
+\begin{lemma}\label{lem:first}
+The pair $0,1$ has a first-step NJ score smaller than every other pair's by at least $2t$ in $D^0$.
+\end{lemma}
+\begin{proof}
+Subtract $Q_{D^0}(0,1)$ from the competitors. The complete set of possible differences is
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Competitor type & Difference \\
+\midrule
+Cherry leaf and opposite anchor mate & $(n-3)g+2t$ \\
+Cherry leaf and its own anchor mate & $(n-3)g+4t$ \\
+Cherry leaf and ordinary leaf & $(n-3)g+4t+L$ \\
+The two anchor mates & $(n-4)g+4t$ \\
+Anchor mate and ordinary leaf & $(n-4)g+4t+L-2H$ \\
+Two ordinary leaves & $(n-4)g+4t+2L-4H$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $g,L,H\ge0$ and $H\le t/2$ because $m\ge4$. Every entry is at least $2t$.
+\end{proof}
+
+\section{The forced wrong merge}
+After reducing the correct first cherry, put
+\[
+ p=\frac{\beta+g+L}{2},\qquad d=H-\frac L2
+   =\frac{mt}{2(m-1)(m-2)}.
+\]
+The remaining taxa are $U,y,Y$ and the $n-4$ elements of $Z$.
+
+\begin{lemma}\label{lem:second}
+The reduced limiting matrix has distance $p$ from $U$ to each of $y,Y$, distance $p+d$ from $U$ to each $z\in Z$, and distance $\beta$ between all other distinct taxa. Its rows are
+\[
+ r_U=(n-2)p+(n-4)d,\quad
+ r_y=r_Y=(n-3)\beta+p,\quad
+ r_z=(n-3)\beta+p+d.
+\]
+The only minimizing NJ pairs are $U,y$ and $U,Y$, and their score advantage over every other pair is at least
+\[
+ \gamma=(n-6)d=\frac{m(m-3)}{(m-1)(m-2)}t\ge\frac23t.
+\]
+\end{lemma}
+\begin{proof}
+The entries follow from~\eqref{eq:reduce} and Lemma~\ref{lem:table}; summing gives the rows. With $C=-(n-3)\beta-2p$, the scores are $C-(n-4)d$ for $U,y$ and $U,Y$; $C$ for $U,z$ and $y,Y$; $C-d$ for a mate with an ordinary leaf; and $C-2d$ for two ordinary leaves. Since $n\ge8$ and $d>0$, the minimum is as stated. Finally
+\[
+ 3m(m-3)-2(m-1)(m-2)=(m-4)(m+1)\ge0.
+\]
+\end{proof}
+
+Neither $U,y$ nor $U,Y$ is a true cherry after the first contraction. The true end cherries are $U,2$ and $y,Y$. More explicitly, the original caterpillar displays $02\mid yY$. A second merge $U,y$ forces $0y\mid2Y$; a second merge $U,Y$ forces $0Y\mid2y$. Both contradict the original tree, and later joins cannot remove a split created by an earlier join.
+
+\section{Strictly positive edges and stability}
+\begin{lemma}\label{lem:perturb}
+For the positive tree~\eqref{eq:eps},
+\[
+ \max_{a,b}|\D_{ab}-D^0_{ab}|\le\eta:=\frac{t}{50n}.
+\]
+For two matrices on $N\ge2$ labels with entrywise error at most $r\ge0$, each NJ score changes by at most $3Nr$. A contraction as in~\eqref{eq:reduce} changes the reduced entries by at most $3r/2$.
+\end{lemma}
+\begin{proof}
+Every quartet's length increases by at most $n\epsilon$ when the $n-4$ zero internal edges are made positive. The quartet topology is held fixed, so Lemma~\ref{lem:transform} gives an error at most $2n\epsilon=\eta$ in each available anchored distance, and hence in its average. This includes quartets whose limiting internal length is zero. For the NJ score, the coefficient of its direct entry is $N-2$ and the two row sums each contain at most $N$ errors. Thus $(N-2)r+2Nr\le3Nr$. Equation~\eqref{eq:reduce} averages three signed entry errors, giving $3r/2$; unchanged entries have error at most $r$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The first score comparison loses at most $6n\eta=3t/25$. Lemma~\ref{lem:first} therefore leaves at least $(2-3/25)t=47t/25$. Thus the correct first merge is unique.
+
+Following that common merge, each reduced entry has error at most $3\eta/2$. A score comparison on $n-1$ remaining taxa loses at most $6(n-1)(3\eta/2)\le9n\eta=9t/50$. Lemma~\ref{lem:second} leaves at least
+\[
+ \frac23t-\frac9{50}t=\frac{73}{150}t>0
+\]
+between the score of $U,y$ and every pair outside $\{\{U,y\},\{U,Y\}\}$. Hence every minimizer lies in that set, whether or not the perturbation preserves their tie. Both possibilities force the incompatible quartet just exhibited. Positivity of~\eqref{eq:eps} and $\epsilon<t$ follow immediately from $n\ge8$.
+\end{proof}
+
+\section{Formal and computational records}
+The Lean project defines the caterpillar through its actual compatible prefix splits, counts the edges that contribute to each quartet length, constructs the literal anchor matching, omits the incident anchors, applies the stated MSC formula, and evaluates finite NJ sums and the contraction. The main theorem assumes only $m\ge4$ and $t>0$. In particular, the limiting table and the perturbation bound are derived, not assumed. The underlying general MSC quartet probability formula is the published model definition used in both the paper and code. The standard probability convergence consequence is an explanatory consequence. The formal output includes the strict first- and second-step inequalities, actual unordered minimizing-pair statements, and the retained-split invariant: every completion obtained by adding further splits still displays the conflicting quartet.
+
+\begin{center}\small
+\begin{tabular}{p{0.30\linewidth}p{0.62\linewidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Matching and omitted entries & \texttt{anchor\_incidence}, \texttt{eligible\_card} \\
+Lemma~\ref{lem:transform} and MSC equality & \texttt{transformed\_eq\_neg\_log}, \texttt{f\_increment}, \texttt{transformed\_increment} \\
+Lemma~\ref{lem:table} & \texttt{average\_zero\_eq\_base}, \texttt{base\_row} \\
+Lemma~\ref{lem:first} & \texttt{first\_base\_gap} \\
+Lemma~\ref{lem:second} & \texttt{joined\_row}, \texttt{gamma\_bound}, \texttt{second\_base\_gap} \\
+Lemma~\ref{lem:perturb} & \texttt{average\_near\_zero}, \texttt{nj\_near}, \texttt{join\_near} \\
+Theorem~\ref{thm:main} & \texttt{first\_positive\_gap}, \texttt{second\_positive\_gap}, \texttt{nj\_choices}, \texttt{wrong\_quartets}, \texttt{all\_completions\_wrong}, \texttt{population\_counterexample} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pinned Lean build and both axiom audits passed for all 23 targets. The shipped Comparator accepted the Solution in NanoDa and the default Lean kernel. The independent Challenge contains the deliberate proof placeholders. The executable checker separately enumerates actual matching averages with rational parameters, derives scores directly from complete matrices, and builds a literal graph for numerical MSC evaluations. Its finite checks support the derivation but do not replace the proof for arbitrary $m$.
+
+\paragraph{Remaining scope.}
+Useful positive conditions for sparse averaging, such as a quantitative branch-separation and anchor-design condition, remain open here. So do the complete behavior of repeated random anchor rounds, majority-consensus preprocessing, and FastME's BME/SPR optimization. The broad informal word ``negligible'' in the source is therefore not claimed to have been resolved in every possible interpretation.
+
+\paragraph{Contributions.}
+The-Anh Vu-Le directed the research task. OpenAI Codex agents developed the construction, checked its algebra independently, wrote the manuscript and Lean proof drafts, and prepared the exact and graph-based checks. No source author was contacted, and no human mathematical review is represented.
+
+\begin{thebibliography}{9}
+\bibitem{SM16} E. Sayyari and S. Mirarab, \emph{Anchoring quartet-based phylogenetic distances and applications to species tree reconstruction}, BMC Genomics \textbf{17} (2016), 783. \href{https://doi.org/10.1186/s12864-016-3098-z}{doi:10.1186/s12864-016-3098-z}.
+\bibitem{SN87} N. Saitou and M. Nei, \emph{The neighbor-joining method: a new method for reconstructing phylogenetic trees}, Molecular Biology and Evolution \textbf{4} (1987), 406--425. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{doi:10.1093/oxfordjournals.molbev.a040454}.
+\end{thebibliography}
+\end{document}

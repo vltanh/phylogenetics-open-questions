@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{How tall can a Fitch tree be on a fixed budget of supporting tips?}
+\author{Formal Phylogenetics Catalogue, question herbst2017.1}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A state can be the unique parsimonious estimate at the root of a complete
+binary tree even when it occurs at very few tips. For an alphabet of \(r\)
+states, let \(H_r(k)\) be the largest height at which at most \(k\) occurrences
+suffice. We give an exact recurrence on support budgets, valid for every \(r\)
+and \(k\). All thresholds through budget \(k\) take \(O(k^2)\) arithmetic
+operations, independent of the alphabet size. For an even alphabet \(2p\),
+exactly three supporting tips are necessary and sufficient precisely at heights
+\(p<h\le\lfloor(3p+1)/2\rfloor\). For each fixed budget the threshold changes
+affinely with alphabet size on each sufficiently late residue class. We give
+its exact leading coefficient and a uniform starting point on each residue.
+Two evaluations at prescribed alphabet sizes determine every subsequent value on that residue.
+\end{abstract}
+
+\section{A small number of observations can force a root state}
+
+On a complete binary tree of height \(h\), all \(2^h\) tips are observed.
+Fitch parsimony assigns each tip its observed singleton. At a fork it takes
+the intersection of the two child sets when they overlap and their union
+otherwise \cite{fitch}. Fix one state \(a\), allow arbitrary assignments from
+an \(r\)-state alphabet, and write \(f_r(h)\) for the least number of tips
+carrying \(a\) among assignments whose root set is exactly \(\{a\}\).
+The placement of these occurrences and the other tip states are both chosen.
+With ten states, already three occurrences among the 128 tips of a
+height-seven tree can force a unique root call. Counting the occurrences
+therefore answers a different observational question from estimating the
+probability that a specific reconstruction is correct.
+
+Steel and Charleston posed the complete-tree extremal problem and proposed
+scalar recurrences \cite{sc}. Herbst and Fischer studied the dependence on
+alphabet size, the initial heights and the choice of root set
+\cite{hf,hfpre}. Catalogue question herbst2017.1 occurs after Lemma~2 of their
+author preprint. For \(r=2p\ge10\), can three occurrences be optimal at some
+height strictly between \(p+1\) and \(r+1\)? An earlier repository manuscript
+proved that \(p+2\) and \(p+3\) both work, identified the exact range for
+three, and derived an all-height recurrence from feasible labelled root sets
+\cite{prior}. Its companion treated odd alphabets and prescribed root sets
+\cite{odd}. We use these results to ask what a fixed budget of \emph{any}
+size can do as the alphabet varies. Our recurrence computes the last
+attainable height without iterating through a number of tree levels that
+grows with the alphabet.
+
+Hartigan's minimum-mutation assignments and Sankoff's cost-vector
+formulation give related dynamic programs on a given tree
+\cite{hartigan,sankoff}. Those programs minimize mutation costs for specified
+observations. Here the optimization ranges over the observations, subject to
+a prescribed root outcome. In a complementary probabilistic direction, Li,
+Steel and Zhang showed how extra taxa can affect ancestral-state accuracy
+\cite{lsz}, and Herbst, Li and Steel compared parsimony with other root
+estimators under a symmetric substitution process \cite{hls}. Our counts
+apply to individual assignments without branch lengths or a substitution
+model.
+
+\section{The inverse recurrence}
+
+For \(r\ge1\), \(f_r(0)=1\). The established forward recurrence \cite{prior}
+states, with \(x_+=\max(x,0)\), that for \(h>0\)
+\[
+ f_r(h)=\min_{\substack{i,j\ge1\\i+j\le r+1}}
+       \{f_r((h-i)_+)+f_r((h-j)_+)\}.
+\]
+Its lower bound and realizability are both available for actual labelled
+colorings in the companion Lean project. It also gives monotonicity in \(h\).
+Define
+\[
+ J_r(A,B)=\min\left(A+r,\ B+r,\ \floor{\frac{A+B+r+1}{2}}\right).
+\]
+\begin{theorem}\label{thm:main}
+The heights attainable with at most \(k\ge1\) copies of \(a\) are exactly the
+integer interval \([0,H_r(k)]\), where \(H_r(1)=0\) and, for \(k\ge2\),
+\[
+ H_r(k)=\max_{1\le i\le\lfloor k/2\rfloor}
+              J_r(H_r(i),H_r(k-i)).
+\]
+This applies to all alphabet sizes, including one.
+\end{theorem}
+\begin{proof}
+At positive height every split in the forward recurrence costs at least
+two. For \(k\ge2\), divide the available occurrences between the children,
+allowing unused budget. For child cutoffs \(A,B\), the requisite delays are at
+least \(\max(1,h-A)\) and \(\max(1,h-B)\). Their sum is at most \(r+1\)
+exactly when \(h\le A+r\), \(h\le B+r\), and \(2h\le A+B+r+1\).
+Indeed, expanding the sum of the two maxima gives four inequalities and the
+fourth is \(2\le r+1\). At these delays the forward upper bound gives an
+assignment using no more than the total budget. Conversely an attaining
+forward split supplies such a division and two feasible delays. Induction on
+\(k\), and symmetry between the two children, gives the formula including
+all smaller heights.
+\end{proof}
+Storing all cutoffs through \(k\) uses \(O(k)\) integers and \(O(k^2)\)
+arithmetic operations. A maximizing budget split and the two minimal
+delays supply a recursive witness in the scalar problem. Writing down all
+\(2^h\) states of a literal assignment would of course take additional time.
+
+\begin{corollary}\label{cor:small}
+For \(r=2p\) the first six cutoffs are
+\[
+ 0,\quad p,\quad\floor{(3p+1)/2},\quad 2p,\quad
+ \floor{(9p+3)/4},\quad\floor{(5p+1)/2}.
+\]
+Thus \(f_{2p}(h)=3\) exactly when \(p<h\le\floor{(3p+1)/2}\).
+Taking \(h=p+2\) answers question herbst2017.1 for every \(p\ge5\).
+\end{corollary}
+\begin{proof}
+For budgets two and three there is just one unordered division. At budget
+four the equal division attains \(2p\), and any division using a unit budget
+is capped at \(2p\). At budget five, the division \(2+3\) gives the stated
+floor, which is at least \(2p\). At six, the divisions \(2+4\) and \(3+3\)
+both give \(\floor{(5p+1)/2}\) and \(1+5\) is capped at \(2p\).
+A minimum equals three precisely between the two- and three-budget cutoffs.
+\end{proof}
+
+\section{Dependence on alphabet size}
+
+Interpolate a depth scale linearly between powers of two. For \(2^d\le x\le
+2^{d+1}\), put \(L(x)=d+(x-2^d)/2^d\). This continuous concave function
+satisfies \(L(2x)=L(x)+1\). In particular \(L(3)=3/2\) and \(L(5)=9/4\).
+
+\begin{theorem}\label{thm:slope}
+For all \(p,k\ge1\),
+\[
+ \floor{pL(k)}\ \le\ H_{2p}(k)\
+       \le\ \floor{(p+\tfrac12)L(k)} .
+\]
+For fixed \(k\), \(H_{2p}(k)/p\) tends to \(L(k)\). More precisely, on each
+residue of \(p\) modulo \(D=2^{k-1}\), the difference \(H_{2p}(k)-pL(k)\)
+is constant whenever \(p=s+Dt\), \(1\le s\le D\) and
+\(t\ge T=(2s+1)(k-1)+1\). In particular, writing \(G(t)=H_{2(s+Dt)}(k)\),
+\[
+G(t)=G(T)+(t-T)\bigl(G(T+1)-G(T)\bigr)\qquad(t\ge T).
+\]
+\end{theorem}
+\begin{proof}
+The odd-alphabet formula \cite{odd,prior} is
+\(f_{2p-1}(dp+s)=\lceil 2^d(1+s/p)\rceil\) for \(0\le s<p\).
+Inverting it gives \(H_{2p-1}(k)=\lfloor pL(k)\rfloor\). For \(p=1\)
+this also follows directly from the one-state tree. Increasing the alphabet
+preserves each existing coloring and its Fitch sets, proving the lower bound.
+
+Set \(c=p+1/2\). From Theorem~\ref{thm:main}, the induction bound
+\(H_{2p}(i)\le cL(i)\) for smaller budgets bounds the height attainable by
+a division \(i+j=k\) by
+\[
+ \frac{cL(i)+cL(j)}{2}+c
+ \ \le\ c\bigl(L(k/2)+1\bigr)=cL(k).
+\]
+The base \(k=1\) is immediate, and rounding down gives the upper bound.
+
+Fix \(k\), and write \(p=s+Dt\) with \(1\le s\le D\) and integer \(t\ge0\).
+For each budget \(j\le k\), we claim that for \(t\ge (2s+1)(j-1)+1\)
+the threshold at budget \(j\) equals \(u_jt+v_j\), where
+\(D/2^{j-1}\) divides \(u_j\) and \(0\le v_j\le (2s+1)(j-1)\).
+At budget one both coefficients vanish. For a split \(i+i'=j\), the two
+child slopes are divisible by \(D/2^{j-2}\), as is the slope of \(2p\).
+The half-sum in the recurrence thus halves the slope exactly and takes
+the integer part of half the intercept. Before halving, this intercept is at most
+\((2s+1)(i-1+i'-1)+2s+1=(2s+1)(j-1)\). Each of the other two candidate
+intercepts also satisfies the bound. All three slopes are divisible by \(D/2^{j-1}\).
+Once \(t>(2s+1)(j-1)\), a difference of at least one in the integer slopes
+dominates every possible difference in intercepts. The ordering of all candidate
+lines is then fixed, and taking the required minima and maximum selects
+a line with the claimed coefficients. This proves the induction. At budget \(k\)
+the two-sided bound has width independent of \(t\), forcing \(u_k=DL(k)\).
+\end{proof}
+The period bound is sufficient and need not be minimal. When \(k=3\) the
+rounding depends on \(p\) modulo two, and when \(k=5\) it depends on \(p\)
+modulo four. Equal division of the support is not always optimal. For
+\(r=4\), budget twelve, \(H_4(12)=8\); division \(6+6\) reaches only seven.
+Consequently the optimization over budget splits matters even when the
+two subtrees have identical shapes.
+
+\section{Verification}
+The Lean declaration \texttt{literal\_cutoff} quantifies over finite
+alphabets and actual colorings of the complete binary tree. It proves
+Theorem~\ref{thm:main} from the formal forward recurrence and its attainment.
+The declaration \texttt{first\_six} proves all six closed expressions in
+Corollary~\ref{cor:small}. In Theorem~\ref{thm:slope},
+\texttt{floor\_bounds} and \texttt{alphabet\_limit} prove the finite bounds
+and limiting coefficient. The declarations \texttt{effective\_tail},
+\texttt{tail\_from\_two\_values} and \texttt{residue\_stability} prove the
+uniform onset, the extrapolation formula and constancy of the residue offset.
+The independent checker compares 8,320 cutoffs with the forward recurrence
+and combines literal Fitch sets on alphabets through eight. It compares the
+uniform two-evaluation formula with a separate algorithm that calculates
+pairwise crossing thresholds, on every residue for budgets through ten.
+The repository includes the pinned dependencies and exact reproduction
+commands.
+
+\begin{thebibliography}{99}
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Systematic Zoology} 20 (1971), 406--416. \href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{sc} M. Steel and M. Charleston. Five surprising properties of parsimoniously colored trees. \emph{Bull. Math. Biol.} 57 (1995), 367--375. \href{https://doi.org/10.1007/BF02460622}{doi:10.1007/BF02460622}.
+\bibitem{hf} L. Herbst and M. Fischer. Ancestral sequence reconstruction with maximum parsimony. \emph{Bull. Math. Biol.} 79 (2017), 2865--2886. \href{https://doi.org/10.1007/s11538-017-0354-6}{doi:10.1007/s11538-017-0354-6}.
+\bibitem{hfpre} L. Herbst and M. Fischer. Author preprint of \cite{hf}. Version 1, 5 February 2017. Numbering and precise cutoff audited here are from this version. \href{https://arxiv.org/abs/1702.01436}{arXiv:1702.01436}.
+\bibitem{hartigan} J. A. Hartigan. Minimum mutation fits to a given tree. \emph{Biometrics} 29 (1973), 53--65. \href{https://doi.org/10.2307/2529676}{doi:10.2307/2529676}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM J. Appl. Math.} 28 (1975), 35--42. \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{lsz} G. Li, M. Steel and L. Zhang. More taxa are not necessarily better for the reconstruction of ancestral character states. \emph{Systematic Biology} 57 (2008), 647--653. \href{https://doi.org/10.1080/10635150802203898}{doi:10.1080/10635150802203898}.
+\bibitem{hls} L. Herbst, H. Li and M. Steel. Quantifying the accuracy of ancestral state prediction in a phylogenetic tree under maximum parsimony. \emph{J. Math. Biol.} 78 (2019), 1953--1979. \href{https://doi.org/10.1007/s00285-019-01330-x}{doi:10.1007/s00285-019-01330-x}.
+
+\bibitem{prior} \textit{When Fitch root-support counts stabilize}. Repository manuscript and formalization. \url{https://github.com/vltanh/phylogenetics-open-questions/tree/main/steel1995.1-fitch-minimum-support}.
+\bibitem{odd} \textit{Minimum tip support for a Fitch ancestral state}. Repository manuscript and formalization. \url{https://github.com/vltanh/phylogenetics-open-questions/tree/main/herbst2017.2-fitch-extremal}.
+\end{thebibliography}
+\end{document}
