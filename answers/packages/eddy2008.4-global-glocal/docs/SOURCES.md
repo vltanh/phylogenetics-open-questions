@@ -1,0 +1,7 @@
+# Sources
+
+Sean R. Eddy gives the profile core and unihit search model in Figure 1A–B and pp. 4–5. Emissions in background flanks follow the null residue law. For target length L, the unihit flank loop probability is L/(L+2), and the null loop probability is L/(L+1). Discussion p. 11 proposes extending the local laws and describes preliminary observations for small glocal models, large targets and extreme tails. [Eddy 2008](https://doi.org/10.1371/journal.pcbi.1000069)
+
+Kann, Sheetlin, Park, Bryant and Spouge study complete domain alignment to target subsequences. Their GLOBAL score and finite P-value calculation are distinct from a normalized profile path sum. Their finite HMMER semi-global benchmark reports discrepancies in the Gumbel approximation. Webber and Barton's global results fit standardized pairwise optimal scores. Bundschuh's Eqs. (13)–(15) use a boundary-modified global score to estimate a local Gumbel parameter. [Kann et al.](https://doi.org/10.1093/nar/gkm414), [Webber and Barton](https://doi.org/10.1093/bioinformatics/17.12.1158), [Bundschuh](https://doi.org/10.1089/10665270252935449)
+
+Donsker's invariance principle applies to the two independent parity streams in the synthetic profile. The nonlattice sharp deviation result of Bahadur and Ranga Rao applies to each global score's independent bounded increments at interior score levels. [Donsker](https://doi.org/10.1090/memo/0006), [Bahadur and Ranga Rao](https://doi.org/10.1214/aoms/1177705674)

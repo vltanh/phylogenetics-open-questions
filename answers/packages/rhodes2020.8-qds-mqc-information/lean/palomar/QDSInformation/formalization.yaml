@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: "Information lost by quartet-distance aggregation"
+  description: >-
+    Formal results for question rhodes2020.8. The complete constant-distance
+    five-taxon fiber consists of six inputs, with sharp deterministic approximation ratio
+    1/2 and randomized expected ratio 5/6 for all matrix-only decoders. Sparse disjoint-block
+    inputs amplify the obstruction to arbitrary sizes. Two complete six-taxon inputs have
+    the same QDS matrix and different unique MQC optima. A universal three-quartet trade
+    preserves every pair summary. The broad statistical comparison remains Partial.
+  authors:
+    - "The-Anh Vu-Le"
+  license: Apache-2.0
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: [math.CO, q-bio.PE]
+  msc2020: [05C05, 05C85, 92D15]
+
+sources:
+  - title: "Information lost by quartet-distance aggregation: sharp five-taxon decision bounds and a unique-optimum obstruction"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The proof map relates the manuscript to the checked Lean statements."
+  - title: "Topological metrizations of trees, and new quartet methods of tree inference"
+    authors: ["John A. Rhodes"]
+    id: "doi:10.1109/TCBB.2019.2917204"
+    type: article
+    location: "IEEE/ACM TCBB 17(6), 2107-2118 (2020)"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "QDS observation map and motivation for the MQC comparison; published compatible-input recovery is not a new claim here."
+  - title: "Inferring Metric Trees from Weighted Quartets via an Intertaxon Distance"
+    authors: ["S. Yourdkhani", "John A. Rhodes"]
+    id: "doi:10.1007/s11538-020-00773-4"
+    type: article
+    location: "Bulletin of Mathematical Biology 82, 97 (2020)"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Different weighted metric-quartet observation map, distinguished in the novelty audit."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Lean checks the finite tree encodings and the score bounds, including the sharp
+    randomized guarantee on the six-taxon pair. The sparse model uses restriction
+    tuples. The manuscript gives their graph realization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel agents audited repository history and primary literature, developed
+        and reviewed the mathematical construction and Lean proof, and checked the
+        examples using independent graph-distance quartet extraction.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared container"
+      prompting_notes: >-
+        Compare the information in QDS distances with that needed to maximize quartet agreement.
+  spend_usd: "not tracked"
+  notes: >-
+    The finite graph checks use shortest paths and quartet signatures.
+
+fidelity:
+  divergences: >-
+    The five-taxon count uses kernel reduction in Lean and a cherry argument in the
+    manuscript. Small trees use cherry and shape-permutation codes. The sparse
+    proof uses tuples of restrictions whose graph realization is given on paper.
+
+review:
+  status: lean-verified
+  notes: >-
+    The pinned build and axiom audit cover the library and Solution.
+    Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
+    The independent graph checker confirms the finite score certificates.
+
+alignment:
+  namespace: QDSInformationChallenge
+  statements:
+    - source: "Proposition 1: exact constant-distance fiber and score distributions"
+      lean: "five_fiber; five_score_formula; five_score_row; five_score_column; five_win_row; five_win_column"
+      module: QDSInformation.Solution
+      status: lean-verified
+    - source: "Theorem 2: sharp deterministic and randomized decision bounds"
+      lean: "deterministic_obstruction; randomized_score_bound; randomized_win_bound; uniform_score_attains; uniform_win_attains; four_summary_injective"
+      module: QDSInformation.Solution
+      status: lean-verified
+    - source: "Theorem 3: arbitrary-size sparse inputs"
+      lean: "block_distance_constant; block_optimum; block_bad_input; randomized_block_bound"
+      module: QDSInformation.Solution
+      status: lean-verified
+    - source: "Lemma 4: local trade with arbitrary common context"
+      lean: "three_quartet_trade; trade_in_common_context"
+      module: QDSInformation.Solution
+      status: lean-verified
+    - source: "Theorem 5: complete six-taxon unique-optimum obstruction"
+      lean: "six_summary; six_optima_realizable; six_unique_A; six_unique_B; six_decoder_obstruction; six_optimal_lottery; six_randomized_obstruction"
+      module: QDSInformation.Solution
+      status: lean-verified
+
+acknowledgements: "Lean 4, Mathlib, and the repository's reference submission layout."

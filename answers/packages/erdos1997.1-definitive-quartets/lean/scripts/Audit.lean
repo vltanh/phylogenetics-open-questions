@@ -1,0 +1,11 @@
+module
+
+import DefinitiveQuartets.Solution
+
+#print axioms DefinitiveQuartets.singleton_trace
+#print axioms DefinitiveQuartets.incompatible_trace
+#print axioms DefinitiveQuartets.ambiguous_reply
+#print axioms DefinitiveQuartets.unique_family_iff_single_extension
+#print axioms DefinitiveQuartets.centroid_recursion_bound
+#print axioms DefinitiveQuartets.parsimonious_zero_one
+#print axioms DefinitiveQuartets.verified_isolation

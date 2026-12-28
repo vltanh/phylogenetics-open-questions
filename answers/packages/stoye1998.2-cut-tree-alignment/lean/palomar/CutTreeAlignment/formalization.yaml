@@ -1,0 +1,95 @@
+version: v0.4
+project:
+  name: A cut-constrained joint alignment and tree search at arbitrary arity
+  description: Exact conditional scoring and fractional pruning for common divide-and-conquer
+    alignment cuts.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W32
+  - 92D15
+sources:
+- title: A cut-constrained joint alignment and tree search at arbitrary arity
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+- title: Multiple sequence alignment with the divide-and-conquer method
+  authors:
+  - Jens Stoye
+  id: doi:10.1016/S0378-1119(98)00097-3
+  type: article
+  relationship: adapts
+  location: Sections 2 and 4
+  author_endorsement: not-contacted
+- title: Minimal mutation trees of sequences
+  authors:
+  - David Sankoff
+  id: doi:10.1137/0128004
+  type: article
+  relationship: background
+  location: Sections 4 and 5
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Proposition 1, Theorem 2, Proposition 3, Theorem 4 and feasibility of the
+    displayed alignments in Example 5.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+review:
+  status: independently-verified
+  notes: The extracted archive is checked by Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: CutTreeAlignmentChallenge
+  statements:
+  - source: Proposition 1, strict split measure and projection
+    lean: CutTreeAlignmentChallenge.split_decreases
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Proposition 1, termination and block invariants
+    lean: CutTreeAlignmentChallenge.dca_terminates
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Theorem 2, block optimum attainment
+    lean: CutTreeAlignmentChallenge.block_optimum_attained
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Theorem 2, zero-prefix base case
+    lean: CutTreeAlignmentChallenge.empty_prefix_score
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Theorem 2, predecessor recurrence
+    lean: CutTreeAlignmentChallenge.prefix_score_recurrence
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Theorem 2, exact block decomposition and attainment
+    lean: CutTreeAlignmentChallenge.exact_block_decomposition
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Proposition 3, fractional path-packing bound
+    lean: CutTreeAlignmentChallenge.pair_packing_bound
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Theorem 4, descent length and stopping certificate
+    lean: CutTreeAlignmentChallenge.descent_stopping
+    status: proved
+    module: CutTreeAlignment.Solution
+  - source: Example 5, feasibility and distinctness of the displayed alignments
+    lean: CutTreeAlignmentChallenge.quartet_alignments
+    status: proved
+    module: CutTreeAlignment.Solution
+acknowledgements: Lean 4 and Mathlib.
+fidelity:
+  divergences: Lean states local descent for an abstract neighbor relation. The Sankoff
+    postorder solver, explicit NNI moves, exact quartet scores and chosen toy cuts
+    are evaluated in the manuscript and executable.

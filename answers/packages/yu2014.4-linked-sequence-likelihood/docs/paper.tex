@@ -1,0 +1,797 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\GG}{\mathbb F_2^2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\M}{\mathcal M}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title{Direct likelihood inference for reticulate histories with linked nucleotide sites}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The sites of a nonrecombining locus share a random genealogy.
+For the Jukes--Cantor model with specified rational attenuation rates,
+the integral of their joint likelihood over that genealogy is a rational
+polynomial in transformed population durations and inheritance probabilities.
+An exponential waiting time and the decay of a sequence character combine
+in an exponent that drops strictly at every merger. This gives a finite
+recursion through arbitrary reticulations. For three samples the site
+calculation needs at most $(s+1)^3$ distinct profiles at a locus of length $s$.
+A rational search fits branch lengths and inheritance over a finite family
+of network topologies to any positive additive likelihood tolerance.
+A worked case separates a hybrid history from all rooted trees on its taxa.
+\end{abstract}
+
+\section{The likelihood and the model}
+For independent loci with ordered nucleotide alignments $o_\ell$, the objective
+of Yu et al.~\cite[pp.~16449--16450, 16453]{yu} is
+\[
+ L(\Psi,\Gamma)=\prod_\ell
+  \int \Pr(o_\ell\mid g)\,dP_{\Psi,\Gamma_\ell}(g).
+ \tag{1}
+\]
+The variable $g$ includes topology and coalescence times. Each factor integrates
+the product of the site likelihoods. The data are the alignments themselves, and different lineages in one
+population can follow different parental histories.
+
+The proposal on p.~16450 asks for multistate observations, reticulation
+and multiple linked sites. Here each sample provides a nucleotide sequence
+at each locus where it is observed. The samples, lengths of alignments and
+rates can differ by locus. The method integrates (1) and permits branch
+lengths and inheritance probabilities to be inferred together with the
+topology. The statistical restrictions are a stationary JC69 substitution
+model, specified rates, independent loci, no within-locus recombination and
+independent parental draws for lineages at reticulations. The search guarantee
+is for any supplied finite nonempty family, which can include all rooted binary
+networks on a leaf set up to a fixed reticulation cap. Such a set is finite
+because the degree sum determines the vertex count for each reticulation
+count. This analysis does not assert identifiability or a practical runtime on
+large taxon sets.
+
+\paragraph{Related likelihoods.}
+Bayesian approaches sample networks and genealogies jointly from
+multilocus alignments~\cite{wen,zhang}. Integration for unlinked
+biallelic markers underlies SNAPP~\cite{bryant} and its network extension
+\cite{zhu}. PhyNEST~\cite{kong} maximizes a quartet composite objective
+for nucleotide data. A related maximum likelihood calculation for three
+species by Zhu and Yang~\cite{migration} models migration between populations.
+The calculation below uses the network coalescent in (1), analytically
+integrates a shared genealogy and optimizes its marginal likelihood.
+Finite group characters, as used in phylogenetic Fourier analysis
+\cite{evans}, will separate mutation from the process of mergers.
+
+\paragraph{Populations and clocks.}
+Number the nonroot vertices $0,\ldots,v-1$ so that each has one parent
+or a pair of distinct parents with larger indices. The root is $v$.
+In the biological application these vertices form a rooted species network.
+A sample map assigns each labelled sequence to a vertex, usually a leaf.
+Run lineages backwards in increasing vertex order. Upon leaving a vertex
+each lineage takes the unique parent, or chooses the first parent with
+probability $\gamma$ and the second with probability $1-\gamma$.
+On an edge of duration $t$ each unordered pair present coalesces at rate
+one. The edge processes are independent given their starting lineages.
+At the root the process runs to one ancestor. If more than one lineage
+reaches a hybrid, the parental choices can differ. They apply to the
+whole locus. No topology of a displayed tree suffices to describe all
+these choices in general.
+
+Write $D>0$ and $\mu\ge0$ for integers on each population, including
+the population above the root. Its attenuation rate is $\lambda=\mu/D$.
+An interval of $u$ coalescent time units multiplies a nonconstant JC69
+character by $e^{-\lambda u}$. In the units of \cite[p.~16449]{yu},
+the substitution length is $\theta u/2$ and $\lambda=2\theta/3$.
+Rates are inputs. A common denominator across populations is optional.
+The time coordinate per finite edge is $z=e^{-t/D}$. For nonnegative
+finite time, $0<z\le1$. For the algebraic identities the integral
+$\int_0^t$ is oriented and $t$ may be real.
+
+\section{Sequence likelihood conditional on a history}
+
+Use the four bases $G=\GG$ with addition componentwise modulo two.
+For $n$ samples and $s$ sites a strand is in $G^s$ and an alignment
+in $(G^s)^n$. A block $B\in\mathbb F_2^n$ indicates a set of descendants.
+A trace $T$ is a list of pairs $(B,\tau)$ specifying mutation on a lineage
+with those descendants for an attenuation time $\tau$. In a genealogy
+$\tau=\lambda u$. The conditional experiment starts all samples with a common
+uniform ancestral strand. For each pair $(B,\tau)$ add a common strand
+$Z$ to the samples in $B$. Each such draw is independent and has weight
+\[
+ J_\tau(Z)=\prod_{j=1}^s p_{e^{-\tau}}(Z_j),
+ \qquad p_a(b)=\frac{1-a}{4}+a\I_{\{b=0\}}.
+\]
+The increments commute. This realizes the stationary JC69 transitions
+along the paths of every sample, with shared increments up to a split.
+Write $d(o,T)$ for the weight of obtaining $o$, defined for arbitrary real
+$\tau$ by this finite summation. Write $d_1(x,T)$ for its one-site version.
+
+\begin{theorem}\label{thm:sites}
+For every alignment and trace,
+$d(o,T)=\prod_{j=1}^s d_1(o_{\cdot j},T)$.
+\end{theorem}
+\begin{proof}
+With a fixed starting alignment, the empty trace gives the product of
+the indicators of column equality. Adding a trace entry sums over the
+strand of increments. Both its weight and the remaining conditional
+weight factor by column, so the sum separates into a product of sums.
+Induction followed by the uniform product average over ancestral bases
+gives the formula.
+\end{proof}
+
+Let $\chi(a,b)=(-1)^{a\cdot b}$ on $G$ and use the same notation
+for products over strands and alignments. Write $h(r)$ for the number
+of nonzero sites of a strand $r$.
+
+\begin{lemma}\label{lem:transfer}
+$\sum_Z J_\tau(Z)\chi(r,Z)=\exp(-h(r)\tau)$.
+\end{lemma}
+\begin{proof}
+Each site contributes one for zero frequency. Otherwise its character
+sums to zero over $G$, leaving the increment at zero with coefficient
+$e^{-\tau}$. Multiply these site contributions.
+\end{proof}
+
+For an alignment of frequencies $r$ set
+\[
+ m_r(B)=h\left(\sum_i B_i r_i\right),\qquad
+ M_r(T)=\prod_{(B,\tau)\in T} e^{-m_r(B)\tau},\qquad
+ c_o(r)=\frac{\chi(r,o)}{4^{ns}}\I_{\{\sum_i r_i=0\}} .
+\]
+
+\begin{theorem}\label{thm:fourier}
+For every $T$, $d(o,T)=\sum_r c_o(r)M_r(T)$.
+\end{theorem}
+\begin{proof}
+For a fixed output $w$ expand its equality indicator with $o$ as
+$4^{-ns}\sum_r\chi(r,w)\chi(r,o)$. The sum separates over bases and
+vanishes on any mismatch. Adding the strand $Z$ on $B$ multiplies a
+character by $\chi(\sum_i B_i r_i,Z)$, whose average is given by
+Lemma~\ref{lem:transfer}. Averaging the initial uniform strand
+kills precisely the terms with nonzero total strand frequency.
+\end{proof}
+
+\section{Coalescence within a population}
+
+A forest $F$ is a list of active blocks. Each merger replaces two entries
+by their sum over $\mathbb F_2$. Starting with singleton sample blocks,
+the active blocks across the network partition the samples. Routing moves
+each block exactly once and merging disjoint blocks takes their union.
+The algebra below permits arbitrary block lists.
+Let $\M(F)$ list the resulting forests over unordered pairs of entries,
+retaining multiplicities. Put
+\[
+ K_F=\binom{|F|}{2},\quad S_F=\sum_{B\in F}m_r(B),
+ \qquad A_F=D K_F+\mu S_F.
+\]
+Write $T_u^F$ for $T$ augmented by $(B,\lambda u)$ for every $B$ in $F$.
+
+\begin{lemma}\label{lem:merge}
+$|\M(F)|=K_F$. For each $H\in\M(F)$, $0<|H|=|F|-1$ and $S_H\le S_F$.
+\end{lemma}
+\begin{proof}
+The first entry pairs with each later entry and the remaining pairs
+are those of the tail. Each replacement takes two entries to one.
+The support of a sum of strands is contained in the union of their
+supports, so the contribution of the new block is at most the sum
+for the deleted pair.
+\end{proof}
+
+For a continuation $V(F,T)$ define the finite-edge integral $E_k$ by
+\begin{align*}
+ E_0(F,t,T)&=e^{-K_F t}V(F,T_t^F),\\
+ E_{k+1}(F,t,T)&= E_0(F,t,T)
+  +\sum_{H\in\M(F)}\int_0^t e^{-K_F u} E_k(H,t-u,T_u^F)\,du .
+\end{align*}
+For the infinite ancestral population set $R_0(F,T)=d(o,T)$, with
+$R_{k+1}(F,T)=d(o,T)$ for $K_F=0$, and otherwise
+\[
+ R_{k+1}(F,T)=\sum_{H\in\M(F)}
+       \int_0^\infty e^{-K_F u} R_k(H,T_u^F)\,du .
+\]
+These are first-event equations. The density of a particular pair merging
+first at time $u$ is $e^{-K_F u}$ since its rate is one. The no-event term
+only occurs on a finite edge. The index $k$ limits the recursion.
+
+\begin{lemma}\label{lem:fuel}
+If $|F|\le k+1$, replacing $k$ by $k+d$ for any integer $d\ge0$
+changes neither $E_k$ nor $R_k$.
+\end{lemma}
+\begin{proof}
+For $k=0$ no pair exists. Otherwise the same first-event terms occur
+and each child has size at most $k$ by Lemma~\ref{lem:merge}.
+Apply the induction hypothesis inside every integral.
+\end{proof}
+
+\begin{lemma}\label{lem:strict}
+For each $H\in\M(F)$, $A_H<A_F$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:merge} gives $K_H<K_F$ and $S_H\le S_F$.
+The former has a positive multiplier $D$, the latter a nonnegative
+multiplier $\mu$.
+\end{proof}
+
+\begin{lemma}\label{lem:survive}
+$e^{-K_F u}M_r(T_u^F)=e^{-A_F u/D}M_r(T)$.
+\end{lemma}
+\begin{proof}
+The added factors multiply to $\exp(-\mu S_F u/D)$.
+Adding the survival exponent gives the stated coefficient.
+\end{proof}
+
+\subsection{Integration of the exponential terms}
+
+\begin{lemma}\label{lem:integral}
+For integers $0\le j<A$ and $D>0$, with $z=e^{-t/D}$,
+\[
+ \int_0^t e^{-Au/D}(e^{-(t-u)/D})^j\,du
+  =\frac{D}{A-j}(z^j-z^A).
+\]
+\end{lemma}
+\begin{proof}
+Factor out $z^j$ and integrate $e^{-(A-j)u/D}$. The exponent
+coefficient is nonzero and the endpoint factors give the difference.
+\end{proof}
+
+Use polynomials in variables $X_i$ over $\Q$, with evaluation $\ev_x$ at
+real coordinates $x$. A spectrum is a finite sum $S(Z)=\sum_j b_j Z^j$
+with such polynomial coefficients, allowing repeated powers. For powers
+below $A$, define $\mathcal I_{D,A}$ termwise by
+\[
+ \mathcal I_{D,A}(b_j Z^j)=b_j\frac{D}{A-j}(Z^j-Z^A).
+\]
+Evaluation of a spectrum acts on its coefficients.
+
+\begin{lemma}\label{lem:lift}
+If every power of $S$ is at most $b<A$, then
+\[
+ \int_0^t e^{-Au/D}(\ev_x S)(e^{-(t-u)/D})\,du
+   =(\ev_x\mathcal I_{D,A} S)(e^{-t/D}).
+\]
+\end{lemma}
+\begin{proof}
+All summands are continuous. Integrate the finite sum term by term
+using Lemma~\ref{lem:integral}.
+\end{proof}
+
+Given a polynomial $B_F$ at each exit forest for a fixed $r$, define
+\[
+ S_{0,F}(Z)=B_F Z^{A_F},\qquad
+ S_{k+1,F}(Z)=B_F Z^{A_F}
+    +\sum_{H\in\M(F)}\mathcal I_{D,A_F} S_{k,H}(Z).
+\]
+The superscript $r$ will be used when tracking the frequency explicitly.
+
+\begin{lemma}\label{lem:span}
+All powers of $S_{k,F}$ are at most $A_F$.
+\end{lemma}
+\begin{proof}
+Induct on $k$. Each child power is at most $A_H<A_F$ by induction
+and Lemma~\ref{lem:strict}. Lifting adds only the power $A_F$.
+In particular every denominator in the recursion is positive.
+\end{proof}
+
+Say $B^r_F$ represents $V$ at $x$ if
+$V(F,T)=\sum_r \ev_x(B^r_F)M_r(T)$ for every $F,T$.
+The same convention applies with other state indices.
+
+\begin{theorem}\label{thm:edge}
+If $B$ represents $V$ at $x$, then
+\[
+ E_k(F,t,T)=\sum_r (\ev_x S^r_{k,F})(e^{-t/D}) M_r(T).
+\]
+\end{theorem}
+\begin{proof}
+Insert the representation for the no-event term and use
+Lemma~\ref{lem:survive}. In the merger terms insert the induction
+hypothesis at $H$ with remaining time $t-u$ and augmented trace.
+The same survival identity gives a factor $M_r(T)$ and leaves
+$e^{-A_F u/D}$ multiplying the child spectrum. Lemmas~\ref{lem:span}
+and~\ref{lem:strict} bound its powers strictly below $A_F$.
+The finite sums have continuous integrands and Lemma~\ref{lem:lift}
+gives exactly the lifted terms.
+\end{proof}
+
+For fixed $r$ put $q^r_{0,F}=1$. Let $q^r_{k+1,F}=1$ if $K_F=0$ and
+otherwise set
+\[
+ q^r_{k+1,F}=\sum_{H\in\M(F)} \frac D{A_F}q^r_{k,H}.
+\]
+\begin{theorem}\label{thm:root}
+$R_k(F,T)=\sum_r c_o(r)q^r_{k,F}M_r(T)$.
+\end{theorem}
+\begin{proof}
+At termination apply Theorem~\ref{thm:fourier}. At a merger use
+induction inside the integral. Lemma~\ref{lem:survive} leaves a constant
+times $e^{-A_F u/D}$. Here $K_F>0$ so $A_F>0$. Each summand is
+integrable on the positive half-line with exponential integral $D/A_F$.
+Summing gives the recursion.
+\end{proof}
+
+\begin{example}\label{ex:linkage}
+Take two samples directly in the ancestral population with $D=2,\mu=1$.
+For both samples observed as A the probability is $5/32$.
+For both observed as AA it is $7/256$. The latter exceeds $(5/32)^2$
+by $3/1024$.
+\end{example}
+\begin{proof}
+With A represented by zero, Theorem~\ref{thm:root} keeps pairs of equal
+frequency strands. A strand with $j$ nonzero entries gives the factor
+$1/(1+j)$, so the probability for $s$ constant sites is
+\[
+ 4^{-2s}\sum_{j=0}^s\binom{s}{j}\frac{3^j}{1+j}.
+\]
+Evaluate at $s=1,2$.
+\end{proof}
+
+\section{From a population to a network}
+
+A design assigns clocks and coordinate labels to durations and labels
+to inheritance probabilities. Labels can be shared. A setting of times and
+probabilities is \emph{encoded} by $x$ if $x_{e}=e^{-t_e/D_e}$ and
+$x_{i}=\gamma_i$ at the respective labels. In the formalism the arrays
+are total and even unused slots receive labels, which can be dummy coordinates.
+Call $x$ admissible if every duration coordinate lies in $(0,1]$ and
+every inheritance coordinate in $[0,1]$.
+\begin{lemma}\label{lem:encode}
+An admissible $x$ encodes the setting $t_e=-D_e\log x_e$,
+$\gamma_i=x_i$, with nonnegative times and probabilities in $[0,1]$.
+\end{lemma}
+\begin{proof}
+The logarithm on $(0,1]$ is nonpositive. Exponentiating its value
+recovers $x_e$ because $D_e>0$. The probability bounds are by definition.
+\end{proof}
+
+A state stores the list of waiting blocks at each vertex. For the current
+vertex extract its list $F$ and clear the corresponding slot. The
+following operations act on a continuation, a function of the state
+and trace after the operation. Polynomial operations act on its
+representing table indexed by $r$ and the state.
+
+\begin{lemma}\label{lem:route}
+Given a represented continuation for any two destination lists,
+routing $F$ independently with probabilities $x_g,1-x_g$ preserves
+representation using weights $X_g,1-X_g$ in the table.
+\end{lemma}
+\begin{proof}
+For the empty list use the continuation directly. Otherwise prepend the
+first block to one list or the other and recurse on the tail. The linear
+combination commutes with the frequency sum and polynomial evaluation.
+\end{proof}
+
+\begin{lemma}\label{lem:send}
+Sending $F$ through a finite edge and appending the exiting forest
+to the parent's list preserves representation at encoded settings.
+The table uses $S^r_{|F|,F}(X_e)$ for that edge.
+\end{lemma}
+\begin{proof}
+For each exit forest append it to the specified parent and evaluate the
+continuation on the resulting state. Apply Theorem~\ref{thm:edge}
+with this continuation. Substitution of $X_e$ in the spectrum evaluates
+at the required exponential by encoding.
+\end{proof}
+
+\begin{lemma}\label{lem:vertex}
+A vertex step preserves representation at encoded settings.
+\end{lemma}
+\begin{proof}
+With one parent apply Lemma~\ref{lem:send} to the extracted list.
+With two parents send the separate lists through their edges successively
+in the same state. Apply that lemma twice and then Lemma~\ref{lem:route}
+to the resulting continuation. Clearing the current slot is deterministic.
+\end{proof}
+
+At the root, the terminal continuation is $R_{|F|}(F,T)$ on its list
+$F$. Compose vertex steps in increasing order of execution, starting
+with singleton blocks at sample locations and an empty trace.
+This defines the locus integral $L_o$. It sums over the independent
+parent choices and integrates each pair and waiting time in the
+coalescent. Lemma~\ref{lem:fuel} ensures that the chosen depths omit no
+events. The trace records the segments traversed before each merger.
+By Theorem~\ref{thm:sites}, the conditional law is the site product
+on this history. Thus this recursion evaluates the factor in (1),
+including the sum over topologies, by conditioning on the successive
+events of the generating process.
+
+Define the polynomial $P_o$ by using the same steps on tables, with
+terminal values $c_o(r)q^r_{|F|,F}$ and a sum over $r$ at the initial state.
+\begin{theorem}\label{thm:locus}
+At any encoded setting $L_o=\ev_x P_o$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:root} supplies the representation at the root.
+Working from last continuation to first, Lemma~\ref{lem:vertex}
+preserves it. Every moment of the initial empty trace equals one.
+\end{proof}
+
+\begin{theorem}\label{thm:joint}
+For any list of independent loci on a common network with admissible
+coordinates, (1) equals $\ev_x\prod_\ell P_{o_\ell}$ using the settings
+recovered from $x$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:encode} gives encoding at each locus.
+Apply Theorem~\ref{thm:locus} and multiply. Polynomial evaluation
+commutes with finite products.
+\end{proof}
+
+\begin{theorem}\label{thm:mass}
+At any encoded setting $\sum_o L_o=1$, summing over the alignments of
+fixed dimensions.
+\end{theorem}
+\begin{proof}
+Sum the polynomials of Theorem~\ref{thm:locus}. Each operation is
+linear in the terminal values for fixed $r$, and $\sum_o c_o(r)$
+is one for $r=0$ and zero otherwise by character orthogonality.
+For $r=0$ we have $A_F=D K_F$. At the root $q^0_{k,F}=1$ by induction
+because there are $K_F$ choices by Lemma~\ref{lem:merge}.
+Routing preserves constant one.
+
+For a finite edge with constant-one exit values and $|F|\le k+1$,
+use induction in the spectrum recurrence. If $K_F=0$ there are no
+merger terms and the sole power is zero. Otherwise the decreased
+size permits induction for each child. Lemmas~\ref{lem:span}
+and~\ref{lem:strict} permit Lemma~\ref{lem:lift}, so the lifted
+child contributes the integral of the survival factor alone.
+By Lemma~\ref{lem:integral} with $j=0$ this is $(1-z^{A_F})/K_F$.
+The merger terms together with $z^{A_F}$ sum to one.
+This proves the claim by induction through the vertex steps.
+\end{proof}
+
+\begin{theorem}\label{thm:law}
+Admissible coordinates give a probability distribution on whole alignments.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:encode} and Theorem~\ref{thm:mass} for total mass.
+The times are nonnegative, hence every increment and conditional
+sequence weight is nonnegative. Survival factors are positive and both
+routing weights are nonnegative. In a finite-edge integral $0\le u\le t$
+leaves nonnegative remaining time. Induction in the integral recursions
+and through the network therefore gives nonnegative likelihoods.
+\end{proof}
+
+\section{Grouping linked sites}
+
+Put a formal variable $Y_B$ on each block. For column $x$ and frequency
+column $f$ set $e_f(B)=\I_{\{\sum_i B_i f_i\ne0\}}$ and define
+\[
+ C_x(Y)=4^{-n}\sum_{\sum_i f_i=0}\chi(f,x)Y^{e_f},
+ \qquad C_o(Y)=\prod_{j=1}^s C_{o_{\cdot j}}(Y).
+\]
+This is a polynomial in auxiliary variables. It encodes how sites use
+the same descendant sets.
+
+\begin{lemma}\label{lem:columns}
+$[Y^m]C_o=\sum_{r:m_r=m}c_o(r)$ for every exponent vector $m$.
+\end{lemma}
+\begin{proof}
+A choice of one frequency column per site is precisely an alignment of
+frequencies. The column constraints say its total strand frequency
+vanishes. The signs and scale factors multiply to $c_o(r)$ and the
+exponents add to $m_r$. Collect equal monomials.
+\end{proof}
+
+\begin{theorem}\label{thm:count}
+For $n\ge1$, $|\supp C_o|\le(s+1)^{2^{n-1}-1}$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:columns} each supported exponent has a representative
+$r$ with total strand frequency zero. Complementary blocks therefore
+have equal strand sums and the empty block has degree zero. Record
+only the nonempty blocks omitting sample zero. Each recorded degree
+lies in $\{0,\ldots,s\}$, and these entries determine the whole profile.
+\end{proof}
+
+Let $W_r$ be the polynomial response of a single $r$, using terminal
+$q^r_{|F|,F}$ without the factor $c_o(r)$.
+\begin{lemma}\label{lem:response}
+If $m_r=m_{r'}$ then $W_r=W_{r'}$.
+\end{lemma}
+\begin{proof}
+The profiles determine every $S_F$ and hence every $A_F$.
+Induct on depth in the root and edge recursions, and then on the
+vertex schedule. The routing operations for fixed states are
+independent of the frequency.
+\end{proof}
+
+\begin{theorem}\label{thm:compile}
+For any representative $r(m)$ of each supported profile, the compressed
+polynomial is
+\[
+ \widehat P_o=\sum_{m\in\supp C_o}([Y^m]C_o)\,W_{r(m)}=P_o.
+\]
+\end{theorem}
+\begin{proof}
+The factor $c_o(r)$ pulls through every step by linearity. Group the
+terms by $m_r$. Lemma~\ref{lem:response} gives a common response in
+each group and Lemma~\ref{lem:columns} supplies its total coefficient.
+Discarding zero coefficients preserves the polynomial.
+\end{proof}
+
+In computation one can read the degrees straight from $m$. The column
+multiplication only requires $4^{n-1}$ frequency choices per column for
+$n\ge1$, since the missing frequency is determined. The support bound
+applies to every partial product. For three samples it is cubic in $s$.
+For fixed samples, network and clocks, the merger and route choices
+per profile have a bound independent of $s$. This describes arithmetic
+growth in locus length. It does not control growth in sample size,
+rational bit costs or the cost of a high-dimensional search.
+
+\section{Inference and certificates}
+
+Index candidate networks by $i$ and give them a common finite list of
+real search coordinates $y$, padding unused slots as necessary.
+Each candidate includes its network and list of loci. For inference
+the observed data are the same throughout. Allow a candidate to map
+the search coordinates to the model inputs by monomials
+\[
+ \pi_j(y)=a_j\prod_{k\in L_j} y_k,\qquad
+  a_j\in\Q\cap(0,1],
+\]
+with repetitions allowed. This covers fixed transformed lengths,
+free per-edge variables, and locus-specific or shared inheritance.
+In the absence of further restrictions the free lengths are in
+coalescent units. To impose common ages, fix a ranking of the vertices,
+allowing ties. Measure successive gaps $\Delta_k\ge0$ in the same
+time units as the edge durations.
+
+\begin{lemma}\label{lem:clock}
+Let $C$ be a positive integer divisible by every finite edge denominator
+$D$. Set $y_k=e^{-\Delta_k/C}$. Each $y_k$ lies in $(0,1]$. If an edge
+crosses the list $J$ of intervals and has denominator $D$, then its
+transformed duration is the monomial
+\[
+ \prod_{k\in J} y_k^{C/D}=\exp\left(-\frac{\sum_{k\in J}\Delta_k}{D}\right).
+\]
+\end{lemma}
+\begin{proof}
+Each exponent $-\Delta_k/C$ is nonpositive. Repeating a factor $C/D$
+times gives $e^{-\Delta_k/D}$. Multiplying along the list adds the
+exponents. An empty list gives one.
+\end{proof}
+
+Conversely, positive gap coordinates at most one give the common
+nonnegative gaps $\Delta_k=-C\log y_k$. The procedure
+\texttt{ranked} builds these products for each parent edge. One may
+include different rankings as separate candidates. The common-age
+interpretation uses a common unit of time. Equality of the resulting
+path lengths in coalescent units is a model restriction when effective
+population sizes differ.
+
+Write $p_i$ for the product of compressed locus polynomials after
+substitution, and $L_i(y)$ for (1) at the induced settings.
+Call $y$ valid for $i$ when the induced coordinates are admissible
+at all its loci.
+
+\begin{lemma}\label{lem:substitution}
+Substituting $\pi$ into a polynomial and evaluating at $y$ gives its
+value at $\pi(y)$. If $0<y_k\le1$ for all $k$, every candidate is valid.
+\end{lemma}
+\begin{proof}
+The evaluation maps agree on constants and variables and hence on
+polynomials. Products of entries of $(0,1]$ stay in that interval,
+including multiplication by each scale.
+\end{proof}
+
+\begin{theorem}\label{thm:score}
+At a valid point $L_i(y)=p_i(y)$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:joint} on the induced input, replace each locus
+polynomial by Theorem~\ref{thm:compile}, and apply
+Lemma~\ref{lem:substitution}.
+\end{proof}
+
+For $p(y)=\sum_a c_a y^a$ put
+\[
+ V(p)=\sum_a |c_a|\sum_k a_k,\qquad
+ U(p,l,u)=\sum_{c_a\ge0} c_a u^a+\sum_{c_a<0} c_a l^a .
+\]
+
+\begin{theorem}\label{thm:box}
+On a box $l\le y\le u$ in the unit cube with $u_k-l_k\le\delta$
+for every coordinate,
+\[
+ p(y)\le U(p,l,u)\le p(u)+\delta V(p).
+\]
+\end{theorem}
+\begin{proof}
+Each monomial increases weakly in every coordinate. Its endpoint
+difference is at most $\delta\sum_k a_k$ by telescoping the factors,
+each at most one, with repetitions. For the first inequality bound
+each term according to its sign. For the second only negative
+coefficients require an error allowance.
+\end{proof}
+
+\begin{lemma}\label{lem:certificate}
+For a rational polynomial $p$ and $b\in\Q$, suppose the following
+finite polynomial identity holds with $a_j\in\Q_{\ge0}$ and
+nonnegative integer exponents.
+\[
+ b-p(X)=\sum_j a_j\prod_v X_v^{m_{jv}}(1-X_v)^{k_{jv}} .
+\]
+Then $p(y)\le b$ everywhere on the closed unit cube.
+\end{lemma}
+\begin{proof}
+Evaluate the identity. Each coordinate and its complement are
+nonnegative there. Products, powers and the sum preserve this sign.
+\end{proof}
+
+\begin{theorem}\label{thm:closed}
+A rational polynomial on a finite-dimensional closed unit cube
+attains a maximum.
+\end{theorem}
+\begin{proof}
+A polynomial is continuous as a finite sum of products of powers.
+The cube is compact and contains zero.
+\end{proof}
+
+A transformed length $z=0$ would require infinite time.
+The closed cube bounds the likelihood even if no admissible setting
+attains its maximum. To obtain physical parameters, subdivide
+each axis into $m+1$ equal intervals, $m\ge0$, and use upper corners
+$u(j)_k=(j_k+1)/(m+1)$ with $0\le j_k\le m$.
+
+\begin{theorem}\label{thm:grid}
+For a finite nonempty family there is a valid grid choice $(i,u(j))$
+maximizing the likelihood over all candidates and grid points. For
+each candidate $a$ and any $y$ on the closed cube,
+\[
+ p_a(y)\le L_i(u(j))+\frac{V(p_a)}{m+1}.
+\]
+The same bound holds for $L_a(y)$ when $y$ is valid for $a$.
+\end{theorem}
+\begin{proof}
+All upper corners are valid by Lemma~\ref{lem:substitution}.
+Take a maximizer of their polynomial scores. They are likelihoods by
+Theorem~\ref{thm:score}. Place $y$ in a grid cell, using the last
+cell at an endpoint of one. Theorem~\ref{thm:box} compares $p_a(y)$
+with the score at that cell's upper corner, which is bounded by the
+chosen maximum. At a valid $y$ use the score identity again.
+\end{proof}
+
+\begin{corollary}\label{cor:fit}
+For every $\varepsilon>0$ there is a valid grid choice whose likelihood
+is within $\varepsilon$ of the global supremum over all valid points
+of the candidates in the cube.
+\end{corollary}
+\begin{proof}
+Choose $m$ with $\max_a V(p_a)/(m+1)<\varepsilon$ and use
+Theorem~\ref{thm:grid}. This gives a common strict error allowance
+even after taking the supremum.
+\end{proof}
+
+All grid evaluations are rational. In computation one can subdivide
+boxes selectively and retain the largest remaining upper bound together
+with the best valid score found. The difference gives an absolute gap
+in likelihood, with no implied error bound on parameters or on
+log likelihood.
+
+\section{A hybrid history on three taxa}
+
+Samples A, B and C start at vertices $0,1,2$ respectively, with parents
+$4,3,5$. Vertex 3 chooses parent 4 with probability $g$, or parent 5
+otherwise. Both 4 and 5 have parent 6, the root. For fixed clocks and
+edge times let $H_o(g)$ denote the integrated locus likelihood.
+
+\begin{lemma}\label{lem:hybrid}
+For every alignment,
+$H_o(g)=gH_o(1)+(1-g)H_o(0)$.
+\end{lemma}
+\begin{proof}
+The first three populations have singleton lists and therefore no
+possible mergers. The list at 3 consists of B alone. Routing gives
+one linear combination and subsequent steps contain no further
+inheritance probability. Substituting the endpoints identifies its
+coefficients.
+\end{proof}
+
+\begin{theorem}\label{thm:paired}
+Suppose $H_o(1)=H_u(0)=U$, $H_o(0)=H_u(1)=V$ and $U\ne V$.
+For independent loci with common inheritance $g$ and common edge settings,
+$L(g)=H_o(g)H_u(g)$ satisfies
+\[
+ L(1/2)-L(g)=(g-1/2)^2(U-V)^2.
+\]
+The unique maximum occurs at $g=1/2$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:hybrid} gives the factors
+$V+g(U-V)$ and $U-g(U-V)$. Multiply and complete the square.
+For $g\ne1/2$ both squared factors of the difference are positive.
+\end{proof}
+
+\paragraph{Rational computation.}
+Use $D=2,\mu=1$ throughout. Take the observations in taxon order
+as $(\mathtt{AA},\mathtt{AA},\mathtt{CC})$ and
+$(\mathtt{CC},\mathtt{AA},\mathtt{AA})$. Put $h,k$ on the edge from
+B to 3 and on each edge from 3 to a parent, respectively. As throughout
+this paragraph, these are transformed coordinates. Use $x=hk$ on
+the edges from A and C to their parents and $y$ on both edges adjoining
+the root. The endpoints are clocked trees with cherries AB and BC.
+Along the single B lineage the two attenuation factors multiply and
+no merger is possible before reaching its chosen parent.
+
+At $h=k=y=1/2$, direct evaluation gives
+\[
+ U=\frac{18809983}{66437775360},\qquad
+ V=\frac{15641279}{66437775360}.
+\]
+Thus the hybrid attains $((U+V)/2)^2$ compared with $UV, V^2, UV$
+for cherries AB, AC, BC at those ages.
+
+\paragraph{Free tree lengths.}
+To allow trees to fit their own lengths, use separate variables on
+the three terminal edges and the internal edge of each rooted binary tree.
+Take the same rates, times shared between loci and a sample per taxon.
+This includes a star as an edge of duration zero.
+For each tree score $p$ the executable calculation verifies the identity
+in Lemma~\ref{lem:certificate} with
+\[
+ b=\frac{297151}{1494849945600}<2\cdot10^{-7}.
+\]
+For reproduction, use degrees $d=(4,4,4,12)$, write
+$p(X)=\sum_t c_t X^t$ and for $0\le j\le d$ form
+\[
+ b_j=\sum_{t\le j}c_t\prod_v
+  \frac{\binom{j_v}{t_v}}{\binom{d_v}{t_v}},\qquad
+ a_j=(b-b_j)\prod_v\binom{d_v}{j_v}.
+\]
+The check tests $a_j\ge0$ and expands the right side using
+$m_j=j$, $k_j=d-j$ to recover $b-p$ coefficient by coefficient.
+At $h=k=31/32$, $y=1/8$, $g=1/2$ the clocked hybrid has likelihood
+greater than $5\cdot10^{-7}$. Thus a finite strictly positive set of
+times beats even this enlarged tree family. This is an example of
+likelihood separation on the stated data. It gives no test of
+statistical significance.
+
+\paragraph{Verification boundary.}
+The numbered statements use the integral definitions of the model.
+The accompanying Lean proofs include the first-event integration,
+profile bound, polynomial identities, global approximation theorem
+and the conditional paired-locus result. The rational tree certificates,
+specific hybrid scores and an independent integration by conditional
+pruning are executable checks in \texttt{checks/verify.py}. The
+implementation and its resource use are outside the formalization.
+
+\begin{thebibliography}{9}
+\bibitem{yu} Y. Yu, J. Dong, K. J. Liu and L. Nakhleh.
+Maximum likelihood inference of reticulate evolutionary histories.
+\emph{PNAS} 111 (2014), 16448--16453. \doi{10.1073/pnas.1407950111}.
+\bibitem{wen} D. Wen and L. Nakhleh.
+Coestimating reticulate phylogenies and gene trees from multilocus sequence data.
+\emph{Systematic Biology} 67 (2018), 439--457. \doi{10.1093/sysbio/syx085}.
+\bibitem{zhang} C. Zhang, H. A. Ogilvie, A. J. Drummond and T. Stadler.
+Bayesian inference of species networks from multilocus sequence data.
+\emph{Molecular Biology and Evolution} 35 (2018), 504--517. \doi{10.1093/molbev/msx307}.
+\bibitem{bryant} D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg and A. RoyChoudhury.
+Inferring species trees directly from biallelic genetic markers:
+bypassing gene trees in a full coalescent analysis.
+\emph{Molecular Biology and Evolution} 29 (2012), 1917--1932. \doi{10.1093/molbev/mss086}.
+\bibitem{zhu} J. Zhu, D. Wen, Y. Yu, H. M. Meudt and L. Nakhleh.
+Bayesian inference of phylogenetic networks from bi-allelic genetic markers.
+\emph{PLOS Computational Biology} 14 (2018), e1005932.
+\doi{10.1371/journal.pcbi.1005932}.
+\bibitem{kong} S. Kong, D. L. Swofford and L. S. Kubatko.
+Inference of phylogenetic networks from sequence data using composite likelihood.
+\emph{Systematic Biology} 74 (2025), 53--69. \doi{10.1093/sysbio/syae054}.
+\bibitem{migration} T. Zhu and Z. Yang.
+Maximum likelihood implementation of an isolation-with-migration model
+with three species for testing speciation with gene flow.
+\emph{Molecular Biology and Evolution} 29 (2012), 3131--3142.
+\doi{10.1093/molbev/mss118}.
+\bibitem{evans} S. N. Evans and T. P. Speed.
+Invariants of some probability models used in phylogenetic inference.
+\emph{Annals of Statistics} 21 (1993), 355--377. \doi{10.1214/aos/1176349030}.
+\end{thebibliography}
+\end{document}

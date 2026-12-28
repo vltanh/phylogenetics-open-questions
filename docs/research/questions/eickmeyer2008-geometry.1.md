@@ -1,0 +1,7 @@
+# Gaussian probabilities of neighbor-joining topologies
+
+Eickmeyer and Yoshida ask how the neighbor-joining cones can be used when observed distances are a true tree metric plus independent normal errors. Xi, Xie, Yoshida and Forcey derive two distinct cone events producing their fixed five-taxon topology and numerically integrate the corresponding Gaussian probabilities. [Original §6, Question 1](https://doi.org/10.1007/978-3-540-85101-1_7) · [Published result](../../../answers/literature--eickmeyer2008-geometry.1--xi-gaussian-neighbor-joining.json)
+
+For an arbitrary finite taxon set, compose the stage reductions with the cherry-score comparisons. A fixed tie order assigns each input to one measurable history cell. Summing the cells with the chosen output topology gives its probability conditional on the generating metric and covariance. The argument applies to independent errors of unequal positive variances, and to any positive-definite Gaussian covariance. [Conditional formula and proof](../../../answers/packages/eickmeyer2008-geometry.1-gaussian-cones/README.md)
+
+Exact checks reproduce the printed five-taxon rows and compare direct NJ with membership in the history cells. The Lean scope includes the linear stage formulas, permanent complementary-pair ties, exact history-mass formula and null Gaussian ties between distinct forms. [Lean scope](../../../answers/packages/eickmeyer2008-geometry.1-gaussian-cones/CLAIM_MAP.md)
