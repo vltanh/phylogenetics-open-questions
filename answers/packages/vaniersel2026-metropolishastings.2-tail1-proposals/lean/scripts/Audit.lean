@@ -1,0 +1,11 @@
+import TailOneProposals.Solution
+
+#print axioms TailOneProposals.distance_one_endpoints
+#print axioms TailOneProposals.slots_exist
+#print axioms TailOneProposals.slot_unique
+#print axioms TailOneProposals.reverse_valid
+#print axioms TailOneProposals.moved_tail_incident_removed
+#print axioms TailOneProposals.three_leaf_collision
+#print axioms TailOneProposals.three_leaf_multiplicity_at_least_two
+#print axioms TailOneProposals.quotient_mass
+#print axioms TailOneProposals.quotient_ratio

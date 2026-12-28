@@ -1,0 +1,170 @@
+version: v0.4
+project:
+  name: Reticulation costs for required and forbidden LCA comparisons
+  description: For arbitrary required and forbidden hardwired LCA comparisons, a bounded search determines minimum
+    reticulation excess in phylogenetic networks or detects infeasibility. In every forbidden mode the worst feasible
+    minimum over inputs using at most $p$ distinct leaf pairs is $\Theta(p^2/\log p)$. Ordered layers of incomparable
+    LCAs sharing a focal leaf give sharp bounds on excess, reticulation count under indegree caps, binary level
+    and the extra leaves required for tree-child and normal networks.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
+sources:
+- title: Reticulation costs for required and forbidden LCA comparisons
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the bounded optimum test, the block construction preserving LCA ambiguity, the incompatible
+    matrix family and matching finite bounds for every sufficiently large model size. It proves antichain and
+    guard bounds and constructs optimal binary normal witnesses. The row translation, binary level, unrestricted
+    binary and capped nonbinary constructions, complexity interpretation and restriction to active labels are
+    paper arguments.
+- title: Inferring Phylogenetic Networks from Required and Forbidden LCA-Constraints
+  authors:
+  - Patricia A. Ebert
+  - Marc Hellmuth
+  id: arXiv:2605.03827
+  type: preprint
+  location: https://arxiv.org/abs/2605.03827v3
+  relationship: background
+  note: Section 2, Definitions 3.2, 4.1 and 5.1, and Section 7 p. 20
+  author_endorsement: not-contacted
+status:
+  scope: The general optimum uses the source paper’s degree convention and permits shortcuts. The growth rate
+    concerns distinct supported pairs. No matching rate for a fixed number of rows or polynomial-time optimization
+    is asserted. Lean proves the bounded optimum test, the block construction preserving LCA ambiguity, the incompatible
+    matrix family and matching finite bounds for every sufficiently large model size. It proves antichain and
+    guard bounds and constructs optimal binary normal witnesses. The row translation, binary level, unrestricted
+    binary and capped nonbinary constructions, complexity interpretation and restriction to active labels are
+    paper arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lake build, all-module axiom audit and local Comparator replay.
+fidelity:
+  divergences: Lean proves the bounded optimum test, the block construction preserving LCA ambiguity, the incompatible
+    matrix family and matching finite bounds for every sufficiently large model size. It proves antichain and
+    guard bounds and constructs optimal binary normal witnesses. The row translation, binary level, unrestricted
+    binary and capped nonbinary constructions, complexity interpretation and restriction to active labels are
+    paper arguments.
+review:
+  status: agent-reviewed
+  notes: 'The proof map distinguishes arbitrary phylogenetic networks, binary normal witnesses and degree-dependent
+    lower bounds.
+
+    '
+alignment:
+  namespace: OrdinalLCAChallenge
+  statements:
+  - source: Theorem 1, The positive indegree excess of a converging path union equals its number of sources minus
+      one.
+    lean: OrdinalLCAChallenge.merge_mass
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 1, The only possible overlap of adjacent intervals is the selected lower source.
+    lean: OrdinalLCAChallenge.adjacent_interval_endpoint
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 1, An injective assignment of nonfinal guards forces the asserted leaf budget.
+    lean: OrdinalLCAChallenge.guard_budget
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 1, The native binary normal graph exists exactly at or above the guard threshold.
+    lean: OrdinalLCAChallenge.native_normal_iff_guards
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 1, A binary normal graph on the given labels attains the minimum binary reticulation count.
+    lean: OrdinalLCAChallenge.normal_sharp
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 1, Binary indegrees force the reticulation count and tree-childness forces the leaf bound.
+    lean: OrdinalLCAChallenge.binary_lower
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 1, For binary normal graphs the order is fixed by the leaf and reticulation counts.
+    lean: OrdinalLCAChallenge.binary_balance
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 2, Antichain intervals with ordered targets give additive lower bounds on excess and capped
+      reticulations.
+    lean: OrdinalLCAChallenge.packing_costs
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 2, Ordinal layers force an excess bound and a reticulation bound under any indegree cap.
+    lean: OrdinalLCAChallenge.ordinal_lower
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 2, A tree-child DAG with bounded indegree requires distinct extra leaves for partial mergers.
+    lean: OrdinalLCAChallenge.capped_guards
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 3, Selected common ancestors yield a small phylogenetic network for arbitrary supported comparisons
+      and each forbidden mode.
+    lean: OrdinalLCAChallenge.compact_network
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 4, The order of any phylogenetic network is bounded by its leaf count and reticulation excess.
+    lean: OrdinalLCAChallenge.phylo_order
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 4, A given excess budget is feasible exactly when a bounded order test succeeds.
+    lean: OrdinalLCAChallenge.finite_budget
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 4, Every feasible instance has a bounded exact minimum governing all budgets.
+    lean: OrdinalLCAChallenge.minimum_excess
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, Partitioning a compact model into blocks preserves LCAs and yields an explicit excess budget.
+    lean: OrdinalLCAChallenge.block_upper
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, An edge list and leaf labels bound the size of a mutually incompatible family at a given
+      excess budget.
+    lean: OrdinalLCAChallenge.cost_entropy
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, Every Boolean matrix of strict comparisons and forbidden rows has a rooted realization.
+    lean: OrdinalLCAChallenge.table_realizable
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, Insufficient encoding capacity forces a matrix exceeding the prescribed budget in each
+      forbidden mode.
+    lean: OrdinalLCAChallenge.table_lower
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, At support scale M at least four to the power s, a feasible budget is the floor of 24 M
+      squared over s.
+    lean: OrdinalLCAChallenge.support_upper
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, For r equal to four to the power s and s at least six, a matrix needs more than the floor
+      of r squared over 96s.
+    lean: OrdinalLCAChallenge.support_lower
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, The uniform budget applies to every model size at most m for m at least four.
+    lean: OrdinalLCAChallenge.scale_upper
+    module: OrdinalLCA.Solution
+    status: lean-verified
+  - source: Theorem 5, For every m at least 24578 a matrix of model size at most m gives the explicit lower bound.
+    lean: OrdinalLCAChallenge.scale_lower
+    module: OrdinalLCA.Solution
+    status: lean-verified

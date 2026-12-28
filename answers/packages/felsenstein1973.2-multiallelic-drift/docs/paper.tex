@@ -1,0 +1,177 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,booktabs}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Dominance and neutral drift of a quantitative character\smallskip\\
+\large Exact moments and short-branch contrasts for any finite allele set}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Felsenstein proposed extending his heritability correction for quantitative characters with
+dominance to multiallelic loci. Later work by Tachida and Cockerham supplies the multiallelic
+variance-component theory. We give its one-locus Wright--Fisher specialization directly from
+independent gamete sampling. An exact variance formula isolates the finite-population correction
+to $V_A/N_e$. We bound differential inbreeding bias between nearby founding populations, identify
+exactly when the bias vanishes at every frequency, and prove a Gaussian limit for two independent
+short-branch increments. The limiting variance may be zero even though the finite-sample mean is random.
+\end{abstract}
+
+\section{The question and the population mean}
+On p.~486 of his 1973 paper, Felsenstein asks for the multiallelic extension of a local
+drift argument. The proposed variance per generation is the additive genetic variance divided by the
+effective population size. With dominance, the population mean also changes in expectation.
+Felsenstein invokes comparable initial frequencies to make this bias similar across populations.
+His later account describes the additional variance-stability assumptions behind continued Brownian
+evolution \cite{f73,f02}.
+
+Tachida and Cockerham already developed variance components for arbitrary allele counts, dominance,
+and multiple loci. Their 1987 work calculates within-deme and among-population components from
+descent measures under drift, migration, and extinction. Their 1989 paper explicitly identifies
+additive variance, dominance variance, two components involving homozygous dominance effects,
+and squared inbreeding depression \cite{tc87,tc89}. We classify the underlying multiallelic
+extension as a literature result. The derivation below specializes to an isolated population,
+states every single-generation coefficient and identifies the precise short-branch Gaussian limit.
+The orthogonal-pair calculation is the degree-two decomposition used for U-statistics \cite{h48}.
+We claim no priority for these genetic components or for the general projection method.
+
+Let $A$ be a finite allele set, $p$ its frequency law, and $g_{ij}=g_{ji}$ arbitrary real
+diploid genotype values. Write $X,Y$ for independent draws from $p$. The Hardy--Weinberg
+population mean is $\mu(p)=\E g_{XY}$. Write
+\[
+ a_i=\E g_{iY}-\mu,\qquad d_{ij}=g_{ij}-\mu-a_i-a_j,
+ \qquad D=\E d_{XX},\qquad c_i=d_{ii}-D .
+\]
+Then $\E a_X=0$, $\E d_{iY}=0$ for each $i$, and $\E c_X=0$. Define
+\[
+ V_A=2\E a_X^2,\quad V_D=\E d_{XY}^2,\quad C=\E(a_X c_X),\quad V_c=\E c_X^2.
+\]
+Draw $m$ gametes independently from $p$ and write $\hat p$ for their empirical law. For diploids
+$m=2N_e$, with $N_e$ the Wright--Fisher effective size. Our formulas hold for all integers $m\ge1$.
+The next randomly paired population has conditional expected phenotype
+$M=\mu(\hat p)=m^{-2}\sum_{s,t}g_{X_sX_t}$. A measurement on a finite set of
+paired offspring has an additional sampling distribution. We exclude selection, mutation,
+migration, environmental changes between populations, and observation noise.
+
+\begin{theorem}[Exact one-generation moments]\label{mom}
+Let $H(p)=\sum_i p_i g_{ii}$. Then $D=H(p)-\mu(p)$ and
+\begin{align}
+ \E M&=\mu+D/m,\\
+ \Var M&=\frac{2V_A}{m}+\frac{4C}{m^2}+\frac{V_c}{m^3}
+             +\frac{2(m-1)V_D}{m^3}.\label{var}
+\end{align}
+\end{theorem}
+\begin{proof}
+The formula for $D$ follows from $\E a_X=0$. Let $L_b=\sum_s b(X_s)$ and
+$U=\sum_{s<t} d_{X_sX_t}$. Expanding the ordered-pair sum including its diagonal gives
+\[
+ M-\mu-D/m=m^{-2}\left[L_{2ma+c}+2U\right].
+\]
+For centered $b$, $\E L_b=0$ and $\E L_b^2=m\E b_X^2$. Also $\E U=0$.
+Distinct pair terms are uncorrelated. Disjoint terms are independent, and terms that share one
+index have zero conditional expectation of their product given that index. The same centering
+gives $\E(L_bU)=0$. Therefore $\E U^2=\binom{m}{2}V_D$. Substituting the second moment
+of $2ma_X+c_X$ yields \eqref{var}.
+\end{proof}
+
+\begin{theorem}[Heritability and matched branch bias]\label{rate}
+If $h^2V_P=V_A$, then $N_e\Var M\to h^2V_P$ as $m=2N_e\to\infty$ for a fixed founder.
+For laws $p,q$ on the same alleles and $|g_{ij}|\le K$,
+\[
+ |D(p)-D(q)|\le 3K\|p-q\|_1 .
+\]
+Consequently the expected difference of their one-generation increments, with common gamete
+count $m$, has magnitude at most $3K\|p-q\|_1/m$.
+\end{theorem}
+\begin{proof}
+Multiply \eqref{var} by $m/2$. The three correction terms go to zero.
+For any $f$ bounded by $K$ in magnitude,
+$|\sum_i(p_i-q_i)f_i|\le K\|p-q\|_1$. Apply this once to $H$, and twice to $\mu$
+by changing one of its two independent allele laws at a time. Apply Theorem~\ref{mom} to
+the two founders. With unequal gamete counts their exact differential bias is
+$D(p)/m_p-D(q)/m_q$.
+\end{proof}
+Here $h^2$ is narrow-sense heritability in the founding population. For a collection of independent
+loci whose contributions to the trait add, independent allele sampling makes the means and
+variances of the locus increments additive. Shared sampling or linkage can require cross-locus
+covariances. For distinct traits the corresponding leading covariances follow by applying the
+scalar formula to sums and differences of traits. Scalar heritabilities alone do not identify
+the additive covariance between two different traits.
+
+\begin{theorem}[Finite branch lengths and exact centering]\label{finite}
+For $t$ neutral Wright--Fisher generations of constant size starting at $p$, the expected
+Hardy--Weinberg mean at the tip is
+\[
+ H(p)+(1-1/m)^t[\mu(p)-H(p)].
+\]
+The one-generation expected increment vanishes for every $p$ if and only if
+$2g_{ij}=g_{ii}+g_{jj}$ for every $i,j$.
+\end{theorem}
+\begin{proof}
+Looking backward, two descendant gametes choose the same parental gamete with probability $1/m$.
+Conditional on that event their common allele has law $p$. Otherwise their parental labels have
+independent alleles with law $p$ in the preceding sampling step. Equivalently, the backward operator
+on pairs replaces $g_{ij}$ with $(1-1/m)g_{ij}+(g_{ii}+g_{jj})/(2m)$, whose expectation under
+$p\otimes p$ is Theorem~\ref{mom}. The operator fixes the diagonal and multiplies the difference
+from the midpoint of the two diagonal entries by $1-1/m$. Iteration proves the formula.
+For the equivalence, $D=H-\mu$. With $p$ assigning half of its mass to $i$ and half to $j$,
+$4D=g_{ii}+g_{jj}-2g_{ij}$. Conversely, under the midpoint identity,
+averaging $g_{ij}$ over two independent alleles gives $H(p)$. Frequencies on the boundary of
+the simplex are allowed.
+\end{proof}
+
+\begin{theorem}[Independent short-branch contrasts]\label{gauss}
+On each of two independent branches draw $m$ gametes from laws $p_m$ and $q_m$, respectively,
+with $p_m,q_m\to p$ coordinatewise. Denote their increments in the Hardy--Weinberg mean by
+$\Delta_m^L$ and $\Delta_m^R$. Then
+\[
+ \sqrt m(\Delta_m^L-\Delta_m^R)\ \Longrightarrow\ N(0,4V_A(p)).
+\]
+Equivalently, the limiting characteristic function at $u$ is $\exp[-2V_A(p)u^2]$,
+including point mass at zero when $V_A(p)=0$.
+\end{theorem}
+\begin{proof}
+For either founding law $r_m$, set $\delta=\hat p-r_m$.
+By symmetry the increment is exactly
+$2\sum_i a_i(r_m)\delta_i + \delta^{\mathsf T}g\delta$.
+For finite $A$, $\E\|\delta\|_2^2=(1-\sum_i r_{m,i}^2)/m\le1/m$.
+Thus the quadratic term multiplied by $\sqrt m$ vanishes in $L^1$, by the matrix norm bound.
+The linear term on that scale is $m^{-1/2}\sum_s 2a_{X_s}(r_m)$.
+Its summands are centered and uniformly bounded, and their variance tends to $2V_A(p)$
+by continuity. At each fixed $u$ their one-draw characteristic function at $u/\sqrt m$
+is $1-u^2\Var(2a_X(r_m))/(2m)+O(m^{-3/2})$ by Taylor's formula with uniform bounded
+third moment. Its $m$th power tends to $\exp[-V_A(p)u^2]$. The discarded term gives
+vanishing characteristic-function error since $|e^{ix}-e^{iy}|\le |x-y|$. Independence
+multiplies the two limits at $u$ and $-u$, proving the result.
+\end{proof}
+The theorem concerns two single-generation branch increments. Repeated generations change the
+frequencies and hence $V_A$. For example, with two equally frequent alleles, diagonal values zero,
+and heterozygote value one, $a_i=0$ for both alleles. The exact variance in \eqref{var} is then
+$(m-1)/(2m^3)$, whereas the Gaussian limit is degenerate. A constant-rate Brownian process over
+arbitrary times requires further modeling of the stability of additive variance.
+
+\begin{thebibliography}{9}
+\bibitem{f73} J. Felsenstein (1973).
+Maximum-likelihood estimation of evolutionary trees from continuous characters.
+\emph{American Journal of Human Genetics} 25, 471--492.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/}{Article}.
+\bibitem{tc87} H. Tachida and C. C. Cockerham (1987).
+Quantitative genetic variation in an ecological setting.
+\emph{Theoretical Population Biology} 32, 393--429.
+\href{https://doi.org/10.1016/0040-5809(87)90057-8}{DOI}.
+\bibitem{tc89} H. Tachida and C. C. Cockerham (1989).
+A building block model for quantitative genetics. \emph{Genetics} 121, 839--844.
+\href{https://doi.org/10.1093/genetics/121.4.839}{DOI}.
+\bibitem{h48} W. Hoeffding (1948). A class of statistics with asymptotically normal distribution.
+\emph{Annals of Mathematical Statistics} 19, 293--325.
+\href{https://doi.org/10.1214/aoms/1177730196}{DOI}.
+\bibitem{f02} J. Felsenstein (2002). Quantitative characters, phylogenies and morphometrics.
+In N. MacLeod and P. L. Forey (eds.), \emph{Morphology, Shape and Phylogeny}.
+\href{https://felsenst.github.io/papers/quantchar/quantchar.pdf}{Author's manuscript}.
+\end{thebibliography}
+\end{document}

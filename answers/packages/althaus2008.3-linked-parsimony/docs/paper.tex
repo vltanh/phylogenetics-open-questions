@@ -1,0 +1,532 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\{0,1\}}
+\title{Exact linked-site parsimony with arbitrary mutation costs\\and multiple recombinations}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+\begin{abstract}
+Althaus and Naujoks asked to extend their one-recombination reconstruction
+method beyond unit mutation costs and beyond one recombination. We give a
+source-faithful algorithm for arbitrary nonnegative rational, possibly
+asymmetric mutation costs. On a fixed binary network with $N$ vertices,
+$r$ reticulations, $q$ character states and $L$ sites, it evaluates the
+linked-site objective and produces an attaining history in
+$O(L2^r(Nq^2+r))$ arithmetic operations. A literal finite enumeration extends
+this evaluator to global reconstruction for every specified taxon and
+reticulation count. We distinguish direct costs on reduced topologies from
+costs when arbitrary unary ancestral vertices are permitted. Zero-diagonal matrices permit shortest-path completion.
+For arbitrary nonnegative diagonals we bound the subdivision lengths
+simultaneously across sites, prove a divisibility obstruction to
+short lengths and give a stopping test for the length search.
+\end{abstract}
+
+\section{Question, contribution and model}
+Althaus and Naujoks introduced a recombination-parsimony model that charges
+mutations and changes of parental origin between adjacent sites
+\cite{AN08,N08}. Their exact reconstruction algorithm treats one recombination
+and unit mutation cost. Catalogue question \texttt{althaus2008.3} asks for
+arbitrary mutation matrices. Question \texttt{althaus2008.1} asks for more
+than one recombination. Naujoks's dissertation, Section~1.9, supplies the
+complete model and one-recombination algorithm.
+
+Tree parsimony dynamic programming~\cite{S75,KW14} and separable
+minimum transforms~\cite{FH12} supply the components of the evaluator.
+A coordinate transform uses $r2^r$ outputs per site for the switching
+transition. Combining it with literal switched-tree costs yields
+attaining histories and a lower bound for pruning. The topology
+search uses finite enumeration and requires no Hamming-specific
+pruning hypotheses.
+
+Let $G=(V,E)$ be a finite rooted binary directed acyclic graph. Its root has
+indegree zero and outdegree two. Its $n\ge2$ labelled leaves have indegree
+one and outdegree zero. Every other vertex is a branching vertex of degrees
+$(1,2)$ or a reticulation of degrees $(2,1)$. Parallel arcs are excluded.
+Fix an ordering of the two parents of each of the $r$ reticulations.
+A switching $s\in\C^r$ retains its selected incoming reticulation arcs and
+every other arc. All original vertices are retained, including unobserved
+vertices that become sinks under a switching.
+
+There are $L\ge1$ sites. At site $j$, let $a_j:V\to A$ assign a state from a finite nonempty alphabet
+$A$, with $|A|=q\ge1$, and agree with the observed leaf states. The selected-arc
+mutation cost is
+\[
+ F_j(s,a_j)=\sum_{(u,v)\in E_s} c_{j,u,v}(a_j(u),a_j(v)).
+\]
+The fixed-network evaluator permits an arbitrary directed rational matrix
+on each arc and site. For the biological cost interpretation and pruning
+we assume these costs are nonnegative. The source special case uses one
+matrix $c(a,b)=\mathbf1_{a\ne b}$ everywhere. Between sites $j-1$ and $j$,
+write
+\[
+ K_j(s,t)=\sum_{h=1}^r k_{j,h}(s_h,t_h).
+\]
+The source uses $k_{j,h}(u,v)=\alpha\mathbf1_{u\ne v}$. The evaluator also
+permits heterogeneous and direction-dependent penalties. The objective is
+\begin{equation}\label{eq:objective}
+ \min_{s_1,\ldots,s_L,\ a_1,\ldots,a_L}
+ \left\{\sum_{j=1}^L F_j(s_j,a_j)
+       +\sum_{j=2}^L K_j(s_{j-1},s_j)\right\}.
+\end{equation}
+The number of reticulation vertices is distinct from the number of changes
+of parental origin. Each reticulation may change origin repeatedly.
+
+\section{Exact site scores without suppression}
+Topologically number the vertices with the root first. Under any switching,
+each nonroot vertex has exactly one selected predecessor of smaller index.
+Thus its predecessor chain reaches the root and the selected graph is an
+arborescence.
+
+\begin{lemma}\label{lem:parent}
+If $p:\mathbb N\to\mathbb N$ satisfies $p(v)<v$ for every $v>0$, then every
+$v$ reaches zero by a finite sequence of steps $v\mapsto p(v)$.
+\end{lemma}
+\begin{proof}
+Strong induction on $v$. Zero needs no step. For $v>0$, first move to
+$p(v)$ and use the induction hypothesis.
+\end{proof}
+
+To retain all vertices, use recursive rooted trees whose vertices are tips fixed to observed states,
+free unobserved tips, unary vertices or binary branching vertices. A subtree message $M_T(c,a)$ is the minimum
+cost of the subtree together with an incoming arc having matrix $c$ and
+parent state $a$. Its recursive definition is
+\begin{align*}
+ M_{\mathrm{fixed}(b)}(c,a)&=c(a,b),&
+ M_{\mathrm{free}}(c,a)&=\min_b c(a,b),\\
+ M_{\mathrm{unary}(d,U)}(c,a)&=\min_b\{c(a,b)+M_U(d,b)\},\\
+ M_{\mathrm{fork}(d,U,e,W)}(c,a)&=
+  \min_b\{c(a,b)+M_U(d,b)+M_W(e,b)\}.
+\end{align*}
+At the root take an incoming matrix identically zero. Its parent state is
+irrelevant. In particular, a free sink is retained even when a cost matrix
+has nonzero diagonal. No rerooting or unary suppression is used.
+
+\begin{theorem}\label{thm:tree}
+For every finite recursive tree $T$, directed incoming matrix $c$ and
+parent state $a$, the message $M_T(c,a)$ is attained by a labelling of all
+subtree vertices and is no greater than the cost of any such labelling.
+\end{theorem}
+\begin{proof}
+Induct on $T$. For a fixed tip there is one feasible labelling. For a free
+tip choose a minimizing state. At a unary or binary vertex choose a
+minimizing root state and apply the induction hypothesis independently to
+its child subtrees. Conversely, every labelling chooses one root state and
+feasible child labellings, so its cost bounds the corresponding expression
+in the minimum. This also gives traceback.
+\end{proof}
+
+Let $E_j(s)=\min_{a_j}F_j(s,a_j)$. All feasible ancestral assignments are
+finite and nonempty. Fixed observed states can be removed from the free
+coordinate list. Therefore the following finite identity applies literally.
+
+\begin{theorem}\label{thm:columns}
+For finite $I$ and finite nonempty $A,B$, any rational $f_i(b,a)$ and
+any rational function $P$ of $s:I\to B$ satisfy
+\[
+ \min_{s:I\to B,\ x:I\to A}
+   \left\{\sum_{i\in I}f_i(s_i,x_i)+P(s)\right\}
+ =\min_{s:I\to B}
+   \left\{\sum_{i\in I}\min_{a\in A}f_i(s_i,a)+P(s)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+For each fixed $s$, each summand is bounded below by its own minimum.
+Choosing a minimizer independently for every $i$ attains their sum.
+Then minimize over $s$.
+\end{proof}
+This justifies minimizing ancestral characters before optimizing linked
+switchings. The parent of each reticulation at one site is fixed by
+that site's switching. Evaluating all $E_j(s)$ by the above
+tree recurrence takes $O(LNq^22^r)$ operations.
+
+\section{A materialized switching transform and exact histories}
+For a vector $f:\C^r\to\Q$ and coordinate matrices $k_1,\ldots,k_r$, define
+\[
+ (Tf)(t)=\min_{s\in\C^r}
+       \left(f(s)+\sum_{h=1}^r k_h(s_h,t_h)\right).
+\]
+The implementation materializes a vector of $2^r$ values. For coordinate
+$h$, each pair of entries differing only at $h$ is read before either is
+overwritten. If its old values are $u_0,u_1$, replace them by
+\[
+ \bigl(\min(u_0+k_h(0,0),u_1+k_h(1,0)),\quad
+       \min(u_0+k_h(0,1),u_1+k_h(1,1))\bigr).
+\]
+Carry along the original predecessor index realizing each minimum.
+After all coordinates the vector is $Tf$.
+
+\begin{theorem}\label{thm:transform}
+The recursive coordinate transform equals the displayed dense minimum
+for every $r\ge0$, every rational vector $f$, and arbitrary rational
+coordinate matrices. If table-circuit work is counted by
+$W(0)=0$ and $W(r+1)=2W(r)+2^{r+1}$, then $W(r)=r2^r$.
+\end{theorem}
+\begin{proof}
+For $r+1$ coordinates, split the source states by their first bit, apply
+the $r$-coordinate transform to each half, and combine their minima using
+the first coordinate matrix. Finite minima commute, and a constant can
+be moved inside a minimum. This proves the dense identity by induction.
+The work identity follows by substitution in the recurrence.
+\end{proof}
+The work recurrence counts materialized table entries.
+In a per-output recursion, recomputing the two half-tables at
+each call would lose this bound.
+
+Set $D_1(s)=E_1(s)$ and, for $j>1$, compute
+\[
+ D_j(t)=E_j(t)+\min_s\{D_{j-1}(s)+K_j(s,t)\}.
+\]
+Use the coordinate transform for the inner minimum. The endpoint value
+$\min_tD_L(t)$ and stored predecessor indices recover an optimal
+switching history. Recomputing the selected site messages gives every
+ancestral state.
+
+\begin{theorem}\label{thm:history}
+For any finite nonempty state set and any finite sequence of transition
+and emission functions, the forward value at each endpoint is attained
+by a history ending there and is no greater than any such history's cost.
+Minimizing the endpoint value is consequently an attained optimum over
+all histories.
+\end{theorem}
+\begin{proof}
+Induct on the number of transitions. A history at the next endpoint has
+some predecessor and a feasible prefix. The induction hypothesis bounds
+that prefix from below. Minimizing over its predecessor gives the lower
+bound. Conversely, choose an attaining predecessor minimum and the
+attaining prefix supplied by induction.
+\end{proof}
+\begin{theorem}[Joint evaluator]\label{thm:joint}
+Given a switched tree for each site and each parental bit vector,
+the coordinate transform with tree messages returns a minimum
+over switching histories and all their tree labellings. Its
+value is attained by such a joint history.
+\end{theorem}
+\begin{proof}
+For the first site and a fixed endpoint, use
+Theorem~\ref{thm:tree} with zero incoming cost. Induct on the
+remaining sites. At a fixed next endpoint, Theorem~\ref{thm:transform}
+identifies the switching update with minimization over all previous
+endpoints. The prefix attains its value by induction, and the new
+tree cost is attained by Theorem~\ref{thm:tree}. These assignments
+can be concatenated, since only the switching endpoints couple sites.
+Conversely every labelled history bounds the sum for its predecessor
+from below. Minimize over final endpoints.
+\end{proof}
+
+\begin{corollary}\label{cor:prune}
+Suppose initial costs are at least $a$, each emission at step $j$ is at
+least $b_j$, and all transition costs are nonnegative. Every history costs
+at least $a+\sum_jb_j$. If this lower bound exceeds an incumbent feasible
+score, the candidate can be discarded without losing an optimum.
+\end{corollary}
+\begin{proof}
+Add the emission lower bounds and omit the nonnegative transition terms.
+Induction on the history gives the bound even before minimizing.
+\end{proof}
+Taking $a=\min_sE_1(s)$ and $b_j=\min_sE_j(s)$ gives the implemented
+pruning rule. With arbitrary negative transitions the exact evaluator
+remains valid, but this pruning rule is disabled.
+
+The complete fixed-network arithmetic bound is
+$O(L2^r(Nq^2+r))$. Scores alone need $O(Nq+2^r)$ working storage when
+columns are streamed. A straightforward traceback needs
+$O(L2^r+Nq)$ additional storage, with tree messages recomputed for the
+chosen states. The implementation retains all site witnesses,
+using $O(LN2^r)$ storage for them.
+
+\section{Global reconstruction and the cost of unary ancestors}
+Write $t$ for the number of nonroot branching vertices. Summing indegrees
+and outdegrees in a reduced binary network gives
+$n+2r+t=2+r+2t$.
+
+\begin{lemma}\label{lem:size}
+For natural numbers $n,r,t$ satisfying
+$n+2r+t=2+r+2t$, one has
+$n+r+t+1=2n+2r-1$.
+\end{lemma}
+\begin{proof} Rearrangement gives $t=n+r-2$. Substitution gives the result.
+The hypothesis ensures natural-number subtraction is nontruncating.
+\end{proof}
+
+Thus every reduced binary candidate has $N=2n+2r-1$ vertices. Enumerate
+ordered DAGs on these vertices with the root first and the labelled
+leaves last, in the specified taxon order. Choose which of the internal
+vertices are reticulations, and give each nonroot vertex its required
+number of earlier parents. Retain exactly the encodings with the required
+outdegrees and distinct parents. Every output satisfies the defining
+network conditions. Conversely, every binary network has a topological
+ordering with the root first and all leaves last. The leaves, being sinks,
+can be placed in any prescribed taxon order. Its parent lists therefore
+appear in this enumeration. Multiple orders can encode isomorphic
+networks, which does not change the minimum. The search visits ordered encodings.
+
+\begin{theorem}[Finite selection]\label{thm:finite}
+For finite nonempty sets of choices $U,V$ and rational costs
+$f(u,v)$, the nested minimum is attained by a pair with cost
+no greater than the cost of every other pair.
+\end{theorem}
+\begin{proof}
+Choose a minimizer of $u\mapsto\min_v f(u,v)$, then an attaining
+second choice. The two minimum inequalities give the comparison.
+\end{proof}
+
+For every fixed $n,r$, enumerate the reduced binary candidates
+and use Theorem~\ref{thm:joint} with Corollary~\ref{cor:prune}.
+There are at most $2^{\binom N2}$ adjacency matrices in a fixed
+order. The generator prunes invalid degrees during construction.
+The family is nonempty. Start with a binary tree and split two
+distinct pendant edges, adding a directed arc from the first new
+vertex to the second. This increases the reticulation count by
+one. The two edges still end at leaves, so the operation can be
+repeated without introducing parallel edges or directed cycles.
+Theorem~\ref{thm:finite} gives an attaining minimum.
+
+\subsection{Why arbitrary costs need a stated topology convention}
+If $c$ violates the directed triangle inequality, suppressing a unary
+vertex can increase the score. In particular, direct costs must not be
+silently replaced by shortest-path costs. Write
+\[
+W_c(a;x_1,\ldots,x_k)=\sum_{i=0}^{k-1}c(x_i,x_{i+1}),\qquad x_0=a,
+\]
+and $W_c(a;\varnothing)=0$.
+
+\begin{theorem}\label{thm:triangle}
+The inequality $c(a,b)\le W_c(a;\mathbf x,b)$ holds for every pair $a,b$
+and every finite intermediate list $\mathbf x$ if and only if
+$c(a,d)\le c(a,b)+c(b,d)$ for every $a,b,d$.
+\end{theorem}
+\begin{proof}
+The forward implication takes one intermediate state. The reverse
+implication is induction on the number of intermediate states.
+\end{proof}
+
+\begin{example}\label{ex:nonmetric}
+On $\{0,1,2\}$, let $c(0,1)=c(1,0)=3$, let the other off-diagonal
+entries be one, and let diagonal entries be zero. The direct edge
+$0\to1$ costs three, whereas $0\to2\to1$ costs two.
+\end{example}
+\begin{proof}
+The two steps via state $2$ each cost one. The direct entry is three.
+\end{proof}
+
+\begin{theorem}\label{thm:bounded}
+For a nonnegative cost matrix on $q$ states, every finite state walk has
+a walk with the same endpoints, no repeated vertex, at most $q-1$ edges,
+and no greater cost.
+\end{theorem}
+\begin{proof}
+If the starting state occurs again, remove the initial cycle. Its cost
+is nonnegative. Otherwise simplify the tail recursively and prepend the
+starting state, which cannot occur in the simplified tail. This induction
+on walk length preserves the endpoint, introduces no new states, and
+does not increase cost. A walk without repetitions visits at most $q$
+states.
+\end{proof}
+
+\begin{lemma}\label{lem:padding}
+If $c(a,a)=0$ for every state $a$, appending any number of repetitions of a state incurs
+zero additional cost.
+\end{lemma}
+\begin{proof} Induct on the number of repeated states.
+\end{proof}
+
+\subsection{Shared lengths for general nonnegative matrices}
+Subdivide an arc by $m$ unary vertices, so its length is $m+1$.
+At site $i$, use the same nonnegative directed matrix $c_i$ for
+every step on this particular arc. It can depend on the site and
+on the arc. Fix the endpoint states $a_i,b_i$ and a bit $\sigma_i$
+indicating whether the last arc is selected. For the list $x_i$ of
+internal states let $z_i$ be its last state, or $a_i$ if it is empty.
+The charge is
+\[
+   J_i(x_i)=W_{c_i}(a_i;x_i)+\sigma_i c_i(z_i,b_i).
+\]
+An unselected edge into a reticulation still has a charged prefix.
+The lists for the different sites must have the same length, but
+their entries are chosen independently.
+
+\begin{theorem}[Zero diagonal]\label{thm:uniform}
+When the diagonal vanishes, any list can be replaced by one
+of length $\max(0,q-2)$ without increasing its charge.
+\end{theorem}
+\begin{proof}
+On a selected arc, apply Theorem~\ref{thm:bounded} to the entire
+walk including $b_i$. Pad at $b_i$ by Lemma~\ref{lem:padding} to
+exactly $\max(1,q-1)$ steps, then omit the last state from the
+internal list. On an unselected arc fill the list with copies
+of $a_i$. Its charge is zero.
+\end{proof}
+
+Consequently, for zero diagonals the subdivision optimum is obtained
+by using the shortest-path completion on each selected arc. Every
+literal walk costs at least the completed distance and every
+unselected prefix costs at least zero. The proof realizes these
+bounds at a common length. For a common matrix the construction
+uses at most $N+\max(0,q-2)|E|$ vertices. The switch choices and
+their fees are unchanged.
+
+Positive diagonal entries change the problem. For example let the
+cost on two states be zero for a change and one for staying put.
+On the rooted tree with two tips, use columns $00$ and $01$. Each
+column separately can have cost zero on a subdivision. With common
+arc lengths a zero-cost labelling would alternate along every arc.
+The parity difference of the two root-to-tip paths would have to be
+both even and odd. The joint minimum is one, attained without
+inserting any vertices.
+
+\begin{lemma}[Common multiple]\label{lem:lcm}
+$P=\operatorname{lcm}(1,\ldots,q)$ is positive and divisible by
+every integer in $[1,q]$.
+\end{lemma}
+\begin{proof}
+All factors are positive. The least common multiple divides their
+positive product, and each factor divides the least common multiple.
+\end{proof}
+
+For any positive multiple $P$ as in Lemma~\ref{lem:lcm} set
+\[
+ K=1+\sum_{d=1}^q (P/d-1),\qquad B=qK.
+\]
+\begin{lemma}[Simultaneous deletion size]\label{lem:period}
+A nonnegatively weighted state walk of at least $B$ steps
+can be shortened by exactly $P$ steps without changing either
+endpoint or increasing its cost.
+\end{lemma}
+\begin{proof}
+Split the first $B$ steps into $K$ consecutive blocks of $q$ steps.
+By Theorem~\ref{thm:bounded} each block independently permits a
+saving of some $d\in[1,q]$ steps, without cost increase and
+preserving its endpoints. Mark one such $d$ on each block. If
+each $d$ occurred at most $P/d-1$ times there would be fewer than
+$K$ marks. Choose $P/d$ blocks with a common mark $d$ and shorten
+just those blocks. The boundary states and the remaining suffix
+are unchanged.
+\end{proof}
+
+\begin{theorem}[Shared length]\label{thm:sharedlength}
+Every joint assignment on a subdivided arc has a replacement of
+at most $B$ edges, with the same endpoint states and switch choices,
+that does not increase any site's charge.
+\end{theorem}
+\begin{proof}
+When $m\ge B$, apply Lemma~\ref{lem:period} separately to every
+site's $m$-step prefix. Each prefix loses exactly $P$ steps and
+retains its last state. The final charge, present or absent, is
+unchanged. Repeat until $m<B$. All sites still share a length.
+\end{proof}
+
+\begin{theorem}[Global subdivision optimum]\label{thm:global}
+Let the finite nonempty set of skeleton histories specify the two
+endpoint states and the selection bit for each arc at each site,
+the nonnegative step matrices, and a rational fee independent of
+the inserted states and lengths. Over all histories and all finite
+subdivisions, the minimum total fee plus arc charges is attained
+with every arc length at most $B$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:sharedlength}, shorten each arc separately,
+keeping the history and fee fixed. The arc interiors are disjoint,
+so the total cannot increase. For each arc use a length index
+$m<B$ and, at each site, the first $m$ entries of a vector of
+length $B$. This finite representation includes every shortened
+assignment since unused positions can be filled arbitrarily.
+Apply Theorem~\ref{thm:finite} to the histories and these tables.
+The attaining bounded assignment is also feasible in the original
+problem, and the shortening comparison proves optimality.
+\end{proof}
+
+In the binary model a skeleton history specifies the ordered graph,
+switching sequence and states at all original vertices. For fixed
+$n,r$, the arcs can be indexed by a common set of size $2n+3r-2$
+by the degree equations. This realizes the finite history hypothesis.
+Equivalently, one can enumerate a length on each arc and apply the
+fixed-network evaluator to each resulting literal graph, treating
+inserted vertices as unary.
+
+\begin{theorem}[Forced lengths]\label{thm:forced}
+For a selected arc with both endpoints in state zero, there are
+$q$ site matrices on $q$ states for which the possible zero-cost
+edge lengths are exactly the positive multiples of
+$\operatorname{lcm}(1,\ldots,q)$.
+\end{theorem}
+\begin{proof}
+At site $d\in[1,q]$, charge zero for the step
+$x\mapsto(x+1)\bmod d$ and one for every other step, using states
+$0,\ldots,q-1$. A walk of zero charge must follow this successor
+at every step. Induction gives the state after $k$ steps as
+$k\bmod d$. Conversely this sequence is feasible. Returning to zero
+at every site is equivalent to divisibility by all $d$.
+\end{proof}
+
+\begin{theorem}[Early cutoff]\label{thm:stop}
+Suppose $s<t$ and every list of $t$ internal states can be
+replaced by a list of $s$ internal states at no greater charge,
+for every site, endpoint pair and selection bit. Then for every
+$m$ there is an $n<t$ with this replacement property from $m$ to $n$.
+\end{theorem}
+\begin{proof}
+Prepending the same step preserves the comparison, since the shared
+first step is charged on both sides. Thus $s+k$ dominates $t+k$
+for every $k\ge0$. If $m\ge t$, take $k=m-t$ and repeat the strict
+decrease until below $t$. The list lengths depend only on $m,s,t$.
+\end{proof}
+
+The implementation tests this condition by min-plus powers. For $m$
+internal vertices, the minimum selected charge is the $(a,b)$ entry
+of the $(m+1)$st power. The minimum inactive charge is the minimum of
+row $a$ in the $m$th power, zero for $m=0$. Compare the tables
+componentwise across sites. A shorter dominating length stops the
+scan. A later length dominating an earlier one can also remove the
+earlier candidate from the final list. All replacements use one
+length at every site. Enumeration of the remaining choices over arcs
+can still be exponential in the size of the graph.
+
+\section{Interpretation and checks}
+For the binary columns $0011$ and $0101$, unit mutation costs and
+switch penalty $1/4$, the one-reticulation optimum is $9/4$.
+Both columns require a change. Without switching, the two
+incompatible splits require at least three changes on a single
+tree. A recombinant tip whose parents give the two respective
+quartets realizes one change per site and one switch.
+
+The formal input to the joint evaluator is a tree for each switching
+and site. Steps in the recursive history definitions are listed
+latest first. The subdivision theorem quantifies over finite
+skeleton histories and all compatible interior assignments. The
+interpretation of ordered graph encodings, passage to switched
+trees, graph serialization, running times and correctness of the
+Python implementation are separate from those statements.
+The program also permits nonempty sets of observed states at tips.
+Its tests use independent adjacency enumeration, dense transitions
+and direct enumeration of literal vertex labels.
+
+\begin{thebibliography}{9}
+\bibitem{AN08} E.~Althaus and R.~Naujoks.
+Reconstructing phylogenetic networks with one recombination.
+\emph{Experimental Algorithms}, LNCS 5038 (2008), 275--288.
+\href{https://doi.org/10.1007/978-3-540-68552-4_21}{doi:10.1007/978-3-540-68552-4\_21}.
+\bibitem{N08} R.~Naujoks. \emph{NP-hard Networking Problems: Exact and
+Approximate Algorithms}. Dissertation, Saarland University, 2008.
+Section~1.9, pp.~72--81. \url{https://d-nb.info/1051324181/34}.
+\bibitem{S75} D.~Sankoff. Minimal mutation trees of sequences.
+\emph{SIAM Journal on Applied Mathematics} 28 (1975), 35--42.
+\href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{KW14} L.~Kannan and W.~C.~Wheeler.
+Exactly computing the parsimony scores on phylogenetic networks using
+dynamic programming. \emph{Journal of Computational Biology} 21 (2014),
+303--319. \href{https://doi.org/10.1089/cmb.2013.0134}{doi:10.1089/cmb.2013.0134}.
+\bibitem{FH12} P.~F.~Felzenszwalb and D.~P.~Huttenlocher.
+Distance transforms of sampled functions.
+\emph{Theory of Computing} 8 (2012), 415--428.
+\href{https://doi.org/10.4086/toc.2012.v008a019}{doi:10.4086/toc.2012.v008a019}.
+\end{thebibliography}
+\end{document}
