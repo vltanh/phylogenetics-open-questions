@@ -1,5 +1,8 @@
-import MultiParent.Defs
+module
 
+public import MultiParent.Defs
+
+@[expose] public section
 namespace MultiParent
 
 open scoped BigOperators
@@ -45,13 +48,13 @@ theorem distance_eq_summary (P : Parameters I C) (hp : ∑ i, P.prob i = 1)
   cases x <;> cases y
   all_goals simp only [distance, displayedDistance, summaryDistance, summary, total, mass]
   all_goals first
-  | solve | exact weighted_constant P.prob hp 0
-  | solve | rw [weighted_constant P.prob hp]; split_ifs <;> simp_all <;> ring
-  | solve | rw [weighted_constant P.prob hp] <;> ring
-  | solve | rw [weighted_hybrid P.prob P.arm hp] <;> ring
+  | solve | rw [weighted_constant P.prob hp]
+  | solve | rw [weighted_constant P.prob hp]; simp only [add_assoc]
+  | solve | rw [weighted_constant P.prob hp]; split_ifs <;> simp_all
+  | solve | rw [weighted_hybrid P.prob P.arm hp]; ring
   | solve
-    | simp_rw [mul_add, Finset.sum_add_distrib]
-      simp_rw [weighted_constant P.prob hp] <;> ring
+    | simp_rw [mul_add, Finset.sum_add_distrib, weighted_constant P.prob hp]
+      ring
 
 theorem sameDistances_of_summary_eq (P Q : Parameters I C)
     (hp : ∑ i, P.prob i = 1) (hq : ∑ i, Q.prob i = 1)
