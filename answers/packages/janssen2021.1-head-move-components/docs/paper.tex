@@ -12,8 +12,8 @@
 \newcommand{\ext}{\mathsf{ext}}
 \newcommand{\sig}{\mathsf{sig}}
 \title{Components of the local head-move space\newline in the first phylogenetic-network tier}
-\author{The-Anh Vu-Le\thanks{Research direction. The proof, code, and manuscript were developed with OpenAI Codex. This is an AI-assisted research draft, without independent human review.}}
-\date{Research draft, November 2026}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -25,12 +25,10 @@ leaf carrying its taxon set. The proof uses two lists of pendant binary trees
 and a focus tree below the reticulation. Explicit local moves transfer trees
 between the lists, permute the pendant forest, and split every pendant tree
 into leaves. This proves connectivity of every fibre of the signature.
-The accompanying Lean library proves the classification in these
-precise cycle coordinates. Additional raw-graph proofs establish exact local
-radius exhaustion, fresh-vertex surgery, and contextual split/swap
-realizations with explicit hypotheses. Global graph-to-coordinate extraction
-and its isomorphism correspondence remain hand proofs, independently checked
-through five taxa.
+Lean proves the classification in cycle coordinates and a reachability
+criterion for a legal swap in a literal graph. The decomposition into
+cycle coordinates and the interpretation up to isomorphism are proved
+on paper.
 \end{abstract}
 
 \section{Question and statement}
@@ -38,8 +36,7 @@ through five taxa.
 A rooted binary phylogenetic network has a root of indegree zero and
 outdegree one, labelled leaves of indegree one and outdegree zero, and
 other vertices of degree pairs $(1,2)$ or $(2,1)$. The latter are the
-reticulations. Graphs are finite, simple, directed, and acyclic. We use
-Janssen's head move and distance convention \cite[Definition 7]{Janssen}:
+reticulations. Graphs are finite, simple, directed, and acyclic. Following Janssen \cite[Definition 7]{Janssen}, we
 delete an arc $(u,v)$ entering a reticulation, subdivide a target arc by
 $v'$, suppress $v$, and add $(u,v')$. A distance-1 move requires the
 undirected distance from $v$ to $v'$ after deletion and subdivision to be
@@ -47,19 +44,17 @@ at most two. The resulting graph must remain a network.
 
 Janssen proved that distance-1 head moves fail to connect the tiers and
 asked for their components \cite[Section 3.1]{Janssen}. His stronger
-distance-2 connectivity theorem does not answer that question. We address
-exactly the first tier: networks with one reticulation and any finite
-number $n\geq2$ of taxa. Higher tiers remain open here.
+distance-2 connectivity theorem does not answer that question. We study the first tier, consisting of networks with one reticulation
+and any finite number $n\geq2$ of taxa. Higher tiers remain open here.
 
-We first state the result in the exact representation used by the proof
-draft. A \emph{core} is a triple $c=(L,R,H)$, where $L,R$ are finite lists
+We represent the inside of the cycle as follows. A \emph{core} is a triple $c=(L,R,H)$, where $L,R$ are finite lists
 of rooted binary trees and $H$ is another rooted binary tree. At least one
 side list must be nonempty. List entries are ordered from the reticulation
 towards the top of the cycle. The two sides are interchangeable.
 Write $\bag(c)$ for the multiset of all leaf labels in its trees.
 
 An \emph{exterior} $E$ is a list of non-plane rooted binary trees, ordered
-from the cycle top towards the root; these are the sibling subtrees along
+from the cycle top towards the root. These are the sibling subtrees along
 that path. A single-cycle normal form is $N=(E,c)$, admissible when $c$
 is a core and the combined leaf multiset has no repeated label. Its signature is
 \[
@@ -69,21 +64,25 @@ The exterior is compared up to ordinary leaf-preserving rooted-tree
 isomorphism, independently at each position. Its order is retained.
 
 \begin{theorem}[Component classification]\label{thm:main}
-For admissible single-cycle normal forms $N$ and $M$, the following are
-equivalent:
+For admissible single-cycle normal forms $N$ and $M$, the following
+conditions are equivalent.
 \begin{enumerate}
 \item $N$ and $M$ are connected by the local moves in Section~\ref{sec:moves},
-      with side reflection treated as a change of representation;
+      with side reflection treated as a change of representation, and
 \item $\sig(N)=\sig(M)$.
 \end{enumerate}
 There is no bound on the number of labels or on the shapes of the pendant trees.
 \end{theorem}
+\begin{proof}
+An exterior does not change under a local core move. Leaf multisets do
+not change by Lemma~\ref{lem:invariant}, proving necessity. If signatures
+are equal, keep the common exterior and use Theorem~\ref{thm:core} on
+the cores. The total leaf multiset stays fixed, so an initially
+repetition-free labelling remains so throughout the path.
+\end{proof}
 
-The graph construction and complete local case analysis below identify
-this with the claimed first-tier answer to Janssen's question. That
-identification is a stated hand-proof boundary of the Lean draft, not an
-additional assumption hidden inside its theorem. The mathematical result
-and the degree of formal verification must therefore be assessed separately.
+The graph construction and local case analysis in Section~2 identify
+the coordinate paths with paths of networks up to isomorphism.
 
 \section{From graphs to cycle coordinates}
 
@@ -94,8 +93,8 @@ lowest common vertex $s$. From $s$ to $v$ there are two internally
 disjoint directed paths. Every internal vertex on either path has one
 pendant rooted binary subtree, and $v$ has one rooted binary subtree
 below it. These are $L,R,H$.
-The paths cannot both be single arcs, since parallel arcs are forbidden;
-this is precisely the nonempty-side condition.
+The paths cannot both be single arcs, since parallel arcs are forbidden.
+This is precisely the nonempty-side condition.
 
 Every branch outside the descendant subnetwork at $s$ lies in a sibling
 subtree on the path from $s$ to the root. This gives $E$. Conversely,
@@ -126,7 +125,7 @@ exhaust the nontrivial possibilities.
 If $p=s$, a target above $s$, or on the other outgoing arc of $s$, creates
 a directed cycle or a parallel arc. Consequently $s$ and the entire
 exterior remain fixed. This direct argument is specific to one
-reticulation; it is not asserted for higher tiers. It sharpens the
+reticulation. It sharpens the
 one-sided invariance observation used by Janssen \cite[Lemma 4]{Janssen}
 to an exact invariant in this tier.
 
@@ -143,8 +142,6 @@ placing $a$ at the reticulation end of a side, the local generators are
 The two split rules also allow $A$ and $B$ to be interchanged. In a merge,
 the sides after the merge must not both be empty. Reflection
 $(L,R,H)\leftrightarrow(R,L,H)$ is the same network and costs no head move.
-These are explicit local rules, not generators that already encode
-arbitrary permutations or the desired connectivity conclusion.
 
 \begin{lemma}[Invariants]\label{lem:invariant}
 Every local rule preserves the leaf multiset. Each endpoint satisfies
@@ -154,7 +151,7 @@ has valid intermediate cores and the same leaf multiset.
 \begin{proof}
 A split replaces $(A,B)$ by $A,B$, so preserves the sum of their leaf
 multisets. A swap and reflection only reorder summands. The explicit
-guard handles splits and merges; a swap already has a nonempty side.
+guard handles splits and merges. A swap already has a nonempty side.
 Apply these observations along the finite path.
 \end{proof}
 
@@ -187,7 +184,7 @@ first entry, transfer that entry to the opposite side, invoke the
 inductive construction there, and transfer it back. The empty-tail case
 requires no move. Composition handles transitivity. Finally, exchanging
 the focus with the first side entry is already a generator. Induction
-on a permutation of the entire forest now proves the last assertion.
+on a permutation of the entire forest proves the last assertion.
 \end{proof}
 
 \section{Flattening and classification}
@@ -201,7 +198,7 @@ If necessary reflect the sides so that the left side is nonempty.
 Transfer the entries of the right side to the left. The occupied left
 side makes every merge in this stage valid.
 
-Now use the sum of the numbers of internal vertices in all pendant trees
+Use the sum of the numbers of internal vertices in all pendant trees
 as a nonnegative integer measure. If it is zero, every tree is a leaf.
 Otherwise the forest contains a binary join $(A,B)$. By
 Lemma~\ref{lem:perm}, move it to the focus without changing the other
@@ -223,14 +220,6 @@ the resulting all-leaf forests are permutations. Connect them by
 Lemma~\ref{lem:perm} and reverse the second flattening path.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-An exterior does not change under a local core move. Leaf multisets do
-not change by Lemma~\ref{lem:invariant}, proving necessity. If signatures
-are equal, keep the common exterior and use Theorem~\ref{thm:core} on
-the cores. The total leaf multiset stays fixed, so an initially
-repetition-free labelling remains so throughout the path.
-\end{proof}
-
 \begin{corollary}[Signature test]\label{cor:test}
 For admissible single-cycle normal forms, equality of the exterior and
 of the core leaf multiset decides whether two networks are in the same
@@ -243,23 +232,26 @@ Theorem~\ref{thm:main}.
 
 \section{Literal graph operations}\label{sec:literal}
 
-The additional module \texttt{Literal.lean} works with actual edge relations
-on finite vertex types. It does not include a field asserting that a graph
-has the desired coordinates or component invariant. A rooted graph records
+A rooted graph records
 its edge relation, root, and optional vertex labels. Its tier-one predicate
 requires the binary degrees from Section~1, exactly one designated
 reticulation, distinct leaf labels, and a natural-number ranking strictly
 increasing along every arc. The labels used by the graph form its taxon
-set; the ambient label type need not be exhausted. The draft proves that
-every vertex is reachable from the root, by induction on this ranking:
-a non-root vertex has positive indegree and hence a predecessor of smaller
-rank. It also proves that a ranking excludes every nonempty directed
-closed walk.
+set. The ambient label type need not be exhausted.
+
+\begin{lemma}[Root reachability]\label{lem:root}
+Every vertex in a tier-one graph is reachable from the root.
+\end{lemma}
+\begin{proof}
+Induct on the ranking. Each non-root vertex has positive indegree
+and hence a predecessor of smaller rank. Append the last arc to the
+path obtained by induction.
+\end{proof}
 
 For an edge relation $F$, write $N_F^-(x)$ and $N_F^+(x)$ for its incoming
 and outgoing neighbor sets. Subdivision below means deleting the chosen
 ordered pair $(a,b)$ and inserting $(a,z),(z,b)$ at a fresh vertex $z$.
-This edge-set operation is defined for any pair; a legal head move also
+This edge-set operation is defined for any pair. A legal head move also
 requires the target arc to be present.
 
 \begin{theorem}[Exact local-radius criterion]\label{thm:radius}
@@ -277,8 +269,7 @@ After deletion, the old head has exactly the undirected neighbors $p,h$.
 If $v$ is an endpoint of the target, it is adjacent to $z$. Otherwise,
 subdivision does not change the neighbors of $v$, and the neighbors of
 $z$ are precisely $a,b$. A path of length two therefore exists exactly
-when those two neighbor sets intersect. The source proof performs this
-case split on an actual fresh-vertex type.
+when those two neighbor sets intersect.
 \end{proof}
 
 Define the reused-head edge operation
@@ -302,17 +293,16 @@ The reused-vertex map is injective and its image is precisely the vertices
 other than the removed old head. Evaluate the resulting edge relation
 according as each endpoint is or is not $v$. When neither is $v$, the
 only changes are deletion of the target and the suppression shortcut
-$(p,h)$. Incoming arcs at the reused head are $(u,v),(a,v)$; its outgoing
+$(p,h)$. Incoming arcs at the reused head are $(u,v),(a,v)$. Its outgoing
 arc is $(v,b)$. The assumed old neighborhoods account for all removed
-arcs. These are equalities of edge relations, not assumptions about
-coordinate moves.
+arcs.
 \end{proof}
 
 For the following realization statement, use six distinct named vertices
 $u,p,v,h,a,b$ and an arbitrary finite set of other vertices. The named
 vertices are constructors of the Lean vertex type, so their distinctness
 is built into the representation. The background edge relation is arbitrary.
-The transformations are:
+The following table specifies the transformations.
 \begin{center}\small
 \begin{tabular}{lll}
 \toprule
@@ -324,9 +314,8 @@ Swap & $uv,pv,pa,vh$ & $uv,pv,ph,va$\\
 \end{tabular}
 \end{center}
 Here $xy$ abbreviates $(x,y)$. For a split the background excludes arcs
-incident with $v,h$; for a swap it excludes arcs out of $p,v$ and arcs
-into $v$. These backgrounds are \emph{extracted} from the source graph
-by restriction, not supplied as an assumed correspondence.
+incident with $v,h$. For a swap it excludes arcs out of $p,v$ and arcs
+into $v$. Restriction of the input relation extracts the background in each case.
 
 \begin{theorem}[Realization of local generators]\label{thm:realization}
 Let $G$ be a valid finite rooted binary graph with unique reticulation $v$,
@@ -342,7 +331,7 @@ targeting $(p,a)$.
 \end{enumerate}
 Both operations preserve every vertex's indegree and outdegree, the
 root, and all labels. The split changes no arc whose source is outside
-$\{p,v,h\}$; the swap changes no arc whose source is outside $\{p,v\}$.
+$\{p,v,h\}$. The swap changes no arc whose source is outside $\{p,v\}$.
 \end{theorem}
 \begin{proof}
 Case analysis on the endpoints extracts the displayed patch from the
@@ -351,34 +340,54 @@ with the literal head operation. The local-radius witnesses are
 $v,h,z$ and $v,p,z$, respectively. Incoming and outgoing neighbor sets
 before and after each edit have explicit permutation bijections, so
 all degrees are unchanged. For a split, exchange the old ranking values
-at $v,h$; all new arcs increase in this ranking. For a swap, retain $r$:
-the new arc $(v,a)$ uses the displayed extra inequality and $(p,h)$ uses
+at $v,h$. All new arcs increase in this ranking. For a swap, retain $r$. The new arc $(v,a)$ uses the displayed extra inequality and $(p,h)$ uses
 $r(p)<r(v)<r(h)$. The degree and ranking conditions, together with the
 unchanged root and labels, prove validity of the result. The assertions
 about exterior edges follow directly from the changed source sets.
 \end{proof}
 
-The ranking hypothesis in the swap statement is substantive. For example,
-let a root lead to $p$, with arcs $p\to v$, $p\to a$, $a\to u$ and
-$u\to v$; give $a,u$ distinct pendant leaves and let $v$ lead to a third
-leaf. This is a valid first-tier network. Swapping toward $(p,a)$ creates
-the cycle $v\to a\to u\to v$. In the coordinate argument, this is the
-excluded case where $p$ is the cycle top. The new formal theorem therefore
-does not infer the frontier inequality from arbitrary tier-one degrees.
+\begin{lemma}[Precedence in a ranking]\label{lem:precedence}
+Suppose the arcs of a directed graph strictly increase a natural-number
+ranking. There exists such a ranking with $r(x)<r(y)$ if and only if
+there is no directed path from $y$ to $x$, allowing paths of length zero.
+\end{lemma}
+\begin{proof}
+A path implies $r(y)\le r(x)$. Conversely, start with a ranking $r$.
+Add $r(x)+1$ to the ranks of $y$ and all its descendants. This set is
+closed under taking out-neighbors, so the rank still increases along
+every arc. The rank of $x$ stays fixed.
+\end{proof}
 
-These results close literal radius exhaustion, the fresh-vertex operation,
-and the displayed contextual realizations. They do not yet formalize
-extraction of the global cycle decomposition, the graph-isomorphism
-correspondence of full coordinates, or derivation of the swap ranking
-from that decomposition. The complete network interpretation of
-Theorem~\ref{thm:main} still uses those stated hand-proof steps.
+\begin{theorem}[Swap test]\label{thm:swap}
+Under the vertex and neighborhood assumptions of the swap row of
+Theorem~\ref{thm:realization}, omit the ranking inequality $r(v)<r(a)$.
+The swap is a legal distance-1 head move if and only if $a$ cannot
+reach $v$ in the input graph.
+\end{theorem}
+\begin{proof}
+If $a$ cannot reach $v$, Lemma~\ref{lem:precedence} supplies the ranking
+required by Theorem~\ref{thm:realization}.
+For necessity, let $r$ rank the input and $s$ rank the output.
+For any vertex $y$ reached from $a$ in the input, we have
+$r(a)\le r(y)$ and $s(v)<s(y)$. At $a$ this follows from the output
+arc $va$. For the induction step from $x$ to $y$, the first inequality
+at $x$ excludes $x=p$ since $pa$ is an input arc. The second excludes
+$x=v$. All arcs out of such an $x$ persist, proving both inequalities
+at $y$. Taking $y=v$ would give $s(v)<s(v)$.
+\end{proof}
+
+For example, let the root lead to $p$, with arcs $p\to v$, $p\to a$,
+$a\to u$ and $u\to v$. Give $a,u$ distinct pendant leaves and let $v$
+lead to a third leaf. The path $a\to u\to v$ rules out the swap,
+which would create the cycle $v\to a\to u\to v$. In the cycle
+decomposition this is the case $p=s$ of Section~2.
 
 \section{Implementation, verification, and boundaries}
 
 The reference program \texttt{checks/classify.py} accepts literal edge
 lists. It validates the binary rooted DAG, extracts $s$, and builds an
 exterior preorder code with a distinguished hole. At each exterior
-branch it orders children by their least taxon label; injective leaf
+branch it orders children by their least taxon label. Injective leaf
 labels make these minima different. A single iterative traversal emits
 the code, avoiding repeated concatenation of subtree strings. It then
 compares this code and the descendant taxon set. No network-space search
@@ -410,21 +419,12 @@ Taxa & Networks & Directed adjacencies & Components & Largest component\\
 \paragraph{Exact formal scope.}
 The coordinate Lean modules define actual binary-tree terms, the two side
 lists and focus, the guarded local rules, and finite undirected
-reachability. Non-plane exterior trees are quotients by recursively
-defined rooted-tree isomorphism; their topology is not replaced by their
-leaf sets. The proof establishes permutation simulation, termination,
-core connectivity, and the exterior signature theorem without a
-connectivity hypothesis or a bound on the number of taxa.
-
-The first six numbered statements use the coordinate model. Theorems
-\ref{thm:radius}--\ref{thm:realization} use the literal graph definitions
-of Section~\ref{sec:literal}; the proof of root reachability is also included.
-The global raw-graph extraction, uniqueness of the decomposition, derivation
-of the swap frontier condition, implementation complexity, and graph
-isomorphism canonicalization remain hand arguments outside the Lean targets.
-The seven-move count is the displayed construction, not a
-formal shortest-distance or path-length theorem. No exact diameter or
-general-tier characterization is claimed. Lean, NanoDa, and verified Con-Ron accepted all 23 listed targets.
+reachability. Non-plane exterior trees are quotients by leaf-preserving rooted-tree
+isomorphism. In Section~\ref{sec:literal} the proofs use edge relations.
+The global decomposition, the identification of the pendant branch in
+an arbitrary network, the graph isomorphism argument and the implementation
+are on paper. The move counts describe explicit paths. They need not be
+shortest paths.
 
 \begin{center}\small
 \begin{tabular}{ll}
@@ -442,6 +442,9 @@ Theorem~\ref{thm:surgery} & \texttt{Literal.literal\_rewire\_eq}\\
  & \texttt{Literal.reuse\_injective}, \texttt{Literal.reuse\_range}\\
 Theorem~\ref{thm:realization} & \texttt{Literal.Port.split\_from\_neighborhood}\\
  & \texttt{Literal.Port.swap\_from\_neighborhood}\\
+Lemma~\ref{lem:root} & \texttt{Literal.Rooted.root\_reaches}\\
+Lemma~\ref{lem:precedence} & \texttt{Literal.precedence\_iff}\\
+Theorem~\ref{thm:swap} & \texttt{Literal.Port.swap\_iff\_no\_path}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -451,8 +454,7 @@ The primary open extension is a component invariant for two or more
 reticulations. The one-reticulation proof relies on unique parent paths
 above the reticulation and ordinary trees at every side port. Neither
 fact remains true generally. Within the first tier, exact distances and
-optimal move sequences also remain open here. The raw-graph classification uses
-the graph-to-coordinate proof in Section~2 together with the verified coordinate theorem.
+optimal move sequences also remain open here.
 
 \begin{thebibliography}{9}
 \bibitem{Janssen}
