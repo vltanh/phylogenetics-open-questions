@@ -1,15 +1,19 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Shared finite network and testing definitions. -/
 
--- Definitions from RareRoute/Graph.lean
+/-! Graph -/
 namespace RareRoute.Graph
 inductive Vertex (k : ℕ) where
   | root : Fin (k+1) → Vertex k
   | hybrid : Fin (k+1) → Vertex k
   | side : Fin k → Vertex k
   | z : Fin k → Vertex k
-  | u | aNode | cNode | a | b | c | x
+  | fork | aNode | cNode | a | b | c | x
   deriving DecidableEq, Fintype, Repr
 inductive CoreArc (k : ℕ) where
   | ru | rc | ua | ah | ch
@@ -27,7 +31,7 @@ variable {k : ℕ}
 def CoreArc.src : CoreArc k → Vertex k
   | .ru => .root 0
   | .rc => .root 0
-  | .ua => .u
+  | .ua => .fork
   | .ah => .aNode
   | .ch => .cNode
   | .up i => .root i.succ
@@ -35,7 +39,7 @@ def CoreArc.src : CoreArc k → Vertex k
   | .down i => .side i
   | .chain i => .hybrid i.castSucc
 def CoreArc.dst : CoreArc k → Vertex k
-  | .ru => .u
+  | .ru => .fork
   | .rc => .cNode
   | .ua => .aNode
   | .ah => .hybrid 0
@@ -50,7 +54,7 @@ def CoreArc.stage : CoreArc k → ℕ
 def Arc.src : Arc k → Vertex k
   | .core e => e.src
   | .a => .aNode
-  | .b => .u
+  | .b => .fork
   | .c => .cNode
   | .x => .hybrid (Fin.last k)
   | .z i => .side i
@@ -71,14 +75,14 @@ def DeletedCoreAdj (bad : CoreArc k) (u v : Vertex k) : Prop :=
   ∃ e : CoreArc k, e ≠ bad ∧
     ((e.src = u ∧ e.dst = v) ∨ (e.src = v ∧ e.dst = u))
 def IsCore : Vertex k → Prop
-  | .root _ | .hybrid _ | .side _ | .u | .aNode | .cNode => True
+  | .root _ | .hybrid _ | .side _ | .fork | .aNode | .cNode => True
   | _ => False
 def IsLeaf : Vertex k → Prop
   | .a | .b | .c | .x | .z _ => True
   | _ => False
 def rank : Vertex k → ℕ
   | .root i => k - i.val
-  | .u => k+1
+  | .fork => k+1
   | .aNode | .cNode => k+2
   | .side _ => k+1
   | .hybrid i => k+3+i.val
@@ -91,7 +95,7 @@ end Reach
 def vertexCode : Vertex k ≃
     (Fin 7 ⊕ (Fin (k+1) ⊕ (Fin (k+1) ⊕ (Fin k ⊕ Fin k)))) where
   toFun
-    | .u => .inl 0
+    | .fork => .inl 0
     | .aNode => .inl 1
     | .cNode => .inl 2
     | .a => .inl 3
@@ -104,7 +108,7 @@ def vertexCode : Vertex k ≃
     | .z i => .inr (.inr (.inr (.inr i)))
   invFun
     | .inl i => match i with
-      | 0 => .u | 1 => .aNode | 2 => .cNode | 3 => .a
+      | 0 => .fork | 1 => .aNode | 2 => .cNode | 3 => .a
       | 4 => .b | 5 => .c | 6 => .x
     | .inr (.inl i) => .root i
     | .inr (.inr (.inl i)) => .hybrid i
@@ -166,7 +170,7 @@ def arcCode : Arc k ≃ (CoreArc k ⊕ (Fin 4 ⊕ Fin k)) where
     (fun j => if bits j.succ then .core (.chain j) else .core (.down j)) i
  def clockAge : Vertex k → ℕ
   | .root i => k+5+i.val
-  | .u => k+4
+  | .fork => k+4
   | .aNode | .cNode | .side _ => k+3
   | .hybrid i => k+2-i.val
   | _ => 0
@@ -175,7 +179,7 @@ def arcCode : Arc k ≃ (CoreArc k ⊕ (Fin 4 ⊕ Fin k)) where
   | _ => 1
 end RareRoute.Graph
 
--- Definitions from RareRoute/Trees.lean
+/-! Trees -/
 namespace RareRoute
 inductive MTree where
   | leaf : ℕ → MTree
@@ -211,7 +215,7 @@ def base (second : Bool) (k source : ℕ) : MTree :=
   else
     node 1 (cherryBase second) 2 (leaf 2)
 
-/-- Add the first j side taxa above the base. The selected source receives x;
+/-- Add the first j side taxa above the base. The selected source receives x.
 all unselected side paths contract to an edge of length 2. -/
 def grow (k source : ℕ) : ℕ → MTree → MTree
   | 0, t => t
@@ -258,7 +262,7 @@ def displayCherries : Display → Finset (Finset ℕ) :=
 end MTree
 end RareRoute
 
--- Definitions from RareRoute/Trace.lean
+/-! Trace -/
 namespace RareRoute.Graph
 variable {k : ℕ}
 
@@ -280,7 +284,7 @@ def ExitOf (q : ℕ) (v : Vertex k) : Prop :=
     ∃ i : Fin k, q = i.val+2 ∧ v = .side i
 end RareRoute.Graph
 
--- Definitions from RareRoute/Contraction.lean
+/-! Contraction -/
 namespace RareRoute.Graph
 open RareRoute.MTree
 variable {k : ℕ}
@@ -310,7 +314,7 @@ def contractedDisplay (second : Bool) (bits : Fin (k+1) → Bool) : Display :=
   display (pruneContract second bits k le_rfl 1)
 end RareRoute.Graph
 
--- Definitions from RareRoute/Distances.lean
+/-! Distances -/
 namespace RareRoute.MTree
 def present (a : ℕ) : MTree → Bool
   | .leaf b => decide (a=b)
@@ -328,12 +332,12 @@ def fourSums (t : MTree) : ℕ × ℕ × ℕ :=
 def baseDepth (a : ℕ) : ℕ := if a=2 then 2 else 3
 end RareRoute.MTree
 
--- Definitions from RareRoute/Routing.lean
+/-! Routing -/
 namespace RareRoute
 open Finset
 noncomputable section
 
-/-- Source 0 is A; source 1 is C; source i+1 is S_i. -/
+/-- Sources 0 and 1 denote A and C. Source i+1 denotes S_i. -/
 def sourceWeight (i : ℕ) : ℝ := if i = 0 then 1 else (2:ℝ)^(i-1)
 def sourceMass (r : ℕ) (i : Fin (r+1)) : ℝ := sourceWeight i.val / (2:ℝ)^r
 def epsilon (r : ℕ) : ℝ := 1 / (2:ℝ)^r
@@ -343,7 +347,7 @@ def commonMass (r : ℕ) (i : Fin (r+1)) : ℝ := if i = 0 then 0 else sourceMas
 end
 end RareRoute
 
--- Definitions from RareRoute/BitLaw.lean
+/-! BitLaw -/
 namespace RareRoute.BitLaw
 open Finset RareRoute.Graph
 noncomputable section
@@ -354,7 +358,7 @@ def bitAverage (n : ℕ) (f : (Fin n → Bool) → ℝ) : ℝ :=
 end
 end RareRoute.BitLaw
 
--- Definitions from RareRoute/Testing.lean
+/-! Testing -/
 namespace RareRoute
 open Finset
 noncomputable section
@@ -378,7 +382,7 @@ def displayedTest {m : ℕ} (data : Fin m → MTree.Display) : ℝ :=
 end
 end RareRoute
 
--- Definitions from RareRoute/Quartet.lean
+/-! Quartet -/
 namespace RareRoute.Quartet
 open Finset
 noncomputable section

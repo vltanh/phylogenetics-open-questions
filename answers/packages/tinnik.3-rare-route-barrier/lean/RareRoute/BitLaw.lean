@@ -1,6 +1,10 @@
-import RareRoute.Graph
-import RareRoute.Trace
-import RareRoute.Routing
+module
+
+public import RareRoute.Graph
+public import RareRoute.Trace
+public import RareRoute.Routing
+
+@[expose] public section
 
 /-!
 # The routing law is the pushforward of independent fair bits
@@ -22,16 +26,16 @@ noncomputable section
 
 /-- Uniform averaging over all assignments of `n` independent fair bits. -/
 theorem bit_vector_count (n : ℕ) : Fintype.card (Fin n → Bool) = 2^n := by
-  simp [Fintype.card_fun]
+  simp
 
 theorem bitAverage_const (n : ℕ) (c : ℝ) :
     bitAverage n (fun _ => c) = c := by
   have hs : (∑ _ : Fin n → Bool, c) = (2:ℝ)^n * c := by
-    simp [Fintype.card_fun, nsmul_eq_mul]
+    simp [nsmul_eq_mul]
   unfold bitAverage
   rw [hs]
   have hp : (2:ℝ)^n ≠ 0 := by positivity
-  field_simp [hp] <;> ring
+  field_simp [hp]
 
 /-- Splitting a uniform bit vector into its last bit and the old vector
 gives the exact independent-fair-bit recursion. -/
@@ -52,7 +56,7 @@ theorem bitAverage_snoc (n : ℕ) (f : (Fin (n+1) → Bool) → ℝ) :
   unfold bitAverage
   rw [hs, pow_succ]
   have hp : (2:ℝ)^n ≠ 0 := by positivity
-  field_simp [hp] <;> ring
+  field_simp [hp]
 
 /-- An appended bit cannot change any of the earlier literal arc choices. -/
 theorem prefixExit_snoc {k : ℕ} (bits : Fin (k+1) → Bool) (b : Bool)
@@ -63,7 +67,7 @@ theorem prefixExit_snoc {k : ℕ} (bits : Fin (k+1) → Bool) (b : Bool)
   | zero =>
     intro hn
     have hb : Fin.snoc (α := fun _ : Fin (k+2) => Bool) bits b (0 : Fin (k+2)) = bits 0 := by
-      simpa using (Fin.snoc_castSucc b bits (0 : Fin (k+1)))
+      simp
     simp only [prefixExit_zero, hb]
   | succ n ih =>
     intro hn
@@ -93,7 +97,7 @@ theorem literal_exit_expectation (k : ℕ) (f : ℕ → ℝ) :
     rw [bitAverage_snoc]
     simp only [Fin.snoc_zero, prefixExit_zero, ↓reduceIte, bitAverage_const]
     rw [Fin.sum_univ_two]
-    norm_num [sourceMass, sourceWeight] <;> ring
+    norm_num [sourceMass, sourceWeight]; ring
   | succ k ih =>
     have hs : (∑ i : Fin (k+3), sourceMass (k+2) i * f i.val) =
         ((∑ i : Fin (k+2), sourceMass (k+1) i * f i.val) + f (k+2)) / 2 := by

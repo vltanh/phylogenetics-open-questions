@@ -1,12 +1,12 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Exponential sampling barriers inside a single phylogenetic blob
-  description: 'Catalogue status: Partial. Scoped rare-route results: Claimed. Explicit binary level-r single-blob
-    networks with fair inheritance have a hidden attachment reached with probability 2^-r. Proves literal
-    graph, selected-parent routing, metric-tree contraction and distances, arbitrary-channel average-error
-    lower bound (1-2^-r)^M/2, exact displayed-tree optimum, and fixed-quartet Theta(4^r) sampling at average
-    error 1/8. Partial progress on tinnik.3; both trees of blobs are the same star.'
+  name: Inferring internal blob structure from noisy loci
+  description: For independent loci with a fixed finite report alphabet, a uniform estimator of an internal
+    network feature exists at error at most $1/8$ exactly when the observed laws of differently labelled parameters
+    have positive uniform Hellinger separation. Explicit single-blob networks of level $r$ with fair inheritance
+    have exact optimal errors $(1-2^{-r})^M/2$ for displayed metric trees and $(1-2^{-r}(1-e^{-\tau}))^M/2$
+    for dated genealogies. At $\tau=\log 2$, rooted or unrooted topologies need order $2^r$ loci, while a
+    fixed quartet needs order $4^r$. A noisy cherry report quantifies the transition between the rates.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -21,13 +21,17 @@ classification:
   - 62C20
   - 92D15
 sources:
-- title: Exponential sampling barriers inside a single phylogenetic blob
+- title: Inferring internal blob structure from noisy loci
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: Accompanying manuscript. Lean verifies the finite graph, routing, metric-tree and testing statements.
+  note: Lean proves the finite graph and routing results, displayed risk, dated report risk, survival integral,
+    cherry and noise bounds, quartet laws and risk, histogram moments and the separation criterion. The manuscript
+    connects the coalescent to these finite experiments, proves the topology interpretation of the cherry
+    reports and explains the conditional sequence channel. Independent checks enumerate small switching graphs,
+    Kingman mergers and optimal count decisions.
 - title: 'TINNiK: inference of the tree of blobs of a species network under the coalescent model'
   authors:
   - Elizabeth S. Allman
@@ -38,8 +42,7 @@ sources:
   type: article
   location: https://doi.org/10.1186/s13015-024-00266-2
   relationship: background
-  note: Source of catalogue question tinnik.3 and the practical-identifiability motivation. Standard network-coalescent
-    background.
+  note: Inference of structure inside a blob.
   author_endorsement: not-contacted
 - title: 'Reconstructible Phylogenetic Networks: Do Not Distinguish the Indistinguishable'
   authors:
@@ -49,8 +52,7 @@ sources:
   type: article
   location: https://doi.org/10.1371/journal.pcbi.1004135
   relationship: background
-  note: Known qualitative nonidentifiability involving consecutive reticulations; credited rather than claimed
-    new.
+  note: Distinguishability of network parameters.
   author_endorsement: not-contacted
 - title: Bounds on the Sequence Length Sufficient to Reconstruct Binary Level-1 Phylogenetic Networks Under
     the CFN Model
@@ -64,13 +66,26 @@ sources:
   type: article
   location: https://doi.org/10.1007/s00026-026-00830-0
   relationship: background
-  note: Related finite-data guarantees for level-1 networks.
+  note: Sequence bounds for level-one networks.
+  author_endorsement: not-contacted
+- title: Some Mathematical Models from Population Genetics
+  type: other
+  location: https://www.stats.ox.ac.uk/~etheridg/orsay/notes1.pdf
+  relationship: background
+  note: Kingman merger process.
+- title: 'Anomalous networks under the multispecies coalescent: theory and prevalence'
+  type: article
+  location: https://doi.org/10.1007/s00285-024-02050-7
+  relationship: background
+  note: Network coalescent model.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Verified finite single-blob graph, fair-bit routing, weighted contraction, literal quartet extraction,
-    arbitrary-channel lower bound and fixed-quartet testing. The manuscript gives the continuous network
-    coalescent and sequence interpretation.
+  scope: Uniform inference concerns a specified family of laws including the noise channel and arbitrary nuisance
+    parameters. The finite-alphabet upper bound depends on alphabet size. The explicit rates concern equal-prior
+    testing of a promised binary network pair with one sample per taxon and independent loci. The levels above
+    one admit consecutive reticulations. The replacement-noise calculation concerns cherry reports, and no
+    universal rate for sequence reconstruction is assumed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -78,501 +93,519 @@ status:
   - Classical.choice
   - Quot.sound
   main_results:
-  - declaration: RareRoute.Graph.arc_rank_increases
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.arc_rank_increases
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
+    axioms: &id001
     - propext
     - Classical.choice
     - Quot.sound
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.vertex_count
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.vertex_count
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.arc_count
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.arc_count
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.leaf_count
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.leaf_count
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.cyclomatic_count
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.cyclomatic_count
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.core_connected
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.core_connected
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.bridge_iff_pendant
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.bridge_iff_pendant
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.arc_clock_decreases
-    file: RareRoute/Graph.lean
+  - declaration: RareRouteChallenge.arc_clock_decreases
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.terminalExit_eq_zero_iff
-    file: RareRoute/Trace.lean
+  - declaration: RareRouteChallenge.terminalExit_eq_zero_iff
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.full_contraction_is_emittedRaw
-    file: RareRoute/Contraction.lean
+  - declaration: RareRouteChallenge.full_contraction_is_emittedRaw
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.nonrare_literal_contractions_agree
-    file: RareRoute/Contraction.lean
+  - declaration: RareRouteChallenge.nonrare_literal_contractions_agree
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Graph.rare_literal_contractions_distinct
-    file: RareRoute/Contraction.lean
+  - declaration: RareRouteChallenge.rare_literal_contractions_distinct
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.sourceMass_continue
-    file: RareRoute/Routing.lean
+  - declaration: RareRouteChallenge.sourceMass_continue
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.sourceMass_exit
-    file: RareRoute/Routing.lean
+  - declaration: RareRouteChallenge.sourceMass_exit
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.sourceMass_total
-    file: RareRoute/Routing.lean
+  - declaration: RareRouteChallenge.sourceMass_total
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.ladder_testing_bound
-    file: RareRoute/Testing.lean
+  - declaration: RareRouteChallenge.literal_exit_expectation
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.displayed_exact_risk
-    file: RareRoute/Testing.lean
+  - declaration: RareRouteChallenge.uniform_bit_pushforward
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.loci_lower_bound
-    file: RareRoute/Testing.lean
+  - declaration: RareRouteChallenge.ladder_testing_bound
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.MTree.fourSums_rareA
-    file: RareRoute/Distances.lean
+  - declaration: RareRouteChallenge.displayed_exact_risk
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.MTree.fourSums_rareB
-    file: RareRoute/Distances.lean
+  - declaration: RareRouteChallenge.loci_lower_bound
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.MTree.fourSums_C
-    file: RareRoute/Distances.lean
+  - declaration: RareRouteChallenge.fourSums_rareA
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.MTree.fourSums_side
-    file: RareRoute/Distances.lean
+  - declaration: RareRouteChallenge.fourSums_rareB
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.metricCF_route
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.fourSums_C
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.routed_left
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.fourSums_side
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.routed_right
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.metricCF_route
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.rho_bounds
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.routed_left
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.sample_bounds
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.routed_right
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.sample_bounds_explicit
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.fourSums_literal
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.quartet_loci_lower
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.p_coordinate_lower
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.sufficient_loci
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.q_coordinate_lower
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.BitLaw.literal_exit_expectation
-    file: RareRoute/BitLaw.lean
+  - declaration: RareRouteChallenge.laws_distinct
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.BitLaw.uniform_bit_pushforward
-    file: RareRoute/BitLaw.lean
+  - declaration: RareRouteChallenge.rho_bounds
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.MTree.fourSums_literal
-    file: RareRoute/Distances.lean
+  - declaration: RareRouteChallenge.sample_bounds
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.p_coordinate_lower
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.sample_bounds_explicit
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.q_coordinate_lower
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.quartet_loci_lower
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.laws_distinct
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.sufficient_loci
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
-  - declaration: RareRoute.Quartet.ladder_sufficient_loci
-    file: RareRoute/Quartet.lean
+  - declaration: RareRouteChallenge.ladder_sufficient_loci
+    file: palomar/RareRoute/Solution.lean
     sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    axioms: *id001
     comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.affinity_identity
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.iid_pair_bounds
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.pair_lower
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.centered_second_moment
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.frequency_variance
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.empirical_risk
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.class_necessity
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.hellinger_triangle_sq
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.class_sufficiency
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.class_criterion
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.dated_risk
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.triple_survival
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.triple_half
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.cherry_background
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.cherry_affinity
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.noisy_separation
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  - declaration: RareRouteChallenge.noisy_risk
+    file: palomar/RareRoute/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/RareRoute/comparator.json
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-  notes: Lean, NanoDa, and verified Con-Ron accepted all 37 original targets.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check vertex and path certificates, rational observations, Hellinger bounds, decision
+      rules, nuisance variation and the reduction to reports.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The standard single-tree MSC quartet formula is the explicit kernel. The manuscript interprets
-    the one-lineage reduction for continuous network coalescent and sequence observations.
+  divergences: Lean proves the finite graph and routing results, displayed risk, dated report risk, survival
+    integral, cherry and noise bounds, quartet laws and risk, histogram moments and the separation criterion.
+    The manuscript connects the coalescent to these finite experiments, proves the topology interpretation
+    of the cherry reports and explains the conditional sequence channel. Independent checks enumerate small
+    switching graphs, Kingman mergers and optimal count decisions.
 review:
-  status: source reviewed and kernel verified
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI Codex
-  notes: Lean, NanoDa, and verified Con-Ron accepted all 37 original targets.
+  - Automated mathematical review
+  notes: The source and archive audits cover the proof library and Solution. Independent merger enumeration
+    checks the report laws and test risks.
 alignment:
   namespace: RareRouteChallenge
   statements:
-  - source: 'Theorem 1: acyclicity certificate'
+  - source: thm:graph
     lean: RareRouteChallenge.arc_rank_increases
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 1: vertex count'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.vertex_count
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 1: arc count'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.arc_count
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 1: leaf count'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.leaf_count
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 1: level'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.cyclomatic_count
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 1: connected core'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.core_connected
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 1: exact bridge classification'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.bridge_iff_pendant
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Equation 3: chronological realization'
+    status: formalized
+  - source: thm:graph
     lean: RareRouteChallenge.arc_clock_decreases
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: rare route'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.terminalExit_eq_zero_iff
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: actual graph contraction'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.full_contraction_is_emittedRaw
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: identical common metric trees'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.nonrare_literal_contractions_agree
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: distinct special trees'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.rare_literal_contractions_distinct
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: fair continuation recursion'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.sourceMass_continue
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: fair exit recursion'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.sourceMass_exit
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: normalized routing law'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.sourceMass_total
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 3: arbitrary-channel lower bound'
-    lean: RareRouteChallenge.ladder_testing_bound
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 3: exact displayed-tree optimum'
-    lean: RareRouteChallenge.displayed_exact_risk
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 3: necessary number of loci'
-    lean: RareRouteChallenge.loci_lower_bound
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Section 5: literal rare-A quartet distances'
-    lean: RareRouteChallenge.fourSums_rareA
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Section 5: literal rare-B quartet distances'
-    lean: RareRouteChallenge.fourSums_rareB
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Section 5: literal C quartet distances'
-    lean: RareRouteChallenge.fourSums_C
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Section 5: literal side-exit quartet distances'
-    lean: RareRouteChallenge.fourSums_side
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 4: standard MSC kernel on actual metric trees'
-    lean: RareRouteChallenge.metricCF_route
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 4: left quartet law'
-    lean: RareRouteChallenge.routed_left
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 4: right quartet law'
-    lean: RareRouteChallenge.routed_right
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 5: affinity separation'
-    lean: RareRouteChallenge.rho_bounds
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 5: product testing bounds'
-    lean: RareRouteChallenge.sample_bounds
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 5: explicit finite-sample bounds'
-    lean: RareRouteChallenge.sample_bounds_explicit
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 5: quadratic necessary number of loci'
-    lean: RareRouteChallenge.quartet_loci_lower
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 5: sufficient number of loci'
-    lean: RareRouteChallenge.sufficient_loci
-    module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: uniform literal switch expectation'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.literal_exit_expectation
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 2: exact literal switch law'
+    status: formalized
+  - source: thm:routes
     lean: RareRouteChallenge.uniform_bit_pushforward
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Section 5: direct graph-to-four-point bridge'
+    status: formalized
+  - source: thm:barrier
+    lean: RareRouteChallenge.ladder_testing_bound
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:barrier
+    lean: RareRouteChallenge.displayed_exact_risk
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:barrier
+    lean: RareRouteChallenge.loci_lower_bound
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.fourSums_rareA
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.fourSums_rareB
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.fourSums_C
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.fourSums_side
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.metricCF_route
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.routed_left
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
+    lean: RareRouteChallenge.routed_right
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:cf
     lean: RareRouteChallenge.fourSums_literal
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 4: left coordinates at least 1/8'
+    status: formalized
+  - source: thm:cf
     lean: RareRouteChallenge.p_coordinate_lower
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 4: right coordinates at least 1/8'
+    status: formalized
+  - source: thm:cf
     lean: RareRouteChallenge.q_coordinate_lower
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 4: the specified laws differ'
+    status: formalized
+  - source: thm:cf
     lean: RareRouteChallenge.laws_distinct
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-  - source: 'Theorem 5: explicit logarithmic sufficient locus count'
+    status: formalized
+  - source: thm:quartet
+    lean: RareRouteChallenge.rho_bounds
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RareRouteChallenge.sample_bounds
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RareRouteChallenge.sample_bounds_explicit
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RareRouteChallenge.quartet_loci_lower
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RareRouteChallenge.sufficient_loci
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:quartet
     lean: RareRouteChallenge.ladder_sufficient_loci
     module: RareRoute.Solution
-    status: proved
-    note: Complete source proof draft; not compiled or kernel-verified.
-acknowledgements: Lean 4, Mathlib, and the authors of the cited source questions.
+    status: formalized
+  - source: thm:pair
+    lean: RareRouteChallenge.affinity_identity
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:pair
+    lean: RareRouteChallenge.iid_pair_bounds
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:pair
+    lean: RareRouteChallenge.pair_lower
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:empirical
+    lean: RareRouteChallenge.centered_second_moment
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:empirical
+    lean: RareRouteChallenge.frequency_variance
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:empirical
+    lean: RareRouteChallenge.empirical_risk
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:classes
+    lean: RareRouteChallenge.class_necessity
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:classes
+    lean: RareRouteChallenge.hellinger_triangle_sq
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:classes
+    lean: RareRouteChallenge.class_sufficiency
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:classes
+    lean: RareRouteChallenge.class_criterion
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:dated
+    lean: RareRouteChallenge.dated_risk
+    module: RareRoute.Solution
+    status: formalized
+  - source: lem:triple
+    lean: RareRouteChallenge.triple_survival
+    module: RareRoute.Solution
+    status: formalized
+  - source: lem:triple
+    lean: RareRouteChallenge.triple_half
+    module: RareRoute.Solution
+    status: formalized
+  - source: lem:triple
+    lean: RareRouteChallenge.cherry_background
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:report
+    lean: RareRouteChallenge.cherry_affinity
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:report
+    lean: RareRouteChallenge.noisy_separation
+    module: RareRoute.Solution
+    status: formalized
+  - source: thm:report
+    lean: RareRouteChallenge.noisy_risk
+    module: RareRoute.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
