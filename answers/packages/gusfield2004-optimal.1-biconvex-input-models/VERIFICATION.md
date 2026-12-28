@@ -1,11 +1,20 @@
 # Verification
 
-AI review checked the chain graphs, the induced six-cycle obstruction, the transcript induction and the common-seed error bound. Lean verified the library and Solution using only standard axioms.
+Run from the package root. Use Python 3.10 or later with PyYAML and jsonschema. The [Lean toolchain](lean/lean-toolchain) and [Lake manifest](lean/lake-manifest.json) pin the proof environment.
 
-Entry queries reveal individual adjacency cells, with no degree, edge-count or ordering information. Randomized trees use finite seeds and per-input error bounds. The source question leaves the representation unspecified, so the catalogue answer remains partial.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/verify_intervals.py
+python3 -B checks/verify_access.py
+python3 -B checks/check_package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
 
-The [formal verification record](checks/integration-verification.json) documents acceptance of the targets by NanoDa and the default Lean kernel. The independent Challenge contains intentional proof placeholders. The audit in `lean/scripts/Audit.lean` uses `import all` to inspect public and private declarations in the library and Solution. It rejects any dependence outside `propext`, `Classical.choice` and `Quot.sound`.
+The [entry tests](checks/verify.py) enumerate covers, orders and adaptive paths on small inputs. The [interval tests](checks/verify_intervals.py) compare the endpoint criterion and greedy sweep with exhaustive searches. They check matching and cover certificates and test the block successor structure against a direct scan. The [access tests](checks/verify_access.py) project binary sequences, induce the obstruction in the sorted lists, compare both sides of the staircase switch and enumerate permutations under an adaptive probe rule.
 
-The finite checker enumerates vertex orders and minimum covers, checks single-entry changes and tests coupled query trees with rational seed weights. The general bounds use induction on the query tree and a weighted sum of the resulting inequalities. The [statement map](docs/PAPER_LEAN_MAP.md) identifies where the approximation proof uses output-size postprocessing.
+The [generator](checks/generate_palomar.py) checks the signatures in Challenge and Solution against the proof sources. The [audit](lean/scripts/Audit.lean) checks the library and Solution with `collectAxioms` and records proof dependencies for the [reference check](checks/check_routes.py). The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Only Challenge has proof placeholders. The [Comparator driver](checks/comparator.py) exports declarations with `leanexport` and runs the Lean kernel, NanoDa and verified con-ron.
 
-The [verification commands](SUBMISSION.md) include comparison of source headers, metadata validation, manifest and member hashes, ZIP integrity and byte comparison with the package sources.
+On the catalogue copy run `python3 -B checks/build_archive.py --check`, `sha256sum -c palomar-source.zip.sha256` and `sha256sum -c MANIFEST.sha256` before regenerating the PDF. The [archive builder](checks/build_archive.py) packages the manuscript, proof sources and executable checks.

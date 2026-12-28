@@ -1,10 +1,10 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 'Biconvex graph subroutines: published linear algorithms and quadratic entry-query obstructions'
-  description: Entry-query lower bounds for recognition and cover on sparse connected graph families.
-    The exact cover values are 2 and 3. The recognition pair consists of a caterpillar and a graph containing
-    an induced six-cycle.
+  name: Biconvex recognition and minimum vertex cover from lists, matrices and intervals
+  description: Ordinary adjacency lists give linear time in the input size for biconvex recognition and minimum
+    cover. Dense lists force quadratic cost in the vertex count for both tasks, even with all degrees given.
+    The recognition bound allows sorted lists. The cover bound uses unordered lists of connected biconvex
+    graphs. One given column order with row endpoints supports both tasks in vertex-linear time.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -20,15 +20,15 @@ classification:
   - 68Q17
   - 92D15
 sources:
-- title: 'Biconvex graph subroutines: published linear algorithms and quadratic entry-query obstructions'
+- title: Biconvex recognition and minimum vertex cover from lists, matrices and intervals
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  relationship: formalizes
-  location: answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex
-  note: Entry queries reveal individual adjacency cells, with no degree, edge-count or ordering information.
-    Randomized trees use finite seeds and per-input error bounds. The source question leaves the representation
-    unspecified, so the catalogue answer remains partial.
+  relationship: other
+  location: docs/paper.tex
+  note: Lean proves the endpoint criterion on components, the greedy schedule and optimal cover, adaptive
+    lower bounds, sparse conflict matrices, the sorted list simulation, the biconvex staircase cover gap,
+    the common list prefixes and the permutation argument.
 - title: Optimal, efficient reconstruction of phylogenetic networks with constrained recombination
   authors:
   - Dan Gusfield
@@ -38,7 +38,8 @@ sources:
   type: article
   relationship: background
   location: Journal of Bioinformatics and Computational Biology 2 (2004), 173-213
-  note: Section 3.1 asks for a linear bound without specifying an input representation.
+  note: Definitions 2.1 and 2.3 give the conflict graph. Section 3.1 states the linear-time conjecture without
+    fixing the representation.
   author_endorsement: not-contacted
 - title: 'Biconvex graphs: ordering and algorithms'
   authors:
@@ -48,74 +49,561 @@ sources:
   type: article
   relationship: background
   location: Discrete Applied Mathematics 103 (2000), 1-19
-  note: Section 3 explicitly credits the preceding O(v+e) recognition and matching algorithms; no novelty
-    claimed for those algorithms.
+  note: Order structure and algorithms for biconvex graphs.
+  author_endorsement: not-contacted
+- title: Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms
+  authors:
+  - K. S. Booth
+  - G. S. Lueker
+  id: doi:10.1016/S0022-0000(76)80045-1
+  type: article
+  location: Journal of Computer and System Sciences 13 (1976), 335–379
+  relationship: background
+  note: Consecutive-ones testing from nonzero entries.
+  author_endorsement: not-contacted
+- title: Efficient algorithms for finding maximum matchings in convex bipartite graphs and related problems
+  authors:
+  - W. Lipski Jr.
+  - F. P. Preparata
+  id: doi:10.1007/BF00264533
+  type: article
+  location: Acta Informatica 15 (1981), 329–346
+  relationship: background
+  note: Matching and ordering algorithms.
+  author_endorsement: not-contacted
+- title: A linear time algorithm for maximum matchings in convex, bipartite graphs
+  authors:
+  - G. Steiner
+  - J. S. Yeomans
+  id: doi:10.1016/0898-1221(96)00079-X
+  type: article
+  location: Computers & Mathematics with Applications 31 (1996), 91–96
+  relationship: background
+  note: Maximum matching from interval data.
+  author_endorsement: not-contacted
+- title: On computing longest paths in small graph classes
+  authors:
+  - R. Uehara
+  - Y. Uno
+  id: doi:10.1142/S0129054107005054
+  type: article
+  location: International Journal of Foundations of Computer Science 18 (2007), 911–930
+  relationship: background
+  note: Nested intervals and the structure of biconvex orders.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Entry queries reveal individual adjacency cells, with no degree, edge-count or ordering information.
-    Randomized trees use finite seeds and per-input error bounds. The source question leaves the representation
-    unspecified, so the catalogue answer remains partial.
+  scope: Each list probe reads a neighbor by position on either side. The cover lower bound for lists assumes
+    arbitrary list order without adjacency tests. Entry lower bounds use individual cells without degrees
+    or the exact edge count. Randomized trees use finite seeds and per-input error. Endpoint algorithms take
+    the interval representation as input.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Quot.sound
   - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    tool_setup: Lean and Mathlib with the pinned manifest, library and Solution axiom audit, independent
-      finite checks and statement review.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Separate vertex count from representation size. Verify the biconvex promise in the cover
+      construction, cumulative hit probabilities and the exact hypotheses for compact input.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The approximation theorem proves the strict cardinality gap. The paper applies
-    this gap by testing the output size. Classical adjacency-list algorithms, edge counts and
-    the asymptotic interpretation appear in the paper outside the Lean proof.
+  divergences: The endpoint proofs cover nonempty rows and use the bridge property for recognition necessity.
+    Component splitting, isolated vertices, integer buckets, block masks and amortized word RAM costs are
+    described in the paper. For the cover lower bound Lean counts probes to the varying prefixes. The paper
+    answers probes to the common remainders for free. The Python implementation and cited algorithms are outside
+    the kernel.
 review:
-  status: agent-reviewed
-  notes: AI review checked the chain graphs, the induced six-cycle obstruction, the transcript induction
-    and the common-seed error bound. Lean verified the library and Solution using only standard axioms.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The axiom audit covers the library and Solution. Independent enumeration checks endpoint decisions,
+    matchings and covers, induced cycles, column projections, degree preservation, list layouts and adaptive
+    query paths.
 alignment:
   namespace: BiconvexInputChallenge
   statements:
-  - source: Theorem 2.1
+  - source: lem:shape
+    lean: BiconvexInputChallenge.columns_iff
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:shape
+    lean: BiconvexInputChallenge.shape_columns
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:shape
+    lean: BiconvexInputChallenge.prefix_side
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:shape
+    lean: BiconvexInputChallenge.prefix_convex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:shape
+    lean: BiconvexInputChallenge.columns_shape
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.choose_anchors
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.outer_end
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.shape_obstruction
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.endpoint_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.endpoint_blocks
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.endpoint_shape
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.endpoint_order
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BiconvexInputChallenge.endpoint_criterion
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:schedule
+    lean: BiconvexInputChallenge.first_available
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:schedule
+    lean: BiconvexInputChallenge.greedy_step
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:schedule
+    lean: BiconvexInputChallenge.greedy_schedule
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:cover
+    lean: BiconvexInputChallenge.mark_rule
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:cover
+    lean: BiconvexInputChallenge.marked_owner
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:cover
+    lean: BiconvexInputChallenge.sweep_covers
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:cover
+    lean: BiconvexInputChallenge.sweep_size
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:cover
+    lean: BiconvexInputChallenge.schedule_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:cover
+    lean: BiconvexInputChallenge.compact_cover
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:cert
+    lean: BiconvexInputChallenge.connected_of_hub
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:cert
+    lean: BiconvexInputChallenge.connected_mono
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:cert
+    lean: BiconvexInputChallenge.matching_lower_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:cert
+    lean: BiconvexInputChallenge.cover_unique
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverBase_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverPlus_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverBase_chain
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverPlus_chain
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverBase_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.specialRank_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverPlus_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverBase_number
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.coverPlus_number
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
     lean: BiconvexInputChallenge.cover_family
     module: BiconvexInput.Solution
-    status: verified
-  - source: Theorem 2.2
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.recognitionBase_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.recognitionBase_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.recognitionPlus_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.six_cycle_obstruction
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BiconvexInputChallenge.recognitionPlus_not_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:entry
     lean: BiconvexInputChallenge.recognition_family
     module: BiconvexInput.Solution
-    status: verified
-  - source: Lemma 3.1
-    lean: BiconvexInputChallenge.transcript_stability
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Lemma 3.2
-    lean: BiconvexInputChallenge.deterministic_query_bound
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Theorem 3.3
-    lean: BiconvexInputChallenge.randomized_query_bound
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Corollary 4.1, deterministic cover
-    lean: BiconvexInputChallenge.cover_deterministic_bound
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Corollary 4.1, deterministic recognition
-    lean: BiconvexInputChallenge.recognition_deterministic_bound
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Corollary 4.1, randomized cover
-    lean: BiconvexInputChallenge.cover_randomized_bound
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Corollary 4.1, randomized recognition
-    lean: BiconvexInputChallenge.recognition_randomized_bound
-    module: BiconvexInput.Solution
-    status: verified
-  - source: Corollary 4.2
+    status: formalized
+  - source: lem:entry
     lean: BiconvexInputChallenge.approximation_gap
     module: BiconvexInput.Solution
-    status: verified
+    status: formalized
+  - source: lem:queries
+    lean: BiconvexInputChallenge.transcript_stability
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:queries
+    lean: BiconvexInputChallenge.eval_eq_of_unqueried
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:queries
+    lean: BiconvexInputChallenge.deterministic_query_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:queries
+    lean: BiconvexInputChallenge.randomized_query_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.coverCell_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.recognitionCell_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.cover_oneChange
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.recognition_oneChange
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.cover_deterministic_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.recognition_deterministic_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.cover_randomized_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:entry
+    lean: BiconvexInputChallenge.recognition_randomized_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.separate_sites
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.cross_conflict
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.conflict_graph
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.site_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.site_change
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.sequence_deterministic
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.sequence_randomized
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.cover_sites
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sites
+    lean: BiconvexInputChallenge.recognition_sites
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.labels_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.row_neighbors
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.col_neighbors
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.list_degrees
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.twin_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.cycle_obstruction
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.toggle_not_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.blank_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:twins
+    lean: BiconvexInputChallenge.switched_answers
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.toggle_change
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.list_deterministic
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.list_randomized
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.read_entry
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.probe_cell
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.probe_simulation
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.sorted_list_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:sorted
+    lean: BiconvexInputChallenge.sorted_list_randomized
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.consistent_graph
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.stair_order
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.stair_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.stair_diagonal
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.switch_rows
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.shifted_biconvex
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.stair_cover
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.shifted_upper
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.shifted_matching
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.shifted_cover
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.band_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.stair_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:stair
+    lean: BiconvexInputChallenge.shifted_connected
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.ports_disjoint
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.point_bounds
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.padding_bounds
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.padding_disjoint
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.front_injective
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.padding_near
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.switch_difference
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.port_changes
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.untouched
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.port_neighbors
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.front_neighbors
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:ports
+    lean: BiconvexInputChallenge.same_remainder
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.missed_change
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.exchange_involutive
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.exchange_hit
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.exchange_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.exchange_row
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.trail_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: BiconvexInputChallenge.layout_bound
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: BiconvexInputChallenge.required_hit
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: BiconvexInputChallenge.permutation_average
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: BiconvexInputChallenge.hidden_randomized
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: BiconvexInputChallenge.hidden_deterministic
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: BiconvexInputChallenge.hidden_certificate
+    module: BiconvexInput.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: BiconvexInputChallenge.list_cover_lower
+    module: BiconvexInput.Solution
+    status: formalized
 acknowledgements: Lean 4, Mathlib and the classical biconvex algorithm literature.
