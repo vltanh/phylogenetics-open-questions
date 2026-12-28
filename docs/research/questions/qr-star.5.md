@@ -1,0 +1,7 @@
+# Species-tree rooting under duplication and loss
+
+With one starting lineage and a supplied true unrooted tree, the true root eventually becomes the unique STRIDE minimum almost surely for sufficiently small loss and positive duplication exposure on nonsingleton root sides. For DISCO+QR with a fixed quintet sample, such rates exist exactly when each nonsingleton root side has a sampled quintet with one species outside that side and four inside spanning both child clades. Without such a witness the true edge always ties an adjacent edge.
+
+The existence question has a positive answer for each method in different regions of a branch-dependent linear birth and death model. Rapid duplication on root-child edges followed by extensive terminal loss supplies the QR signal. With exhaustive sampling and at least five species, the condition holds for pendant roots and for splits with at least four species on each side. For a root side with three species, a quintet containing the triple suffices for the implemented QR weights to reject truth with probability tending to one under strictly positive rates and durations. The results concern topology with exact gene trees and no incomplete lineage sorting. STRIDE probability calibration and universal consistency are outside the claim.
+
+[Paper](../../../answers/packages/qr-star.5-stride-consistency/docs/paper.pdf) · [Proof map](../../../answers/packages/qr-star.5-stride-consistency/PROOF_MAP.md)

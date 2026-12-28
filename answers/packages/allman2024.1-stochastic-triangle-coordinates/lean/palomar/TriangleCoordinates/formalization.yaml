@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact stochastic coordinates for an internal phylogenetic three-cycle"
+  description: >-
+    An exact characterization of the stochastic image and every fibre of the
+    seven-parameter, six-coordinate map in Allman, Banos, Garrote-Lopez and
+    Rhodes (2024), Proposition 36(a). The image is characterized by a scalar
+    bounded-interval feasibility test using six polynomials of degree at most
+    four. Explicit rational reconstruction is proved in both directions for all
+    finite positive tree-edge lengths, finite nonnegative hybrid-edge lengths,
+    and strictly positive parental inheritance probabilities. The model is the
+    published polynomial map, not an independent formalization of the network
+    multispecies coalescent process.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62R01", "14P10"]
+
+sources:
+  - title: "Exact stochastic coordinates for an internal phylogenetic three-cycle"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/network-estimation-2026-11-29/allman2024.1-stochastic-triangle-coordinates"
+    relationship: other
+    note: "The accompanying docs/paper.tex and docs/paper.pdf."
+  - title: "Identifiability of Level-1 Species Networks from Gene Tree Quartets"
+    authors: ["Elizabeth S. Allman", "Hector Banos", "Marina Garrote-Lopez", "John A. Rhodes"]
+    id: "doi:10.1007/s11538-024-01339-4"
+    type: article
+    location: "Bulletin of Mathematical Biology 86 (2024), 110"
+    relationship: background
+    note: >-
+      Proposition 36(a) supplies the source parameter map; Proposition 36(c)
+      already supplies a rational algebraic inverse with one free parameter.
+      Section 6 asks how to reduce to six coordinates without changing the
+      stochastic range. This formalization addresses that local stochastic
+      image question and proves a complete feasible-fibre description.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The paper's image, stochastic reconstruction, both inverse identities,
+    complete fibres, injectivity of the scalar chart, bounded-interval sign
+    equivalence, objective-value equivalence, and supporting polynomial
+    identities. The SymPy root-isolation implementation, runtime measurements,
+    and derivation of the source map from an explicit NMSC process are outside
+    the formalized scope. No standalone algorithmic complexity theorem is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A parallel research agent derived the chart and wrote the Lean proofs
+        and manuscript. The coordinating agent implemented and independently
+        exercised the exact rational feasibility solver and audited scope.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Select and strengthen theoretical network-estimation questions from the catalogue, with verified Lean proofs, a draft paper, and Palomar packaging."
+  spend_usd: "not tracked"
+  notes: "The maintainer directed the project. AI systems wrote the mathematics, Lean code, and draft; no external human review is claimed."
+
+fidelity:
+  divergences: >-
+    None for the numbered mathematical results. Both paper and formalization
+    take the published polynomial map as the model. The separate exact-root
+    reference program is explicitly outside the kernel-verified scope.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Independent challenge definitions and theorem statements are checked against the solution. External mathematical review remains outstanding."
+
+alignment:
+  namespace: "TriangleCoordinatesChallenge"
+  statements:
+    - source: "Theorem 2.1: exact stochastic image"
+      lean: "TriangleCoordinatesChallenge.stochastic_image"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Theorem 2.1: stochastic recovery"
+      lean: "TriangleCoordinatesChallenge.recover_stochastic"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Theorem 2.1: forward recovery identity"
+      lean: "TriangleCoordinatesChallenge.observe_recover"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Theorem 2.1: inverse recovery identity"
+      lean: "TriangleCoordinatesChallenge.recover_observe"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Theorem 2.1: every admissible parameter in a fibre"
+      lean: "TriangleCoordinatesChallenge.fibre_characterization"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Theorem 2.1: distinct certificates"
+      lean: "TriangleCoordinatesChallenge.recover_injective"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Theorem 2.2"
+      lean: "TriangleCoordinatesChallenge.feasible_signs"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+    - source: "Corollary 2.3"
+      lean: "TriangleCoordinatesChallenge.objective_values"
+      module: "TriangleCoordinates.Solution"
+      status: proved
+
+acknowledgements: "Lean 4, Mathlib, and SymPy."

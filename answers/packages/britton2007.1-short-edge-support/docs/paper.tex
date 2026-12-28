@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{Posterior support exceeds bootstrap support near a single unresolved edge}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed unrooted binary tree under an equal-input
+symmetric finite-state model, fix all branch lengths except one
+internal edge at arbitrary positive finite values. When the
+remaining edge is sufficiently short and positive, its topology
+has larger Bayesian posterior probability than theoretical
+nonparametric maximum-likelihood bootstrap support almost surely
+for all sufficiently large alignments. This comparison allows
+all branch lengths to vary in both analyses. We give exponential
+bounds using the distance from the true tangent direction to
+the two competing resolution rays and a bootstrap witness close
+to their angular decision boundary. The result applies to any
+number of taxa and includes CFN and Jukes--Cantor.
+\end{abstract}
+
+\section{Statement and statistical setting}
+
+Britton et al.~\cite[Section 7, p.~410]{britton} ask for a proof that
+the Bayesian posterior probability of the Bayesian topology
+eventually exceeds the nonparametric bootstrap support of the
+maximum-likelihood topology when the number of independent sites
+grows. They distinguish the bootstrap probability itself from
+its empirical estimate using finitely many resamples on
+pp.~403--404. They use the Jukes--Cantor model in their examples,
+estimate all branch lengths and compare supports for the
+maximizing full topology. The intermediate comparison involving
+normalized profile likelihoods in their Section~5 is a different
+inequality. The draft on their related question~\cite{profile}
+gives a finite counterexample to that intermediate inequality
+when pendant lengths are fixed.
+
+Use a uniform root and an $r$-state symmetric model, $r\ge2$,
+whose edge transition matrix is $fI+(1-f)J/r$, where
+$J$ is all ones and the fidelity $f$ lies in $[0,1]$.
+Positive finite branch lengths have $0<f<1$.
+Let $T_0$ be a fixed unrooted binary topology with $m\ge4$
+labeled taxa. Fix an internal edge $e$ and fix every other
+fidelity in $(0,1)$. Give $e$ fidelity $1-\epsilon$, writing
+$P_\epsilon$ for the resulting pattern law.
+For each fitted topology allow all branch fidelities to vary
+independently, using the closed cube for profile likelihoods.
+The prior gives every topology positive mass and within each
+topology gives every nonempty relatively open subset of the
+interior cube positive mass. This includes the priors on
+positive finite lengths used in the source.
+
+Given $n$ independent sites, let $\widehat T_{\rm ML}$ maximize
+profile likelihood and $\widehat T_{\rm B}$ maximize posterior
+topology probability. Define $B_n$ as the conditional probability
+that refitting maximum likelihood to a size-$n$ nonparametric
+resample gives $\widehat T_{\rm ML}$. Define $A_n$ as the
+posterior probability of $\widehat T_{\rm B}$.
+
+\begin{theorem}\label{thm:main}
+For every choice of $T_0,e$ and other fidelities as above,
+there exists $\epsilon_0>0$ such that for each fixed
+$0<\epsilon<\epsilon_0$, almost surely
+\[
+   \widehat T_{\rm ML}=\widehat T_{\rm B}=T_0
+   \quad\text{and}\quad
+   \frac{1-B_n}{1-A_n}>1
+\]
+eventually in $n$. The ratio grows at least exponentially
+in $n$, with an exponent depending on $P_\epsilon$.
+The conclusion concerns theoretical bootstrap support.
+\end{theorem}
+
+\section{Posterior and bootstrap error rates}
+
+For a positive pattern law $P$ and a probability law $Q$
+on the same finite alphabet let
+$K(P,Q)=\sum_y P(y)\log(P(y)/Q(y))$. A fit assigning zero mass
+to a positive pattern has infinite divergence. Write
+$\mathcal V_i$ for the compact pattern-law image of topology
+$i$, and $\mathcal V_{-0}$ for the union of the alternatives.
+A local log likelihood optimum in parameters is irrelevant
+here because the comparison uses the global profile.
+
+\begin{lemma}\label{lem:rates}
+If a positive $P$ belongs to $\mathcal V_0$ alone, then
+maximum likelihood and maximum posterior topology both
+choose $T_0$ almost surely eventually, and
+\[
+  \lim_{n\to\infty}-n^{-1}\log(1-A_n)
+       = \inf_{Q\in\mathcal V_{-0}} K(P,Q).
+\]
+If a positive law $R$ has strictly higher profile score
+on some alternative than on $T_0$, then almost surely
+\[
+  \limsup_{n\to\infty}-n^{-1}\log(1-B_n) \le K(R,P).
+\]
+\end{lemma}
+\begin{proof}
+The empirical pattern frequencies tend almost surely to $P$.
+On a neighborhood of any positive empirical limit,
+optimizers on each topology are bounded away from fitted
+zero pattern probabilities. Indeed the topology has a
+fixed positive candidate with finite score, whereas one
+pattern probability tending to zero drives the log score
+to minus infinity. Compactness and uniform continuity on
+the remaining subregion give continuous profile scores
+in a neighborhood of the limit. Thus the strict gap to
+all rival profiles persists. For the integrated likelihood,
+the profile gives the upper exponential bound. For any
+near-optimal positive law pick an interior parameter
+approaching it and then a neighborhood with scores
+arbitrarily close to the profile. It has positive prior
+mass and yields the lower exponential bound. The log
+difference between the true and alternative integrated
+likelihoods has exponent equal to the KL gap, which also
+shows consistency of the posterior maximizer.
+
+For the bootstrap choose a sequence of size-$n$ types
+$R_n\to R$ by rounding its counts. For large $n$ every
+replicate with type $R_n$ loses to the alternative,
+independent of tie-breaking, by profile continuity at $R$.
+Given the original empirical frequencies $\widehat P_n$,
+the mass of that type in the resample is at least
+$(n+1)^{-d}\exp[-n K(R_n,\widehat P_n)]$, where $d$ is
+the number of site patterns. This is the multinomial
+type bound~\cite[Section II]{cs}. All entries of
+$\widehat P_n$ are eventually positive, and
+$K(R_n,\widehat P_n)\to K(R,P)$ almost surely.
+This proves the second rate claim.
+\end{proof}
+
+Bayesian selection consistency on resolved trees is
+known more generally from Steel~\cite{steel} and the
+posterior consistency and contraction results of
+Kirichenko et al.~\cite{kim}. The point needed here is the
+direction and strict separation of the posterior
+and bootstrap error exponents.
+
+\section{Three likelihood rays and a bootstrap witness}
+
+Contract $e$ to obtain a tree with one degree-four node.
+At its law $P_0$ let $V$ be the linear span of the derivatives
+of the common edge fidelities. For probability tangent
+vectors use the Fisher inner product
+\[
+  \langle u,v\rangle_0=\sum_y\frac{u(y)v(y)}{P_0(y)} .
+\]
+For each resolution $i=0,1,2$ let $D_i$ be the derivative
+in the added edge's parameter $\epsilon=1-f$, at
+$\epsilon=0$, with common edges fixed. The local
+model cone is $V+\mathbb R_{\ge0}D_i$.
+Let $U_i$ be the orthogonal projection of $D_i$ onto
+$V^\perp$, $u_i=U_i/\|U_i\|_0$ and
+\[
+   L=\|U_0\|_0,\qquad
+   c=\max_{i=1,2}\langle u_0,u_i\rangle_0.
+\]
+The next lemma proves in particular that $L>0$ and
+$-1<c<1$ for every allowed background.
+
+\begin{lemma}\label{lem:cones}
+The two competing resolutions of the degree-four node
+are the only other binary topologies whose model closure
+contains $P_0$. Each pair $U_i,U_j$ is linearly independent.
+For every fixed tangent vector $z$ and each of the three
+resolutions,
+\[
+ \inf_{Q\in\mathcal V_i} K(P_0+\epsilon z,Q)
+     =\tfrac12\epsilon^2
+       \operatorname{dist}_0(z,V+\mathbb R_{\ge0}D_i)^2
+       +O(\epsilon^3).
+\]
+\end{lemma}
+
+\begin{proof}
+For a centered normalized state contrast $g$, the pair
+correlation $\mathbb E[g(X_a)g(X_b)]$ is the product of
+the intervening edge fidelities. At $P_0$ all correlations
+are positive. Thus any model representation of it has
+only positive fidelities, and negative log correlations
+are the additive leaf distances. The additive tree
+representation with no degree-two vertices is unique up
+to contracting zero edges~\cite[Chapter 7]{ss}.
+Consequently only the three resolutions give $P_0$, and
+in each the common edge parameters and the added zero
+length are uniquely determined.
+
+The same log correlations smoothly and linearly recover
+all additive edge lengths on each fixed topology,
+including at the zero internal edge. Thus the parameter
+derivatives on that topology are independent. To
+distinguish the three internal directions modulo their
+common nuisance derivatives, choose one leaf in each
+of the four incident subtrees. Use the two contrasts
+between the sum of pair distances across $12,34$ and
+the sums across $13,24$ and $14,23$, respectively.
+The common edge directions have zero contrast. For
+the three internal length directions the contrasts are
+$(-2,-2),(2,0),(0,2)$, up to relabeling. The parameter
+$1-f$ has length derivative one at zero. These vectors
+are independent in pairs, and therefore so are the
+projected probability directions.
+
+Taylor expansion for positive probability vectors gives
+$K(P_0+\epsilon z,P_0+\epsilon w)
+=\epsilon^2\|z-w\|_0^2/2+O(\epsilon^3)$ for bounded
+$z,w$. In minimizing, the optimum law is $O(\epsilon)$
+from $P_0$ by Pinsker's inequality and the feasible
+law $P_0$. Compactness forces its parameters to converge
+to the unique common point. The smooth local inverse
+through the pair correlations bounds their deviations
+by $O(\epsilon)$. Their first-order images then lie in
+the stated cone up to $O(\epsilon^2)$ in the original
+coordinates. Conversely each bounded feasible tangent
+displacement is attained up to $O(\epsilon^2)$, by
+perturbing the common parameters freely and the added
+fidelity by a nonnegative $\epsilon$-multiple.
+Taking the nearest cone point gives the reverse bound.
+This proves the expansion. The use of tangent cones in
+likelihood asymptotics is classical~\cite{drton};
+here the fixed-displacement KL estimates also control
+bootstrap probabilities of exponentially rare types.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For all positive small $\epsilon$, $P_\epsilon$ belongs only
+to $T_0$ by positive additive pair lengths. In fact, writing
+$D_0=v_0+Lu_0$ with $v_0\in V$, the true law is exactly
+$P_0+\epsilon D_0$ because the law is affine in a single
+edge fidelity. Topologies outside the three resolutions
+remain a positive KL distance away for sufficiently
+small $\epsilon$, by compactness. Thus
+Lemma~\ref{lem:cones} gives the Bayesian error exponent
+\[
+   \gamma(\epsilon)
+     =\frac{\epsilon^2 L^2}{2}\big(1-\max(0,c)^2\big)
+       +O(\epsilon^3).
+\]
+Choose the rival $i$ attaining $c$. The vector
+$w_0=L(u_0+u_i)/2$ projects positively onto both rays
+and lies on their angular bisector. Its squared distance
+from $Lu_0$ is $L^2(1-c)/2$. Perturb it to
+$w_\eta=w_0+\eta L(u_i-u_0)$ for a fixed sufficiently small
+$\eta>0$. Both projections stay positive, the projection
+onto the rival ray is strictly longer, and hence
+$w_\eta$ is strictly closer to the rival ray than to
+the true ray. Set $R_\epsilon=P_0+\epsilon(v_0+w_\eta)$.
+It is positive for small $\epsilon$ and is a probability law
+because every tangent direction sums to zero. The cone
+expansion shows that refitting to $R_\epsilon$ chooses
+an alternative over $T_0$. Also
+\[
+ K(R_\epsilon,P_\epsilon)
+    =\frac{\epsilon^2 L^2}{2}
+       (1-c)\,2(1/2+\eta)^2+O(\epsilon^3).
+\]
+For $c\in(-1,1)$,
+$(1-c)/2<1-\max(0,c)^2$. At $c\le0$ this follows
+from $c>-1$, and at $c>0$ from
+$1-c^2=(1-c)(1+c)$. Therefore choose $\eta$ small enough
+that the leading bootstrap witness coefficient is
+strictly smaller than the Bayesian coefficient.
+For every fixed sufficiently small $\epsilon$ the
+strict difference persists in the two rate bounds.
+Lemma~\ref{lem:rates} now gives almost surely
+\[
+ \liminf_{n\to\infty} n^{-1}\log\frac{1-B_n}{1-A_n}
+       \ \ge\ \gamma(\epsilon)-K(R_\epsilon,P_\epsilon)>0 .
+\]
+This proves the desired eventual inequality.
+\end{proof}
+
+With finitely many bootstrap replicates, their empirical
+support can instead equal one. In this regime both theoretical
+supports tend to one, so the chance that all of a fixed
+number of resamples select truth tends to one. The theorem
+does not replace $B_n$ by this finite-run statistic.
+It also leaves arbitrary fixed internal lengths and
+configurations with several simultaneously short internal
+edges outside the conclusion.
+
+\paragraph{Credits.}
+Tom Britton, Bodil Svennblad, Per Erixon and Bengt Oxelman posed
+the comparison. The-Anh Vu-Le directed the investigation.
+OpenAI Codex developed the exponent argument and the
+single-edge geometry and prepared the draft and checks.
+
+\begin{thebibliography}{9}
+\bibitem{britton} T. Britton, B. Svennblad, P. Erixon and
+B. Oxelman. Bayesian support is larger than bootstrap support
+in phylogenetic inference: a mathematical argument.
+\emph{Math. Med. Biol.} 24, 401--411 (2007).
+\href{https://doi.org/10.1093/imammb/dqm008}{DOI}.
+\bibitem{profile} Formal Phylogenetics.
+Exact obstructions to a profile-to-marginal support comparison
+in a CFN family. Draft on \texttt{britton2007.3} (2026).
+\bibitem{cs} I. Csisz\'ar. The method of types.
+\emph{IEEE Trans. Inform. Theory} 44, 2505--2523 (1998).
+\href{https://doi.org/10.1109/18.720546}{DOI}.
+\bibitem{steel} M. Steel. Consistency of Bayesian inference
+of resolved phylogenetic trees (2011).
+\href{https://arxiv.org/abs/1001.2864}{Author preprint}.
+\bibitem{kim} A. Kirichenko, L. J. Kelly and
+J. Koskela. Asymptotic guarantees for Bayesian
+phylogenetic tree reconstruction.
+\href{https://doi.org/10.1080/01621459.2025.2485359}{DOI}.
+\bibitem{ss} C. Semple and M. Steel. \emph{Phylogenetics}.
+Oxford University Press (2003).
+\bibitem{drton} M. Drton. Likelihood ratio tests and
+singularities. \emph{Ann. Statist.} 37, 979--1012 (2009).
+\href{https://doi.org/10.1214/07-AOS571}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,7 @@
+import GreedyTrace.Solution
+
+#print axioms GreedyTraceClaims.bounded_matching_weights
+#print axioms GreedyTraceClaims.suffix_minimum
+#print axioms GreedyTraceClaims.quantitative_obstruction
+#print axioms GreedyTraceClaims.ratio_certificate
+#print axioms GreedyTraceClaims.no_constant_factor

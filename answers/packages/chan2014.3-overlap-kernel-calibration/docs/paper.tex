@@ -1,0 +1,539 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\N}{\mathbb N}
+\title{Evolutionary distance from mismatch profiles of one DNA sequence pair}
+\author{The-Anh Vu-Le}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chan et al. asked how word-profile similarity can be converted into evolutionary
+distance. Model-based corrections already exist for ordinary exact word counts.
+We give an explicit finite-window calibration for arbitrary fixed vector features
+of overlapping DNA words under the uniform equal-input substitution model.
+The expected squared profile distance is a polynomial in the correlation parameter,
+with nonnegative spectral weights obtained by pooling translated local Fourier
+coefficients. For convolution features, cross-window terms cancel exactly.
+For the Hamming-ball mismatch profiles used by Chan et al., this gives a closed
+Krawtchouk formula, strict identifiability for every radius smaller than the word
+length, and exact interval inversion with a deterministic error bound.
+For a single sequence pair we project the profiles onto contrasts at
+different separations. Their normalized inner product estimates the
+squared correlation with mean squared error at most
+$2/(k-1)+4/(L-k+1)$ for word length $k$ and sequence length $L$.
+The resulting distance estimate is consistent for positive correlation
+when both denominators grow and the mismatch profile preserves the
+degree-two contrasts. Radius one always satisfies this condition.
+\end{abstract}
+
+\section{Question, prior answers and scope}
+
+The catalogue entry \texttt{chan2014.3} comes from the discussion of Chan et al.
+\cite{chan}. Their score-to-distance transformation uses self-scores and a pairwise
+score through a logarithmic normalization. Their supplementary note defines the
+mismatch profile by adding each observed word to every template word within a
+fixed Hamming radius. This is the same feature construction underlying classical
+mismatch string kernels \cite{leslie}.
+
+The broad request has already received important partial answers. Allman, Rhodes
+and Sullivant \cite{ars} derived exact population corrections for unmodified
+word-count distances under stationary substitution models, including a
+Jukes--Cantor correction. Morgenstern et al. \cite{spaced} derived evolutionary
+distance estimators from spaced-word matches. We do not claim those results or
+the general Fourier noise-stability identity \cite{odonnell} as new.
+
+The present specialization covers arbitrary fixed linear transformations of
+word-count vectors, including weights, hashes, wildcard features and mismatch
+profiles. For arbitrary transformations, an exact overlap formula is necessary.
+For convolution transformations, including the original mismatch encoding,
+orthogonality removes every cross-window contribution. The closed calibration
+then depends only on word length, mismatch radius and the number of windows.
+
+All statements assume fixed equal sequence lengths, independent uniformly
+distributed ancestral sites, and independent equal-input substitutions. A fixed
+feature may be chosen using separate training data. Conditioning on such an
+independent choice is harmless. The statements do not justify fitting weights
+on the same pair and then treating them as fixed. No indel process, rearrangement
+model, rate heterogeneity or unknown rate matrix is included.
+
+\section{Literal sequences and the finite model}
+
+Identify DNA letters with the four-element group $G=\mathbb F_2^2$, represented by
+$0,1,2,3$ with bitwise addition $\oplus$. Let $1\leq k\leq L$ and
+$N=L-k+1$. For $x\in G^L$, write $x[i:i+k]$ for its length-$k$ window starting
+at $i$, where $0\leq i<N$. A fixed word feature is a map
+$\phi:G^k\to\R^d$, and its profile is
+\[
+ F_\phi(x)=\sum_{i=0}^{N-1}\phi(x[i:i+k]).
+\]
+For observed sequences $x,y$, the squared feature distance is
+\[
+ D_\phi(x,y)=\|F_\phi(x)-F_\phi(y)\|^2
+   =S_{xx}+S_{yy}-2S_{xy},\qquad
+ S_{xy}=\langle F_\phi(x),F_\phi(y)\rangle.
+\]
+Thus the needed statistic is obtained from the same three scores used by a
+self-normalized similarity, without taking a ratio of random scores.
+
+The ancestor $X$ is uniform on $G^L$. Conditional on $X$, sites of $Y$ are
+independent with transition probabilities
+\begin{equation}\label{eq:transition}
+ P_\rho(a,b)=\rho\,\mathbf 1_{a=b}+\frac{1-\rho}{4},\qquad 0\leq\rho\leq1.
+\end{equation}
+The Jukes--Cantor distance in substitutions per site is
+$t=-\tfrac34\log\rho$ for $\rho>0$. The endpoint $\rho=0$ denotes complete
+saturation, not a finite branch length. Define the population moment
+$\calD_\phi(\rho)=\E D_\phi(X,Y)$.
+
+The one-site character table is
+\[
+ H=\begin{pmatrix}
+ 1&1&1&1\\1&-1&1&-1\\1&1&-1&-1\\1&-1&-1&1
+ \end{pmatrix}.
+\]
+For $a,x\in G^m$, set $\chi_a(x)=\prod_{j=0}^{m-1}H_{a_j,x_j}$ and
+$\wt(a)=|\{j:a_j\ne0\}|$. For $f:G^m\to\R^d$, its normalized Fourier
+coefficient is $\widehat f(a)=4^{-m}\sum_xf(x)\chi_a(x)$.
+Let $e_i(a)\in G^L$ be $a\in G^k$ placed at positions $i,\ldots,i+k-1$,
+with zeros elsewhere.
+
+\section{General fixed features}
+
+\begin{lemma}[Finite character identities]\label{lem:fourier}
+The characters obey
+\[
+ 4^{-m}\sum_x\chi_a(x)\chi_b(x)=\mathbf1_{a=b},\qquad
+ f(x)=\sum_a\widehat f(a)\chi_a(x).
+\]
+Under \eqref{eq:transition},
+$\E[\chi_a(Y)\mid X]=\rho^{\wt(a)}\chi_a(X)$.
+Consequently, for any vector-valued $f$ on $G^m$,
+\begin{equation}\label{eq:noise}
+ \E\|f(X)-f(Y)\|^2
+   =2\sum_a\|\widehat f(a)\|^2(1-\rho^{\wt(a)}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The table satisfies $HH^\mathsf T=4I$. Taking products gives orthogonality,
+and summing the orthogonality kernel against $f$ gives inversion. A direct
+four-state calculation gives
+$\sum_bP_\rho(x,b)H_{a,b}=\rho^{\mathbf1_{a\ne0}}H_{a,x}$.
+Site independence gives the asserted conditional expectation. Fourier inversion
+and orthogonality yield
+$\E\langle f(X),f(Y)\rangle=\sum_a\rho^{\wt(a)}\|\widehat f(a)\|^2$.
+Both marginal distributions are uniform, and Parseval gives their equal squared
+norm expectations. Expanding the squared difference proves \eqref{eq:noise}.
+The calculation uses the joint law of all overlapping windows.
+
+\end{proof}
+
+\begin{theorem}[Exact finite-window calibration]\label{thm:general}
+For a fixed local feature $\phi$, put $\theta_a=\widehat\phi(a)$ and
+\begin{equation}\label{eq:pool}
+ B_b=\sum_{i=0}^{N-1}\ \sum_{a\in G^k:\ e_i(a)=b}\theta_a,\qquad
+ A_j=\sum_{b\in G^L:\ \wt(b)=j}\|B_b\|^2\quad(1\leq j\leq k).
+\end{equation}
+Then
+\begin{equation}\label{eq:general}
+ \calD_\phi(\rho)=2\sum_{j=1}^k A_j(1-\rho^j),\qquad A_j\geq0.
+\end{equation}
+The population curve is strictly decreasing on $[0,1]$ exactly when the
+realized profile $F_\phi$ is nonconstant. It is identically zero otherwise.
+\end{theorem}
+
+\begin{proof}
+Apply Fourier inversion to each local window. Because
+$\chi_a(x[i:i+k])=\chi_{e_i(a)}(x)$, collecting terms gives
+$\widehat F_\phi(b)=B_b$. Every nonzero coefficient is supported at a pattern
+with weight at most $k$. Equation \eqref{eq:noise} now gives
+\eqref{eq:general}. If the profile is nonconstant, Fourier inversion implies
+that some $B_b\ne0$ at positive weight. For $0\leq\rho<\sigma\leq1$,
+$\sigma^j-\rho^j>0$ for every positive integer $j$, so that term makes
+$\calD_\phi(\rho)-\calD_\phi(\sigma)$ positive. Conversely, a constant
+profile has zero differences and no nonconstant Fourier coefficients.
+
+\end{proof}
+
+Equation \eqref{eq:pool} is an exact coefficient-assembly algorithm. Local
+Fourier coefficients are calculated once, shifted into full coordinates and
+added when their keys agree. Its explicit treatment of coincident translated
+patterns matters for weighted or signed features.
+
+The implementation uses a smaller representation. Trim the leading and trailing
+zeros of each nonzero local pattern, obtaining a shape $h$ of span $s$.
+Let $\theta_{h,j}$ denote the coefficient with $j$ leading zeros and $k-s-j$
+trailing zeros. A global copy of $h$ beginning at $p$ receives
+$\sum_j\mathbf1_{j\leq p<j+N}\theta_{h,j}$. The following elementary Gram
+identity accounts for its energy.
+
+\begin{proposition}[Interval overlap Gram matrix]\label{prop:gram}
+For $N,m\geq0$ and real numbers $c_0,\ldots,c_{m-1}$,
+\begin{equation}\label{eq:gram}
+ \sum_{i,j=0}^{m-1}(N-|i-j|)_+c_ic_j
+  =\sum_{p=0}^{N+m-1}
+       \left(\sum_{j=0}^{m-1}\mathbf1_{j\leq p<j+N}c_j\right)^2.
+\end{equation}
+For $N>0$, this quadratic form is strictly positive for every nonzero $c$.
+\end{proposition}
+
+\begin{proof}
+Expand each square. The intervals $[i,i+N)$ and $[j,j+N)$ contain exactly
+$(N-|i-j|)_+$ common integers. For strict positivity, choose the least $j$
+with $c_j\ne0$. The sum at $p=j$ equals $c_j$, because all earlier
+coefficients vanish and all later intervals have not yet begun.
+
+\end{proof}
+
+Summing \eqref{eq:gram} over feature coordinates and shapes computes the
+weights in \eqref{eq:pool} without enumerating full sequences or looping over
+their length. The implementation's trimmed-key organization is a storage
+optimization. The formal interfaces specify \eqref{eq:pool} and the exact Gram
+identity separately. Its dictionary refinement and operation counts have not
+been mechanized.
+
+\section{Convolution profiles and cancellation of overlaps}
+
+For an arbitrary $g:G^k\to\R$, use the $4^k$-dimensional feature
+$\phi_z(w)=g(w\oplus z)$, $z\in G^k$. Write
+$\gamma_a=4^{-k}\sum_wg(w)\chi_a(w)$.
+
+\begin{theorem}[Convolution calibration]\label{thm:conv}
+For these features,
+\begin{equation}\label{eq:conv}
+ \calD_g(\rho)=2N4^k\sum_{a\in G^k}\gamma_a^2(1-\rho^{\wt(a)}).
+\end{equation}
+This identity holds for the literal overlapping-window profiles.
+\end{theorem}
+
+\begin{proof}
+The identity $\chi_a(w\oplus z)=\chi_a(w)\chi_a(z)$ gives
+\[
+ F_g(x)_z=\sum_a\gamma_a\chi_a(z)Z_a(x),\qquad
+ Z_a(x)=\sum_{i=0}^{N-1}\chi_{e_i(a)}(x).
+\]
+Orthogonality over the template $z$ gives
+$D_g(x,y)=4^k\sum_a\gamma_a^2(Z_a(x)-Z_a(y))^2$.
+For nonzero $a$, the patterns $e_i(a)$ are distinct for distinct $i$ because
+their first nonzero position is the first nonzero position of $a$ plus $i$.
+Lemma~\ref{lem:fourier} therefore makes all cross terms in
+$\E(Z_a(X)-Z_a(Y))^2$ vanish, leaving
+$2N(1-\rho^{\wt(a)})$. For $a=0$, $Z_a$ is constant and its contribution
+is zero. Summing proves \eqref{eq:conv}.
+
+\end{proof}
+
+\section{The original Hamming-ball mismatch profiles}
+
+For radius $0\leq r\leq k$, take
+$g_r(w)=\mathbf1_{\wt(w)\leq r}$. Since
+$\wt(w\oplus z)$ is the Hamming distance between $w$ and $z$, this is
+exactly the mismatch expansion in Chan et al.'s supplementary note,
+\[
+ F_r(x)_z=\sum_{i=0}^{N-1}\mathbf1_{d_H(x[i:i+k],z)\leq r}.
+\]
+Define the cumulative quaternary Krawtchouk expression
+\begin{equation}\label{eq:kraw}
+ \Lambda_{k,r}(j)=\sum_{d=0}^r\sum_{s=0}^d
+     (-1)^s3^{d-s}\binom js\binom{k-j}{d-s},
+\end{equation}
+where a binomial coefficient vanishes outside its natural range.
+
+\begin{lemma}[Ball eigenvalues]\label{lem:eigen}
+For $a\in G^k$ of weight $j$,
+$\sum_{\wt(w)\leq r}\chi_a(w)=\Lambda_{k,r}(j)$.
+There are $\binom kj3^j$ such patterns $a$, and
+\begin{equation}\label{eq:lambdaone}
+ \Lambda_{k,r}(1)=3^r\binom{k-1}{r}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The word enumerator factors site by site,
+\[
+ \sum_{w\in G^k}\chi_a(w)z^{\wt(w)}=(1+3z)^{k-j}(1-z)^j.
+\]
+A zero coordinate of $a$ contributes $1+3z$, and a nonzero coordinate contributes
+$1-z$, because the sum of its character over the three nonzero letters is $-1$.
+The coefficient of $z^d$ is the inner sum in \eqref{eq:kraw}. Summing through
+$d=r$ proves the first assertion. Setting $a=0$ in the same enumerator gives
+the multiplicity $\binom kj3^j$. For $j=1$, the coefficient of degree $d$
+is $a_d-a_{d-1}$, where $a_d=3^d\binom{k-1}{d}$ and $a_{-1}=0$.
+The sum telescopes to $a_r$.
+
+\end{proof}
+
+\begin{theorem}[Mismatch calibration and its exact boundary]\label{thm:mismatch}
+For $N=L-k+1$, let
+\begin{equation}\label{eq:weights}
+ A_j=\frac{N}{4^k}\binom kj3^j\Lambda_{k,r}(j)^2,\qquad 1\leq j\leq k.
+\end{equation}
+Then the expected squared mismatch-profile distance is
+$\calD_r(\rho)=2\sum_{j=1}^kA_j(1-\rho^j)$. If $r<k$, it is strictly
+decreasing and
+\begin{equation}\label{eq:aone}
+ A_1=\frac{3Nk}{4^k}\left(3^r\binom{k-1}{r}\right)^2>0.
+\end{equation}
+If $r=k$, every feature count equals $N$ and the distance is identically zero.
+\end{theorem}
+
+\begin{proof}
+In Theorem~\ref{thm:conv}, the coefficient $\gamma_a$ equals
+$4^{-k}\Lambda_{k,r}(\wt(a))$. Group by weight and use
+Lemma~\ref{lem:eigen}. Positivity in \eqref{eq:aone} follows from
+$r\leq k-1$. The weight-one term alone gives strict decrease.
+For $r=k$, every template accepts every window.
+
+\end{proof}
+
+The radius-zero case recovers the known ordinary-count formula
+$2N[1-((1+3\rho)/4)^k]$ of \cite{ars}. The mismatch coefficients are squares of ball eigenvalues up to the
+normalization and multiplicity. Some higher-degree coefficients can vanish.
+No claim that a larger radius improves variance or empirical topology accuracy
+follows from population identifiability.
+
+\section{Certified inversion and error}
+
+\begin{theorem}[Inverse brackets and a deterministic bound]\label{thm:inverse}
+Let $A_j\geq0$ and $A_1>0$, and put $C(\rho)=2\sum_{j=1}^kA_j(1-\rho^j)$.
+Every $D\in[0,C(0)]$ has a unique inverse $\rho\in[0,1]$. For
+$0\leq\rho,\sigma\leq1$,
+\begin{equation}\label{eq:error}
+ |\rho-\sigma|\leq\frac{|C(\rho)-C(\sigma)|}{2A_1}.
+\end{equation}
+Starting at $[0,1]$, compare $D$ to $C$ at the interval midpoint and retain
+the half containing the inverse. After $b$ steps the interval contains the
+inverse and has width $2^{-b}$. Rational $A_j,D$ permit entirely rational
+comparisons and endpoints.
+\end{theorem}
+
+\begin{proof}
+The curve is continuous, $C(1)=0$, and its weight-one term gives strict
+monotonicity. The intermediate value theorem gives existence and uniqueness.
+For $\rho\leq\sigma$,
+$C(\rho)-C(\sigma)=2\sum_jA_j(\sigma^j-\rho^j)
+\geq2A_1(\sigma-\rho)$. Reversing the variables proves \eqref{eq:error}.
+Monotonicity preserves the root in each chosen half. Each step divides the
+width by two, so induction gives the stated width.
+
+\end{proof}
+
+The prototype reports a zero-signal diagnostic for $r=k$ and an out-of-model-
+moment-range diagnostic when the input lies outside $[0,C(0)]$. It does not
+silently clip an impossible moment into an apparently precise distance.
+The final map $t=-\tfrac34\log\rho$ is evaluated numerically. Its displayed
+endpoints are approximate, while the reported rational $\rho$ endpoints are
+exact. The endpoint $\rho=0$ maps to infinity.
+
+\section{Estimating relatedness from a single pair}
+
+The population inverse in Theorem~\ref{thm:inverse} needs an accurate
+estimate of the mean. We use a different similarity score, computed
+from the same global mismatch profiles. It retains selected Fourier
+coordinates before taking an inner product. It needs neither window
+locations nor a pairing of windows between the sequences.
+
+Let $2\le k\le L$, $m=k-1$ and $N=L-k+1$. For $1\le h\le m$,
+let $a_h$ be the word with entries $1$ at position zero, $2$ at
+position $h$, and zeros elsewhere. When $\Lambda_{k,r}(2)\ne0$, set
+\[
+ Z_h(x)=\frac{\sum_z F_r(x)_z\chi_{a_h}(z)}{\Lambda_{k,r}(2)},
+ \quad T=\frac1{mN}\sum_{h=1}^m Z_h(X)Z_h(Y),
+ \quad \widehat\rho=\sqrt{[T]_0^1},
+\]
+where $[t]_0^1=\max(0,\min(1,t))$. A fixed linear map of the profile
+gives the vector $Z$, so $T$ is a scaled feature inner product.
+Chan's normalized scalar score alone need not supply this vector.
+
+\begin{theorem}[A growing-word estimator]\label{thm:lag}
+Under \eqref{eq:transition} with the uniform independent ancestor,
+for any radius satisfying $\Lambda_{k,r}(2)\ne0$,
+\[
+ \E T=\rho^2,\qquad
+ \E (T-\rho^2)^2\le V,\qquad V=\frac2m+\frac4N .
+\]
+For $\delta,\epsilon>0$,
+\[
+ \Pr\{|T-\rho^2|\ge\delta\}\le V/\delta^2,\qquad
+ \Pr\{|\widehat\rho-\rho|\ge\epsilon\}\le V/\epsilon^4 .
+\]
+Thus $\widehat\rho$ is consistent as $k-1$ and $L-k+1$ both tend
+to infinity. Radius one always qualifies.
+\end{theorem}
+
+\begin{proof}
+By orthogonality in Theorem~\ref{thm:conv} and Lemma~\ref{lem:eigen},
+\[
+ Z_h(x)=\sum_{i=0}^{N-1}\chi_{e_i(a_h)}(x)
+       =\sum_{i=0}^{N-1}H_{1,x_i}H_{2,x_{i+h}}.
+\]
+At radius one, $\Lambda_{k,1}(2)=1+3(k-2)-2=3k-7\ne0$.
+In general the cumulative eigenvalue is the coefficient of $z^r$ in
+$(1-z)(1+3z)^{k-2}$ by the enumerator in Lemma~\ref{lem:eigen}.
+For $0\le r<k$ this coefficient is
+$3^r\binom{k-1}{r}(1-4r/(3(k-1)))$. A zero here removes the
+selected contrasts even though the population curve can be strictly
+decreasing.
+
+Write $E_{hi}=e_i(a_h)$ and
+$U_{hij}=\chi_{E_{hi}}(X)\chi_{E_{hj}}(Y)$, so
+$mNT=\sum_{h,i,j}U_{hij}$. Lemma~\ref{lem:fourier} gives
+$\E U_{hij}=\mathbf1_{i=j}\rho^2$.
+For any patterns $A,B,C,D$ of full length, the same lemma gives
+\[
+ \E[\chi_A(X)\chi_B(Y)\chi_C(X)\chi_D(Y)]
+ =\mathbf1_{A\oplus C=B\oplus D}\,\rho^{\wt(A\oplus C)} .
+\]
+This yields a sparse covariance calculation even with overlapping
+windows.
+
+First take $i\ne j$. A nonzero covariance with $U_{\ell uv}$
+requires
+$E_{hi}\oplus E_{hj}=E_{\ell u}\oplus E_{\ell v}$.
+Reading the low bit in each coordinate gives
+$\{i,j\}=\{u,v\}$. Reading the high bit gives
+$\{i+h,j+h\}=\{u+\ell,v+\ell\}$. Comparing minima yields
+$h=\ell$. Distinct bits are essential here, as an end can coincide
+with a start. Only the original term and its reversal can contribute,
+each by at most one. This argument rules out mixed diagonal and
+off-diagonal covariances as well.
+
+For diagonal terms $U_{hii}$ and $U_{\ell uu}$ with disjoint site sets
+$\{i,i+h\}$ and $\{u,u+\ell\}$, the product expectation is $\rho^4$,
+so the covariance vanishes. Otherwise the covariance is at most
+one. For fixed $h,i,\ell$ an intersection requires
+$u=i$, $u=i+h$, $u+\ell=i$ or $u+\ell=i+h$.
+Hence the sum of ordered covariances of the unnormalized score is
+bounded by $2mN^2+4m^2N$. Dividing by $(mN)^2$ proves the stated
+mean-square bound.
+
+Markov's inequality on the squared error gives the first probability
+bound. Since $\rho\ge0$ and projection onto $[0,1]$ cannot increase
+the distance to $\rho^2$, we have
+\[
+ (\widehat\rho-\rho)^2\le |\widehat\rho^2-\rho^2|\le|T-\rho^2|.
+\]
+Setting $\delta=\epsilon^2$ proves the second bound, which tends
+to zero for each fixed $\epsilon>0$ in the stated regime.
+\end{proof}
+
+For example, take $k=1+\lfloor L/2\rfloor$ and $r=1$.
+For $\rho>0$, continuity of the logarithm at $\rho$ yields consistency
+of $-\tfrac34\log\widehat\rho$ with zero estimates mapped to infinity.
+At failure level $\alpha\in(0,1)$, clip the endpoints of
+$T\pm\sqrt{V/\alpha}$ to $[0,1]$ for a conservative interval for
+$\rho^2$. Monotonicity transfers this interval to distance by
+applying $-\tfrac38\log$ in reverse order. For short inputs the
+interval can cover the whole parameter range.
+The growing word length is important. Fan, Legried and Roch
+\cite{flr} prove a fixed-word-length obstruction for global counts
+in a two-state model.
+
+\section{Implementation and verification}
+
+The program \texttt{software/calibrate.py} computes Hamming-ball
+profiles, exact population coefficients and rational bisection
+brackets. General feature tables use a tensor Walsh transform and the
+overlap Gram matrix. The local transform takes $O(dk4^k)$ rational
+operations for dimension $d$. Mismatch coefficients for all degrees
+take $O(k^3)$ integer operations at fixed radius.
+
+For the projected score, the program can avoid the exponential
+template table when the sequences are available. Encode letters
+$A,C,G,T$ by $0,1,2,3$. Put $b_i=(1+H_{1,x_i})/2$ and
+$c_i=(1+H_{2,x_i})/2$. Form
+\[
+ \Big(\sum_{i=0}^{N-1}b_i B^{N-1-i}\Big)
+ \Big(\sum_{j=0}^{L-1}c_j B^j\Big)
+\]
+in the smallest power of $256$ strictly greater than $N$.
+Each coefficient is at most $N$, so there are no carries. The digit
+at position $N-1+h$ is $d_h=\sum_{i<N}b_i c_{i+h}$ and
+\[
+ Z_h=4d_h-2\sum_{i<N}b_i-2\sum_{i<N}c_{i+h}+N.
+\]
+The last sum uses a sliding window. Each input integer uses
+$O(L\log(N+1))$ bits. For the interval calculation the program rounds
+the error radius upward to the next multiple of $10^{-9}$, retaining
+an exact multiple. Floating-point distance endpoints are approximate.
+For $k=3$, $r=1$, \texttt{ACGTACGT} and \texttt{ACGTTCGA}
+give $T=1/3$. At $\alpha=0.05$ the interval for $\rho^2$ is $[0,1]$.
+
+The tests compare literal Hamming profiles, direct character sums
+and the packed computation. Finite enumeration weights sequence
+pairs by \eqref{eq:transition} to check both moments. The experiments
+use fixed features. Inferring the expectation of the original nonlinear
+score or extending the model to indels would require separate arguments.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}}
+\toprule
+Paper statement & Principal Lean declarations\\
+\midrule\endhead
+Lemma~\ref{lem:fourier} & \texttt{character\_orthogonal}, \texttt{fourier\_inversion},
+\texttt{noise\_character}, \texttt{expected\_distance\_formula}\\
+Theorem~\ref{thm:general} & \texttt{profile\_coefficient}, \texttt{profile\_no\_high\_degree},
+\texttt{profile\_moment\_formula}, \texttt{vector\_constant\_iff\_energy},
+\texttt{feature\_moment\_strict}, \texttt{constant\_feature\_zero}\\
+Proposition~\ref{prop:gram} & \texttt{interval\_overlap\_count},
+\texttt{overlap\_as\_squares}, \texttt{overlap\_positive\_definite}\\
+Theorem~\ref{thm:conv} & \texttt{shifted\_patterns\_distinct},
+\texttt{shifted\_character\_moment}, \texttt{convolution\_moment\_formula}\\
+Lemma~\ref{lem:eigen} & \texttt{ball\_eigenvalue\_krawtchouk},
+\texttt{word\_weight\_multiplicity}, \texttt{krawtchouk\_weight\_one}\\
+Theorem~\ref{thm:mismatch} & \texttt{ball\_feature\_is\_mismatch},
+\texttt{mismatch\_weight\_closed}, \texttt{mismatch\_polynomial},
+\texttt{mismatch\_strict}, \texttt{full\_radius\_no\_signal}\\
+Theorem~\ref{thm:inverse} & \texttt{curve\_inverse\_exists}, \texttt{curve\_strict},
+\texttt{curve\_inverse\_error}, \texttt{bisect\_brackets}, \texttt{bisect\_width}\\
+Theorem~\ref{thm:lag} & \texttt{lag\_projection}, \texttt{projected\_eq},
+\texttt{radius\_one\_lag}, \texttt{joint\_pair}, \texttt{lag\_coincidence},
+\texttt{lag\_covariance}, \texttt{sum\_lag\_budget}, \texttt{projected\_mean},
+\texttt{projected\_mse}, \texttt{projected\_tail}, \texttt{risk\_bound},
+\texttt{estimator\_consistent}\\
+\bottomrule
+\end{longtable}
+The formal probability statements end at convergence of the
+correlation estimate. The logarithmic transformation and the
+implementation analysis are mathematical and algorithmic
+consequences in the text.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{chan} C. X. Chan, G. Bernard, O. Poirion, J. M. Hogan and M. A. Ragan.
+Inferring phylogenies of evolving sequences without multiple sequence alignment.
+\emph{Scientific Reports} 4 (2014), 6504. Supplementary Note, pp. 1--2.
+\href{https://doi.org/10.1038/srep06504}{doi:10.1038/srep06504}.
+\bibitem{ars} E. S. Allman, J. A. Rhodes and S. Sullivant.
+Statistically consistent $k$-mer methods for phylogenetic tree reconstruction.
+\emph{Journal of Computational Biology} 24 (2017), 153--171.
+\href{https://doi.org/10.1089/cmb.2015.0216}{doi:10.1089/cmb.2015.0216}.
+\bibitem{leslie} C. S. Leslie, E. Eskin, A. Cohen, J. Weston and W. S. Noble.
+Mismatch string kernels for discriminative protein classification.
+\emph{Bioinformatics} 20 (2004), 467--476.
+\href{https://doi.org/10.1093/bioinformatics/btg431}{doi:10.1093/bioinformatics/btg431}.
+\bibitem{spaced} B. Morgenstern, B. Zhu, S. Horwege and C.-A. Leimeister.
+Estimating evolutionary distances between genomic sequences from spaced-word matches.
+\emph{Algorithms for Molecular Biology} 10 (2015), 5.
+\href{https://doi.org/10.1186/s13015-015-0032-x}{doi:10.1186/s13015-015-0032-x}.
+\bibitem{odonnell} R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014. Noise stability and Fourier analysis on product spaces.
+\href{https://arxiv.org/abs/2105.10386}{Author's freely available edition, arXiv:2105.10386}.
+\bibitem{flr} W.-T. L. Fan, B. Legried and S. Roch.
+An impossibility result for phylogeny reconstruction from $k$-mer counts.
+\emph{Annals of Applied Probability} 32 (2022), 4893--4913.
+\href{https://doi.org/10.1214/22-AAP1805}{doi:10.1214/22-AAP1805}.
+\end{thebibliography}
+
+\end{document}

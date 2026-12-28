@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Quartet obstructions and sharp labeled RF diameters"
+  description: >-
+    Source-reviewed, uncompiled Lean draft of a binary color-run obstruction
+    for arbitrary quartet-core edit traces, constructive exact word collapse,
+    synchronized finite-split accounting, LRF selected-label accounting, and
+    sharp-diameter arithmetic. The accompanying paper proves ELRF diameter
+    3n-8 and LRF diameter 2n-5, and an exact formula for quartet-opposed
+    colored caterpillars. The full-tree projection and extremizer realization
+    are explicitly text proofs, not claimed Lean theorems.
+  authors: ["OpenAI Codex (research draft)"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "05C12", "92D15"]
+
+sources:
+  - title: "Quartet obstructions and sharp diameters for labeled Robinson-Foulds distances"
+    authors: ["OpenAI Codex (research draft)"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/sanchez2024.3-labeled-rf-diameters"
+    relationship: other
+    note: "Accompanying manuscript; formal scope and graph-proof boundary are explicit in its abstract and verification table."
+  - title: "The path-label reconciliation (PLR) dissimilarity measure for gene trees"
+    authors: ["Alitzel López Sánchez", "José Antonio Ramírez-Rafael", "Alejandro Flores-Lamas", "Maribel Hernández-Rosales", "Manuel Lafond"]
+    id: "doi:10.4230/LIPIcs.WABI.2024.20"
+    type: article
+    location: "WABI 2024, LIPIcs 312, Article 20"
+    relationship: background
+    note: "Proposition 9 gives the ELRF and LRF diameter upper bounds; following text asks whether they are tight."
+    author_endorsement: not-contacted
+  - title: "The path-label reconciliation (PLR) dissimilarity measure for gene trees"
+    authors: ["Alitzel López Sánchez", "José Antonio Ramírez-Rafael", "Alejandro Flores-Lamas", "Maribel Hernández-Rosales", "Manuel Lafond"]
+    id: "doi:10.1186/s13015-025-00284-8"
+    type: article
+    location: "Algorithms for Molecular Biology 20 (2025), 16"
+    relationship: background
+    note: "Expanded journal version, Proposition 2, still leaves diameter tightness for future work."
+    author_endorsement: not-contacted
+  - title: "A generalized Robinson-Foulds distance for labeled trees"
+    authors: ["Samuel Briand", "Christophe Dessimoz", "Nadia El-Mabrouk", "Manuel Lafond", "Gabriela Lobinska"]
+    id: "doi:10.1186/s12864-020-07011-0"
+    type: article
+    location: "BMC Genomics 21 (2020), 779"
+    relationship: background
+    note: "Defines ELRF; Lemma 5 gives e+e'+m, Figure 4 claims a sharp m=9 example, and Lemma 7/Theorem 1 solve contraction of a mixed tree. These prior contributions are credited, not claimed as new."
+    author_endorsement: not-contacted
+  - title: "A linear time solution to the labeled Robinson-Foulds distance problem"
+    authors: ["Samuel Briand", "Christophe Dessimoz", "Nadia El-Mabrouk", "Yannis Nevers"]
+    id: "doi:10.1093/sysbio/syac028"
+    type: article
+    location: "Systematic Biology 71 (2022), 1391-1403"
+    relationship: background
+    note: "Known island formula and general linear-time LRF algorithm. The LRF diameter also follows from that formula."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Source-reviewed and uncompiled. The formalized mathematical objects are
+    concrete binary words, a four-terminal quartet core whose star has one
+    vertex and resolved shapes have at least two, primitive local core edits,
+    finite split insertion/deletion traces, and selected-label counts.
+    Proves run invariance and one-flip bounds, exact word collapse, arbitrary
+    core-trace lower bounds without assuming a star visit, split/color lower
+    certificates, and alternating-word/common-star arithmetic. Does not
+    claim a formal full-tree projection, full-tree extremizer construction,
+    whole-graph diameter theorem, or runtime verification.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "Research agent developed the quartet proof, manuscript, Lean drafts, and literal edit-graph BFS. Integrating agent independently derived the core invariant and implemented the adjacency-graph projection checker."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Work in parallel on GDL questions; prioritize throughput; provide paper, source-reviewed Lean drafts without compilation, and Palomar package."
+  spend_usd: "not tracked"
+  notes: "No Lean compilation or kernel audit has been performed. Listed axioms are the permitted/expected standard Mathlib axioms; Audit.lean is prepared for later execution."
+
+fidelity:
+  divergences: >-
+    The paper's full-tree geometric projection and full-tree realization of
+    extremizers are text proofs, independently checked on small concrete
+    graphs. The Lean draft proves their word/core and finite-accounting
+    consequences, exactly as recorded in the paper's verification table and
+    docs/ALIGNMENT.md. It does not replace the graph bridge with a new axiom.
+
+review:
+  status: self-assessed
+  reviewers: ["research agent", "integrating agent"]
+  notes: "Independent graph and BFS checks passed; mathematical source review completed. Lean sources remain uncompiled. No author endorsement or human line-by-line review is claimed."
+
+alignment:
+  namespace: "LabeledRFChallenge"
+  statements:
+    - source: "Lemma 2: equal-letter repetition"
+      lean: "LabeledRFChallenge.runs_stutter"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Lemma 2: one-letter recoloring"
+      lean: "LabeledRFChallenge.runs_change_le"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Lemma 2: exact constructive word collapse"
+      lean: "LabeledRFChallenge.word_collapse_exact"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 3: quartet-core color obstruction"
+      lean: "LabeledRFChallenge.quartet_flip_lower_bound"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 3: synchronized finite split and color certificate"
+      lean: "LabeledRFChallenge.elrf_certificate"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Lemma 6 and Theorem 7: LRF split/selected-label accounting"
+      lean: "LabeledRFChallenge.lrf_certificate"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 5: alternating words' color contribution"
+      lean: "LabeledRFChallenge.alternating_barrier"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 5: extremal caterpillar arithmetic"
+      lean: "LabeledRFChallenge.alternating_cost"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 5: common-star upper-bound arithmetic"
+      lean: "LabeledRFChallenge.common_star_upper"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 5: substitution m=n-2"
+      lean: "LabeledRFChallenge.elrf_diameter_arithmetic"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 7: substitution m=n-2"
+      lean: "LabeledRFChallenge.lrf_diameter_arithmetic"
+      module: "LabeledRF.Solution"
+      status: source-reviewed-uncompiled
+
+acknowledgements: "Lean 4, Mathlib, and the authors of the cited primary papers."

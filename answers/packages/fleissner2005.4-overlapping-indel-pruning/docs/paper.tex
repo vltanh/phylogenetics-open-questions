@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Certified pruning of leaf homology under overlapping long indels}
+\author{OpenAI Codex\thanks{Draft AI-assisted research for the Phylogenetic
+Open Questions catalogue. The question is due to Roland Flei\ss ner,
+Dirk Metzler and Arndt von Haeseler. Repository maintenance by
+The-Anh Vu-Le. Lean compilation and proofs are deferred.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compute a certified likelihood interval for a fixed leaf homology on
+a rooted tree under the two-flank Long Indel process. We give the
+gapless-column factorization an explicit normalization, and compute
+each factor by pruning ordered words marked only by observable
+homology classes. Invisible site identities and internal letters
+are summed out. Insertions and deletions may overlap. A geometric
+stationary upcrossing bound controls length truncation, and an ordinary
+Poisson tail controls omitted uniformization steps without a factor for
+the number of annotations. When conserved columns split a large
+alignment into small intervals, the exponential dependence is on
+the largest interval rather than on the alignment as a whole.
+\end{abstract}
+
+\section{Question and earlier results}
+
+Flei\ss ner, Metzler and von Haeseler~\cite[pp.~560--561]{fleissner}
+ask for algorithmic improvements when assigning sequences to internal
+nodes is avoided and indels can exceed one position. Their program
+emits explicit internal sequences under TKF2. The referenced work
+on TKF91~\cite[\S3]{lunterA} integrates hidden ancestors for a fixed
+leaf homology structure, and the companion unaligned algorithm
+\cite{lunterB} uses state elimination on an arbitrary fixed phylogeny.
+Metzler et al.~\cite[\S3]{metzler} discuss the tree-indexed
+fragment models. A fixed TKF2 fragment cannot be cut by a later
+indel, as Flei\ss ner et al. illustrate in Fig.~1. Here we use
+the two-flank Long Indel model of Mikl\'os, Lunter and Holmes
+\cite[Equations (11)--(12)]{long}, with overlapping tracts.
+
+Mikl\'os et al. factor the pair probability at surviving homologous
+sites and truncate trajectory enumeration within a zone.
+Ezawa~\cite[Eq.~(R7.9) and SM-4]{ezawa1} proves a more general MSA
+factorization at gapless columns, allowing internal-state summation
+and a geometric root. His computation paper~\cite[Results R2--R4,
+Discussion]{ezawa2} gives local calculations by event order, including
+parsimonious and next-parsimonious contributions for tested MSAs.
+We specialize the factorization to the two-flank rates and derive a
+finite quotient and an all-history error certificate.
+
+The Poisson indel process has a linear-time fixed-alignment
+likelihood for single-residue events~\cite{pip}. HandAlign uses
+an affine-gap transducer approximation to Long Indel
+\cite[Indel models]{handalign}; the tree-transducer approach
+\cite[Methods]{westesson} composes supplied edge laws.
+BayesCAT~\cite[\S\S2.3--3]{bayescat} allows overlapping long events
+and general lengths in a finite-sequence model and samples augmented
+histories. These results provide separate ways to address the
+likelihood or posterior. We evaluate a fixed leaf homology at given
+tree and rates, with all compatible internal histories summed.
+
+\section{Two-flank rates and gap factorization}
+
+Let \(\mu_k\ge0\) be the interior deletion rate for an interval of
+length \(k\ge1\), with \(\sum_k k\mu_k<\infty\). Let
+\(0<\rho<1\) be the geometric parameter of the root length.
+Set \(T_k=\sum_{j\ge k}\mu_j\) and
+\(H_k=\sum_{j\ge k}(j-k+1)\mu_j\).
+With two exterior flanks, a deletion of visible size \(k\) has rate
+\(\mu_k,T_k,H_k\) when it touches zero, one or two exterior ends,
+respectively. A birth of size \(k\) uses \(\rho^k\) times the
+corresponding reverse deletion rate. This includes \(H_k\) for births
+into the empty observed word. The rate balance follows by multiplying
+by the geometric probabilities \((1-\rho)\rho^n\) for words of
+length \(n\). Independent stationary substitutions assign letters.
+Our calculations first ignore those letters.
+
+Write
+\[
+ \mu=\sum_k\mu_k,\quad v=\sum_k(k-1)\mu_k,\qquad
+ \lambda=\sum_k\rho^k\mu_k,\quad \lambda_\partial=\sum_k\rho^kT_k.
+\]
+At a full, nonempty word of length \(n\), the total deletion rate is
+\(\mu n+v\). Indeed a deletion of length \(k\) on the infinite
+embedding can intersect that word in \(n+k-1\) positions.
+There are \(n-1\) ordinary and two terminal insertion slots.
+The total exit rate is therefore
+\begin{equation}
+ r_{\mathrm{full}}(n)=(\mu+\lambda)n+v+2\lambda_\partial-\lambda,
+ \qquad n\ge1.\label{eq:full}
+\end{equation}
+For the empty word use \(r_{\mathrm{full}}(0)=\sum_k\rho^k H_k\).
+All events have affine-linear or bounded rates in length, and the
+birth-size first moment per slot is finite. For example, dominate
+length from above by the process that retains every birth, bounding
+its expected level by the linear drift inequality after stopping at
+a finite level. Gr\"onwall's inequality gives a uniform finite
+expectation of the stopped maximum on finite time intervals. This,
+together with bounded total rates up to any fixed length, ensures nonexplosion.
+
+Suppose the prescribed leaf homology has \(a\ge1\) columns with a
+residue in every leaf. Use these columns as anchors on a rooted tree
+whose root has at least two child clades. Every compatible history
+inherits every anchor from the root and keeps it present along every
+edge. A deletion hitting one of them makes the history inadmissible.
+The ordered gaps between anchors, including the two exterior gaps,
+hold all other positions. Overlapping indels within a gap are allowed.
+
+\begin{theorem}[Explicit normalization of the gap factors]\label{thm:gap}
+Use the one-flank Long Indel process for an exterior gap, with
+diagonal exit \(r_\partial(n)=(\mu+\lambda)n+\lambda_\partial\).
+For an interior gap, use ordinary interior rates for allowable moves
+and diagonal exit \(r_{\rm in}(n)=(\mu+\lambda)n+\lambda\).
+The latter kernel is killed at the missing deletion rate.
+If \(Z_i\) is the indel likelihood of the leaf homology in gap \(i\)
+under its indicated kernel and a geometric root, the full indel factor is
+\begin{equation}
+ \Pr(\text{leaf homology})=
+ \left(\frac{\rho}{1-\rho}\right)^a
+ e^{-(\mu a+v)\sum_e t_e}\prod_{i=0}^{a} Z_i .
+ \label{eq:product}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Any allowed birth or deletion acts in one gap. Within the gap its
+rate has precisely the boundary types it had in the full word.
+For a left gap, a length-\(k\) deletion is allowed precisely
+when the rightmost deleted site in the infinite embedding lies
+at one of the \(n\) gap sites. This gives \(\mu n\) total death
+rate. Its \(n\) ordinary and one exterior insertion slots give
+the stated diagonal. The right gap has the symmetric calculation.
+In an interior gap the allowed deletion rate is
+\(\sum_k(n-k+1)_+\mu_k\le\mu n\).
+The difference is killing; its insertion rate is
+\((n+1)\lambda\).
+Subtract the sum of these gap exits from
+\(r_{\mathrm{full}}(a+\sum_i n_i)\). The remaining constant is
+\(\mu a+v\), including deletion hazards that hit several anchors.
+Thus the full killed generator is the sum of the separate gap
+generators on their respective coordinates minus the constant.
+Independent gap kernels multiplied by \(e^{-(\mu a+v)t_e}\)
+give the same process on each edge. This can also be seen by
+multiplying the path densities and integrating all interleavings
+of the independent timed jumps.
+
+At the root the anchor positions are determined by each compatible
+history, so summing over gap lengths also sums over their placements.
+The full geometric weight \((1-\rho)\rho^{a+\sum_i n_i}\)
+is \((\rho/(1-\rho))^a\) times the product of the \(a+1\)
+independent geometric gap weights. The leaf constraints restrict
+these gap processes separately. Combining the root, edge and
+observation factors proves \eqref{eq:product}.
+\end{proof}
+
+In the absence of anchors the algorithm below simply uses one full
+two-flank interval. In either case the residue factor is the product
+of ordinary substitution pruning factors~\cite{felsenstein} over all leaf homology
+classes. Once their shared genealogies to the observed leaves are
+specified, each class has stationary composition at its leaf MRCA.
+Its birth may be higher in the tree, which leaves that marginal
+composition unchanged. Different classes have independent residue
+processes conditional on the indel history. Their conditional
+factor therefore depends on their leaf homology and not on the
+other details of that history.
+
+\section{Summing internal states without physical site identities}
+
+Fix one interval and let \(\mathcal L\) label its observed homology
+classes. Record a live site by its label if it has an observed
+descendant, or by a single anonymous symbol otherwise. Within
+a word, nonanonymous labels are distinct. Sites marked anonymous
+still occupy positions. Replacing an anonymous identity by
+another leaves all indel rates and the positions acted on unchanged.
+At a branch entrance, marks absent from the set of observed classes
+in its descendant clade can also be made anonymous on that branch.
+
+For a bounded word length \(B\), use a finite weighted generator on
+pairs \((w,U)\), where \(w\) is the marked word and \(U\) records
+the labels born during the current edge. Deleting a segment
+removes its marked word entries and leaves \(U\) unchanged.
+For a birth, enumerate assignments of distinct unused labels to
+any subset of the new positions and make the other positions anonymous.
+Add the new labels to \(U\). A label currently present or previously
+born on this edge cannot be born at this step. Each such annotation
+has the original physical event's weight. Keep the original diagonal
+exit, including all jumps crossing the cap and the anchor killing.
+The marked matrix is a weighted path enumeration and can have row
+mass exceeding one. The probabilities belong to physical histories.
+
+For edge \(e=(v,c)\), write \(P_e(w,w',U)\) for its edge weight
+with exactly the new labels \(U\). This is the corresponding entry of
+the weighted exponential, starting at \(U=\varnothing\).
+Let \(F_v(w,S)\) be the subtree weight with node word \(w\) and
+new labels \(S\) born below \(v\). At a leaf it is one only
+for the observed word and \(S=\varnothing\).
+The child message and node recursion are
+\begin{align}
+ M_c(w,S)&=\sum_{w',\,U\mathbin{\dot\cup}V=S}
+              P_e(w,w',U) F_c(w',V),\\
+ F_v(w,S)&=\sum_{\mathbin{\dot\bigcup}_c S_c=S}\prod_c M_c(w,S_c).
+ \label{eq:prune}
+\end{align}
+The \(\dot\cup\) requires disjointness. At the root, sum over \(w\)
+with weight \((1-\rho)\rho^{|w|}\), using
+\(S=\mathcal L\setminus{\rm labels}(w)\).
+
+\begin{proposition}[Exactness of the marked recursion]\label{prop:marked}
+The capped recursion equals the probability of the supplied leaf
+homology and the length cap along all branches, under the physical
+gap generator with any applicable anchor killing.
+\end{proposition}
+\begin{proof}
+A physical history induces a unique mark for each ancestral or inserted
+site that is an ancestor of an observed homology class. Sites with no
+observed descendant are assigned the anonymous symbol. On each edge
+this fixes the annotation of every birth. Each observed class has
+exactly one physical origin. The recursion accepts the marked path
+with that origin at the root or in exactly one of the disjoint edge
+birth sets. Erasing any mark in an unobserved descendant clade
+preserves all positions and all ensuing rates.
+
+Conversely a marked path accepted by \eqref{eq:prune} and the root
+condition gives every observed class exactly one origin. Tracing
+through the physical positional jumps gives its full leaf homology.
+Distinct positional event paths with identical marked words contribute
+their original rates by addition of the generator entries. Thus
+the weighted sum accepts each compatible physical history once.
+The cap only removes paths and the original diagonal correctly
+charges their hazards.
+\end{proof}
+
+For a gap with \(m=|\mathcal L|\), there are at most
+\(\sum_{n=0}^B\sum_{j=0}^{\min(n,m)}\binom nj(m)_j\) word states,
+times at most \(2^m\) birth flags on an edge. These bounds use
+the descendant class count at each branch when irrelevant marks are
+erased. Given edge tables, a binary join uses the disjoint-subset
+convolution on the two child messages. There are at most \(3^m\)
+pairs of disjoint sets in that loop. The total computation sums over
+gaps and edges. Thus for fixed cutoffs, largest gap width and finite
+alphabet it is linear in the number of edges and gap computations.
+There is no requirement to enumerate nucleotide words at internal nodes.
+
+\section{A probability bound for omitted histories}
+
+\begin{theorem}[Length and uniformization certificate]\label{thm:cert}
+Use length cap \(B\) throughout one interval and a common
+uniformization rate \(\nu\) dominating its full diagonal exits
+through \(B\). Sum the marked powers through \(J_e\) ticks on each
+edge \(e\), yielding retained probability \(L\). For exact arithmetic
+on these retained terms, the interval indel probability \(Z\) obeys
+\[
+ L\le Z\le
+ \min\left\{1,\ L+\rho^{B+1}+
+   \sum_e t_e\,{\rm Flux}_B+
+   \sum_e\frac{(\nu t_e)^{J_e+1}}{(J_e+1)!}\right\},
+\]
+where
+\[
+ {\rm Flux}_B
+ =\sum_{n=0}^{B}(1-\rho)\rho^n\sum_{k>B-n} b(n,k)
+ \ \le\
+ M_0\, \rho^{B+1}(B+1)(B+2)/2 .
+\]
+Here \(b(n,k)\) is the total insertion rate of size \(k\) in
+the gap at length \(n\), and \(M_0=\mu\) for an end or an
+interior gap, or \(M_0=\mu+v\) for the full two-flank process.
+\end{theorem}
+\begin{proof}
+Each gap kernel, including a killed interior kernel, is reversible
+with respect to the geometric law. For the killed case the law is
+subinvariant, since detailed balance transforms its forward marginal
+to the geometric weight times the row sum, which is at most one.
+The root starts geometric, so every unconditioned live marginal
+along the tree is dominated by that law. The root exceedance
+probability is \(\rho^{B+1}\). The expected number of jumps
+from at most \(B\) to above \(B\) on edge \(e\) is at most
+\(t_e{\rm Flux}_B\), by integrating the birth rates against
+the live marginals. A union bound covers the first violation on
+the tree. For any slot its insertion of size \(k\) is at most
+\(M_0\rho^k\), using \(H_k\le\mu+v\) at the empty full word.
+There are \(n+1\) slots. Summing the geometric tail in \(k\)
+and then the triangular sum of \(n+1\) proves the flux bound.
+
+For the capped physical process, attach a rate-\(\nu\)
+Poisson clock on each edge and allow self transitions by
+uniformization. Its tick count is Poisson of mean \(\nu t_e\).
+The retained terms can be evaluated on the marked generator
+by Proposition~\ref{prop:marked}. Counting a physical history
+and its annotation once prevents any inflation of the tail.
+For a Poisson count \(X\), the chance \(X\ge k\) is at most
+\(\mathbb E\binom X k=(\nu t_e)^k/k!\). Sum the bounds across
+edges. Exact retained probabilities may be replaced by an
+outward arithmetic enclosure, using its lower end for \(L\)
+and its upper end in the upper inequality.
+\end{proof}
+
+The implementation evaluates the finite polynomial of uniformized
+steps with rational arithmetic and factors out the common scalar
+\(e^{-\nu\sum_e t_e}\). A Taylor remainder bound encloses that
+scalar. The product formula transfers gap intervals to an alignment
+interval. As the cutoffs increase, the length error tends to zero,
+and the tick caps can be made large enough for each successive
+uniformization rate. Hence the method can certify the fixed alignment
+probability to arbitrary absolute accuracy. If edge profiles differ
+but share the same \(
+ho\), use the edge-specific exits, normalizing
+constants and flux bounds in the same proof.
+
+\paragraph{Checks and scope.}
+The checker compares 117 anchored generator configurations and
+20 marked tree calculations with direct enumeration of all site
+identities. It includes a length-two insertion whose final residue
+is subsequently deleted together with its ancestral neighbor.
+In a three-tip example with two anchors and one leaf-specific
+site, the indel likelihood interval at cap five and 12 ticks per
+edge is contained in
+\([2.2947\cdot10^{-4},\,2.3696\cdot10^{-4}]\).
+Large anchor-free regions can still require many states. The
+result computes the likelihood for supplied leaf homology and a
+tree. Summation over unknown alignments and efficient long-gap
+inference remain open here.
+
+\begin{thebibliography}{12}
+\bibitem{fleissner} R. Flei\ss ner, D. Metzler and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny reconstruction.
+\emph{Syst. Biol.}, 54(4), 548--561, 2005.
+\href{https://doi.org/10.1080/10635150590950371}{DOI 10.1080/10635150590950371}.
+\bibitem{lunterA} G. Lunter, I. Mikl\'os, A. J. Drummond, J. L. Jensen
+and J. Hein. Bayesian phylogenetic inference under a statistical
+insertion-deletion model. \emph{WABI}, 228--244, 2003.
+\href{https://doi.org/10.1007/978-3-540-39763-2_18}{DOI 10.1007/978-3-540-39763-2\_18}.
+\bibitem{lunterB} G. A. Lunter, I. Mikl\'os, Y. S. Song and J. Hein.
+An efficient algorithm for statistical multiple alignment on arbitrary
+phylogenetic trees. \emph{J. Comput. Biol.}, 10(6), 869--889, 2003.
+\href{https://doi.org/10.1089/106652703322756122}{DOI 10.1089/106652703322756122}.
+\bibitem{metzler} D. Metzler, R. Flei\ss ner, A. Wakolbinger and
+A. von Haeseler. Stochastic insertion-deletion processes and statistical
+sequence alignment. In R. Nielsen, ed.,
+\emph{Statistical Methods in Molecular Evolution}, 2005.
+\href{https://www.math.uni-frankfurt.de/~ismi/wakolbinger/research/MFWvH04.pdf}{Author chapter}.
+\bibitem{long} I. Mikl\'os, G. A. Lunter and I. Holmes. A long indel model
+for evolutionary sequence alignment. \emph{Mol. Biol. Evol.},
+21(3), 529--540, 2004.
+\href{https://doi.org/10.1093/molbev/msh043}{DOI 10.1093/molbev/msh043}.
+\bibitem{ezawa1} K. Ezawa. General continuous-time Markov model of sequence
+evolution via insertions/deletions: are alignment probabilities
+factorable? \emph{BMC Bioinformatics}, 17, 304, 2016.
+\href{https://doi.org/10.1186/s12859-016-1105-7}{DOI 10.1186/s12859-016-1105-7}.
+\bibitem{ezawa2} K. Ezawa. General continuous-time Markov model of sequence
+evolution via insertions/deletions: local alignment probability
+computation. \emph{BMC Bioinformatics}, 17, 397, 2016.
+\href{https://doi.org/10.1186/s12859-016-1167-6}{DOI 10.1186/s12859-016-1167-6}.
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan. Evolutionary inference
+via the Poisson indel process. \emph{PNAS}, 110(4), 1160--1166, 2013.
+\href{https://doi.org/10.1073/pnas.1220450110}{DOI 10.1073/pnas.1220450110}.
+\bibitem{handalign} O. Westesson, L. Barquist and I. Holmes.
+HandAlign: Bayesian multiple sequence alignment, phylogeny and ancestral
+reconstruction. \emph{Bioinformatics}, 28(8), 1170--1171, 2012.
+\href{https://doi.org/10.1093/bioinformatics/bts058}{DOI 10.1093/bioinformatics/bts058}.
+\bibitem{westesson} O. Westesson, G. Lunter, B. Paten and I. Holmes.
+Accurate reconstruction of insertion-deletion histories by statistical
+phylogenetics. \emph{PLOS ONE}, 7(4), e34572, 2012.
+\href{https://doi.org/10.1371/journal.pone.0034572}{DOI 10.1371/journal.pone.0034572}.
+\bibitem{bayescat} H. Shim and B. Larget. BayesCAT: Bayesian co-estimation
+of alignment and tree. \emph{Biometrics}, 74(1), 270--279, 2018.
+\href{https://doi.org/10.1111/biom.12640}{DOI 10.1111/biom.12640}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences:
+a maximum likelihood approach. \emph{J. Mol. Evol.}, 17, 368--376, 1981.
+\href{https://doi.org/10.1007/BF01734359}{DOI 10.1007/BF01734359}.
+\end{thebibliography}
+
+\end{document}
