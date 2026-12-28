@@ -1,5 +1,9 @@
-import SparseSeptet.Defs
-import SparseSeptet.Full
+module
+
+public import SparseSeptet.Defs
+public import SparseSeptet.Full
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
