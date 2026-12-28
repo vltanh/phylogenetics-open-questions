@@ -164,7 +164,7 @@ theorem universal_iff {p q : ℚ} (hp0 : 0 ≤ p) (hq0 : 0 ≤ q)
         (hu 4 3 triples thirds thirds_ok triples_ok)
     have hpq : p ≤ q := by
       by_contra hn
-      have hr0 : 0 ≤ (p + q) / 2 := by linarith
+      have hr0 : 0 ≤ (p + q) / 2 := by linarith only [hp0, hq0]
       have hr1 : (p + q) / 2 ≤ 1 := by linarith
       exact reversed_quotas_fail (lt_of_not_ge hn)
         (hu 4 2 depProfile (twoWeight ((p + q) / 2))

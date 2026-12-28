@@ -1,270 +1,664 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=25mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\usepackage[a4paper,hmargin=25mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\Q}{\mathbb Q}
-\newcommand{\B}{\mathcal B}
-\newcommand{\F}{\mathcal F}
-\newcommand{\C}{\mathcal C}
-\title{Exact quota conditions and canonical repairs for 1-nested network consensus}
+\newcommand{\ord}{\mathcal O}
+\newcommand{\ret}{\mathcal R}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\cred}{\operatorname{supp}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{Decisive coalitions and optimal repairs for consensus\\ of 1-nested phylogenetic networks}
 \author{The-Anh Vu-Le}
-\date{29 November 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-The set-pair encoding of Huber, Moulton and Spillner permits network consensus
-by separate support thresholds for ordinary and reticulate pairs. We determine
-exactly when rational thresholds preserve compatibility for every finite
-rationally weighted input profile: the ordinary threshold $p$ and reticulate
-threshold $q$ must satisfy $p\geq1/2$, $q\geq2/3$, and $p\leq q$.
-The last condition is missing from the published general threshold lemma.
-Four distinct compatible encodings on four taxa give an unweighted
-counterexample to that lemma at $(p,q)=(3/4,2/3)$.
-For all $p\geq1/2$ and $q\geq2/3$, including reversed thresholds, we also
-give the unique least compatible extension and greatest compatible subsystem
-of the selected encoding. These require only adding the missing required
-ordinary pairs or deleting the reticulate pairs that require them.
-The original default $(1/2,2/3)$ is valid. The broad axiomatic research
-question remains \textbf{Partial}; the stated quota class is completely characterized.
-Lean proves the finite quota and repair statements.
+A feature of a compressed 1-nested network can describe an ordinary clade
+or distinguish strict from nonstrict descendants. We characterize unanimous
+consensus rules for which the voters supporting a feature determine its
+acceptance, with a common decision for features of the same kind.
+On at least three taxa, the ordinary winning coalitions must intersect
+pairwise, the reticulate ones must intersect three at a time, and every
+superset of a reticulate winner must win for ordinary features.
+These conditions, with acceptance of full support, suffice.
+Under voter anonymity the greatest such rule is the majority rule of
+Huber, Moulton and Spillner. Compatibility with ballot intersections
+instead yields nested sets of veto voters. We also give sharp real
+quota bounds for distinct inputs and a minimum-cost rule for repairing
+broken dependencies between the two kinds of features.
 \end{abstract}
 
-\section{Question and scope}
-Question \texttt{huber2023-computing.5} asks for an axiomatic theory of
-consensus for 1-nested phylogenetic networks. We study preservation of the
-complete local compatibility axioms under two support quotas. The source
-paper gives an encoding theorem, a default consensus algorithm, and the
-sharp separate lower bounds $1/2$ and $2/3$ \cite{hms}. Those are prior work.
-Our contribution is the missing cross-quota condition, its exact universal
-characterization for rational weighted profiles, and the canonical repair
-theorem. This does not classify all consensus rules or settle the broader
-axiomatic question.
+\section{The consensus question}
 
-All formal statements below concern the actual finite set-pair axioms.
-The identification of compatible systems with compressed 1-nested networks
-uses Theorem 12 of \cite{hms}.
+Suppose that an inference procedure returns a collection of rooted
+networks on the same taxa. An ordinary clade supported by a majority
+of the networks can be reported without a pairwise conflict with
+another majority clade. A reticulate feature raises further questions.
+Which sets of voters can certify one, and what else must be reported if
+they do? Huber, Moulton and Spillner \cite[Section~6]{hms} ask for
+axiomatic properties of consensus on 1-nested networks analogous to
+those for trees. We address this question by extending the approach of
+decisive families for hierarchical classifications
+\cite{day,decisive}. The input positions are called voters. They may
+represent different procedures, observations or samples.
 
-\section{Definitions}
-Let $X$ be a finite nonempty taxon set. A set pair is $(S,H)$ with
-$\emptyset\ne S\subseteq X$, $H\subseteq X$, and $S\cap H=\emptyset$.
-Write $a=(S_a,H_a)$ and $b=(S_b,H_b)$. For distinct pairs, $a<b$ means
+The result concerns compressed networks, or equivalently the compression
+classes of \cite[Section~2]{hms}. In that model a compressed network
+is a rooted directed acyclic graph with leaves bijectively labelled
+by a nonempty finite set $X$. No vertex has outdegree one, indegrees
+are at most two, and distinct reticulation cycles share no arc.
+A cycle here consists of distinct directed paths with common start
+and end and no other common vertices. At each vertex record a pair
+$(S,H)$ of disjoint subsets of $X$, with $S$ nonempty. The leaves in
+$S$ descend from the vertex on every path from the root to that leaf.
+Those in $H$ descend on some but not all such paths. The encoding is
+the set of these pairs. We use the correspondence in
+\cite[Theorem~12]{hms} between network isomorphism classes fixing the
+labels and compatible encodings. Our mathematical domain, including
+the Lean theorems, is the finite encoding itself.
+
+\subsection{The local compatibility conditions}
+
+Call a pair $a=(S_a,H_a)$ \emph{valid} if $S_a\ne\varnothing$ and
+$S_a\cap H_a=\varnothing$. Put $U_a=S_a\cup H_a$. For distinct valid
+$a,b$, write $a<b$ when $U_a\subseteq S_b$, or $U_a\subseteq H_b$,
+or $S_a\subsetneq S_b$ and $H_a=H_b\ne\varnothing$.
+Pairs with $H_a=\varnothing$ are ordinary and all others are reticulate.
+A reticulate pair requires the ordinary pair $d(a)=(H_a,\varnothing)$,
+its \emph{stem}. Let $\ball$ contain $(X,\varnothing)$ and all
+$(\{x\},\varnothing)$. A system of valid pairs is compatible when
+the following conditions of \cite[Definitions~8 and~10]{hms} hold.
+\begin{description}
+\item[(NC1), (NC2)] The system contains $\ball$.
+\item[(NC3)] Every reticulate pair in the system has its stem in the system.
+\item[(NC4)] For each two distinct members $a,b$ the following alternatives
+are exhaustive and mutually exclusive.
 \[
- S_a\cup H_a\subseteq S_b,\qquad
- S_a\cup H_a\subseteq H_b,\qquad\text{or}\qquad
- S_a\subsetneq S_b,\quad H_a=H_b\ne\emptyset.
+ a<b,\quad b<a,\quad U_a\cap U_b=\varnothing,\quad
+ S_a\cap S_b=\varnothing\ \text{and}\ H_a=H_b\ne\varnothing.
 \]
-The finite system $\F$ is compatible when it satisfies the following
-conditions, in addition to validity of its pairs:
-\begin{enumerate}[label=(NC\arabic*),leftmargin=18mm]
-\item $(X,\emptyset)\in\F$.
-\item $(\{x\},\emptyset)\in\F$ for each $x\in X$.
-\item If $(S,H)\in\F$ and $H\ne\emptyset$, then $(H,\emptyset)\in\F$.
-\item For distinct $a,b\in\F$, precisely one of $a<b$, $b<a$,
-$(S_a\cup H_a)\cap(S_b\cup H_b)=\emptyset$, or
-$S_a\cap S_b=\emptyset$ and $H_a=H_b\ne\emptyset$ holds.
-\item There are no $a,b,c\in\F$ with $H_a=H_b=H_c\ne\emptyset$,
-$S_a\cap S_b=\emptyset$, and either
-$S_a\cup S_b\subseteq S_c$ or $(S_a\cup S_b)\cap S_c=\emptyset$.
-\end{enumerate}
-These are Definition 10 of \cite{hms}, with validity made explicit.
-The Lean definition \texttt{PairOK} retains the ``precisely one'' condition.
-For a reticulate pair $a=(S,H)$ write $d(a)=(H,\emptyset)$ for its required
-ordinary pair.
+\item[(NC5)] No members $a,b,c$ with $H_a=H_b=H_c\ne\varnothing$
+and $S_a\cap S_b=\varnothing$ satisfy either $S_a\cup S_b\subseteq S_c$
+or $(S_a\cup S_b)\cap S_c=\varnothing$.
+\end{description}
 
-A profile consists of compatible systems $\F_i$ and weights
-$w_i\in\Q_{\geq0}$ summing to one. Zero-weight ballots are permitted.
-The support is $s(a)=\sum_{i:a\in\F_i}w_i$.
-For rational $0\leq p,q<1$, the quota rule selects
+Take a nonempty finite voter set $I$, of size $m$. A profile
+$P=(P_i)_{i\in I}$ consists of compatible systems. Write
+$V_P(a)=\{i:a\in P_i\}$. Identical ballots are permitted unless we
+explicitly require distinct inputs. A rule $R$ assigns a system to
+each profile. We require a compatible output, unanimity
+$R(F,\ldots,F)=F$, and decisive neutrality within each kind.
+Concretely, for valid pairs $a,b$ of the same kind in any profiles $P,Q$,
 \[
- C_{p,q}=\{(S,\emptyset):s(S,\emptyset)>p\}
- \;\cup\;\{(S,H):H\ne\emptyset,\ s(S,H)>q\}.
+ V_P(a)=V_Q(b)\quad\Longrightarrow\quad
+ [a\in R(P)\ \Longleftrightarrow\ b\in R(Q)].
 \]
-Only observed pairs can pass these nonnegative thresholds. Repeated ballots
-are allowed, as in a sampled profile. The explicit published-lemma
-counterexample below uses distinct ballots, so does not depend on repetition.
+We call these the consensus axioms. The neutrality axiom compares
+support for a feature across profiles. It is stronger than ordinary
+equivariance under relabelling. It permits the identities of
+supporters to matter and distinguishes the two kinds of features.
 
-\section{Exact admissibility}
-\begin{theorem}[Universal quota characterization]\label{thm:quota}
-For rational $p,q\in[0,1)$, the following are equivalent:
-\begin{enumerate}[label=(\roman*)]
-\item $C_{p,q}$ is compatible for every finite taxon set and every finite
-rationally weighted compatible profile.
-\item $p\geq1/2$, $q\geq2/3$, and $p\leq q$.
-\end{enumerate}
-Every necessity has a witness on four taxa. Thus the same characterization
-holds if the universal condition is tested only on four-taxon profiles.
+\section{Coalitions on fixed taxa}
+
+A pair of families $\ord,\ret\subseteq 2^I$ represents a rule when
+it accepts precisely the valid ordinary pairs with $V_P(a)\in\ord$
+and the valid reticulate pairs with $V_P(a)\in\ret$. The members of
+a family are its winning coalitions. Call the families admissible if
+\begin{align*}
+ &I\in\ret,\\
+ &A,B\in\ord \ \Longrightarrow\ A\cap B\ne\varnothing,\\
+ &A,B,C\in\ret \ \Longrightarrow\ A\cap B\cap C\ne\varnothing,\\
+ &A\in\ret,\ A\subseteq B\subseteq I\ \Longrightarrow\ B\in\ord.
+\end{align*}
+Repetition is allowed in the intersection tests. The last requirement
+in particular gives $\ret\subseteq\ord$.
+
+\begin{theorem}[Decisive coalitions]\label{thm:coalition}
+For $|X|\ge3$ the consensus axioms hold exactly for the rules
+represented by admissible families. The representing families are
+unique. Admissible families suffice on any nonempty taxon set.
 \end{theorem}
 \begin{proof}
-Suppose (ii). Root and singleton pairs have support one. Every selected
-pair has positive support and is valid in an input ballot.
-An input ballot containing $a=(S,H)$ with $H\ne\emptyset$ also contains
-$d(a)$, so $s(d(a))\geq s(a)>q\geq p$. This proves (NC3).
+Both families contain $I$, and neither contains $\varnothing$.
+Thus an admissible rule respects unanimity, includes $\ball$ and
+accepts only observed pairs. The supporters of a stem include those
+of its reticulate pair, so the last requirement gives (NC3).
+Any two winners are ordinary winners as coalitions, so they have
+a common voter whose ballot certifies (NC4). The same argument for
+three reticulate winners gives (NC5). Decisive neutrality follows
+from the definition.
 
-Two selected pairs each have support greater than $1/2$. Their supporting
-ballot sets must overlap: if disjoint, the sum of their supports would be
-at most one. The pair satisfies (NC4) in the common ballot and hence in
-the output. Similarly, any three selected reticulate pairs have total
-support greater than two, so some ballot contains all three. Otherwise
-each ballot would contribute to at most two of their supports. That
-common ballot excludes the forbidden configuration in (NC5).
-
-For necessity let $X=\{a,b,c,d\}$ and let
-$\B=\{(X,\emptyset)\}\cup\{(\{x\},\emptyset):x\in X\}$.
-If $p<1/2$, give weight $1/2$ each to
-$\B\cup\{(\{a,b\},\emptyset)\}$ and
-$\B\cup\{(\{b,c\},\emptyset)\}$.
-Both incompatible ordinary pairs are selected, violating (NC4).
-
-If $q<2/3$, put $r_a=(\{a\},\{d\})$, $r_b=(\{b\},\{d\})$,
-and $r_c=(\{c\},\{d\})$. Use the three systems
-$\B\cup\{r_b,r_c\}$, $\B\cup\{r_a,r_c\}$, and
-$\B\cup\{r_a,r_b\}$, each with weight $1/3$.
-Each is compatible. All three reticulate pairs have support $2/3$ and
-are selected; their strict components are pairwise disjoint, violating (NC5).
-
-Finally, suppose $q<p$. Set $r=(p+q)/2$,
-$u=(\{a\},\{b,c\})$, and $v=(\{b,c\},\emptyset)$.
-The systems $\B\cup\{u,v\}$ and $\B$ are compatible.
-Give them weights $r$ and $1-r$. Both $u$ and $v$ have support $r$.
-Since $q<r<p$, the first is selected and the second is not, violating (NC3).
-All weights are rational, nonnegative, and normalized. These witnesses
-also prove the final assertion.
+Conversely, declare a coalition winning for a kind if it has ever
+supported a valid pair of that kind accepted by $R$. Decisive
+neutrality gives representation on valid pairs. Compatibility
+excludes invalid ones. On labels $a,b,c$ start with $\ball$.
+In each of the following tests the indicated pairs are the only
+optional additions. Extra labels in $X$ cause no obstruction. One
+may embed the test into $X$ by keeping its pairs and adding the
+new root and singleton pairs. Inclusions, disjointness and equality
+are preserved by the embedding. The new root is above each other
+pair. A new singleton is below a pair whose union contains its label
+and disjoint from it otherwise. No added pair is reticulate.
+The root of the original test is retained under this embedding.
+\begin{itemize}
+\item For disjoint $A,B$ give $(\{a,b\},\varnothing)$ to the voters
+in $A$ and $(\{b,c\},\varnothing)$ to those in $B$. Each ballot
+has at most one optional pair. The two together violate (NC4), so
+$A,B$ cannot both win for ordinary pairs.
+\item Give
+\[
+ (\{a\},\{c\}),\qquad(\{b\},\{c\}),\qquad(\{a,b\},\{c\})
+\]
+to $A,B,C$ respectively. If their intersection is empty, each ballot
+contains at most two of these. Their stem is a singleton. The first
+two satisfy the last alternative of (NC4) and each is below the third,
+so the ballots are compatible. The triple violates (NC5), since the
+union of the first components of the first two equals the third.
+Thus these coalitions cannot all win for reticulate pairs.
+\item For $A\subseteq B$, give $(\{a\},\{b,c\})$ to $A$ and its
+stem to $B$. The stem is below the reticulate pair. The ballots
+are compatible and (NC3) forces $B$ to win for ordinary pairs when
+$A$ wins for reticulate pairs. Giving both to everyone and using
+unanimity gives $I\in\ret$.
+\end{itemize}
+The last construction with $A=B$ realizes every supporter set for a
+fixed pair of each kind, proving uniqueness.
 \end{proof}
 
-The two support-overlap arguments and the input compatibility clauses are
-the entire sufficiency argument. In particular no compatibility conclusion
-is included among the premises of the formal consensus theorem.
-The individual lower bounds and the triple obstruction are credited to
-the original source; their presence here makes the characterization exact.
+\begin{theorem}[Small taxon sets]\label{thm:tiny}
+For $|X|=2$ the consensus axioms are equivalent to representation
+by a single family of winners for both kinds, containing $I$ and
+intersecting pairwise. This family is unique. For $|X|=1$ the only
+compatible rule is intersection of the inputs.
+\end{theorem}
+\begin{proof}
+With two labels every valid ordinary pair is compulsory. There are
+two possible reticulate pairs, one for each direction. Either may
+be added to the compulsory pairs, but together they violate (NC4).
+Thus any two disjoint coalitions can be tested by giving one direction
+to each, including the case of an empty coalition. As above, decisive
+neutrality gives a unique reticulate family, and unanimity gives the
+full set. The same family represents ordinary decisions because
+their support is always full. Conversely pairwise intersection gives
+common support and excludes the empty set. Stems are compulsory, and
+(NC5) would require three disjoint nonempty sets $S_a,S_b,H_a$.
+The family therefore suffices. On one label only the compulsory
+pair is valid.
+\end{proof}
 
-\begin{corollary}[Four distinct inputs refute the independent-quota lemma]\label{cor:published}
-Lemma 20 of \cite{hms}, as printed with independent conditions
-$1/2\leq p<1$ and $2/3\leq q<1$, fails at $p=3/4,q=2/3$.
-This failure occurs for four distinct compatible systems on four taxa.
+\begin{theorem}[Adding taxa]\label{thm:extension}
+For an injection $e:X\to Y$, extend a ballot by mapping all pairs
+along $e$ and adjoining the compulsory pairs on $Y$. For fixed
+admissible families the result of aggregating these extensions is
+the extension of the aggregate.
+\end{theorem}
+\begin{proof}
+An image pair belongs to an extended ballot exactly when its
+preimage was present. Indeed the only possible extra membership is
+as a root or singleton, whose preimage is compulsory. Hence each
+image pair retains its supporters. By Theorem~\ref{thm:coalition}
+the larger result includes its compulsory pairs and every accepted
+pair has a supporter. Any other accepted pair is consequently an
+image pair with the prescribed decision. This gives equality.
+\end{proof}
+
+\section{Anonymous and monotone rules}
+
+Anonymity requires voter permutations to preserve the result.
+Call a rule responsive if expanding the supporter set of an accepted
+pair preserves its acceptance, regardless of the other changes
+between the profiles. We assume $|X|\ge3$ in this section.
+
+\begin{lemma}[Symmetry and inclusion]\label{lem:symmetry}
+For a represented rule, anonymity is equivalent to membership in
+each family depending only on coalition size. Responsiveness is
+equivalent to both families being closed upwards.
+\end{lemma}
+\begin{proof}
+Permutations preserve size, and upward closure preserves acceptance
+under inclusion. For the converses, use the test with a reticulate
+pair and its stem given to exactly the same voters. It realizes any
+coalition on either fixed pair. Two sets of equal size are carried
+onto each other by a permutation, using bijections of the sets and
+of their complements. Anonymity gives identical membership decisions.
+For nested sets, apply responsiveness to their respective profiles.
+\end{proof}
+
+\begin{theorem}[Anonymous bounds]\label{thm:bounds}
+For families whose decisions depend only on size, admissibility
+is equivalent to $I\in\ret$, the requirement that every superset of a
+reticulate winner wins for ordinary pairs, and
+\[
+  2|A|>m\quad(A\in\ord),\qquad
+  3|A|>2m\quad(A\in\ret).
+\]
+\end{theorem}
+\begin{proof}
+If $2|A|\le m$, a subset of the complement of $A$ has size $|A|$.
+Winning for both sets would contradict pairwise intersection.
+For a reticulate winner $A$ of size $r$ suppose $3r\le 2m$.
+Partition $A$ into $D,E$ of sizes
+$\max(0,2r-m)$ and $r-\max(0,2r-m)$. Both sizes are at most $m-r$.
+Choose $r$ voters outside $D$ and $r$ outside $E$. Both sets would
+win and their intersection with $A$ is empty. Conversely, the size
+inequalities force the required intersections. For the triple
+condition use
+$|A\cap B\cap C|\ge |A|+|B|+|C|-2m$.
+\end{proof}
+
+Anonymity alone allows gaps between winning sizes. With five voters,
+let the ordinary winners have size three or five, and let only the full
+set win for reticulate pairs. Theorem~\ref{thm:bounds} applies, yet
+adding a fourth supporter to a winning ordinary coalition makes it lose.
+
+\begin{theorem}[Integer thresholds]\label{thm:thresholds}
+An anonymous responsive rule satisfies the consensus axioms if and only
+if it accepts ordinary pairs with at least $s$ supporters and reticulate
+pairs with at least $t$ supporters, for integers satisfying
+\[
+ m<2s,\qquad 2m<3t,\qquad s\le t\le m.
+\]
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:coalition} and Lemma~\ref{lem:symmetry}. Each
+family has a winner of least size. Every larger coalition contains
+a coalition of that size, which wins by symmetry. Upward closure
+therefore gives thresholds. Theorem~\ref{thm:bounds} gives the
+inequalities, including $s\le t$ by using a smallest reticulate
+winner. Conversely these inequalities force the intersection tests
+and the ordinary decision for every superset of a reticulate winner.
+Both families are symmetric and upward closed.
+\end{proof}
+
+\begin{theorem}[Greatest anonymous rule]\label{thm:majority}
+Among all anonymous rules satisfying the consensus axioms, the rule
+of \cite[Algorithm~1]{hms} gives the greatest output under inclusion
+at every profile. It accepts ordinary support strictly above $1/2$
+and reticulate support strictly above $2/3$. It is responsive, and
+equals the rational quota rule with uniform weights $1/m$.
+\end{theorem}
+\begin{proof}
+The families defined by these strict inequalities are admissible.
+Counting supporters gives pairwise and three-way intersection, and
+each reticulate winning size exceeds the ordinary cutoff. Thus
+Theorem~\ref{thm:coalition} applies. The decisions are symmetric
+and upward closed. For any other anonymous rule under the consensus
+axioms, Lemma~\ref{lem:symmetry} and Theorem~\ref{thm:bounds} force
+every acceptance to pass these same inequalities. Finally the sum
+of uniform weights over a coalition $A$ is $|A|/m$. Positive support
+implies validity, so testing only valid pairs is immaterial.
+\end{proof}
+
+\section{Intersections and strict consensus}
+
+The intersection of two compatible ballots is compatible. It retains
+the compulsory pairs, retains each required stem, and inherits (NC4)
+and (NC5). For profiles $P,Q$ let $(P\wedge Q)_i=P_i\cap Q_i$.
+A rule commutes with intersection if
+$R(P\wedge Q)=R(P)\cap R(Q)$. Strict consensus returns
+$\bigcap_{i\in I}P_i$.
+
+\begin{theorem}[Veto voters]\label{thm:veto}
+For $|X|\ge3$, rules satisfying the consensus axioms and commuting
+with intersection are precisely rules obtained by choosing
+$\varnothing\ne S\subseteq T\subseteq I$. An ordinary pair needs
+every voter in $S$, and a reticulate pair needs every voter in $T$,
+with these requirements sufficient. Among these rules, anonymity
+is equivalent to strict consensus.
+\end{theorem}
+\begin{proof}
+Take the families of Theorem~\ref{thm:coalition}. At a fixed pair
+realizing any coalition, intersection of ballots takes supporter
+sets to intersections. Commutation gives, for each family $\mathcal W$,
+\[
+ A\cap B\in\mathcal W \ \Longleftrightarrow\
+ A\in\mathcal W\ \text{and}\ B\in\mathcal W.
+\]
+In particular the family is upward closed, by taking $A\subseteq B$.
+A smallest winner must be contained in every winner, since intersecting
+it with any other winner cannot decrease its size. It is nonempty.
+Call these smallest winners $S,T$ respectively. The ordinary family
+contains $T$, so $S\subseteq T$. Conversely such families are
+admissible, and containing the required voters commutes with
+intersection.
+
+Under anonymity Lemma~\ref{lem:symmetry} shows that if $S$ omits a
+voter, replacing one member of $S$ by the omitted voter gives another
+winner of the same size. This contradicts containment of $S$. Hence
+$S=T=I$. Requiring all voters is anonymous and gives strict consensus.
+\end{proof}
+
+For any $i,j$ call the operation replacing both $P_i$ and $P_j$ by
+$P_i\cap P_j$ pooling their ballots. The following characterization
+does not require decisive neutrality.
+
+\begin{theorem}[Pooling]\label{thm:pooling}
+On any nonempty $X$, unanimity and invariance under pooling any two
+ballots are together equivalent to strict consensus.
+\end{theorem}
+\begin{proof}
+Strict consensus is unchanged by pooling and respects unanimity.
+Conversely, among profiles with the same result and same common
+pairs as a given profile, minimize the sum of ballot sizes.
+Pooling preserves both conditions. If a ballot contains a pair
+absent from another, pooling these ballots strictly decreases the
+sum. Hence all ballots at the minimum are identical. By unanimity
+the result consists exactly of the common pairs.
+\end{proof}
+
+\section{Sharp support thresholds}
+
+For two quotas $0\le p,q<1$ and nonnegative real weights $w_i$
+summing to one, define
+\[
+ s(a)=\sum_{i\in V_P(a)}w_i,\qquad
+ C_{p,q}(P,w)=
+ \{a:H_a=\varnothing,\ s(a)>p\}
+ \cup\{a:H_a\ne\varnothing,\ s(a)>q\}.
+\]
+We first consider uniform weights. The restriction to distinct
+ballots may at first seem to change the tests on coalitions. Extra
+taxa let us distinguish voters without altering their votes on the
+test pairs.
+
+\begin{lemma}[Distinct ballots]\label{lem:distinct}
+Suppose both families contain $I$ and exclude $\varnothing$.
+Admissibility is equivalent to compatibility of their outputs on
+all profiles of distinct ballots on the disjoint union of a fixed
+three-taxon set and a copy of $I$.
+\end{lemma}
+\begin{proof}
+Sufficiency of admissibility follows from Theorem~\ref{thm:coalition}.
+For the converse, take arbitrary ballots on three taxa and adjoin a
+taxon $z_i$ for each voter. In ballot $i$ first extend to the old
+labels plus $z_i$, then extend to the entire set, in both cases
+keeping all old pairs and adjoining the root and singletons.
+The root and singleton check in the coalition proof gives
+compatibility at each extension. The first enlarged root, containing
+just $z_i$ among the new labels, distinguishes ballot $i$ from any
+other. When $m=1$ distinctness is automatic.
+
+For every old pair, support in the extended profile is unchanged.
+A compatible output on the extended ballots gives a compatible
+output on the old pairs. The compulsory pairs have full support,
+the old stem of any old reticulate pair is still an old pair,
+and (NC4) and (NC5) pull back along the inclusion. Unanimity follows
+from the full and empty decisions, and decisive neutrality holds by
+representation. Necessity in Theorem~\ref{thm:coalition} applies.
+\end{proof}
+
+\begin{theorem}[Fixed electorate]\label{thm:fixed}
+Put $s=\floor{mp}+1$ and $t=\floor{mq}+1$. For uniform weights and
+a fixed $m$, universal compatibility on distinct ballots is equivalent to
+$m<2s$, $2m<3t$ and $s\le t$. Testing only $m+3$ taxa suffices.
+\end{theorem}
+\begin{proof}
+The strict quotas give these integer thresholds, both between one
+and $m$. Lemma~\ref{lem:distinct} reduces the distinct-input test
+to admissibility. Apply Theorem~\ref{thm:bounds} to coalitions at
+the thresholds, which exist since the thresholds do not exceed $m$.
+Conversely all winning coalitions obey the relevant size bounds and
+the superset requirement follows from $s\le t$.
+\end{proof}
+
+\begin{theorem}[Real support]\label{thm:real}
+The following are equivalent.
+\begin{enumerate}
+\item The quota output is compatible on every finite weighted profile.
+\item It is compatible on every equally weighted profile of distinct
+ballots. It suffices to test $m+3$ taxa for each $m$.
+\item $p\ge1/2,\ q\ge2/3,\ p\le q$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Uniform positive weights are allowed. For necessity use
+Theorem~\ref{thm:fixed}. At $m=2$, $p<1/2$ gives $s=1$.
+At $m=3$, $q<2/3$ gives $t\le2$. Both violate the required bounds.
+If $p>q$, take an integer $m>1/(p-q)$. Then $mp>mq+1$, so
+$\floor{mp}>\floor{mq}$, again impossible.
+
+For sufficiency the winning families test whether total coalition
+weight exceeds the relevant quota. For two ordinary winners the sum
+of weights exceeds one. Thus by inclusion and exclusion their
+intersection has positive weight. Similarly, three reticulate winners
+have total weight greater than two. Applying inclusion and exclusion
+twice gives positive weight to the triple intersection. The full set
+wins and nonnegative weights with $p\le q$ give the required
+superset property. Theorem~\ref{thm:coalition} proves compatibility.
+\end{proof}
+
+\begin{theorem}[Rational witnesses]\label{thm:rational}
+For rational quotas and weights, universal compatibility holds
+exactly when $p\ge1/2$, $q\ge2/3$ and $p\le q$. It suffices to
+check all weighted profiles on four taxa.
+\end{theorem}
+\begin{proof}
+For a direct proof, each selected pair has a supporting ballot.
+The compulsory pairs have support one. A selected reticulate pair
+forces its stem since the latter has at least as much support.
+Two selected pairs have total support greater than one, so some
+ballot contains both. Three selected reticulate pairs have total
+support greater than two, so some ballot contains all three. These
+ballots give (NC4) and (NC5).
+
+For the converse let $X=\{a,b,c,d\}$. Start each ballot with the
+compulsory pairs. If $p<1/2$ give equal weight to the ballot with
+ordinary clade $\{a,b\}$ and the one with ordinary clade $\{b,c\}$.
+The output violates (NC4). If $q<2/3$, take the reticulate pairs
+$(\{x\},\{d\})$ for $x=a,b,c$. Put any two in a ballot, using
+every such choice with weight $1/3$. The stem is compulsory.
+The output contains all three, violating (NC5).
+If $p>q$, set
+\[
+ u=(\{a\},\{b,c\}),\qquad v=(\{b,c\},\varnothing).
+\]
+Give $\ball\cup\{u,v\}$ weight $(p+q)/2$ and $\ball$ the remaining
+weight. The output contains $u$ without its stem $v$.
+\end{proof}
+
+The separate lower bounds and the obstruction by three disjoint
+strict components appear in \cite[Figure~6]{hms}. Lemma~20 there
+allows the quotas to vary independently above their respective
+lower bounds. Its (NC3) argument gives the stem support above $q$,
+but acceptance of that stem requires support above $p$.
+
+\begin{corollary}[Counterexample to Lemma 20 of \cite{hms}]\label{cor:example}
+The independent-quota assertion fails at $(p,q)=(3/4,2/3)$ on
+distinct equally weighted inputs on four taxa.
 \end{corollary}
 \begin{proof}
-Use the preceding $\B,u,v$, and put
-$z=(\{a,b,c\},\emptyset)$ and $u'=(\{d\},\{b,c\})$.
-The four systems, each with weight $1/4$, are
+Use $u,v$ above and put $z=(\{a,b,c\},\varnothing)$ and
+$u'=(\{d\},\{b,c\})$. The ballots are
 \[
- \B\cup\{u,v\},\quad \B\cup\{u,v,z\},\quad
- \B\cup\{u,v,u'\},\quad \B.
+ \ball\cup\{u,v\},\qquad
+ \ball\cup\{u,v,z\},\qquad
+ \ball\cup\{u,v,u'\},\qquad
+ \ball .
 \]
-They are distinct and satisfy (NC1)--(NC5). Both $u$ and $v$ have
-support $3/4$. The strict threshold selects $u$ and rejects $v$,
-violating (NC3). The default $(1/2,2/3)$ satisfies Theorem~\ref{thm:quota}.
+They are distinct and compatible. The pair $v$ is below both $u$
+and $u'$, which have disjoint strict parts. In the second ballot
+$u$ and $v$ are both below $z$. No reticulate triple occurs.
+With weight $1/4$ each, the supports of $u$ and $v$ equal $3/4$.
+Only $u$ passes its threshold, contradicting (NC3).
 \end{proof}
 
-For clarity, the first of these systems is realized by arcs
-$r\to u_0,h,d$, $u_0\to a,h$, and $h\to b,c$.
-For the second, replace the first two arcs out of $r$ by
-$r\to v_0$, $v_0\to u_0,h$.
-For the third use $r\to u_0,v_0$, $u_0\to a,h$,
-$v_0\to d,h$, and $h\to b,c$.
-The fourth is a star. These descriptions also directly exhibit the
-compressed one-cycle networks behind the finite encoding witness.
-The independent checker computes their encodings from directed path and
-vertex-deletion semantics.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.72cm,y=0.64cm,
+ point/.style={fill=black!75,circle,inner sep=1.8pt},
+ hybrid/.style={fill=teal!80!black,rectangle,inner sep=2.4pt},
+ arc/.style={->,>=stealth,shorten <=1.8pt,shorten >=2.4pt,line width=.55pt},
+ every node/.style={font=\small}]
+\foreach \k in {0,1,2,3}{
+ \begin{scope}[xshift=\k*3.65cm]
+ \node[point] (r) at (1.5,3.3) {};
+ \foreach \name/\pos in {a/0,b/1,c/2,d/3}{
+   \node[point] (\name) at (\pos,0) {};
+   \node[below] at (\pos,-.12) {$\name$};
+ }
+ \ifnum\k=3
+   \foreach \name in {a,b,c,d}{\draw[arc] (r) to (\name);}
+ \else
+   \node[point] (u) at (0,1.65) {};
+   \node[hybrid] (h) at (1.5,.95) {};
+   \foreach \name in {b,c}{\draw[arc] (h) to (\name);}
+   \draw[arc] (u) to (a);
+   \draw[arc] (u) to (h);
+   \ifnum\k=0
+     \foreach \name in {d,u,h}{\draw[arc] (r) to (\name);}
+   \fi
+   \ifnum\k=1
+     \node[point] (v) at (.8,2.45) {};
+     \draw[arc] (r) to (v);
+     \draw[arc] (r) to (d);
+     \draw[arc] (v) to (u);
+     \draw[arc] (v) to (h);
+   \fi
+   \ifnum\k=2
+     \node[point] (v) at (3,1.65) {};
+     \draw[arc] (r) to (u);
+     \draw[arc] (r) to (v);
+     \draw[arc] (v) to (h);
+     \draw[arc] (v) to (d);
+   \fi
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The ballots in Corollary~\ref{cor:example}, in order.
+A square is a reticulation with descendant set $\{b,c\}$.
+In each network with a reticulation, the parent of $a$ has pair $u$.}
+\end{figure}
 
-\section{Two canonical repairs}
-For any selected system $F$, define
-\[
- F^+=F\cup\{d(a):a\in F,\ H_a\ne\emptyset\},\qquad
- F^-=\{a\in F:H_a=\emptyset\ \text{or}\ d(a)\in F\}.
-\]
-These operations are single passes: added pairs have empty second
-component and require no additional pairs.
+\section{Repairing dependencies}
 
-\begin{theorem}[Least extension and greatest subsystem]\label{thm:repairs}
-Let $F=C_{p,q}$ for a compatible weighted profile and rational thresholds
-$1/2\leq p<1$, $2/3\leq q<1$, without requiring $p\leq q$.
-Then $F^+$ and $F^-$ are compatible. Among all compatible systems $G$,
+For a system $F$ define
 \[
- F\subseteq G\Longrightarrow F^+\subseteq G,
- \qquad
- G\subseteq F\Longrightarrow G\subseteq F^-.
+ F^+=F\cup\{d(a):a\in F,\ H_a\ne\varnothing\},\qquad
+ F^-=\{a\in F:H_a=\varnothing\ \text{or}\ d(a)\in F\}.
 \]
-Thus $F^+$ is the unique least compatible extension of $F$, and $F^-$
-is its unique greatest compatible subsystem.
+
+\begin{lemma}[Domain of repair]\label{lem:domain}
+The systems $F^+,F^-$ are both compatible exactly when $F$ contains
+$\ball$ and is contained in some compatible system.
+\end{lemma}
+\begin{proof}
+In one direction use $\ball\subseteq F^-\subseteq F\subseteq F^+$.
+Conversely any compatible extension of $F$ must include $F^+$ by
+(NC3). Both systems in the statement are thus subsets of a compatible
+system, contain $\ball$, and are closed under taking required stems.
+The other conditions pass to subsets.
+\end{proof}
+
+\begin{theorem}[Canonical repairs]\label{thm:repairs}
+If $p\ge1/2$ and $q\ge2/3$, then for $F=C_{p,q}(P,w)$ the system
+$F^+$ is the least compatible extension and $F^-$ is the greatest
+compatible subsystem under inclusion. This holds without imposing
+$p\le q$.
 \end{theorem}
 \begin{proof}
-Root and singleton pairs belong to $F$, and both repairs retain them.
-Every added ordinary pair $d(a)$ has support at least that of its
-reticulate source $a$, hence greater than $q\geq2/3$.
-All pairs in $F^+$ consequently have support greater than $1/2$;
-its reticulate pairs are unchanged and have support greater than $2/3$.
-It is closed under (NC3) by construction. The common-ballot arguments
-from Theorem~\ref{thm:quota} establish validity, (NC4), and (NC5).
-
-Every retained reticulate pair in $F^-$ has its required ordinary pair
-in $F$, and ordinary pairs are never deleted. Thus $F^-$ is closed
-under (NC3). Its members inherit the same support inequalities, giving
-the other compatibility clauses by the same argument.
-
-If a compatible $G$ contains $F$, its (NC3) clause forces every added
-$d(a)$, so $F^+\subseteq G$. If compatible $G\subseteq F$, then every
-reticulate $a\in G$ has $d(a)\in G\subseteq F$, so no member of $G$
-is removed by the pruning rule. This proves $G\subseteq F^-$.
+The weighted families for $(1/2,2/3)$ are admissible by the weight
+calculation of Theorem~\ref{thm:real}, so their output is compatible
+by Theorem~\ref{thm:coalition}. It contains $F$, and $p<1$ ensures
+that $F$ contains $\ball$. Apply Lemma~\ref{lem:domain}. Equivalently,
+in the rational model one can check that every added stem has
+support greater than $2/3$, all retained pairs have support greater
+than $1/2$ and all reticulate pairs have support greater than $2/3$.
+The common-ballot arguments give compatibility once the stem condition
+holds. Any compatible extension contains all required stems, and
+a compatible subsystem can retain no reticulate pair missing its stem
+in $F$. These inclusions give the extrema.
 \end{proof}
 
-The repairs keep the requested thresholds and resolve every missing
-ordinary dependency in the raw selection. Their extremal properties
-are with respect to inclusion.
+Consider a system $F$ for which both $F^+$ and $F^-$ are compatible.
+Give each pair $a$ a nonnegative addition cost $u_a$ and deletion cost
+$v_a$. The cost of changing $F$ to $G$ is
+\[
+ L(G)=\sum_{a\in G\setminus F}u_a+\sum_{a\in F\setminus G}v_a.
+\]
+Write $D=F^+\setminus F$. For $d\in D$ put
+\[
+ G_d=\{a\in F:H_a\ne\varnothing,\ d(a)=d\},
+ \qquad b_d=\sum_{a\in G_d} v_a .
+\]
+For $T\subseteq D$ set
+$M(T)=F^-\cup T\cup\bigcup_{d\in T}G_d$.
 
-\section{Implementation and verification}
-The exact-rational command-line implementation takes taxon labels, input
-set-pair encodings, weights, and quotas. It reports the raw selection,
-both repairs, and whether the universal conditions apply. The included
-example is Corollary~\ref{cor:published}. Support accumulation requires one
-dictionary update per input pair occurrence. Once pairs are interned,
-selection and either repair take linear additional time in the number
-of observed pairs. This describes the aggregation and repair work;
-set representation, rational arithmetic, input validation, and graph
-reconstruction have their own costs. The reference validator explicitly
-checks all local clauses and is deliberately not advertised as a fast
-network-recognition algorithm.
+\begin{lemma}[Independent stem choices]\label{lem:mixed}
+Every $M(T)$ is compatible, and
+\[
+ L(M(T))=\sum_{d\in T}u_d+\sum_{d\in D\setminus T}b_d .
+\]
+\end{lemma}
+\begin{proof}
+All members belong to $F^+$, and $M(T)$ includes $F^-$, hence the
+compulsory pairs. Retained reticulate pairs have stems either in
+$F^-$ or in $T$. This proves compatibility. The additions are exactly
+$T$ and the deletions are the disjoint union of the groups $G_d$
+for $d\in D\setminus T$. Sum deletion costs by these groups.
+\end{proof}
 
-The exact checks recompute the graph encodings and exercise the quota
-witnesses on a rational grid, including zero weights and exact threshold
-equalities. The repair checker compares the extremal repairs with enumerated
-candidates.
+\begin{theorem}[Minimum-cost consensus repair]\label{thm:optimal}
+The minimum of $L$ over all compatible systems is
+$\sum_{d\in D}\min(u_d,b_d)$. It is attained by
+$M(\{d\in D:u_d\le b_d\})$. For strictly positive costs the complete
+set of minimizers consists of the $M(T)$ with
+\[
+ \{d\in D:u_d<b_d\}\subseteq T\subseteq\{d\in D:u_d\le b_d\}.
+\]
+\end{theorem}
+\begin{proof}
+For a compatible $G$ take $T=D\cap G$. The additions of $M(T)$
+are a subset of the additions of $G$. If $d\in D\setminus T$,
+then $G$ lacks the stem $d$, so it cannot contain any member of
+$G_d$. Thus every deletion by $M(T)$ is also a deletion by $G$.
+Nonnegative costs give $L(G)\ge L(M(T))$.
+Lemma~\ref{lem:mixed} shows that choosing the cheaper action for
+each stem attains the lower bound, with either choice on equality.
+For positive costs equality in the comparison with $G$ requires
+both inclusions of edits to be equalities, giving $G=M(T)$.
+Equality in the sum of lower bounds then holds exactly when each
+stem choice attains its own minimum.
+\end{proof}
 
-\begin{center}
-\begin{tabular}{ll}
-\toprule
-Paper result & Lean declaration in \texttt{QuotaConsensus}\\
-\midrule
-Theorem~\ref{thm:quota} & \texttt{universal\_iff}\\
-Four-taxon witnesses & \texttt{below\_half\_fails}, \texttt{below\_two\_thirds\_fails},\\
-& \texttt{reversed\_quotas\_fail}\\
-Corollary~\ref{cor:published} & \texttt{published\_lemma\_counterexample}\\
-Distinct compatible inputs & \texttt{distinctProfile\_ok}, \texttt{distinctProfile\_injective}\\
-Theorem~\ref{thm:repairs} & \texttt{canonical\_repairs}\\
-\bottomrule
-\end{tabular}
-\end{center}
+\section{Computation and formal scope}
 
-The Challenge specifies the finite set-pair statements and the Solution
-supplies their Lean proofs. The verification record covers the pinned build,
-standard-axiom audit, and independent kernel checks. The graph interpretation
-uses the cited encoding theorem. The Python implementation is checked
-separately.
+Accumulate scores on observed pairs, compare them to their quotas,
+then group selected reticulate pairs by missing stem. With interned
+pairs and expected constant-time dictionary operations this takes
+linear work in the input pair occurrences, counting each comparison or real arithmetic
+operation as one step. Validating input systems, building the keys,
+bit costs, and network reconstruction are separate. The reference
+code uses rational arithmetic and returns encodings.
 
-\section{Remaining question}
-The quota-preservation class is settled by Theorem~\ref{thm:quota} and
-the reversed-quota defect is repaired completely by
-Theorem~\ref{thm:repairs}. Axioms comparing different taxon sets,
-characterizations of arbitrary consensus rules, and trinet-based methods
-remain outside this result. This is therefore a \textbf{Partial} answer
-to the original broad question. Mixed addition and deletion objectives also remain open here.
+The Lean statements concern finite profiles and the exact local
+axioms. They include the finite counterexample ballots, the distinct
+ballot construction, real and rational support theorems, and the
+repair optimization over all compatible systems. The interpretation
+of these encodings as networks uses the published encoding theorem.
+Checks on the directed graphs in the figure obtain strict descendants
+by vertex deletion. Separate executable checks test the coalition
+conditions and compare the repair choices with exhaustive search on
+small systems.
 
 \begin{thebibliography}{9}
-\bibitem{hms} K.~T. Huber, V. Moulton, and A. Spillner.
+\bibitem{day}
+W.~H.~E. Day and F.~R. McMorris.
+\emph{Axiomatic Consensus Theory in Group Choice and Biomathematics}.
+SIAM, 2003. \url{https://doi.org/10.1137/1.9780898717501}.
+\bibitem{decisive}
+F.~R. McMorris and R.~C. Powers.
+Consensus rules based on decisive families: The case of hierarchies.
+\emph{Mathematical Social Sciences} 57 (2009), 333--338.
+\url{https://doi.org/10.1016/j.mathsocsci.2008.12.003}.
+\bibitem{hms}
+K.~T. Huber, V. Moulton and A. Spillner.
 Computing consensus networks for collections of 1-nested phylogenetic networks.
-\emph{Journal of Graph Algorithms and Applications} 27(7), 541--563, 2023.
-\href{https://doi.org/10.7155/jgaa.00633}{doi:10.7155/jgaa.00633}.
-Definitions 8 and 10, Theorem 12, Lemma 20, and Section 6.
+\emph{Journal of Graph Algorithms and Applications} 27 (2023), 541--563.
+\url{https://doi.org/10.7155/jgaa.00633}.
 \end{thebibliography}
 \end{document}

@@ -1,9 +1,12 @@
 version: v0.4
 project:
-  name: Exact quota conditions and canonical repairs for 1-nested network consensus
-  description: 'Partial answer to huber2023-computing.5: complete rational weighted two-quota admissibility
-    region, a four-distinct-input counterexample to independent thresholds, and inclusion-optimal addition/deletion
-    repairs.'
+  name: Decisive coalitions and optimal repairs for consensus of 1-nested phylogenetic networks
+  description: On at least three taxa, compatible unanimous rules with decisive neutrality within each
+    kind correspond uniquely to families of ordinary and reticulate winning coalitions. Ordinary winners
+    intersect pairwise, reticulate winners intersect three at a time and include the full electorate,
+    and every superset of a reticulate winner wins for ordinary pairs. The majority rule of Huber, Moulton
+    and Spillner is the greatest anonymous rule in this class. Commutation with ballot intersections gives
+    nested veto sets. Unanimity and invariance under pairwise pooling alone characterize strict consensus.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,13 +20,15 @@ classification:
   - 05C90
   - 92D15
 sources:
-- title: Exact quota conditions and canonical repairs for 1-nested network consensus
+- title: Decisive coalitions and optimal repairs for consensus of 1-nested phylogenetic networks
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: ../../../docs/paper.tex
   relationship: formalizes
-  note: The proof map links the quota and repair results to their Lean declarations.
+  note: Lean proves the axiomatic equivalences and repair theorems for compatible set-pair systems. The
+    graph interpretation uses Huber, Moulton and Spillner, Theorem 12. The directed graph checks, reference
+    implementation and arithmetic work bound are outside Lean.
 - title: Computing consensus networks for collections of 1-nested phylogenetic networks
   authors:
   - Katharina T. Huber
@@ -31,67 +36,199 @@ sources:
   - Andreas Spillner
   id: doi:10.7155/jgaa.00633
   type: article
-  location: JGAA 27(7), 541–563 (2023), Definition 10, Theorem 12, Lemma 20 and Section 6
+  location: JGAA 27(7), 541–563 (2023), Sections 2 to 6
   relationship: background
-  note: Definition 10 gives the compatibility axioms. Theorem 12 supplies the graph interpretation,
-    and Lemma 20 gives the separate quota bounds and motivates the cross-quota condition.
+  note: Definitions 8 and 10 specify the encodings. Theorem 12 gives the correspondence with compressed
+    1-nested networks. The distinct profile in the paper refutes the independent thresholds of Lemma 20.
+    Algorithm 1 uses the admissible default quotas.
+  author_endorsement: not-contacted
+- title: Axiomatic Consensus Theory in Group Choice and Biomathematics
+  authors:
+  - William H. E. Day
+  - F. R. McMorris
+  id: doi:10.1137/1.9780898717501
+  type: book
+  location: SIAM, 2003
+  relationship: background
+  note: Axiomatic theory of consensus cited in the source question.
+  author_endorsement: not-contacted
+- title: 'Consensus rules based on decisive families: The case of hierarchies'
+  authors:
+  - F. R. McMorris
+  - R. C. Powers
+  id: doi:10.1016/j.mathsocsci.2008.12.003
+  type: article
+  location: Mathematical Social Sciences 57 (2009), 333–338
+  relationship: background
+  note: Decisive families and neutrality for hierarchical classifications.
   author_endorsement: not-contacted
 status:
-  scope: Exact finite rational weighted quota characterization, explicit distinct compatible
-    witnesses, and canonical repair extrema. The broader axiomatic question remains Partial.
+  scope: The domain is compressed 1-nested networks on a common finite nonempty taxon set, represented
+    by compatible set pairs. The small taxon cases, distinct profiles, sharp real quota region, counterexample
+    to Lemma 20 and minimum-cost repairs are included.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    framework: OpenAI assistant with parallel research agents
-    tool_setup: Independent mathematical and source review, exact rational graph and profile
-      checks, and independent kernel checks.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Compare the quota characterization and repair proofs with the published compatibility axioms.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Mathlib, declaration audit, proof dependency comparison and local Comparator replay.
+    prompting_notes: Examine the published stem condition and derive necessary and sufficient axioms for
+      coalition rules.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The new numbered paper results and Lean targets have the same finite set-pair scope and
-    rational parameter domain. The published graph/encoding equivalence and Python operational/runtime
-    behavior are explicitly outside the formal source scope.
+  divergences: Lean proves the axiomatic equivalences and repair theorems for compatible set-pair systems.
+    The graph interpretation uses Huber, Moulton and Spillner, Theorem 12. The directed graph checks,
+    reference implementation and arithmetic work bound are outside Lean.
 review:
-  status: agent-reviewed
-  notes: Independent mathematical review, exact rational checks, pinned Lean build, package-wide
-    standard-axiom audit and Comparator acceptance in Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The local kernels check the exported proofs. Exhaustive small profiles test the coalition criterion
+    and edit choices. Directed path and vertex deletion checks recover the counterexample encodings.
 alignment:
   namespace: QuotaConsensusChallenge
   statements:
-  - source: Theorem 1
+  - source: thm:rational
     lean: QuotaConsensusChallenge.universal_iff
     module: QuotaConsensus.Solution
-    status: comparator-verified
-  - source: Theorem 1 sufficiency
+    status: formalized
+  - source: thm:rational
     lean: QuotaConsensusChallenge.consensus_compatible
     module: QuotaConsensus.Solution
-    status: comparator-verified
-  - source: Theorem 3
+    status: formalized
+  - source: thm:repairs
     lean: QuotaConsensusChallenge.canonical_repairs
     module: QuotaConsensus.Solution
-    status: comparator-verified
-  - source: Corollary 2
+    status: formalized
+  - source: cor:example
     lean: QuotaConsensusChallenge.published_lemma_counterexample
     module: QuotaConsensus.Solution
-    status: comparator-verified
-  - source: Corollary 2 compatible inputs
+    status: formalized
+  - source: cor:example
     lean: QuotaConsensusChallenge.distinctProfile_ok
     module: QuotaConsensus.Solution
-    status: comparator-verified
-  - source: Corollary 2 distinct inputs
+    status: formalized
+  - source: cor:example
     lean: QuotaConsensusChallenge.distinctProfile_injective
     module: QuotaConsensus.Solution
-    status: comparator-verified
-  - source: Corollary 2 normalized weights
+    status: formalized
+  - source: cor:example
     lean: QuotaConsensusChallenge.quarters_ok
     module: QuotaConsensus.Solution
-    status: comparator-verified
+    status: formalized
+  - source: thm:coalition
+    lean: QuotaConsensusChallenge.representation
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:coalition
+    lean: QuotaConsensusChallenge.sufficient
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:coalition
+    lean: QuotaConsensusChallenge.necessary
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:coalition
+    lean: QuotaConsensusChallenge.unique_family
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:tiny
+    lean: QuotaConsensusChallenge.singleton_rule
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:tiny
+    lean: QuotaConsensusChallenge.pair_representation
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:extension
+    lean: QuotaConsensusChallenge.stable_extension
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: lem:symmetry
+    lean: QuotaConsensusChallenge.anonymity_iff
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: lem:symmetry
+    lean: QuotaConsensusChallenge.responsiveness_iff
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:bounds
+    lean: QuotaConsensusChallenge.anonymous_bounds
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:thresholds
+    lean: QuotaConsensusChallenge.threshold_characterization
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:majority
+    lean: QuotaConsensusChallenge.majority_principles
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:majority
+    lean: QuotaConsensusChallenge.majority_consensus
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:majority
+    lean: QuotaConsensusChallenge.majority_greatest
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:veto
+    lean: QuotaConsensusChallenge.veto_characterization
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:veto
+    lean: QuotaConsensusChallenge.strict_characterization
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:pooling
+    lean: QuotaConsensusChallenge.pooling_characterization
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: lem:distinct
+    lean: QuotaConsensusChallenge.distinct_test
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:fixed
+    lean: QuotaConsensusChallenge.fixed_size
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:real
+    lean: QuotaConsensusChallenge.weighted_admissible
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:real
+    lean: QuotaConsensusChallenge.exact_real_quotas
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: lem:domain
+    lean: QuotaConsensusChallenge.repair_domain
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:repairs
+    lean: QuotaConsensusChallenge.real_repairs
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: lem:mixed
+    lean: QuotaConsensusChallenge.mixed_valid
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: lem:mixed
+    lean: QuotaConsensusChallenge.mixed_cost
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:optimal
+    lean: QuotaConsensusChallenge.best_mixed
+    module: QuotaConsensus.Solution
+    status: formalized
+  - source: thm:optimal
+    lean: QuotaConsensusChallenge.optimal_iff
+    module: QuotaConsensus.Solution
+    status: formalized

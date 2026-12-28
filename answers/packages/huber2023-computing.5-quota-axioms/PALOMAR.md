@@ -1,28 +1,9 @@
-# Palomar review package
+# Palomar project
 
-**Question status: Partial.** The [verification record](docs/verification.md) gives the checked scope.
+[Project coordinates](PALOMAR_SUBMISSION.json) · [Source archive](submission.zip) · [Checksum](submission.zip.sha256) · [Manifest](MANIFEST.sha256)
 
-- Repository project: `answers/packages/huber2023-computing.5-quota-axioms/lean`
-- Standalone project: `lean/`
-- Challenge: `lean/palomar/QuotaConsensus/Challenge.lean`
-- Solution: `lean/palomar/QuotaConsensus/Solution.lean`
-- Comparator: `lean/palomar/QuotaConsensus/comparator.json`
-- Metadata: `lean/palomar/QuotaConsensus/formalization.yaml`
-- Main paper: `docs/paper.pdf`
-- Reproducible archive: `submission.zip`, with `submission.zip.sha256`
+The Lean project is `answers/packages/huber2023-computing.5-quota-axioms/lean` in the catalogue and `lean` in the extracted archive. The [metadata](lean/palomar/QuotaConsensus/formalization.yaml) identifies the [paper](docs/paper.pdf) and scope. The [statement table](docs/theorem-map.tsv) lists declarations by paper result.
 
-The Challenge imports only Mathlib and includes the shared definitions and literal counterexample inputs. The Solution imports the proved library and matches the Challenge statements. The Challenge has intentional proof placeholders.
+[Challenge](lean/palomar/QuotaConsensus/Challenge.lean) imports the shared definitions of the domain, voting rules, quotas and edit costs. [Solution](lean/palomar/QuotaConsensus/Solution.lean) uses the [proof library](lean/QuotaConsensus.lean). The [Comparator configuration](lean/palomar/QuotaConsensus/comparator.json) selects the theorems and permitted axioms. Use `python3 -B checks/comparator.py` after `lake build` in the Lean project, running the Python command from the package root.
 
-Run the Lean checks from `lean/`.
-
-```sh
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-python scripts/sync_targets.py --check
-PATH="$(dirname "$(elan which lean)"):$PATH" lake env lake comparator --config=palomar/QuotaConsensus/comparator.json
-```
-
-The original package is pinned at [PR #269, revision `43b41539f4d68b94d84deeb34fc96a2372fb5f40`](https://github.com/vltanh/phylogenetics-open-questions/tree/43b41539f4d68b94d84deeb34fc96a2372fb5f40).
-
-The archive builder uses fixed timestamps, includes source, manuscript, code and metadata, and writes a per-file SHA-256 manifest. It excludes caches, LaTeX temporary files, prior archives and the archive checksum itself. Rebuild with `python checks/build_submission.py` from this directory.
+See the [proof map](docs/FORMALIZATION.md), [source conventions](docs/REPORT.md) and [verification commands](docs/VERIFICATION.md).

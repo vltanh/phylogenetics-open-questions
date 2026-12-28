@@ -4,9 +4,7 @@ public import Mathlib
 
 @[expose] public section
 
-/-! Definitions copied verbatim into the independent Palomar Challenge.
-The network interpretation uses Huber--Moulton--Spillner's published encoding theorem.
-No graph reconstruction theorem is assumed or claimed here. -/
+/-! Set-pair representation of compressed 1-nested networks. -/
 namespace QuotaConsensus
 
 abbrev SP (α : Type*) := Finset α × Finset α
