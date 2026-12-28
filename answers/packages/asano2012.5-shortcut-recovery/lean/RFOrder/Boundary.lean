@@ -71,4 +71,12 @@ theorem exactTest {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
   have no := mt (transferCover G H e ord x y).mpr h
   simpa only [extra, h, no, not_false_eq_true, and_true] using same e ord lab x y
 
+theorem semiRegular {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H)
+    (freeG : ∀ x y, ¬ extra G x y) (freeH : ∀ x y, ¬ extra H x y) :
+    twice G H = 0 ↔ Iso G H := by
+  refine ⟨(exactTest G H p q).mpr ?_,isometric G H⟩
+  intro e _ _ x y
+  exact iff_of_false (freeG x y) (freeH _ _)
+
 end RFOrder

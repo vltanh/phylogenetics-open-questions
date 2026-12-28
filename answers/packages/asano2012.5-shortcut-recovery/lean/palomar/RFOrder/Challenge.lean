@@ -1,107 +1,71 @@
 module
-public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-public import Mathlib.Logic.Relation
-public import Mathlib.Data.Finset.Image
-@[expose] public noncomputable section
-namespace RFOrder
+
+public import RFOrder.Defs
+public import RFOrder.ReconDefs
+public import RFOrder.MarkDefs
+public import RFOrder.CountDefs
+
+@[expose] public section
+namespace RFOrderChallenge
+open RFOrder
 open Finset Relation
 open scoped Classical
 
-structure Net (V L : Type) where
-  arc : V → V → Prop
-  tip : L → V
-  proper : ∀ a b, arc a b → a ≠ b
-  anti : ∀ a b, ReflTransGen arc a b → ReflTransGen arc b a → a = b
-  terminal : ∀ i b, ReflTransGen arc (tip i) b → tip i = b
+theorem symmetric {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) : twice G H = twice H G := by
+  sorry
 
-variable {V W L : Type}
+theorem triangle {V W U L : Type} [Fintype V] [Fintype W] [Fintype U] [Fintype L]
+    (G : Net V L) (H : Net W L) (K : Net U L) :
+    twice G K ≤ twice G H + twice H K := by
+  sorry
 
-def reach (G : Net V L) := ReflTransGen G.arc
+theorem zeroCounts {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) :
+    twice G H = 0 ↔ ∀ c, (fiber G c).card = (fiber H c).card := by
+  sorry
 
-def cover (G : Net V L) (x y : V) : Prop :=
-  reach G x y ∧ x ≠ y ∧ ∀ z, reach G x z → reach G z y → x = z ∨ z = y
+theorem mapPath {V W L : Type} (G : Net V L) (H : Net W L) (f : V → W)
+    (edges : ∀ x y, G.arc x y → H.arc (f x) (f y)) (x y : V) (p : reach G x y) :
+    reach H (f x) (f y) := by
+  sorry
 
-def extra (G : Net V L) (x y : V) := G.arc x y ∧ ¬cover G x y
+theorem isometric {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (iso : Iso G H) : twice G H = 0 := by
+  sorry
 
-def token (G : Net V L) (x : V) : Prop :=
-  (∃! y, cover G x y) ∧ ∀ u v, cover G u x → cover G v x → u = v
+theorem smaller {V L : Type} [Fintype V] (G : Net V L) (x y : V)
+    (xy : reach G x y) (ne : x ≠ y) : size G y < size G x := by
+  sorry
 
-def reduced (G : Net V L) : Prop :=
-  ∀ x, (∃! y, G.arc x y) → (∀ u v, G.arc u x → G.arc v x → u = v) → False
+theorem local_sets {V L : Type} [Fintype V] [Fintype L]
+    (G : Net V L) (c : V → Finset L) : Realizes G c ↔ c = cl G := by
+  sorry
 
-structure Rule (G : Net V L) (m : V → Prop) : Prop where
-  ends : ∀ x y, extra G x y → m x ∧ m y
-  nearest : ∀ x y, extra G x y → ∀ z, m z → reach G z y → z ≠ y → reach G z x
-  stop : ∀ x y z, extra G x y → extra G y z → False
+theorem local_criterion {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) :
+    twice G H = 0 ↔ ∃ e : V ≃ W, Realizes H (cl G ∘ e.symm) := by
+  sorry
 
-def completeMarks (G : Net V L) (m : V → Prop) : Prop :=
-  ∀ x, m x → (∃ y, extra G x y) ∨ (∃ y, extra G y x)
+theorem lastStep {V L : Type} (G : Net V L) (x y : V) (p : reach G x y) (ne : x ≠ y) :
+    ∃ u, reach G x u ∧ G.arc u y := by
+  sorry
 
-def sameOrder (G : Net V L) (H : Net W L) (e : V ≃ W) :=
-  ∀ x y, reach G x y ↔ reach H (e x) (e y)
+theorem witness {V L : Type} [Fintype V] (G : Net V L) (tc : treeChild G) (x : V) :
+    ∃ i, reach G x (G.tip i) ∧ ∀ y, reach G y (G.tip i) → reach G x y ∨ reach G y x := by
+  sorry
 
-def Iso (G : Net V L) (H : Net W L) :=
-  ∃ e : V ≃ W, (∀ i, e (G.tip i) = H.tip i) ∧ ∀ x y, G.arc x y ↔ H.arc (e x) (e y)
+theorem comparable {V L : Type} [Fintype V] [Fintype L] (G : Net V L) (tc : treeChild G) :
+    PCC G := by
+  sorry
 
-def size [Fintype V] (G : Net V L) (x : V) :=
-  (univ.filter fun z => reach G x z).card
+theorem clockPath {V L : Type} (G : Net V L) (t : V → ℕ) (law : timeLaw G t)
+    (x y : V) (h : reach G x y) : t x ≤ t y := by
+  sorry
 
-def hybrid (G : Net V L) (x : V) : Prop :=
-  ∃ a b, G.arc a x ∧ G.arc b x ∧ a ≠ b
-
-def treeChild (G : Net V L) : Prop :=
-  ∀ x, (∃ i, G.tip i = x) ∨ ∃ y, G.arc x y ∧ ¬ hybrid G y
-
-def timeLaw (G : Net V L) (time : V → ℕ) : Prop :=
-  ∀ x y, G.arc x y → (hybrid G y → time x = time y) ∧ (¬hybrid G y → time x < time y)
-
-def noStack (G : Net V L) : Prop :=
-  ∀ x y, G.arc x y → hybrid G x → hybrid G y → False
-
-def cap (G : Net V L) (d : ℕ) : Prop :=
-  ∀ x, hybrid G x → ∀ s : Finset V, (∀ y ∈ s, G.arc x y) → s.card ≤ d
-
-def twoParents (G : Net V L) : Prop :=
-  ∀ x, hybrid G x → ∃ a b, a ≠ b ∧ ∀ z, G.arc z x ↔ z = a ∨ z = b
-
-def rooted (G : Net V L) : Prop :=
-  ∃ r, ∀ v, reach G r v
-
-def family (G : Net V L) (d : ℕ) : Prop :=
-  rooted G ∧ Function.Injective G.tip ∧ reduced G ∧ treeChild G ∧
-  (∃ t, timeLaw G t) ∧ cap G d
-
-variable [Fintype L]
-
-def cl (G : Net V L) (x : V) : Finset L :=
-  univ.filter fun i => reach G x (G.tip i)
-
-def PCC (G : Net V L) : Prop :=
-  ∀ x y, cl G y ⊆ cl G x → reach G x y ∨ reach G y x
-
-def fiber [Fintype V] (G : Net V L) (c : Finset L) :=
-  univ.filter fun x => cl G x = c
-
-def below [Fintype V] (G : Net V L) (x : V) :=
-  (fiber G (cl G x)).filter fun z => reach G x z ∧ x ≠ z
-
-def rank [Fintype V] (G : Net V L) (x : V) := (below G x).card
-
-def code [Fintype V] (G : Net V L) (x : V) := (cl G x, rank G x)
-
-def gap (x y : ℕ) := x - y + (y - x)
-
-def twice [Fintype V] [Fintype W] (G : Net V L) (H : Net W L) :=
-  ∑ c : Finset L, gap (fiber G c).card (fiber H c).card
-
-end RFOrder
-
-namespace RFOrderChallenge
-open RFOrder Finset Relation
+theorem temporalCover {V L : Type} (G : Net V L) (t : V → ℕ)
+    (law : timeLaw G t) (ns : noStack G) (x y : V) : ¬ extra G x y := by
+  sorry
 
 theorem nested {V L : Type} [Fintype L] (G : Net V L) (x y : V) (p : reach G x y) :
     cl G y ⊆ cl G x := by
@@ -143,6 +107,17 @@ theorem transport {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
     sameOrder G H e ∧ ∀ i, e (G.tip i) = H.tip i := by
   sorry
 
+theorem orderCode {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (e : V ≃ W) (ord : sameOrder G H e)
+    (lab : ∀ i, e (G.tip i) = H.tip i) (x : V) :
+    code H (e x) = code G x := by
+  sorry
+
+theorem orderZero {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (e : V ≃ W) (ord : sameOrder G H e)
+    (lab : ∀ i, e (G.tip i) = H.tip i) : twice G H = 0 := by
+  sorry
+
 theorem coverArc {V L : Type} (G : Net V L) (x y : V) (h : cover G x y) :
     G.arc x y := by
   sorry
@@ -151,16 +126,37 @@ theorem transferCover {V W L : Type} (G : Net V L) (H : Net W L) (e : V ≃ W)
     (ord : sameOrder G H e) (x y : V) : cover G x y ↔ cover H (e x) (e y) := by
   sorry
 
-theorem transferToken {V W L : Type} (G : Net V L) (H : Net W L) (e : V ≃ W)
-    (ord : sameOrder G H e) (x : V) : token G x ↔ token H (e x) := by
+theorem exactTest {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H) :
+    (twice G H = 0 → Iso G H) ↔
+    ∀ e : V ≃ W, sameOrder G H e → (∀ i, e (G.tip i) = H.tip i) →
+      ∀ x y, extra G x y ↔ extra H (e x) (e y) := by
   sorry
 
-theorem forced {V L : Type} (G : Net V L) (r : reduced G) :
-    completeMarks G (token G) := by
+theorem semiRegular {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H)
+    (freeG : ∀ x y, ¬ extra G x y) (freeH : ∀ x y, ¬ extra H x y) :
+    twice G H = 0 ↔ Iso G H := by
   sorry
 
-theorem smaller {V L : Type} [Fintype V] (G : Net V L) (x y : V)
-    (xy : reach G x y) (ne : x ≠ y) : size G y < size G x := by
+theorem unary {V L : Type} (G : Net V L) (tc : treeChild G) (bound : cap G 1) :
+    noStack G := by
+  sorry
+
+theorem timedMetric {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
+    (G : Net V L) (H : Net W L) (tg : treeChild G) (th : treeChild H)
+    (u : V → ℕ) (v : W → ℕ) (gu : timeLaw G u) (hv : timeLaw H v)
+    (sg : noStack G) (sh : noStack H) : twice G H = 0 ↔ Iso G H := by
+  sorry
+
+theorem collision :
+    ∃ G H : Net (Fin 9) (Fin 4), family G 2 ∧ family H 2 ∧ twoParents G ∧
+      twoParents H ∧ twice G H = 0 ∧ ¬ Iso G H := by
+  sorry
+
+theorem threshold (d : ℕ) :
+    (∀ {V W L : Type} [Fintype V] [Fintype W] [Fintype L] (G : Net V L) (H : Net W L),
+      family G d → family H d → (twice G H = 0 ↔ Iso G H)) ↔ d ≤ 1 := by
   sorry
 
 theorem criterion {V L : Type} (G : Net V L) (m : V → Prop) (r : Rule G m)
@@ -183,35 +179,20 @@ theorem recover {V W L : Type} [Fintype V]
     (x y : V) : G.arc x y ↔ H.arc (e x) (e y) := by
   sorry
 
-theorem symmetric {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) : twice G H = twice H G := by
-  sorry
-
-theorem triangle {V W U L : Type} [Fintype V] [Fintype W] [Fintype U] [Fintype L]
-    (G : Net V L) (H : Net W L) (K : Net U L) :
-    twice G K ≤ twice G H + twice H K := by
-  sorry
-
-theorem zeroCounts {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) :
-    twice G H = 0 ↔ ∀ c, (fiber G c).card = (fiber H c).card := by
-  sorry
-
-theorem mapPath {V W L : Type} (G : Net V L) (H : Net W L) (f : V → W)
-    (edges : ∀ x y, G.arc x y → H.arc (f x) (f y)) (x y : V) (p : reach G x y) :
-    reach H (f x) (f y) := by
-  sorry
-
-theorem isometric {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (iso : Iso G H) : twice G H = 0 := by
-  sorry
-
 theorem separate {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
     (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H)
     (m : V → Prop) (t : W → Prop)
     (agree : ∀ e : V ≃ W, sameOrder G H e → ∀ x, m x ↔ t (e x))
     (rg : Rule G m) (rh : Rule H t) (mg : completeMarks G m) (mh : completeMarks H t) :
     twice G H = 0 ↔ Iso G H := by
+  sorry
+
+theorem transferToken {V W L : Type} (G : Net V L) (H : Net W L) (e : V ≃ W)
+    (ord : sameOrder G H e) (x : V) : token G x ↔ token H (e x) := by
+  sorry
+
+theorem forced {V L : Type} (G : Net V L) (r : reduced G) :
+    completeMarks G (token G) := by
   sorry
 
 theorem mainResult {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
@@ -221,68 +202,91 @@ theorem mainResult {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
     twice G H = 0 ↔ Iso G H := by
   sorry
 
-theorem semiRegular {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H)
-    (freeG : ∀ x y, ¬ extra G x y) (freeH : ∀ x y, ¬ extra H x y) :
-    twice G H = 0 ↔ Iso G H := by
+theorem cover_paths {V L : Type} [Fintype V] (G : Net V L) (x y : V) :
+    ReflTransGen (cover G) x y ↔ reach G x y := by
   sorry
 
-theorem orderCode {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (e : V ≃ W) (ord : sameOrder G H e)
-    (lab : ∀ i, e (G.tip i) = H.tip i) (x : V) :
-    code H (e x) = code G x := by
+theorem equal_times {V L : Type} [Fintype V] (G : Net V L) (h : V → Prop)
+    (t : V → ℕ) (law : ClockCover G h t) (x y : V) (p : reach G x y) :
+    t x = t y ↔ ∀ z, Strict G x z → reach G z y → h z := by
   sorry
 
-theorem orderZero {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (e : V ≃ W) (ord : sameOrder G H e)
-    (lab : ∀ i, e (G.tip i) = H.tip i) : twice G H = 0 := by
+theorem shortcut_head {V L : Type} (G : Net V L) (x y : V) (e : extra G x y) :
+    hybrid G y := by
   sorry
 
-theorem exactTest {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H) :
-    (twice G H = 0 → Iso G H) ↔
-    ∀ e : V ≃ W, sameOrder G H e → (∀ i, e (G.tip i) = H.tip i) →
-      ∀ x y, extra G x y ↔ extra H (e x) (e y) := by
+theorem cover_exits {V L : Type} [Fintype V] (G : Net V L) (tc : treeChild G)
+    (r : reduced G) (t : V → ℕ) (law : timeLaw G t) : SplitEvents G (hybrid G) := by
   sorry
 
-theorem lastStep {V L : Type} (G : Net V L) (x y : V) (p : reach G x y) (ne : x ≠ y) :
-    ∃ u, reach G x u ∧ G.arc u y := by
+theorem make_choice {V L : Type} [Fintype V] (G : Net V L) (h : V → Prop)
+    (t : V → ℕ) (e : V → V → Prop) (ok : Choice G h t e) :
+    ∃ H : Net V L, H.arc = e ∧ H.tip = G.tip ∧ (∀ x y, reach H x y ↔ reach G x y) ∧
+    hybrid H = h ∧ treeChild H ∧ reduced H ∧ timeLaw H t := by
   sorry
 
-theorem witness {V L : Type} [Fintype V] (G : Net V L) (tc : treeChild G) (x : V) :
-    ∃ i, reach G x (G.tip i) ∧ ∀ y, reach G y (G.tip i) → reach G x y ∨ reach G y x := by
+theorem all_choices {V L : Type} [Fintype V] (G : Net V L) (h : V → Prop)
+    (t : V → ℕ) (e : V → V → Prop) :
+    Choice G h t e ↔ ∃ H : Net V L, H.arc = e ∧ H.tip = G.tip ∧
+      (∀ x y, reach H x y ↔ reach G x y) ∧ hybrid H = h ∧
+      treeChild H ∧ reduced H ∧ timeLaw H t := by
   sorry
 
-theorem comparable {V L : Type} [Fintype V] [Fintype L] (G : Net V L) (tc : treeChild G) :
-    PCC G := by
+theorem independent_times {V L : Type} [Fintype V] (G : Net V L) (h : V → Prop)
+    (t u : V → ℕ) (f : ClockCover G h t) (g : ClockCover G h u) (x y : V) :
+    Free G h t x y ↔ Free G h u x y := by
   sorry
 
-theorem clockPath {V L : Type} (G : Net V L) (t : V → ℕ) (law : timeLaw G t)
-    (x y : V) (h : reach G x y) : t x ≤ t y := by
+theorem least_closed {V L : Type} (G : Net V L) (s : V → Prop) :
+    ClosedMarks G s (leastMarks G s) := by
   sorry
 
-theorem temporalCover {V L : Type} (G : Net V L) (t : V → ℕ)
-    (law : timeLaw G t) (ns : noStack G) (x y : V) : ¬ extra G x y := by
+theorem stamp_clock {V L : Type} [Fintype V] (G : Net V L) (s h : V → Prop)
+    (law : ClosedMarks G s h) : ClockCover G h (stampFor G h) := by
   sorry
 
-theorem unary {V L : Type} (G : Net V L) (tc : treeChild G) (bound : cap G 1) :
-    noStack G := by
+theorem marks_necessary {V L : Type} [Fintype V] (G : Net V L) (s h : V → Prop)
+    (t : V → ℕ) (e : V → V → Prop) (seed : ∀ v, s v → h v) (ok : Choice G h t e) :
+    ClosedMarks G s h ∧ Admits G h := by
   sorry
 
-theorem timedMetric {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (tg : treeChild G) (th : treeChild H)
-    (u : V → ℕ) (v : W → ℕ) (gu : timeLaw G u) (hv : timeLaw H v)
-    (sg : noStack G) (sh : noStack H) : twice G H = 0 ↔ Iso G H := by
+theorem marks_sufficient {V L : Type} [Fintype V] (G : Net V L) (s h : V → Prop)
+    (law : ClosedMarks G s h) (valid : Admits G h) :
+    Choice G h (stampFor G h) (maximalArcs G h) := by
   sorry
 
-theorem collision :
-    ∃ G H : Net (Fin 9) (Fin 4), family G 2 ∧ family H 2 ∧ twoParents G ∧
-      twoParents H ∧ twice G H = 0 ∧ ¬ Iso G H := by
+theorem closure_test {V L : Type} [Fintype V] (G : Net V L) (s : V → Prop) :
+    Admits G (leastMarks G s) ↔
+      ∃ h t e, (∀ v, s v → h v) ∧ Choice G h t e := by
   sorry
 
-theorem threshold (d : ℕ) :
-    (∀ {V W L : Type} [Fintype V] [Fintype W] [Fintype L] (G : Net V L) (H : Net W L),
-      family G d → family H d → (twice G H = 0 ↔ Iso G H)) ↔ d ≤ 1 := by
+theorem stack_alternative {V L : Type} [Fintype V] (G : Net V L) (h : V → Prop)
+    (ok : Choice G h (stampFor G h) (maximalArcs G h))
+    (p y : V) (c : cover G p y) (hp : h p) (hy : h y) :
+    ∃ e, Choice G h (stampFor G h) e ∧ e ≠ maximalArcs G h := by
+  sorry
+
+theorem unique_completion {V L : Type} [Fintype V] (G : Net V L)
+    (valid : Admits G (leastMarks G (fun _ => False))) :
+    (∃! e, ∃ h t, Choice G h t e) ↔
+      (∀ p y, cover G p y → leastMarks G (fun _ => False) p →
+        leastMarks G (fun _ => False) y → False) ∧
+      (∀ z, ¬ leastMarks G (fun _ => False) z →
+        ¬ Admits G (leastMarks G (fun v => v = z))) := by
+  sorry
+
+theorem incoming {V L : Type} (G : Net V L) (s h : V → Prop) (t : V → ℕ)
+    (e : V → V → Prop) (law : ClosedMarks G s h) (ok : Admits G h)
+    (between : ∀ a b, (cover G a b → e a b) ∧ (e a b → cover G a b ∨ Free G h t a b))
+    (y : V) :
+    (h y ↔ TwoIn e y) ↔
+      (h y → ¬TwoIn (cover G) y → ∃ a, e a y ∧ ¬cover G a y) := by
+  sorry
+
+theorem choices_count {V : Type} [Fintype V] (options : V → Finset V)
+    (need : V → Prop) :
+    Fintype.card ((y : V) → ↥(selections options need y)) =
+      ∏ y, (2 ^ (options y).card - if need y then 1 else 0) := by
   sorry
 
 end RFOrderChallenge

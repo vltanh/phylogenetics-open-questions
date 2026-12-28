@@ -1,15 +1,9 @@
-# When the hardwired Robinson–Foulds distance separates networks
+# When hardwired clusters identify a network and how to recognize temporal realizations
 
-[Asano et al., Sections 1.1 and 7](https://doi.org/10.1016/j.ins.2012.01.038) use a multiset with an occurrence for every vertex. They ask which restrictions make the distance a metric and how these restrictions relate to evolutionary models. For each class the comparison is modulo isomorphism fixing leaf labels.
+On any structural class, hardwired multiset Robinson–Foulds distance is a metric exactly when the local child-union equations admit at most one orbit of admissible arc sets and tip assignments per cluster multiset. For reduced time-consistent tree-child networks a polynomial closure test decides existence and uniqueness and gives witnesses of ambiguity. A uniform hybrid outdegree cap guarantees separation exactly when the cap is at most one. For networks with path-cluster comparability the criterion reduces to preserving shortcut arcs.
 
-## Published classes
+The temporal model allows a hybrid with a tree child to have a hybrid child at the same time. Requiring a tree step between successive hybrid events suffices for separation. The obstruction at outdegree two persists with binary hybrid indegrees. Metric classes can also admit shortcuts inconsistent with any such clock. Biological assumptions and time resolution determine the relevant structural class.
 
-[Hellmuth, Schaller and Stadler](https://doi.org/10.1007/s12064-023-00398-w) prove separation within the semi-regular class and within the phylogenetic quasi-binary level-one class. Figure 17 exhibits limits on both the degree and level hypotheses. See the [source comparison](../../../answers/packages/asano2012.5-cluster-identification/README.md).
+[Paper](../../../answers/packages/asano2012.5-shortcut-recovery/docs/paper.pdf) · [Proof map](../../../answers/packages/asano2012.5-shortcut-recovery/docs/FORMALIZATION.md)
 
-## Hybrid children and equal times
-
-The definition of tree-child in Asano et al. allows a hybrid to have both a hybrid child and a tree child. If consecutive hybrid events can have the same timestamp, the parent of a hybrid can change while every reachable leaf set stays fixed. The diagram in [Theorem 1](../../../answers/packages/asano2012.5-shortcut-recovery/docs/paper.pdf) gives such a pair. Corollary 1 of [Cardona, Rosselló and Valiente](https://doi.org/10.1109/TCBB.2007.70270) concerns a tree path. Their path multiplicities carry information that a set of reachable leaves loses.
-
-Forbidding arcs between hybrids suffices for separation under the time and tree-child assumptions. A cap of one on hybrid outdegree enforces this restriction. Every larger cap permits a collision. For networks with path-cluster comparability, the [formalization](../../../answers/packages/asano2012.5-shortcut-recovery/README.md) characterizes separation by preservation of shortcut arcs and gives a way to recover shortcuts from the reachability order. The choice of biological model and time resolution remains application dependent.
-
-[Published answer](../../../answers/answer--asano2012.5-cluster-identification.json) · [Draft](../../../answers/answer--asano2012.5-shortcut-recovery.json) · [Lean declaration map](../../../answers/packages/asano2012.5-shortcut-recovery/lean/palomar/RFOrder/formalization.yaml)
+[Hellmuth, Schaller and Stadler](../../../answers/packages/asano2012.5-cluster-identification/README.md) prove separation in semi-regular networks and in phylogenetic quasi-binary level-one networks. Their binary level-two tree-child example shows that equality of cluster multisets can persist between different networks.

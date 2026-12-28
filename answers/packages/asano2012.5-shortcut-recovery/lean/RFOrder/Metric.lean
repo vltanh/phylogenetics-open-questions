@@ -88,15 +88,4 @@ theorem mainResult {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
   exact separate G H p q (token G) (token H) (transferToken G H)
     rg rh (forced G redG) (forced H redH)
 
-theorem semiRegular {V W L : Type} [Fintype V] [Fintype W] [Fintype L]
-    (G : Net V L) (H : Net W L) (p : PCC G) (q : PCC H)
-    (freeG : ∀ x y, ¬ extra G x y) (freeH : ∀ x y, ¬ extra H x y) :
-    twice G H = 0 ↔ Iso G H := by
-  have empty : ∀ {A : Type} (K : Net A L), (∀ x y, ¬ extra K x y) → Rule K (fun _ => False) := by
-    intro A K h
-    exact ⟨fun x y he => (h x y he).elim, fun x y he => (h x y he).elim,
-      fun x y _ he => (h x y he).elim⟩
-  exact separate G H p q (fun _ => False) (fun _ => False) (fun _ _ _ => Iff.rfl)
-    (empty G freeG) (empty H freeH) (fun _ h => h.elim) (fun _ h => h.elim)
-
 end RFOrder

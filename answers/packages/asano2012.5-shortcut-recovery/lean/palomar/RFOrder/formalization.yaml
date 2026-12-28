@@ -1,12 +1,12 @@
 version: v0.4
 project:
-  name: Recovering shortcuts from hardwired clusters and a sharp temporal degree bound
-  description: For reduced time-consistent tree-child networks on a common label set, an upper bound $D$ on hybrid
-    outdegree guarantees separation by hardwired multiset RF uniformly over finite label sets exactly when $D\le
-    1$. Without a degree bound, forbidding arcs between hybrids suffices. The collision for $D=2$ has exactly
-    two parents per hybrid. On classes with path-cluster comparability, separation is equivalent to preservation
-    of shortcuts by every label-preserving order isomorphism. A rule using marked vertices recovers shortcuts
-    from the order.
+  name: When hardwired clusters identify a network and how to recognize temporal realizations
+  description: On any structural class, hardwired multiset Robinson–Foulds distance is a metric exactly when
+    the local child-union equations admit at most one orbit of admissible arc sets and tip assignments per
+    cluster multiset. For reduced time-consistent tree-child networks a polynomial closure test decides existence
+    and uniqueness and gives witnesses of ambiguity. A uniform hybrid outdegree cap guarantees separation
+    exactly when the cap is at most one. For networks with path-cluster comparability the criterion reduces
+    to preserving shortcut arcs.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -21,198 +21,288 @@ classification:
   - 05C60
   - 92D15
 sources:
-- title: Recovering shortcuts from hardwired clusters and a sharp temporal degree bound
+- title: When hardwired clusters identify a network and how to recognize temporal realizations
   type: original-proof
-  relationship: formalizes
-  location: ../../../docs/paper.pdf
-  note: Lean proves the metric identities for twice RF, order recovery and the shortcut criterion under path-cluster
-    comparability, the marked reconstruction theorem and its cover-degree specialization. It proves the temporal
-    threshold, including a concrete collision with binary hybrid indegrees. The overlapping-cycle illustration
-    is checked by the Python tests. Biological interpretation is outside the formal statements.
+  relationship: other
+  location: docs/paper.tex
+  note: Lean verifies local realization, multiset and order matching, shortcut recovery, the temporal degree
+    threshold, the cover clock and parent-choice characterizations, least hybrid closure, uniqueness and the
+    incoming subset product. Construction of slots from raw input, iteration cost, the interpretation of orbits
+    and biological implications are manuscript arguments.
 - title: Faster computation of the Robinson–Foulds distance between phylogenetic networks
   type: article
   relationship: background
   location: https://doi.org/10.1016/j.ins.2012.01.038
+  note: RF definition and the question about time and tree children.
 - title: Comparison of Tree-Child Phylogenetic Networks
   type: article
   relationship: background
   location: https://doi.org/10.1109/TCBB.2007.70270
+  note: The path uniqueness condition and path multiplicity representations.
 - title: Clustering systems of phylogenetic networks
   type: article
   relationship: background
   location: https://doi.org/10.1007/s12064-023-00398-w
+  note: Matching vertices by cluster fibers and separation in semi-regular networks.
 related_formalizations: []
 status:
-  scope: Lean proves the metric identities for twice RF, order recovery and the shortcut criterion under path-cluster
-    comparability, the marked reconstruction theorem and its cover-degree specialization. It proves the temporal
-    threshold, including a concrete collision with binary hybrid indegrees. The overlapping-cycle illustration
-    is checked by the Python tests. Biological interpretation is outside the formal statements.
+  scope: The temporal model allows a hybrid with a tree child to have a hybrid child at the same time. Requiring
+    a tree step between successive hybrid events suffices for separation. The obstruction at outdegree two
+    persists with binary hybrid indegrees. Metric classes can also admit shortcuts inconsistent with any such
+    clock. Biological assumptions and time resolution determine the relevant structural class.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    prompting_notes: Check the temporal example, ordered matching of clusters and induction recovering shortcuts.
-  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check hybrid stacks, cover ancestry and clocks, normalization of RF, the temporal counterexample
+      and the least-marking test.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: Lean proves the metric identities for twice RF, order recovery and the shortcut criterion under
-    path-cluster comparability, the marked reconstruction theorem and its cover-degree specialization. It proves
-    the temporal threshold, including a concrete collision with binary hybrid indegrees. The overlapping-cycle
-    illustration is checked by the Python tests. Biological interpretation is outside the formal statements.
+  divergences: Lean verifies local realization, multiset and order matching, shortcut recovery, the temporal
+    degree threshold, the cover clock and parent-choice characterizations, least hybrid closure, uniqueness
+    and the incoming subset product. Construction of slots from raw input, iteration cost, the interpretation
+    of orbits and biological implications are manuscript arguments.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Tests compare the temporal recognition and counting algorithms with exhaustive arc choices under
+    independently relaxed constraints. Labelled examples test the degree boundary and marked recovery.
 alignment:
   status: lean-verified
   statements:
-  - lean: RFOrderChallenge.nested
+  - source: dist
+    lean: RFOrderChallenge.symmetric
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, inclusion along paths
-  - lean: RFOrderChallenge.strictRank
+    status: formalized
+  - source: dist
+    lean: RFOrderChallenge.triangle
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, strict rank decrease
-  - lean: RFOrderChallenge.inject
+    status: formalized
+  - source: dist
+    lean: RFOrderChallenge.zeroCounts
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, uniqueness of the code
-  - lean: RFOrderChallenge.ranks
+    status: formalized
+  - source: dist
+    lean: RFOrderChallenge.mapPath
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, enumeration of fiber ranks
-  - lean: RFOrderChallenge.matchCode
+    status: formalized
+  - source: dist
+    lean: RFOrderChallenge.isometric
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, a counterpart for each code
-  - lean: RFOrderChallenge.alignment
+    status: formalized
+  - source: local
+    lean: RFOrderChallenge.smaller
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, bijection matching codes
-  - lean: RFOrderChallenge.readOrder
+    status: formalized
+  - source: local
+    lean: RFOrderChallenge.local_sets
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, order from codes
-  - lean: RFOrderChallenge.transport
+    status: formalized
+  - source: local
+    lean: RFOrderChallenge.local_criterion
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, order and leaf preservation
-  - lean: RFOrderChallenge.coverArc
+    status: formalized
+  - source: tree
+    lean: RFOrderChallenge.lastStep
     module: RFOrder.Solution
-    status: lean-verified
-    source: Section 3, covers are arcs
-  - lean: RFOrderChallenge.transferCover
+    status: formalized
+  - source: tree
+    lean: RFOrderChallenge.witness
     module: RFOrder.Solution
-    status: lean-verified
-    source: Corollary 4, invariance of covers
-  - lean: RFOrderChallenge.transferToken
+    status: formalized
+  - source: tree
+    lean: RFOrderChallenge.comparable
     module: RFOrder.Solution
-    status: lean-verified
-    source: Corollary 6, invariance of marks
-  - lean: RFOrderChallenge.forced
+    status: formalized
+  - source: tree
+    lean: RFOrderChallenge.clockPath
     module: RFOrder.Solution
-    status: lean-verified
-    source: Corollary 6, marked vertices are shortcut endpoints
-  - lean: RFOrderChallenge.smaller
+    status: formalized
+  - source: tree
+    lean: RFOrderChallenge.temporalCover
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 5, decreasing induction measure
-  - lean: RFOrderChallenge.criterion
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.nested
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 5, incoming shortcut criterion
-  - lean: RFOrderChallenge.shortcuts
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.strictRank
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 5, induction on the target
-  - lean: RFOrderChallenge.recover
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.inject
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 5, recovery of all arcs
-  - lean: RFOrderChallenge.symmetric
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.ranks
     module: RFOrder.Solution
-    status: lean-verified
-    source: Section 1, symmetry
-  - lean: RFOrderChallenge.triangle
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.matchCode
     module: RFOrder.Solution
-    status: lean-verified
-    source: Section 1, triangle inequality
-  - lean: RFOrderChallenge.zeroCounts
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.alignment
     module: RFOrder.Solution
-    status: lean-verified
-    source: Section 1, equality of multisets
-  - lean: RFOrderChallenge.mapPath
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.readOrder
     module: RFOrder.Solution
-    status: lean-verified
-    source: Section 1, paths under an arc map
-  - lean: RFOrderChallenge.isometric
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.transport
     module: RFOrder.Solution
-    status: lean-verified
-    source: Section 1, invariance under isomorphism
-  - lean: RFOrderChallenge.separate
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.orderCode
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 5, marked recovery
-  - lean: RFOrderChallenge.mainResult
+    status: formalized
+  - source: order
+    lean: RFOrderChallenge.orderZero
     module: RFOrder.Solution
-    status: lean-verified
-    source: Corollary 6, marks from cover degrees
-  - lean: RFOrderChallenge.semiRegular
+    status: formalized
+  - source: exact
+    lean: RFOrderChallenge.coverArc
     module: RFOrder.Solution
-    status: lean-verified
-    source: Corollary 4, shortcut-free case
-  - lean: RFOrderChallenge.orderCode
+    status: formalized
+  - source: exact
+    lean: RFOrderChallenge.transferCover
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, invariance of ranks and clusters
-  - lean: RFOrderChallenge.orderZero
+    status: formalized
+  - source: exact
+    lean: RFOrderChallenge.exactTest
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 3, order determines multiplicities
-  - lean: RFOrderChallenge.exactTest
+    status: formalized
+  - source: exact
+    lean: RFOrderChallenge.semiRegular
     module: RFOrder.Solution
-    status: lean-verified
-    source: Corollary 4, exact criterion for separation
-  - lean: RFOrderChallenge.lastStep
+    status: formalized
+  - source: threshold
+    lean: RFOrderChallenge.unary
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 2, last arc of a strict path
-  - lean: RFOrderChallenge.witness
+    status: formalized
+  - source: threshold
+    lean: RFOrderChallenge.timedMetric
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 2, descendant reached by tree steps
-  - lean: RFOrderChallenge.comparable
+    status: formalized
+  - source: threshold
+    lean: RFOrderChallenge.collision
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 2, tree-child implies comparability
-  - lean: RFOrderChallenge.clockPath
+    status: formalized
+  - source: threshold
+    lean: RFOrderChallenge.threshold
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 2, monotonicity of time
-  - lean: RFOrderChallenge.temporalCover
+    status: formalized
+  - source: recover
+    lean: RFOrderChallenge.criterion
     module: RFOrder.Solution
-    status: lean-verified
-    source: Lemma 2, shortcuts force adjacent hybrids
-  - lean: RFOrderChallenge.unary
+    status: formalized
+  - source: recover
+    lean: RFOrderChallenge.shortcuts
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 1, hybrid outdegree bound rules out stacks
-  - lean: RFOrderChallenge.timedMetric
+    status: formalized
+  - source: recover
+    lean: RFOrderChallenge.recover
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 1, separation without adjacent hybrids
-  - lean: RFOrderChallenge.collision
+    status: formalized
+  - source: recover
+    lean: RFOrderChallenge.separate
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 1, temporal collision
-  - lean: RFOrderChallenge.threshold
+    status: formalized
+  - source: mark
+    lean: RFOrderChallenge.transferToken
     module: RFOrder.Solution
-    status: lean-verified
-    source: Theorem 1, necessary and sufficient degree bound
+    status: formalized
+  - source: mark
+    lean: RFOrderChallenge.forced
+    module: RFOrder.Solution
+    status: formalized
+  - source: mark
+    lean: RFOrderChallenge.mainResult
+    module: RFOrder.Solution
+    status: formalized
+  - source: clock
+    lean: RFOrderChallenge.cover_paths
+    module: RFOrder.Solution
+    status: formalized
+  - source: clock
+    lean: RFOrderChallenge.equal_times
+    module: RFOrder.Solution
+    status: formalized
+  - source: clock
+    lean: RFOrderChallenge.shortcut_head
+    module: RFOrder.Solution
+    status: formalized
+  - source: clock
+    lean: RFOrderChallenge.cover_exits
+    module: RFOrder.Solution
+    status: formalized
+  - source: choice
+    lean: RFOrderChallenge.make_choice
+    module: RFOrder.Solution
+    status: formalized
+  - source: choice
+    lean: RFOrderChallenge.all_choices
+    module: RFOrder.Solution
+    status: formalized
+  - source: choice
+    lean: RFOrderChallenge.independent_times
+    module: RFOrder.Solution
+    status: formalized
+  - source: closure
+    lean: RFOrderChallenge.least_closed
+    module: RFOrder.Solution
+    status: formalized
+  - source: closure
+    lean: RFOrderChallenge.stamp_clock
+    module: RFOrder.Solution
+    status: formalized
+  - source: closure
+    lean: RFOrderChallenge.marks_necessary
+    module: RFOrder.Solution
+    status: formalized
+  - source: closure
+    lean: RFOrderChallenge.marks_sufficient
+    module: RFOrder.Solution
+    status: formalized
+  - source: closure
+    lean: RFOrderChallenge.closure_test
+    module: RFOrder.Solution
+    status: formalized
+  - source: unique
+    lean: RFOrderChallenge.stack_alternative
+    module: RFOrder.Solution
+    status: formalized
+  - source: unique
+    lean: RFOrderChallenge.unique_completion
+    module: RFOrder.Solution
+    status: formalized
+  - source: count
+    lean: RFOrderChallenge.incoming
+    module: RFOrder.Solution
+    status: formalized
+  - source: count
+    lean: RFOrderChallenge.choices_count
+    module: RFOrder.Solution
+    status: formalized
+  coverage: On any structural class, hardwired multiset Robinson–Foulds distance is a metric exactly when
+    the local child-union equations admit at most one orbit of admissible arc sets and tip assignments per
+    cluster multiset. For reduced time-consistent tree-child networks a polynomial closure test decides existence
+    and uniqueness and gives witnesses of ambiguity. A uniform hybrid outdegree cap guarantees separation
+    exactly when the cap is at most one. For networks with path-cluster comparability the criterion reduces
+    to preserving shortcut arcs.
+acknowledgements: Lean 4 and Mathlib
+repository:
+  role: substantive-development

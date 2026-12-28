@@ -26,20 +26,23 @@
   \draw[->,thick,blue] (b) to[bend left=26] (d);
 \fi
 \end{tikzpicture}}
-\title{Recovering shortcuts from hardwired clusters\\and a sharp temporal degree bound}
+\title{When hardwired clusters identify a network\\and how to recognize temporal realizations}
 \author{}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-For finite time-consistent tree-child networks, a uniform upper bound
-$D$ on hybrid outdegree guarantees that hardwired multiset
-Robinson--Foulds distance is a metric exactly when $D\leq 1$.
-For $D=2$ the obstruction already occurs with two parents per hybrid.
-For networks satisfying path-cluster comparability we give an exact
-criterion in terms of shortcut arcs and a sufficient condition that
-recovers these arcs from the reachability order. The latter permits
-shortcuts and imposes no level bound.
+A cluster multiset fixes the vertex slots of a network but can leave
+choices of arcs. A local union condition characterizes the allowed
+realizations on any structural class. For reduced time-consistent
+tree-child networks we give a polynomial test for existence and
+uniqueness, and a counting formula with independent choices of parents
+once the hybrid set is fixed. An upper bound $D$ on hybrid outdegree
+guarantees separation by hardwired multiset Robinson--Foulds distance
+uniformly in the leaf set exactly when $D\leq 1$. Even two parents per
+hybrid do not suffice at $D=2$. We also characterize separation under
+path-cluster comparability and give a way to reconstruct shortcuts
+without a level or clock assumption.
 \end{abstract}
 
 \section{Distance and conventions}
@@ -53,11 +56,19 @@ vertex contributes, including every sink. As in Asano et al.\
 \[
   2\RF(G,H)=\sum_{S\subseteq L}|m_G(S)-m_H(S)|.
 \]
+
+\begin{lemma}\label{dist}
+The distance is a pseudometric on isomorphism classes and vanishes
+exactly for equal multiplicities.
+\end{lemma}
+\begin{proof}
 Each coordinate is nonnegative, symmetric and satisfies the triangle
 inequality. The sum vanishes exactly for equal multiplicities.
 A label-preserving isomorphism takes paths to paths in each direction,
 so takes each cluster fiber bijectively to its counterpart. Consequently
-the distance descends to isomorphism classes. Separation is the metric
+the distance descends to isomorphism classes.
+\end{proof}
+Separation is the metric
 axiom that requires a restriction.
 
 A hybrid has at least two parents. A tree vertex has at most one.
@@ -68,49 +79,49 @@ is integer valued, increases strictly into tree vertices and stays
 constant into hybrids. These are the time and tree-child conditions
 of \cite[Section 7]{asano}. Times can be translated to be nonnegative.
 
-\section{The temporal boundary}
-\begin{theorem}\label{threshold}
-For each nonnegative integer $D$, consider all reduced time-consistent
-tree-child networks with at most $D$ children at every hybrid.
-Separation holds uniformly over finite label sets if and only if
-$D\leq 1$. The positive implication needs neither a bound on the
-number of parents nor reduction. It suffices to forbid arcs from
-one hybrid to another. The negative implication holds even when
-every hybrid has exactly two parents.
-\end{theorem}
 
-\begin{center}
-\witness{1}\hspace{1.3cm}\witness{2}
+\section{A local criterion for arbitrary restrictions}
 
-\small The blue arc changes parent. Boxes indicate hybrids.
-Vertical placement shows a topological order.
-\end{center}
-
-\begin{proof}[Proof of failure for $D\geq 2$]
-Use the common arcs
+Fix a finite multiset of nonempty clusters. Give each copy its own
+vertex slot. Choose a distinct slot with cluster $\{i\}$ as the tip of
+each $i$. For a rooted acyclic candidate with these labelled sinks, let
+$C_v$ denote the cluster written on slot $v$. Impose the local equations
 \[
-  r\to a,b,\qquad a\to x,c,\qquad b\to y,c,\qquad
-  c\to z,d,\qquad d\to w .
+ C_v=\{i:v=\operatorname{tip}(i)\}\ \cup\
+               \bigcup_{v\to u} C_u .
 \]
-Add $a\to d$ in the left graph and $b\to d$ in the right.
-The times at $r$, at $a,b,c,d$ and at the leaves are respectively
-$0,1,2$. Each internal vertex has a tree child. Both graphs are
-reduced. Only $c,d$ are hybrids, with outdegrees two and one.
+Thus every child set is contained in its parent's set, and each
+label at a nonsink needs a child carrying it.
 
-Both possible added arcs follow existing paths in the common
-graph. Hence every reachability relation, and thus every cluster
-with multiplicity, is the same. But the parents of $x,y,w$ are
-fixed by their labels, forcing $a,b,d$ respectively. The arc from
-$a$ to $d$ cannot be preserved.
+\begin{theorem}[Local realization]\label{local}
+The equations are necessary and sufficient to realize the specified
+clusters at the slots. Two networks have distance zero exactly when
+there is a bijection of the vertices under which the cluster assignment
+of the first satisfies the local equations in the second. Thus a
+structural class admits the metric if and only if, for each multiset,
+its admissible solutions form at most one orbit under permutations of
+slots having the same cluster, transporting the tip designations.
+\end{theorem}
+\begin{proof}
+At any strict descendant the number of reachable vertices, counting
+itself, is smaller by acyclicity. Induct in that number. A path to $i$
+either stops at its tip or starts with a child that reaches $i$. This
+proves necessity and forces the assignment from the tips upwards.
+By Lemma~\ref{dist}, zero distance allows arbitrary bijections within
+equal cluster fibers, which together give the desired bijection.
+Conversely the equations force the transported assignment to be the
+actual clusters, so all multiplicities agree. An isomorphism carries
+every cluster to an identical one and hence acts within the indicated
+slots. Such a permutation taking one solution to another is itself a
+label-preserving isomorphism.
 \end{proof}
 
-The distinction matters for the premise in Section 7 of \cite{asano}.
-Its definitions permit a hybrid to have both a hybrid child and a
-tree child. Its citation to Corollary 1 of \cite{cardona} concerns
-uniqueness of a tree path. The representation by path multiplicities
-in \cite{cardona} distinguishes the displayed graphs. For example,
-$a$ reaches $w$ by two paths on the left and one on the right.
-A hardwired cluster records only presence.
+This gives a finite structural test at each multiset, even when paths
+cannot be inferred from cluster inclusion. One can enumerate arcs allowed
+by inclusion and reject cycles, wrong sinks and violations of the local
+covering condition before applying the proposed structural restrictions.
+The order approach below avoids this general orbit enumeration for
+tree-child networks.
 
 \section{The order determined by a multiset}
 The path-cluster comparability condition (PCC) says that vertices
@@ -125,7 +136,8 @@ Every tree-child network satisfies PCC. In a time-consistent
 network without arcs between hybrids every arc is a cover.
 \end{lemma}
 \begin{proof}
-From $v$ follow tree children until reaching a leaf $i$. Any
+By the decreasing descendant count in Theorem~\ref{local}, following
+tree children from $v$ terminates at a leaf $i$. Any
 vertex reaching $i$ is comparable to $v$. Indeed, a path to $i$
 either begins on this chain or passes through $v$, since each
 tree child has a unique parent. For $C(v)\subseteq C(u)$ this
@@ -161,7 +173,7 @@ For strict inclusion PCC forces the direction. For equality the
 chain gives it. A leaf $i$ has code $(\{i\},0)$, so the match
 preserves labels. Conversely an order isomorphism preserving labels
 preserves both the clusters and the ranks. This proves uniqueness
-and equality of multiplicities.
+and equality of multiplicities, giving distance zero by Lemma~\ref{dist}.
 \end{proof}
 
 \begin{corollary}\label{exact}
@@ -171,21 +183,67 @@ the shortcut relation in both directions. In particular it is a
 metric on the shortcut-free PCC networks (the semi-regular class).
 \end{corollary}
 \begin{proof}
-With equal multisets the matching of Lemma~\ref{order} preserves
+By Lemma~\ref{dist} and Lemma~\ref{order}, zero distance supplies a
+unique matching. That matching preserves
 covers. It is a graph isomorphism if it preserves shortcuts as
-well. Conversely the existence of a label-preserving order
+well, since every cover is an arc and every other arc is a shortcut. Conversely the existence of a label-preserving order
 isomorphism gives zero distance. If separation holds, any resulting
 graph isomorphism must be that order isomorphism by uniqueness.
 This gives the shortcut equivalence. For the semi-regular case
 see also \cite[Theorem 5]{hss}.
 \end{proof}
 
-\begin{proof}[Conclusion of Theorem~\ref{threshold}]
-If a hybrid has at most one child, the tree-child property
-forces any such child to be a tree vertex. Thus arcs between hybrids
-are impossible. Lemma~\ref{tree} and Corollary~\ref{exact} give the
-positive assertion. The displayed pair supplies the converse.
+\section{The temporal boundary}
+\begin{theorem}\label{threshold}
+For each nonnegative integer $D$, consider all reduced time-consistent
+tree-child networks with at most $D$ children at every hybrid.
+Separation holds uniformly over finite label sets if and only if
+$D\leq 1$. The positive implication needs neither a bound on the
+number of parents nor reduction. It suffices to forbid arcs from
+one hybrid to another. The negative implication holds even when
+every hybrid has exactly two parents.
+\end{theorem}
+
+
+
+\begin{proof}
+A hybrid with at most one child cannot have a hybrid child under the
+tree-child rule. Lemma~\ref{tree} and Corollary~\ref{exact} give the
+positive implication, including the case with no adjacent hybrids.
+
+For $D\geq2$, use the common arcs
+\[
+  r\to a,b,\qquad a\to x,c,\qquad b\to y,c,\qquad
+  c\to z,d,\qquad d\to w .
+\]
+Add $a\to d$ in the left graph and $b\to d$ in the right.
+\begin{center}
+\witness{1}\hspace{1.3cm}\witness{2}
+
+\small The blue arc changes parent. Boxes indicate hybrids.
+Vertical placement shows a topological order.
+\end{center}
+
+The times at $r$, at $a,b,c,d$ and at the leaves are respectively
+$0,1,2$. Each internal vertex has a tree child. Both graphs are
+reduced. Only $c,d$ are hybrids, with outdegrees two and one.
+
+Both possible added arcs follow existing paths in the common
+graph. Hence every reachability relation, and thus every cluster
+with multiplicity, is the same. The identity gives the matching of
+Lemma~\ref{order}. But the parents of $x,y,w$ are
+fixed by their labels, forcing $a,b,d$ respectively. The arc from
+$a$ to $d$ cannot be preserved.
 \end{proof}
+
+Section 7 of \cite{asano} states that the distance is a metric for
+time-consistent tree-child networks.
+Its definitions permit a hybrid to have both a hybrid child and a
+tree child. Its citation to Corollary 1 of \cite{cardona} concerns
+uniqueness of a tree path. The representation by path multiplicities
+in \cite{cardona} distinguishes the displayed graphs. For example,
+$a$ reaches $w$ by two paths on the left and one on the right.
+A hardwired cluster records only presence.
 
 \section{Recovering shortcuts}
 Fix any marking of the vertices determined by the order, so order
@@ -202,8 +260,10 @@ Then the cluster multiset determines the labelled graph among networks
 satisfying these conditions with the same marking rule.
 \end{theorem}
 \begin{proof}
-Process the vertices in increasing order of the number of descendants,
-including the vertex itself. Every strict descendant occurs earlier.
+By Lemma~\ref{dist} and Lemma~\ref{order}, zero distance gives the
+order and tip matching. Process the vertices in increasing order of
+the number of descendants including the vertex itself, as in
+Theorem~\ref{local}.
 At $b$ every possible shortcut from $b$ goes to a previously processed
 vertex. The incoming shortcut criterion is
 \[
@@ -229,8 +289,8 @@ marked strict ancestor.
 \begin{proof}
 A marked vertex incident to no shortcut would have exactly one
 child and at most one parent in the network itself. Reduction
-excludes this. Cover degrees are intrinsic to the order, so
-Theorem~\ref{recover} applies.
+excludes this. Order isomorphisms preserve covers by
+Corollary~\ref{exact}, hence preserve the marks. Apply Theorem~\ref{recover}.
 \end{proof}
 
 For an example with overlapping cycles, take a root with children
@@ -243,6 +303,174 @@ at $p,q,s$ are pairwise incomparable. In the other branch
 $u,v$ share $\{a,b\}$ and $h,b$ share $\{b\}$, in each case
 along a chain. Thus PCC holds. The marks are exactly $u,h$.
 The only shortcut is $u\to h$, recovered by Corollary~\ref{mark}.
+
+\section{All temporal completions of the order}
+
+Consider the class of reduced time-consistent tree-child networks, with
+unrestricted hybrid degrees. Start with nonempty clusters on a nonempty
+label set. Require the full set and each singleton to occur. Make the
+order of Lemma~\ref{order} on the slots $(C,j)$ for $0\le j<m(C)$.
+The highest copy of the full set reaches everything. The lowest copies
+of the singletons are the tips. The order gives precisely the prescribed
+clusters, since a slot reaches tip $i$ exactly when its set contains $i$.
+Thus the cover graph is a rooted candidate with the right clusters.
+All tree-child realizations have this order by Lemma~\ref{tree} and
+Lemma~\ref{order}. Order-preserving labelled automorphisms are trivial.
+Consequently distinct arc sets on this order represent distinct
+isomorphism classes.
+
+Let $P$ denote the cover graph. Write $x>y$ for strict ancestry.
+Use a set $H$ of proposed hybrids. A cover clock $t$ is constant along
+covers entering $H$ and strictly increasing on every other cover.
+Call a noncover pair $a>b$ eligible if $b\in H$ and $t(a)=t(b)$.
+
+\begin{lemma}[Covers and clocks]\label{clock}
+The covers generate the order. For comparable $a>b$, equality of
+times in a cover clock holds exactly when each $z$ with $a>z\ge b$
+belongs to $H$. In a realization every shortcut enters a hybrid.
+Each nontip has a cover child outside $H$, and each vertex with only
+one cover child lies in $H$.
+\end{lemma}
+\begin{proof}
+If a pair is not a cover, split it at an intermediate vertex.
+The two differences of descendant counts are strictly smaller by
+Theorem~\ref{local}. This gives a chain of covers. Time is nondecreasing
+along each such chain. Every intermediate vertex lies on a chain
+between the endpoints. Equality therefore forces equality on each
+step, and conversely the stated membership condition forces equality.
+
+By Corollary~\ref{exact} the covers are present. As in
+Lemma~\ref{tree}, a shortcut has a different last predecessor on a
+longer path, so its head is hybrid. A tree child must consequently be a
+cover child. If the only cover child is a tree vertex, every proper
+descendant has strictly later time. There can be no outgoing shortcut,
+and reduction forces the vertex to be hybrid.
+\end{proof}
+
+\begin{theorem}[Independent incoming choices]\label{choice}
+Fix $H$ and a cover clock. Require each nontip to have a cover child
+outside $H$ and each vertex with just one cover child to be in $H$.
+The realizations with this marking and clock consist exactly of all
+covers and a subset of eligible shortcuts, subject only to having
+at least two incoming arcs precisely at the vertices in $H$.
+Eligibility is independent of the particular cover clock.
+\end{theorem}
+\begin{proof}
+Covers are forced as in Corollary~\ref{exact}. All other arcs must be
+eligible by Lemma~\ref{clock} and the time law. Conversely, adding any
+of these arcs preserves reachability since all follow the strict order.
+The indegree test makes the proposed marking exact, and hence the
+clock extends. Tree children exist by hypothesis. If a tree vertex had
+only one child it would have exactly one cover child, contrary to the
+marking. Finally the order interval condition in Lemma~\ref{clock}
+does not use the values of the times.
+\end{proof}
+
+\section{Deciding uniqueness}
+
+The following procedure determines the least feasible marking containing
+any prescribed seed $S$, or reports infeasibility. Begin with $H=S$.
+Perform the following additions until stable.
+\begin{enumerate}
+\item Mark each vertex having multiple cover parents or just one cover child.
+\item For each marked vertex with just one cover parent, mark that parent.
+\item Orient each cover downwards and also include the reverse direction
+when its child is marked. In this auxiliary graph $J_H$, mark the child
+of each cover whose child can reach its parent.
+\end{enumerate}
+Write $H_S$ for the result. Reject if a marked vertex lacks a cover
+parent or some nontip lacks an unmarked cover child.
+
+\begin{theorem}[Closure test]\label{closure}
+There is a realization marking all of $S$ if and only if the procedure
+accepts. In that case $H_S$ is its least possible hybrid set. Taking all
+eligible shortcuts gives a realization.
+\end{theorem}
+\begin{proof}
+All additions are monotone. The stable set is the intersection of all
+sets containing the seed and satisfying the implications. In any legal
+completion the first rule follows from indegrees and
+Lemma~\ref{clock}. A hybrid with one cover parent $p$ needs another
+incoming arc. Every other parent is strictly above $p$ on a cover
+chain to the hybrid. Equality of times on that chain forces $p$ to
+be hybrid. For the last rule, every arc of $J_H$ is nondecreasing in
+any extending clock. A return path forces the cover to be tight.
+Hence every realization contains the stable marks and neither rejection
+condition can be repaired by more marks.
+
+For an accepted set let $t(v)$ be the number of vertices reaching $v$
+in $J_H$, including $v$. Along a cover the predecessor sets are nested.
+A marked child has the same predecessor set by the reverse arc. An
+unmarked child cannot reach the parent, so inclusion is strict.
+Thus $t$ is a cover clock. Each marked vertex with multiple cover
+parents already has the required indegree. If a marked vertex $y$ has
+just one cover parent $p$, then $p$ is marked and has a cover parent
+$a$. Both edges of $a\to p\to y$ are tight. The pair $a>y$ is an
+eligible shortcut. Taking all eligible arcs therefore supplies the
+required indegrees, and none enters an unmarked vertex. The unmarked
+cover children give the tree-child property. The forced marking of
+vertices of cover outdegree one gives reduction.
+\end{proof}
+
+\begin{theorem}[Uniqueness test]\label{unique}
+Assume the empty seed is accepted and write $H_0=H_{\varnothing}$.
+There is a unique realization exactly when no cover joins two members
+of $H_0$ and every singleton seed outside $H_0$ is rejected.
+\end{theorem}
+\begin{proof}
+In the maximal construction of Theorem~\ref{closure}, let $p\to y$ be
+a cover between marked vertices. Choose distinct actual parents $a,b$
+of $p$. All of $a,b,p,y$ have the same time. Both $a\to y$ and
+$b\to y$ are eligible and present. Removing $a\to y$ keeps $p,b$ as
+parents, so the same marking and clock still work. The removal cannot
+make $a$ unary since it retains $p$ and a tree cover child.
+This gives a different arc set. An accepted singleton outside $H_0$
+likewise gives a different marking and thus a different arc set.
+
+Conversely every feasible marking contains $H_0$, and any extra member
+would give an accepted singleton seed. Thus the marking is fixed.
+By Lemma~\ref{clock} a shortcut would have a tight cover chain of
+length at least two, ending with two marked vertices. This is excluded.
+Only the cover graph remains.
+\end{proof}
+
+With $m$ slots, constructing the order takes $O(m^3)$ elementary
+operations using bit sets for the labels, which have size at most $m$ once the
+singleton check passes. Reachability in the auxiliary
+graph takes $O(m^3)$ time per round. Each changing round adds a mark.
+Running the closure test for the empty seed and each remaining singleton
+therefore gives a deterministic $O(m^5)$ time and $O(m^2)$ space test.
+It returns either a rejection, a unique graph or distinct witnesses.
+The test concerns identification within the whole temporal class.
+For example, the subclass with no adjacent hybrids can be a metric
+class while one of its members has a different realization outside it.
+
+\begin{lemma}[Counting a fixed marking]\label{count}
+For a marking closed under the rules and passing the rejection tests,
+let $k_y$ be the number of eligible shortcuts into $y$ and let $d_y$
+be its cover indegree. The number of independent parent selections is
+\[
+          \prod_y \bigl(2^{k_y}-[y\in H,\ d_y=1]\bigr).
+\]
+\end{lemma}
+\begin{proof}
+A vertex outside $H$ has at most one cover parent and no eligible
+shortcuts. A marked vertex has a cover parent. If it has just one then
+the empty subset of eligible shortcuts is forbidden, and every nonempty
+subset suffices. If it has more, all subsets are allowed. Choices at
+distinct heads are independent, so multiply their cardinalities.
+\end{proof}
+
+By Theorems~\ref{choice} and~\ref{closure}, summing the product over
+closed markings that pass the tests counts the isomorphism classes.
+This enumeration can take exponential time. For the displayed collision,
+the order forces $c,d$ to be hybrid. The possible additional parents
+of $d$ are $a,b$. The two singleton choices and their union give three
+networks, of which the singleton choices have binary hybrid indegrees.
+Deleting the slot of $d$ from the order gives $c$ with cover
+children $z,w$. Keeping both as tree children gives one network.
+Marking either child permits three nonempty choices of additional
+parents, giving seven networks in all.
 
 \section{Interpretation and scope}
 Under the temporal convention, two consecutive hybrid events on a
@@ -262,23 +490,24 @@ Corollary~\ref{mark} permits networks without consistent times.
 In the example with overlapping cycles the shortcut
 would force $u,h$ to have the same time, whereas the tree step to
 $v$ requires an increase. Metricity alone therefore cannot certify
-that the network admits a temporal interpretation. The results
-address the degree bound and the PCC restrictions. They leave the
-broader biological classification of \cite[Section 7]{asano} open.
+that the network admits a temporal interpretation. The structural
+classes need not coincide with a prescribed biological model. The
+choice of time resolution and the treatment of hybrid succession
+determine which of the admissible completions are meaningful in that
+model. The existence of a temporal representation by itself cannot
+decide which transmission occurred.
 
-\paragraph{Formal statement.}
-The accompanying Lean development uses twice the distance in
-natural numbers. It proves the threshold with a concrete pair,
-the stack-free implication, the ordered matching, the exact
-shortcut criterion and the marked recovery theorem. For the positive
-results the graph structure requires only irreflexive arcs, antisymmetry
-of reachability and terminal labelled vertices. The family in the
-threshold adds rootedness, injective labels, reduction, the tree-child
-condition, a time assignment and the degree bound. The tree-child
-condition includes the requirement that every sink has a label.
-The example with overlapping cycles is an illustration checked in
-the executable tests. Biological interpretations are outside the
-formal statements.
+\paragraph{Formal scope.}
+Lean uses twice the distance in natural numbers. It checks the local
+equations, fiber matching, the PCC and marked criteria, the temporal
+threshold including the displayed graphs, and the completion and
+uniqueness tests for a fixed order. The formal closure is the
+intersection of closed supersets. The counting proof checks the
+incoming condition and product cardinality. Construction of the
+initial slots, the iteration and time bound, the conversion from
+distinct arc sets to isomorphism counts and the interpretation of
+the examples are paper arguments. The executable tests independently
+enumerate candidate arcs and check their clocks.
 
 \begin{thebibliography}{9}
 \bibitem{asano} T. Asano, J. Jansson, K. Sadakane, R. Uehara and
