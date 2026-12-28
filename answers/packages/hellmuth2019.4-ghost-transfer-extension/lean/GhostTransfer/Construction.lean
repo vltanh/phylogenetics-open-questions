@@ -1,128 +1,95 @@
-import GhostTransfer.Input
+module
+
+public import GhostTransfer.Input
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace GhostTransfer
 noncomputable section
 open scoped Classical
 open Finset
 variable {V S : Type} [Fintype V] [DecidableEq V] [Fintype S] [DecidableEq S]
-
-inductive Node (I : Input V S) where
-  | plant | crown
-  | inner (v : (Inner I))
-  | joint (s : (Repeated I))
-  | tip (s : S)
-  deriving Fintype
-
-instance (I : Input V S) : DecidableEq (Node I) := Classical.typeDecidableEq _
-
-inductive Arc (I : Input V S) where
-  | stem
-  | original (v : V)
-  | ghost (v : (Transfer I))
-  | terminal (s : (Repeated I))
-  deriving Fintype
-
-instance (I : Input V S) : DecidableEq (Arc I) := Classical.typeDecidableEq _
-
 variable (I : Input V S)
 
-def leafTarget (s : S) : Node I :=
-  if h : 2 ≤ (multiplicity I) s then .joint ⟨s, h⟩ else .tip s
-
-def target (v : V) : Node I :=
-  if h : I.event v = .leaf then (leafTarget I) (I.species v) else .inner ⟨v, h⟩
-
-def attachment (v : V) : Node I :=
-  if h : v = I.root ∨ I.crossed v = true then .crown
-  else .inner ⟨I.parent v, (parent_internal I) (fun hv => h (Or.inl hv))⟩
-
-def tail : Arc I → Node I
-  | .stem => .plant
-  | .original v => (attachment I) v
-  | .ghost t => .inner ⟨I.parent t.val, (parent_internal I) ((transferred_ne_root I) t.property)⟩
-  | .terminal s => .joint s
-
-def head : Arc I → Node I
-  | .stem => .crown
-  | .original v => (target I) v
-  | .ghost t => (leafTarget I) (I.species ((ghostLeaf I) t))
-  | .terminal s => .tip s.val
-
-def Edge (u v : Node I) : Prop := ∃ a : Arc I, (tail I) a = u ∧ (head I) a = v
-def Reach (u v : Node I) : Prop := Relation.ReflTransGen (Edge I) u v
-def indegree (v : Node I) : ℕ := Fintype.card {a : Arc I // (head I) a = v}
-def outdegree (v : Node I) : ℕ := Fintype.card {a : Arc I // (tail I) a = v}
-
-def maxDepth : ℕ := (univ : Finset V).sup I.depth
-def rank : Node I → ℕ
-  | .plant => 0
-  | .crown => 1
-  | .inner v => I.depth v.val + 2
-  | .joint _ => (maxDepth I) + 3
-  | .tip _ => (maxDepth I) + 4
-
+omit [Fintype S] [DecidableEq S] in
 theorem depth_le_max (v : V) : I.depth v ≤ (maxDepth I) :=
   Finset.le_sup (f := I.depth) (Finset.mem_univ v)
 
+omit [Fintype S] in
 @[simp] theorem leafTarget_ne_inner (s : S) (v : (Inner I)) :
     (leafTarget I) s ≠ Node.inner v := by
   unfold leafTarget
   split <;> simp
 
+omit [Fintype S] in
 @[simp] theorem leafTarget_ne_crown (s : S) : (leafTarget I) s ≠ Node.crown := by
   unfold leafTarget
   split <;> simp
 
+omit [Fintype S] in
 @[simp] theorem leafTarget_ne_plant (s : S) : (leafTarget I) s ≠ Node.plant := by
   unfold leafTarget
   split <;> simp
 
+omit [Fintype S] in
 theorem leafTarget_injective : Function.Injective (leafTarget I) := by
   intro s t h
   unfold leafTarget at h
   split at h <;> split at h <;> simp_all
 
+omit [Fintype S] in
 @[simp] theorem target_inner (v : (Inner I)) : (target I) v.val = .inner v := by
   simp [target, v.property]
 
+omit [Fintype S] in
 @[simp] theorem target_leaf (v : (Leaf I)) : (target I) v.val = (leafTarget I) (I.species v.val) := by
   simp [target, v.property]
 
+omit [Fintype S] in
 @[simp] theorem target_eq_inner (v : V) (w : (Inner I)) :
     (target I) v = .inner w ↔ v = w.val := by
   by_cases hv : I.event v = .leaf
   · simp [target, hv]
     intro h
     exact w.property (h ▸ hv)
-  · simp only [target, dif_neg hv, Node.inner.injEq, Subtype.ext_iff]
+  · simp only [target, dite_eq_right hv, Node.inner.injEq, Subtype.ext_iff]
 
+omit [Fintype S] in
 @[simp] theorem target_ne_crown (v : V) : (target I) v ≠ Node.crown := by
   unfold target
   split <;> simp
 
+omit [Fintype S] in
 @[simp] theorem target_ne_plant (v : V) : (target I) v ≠ Node.plant := by
   unfold target
   split <;> simp
 
+omit [Fintype S] in
 @[simp] theorem attachment_ne_plant (v : V) : (attachment I) v ≠ Node.plant := by
   unfold attachment
   split <;> simp
 
+omit [Fintype S] in
 @[simp] theorem attachment_ne_joint (v : V) (s : (Repeated I)) :
     (attachment I) v ≠ Node.joint s := by
   unfold attachment
   split <;> simp
 
+omit [Fintype S] in
 @[simp] theorem attachment_ne_tip (v : V) (s : S) :
     (attachment I) v ≠ Node.tip s := by
   unfold attachment
   split <;> simp
 
+omit [Fintype S] in
 theorem attachment_crown (v : V) :
     (attachment I) v = .crown ↔ v = I.root ∨ I.crossed v = true := by
   unfold attachment
   split <;> simp_all
 
+omit [Fintype S] in
 theorem attachment_inner (v : V) (u : (Inner I)) :
     (attachment I) v = .inner u ↔
       v ≠ I.root ∧ I.crossed v = false ∧ I.parent v = u.val := by
@@ -145,10 +112,12 @@ theorem attachment_inner (v : V) (u : (Inner I)) :
       | true => exact False.elim (h (Or.inr he))
     simp [hr, hc, Subtype.ext_iff]
 
+omit [Fintype S] in
 theorem rank_leafTarget (s : S) : (maxDepth I) + 3 ≤ (rank I) ((leafTarget I) s) := by
   unfold leafTarget
   split <;> simp [rank]
 
+omit [Fintype S] in
 theorem arc_rank (a : Arc I) : (rank I) ((tail I) a) < (rank I) ((head I) a) := by
   cases a with
   | stem => simp [tail, head, rank]
@@ -162,7 +131,7 @@ theorem arc_rank (a : Arc I) : (rank I) ((tail I) a) < (rank I) ((head I) a) := 
   | original v =>
     by_cases hv : I.event v = .leaf
     · have ht := (rank_leafTarget I) (I.species v)
-      simp only [tail, head, target, dif_pos hv]
+      simp only [tail, head, target, dite_eq_left hv]
       unfold attachment
       split
       · rw [rank]
@@ -170,7 +139,7 @@ theorem arc_rank (a : Arc I) : (rank I) ((tail I) a) < (rank I) ((head I) a) := 
       · have hd := (depth_le_max I) (I.parent v)
         change I.depth (I.parent v) + 2 < _
         omega
-    · simp only [tail, head, target, dif_neg hv]
+    · simp only [tail, head, target, dite_eq_right hv]
       unfold attachment
       split
       · simp [rank]
@@ -179,6 +148,7 @@ theorem arc_rank (a : Arc I) : (rank I) ((tail I) a) < (rank I) ((head I) a) := 
         simp only [rank]
         omega
 
+omit [Fintype S] in
 theorem reach_rank {u v : Node I} (h : (Reach I) u v) : (rank I) u ≤ (rank I) v := by
   induction h with
   | refl => exact le_rfl
@@ -188,6 +158,7 @@ theorem reach_rank {u v : Node I} (h : (Reach I) u v) : (rank I) u ≤ (rank I) 
     rw [ha, hb] at hh
     exact ih.trans (le_of_lt hh)
 
+omit [Fintype S] in
 theorem no_cycle (u : Node I) : ¬ Relation.TransGen (Edge I) u u := by
   intro h
   have aux : ∀ {v w : Node I}, Relation.TransGen (Edge I) v w → (rank I) v < (rank I) w := by
@@ -201,14 +172,12 @@ theorem no_cycle (u : Node I) : ¬ Relation.TransGen (Edge I) u u := by
       exact ih.trans (by simpa [ha, hb] using (arc_rank I) a)
   exact (lt_irrefl _) (aux h)
 
-def occurrenceArc : (Occurrence I) → Arc I
-  | .inl v => .original v.val
-  | .inr t => .ghost t
-
+omit [Fintype S] in
 theorem occurrenceArc_injective : Function.Injective (occurrenceArc I) := by
   intro o p h
   cases o <;> cases p <;> simp_all [occurrenceArc, Subtype.ext_iff]
 
+omit [Fintype S] in
 theorem occurrence_head (o : (Occurrence I)) :
     (head I) ((occurrenceArc I) o) = (leafTarget I) ((label I) o) := by
   cases o with
@@ -229,8 +198,7 @@ theorem occurrence_sum : (∑ s : S, (multiplicity I) s) =
   have h := Fintype.card_congr (occurrenceEquiv I)
   simpa only [Fintype.card_sigma, (copies_card I), Fintype.card_sum] using h
 
-def reticulation : ℕ := ∑ s : S, ((multiplicity I) s - 1)
-
+/-- `lem:sum` Counting terminal occurrences gives the multiplicity excess. -/
 theorem reticulation_exact : (reticulation I) =
     Fintype.card (Leaf I) + Fintype.card (Transfer I) - Fintype.card S := by
   have he : (reticulation I) + Fintype.card S = ∑ s : S, (multiplicity I) s := by
@@ -244,6 +212,7 @@ theorem reticulation_exact : (reticulation I) =
   rw [(occurrence_sum I)] at he
   omega
 
+/-- `lem:hcount` Repeated species index at most one hybrid each. -/
 theorem hybrid_bound : Fintype.card (Repeated I) ≤ Fintype.card S :=
   Fintype.card_le_of_injective (fun s : (Repeated I) => s.val) Subtype.val_injective
 

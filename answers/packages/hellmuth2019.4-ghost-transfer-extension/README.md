@@ -1,24 +1,25 @@
-# HGT ghost-completion extension
+# Dated TreeNet reconciliation with horizontal gene transfer
 
-**Partial result.** Question `hellmuth2019.4` asks for an HGT extension of event-labelled TreeNet reconciliation.
+**Claimed solution to [hellmuth2019.4](https://doi.org/10.1007/s00285-019-01414-8), Section 10.** The host is to be constructed from a rooted gene tree on at least two species. Speciations, duplications, transfer vertices and transferred child edges are given. A transfer uses incomparable donor and recipient positions, with a landing arc open at the donor event date.
 
-For every finite observed gene tree, including nonbinary inputs and multiple copies per species, the explicit construction gives a species network with parallel arcs permitted, a valid reconciliation and rational dates. Every hybrid is terminal. If `g` is the number of gene leaves, `t ≥ 1` the number of transfer edges, and `s` the number of species, there are at most `s` hybrid vertices and the reticulation excess is exactly `g + t − s`.
+Delete the transferred edges. The species below a vertex in the resulting forest form its **vertical support**. A simple host with a dated reconciliation exists exactly when no transfer goes to a gene leaf whose species is in its donor's vertical support. A transfer to an internal event can succeed even when the two supports overlap.
 
-The theorem constructs an actual finite directed multigraph. It proves graph validity, distinct-successor speciation separation, vertical ancestry, transfer incomparability, and contemporary donor/recipient arc overlap. It assumes only a valid rooted event-labelled input satisfying the standard observability conditions. It does not assume a finished host network or reconciliation.
+The [paper](docs/paper.pdf) gives a construction with exact support at every image. If every hybrid must be the parent of a species leaf, exact support requires one more condition. Each speciation must reach distinct species vertically. These tests suffice, and the construction uses at most one hybrid per repeated species. Its indegree excess is at most the number of gene leaves minus the number of species. A family of examples attains both bounds even against exact-support competitors with arbitrary hybrid placement.
 
-## Files
+## Example
 
-- `docs/paper.pdf`, `docs/paper.tex`: manuscript and full hand proof.
-- `lean/GhostTransfer/`: Lean proofs of the graph construction.
-- `lean/palomar/GhostTransfer/`: independent Challenge, Solution, comparator and metadata.
-- `checks/construct.py`: executable construction and literal-graph verifier.
-- `checks/verify.py`, `checks/verification.json`: small exhaustive and larger nonbinary checks.
-- `submission/`: deterministic review archive, hashes and build instructions.
+The [input](checks/example.json) has a transfer at the root, a vertical gene leaf in species `0` and a transferred gene leaf in species `1`. The [terminal construction](checks/example-network.json) needs no hybrids. The donor lies on the arc to `0` and the landing is on the arc to `1`.
 
-Run `python checks/verify.py`, or `python checks/construct.py checks/example.json`.
+```sh
+python3 -B checks/construct.py checks/example.json
+python3 -B checks/construct.py checks/example.json --model paired
+python3 -B checks/construct.py checks/example.json --model ghost
+```
 
-## Limits and formal status
+The [constructor](checks/construct.py) uses parallel arrays indexed by vertex. Set `parent` to the parent index or `-1` for the root, `event` to `L`, `S`, `D` or `H`, `species` to a leaf's string or integer label or `null` internally, and `transfer` to a Boolean flag on the incoming edge. The root flag is false.
 
-The pinned library and Solution pass the Lean build and axiom audit. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron. The formal theorem concerns the finite graph and reconciliation model. Python execution and running time lie outside its scope.
+The default `auto` mode chooses `terminal` when possible and otherwise tries `paired`. These models have no parallel arcs. The `ghost` mode requires a positive transfer count and the observability conditions in the paper. It preserves the outdegree of every internal event and permits parallel arcs. Output uses separate arc identifiers and exact rational dates.
 
-The output permits parallel arcs and arbitrary hybrid indegrees. Dates increase strictly along every arc. Hybrid parents can have different dates. Simple-network construction, parsimony, fixed-host recognition and statistical inference remain open.
+## Verification
+
+See the [Lean library](lean/GhostTransfer.lean), [proof map](docs/FORMALIZATION.md), [scope report](docs/REPORT.md) and [verification commands](VERIFICATION.md). The [Challenge](lean/palomar/GhostTransfer/Challenge.lean), [Solution](lean/palomar/GhostTransfer/Solution.lean), [Comparator configuration](lean/palomar/GhostTransfer/comparator.json) and [metadata](lean/palomar/GhostTransfer/formalization.yaml) specify the formal targets. The [source archive](palomar-source.zip) includes the [manuscript source](docs/paper.tex) and [finite tests](checks/verify.py).

@@ -1,4 +1,10 @@
-import GhostTransfer.Degrees
+module
+
+public import GhostTransfer.Degrees
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace GhostTransfer
 noncomputable section
@@ -14,10 +20,12 @@ def nodeSupport : Node I → S → Prop
   | .joint t, s => t.val = s
   | .tip t, s => t = s
 
+omit [Fintype S] in
 @[simp] theorem leafTarget_support (s t : S) : (nodeSupport I) ((leafTarget I) s) t ↔ s = t := by
   unfold leafTarget
   split <;> simp [nodeSupport]
 
+omit [Fintype S] in
 theorem edge_support (a : Arc I) (s : S) :
     (nodeSupport I) ((head I) a) s → (nodeSupport I) ((tail I) a) s := by
   cases a with
@@ -43,6 +51,7 @@ theorem edge_support (a : Arc I) (s : S) :
       · have hs : (Support I) v s := by simpa [head, target, hv, nodeSupport] using h
         exact (support_mono I) (Relation.ReflTransGen.single he) hs
 
+omit [Fintype S] in
 theorem reach_support {u v : Node I} (h : (Reach I) u v) (s : S) :
     (nodeSupport I) v s → (nodeSupport I) u s := by
   induction h with
@@ -54,6 +63,8 @@ theorem reach_support {u v : Node I} (h : (Reach I) u v) (s : S) :
     rw [← ha]
     exact (edge_support I) a s (hb.symm ▸ hs)
 
+omit [Fintype S] in
+/-- `lem:support` A species reached from an internal event lies in its vertical support. -/
 theorem tip_reachable_support (u : (Inner I)) (s : S)
     (h : (Reach I) (.inner u) (.tip s)) : (Support I) u.val s :=
   (reach_support I) h s rfl
@@ -65,6 +76,7 @@ def componentGuard (u : V) : Node I → Prop
   | .joint _ => True
   | .tip _ => True
 
+omit [Fintype S] in
 theorem guard_edge (u : V) (a : Arc I) :
     (componentGuard I) u ((tail I) a) → (componentGuard I) u ((head I) a) := by
   cases a with
@@ -75,10 +87,10 @@ theorem guard_edge (u : V) (a : Arc I) :
     split <;> simp [componentGuard]
   | original v =>
     by_cases hv : I.event v = .leaf
-    · simp only [head, target, dif_pos hv]
+    · simp only [head, target, dite_eq_left hv]
       unfold leafTarget
       split <;> simp [componentGuard]
-    · simp only [head, target, dif_neg hv, tail]
+    · simp only [head, target, dite_eq_right hv, tail]
       unfold attachment
       split
       · simp [componentGuard]
@@ -88,6 +100,8 @@ theorem guard_edge (u : V) (a : Arc I) :
         intro hp
         exact Relation.ReflTransGen.tail (show (VReach I) u (I.parent v) from hp) ⟨hr, rfl, hc⟩
 
+omit [Fintype S] in
+/-- `lem:internal` A host path between retained events follows vertical ancestry. -/
 theorem internal_path (u v : (Inner I)) (h : (Reach I) (.inner u) (.inner v)) :
     (VReach I) u.val v.val := by
   have aux : ∀ {x y : Node I}, (Reach I) x y → (componentGuard I) u.val x → (componentGuard I) u.val y := by
@@ -103,28 +117,14 @@ theorem internal_path (u v : (Inner I)) (h : (Reach I) (.inner u) (.inner v)) :
       exact ih hs
   exact aux h ((vrefl I) u.val)
 
+omit [Fintype S] [DecidableEq S] in
 theorem vertical_into_transfer {u v : V} (h : (VReach I) u v)
     (hv : I.crossed v = true) : u = v := by
   cases h with
   | refl => rfl
   | tail hp he => rw [he.2.2] at hv; contradiction
 
-abbrev Position := Sum (Node I) (Arc I)
-
-def PEdge (p q : (Position I)) : Prop :=
-  ∃ a : Arc I, (p = .inl ((tail I) a) ∧ q = .inr a) ∨
-    (p = .inr a ∧ q = .inl ((head I) a))
-
-def PReach (p q : (Position I)) : Prop := Relation.ReflTransGen (PEdge I) p q
-
-def phead : (Position I) → Node I
-  | .inl v => v
-  | .inr a => (head I) a
-
-def pRank : (Position I) → ℕ
-  | .inl v => 2 * (rank I) v
-  | .inr a => (rank I) ((tail I) a) + (rank I) ((head I) a)
-
+omit [Fintype S] in
 theorem pedge_rank {p q : (Position I)} (h : (PEdge I) p q) : (pRank I) p < (pRank I) q := by
   obtain ⟨a, h | h⟩ := h
   all_goals
@@ -133,17 +133,21 @@ theorem pedge_rank {p q : (Position I)} (h : (PEdge I) p q) : (pRank I) p < (pRa
     simp only [pRank]
     omega
 
+omit [Fintype S] in
 theorem preach_rank {p q : (Position I)} (h : (PReach I) p q) : (pRank I) p ≤ (pRank I) q := by
   induction h with
   | refl => exact le_rfl
   | tail hp he ih => exact ih.trans (le_of_lt ((pedge_rank I) he))
 
+omit [Fintype S] in
 theorem enter_arc (a : Arc I) : (PReach I) (.inl ((tail I) a)) (.inr a) :=
   Relation.ReflTransGen.single ⟨a, Or.inl ⟨rfl, rfl⟩⟩
 
+omit [Fintype S] in
 theorem exit_arc (a : Arc I) : (PReach I) (.inr a) (.inl ((head I) a)) :=
   Relation.ReflTransGen.single ⟨a, Or.inr ⟨rfl, rfl⟩⟩
 
+omit [Fintype S] in
 theorem project_reach {p q : (Position I)} (h : (PReach I) p q) :
     (Reach I) ((phead I) p) ((phead I) q) := by
   induction h with
@@ -155,6 +159,7 @@ theorem project_reach {p q : (Position I)} (h : (PReach I) p q) :
     · rcases h with ⟨rfl, rfl⟩
       exact ih
 
+omit [Fintype S] in
 theorem terminal_path (s : S) : (PReach I) (.inl ((leafTarget I) s)) (.inl (.tip s)) := by
   unfold leafTarget
   split
@@ -162,26 +167,26 @@ theorem terminal_path (s : S) : (PReach I) (.inl ((leafTarget I) s)) (.inl (.tip
     exact ((enter_arc I) (.terminal ⟨s, hs⟩)).trans ((exit_arc I) (.terminal ⟨s, hs⟩))
   · exact Relation.ReflTransGen.refl
 
-def place (v : V) : (Position I) :=
-  if hl : I.event v = .leaf then .inl (.tip (I.species v))
-  else if I.event v = .speciation then .inl (.inner ⟨v, hl⟩)
-  else .inr (.original v)
-
+omit [Fintype S] in
 theorem place_head_inner (v : (Inner I)) : (phead I) ((place I) v.val) = .inner v := by
   unfold place
-  rw [dif_neg v.property]
+  rw [dite_eq_right v.property]
   split <;> simp [phead, head, target, v.property]
 
+omit [Fintype S] in
 theorem place_leaf (v : (Leaf I)) : (place I) v.val = .inl (.tip (I.species v.val)) := by
   simp [place, v.property]
 
+omit [Fintype S] in
 theorem above_own_node (v : (Inner I)) : (PReach I) ((place I) v.val) (.inl (.inner v)) := by
   unfold place
-  rw [dif_neg v.property]
+  rw [dite_eq_right v.property]
   split
   · exact Relation.ReflTransGen.refl
   · simpa [head, target, v.property] using (exit_arc I) (.original v.val)
 
+omit [Fintype S] in
+/-- `lem:position` The original arrival arc leads to its event position. -/
 theorem original_to_place (v : V) : (PReach I) (.inr (.original v)) ((place I) v) := by
   unfold place
   split
@@ -193,6 +198,7 @@ theorem original_to_place (v : V) : (PReach I) (.inr (.original v)) ((place I) v
     · simpa [head, target, hv] using (exit_arc I) (.original v)
     · exact Relation.ReflTransGen.refl
 
+omit [Fintype S] in
 theorem vertical_reconciliation {u v : V} (h : (VEdge I) u v) :
     (PReach I) ((place I) u) ((place I) v) ∧ (pRank I) ((place I) u) < (pRank I) ((place I) v) := by
   have hu : I.event u ≠ .leaf := by rw [← h.2.1]; exact (parent_internal I) h.1
@@ -209,6 +215,8 @@ theorem vertical_reconciliation {u v : V} (h : (VEdge I) u v) :
   have h3 := (preach_rank I) hc
   exact lt_of_le_of_lt h1 (lt_of_lt_of_le h2 h3)
 
+omit [Fintype S] in
+/-- `lem:vertical` Vertical ancestry is strict in the ghost graph. -/
 theorem vertical_ancestry {u v : V} (h : Relation.TransGen (VEdge I) u v) :
     (PReach I) ((place I) u) ((place I) v) ∧ (place I) u ≠ (place I) v := by
   have aux : ∀ {x y : V}, Relation.TransGen (VEdge I) x y →
@@ -222,10 +230,7 @@ theorem vertical_ancestry {u v : V} (h : Relation.TransGen (VEdge I) u v) :
   have hh := aux h
   exact ⟨hh.1, fun he => (lt_irrefl _) (he ▸ hh.2)⟩
 
-def Fork (z x y : Node I) : Prop :=
-  ∃ a b : Arc I, (tail I) a = z ∧ (tail I) b = z ∧ (head I) a ≠ (head I) b ∧
-    (Reach I) ((head I) a) x ∧ (Reach I) ((head I) b) y
-
+omit [Fintype S] in
 theorem equal_targets_overlap {v w : V} (h : (target I) v = (target I) w) :
     ∃ s, (Support I) v s ∧ (Support I) w s := by
   by_cases hv : I.event v = .leaf
@@ -235,7 +240,7 @@ theorem equal_targets_overlap {v w : V} (h : (target I) v = (target I) w) :
         simpa [target, hv, hw] using h
       exact ⟨I.species v, (support_leaf I) ⟨v, hv⟩, hs.symm ▸ (support_leaf I) ⟨w, hw⟩⟩
     · have hn := (leafTarget_ne_inner I) (I.species v) ⟨w, hw⟩
-      exact False.elim (hn (by simpa [target, hv, hw] using h))
+      exact False.elim (hn (by simp [target, hv, hw] at h))
   · by_cases hw : I.event w = .leaf
     · have hn := (leafTarget_ne_inner I) (I.species w) ⟨v, hv⟩
       exact False.elim (hn (by simpa [target, hv, hw] using h.symm))
@@ -243,6 +248,8 @@ theorem equal_targets_overlap {v w : V} (h : (target I) v = (target I) w) :
       obtain ⟨s, hs⟩ := (support_nonempty I) v
       exact ⟨s, hs, hvw ▸ hs⟩
 
+omit [Fintype S] in
+/-- `lem:split` Speciation events use distinct successor vertices. -/
 theorem speciation_reconciliation (H : (Observed I)) {u : V}
     (hu : I.event u = .speciation) :
     ∃ v w, (VEdge I) u v ∧ (VEdge I) u w ∧
@@ -266,6 +273,8 @@ theorem speciation_reconciliation (H : (Observed I)) {u : V}
   · exact (project_reach I) ((original_to_place I) v)
   · exact (project_reach I) ((original_to_place I) w)
 
+omit [Fintype S] in
+/-- `lem:cross` The donor and recipient images are incomparable. -/
 theorem transfer_incomparable (H : (Observed I)) (v : (Transfer I)) :
     ¬ (PReach I) ((place I) (I.parent v.val)) ((place I) v.val) ∧
     ¬ (PReach I) ((place I) v.val) ((place I) (I.parent v.val)) := by
@@ -292,11 +301,31 @@ theorem transfer_incomparable (H : (Observed I)) (v : (Transfer I)) :
     rw [hpu] at hh
     by_cases hv : I.event v.val = .leaf
     · have hm := (depth_le_max I) (I.parent v.val)
-      simp only [place, dif_pos hv, phead, rank, u] at hh
+      simp only [place, dite_eq_left hv, phead, rank, u] at hh
       omega
     · rw [(place_head_inner I) (⟨v.val, hv⟩ : (Inner I))] at hh
       simp only [rank, u] at hh
       omega
+
+omit [Fintype S] in
+/-- `lem:ghostexact` The species reachable from each ghost-completion position equal its vertical support. -/
+theorem ghost_support (u : V) (s : S) :
+    (Reach I) ((phead I) ((place I) u)) (.tip s) ↔ Support I u s := by
+  constructor
+  · intro p
+    by_cases h : I.event u = .leaf
+    · rw [place_leaf I ⟨u,h⟩] at p
+      exact ⟨u,h,.refl,reach_support I p s rfl⟩
+    rw [place_head_inner I ⟨u,h⟩] at p
+    exact tip_reachable_support I _ _ p
+  · rintro ⟨v,l,p,rfl⟩
+    have sub : PReach I (place I u) (place I v) := by
+      rcases Relation.ReflTransGen.cases_tail p with e|r
+      · rw [e]
+        exact .refl
+      exact (vertical_ancestry I (Relation.TransGen.tail'_iff.mpr r)).1
+    rw [place_leaf I ⟨v,l⟩] at sub
+    exact project_reach I sub
 
 end
 end GhostTransfer

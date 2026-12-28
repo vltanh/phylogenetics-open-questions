@@ -1,4 +1,10 @@
-import GhostTransfer.Construction
+module
+
+public import GhostTransfer.Construction
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace GhostTransfer
 noncomputable section
@@ -10,7 +16,7 @@ variable (I : Input V S)
 private theorem fibre_one {A B : Type} [Fintype A] [DecidableEq B] (f : A → B) (a : A) (b : B)
     (h : ∀ x, f x = b ↔ x = a) : Fintype.card {x : A // f x = b} = 1 := by
   classical
-  letI : Unique {x : A // f x = b} :=
+  let _ : Unique {x : A // f x = b} :=
     { default := ⟨a, (h a).mpr rfl⟩
       uniq := by
         intro x
@@ -21,7 +27,7 @@ private theorem fibre_one {A B : Type} [Fintype A] [DecidableEq B] (f : A → B)
 private theorem fibre_zero {A B : Type} [Fintype A] [DecidableEq B] (f : A → B) (b : B)
     (h : ∀ x, f x ≠ b) : Fintype.card {x : A // f x = b} = 0 := by
   classical
-  letI : IsEmpty {x : A // f x = b} := ⟨fun x => h x.val x.property⟩
+  let _ : IsEmpty {x : A // f x = b} := ⟨fun x => h x.val x.property⟩
   exact Fintype.card_eq_zero
 
 theorem indegree_plant : (indegree I) .plant = 0 := by
@@ -129,10 +135,7 @@ theorem indegree_tip (s : S) : (indegree I) (.tip s) = 1 := by
   · have hh := (indegree_target I) s
     simpa [leafTarget, h, (single_multiplicity I) s h] using hh
 
-/-- The sum of the actual indegree excesses of all hybrid vertices. The degree
-    theorems show that precisely these `joint` vertices have indegree at least two. -/
-def graphReticulation : ℕ := ∑ s : (Repeated I), ((indegree I) (.joint s) - 1)
-
+/-- The indegree excess at the joints equals the sum of the multiplicity excesses. -/
 theorem graph_reticulation_eq : (graphReticulation I) = (reticulation I) := by
   have hsplit := Fintype.sum_subtype_add_sum_subtype
     (fun s : S => 2 ≤ (multiplicity I) s) (fun s => (multiplicity I) s - 1)
@@ -143,6 +146,7 @@ theorem graph_reticulation_eq : (graphReticulation I) = (reticulation I) := by
   rw [hz, add_zero] at hsplit
   simpa [graphReticulation, reticulation, (indegree_joint I)] using hsplit
 
+/-- `lem:excess` Ghost completion has excess equal to the copy surplus plus the number of transfers. -/
 theorem graph_reticulation_exact : (graphReticulation I) =
     Fintype.card (Leaf I) + Fintype.card (Transfer I) - Fintype.card S := by
   rw [(graph_reticulation_eq I), (reticulation_exact I)]
@@ -150,6 +154,7 @@ theorem graph_reticulation_exact : (graphReticulation I) =
 def childArc {u : V} (v : (Child I) u) : Arc I :=
   if h : I.crossed v.val = true then .ghost ⟨v.val, h⟩ else .original v.val
 
+omit [Fintype S] in
 theorem childArc_tail {u : (Inner I)} (v : (Child I) u.val) : (tail I) ((childArc I) v) = .inner u := by
   unfold childArc
   split
@@ -233,21 +238,7 @@ theorem plant_reaches (v : Node I) : (Reach I) .plant v := by
         exact ht.tail ⟨a.val, rfl, a.property⟩
   exact aux ((rank I) v) v rfl
 
-structure NetworkValid : Prop where
-  species_count : 2 ≤ Fintype.card S
-  acyclic : ∀ v, ¬ Relation.TransGen (Edge I) v v
-  reachable : ∀ v, (Reach I) .plant v
-  planted_in : (indegree I) .plant = 0
-  planted_out : (outdegree I) .plant = 1
-  crown_in : (indegree I) .crown = 1
-  crown_out : 2 ≤ (outdegree I) .crown
-  inner_in : ∀ v : (Inner I), (indegree I) (.inner v) = 1
-  inner_out : ∀ v : (Inner I), 2 ≤ (outdegree I) (.inner v)
-  joint_in : ∀ s : (Repeated I), 2 ≤ (indegree I) (.joint s)
-  joint_out : ∀ s : (Repeated I), (outdegree I) (.joint s) = 1
-  tip_in : ∀ s, (indegree I) (.tip s) = 1
-  tip_out : ∀ s, (outdegree I) (.tip s) = 0
-
+/-- `lem:graph` The ghost construction satisfies all planted network axioms. -/
 theorem network_valid (H : (Observed I)) : (NetworkValid I) :=
   { species_count := (observed_species_count I) H
     acyclic := (no_cycle I)
