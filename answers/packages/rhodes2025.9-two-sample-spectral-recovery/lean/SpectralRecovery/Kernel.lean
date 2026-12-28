@@ -1,14 +1,8 @@
-import Mathlib
+module
 
-/-!
-# Literal two-lineage epoch transitions
+public import SpectralRecovery.Model
 
-The state is the unnormalised probability that the two labelled lineages have
-not coalesced and occupy the indicated ordered pair of population edges.
-`survive` is the exact within-epoch killed transition. `push` applies an actual
-finite vertex-routing kernel. Both the independent and correlated inheritance
-kernels are explicit; no spectral-identifiability premise is used here.
--/
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -18,58 +12,7 @@ namespace Kernel
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-abbrev PairState (E : Type*) := E → E → ℝ
-abbrev PairKernel (E : Type*) := E → E → E → E → ℝ
-
-def Nonnegative (P : PairState E) : Prop := ∀ i j, 0 ≤ P i j
-
-def Supported (S : Finset E) (P : PairState E) : Prop :=
-  ∀ i j, i ∉ S ∨ j ∉ S → P i j = 0
-
-def DiagonalPositive (S : Finset E) (P : PairState E) : Prop :=
-  ∀ i ∈ S, 0 < P i i
-
-def initial (h : E) : PairState E :=
-  fun i j => if i = h ∧ j = h then 1 else 0
-
-def mask (S : Finset E) (P : PairState E) : PairState E :=
-  fun i j => if i ∈ S ∧ j ∈ S then P i j else 0
-
-def survive (κ : E → ℝ) (t : ℝ) (P : PairState E) : PairState E :=
-  fun i j => P i j * if i = j then Real.exp (-κ i * t) else 1
-
-def push (P : PairState E) (K : PairKernel E) : PairState E :=
-  fun u v => ∑ i : E, ∑ j : E, P i j * K i j u v
-
-def epochDensity (κ : E → ℝ) (P : PairState E) (t : ℝ) : ℝ :=
-  ∑ e : E, κ e * P e e * Real.exp (-κ e * t)
-
-def leftMass (γ ρ : ℝ) : ℝ := γ ^ 2 + ρ * γ * (1 - γ)
-def rightMass (γ ρ : ℝ) : ℝ := (1 - γ) ^ 2 + ρ * γ * (1 - γ)
-def crossMass (γ ρ : ℝ) : ℝ := (1 - ρ) * γ * (1 - γ)
-
-def splitJoint (l r : E) (γ ρ : ℝ) (u v : E) : ℝ :=
-  if u = l ∧ v = l then leftMass γ ρ
-  else if u = r ∧ v = r then rightMass γ ρ
-  else if (u = l ∧ v = r) ∨ (u = r ∧ v = l) then crossMass γ ρ
-  else 0
-
-def splitRoute (c l r : E) (γ : ℝ) (i u : E) : ℝ :=
-  if i = c then
-    if u = l then γ else if u = r then 1 - γ else 0
-  else if u = i then 1 else 0
-
-def splitKernel (c l r : E) (γ ρ : ℝ) : PairKernel E :=
-  fun i j u v => if i = c ∧ j = c then splitJoint l r γ ρ u v
-    else splitRoute c l r γ i u * splitRoute c l r γ j v
-
-def mergeRoute (C : Finset E) (p : E) (i u : E) : ℝ :=
-  if i ∈ C then if u = p then 1 else 0
-  else if u = i then 1 else 0
-
-def mergeKernel (C : Finset E) (p : E) : PairKernel E :=
-  fun i j u v => mergeRoute C p i u * mergeRoute C p j v
-
+omit [Fintype E] in
 theorem initial_invariants (h : E) :
     Nonnegative (initial h) ∧ Supported {h} (initial h) ∧
       DiagonalPositive {h} (initial h) := by
@@ -89,12 +32,14 @@ theorem initial_invariants (h : E) :
     subst i
     simp [initial]
 
+omit [Fintype E] in
 theorem mask_supported (S : Finset E) (P : PairState E) : Supported S (mask S P) := by
   intro i j hij
   rcases hij with hi | hj
   · simp [mask, hi]
   · simp [mask, hj]
 
+omit [Fintype E] in
 theorem mask_nonnegative (S : Finset E) (P : PairState E)
     (hP : Nonnegative P) : Nonnegative (mask S P) := by
   intro i j
@@ -103,11 +48,13 @@ theorem mask_nonnegative (S : Finset E) (P : PairState E)
   · exact hP i j
   · exact le_rfl
 
+omit [Fintype E] in
 theorem mask_diagonal_positive (S : Finset E) (P : PairState E)
     (hP : DiagonalPositive S P) : DiagonalPositive S (mask S P) := by
   intro i hi
   simpa [mask, hi] using hP i hi
 
+omit [Fintype E] in
 theorem mask_eq_of_supported (S : Finset E) (P : PairState E)
     (hP : Supported S P) : mask S P = P := by
   funext i j
@@ -117,6 +64,7 @@ theorem mask_eq_of_supported (S : Finset E) (P : PairState E)
   · simp [mask, hi, hj, hP i j (Or.inl hi)]
   · simp [mask, hi, hj, hP i j (Or.inl hi)]
 
+omit [Fintype E] in
 theorem survive_nonnegative (κ : E → ℝ) (t : ℝ) (P : PairState E)
     (hP : Nonnegative P) : Nonnegative (survive κ t P) := by
   intro i j
@@ -126,22 +74,25 @@ theorem survive_nonnegative (κ : E → ℝ) (t : ℝ) (P : PairState E)
   · exact (Real.exp_pos _).le
   · norm_num
 
+omit [Fintype E] in
 theorem survive_supported (S : Finset E) (κ : E → ℝ) (t : ℝ)
     (P : PairState E) (hP : Supported S P) : Supported S (survive κ t P) := by
   intro i j hij
   simp [survive, hP i j hij]
 
+omit [Fintype E] in
 theorem survive_diagonal_positive (S : Finset E) (κ : E → ℝ) (t : ℝ)
     (P : PairState E) (hP : DiagonalPositive S P) :
     DiagonalPositive S (survive κ t P) := by
   intro i hi
   simpa [survive] using mul_pos (hP i hi) (Real.exp_pos (-κ i * t))
 
+omit [Fintype E] in
 theorem survive_add (κ : E → ℝ) (s t : ℝ) (P : PairState E) :
     survive κ t (survive κ s P) = survive κ (s + t) P := by
   funext i j
   by_cases hij : i = j
-  · simp only [survive, if_pos hij]
+  · simp only [survive, ite_eq_left hij]
     rw [show -κ i * (s + t) = -κ i * s + -κ i * t by ring, Real.exp_add]
     ring
   · simp [survive, hij]
@@ -149,14 +100,15 @@ theorem survive_add (κ : E → ℝ) (s t : ℝ) (P : PairState E) :
 theorem diagonal_flow_derivative (κ p t : ℝ) :
     HasDerivAt (fun s : ℝ => p * Real.exp (-κ * s))
       (-(κ * p * Real.exp (-κ * t))) t := by
-  convert (((hasDerivAt_id t).const_mul (-κ)).exp.const_mul p) using 1 <;> simp only [id_eq] <;> ring
+  convert (((hasDerivAt_id t).const_mul (-κ)).exp.const_mul p) using 1 <;> simp only [id_eq]
+  ring
 
 theorem epoch_density_from_state (κ : E → ℝ) (P : PairState E) (t : ℝ) :
     epochDensity κ P t = ∑ e : E, κ e * survive κ t P e e := by
   unfold epochDensity
   apply Finset.sum_congr rfl
   intro e _
-  simp [epochDensity, survive, mul_assoc]
+  simp [survive, mul_assoc]
 
 theorem edge_amplitude_constant (κ p b s : ℝ) :
     κ * (p * Real.exp (-κ * s)) * Real.exp (κ * (b + s)) =
@@ -223,7 +175,8 @@ theorem split_joint_total (l r : E) (γ ρ : ℝ) (hlr : l ≠ r) :
       simp_all [splitJoint]
   simp_rw [form]
   simp only [Finset.sum_add_distrib]
-  simp <;> nlinarith [joint_normalized γ ρ]
+  simp
+  nlinarith [joint_normalized γ ρ]
 
 theorem split_route_total (c l r i : E) (γ : ℝ) (hlr : l ≠ r) :
     (∑ u : E, splitRoute c l r γ i u) = 1 := by
@@ -232,16 +185,17 @@ theorem split_route_total (c l r i : E) (γ : ℝ) (hlr : l ≠ r) :
         (if u = l then γ else 0) + (if u = r then 1 - γ else 0) := by
       intro u
       by_cases hul : u = l <;> by_cases hur : u = r <;> simp_all
-    simp only [splitRoute, if_pos hic]
+    simp only [splitRoute, ite_eq_left hic]
     simp_rw [form, Finset.sum_add_distrib]
-    simp <;> ring
+    simp
   · simp [splitRoute, hic]
 
+/-- `lem:kernels` The hybrid kernel preserves the total survival probability. -/
 theorem split_kernel_total (c l r i j : E) (γ ρ : ℝ) (hlr : l ≠ r) :
     (∑ u : E, ∑ v : E, splitKernel c l r γ ρ i j u v) = 1 := by
   by_cases hc : i = c ∧ j = c
   · simpa [splitKernel, hc] using split_joint_total l r γ ρ hlr
-  · simp only [splitKernel, if_neg hc]
+  · simp only [splitKernel, ite_eq_right hc]
     simp_rw [← Finset.mul_sum, split_route_total c l r j γ hlr, mul_one]
     exact split_route_total c l r i γ hlr
 
@@ -249,12 +203,14 @@ theorem merge_route_total (C : Finset E) (p i : E) :
     (∑ u : E, mergeRoute C p i u) = 1 := by
   by_cases hi : i ∈ C <;> simp [mergeRoute, hi]
 
+/-- `lem:kernels` The join kernel preserves the total survival probability. -/
 theorem merge_kernel_total (C : Finset E) (p i j : E) :
     (∑ u : E, ∑ v : E, mergeKernel C p i j u v) = 1 := by
   simp only [mergeKernel]
   simp_rw [← Finset.mul_sum, merge_route_total C p j, mul_one]
   exact merge_route_total C p i
 
+omit [Fintype E] in
 theorem split_kernel_nonnegative (c l r : E) (γ ρ : ℝ)
     (hγ : 0 ≤ γ) (hγ' : γ ≤ 1) (hρ : 0 ≤ ρ) (hρ' : ρ ≤ 1) :
     ∀ i j u v, 0 ≤ splitKernel c l r γ ρ i j u v := by
@@ -270,12 +226,14 @@ theorem split_kernel_nonnegative (c l r : E) (γ ρ : ℝ)
     split_ifs <;> first | exact hj.1 | exact hj.2.1 | exact hj.2.2 | norm_num
   · exact mul_nonneg (route i u) (route j v)
 
+omit [Fintype E] in
 theorem merge_kernel_nonnegative (C : Finset E) (p : E) :
     ∀ i j u v, 0 ≤ mergeKernel C p i j u v := by
   intro i j u v
   unfold mergeKernel mergeRoute
   split_ifs <;> norm_num
 
+omit [Fintype E] in
 theorem split_route_supported (S : Finset E) (c l r i u : E) (γ : ℝ)
     (hi : i ∈ S) (hu : u ∉ (S \ {c}) ∪ {l, r}) :
     splitRoute c l r γ i u = 0 := by
@@ -290,6 +248,7 @@ theorem split_route_supported (S : Finset E) (c l r i u : E) (γ : ℝ)
       exact Finset.mem_union.mpr (Or.inl (Finset.mem_sdiff.mpr ⟨hi, by simpa using hic⟩))
     simp [splitRoute, hic, hui]
 
+omit [Fintype E] in
 theorem split_kernel_supported (S : Finset E) (c l r : E) (γ ρ : ℝ)
     (i j u v : E) (hi : i ∈ S) (hj : j ∈ S)
     (huv : u ∉ (S \ {c}) ∪ {l, r} ∨ v ∉ (S \ {c}) ∪ {l, r}) :
@@ -304,6 +263,7 @@ theorem split_kernel_supported (S : Finset E) (c l r : E) (γ ρ : ℝ)
     simp [splitKernel, splitJoint, hvl, hvr,
       split_route_supported S c l r j v γ hj hv]
 
+omit [Fintype E] in
 theorem merge_route_supported (S C : Finset E) (p i u : E)
     (hi : i ∈ S) (hu : u ∉ (S \ C) ∪ {p}) :
     mergeRoute C p i u = 0 := by
@@ -316,6 +276,7 @@ theorem merge_route_supported (S C : Finset E) (p i u : E)
       exact hu (Finset.mem_union.mpr (Or.inl (Finset.mem_sdiff.mpr ⟨hi, hiC⟩)))
     simp [mergeRoute, hiC, hui]
 
+omit [Fintype E] in
 theorem merge_kernel_supported (S C : Finset E) (p i j u v : E)
     (hi : i ∈ S) (hj : j ∈ S) (huv : u ∉ (S \ C) ∪ {p} ∨ v ∉ (S \ C) ∪ {p}) :
     mergeKernel C p i j u v = 0 := by
@@ -338,8 +299,7 @@ theorem push_supported (S T : Finset E) (P : PairState E) (K : PairKernel E)
     · rw [hP i j (Or.inr hj), zero_mul]
   · rw [hP i j (Or.inl hi), zero_mul]
 
-/-- The finite representation's mask loses no probability: the raw hybrid
-kernel already has exactly the required output support. -/
+/-- `lem:kernels` Hybrid routing is supported on the updated live set. -/
 theorem split_mask_is_identity (S : Finset E) (P : PairState E)
     (c l r : E) (γ ρ : ℝ) (hP : Supported S P) :
     mask ((S \ {c}) ∪ {l, r}) (push P (splitKernel c l r γ ρ)) =
@@ -348,6 +308,7 @@ theorem split_mask_is_identity (S : Finset E) (P : PairState E)
   exact push_supported S _ P _ hP
     (fun i hi j hj u v huv => split_kernel_supported S c l r γ ρ i j u v hi hj huv)
 
+/-- `lem:kernels` Join routing is supported on the updated live set. -/
 theorem merge_mask_is_identity (S C : Finset E) (P : PairState E)
     (p : E) (hP : Supported S P) :
     mask ((S \ C) ∪ {p}) (push P (mergeKernel C p)) = push P (mergeKernel C p) := by
@@ -355,6 +316,7 @@ theorem merge_mask_is_identity (S C : Finset E) (P : PairState E)
   exact push_supported S _ P _ hP
     (fun i hi j hj u v huv => merge_kernel_supported S C p i j u v hi hj huv)
 
+omit [DecidableEq E] in
 theorem push_nonnegative (P : PairState E) (K : PairKernel E)
     (hP : Nonnegative P) (hK : ∀ i j u v, 0 ≤ K i j u v) :
     Nonnegative (push P K) := by
@@ -365,6 +327,7 @@ theorem push_nonnegative (P : PairState E) (K : PairKernel E)
   intro j _
   exact mul_nonneg (hP i j) (hK i j u v)
 
+omit [DecidableEq E] in
 theorem push_positive_from_diagonal (P : PairState E) (K : PairKernel E)
     (hP : Nonnegative P) (hK : ∀ i j u v, 0 ≤ K i j u v)
     (e u : E) (he : 0 < P e e) (heu : 0 < K e e u u) :
@@ -430,7 +393,7 @@ private theorem pair_single_sum (a : E) (v : ℝ) :
   simp
 
 theorem split_left_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
-    (hcl : c ≠ l) (hlr : l ≠ r)
+    (_hcl : c ≠ l) (_hlr : l ≠ r)
     (hrow : ∀ j, P l j = 0) (hcol : ∀ i, P i l = 0) :
     push P (splitKernel c l r γ ρ) l l = P c c * leftMass γ ρ := by
   have term : ∀ i j, P i j * splitKernel c l r γ ρ i j l l =
@@ -444,16 +407,16 @@ theorem split_left_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
       · by_cases hjl : j = l
         · subst j
           simp [hcol, splitKernel, hjc]
-        · simp [splitKernel, splitRoute, hjc, hjl, Ne.symm hjl]
+        · simp [splitKernel, splitRoute, hjc, Ne.symm hjl]
     · by_cases hil : i = l
       · subst i
         simp [hrow, splitKernel, hic]
-      · simp [splitKernel, splitRoute, hic, hil, Ne.symm hil]
+      · simp [splitKernel, splitRoute, hic, Ne.symm hil]
   simp_rw [push, term]
   exact pair_single_sum _ _
 
 theorem split_right_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
-    (hcr : c ≠ r) (hlr : l ≠ r)
+    (_hcr : c ≠ r) (hlr : l ≠ r)
     (hrow : ∀ j, P r j = 0) (hcol : ∀ i, P i r = 0) :
     push P (splitKernel c l r γ ρ) r r = P c c * rightMass γ ρ := by
   have term : ∀ i j, P i j * splitKernel c l r γ ρ i j r r =
@@ -467,11 +430,11 @@ theorem split_right_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
       · by_cases hjr : j = r
         · subst j
           simp [hcol, splitKernel, hjc]
-        · simp [splitKernel, splitRoute, hjc, hjr, Ne.symm hjr, Ne.symm hlr]
+        · simp [splitKernel, splitRoute, hjc, Ne.symm hjr, Ne.symm hlr]
     · by_cases hir : i = r
       · subst i
         simp [hrow, splitKernel, hic]
-      · simp [splitKernel, splitRoute, hic, hir, Ne.symm hir]
+      · simp [splitKernel, splitRoute, hic, Ne.symm hir]
   simp_rw [push, term]
   exact pair_single_sum _ _
 
@@ -503,32 +466,7 @@ theorem merge_untouched_diagonal (P : PairState E) (C : Finset E) (p e : E)
   simp_rw [push, term]
   exact pair_single_sum _ _
 
-/-- A chronological ancestral population network, expressed by its actual
-backward events. A join may have one child after restriction to ancestors of
-one sampled taxon; binary full networks have at most two children at a join.
-Parent labels are fresh relative to the active set. This invariant theorem
-also applies to more general finite event sequences; the single-lifetime
-records and `History.Persists` certificates enforce the edge lifetimes used
-in the reconstruction theorem. -/
-inductive Evolved (κ : E → ℝ) (h : E) : Finset E → PairState E → Prop
-  | seed : Evolved κ h {h} (initial h)
-  | flow (S : Finset E) (P : PairState E) (t : ℝ)
-      (prev : Evolved κ h S P) (ht : 0 < t) :
-      Evolved κ h S (survive κ t P)
-  | join (S C : Finset E) (P : PairState E) (p : E)
-      (prev : Evolved κ h S P) (hC : C.Nonempty) (hCS : C ⊆ S)
-      (hp : p ∉ S) :
-      Evolved κ h ((S \ C) ∪ {p})
-        (mask ((S \ C) ∪ {p}) (push P (mergeKernel C p)))
-  | branch (S : Finset E) (P : PairState E) (c l r : E) (γ ρ : ℝ)
-      (prev : Evolved κ h S P) (hc : c ∈ S) (hl : l ∉ S) (hr : r ∉ S)
-      (hlr : l ≠ r) (hγ : 0 < γ) (hγ' : γ < 1)
-      (hρ : 0 ≤ ρ) (hρ' : ρ ≤ 1) :
-      Evolved κ h ((S \ {c}) ∪ {l, r})
-        (mask ((S \ {c}) ∪ {l, r}) (push P (splitKernel c l r γ ρ)))
-
-/-- Every active ancestral population is visited by two uncoalesced lineages
-with positive probability, at every finite stage of the literal process. -/
+/-- `lem:visibility` Every active population has strictly positive diagonal mass. -/
 theorem evolved_invariants (κ : E → ℝ) (h : E) (S : Finset E)
     (P : PairState E) (hrun : Evolved κ h S P) :
     Nonnegative P ∧ Supported S P ∧ DiagonalPositive S P := by
@@ -558,8 +496,7 @@ theorem evolved_amplitude_positive (κ : E → ℝ) (h : E) (S : Finset E)
   edge_amplitude_positive (κ e) (P e e) b hκ
     ((evolved_invariants κ h S P hrun).2.2 e he)
 
-/-- At a literal fresh hybrid event the two new diagonal masses are exactly
-the pair-inheritance factors, not free input coefficients. -/
+/-- `lem:visibility` A fresh hybrid parent receives its specified diagonal fraction. -/
 theorem evolved_hybrid_diagonals (κ : E → ℝ) (h : E) (S : Finset E)
     (P : PairState E) (hrun : Evolved κ h S P)
     (c l r : E) (γ ρ : ℝ) (hc : c ∈ S) (hl : l ∉ S) (hr : r ∉ S)

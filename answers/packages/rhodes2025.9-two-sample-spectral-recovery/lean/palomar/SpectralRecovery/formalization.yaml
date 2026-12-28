@@ -1,9 +1,11 @@
 version: v0.4
 project:
-  name: Two-sample spectral recovery of ancestral phylogenetic networks
-  description: Finite chronological coalescent histories, separated exponential profile and incidence
-    recovery, hybrid inheritance inversion, linked Jukes–Cantor moments, actual edge endpoint normalization,
-    finite-to-all Laplace sample determination and global time rescaling.
+  name: What repeated sampling reveals inside a phylogenetic blob
+  description: Repeated sampling of a hybrid taxon under independent inheritance identifies the marked populations,
+    rates and stochastic transitions on a common age grid. Positive durations yield the directed dated blob.
+    Under common inheritance the observable law groups rate curves by exit port. Pair jumps give generic reconstruction
+    and finite ambiguity at fixed mixing correlation. A single nucleotide site distinguishes a positive-duration
+    switch on three hybrid copies despite agreement for two.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -18,13 +20,18 @@ classification:
   - 60J27
   - 62M05
 sources:
-- title: Two-sample spectral recovery of ancestral phylogenetic networks
+- title: What repeated sampling reveals inside a phylogenetic blob
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: Manuscript and proof of the linked-block identifiability theorem.
+  note: Lean proves the dated pair recursion and inversion, integrated match laws, finite mixed-score test,
+    switch calculations, ordered-merger slopes, packet packing and selection, transition recovery and the implications
+    from finite score grids given history expansions and shared prefix readings. The paper derives the probabilistic
+    inputs from the coalescent, constructs the readings from labelled path cohorts, proves the biological sample
+    bounds and interprets marked layers and route distributions. Prony reconstruction and the finite-data concentration
+    estimate are background calculations.
 - title: Identifying circular orders for blobs in phylogenetic networks
   authors:
   - John A. Rhodes
@@ -35,8 +42,8 @@ sources:
   type: article
   location: https://doi.org/10.1016/j.aam.2024.102804
   relationship: background
-  note: Section 7.3 and catalogue question rhodes2025.9 motivate internal ancestral-funnel reconstruction
-    with multiple samples.
+  note: Section 7.3 and catalogue question rhodes2025.9 motivate internal ancestral-funnel reconstruction with
+    multiple samples.
   author_endorsement: not-contacted
 - title: Displayed Trees Do Not Determine Distinguishability Under the Network Multispecies Coalescent
   authors:
@@ -48,8 +55,8 @@ sources:
   relationship: background
   note: Earlier repeated-sampling distinguishability examples.
   author_endorsement: not-contacted
-- title: 'PhyloCoalSimulations: a simulator for network multispecies coalescent models, including a new
-    extension for the inheritance of gene flow'
+- title: 'PhyloCoalSimulations: a simulator for network multispecies coalescent models, including a new extension
+    for the inheritance of gene flow'
   authors:
   - John Fogg
   - Elizabeth S. Allman
@@ -58,9 +65,9 @@ sources:
   type: article
   location: https://doi.org/10.1093/sysbio/syad030
   relationship: background
-  note: Correlated-inheritance model; the paper and Lean use its literal two-copy marginal.
+  note: The pair model uses the local correlated-inheritance marginal.
   author_endorsement: not-contacted
-- title: 'On the importance of being structured: instantaneous coalescence rates and human evolution—lessons
+- title: 'On the importance of being structured: instantaneous coalescence rates and human evolution. Lessons
     for ancestral population size inference?'
   authors:
   - Olivier Mazet
@@ -72,8 +79,7 @@ sources:
   type: article
   location: https://doi.org/10.1038/hdy.2015.104
   relationship: background
-  note: IICR equivalence limits identification against arbitrary time-varying panmictic alternatives.
-    The comparison class here is explicitly finite, constant per edge, and separated in rates.
+  note: IICR equivalence illustrates the importance of fixed per-edge rates in pair reconstruction.
   author_endorsement: not-contacted
 - title: Parameter estimation for nonincreasing exponential sums by Prony-like methods
   authors:
@@ -94,10 +100,10 @@ sources:
   type: article
   location: https://doi.org/10.1534/genetics.111.129569
   relationship: background
-  note: Established linked-site likelihood and coalescent Laplace-transform connection; credited background.
+  note: Linked likelihood and coalescent Laplace transforms.
   author_endorsement: not-contacted
-- title: Descartes’ rule of signs and the identifiability of population demographic models from genomic
-    variation data
+- title: Descartes’ rule of signs and the identifiability of population demographic models from genomic variation
+    data
   authors:
   - Anand Bhaskar
   - Yun S. Song
@@ -107,15 +113,6 @@ sources:
   relationship: background
   note: Finite identifiability from Laplace samples for population size histories.
   author_endorsement: not-contacted
-- title: Summationsmethoden und Momentfolgen. I.
-  authors:
-  - Felix Hausdorff
-  id: doi:10.1007/BF01378337
-  type: article
-  location: https://doi.org/10.1007/BF01378337
-  relationship: background
-  note: Classical compact-interval moment uniqueness.
-  author_endorsement: not-contacted
 - title: Probability inequalities for sums of bounded random variables
   authors:
   - Wassily Hoeffding
@@ -123,300 +120,450 @@ sources:
   type: article
   location: https://doi.org/10.1080/01621459.1963.10500830
   relationship: background
-  note: Standard concentration for bounded independent prefix-score averages and a union bound. Credited
-    background, not a novel result or a Lean concentration target.
+  note: Concentration for independent bounded prefix scores.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Finite chronological coalescent histories, separated exponential profile and incidence recovery,
-    hybrid inheritance inversion, linked Jukes–Cantor moments, actual edge endpoint normalization, finite-to-all
-    Laplace sample determination and global time rescaling.
+  scope: The four-taxon funnel in Section 7.3 of Rhodes, Baños, Xu and Ané. Exact metric genealogy laws or
+    conditionally independent linked sites under a fixed Jukes–Cantor clock, positive constant population rates,
+    positive inheritance probabilities, independent or common inheritance. Sample and block bounds use a bound
+    on the network size. The pair reconstruction uses a dated single-leaf graph with positive durations and
+    distinct event ages. An unknown common clock gives mutation-time units.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Quot.sound
   - Classical.choice
-  main_results:
-  - declaration: SpectralRecovery.Kernel.evolved_invariants
-    file: SpectralRecovery/Kernel.lean
-    sorry_count: 0
-    axioms: &id001
-    - propext
-    - Classical.choice
-    - Quot.sound
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Kernel.split_kernel_total
-    file: SpectralRecovery/Kernel.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Kernel.merge_kernel_total
-    file: SpectralRecovery/Kernel.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Kernel.split_mask_is_identity
-    file: SpectralRecovery/Kernel.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Kernel.merge_mask_is_identity
-    file: SpectralRecovery/Kernel.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Kernel.evolved_hybrid_diagonals
-    file: SpectralRecovery/Kernel.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.History.persistent_diagonal
-    file: SpectralRecovery/History.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.History.records_from_reachable_births_valid
-    file: SpectralRecovery/History.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.History.density_from_actual_histories
-    file: SpectralRecovery/History.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.History.model_derived_profiles_identifiable
-    file: SpectralRecovery/History.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.finite_power_coefficients_unique
-    file: SpectralRecovery/Spectrum.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.finite_exp_coefficients_unique_fintype
-    file: SpectralRecovery/Spectrum.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.separated_profiles_identifiable
-    file: SpectralRecovery/Recovery.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.recovered_incidence
-    file: SpectralRecovery/Recovery.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Hybrid.boundary_mass_from_amplitude
-    file: SpectralRecovery/Hybrid.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Hybrid.diagonal_ratio_inverse
-    file: SpectralRecovery/Hybrid.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Hybrid.pair_inheritance_injective
-    file: SpectralRecovery/Hybrid.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.leafwise_geometry_assembly
-    file: SpectralRecovery/Assembly.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.at_most_three_rate_jump_detected
-    file: SpectralRecovery/Assembly.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.jc_pair_match_marginal
-    file: SpectralRecovery/SequenceObservation.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.linked_score_moment
-    file: SpectralRecovery/SequenceObservation.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.conditional_laplace_sample
-    file: SpectralRecovery/SequenceObservation.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.pattern_score_bound
-    file: SpectralRecovery/SequenceObservation.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.factors_zero_of_prefix
-    file: SpectralRecovery/SequenceRecurrence.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.bounded_endpoint_zero
-    file: SpectralRecovery/SequenceRecurrence.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.clearing_identity
-    file: SpectralRecovery/SequenceLaplace.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.edge_sample_integral_formula
-    file: SpectralRecovery/SequenceLaplace.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.finite_profile_laplace_extension
-    file: SpectralRecovery/SequenceLaplace.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
-  - declaration: SpectralRecovery.Sequence.rescaled_edge_sample
-    file: SpectralRecovery/SequenceLaplace.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/SpectralRecovery/comparator.json
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    tool_setup: Mathematical analysis, Lean proofs, executable checks and local kernel replay.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent exact tests.
+    prompting_notes: Compare the source model and the named claims. Check every boundary condition, proof dependency,
+      kernel and observational assumption.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The manuscript constructs the chronological representation of the graph and interprets
-    it as the continuous network coalescent. Its linked-block theorem uses conditional integration, exponential
-    integration and compact-interval moment uniqueness. The Lean targets establish the finite product
-    identity, edge endpoint formula, finite sample extension and common-clock rescaling.
+  divergences: Lean proves the dated pair recursion and inversion, integrated match laws, finite mixed-score
+    test, switch calculations, ordered-merger slopes, packet packing and selection, transition recovery and
+    the implications from finite score grids given history expansions and shared prefix readings. The paper
+    derives the probabilistic inputs from the coalescent, constructs the readings from labelled path cohorts,
+    proves the biological sample bounds and interprets marked layers and route distributions. Prony reconstruction
+    and the finite-data concentration estimate are background calculations.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts
-    the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The audit covers the library and Solution. Exact tests compare population jumps and filters, enumerate
+    routes and possible packet partitions, and integrate the switched site score by backward recursion.
 alignment:
   namespace: SpectralRecoveryChallenge
   statements:
-  - source: 'Lemma 1: reachable-state positivity and support'
-    lean: SpectralRecoveryChallenge.evolved_invariants
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 3: hybrid transition normalization'
+  - source: lem:kernels
     lean: SpectralRecoveryChallenge.split_kernel_total
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 3: tree transition normalization'
+    status: formalized
+  - source: lem:kernels
     lean: SpectralRecoveryChallenge.merge_kernel_total
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 3: hybrid support preserves all probability'
+    status: formalized
+  - source: lem:kernels
     lean: SpectralRecoveryChallenge.split_mask_is_identity
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 3: tree support preserves all probability'
+    status: formalized
+  - source: lem:kernels
     lean: SpectralRecoveryChallenge.merge_mask_is_identity
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Theorem 4: actual fresh-hybrid diagonal probabilities'
+    status: formalized
+  - source: lem:visibility
+    lean: SpectralRecoveryChallenge.evolved_invariants
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:visibility
     lean: SpectralRecoveryChallenge.evolved_hybrid_diagonals
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 1: arbitrary intervening-event history'
+    status: formalized
+  - source: lem:visibility
     lean: SpectralRecoveryChallenge.persistent_diagonal
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 1: positive model-derived edge records'
+    status: formalized
+  - source: lem:visibility
     lean: SpectralRecoveryChallenge.records_from_reachable_births_valid
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 1: actual two-lineage density equals the edge profile'
+    status: formalized
+  - source: lem:visibility
     lean: SpectralRecoveryChallenge.density_from_actual_histories
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Theorem 4: complete model-derived lifetime recovery'
-    lean: SpectralRecoveryChallenge.model_derived_profiles_identifiable
+    status: formalized
+  - source: lem:run
+    lean: SpectralRecoveryChallenge.evolved
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 2: finite Vandermonde uniqueness'
+    status: formalized
+  - source: lem:run
+    lean: SpectralRecoveryChallenge.persists
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:run
+    lean: SpectralRecoveryChallenge.hazard_density
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:run
+    lean: SpectralRecoveryChallenge.probability
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:spectrum
     lean: SpectralRecoveryChallenge.finite_power_coefficients_unique
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 2: local spectral uniqueness'
+    status: formalized
+  - source: lem:spectrum
     lean: SpectralRecoveryChallenge.finite_exp_coefficients_unique_fintype
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Theorem 3: arbitrary finite positive separated edge-family recovery'
-    lean: SpectralRecoveryChallenge.separated_profiles_identifiable
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Theorem 4: recovered endpoints determine incidence'
-    lean: SpectralRecoveryChallenge.recovered_incidence
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 5: endpoint mass from the observed amplitude'
-    lean: SpectralRecoveryChallenge.boundary_mass_from_amplitude
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 6: joint inheritance and correlation inverse'
-    lean: SpectralRecoveryChallenge.diagonal_ratio_inverse
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Theorem 4: uniqueness of inheritance and correlation'
-    lean: SpectralRecoveryChallenge.pair_inheritance_injective
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Corollary 5: full labelled-network assembly from leaf-wise geometry'
-    lean: SpectralRecoveryChallenge.leafwise_geometry_assembly
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Corollary 6: one of the first three local jets detects each binary event'
-    lean: SpectralRecoveryChallenge.at_most_three_rate_jump_detected
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 7: actual JC pair kernel gives the match marginal'
+    status: formalized
+  - source: lem:linked
     lean: SpectralRecoveryChallenge.jc_pair_match_marginal
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 7: literal linked-block score expectation'
+    status: formalized
+  - source: lem:linked
     lean: SpectralRecoveryChallenge.linked_score_moment
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 7: known-clock conditional Laplace sample'
+    status: formalized
+  - source: lem:linked
     lean: SpectralRecoveryChallenge.conditional_laplace_sample
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Section 5: observed linked score has absolute value at most one'
+    status: formalized
+  - source: lem:linked
     lean: SpectralRecoveryChallenge.pattern_score_bound
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 8: monic filter recurrence propagates prefix zeros'
-    lean: SpectralRecoveryChallenge.factors_zero_of_prefix
+    status: formalized
+  - source: lem:linked
+    lean: SpectralRecoveryChallenge.mask_moments
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 8: derived endpoint annihilator has order at most 8B squared'
-    lean: SpectralRecoveryChallenge.bounded_endpoint_zero
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Lemma 8: literal endpoint fractions give the cleared sequence'
-    lean: SpectralRecoveryChallenge.clearing_identity
-    module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Equation 8: actual edge records give normalized endpoint samples'
+    status: formalized
+  - source: lem:integral
     lean: SpectralRecoveryChallenge.edge_sample_integral_formula
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Theorem 9 finite core: first 8B squared profile samples determine all samples'
+    status: formalized
+  - source: lem:integral
+    lean: SpectralRecoveryChallenge.edge_power_integral
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:integral
+    lean: SpectralRecoveryChallenge.profile_power_integral
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:moments
+    lean: SpectralRecoveryChallenge.continuous_moments
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:moments
+    lean: SpectralRecoveryChallenge.clock_moment_unique
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:moments
+    lean: SpectralRecoveryChallenge.all_samples_profile
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:invariant
+    lean: SpectralRecoveryChallenge.time_iff_spectrum
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:invariant
+    lean: SpectralRecoveryChallenge.same_rates
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:tracking
+    lean: SpectralRecoveryChallenge.separated_profiles_identifiable
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:tracking
+    lean: SpectralRecoveryChallenge.model_derived_profiles_identifiable
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:tracking
+    lean: SpectralRecoveryChallenge.tracked_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:decode
+    lean: SpectralRecoveryChallenge.recovered_incidence
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:decode
+    lean: SpectralRecoveryChallenge.boundary_mass_from_amplitude
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:decode
+    lean: SpectralRecoveryChallenge.diagonal_ratio_inverse
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:decode
+    lean: SpectralRecoveryChallenge.pair_inheritance_injective
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:decode
+    lean: SpectralRecoveryChallenge.decode_iff
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:time
+    lean: SpectralRecoveryChallenge.time_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:assembly
+    lean: SpectralRecoveryChallenge.leafwise_geometry_assembly
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:jets
+    lean: SpectralRecoveryChallenge.at_most_three_rate_jump_detected
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:mixing
+    lean: SpectralRecoveryChallenge.full_support
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:jump
+    lean: SpectralRecoveryChallenge.split_jump
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:jump
+    lean: SpectralRecoveryChallenge.join_jump
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:detection
+    lean: SpectralRecoveryChallenge.hybrid_detection
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:detection
+    lean: SpectralRecoveryChallenge.merge_detection
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:detection
+    lean: SpectralRecoveryChallenge.same_size
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:fiber
+    lean: SpectralRecoveryChallenge.same_records
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:fiber
+    lean: SpectralRecoveryChallenge.finite_fiber
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:clearing
+    lean: SpectralRecoveryChallenge.clearing_identity
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:filter
+    lean: SpectralRecoveryChallenge.factors_zero_of_prefix
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:filter
+    lean: SpectralRecoveryChallenge.bounded_endpoint_zero
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:filter
     lean: SpectralRecoveryChallenge.finite_profile_laplace_extension
     module: SpectralRecovery.Solution
-    status: proved
-  - source: 'Corollary 10 finite core: one global unknown clock preserves normalized edge samples'
+    status: formalized
+  - source: lem:filter
+    lean: SpectralRecoveryChallenge.grouped_determination
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:masks
+    lean: SpectralRecoveryChallenge.fixed_mask_profile
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:masks
+    lean: SpectralRecoveryChallenge.masks_iff_spectrum
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:block
+    lean: SpectralRecoveryChallenge.block_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:block
+    lean: SpectralRecoveryChallenge.mask_event_ages
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:clock
     lean: SpectralRecoveryChallenge.rescaled_edge_sample
     module: SpectralRecovery.Solution
-    status: proved
-acknowledgements: Lean 4, Mathlib, the authors of the source questions and the cited model, identifiability
-  and spectral-reconstruction literature.
+    status: formalized
+  - source: cor:clock
+    lean: SpectralRecoveryChallenge.scale_mask
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:clock
+    lean: SpectralRecoveryChallenge.unknown_clock
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:exterior
+    lean: SpectralRecoveryChallenge.cross_profile
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:exterior
+    lean: SpectralRecoveryChallenge.first_contact
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:tags
+    lean: SpectralRecoveryChallenge.birth_embedding
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:minimal
+    lean: SpectralRecoveryChallenge.minimal_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:onesided
+    lean: SpectralRecoveryChallenge.mixing_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:onesided
+    lean: SpectralRecoveryChallenge.mixing_block
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:witness
+    lean: SpectralRecoveryChallenge.witnesses
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:collapse
+    lean: SpectralRecoveryChallenge.common_collapse
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:collapse
+    lean: SpectralRecoveryChallenge.common_examples
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:collapse
+    lean: SpectralRecoveryChallenge.pulse_all_samples
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:switchgraph
+    lean: SpectralRecoveryChallenge.graph_checks
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:switchedpair
+    lean: SpectralRecoveryChallenge.pair_indistinguishable
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:switchedtriple
+    lean: SpectralRecoveryChallenge.triple_distinguishable
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:triplecontrast
+    lean: SpectralRecoveryChallenge.triple_contrast
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: cor:linkedtriple
+    lean: SpectralRecoveryChallenge.linked_triple
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:path
+    lean: SpectralRecoveryChallenge.rate_drop
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:path
+    lean: SpectralRecoveryChallenge.path_expansion
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:axis
+    lean: SpectralRecoveryChallenge.axis_fractions
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:axis
+    lean: SpectralRecoveryChallenge.axis_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:grid
+    lean: SpectralRecoveryChallenge.grid_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:joint
+    lean: SpectralRecoveryChallenge.scores_iff_law
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:joint
+    lean: SpectralRecoveryChallenge.joint_identification
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:signs
+    lean: SpectralRecoveryChallenge.site_score
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:sitegroups
+    lean: SpectralRecoveryChallenge.mode_calendar
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:score
+    lean: SpectralRecoveryChallenge.term_formula
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:site
+    lean: SpectralRecoveryChallenge.one_site
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:tensor
+    lean: SpectralRecoveryChallenge.box_coefficients
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:tensor
+    lean: SpectralRecoveryChallenge.power_coefficients
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:telescope
+    lean: SpectralRecoveryChallenge.waiting_product
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:commonpath
+    lean: SpectralRecoveryChallenge.common_path
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:packing
+    lean: SpectralRecoveryChallenge.packet_sizes
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:packing
+    lean: SpectralRecoveryChallenge.adjacent_sizes
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:packing
+    lean: SpectralRecoveryChallenge.packet_order
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:occupancy
+    lean: SpectralRecoveryChallenge.load_classes
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:occupancy
+    lean: SpectralRecoveryChallenge.slope_load
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:select
+    lean: SpectralRecoveryChallenge.selected_placements
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:select
+    lean: SpectralRecoveryChallenge.trial_coefficient
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: lem:select
+    lean: SpectralRecoveryChallenge.observed_trials
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:transitions
+    lean: SpectralRecoveryChallenge.matched_transitions
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:layers
+    lean: SpectralRecoveryChallenge.recover_layers
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:readout
+    lean: SpectralRecoveryChallenge.sequence_curves
+    module: SpectralRecovery.Solution
+    status: formalized
+  - source: thm:readout
+    lean: SpectralRecoveryChallenge.sequence_layers
+    module: SpectralRecovery.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

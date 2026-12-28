@@ -1,15 +1,9 @@
-import SpectralRecovery.Kernel
-import SpectralRecovery.Recovery
+module
 
-/-!
-# Actual edge histories yield the recovered spectral profile
+public import SpectralRecovery.Kernel
+public import SpectralRecovery.Recovery
 
-A dated edge has one birth and one death in the input graph. Between those
-endpoints, its chronological history consists only of exponential flows and
-vertices not incident to that edge. `Persists` records precisely those actual
-finite operations, rather than assuming a spectral coefficient or density.
-The positivity evidence comes from `Kernel.Evolved` at the edge's birth.
--/
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -20,30 +14,14 @@ namespace History
 open Kernel
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-/-- The complete finite evolution while a fixed population edge is alive.
-Split/merge constructors require the tracked edge to be untouched. Hence a
-retired label cannot be restarted inside one such edge lifetime. -/
-inductive Persists (κ : E → ℝ) (e : E) (b : ℝ) (B : PairState E) :
-    ℝ → PairState E → Prop
-  | born : Persists κ e b B b B
-  | flow (t s : ℝ) (P : PairState E) (prev : Persists κ e b B t P)
-      (hs : 0 ≤ s) : Persists κ e b B (t + s) (survive κ s P)
-  | split (t : ℝ) (P : PairState E) (c l r : E) (γ ρ : ℝ)
-      (prev : Persists κ e b B t P) (hec : e ≠ c) (hel : e ≠ l) (her : e ≠ r) :
-      Persists κ e b B t (push P (splitKernel c l r γ ρ))
-  | merge (t : ℝ) (P : PairState E) (C : Finset E) (p : E)
-      (prev : Persists κ e b B t P) (heC : e ∉ C) (hep : e ≠ p) :
-      Persists κ e b B t (push P (mergeKernel C p))
-
-/-- The diagonal survival formula is proved for an arbitrary finite sequence
-of literal intervening population events. -/
+/-- `lem:visibility` The diagonal survives exponentially through every untouched event. -/
 theorem persistent_diagonal (κ : E → ℝ) (e : E) (b : ℝ) (B : PairState E)
     (t : ℝ) (P : PairState E) (hh : Persists κ e b B t P) :
     P e e = B e e * Real.exp (-κ e * (t - b)) := by
   induction hh with
   | born => simp
   | flow t s P prev hs ih =>
-      simp only [survive, if_true, ih]
+      simp only [survive, ite_true, ih]
       rw [mul_assoc, ← Real.exp_add]
       congr 2
       ring
@@ -54,15 +32,7 @@ theorem persistent_diagonal (κ : E → ℝ) (e : E) (b : ℝ) (B : PairState E)
       rw [merge_untouched_diagonal P C p e heC hep]
       exact ih
 
-def edgeFromBirth (κ : E → ℝ) (birth : E → ℝ) (death : E → Option ℝ)
-    (B : E → PairState E) (e : E) : ExpEdge where
-  rate := κ e
-  birth := birth e
-  death := death e
-  amplitude := κ e * B e e e * Real.exp (κ e * birth e)
-
-/-- Positive spectral amplitudes are consequences of an actual reachable
-birth state, not parameters assumed to satisfy the desired profile formula. -/
+/-- `lem:visibility` Reachable birth states supply strictly positive spectral amplitudes. -/
 theorem records_from_reachable_births_valid (κ : E → ℝ) (h : E)
     (birth : E → ℝ) (death : E → Option ℝ) (B : E → PairState E)
     (S : E → Finset E) (hκ : ∀ e, 0 < κ e)
@@ -74,9 +44,7 @@ theorem records_from_reachable_births_valid (κ : E → ℝ) (h : E)
   · exact evolved_amplitude_positive κ h (S e) (B e) (hB e) e (hmem e) (hκ e) (birth e)
   · exact hlife e
 
-/-- Sum the actual event-state hazards. Histories derive each live diagonal
-from its birth; support supplies zero for every inactive edge. This proves the
-full density/profile bridge on every event-free time, for arbitrary edge count. -/
+/-- `lem:visibility` Summing the live state hazards gives the interval profile. -/
 theorem density_from_actual_histories (κ : E → ℝ)
     (birth : E → ℝ) (death : E → Option ℝ) (B : E → PairState E)
     (P : PairState E) (t : ℝ)
@@ -89,19 +57,14 @@ theorem density_from_actual_histories (κ : E → ℝ)
   intro e _
   by_cases he : (edgeFromBirth κ birth death B e).Active t
   · have hp := persistent_diagonal κ e (birth e) (B e) t P (hh e he)
-    simp only [ExpEdge.coeff, if_pos he]
+    simp only [ExpEdge.coeff, ite_eq_left he]
     change κ e * P e e =
       (κ e * B e e e * Real.exp (κ e * birth e)) * Real.exp (-κ e * t)
     rw [hp]
     simpa only [mul_assoc] using absolute_density_term (κ e) (B e e e) (birth e) t
   · simp [ExpEdge.coeff, he, hz e he]
 
-/-- The model-derived density, not a free spectrum, uniquely determines all
-positive separated lifetime records. The two finite edge universes may differ.
-
-The explicit `htrace` hypotheses supply actual finite edge histories and
-inactive-edge zeros. `density_from_actual_histories` derives the profile
-identity from these operations; the identity is not an input assumption. -/
+/-- `thm:tracking` Reachable separated histories with equal densities have identical records. -/
 theorem model_derived_profiles_identifiable
     {F : Type*} [Fintype F] [DecidableEq F]
     (κ : E → ℝ) (κ' : F → ℝ)
