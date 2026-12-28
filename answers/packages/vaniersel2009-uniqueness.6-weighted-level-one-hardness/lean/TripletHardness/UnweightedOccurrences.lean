@@ -1,4 +1,8 @@
-import TripletHardness.UnweightedBridge
+module
+
+public import TripletHardness.UnweightedBridge
+
+@[expose] public section
 
 namespace TripletHardness.Unweighted
 
@@ -12,7 +16,7 @@ lemma block_occurrences {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
       | .var v => if A.tail e = v ∨ A.head e = v then 3 else 0
       | .b f => if e = f then 7 else 0
       | .z f => if e = f then 7 else 0 := by
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Fin.val_succ,Fin.val_zero,Nat.reduceAdd]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero]
   cases x with
   | a => simp [observation,Contains]
   | c => simp [observation,Contains]

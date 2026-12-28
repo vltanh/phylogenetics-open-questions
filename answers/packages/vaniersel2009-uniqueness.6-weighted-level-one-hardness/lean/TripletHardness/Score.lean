@@ -1,4 +1,8 @@
-import TripletHardness.Decode
+module
+
+public import TripletHardness.Decode
+
+@[expose] public section
 
 namespace TripletHardness
 open Taxon
@@ -53,7 +57,7 @@ lemma bad_guardCount {α : Type} {N : GallCode (Taxon α)} {v : α} (h : ¬Good 
   classical
   unfold Good at h
   unfold guardCount bit
-  split_ifs <;> simp_all <;> norm_num
+  split_ifs <;> simp_all
 
 lemma total_nonnegative {n : ℕ} {W : Weights n} (hW : Nonnegative W) : 0 ≤ total W := by
   exact Finset.sum_nonneg (fun u _ => Finset.sum_nonneg (fun v _ => hW u v))
@@ -149,10 +153,10 @@ lemma canonical_before {n : ℕ} (r : Fin n → ℕ) (x y : Taxon (Fin n)) :
   intro e he
   exact False.elim (not_lt_of_ge (Fin.zero_le e) he)
 
-lemma canonical_display_of_port {n : ℕ} (r : Fin n → ℕ) (x y z : Taxon (Fin n))
+lemma canonical_display_of_port {n : ℕ} (r : Fin n → ℕ) (x y out : Taxon (Fin n))
     (h : portTriplet ((canonical r).address x 0) ((canonical r).address y 0)
-      ((canonical r).address z 0)) : Displays (canonical r) x y z :=
-  ⟨0,canonical_before r x y,canonical_before r x z,h⟩
+      ((canonical r).address out 0)) : Displays (canonical r) x y out :=
+  ⟨0,canonical_before r x y,canonical_before r x out,h⟩
 
 lemma canonical_scaffold {n : ℕ} (r : Fin n → ℕ) : Scaffold (canonical r) := by
   have hb : 0 < Finset.univ.sup r + 2 := by omega
@@ -160,7 +164,6 @@ lemma canonical_scaffold {n : ℕ} (r : Fin n → ℕ) : Scaffold (canonical r) 
   refine ⟨?_,?_,?_,?_⟩
   all_goals apply canonical_display_of_port
   all_goals simp [canonical,portTriplet,Prod.mk.injEq]
-  all_goals omega
 
 lemma canonical_good {n : ℕ} (r : Fin n → ℕ) (v : Fin n) : Good (canonical r) v := by
   have hv : r v ≤ Finset.univ.sup r := Finset.le_sup (Finset.mem_univ v)
@@ -202,9 +205,6 @@ theorem canonical_injective {n : ℕ} (r : Fin n → ℕ) :
   have h0 := congrFun h (0 : Fin 2)
   have h1 := congrFun h (1 : Fin 2)
   cases x <;> cases y <;> simp_all [canonical,Prod.mk.injEq]
-  all_goals first
-    | rfl
-    | (rename_i u v; have huv : u.val = v.val := by omega; exact congrArg Taxon.var (Fin.ext huv))
-    | (rename_i v; have hv : r v ≤ Finset.univ.sup r := Finset.le_sup (Finset.mem_univ v); omega)
+  omega
 
 end TripletHardness
