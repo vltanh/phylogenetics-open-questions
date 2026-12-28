@@ -1,0 +1,205 @@
+version: v0.4
+project:
+  name: Precision limits for gene-tree likelihoods under the network coalescent
+  description: The full topology likelihood under independent inheritance admits whole-locus additive estimates
+    and factorwise relative bounds under a mass floor. A switching coupling yields a precision gap and recovers
+    switching counts. Rational Poisson identities and a cutoff bound support a bit sampler.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  - cs.CC
+  msc2020:
+  - 60J27
+  - 68Q17
+  - 92D15
+sources:
+- title: Precision limits for gene-tree likelihoods under the network coalescent
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: The numbered statements use a finite simulation of the network coalescent, paths in switched networks,
+    product probability and rational Poisson proposals.
+- title: Bayesian Inference of Reticulate Phylogenies under the Multispecies Network Coalescent
+  authors:
+  - Dingqiao Wen
+  - Yun Yu
+  - Luay Nakhleh
+  id: doi:10.1371/journal.pgen.1006006
+  location: https://doi.org/10.1371/journal.pgen.1006006
+  type: published
+  relationship: background
+  note: Equation (3) gives the locus product. Methods, pp. 12 to 13, describes inheritance. Discussion on p. 11
+    asks for efficient estimates with guarantees.
+  author_endorsement: not-contacted
+- title: Folding and unfolding phylogenetic trees and networks
+  authors:
+  - Katharina T. Huber
+  - Vincent Moulton
+  - Mike Steel
+  - Taoyang Wu
+  id: doi:10.1007/s00285-016-0993-5
+  location: https://doi.org/10.1007/s00285-016-0993-5
+  type: published
+  relationship: background
+  note: Theorem 5 supplies NP-completeness of tree display for the complexity interpretation of the threshold
+    tests.
+  author_endorsement: not-contacted
+- title: 'PhyloCoalSimulations: A Simulator for Network Multispecies Coalescent Models, Including a New Extension
+    for the Inheritance of Gene Flow'
+  authors:
+  - John Fogg
+  - Elizabeth S. Allman
+  - Cécile Ané
+  id: doi:10.1093/sysbio/syad030
+  location: https://doi.org/10.1093/sysbio/syad030
+  type: published
+  relationship: background
+  note: Independent inheritance at a reticulation draws one route per arriving lineage.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Claimed for randomized additive estimation of the topology-only MSNC likelihood with independent loci
+    and one sample per labelled leaf. The factorwise relative algorithm requires a positive mass floor. The precision
+    reduction concerns prescribed topologies and unrestricted positive integer durations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof reference checks and exact rational enumeration.
+    prompting_notes: Check the graph and draw semantics, route independence, waiting clocks, finite common mass,
+      calendar construction, probability tails, likelihood products and rational sampling.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The network traversal, path-defined switch clades, dyadic gaps, probability laws, concentration, rational
+    acceptance and cutoff inequalities have a local declaration audit and kernel comparison. Exact finite tests
+    and seeded simulations exercise the executable sampler.
+fidelity:
+  divergences: Lean uses binary networks, clade families and a finite cube of uniform draws. Its sampling results
+    are mathematical probability bounds. Multifurcation resolution, interpretation as the MSNC, uniformization
+    of the continuous-time process, expected bit cost, Python implementation and the external tree display complexity
+    consequence are explained separately in the paper.
+alignment:
+  namespace: NetworkPrecision
+  verification_status: Lean verified
+  statements:
+  - source: lem:display
+    lean:
+    - switching_display
+  - source: thm:domination
+    lean:
+    - weighted_minorization
+  - source: thm:law
+    lean:
+    - weighted_law
+  - source: thm:tv
+    lean:
+    - finite_length_coupling
+  - source: cor:marginal
+    lean:
+    - marginal_switch_bound
+  - source: lem:times
+    lean:
+    - integer_gap_lengths
+  - source: thm:gap
+    lean:
+    - scaled_likelihood_gap
+  - source: cor:relative
+    lean:
+    - relative_evaluation_decides_containment
+  - source: cor:absolute
+    lean:
+    - absolute_evaluation_decides_containment
+  - source: thm:count
+    lean:
+    - recover_count
+  - source: cor:display
+    lean:
+    - display_count
+  - source: thm:tails
+    lean:
+    - weighted_sampling
+  - source: cor:additive
+    lean:
+    - additive_sampling_bound
+  - source: cor:indicator
+    lean:
+    - indicator_relative_sampling_bound
+  - source: thm:batch
+    lean:
+    - joint_sampling
+  - source: thm:factors
+    lean:
+    - factor_sampling
+  - source: thm:proposal
+    lean:
+    - poisson_rejection
+  - source: lem:thinning
+    lean:
+    - poisson_survival
+  - source: lem:split
+    lean:
+    - poisson_split
+  - source: thm:timeout
+    lean:
+    - timeout_bound
+theorems:
+- id: switching_display
+  lean: NetworkPrecision.switching_display
+- id: weighted_minorization
+  lean: NetworkPrecision.weighted_minorization
+- id: weighted_law
+  lean: NetworkPrecision.weighted_law
+- id: finite_length_coupling
+  lean: NetworkPrecision.finite_length_coupling
+- id: marginal_switch_bound
+  lean: NetworkPrecision.marginal_switch_bound
+- id: integer_gap_lengths
+  lean: NetworkPrecision.integer_gap_lengths
+- id: scaled_likelihood_gap
+  lean: NetworkPrecision.scaled_likelihood_gap
+- id: relative_evaluation_decides_containment
+  lean: NetworkPrecision.relative_evaluation_decides_containment
+- id: absolute_evaluation_decides_containment
+  lean: NetworkPrecision.absolute_evaluation_decides_containment
+- id: recover_count
+  lean: NetworkPrecision.recover_count
+- id: display_count
+  lean: NetworkPrecision.display_count
+- id: weighted_sampling
+  lean: NetworkPrecision.weighted_sampling
+- id: additive_sampling_bound
+  lean: NetworkPrecision.additive_sampling_bound
+- id: indicator_relative_sampling_bound
+  lean: NetworkPrecision.indicator_relative_sampling_bound
+- id: joint_sampling
+  lean: NetworkPrecision.joint_sampling
+- id: factor_sampling
+  lean: NetworkPrecision.factor_sampling
+- id: poisson_rejection
+  lean: NetworkPrecision.poisson_rejection
+- id: poisson_survival
+  lean: NetworkPrecision.poisson_survival
+- id: poisson_split
+  lean: NetworkPrecision.poisson_split
+- id: timeout_bound
+  lean: NetworkPrecision.timeout_bound

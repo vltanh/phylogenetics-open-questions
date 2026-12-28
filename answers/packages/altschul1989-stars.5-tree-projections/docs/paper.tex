@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\gap}{\bot}
+\title{Choosing subtree distances for recursive pruning in exact tree alignment}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A lower bound from a small alignment can save more work than the alignment costs. Its value depends on which leaves it uses. We give an exact rule for choosing a budgeted family of subtrees to maximize a projection bound, including a way to certify the choice without necessarily computing every candidate distance. We give a recursive algorithm for the cost of passing through a cell of a fixed-tree alignment grid. On a family of weighted stars with $n\ge4$ leaves and length $m$, even the strongest fractional packing of pair distances leaves order $m^n$ cells. A particular triple followed by successive extensions requires order $m^3$ grid work for fixed $n$. On identical strings the pair tables already give the exact region, and the intermediate searches add work. Both comparisons include construction of the tables.
+\end{abstract}
+
+\section{What should a projection compute?}
+
+Altschul and Lipman \cite[\S\S5,9]{AL} ask which triples should enter bounds on projection costs and whether computing successively larger distances pays. In sum-of-pairs (SP) alignment the summands are indexed by pairs of input strings. In fixed-tree alignment the summands are indexed by edges, and a variable ancestral string can participate in several of them. We consider the latter problem first.
+
+Fix a finite tree $T$ with a string at each leaf. In each column every vertex gets a letter from a finite alphabet or a gap $\gap$. On an edge use a fixed nonnegative cost of its endpoint symbols, with a fixed order of endpoints and zero cost for two gaps. Sum over edges and columns. Reading a leaf row without gaps must give the input string. The strings at the internal vertices are free. The model includes different substitution and gap charges on different edges. It does not charge for starting a gap run.
+
+For a set $S$ of at least two leaves retain every edge in their minimal spanning subtree $F_S$, including edges incident to vertices of degree two in the subtree. A cell $v$ lists the prefix lengths consumed on $S$. From $v$ any nonempty subset of unfinished rows may advance by one letter, and the other leaves emit gaps. A step can use any internal labels. Columns advancing no leaf can be dropped by nonnegativity. Given a leaf column, root the subtree at any vertex and tabulate the best cost below each vertex conditional on its symbol. At a leaf enforce the prescribed symbol. At each parent sum the minima over the child symbols of child cost plus connecting edge cost. Induction over descendants proves this minimum, since child assignments separate given the parent symbol. Minimizing at the root costs $O(|F_S|q^2)$ work per column including the child calculations, for $q$ symbols including the gap. Record minimizing choices for traceback.
+
+Write $D_S(v)$ for the least cost of a path from zero to the final cell through $v$, and $d_S=D_S(0)$. Each path gives an alignment. Conversely any alignment gives a path of no greater cost after empty leaf columns are dropped. There is no state shared across steps except the cell. Hence $D_S(v)$ is the sum of the best prefix and suffix costs, including when $v$ is off every optimal path. The requested table at cap $B$ gives these values exactly when at most $B$, with an absent entry everywhere else. This determines the entire feasible region and gives the optimum and, by traceback, a witness if a feasible path exists. One can retain all tied predecessors. A feasible full alignment supplies a cap that includes every optimal path.
+
+\section{The recursive test}
+
+Consider a parent $S$ with edges $F$ and a finite family of proper leaf subsets $S_i$ with edges $F_i$. Let $\pi_i$ restrict cell coordinates. Choose $L>0$ and real $z_i\ge0$ such that
+\begin{equation}\label{load}
+  \sum_{i:e\in F_i}z_i\le L\qquad(e\in F).
+\end{equation}
+Use any certified $\ell_i\le d_{S_i}$, for example zero or a bound from available smaller distances. Request child caps at least
+\begin{equation}\label{caps}
+ C_i=\begin{cases}
+ \min\{B,(LB-\sum_{j\ne i}z_j\ell_j)/z_i\}&z_i>0,\\
+ B&z_i=0 .
+ \end{cases}
+\end{equation}
+For the test, discard entries above $C_i$ even if a wider table is available. Keep a cell $v$ only if every projected entry is present and
+\begin{equation}\label{pass}
+ \sum_i z_i D_{S_i}(\pi_i v)\le LB.
+\end{equation}
+A child with zero coefficient can be omitted entirely if its individual test is unwanted.
+
+\begin{theorem}\label{exact}
+Intersect any collection of these tests. The resulting grid retains every vertex of every path of cost at most $B$. The forward and backward minima on its induced arcs, added and clipped at $B$, give the exact requested table.
+\end{theorem}
+
+\begin{proof}
+Fix such a path through $v$ and write $a_e$ for its total on edge $e$. Restrict each step to $F_i$. Where no selected leaf advances, omit the step. Otherwise the same internal labels witness the restricted step and reoptimization can only lower its price. Project the prefix and suffix separately. They meet at $\pi_i v$ even if several cells collapse. Thus
+\[
+ \ell_i\le D_{S_i}(\pi_i v)\le x_i:=\sum_{e\in F_i} a_e\le B,\qquad
+ \sum_i z_i x_i=\sum_{e\in F}a_e\sum_{i:e\in F_i}z_i\le LB.
+\]
+Subtract the other lower bounds to obtain \eqref{caps}. This proves presence and \eqref{pass}. The argument applies at every cut of the same path, so induced arcs retain the path. A restricted path is also a full path. These inclusions give the asserted equality, including absence above the cap.
+\end{proof}
+
+Here is a certificate for the dynamic program. On retained vertices set the forward potential at the start and the backward potential at the end to zero when present. For each retained step $x\to y$ of cost $c$ require $f(y)\le f(x)+c$ and $g(x)\le c+g(y)$. Along any retained complete path the sum $f(v)+g(v)$ is a lower bound at a cut $v$. Require a reported value at most this sum whenever the sum is within the cap, and paths attaining every reported value. This suffices by the theorem. The usual minimum recurrence gives this certificate by processing in increasing and decreasing coordinate sum. For an unreachable end of a segment use a common finite sentinel greater than $\max(B,0)$ and all finite path costs. Nonnegativity preserves the inequalities. An absent report can be encoded by any number above $B$.
+
+Plan requests downwards in decreasing subset size, using bounds available when a request is made. Combine shared requests by maximum cap. Compute the tables upwards, starting with unrestricted grids for terminal requests. Each dependency reduces subset size, so induction using Theorem~\ref{exact} proves the recursion. To exploit sparsity, generate candidate cells by joining the stored child keys on common coordinates and enumerating only the remaining free coordinates. Generate steps inside the retained set by testing membership of neighbors. A loop over the entire parent grid would forfeit the savings in Section~\ref{stars}.
+
+\paragraph{Signed SP costs.}
+For SP take the ground elements to be leaf pairs. A restriction preserves each retained pair cost exactly because deleted columns are gap against gap for that pair. Signed costs, including negated similarities, are allowed with \emph{equality} in \eqref{load}. Then $\sum_i z_i x_i=L\sum_e a_e$ regardless of signs. For $z_i>0$ use the quotient in \eqref{caps} alone. The plain cap $B$ for a child need not hold. Omit zero-weight children. Use actual minima and unreachable flags on this acyclic grid. For all $k$-subsets with unit coefficients each pair occurs $\binom{n-2}{k-2}$ times by choosing its companions. A partition into complementary groups plus crossing pairs gives load one, omitting singleton groups. Each group's optimum dominates the sum of its separately optimized pair costs. Weighted summation and division by $L$ therefore dominate the pair bound. This applies to suffixes as well as whole strings.
+
+\section{Which triples to use}
+
+Let the candidate list contain $N$ subtrees, each containing at least one edge. Examples are the paths of pairs and the spans of triples. For the selection algorithm take $L$ to be a positive integer and $z_i$ integral. Specify a nonnegative integer fee $b_i$ paid once if $z_i>0$, and nonnegative integer budget $H$. A pair table already in hand can have fee zero. Given prices $p_i$, maximize
+\begin{equation}\label{sel}
+  \sum_i z_i p_i \quad\text{under \eqref{load} and}\quad
+  \sum_{i:z_i>0}b_i\le H .
+\end{equation}
+Taking $p_i=d_{S_i}$ gives the best standalone lower bound in this family after division by $L$. With exact through costs at a specified cut it maximizes the normalized packing bound at that cut among feasible selections. Different cuts may prefer different selections. To minimize a particular cap for $t$, fix $z_t=j$ for each $1\le j\le L$ in turn. Give $t$ price zero, set all other prices to $\ell_i$, and retain the smallest cap from the feasible runs. For fixed positive denominator maximizing the subtracted sum minimizes the quotient. Report infeasibility if no choice pays for $t$. The budget models the selected tables. Building a price oracle or evaluating rejected candidates has its own cost.
+
+\begin{theorem}\label{choice}
+On a tree of maximum degree $\Delta$, problem \eqref{sel} admits a dynamic program with at most $R=\binom{N+L}{L}$ records per edge before subdivision by budget. For fixed $\Delta,L$ its arithmetic work is polynomial in tree size, $N$ and $H$.
+\end{theorem}
+
+\begin{proof}
+Root the tree. A record on edge $e$ lists $z_i$ for all candidates containing $e$, with sum at most $L$. Encode the unused capacity by a dummy index. The multiset of $L$ indices gives the stated bound and a way to enumerate the records. Impose any fixed target value in every occurrence of its index. At a vertex require equal values for each index common to any incident records. In a connected subtree consecutive edges along a path share a vertex. Thus the entries for each candidate agree everywhere. Conversely any packing gives compatible records. Designate one edge of each candidate to charge its objective and fee exactly once.
+
+For the edge entering a vertex, and each record and exact budget subtotal, store the greatest price attainable below and including that edge. Ignore unattainable entries. For a compatible tuple of incident records and child subtotals, add the entering edge's charges to the sums of child fees and prices, discard totals over budget and maximize price at each resulting subtotal. At a leaf just charge the entering edge. The root has no entering charge and takes the best across allowed totals. For fixed records and subtotals the child choices separate. Any solution is bounded by the sum of the child maxima and the local price, and joining their witnesses attains that sum. Induction proves correctness. Store choices to recover a packing.
+
+With $M$ vertices one can enumerate the combinations in
+$O(M[R(H+1)]^\Delta\,\mathrm{poly}(N,\Delta,L))$ arithmetic operations for a nontrivial tree. This bound can be large on a star. For example, enumeration of feasible multiplicities directly is another exact option there.
+\end{proof}
+
+\paragraph{Finding prices as needed.}
+Start from upper estimates $u_i\ge p_i$, for instance by aligning positionally, padding at the end and minimizing internal labels. For a specified cut apply this separately on both sides. Solve \eqref{sel} with $u$ and evaluate the unknown prices used by the winner exactly. Replace these estimates and repeat until every selected term is exact. The selected score then attains the upper bound on every feasible score, by nonnegativity of $z$. Each continuing iteration removes a nonempty set from the unknown list. There are at most $N+1$ selection rounds. If prices are approximate lower bounds instead, optimizing them gives a valid lower bound without guaranteeing optimal selection for the true prices.
+
+Pair distances alone can conceal which triples are valuable. On a unit star charge one for different symbols including gaps, zero otherwise. Compare
+\[
+   (\mathtt{AA0},\mathtt{BB0},\mathtt{CC0})\qquad
+   (\mathtt{100},\mathtt{010},\mathtt{001}).
+\]
+Lengths agree and each pair distance is two. Positional alignment attains two and one edit cannot suffice. For any center string each pair distance is at most the sum of the two spoke costs by columnwise triangle inequality. A total of three would force every spoke to cost one. In the left triple, a string within one edit of both of the first two words contains both A and B. It costs at least two to align to the third. Hence the left optimum is four, attained with the first word at the center. On the right the center $\mathtt{000}$ attains three. Thus even the gain over the half-weight triangle of pairs is undetermined by the pair distances and lengths.
+
+\section{When recursion pays}\label{stars}
+
+Compare searches that materialize the surviving cells and compute exact through tables. The direct search prunes by all individual path tests and any combination of fractional pair tests from Section 2. The recursive search can also use an exact table on one fewer leaf. Count grid work at fixed $n$ and alphabet with unit-cost arithmetic and indexed access to stored cells. Use coordinates as keys, with expected constant-time hashing or direct indexing of the specific diagonal sets below. The comparison concerns this algorithmic task. A solver looking only for the optimal value can sometimes stop at a matching lower and upper bound.
+
+\begin{theorem}\label{separate}
+For fixed $n\ge4$ there are positive weighted stars with equal input lengths $m$ where the direct pair region has $\Theta_n(m^n)$ cells, but a chain of extensions costs $O_n(m^3)$ grid work including preprocessing. With one triple allowed alongside arbitrary pairs, only the designated triple can give a packing bound equal to the optimum. Other inputs incur a strict overhead from the intermediate tables without reducing the final search.
+\end{theorem}
+
+\begin{proof}
+Use unit mismatch including gaps and multiply by the spoke weight. The heavy leaves carry $\mathtt A^m,\mathtt B^m,\mathtt C^m$ with weight one each. The other $n-3$ leaves carry $\mathtt A^m$ with weight $\epsilon=1/[4(n-3)]$. Choose $B=2m$, the cost of positional alignment with center $\mathtt A^m$, and assume $m>0$.
+
+\emph{Value of the triple.}
+In a column let $a,b,c$ be the heavy advance bits. The heavy cost is at least each of $a+b,a+c,b+c$. When two advance, the other leaf emits either its own distinct letter or a gap, giving three different symbols. When just one advances there must be a mismatch. Thus the heavy prefix cost through $(i,j,k)$ is at least the sum of the two largest coordinates. The suffix has the same bound for the residual lengths. Their sum is
+\[
+             2m+\max(i,j,k)-\min(i,j,k).
+\]
+This is exact on the heavy triple. In each segment align all three up to the shortest length at cost two per column, then emit each remaining letter separately with a gap at the center at cost one. In particular $2m$ is optimal on every subset containing this triple. At the cap every heavy cut must be diagonal, so all three advance together. In a column where all advance the center must be a letter to cost two. Otherwise it must be a gap to avoid any extra heavy cost. Every included light spoke has positive weight and must cost zero, so it advances exactly with the heavy leaves. Conversely the positional alignment visits every diagonal cell.
+
+\emph{Necessity for the bound.}
+Assign edge prices $m/2$ on heavy spokes and $\epsilon m$ on light ones. For any pair or any triple missing a heavy leaf the sum of its prices bounds its optimum from above. Align positionally with the center matching a heavy leaf if present. With two heavy leaves the heavy cost is $m$, with fewer it is zero. Each light cost is at most $\epsilon m$. Multiplying by $z_i$, summing and applying \eqref{load} gives a normalized bound at most $7m/4$. The heavy triple alone at multiplicity $L$ attains $2m$. Thus the largest weights identify the required triple here without a price search.
+
+\emph{Survivors of pair tests.}
+For coordinates with range $r\le m/8$, align each pair positionally on each side of the cut, padding the shorter side. The total column count is $m+|i-j|\le m+r$ for pair coordinates $i,j$. Match the center to the heavier endpoint. Thus through costs are at most $m+r$ for heavy pairs and $\epsilon(m+r)$ for pairs touching a light leaf. The preceding edge prices with $m$ replaced by $m+r$ dominate these costs. Every normalized packing is at most
+\[
+            \tfrac74(m+r)\le \tfrac{63}{32}m < B .
+\]
+Each individual cost is below $B$. Replacing the other through costs by their standalone lower bounds in any such test gives the individual quotient cap, so those caps hold too. All $(\lfloor m/8\rfloor+1)^n$ cells with every coordinate at most $\lfloor m/8\rfloor$ survive. The full grid gives the matching order bound.
+
+\emph{Work.}
+The pair tables cost $O_n(m^2)$. Scan the heavy triple grid once in each direction. At each extension, join the preceding through table at cap $B$ with the new coordinate. Its keys are diagonal, so there are at most $(m+1)^2$ candidates. The grid volumes beyond pairs sum to at most
+$(m+1)^3+(n-3)(m+1)^2$. Even this volume is smaller than the displayed survivor cube for $m>8^n(n+1)$, by bounding it by $(n+1)(m+1)^3$. For fixed $n$ the step masks, edge calculations and pair tests per candidate can be bounded independently of $m$ by using a fixed family of tests. The triple scan costs order $m^3$.
+
+\emph{Overhead.}
+With all words $\mathtt A^m$ and the same positive weights use $B=0$. The through cost of a pair is $2\min(w_i,w_j)|i-j|$ since both prefix and suffix require $|i-j|$ unmatched symbols and both bounds are attained. A connected system of pair tables forces equality of every coordinate. Joining on a common first coordinate yields only the diagonal, in linear work beyond pair construction for fixed $n$. The chain computes additional intermediate tables while leaving the final cells and arcs unchanged.
+\end{proof}
+
+\section{Finite checks and accounting}
+
+The companion program computes complete forward and backward tables on synthetic stars. Each column costs total weight minus the largest weight on a common symbol, counting gaps as symbols. The program compares all retained values and all omissions with a full grid, including on mixed strings of unequal lengths and arbitrary caps. It tests the selection recurrence against exhaustive feasible multiplicities on a branching tree as well as on stars.
+
+Both searches build the same pairs. The direct search joins their keys on the first coordinate, then tests all pairs and every maximal integral pair packing at $L=2$. Nonnegative prices allow restriction to maximal packings. A chain starts with the first three leaves, joins each preceding exact table with the pair of the first and new leaves, and applies the same pair tests at each size. A probe tests a nonempty predecessor mask at a surviving candidate. A scored arc has both ends present. Table~\ref{work} gives total probes including all pair and intermediate grids, with the common pair contribution displayed separately. Heavy weights are scaled to $4(n-3)$ and light weights to one. Caps scale accordingly. The first three leaves have the largest weights, so the selection rule in Theorem~\ref{separate} needs no auxiliary alignment.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+&& &\multicolumn{2}{c}{Distinct heavy letters}&\multicolumn{2}{c}{Identical strings}\\
+$n$&$m$&Pairs&Direct&Chain&Direct&Chain\\
+\midrule
+4&4&450&5325&1280&525&560\\
+4&8&1458&51273&5256&1593&1656\\
+4&12&3042&218517&13312&3237&3328\\
+5&5&1080&76968&3324&1266&1398\\
+\bottomrule
+\end{tabular}
+\caption{Predecessor probes including preprocessing.}\label{work}
+\end{table}
+
+For example, at $n=4,m=8$ with distinct heavy letters the direct join produces $6561$ candidates, of which $3321$ reach the grid search. The recursive joins produce $729$ and $81$, of which $369$ and $81$ reach their respective searches. Beyond pairs the scored arcs fall from $38584$ to $2096+208$. For any additive work measure with common work canceled, let $P$ be direct final work, $R$ recursive final work, and $A$ extra preparation including selection. Recursion saves work precisely when $R<P$ and $A<P-R$. Probes describe one component. Index construction, membership tests, pricing and selector arithmetic must be included separately to estimate time.
+
+For a separate selection experiment take all pairs and triples, free pairs, unit triple fees, $H=1$ and $L=2$. Give the optimizer exact pair costs and positional upper estimates for triples. On the split example with $n=m=4$ the only requested triple is the heavy one. Its separate dense evaluation takes $875$ probes. The score before division by $L$ is $64$ in both rounds. The generic tree algorithm tries $548912$ combinations per round including incompatible ones, illustrating the expense of a high degree. On unit spokes with words $\mathtt{BAAA},\mathtt{CAAB},\mathtt{CBCA},\mathtt{ACCB}$, pairs $(1,4)$ and $(2,3)$ alone certify a normalized optimum of seven for \eqref{sel}. No triple evaluation is required. For $\mathtt{ABAB},\mathtt{CACC},\mathtt{BABC},\mathtt{AABC}$ with weights $4,4,4,1$ the successive upper objectives are $48,40,34$ before normalization. The procedure evaluates $(1,2,3)$ and then $(1,3,4)$, yet ends with pairs $(1,2)$ and $(3,4)$ alone. This illustrates why a fee on selected tables cannot stand for the cost of discovering their values. The verifier evaluates the remaining prices independently for comparison with exhaustive packing. Those validation runs are outside the selection algorithm.
+
+\section{Scope and related work}
+
+Kobayashi and Imai \cite[\S\S4--7]{KI} bound SP projections and recursively compute projected estimates for A*. Lermen and Reinert \cite[\S3.1]{LR} replace pair terms by triples sharing no pair. Colbourn and Kumar \cite{CK} compare weighted and randomized packings. Konagurthu and Stuckey \cite{KS} study incremental SP pruning. The relevant packing resource in Theorem~\ref{choice} is an evolutionary edge. Even leaf-disjoint triples can use the same edge. Var\'on and Wheeler \cite{VW} study tree alignment including local updates at ancestral vertices. Theorem~\ref{exact} concerns exact global tables indexed by leaf positions.
+
+The Lean model represents a step by an entire labeling, with charges on a common edge set. It proves grid restriction, path retention, the signed cover calculation, and exactness from forward and backward certificates. It proves agreement of local selection records, charge accounting, maximization over independent child witnesses and compatible alternatives, and the upper-estimate stopping rule. It checks the column and segment inequalities, diagonal implication, packing estimates and a finite volume comparison. The subtree interpretation, construction of attaining alignments, enumeration and complexity arguments are given here. The program checks the finite experiments separately. The results do not assert that optimizing a scalar bound minimizes running time or that the separation holds for all alignment algorithms.
+
+\begin{thebibliography}{9}
+\bibitem{AL} S.~F. Altschul and D.~J. Lipman (1989). Trees, stars, and multiple biological sequence alignment. \emph{SIAM J. Appl. Math.} 49, 197--209.
+\bibitem{KI} H. Kobayashi and H. Imai (1998). Improvement of the A* algorithm for multiple sequence alignment. \emph{Genome Informatics} 9, 120--130.
+\bibitem{LR} M. Lermen and K. Reinert (2000). The practical use of the A* algorithm for exact multiple sequence alignment. \emph{J. Comput. Biol.} 7, 655--671.
+\bibitem{CK} C.~J. Colbourn and S. Kumar (2007). Lower bounds on multiple sequence alignment using exact 3-way alignment. \emph{BMC Bioinformatics} 8, 140.
+\bibitem{KS} A.~S. Konagurthu and P.~J. Stuckey (2006). Optimal sum-of-pairs multiple sequence alignment using incremental Carrillo and Lipman bounds. \emph{J. Comput. Biol.} 13, 668--685.
+\bibitem{VW} A. Var\'on and W.~C. Wheeler (2012). The tree alignment problem. \emph{BMC Bioinformatics} 13, 293.
+\end{thebibliography}
+\end{document}
