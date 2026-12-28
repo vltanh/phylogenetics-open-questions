@@ -1,4 +1,8 @@
-import FalseBridge.Defs
+module
+
+public import FalseBridge.Defs
+
+@[expose] public section
 
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0

@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Literal finite definitions for the counterexample. No target statements,
 proof admissions, or continuous-time process axioms occur in this file. -/
