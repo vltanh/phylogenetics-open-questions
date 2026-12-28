@@ -1,0 +1,67 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{One simple dense triplet instance encodes two-tree hybridization}
+\author{Formal Phylogenetics research project}\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+The minimum level of a simple network fitting dense positive triplets is NP-hard and APX-hard. The optimization hardness follows from the cluster-restricted argument of van Iersel and Kelk. The polynomial many-one reduction for the decision version uses at most twice the number of input taxa. It produces the union of two binary tree profiles and forces every reduced witness to be simple. Without the two source trees, a dense union of prime two-tree profiles admits an exact $O(2^d\,\mathrm{poly}(n))$ algorithm, where $d$ counts ambiguous taxon triples.
+\end{abstract}
+\section{The original restriction}
+Van Iersel and Kelk \cite[\S6, p.~234]{simple} ask for the complexity of minimizing level or reticulations over \emph{simple} networks consistent with a dense triplet set. The model uses their binary degrees and requires at least three exits from a nontrivial biconnected component. A cut arc is trivial if its head is a leaf; the networks of interest have one nontrivial block and no nontrivial cut arcs. Their level equals the total number of reticulations. A positive set $R$ is dense if it contains at least one rooted resolution of every three taxa; extra displayed resolutions are allowed. Write $R(U,V)$ for the union of the complete triplet tables of two binary trees on the same set of labels and $h(U,V)$ for the minimum number of reticulations in a network simultaneously displaying both trees.
+
+\emph{Published bounds.} Van Iersel and Kelk \cite[Thms.~1--3, Cors.~3--4]{war} identify the minimum triplet reticulation count on $R(U,V)$ with $h(U,V)$, identify the corresponding minimum levels for the two models, and prove NP- and APX-hardness of the dense optimization problems. Their Theorem~3 proof reduces arbitrary pairs to a polynomial collection of pairs without proper nonsingleton common clusters by adding the optima. Its approximation transfer uses the same additivity. Lemma~\ref{lem:prime} gives the simplicity property of the published hard family. The single-instance reduction gives a threshold map and a promise that can be checked directly on the triplet data. Hardness with missing triplets at a fixed level and hardness of maximizing the number of fitted requests concern separate objectives.
+
+\begin{lemma}\label{lem:prime}
+For a nonempty taxon set $C$, every request on two members of $C$ and one outsider has its outgroup outside $C$ precisely when $C$ is a clade of both $U,V$. If the only shared clades are singletons and the full set (a prime pair on $n\ge3$ taxa), every reduced witness of $R(U,V)$ is simple and its minimum level is $h(U,V)$.
+\end{lemma}
+\begin{proof}
+The assertion for one binary tree follows by taking the lowest common ancestor of $C$. If its descendants properly contain $C$, one outsider lies in one child subtree and members of $C$ lie in each of the two. The lowest pair of the resulting triple cannot be the two insiders. A clade plainly satisfies the condition. Apply this separately to each input tree.
+
+A bridge separates its descendant leaves from all the others in every switching. Its descendant set therefore satisfies the condition. In a reduced binary network a nontrivial cut arc has at least two and fewer than all leaves below it: contract each nontrivial blob to a vertex. The resulting rooted tree branches at every nonleaf, since ordinary tree vertices have two children and blobs have at least three exits. Nontrivial bridges therefore contradict primeness. At $n\ge3$ the trees of a prime pair differ, so the graph has a reticulation. The minimum total count is $h(U,V)$ by \cite[Thm.~1]{war}. In using this result in the reduced convention, any blob with only one or two exits can be replaced by a wire or an ordinary fork on those exits. Each old switched tree is preserved after trimming unary vertices. Binary refinements are allowed by \cite[Lemma~3]{war}. These operations never increase the count.
+\end{proof}
+
+\section{A single hard instance}
+\begin{theorem}\label{th:reduce}
+Given any two rooted binary trees $T_1,T_2$ on $n\ge2$ labels and a positive integer $m$, in time polynomial in $mn$ one can produce a prime binary pair $(A,B)$ on at most $2+m(n-1)$ labels. The minimum reticulation count $r$ of a simple network fitting $R(A,B)$ satisfies
+\[
+m h(T_1,T_2)\le r\le m h(T_1,T_2)+1.
+\]
+\end{theorem}
+\begin{proof}
+Repeatedly split a pair at a proper common clade $C$ into the restriction to $C$ and the pair obtained by replacing the clade by a single label. Baroni, Semple and Steel \cite[Theorem~1]{cluster} show that $h$ adds. Discard identical factors, whose cost is zero. The nonempty list of remaining factors consists of prime pairs, each on at least three labels. The sum of (factor size minus one) does not exceed $n-1$, since it is preserved by splitting and decreased by discarding. The construction needs no optimal networks.
+
+Make $m$ separately relabelled copies of each remaining factor. Arrange all the copies in a sequence. Start with the first pair. In both trees replace a designated leaf of the current bottom factor by the entire next tree from its respective pair. Designate any leaf of the new bottom factor for the next substitution. Call the results $U,V$ and the final designated leaf $z$. Each graft is along a common clade, so the hybridization number is $mh(T_1,T_2)$. Also every proper nonsingleton common clade contains $z$: inductively a common clade lies within the graft, is its whole label set, or projects to a common clade of its parent pair by collapsing the graft to one leaf. The factors themselves have no proper nonsingleton common clades. The number of leaves of the stacked trees is one plus the sum of (size minus one) over all copies.
+
+Introduce one new taxon $x$. Put it above $U$ as an outgroup to the whole old tree. In $V$ attach it as sister to $z$. In the first tree no proper nonsingleton clade contains $x$. In the second, every nonsingleton old clade containing $z$ has gained $x$. Thus the new trees $A,B$ are prime. Deleting $x$ proves the lower bound. Conversely take an optimal witness for $U,V$. Create a new root above the old root, subdivide the pendant edge to $z$, and give $x$ a reticulation whose parents are the new root and the subdivision point. Switching to one parent displays $A$ and switching to the other displays $B$. This costs one reticulation. Apply Lemma~\ref{lem:prime}. If the factor list was empty, use any two distinct three-leaf trees on the same labels; their optimum is one, which satisfies the bound.
+\end{proof}
+\begin{corollary}\label{co:np}
+Variable-cap simple dense positive triplet feasibility is NP-complete under polynomial many-one reductions. Hardness holds on tables with one or two resolutions per triple, even promised to be the union of two binary tree profiles and to have no nontrivial proper set satisfying the condition of Lemma~\ref{lem:prime}.
+\end{corollary}
+\begin{proof}
+Take $m=2$. Then $h(T_1,T_2)\le k$ iff the new instance has a simple witness of level at most $2k+1$. Its label count is at most $2n$. Two-tree Hybridization Number has NP-hard thresholds: Bordewich and Semple \cite[Lemma~3.3(i), Theorems 3.1 and 3.4]{BS} give an explicit affine optimum relation from bounded four-dimensional matching, in addition to approximation hardness. The triplet table requires only cubic output size. For NP membership even without the promise, a simple full-triplet witness on $n\ge3$ labels exists at level $n-1$ \cite[Fig.~4 and Prop.~1]{IKM}. Thus cap a binary input value at $n-1$. A simple witness with $r\le n-1$ has $2n+2r-1$ vertices by the binary degree count. Supply its arcs and one switching per required triplet. Degrees, acyclicity, simplicity, the level and all displayed resolutions can be verified in polynomial time.
+\end{proof}
+The APX-hardness on the prime two-tree family follows from \cite[proof of Thm.~3 and Cor.~4]{war} and Lemma~\ref{lem:prime}. The threshold reduction allows arbitrary multiplicity with additive error at most one. In particular the exact optimum for $m=2$ decodes by one integer division.
+
+\section{When the two source trees are hidden}
+\begin{theorem}\label{th:fpt}
+For a dense positive table on $n\ge3$ taxa with $d$ ambiguous cells, one can recognize unions of two binary tree profiles in $O(2^d\,\mathrm{poly}(n))$ time. On prime two-tree inputs one can also construct an optimal simple witness within that bound.
+\end{theorem}
+\begin{proof}
+Reject any cell with three resolutions. On a singleton cell assign its resolution to both trees. Each two-resolution cell admits two assignments, one resolution to each tree. For each assignment apply the tree-compatibility algorithm BUILD \cite{build} to both full singly resolved profiles. A compatible complete profile specifies a unique binary tree. Every explanation is among the assignments. Choose the first compatible pair. Its optimum is independent of the choice by \cite[Thm.~1]{war}. Its common clades can be tested directly.
+
+The root bipartitions of a prime pair on $n\ge3$ differ. Overlay the two bipartitions. Their intersection has three or four nonempty regions. Any choice of one taxon from each of three distinct regions yields different rooted triplets: the two coordinates of the corresponding binary membership vectors select different pairs at the two roots. With three regions of sizes $a,b,c\ge1$ this gives $abc\ge a+b+c-2$ discordances. With four regions, pick one taxon per region, giving four discordances; every further taxon lies in at least one new discordant triple with representatives of two other regions. Thus $n\le d+2$.
+
+Compute $h$ by memoizing on subsets of the leaves of the recovered pair. Identical trees cost zero; collapse any common cherry at zero cost by the cluster theorem. Otherwise use $1+\min_x h(U-x,V-x)$. For the lower bound every binary network contains a cherry or a reticulation leaf \cite[proof of Thm.~1]{war}. A network cherry must occur in both displayed trees, so in this case some leaf in an optimal witness is a reticulation leaf; removing it saves at least one. For the upper bound take an optimal witness after deleting any $x$, retain embeddings of the two restricted trees, and reinsert $x$ on the selected edge of each embedding via a single reticulation. Use the stem above the root for an outgroup insertion; identical attachment positions may be shared. This is the leaf-insertion argument in \cite[proof of Thm.~1, inequality (5)]{war}. Maintaining the two embeddings along the minimizing recursion constructs a witness. Reduce superfluous blobs as in Lemma~\ref{lem:prime}. The $2^n$ subset bound and $n\le d+2$ give the stated runtime. For arbitrary dense data the fixed-level algorithm of \cite[Thm.~3]{simple}, enumerates the simple witnesses at each fixed level.
+\end{proof}
+\begin{thebibliography}{9}
+\bibitem{simple} L. van Iersel and S. Kelk. Constructing the simplest possible phylogenetic network from triplets. Algorithmica 60 (2011), 207--235. \href{https://doi.org/10.1007/s00453-009-9333-0}{Article}.
+\bibitem{war} L. van Iersel and S. Kelk. When two trees go to war. J. Theor. Biol. (2011). \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{Article}; \href{https://ir.cwi.nl/pub/16975/16975B.pdf}{author manuscript}.
+\bibitem{cluster} M. Baroni, C. Semple and M. Steel. Hybrids in real time. Syst. Biol. 55 (2006), 46--56. \href{https://doi.org/10.1080/10635150500431197}{Article}.
+\bibitem{BS} M. Bordewich and C. Semple. Computing the minimum number of hybridization events for a consistent evolutionary history. Discrete Appl. Math. 155 (2007), 914--928. \href{https://doi.org/10.1016/j.dam.2006.08.008}{Article}.
+\bibitem{IKM} L. van Iersel, S. Kelk and M. Mnich. Uniqueness, intractability and exact algorithms. JBCB (2009). \href{https://doi.org/10.1142/S0219720009004308}{Article}.
+\bibitem{build} A. Aho, Y. Sagiv, T. Szymanski and J. Ullman. Inferring a tree from lowest common ancestors. SIAM J. Comput. (1981). \href{https://doi.org/10.1137/0210030}{Article}.
+\end{thebibliography}\end{document}
