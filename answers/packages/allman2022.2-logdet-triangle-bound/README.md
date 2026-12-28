@@ -1,84 +1,47 @@
-# Replicated-sample bounds for phylogenetic logDet triples
+# Which logDet triples can a level-1 species network produce?
 
-**Catalogue target:** `allman2022.2`; also relevant to `allman2022.1`.
+[Manuscript](docs/paper.pdf) · [Source](docs/paper.tex) · [Lean statements](lean/palomar/LogDetBound/Challenge.lean) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-**Status: partial progress.** The finite-law theorem, including its matrix, determinant, and logDet consequences, is verified in Lean. Applying it to the original network multispecies coalescent (NMSC) requires a sampling-consistency and leaf-replication bridge explained in the paper but **not formalized here**. This directory does not claim a complete formal resolution of the source question.
+Catalogue questions allman2022.1 and allman2022.2 concern population distances under the mixture of coalescent mixtures in Allman, Baños and Rhodes (2022). The model uses binary ultrametric rooted level-1 networks, independent parent choices, positive tree lengths, nonnegative hybrid lengths and a common substitution clock within each class.
 
-## Result
+## Distance regions
 
-Let `A` be the sister–sister site-pattern matrix, `B` the sister–outgroup matrix, and `D = diag(p)` the common marginal matrix with every `pᵢ > 0`. Suppose that for every positive integer `n` there is an actual probability law for `n` sisters and one outgroup with these same pairwise matrices. Then
+Let $u,v,w$ be the logDet distances for pairs $ab,ac,bc$. All are positive. For alphabet size $k\ge2$, put $x=\exp(-ku)$, $y=\exp(-kv)$ and $z=\exp(-kw)$. These are ratios of population pattern determinants to the determinant of the common diagonal marginal matrix.
 
-\[
-A-BD^{-1}B^{\mathsf T}\succeq0,
-\qquad
-(\det B)^2\leq\det A\det D.
-\]
+| Shape and labels in Figure 1 | Raw distance conditions |
+| --- | --- |
+| Tree type with sisters $a,b$ | $u<v=w$ |
+| $3_2$-cycle with sisters $a,b$ | $v=w$ and $u<2v$ |
+| Balanced 4-cycle with hybrid descendant $a$ | $u,v<w$ and $x+y<1+z$ |
+| Skew 4-cycle with hybrid descendant $a$ and $b$ above $c$ on the long arm | $v,w<u$ and $u<v+w$ |
 
-The determinant conclusion assumes `det B ≠ 0`. If `det B > 0`, the sister determinant is positive and
+Permute the labels and coordinates together. For distances normalized to sum one, drop the balanced sum constraint $x+y<1+z$. The sister coordinate of a $3_2$-cycle fills $(0,1/2)$, excluding the dashed extension in [Figure 13](https://pmc.ncbi.nlm.nih.gov/articles/PMC9192096/). The [source discussion](docs/source-audit.md) explains which entry times depend on the root position.
 
-\[
-d_{LD}(a,b)\leq2d_{LD}(a,c).
-\]
+## Exact checks
 
-Consequently, when the total distance is positive, the sister coordinate of the normalized triple `(dAB, dAC, dAC)` is at most **1/2**. This is the boundary relevant to the dashed extension in Figure 13 of [Allman, Baños and Rhodes (2022)](https://doi.org/10.1007/s00285-022-01734-2).
-
-The formal hypothesis consists of nonnegative, normalized weights on the finite set `(Fin n → states) × states`, with explicit pairwise moment identities. The proof derives the positive semidefinite inequality from expectations of squared sums. It does not assume a determinant inequality, conditional independence, a latent-variable representation, or an infinite probability space.
-
-The stronger matrix statement provides exact rejection certificates: every principal minor of the Schur residual must be nonnegative. For DNA, there are only 15 nonempty principal minors. The accompanying exact rational screen can reject examples that satisfy the weaker determinant bound.
-
-## Scope of the original question
-
-The source already proves that every normalized sister coordinate in `(0, 1/2)` is attainable by a network with a `3₂`-cycle (Proposition 9). Thus some `3₂`-cycles were already detectable. The question left by its Figure 13 concerns values beyond `1/2`.
-
-The paper describes an auxiliary experiment that replaces the sister cherry by arbitrarily many identically attached lineages. Pair-merger rates, hybrid routing, lineage-independent mutation rates, and stationary root distributions suggest the required sampling consistency. The structured coalescent process and its restriction law are outside the Lean definitions in this package. Establishing that bridge mechanically remains the principal unfinished step. The endpoint `1/2` under the source's strictly positive biological parameters and a calibrated finite-sample topology test also remain unclassified here.
-
-## Files
-
-- [Draft paper](docs/paper.pdf), [LaTeX source](docs/paper.tex): every numbered statement follows the verified finite-law definitions and proof.
-- `lean/LogDetBound/Defs.lean`, `LogDefs.lean`: shared theorem-free definitions.
-- `lean/LogDetBound/Moments.lean`: exact second moment and the Archimedean argument.
-- `lean/LogDetBound/MatrixBound.lean`: symmetry, block positivity, Schur inequality, principal minors, determinant bound.
-- `lean/LogDetBound/Main.lean`: positive determinants, logDet, normalized bound, obstruction.
-- `lean/palomar/LogDetBound/`: independent Challenge, Solution, comparator configuration, submission metadata.
-- `lean/scripts/Audit.lean`: axiom audit; `sync_challenge_defs.py --check`: checks theorem-free definition closure and all ten exact theorem statements.
-- `checks/screen.py`: standard-library exact rational compatibility screen.
-- `checks/verify.py`: exact finite-law regressions and numerical NMSC/GTR-mixture checks.
-- [Source audit and deferred targets](docs/source-audit.md).
-
-## Verification
-
-Pinned to **Lean 4.37.0-rc1 / Mathlib v4.37.0-rc1**. From `lean/`:
+The [region calculator](checks/regions.py) accepts either rational determinant ratios or rational normalized distances in the order $ab,ac,bc$. Its labels assume the placements in the table.
 
 ```sh
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-python3 scripts/sync_challenge_defs.py --check
-lake comparator --config=palomar/LogDetBound/comparator.json
+python3 -B checks/regions.py 2/3 2/3 1/4
+python3 -B checks/regions.py 4/9 4/9 1/16
+python3 -B checks/regions.py --simplex 1/2 1/4 1/4
 ```
 
-The library and Solution contain no `sorry` and no added axioms. Challenge has ten intentional holes. The axiom audit permits only the standard `propext`, `Classical.choice`, and `Quot.sound`. Native compilation and the text alignment check are recorded separately from the sandboxed comparator; comparator status is reported by the enclosing PR's clean CI.
+The balanced cycle excludes the first ratio triple and admits the second. The last command checks the excluded triangle endpoint.
 
-## Run the exact screen
-
-Python 3.10+ is sufficient for the screen. Rational or decimal inputs should be quoted strings so their intended value is exact:
+The [matrix screen](checks/screen.py) tests necessary conditions for arbitrary finite sister replication. For JSON keys `p`, `A` and `B`, use integers or quoted rational or decimal entries.
 
 ```sh
-python3 checks/screen.py checks/example-rejected.json
-python3 checks/screen.py checks/example-boundary.json
+python3 -B checks/screen.py checks/example-rejected.json
+python3 -B checks/screen.py checks/example-boundary.json
 ```
 
-The first example returns the negative principal minor `-3/80`, an exact certificate against replicability. The second passes the necessary conditions with determinant margin zero. Passing is not a sufficient realizability test. These are population-pattern compatibility checks; the program does not calculate a finite-sample p-value.
+The rejection certificate is a principal minor of $-3/80$. The boundary example has zero determinant margin. Equality is possible for replicable laws and impossible for the source triangle. These checks concern population moments. They supply no calibration for finite empirical counts.
 
-For the independent regression suite:
+## Proof boundary
 
-```sh
-python3 -m pip install -r checks/requirements.txt
-python3 checks/verify.py
-```
+Lean proves the first successful merger identities for a triangle, matrix exponential and site inequalities, strict Schur bound, averaged order, rooted 4-cycle conditions, generator, exponential waiting-time transforms and exact scalar witness equivalences for raw and normalized triples. A separate finite-law theorem gives a weak bound from arbitrary sister replication.
 
-The suite enumerates five genuine replicated binary laws, checks the second-moment identity with exact fractions, demonstrates why two-sister exchangeability alone is insufficient, exercises three exact screen cases, and checks 120 temporal one-triangle networks with mixtures of three distinct GTR classes. A finite positive-parameter example has normalized sister coordinate approximately `0.4999708546`. The Python code is an unverified reference implementation and provides no substitute for the remaining NMSC model bridge.
+The formalization starts at the pair experiments, ordered matrices and explicit scalar witnesses. The manuscript uses the source model to restrict a genealogy to a pair, interpret the topology and implement the age and population choices on each network. Construction of a graph-valued coalescent, its sampling consistency theorem, numerical examples and Python checks are outside the kernel proofs.
 
-## Provenance
-
-Prepared with OpenAI Codex / GPT-6 Astra Pro. No original author endorsement or external mathematical review is claimed. The finite-law theorems use standard probability and matrix arguments; the new research application is their connection to the source's logDet boundary, with the formal scope stated above.
+See [credits](docs/CREDITS.md) for attribution.
