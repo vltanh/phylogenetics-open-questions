@@ -1,3 +1,0 @@
-# Palomar preflight (pending)
-
-The challenge/solution pair, comparator and metadata follow the Fischer reference structure. The challenge intentionally contains two placeholders; the solution and library contain none. The exact formal targets are the paper's weighted rounding lemma and threshold equivalence. To submit, resolve author/maintainer metadata, pin the generated Lake manifest, compile, run Comparator with the supplied JSON, audit axioms, and bundle the source directory. No archive has been submitted or validated.

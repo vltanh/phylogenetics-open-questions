@@ -1,4 +1,0 @@
-import PrincipalLikelihood.Algebra
-import PrincipalLikelihood.Potential
-import PrincipalLikelihood.Product
-import PrincipalLikelihood.Witness

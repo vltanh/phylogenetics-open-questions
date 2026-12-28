@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\ff}{\mathcal F}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\newcommand{\dec}[1]{\texttt{\detokenize{#1}}}
+\title{Counting minimum-Colless tree shapes by dyadic offset}
+\author{Formal Phylogenetics Catalogue, question fischer2023-balance.21}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $M(n)$ count unordered, unlabelled rooted binary tree shapes minimizing the Colless index among trees with $n$ leaves. We obtain a finite formula for $M(2^h+s)$ whose coefficients depend only on $s$ and contain no unknown tree counts. For a fixed positive offset $s$ the answer is an integer-valued polynomial in $h$ of degree exactly $s-1$ on the entire feasible range. Its Newton coefficients are positive integers exactly in orders $\lceil\log_2 s\rceil$ through $s-1$ and vanish elsewhere. Complementing cherry positions reflects the counts within each dyadic interval. The coefficients can be evaluated by polynomial substitution or in $O(s^2\log(2s))$ integer arithmetic operations by a difference table. The construction distinguishes unordered tree shapes from plane embeddings, including at nodes with equally many marked positions in their two children.
+\end{abstract}
+
+\section{Introduction}
+For a rooted bifurcating phylogeny the Colless index sums, over speciation nodes, the absolute difference between the numbers of descendants of the two daughter lineages. Different topologies can have the same minimum imbalance. How many such shapes are there at each sample size? A count describes the multiplicity of the extremal value even before tip labels or a probability model are assigned. It also measures precisely when an observed minimum contains more information about tree shape than the extremal score alone.
+
+Coronado, Fischer, Herbst, Rossell\'o and Wicke determined the minimum, characterized the optimal root partitions and gave a recurrence for the number of minimizing shapes \cite{coronado}. Their recurrence distinguishes unequal daughter sizes from equal sizes, where one selects an unordered pair with repetition. The resulting sequence is A307689 \cite{oeis}. For $n=2^h$ and $n=2^h\pm1$ the minimizer is unique. The survey of Fischer, Herbst, Kersting, K\"uhn and Wicke and its companion page review these results \cite{survey,companion}. This paper addresses the catalogue's request for a closed expression for the shape count. The substitution in Theorem~\ref{main} is specified by integer arithmetic on pairs of smaller offsets. Its finite power contains no recursively defined counts $M(m)$.
+
+The dyadic interval containing $n$ arises from an earlier structural theorem. Every Colless minimizer is a Sackin minimizer \cite[Proposition~9]{coronado}. Fischer's characterization of the latter amounts to expanding some leaves of a complete binary skeleton into cherries \cite{fischer}. Counting all choices of positions would count plane embeddings with multiplicity. It would also retain shapes that are optimal for Sackin alone. We show how both corrections depend on the number of positions expanded. With $s$ expansions on a height-$h$ skeleton, the dependence on $h$ is polynomial with exactly determined degree. At two extra leaves, for example, there are $h$ minimizing shapes. At three there are $\bin h2$. Thus the same sequence that repeatedly returns to one also grows without bound at a fixed distance of two leaves from a power of two.
+
+Our argument uses the sum of the sizes of the smaller daughter subtrees. Kn\"uver and Fischer studied this statistic, denoted $N_b$, together with the corresponding larger-daughter sum. They expressed both Sackin and Colless in terms of the pair and characterized important extremal classes \cite{building}. The bound on $N_b$ used below follows from Graham's inequality for binary digit sums, originally obtained for hypercube numberings \cite{graham,allouche}. Agnarsson characterized the equality cases as hypercubic bipartitions and counted them by a signed-power representation \cite{agnarsson}. Their sparsity reduces the number of daughter pairs needed for evaluating the shape counts. The present application is to the choices of cherry positions and to the multiplicities of tree shapes. The finite differences used after that reduction are the classical Gregory--Newton expansion.
+
+\section{A finite polynomial formula}
+Put $P(t)=\sum_{0\le i<t}w(i)$, where $w(i)$ is the number of ones in the binary expansion of $i$, and call a pair $a,b$ admissible if
+\[
+ P(a)+P(b)+\min(a,b)=P(a+b).
+\]
+Work with rational polynomials in $X_1,\ldots,X_s$. Define $W_1=X_1$. For $2\le m\le s$ set
+\begin{equation}\label{W}
+ W_m=X_m+
+ \sum_{\substack{1\le a<b,\ a+b=m\\(a,b)\ {\rm admissible}}}X_aX_b
+ +\mathbf1_{\{2\mid m\}}\,\frac{X_{m/2}^2+X_{m/2}}2 .
+\end{equation}
+The last term is included only for even $m$. Let $\ff$ be the substitution $X_m\mapsto W_m$ and set $\dd=\ff-I$ as a linear operator on polynomials. Write $e(p)=p(1,0,\ldots,0)$.
+
+\begin{theorem}\label{main}
+For $h\ge0$ and $1\le s\le2^h$, the number of minimizing unordered tree shapes is
+\begin{equation}\label{closed}
+ M(2^h+s)=\sum_{j=0}^{s-1}\bin hj\, b_{s,j},
+ \qquad b_{s,j}=e\bigl(\dd^{\,j}X_s\bigr).
+\end{equation}
+The coefficients $b_{s,j}$ are nonnegative integers, with $b_{s,j}>0$ exactly when $s\le 2^j$ and $j<s$. Thus for fixed $s$ the polynomial has degree exactly $s-1$ and leading coefficient $b_{s,s-1}/(s-1)!$. At $s=0$ the count is one. For $0\le s\le2^h$ it also satisfies
+\begin{equation}\label{reflection}
+ M(2^h+s)=M(2^{h+1}-s).
+\end{equation}
+\end{theorem}
+
+All entries on the right of \eqref{closed} are fixed by binary expansions and the finite polynomial operation \eqref{W}. Equivalently, one may expand $\dd^j$ as $\sum_{i=0}^j(-1)^{j-i}\bin ji\ff^i$. The number of substitutions required by the formula is bounded in terms of the offset, including when the skeleton has arbitrarily large height. The reflection permits use of the smaller distance to the ends of the interval.
+
+\section{From shapes to cherry placements}
+For a tree $T$ write $S(T)$ and $C(T)$ for its Sackin and Colless indices. At a node with daughter sizes $a,b$, its contributions to $S,C$ are $a+b$ and $|a-b|$, respectively. Thus $S(T)=C(T)+2N_b(T)$. Graham's inequality gives
+\[
+ P(a)+P(b)+\min(a,b)\le P(a+b).
+\]
+Induction yields $N_b(T)\le P(n)$ at $n$ leaves. For the equal-half split $a=\lfloor n/2\rfloor$, $b=\lceil n/2\rceil$ there is equality in the digit-sum inequality: $P(2a)=2P(a)+a$ and $P(2a+1)=P(a)+P(a+1)+a$. Recursively splitting as evenly as possible attains $N_b=P(n)$ and has all tips at the two optimal Sackin depths. The lower bound $C(T)\ge S_{\min}(n)-2P(n)$ is consequently attained. Equality forces both bounds to be tight. In particular every Colless minimizer on $2^h+s$ tips can be obtained by choosing $s$ marked positions among the $2^h$ slots of a complete skeleton and replacing each by a cherry.
+
+At any node of that skeleton let $a,b$ count the marks in the left and right daughter regions. The regions have the same number of base slots, so their final difference in tip count is $|a-b|$. Put $G=\sum\min(a,b)$ over all skeleton nodes. Each mark is counted in $a+b$ once at each of $h$ levels, giving
+\begin{equation}\label{gain}
+ C(T)=hs-2G .
+\end{equation}
+Induction gives $G\le P(s)$; splitting the marks as equally as possible until reaching the slots attains $P(s)$ whenever $s\le2^h$. Since the two-depth class contains a global minimizer, attaining $P(s)$ is equivalent to global Colless minimality. At a split the bound is attained precisely when the two child placements attain theirs and the pair of mark counts is admissible.
+
+An isomorphism of two planted trees maps every depth-$h$ cherry position to a cherry position and induces a skeleton isomorphism. Conversely any isomorphism of marked skeletons extends to the planted trees. Marked skeletons are therefore counted up to swapping the two subtrees at any node. Complementing marks commutes with those swaps. At a node with $u$ available slots in each daughter, complementation changes $|a-b|$ to $|(u-a)-(u-b)|=|a-b|$. It gives a bijection between placements with $s$ and $2^h-s$ marks, preserving the score in both directions. Both classes contain global minima, proving \eqref{reflection}.
+
+\section{Counting and polynomiality}
+Let $A_s(h)$ count the unordered height-$h$ placements attaining $G=P(s)$, assigning zero if there are too many marks to fit. Thus $A_0=A_1=1$, and $A_s(0)=0$ for $s\ge2$. For positive $s$ all $s$ marks can be placed on the same side in $A_s(h)$ ways at the next height. For an admissible split $a<b$ the child with fewer marks is distinguished, and the contribution is $A_a(h)A_b(h)$. For $s=2a$ equal mark counts yield $\binom{A_a(h)+1}{2}$ choices. Together these contributions give
+\[
+ A_s(h+1)=W_s(A_1(h),\ldots,A_s(h)).
+\]
+This explains the linear term as well as the square in \eqref{W}. For any polynomial $p$, evaluating $\dd p$ at the counts at height $h$ gives the first forward difference of $p(A_1(h),\ldots,A_s(h))$. Repeating at height zero shows that $b_{s,j}$ equals the $j$th forward difference of the integer count $A_s$ there.
+
+Write $\Delta f(h)=f(h+1)-f(h)$. For $s=1$ the sequence is constant. Inductively $\Delta A_s$ has difference degree at most $s-2$: each product of two child sequences has degree at most $(a-1)+(b-1)$, and the extra linear term for an equal split has no higher degree. The product rule
+\[
+ \Delta(fg)(h)=(\Delta f)(h)g(h+1)+f(h)(\Delta g)(h)
+\]
+proves the product bound by induction. All differences of order $s$ or higher vanish. The Gregory--Newton expansion of $A_s(h)$ about zero therefore stops at $j=s-1$, giving \eqref{closed} even for $h<s-1$.
+
+To see positivity, the same product rule shows that nonnegative forward differences at all orders are preserved under products, additions, and translations by one. The increments of $A_s$ are sums of products and positive multiples of child sequences of this kind. The zeroth difference counts placements and is nonnegative. Induction on $s$ now proves $b_{s,j}\ge0$. We now determine which coefficients are positive.
+
+For $j<s$ we claim $\Delta^j A_s(n)>0$ whenever $s\le 2^{n+j}$.
+For $j=0$, a placement exists by repeatedly dividing the marks as evenly as possible.
+For a difference of order $j+1<s$, choose the admissible root split
+$a=\lfloor s/2\rfloor$, $b=\lceil s/2\rceil$. Write $i=\min(j,a-1)$.
+Both children fit at height $n+j$ and $a$ fits at height $n+i$:
+if $i<j$, use $a\le 2^{a-1}$. The inequalities $i<a$ and $j-i<b$
+allow induction on $s$ for both child differences. In particular
+\[
+ (\Delta^i A_a)(n)\,(\Delta^{j-i}A_b)(n+i)>0 .
+\]
+Iterating the product rule shows this product occurs with positive multiplicity
+in $\Delta^j(A_a A_b)(n)$, whose other terms are nonnegative.
+The admissible split thus gives a positive contribution to $\Delta^{j+1}A_s(n)$,
+including when $a=b$ and the term carries a factor of $1/2$.
+At $n=0$ this proves positivity for all $s\le 2^j$, $j<s$.
+If $2^j<s$, all $A_s(0),\ldots,A_s(j)$ vanish for lack of slots, so $b_{s,j}=0$.
+Higher orders vanish by the degree bound. In particular the degree is exactly $s-1$.
+The first difference also proves $M(2^{h+1}+s)>M(2^h+s)$ for every $2\le s\le 2^h$.
+
+\paragraph{An elementary finite sum.}
+For a binary word $v$ of length $2^i$, split the word into halves at every dyadic interval. Keep it if each left half precedes or equals the right half in the order that first compares their numbers of ones and then compares their bits lexicographically ($0<1$). This selects exactly one representative of each orbit of marked slots under sibling interchanges. Write $J_{i,s}(v)=1$ if $v$ passes this test, has $s$ ones, and the sum of the smaller daughter mark counts equals $P(s)$; otherwise put $J_{i,s}(v)=0$. The cardinality interpretation of $A_s(i)$ and the finite difference identity give
+\[
+ b_{s,j}=\sum_{i=0}^j(-1)^{j-i}\bin ji
+     \sum_{v\in\{0,1\}^{2^i}}J_{i,s}(v).
+\]
+Together with \eqref{closed} this gives a second closed formula entirely in terms of binomial coefficients and bits. The substitution form avoids enumerating these words. Both formulas depend on $s$ for the coefficients and on $h$ only through $\bin hj$.
+
+\section{Evaluation and examples}
+Writing $B_j=\bin hj$, the first offset polynomials are
+\[
+\begin{array}{c|l@{\qquad}c|l}
+ s & M(2^h+s) & s & M(2^h+s)\\\hline
+ 1 & 1 & 4 & B_2+B_3\\
+ 2 & B_1 & 5 & 3B_3+4B_4\\
+ 3 & B_2 & 6 & 3B_3+9B_4+7B_5 .
+\end{array}
+\]
+Each row is used where $s\le2^h$. At $n=12$, for example, $s=4$ and $h=3$, giving exactly four minimizing shapes.
+
+Let $D(t)$ be the set of smaller daughters of proper admissible splits of $t$, with $D(0)=D(1)=\varnothing$.
+For $N$ a power of two and $0<x\le N$ the complete list satisfies
+\[
+ D(N+x)=\{x\}\ \cup\ \{x+c:c\in D(N-x)\}.
+\]
+To verify the identity, write $N=2^d$. Counting leading bits and complementing the last $y$ words in the block of length $N$ give
+$P(N+y)=P(N)+y+P(y)$ and $P(N-y)+dy=P(N)+P(y)$ for $0\le y\le N$.
+If $0<a<x$, Graham's inequality for $a$ and $x-a$ shows $P(a)+P(x-a)<P(x)$, so $a$ cannot be admissible at $N+x$.
+For $a=x+c\le (N+x)/2$, apply the two block identities to the daughters $x+c$ and $N-c$, using $2P(N)=dN$. The admissibility equation becomes
+$P(c)+P(N-x-c)+c=P(N-x)$, as asserted. The case $c=0$ always qualifies.
+The reflected size is smaller than $N$ and each application records just one new split. Every $t\le 2^d$ consequently has at most $d$ proper splits. Keeping a cumulative shift generates these pairs in increasing order.
+
+Precompute the lists through $s$. From the height-zero vector evaluate \eqref{W} for $s-1$ steps, retaining its last component at each height. All transitions together visit at most $s^2\lceil\log_2 s\rceil$ proper daughter pairs. Preprocessing takes $O(s\log(2s))$ operations when powers of two are tabulated. Ordinary forward differences take $O(s^2)$ further operations. Thus the full coefficient table for the target offset takes $O(s^2\log(2s))$ unit-cost integer operations. The final evaluation requires $O(s)$ operations if successive binomial coefficients are computed by multiplication and exact division. These statements count operations on integers; their bit cost depends on the operand lengths. At the sampled heights $i<s$ the counts are at most $\binom{2^i}{t}$ for $t\le s$, so the preliminary positive counts have $O(s^2+1)$ bits. Arithmetic needed to read a very large $h$ and to produce the final count also depends on $h$.
+
+\section{Formal statements and checks}
+The Lean development uses the quotient of rooted full binary trees by the isomorphism generated by sibling interchange. Optimality compares against every shape of the same leaf count. The placement type records an unordered pair when child mark counts agree. The proof of the counting result therefore applies to the sample space specified in the question.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.35\linewidth}X@{}}
+\toprule
+Claim & Declaration in \dec{CollessCounts}\\
+\midrule
+Digit sum and equality at the half split & \dec{merge_bound}, \dec{half_exact}\\
+Global minimality and two-depth restriction & \dec{minimum_iff_band}\\
+Planting, score, uniqueness up to isomorphism & \dec{plant_colless}, \dec{plant_injective}, \dec{plant_surjects_band}, \dec{colless_minimizer_count}\\
+Enumeration including identical children & \dec{bestEquivChildren}, \dec{slotCount_step}, \dec{slotLaw}\\
+Polynomial and its signed difference formula & \dec{closed_polynomial}, \dec{count_closed}, \dec{coefficient_eq}\\
+Global closed formulas and reflection & \dec{minimizer_formula}, \dec{minimizer_word_formula}, \dec{power_count}, \dec{complement_min_equiv}, \dec{reflected_count}\\
+Integral coefficients, support and strict growth & \dec{markCoefficient_nat}, \dec{markCoefficient_pos_iff}, \dec{strict_offset_growth}\\
+Examples, sparse split list and cost & \dec{first_six_coefficients}, \dec{splitList_spec}, \dec{splitList_nodup}, \dec{sparse_step}, \dec{sparse_terms_bound}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The software supplies separate rational symbolic substitution and integer difference-table implementations. An independent enumeration optimizes Colless on all 19,767 unordered rooted shapes on one through sixteen tips. A second implementation optimizes over every root division and agrees for every $n$ through 257 and selected sizes through 1,024. Exhaustion of all mark patterns through sixteen slots checks both the reward test and the quotient by sibling exchanges. The symbolic and difference-table coefficients agree for offsets through fifteen. These computations complement the all-orders formal proofs.
+
+\begin{thebibliography}{10}
+\bibitem{coronado} T. M. Coronado, M. Fischer, L. Herbst, F. Rossell\'o and K. Wicke. On the minimum value of the Colless index and the bifurcating trees that achieve it. \emph{Journal of Mathematical Biology} 80 (2020), 1993--2054. \href{https://doi.org/10.1007/s00285-020-01488-9}{doi:10.1007/s00285-020-01488-9}.
+\bibitem{survey} M. Fischer, L. Herbst, S. Kersting, A. L. K\"uhn and K. Wicke. \emph{Tree Balance Indices: A Comprehensive Survey}. Springer (2023). \href{https://doi.org/10.1007/978-3-031-39800-1}{doi:10.1007/978-3-031-39800-1}.
+\bibitem{companion} M. Fischer et al. Colless index. Online companion to the survey. \url{https://treebalance.wordpress.com/colless-index/}.
+\bibitem{oeis} The On-Line Encyclopedia of Integer Sequences. Number of rooted binary tree shapes minimizing the Colless index. \href{https://oeis.org/A307689}{Sequence A307689}.
+\bibitem{fischer} M. Fischer. Extremal values of the Sackin tree balance index. \emph{Annals of Combinatorics} (2021). \href{https://doi.org/10.1007/s00026-021-00539-2}{doi:10.1007/s00026-021-00539-2}.
+\bibitem{building} L. Kn\"uver and M. Fischer. Revealing the building blocks of tree balance: fundamental units of the Sackin and Colless indices. \emph{Annals of Combinatorics} (2026). \href{https://doi.org/10.1007/s00026-026-00860-8}{doi:10.1007/s00026-026-00860-8}.
+\bibitem{graham} R. L. Graham. On primitive graphs and optimal vertex assignments. \emph{Annals of the New York Academy of Sciences} 175 (1970), 170--186. \href{https://doi.org/10.1111/j.1749-6632.1970.tb56468.x}{doi:10.1111/j.1749-6632.1970.tb56468.x}.
+\bibitem{agnarsson} G. Agnarsson. On the number of hypercubic bipartitions of an integer. \emph{Discrete Mathematics} 313 (2013), 2857--2864. \href{https://doi.org/10.1016/j.disc.2013.08.033}{doi:10.1016/j.disc.2013.08.033}.
+\bibitem{allouche} J.-P. Allouche. On an inequality in a 1970 paper of R. L. Graham. \emph{Integers} 21A (2021), A2. \href{https://math.colgate.edu/~integers/graham2/graham2.pdf}{Author article}.
+\end{thebibliography}
+\end{document}

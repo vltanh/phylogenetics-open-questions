@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,geometry,microtype}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\hypersetup{pdftitle={Counting rankings of binary tree-child networks},pdfauthor={Formal Phylogenetics Catalogue}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\LE}{\mathrm{e}}
+\newcommand{\PP}{\#\mathrm{P}}
+\title{Counting rankings of binary tree-child networks is \(\#\mathrm{P}\)-complete}
+\author{Formal Phylogenetics Catalogue, question bienvenu2022.2}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+An admissible ranking orders the branching and reticulation events of a
+phylogenetic network consistently with ancestry. Counting these rankings
+is \(\#\mathrm{P}\)-complete under polynomial-time Turing reductions, even
+when the input is a rankable normal binary tree-child network in which every
+reticulation has a leaf as its child. We reduce from linear extensions of
+graph incidence posets. The semi-binary case has a linear-size parsimonious
+construction of network height four. For binary networks a prime-length
+chain replaces each incidence-poset element. The number of linear extensions
+of the bounded-degree expansion is congruent to the original count modulo
+the chain length. Binary tree-child networks realize the resulting directed
+graphs as their event graphs. A Lean development proves exact reconstruction
+of the incidence-poset count from the vertex rankings of these networks.
+\end{abstract}
+
+\section{Rankings of a given network}
+A binary phylogenetic network is a rooted directed acyclic graph with
+distinctly labelled leaves. The root has degree pair
+\((d^-,d^+)=(0,2)\), a leaf has \((1,0)\), a tree vertex has \((1,2)\),
+and a reticulation has \((2,1)\). In a tree-child network every internal
+vertex has a tree vertex or leaf as a child. A normal network has the
+additional property that no arc shortcuts a longer directed path.
+A \emph{one-component} tree-child network has a leaf as the sole child of
+each reticulation \cite{cardona}. In the semi-binary class of Zhang and Steel
+tree vertices can have outdegree greater than two and reticulations retain
+degree pair \((2,1)\) \cite{zhang}.
+
+Contract the internal arcs entering a reticulation, ignoring their
+orientations for the purpose of contraction. A connected component is an
+\emph{event}. A ranking gives distinct events distinct consecutive ranks,
+starts at the root and increases strictly along every tree arc between
+internal vertices. It assigns the same rank to the reticulation and both
+parents. Each tree vertex can parent at most one reticulation in a binary
+tree-child network. There a reticulation event consequently consists of
+exactly these three vertices. Leaf ranks are outside the data. Two rankings
+of the same network differ if the rank of some internal vertex differs.
+
+Bienvenu, Lambert and Steel studied the combinatorics and stochastic
+properties of ranked binary tree-child networks. Their question in
+Section~1.2 asks for the number of rankings of a given unranked network
+\cite{bls}. Counting all ranked networks on a leaf set averages over
+topologies and therefore addresses a different enumeration problem.
+Zhang and Steel constructed the directed event graph \(\Psi(N)\), with a
+precedence arc for each internal tree arc after contraction. A directed
+cycle prevents a ranking. For a rankable network, their Proposition~3 gives
+\(\psi(N)=\LE(\Psi(N))\), where \(\psi(N)\) counts rankings and
+\(\LE(D)\) counts topological orders \cite{zhang}. If the event graph is an
+arborescence with \(s\) vertices, their formula is
+\(s!/\prod_v |\operatorname{desc}(v)|\), including each vertex among its
+descendants. They also obtained the asymptotic expected ranking count in a
+fixed-reticulation model. In their final comments they asked whether
+counting rankings for separated tree-child networks is \(\#\mathrm P\)-complete.
+
+Brightwell and Winkler established \(\PP\)-completeness for linear
+extensions of general posets \cite{bw}. Dittmer and Pak proved this for
+the incidence poset of an undirected graph \cite{dp}. Exact polynomial
+algorithms are known for several restricted posets. For example, Kangas,
+Koivisto and Salonen give a tree-decomposition algorithm for an \(s\)-element
+poset of constant cover-graph treewidth \(t\) in
+\(\widetilde O(s^{t+3})\) time \cite{kangas}. Such results apply after the
+event-graph transformation. General hardness needs a converse construction
+that respects the degrees and reticulation-event structure of a
+phylogenetic network.
+
+\begin{theorem}\label{th:main}
+Counting rankings of a binary tree-child network is \(\PP\)-complete under
+polynomial-time Turing reductions. Hardness holds on rankable, normal
+one-component networks. For separated semi-binary networks, there is a
+parsimonious reduction from graph incidence-poset extension counting to
+rankable normal networks of height at most four.
+\end{theorem}
+Thus an exact polynomial-time ranking algorithm on all binary tree-child
+networks would imply \(\mathrm{FP}=\PP\) in the usual counting-complexity
+sense. The difficulty persists when the input is guaranteed to admit a
+ranking and every hybrid lineage ends at a sampled leaf. Membership follows
+by guessing the ranks in a fixed-length binary encoding, one integer per
+internal vertex. In polynomial time one computes the event classes, checks
+that ranks use each event index exactly once, and checks every strict arc
+constraint. Each ranking has exactly one accepting certificate. A direct
+exact algorithm enumerates order ideals of the event graph, summing over
+the last available event. Its worst-case running time is exponential.
+
+\section{A parsimonious semi-binary construction}
+For a graph \(H=(U,F)\), its incidence poset has elements \(U\sqcup F\)
+and \(u<e\) exactly when \(u\) is an endpoint of \(e\). Adjoin a least
+element \(r\), joined directly to each \(u\in U\). Denote this DAG by \(D\).
+The new element comes first in every extension. Its addition preserves the
+count, including when \(H\) has isolated vertices.
+
+Construct a network with a root \(r\) and a tree vertex for every \(u\),
+directly below \(r\). For each \(e=uv\) place one tree vertex below \(u\),
+another below \(v\), and make them the parents of a common reticulation.
+Give each of these two parents and the reticulation a private leaf.
+Give \(r\) and each original tree vertex two additional private leaves.
+Every internal vertex has a leaf child, and the two incoming arcs to each
+reticulation join its parents to it at a common event. All arcs increase
+a depth function by one, so a shortcut is impossible. The maximum depth is
+four. There are \(3+3|U|+6|F|\) vertices in the network. Its events are the
+root, the graph vertices, and the triples of parents and reticulation
+indexed by graph edges. The strict event arcs are exactly those of \(D\).
+Deleting the root rank gives a bijection to extensions of the incidence
+poset. This proves the semi-binary assertion of Theorem~\ref{th:main}.
+Both the root and a high-degree graph vertex can have unbounded outdegree
+in this construction.
+
+\section{Prime chains and degree reduction}
+Let \(D\) be a finite acyclic digraph on \(m\) vertices. Fix a prime \(p\)
+at least as large as every outdegree. Replace each \(u\) by a chain
+\(u_1<\cdots<u_p\). Assign distinct positions \(s(u,v)\in\{1,\ldots,p\}\)
+to the outgoing arcs at each \(u\). Replace \(u\to v\) by
+\(u_{s(u,v)}\to v_1\). Call the new DAG \(D_p\).
+It is acyclic since each interchain arc increases base topological order.
+It is rooted whenever \(D\) is rooted. Every position has at most one
+interchain successor and one chain successor. The first position of a block
+has the original indegree, and every subsequent position has indegree one.
+
+\begin{lemma}\label{lem:mod}
+For every \(D\), every such port assignment and every prime \(p\),
+\(\LE(D_p)\equiv\LE(D)\pmod p\).
+\end{lemma}
+\begin{proof}
+Partition extensions according to the unordered set \(B\) of their final \(p\)
+elements. Such a set is upward closed. Its contribution is
+\(\LE(D_p-B)\LE(D_p[B])\): extensions from the two parts concatenate, and
+the upward-closure condition is precisely what permits this concatenation.
+For every chain, \(B\) uses a terminal segment. No interchain arc can have
+both endpoints in \(B\). Indeed its head is the first vertex of a chain,
+so that chain already uses all \(p\) places, leaving no room for the tail
+from a different chain. It follows that if \(B\) uses at least two chains
+with positive segment lengths \(a_1,\ldots,a_k\), its internal orders
+number \(p!/\prod_j a_j!\). This is divisible by \(p\) since all \(a_j<p\).
+
+The remaining possibilities consist of a whole chain. The chain of \(u\)
+is upward closed exactly when \(u\) is maximal in \(D\). Its internal order
+is unique, and its deletion leaves the same blowup of \(D-u\), with the
+remaining assigned positions unchanged. Induction on the number of blocks
+now gives the usual last-element recurrence for \(\LE(D)\) modulo \(p\).
+The empty digraph has one extension.
+\end{proof}
+
+Take \(D\) from the incidence construction. It has indegree at most two.
+Thus \(D_p\) is a single-rooted DAG of indegree and outdegree at most two.
+For example, assigning the label of \(v\) as the position of each arc
+\(u\to v\) works whenever \(p\ge m\). Unused chain positions are harmless.
+
+\section{Binary realization and recovery}
+\begin{lemma}\label{lem:real}
+Every rooted DAG \(K\) whose indegrees and outdegrees are at most two is
+the event graph of a binary, normal, one-component tree-child network.
+If \(K\) has \(s\) vertices and \(j\) vertices of indegree two, the
+network has \(s+1\) leaves and \(1+2s+2j\) vertices in total.
+\end{lemma}
+\begin{proof}
+Realize an event of indegree zero or one by an ordinary tree vertex with two
+child positions. For an event of indegree two allocate separate tree
+vertices to its two incoming arcs, make them parents of one reticulation,
+and give the reticulation a private leaf. Each of the two parents has one
+remaining child position. Each event thus provides two positions for arcs
+to later events. Assign its successors injectively to these positions.
+An outgoing arc enters the ordinary tree vertex or the appropriate parent
+of a reticulation at its target event. Put a new, distinctly labelled leaf
+in every unused position.
+
+All external arcs enter tree vertices. Every internal vertex has a tree
+vertex or a leaf child, all leaves have one parent, and every reticulation
+has a leaf child. The root reaches each vertex since it reached every event
+in \(K\). Event times from any topological ordering of \(K\) strictly
+increase along external internal arcs and remain constant precisely within
+the stated reticulation events. These times exclude directed cycles.
+A shortcut would have to enter a reticulation, as every other nonroot vertex
+has a unique parent. The putative longer path from one parent through the
+other would then contain a strict increase between vertices of the same
+event. This proves normality. Contraction recovers each original event and
+all its arcs, giving the ranking bijection.
+
+The number of external arcs is \(s-1+j\) by summing incoming degrees.
+Of the \(2s\) positions, \(s+1-j\) therefore receive a new leaf. Adding
+the \(j\) private reticulation leaves gives \(s+1\) leaves. There are
+\(s+2j\) internal vertices.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+For each selected prime build \(D_p\), apply Lemma~\ref{lem:real}, and
+query the number of rankings of the resulting binary network \(N_p\).
+Its value modulo \(p\) is \(\LE(D)\bmod p\) by Lemma~\ref{lem:mod}.
+The bound \(0\le\LE(D)\le m!\) determines the answer uniquely once the
+product of the primes exceeds \(m!\). There are \(m+2\) or more primes in
+\[
+       m+1 < p \le [8(m+2)]^2 .
+\]
+The elementary prime estimate used for this explicit range is included
+in the Lean proof. Since each modulus exceeds \(m\), their product exceeds
+\(m!\). Trial division in this range, selection of the first \(m+2\)
+primes, and Chinese remaindering have polynomial bit complexity.
+Using every prime in the range, as in the formal equality, also takes
+polynomial time. All query networks can be written down before the first answer is received,
+so the reduction from incidence-poset counting is nonadaptive. Each event DAG has \(mp=O(m^3)\) vertices, and the
+realization has at most \(1+4mp\) vertices. Writing its adjacency lists
+and distinct leaf labels is polynomial in the input size. Each answer has
+at most \(O(mp\log(mp+1))\) bits because there are at most \((mp)!\)
+rankings. This is a polynomial-time Turing reduction from counting
+linear extensions of incidence posets, which is \(\PP\)-complete
+\cite[Thm.~2]{dp}.
+\end{proof}
+
+For a small numerical example take a three-vertex path with two edges.
+It has sixteen incidence extensions. Using successive ports at each source
+in input order, the prime-chain networks for \(p=3,5,7\) have respectively
+\(42\,644\,800\), \(55\,616\,758\,326\,104\,976\), and
+\(66\,323\,081\,800\,467\,779\,250\,382\,848\) rankings. Their residues are
+\(1,1,2\), as predicted. At these particular orders the three residues alone
+determine the answer after applying the sharper input bound \(5!/2<105\):
+for any selected incidence relation its two endpoints in a random order are
+equally likely to appear in either order. The polynomial reduction above
+uses the uniform factorial bound, independently of such instance information.
+
+\section{Formal statements and reproducibility}
+\texttt{binary\_recovery} is the following equality. Its inputs are finite
+types \(U,F\), an endpoint map \(F\times\{0,1\}\to U\), and a labelling
+of the \(m=1+|U|+|F|\) events by \(0,\ldots,m-1\). Its right-hand side is
+the cardinality of the set of linear rankings satisfying all incidence
+relations. Its left-hand side is Chinese remainder reconstruction with an
+oracle returning the cardinality of the set of admissible rankings of the
+constructed binary network's internal vertices. The queried ranks are equal
+exactly for vertices joined by the equivalence generated by reticulation arcs.
+Membership of \(\PP\), the bit-cost analysis and the cited input hardness
+theorem are the complexity-theoretic inputs and consequences stated in
+prose. The finite counting reduction itself is proved in Lean.
+
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Declarations & Statements checked by the kernel\\ \midrule
+\texttt{vertex\_count\_equal},
+\texttt{event\_fibre}, \texttt{unit\_arc} &
+The semi-binary graph has the stated reticulation components and layered
+arcs. Its vertex rankings are in bijection with incidence orders.\\
+\texttt{literal\_chain\_equation},
+\texttt{blowup\_congruence} &
+The last-vertex recurrence counts actual finite topological orders of all
+prefix states. The prime congruence holds for bounded ports, loop-free
+input arcs and every subset of original blocks.\\
+\texttt{coded\_height}, \texttt{coded\_indegree},
+\texttt{coded\_outdegree}, \texttt{queryDiagram} &
+The incidence queries yield rooted DAGs with the required degree bounds
+and strictly increasing heights.\\
+\texttt{event\_arc\_iff}, \texttt{immediate\_event\_iff},
+\texttt{genealogy\_iff\_edges}, \texttt{no\_shortcut},
+\texttt{ranking\_count\_words} &
+The binary realization has the original event graph, agrees with the
+source's event and genealogical definitions, is normal, and has as many
+vertex rankings as literal topological-order lists.\\
+\texttt{rankable}, \texttt{query\_size},
+\texttt{modulus\_product}, \texttt{reconstruct\_correct},
+\texttt{binary\_recovery} &
+The networks admit vertex rankings. Their sizes, the polynomial prime range, reconstruction from the
+residues, and final equality hold at all orders.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+The formal prime proof can also be read algebraically. Let \(T_i\) delete
+the highest surviving position of chain \(i\), assigning weight zero if
+the vertex has a surviving successor. During the first \(p-1\) deletions
+every initially present block remains present. Its first vertex still
+blocks the ports leading to it. With that set of blockers held fixed, the
+eligibility of a top vertex depends only on its own chain length, so the
+\(T_i\) commute. In characteristic \(p\),
+\((\sum_i T_i)^p=\sum_i T_i^p\). The right side deletes precisely one
+whole maximal block. This proves the congruence using the same cancellation
+as the final-suffix argument.
+
+The independent Python checker constructs networks as parent lists,
+contracts their actual reticulation arcs and counts topological orders
+by dynamic programming over order ideals. It checks all 76 simple labelled
+graphs through four vertices in the semi-binary reduction and 15 prime
+expansions in the binary case. It also executes the polynomial-prime-range
+reduction on five examples, using exact network ranking enumeration as its
+oracle. The supplied test oracle uses exponential time on unrestricted
+instances, as allowed in a counting reduction.
+
+\begingroup\raggedright\begin{thebibliography}{9}
+\bibitem{bls} F. Bienvenu, A. Lambert and M. Steel.
+Combinatorial and stochastic properties of ranked tree-child networks.
+\emph{Random Structures Algorithms} 60 (2022), 653--689.
+\href{https://doi.org/10.1002/rsa.21048}{doi:10.1002/rsa.21048}.
+\bibitem{bw} G. Brightwell and P. Winkler. Counting linear extensions.
+\emph{Order} 8 (1991), 225--242.
+\href{https://doi.org/10.1007/BF00383444}{doi:10.1007/BF00383444}.
+\bibitem{cardona} G. Cardona and L. Zhang. Counting and enumerating tree-child networks and
+their subclasses. \emph{J. Comput. Syst. Sci.} 114 (2020), 84--104.
+\href{https://doi.org/10.1016/j.jcss.2020.06.001}{Publisher's article}.
+\bibitem{dp} S. Dittmer and I. Pak. Counting linear extensions of restricted posets.
+\emph{Electron. J. Combin.} 27 (2020), P4.48.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v27i4p48}{Publisher's article}.
+\bibitem{kangas} K. Kangas, M. Koivisto and S. Salonen. A faster tree-decomposition
+based algorithm for counting linear extensions. \emph{Algorithmica} 82
+(2020), 2156--2173.
+\href{https://doi.org/10.1007/s00453-019-00633-1}{doi:10.1007/s00453-019-00633-1}.
+\bibitem{zhang} Q. Zhang and M. Steel. Counting rankings of tree-child networks.
+\emph{Bull. Math. Biol.} 88 (2026), 43.
+\href{https://doi.org/10.1007/s11538-026-01606-6}{doi:10.1007/s11538-026-01606-6}.
+\end{thebibliography}\endgroup
+\end{document}

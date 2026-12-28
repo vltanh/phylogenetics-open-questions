@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Identical variances and different limits for Yule split tolls}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For additive Yule statistics, centering at the exact recursive mean gives a positive sum for the variance. Even the full variance sequence does not determine the limit law. We construct two symmetric split tolls with identical variances for every tree size. Below the square-root toll scale both have standard Gaussian limits under variance normalization. At that scale the limits have variances one and one half. Above it one family has a nondegenerate contraction limit, while the other converges to zero in probability despite its normalized variance being one.
+\end{abstract}
+
+\section{Source and prior results}
+
+Blum, Fran\c{c}ois and Janson~\cite[Lemma 2 and Remark 7, pp.~2203 and 2207]{blum} ask about using the binary-search-tree correspondence and the fixed-point technique for varying tolls $h(I,J)$, with variance scale initially unknown. Their Yule model has uniform ordered daughter sizes. After subtracting one leaf in each daughter it gives the random-permutation binary-search-tree recursion. Hwang and Neininger~\cite[Eq.~(6), Eq.~(25), Theorems 2$'$ and 3, and Sec.~4.3]{hn}, the cited reference [17], give a variance transfer and Gaussian and contraction results under regularity and moment conditions. Their Theorem 3 normalizes the toll by its nonzero mean. Fill and Kapur~\cite[Theorems 3.10 and 4.2]{fk} treat the different Catalan split law for powers and the logarithmic size toll. We use the exact variance transfer in leaf coordinates and study what can fail for centered split tolls of the same second moment.
+
+\section{Variance without a guessed scaling}
+
+Let $\mathcal T_n$ be the Yule tree on $n$ leaves, with individual daughters conditionally independent given their sizes. For $n\ge2$ let $I_n$ be uniform on $\{1,\ldots,n-1\}$ and $J_n=n-I_n$. Use a deterministic root toll $b_n(i)=h(i,n-i)$ and put $X_1=0$:
+\[
+ X_n\overset d= X_{I_n}+X_{J_n}'+b_n(I_n).
+\]
+Write $\mu_n=\E X_n$, $a_n(i)=b_n(i)+\mu_i+\mu_{n-i}-\mu_n$, and $s_n=(n-1)^{-1}\sum_{i=1}^{n-1}a_n(i)^2$. Daughter copies are taken independently of one another conditional on their sizes. The centered statistic is the sum, over internal nodes, of $a_m(i)$ evaluated at their sizes and splits.
+
+\begin{theorem}[Exact mean and variance]\label{thm:transfer}
+With $\bar b_n=(n-1)^{-1}\sum_i b_n(i)$ and $v_n=\Var X_n$,
+\[
+ \mu_n=\bar b_n+2n\sum_{j=2}^{n-1}\frac{\bar b_j}{j(j+1)},\qquad
+ v_n=s_n+2n\sum_{j=2}^{n-1}\frac{s_j}{j(j+1)} .
+\]
+If $s_n\sim c n^{2\beta}$ with $c>0$ and $\beta\ge0$, then
+\[
+ v_n\sim
+ \begin{cases}
+   2n\displaystyle\sum_{j\ge2}\frac{s_j}{j(j+1)},&\beta<1/2,\\[2mm]
+   2c n\log n,&\beta=1/2,\\
+   c\displaystyle\frac{2\beta+1}{2\beta-1} n^{2\beta},&\beta>1/2.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Conditional expectation and conditional variance both give recurrences of the form $u_n=f_n+(2/(n-1))\sum_{j=1}^{n-1}u_j$, with $u_1=0$. For the variance the conditional mean term is $s_n$ because $a_n$ averages to zero. Set $S_n=\sum_{j=1}^nu_j$. Then $S_n=(n+1)S_{n-1}/(n-1)+f_n$, so $S_n/[n(n+1)]$ increases by $f_n/[n(n+1)]$. Substitution gives the two identities. The power asymptotics follow by summability, comparison with the harmonic sum, or comparison with a power integral, respectively.
+\end{proof}
+
+For $j<n$, applying the mean identity to the toll $\mathbf{1}_{m=j}$ gives an expected $2n/[j(j+1)]$ internal nodes of size $j$, for $j\ge2$. The root is the only node of size $n$. Revealing split sizes from parent to daughters also gives a finite martingale with increments $a_m(i)$, since the size $m$ is known just before the split. Its predictable variance, the sum of conditional increment variances, is $\sum_u s_{m(u)}$. The same facts apply to a subset of sizes by setting other increments to zero.
+
+\section{Two equal-variance families}
+
+For $m\ge4$ let
+\[
+ E_{\rm edge}=\{\min(i,m-i)=1\},\qquad
+ E_{\rm quarter}=\{\min(i,m-i)\le\lfloor m/4\rfloor\}.
+\]
+Their probabilities under the uniform split are
+$p_m=2/(m-1)$ and $q_m=2\lfloor m/4\rfloor/(m-1)$.
+For $\beta\ge0$ and either event $E$ with probability $z_m$, define the toll
+\[
+ b_m(i)=m^\beta\,\frac{\mathbf{1}_E(i)-z_m}{\sqrt{z_m(1-z_m)}}.
+\]
+For $m<4$ set the toll to zero. Let $X_n^{\rm e}$ and $X_n^{\rm q}$ be the edge and quarter statistics. Both are symmetric in the daughters and have exact mean zero and $s_m=m^{2\beta}$ for $m\ge4$. In particular their finite-size variances $v_n$ agree for every $n$.
+
+\begin{lemma}[Concentration of cutoff variance]\label{lem:cutoff}
+For $4\le K\le n$, write $V_{n,K}$ for the sum over internal nodes of $m$ with $4\le m\le K$, each summand equal to its size $m$. Then
+\[
+ \E V_{n,K}=n\mathbf{1}_{n\le K}+2n\sum_{j=4}^{\min(K,n-1)}\frac1{j+1},
+ \qquad \Var V_{n,K}=O(nK),
+\]
+with an absolute constant in the variance bound.
+\end{lemma}
+\begin{proof}
+The mean follows from Theorem~\ref{thm:transfer}. Fix $K$ and denote the mean at size $m$ by $M_m$. If $m>K$ then $M_m=c_K m$, where $c_K=2\sum_{j=4}^K(j+1)^{-1}$. For $m\le K$, the displayed formula gives $|M_m-c_K m|=O(K)$ uniformly, since $m\sum_{j=m}^K(j+1)^{-1}=O(K)$, including $m<4$ by the zero mean there. Thus for $m>K$ the conditional mean innovation is $O(K)$. For $m\le K$ the same argument with cutoff $m$ shows that the innovation is $O(m)$, since every daughter size is at most $m$. The squared innovation is bounded by a constant times $\min(m,K)^2$. The variance transfer bounds the total by a constant times $K^2+nK$, which is $O(nK)$.
+\end{proof}
+
+\begin{theorem}[Below and at the critical toll scale]\label{thm:critical}
+For $0\le\beta<1/2$, both $X_n^{\rm e}/\sqrt{v_n}$ and $X_n^{\rm q}/\sqrt{v_n}$ converge in distribution to $N(0,1)$. At $\beta=1/2$, with common variance $v_n\sim2n\log n$,
+\[
+ X_n^{\rm q}/\sqrt{v_n}\ \Rightarrow\ N(0,1),\qquad
+ X_n^{\rm e}/\sqrt{v_n}\ \Rightarrow\ N(0,1/2).
+\]
+\end{theorem}
+\begin{proof}
+For $\beta<1/2$, fix a cutoff $K\ge4$. The size-truncated martingale has bounded increments and predictable variance given by the size-only toll $m^{2\beta}\mathbf{1}_{4\le m\le K}$. Its mean for $n>K$ is $c n$, $c=2\sum_{j=4}^K j^{2\beta}/[j(j+1)]$. Its variance is $O_K(n)$ by Theorem~\ref{thm:transfer}, since the mean is linear beyond $K$ and every conditional mean innovation is bounded by a constant depending on $K$. The variance thus concentrates on scale $n$, and the martingale central limit theorem~\cite[Corollary~3.1 and the constant-variance remark]{hh} applies. The discarded increments have exact variance from the same transfer with sizes $>K$. Dividing by $n$, the limiting upper bound tends to zero with $K$ since $\sum_j j^{2\beta}/[j(j+1)]$ converges. This yields both Gaussian limits with the full variance constant.
+
+Now let $\beta=1/2$. The quarter probabilities $q_m$ stay in $[1/3,2/3]$, so its increments are $O(\sqrt n)$ throughout a size-$n$ tree. Its predictable variance is $V_{n,n}$. Lemma~\ref{lem:cutoff} gives concentration on scale $n\log n$, and its mean is asymptotic to $2n\log n$. The maximal normalized increment tends to zero. Apply the martingale central limit theorem again.
+
+For the edge statistic choose $K=\lfloor\sqrt n(\log n)^{1/4}\rfloor$. At size $m$ the positive increment is $\sqrt{m(m-3)/2}$.
+The negative increment is $-\sqrt{2m/(m-3)}$ and stays uniformly bounded for $m\ge4$. For sizes at most $K$, all normalized increments are $O(K/\sqrt{v_n})=o(1)$. The predictable variance is $V_{n,K}$. Its mean is asymptotic to $2n\log K\sim n\log n$, and its variance is $O(nK)$, so divided by $v_n$ it converges in probability to $1/2$. The truncated martingale has the stated Gaussian limit.
+
+Among nodes of size $m>K$ the expected number of positive edge events is at most
+\[
+ \frac{2}{n-1}
+   +4n\sum_{K<m<n}\frac1{(m-1)m(m+1)}
+   =O(n^{-1}+n/K^2)=o(1).
+\]
+The expected number of nodes at these sizes is $O(1+n/K)$. Thus after normalization the sum of their bounded negative increments goes to zero in probability, and with probability tending to one there is no positive increment there. The discarded part vanishes in probability. It still carries asymptotically one half of the variance, by the exact transfer formula.
+\end{proof}
+
+\begin{theorem}[Above the critical toll scale]\label{thm:large}
+If $\beta>1/2$, then $X_n^{\rm e}/n^\beta\to0$ in probability. For the quarter toll, $X_n^{\rm q}/n^\beta$ converges in quadratic Wasserstein distance to the unique centered square-integrable law satisfying
+\[
+ Y_\beta\overset d=
+ U^\beta Y_\beta+(1-U)^\beta Y_\beta'+
+ 2\mathbf 1_{\{U\le1/4\ \mathrm{or}\ U\ge3/4\}}-1,
+\]
+where $U$ is uniform on $[0,1]$ and both copies on the right are independent of one another and of $U$. This law has variance $(2\beta+1)/(2\beta-1)$. At $\beta=1$, its third moment is $9/4$, so it is non-Gaussian.
+\end{theorem}
+\begin{proof}
+For the edge toll, fix $0<\varepsilon<1$ and retain only sizes $m\ge\varepsilon n$. The expected number of positive increments there is $O_\varepsilon(n^{-1})$, by the same fringe-count and root estimates as in Theorem~\ref{thm:critical}. Each negative increment is bounded in magnitude by $C n^{\beta-1/2}$. The expected number of nodes at these sizes is $O_\varepsilon(1)$. The sum at these large sizes divided by $n^\beta$ therefore tends to zero in probability. By the variance formula the part at sizes $m<\varepsilon n$ has normalized variance at most $C_\beta\varepsilon^{2\beta-1}$ for all sufficiently large $n$. Letting $\varepsilon$ decrease proves convergence in probability to zero.
+
+For the quarter toll, couple $I_n=1+\lfloor(n-1)U\rfloor$ almost surely. Then $I_n/n\to U$ and $J_n/n\to1-U$. The standardized split toll is uniformly bounded and converges in $L^2$ on this coupling to the displayed sign function, since the boundary points have probability zero. The fixed-point map on centered $L^2$ laws is a contraction in quadratic Wasserstein distance with coefficient
+$\sqrt{\E[U^{2\beta}+(1-U)^{2\beta}]}=\sqrt{2/(2\beta+1)}<1$. This follows by taking independent optimal couplings of the two centered copies. Completeness gives a unique fixed point.
+
+Use the same two independent couplings, now conditional on the daughter sizes, to compare the normalized finite-size recursion with the fixed point. If $d_n$ is the quadratic Wasserstein distance to the fixed point, this gives
+\[
+ d_n\le
+ \left(\E\left[(I_n/n)^{2\beta}d_{I_n}^2+
+             (J_n/n)^{2\beta}d_{J_n}^2\right]\right)^{1/2}+o(1).
+\]
+The error is the $L^2$ difference between the coupled coefficients and tolls in the two recursions applied to independent copies of the fixed-point law. The distances are bounded by the variance transfer and the fixed point's finite variance. Contributions from daughter sizes in any fixed finite set tend to zero. Taking a limit superior and using the contraction coefficient proves convergence. Taking variances in the fixed-point equation gives the stated variance.
+
+For $\beta=1$, begin the fixed-point iterations at the zero law. Their variances are at most $3$. Expansion of the fourth power bounds the next fourth moment by $(2/5)M+C M^{3/4}+C$ when the current fourth moment is $M$. The coefficient $2/5$ comes from $\E[U^4+(1-U)^4]$. The fourth-power cross term with two copies uses only their bounded variances, and the largest remaining term uses $\E|Y|^3\le M^{3/4}$ and the bounded sign toll. Thus the fourth moments stay bounded and the limit has a finite third moment. The sign has third moment zero. If $D$ is that sign, integration gives $\E[D(U)(U^2+(1-U)^2)]=1/8$. Denoting the third moment by $m_3$, the fixed-point recursion gives $m_3=(1/2)m_3+3\cdot3/8$, hence $m_3=9/4$.
+\end{proof}
+
+The equality of $v_n$ in the two families holds before scaling and without a limit approximation. At the critical exponent the edge statistic has an asymptotically Gaussian central region but fails uniform integrability of its normalized squares. Above that exponent its variance survives in increasingly infrequent splits. These examples use the Yule model. They leave limit classification for arbitrary irregular tolls and other split laws open.
+
+\begin{thebibliography}{9}
+\bibitem{blum}
+M. G. B. Blum, O. Fran\c{c}ois and S. Janson.
+The mean, variance and limiting distribution of two statistics sensitive to phylogenetic tree balance.
+\emph{Annals of Applied Probability} 16(4), 2195--2214, 2006.
+\url{https://doi.org/10.1214/105051606000000547}.
+\bibitem{hn}
+H.-K. Hwang and R. Neininger.
+Phase change of limit laws in the quicksort recurrence under varying toll functions.
+\emph{SIAM Journal on Computing} 31(6), 1687--1722, 2002.
+\url{https://doi.org/10.1137/S009753970138390X}.
+\bibitem{fk}
+J. A. Fill and N. Kapur.
+Limiting distributions for additive functionals on Catalan trees.
+\emph{Theoretical Computer Science} 326, 69--102, 2004.
+\url{https://doi.org/10.1016/j.tcs.2004.05.010}.
+\bibitem{hh}
+P. Hall and C. C. Heyde.
+\emph{Martingale Limit Theory and Its Application}.
+Academic Press, 1980.
+\url{https://doi.org/10.1016/C2013-0-10818-5}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[breaklinks=true,colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\below}{\rightsquigarrow}
+\newcommand{\Bool}{\{0,1\}}
+\newcommand{\bits}{\Bool^H}
+\title{Joint split constraints in level-one quartet searches}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Before fitting a candidate network to quartet concordance factors, one can test whether a single displayed tree meets all specified relationships. On a binary level-one network, even a split on a subset of taxa is either fixed across all switchings or controlled by a single parental choice. A reference tree and one flip per reticulation therefore suffice for any list of required and forbidden partial splits. The test returns a witness or a conflicting sublist of size at most two. It also counts the admissible switchings and factors their total weight under independent inheritance. We use this criterion before numerical fitting in a search with SNaQ proposals and evaluate it against fitting before filtering.
+\end{abstract}
+
+\section{Known relationships and candidate networks}
+Sol\'is-Lemus and An\'e suggest restricting the search when within-species groups or other relationships are known \cite[p.~16]{snaq}. The multiple-allele workflow of SNaQ.jl pools mapped quartet data and can use a pair of sister tips for a repeated species \cite{software}. We consider constraints across named species. They can overlap and need not use the same set of taxa. The procedure operates on the species topology and can call the multiple-allele fitter on that topology.
+
+Tree containment asks whether a given tree can be embedded. There are polynomial algorithms for fixed level \cite{locating} and linear-time results for reticulation-visible networks \cite{weller}. Here the input can specify just some splits, can forbid others, and can use a different set of leaves in each test. Listing all full trees consistent with these relationships would introduce another search.
+
+A \emph{partial split} $A\mid B$ has disjoint nonempty sides drawn from the named leaves. In the unrooted tree there must be an edge with $A$ on one side and $B$ on the other. The omitted leaves may occur on either side. Singletons are trivial, so the implementation requests at least two names on each side. Taking two on each gives a quartet. Taking all leaves gives an ordinary split. A clade relative to a fixed outgroup can be tested by using its entire complement, including the outgroup, as the other side.
+
+The default question concerns a \emph{common} displayed tree. Consider a cycle with exterior components in order $O,A,X,C$, where $X$ is below the reticulation. When these components are single taxa the parental choices display $AX\mid OC$ and $CX\mid OA$. Both requests are individually possible, yet they cannot hold together. By contrast, a requirement to see each in \emph{some} tree permits this network. The distinction matters when known relationships refer to different lineages or loci.
+
+\section{Switches and descendant sets}
+
+Use a finite rooted acyclic network. Ordinary arcs have heads with one parent. Each reticulation $h\in H$ has distinct parents $p_h^0,p_h^1$. A switching $x\in\bits$ keeps all ordinary arcs and only the incoming arc from $p_h^{x_h}$ at $h$. The retained arcs form a rooted tree, possibly with unlabelled dead ends. Write $u\below_x v$ for reflexive reachability. A rank $\rho$ decreases strictly down every arc. Write $D_x(v)=\{z:v\below_x z\}$. For evaluating splits we only need the named leaves in these sets.
+
+Each switching is binary in the sense of at most two surviving children at each vertex. Forgetting the root, pruning unlabelled ends and suppressing degree-two vertices preserve the nontrivial displayed splits. Indeed, a cut separating named leaves on both sides survives pruning, and each suppressed chain has the same partition on every edge. Conversely, each surviving edge represents a path. A trivalent unrooted placement of the root can be replaced by a binary root on an incident ordinary edge. Orient that edge toward its previous endpoints. This leaves all unrooted splits unchanged. The implementation can accordingly use the trivalent placement for the descendant computation.
+
+\begin{lemma}\label{lem:cycle}
+If flipping switch $h$ changes $D_x(v)$, then $v$ belongs to a cycle formed by the two parent arcs at $h$ and directed paths from their common ancestor to their tails. Thus, when cycles for distinct reticulations are vertex-disjoint, at most one switch can influence a given vertex, even over all settings of the other switches.
+\end{lemma}
+\begin{proof}
+Exchange $x$ and its flip $y$ if needed, and take a lost path $v\below_x z$ with $v\not\below_y z$. The path must traverse the discarded arc into $h$. Its suffix from $h$ is unchanged by the rank condition. Hence $v\not\below_y h$. The old parent is reachable from $v$ in $x$ and the other parent is not. A path to the other parent cannot go through $h$, so it would remain in $y$ and give access to $h$.
+
+In the tree of $x$ let $a$ be a minimum-rank common ancestor of the parents. Such a vertex exists by rootedness. Ancestors of the old parent lie on one path, and $v$ cannot be above $a$ since it misses the other parent. Thus $v$ lies on the branch from $a$ to the old parent. The two branches from $a$ share no later vertex, by minimality, and neither contains $h$. Appending the parent arcs gives the stated cycle. Cycles from different influential switches would both contain $v$.
+\end{proof}
+
+A binary level-one network has the disjointness in the lemma. In its underlying graph a biconnected component has at most one reticulation. A common edge of two different reticulation cycles would put them in one such component. Meeting at a vertex alone would require degree at least four.
+
+\begin{lemma}\label{lem:rows}
+When the influence condition of Lemma~\ref{lem:cycle} holds, each row $D_x(v)$ is a constant set or a choice between two sets indexed by one bit. The all-zero switching and the individual flips suffice to obtain these rows. There is a local check certifying such a table on any ranked input. With one retained parent per nonroot the rows at a fixed switching are laminar.
+\end{lemma}
+\begin{proof}
+Changing any bit outside the possible influence at $v$ preserves membership by Lemma~\ref{lem:cycle}. Change those bits one at a time to zero. This leaves the reference switching or its flip at the sole remaining bit. If all samples agree the row is constant.
+
+For a proposed table $T$, check
+\[
+ T_x(v)=\{v\}\cup\bigcup_{v\to_x w}T_x(w).
+\]
+It suffices to vary only the bits indexing the row, the possible child rows and the switches on outgoing arcs. Every other bit may be zero since neither side reads it. Thus the equation holds everywhere. Induction on rank, separating the empty path from a first step, proves $T_x(v)=D_x(v)$. Actual descendant sets satisfy the equation. Finally two ancestors of the same vertex are comparable by tracing unique parents, which proves laminarity.
+\end{proof}
+
+\section{A split is a constant or a literal}
+
+\begin{lemma}\label{lem:cross}
+In a binary switching, if $A\mid B$ fails, there are $a,b\in A$ and $c,d\in B$ with the crossing quartet $ac\mid bd$. Such a quartet precludes the requested split.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:rows} a split is witnessed by a row containing all of one side and none of the other. Choose a vertex $v$ of minimum rank among rows containing all of $A$ or all of $B$. There is such a row at the root. Suppose it contains $A$, exchanging the names if necessary. Its row meets $B$ since the split fails. No child contains all of either side, by the strict rank decrease of Lemma~\ref{lem:cycle}.
+
+The vertex is internal because the sets are nonempty and disjoint and their elements are leaves. Take the child $w$ leading to a member $c$ of $B$. It contains some $a$ of $A$, since otherwise a single other child would contain all of $A$. There are $b\in A$ and $d\in B$ outside $D_x(w)$, giving the crossing quartet. Conversely, whichever sides the witnessing rows contain, the quartet and requested split would give intersecting rows with neither nested in the other. This contradicts laminarity.
+\end{proof}
+
+\begin{theorem}\label{thm:literal}
+For a binary level-one network, the event that a switching displays a given partial split is always true, always false, or exactly $x_h=d$ for some $h\in H$ and $d\in\Bool$. The same alternatives hold for its absence.
+\end{theorem}
+\begin{proof}
+Suppose the split is seen in $x$ and absent in $y$. Choose a witnessing row in $x$ and a row witnessing a crossing quartet in $y$ by Lemma~\ref{lem:cross}. By Lemmas~\ref{lem:cycle} and~\ref{lem:rows}, each of these rows retains its witnessing property when at most one specified bit is held fixed. The requirements cannot be met together. They must therefore specify opposite values at the same bit. One value guarantees the split, the other guarantees its absence. Complementation exchanges the two values.
+\end{proof}
+
+\section{Filtering and computation}
+
+Write $F_i(x)$ for the truth of signed request $i$ under switching $x$. A positive request requires display and a negative request forbids display. Let $0$ be the all-zero switching and $e_h$ the switching having a one only at $h$. Say that $i$ is active if $F_i$ holds on at least one of the samples $0,e_h$ over all $h$. Include the reference even if $H$ is empty. For each $h$ start with $S_h=\Bool$. Whenever $F_i(0)$ and $F_i(e_h)$ differ, intersect $S_h$ with the singleton specifying the successful value.
+
+\begin{theorem}\label{thm:filter}
+A switching $x$ satisfies all signed requests if and only if every request is active and $x_h\in S_h$ for each $h$. Existence is equivalent to activity and nonempty $S_h$ for every $h$. It is also equivalent to simultaneous feasibility for every pair of requests, including repeated indices.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:literal}, a constant request either imposes no restriction or is inactive. A literal differs from its reference value at exactly its controlling flip, so its successful value is enforced exactly once. This proves the pointwise statement. Choose independently from every nonempty $S_h$ to obtain a witness. An inactive request fails even paired with itself. If $S_h$ is empty, some request ruled out zero and another ruled out one. That pair cannot have a witness. Conversely a single common witness works for every pair.
+\end{proof}
+
+\begin{proposition}\label{prop:weights}
+Give bit $h$ weights $p_h(0),p_h(1)$ and a switching the product of its bit weights. If a request is inactive the total weight of satisfying switchings is zero. Otherwise it is
+\[
+                 \prod_{h\in H}\ \sum_{b\in S_h}p_h(b).
+\]
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:filter} the indicator of success in the active case is a product of allowed-bit indicators. Distribute the sum over the product of the finite bit spaces.
+\end{proof}
+
+Unit weights count switchings, so the count in a feasible instance is $2^f$ where $f$ is the number of unforced switches. Multiple switchings may yield the same topology. With independent inheritance weights summing to one per bit, the expression is a probability for a random displayed tree. A topologically possible switching can have zero weight. This calculation does not model the joint sorting of several lineages in a population.
+
+Requests with their own quantifiers can be imposed alongside the common witness. A split occurs somewhere if one sample shows it, everywhere if all samples show it, and nowhere if none shows it. Reject a failing test directly. Passing such a test does not restrict the common witness.
+
+\begin{proposition}\label{prop:search}
+Fix the candidate family and a real score for each candidate. Screening before fitting and minimizing over admissible outputs preserves exactly the constrained minimizers, including ties, provided each scored candidate receives the same value in both orders.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:filter} the screened and existential feasibility predicates coincide at each candidate. Substitute this equality in the definition of constrained minimality.
+\end{proof}
+
+\paragraph{Cost.}
+Let $n$ be the vertex count, $h=|H|$, $q$ the number of requested splits and $w$ the number of machine words in a taxon mask. For each of the $h+1$ switchings, compute the descendant masks in reverse topological order, taking unions only on retained edges. A row witnesses $A\mid B$ when it includes one side and misses the other. Test both orientations by intersections with the supplied masks. Testing all requests takes $O((h+1)n(q+1)w)$ word operations, using $O((n+q)w+h)$ working words by retaining the reference answers, the changing index of each request and only the current rows. This bound concerns the combinatorial test, excluding string parsing and numerical likelihood evaluation. Trailing unlabelled branches have empty masks and cause no ambiguity.
+
+The input check chooses a reference parent at each reticulation. For each omitted incoming arc it marks the path in the reference tree joining its endpoints, rejecting intersecting vertex sets. This costs $O((h+1)n)$. To see sufficiency, consider any simple cycle. Take the symmetric difference with the fundamental cycles of its non-tree edges. What remains is an even subgraph of a tree, hence empty. Disjoint fundamental cycles can form a simple cycle only singly. Thus every cycle has one omitted arc and the cycles are disjoint. A cycle formed from two paths to the parents of a reticulation and both incoming arcs contains the omitted arc of that reticulation. This proves the required separation.
+
+\section{A constrained SNaQ search}
+
+The procedure \texttt{fit\_candidates} tests a stream of candidate species topologies and uses the released fixed-topology numerical fitter on survivors. The procedure \texttt{search\_moves} starts at a feasible network, reads an ordered schedule of SNaQ proposals and tests each successful proposal before fitting it. It accepts strict improvements in quartet pseudo-deviance. The move types add or delete a hybrid, move its origin or target, change its direction or perform a nearest-neighbour interchange. Proposals and data used for a trial are separate from the incumbent. On a tree, moving the root from a tip to its neighbour before Newick serialization preserves that taxon's leaf label. Each candidate and the quartet data must agree on species. Otherwise the fitter could remove a taxon used in a rule.
+
+These constraints concern all available switching choices, regardless of which parent has the larger fitted inheritance probability. The fitter can therefore change inheritance weights without changing feasibility. The search checks the returned network as well. The repeated-allele workflow expands a species within the fitter and merges it for output. Rules name species. A fixed unresolved group with arbitrary sample size is a different input from a split on the species topology.
+
+The fitted values come from numerical optimization. The fixed-list result is not a global optimality guarantee over branch lengths or over all networks. A local search may miss a feasible component of the proposal graph. In particular, skipping a fit can change random-number consumption, so the candidate sequence of a heuristic need not agree with that of a run using another screening policy.
+
+\paragraph{Fixed proposal experiment.}
+Use taxa $O,A,B,C,X,Y$. For every ordered permutation $(a,b,c,d)$ of $(O,A,B,C)$ include the tree
+$(a,(b,(X,Y)),(c,d))$ and the network obtained by attaching the $(X,Y)$ subtree below a reticulation with one parental branch next to $b$ and the other next to $d$. Precise lengths, inheritance values and ordering are in \texttt{checks/verify.jl}. Give every quartet in the listed taxon order the concordance vector $(0.52,0.22,0.26)$. Require $AX\mid OB$ in the witness and $BC\mid OA$ in every switching. Fitting the surviving eighth of this list gives the same ordered feasible scores and the same best pseudo-deviance, about $9.428607$, as fitting first and then testing the constraints.
+
+With Julia 1.11.7, one Julia thread and one BLAS thread on an AMD Ryzen 9 9955HX3D, median elapsed times after warm-up were $0.207$ seconds for screening first and $1.173$ seconds for screening after fitting. The script alternates order across trials. These times illustrate the saving on this input. With few exclusions the extra screen can cost more than it saves.
+
+\paragraph{Verification boundary.}
+The formal statements use ranked arcs, actual reachability under switches, vertex-disjoint parent cycles, descendant tables, arbitrary sets of named tips, Boolean choices and finite products. They include the crossing witness, pairwise criterion and equality of constrained minima at fixed scores. The graph interpretation for unrooted inputs, the fundamental-cycle validator, operation counts, software integration and timings are separate arguments or experiments. The executable checks compare the filter with explicit unit-edge path distances under every switching of small examples.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{snaq} C. Sol\'is-Lemus and C. An\'e.
+Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting.
+\emph{PLOS Genetics} 12 (2016), e1005896.
+\href{https://doi.org/10.1371/journal.pgen.1005896}{Article}.
+\bibitem{software} JuliaPhylo. SNaQ.jl 1.2.1,
+\href{https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/multiplealleles.md}{multiple alleles} and
+\href{https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl}{search and fitting}.
+\href{https://github.com/JuliaPhylo/PhyloNetworks.jl/tree/bf10d8510b685df093917c4628ff78338fc0f8cf}{PhyloNetworks.jl 1.5.0}.
+\bibitem{locating} L. van Iersel, C. Semple and M. Steel.
+\href{https://arxiv.org/abs/1006.3122}{Locating a tree in a phylogenetic network}.
+\bibitem{weller} M. Weller.
+\href{https://arxiv.org/abs/1702.06364}{Linear-time tree containment in phylogenetic networks}.
+\end{thebibliography}
+\end{document}

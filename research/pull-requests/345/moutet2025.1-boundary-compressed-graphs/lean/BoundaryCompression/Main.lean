@@ -1,3 +1,0 @@
-import BoundaryCompression.Intervals
-import BoundaryCompression.Rules
-import BoundaryCompression.Costs

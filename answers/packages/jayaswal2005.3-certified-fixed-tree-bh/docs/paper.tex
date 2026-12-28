@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Certified fixed-tree likelihood maximization in the Barry--Hartigan model}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jayaswal, Jermiin and Robinson ask for a global search over the
+edge joint distributions of a fixed Barry--Hartigan tree. We
+give a rational branch-and-bound certificate for any fixed
+topology and alphabet. Normalized upper row corners give a
+multiplicative bound for every pattern at once. A pruning
+recursion gives exact single-pattern extrema in each cell
+and sharpens the bound. Exact algebraic optimizers are
+computable for integer counts. We also give four-state
+tripod data with genuine strict local maxima of unequal
+likelihood, and show that distinct local maxima persist for
+some full-support data.
+\end{abstract}
+
+\section{Model and objective}
+
+Jayaswal et al.\ \cite[Sections 2--3]{jay} use a joint
+edge distribution \(Q_{ij}(x,y)\) with common induced
+marginals at a shared vertex. There is no stationarity,
+homogeneity, reversibility, or CTMC embeddability
+constraint in their likelihood. Section~4.2 reports different
+fitted likelihood values from different initial \(Q\) values.
+Section~8 asks for a more exhaustive search that can identify
+global maximizing \(Q\) values.
+
+Root the topology at a vertex. Let \(\pi\) be the root
+distribution and let \(M_e\) be one stochastic matrix for
+each edge oriented from parent \(u\) to child \(v\).
+The parameter space \(\Theta\) is the product of the root
+simplex and all the row simplexes. The probability of a
+pattern \(s\) at the leaves is
+\[
+ p_\theta(s)=\sum_{z:\,z|_{\rm leaves}=s}
+       \pi(z_{\rm root})\prod_{e=(u,v)}M_e(z_u,z_v).
+ \tag{1}
+\]
+With parent marginal \(m_u\), the edge joint distribution
+is \(Q_e(i,j)=m_u(i)M_e(i,j)\). Conversely, normalize rows of
+\(Q_e\) with positive marginal and choose arbitrary stochastic
+rows at zero marginal. The shared-marginal constraints are
+exactly those needed to recover the edge joints by this
+operation. Zero-parent rows have no effect on the joint
+distribution because the parent state is never visited.
+Thus we optimize the closed Barry--Hartigan model and recover
+its \(Q\) values without dividing by zero. Positive parameters
+are dense in the closed parameter space. If positivity is
+required, any positive-tolerance optimum can be approached
+within that positive domain, even if the maximum lies on
+its boundary.
+
+Let \(c_s\) be the integer counts of the observed distinct
+patterns, \(N=\sum_s c_s>0\), and let
+\(L(\theta)=\prod_{s:c_s>0}p_\theta(s)^{c_s}\).
+The normalization of the log likelihood used below is
+\(N^{-1}\log L(\theta)\). Products omit zero-count patterns.
+A zero probability for an observed pattern gives \(L=0\).
+With uniform stochastic rows the likelihood is positive.
+Continuity and compactness imply that \(L\) attains a
+positive global maximum.
+
+\section{Bounds over products of row cells}
+
+A search cell is a product of sets of the form
+\[
+ C=\{x:l_i\le x_i\le u_i,\ \sum_i x_i=1\}
+\]
+for rational \(0\le l_i\le u_i\le1\). Such a row cell is
+nonempty exactly when the lower bounds sum to at most one
+and the upper bounds sum to at least one. The effective
+maximum possible entry \(i\) is
+\(v_i=\min(u_i,1-\sum_{j\ne i}l_j)\). Write \(A_C=\sum_i v_i\)
+and \(q_C=v/A_C\). The latter is a stochastic row and
+\(A_C\ge1\). It may lie outside the cell but is feasible for
+the full optimization.
+
+\begin{theorem}[Simultaneous likelihood bound]\label{thm:sim}
+For a nonempty cell, let \(q\) use the normalized upper
+corners in all rows. Write \(A_\pi\) for the root scale and
+\(A_e\) for the largest row scale at edge \(e\). Set
+\(A=A_\pi\prod_e A_e\). For every \(\theta\) in the cell,
+\[
+             p_\theta(s)\le A p_q(s)\quad\text{for every }s,
+       \qquad L(\theta)\le A^N L(q).
+ \tag{2}
+\]
+If all row intervals have width at most \(\delta\), then
+\(A\le(1+k\delta)^{1+|E|}\), where \(k\) is the alphabet size.
+\end{theorem}
+\begin{proof}
+Each possible row is bounded coordinatewise by its scale
+times \(q_C\). Every summand of (1) contains one entry of
+the root row and exactly one entry per edge. Applying the
+entry bounds termwise proves (2), including zero entries.
+For any feasible row \(x\), each \(v_i\le x_i+\delta\).
+Summing gives \(A_C\le1+k\delta\).
+\end{proof}
+
+\begin{theorem}[Exact individual-pattern envelope]\label{thm:pruning}
+The maximum cell probability \(U_s\) of one pattern is obtained
+by a pruning recursion. At a child whose vector of conditional
+probabilities is \(f\), each parent-state contribution is
+the maximum of \(x\cdot f\) over that edge row's cell.
+Multiply the contributions from the children for each
+parent state and optimize the root dot product in the same way.
+Each row maximum is computed by filling the available mass
+above the lower bounds in decreasing order of \(f_i\).
+\end{theorem}
+\begin{proof}
+At a leaf the conditional probability vector is the indicator
+of the observed state. Inductively, the coordinatewise optimal
+message from a child subtree is attainable simultaneously
+at all states. For a fixed edge, the optimizing rows can
+then all be chosen independently, one for each state of
+the parent. Child subtrees have disjoint parameters.
+Nonnegative products and sums preserve the coordinatewise
+upper bounds, and these assignments attain them all.
+At the root only a linear objective in its row remains.
+For a linear row objective, shifting available mass from a
+lower coefficient to a higher one never reduces the score.
+The specified greedy filling gives an optimum.
+\end{proof}
+
+The bounds \(p_\theta(s)\le U_s\) can be combined with
+\(\sum_{c_s>0}p_\theta(s)\le1\). The resulting relaxation
+maximizes the same likelihood over \(0\le z_s\le U_s\)
+with \(\sum z_s\le1\). If any observed cap is zero, its
+optimum is zero. If \(\sum U_s\le1\), the optimum takes
+all caps. Otherwise the objective is strictly concave in
+positive \(z\) after taking logarithms, and the optimum is
+\(z_s=\min(U_s,c_s/\lambda)\) with
+\(\lambda>0\) chosen to make the sum one. This follows
+by equalizing \(c_s/z_s\) on uncapped coordinates.
+Sorting the rational breakpoints \(c_s/U_s\) gives rational
+\(z_s\). Its likelihood and the bound in (2) can be compared
+using integer-exponent rational products.
+
+\section{Global search and exact witnesses}
+
+Begin with unit boxes for all coordinates and any positive-score
+incumbent, such as the uniform model. On each nonempty box evaluate
+\(q\) and improve the incumbent if possible. Use the smaller of
+the bounds of Sections~2 as the box upper score. A box with
+upper score below the incumbent cannot contain a global maximizer.
+Split a remaining box by bisecting one longest coordinate
+interval and retain nonempty children. Best-first selection by
+upper score is one valid traversal. At any time the higher
+of the incumbent and the live upper scores bounds the optimum.
+Thus an interrupted search still gives a certified interval.
+Empty boxes require only row feasibility checks.
+
+\begin{proposition}[Finite tolerance guarantee]\label{prop:terminate}
+For every rational \(\varepsilon>0\), the search can
+certify \(L_{\max}\le(1+\varepsilon)^N L_{\rm incumbent}\)
+after finitely many boxes. No bound on the counts or their
+positive minima is needed in the subdivision criterion.
+\end{proposition}
+\begin{proof}
+Choose a dyadic width \(\delta\) with
+\((1+k\delta)^{1+|E|}\le1+\varepsilon\). Theorem~\ref{thm:sim}
+shows that evaluating \(q\) in any such box immediately gives
+its upper score within the required factor of the global
+incumbent. Along any branch of longest-coordinate bisection
+every interval becomes this small after finitely many
+steps bounded by the number of coordinates times the number
+of required halvings. A finite tree suffices. Pruning boxes
+with upper score at most the current tolerance threshold
+can only shorten this search.
+\end{proof}
+
+A direct finite grid gives another bound. For an integer
+\(D\ge1\), round each \(x_i\) of a row upward using
+\(f_i=\lfloor D x_i\rfloor+1\). Their sum is at most \(D+k\).
+Put the leftover mass into any coordinate and divide by \(D+k\).
+All grid coordinates are positive and at least
+\(D/(D+k)\) times the original coordinate. By (1), the best
+grid score loses at most
+\((1+|E|)\log(1+k/D)\) per site. This is an explicit finite
+search with a bound independent of the alignment length.
+The number of boxes or grid rows can be exponential in
+parameter dimension. The rational reference evaluator is
+intended for small instances and verification.
+
+For integer counts \(L(\theta)\) is an integer-coefficient
+polynomial in the parameters. Using exact real-algebraic
+quantifier elimination plus a sample point algorithm
+\cite[Chapters 11 and 14]{bpr}, one may compute the rightmost
+endpoint of the compact semialgebraic set
+\(\{t:\exists\theta\in\Theta,\ t=L(\theta)\}\)
+and find an algebraic witness \(\theta\) at that endpoint.
+Applying the edge marginal formulas yields a globally
+maximizing \(Q\) even in degenerate cases. Eliminating
+quantifiers can be far more expensive than the tolerance
+search. This construction guarantees a global optimum
+without knowing the basins of attraction of the original
+coordinate iteration.
+
+For an interior optimizer, the edge update of Jayaswal
+et al.\ \cite[Eq.~(6)]{jay} fixes its \(Q\) values.
+Cut the edge and fix the two conditional subtree laws.
+Varying the edge joint law over its simplex yields valid
+tree parameters, because new endpoint marginals propagate
+through the fixed conditional matrices. The likelihood
+is then the log of a positive linear objective at each
+pattern, summed with counts. At an interior optimum every
+edge entry has the same partial derivative. Multiplying
+by the entries and summing shows that this derivative is
+\(N\). The multiplicative update in Eq.~(6) therefore
+returns each entry unchanged. This does not characterize
+the initial points whose iterates converge to it.
+
+\section{Genuine nonglobal optima on a four-state tripod}
+
+A permutation of the hidden state labels changes the \(Q\)
+entries while preserving \(p_\theta\) and \(L\)
+\cite[Table~1]{zou}. The following example gives a
+different reason for multiple optima.
+
+First use a binary tripod with observed signs \(a,b,c\)
+and a binary hidden state. Fix
+\(\alpha>\beta>\gamma>0\) with
+\(\alpha+\beta+\gamma<1\), and give a pattern proportion
+\[
+                  f(a,b,c)=(1+\alpha ab+\beta ac-\gamma bc)/8.
+ \tag{3}
+\]
+A pivot fit makes the hidden state a deterministic copy of
+one leaf, fits its root mass to that leaf's marginal, and
+fits the other two leaf laws to their empirical conditionals
+given the pivot. Denote the three fits by \(A,B,C\)
+according to the pivot leaf.
+
+\begin{lemma}[Three binary local maxima]\label{lem:pivot}
+Each pivot fit for (3) is a strict local maximum in the
+closed binary tripod parameter space. Their achieved
+likelihoods obey \(L(A)>L(B)>L(C)\).
+\end{lemma}
+\begin{proof}
+On the face where one leaf equals the hidden state, the
+unique maximum is the pivot fit: it separately fits the
+positive pivot marginal and each positive binary conditional.
+It remains to check the two inward directions at the
+deterministic pivot edge.
+
+For a fixed pivot, let \(x,y\) denote its two states and let
+\(U,V\) be the other leaves. At the fit, write
+\(r_U(u)=f(u\mid x)/f(u\mid y)\) and likewise \(r_V(v)\).
+If a small probability on the pivot edge is moved from
+\(x\) to \(y\) conditional on hidden state \(x\),
+the derivative of the per-site log likelihood is
+\[
+        f(x)\left(\mathbb E[r_U(U)r_V(V)\mid y]-1\right)
+      = f(x)\operatorname{Cov}(r_U(U),r_V(V)\mid y).
+ \tag{4}
+\]
+The loss term is \(f(x)\), and the gain term follows by
+dividing the added product law for state \(x\) by the fitted
+product law for state \(y\). Both ratios have conditional
+mean one. For binary leaves the sign of the covariance
+in (4) is the sign of the conditional covariance of \(U,V\)
+times the product of the two slopes of the ratios.
+Those slope signs are the signs of their marginal mean
+differences between pivot states \(x,y\). In (3) these
+products have signs \(+,-,-\) for pivots \(A,B,C\),
+respectively. The conditional covariances of the other two
+signs have signs \(-,+,+\), since their values are
+\(-\gamma-\alpha\beta,\ \beta+\alpha\gamma,\
+\alpha+\beta\gamma\). The same sign computation applies
+with \(x,y\) reversed. Both inward derivatives are thus
+strictly negative. Continuity makes them negative on a
+neighborhood where all modeled probabilities are positive.
+Reducing any positive inward coordinate there improves
+the likelihood. The pivot face has a unique optimum, so
+the fit is a strict local maximum.
+
+Its negative per-site score is the entropy of the pivot
+plus the two empirical conditional entropies. The pivot
+entropy is \(\log2\) in every case. The two conditional
+entropies correspond to absolute correlations
+\((\alpha,\beta),(\alpha,\gamma),(\beta,\gamma)\)
+respectively. Binary entropy \(H((1+r)/2)\) strictly
+decreases for \(0<r<1\). This yields the strict ordering.
+\end{proof}
+
+\begin{theorem}[Four-state nonglobal maxima]\label{thm:four}
+There are four-state data on a fixed unrooted tripod, using
+all four letters at every leaf, for which the closed
+Barry--Hartigan parameter space contains strict local
+maxima of different values. There also exist rational
+full-support data with local maxima of different values.
+\end{theorem}
+\begin{proof}
+Split the four letters into two blocks of two signs, and
+put a copy of (3) of mass \(1/2\) in the alphabet of each
+block. All empirical patterns use a single common block
+at their three leaves. Assign two hidden states to each
+block. Start with either of the binary pivot fits in
+each block, all emissions supported on their own block,
+and total hidden mass \(1/2\) per block. Within the
+block-preserving face the objective separates into a
+strictly concave fit of the block masses and the two
+binary fits of Lemma~\ref{lem:pivot}.
+
+To handle nearby departures from the face, let
+\(\eta_{hi}\) be the mass a hidden state \(h\) assigns
+to the wrong block at leaf \(i\). Project back to the
+face by conditioning each row on its own block, keeping
+the root masses. Write \(P\) for the projected model
+and \(P'\) for the leaking model. Both are defined
+in a small neighborhood since the leakage is small.
+The projected pattern probabilities on the empirical
+support have a positive uniform lower bound there.
+For a state \(h\), projection restores mass
+\(\pi_h[1-\prod_i(1-\eta_{hi})]\) over the observed
+patterns of its own block. Leakage adds mass at most
+\(\pi_h\prod_i\eta_{hi}\) in the observed patterns of
+the other block. Every mixed-block pattern is unobserved.
+If every leakage is at most \(\delta\), the added mass
+is at most \(\delta^2\) times the restored mass.
+The log likelihood tangent bound gives
+\[
+        \ell(P')-\ell(P)
+          \le \sum_{s:f_s>0} f_s\,\frac{P'(s)-P(s)}{P(s)},
+\]
+where \(\ell=N^{-1}\log L\).
+On this support the coefficients \(f_s/P(s)\)
+are bounded above and bounded away from zero.
+For sufficiently small \(\delta\), the right side is
+strictly negative whenever any leakage is positive.
+This proves strict local maximality in the whole
+closed parameter space. The hidden-root weights are all positive,
+so normalization and multiplication by their marginals give
+continuous inverse coordinates in the edge-joint parameters
+in this neighborhood. Choosing pivot \(A\) in both
+blocks gives a higher score than choosing pivot \(C\)
+in both blocks. Thus a permutation of hidden labels
+cannot account for their likelihood difference.
+
+For the full-support claim, mix the empirical law with
+the uniform distribution with rational weight
+\(\varepsilon\downarrow0\). Around each of the two
+strict optima choose a sufficiently small disjoint
+closed ball in parameter coordinates. The original
+score has a strict gap on each ball's boundary
+relative to its center, by strict local maximality
+and compactness. All original support probabilities
+are positive throughout these balls. The new score
+is at most \((1-\varepsilon)\) times the original
+score at every point, because the added log terms
+are nonpositive. At a point obtained by mixing all
+rows of a center with uniform rows at weight
+\(\varepsilon\), every pattern probability is at
+least a fixed positive power of \(\varepsilon\).
+Its new score tends to the original center score.
+Hence for small \(\varepsilon\) the new optimizer on
+each ball is in its relative interior and is a local
+optimizer for the full parameter space. Its value
+converges to the corresponding original center
+score. The two values therefore differ. With
+rational \(\alpha,\beta,\gamma,\varepsilon\) these
+are empirical proportions for finite integer counts.
+\end{proof}
+
+The last conclusion is about local maxima on the closed
+stochastic parameter space. It does not assert that the
+full-support maxima have strictly positive parameter entries
+or are strict.
+
+\section{Prior exact optimization methods}
+
+Sainudiin \cite{sain} applied interval pruning and global
+optimization to the fixed-topology Jukes--Cantor branch
+length problem on compact regions. Allman et al.\
+\cite[Section~4.2]{allman} compute global optimizers for
+binary tripods through probability-model boundary strata.
+Their type (3b) strata already give the pivot-face estimators
+used above. Lemma~\ref{lem:pivot} checks strict inward
+derivatives for a specified family, and Theorem~\ref{thm:four}
+lifts the mechanism to the four-state parameter space.
+The row bounds above apply to all unrestricted
+Barry--Hartigan edge matrices on any fixed tree, with no
+restriction to branch lengths or to a latent binary variable.
+
+\section*{Attribution}
+Vivek Jayaswal, Lars S. Jermiin and John Robinson posed the
+fixed-tree optimization direction. The-Anh Vu-Le directed
+research for Formal Phylogenetics. OpenAI Codex developed the
+row certificates, local-optimum construction and exact checks,
+and drafted the proofs and Lean statements. Lean and
+Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{jay} V. Jayaswal, L. S. Jermiin and J. Robinson.
+Estimation of phylogeny using a general Markov model.
+\emph{Evol. Bioinform. Online} 1 (2005), 62--80.
+\href{https://doi.org/10.1177/117693430500100005}{doi:10.1177/117693430500100005}.
+\bibitem{zou} L. Zou, E. Susko, C. Field and A. J. Roger.
+The parameters of the Barry and Hartigan general Markov model
+are statistically nonidentifiable.
+\emph{Syst. Biol.} 60 (2011), 872--875.
+\href{https://doi.org/10.1093/sysbio/syr034}{doi:10.1093/sysbio/syr034}.
+\bibitem{sain} R. Sainudiin. Enclosing the maximum likelihood of
+the simplest DNA model evolving on fixed topologies.
+Cornell Biometrics Unit Technical Report BU-1653-M (2004).
+\href{https://ecommons.cornell.edu/entities/publication/74e3a1a1-863a-4a73-a959-3657ce16e9d0}{Cornell report}.
+\bibitem{allman} E. S. Allman et al. Maximum likelihood estimation
+of the latent class model through model boundary decomposition.
+\emph{J. Algebraic Stat.} 10 (2019), 51--84.
+\href{https://arxiv.org/abs/1710.01696}{Author manuscript}.
+\bibitem{bpr} S. Basu, R. Pollack and M.-F. Roy.
+\emph{Algorithms in Real Algebraic Geometry}, 2nd ed.
+Springer, 2006.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
+\end{thebibliography}
+\end{document}
