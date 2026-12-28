@@ -1,0 +1,94 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dist}{\operatorname{dist}}
+\title{Certifying the distance to a change in neighbor-joining topology}
+\author{Research draft for the phylogenetic open-questions catalogue}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Eickmeyer and Yoshida asked for an efficient distance from a dissimilarity vector to the boundary of its neighbor-joining topology region. We give an exact prefix search with certified intervals after any number of expansions. A polynomial algorithm allows whole blocks of disjoint cherries to be joined in any order. It approximates the radius of its sufficient comparison region within any requested relative error and certifies the exact topology radius when the final quartet changes before the block certificate expires. On an eight-taxon tree with four simultaneous cherry choices the certified topology radius is two, although every individual merge sequence has radius zero. A uniform polynomial-time approximation for the whole topology region remains open.
+\end{abstract}
+
+\section{The target region}
+As in \cite[\S2]{EY}, $x\in\mathbb R^{\binom n2}$ gives one entry per unordered pair, $n\ge4$. At $m$ active clusters, neighbor joining (NJ) minimizes
+$Q_{ab}=(m-2)d_{ab}-\sum_z(d_{az}+d_{bz})$,
+with zero diagonal. It merges $a,b$ and sets $d_{uz}=(d_{az}+d_{bz}-d_{ab})/2$. The last three clusters form a tripod. Fix a binary topology $T$ returned at $x$, using any legal choices. Its closed region $R_T$ is the union of the weak-inequality execution cones returning $T$. We seek $\rho=\dist_2(x,\partial R_T)$, including $\rho=0$ on a true topology tie. Two complementary pairs on four clusters have identical $Q$ and give the same split. We identify these choices.
+
+For a legal prefix $p$, write $C_p$ for all $y$ satisfying the pulled-back inequalities $Q_f(y)-Q_e(y)\ge0$ for every decision $e$ in $p$ and every candidate $f$ at that stage. A new join is good if its cherry is displayed by the contracted target tree. Equivalently the union of its two active leaf sets induces a split of $T$. The latter test is made after a compatible prefix and before the terminal tripod. Subsequent joins preserve this split.
+
+\begin{theorem}\label{thm:prefix}
+Let $\mathcal B$ consist of the prefixes ending in their first incompatible join. Then
+\[
+ \rho^2=\min_{p\in\mathcal B}\ \min_{y\in C_p}\|x-y\|_2^2 .
+\]
+Starting at the empty prefix, keep a frontier of still-compatible prefixes. A processed bad child supplies an upper bound and a compatible child has lower bound $\dist(x,C_p)$. The minimum of an accumulated upper bound and all frontier lower bounds is a certified lower bound. Discard any prefix whose lower bound meets the upper bound. Exhaustion returns the exact answer.
+\end{theorem}
+\begin{proof}
+All pulled-back rows are linear. Each weak prefix can be perturbed arbitrarily little to enforce its choices strictly, apart from the four-cluster identity. To see this, construct a strict realizing input backwards. An arbitrary reduced dissimilarity lifts by giving both children their parent's distances and zero mutual distance. Add a large multiple of the split dissimilarity of the desired cherry. On $m$ clusters its $Q$ values are $-2(m-2)$ for that cherry, $-2$ across the split and $-4$ for pairs in the complement. For $m>4$ the desired cherry is uniquely best and for $m=4$ only its complement also attains the minimum. After contraction the added vector is a shift of the single new pendant coordinate. Adding $b_i+b_j$ on off-diagonal entries shifts all $Q$ by the same constant and reduces to another pendant shift, so downstream choices persist. Convexly interpolate a weak realization toward a strict one. Every strict full history has an open neighborhood of its topology. The closed union of bad prefix cones is therefore the closure of the complement of $R_T$: every bad prefix can be completed, and any wrong full history has a first incompatible join. Distance from $x\in R_T$ to this closure equals distance to its boundary. Frontier bounds follow since descendant cones lie in their parent.
+\end{proof}
+
+Each projection is a convex quadratic program with rational input for rational $x$. The search can have exponentially many prefixes. For an immediate finite upper bound pick a wrong cherry at the root and follow the ray adding its split dissimilarity until its comparisons all hold. At four clusters omit its complementary duplicate. Minimizing these upper bounds over wrong root cherries is polynomial.
+
+\section{A certificate for an entire set of commuting joins}
+To allow interchangeable correct choices, specify a sequence of blocks of pairwise disjoint joins. Apply the prescribed joins in any order within each block. The resulting state is common to all orders. Require at least four survivors after every block and test the final four-cluster split separately. Singletons can be used for any part of a trace. A proposed schedule can be obtained from one NJ run by grouping consecutive disjoint joins down to four clusters. For a user-supplied schedule, verify that its joins and final split give the target $T$ and that $x$ satisfies the final split comparisons in the prescribed reduced state; reject the schedule otherwise. An earlier block with an unmet comparison receives the clipped lower certificate zero.
+
+Order the $b$ intended pairs within a block, solely for selecting a witness. Consider any proper subset $S$ already joined and let $g$ be the first unjoined intended pair. For every active pair $e$ outside the list of remaining intended pairs require
+\begin{equation}\label{ineq}
+                 Q_e-Q_g\ge0 .
+\end{equation}
+All these weak comparisons define a closed convex cone $K$ for the block in the original input coordinates. Its strictly positive comparisons force each minimizing pair to be an intended pair. Comparisons between intended pairs are never required. If $x$ violates a comparison or lies on a comparison wall, assign the certified radius zero. Otherwise $r_K$ is the distance to the boundary of $K$, the smallest of the normalized margins in \eqref{ineq}. The block test may require more inequalities than topology recovery itself.
+
+\begin{lemma}\label{lem:affine}
+Fix active candidate endpoints for $e,g$ and require that $g$ be the first unjoined pair. This forces some block pairs to be present or absent in $S$ and leaves the others independently free. With $J$ the subset of free pairs joined and $s=|J|$, the pulled-back normal of \eqref{ineq} is
+\[
+       N_J=K_s-\sum_{j\notin J}u_j-\tfrac12\sum_{j\in J}u_j ,
+\]
+where the sums concern the free pairs. $K_s$ and the $u_j$ have disjoint coordinate supports, and the supports of the individual $u_j$ are pairwise disjoint.
+\end{lemma}
+\begin{proof}
+Attach to each active cluster $A$ a vector $p_A$ on its original leaves, initially a point mass and updated by averaging the two child vectors. Use $d_{AB}=\sum_{i\in A,j\in B}p_A(i)p_B(j)x_{ij}$ for distinct clusters in comparisons. This differs from the original recursion only by pendant shifts: averaging two old distances produces the new barycentric one and the omitted $-d_{ab}/2$ is a shift at the new cluster. The active distributions of disjoint merges are independent of their order.
+
+To force endpoint existence, a merged representative requires its pair joined and either of its two old endpoints requires the pair unjoined. All pairs before $g$ are joined and $g$ is unjoined. Inconsistent requirements give an empty family. For a free pair $j=\{a,b\}$, neither $a,b$ nor their representative is a comparison endpoint. Write $H=d_e-d_g$. The row-sum contribution subtracted from $(m-2)H$ due to these two free vertices is the linear form $u_j$ obtained by summing their distances to the endpoints of $e$ and subtracting the analogous distances to endpoints of $g$. After contraction this becomes $u_j/2$. The coefficient of $H$ decreases by one per contraction. All residual rows, including the change $-sH$, give $K_s$. Its coordinates involve no leaf of a free pair. Each $u_j$ uses distances only between an endpoint leaf and a leaf of its own free pair. These support statements prove orthogonality in the given Euclidean coordinates.
+\end{proof}
+
+\begin{theorem}\label{thm:dp}
+For rational $0<\epsilon\le1$ and a schedule, polynomial time in $n$, input bit length and $1/\epsilon$ suffices to bracket each squared block radius by $L\le r_K^2\le U\le(1+\epsilon)L$. The lower bound is a valid confidence certificate for that block.
+\end{theorem}
+\begin{proof}
+Enumerate the witness index and any two endpoints from the original and prospective merged clusters. This has polynomial size. For one feasible family put $v_j=\|u_j\|^2$, $V=\sum v_j$ and $C_s=\|K_s\|^2$. Lemma~\ref{lem:affine} gives
+\[
+  \|N_J\|^2=C_s+V-\tfrac34\sum_{j\in J}v_j,\qquad
+  N_J\cdot x=(K_s-\textstyle\sum_j u_j)\cdot x
+                    +\tfrac12\sum_{j\in J}u_j\cdot x .
+\]
+For fixed $s$, all squared norms are between $C_s+V/4$ and $C_s+V$. Even computing just the minimum numerator by sorting gives a factor-two bound for the radius by using the largest admissible denominator. For the finer guarantee let $a$ be the number of free pairs. If $aV=0$, evaluate each cardinality directly. Otherwise put $h=\epsilon V/(4a)$ and $w_j=\lfloor 3v_j/(4h)\rfloor$. A $0$--$1$ inclusion DP indexed by $(s,z)=(|J|,\sum_{j\in J}w_j)$ stores the smallest attainable $\frac12\sum_{j\in J}u_j\cdot x$, retaining a corresponding actual removed norm $\frac34\sum_{j\in J}v_j$. The bin index is at most $3a/\epsilon$; at most $O(a^3/\epsilon)$ updates suffice per endpoint family.
+
+Let $M$ be the minimum numerator in a nonempty bin and $D$ the squared norm at a retained minimizer. All squared norms in the bin are at most $D^+=C_s+V-hz$. Their deficit from $D^+$ is less than $ah\le\epsilon D$ (weak inequality suffices). Thus for positive $M$, $M^2/D^+$ lower bounds the bin minimum and $M^2/D$ upper bounds it within factor $1+\epsilon$. A nonpositive minimum yields zero. Nontrivial comparisons on $m\ge5$ have nonzero normals: the map to a current dissimilarity up to pendant shifts is surjective by repeated lifting, and different $Q$ rows there are distinguished by a cherry split. Taking minima preserves the bracket. The rows are dyadic with polynomial bit length from at most $n$ averages, so exact rational binning and comparisons have polynomial bit cost.
+\end{proof}
+
+\begin{corollary}\label{cor:exact}
+Let $r_4$ be the distance to the boundary of the prescribed final quartet choice in original coordinates. The full topology radius is at least $\min(r_4,\min_B\sqrt{L_B})$. If $r_4<\min_B\sqrt{L_B}$, the full topology radius is exactly $r_4$.
+\end{corollary}
+\begin{proof}
+Within this open ball every previous stage completes its block in some order, and the four remaining clusters choose the same split. The final split has just two nontrivial comparison halfspaces. Its distance is their minimum normalized margin, with zero on a tie. If earlier lower bounds exceed it, points strictly crossing a nearest final wall lie arbitrarily close to that distance while all earlier blocks still complete. Their final split differs. The same conclusion holds directly when starting at four clusters.
+\end{proof}
+
+\section{Examples, checks and prior work}
+On eight taxa give each split separating one pair $01,23,45,67$ from the rest weight 100 and the split $0123\mid4567$ weight one. Sum these split dissimilarities. The four cherries tie at the first decision, giving a zero radius for every ordered execution cone containing this vector. For the block of all four cherries the exact enumeration of \eqref{ineq} gives $r_K^2=14256$, also returned by the binned algorithm. The final two comparison rows give $r_4^2=4$. Thus the exact topology radius is two. On six taxa use the two pair splits $01,23$ of weight 100 and the split $014\mid235$ of weight one. The squared block and final radii are $39204/5$ and $16/9$. These are single-input radii. Several nonadditive perturbations in the accompanying checker satisfy the same strict separation. On four and five taxa the first-bad search independently matches full wrong-history projection, using respectively two versus two and twelve versus twenty-eight projections for the given inputs.
+
+Eickmeyer and Yoshida \cite[\S\S5--6]{EY} projected onto different-topology cones for their small-tree experiments and asked for an efficient general procedure. Eickmeyer et al. \cite{EHPY} study the polyhedral geometry and the five-leaf uniform safety radius. Davidson and Mart\'in del Campo \cite{DM} count and analyze individual agglomeration orders. Lai's 2026 thesis \cite{Lai} describes an $\ell_\infty$ safe radius for an ordered topology cone in its university abstract. Atteson's safety theorem \cite{Att} concerns neighborhoods of additive tree metrics. Repository PRs \href{https://github.com/vltanh/phylogenetics-open-questions/pull/139}{139} and \href{https://github.com/vltanh/phylogenetics-open-questions/pull/375}{375} treat uniform small-tree Euclidean radii and agglomeration counts. Our exact search may still take superpolynomial time, and a block boundary can lie strictly inside $R_T$. Neither the approximation ratio for a block nor a small positive lower bound gives a uniform approximation ratio for $\rho$.
+
+\begin{thebibliography}{9}
+\bibitem{EY} K. Eickmeyer and R. Yoshida, The geometry of the neighbor-joining algorithm for small trees, \emph{Algebraic Biology}, 2008, 81--95. \href{https://doi.org/10.1007/978-3-540-85101-1_7}{Publisher}.
+\bibitem{EHPY} K. Eickmeyer, P. Huggins, L. Pachter and R. Yoshida, On the optimality of the neighbor-joining algorithm, \emph{Algorithms Mol. Biol.} 3:5, 2008. \href{https://doi.org/10.1186/1748-7188-3-5}{Publisher}.
+\bibitem{DM} R. Davidson and A. Mart\'in del Campo, Combinatorial and computational investigations of neighbor-joining bias, \emph{Front. Genet.} 11, 2020. \href{https://doi.org/10.3389/fgene.2020.584785}{Publisher}.
+\bibitem{Lai} W.-D. Lai, A geometric interpretation of neighbor-joining via topology cones and hyperplanes, M.S. thesis, National Cheng Kung University, 2026. \href{https://thesis.lib.ncku.edu.tw/thesis/detail/e889eae1eef77a6dbe54d311d1d6a616/}{University abstract and contents}.
+\bibitem{Att} K. Atteson, The performance of neighbor-joining methods of phylogenetic reconstruction, \emph{Algorithmica} 25, 1999, 251--278. \href{https://doi.org/10.1007/PL00008277}{Publisher}.
+\end{thebibliography}
+\end{document}

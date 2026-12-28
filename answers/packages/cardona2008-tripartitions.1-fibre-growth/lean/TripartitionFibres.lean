@@ -1,0 +1,8 @@
+module
+
+public import TripartitionFibres.WeightedWords
+public import TripartitionFibres.LayerSize
+public import TripartitionFibres.Fibres
+public import TripartitionFibres.Sets
+public import TripartitionFibres.Decorations
+public import TripartitionFibres.Permanent

@@ -1,0 +1,260 @@
+version: v0.4
+project:
+  name: Error budgets and paired estimates for quartet reticulation tests
+  description: Paired estimates of the same gene quartet provide error bounds and simultaneous tests for the
+    star, tree and cut hypotheses. If the reports are independent with a common distribution conditional on
+    a hidden locus state and the true topology is a mode, the overall error lies between half the disagreement
+    probability and that probability. Directional disagreements bound each row of the error channel. Even
+    with strict modes a tree and a cycle can yield identical reports. For a specified uniform conditional
+    error cap the exact tree threshold is the middle frequency minus the smallest, and the cut threshold is
+    the smaller adjacent gap.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 92D15
+  - 60B05
+sources:
+- title: Error budgets and paired estimates for quartet reticulation tests
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the channel thresholds and preserver classification, finite-mixture error bounds, strict-mode
+    counterexample, spoke and star screens, simultaneous probability bound and integer-radius criterion. The
+    paper specifies sampling designs, converts pair counts to bounded variables, and interprets the CF formulas.
+    The stochastic graph derivation, verification of a particular sequence estimator and execution of the
+    rational programs are outside the Lean statements.
+- title: 'NANUQ+: A Divide-and-Conquer Approach to Network Estimation'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - John A. Rhodes
+  - Kristina Wicke
+  type: article
+  id: doi:10.1186/s13015-025-00274-w
+  location: Algorithms for Molecular Biology 20, 14 (2025)
+  relationship: background
+  note: The Discussion asks how to quantify gene-tree error and choose test levels.
+  author_endorsement: not-contacted
+- title: Identifying Species Network Features from Gene Tree Quartets under the Coalescent Model
+  authors:
+  - Hector Baños
+  type: article
+  id: doi:10.1007/s11538-018-0485-4
+  location: Bulletin of Mathematical Biology 81, 494–534 (2019), arXiv:1711.10545
+  relationship: background
+  note: The quartet tree and cycle laws define the CF maps in the paper.
+  author_endorsement: not-contacted
+- title: Linear Preserver Problems
+  authors:
+  - Chi-Kwong Li
+  - Stephen Pierce
+  type: article
+  id: doi:10.1080/00029890.2001.11919790
+  location: American Mathematical Monthly 108, 591–605 (2001)
+  relationship: background
+  note: Background for the classification of stochastic channels.
+  author_endorsement: not-contacted
+- title: Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees
+  authors:
+  - Chao Zhang
+  - Siavash Mirarab
+  type: article
+  id: doi:10.1093/molbev/msac215
+  location: Molecular Biology and Evolution 39, msac215 (2022)
+  relationship: background
+  note: Biased resetting models for gene trees.
+  author_endorsement: not-contacted
+- title: Probability Inequalities for Sums of Bounded Random Variables
+  authors:
+  - Wassily Hoeffding
+  type: article
+  id: doi:10.1080/01621459.1963.10500830
+  location: Journal of the American Statistical Association 58, 13–30 (1963)
+  relationship: background
+  note: Hoeffding's lemma underlies the simultaneous concentration theorem.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The bounds use resolved quartets with a finite distribution of hidden states. The tests allow dependence
+    across a fixed family of quartets at a locus and require independent loci with fixed marginal distributions.
+    They control erroneous exclusion of true quartet hypotheses. Conditional independence and modal truth
+    require justification for the estimator and experimental design. Neither consistency of graph reconstruction
+    nor exact identification of the error rate is assumed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check sharp thresholds, singular channels, paired calibration, indistinguishable populations
+      and simultaneous family bounds.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the channel thresholds and preserver classification, finite-mixture error bounds,
+    strict-mode counterexample, spoke and star screens, simultaneous probability bound and integer-radius
+    criterion. The paper specifies sampling designs, converts pair counts to bounded variables, and interprets
+    the CF formulas. The stochastic graph derivation, verification of a particular sequence estimator and
+    execution of the rational programs are outside the Lean statements.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The source checks cover the channel formulas, conditional assumptions, finite examples, declaration
+    dependencies, concentration inequality and rational procedures.
+alignment:
+  namespace: QuartetErrorsChallenge
+  statements:
+  - source: lem:survive
+    lean: QuartetErrorsChallenge.reachable_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:interval
+    lean: QuartetErrorsChallenge.interval_feasible_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: cor:fixed
+    lean: QuartetErrorsChallenge.tree_feasible_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: cor:fixed
+    lean: QuartetErrorsChallenge.cut_feasible_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:margins
+    lean: QuartetErrorsChallenge.any_tree_feasible_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:margins
+    lean: QuartetErrorsChallenge.any_cut_feasible_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:margins
+    lean: QuartetErrorsChallenge.tree_margin_sorted
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:margins
+    lean: QuartetErrorsChallenge.cut_margin_sorted
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:box
+    lean: QuartetErrorsChallenge.tree_box_lower
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:box
+    lean: QuartetErrorsChallenge.tree_box_attainment
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:box
+    lean: QuartetErrorsChallenge.cut_box_lower
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:box
+    lean: QuartetErrorsChallenge.cut_box_attainment
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: prop:positive
+    lean: QuartetErrorsChallenge.positive_survives
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: prop:positive
+    lean: QuartetErrorsChallenge.positive_tree_attainer
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:cycle
+    lean: QuartetErrorsChallenge.four_cycle_inverse
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: cor:ambiguity
+    lean: QuartetErrorsChallenge.tree_cycle_ambiguity
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:preservers
+    lean: QuartetErrorsChallenge.cut_preserver_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:preservers
+    lean: QuartetErrorsChallenge.tree_preserver_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:probes
+    lean: QuartetErrorsChallenge.cut_preserver_probes_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:probes
+    lean: QuartetErrorsChallenge.tree_preserver_probes_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: cor:symmetric
+    lean: QuartetErrorsChallenge.tree_preserver_small_error_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: cor:symmetric
+    lean: QuartetErrorsChallenge.cut_preserver_small_error_iff
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: prop:cutoffs
+    lean: QuartetErrorsChallenge.tree_preserver_cutoff_sharp
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: prop:cutoffs
+    lean: QuartetErrorsChallenge.cut_preserver_cutoff_sharp
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:panels
+    lean: QuartetErrorsChallenge.directional_calibration
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:panels
+    lean: QuartetErrorsChallenge.calibrated_caps
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:panels
+    lean: QuartetErrorsChallenge.total_calibration
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:panels
+    lean: QuartetErrorsChallenge.max_disagreement
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:screen
+    lean: QuartetErrorsChallenge.box_intersection
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:screen
+    lean: QuartetErrorsChallenge.calibrated_screen
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:screen
+    lean: QuartetErrorsChallenge.calibrated_star
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:bound
+    lean: QuartetErrorsChallenge.simultaneous_bound
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: thm:bound
+    lean: QuartetErrorsChallenge.rational_radius
+    module: QuartetErrors.Solution
+    status: formalized
+  - source: prop:alias
+    lean: QuartetErrorsChallenge.indistinguishable_panels
+    module: QuartetErrors.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
