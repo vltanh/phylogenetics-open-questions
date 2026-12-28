@@ -1,8 +1,9 @@
-import QuartetEvidence.Main
+module
 
-noncomputable section
-open scoped BigOperators
+public import QuartetEvidence.Signs
+public import QuartetEvidence.Power
 
+@[expose] public section
 namespace QuartetEvidenceChallenge
 open QuartetEvidence
 
@@ -150,5 +151,64 @@ theorem current_locus_selection_bias (b : ℝ) (hb : 0 < b) :
     (1 / 2 : ℝ) * (1 + b) + (1 / 2 : ℝ) * 1 = 1 + b / 2 ∧
     1 < (1 / 2 : ℝ) * (1 + b) + (1 / 2 : ℝ) * 1 := by
   exact QuartetEvidence.current_locus_selection_bias b hb
+
+theorem sign_coverage (p : Fin 3 → ℝ) (R : Fin 3 → Fin 3 → Prop) (hs : SoundSigns p R) :
+    (Star p → KeepsStar R) ∧ ∀ r, TreeRay p r → KeepsRay R r := by
+  exact QuartetEvidence.sign_coverage p R hs
+
+theorem sign_exact (p : Fin 3 → ℝ) (R : Fin 3 → Fin 3 → Prop)
+    (hs : ∀ i j, R i j ↔ p j < p i) :
+    (KeepsStar R ↔ Star p) ∧ ∀ r, KeepsRay R r ↔ TreeRay p r := by
+  exact QuartetEvidence.sign_exact p R hs
+
+theorem directed_step {Ω : Type*} [Fintype Ω] (p : List Ω → Ω → ℝ)
+    (hs : ∀ h, ∑ x, p h x = 1) (label : Ω → Fin 3) (i j : Fin 3)
+    (b : List Ω → ℝ) (hb : ∀ h, 0 ≤ b h ∧ b h ≤ 1)
+    (hn : ∀ h, mass (p h) label i ≤ mass (p h) label j)
+    (h : List Ω) :
+    ∑ x, p h x * directed label i j b (x :: h) ≤ directed label i j b h := by
+  exact QuartetEvidence.directed_step p hs label i j b hb hn h
+
+theorem sign_family {Ω J : Type*} [Fintype Ω]
+    (p : List Ω → Ω → ℝ) (hp : ∀ h x, 0 ≤ p h x) (hs : ∀ h, ∑ x, p h x = 1)
+    (nulls : Finset J) (label : J → Ω → Fin 3) (i j : J → Fin 3)
+    (b : J → List Ω → ℝ) (hb : ∀ k ∈ nulls, ∀ h, 0 ≤ b k h ∧ b k h ≤ 1)
+    (hn : ∀ k ∈ nulls, ∀ h, mass (p h) (label k) (i k) ≤ mass (p h) (label k) (j k))
+    (δ : J → ℝ) (hd : ∀ k ∈ nulls, 0 ≤ δ k)
+    (event : List Ω → Bool)
+    (he : ∀ h, event h = true → ∃ k ∈ nulls,
+      1 ≤ δ k * directed (label k) (i k) (j k) (b k) h)
+    (n : ℕ) : hitProb p event n [] ≤ ∑ k ∈ nulls, δ k := by
+  exact QuartetEvidence.sign_family p hp hs nulls label i j b hb hn δ hd event he n
+
+theorem inverse_factor (b : ℝ) (hb : 0 ≤ b) (top : b ≤ 1/2) (i j z : Fin 3) :
+    0 < multiplier b i j z ∧
+    (multiplier b i j z)⁻¹ ≤ multiplier (-b) i j z + 2 * b^2 := by
+  exact QuartetEvidence.inverse_factor b hb top i j z
+
+theorem inverse_mean {Ω : Type*} [Fintype Ω] (p : Ω → ℝ)
+    (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1) (label : Ω → Fin 3)
+    (i j : Fin 3) (b : ℝ) (hb : 0 ≤ b) (top : b ≤ 1/2)
+    (gap : 3*b ≤ mass p label i - mass p label j) :
+    ∑ x, p x * (multiplier b i j (label x))⁻¹ ≤ 1 - b^2 := by
+  exact QuartetEvidence.inverse_mean p hp hs label i j b hb top gap
+
+theorem inverse_decay {Ω : Type*} [Fintype Ω] (p : List Ω → Ω → ℝ)
+    (hp : ∀ h x, 0 ≤ p h x) (hs : ∀ h, ∑ x, p h x = 1)
+    (label : Ω → Fin 3) (i j : Fin 3) (b : ℝ) (hb : 0 ≤ b) (top : b ≤ 1/2)
+    (gap : ∀ h, 3*b ≤ mass (p h) label i - mass (p h) label j)
+    (n : ℕ) (h : List Ω) :
+    stopped p (fun _ => false) (fun g => (directed label i j (fun _ => b) g)⁻¹) n h ≤
+      (1 - b^2)^n * (directed label i j (fun _ => b) h)⁻¹ := by
+  exact QuartetEvidence.inverse_decay p hp hs label i j b hb top gap n h
+
+theorem directed_power {Ω : Type*} [Fintype Ω] (p : List Ω → Ω → ℝ)
+    (hp : ∀ h x, 0 ≤ p h x) (hs : ∀ h, ∑ x, p h x = 1)
+    (label : Ω → Fin 3) (i j : Fin 3) (b : ℝ) (hb : 0 ≤ b) (top : b ≤ 1/2)
+    (gap : ∀ h, 3*b ≤ mass (p h) label i - mass (p h) label j)
+    (δ : ℝ) (hd : 0 < δ) (n : ℕ) :
+    stopped p (fun _ => false) (missed (directed label i j (fun _ => b)) δ) n [] ≤
+      δ⁻¹ * (1 - b^2)^n := by
+  exact QuartetEvidence.directed_power p hp hs label i j b hb top gap δ hd n
 
 end QuartetEvidenceChallenge
