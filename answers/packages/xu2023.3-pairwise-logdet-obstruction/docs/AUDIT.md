@@ -1,23 +1,34 @@
-# Pinned compilation repair and verification
+# Reproducing the checks
 
-Catalogue status remains **Partial**. Population pairwise JC collisions for nonclock fixed-edge displayed-tree networks without coalescence; distance sets and the other network/coalescent models remain open.
+Use the project [toolchain](../lean/lean-toolchain), the revisions in [the Lake manifest](../lean/lake-manifest.json) and the dependencies in [requirements.txt](../checks/requirements.txt). Commands below run from the package root.
 
-The original manuscript and PDF are byte-identical to the imported PR. Their source-creation verification wording predates this repair. No published/literature solution, complete answer to the broad catalogue question, extracted implementation or external registry acceptance is claimed.
+```sh
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_package.py
+python3 -B checks/verify.py
+```
 
-## Checked result
+The [interface generator](../checks/generate_palomar.py) derives the Challenge and Solution theorem headers from [the export table](../checks/target-map.json). `python3 -B checks/generate_palomar.py --check` compares the tracked interfaces and Comparator configuration to this output. The Challenge imports definition modules and supplies statement placeholders. The Solution imports the proof library. The metadata and export checks reject admissions in the substantive sources and detect missing modules in the declaration audit.
 
-The unchanged Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 pins build successfully. All **25 original Comparator targets** pass the target axiom audit and con-ron, NanoDa and Lean kernels. Con-ron accepts 17,114 exported declarations with `--verified`. The enforcing complete-library audit covers **211 public/private declarations**, including helpers and Solution, and permits only propext, Classical.choice and Quot.sound.
+[The Lean audit](../lean/scripts/Audit.lean) follows declaration dependencies in the proof library and Solution. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. Its output includes `lean/.lake/route_deps.tsv`. [The route checker](../checks/check_routes.py) compares the numbered references in [the paper](paper.tex) with [the proof edges](paper_routes.tsv) and those Lean dependencies.
 
-## Faithful repair
+[The replay script](../checks/comparator.py) creates fresh exports for the tracked targets and the primitives of the pinned toolchain. It checks the exports with Lean, verified Con-Ron and NanoDa. Temporary exports live under the build directory. No external submission is needed.
 
-Graph predicates are unfolded and outer conjunctions split before kernel finite reflection. Algebra proofs expose positive conjuncts and normalize literal Fin indices. Pre-existing noncomputability repairs are preserved; Challenge now copies Defs exactly.
+## Independent calculations
 
-All **75 original theorem/lemma type headers**, including independent Challenge/Solution snapshots, remain byte-identical. The original Comparator target list/configuration, toolchain, manifest and Lake configuration are byte-identical. Definition equations and computational models are preserved. [Source fidelity](../checks/source-fidelity.json) records raw-original and repaired file hashes; the original archive stays untouched. Extra compatibility definitions/instances and proof helpers are audited, not new assumptions.
+* [check_distances.py](../checks/check_distances.py) enumerates parent choices and computes path lengths by symmetric differences of root paths. It obtains true splits independently by deleting edges. It compares both decoders with those cuts on seeded binary networks, including exact and perturbed supports.
+* [check_order.py](../checks/check_order.py) evaluates placements with rational arithmetic and checks the polynomial elimination and universal fourth-moment identity in SymPy.
+* [verify.py](../checks/verify.py) runs these checks and uses pruning to evaluate exact finite site laws. It checks the rational witness, its pair marginals and fourth moments, a family of collisions, pendant grafts and the clock example with a branching hybrid.
 
-## Reproduce
+## Source archive
 
-From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. Run both independent kernels with `lake env lake comparator --config=../checks/integration-evidence/comparator-both.json`; the saved configuration changes only checker selection relative to the original, with the same targets and permitted axioms. Independent mathematical/source check scripts remain under `checks/`.
+Build the paper with `tectonic -C docs/paper.tex` using a populated local TeX cache, or omit `-C` to allow TeX dependencies to download. The PDF is included in the package. The archive has fixed entry timestamps and includes paths relative to the package root.
 
-Portable complete build, target/whole axiom audits, checker configuration and all three kernel verdicts are under [checks/integration-evidence](../checks/integration-evidence). [The verification record](../checks/build-repair-verification.json) lists source_files and SHA-256 hashes. The source archives are rebuilt deterministically; `submission.sha256` records the archive hash.
+```sh
+python3 -B checks/build_archive.py --check
+sha256sum -c palomar-source.zip.sha256
+sha256sum -c MANIFEST.sha256
+```
 
-The original PR remains open. This bounded repair does not change the mathematical scope or provide a new literature/duplicate assessment beyond the original recorded source boundaries.
+To test the archived project independently, unpack it in a fresh directory and run the build, Comparator, package and mathematical checks there. The manifest and archive checks run in the enclosing package.
