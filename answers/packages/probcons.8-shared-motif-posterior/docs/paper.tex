@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pbb}{\mathbb P}
+\title{Probabilistic consistency for local motifs with uncertain placements}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction), with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a local motif detector for unaligned words with a common reference panel. The likelihood ratio for a shared prototype versus independently chosen prototypes is a prior-normalized contraction of separate placement posteriors. It sums over unknown starts, allows sparse patterns and gives exact motif-location posteriors. Stored tail masses certify sparse evaluations. A conditional likelihood-ratio comparison gives an explicit criterion for strict power gain from the panel. In a two-word model with unknown starts, the panel improves sensitivity at a fixed false-positive rate even compared with the best test using both full words.
+\end{abstract}
+
+\section{Question and model}
+Do et al.~\cite[p.~336]{probcons} propose adapting probabilistic consistency to motif finding among divergent proteins. Their work compares two residues by summing products of pair match probabilities through an intermediate sequence, using a conditional independence approximation in Methods, Step~3. They cite Heger, Lappe and Holm~\cite{hegerconf}, whose MaxFlow method traces sparse motifs through a library of transitive alignments. The expanded account weights edges by overlap of neighbor sets and scores paths by their weakest links~\cite[\S\S3--4]{heger}. Here the common intermediate is a latent reference window or motif class. Its posterior contributions are normalized by an explicit common-label null.
+
+Let $c$ denote an observed panel of candidate motifs. It can consist of windows enumerated from reference proteins, with no known target occurrences required. Condition on the panel, which is supplied separately from the target words. Its finite labels $u\in\mathcal U_c$ have prior masses $\pi_c(u)>0$ summing to one. A label can pool related variants if its emission law is averaged over them. For word $s\in\{1,\ldots,r\}$ let $J_s(u)$ be the set of candidate starts given label $u$, with probability law $a_s(j\mid u,c)$. A separate placement value may represent absence, with a background-only emission. At a chosen placement the whole word $X_s$ has a normalized mass function $F_s(x_s\mid u,j,c)$. Write
+\[
+ L_s(x_s\mid u,c)=\sum_{j\in J_s(u)}a_s(j\mid u,c)F_s(x_s\mid u,j,c),
+ \qquad m_s(x_s\mid c)=\sum_{u}\pi_c(u)L_s(x_s\mid u,c).
+\]
+Conditional on its label, each word and its placement are generated independently of the other words. The hypotheses specify the distribution of labels:
+\begin{itemize}
+\item Under $H_1$, draw one $U\sim\pi_c$ and give all words that label.
+\item Under $H_0$, draw a label independently for each word, each from $\pi_c$.
+\end{itemize}
+Thus the null allows each word to contain a motif-like segment. Its distinction is the absence of a common draw. For a background-only null the denominator would instead be its specified background likelihood. We work on the support of the null; the alternative has no mass outside that support. When comparing tests that see the panel to those using only words, take the panel to be random with the same marginal law in both hypotheses and with the stipulated word models conditional on it.
+
+\section{Exact contraction, placement and sparse evaluation}
+When $m_s(x_s\mid c)>0$, calculate from each word alone
+\[
+ q_s(u,j)=\frac{\pi_c(u)a_s(j\mid u,c)F_s(x_s\mid u,j,c)}{m_s(x_s\mid c)},\qquad
+ q_s(u)=\sum_j q_s(u,j).
+\]
+
+\begin{theorem}[Likelihood ratio and local placements]\label{thm:contraction}
+On the null support, the likelihood ratio is
+\begin{equation}\label{eq:lr}
+ R(c,x_1,\ldots,x_r)=\sum_{u\in\mathcal U_c}
+                 \frac{\prod_{s=1}^r q_s(u)}{\pi_c(u)^{r-1}}.
+\end{equation}
+If $R>0$, the posterior under $H_1$ of $(u,j_1,\ldots,j_r)$ is
+\[
+ \frac{\prod_{s=1}^r q_s(u,j_s)}{R\,\pi_c(u)^{r-1}}.
+\]
+The posterior of a label is the corresponding summand in \eqref{eq:lr} divided by $R$. Given a label of positive posterior mass, its placement posteriors factor as $q_s(u,j_s)/q_s(u)$.
+\end{theorem}
+\begin{proof}
+The shared-label likelihood is $\sum_u\pi_c(u)\prod_s L_s(x_s\mid u,c)$ and the independent-label likelihood is $\prod_s m_s(x_s\mid c)$. Substitute $q_s(u)=\pi_c(u)L_s/m_s$ into their ratio. The latent posterior follows by keeping the factors for the specified placements in the numerator and dividing by the shared-label likelihood. Summing over placements gives the label formula and division by it gives the conditional factors.
+\end{proof}
+
+For uniform $\pi_c$ and two words, $R=|\mathcal U_c|\sum_u q_1(u)q_2(u)$, the local counterpart of contracting two match-probability arrays through the same intermediate index. The prior correction matters with imbalanced panels. If one word has $q_s=\pi_c$, its factor cancels from \eqref{eq:lr}. In the two-word test that word contributes no contrast, giving $R=1$. Formula \eqref{eq:lr} is a likelihood ratio and may exceed one. Posterior odds for a shared draw require multiplying by prior model odds.
+
+For a concrete scanner, let each label have an ordered set of at most $w$ offsets and the corresponding prototype letters. Choose valid starts in each target. Generate background letters independently with positive per-position mass and, at the selected offsets, replace that law by normalized substitution probabilities from the prototype. Then $F_s$ divided by the whole-word background mass is a product of at most $w$ substitution-to-background ratios. Unselected letters retain their background law, including holes inside a sparse motif, and windows for different starts need not be disjoint. Every term is one normalized whole-word model; summing alternatives for the start does not assert that overlapping windows are independent. If each start law and letter ratio can be accessed in constant time, each word of length $n_s$ costs $O(|\mathcal U_c|w(n_s+1))$ arithmetic operations, plus the read of its background scores. The final contraction costs $O(r|\mathcal U_c|)$. Placement marginals are obtained by summing label contributions for each requested placement. To find a joint posterior mode over label and starts, maximize each word's factor over its starts separately for every label, multiply the resulting factors divided by $\pi_c(u)^{r-1}$, and then maximize over labels. Thus no product of start-space sizes is needed. Other normalized emissions, for example a local alignment channel that sums over unknown gaps, preserve Theorem~\ref{thm:contraction}; the arithmetic bound is for the stated substitution scanner.
+
+\begin{theorem}[Certified sparse contraction]\label{thm:sparse}
+For every $s$, cache $q_s$ on a set $S_s$ of labels, with omitted mass $\varepsilon_s=\sum_{u\notin S_s}q_s(u)$ and upper bound $M_s\ge \max_u q_s(u)/\pi_c(u)$. Let $\widetilde R$ be \eqref{eq:lr} summed only on $\bigcap_s S_s$. Then
+\[
+ 0\le R-\widetilde R\le\sum_s\varepsilon_s\prod_{h\ne s}M_h.
+\]
+Thus the incomplete score suffices for a threshold decision whenever its certified interval lies on one side of the threshold.
+\end{theorem}
+\begin{proof}
+All summands are nonnegative, and an omitted summand belongs to at least one complement of $S_s$. For omissions from $S_s$, bound each summand written as $q_s(u)\prod_{h\ne s}q_h(u)/\pi_c(u)$ by $q_s(u)\prod_{h\ne s}M_h$. Sum and use the union bound for these nonnegative terms.
+\end{proof}
+
+\section{Calibration and when the panel increases sensitivity}
+For fixed $c$, $\E_0[R\mid c]=1$. In particular a cutoff $1/\alpha$ gives conditional false-positive probability at most $\alpha$ by Markov's inequality. For a more powerful cutoff in the specified finite model, use the distribution of $R$ conditional on $c$ under $H_0$, randomizing at a tie when needed. This gives a most powerful test at the selected conditional size by the likelihood-ratio rule. An e-value or cutoff calibrated under this null addresses the shared-label hypothesis. It says nothing about an arbitrary biological negative dataset with a different law.
+
+\begin{theorem}[Strict sensitivity gain from observing the panel]\label{thm:power}
+Let $X=(X_1,\ldots,X_r)$, and define $\overline R(X)=\E_0[R(C,X)\mid X]$. Then $\overline R$ is the likelihood ratio for tests using only the words. Suppose for some $t>0$ there is positive null probability of a word outcome whose conditional distribution of $R(C,X)$ has positive mass both strictly below and strictly above $t$. At false-positive budget $\alpha=\Pbb_0(R>t)$, the panel-aware test $\mathbf 1\{R>t\}$ has strictly higher sensitivity than any possibly randomized test based only on the words with size at most $\alpha$.
+\end{theorem}
+\begin{proof}
+Summing the alternative mass $\Pbb_0(C,X)R(C,X)$ over $C$ gives the marginal-ratio identity. For any test $\delta$ valued in $[0,1]$, sensitivity minus $t$ times size is $\E_0[(R-t)\delta]$. The full data maximize this expression at $\delta=\mathbf 1\{R>t\}$. Its value is $\E_0[(R-t)_+]$. The analogous word-only optimum is $\E_0[(\overline R-t)_+]$. Conditional Jensen gives a weak improvement, with strict inequality on an outcome straddling $t$: both the positive and the negative parts of $R-t$ then have positive conditional expectations. Strict improvement in the penalized value and the size bound on the word-only test imply strict improvement in sensitivity.
+\end{proof}
+
+\begin{example}[An exact gain with unknown starts]\label{ex:gain}
+There are two reference prototypes, $A$ and $B$. The observed panel $C$ marks either as common, with equal probability for the two choices. Its prior favors the common prototype by $3/4$ and the rare prototype by $1/4$. Each target is a binary word of length two with a single unknown, uniformly chosen motif position. The prototype letter is copied with probability $3/4$ and flipped with probability $1/4$, and the other position is a fair background letter. Here the motif has one informative position; the scanner above permits larger masks with specified offsets.
+
+With $A$ marked common, the following joint probabilities are in units of $1/256$:
+\[
+\begin{array}{c|rrr}
+ (X_1,X_2)&(AA,AA)&(BB,BB)&(AA,BB)\text{ or }(BB,AA)\text{ individually}\\\hline
+ H_0&25&9&15\\
+ H_1&28&12&12
+\end{array}
+\]
+For example $AA$ has respective conditional probabilities $3/8,1/8$ given prototype $A,B$, and $AB,BA$ each have conditional probability $1/4$ given either prototype. If either word is mixed, the likelihood ratio is one. With the panel marked the other way, swap the letters. The top ratio $4/3$ occurs when both words are all rare; rejecting there has size $9/256$ and sensitivity $12/256$ in either panel context. A word-only test sees after averaging over panels the maximal ratio $(28+12)/(25+9)=20/17$, on the two equal homopolymer outcomes. Its best sensitivity at the same size is therefore $(9/256)(20/17)=45/1088$. This upper bound is attained by randomizing on those outcomes. The full test gains $3/544$ in sensitivity.
+\end{example}
+
+\section{Scope and prior work}
+The common-parameter versus independent-parameter likelihood ratio for two items already underlies Bayesian Sets~\cite[\S2, Fig.~1 and Eqs.~(2)--(5)]{bayesiansets}. Here that calculation yields a local motif detector, a prior-corrected ProbCons-style posterior contraction over candidate prototype placements, certified sparse evaluation, and an explicit sensitivity comparison where the starts are latent. The assumed emission channels and panel prior specify the target of the test. Prototype-independent channels can erase the gain, and duplicate labels should be grouped if the scientific event is sharing a motif class rather than a particular window.
+
+Heger et al.'s transitive library method also detects sparse active-site signatures from intermediate evidence~\cite[\S\S4--5]{heger}. PicXAA weights posterior match propagation by evidence that its intermediates are homologous and evaluates global alignment accuracy on local-similarity benchmarks~\cite[Improved probabilistic consistency transformation; Fig.~3A,B]{picxaa}. Bailey and Elkan's MEME learns motif profiles by mixture-model optimization on unaligned words~\cite{meme}. The present detector localizes shared motifs relative to a specified candidate panel and a shared-versus-independent label experiment. It does not learn a de novo profile or establish sensitivity on MaxFlow's biological benchmarks. Target-adaptive panel construction and dependencies between target words beyond the common label would require a corresponding change to the likelihood or the calibration law.
+
+\paragraph{Credits.}
+Chuong B.~Do, Mahathi S.~P.~Mahabhashyam, Michael Brudno and Serafim Batzoglou posed the question. The-Anh Vu-Le directed the research, with OpenAI Codex assistance in deriving and checking the model, proofs and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{probcons} C.~B. Do, M.~S.~P. Mahabhashyam, M.~Brudno, and S.~Batzoglou.
+ProbCons: Probabilistic consistency-based multiple sequence alignment.
+\emph{Genome Research} 15, 330--340, 2005. \href{https://doi.org/10.1101/gr.2821705}{DOI}.
+\bibitem{hegerconf} A.~Heger, M.~Lappe, and L.~Holm. Accurate detection of very sparse sequence motifs.
+\emph{RECOMB}, 139--147, 2003. \href{https://doi.org/10.1145/640075.640094}{DOI}.
+\bibitem{heger} A.~Heger, M.~Lappe, and L.~Holm. Accurate detection of very sparse sequence motifs.
+\emph{Journal of Computational Biology} 11(5), 843--857, 2004. \href{https://doi.org/10.1089/cmb.2004.11.843}{DOI}.
+\bibitem{bayesiansets} Z.~Ghahramani and K.~A. Heller. Bayesian Sets.
+\emph{Advances in Neural Information Processing Systems} 18, 435--442, 2005.
+\href{https://proceedings.neurips.cc/paper_files/paper/2005/file/182e6c2d3d78eef40e5dac7da77a748f-Paper.pdf}{Paper}.
+\bibitem{picxaa} S.~M.~E. Sahraeian and B.-J. Yoon. PicXAA: greedy probabilistic construction of maximum expected accuracy alignment of multiple sequences.
+\emph{Nucleic Acids Research} 38(15), 4917--4928, 2010.
+\href{https://doi.org/10.1093/nar/gkq255}{DOI}.
+\bibitem{meme} T.~L. Bailey and C.~Elkan. Unsupervised learning of multiple motifs in biopolymers using expectation maximization.
+\emph{Machine Learning} 21, 51--80, 1995. \href{https://doi.org/10.1007/BF00993379}{DOI}.
+\end{thebibliography}
+\end{document}

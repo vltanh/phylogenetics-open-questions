@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\title{An exact additive local minimum for ordinary least-squares minimum evolution}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{Draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a positive additive distance on 454 taxa for which a wrong
+unrooted binary tree is a strict local minimum of ordinary least-squares
+minimum evolution under all nearest-neighbor interchanges. The two
+trees disagree on just three splits. A single unrestricted subtree
+prune-and-regraft improves the wrong tree. For every \(b\), an expanded
+construction gives a strict local minimum even if interchanges can
+be combined with all moves that leave the tree unchanged after removing
+at most \(b\) taxa. We also show that descent by interchanges recovers
+the true tree whenever each vertex of the strict consensus with the
+initial tree has degree at most four.
+\end{abstract}
+
+\section{Objective and neighborhood}
+Bordewich, Gascuel, Huber and Moulton prove consistency of balanced
+minimum evolution under subtree prune-and-regraft (SPR), and ask for
+a broader analysis of topological moves \cite[Section 6, p.\ 116]{bg}.
+They distinguish ordinary least-squares minimum evolution (OLS-ME)
+from balanced minimum evolution. This draft studies signed
+ordinary least-squares branch fitting and the sum of the fitted
+lengths, as specified in that discussion and in
+Desper and Gascuel's FASTNNI algorithm \cite[Section 2.2]{dg}.
+
+All trees considered are unrooted, leaf-labeled and binary. For a
+dissimilarity \(d=(d_{ij})\) and a candidate tree \(W\), let
+\(L_W(d)\) be the sum of its fitted branch lengths. The fit minimizes
+the sum of squared differences between \(d_{ij}\) and the path length
+in \(W\), with a free real coordinate for each edge. In particular a
+negative fitted length contributes its signed value. An NNI removes
+one internal split by exchanging two of the four incident subtrees.
+An SPR cuts an edge, holds one side fixed as a detached subtree,
+suppresses the degree-two vertex on the remaining side, and
+reattaches the detached side at a subdivided remaining edge.
+We consider strictly decreasing moves and allow any initial tree.
+
+The global consistency theorem of Rzhetsky and Nei gives
+\(L_W(d_T)>L_T(d_T)\) for each \(W\ne T\) when the true internal
+lengths are positive \cite[pp.\ 1079--1081]{rn}. We also use their
+edgewise proof in the following form, recorded in
+\cite[Definition 4 and the following remark]{pgg}. If \(\sigma_S\)
+is the zero-one distance recording which pairs are separated by split
+\(S\), then
+\begin{equation}\label{eq:split}
+ L_W(\sigma_S)=1 \quad\text{if \(W\) displays \(S\)},\qquad
+ L_W(\sigma_S)>1 \quad\text{otherwise}.
+\end{equation}
+The score is linear in the distances. In particular, changing a true
+edge length shared by two candidate trees changes their scores by
+the same amount.
+
+Pardi, Guillemot and Gascuel show that FASTNNI has no positive safety
+radius uniform in the number of taxa \cite[Example 11 and Section 5]{pgg}.
+Their distance matrix is a perturbation of a tree metric, and the
+true tree has an improving NNI on that input. The strict local
+minimum below uses an exact tree metric and prevents descent from
+a particular wrong starting tree.
+
+\section{The NNI contrast and shared edges}
+For the four corner clades \(A,B,C,D\), write \(\overline d_{IJ}\)
+for the arithmetic mean of \(d_{ij}\) over \(i\in I,j\in J\).
+Set \(s_0=\overline d_{AB}+\overline d_{CD}\),
+\(s_1=\overline d_{AC}+\overline d_{BD}\), and
+\(s_2=\overline d_{AD}+\overline d_{BC}\). The part of the fitted
+tree length varying across the three resolutions is
+\[
+ F(A,B,C,D)=\frac12(s_0+\lambda s_1+(1-\lambda)s_2),
+ \qquad
+ \lambda=\frac{|A||D|+|B||C|}{(|A|+|B|)(|C|+|D|)}.
+\]
+This is equation (5) of \cite{dg}. Thus the change from \(AB|CD\)
+to \(AC|BD\) is
+\begin{equation}\label{eq:change}
+ \frac12\{-v s_0+u s_1+(v-u)s_2\},\qquad
+ u=\frac{|A||C|+|B||D|}{(|A|+|B|)(|C|+|D|)},\quad
+ v=\frac{|A||B|+|C||D|}{(|A|+|C|)(|B|+|D|)}.
+\end{equation}
+The change to \(AD|BC\) follows by exchanging \(C\) and \(D\)
+throughout this expression. The scores of the corner subtrees
+and their mean root-to-leaf terms cancel in a change.
+
+\begin{lemma}[Preservation of shared splits]\label{lem:shared}
+For an exact tree metric with positive true internal lengths,
+an NNI that removes a split of the correct tree increases the
+OLS-ME score strictly.
+\end{lemma}
+\begin{proof}
+Suppose the current central split is \(AB|CD\) and also occurs in
+the true tree with length \(t>0\). Every quartet formed by selecting
+one leaf from each corner has that resolution, and its two cross
+sums agree and exceed the within sum by at least \(2t\). Averaging
+over the four independent selections gives \(s_1=s_2\) and
+\(s_1-s_0\ge 2t\). Equation \eqref{eq:change} gives an increase of
+at least \(vt>0\) for the first move. The other move satisfies the
+same argument with \(C,D\) exchanged.
+\end{proof}
+
+\begin{theorem}[Degree-four consensus]\label{thm:consensus}
+Suppose the strict consensus of the initial tree and the true tree
+has maximum degree at most four. With the exact true distance
+matrix and positive true internal lengths, every maximal sequence
+of decreasing OLS-ME NNIs reaches the true tree.
+\end{theorem}
+\begin{proof}
+The strict consensus is obtained by contracting the unshared
+edges in either tree. Each degree-four vertex corresponds to one
+local binary choice. In the current tree, if such a choice is
+wrong, a single NNI replaces it by the correct choice. Around that
+edge the four corner leaf sets on the consensus agree in both
+trees. Applying Lemma~\ref{lem:shared} to the correctly resolved
+topology shows that the correction strictly improves the score.
+
+Decreasing moves can act only at unshared splits by
+Lemma~\ref{lem:shared}. Such a move changes only a single
+degree-four choice in the initial consensus. This preserves all
+initial consensus splits, and the corrected choices are preserved
+once made. If a wrong choice remains at the stopping tree, the
+correcting move contradicts maximality. Strict descent in a
+finite set of topologies terminates.
+\end{proof}
+
+\section{A strict local minimum on exact distances}
+A six-port tree has six leaves denoted \(A,B,C,D,E,F\). The
+initial six-port tree has successive internal path vertices
+incident respectively to \(A,B\), to \(C\), to \(D\), and to
+\(E,F\). Its three internal splits have sides \(AB\), \(ABC\),
+and \(EF\). The true six-port tree has internal splits with sides
+\(BD\), \(CE\), and \(BDF\), with lengths \(15,9,1\),
+respectively. Expand each port to the same rooted binary
+clade in both trees, with sizes
+\begin{equation}\label{eq:masses}
+ (m_A,m_B,m_C,m_D,m_E,m_F)=(400,30,2,1,1,20).
+\end{equation}
+Assign length one to every other true edge. The clades can have
+any rooted binary shapes because all calculations at core edges
+use their leaf counts.
+
+\begin{theorem}[NNI inconsistency on an exact metric]\label{thm:trap}
+For the input and starting tree above, all \(902=2(454-3)\)
+NNIs strictly increase the OLS-ME score. In particular the true
+tree is the unique global minimizer and the wrong starting tree
+is returned by any strictly decreasing NNI search.
+\end{theorem}
+\begin{proof}
+All edges other than the three internal core edges are shared,
+so any NNI there strictly increases the score by
+Lemma~\ref{lem:shared}. For a core NNI, each corner is a union
+of whole ports. For leaves in two such ports \(i,j\), the distance
+equals the contribution of the three true internal splits plus
+the two lengths from the leaves to the internal core. The latter
+lengths enter all three sums \(s_0,s_1,s_2\) with the same total
+after averaging, and cancel from \eqref{eq:change}. We can therefore
+compute from the interport distances
+\[
+ d_0(i,j)=15\sigma_{BD}(i,j)+9\sigma_{CE}(i,j)+\sigma_{BDF}(i,j)
+\]
+weighted by port multiplicities. For example the average across
+\(A\) and \(DEF\) is
+\(\bigl(m_Dd_0(A,D)+m_Ed_0(A,E)+m_Fd_0(A,F)\bigr)/(m_D+m_E+m_F)\).
+
+The table gives the six score differences. In each row the
+corners are ordered as in \(AB|CD\) in \eqref{eq:change},
+with the letters in the first column now denoting unions of ports.
+\[
+\begin{array}{c|r|r}
+\text{ordered corners}&
+\text{first with third}&\text{first with fourth}\\
+\hline
+(A,B,C,DEF) & 6921/1647932 & 990933/3193696\\[1pt]
+(C,AB,D,EF) & 2134655/2094444 & 18834985/3544769844\\[1pt]
+(D,ABC,E,F) & 179315/187056 & 565/163674
+\end{array}
+\]
+For example \(d_0(A,D)=16\), \(d_0(A,E)=9\),
+and \(d_0(A,F)=1\), making the displayed average \(45/22\)
+in the first row. All six entries are positive. The global
+consistency theorem, or \eqref{eq:split} applied to the true
+split decomposition, gives the strict global comparison.
+\end{proof}
+
+\begin{proposition}[A full SPR escapes]\label{prop:escape}
+Pruning port \(D\) and reattaching it on the branch incident
+to port \(B\) gives a single SPR with score change
+\[
+ -47950252181/3544769844<0 .
+\]
+\end{proposition}
+\begin{proof}
+The start has core order \((AB),C,D,(EF)\). First exchange
+\(C,D\) and then exchange \(A,D\) around the edge next to
+the \(AB\) cherry in the resulting tree. The resulting core
+has split sides \(BD,ABD,EF\), exactly the result of the stated
+SPR. The two consecutive NNI contrasts, computed from the
+same \(d_0\) by \eqref{eq:change}, have the displayed sum.
+The intermediate tree has strictly larger score than the start.
+\end{proof}
+
+\section{Bounded detached sides}
+A \emph{move fixing the restriction outside \(R\)} takes a tree
+to a distinct tree whose restriction to the complement of \(R\)
+is the same after suppressing degree-two vertices. A subtree
+prune-and-regraft fixes the restriction outside its detached
+subtree. This condition allows more moves than such SPRs.
+
+\begin{theorem}[Any fixed detached-side bound]\label{thm:bounded}
+For every nonnegative integer \(b\), there is a positive additive
+distance on \(454(b+1)\) taxa and a wrong starting tree that is
+a strict local minimum under all NNIs and all moves fixing the
+restriction outside some \(R\) of size at most \(b\).
+\end{theorem}
+\begin{proof}
+Multiply all six port sizes in \eqref{eq:masses} by \(b+1\).
+Both trees use the same clade for each port. Retain the three
+true internal core lengths and set every shared internal length
+to \(M\), keeping all pendant lengths one. The six core NNI
+changes are identical to those in Theorem~\ref{thm:trap} because
+only the ratios of the port sizes enter \eqref{eq:change}; the
+pendant-to-core lengths cancel as above. All other NNI changes
+are positive by Lemma~\ref{lem:shared}.
+
+Any candidate that drops a shared internal split has strictly
+positive coefficient on \(M\) in its score minus the starting
+score by \eqref{eq:split}. Each retained shared split has
+coefficient zero. There are only finitely many candidate
+topologies on this leaf set, so some sufficiently large positive
+\(M\) makes every candidate that drops at least one shared
+internal split strictly worse than the start.
+
+It remains to consider candidates retaining all the shared
+internal splits. In particular each port is a clade in both
+trees, with the same rooted resolution inside. Because each
+port has more than \(b\) leaves, choose one surviving leaf per
+port outside \(R\). The induced six-leaf tree determines the
+placement of those clades. If the move fixes the restriction
+outside \(R\), the two six-leaf trees coincide, so the port
+arrangement and the full topology are the same. Thus every
+distinct candidate in the stated neighborhood is strictly
+worse. The full SPR of Proposition~\ref{prop:escape} remains
+available by pruning the entire expanded \(D\) clade.
+\end{proof}
+
+The example addresses arbitrary-start OLS-NNI and bounds on the
+size of a detached side. Consistency of unconstrained OLS-SPR
+and consistency with a prescribed starting-tree method remain
+separate questions.
+
+\paragraph{Attribution.}
+Magnus Bordewich, Olivier Gascuel, Katharina T. Huber and Vincent
+Moulton posed the question. OpenAI Codex developed the results,
+proofs, exact checks and Lean draft under the research direction of
+The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{bg} M. Bordewich, O. Gascuel, K. T. Huber and V. Moulton.
+Consistency of topological moves based on the balanced minimum
+evolution principle of phylogenetic inference.
+\emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 6(1):110--117, 2009.
+\href{https://doi.org/10.1109/TCBB.2008.37}{doi:10.1109/TCBB.2008.37}.
+\bibitem{dg} R. Desper and O. Gascuel.
+Fast and accurate phylogeny reconstruction algorithms based on
+the minimum-evolution principle.
+\emph{Journal of Computational Biology} 9(5):687--705, 2002.
+\href{https://doi.org/10.1089/106652702761034136}{doi:10.1089/106652702761034136}.
+\bibitem{rn} A. Rzhetsky and M. Nei.
+Theoretical foundation of the minimum-evolution method of
+phylogenetic inference.
+\emph{Molecular Biology and Evolution} 10(5):1073--1095, 1993.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040056}{doi:10.1093/oxfordjournals.molbev.a040056}.
+\bibitem{pgg} F. Pardi, S. Guillemot and O. Gascuel.
+Robustness of phylogenetic inference based on minimum evolution.
+\emph{Bulletin of Mathematical Biology} 72(7):1820--1839, 2010.
+\href{https://doi.org/10.1007/s11538-010-9510-y}{doi:10.1007/s11538-010-9510-y}.
+\end{thebibliography}
+\end{document}

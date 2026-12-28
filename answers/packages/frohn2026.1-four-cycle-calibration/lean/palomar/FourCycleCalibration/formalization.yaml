@@ -1,0 +1,295 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Sequence length for dyadic closure on level-1 networks under DNA substitution models
+  description: Finite-sample DNA character tests for a dyadic-closure scan, including mixed-character
+    separation at occupied triangles. Local CFN counterexamples distinguish errors of a distance-gap classifier
+    from full-law nonidentifiability.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F12
+sources:
+- title: Sequence length for dyadic closure on level-1 networks under DNA substitution models
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex in the package root
+  relationship: other
+  note: The manuscript gives the model assumptions and relates the formal statements to the classifier
+    and network profiles.
+- title: Bounds on the Sequence Length Sufficient to Reconstruct Binary Level-1 Phylogenetic Networks
+    Under the CFN Model
+  authors:
+  - Martin Frohn
+  - Niels Holtgrefe
+  - Leo van Iersel
+  - Mark Jones
+  - Steven Kelk
+  id: doi:10.1007/s00026-026-00830-0
+  type: article
+  location: Annals of Combinatorics (2026)
+  relationship: background
+  note: The discussion asks for DNA substitution models. Theorems on dyadic closure and reduced graph
+    identification supply the graph assumptions of the prefix decoder.
+  author_endorsement: not-contacted
+- title: Probability Inequalities for Sums of Bounded Random Variables
+  authors:
+  - Wassily Hoeffding
+  id: doi:10.1080/01621459.1963.10500830
+  type: article
+  location: Journal of the American Statistical Association 58 (1963), 13–30
+  relationship: background
+  note: The local binary certificates take fixed-coordinate tail bounds as inputs. The global DNA bound
+    uses the Mathlib bounded-variable concentration theorem.
+- title: Statistical tests to identify appropriate types of nucleotide sequence recoding in molecular
+    phylogenetics
+  authors:
+  - Victor A. Vera-Ruiz
+  - Kwok W. Lau
+  - John Robinson
+  - Lars S. Jermiin
+  id: doi:10.1186/1471-2105-15-S2-S8
+  type: article
+  location: BMC Bioinformatics 15 (2014), S8
+  relationship: background
+  note: Background on nucleotide recoding and lumpability.
+- title: The Pfaffian Structure of CFN Phylogenetic Networks
+  authors:
+  - Joseph Cummings
+  - Elizabeth Gross
+  - Benjamin Hollering
+  - Samuel Martin
+  - Ikenna Nometa
+  id: doi:10.1007/s00285-025-02330-w
+  type: article
+  location: Journal of Mathematical Biology 92, article 21 (2026)
+  relationship: background
+  note: Background on four-leaf Fourier identities for CFN sunlets.
+- title: Semialgebraic Conditions for Identifying Triangles in Phylogenetic Networks
+  authors:
+  - Bryan Currie
+  - Aviva K. Englander
+  - Jose A. Esparza-Lozano
+  - Elizabeth Gross
+  - Max Hill
+  - Colby Long
+  - Devon Olds
+  - Kawika O’Connor
+  - Udani Ranasinghe
+  - Christin Sum
+  id: arXiv:2606.26673
+  type: article
+  location: arXiv preprint (2026)
+  relationship: background
+  note: Results on orientation of JC triangles. The target of dyadic reconstruction suppresses triangles.
+- title: Phylogenetic Mixtures on a Single Tree Can Mimic a Tree of Another Topology
+  authors:
+  - Frederick A. Matsen
+  - Mike Steel
+  id: doi:10.1080/10635150701627304
+  type: article
+  location: Systematic Biology 56(5):767–775 (2007)
+  relationship: background
+  note: Exact CFN mixture mimicking is known background. The present result provides an explicit shared-parameter
+    positive single-triangle construction and its consequence for the source model.
+related_formalizations: []
+status:
+  scope: The finite CFN laws, phase classification, calibrated local certificates and collision families
+    are formalized. For DNA, Lean derives the switched-tree sign moment, representative width bound, signal
+    gaps from quartet factorizations, deterministic prefix selection, simultaneous sign concentration,
+    and a sufficient sample size conditional on the decoder assumptions.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Mathematical and source review, exact computational checks, pinned Lake build, transitive
+      axiom audit and local Comparator with Lean, NanoDa and verified Con-Ron.
+    prompting_notes: Review mathematical statements against the source and check their correspondence
+      with Lean and executable examples.
+  notes: The all-module axiom audit covers the library and the Solution. The local Comparator checks the
+    Solution against the independent Challenge.
+fidelity:
+  divergences: The manuscript derives the premises of Shape from the branching cases of a tree of blobs.
+    Lean takes Shape as input to global_sequence, with decoder soundness and representative sufficiency,
+    moment means and independence, and the representative lower bound. Separate lemmas handle displayed-tree
+    sign products, the representative bound and the local signal inequalities. Graph reduction, realization
+    of the measurement model, dyadic closure, common-subtree extension, randomized seed averaging, asymptotics
+    and Python execution are outside the formalization. The local binary risk transfer uses supplied coordinate
+    tails.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical self-review
+  notes: Source and mathematical review cover the local classification and collisions, the mixed contrast
+    in both port orders, confidence calibration, the decoder assumptions and the scope of graph reconstruction.
+    Lean, the axiom audit and local Comparator pass.
+alignment:
+  namespace: FourCycleCalibrationChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:model
+    lean:
+    - kernel_nonnegative
+    - root_on_ab_identity
+    - literal_normalization
+    - literal_correlation_formulas
+    - literal_product_formulas
+    - ordinary_tree_product_formula
+    - product_gap_identities
+    - positive_cycle_products
+    - mixture_law_nonnegative
+  - source: thm:phase
+    lean:
+    - gap_comparisons
+    - complete_cycle_region
+    - sorted_distance_sums
+    - scale_invariant_region
+    - source_cycle_call
+    - source_tree_call
+    - source_treeX_call
+    - source_tie_call
+  - source: thm:failure
+    lean:
+    - symmetric_identities
+    - symmetric_phase
+    - uniform_failure_family
+    - exact_wrong_tree_witness
+    - witness_algorithm_output
+  - source: lem:error
+    lean:
+    - bounded_product_error
+    - correlation_error_from_hamming
+    - pair_product_error
+    - minimum_error
+    - middle_error
+    - cycle_gap_error
+  - source: thm:repair
+    lean:
+    - ordered_cycle_gap
+    - scaled_cycle_gap
+    - ordinary_tree_gap
+    - repair_certificate
+    - repair_excluded_pair
+    - repair_certified_pair
+    - repair_tree_split
+  - source: prop:risk
+    lean:
+    - finite_six_event_bound
+    - concentration_transfer
+    - finite_index_event_bound
+    - parity_concentration_transfer
+  - source: prop:dna
+    lean:
+    - k3_character_lumping
+    - uniform_character_pushforward
+    - jc_as_k3
+    - jc_character_fidelity
+    - jc_kernel_composition
+    - jc_kernel_mixture
+    - jc_mismatch_formula
+    - jc_corrected_distance
+    - jc_distance_sum_products
+    - jc_gap_scaling
+    - jc_gap_comparisons
+  - source: thm:collision
+    lean:
+    - triangle_literal_normalization
+    - triangle_law_nonnegative
+    - triangle_literal_correlations
+    - triangle_product_formulas
+    - correlation_swap_middle
+    - triangle_witness_correlations
+    - sunlet_witness_correlations
+    - pair_summary_collision
+    - collision_products
+    - collision_parameters_positive
+    - triangle_witness_law_positive
+    - sunlet_witness_law_positive
+    - collision_pair_marginals
+    - no_pair_summary_decoder
+    - jc_pair_marginal_collision
+    - triangle_fourth_moment
+    - triangle_fourth_is_cherry_product
+    - triangle_parity_score_nonpositive
+    - fourth_swap_middle
+    - collision_fourth_moments
+    - collision_site_laws_differ
+  - source: thm:parity
+    lean:
+    - fourth_probability_identity
+    - literal_fourth_formula
+    - fourth_gap_identities
+    - ordered_parity_gap
+    - sunlet_parity_gap
+    - matched_product_score_nonpositive
+    - maximum_error
+    - parity_score_error
+    - parity_certificate
+  - source: thm:fullcollision
+    lean:
+    - star_normalization
+    - triangle_star_difference
+    - triangle_star_criterion
+    - positive_star_parameter_bounds
+    - positive_star_triangle_equals_star
+    - star_law_swap_middle
+    - positive_star_swapped_parameters
+    - positive_star_swapped_equals_star
+    - positive_star_law_collision
+    - full_collision_parameters_positive
+    - full_collision_equals_star
+    - full_collision_swap_equality
+    - full_collision_normalized
+    - full_collision_positive
+    - no_positive_star_full_law_decoder
+    - positive_star_alignment_likelihood
+    - full_collision_alignment_likelihood
+    - two_label_success_bound
+    - two_label_error_lower_bound
+  - source: lem:balanced
+    lean:
+    - sign_multiplicative
+    - displayed_moment
+    - representative_width
+  - source: lem:scores
+    lean:
+    - crossing_signal
+    - cycle_signal
+    - cycle_budget
+  - source: thm:mixed
+    lean:
+    - mixed_bridge_zero
+    - mixed_endpoint
+    - triangle_signal
+    - triangle_budget
+    - shape_margin
+  - source: lem:estimation
+    lean:
+    - empirical_log_bound
+    - mixed_error
+    - margin_identifies
+    - reliable_width
+  - source: thm:global
+    lean:
+    - correct_prefix
+    - all_moments_tail
+    - global_sequence
+    - sufficient_sites
+    - calibrated_sequence
+acknowledgements: Lean 4, Mathlib, the source authors, and established concentration and phylogenetic
+  recoding literature.

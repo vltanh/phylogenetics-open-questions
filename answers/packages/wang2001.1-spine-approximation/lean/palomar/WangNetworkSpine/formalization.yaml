@@ -1,0 +1,234 @@
+version: v0.4
+project:
+  name: A sublinear approximation for rooted recombination networks
+  description: For the fixed all-zero rooted binary model with coordinatewise inheritance, stripping private sites
+    and replaying upper layers gives a polynomial approximation ratio bounded by 3 sqrt(H−L). Component spines
+    and separated conflicts supply further guarantees.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 05C85
+  - 68W25
+  - 92D15
+sources:
+- title: A sublinear approximation for rooted recombination networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: The numbered results cover labelled networks, schedules, projection, component spines and the simultaneous
+    cost inequalities.
+- title: Perfect Phylogenetic Networks with Recombination
+  authors:
+  - Lusheng Wang
+  - Kaizhong Zhang
+  - Louxin Zhang
+  id: doi:10.1089/106652701300099119
+  location: https://doi.org/10.1089/106652701300099119
+  type: published
+  relationship: background
+  note: Pages 70 to 71 give the binary model. Lemma 4 uses the observed ancestral state. The remarks on page 78
+    ask for an approximation guarantee and mention a constant factor.
+  author_endorsement: not-contacted
+- title: 'An efficiently computed lower bound on the number of recombinations in phylogenetic networks: Theory
+    and empirical study'
+  authors:
+  - Dan Gusfield
+  - Dean Hickerson
+  - Satish Eddhu
+  id: doi:10.1016/j.dam.2005.05.044
+  location: https://doi.org/10.1016/j.dam.2005.05.044
+  type: published
+  relationship: background
+  note: Theorem 3.2 gives the known-root component lower bound. Section 5 includes the unordered setting.
+  author_endorsement: not-contacted
+- title: Bounds on the minimum number of recombination events in a sample history
+  authors:
+  - Simon R. Myers
+  - Robert C. Griffiths
+  id: doi:10.1093/genetics/163.1.375
+  location: https://doi.org/10.1093/genetics/163.1.375
+  type: published
+  relationship: background
+  note: Equation (4) gives the haplotype bound. Algorithm 3 uses singleton reductions and coalescences in the
+    history bound.
+  author_endorsement: not-contacted
+- title: A decomposition theory for phylogenetic networks and incompatible characters
+  authors:
+  - Dan Gusfield
+  - Vikas Bansal
+  - Vineet Bafna
+  - Yun S. Song
+  id: doi:10.1089/cmb.2006.0137
+  location: https://doi.org/10.1089/cmb.2006.0137
+  type: published
+  relationship: background
+  note: Theorem 1 and Section 3 give a constructive decomposition. Section 5.3 treats failures of additive optimality.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Claimed for a guaranteed approximation on all unordered binary matrices with an observed ancestral all-zero
+    row, irreversible gains and coordinatewise two-parent inheritance. The ratio is at most 3 sqrt(H−L) and
+    at most d+1 at width d. A universal constant factor remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof reference checks and exhaustive state-set optimization.
+    prompting_notes: Verify the directed graph model, removal and replay of layers, component attachment, counting
+      arguments, references and finite exact examples.
+  notes: Challenge imports only definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Every public proof participates in the dependency and axiom audit. Separate kernel checks compare the
+    solution to the mathematical targets. Exhaustive tests through four sites compare costs with a finite optimum
+    oracle and check parental states, both directed state classes and labelled sinks.
+fidelity:
+  divergences: Lean proves the integer inequalities and existence of the networks for the abstract schedules.
+    The manuscript gives the polynomial running time, the interpretation of state paths, examples and the small-instance
+    search. The Python implementation is exercised independently.
+alignment:
+  namespace: WangNetworkSpineChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:zero
+    lean:
+    - zero_profile_member
+  - source: lem:longest
+    lean:
+    - longest_chain_attained
+  - source: lem:single
+    lean:
+    - single_path_lower
+  - source: thm:path
+    lean:
+    - one_spine_realizes
+  - source: thm:plan
+    lean:
+    - schedule_exists
+  - source: thm:round
+    lean:
+    - schedule_lower
+  - source: thm:rebuild
+    lean:
+    - schedule_upper
+  - source: thm:general
+    lean:
+    - general_ratio
+  - source: thm:transfer
+    lean:
+    - recoding_transfer
+  - source: thm:compress
+    lean:
+    - compress
+  - source: thm:partition
+    lean:
+    - partition_exists
+  - source: lem:off
+    lean:
+    - off_component_support
+  - source: lem:laminar
+    lean:
+    - attachment_family_laminar
+  - source: lem:children
+    lean:
+    - fibre_children_exact
+  - source: thm:decompose
+    lean:
+    - decomposed_spines_realize
+  - source: lem:haplotype
+    lean:
+    - projected_haplotype_lower
+  - source: thm:pack
+    lean:
+    - separated_lower
+  - source: thm:charge
+    lean:
+    - published_conflict_component_lower
+  - source: thm:cert
+    lean:
+    - certified_approximation
+  - source: thm:saturated
+    lean:
+    - exact_saturated_chain
+  - source: thm:one
+    lean:
+    - exact_one_per_component
+  - source: thm:agg
+    lean:
+    - aggregate_lower
+  - source: thm:linear
+    lean:
+    - span_bound
+  - source: thm:combined
+    lean:
+    - combined_ratio
+theorems:
+- id: zero_profile_member
+  lean: WangNetworkSpineChallenge.zero_profile_member
+- id: longest_chain_attained
+  lean: WangNetworkSpineChallenge.longest_chain_attained
+- id: single_path_lower
+  lean: WangNetworkSpineChallenge.single_path_lower
+- id: one_spine_realizes
+  lean: WangNetworkSpineChallenge.one_spine_realizes
+- id: schedule_exists
+  lean: WangNetworkSpineChallenge.schedule_exists
+- id: schedule_lower
+  lean: WangNetworkSpineChallenge.schedule_lower
+- id: schedule_upper
+  lean: WangNetworkSpineChallenge.schedule_upper
+- id: general_ratio
+  lean: WangNetworkSpineChallenge.general_ratio
+- id: recoding_transfer
+  lean: WangNetworkSpineChallenge.recoding_transfer
+- id: compress
+  lean: WangNetworkSpineChallenge.compress
+- id: partition_exists
+  lean: WangNetworkSpineChallenge.partition_exists
+- id: off_component_support
+  lean: WangNetworkSpineChallenge.off_component_support
+- id: attachment_family_laminar
+  lean: WangNetworkSpineChallenge.attachment_family_laminar
+- id: fibre_children_exact
+  lean: WangNetworkSpineChallenge.fibre_children_exact
+- id: decomposed_spines_realize
+  lean: WangNetworkSpineChallenge.decomposed_spines_realize
+- id: projected_haplotype_lower
+  lean: WangNetworkSpineChallenge.projected_haplotype_lower
+- id: separated_lower
+  lean: WangNetworkSpineChallenge.separated_lower
+- id: published_conflict_component_lower
+  lean: WangNetworkSpineChallenge.published_conflict_component_lower
+- id: certified_approximation
+  lean: WangNetworkSpineChallenge.certified_approximation
+- id: exact_saturated_chain
+  lean: WangNetworkSpineChallenge.exact_saturated_chain
+- id: exact_one_per_component
+  lean: WangNetworkSpineChallenge.exact_one_per_component
+- id: aggregate_lower
+  lean: WangNetworkSpineChallenge.aggregate_lower
+- id: span_bound
+  lean: WangNetworkSpineChallenge.span_bound
+- id: combined_ratio
+  lean: WangNetworkSpineChallenge.combined_ratio

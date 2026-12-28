@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A quadratic parsimony search with selected full TBR cuts}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A partial maximum-parsimony search can augment one greedy
+insertion order with full subtree-prune-and-regraft and
+two-edge-contract-and-refine neighborhoods in quadratic time
+in the number of taxa. We extend this budget to full
+tree-bisection-and-reconnection searches at selected cuts.
+We compress the attachment sites at a cut by their Fitch
+root-state sets, after assigning columns that vary on only
+one component to unary costs. Pair evaluation uses either
+a direct search on the resulting signatures or a separable
+minimum transform. A seven-leaf example shows strict
+improvement over greedy insertion and over the union of
+the two smaller search neighborhoods. The parsimony guarantee
+is separate from tree accuracy relative to DCM-NJ+MP.
+\end{abstract}
+
+\section{The source question}
+
+Nakhleh, Moret, Roshan, St.~John, Sun and Warnow ask for a
+partial parsimony search whose running time grows at most
+quadratically in the number of taxa and which might improve
+on DCM-NJ+MP~\cite[\S6, PDF p.~11]{nakhleh}. Their greedy
+baseline is one random addition order with no branch swapping.
+DCM-NJ+MP builds a disk-covering tree for each of several
+distance thresholds, refines each to a binary tree, and
+returns a minimum-parsimony candidate. The experiment used
+ten thresholds and compared Robinson--Foulds (RF) error to
+the generating tree. Table 1 held the alignment length at
+500 for the scaling comparison. Here we include the
+dependence on the number of columns.
+
+Take an unrooted binary tree on \(n\) labelled leaves and an
+alignment with \(m\ge1\) columns over a fixed alphabet of size
+\(r\). Parsimony is the minimum number of substitutions per
+site, summed over sites. We permit positive integer site
+weights, including multiplicities from grouping identical
+columns. If integer weights are supplied in binary, the
+arithmetic operation bounds below use words wide enough to
+store a total score. For ordinary columns, \(O(\log(nm))\)
+score bits suffice.
+
+Ganapathy, Ramachandran and Warnow~\cite[\S\S5--6]{ganapathy}
+already obtained \(O(n^2rm)\) bounds for greedy insertion,
+an optimal SPR neighbor, and an optimal 2-ECR neighbor.
+An ECR move contracts selected internal edges and resolves
+the resulting polytomies. The 2-ECR neighborhood contains
+the entire radius-two NNI neighborhood; it is incomparable
+with TBR. Their direct complete TBR sweep takes
+\(O(n^3rm)\) time. Thus the algorithmic clause of the original
+question already has a published affirmative answer. We
+retain the smaller neighborhoods and use the same quadratic
+budget to search farther in TBR space.
+
+\section{Exact TBR scoring at a cut}
+
+Fix one cut of the starting tree, suppress newly created
+degree-two vertices, and call the components left and right.
+Let \(E_L,E_R\) be the attachment choices. For a singleton
+the unique choice is the isolated leaf. For any other
+component the choices are its edges, with a new root inserted
+on the chosen edge. At site \(i\), write \(L_i(a)\) and \(R_i(b)\)
+for the Fitch state sets at the attachment roots associated to
+\(a\in E_L\) and \(b\in E_R\). They are nonempty. Fitch
+summaries toward both ends of all component edges give these
+sets in \(O(rmn)\) time at a cut~\cite{fitch,ganapathy}.
+Indirect scoring by comparing root states after clipping a
+clade was developed by Goloboff~\cite{goloboff}. The new step
+below groups attachment choices before comparing their scores.
+The unrestricted optimal scores of the components are
+independent of attachment location since subdividing an edge
+preserves the minimum with unit change costs.
+
+\begin{lemma}\label{lem:compose}
+Let \(C_0\) be the sum of the two component parsimony
+scores. The score after joining the components at \(a,b\)
+is
+\[
+   C_0 + \sum_{i=1}^m w_i\,
+                   \mathbf 1\{L_i(a)\cap R_i(b)=\varnothing\}.
+   \tag{1}
+\]
+\end{lemma}
+\begin{proof}
+If the two state sets intersect at a site, choose the common
+state in optimal extensions of both components. If they
+are disjoint, joining two optimal extensions costs one
+extra change. A solution with no additional cost would
+require that both components remain optimal and both roots
+use a common state, a contradiction. The columns are
+independent for the purpose of evaluating the score, so their
+weighted costs add.
+\end{proof}
+
+A site is \emph{coupled at the cut} if its root set varies with the
+attachment choice in both components. Put \(J\) for the
+set of these sites and \(c=|J|\). Sites where the root set on
+one side is constant give a cost solely on the other side.
+Entirely constant sites contribute a fixed cost that can be
+assigned to either side. We can therefore express (1) as
+\[
+ C_0+u(a)+v(b)+\sum_{i\in J}w_i\,
+                    \mathbf 1\{L_i(a)\cap R_i(b)=\varnothing\}.
+ \tag{2}
+\]
+Use the restricted vectors \((L_i(a):i\in J)\) and
+\((R_i(b):i\in J)\) as attachment signatures. On the left,
+retain a representative attaining the smallest \(u(a)\)
+for each observed signature. On the right, do the same for
+\(v(b)\). For every initial pair, its two representatives
+have identical coupled term and at most its unary cost.
+Conversely the representative pairs are feasible pairs.
+Therefore minimizing over them preserves the optimum and
+provides an attaining pair. A trie on a fixed alphabet
+of root masks groups the signatures in \(O(mn)\)
+time at the cut after the messages are available.
+
+\section{A minimum transform on signatures}
+
+Let \(Q=2^r-1\) and identify signatures with vectors of length
+\(c\) over the \(Q\) nonempty masks. Let \(f(s)\) be the
+minimum unary cost of a left representative with signature
+\(s\), with \(+\infty\) at unattained signatures. It suffices
+to compute
+\[
+     g(t)=\min_s\left[f(s)+
+          \sum_{j=1}^c w_j\mathbf 1\{s_j\cap t_j=\varnothing\}\right]
+     \tag{3}
+\]
+and minimize \(g(t)\) plus the right unary cost. Directly
+enumerating left and right representatives takes
+\(O((1+c) L R)\) operations for \(L,R\) observed signatures.
+Alternatively, update the dense table coordinate by coordinate.
+The update at \(j\) sends \(F\) to \(F'\) with
+\[
+ F'(t)=\min_{a\ne\varnothing}
+          \left[F(t_{1},\dots,t_{j-1},a,t_{j+1},\dots,t_c)
+             +w_j\mathbf 1\{a\cap t_j=\varnothing\}\right].
+ \tag{4}
+\]
+After updating the first \(j\) coordinates, the table
+equals the minimum of the left cost plus penalties on
+those \(j\) coordinates over origins agreeing with \(t\)
+on all remaining coordinates. This follows by induction
+directly from (4). The final table equals (3). Retain an
+origin index attaining each minimum to recover an actual
+attachment pair.
+
+For a fixed context of all coordinates other than \(j\),
+write \(H(a)\) for the corresponding table slice and set
+\(H(\varnothing)=+\infty\). The coordinate update can be
+computed by
+\[
+  \min\left\{\min_{x\in t_j}\ \min_{a\ni x}H(a),\quad
+                w_j+\min_{a\subseteq [r]\setminus t_j}H(a)\right\}.
+  \tag{5}
+\]
+The first term enumerates the alternatives whose root
+sets intersect. Compute one minimum for each of the \(r\)
+states and then take the minimum for each mask by deleting
+one state at a time. For the second term, initialize
+\(M(a)=H(a)\) and run one pass for each element \(x\) updating
+\(M(a)\gets\min(M(a),M(a\setminus\{x\}))\) when \(x\in a\).
+After processing a set \(B\) of elements, \(M(a)\) is the
+minimum over subsets obtained from \(a\) by deleting a
+subset of \(B\). At the end \(M(a)\) is the required subset
+minimum. Thus all entries in a slice take \(O(r2^r)\)
+operations. There are \(Q^{c-1}\) contexts per coordinate
+when \(c>0\). The resulting dense transform takes
+\(O((1+rc)Q^c)\) operations and \(O(Q^c)\) table entries
+with base-\(Q\) array indices and witness indices. A change
+to one coordinate changes the index by a single multiple of
+the associated stride. For \(c=0\) the
+table has a single entry.
+
+\begin{theorem}\label{thm:budget}
+Use exact greedy insertion for one specified order and
+start with the resulting tree. Evaluate its full SPR and
+2-ECR neighborhoods. At each cut, also search all TBR
+reconnections if \(LR\le 4n\) or \(Q^c\le n\), where
+\(L,R,c\) are defined above. Keep a best tree among these
+candidates and the start. For a fixed alphabet, the search
+uses \(O(n^2m)\) operations and returns a score at most
+the greedy score. If one of the cut conditions holds at every
+cut, it also minimizes the score over the full TBR
+neighborhood and the full 2-ECR neighborhood together.
+\end{theorem}
+\begin{proof}
+Use the published bounds for greedy insertion, full SPR
+and full 2-ECR. At a cut use the message and grouping
+cost \(O(nm)\), regardless of whether its TBR search is
+selected. Test \(Q^c\le n\) by multiplication capped
+at \(n+1\), for fixed \(Q\). If \(LR\le4n\), direct
+comparison takes \(O(n(1+c))\). If \(Q^c\le n\),
+use the dense transform for the same bound at fixed
+alphabet. Since \(c\le m\) and there are \(2n-3\)
+cuts, the total budget is \(O(n^2m)\).
+Lemmas~\ref{lem:compose} and equations (2)--(5) give
+the exact score of an attaining pair at each selected
+cut. A complete TBR neighborhood is the union of
+all these reconnections, with duplicate topologies
+irrelevant when selecting a minimum. Retaining the
+start gives the stated score bound.
+\end{proof}
+
+For example, with binary characters \(Q=3\), so the dense
+condition is satisfied whenever at most
+\(\lfloor\log_3 n\rfloor\) columns couple the attachment
+choices at a cut. Numerous columns that give unary costs
+are compatible with this condition. The direct condition
+is also possible with many coupled columns when the
+number of observed signatures is small. The bound is for
+one sweep after greedy insertion. Repeating the sweep a
+fixed number of times keeps the same order of growth.
+
+\section{Strict improvement and an accuracy limit}
+
+Label the leaves \(0,\dots,6\). A mask encodes the leaves in
+state 1 in a binary column or the side of a tree split that
+excludes leaf 6. Each element is encoded by the corresponding
+power of two. Use the following columns and multiplicities:
+\[
+\begin{array}{c|rrrrrrrrr}
+ \text{column}&9&15&17&19&20&21&23&29&33\\
+ \text{copies}&2&4&1&2&4&4&8&2&7\\ \hline
+ \text{column}&34&35&39&45&46&53&60&61&62\\
+ \text{copies}&3&4&4&5&12&7&11&4&4
+\end{array}
+\]
+Greedy insertion in order \(6,0,1,2,3,4,5\), breaking ties
+by lexicographic order of split masks, yields the topology
+\((20,21,23,40)\). Its parsimony score is 189.
+The best SPR and 2-ECR scores are 173 and 179 respectively.
+The best TBR score is 172, attained by \((17,21,53,61)\).
+This latter tree is also the unique global optimum over
+all 945 binary topologies. The computation enumerates
+sets of mutually compatible split masks
+at each stage, scores their Fitch messages with exact
+integers, and checks TBR by explicitly cutting and
+reconnecting each pair of component trees. A 2-ECR
+neighbor of a seven-leaf tree is precisely a resolution
+sharing at least two of its four nontrivial splits.
+The attached code checks all comparisons. On seven
+leaves the product of attachment counts at any cut is
+at most \(3\cdot5=15<4n\), so all TBR cuts fit the budget.
+
+\begin{proposition}\label{prop:rf}
+Consider two deterministic methods on alignments
+on \(n\) taxa. If they return different binary topologies
+on one alignment, neither dominates the other pointwise
+in RF error over all generating trees and all finite
+alignments of positive probability under the
+positive-branch Jukes--Cantor model.
+\end{proposition}
+\begin{proof}
+Any finite alignment has positive probability on both
+of the distinct output topologies with positive branch
+lengths, since every transition and root state has
+positive probability. Use the first output as the
+generating topology to obtain zero RF error for the
+first method and positive RF error for the second.
+Using the second output as the generating topology
+reverses the comparison.
+\end{proof}
+
+This proposition applies if the budgeted search and
+a fixed implementation of the DCM-NJ+MP comparator
+differ on an alignment. It places no restriction on
+a comparison of expected or median RF error on the
+JC and Kimura-plus-gamma simulation regimes of
+\cite{nakhleh}. The strict example compares parsimony
+scores, and the DCM-NJ+MP accuracy comparison is
+the empirical portion of the question.
+
+\paragraph{Credits.}
+Luay Nakhleh, Bernard Moret, Usman Roshan, Katherine St.~John,
+Jerry Sun and Tandy Warnow posed the question. The prior
+three-way Fitch label and neighborhood bounds are by
+Ganeshkumar Ganapathy, Vijaya Ramachandran and Tandy Warnow.
+The-Anh Vu-Le directed this work. OpenAI Codex (GPT-6.2)
+assisted with the mathematical draft, finite example,
+and Lean statements.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{nakhleh}
+L. Nakhleh, B. M. E. Moret, U. Roshan, K. St.~John, J. Sun,
+and T. Warnow. The accuracy of fast phylogenetic methods
+for large datasets. \emph{Pacific Symposium on
+Biocomputing} 7, 211--222, 2002.
+\href{https://doi.org/10.1142/9789812799623_0020}{DOI}.
+\bibitem{ganapathy}
+G. Ganapathy, V. Ramachandran, and T. Warnow.
+Better hill-climbing searches for parsimony.
+\emph{Lecture Notes in Computer Science} 2812, 245--258,
+2003. \href{https://doi.org/10.1007/978-3-540-39763-2_19}{DOI}.
+\bibitem{fitch}
+W. M. Fitch. Toward defining the course of evolution:
+minimum change for a specific tree topology.
+\emph{Systematic Zoology} 20(4), 406--416, 1971.
+\href{https://doi.org/10.2307/2412116}{DOI}.
+\bibitem{goloboff}
+P. A. Goloboff. Methods for faster parsimony analysis.
+\emph{Cladistics} 12(3), 199--220, 1996.
+\href{https://doi.org/10.1111/j.1096-0031.1996.tb00009.x}{DOI}.
+\end{thebibliography}
+\end{document}

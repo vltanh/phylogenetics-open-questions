@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Absolute fast convergence of continuous maximum likelihood}
+\author{The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\setlength{\emergencystretch}{2em}
+Maximum likelihood for unrooted phylogenetic topology under
+Jukes--Cantor satisfies Warnow's absolute fast convergence
+criterion on continuous branch lengths. Its search requires no
+coarse bounds on the generating lengths. We prove a polynomial
+sample bound for continuous general Markov likelihood under
+bounded generating paralinear edge lengths, a positive internal
+length lower bound, and uniformly positive leaf state probabilities. A short decisive quartet set
+separates the true law from all wrong-topology candidates.
+Upward rounding of stochastic rows gives a finite bound on
+likelihood ratios while leaving the estimator continuous.
+\end{abstract}
+
+\section{Question and prior results}
+Warnow \cite[Definition~2 in section~6.2.3.3 and section~6.5.2.2,
+p.~127]{warnow} asks whether maximum likelihood is absolute fast
+converging. For Jukes--Cantor, the requirement is a polynomial
+sample bound uniform over \(n\)-taxon binary trees with true
+lengths in a fixed positive interval \([f,g]\). The estimator
+operates without knowing \(f\) or \(g\). Only the unrooted topology
+is to be recovered.
+
+Roch and Sly \cite[Definition~2.2, Theorem~1, and Section~2.3]{roch}
+obtain polynomial sample bounds when the generating tree and
+likelihood search are restricted to a specified bounded grid.
+They prove the two-state symmetric case and discuss the general
+symmetric extension, with logarithmic bounds below the short-branch
+threshold. The polynomial proof permits inverse-polynomial grid
+spacing. Le et al. \cite[Section~3.1, reference~9]{le} describe exact
+maximum likelihood as AFC, citing Roch and Sly. The fit below
+ranges over the continuous substitution family.
+Dinh et al. \cite[Lemmas~6.2--6.4 and Theorem~6.2]{dinh}
+derive a short-quartet Kullback--Leibler gap for their bounded
+Jukes--Cantor domain and give sample bounds for a regularized
+objective. We use ordinary continuous likelihood over stochastic
+matrices, including unbounded candidate length classes.
+Our argument uses the short-quartet principle of Erd\H{o}s
+et al. \cite{essw}, and the linked quartet construction of
+Moan and Rusinko \cite[Theorem~3.1]{linked}.
+Our proof uses two properties of that
+construction explicitly: determinacy and logarithmic diameter.
+
+\section{Model and main result}
+Let \(r\ge2\) be the number of states. Under the general Markov
+model on a rooted version of an unrooted binary tree, a root
+distribution and row-stochastic transition matrices specify
+independent transitions along the tree conditional on their
+parental states. Sites are independent with the same law \(P\).
+For adjacent vertices \(u,v\), let \(F_{uv}\) be their joint
+probability matrix and \(D_u,D_v\) their diagonal marginals.
+When positive and nonsingular where needed, the edge length is
+\[
+    d_{uv}=-\log\frac{|\det F_{uv}|}
+                      {\sqrt{\det D_u\det D_v}} .
+\]
+Let all generating edge lengths be at most \(g<\infty\), and let
+every generating internal edge length be at least \(f>0\).
+The generating leaf probabilities are
+all at least \(\rho>0\). All generating vertex marginals are
+positive and edge joint matrices are nonsingular. This last
+condition already holds when the displayed edge lengths are
+defined and finite.
+
+For the estimator let \(\mathcal M\) be any specified subclass
+of the general Markov model containing \(P\).
+It may be the full model including every stochastic matrix,
+or a continuous substitution-model family such as Jukes--Cantor.
+We take the global maximum over the topology scores, where a
+score is a supremum over the chosen parameter class. The
+approximate version allows a wrong-topology law to be
+competitive if its log-likelihood is within \(kb\) of the true
+law, for \(k\) independent sites.
+
+\begin{theorem}[Uniform polynomial likelihood bound]\label{thm:main}
+Let \(n\ge4\), \(H=2\lceil\log_2 n\rceil+3\),
+\(\alpha=\rho^r e^{-gH}\),
+\(\delta=\alpha\min\{1,f\}/32\), and \(K=2n-2\).
+Set \(m=\lceil4Kr/\delta^2\rceil\). For any \(0\le b\le\delta^2/4\),
+the probability that the likelihood supremum on some wrong
+topology is at least \(e^{-kb}\) times the likelihood of \(P\)
+is at most
+\[
+     (2n)^{n-3}(m+1)^{r(1+r(2n-3))}
+                \exp(-k\delta^2/4).
+\]
+In particular, \(O_{r,\rho,f,g}\bigl(n^{4g/\log 2}
+      (n\log n+\log(1/\varepsilon))\bigr)\)
+sites suffice for error \(\varepsilon\), with logarithms natural
+unless specified otherwise. The bound does not restrict the
+candidate edge lengths, normalizations or smallest nonzero
+pattern probabilities.
+\end{theorem}
+
+\section{Separation of wrong topologies}
+\begin{lemma}[Short decisive quartets]\label{lem:quartets}
+Every unrooted binary tree on \(n\ge4\) leaves has a set of
+\(n-3\) decisive displayed quartets such that no pair of tips in
+a chosen quartet has graph distance greater than \(H\).
+\end{lemma}
+\begin{proof}
+In each directional wing, pick a leaf of least graph distance
+from the vertex where the wing starts, breaking ties by a
+fixed global leaf order. Choose one representative from
+each of the four wings adjacent to an internal edge. Every
+wing reaches a leaf within \(1+\lceil\log_2 n\rceil\)
+edges. Otherwise the binary branching inside that wing would
+force more than \(n\) leaves. Crossing the central edge adds
+one more step, giving the bound \(H\).
+
+For determinacy, begin with one internal edge and grow the
+connected subtree of processed internal vertices one vertex at
+a time. On the leaves accumulated so far, the partial
+topology is the processed subtree with a representative leaf
+in each outgoing wing. Adding a vertex at a boundary wing
+subdivides that wing into two. Its two representatives include
+the previous representative, by the nearest-leaf rule with
+consistent tie breaking. The new quartet includes those two
+representatives and one previously accumulated leaf in each of
+the other two directions at the old boundary vertex. If a path
+in such a direction first crosses the processed subtree, its
+nearest leaf is the recorded representative of the wing through
+which the path exits. The same tie order is used in both choices.
+The median of the three old leaves is the old boundary vertex. Their quartet
+requires the new representative to attach along the old
+representative's pendant edge in the restriction, since that
+edge is the entire median-to-representative path after
+suppression. This is the unique extension on the new leaf
+that obeys the quartet. Induction to all internal vertices
+gives the tree.
+\end{proof}
+
+For general Markov trees, if a vertex \(v\) separates \(i,j\),
+conditional independence implies
+\(F_{ij}=F_{iv}D_v^{-1}F_{vj}\) when \(D_v\) is invertible.
+Thus the negative logarithms of the normalized absolute
+determinants are additive. Each edge length is nonnegative:
+\(D_u^{-1/2}F_{uv}D_v^{-1/2}\) acts as a contraction in
+Euclidean norm by conditional expectation and the
+Cauchy--Schwarz inequality, so its determinant has absolute
+value at most one. These are the standard paralinear
+identities \cite{lake,lockhart}. For a quartet, the three
+four-point sums computed with \(-\log|\det F_{ij}|\) differ
+from the additive sums by the same constant
+\(-\frac12\sum_i\log\det D_i\).
+
+\begin{lemma}[A uniform distribution gap]\label{lem:gap}
+Every general Markov law on a wrong binary topology has total
+variation distance greater than \(\delta\) from \(P\).
+\end{lemma}
+\begin{proof}
+Choose a true quartet from Lemma~\ref{lem:quartets} on which
+the competing topology differs. For each of its six pairs,
+\[
+    |\det F_{ij}|=\sqrt{\det D_i\det D_j}\,e^{-d_{ij}}
+                   \ge\rho^r e^{-gH}=\alpha .
+\]
+For any two probability matrices \(A,B\), column
+multilinearity followed by the determinant bound in
+column \(\ell_1\) norms gives
+\[
+     |\det A-\det B|\le\sum_{i,j}|A_{ij}-B_{ij}|.
+\]
+In fact, every replacement term has one difference column,
+and all other column \(\ell_1\) norms are at most one.
+If the full laws had total variation distance at most \(\delta\),
+the joint matrices for each pair would differ in entrywise
+\(\ell_1\) norm by at most \(2\delta\). The competing
+determinants would have magnitude at least \(\alpha/2\), and
+the mean value theorem would bound the corresponding
+negative-log determinant errors by \(4\delta/\alpha\).
+
+On the competing quartet every internal marginal on the
+minimal connecting subtree must be positive: a zero marginal
+coordinate at a separating vertex factors the pair joint
+matrix through fewer than \(r\) states. Similarly each
+edge joint on that subtree must be nonsingular. The
+normalized log determinants therefore form an additive
+nonnegative metric on the competing quartet. This argument
+allows singular or zero entries elsewhere in the candidate.
+
+The true quartet's distinguished sum is smaller than both
+alternative sums by at least \(2f\), since its central
+branch contains the witnessed edge. Changing between the
+two laws can change a difference of two sums by at most
+\(16\delta/\alpha\le f/2\). The same quartet sum would be
+strictly smallest in the competing law, contradicting
+nonnegative additivity on the wrong quartet topology.
+\end{proof}
+
+\section{Continuous likelihood}
+Root a candidate binary topology at any internal vertex. A
+change of root is possible for a general Markov law by using
+the opposite conditional distribution on a reversed edge.
+For zero marginal states the conditional row may be chosen
+arbitrarily because it has zero probability. Each complete
+state assignment in this representation has \(K\) factors,
+one root probability and one transition per edge.
+
+For each stochastic row \(q\), define
+\[
+      q_i^+=\frac{\lceil m q_i\rceil}
+                    {\sum_j\lceil m q_j\rceil}.
+\]
+The denominator is between \(m\) and \(m+r\).
+Thus \(q_i\le(1+r/m)q_i^+\) for every entry, including
+zero entries. Replace each row and the root law this way,
+with the same topology. Summing over hidden-state assignments
+shows that the candidate leaf distribution \(Q\) satisfies
+\[
+          Q(x)\le(1+r/m)^K Q^+(x)
+\]
+for every site pattern \(x\). There are at most
+\((m+1)^{r(1+r(2n-3))}\) possible rounded choices per topology.
+They may lie outside the selected substitution family. Their
+general Markov factorization on the same candidate topology
+is enough for Lemma~\ref{lem:gap}.
+
+For a fixed wrong-topology rounded law \(Q^+\), use
+\(L_R=\prod_{j=1}^k R(X_j)\) for the likelihood of a law
+\(R\). Under \(P\), the affinity bound from Cauchy--Schwarz is
+\[
+        E_P\sqrt{L_{Q^+}/L_P}
+          =\biggl(\sum_x\sqrt{P(x)Q^+(x)}\biggr)^k
+          \le \exp(-k\delta^2/2).
+\]
+Indeed if the affinity is \(A\), then
+\(\operatorname{TV}(P,Q^+)\le\sqrt{1-A^2}\).
+The product domination shows that an empirical likelihood
+ratio of at least \(e^{-kb}\) on any wrong topology implies
+one of the rounded ratios is at least
+\(\exp[-k(b+Kr/m)]\). The pointwise bound holds for every law on the candidate topology.
+Taking the supremum of its likelihood bounds it by the common
+multiplier times the maximum over the finite rounded family. By Markov's inequality, the
+probability bound for the rounded event is
+\[
+     \exp[-k\delta^2/2+k(b+Kr/m)/2]\le \exp(-k\delta^2/4).
+\]
+There are at most \((2n)^{n-3}\) topologies, by inserting
+each successive leaf on one of the existing edges.
+A union bound proves Theorem~\ref{thm:main}. Since
+\(H\le 2\log_2 n+5\), the inverse squared gap has the
+polynomial order used in the claimed sample bound.
+If multifurcations are allowed as additional candidate topologies,
+a wrongly inferred multifurcation has a binary refinement
+different from the true tree, on which it has the same law
+using identity transitions on the added edges. The same
+exclusion bound therefore applies.
+
+\section{Warnow's criterion}
+For Jukes--Cantor with expected substitution length \(t\), the
+paralinear length is \(4t\), and \(\rho=1/4\). True branch lengths
+in \([f_0,g_0]\) thus give the hypotheses with \(f=4f_0\)
+and \(g=4g_0\). The proof takes the candidate class to be
+continuous Jukes--Cantor with unrestricted positive lengths.
+Scores on its closure give the same suprema, allowing zero
+lengths and limiting independent transitions. The analytic
+constants and the rounding grid serve only in the bound.
+Thus exact continuous Jukes--Cantor likelihood satisfies the
+original absolute fast convergence quantifiers. For fewer than
+four leaves, the unrooted binary topology is unique. The argument
+also allows unrestricted continuous general Markov likelihood
+on the stated generating class. For example, take a stationary
+GTR generator \(Q\) normalized by
+\(\sum_i \pi_i(-Q_{ii})=1\), with \(\pi_i\ge\rho>0\).
+The paralinear edge length for expected substitution length
+\(t\) is \(-t\operatorname{tr}Q\). Since
+\(1\le-\operatorname{tr}Q\le1/\rho\), fixed positive internal
+lower bounds and all-edge upper bounds on \(t\) give the
+required uniform paralinear bounds. Fitting can use continuous
+GTR with unrestricted stationary probabilities and lengths.
+The result
+concerns sample complexity and gives no polynomial-time
+optimization algorithm. It leaves the sharper logarithmic
+regime under continuous likelihood open.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow. Large-scale multiple sequence
+alignment and phylogeny estimation. In \emph{Models and
+Algorithms for Genome Evolution}, pp.~85--146, 2013.
+\href{https://doi.org/10.1007/978-1-4471-5298-9_6}{doi:10.1007/978-1-4471-5298-9\_6}.
+\bibitem{roch} S. Roch and A. Sly. Phase transition in the
+sample complexity of likelihood-based phylogeny inference.
+\emph{Probability Theory and Related Fields} 169:3--62, 2017.
+\href{https://arxiv.org/abs/1508.01964}{arXiv:1508.01964}.
+\bibitem{le} T. Le, A. Sy, E. K. Molloy, Q. Zhang, S. Rao, and
+T. Warnow. Using constrained-INC for large-scale gene tree and species
+tree estimation. \emph{IEEE/ACM Transactions on Computational
+Biology and Bioinformatics}, 2021.
+\href{https://doi.org/10.1109/tcbb.2020.2990867}{doi:10.1109/tcbb.2020.2990867}.
+\bibitem{dinh} V. Dinh, L. S. T. Ho, M. A. Suchard, and
+F. A. Matsen IV. Consistency and convergence rate of
+phylogenetic inference via regularization.
+\emph{Annals of Statistics} 46(4), 2018.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC6191858/}{Full text}.
+\bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely,
+and T. J. Warnow. A few logs suffice to build (almost) all
+trees (I). \emph{Random Structures \& Algorithms} 14(2):153--184, 1999.
+\bibitem{linked} E. Moan and J. Rusinko. Combinatorics of
+linked systems of quartet trees. \emph{Involve} 9(1):171--180, 2016.
+\href{https://msp.org/involve/2016/9-1/involve-v9-n1-p.pdf}{Journal issue}.
+\bibitem{lake} J. A. Lake. Reconstructing evolutionary trees
+from DNA and protein sequences: paralinear distances.
+\emph{PNAS} 91(4):1455--1459, 1994.
+\href{https://doi.org/10.1073/pnas.91.4.1455}{doi:10.1073/pnas.91.4.1455}.
+\bibitem{lockhart} P. J. Lockhart, M. A. Steel, M. D. Hendy,
+and D. Penny. Recovering evolutionary trees under a more realistic
+model of sequence evolution. \emph{Molecular Biology and Evolution}
+11(4):605--612, 1994.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{doi:10.1093/oxfordjournals.molbev.a040136}.
+\end{thebibliography}
+\end{document}

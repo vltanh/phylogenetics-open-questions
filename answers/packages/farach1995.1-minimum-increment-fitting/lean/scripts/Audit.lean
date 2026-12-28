@@ -1,0 +1,11 @@
+import IncrementFit.Solution
+
+#print axioms IncrementFitChallenge.centered
+#print axioms IncrementFitChallenge.exact_feasibility
+#print axioms IncrementFitChallenge.reverse_threshold
+#print axioms IncrementFitChallenge.pendant_closed
+#print axioms IncrementFitChallenge.repair
+#print axioms IncrementFitChallenge.budget_transfer
+#print axioms IncrementFitChallenge.symmetric_to_increment
+#print axioms IncrementFitChallenge.increment_to_symmetric
+#print axioms IncrementFitChallenge.sharp_quartet

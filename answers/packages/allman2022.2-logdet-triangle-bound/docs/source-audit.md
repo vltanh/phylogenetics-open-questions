@@ -1,0 +1,9 @@
+# Source model and label conventions
+
+[Allman, Baños and Rhodes (2022)](https://doi.org/10.1007/s00285-022-01734-2) use a binary ultrametric rooted network with a network multispecies coalescent. Sections 2.2 to 2.4 describe restriction to a pair, independent parental choices, the positive scalar clock within a class and mixing across classes. The matrix at an age uses the exponential of the generator times the cumulative clock. All matrices entering the distance are expectations before taking determinants.
+
+Proposition 4 gives equal cross distances on the $3_2$-cycle. Proposition 9 attains every normalized sister coordinate in $(0,1/2)$. Figure 13 of the [author manuscript](https://pmc.ncbi.nlm.nih.gov/articles/PMC9192096/) asks about the dashed continuation. The [paper](paper.pdf) bounds the conditional quadratic form from below by its value in the common ancestral population, evaluated at the sum of the test vectors. The equality condition in the determinant comparison then rules out the endpoint as well.
+
+Section 7 asks which unnormalized triples occur. A balanced 4-cycle has a taxon on each arm. The two closer pair matrices mix the same top matrix with different earlier matrices using complementary probabilities. On the skew cycle the side taxa sit on one arm. Its higher side attachment gives the matrix for that pair, and both pairs involving the hybrid use the same weight for the long arm. The [range definitions](../lean/LogDetBound/RangeDefs.lean) and Figure 1 use the order $ab,ac,bc$.
+
+The witnesses use the source permission for zero lengths on hybrid edges. Tree lengths remain positive. The construction uses the same alphabet size as the tested point and does not require mixing across substitution classes. A stronger requirement that all hybrid edges be strictly positive would need its own attainability argument.
