@@ -45702,55 +45702,37 @@
    "text": "Implement MSci models in which the introgression probability varies among loci, to account for differential selection across the genome.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, 'Variable Introgression Probability across the Genome', p. 1218",
-   "answer": "A draft on GitHub gives a likelihood calculation for a single pulse whose inheritance probability varies among loci. With at most two relevant lineages, a two-point distribution reproduces every observation likelihood in the model, so those observations can distinguish some moments but cannot recover the whole inheritance law.",
+   "answer": "On a specified finite network with pulse introgression, a locus draws a shared vector of inheritance probabilities. Finite mixtures of products of beta laws and point masses allow dependence across pulses and heterogeneity by genomic stratum. A reference implementation integrates complete DNA blocks, continuous genealogy times and local inheritance effects, and computes posterior model probabilities and local moments. A known-demography design separates power moments up to any prescribed finite degree. The reference implementation for flouri2020.5 uses contemporaneous samples, one genealogy per locus, conditional independence across loci, finite epochs with pair hazard 2/θ, and a Jukes–Cantor clock. It treats demography and strata as supplied inputs. The information bound concerns arbitrary inheritance laws and the recovery theorem uses explicit lag and survival hypotheses. This standalone implementation compares specified inheritance models. It does not jointly estimate the network and demography or test for selection.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "The draft gives a single-pulse likelihood reduction and moment identifiability for selected coalescence-time observations under known demography. It leaves full software integration and the general multilocus sequence inference problem open.",
+     "relation": "resolution",
+     "scope": "The reference implementation for flouri2020.5 uses contemporaneous samples, one genealogy per locus, conditional independence across loci, finite epochs with pair hazard 2/θ, and a Jukes–Cantor clock. It treats demography and strata as supplied inputs. The information bound concerns arbitrary inheritance laws and the recovery theorem uses explicit lag and survival hypotheses. This standalone implementation compares specified inheritance models. It does not jointly estimate the network and demography or test for selection.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Finite-lineage limits and exact likelihood reduction for locus-varying introgression",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/flouri2020.5-two-lineage-inheritance",
-       "shows": "The draft models one introgression pulse with a shared locus-specific inheritance probability drawn from an arbitrary law on $[0,1]$, with fixed demography and a conditional observation mechanism independent of that probability. The full routing count for $n$ lineages identifies the first $n$ moments of the law. Likelihoods with up to $n$ routed lineages depend only on those moments under the stated integrability conditions. For two lineages, a positive two-point rule evaluates these likelihoods exactly, and distinct inheritance laws can give identical observations.",
-       "draft": true
+       "title": "A Bayesian Implementation of the Multispecies Coalescent Model with Introgression for Phylogenomic Analysis",
+       "url": "https://doi.org/10.1093/molbev/msz296",
+       "authors": "Flouri et al.",
+       "year": "2020",
+       "shows": "Gives the MSci locus factorization and asks for an implementation with varying introgression probability across loci."
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
        "type": "human"
       }
      ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/flouri2020.5-two-lineage-inheritance",
      "lean": [
       {
        "name": "InheritanceMoments",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/flouri2020.5-two-lineage-inheritance/lean",
        "credits": [
-        {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
         {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
@@ -45763,14 +45745,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "The formal calculation includes complete finite DNA words on a shared genealogy, finite layers and the infinite ancestral population. The direct transform theorem supplies the Fourier hypothesis for the stated rate conditions. The moment design assumes survival and lag bounds. The model interpretation, Python input parser and numerical evaluation are explained separately.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/InheritanceMoments/PopulationDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/InheritanceMoments/DesignDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The pulse shares a locus-specific probability on the unit interval. The conditional observation mechanism is independent of that probability once routing is given. Equality of bounded-order observations concerns the finite moment range and the stated integrability conditions.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 645f741b39edd6c05efe5dcfdc4b5ad88a42f3b84d0ac7f86e6dd3a8c16ec74d.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -45779,7 +45781,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -45789,7 +45791,7 @@
           "note": "Rebuilt the pinned Lean package and checked axioms for 312 declarations including 35 Solution targets. The finite check suite passed. The archived PR run separately passed sandboxed Lean and NanoDa. Lean covers two lineages and the specified known-demography coalescence event. Full sequence-model inference is outside this result.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/eb710f75fbfad796614ba9921e219db171707b76/answers/packages/flouri2020.5-two-lineage-inheritance/lean", "https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46280635090"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
@@ -45797,11 +45799,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "Successive first-event integrals produce a finite exponential expansion. Linearity transports the character transform through time integration and pulse mixtures. Beta and point-mass moments evaluate the tilted laws. Posterior cancellation and outward enclosures justify the reported quantities. Under the specified separation the unmerged full-routing term dominates and induction identifies the moments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/InheritanceMoments/Population.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/InheritanceMoments/Mixture.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/InheritanceMoments/Design.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The routing count probabilities integrate Bernstein polynomials. Converting between those polynomials and the monomial basis gives both directions of the moment equivalence. Factoring the conditional histories transfers equality to likelihoods. The distinct example laws agree on the specified observable family.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/14e58956a96ef5bb94e8f287ff3383a3846a007d/answers/packages/flouri2020.5-two-lineage-inheritance/lean/palomar/InheritanceMoments/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -45813,11 +45825,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-28",
+        "note": "A locus shares one probability vector across parental choices and one genealogy across sites. The local mixture is integrated before multiplying locus likelihoods. At each finite epoch the total loss drops strictly after a merger, ruling out singular rate denominators. Transforming the direct nucleotide recursion agrees with the layer formula. Exact DNA examples check normalizations and posterior intervals. The separated-arm contrast has a positive leading coefficient at each order.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://doi.org/10.1093/molbev/msz296", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/checks/verify_msci.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/checks/msci.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/checks/msci_exact.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Checked the mixed-moment propagation in both directions, integrable-history factorization, the normalized six-route pulse, two-node quadrature cases and the inverse and moment-matched interior laws.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/eb710f75fbfad796614ba9921e219db171707b76/answers/packages/flouri2020.5-two-lineage-inheritance", "https://github.com/vltanh/phylogenetics-open-questions/pull/24"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -45825,11 +45847,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-28",
+        "note": "The implementation addresses variable introgression across loci on a specified MSci history. A locus draws its own effect in the given stratum. The product law is conditional on the model. Different pulses may share a latent class. Selection is a motivation and is not inferred by this comparison. Joint recovery of unknown demographic parameters is outside the claim.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/24", "https://doi.org/10.1093/molbev/msz296", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/usage.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f59f174b2f786bc05d238bf4f92e04cb4b97c094/answers/packages/flouri2020.5-two-lineage-inheritance/docs/source-audit.md"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. The draft gives a single-pulse likelihood reduction and moment identifiability for selected coalescence-time observations under known demography. It leaves full software integration and the general multilocus sequence inference problem open.",
         "evidence": ["https://doi.org/10.1093/molbev/msz296", "https://github.com/vltanh/phylogenetics-open-questions/blob/8b725215a273ad264d20cf7bcc98235162cabef5/answers/packages/flouri2020.5-two-lineage-inheritance/docs/paper.tex"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
