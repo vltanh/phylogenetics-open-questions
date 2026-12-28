@@ -1,15 +1,11 @@
 module
 
-public import Mathlib
+public import TemporalRefinement.Statements
 
 @[expose] public noncomputable section
 namespace TemporalRefinement
 
 open scoped BigOperators
-
-def searchNodes (R : ℕ) : ℕ → ℕ
-  | 0 => 1
-  | d+1 => 1+R*searchNodes R d
 
 theorem search_nodes_eq_sum (R d : ℕ) :
     searchNodes R d = ∑ i ∈ Finset.range (d+1), R^i := by
@@ -22,9 +18,6 @@ theorem search_nodes_eq_sum (R d : ℕ) :
     omega
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
-
-def Covered (choices : α → Finset β) (W : Finset β) (r : α) : Prop :=
-  ∃ x ∈ choices r, x ∈ W
 
 /-- A bounded branching search can certify infeasibility by retaining its selected rows.
 The predicate on witness sets may encode any common display condition. -/
@@ -107,7 +100,7 @@ theorem parent_choice_bound {ι : Type*} (R : Finset ι) (d : ι → ℕ)
     (hd : ∀ i ∈ R, 1 ≤ d i) :
     (∏ i ∈ R, d i) ≤ 2^(∑ i ∈ R, (d i-1)) := by
   rw [← Finset.prod_pow_eq_pow_sum]
-  apply Finset.prod_le_prod'
+  apply Finset.prod_le_prod
   intro i hi
   have step (z : ℕ) : z+1 ≤ 2^z := by
     induction z with

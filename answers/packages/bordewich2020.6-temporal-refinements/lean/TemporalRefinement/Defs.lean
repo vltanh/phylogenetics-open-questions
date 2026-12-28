@@ -109,4 +109,50 @@ def resolutionBound (P : Profile) : ℕ := (maximalRows P).sup fun t => (resolut
 def starProfile (m : ℕ) : Profile :=
   ⟨Finset.range (m+1), (Finset.range m).image (fun i => ({ {i,m} } : Row))⟩
 
+open scoped Classical
+
+def prune (X : Finset ℕ) (x : ℕ) (t : Row) : Row :=
+  (t.image (fun C => C.erase x)).filter (fun C => 2 ≤ C.card ∧ C ≠ X.erase x)
+
+def RowOk (X : Finset ℕ) (t : Row) : Prop :=
+  (∀ C ∈ t, C ⊆ X ∧ 2 ≤ C.card ∧ C ≠ X) ∧ ∀ C ∈ t, ∀ D ∈ t, Laminar C D
+
+def sib (t : Row) (x y : ℕ) : Prop := ∀ C ∈ t, x ∈ C ↔ y ∈ C
+
+structure Move (m : Bool) (P : Profile) (x : ℕ) (D : Finset ℕ) : Prop where
+  live : x ∈ P.taxa
+  inside : D ⊆ P.taxa.erase x
+  donors : D.Nonempty
+  binary : m = true → D.card ≤ 2
+  cover : ∀ t ∈ P.rows, ∃ y ∈ D, sib t x y
+
+inductive Plays (m : Bool) : Profile → ℕ → Prop where
+  | done {P : Profile} {k : ℕ} (one : P.taxa.card = 1) : Plays m P k
+  | pick {P : Profile} {x j k : ℕ} {D : Finset ℕ}
+      (take : Move m P x D) (tail : Plays m (restrict P x) j)
+      (budget : j + (D.card - 1) ≤ k) : Plays m P k
+
+def small (P : Profile) (k : ℕ) : Finset ℕ := by
+  classical
+  exact P.rows.biUnion fun t => (t.filter fun C => C.card ≤ k+1).biUnion id
+
+def mates (P : Profile) (x : ℕ) : Finset ℕ := by
+  classical
+  exact (P.taxa.erase x).filter fun y => ∃ t ∈ P.rows, sib t x y
+
+def expand (P : Profile) (A : Finset ℕ) : ℕ → Finset ℕ
+  | 0 => A
+  | i+1 => let R := expand P A i
+           R ∪ R.biUnion (mates P)
+
+def candidates (P : Profile) (k : ℕ) : Finset ℕ := expand P (small P k) k
+
+def localDegree (P : Profile) : ℕ :=
+  P.rows.sup fun t => P.taxa.sup fun x => (P.taxa.filter fun y => sib t x y).card
+
+def reachBound (k d : ℕ) : ℕ := 2^k * (3*k * (2*d))
+
+def candidateBound (k d : ℕ) : ℕ :=
+  2^k * (3*k * (k+1)) * (1 + reachBound k d)^k
+
 end TemporalRefinement

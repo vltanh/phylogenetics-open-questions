@@ -5,16 +5,6 @@ public import TemporalRefinement.Certificates
 @[expose] public noncomputable section
 namespace TemporalRefinement
 
-/-- The core leaf has label `none`, and each potential donor has label `some i`. Each
-row prescribes its core-donor cherry and attaches all other leaves to the root. -/
-def starSiblings {m : ℕ} (row : Fin m) : Option (Fin m) → Finset (Option (Fin m))
-  | none => {some row}
-  | some j => if j = row then {none} else
-      ((Finset.univ.erase j).erase row).image some
-
-def StarCover {m : ℕ} (pick : Option (Fin m)) (D : Finset (Option (Fin m))) : Prop :=
-  ∀ row : Fin m, Covered (fun i => starSiblings i pick) D row
-
 theorem star_center_cover {m : ℕ} (D : Finset (Option (Fin m))) :
     StarCover none D ↔ (Finset.univ.image some) ⊆ D := by
   constructor
