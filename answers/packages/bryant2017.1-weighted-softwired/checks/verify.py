@@ -1,9 +1,4 @@
-#!/usr/bin/env python3
-"""Independent exact checks of the graph, ancestral states, likelihoods and quotient bounds.
-
-No Lean invocation occurs. These checks supplement mathematical/source review;
-they are not a substitute for a future Lean/NanoDa replay.
-"""
+"""Independent graph, parsimony, branching probability and quotient checks."""
 
 import itertools
 import json
@@ -13,7 +8,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 from score import score_table
-
+from test_profiles import check
 
 EDGES = {(0, 1), (0, 2), (1, 5), (1, 4), (2, 7), (2, 3), (3, 6), (3, 4), (4, 8)}
 LEAVES = [5, 6, 7, 8]
@@ -74,9 +69,7 @@ def parsimony(edges, leaves, pattern):
 def endpoint_likelihood(edges, leaves, pattern):
     """Compute each N2 endpoint likelihood from full ancestral-state summation.
 
-    No parsimony formula is used in this function. On a tree the likelihood is
-    multi-affine in the independent edge parameters, so endpoints are also the
-    relevant full-box extrema, using the classical NCM model fact.
+    On a tree the likelihood is affine in each independent edge parameter.
     """
     edges = sorted(edges)
     vertices = sorted({v for e in edges for v in e})
@@ -96,6 +89,9 @@ def endpoint_likelihood(edges, leaves, pattern):
 
 
 def verify():
+    if not __debug__:
+        raise SystemExit("Use Python with assertions enabled.")
+    check()
     degree_check()
     switches = [EDGES - {(3, 4)}, EDGES - {(1, 4)}]
     embeddings = [[0, 1, 2, 5, 6, 7, 8], [0, 2, 3, 5, 6, 7, 8]]
@@ -123,29 +119,41 @@ def verify():
     nlik = F(1, 64)
     tlik = F(1, 32)
     for k in range(1, 21):
-        assert 2 * k < 3 * k and nlik ** k < tlik ** k
+        assert 2 * k < 3 * k and nlik**k < tlik**k
 
     # Exact comparison to adjusted mutation counts when weights are normalized
-    # integer powers of r; the common log normalizer cancels, without floating point.
+    # integer powers of r. The common log normalizer cancels.
     profile_cases = 0
     for r in [2, 3]:
         for ds in itertools.product(range(3), repeat=2):
-            unscaled = [F(1, r ** d) for d in ds]
+            unscaled = [F(1, r**d) for d in ds]
             ws = [w / sum(unscaled) for w in unscaled]
             for ps in itertools.product(range(3), repeat=2):
                 values = [w / r ** (p + 1) for w, p in zip(ws, ps)]
                 cost = [p + d for p, d in zip(ps, ds)]
                 assert (values[0] <= values[1]) == (cost[1] <= cost[0])
                 profile_cases += 1
-    zeros = {"states": 2, "sites": [[
-        {"tree": "ignored", "weight": "0", "parsimony": 0},
-        {"tree": "supported", "weight": "1", "parsimony": 9}]]}
+    zeros = {
+        "states": 2,
+        "sites": [
+            [
+                {"tree": "ignored", "weight": "0", "parsimony": 0},
+                {"tree": "supported", "weight": "1", "parsimony": 9},
+            ]
+        ],
+    }
     assert score_table(zeros)["sites"][0]["maximizers"] == ["supported"]
-    # Three switchings: the largest individual one maps to B; aggregate mass favors A.
-    duplicate = {"states": 2, "sites": [[
-        {"tree": "A", "weight": "3/10", "parsimony": 1},
-        {"tree": "A", "weight": "3/10", "parsimony": 1},
-        {"tree": "B", "weight": "2/5", "parsimony": 1}]]}
+    # The largest individual switching maps to B. Aggregate mass favors A.
+    duplicate = {
+        "states": 2,
+        "sites": [
+            [
+                {"tree": "A", "weight": "3/10", "parsimony": 1},
+                {"tree": "A", "weight": "3/10", "parsimony": 1},
+                {"tree": "B", "weight": "2/5", "parsimony": 1},
+            ]
+        ],
+    }
     assert score_table(duplicate)["sites"][0]["maximizers"] == ["A"]
     rng = random.Random(201701013)
     quotient_cases = 0
@@ -179,8 +187,7 @@ def verify():
         "repeated_alignment_cases": 20,
         "network_likelihood": str(nlik),
         "tree_likelihood": str(tlik),
-        "lean_compilation": "not run",
-        "nanoda_and_comparator": "not run",
+        "shared_weights_and_thresholds": "passed",
     }
     return report
 
