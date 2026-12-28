@@ -1,17 +1,21 @@
-import FoldingGap.Facts
+module
+
+public import FoldingGap.Facts
+
+@[expose] public section
+
 namespace FoldingGap
 
 set_option maxHeartbeats 2000000 in
 theorem witness_adjacency (k : ℕ) (u v : OVertex k) :
     Arc (witness k) u v ↔ u ∈ OVertex.parents v := by
   cases u <;> cases v
-  all_goals first | cases_type* Species | skip
+  all_goals try cases_type* Species
   all_goals simp only [Arc, witness, OVertex.children, OVertex.parents, OVertex.next,
-    List.mem_cons, List.mem_singleton, List.not_mem_nil]
-  all_goals first | split_ifs | skip
-  all_goals simp_all [aTaxon, bTaxon, cTaxon, Fin.ext_iff, -Fin.val_eq_zero_iff] <;> (try omega)
-  subst k
-  exact Fin.elim0 (by assumption)
+    List.mem_cons, List.not_mem_nil]
+  all_goals try split_ifs
+  all_goals simp_all [aTaxon, bTaxon, cTaxon, Fin.ext_iff, -Fin.val_eq_zero_iff]
+  all_goals first | omega | subst k; exact Fin.elim0 (by assumption)
 
 private theorem next_rank (k j : ℕ) :
     OVertex.rank (OVertex.next (k := k) j) = min (j + 1) (k + 1) := by
@@ -60,12 +64,11 @@ theorem witness_valid (k : ℕ) : Valid (witness k) := by
   constructor
   · intro v
     cases v
-    all_goals first | cases_type* Species | skip
+    all_goals try cases_type* Species
     all_goals simp [witness, OVertex.parents]
     all_goals split_ifs <;> simp_all
   · intro v
     cases v <;> simp [witness, OVertex.children, leaf_ne_next]
-    all_goals split_ifs <;> simp_all
   · exact witness_adjacency k
   · exact witness_increases k
   · rfl
@@ -82,14 +85,14 @@ theorem witness_valid (k : ℕ) : Valid (witness k) := by
   · intro s; rfl
   · intro v
     cases v
-    all_goals first | cases_type* Species | skip
+    all_goals try cases_type* Species
     all_goals simp [witness, OVertex.parents, OVertex.children]
     all_goals split_ifs <;> simp_all
 
 theorem witness_binary (k : ℕ) : Binary (witness k) := by
   intro v
   cases v
-  all_goals first | cases_type* Species | skip
+  all_goals try cases_type* Species
   all_goals simp [witness, OVertex.parents, OVertex.children]
   all_goals split_ifs <;> simp_all
 
@@ -99,7 +102,7 @@ theorem witness_hybrid_count (k : ℕ) : hybridCount (witness k) = 1 := by
     ext v
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
     cases v
-    all_goals first | cases_type* Species | skip
+    all_goals try cases_type* Species
     all_goals simp [witness, OVertex.parents]
     all_goals split_ifs <;> simp_all
   simp only [hybridCount,hf,Finset.card_singleton]
@@ -136,16 +139,14 @@ lemma witness_triple (k : ℕ) (flip : Bool) :
 lemma witness_pad (k : ℕ) (flip : Bool) (j : ℕ) :
     Realizes (witness k) (pad (triple flip) j) (OVertex.next j) := by
   by_cases hj : j < k
-  · rw [pad, dif_pos hj]
+  · rw [pad, dite_eq_left hj]
     rw [show OVertex.next (k := k) j = .stem ⟨j, hj⟩ by simp [OVertex.next, hj]]
-    change Realizes (witness k)
-      (.node (.leaf (Sum.inr ⟨j,hj⟩)) (pad (triple flip) (j+1))) (.stem ⟨j,hj⟩)
     apply realizes_node_of_fork (witness_valid k) (.leaf _) (witness_pad k flip (j+1))
     refine ⟨.leaf (Sum.inr ⟨j,hj⟩),OVertex.next (j+1),
       by simp [Arc,witness,OVertex.children],by simp [Arc,witness,OVertex.children],?_,
       Relation.ReflTransGen.refl,Relation.ReflTransGen.refl⟩
     exact leaf_ne_next _ _
-  · rw [pad,dif_neg hj]
+  · rw [pad,dite_eq_right hj]
     simpa [OVertex.next,hj] using witness_triple k flip
 termination_by k-j
 decreasing_by omega
@@ -156,8 +157,7 @@ theorem witness_reconciliation (k : ℕ) :
     by simp [Arc,witness,OVertex.children],Relation.ReflTransGen.refl,
     Relation.ReflTransGen.refl,witness_pad k false 0,witness_pad k true 0⟩
 
-/-- The lower bound quantifies over every finite valid multi-arc-free species network,
-    not merely the explicit candidate family. -/
+/-- The lower bound quantifies over every finite valid multi-arc-free species network. -/
 theorem optimum_one (k : ℕ) :
     (Valid (witness k) ∧ Binary (witness k) ∧ hybridCount (witness k) = 1 ∧
       PairReconciles (witness k) (copyTree k false) (copyTree k true)) ∧

@@ -1,4 +1,9 @@
-import FoldingGap.Witness
+module
+
+public import FoldingGap.Witness
+
+@[expose] public section
+
 namespace FoldingGap
 
 namespace FVertex
@@ -15,13 +20,13 @@ set_option maxHeartbeats 3000000 in
 theorem folded_adjacency (k : ℕ) (u v : FVertex k) :
     Arc (folded k) u v ↔ u ∈ FVertex.parents v := by
   cases u <;> cases v
-  all_goals first | cases_type* Bool | skip
-  all_goals first | cases_type* Species | skip
+  all_goals try cases_type* Bool
+  all_goals try cases_type* Species
   all_goals simp only [Arc, folded, FVertex.children, FVertex.parents, FVertex.site,
-    FVertex.next, List.mem_cons, List.not_mem_nil, if_true, if_false, Bool.false_eq_true]
-  all_goals first | split_ifs | skip
-  all_goals simp_all [aTaxon, bTaxon, cTaxon, Fin.ext_iff, -Fin.val_eq_zero_iff] <;> (try omega)
-  all_goals try { subst k; exact Fin.elim0 (by assumption) }
+    FVertex.next, List.mem_cons, List.not_mem_nil, ite_true, ite_false, Bool.false_eq_true]
+  all_goals try split_ifs
+  all_goals simp_all [aTaxon, bTaxon, cTaxon, Fin.ext_iff, -Fin.val_eq_zero_iff]
+  all_goals first | omega | subst k; exact Fin.elim0 (by assumption)
 
 private theorem next_rank (k : ℕ) (i : Bool) (j : ℕ) :
     FVertex.rank (FVertex.next (k := k) i j) = min (j + 2) (k + 2) := by
@@ -74,7 +79,7 @@ theorem folded_valid (k : ℕ) : Valid (folded k) := by
     all_goals split_ifs <;> simp
   · intro v
     cases v
-    all_goals first | cases_type* Bool | skip
+    all_goals try cases_type* Bool
     all_goals simp [folded, FVertex.children, FVertex.next, aTaxon, bTaxon, cTaxon]
     all_goals split_ifs <;> simp
   · exact folded_adjacency k
@@ -88,14 +93,14 @@ theorem folded_valid (k : ℕ) : Valid (folded k) := by
   · intro s; rfl
   · intro v
     cases v
-    all_goals first | cases_type* Bool | skip
+    all_goals try cases_type* Bool
     all_goals simp [folded, FVertex.parents, FVertex.children]
     all_goals split_ifs <;> simp
 
 theorem folded_binary (k : ℕ) : Binary (folded k) := by
   intro v
   cases v
-  all_goals first | cases_type* Bool | skip
+  all_goals try cases_type* Bool
   all_goals simp [folded, FVertex.parents, FVertex.children]
   all_goals split_ifs <;> simp
 
@@ -119,8 +124,7 @@ theorem folded_hybrid_count (k : ℕ) : hybridCount (folded k) = k+3 := by
       2 ≤ ((folded k).parents v).length)) =
       Finset.univ.image (FVertex.hybrid : Species k → FVertex k) := by
     ext v
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-      exists_prop, true_and]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, true_and]
     cases v <;> simp [folded, FVertex.parents]
     all_goals split_ifs <;> simp
   have hi : Function.Injective (FVertex.hybrid : Species k → FVertex k) := by
@@ -159,17 +163,15 @@ lemma folded_triple (k : ℕ) (i : Bool) :
 lemma folded_pad (k : ℕ) (i : Bool) (j : ℕ) :
     Realizes (folded k) (pad (triple i) j) (FVertex.next i j) := by
   by_cases hj : j < k
-  · rw [pad, dif_pos hj]
+  · rw [pad, dite_eq_left hj]
     rw [show FVertex.next (k := k) i j = .stem i ⟨j, hj⟩ by simp [FVertex.next, hj]]
-    change Realizes (folded k)
-      (.node (.leaf (Sum.inr ⟨j,hj⟩)) (pad (triple i) (j+1))) (.stem i ⟨j,hj⟩)
     apply realizes_node_of_fork (folded_valid k) (.leaf _) (folded_pad k i (j+1))
     refine ⟨.hybrid (Sum.inr ⟨j,hj⟩),FVertex.next i (j+1),
       by simp [Arc,folded,FVertex.children],by simp [Arc,folded,FVertex.children],?_,
       folded_hybrid_leaf k _,Relation.ReflTransGen.refl⟩
     unfold FVertex.next
     split_ifs <;> simp
-  · rw [pad,dif_neg hj]
+  · rw [pad,dite_eq_right hj]
     simpa [FVertex.next,hj] using folded_triple k i
 termination_by k-j
 decreasing_by omega
