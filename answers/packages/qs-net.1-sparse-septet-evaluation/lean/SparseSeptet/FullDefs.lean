@@ -1,4 +1,8 @@
-import SparseSeptet.Defs
+module
+
+public import SparseSeptet.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

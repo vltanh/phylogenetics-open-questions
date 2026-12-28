@@ -89,7 +89,7 @@ python checks/verify.py --example 10
 python checks/check_package.py
 ```
 
-For later compiler verification, using the pinned toolchain:
+To reproduce verification with the pinned toolchain, run the following.
 
 ```sh
 cd lean

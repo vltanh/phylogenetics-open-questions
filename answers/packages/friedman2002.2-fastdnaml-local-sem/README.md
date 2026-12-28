@@ -1,0 +1,13 @@
+# Local Structural EM for FastDNAml
+
+Friedman et al. propose replacing FastDNAml’s local rearrangement phase with Structural EM in §7.2, p. 349, and §8, p. 351. The draft supplies a bounded subtree-prune-and-regraft Structural EM step for the F84 transition kernel, fixed site categories, weights, and DNA ambiguity masks used by FastDNAml 1.2.2. Reusing the moved internal junction keeps the hidden state variables fixed. Only the removed, added, or retuned edges enter the score difference. [Friedman et al.](https://doi.org/10.1089/10665270252935494), [Olsen et al.](https://doi.org/10.1093/bioinformatics/10.1.41), [FastDNAml 1.2.2 source](https://sources.debian.org/src/fastdnaml/1.2.2-18/source/).
+
+- [Paper PDF](docs/paper.pdf) and [TeX](docs/paper.tex) give the likelihood guarantee, the restricted posterior traversal, and the certified gap to the best continuous-length surrogate move.
+- Run `python checks/verify.py` from the package root. The standard-library implementation uses rational power grids and certified logarithms. It checks posterior tables against exhaustive hidden-state sums and confirms a strict observed-likelihood improvement on a quartet.
+- [Lean draft and Palomar notes](LEAN.md) list the statement alignment, pinned dependencies, and unfinished proofs. [Standalone Palomar source package](palomar-source.zip).
+
+The published SEMPHY update optimizes branchwise expected scores on the current taxa and builds a maximum spanning tree before producing a bifurcating tree. HSEMPHY adds a homotopy parameter to the SEMPHY optimization. The original FastDNAml local candidate loop motivates the replacement here. [Friedman et al., §§4–5](https://www.cs.cmu.edu/~epxing/CBML/evo_selection/nir_phyloEM.pdf), [HSEMPHY, Algorithm section](https://www.geneticsmr.org/articles/evolutionary-tree-reconstruction-using-structural-expectation-maximization-and-homotopy.pdf).
+
+The reference accepts a caller’s eligible move list, including the bounded traversal used by the native optimizer, and leaves the insertion phase outside its interface. The proposal has a proof and a standalone implementation, with a native C integration, benchmarking, and comparisons with both original programs still open. The time bound counts arithmetic operations and applies before scalar length scoring. The separate stepwise insertion question is documented in PR #1053. [`friedman2002.1`](https://github.com/vltanh/phylogenetics-open-questions/pull/1053).
+
+The-Anh Vu-Le directed the research. OpenAI Codex derived the local score and certificate, drafted the paper and Lean declarations, and ran the synthetic checks. The cited authors receive credit for FastDNAml and the underlying Structural EM argument.

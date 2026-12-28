@@ -1,10 +1,23 @@
-# Sharp Gaussian calibration of three-point ultrametric tests
+# Gaussian and sequence tests of the three-point condition
 
-**Question:** `mitchell2019.3` (Mitchell–Allman–Rhodes, 2019). **Catalogue status: Partial.**
+**Partial result for mitchell2019.3.** For three taxa and iid aligned sites, an exact conditional test of the mismatch-distance three-point condition controls size uniformly through the star and is consistent against fixed alternatives. It applies to common strictly increasing distance corrections. Its tail envelope converges to the sharp $\chi^2_1$ calibration of the Gaussian minimum-gap test with known positive-definite covariance.
 
-This package settles the stated **Gaussian experiment with known positive-definite covariance and a relaxed three-point null**. The original question for arbitrary evolutionary-distance estimators remains open. The draft does not assert that plugging in an estimated covariance preserves its finite-sample guarantee.
+The Gaussian test uses known covariance. The conditional sequence test needs no covariance estimate and allows arbitrary dependence within an iid column. Linkage across sites, pair-specific corrections and general evolutionary distance estimators require separate analysis.
 
-## Result
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean verifies the geometric and finite-measure transfer steps, profile identities and confidence envelope. For sequence data it checks the null reduction, count-gap comparison, mixture algebra and discrete tail bound. Gaussian isoperimetry, the multinomial sampling law, asymptotic calibration and consistency are paper or cited inputs.
+
+## Aligned sites
+
+Count columns in which exactly one pair matches, ordered as AB, AC, BC. Constant and all-distinct sites make no contribution to the contrasts. A population mismatch probability is the probability of a nonconstant site minus the probability of the corresponding unique match. The null therefore requires the two smallest matching probabilities to coincide.
+
+```sh
+python checks/calibrate.py --counts 3 19 25
+python checks/calibrate.py --sequences AACGT AACCT ATGAT
+```
+
+The program accepts aligned unambiguous DNA strings or nonnegative counts. It uses the squared gap between the smallest counts divided by their sum. An insufficient sum yields a p-value of one. For each possible number of observations forced to the largest-probability category, the remaining observations are uniform. The maximum inclusive tail over these strata is a valid rational p-value. The calculation uses quadratic arithmetic time in the retained count and linear storage in integers of increasing bit length.
+
+## Gaussian experiment
 
 Let `D ~ N₃(θ, Σ)` and let the null require the largest two components of `θ` to coincide. Write `s_jk² = Var(D_j − D_k)`. If `j` is an observed maximum, the exact twice-log-likelihood statistic is
 
@@ -24,18 +37,6 @@ An optional Berger–Boos confidence-envelope algorithm uses one-dimensional nui
 - The common distance height may be any real number. Nonnegative physical ultrametric distances are a subset, so the uniform test is valid there; the statistic is not the likelihood ratio with the extra positivity constraint imposed.
 - Known covariance and exact Gaussian observations are substantive assumptions.
 - Standard Gaussian construction/whitening, Borell isoperimetry, separation, the Gaussian CDF calculation, Gaussian linear-image and total-variation laws, and bounded-convergence specialization are explicit background interfaces. They are not new axioms or disguised assumptions of the full conclusion.
-- **Lean remains source-reviewed and uncompiled.** The formal targets are the actual polyhedral distance certificate, the three-point/ray and score laws, the equality of actual tail-event probabilities, covariance square completions, the pointwise resolved-gap limit, the finite-measure convex transfer, and the finite-grid/confidence assembly. Section 5 of the paper gives the exact map.
-
-## Contents
-
-- `docs/paper.tex`, `docs/paper.pdf`: five-page draft, including full mathematical proofs and formal-scope table.
-- `lean/UltrametricGaussian/`: 25 complete theorem bodies and definitions.
-- `lean/palomar/UltrametricGaussian/`: independent Challenge definitions and 25 matching target statements, Solution proof replay, official-v0.4 metadata, and Comparator configuration.
-- `checks/calibrate.py`: exact rational statistic and certified rational uniform p-value enclosure; optional floating-point adaptive prototype.
-- `checks/verify.py`: independent exact profile oracle and numerical regressions.
-- `SOURCES.md`, `STATUS.md`, `checks/VERIFICATION.md`: screening, attribution, checks, and remaining work.
-- `SUBMISSION.md`: package and future validation instructions. The package has not been submitted externally.
-
 ## Reproduce
 
 The default calculator uses only the Python standard library:
@@ -60,21 +61,12 @@ python checks/build_submission.py
 
 The adaptive output explicitly says `floating_point_rounding_enclosed: false`. Its analytic bounds control gridding and quadrature; SciPy rounding is not enclosed. The default uniform calculator uses exact Fraction arithmetic, alternating-series bounds and integer square roots instead.
 
-Future Lean validation, **not performed in this draft**:
+Local verification commands
 
 ```bash
 cd lean
 lake build
 lake env lean scripts/Audit.lean
-comparator --config palomar/UltrametricGaussian/comparator.json
 ```
 
-Use the Comparator CLI supported by the installed pinned tool; the last command is a workflow placeholder, not a report of an executed run. Toolchain `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned in the project files.
-
-## Prior work and remaining work
-
-PR #55 already treats `mitchell2019.2` with exact topology-frequency tests; it was excluded. The repository audit found no earlier work on this exact question. Literature screening credits Mitchell–Allman–Rhodes, Gu–Li, Borell, and Berger–Boos; no exhaustive priority certification is claimed.
-
-The next substantive goal is a uniform theorem for a specified sequence-derived distance estimator with an estimated covariance, explicitly controlling neighborhoods of the star. Dependence among loci and additional physical boundaries also need model-specific treatment.
-
-AI-assisted draft prepared with GPT-6 Astra Pro and OpenAI Codex. No external human review, kernel acceptance, executed Comparator/NanoDa audit, or Palomar acceptance is claimed.
+See the [paper](docs/paper.pdf), [source](docs/paper.tex), [comparison configuration](SUBMISSION.md), [verification scope](checks/VERIFICATION.md) and [literature](SOURCES.md).

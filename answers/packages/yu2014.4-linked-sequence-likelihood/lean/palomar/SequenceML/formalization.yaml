@@ -1,0 +1,267 @@
+version: v0.4
+project:
+  name: Direct likelihood inference for reticulate histories with linked nucleotide sites
+  description: Exact integration of the linked nucleotide likelihood under the network coalescent with specified
+    rational JC69 attenuation rates. Polynomial compression and a rational search over a finite family give a
+    global additive likelihood guarantee.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  - cs.CE
+  msc2020:
+  - 92D15
+  - 62F10
+  - 60J28
+sources:
+- title: Direct likelihood inference for reticulate histories with linked nucleotide sites
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The numbered statements cover the JC69 trace, coalescent integration, network polynomial, compression,
+    likelihood optimization, certificates and paired-locus inference.
+- title: Maximum likelihood inference of reticulate evolutionary histories
+  authors:
+  - Yun Yu
+  - Jianrong Dong
+  - Kevin J. Liu
+  - Luay Nakhleh
+  id: doi:10.1073/pnas.1407950111
+  location: https://doi.org/10.1073/pnas.1407950111
+  type: published
+  relationship: background
+  note: Equation (1), the maximum likelihood section and discussion on pages 16449, 16450 and 16453 specify the
+    sequence likelihood and direct inference question.
+  author_endorsement: not-contacted
+- title: Invariants of Some Probability Models Used in Phylogenetic Inference
+  authors:
+  - Steven N. Evans
+  - T. P. Speed
+  id: doi:10.1214/aos/1176349030
+  location: https://doi.org/10.1214/aos/1176349030
+  type: published
+  relationship: background
+  note: Finite Fourier characters for group-based mutation models.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Claimed for direct multilocus likelihood inference under the stationary four-state JC69 model with supplied
+    rational attenuation rates. The optimizer handles continuous branch lengths and inheritance over a finite
+    nonempty candidate family, to any positive additive likelihood tolerance.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof references and exact rational tests.
+    prompting_notes: Separate a shared locus genealogy from independent site genealogies, account for independent
+      routes of multiple lineages, integrate waiting times above and below the root, and control the closure at
+      infinite times.
+  notes: Challenge imports only definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The axiom audit covers library declarations and Solution. Independent kernels verify the exports. Exact
+    rational tests compare the recursion against conditional pruning and integration, check linked-site probabilities
+    and verify a hybrid score above a simultaneous bound on rooted trees.
+fidelity:
+  divergences: Lean defines the network coalescent by first-event integrals and the JC69 trace by independent
+    increments on descendant blocks. It verifies the general certificate criterion and the optimum for swapped
+    unequal endpoint scores. Numerical tree certificates, hybrid endpoint data and implementation checks run in
+    Python. No rate estimation, other substitution model or unbounded topology search is claimed.
+alignment:
+  namespace: SequenceML
+  verification_status: Lean verified
+  statements:
+  - source: thm:sites
+    lean:
+    - shared_trace
+  - source: lem:transfer
+    lean:
+    - strand_transfer
+  - source: thm:fourier
+    lean:
+    - trace_likelihood
+  - source: lem:merge
+    lean:
+    - merger_bound
+  - source: lem:fuel
+    lean:
+    - full_integrals
+  - source: lem:strict
+    lean:
+    - hazard_drop
+  - source: lem:survive
+    lean:
+    - segment_weight
+  - source: lem:integral
+    lean:
+    - integrate_power
+  - source: lem:lift
+    lean:
+    - integrate_spectrum
+  - source: lem:span
+    lean:
+    - spectrum_bound
+  - source: thm:edge
+    lean:
+    - edge_transfer
+  - source: thm:root
+    lean:
+    - root_transfer
+  - source: ex:linkage
+    lean:
+    - linkage
+  - source: lem:encode
+    lean:
+    - settings
+  - source: lem:route
+    lean:
+    - route_transfer
+  - source: lem:send
+    lean:
+    - send_transfer
+  - source: lem:vertex
+    lean:
+    - vertex_transfer
+  - source: thm:locus
+    lean:
+    - alignment_polynomial
+  - source: thm:joint
+    lean:
+    - sequence_ml
+  - source: thm:mass
+    lean:
+    - normalization
+  - source: thm:law
+    lean:
+    - network_law
+  - source: lem:columns
+    lean:
+    - column_product
+  - source: thm:count
+    lean:
+    - profile_bound
+  - source: lem:response
+    lean:
+    - mode_response
+  - source: thm:compile
+    lean:
+    - compress
+  - source: lem:clock
+    lean:
+    - ranked_clock
+  - source: lem:substitution
+    lean:
+    - substitution
+  - source: thm:score
+    lean:
+    - program_score
+  - source: thm:box
+    lean:
+    - box_bound
+  - source: lem:certificate
+    lean:
+    - upper_certificate
+  - source: thm:closed
+    lean:
+    - closed_maximum
+  - source: thm:grid
+    lean:
+    - global_fit
+  - source: cor:fit
+    lean:
+    - fit_to_tolerance
+  - source: lem:hybrid
+    lean:
+    - trio_mixture
+  - source: thm:paired
+    lean:
+    - paired_fit
+theorems:
+- id: shared_trace
+  lean: SequenceML.shared_trace
+- id: strand_transfer
+  lean: SequenceML.strand_transfer
+- id: trace_likelihood
+  lean: SequenceML.trace_likelihood
+- id: merger_bound
+  lean: SequenceML.merger_bound
+- id: full_integrals
+  lean: SequenceML.full_integrals
+- id: hazard_drop
+  lean: SequenceML.hazard_drop
+- id: segment_weight
+  lean: SequenceML.segment_weight
+- id: integrate_power
+  lean: SequenceML.integrate_power
+- id: integrate_spectrum
+  lean: SequenceML.integrate_spectrum
+- id: spectrum_bound
+  lean: SequenceML.spectrum_bound
+- id: edge_transfer
+  lean: SequenceML.edge_transfer
+- id: root_transfer
+  lean: SequenceML.root_transfer
+- id: linkage
+  lean: SequenceML.linkage
+- id: settings
+  lean: SequenceML.settings
+- id: route_transfer
+  lean: SequenceML.route_transfer
+- id: send_transfer
+  lean: SequenceML.send_transfer
+- id: vertex_transfer
+  lean: SequenceML.vertex_transfer
+- id: alignment_polynomial
+  lean: SequenceML.alignment_polynomial
+- id: sequence_ml
+  lean: SequenceML.sequence_ml
+- id: normalization
+  lean: SequenceML.normalization
+- id: network_law
+  lean: SequenceML.network_law
+- id: column_product
+  lean: SequenceML.column_product
+- id: profile_bound
+  lean: SequenceML.profile_bound
+- id: mode_response
+  lean: SequenceML.mode_response
+- id: compress
+  lean: SequenceML.compress
+- id: ranked_clock
+  lean: SequenceML.ranked_clock
+- id: substitution
+  lean: SequenceML.substitution
+- id: program_score
+  lean: SequenceML.program_score
+- id: box_bound
+  lean: SequenceML.box_bound
+- id: upper_certificate
+  lean: SequenceML.upper_certificate
+- id: closed_maximum
+  lean: SequenceML.closed_maximum
+- id: global_fit
+  lean: SequenceML.global_fit
+- id: fit_to_tolerance
+  lean: SequenceML.fit_to_tolerance
+- id: trio_mixture
+  lean: SequenceML.trio_mixture
+- id: paired_fit
+  lean: SequenceML.paired_fit

@@ -1,4 +1,8 @@
-import CubeHMM.Defs
+module
+
+public import CubeHMM.Defs
+
+@[expose] public section
 
 namespace CubeHMM
 
@@ -96,6 +100,7 @@ theorem flip_iff_cosets [Fintype I] (q : Cube I → Q) :
     rw [hh]
     exact (hc x y).1 hxy
 
+omit [DecidableEq I] in
 theorem periods_closed (E : Cube I → A) :
     Period E zeroCube ∧
       ∀ a b, Period E a → Period E b → Period E (xorCube a b) := by
@@ -113,11 +118,13 @@ theorem profile_compatible (E : Cube I → A) :
   have h := congrFun hxy (xorCube (bit i) z)
   simpa only [Profile, flip_translate] using h
 
+omit [DecidableEq I] in
 theorem profile_refines (E : Cube I → A) {x y : Cube I}
     (hxy : Profile E x = Profile E y) : E x = E y := by
   have h := congrFun hxy zeroCube
   simpa only [Profile, xor_zero] using h
 
+omit [DecidableEq I] in
 theorem profile_cosets (E : Cube I → A) (x y : Cube I) :
     Profile E x = Profile E y ↔ Period E (xorCube x y) := by
   constructor
@@ -262,11 +269,11 @@ theorem put_iff_coordinates [Fintype I] (q : Cube I → Q) :
     intro i hi
     by_cases hid : i = ib.1
     · simp [putEvents, put, hid]
-    · simp only [putEvents, put, hid, if_false]
+    · simp only [putEvents, put, hid, ite_false]
       exact (hc x y).1 hxy i hi
 
 /-- The coarsest permitted directed-coordinate quotient must retain every
-emission-essential coordinate. The converse is essential_agreement. -/
+emission-essential coordinate. -/
 theorem essential_coarsest [Fintype I] (E : Cube I → A) (q : Cube I → Q)
     (hq : EventCompatible q putEvents)
     (he : ∀ x y, q x = q y → E x = E y) :
@@ -322,8 +329,8 @@ theorem flip_induction [Fintype I] (P : Cube I → Prop) (a : Cube I)
   rw [mask_all, xor_cancel] at h
   exact h
 
-/-- Freely fitted source-specific transitions admit no proper nontrivial
-parameter-uniform quotient on the full switching cube. -/
+/-- For freely fitted source-specific rates only the discrete and constant
+partitions are uniformly compatible on the full switching cube. -/
 theorem source_iff_trivial [Fintype I] (q : Cube I → Q) :
     EventCompatible q sourceEvents ↔
       Function.Injective q ∨ ∀ x y, q x = q y := by
@@ -335,7 +342,7 @@ theorem source_iff_trivial [Fintype I] (q : Cube I → Q) :
     · right
       have hp : ∃ a b, q a = q b ∧ a ≠ b := by
         unfold Function.Injective at hinj
-        push_neg at hinj
+        push Not at hinj
         exact hinj
       rcases hp with ⟨a, b, hab, hne⟩
       have hc : ∀ i z, q z = q a → q (flip i z) = q a := by
@@ -345,11 +352,11 @@ theorem source_iff_trivial [Fintype I] (q : Cube I → Q) :
           have h := hq (a, i) a b hab
           have h' : q (flip i a) = q b := by
             simpa only [sourceEvents, sourceMove, ite_true,
-              if_neg (Ne.symm hne)] using h
+              ite_eq_right (Ne.symm hne)] using h
           exact h'.trans hab.symm
         · have h := hq (z, i) z a hz
           simpa only [sourceEvents, sourceMove, ite_true,
-            if_neg (Ne.symm hza)] using h
+            ite_eq_right (Ne.symm hza)] using h
       have hall := flip_induction (fun z => q z = q a) a rfl hc
       intro x y
       exact (hall x).trans (hall y).symm

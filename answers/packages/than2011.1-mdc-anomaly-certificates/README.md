@@ -30,7 +30,7 @@ Thus checking all NNI neighbors can miss an MDC anomaly. The separate [extension
 
 The Lean definitions generate the five-taxon probability distribution from the finite coalescent recurrence; the result is not a conditional theorem assuming an unverified table of probabilities. The continuous-time interpretation of that recurrence is proved in the paper. The arbitrary-`n` block-substitution, stochastic coupling, and symbolic region are in the separate extension note; only the scalar robustness step is in Lean. Every numbered main-manuscript statement has a corresponding Lean statement, and the manuscript gives the exact claim-to-declaration map.
 
-Exact Python checks passed: all 105 gene-tree probabilities are positive and sum to one; all six NNI margins and the global improvement agree with the reported fractions; all 11,025 five-taxon gene/species cost pairs agree with a separate LCA reconciliation; standard four-taxon probabilities agree with the published formulas. No Lean compilation, comparator run, or axiom audit has occurred. The package is prepared for submission review and is not presented as already accepted or kernel-verified.
+Exact Python checks passed. All 105 gene-tree probabilities are positive and sum to one. All six NNI margins and the global improvement agree with the reported fractions. All 11,025 five-taxon gene/species cost pairs agree with a separate LCA reconciliation, and the four-taxon probabilities agree with the published formulas. The pinned Lean build and axiom audit passed for all seven Solution targets.
 
 ```sh
 python checks/verify.py

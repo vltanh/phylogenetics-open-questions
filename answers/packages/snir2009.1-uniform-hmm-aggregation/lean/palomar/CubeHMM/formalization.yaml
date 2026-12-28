@@ -1,144 +1,546 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "Parameter-uniform state aggregation for switching NET-HMMs"
-  description: >-
-    Complete classification of parameter-uniform deterministic state quotients for
-    three switching-cube event families: source-specific single-bit moves,
-    direction-specific coordinate resets, and symmetric coordinate flips.
-    Includes coarsest emission-preserving quotients, exact full likelihood for
-    arbitrary initial masses and time-varying site parameters, and a literal
-    four-taxon stacked-reticulation display obstruction using clade sets.
-    This is a source-reviewed Lean proof draft. No compilation or kernel check
-    has been performed; no Comparator or NanoDa acceptance is claimed.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: Certified beam search and exact state aggregation for NET-HMMs
+  description: A sparse beam for NET-HMM fitting certifies likelihood bounds, comparisons among fitted proposals,
+    posterior errors and a most likely path under a sufficient test. An event diagnostic classifies uniform
+    exact aggregation through switching-rate changes. Conditional pruning bounds and a stacked reticulation
+    illustrate the network setting.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
 classification:
-  arxiv: ["q-bio.PE", "math.PR", "cs.DS"]
-  msc2020: ["60J10", "68T09", "92D15"]
-
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  - cs.DS
+  msc2020:
+  - 60J10
+  - 68T09
+  - 92D15
 sources:
-  - title: "Which NET-HMM state mergers remain exact while transition rates are fitted?"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.tex"
-    relationship: other
-    note: "Accompanying research manuscript; all numbered new claims have matching proof drafts."
-  - title: "The NET-HMM approach: phylogenetic network inference by combining maximum likelihood and hidden Markov models"
-    authors: ["Sagi Snir", "Tamir Tuller"]
-    id: "doi:10.1142/S021972000900428X"
-    type: article
-    location: "Journal of Bioinformatics and Computational Biology 7(4), 625-644 (2009)"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Question snir2009.1. Journal abstract/catalogue checked; journal PDF unavailable during audit."
-  - title: "Novel phylogenetic network inference by combining maximum likelihood and hidden Markov models"
-    authors: ["Sagi Snir", "Tamir Tuller"]
-    id: "doi:10.1007/978-3-540-87361-7_30"
-    type: article
-    location: "WABI 2008, LNCS 5251, 354-368"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Author-posted conference text checked for model details, Hamming-distance restriction and future-work request."
-  - title: "Lumpable hidden Markov models—model reduction and reduced complexity filtering"
-    authors: ["Langford B. White", "Robert Mahony", "Gary D. Brushe"]
-    id: "doi:10.1109/9.895565"
-    type: article
-    location: "IEEE Transactions on Automatic Control 45(12), 2297-2306 (2000)"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Prior general HMM aggregation; not claimed as a new result."
-  - title: "The lumpability property for a family of Markov chains on poset block structures"
-    authors: ["Daniele D'Angeli", "Alfredo Donno"]
-    id: "arxiv:1304.4180"
-    type: article
-    location: "Advances in Applied Mathematics 51(3), 367-391 (2013)"
-    relationship: background
-    author_endorsement: not-contacted
-
+- title: Certified beam search and exact state aggregation for NET-HMMs
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Likelihood, posterior and decoding certificates, network emission bounds and switching partitions.
+- title: 'The NET-HMM approach: phylogenetic network inference by combining maximum likelihood and hidden
+    Markov models'
+  authors:
+  - Sagi Snir
+  - Tamir Tuller
+  type: published
+  location: https://doi.org/10.1142/S021972000900428X
+  id: doi:10.1142/S021972000900428X
+  relationship: background
+  note: Sections 2.2 and 2.3 define the model and optimization objectives. Page 637 discusses cost. Page 641
+    asks for heuristics.
+- title: Fast likelihood search for hidden Markov models
+  authors:
+  - Yasuhiro Fujiwara
+  - Yasushi Sakurai
+  - Masaru Kitsuregawa
+  type: published
+  location: https://doi.org/10.1145/1631162.1631166
+  id: doi:10.1145/1631162.1631166
+  relationship: background
+  note: Search and pruning for a maximum-path objective.
+- title: Lumpable hidden Markov models. Model reduction and reduced complexity filtering
+  authors:
+  - Langford B. White
+  - Robert Mahony
+  - Gary D. Brushe
+  type: published
+  location: https://doi.org/10.1109/9.895565
+  id: doi:10.1109/9.895565
+  relationship: background
+  note: General HMM aggregation and filtering.
+- title: The lumpability property for a family of Markov chains on poset block structures
+  authors:
+  - Daniele D'Angeli
+  - Alfredo Donno
+  type: published
+  location: https://doi.org/10.1016/j.aam.2013.04.007
+  id: doi:10.1016/j.aam.2013.04.007
+  relationship: background
+  note: Block structures and lumping.
 related_formalizations: []
-
 status:
-  scope: >-
-    Exact uniform HMM aggregation over rational scalar weights and finite switching
-    cubes. General network-to-HMM compilation and the Python refinement are outside
-    the formal development. Broad snir2009.1 remains partial.
-    The pinned Lean build and transitive axiom audit passed. Comparator accepted
-    all 20 targets using Lean and NanoDa. The standalone Challenge retains
-    intentional theorem placeholders.
+  scope: Theoretical optimization heuristic for snir2009.1. Arbitrary finite state spaces, real stochastic
+    rows and bounded emissions. The frontier bound uses sparse supports. The fitting certificate compares
+    supplied candidates. The uniform partition classification uses independently variable single-switch rates
+    on the full binary cube.
   sorry_count: 0
   sorry_in_definitions: 0
-
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron
+    and NanoDa accept the solution exports.
+  main_results:
+  - declaration: CubeHMMChallenge.uniform_iff_events
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.events_mass_eq
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.mass_nonnegative
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.mass_sum_one
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.positive_iff_events
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.source_row_mass
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.symmetric_uniform_iff
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.directed_uniform_iff
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.source_uniform_iff
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.periods_closed
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.profile_compatible
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.profile_refines
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.profile_cosets
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.profile_coarsest
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.profile_by_pairing
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.coordinates_minimal
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.descend_events
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.backward_lift
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.likelihood_exact
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.event_row_lift
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.advance_quotient
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.full_quotient
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.stacked_display_table
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.sameTree_invariants
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.stacked_clades_table
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.stacked_display_not_uniform
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.stacked_clades_not_uniform
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.positive_stack
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.advance_interval
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.suffix_interval
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.full_add
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.beam_interval
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.estimate_exact
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.strict_gain
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.best_lower
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.sparse_update
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.frontier_bound
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.cube_frontier
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.walks_length
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.forward_paths
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.retained_le_full
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.discarded_path
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.decode_exact
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.statistic_bounds
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.posterior_error
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.mixture_interval
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.prune_mono
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  - declaration: CubeHMMChallenge.backbone_interval
+    file: palomar/CubeHMM/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/CubeHMM/comparator.json
+    literature_dependencies: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        A parallel research agent developed the algebra, Lean drafts, paper and
-        exact-rational reference implementation; parent and sibling agents
-        independently reviewed mathematical scope and statement fidelity.
-        No Lean or Comparator execution was performed.
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "shared execution environment"
-      prompting_notes: >-
-        Choose a tractable long-standing network-estimation question, strengthen
-        it in the source direction, and supply matching manuscript/Lean draft
-        and Palomar package; no compilation required.
-  notes: >-
-    Independent computational checks exhaust all set partitions through three
-    reticulation coordinates and compare exact rational likelihoods with dense
-    matrices and explicit path sums. These do not replace Lean kernel checking.
-
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and rational tests.
+    prompting_notes: Check the initial emission, temporal constraints, rate sharing, sparse supports and fitted-network
+      comparisons against the journal model. Verify path sums independently.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    No intended divergence between the manuscript's numbered new claims and the
-    Lean statements. Source-model boundaries are explicit: full switching cube;
-    coordinate-tied families are additional assumptions; rational weights;
-    transition-before-emission recurrence; finite clade-based display witness;
-    no general network compiler or Viterbi preservation. The 1/4 simplex is a
-    diagnostic subclass, with arbitrary-weight sufficiency proved separately.
-
+  divergences: The Lean model starts at real stochastic rows and emission envelopes. The event diagnostic
+    and backward identities use rational weights. The formal path maximum certificate assumes a retained maximum.
+    Time assignments, biological interpretation of messages, the numerical example, cost model and construction
+    of proposals are separate manuscript arguments and executable checks.
 review:
-  status: agent-reviewed
-  reviewers: ["GPT-6 Astra Pro research agent", "GPT-6 Astra Pro parent and sibling reviewers"]
-  notes: "Pinned Lean build, axiom audit, and both Comparator kernels passed for all 20 targets."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Proof dependencies and statement interfaces checked against the manuscript. Exact tests enumerate
+    partitions, complete trajectories, transition counts, conditional letters and fitted proposal comparisons.
 alignment:
-  namespace: "CubeHMMChallenge"
-  verification: "proof-written; source-reviewed; compilation pending"
+  namespace: CubeHMMChallenge
   statements:
-    - source: "Proposition 2.1"
-      lean: ["uniform_iff_events", "events_mass_eq", "mass_nonnegative", "mass_sum_one"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-    - source: "Theorem 3.1"
-      lean: ["symmetric_uniform_iff", "directed_uniform_iff", "source_uniform_iff", "periods_closed"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-    - source: "Theorem 4.1"
-      lean: ["profile_compatible", "profile_refines", "profile_cosets", "profile_coarsest"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-    - source: "Theorem 4.2"
-      lean: ["coordinates_minimal"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-    - source: "Theorem 5.1"
-      lean: ["descend_events", "likelihood_exact"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-    - source: "Proposition 6.1"
-      lean: ["stacked_display_table", "sameTree_invariants", "stacked_clades_table", "stacked_clades_not_uniform"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-    - source: "Supporting ordered display computation in Section 6"
-      lean: ["stacked_display_not_uniform"]
-      module: "CubeHMM.Solution"
-      status: "proof-written; compilation pending"
-
-acknowledgements: "Lean 4, Mathlib, and the authors of the cited background literature."
+  - source: prop:diagnostic
+    lean: CubeHMMChallenge.uniform_iff_events
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:diagnostic
+    lean: CubeHMMChallenge.events_mass_eq
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:diagnostic
+    lean: CubeHMMChallenge.mass_nonnegative
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:diagnostic
+    lean: CubeHMMChallenge.mass_sum_one
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:diagnostic
+    lean: CubeHMMChallenge.positive_iff_events
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:diagnostic
+    lean: CubeHMMChallenge.source_row_mass
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:trichotomy
+    lean: CubeHMMChallenge.symmetric_uniform_iff
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:trichotomy
+    lean: CubeHMMChallenge.directed_uniform_iff
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:trichotomy
+    lean: CubeHMMChallenge.source_uniform_iff
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:trichotomy
+    lean: CubeHMMChallenge.periods_closed
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:symminimal
+    lean: CubeHMMChallenge.profile_compatible
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:symminimal
+    lean: CubeHMMChallenge.profile_refines
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:symminimal
+    lean: CubeHMMChallenge.profile_cosets
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:symminimal
+    lean: CubeHMMChallenge.profile_coarsest
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:compiler
+    lean: CubeHMMChallenge.profile_by_pairing
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:dirminimal
+    lean: CubeHMMChallenge.coordinates_minimal
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: CubeHMMChallenge.descend_events
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: CubeHMMChallenge.backward_lift
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: CubeHMMChallenge.likelihood_exact
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:real
+    lean: CubeHMMChallenge.event_row_lift
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:real
+    lean: CubeHMMChallenge.advance_quotient
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:real
+    lean: CubeHMMChallenge.full_quotient
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:stack
+    lean: CubeHMMChallenge.stacked_display_table
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:stack
+    lean: CubeHMMChallenge.sameTree_invariants
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:stack
+    lean: CubeHMMChallenge.stacked_clades_table
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:stack
+    lean: CubeHMMChallenge.stacked_display_not_uniform
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:stack
+    lean: CubeHMMChallenge.stacked_clades_not_uniform
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:stack
+    lean: CubeHMMChallenge.positive_stack
+    module: CubeHMM.Solution
+    status: formalized
+  - source: lem:suffix
+    lean: CubeHMMChallenge.advance_interval
+    module: CubeHMM.Solution
+    status: formalized
+  - source: lem:suffix
+    lean: CubeHMMChallenge.suffix_interval
+    module: CubeHMM.Solution
+    status: formalized
+  - source: lem:suffix
+    lean: CubeHMMChallenge.full_add
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:interval
+    lean: CubeHMMChallenge.beam_interval
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:interval
+    lean: CubeHMMChallenge.estimate_exact
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:search
+    lean: CubeHMMChallenge.strict_gain
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:search
+    lean: CubeHMMChallenge.best_lower
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:sparse
+    lean: CubeHMMChallenge.sparse_update
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:sparse
+    lean: CubeHMMChallenge.frontier_bound
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:sparse
+    lean: CubeHMMChallenge.cube_frontier
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:paths
+    lean: CubeHMMChallenge.walks_length
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:paths
+    lean: CubeHMMChallenge.forward_paths
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:decode
+    lean: CubeHMMChallenge.retained_le_full
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:decode
+    lean: CubeHMMChallenge.discarded_path
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:decode
+    lean: CubeHMMChallenge.decode_exact
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:posterior
+    lean: CubeHMMChallenge.statistic_bounds
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:posterior
+    lean: CubeHMMChallenge.posterior_error
+    module: CubeHMM.Solution
+    status: formalized
+  - source: prop:mixture
+    lean: CubeHMMChallenge.mixture_interval
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:backbone
+    lean: CubeHMMChallenge.prune_mono
+    module: CubeHMM.Solution
+    status: formalized
+  - source: thm:backbone
+    lean: CubeHMMChallenge.backbone_interval
+    module: CubeHMM.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.

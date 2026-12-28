@@ -1,0 +1,392 @@
+\documentclass[11pt]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\co}{c_{\rm or}}
+\newcommand{\ct}{c_{\rm tc}}
+\newcommand{\sv}{w}
+\newcommand{\hit}{\operatorname{hit}}
+\newcommand{\win}{\operatorname{win}}
+\newcommand{\norm}{\operatorname{nf}}
+\newcommand{\tip}{\operatorname{tip}}
+\newcommand{\leaf}{\operatorname{L}}
+\newcommand{\pa}{P_A}
+\newcommand{\pb}{P_B}
+\title{Cherry-picking covers of reticulation-bearing subnetworks}
+\author{The-Anh Vu-Le}
+\hypersetup{pdftitle={Cherry-picking covers of reticulation-bearing subnetworks},pdfauthor={The-Anh Vu-Le}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A cherry-picking sequence that reduces a network can fail even on a subnetwork with two leaves. We give an exact algorithm for covering the orchard, tree-child or full family of simple binary subnetworks of an arbitrary rooted binary network. The algorithm either identifies an uncovered target or finds the minimum size of a cover. If tree-child sequences must leave the same survivor on the reference and the target, finiteness at any level is equivalent to the reference being a tree. For the full family, every network above level one displays a nontrivial subnetwork with no possible first pick. Thus having only orchard subnetworks and having only tree-child subnetworks each characterize level at most one. A full-family cover by minimal cherry-picking sequences exists exactly at level at most one with at most one interior vertex on each gall arm. A full-family cover by minimal tree-child sequences exists exactly for trees and for networks whose only gall is a root triangle. For ordinary coverage each failure at level one has a two-leaf witness. In the finite cases a recursion gives the optimum. Its key step is that requiring equal surviving labels costs nothing at a diamond, even with further diamonds in its attachments.
+\end{abstract}
+
+\section{The covering problem}
+
+Kollmann, Murakami and Suzuki \cite[\S7]{kms} ask how the covering number changes when the reference is a network and the targets may themselves be orchard or tree-child subnetworks. Keeping a reticulation in a target can force a specific first cut and a later meeting of the same leaves. A tree on the same two leaves needs only one meeting. This distinction drives both the obstructions and the minimum values below.
+
+\paragraph{Networks.}
+A reference $N$ is a finite simple acyclic digraph. Its root has indegree zero and outdegree two, except for the singleton $\tip(x)$ consisting of a root labelled $x$. Other vertices have indegree and outdegree $(1,2)$, $(2,1)$ or $(1,0)$. We call them tree vertices, reticulations (hybrids) and leaves, respectively. Leaves have distinct labels and we identify each leaf with its label. Write $\leaf(N)$ for the labels and $E(N)$ for the arcs. Following parents backwards shows that every vertex is reachable from the root. A network is tree-child if each internal vertex has a child of indegree one.
+
+A \emph{suppression} removes a vertex of indegree and outdegree one by joining its parent to its child, or advances a root of outdegree one to its child. Coincident arcs count once. Write $\norm$ for suppression to exhaustion. A partial switching keeps all arcs except that it may discard one incoming arc at each hybrid. Choose a nonempty subset $Y$ of $\leaf(N)$, keep precisely the arcs of the switching lying on paths from the root to $Y$, and normalize. The possible results, up to root-preserving isomorphism fixing the leaf labels, are the \emph{subnetworks} of $N$. The definition allows proper subsets and both parents of a hybrid. It specifies simple graphs throughout. Compare the deletion and cleanup description in \cite[Definition 11 and Lemma 9]{jm}, which uses a root stem and allows parallel arcs.
+
+\paragraph{Reductions.}
+For distinct leaves $x,y$ with parents $u,v$, the pick $(x,y)$ deletes $u\to x$ if $u=v$. If $u$ is a hybrid and $v\to u$ is an arc, it deletes $v\to u$. Normalize after either deletion. Otherwise the pick does nothing, including when a label is missing. Apply a list of picks in order. A reduction succeeds when the result has no arcs. A single remaining label need not suffice in a network of arbitrary level.
+
+A cherry-picking sequence (CPS) on $\leaf(N)$ consists of ordered pairs of distinct labels, with each second coordinate appearing later as a first coordinate or equalling the last second coordinate. The empty sequence is allowed. A \emph{row} of $N$ is a minimal reducing CPS in the sense of \cite[Appendix A]{kms}. Every pick changes the current reference and the sequence succeeds. An orchard network admits such a row. A tree-child sequence (TCS) forbids every first coordinate from occurring later as a second coordinate. We may require the rows to be TCSs.
+
+Fix a target family $q$, chosen from all subnetworks, orchard subnetworks and tree-child subnetworks. Independently choose a row restriction $t$ (arbitrary or tree-child) and a survival flag $s$. A row $S$ \emph{hits} $M$ if it succeeds on $M$, allowing ineffective picks on $M$. When $s=1$ the final label must equal $\win(N,S)$, the survivor on the reference. Write $\hit_s(N,M,S)$ for this predicate. The covering number is the least size of a set of permitted rows hitting every member of $q$, with value $\infty$ if impossible. For the full family write $\co$ for ordinary coverage by arbitrary rows, $\ct$ for ordinary coverage by TCSs, and $\sv$ for coverage by arbitrary rows with $s=1$.
+
+For comparison, Corollary 3 of \cite{jm} concerns tree-child subnetworks on the \emph{same} leaf set. It guarantees simultaneous reduction with a common survivor under its hypotheses. The agreement problem in \cite{ltl} seeks a common result obtainable by reductions on given networks. Here every allowed subnetwork, including those on proper subsets, must be served by a row of one reference.
+
+\section{Exact search at arbitrary level}
+
+Call a rooted subgraph $P$ a \emph{part} of $N$ if it contains the original root, all its vertices are reachable from that root, and its leaves belong to $\leaf(N)$. The vertex set is given by the root and the endpoints of the chosen arcs.
+
+\begin{lemma}[Finite representatives]\label{lem:form}
+The normal forms $\norm(P)$ of parts are precisely the outputs of partial switching and pruning. They are binary. A network is a subnetwork exactly when it is isomorphic on leaves to one of these representatives. Every row of $N$ has length at most $|E(N)|$.
+\end{lemma}
+\begin{proof}
+Suppose $u$ has sole child $v$ and may be suppressed. Delete arcs out of $u$, and replace $u$ by $v$ in arc heads and at the root. If $u$ is the root, no other arc enters $v$, since every path from the root to its tail would pass through $v$. Thus suppression preserves rootedness. It preserves reachability between surviving vertices by contraction and expansion of paths, and preserves the leaves. Each step removes one vertex. Given two distinct eligible vertices, suppressing either leaves the other eligible, possibly with a different sole child or as the new root. Indeed, a child of indegree one loses its unique parent only to inherit its predecessor or become the root. In either order, the two steps remove the same tails and redirect each head and the root along the same chain through removed vertices. Taking images of sets handles coincident arcs. This local commutation and termination give a unique normal form, by induction on the vertex count.
+
+In a part, outdegrees are at most two, total degrees at most three and leaf indegrees at most one. These bounds survive suppression since neither degree increases at surviving vertices. At stability, the bounds and rootedness give exactly the binary possibilities. A partial switching reaches every vertex, as every nonroot retains a parent. Its trace to $Y$ is a part with leaves $Y$. Conversely, extend a part $P$ by all original arcs with head outside $P$. Every original arc entering an included nonroot of indegree one in $N$ was already present, and every included hybrid has a parent in $P$. This extension is a partial switching. Tracing to $\leaf(P)$ recovers precisely $P$, since no added arc enters $P$ and every arc of $P$ leads to a leaf.
+
+Each effective pick deletes an arc. The remaining graph is rooted after omitting an isolated deleted leaf. In the hybrid case the other parent still reaches the hybrid. The tail of a removed arc retains a child, and the same degree bounds hold before suppression. Thus each result is binary, no pick creates a leaf label, and only the first label may disappear. Suppression never increases the arc count. This proves the length bound.
+\end{proof}
+
+Renaming vertices carries suppressions, normalized outputs and picks to their renamed counterparts. A bijection on the finite vertex sets can be extended to a permutation of the ambient identifiers. If it fixes the leaf labels, a whole row acts identically up to this permutation, even for picks involving absent labels. In particular the target tests and hits are invariant. An effective list finishing on the reference is automatically a CPS. Each second coordinate persists at that pick, so is later removed as a first coordinate or survives. For a nonempty list the last second coordinate survives. This argument also allows ineffective steps to be discarded when testing orchard membership.
+
+Let $Q$ be the finite set of representatives accepted by $q$, and let $\mathcal R$ consist of the permitted rows, obtained for instance by filtering words of length at most $|E(N)|$. Write $H(S)$ for the targets hit by $S$ for the chosen $s$. For $T\subseteq Q$, define
+\[
+\begin{aligned}
+ F_0(T)&\iff T=\varnothing,\\
+ F_{k+1}(T)&\iff T=\varnothing\ \lor\
+    \exists M\in T,\ \exists S\in\mathcal R,\quad
+    M\in H(S)\ \land\ F_k(T\setminus H(S)).
+\end{aligned}
+\]
+\begin{theorem}[Budget recurrence]\label{thm:search}
+$F_k(Q)$ holds exactly when the covering number is at most $k$. At a nonempty state any prescribed $M\in T$ may be used. A finite cover exists exactly when every representative is hit by some permitted row. In that case the least successful budget is the optimum.
+\end{theorem}
+\begin{proof}
+Induct on the budget for all subsets $T$. Only the empty set has a cover of size zero. Given a cover of size at most $k+1$ and $M\in T$, remove a row hitting $M$. The remaining rows cover the residual set within budget $k$. Conversely insert the chosen row into any residual cover. Isomorphism invariance transfers the result to all targets. When every representative has a hit, the finite set of all permitted rows is a cover. The minimum assertion follows by comparing budgets.
+\end{proof}
+
+\begin{theorem}[Executable decision]\label{thm:algorithm}
+For binary $N$, the procedure $\mathrm{test}(N,q,s,t,k)$ returns true exactly when there is a cover of size at most $k$. A budget of $|\mathcal R|$ decides finiteness.
+\end{theorem}
+\begin{proof}
+Enumerate arc subsets of $N$ with the original root. Check that every included nonroot has a parent and every leaf is an original label. Acyclicity makes the parent test equivalent to rootedness. Normalize by contracting the greatest eligible vertex under any fixed numbering, using at most $|V(N)|$ steps. The suppression argument gives precisely the representatives in the recurrence.
+
+At a binary network enumerate ordered leaf pairs for which the parent test in the pick definition returns an arc to delete. Delete it and normalize by the same deterministic rule. Recur with one less unit of fuel, starting at $|E(N)|$. Return the empty word at an edgeless graph, and no words on exhausting fuel elsewhere. Induction on the fuel gives exactly the effective finishing lists within the bound. By the CPS observation and the arc bound these are all rows. Filter by the TCS condition if required. For an orchard query test for a nonempty row set on the representative itself, before imposing any reference restriction. For a tree-child query inspect the indegrees of the children of each internal vertex.
+
+Finally, evaluate hits by the same pick procedure with an identity step when no arc is returned. Use the recurrence with Boolean tests on finite sets. Induction on the budget identifies the result with $F_k(Q)$, so Theorem~\ref{thm:search} gives both assertions.
+\end{proof}
+
+The search can be exponential even before optimizing over rows. A practical implementation may store each $H(S)$ as a bit mask, discard masks contained in others and pivot on a target with few remaining choices. Replacement by a superset never costs an extra row. An empty list of choices exhibits an impossible target.
+
+\paragraph{A distinction between target families.}
+Consider the reference with arcs
+\[
+ r\to a,u,\qquad a\to u,b,\qquad b\to v,y,\qquad u\to v,\qquad v\to x .
+\]
+The notation $r\to a,u$ lists both children of $r$. Tracing to $x$ without switching suppresses $b$ and leaves a one-label target with two stacked hybrids and no possible pick. Hence $\co=\infty$. On the orchard family a single row suffices. Indeed the only possible first full pick is $(x,y)$, after which the reference is a triangle on $x,y$ with $x$ below its hybrid. Repeating $(x,y)$ twice finishes. Every orchard target on both labels either is the full reference, is the ordinary pair, or is a triangle with $x$ below the hybrid, as is seen by switching at $u$ and $v$. The only orchard targets on one label are singletons. This example separates the filters even on an orchard reference.
+
+\section{How a row acts across a bridge}
+
+Write $B[x\leftarrow H]$ for replacement of the leaf $x$ of a binary network $B$ by the root of a binary network $H$. Assume their vertices are disjoint except possibly at $x$. Redirect the incoming arc of $x$ to that root, or take $H$ itself if $B=\tip(x)$. The result is binary. Call the normal form of a part a \emph{display} throughout the proof, so a display may retain a hybrid.
+
+The displays of $B[x\leftarrow H]$ are exactly
+\begin{itemize}
+\item a display $T$ of $B$ omitting $x$, or
+\item $T[x\leftarrow U]$ with $T$ a display of $B$ containing $x$ and $U$ a display of $H$.
+\end{itemize}
+Indeed, a part avoiding the lower network is an upper part omitting $x$. A part meeting it must reach its root. Splitting there leaves a part with leaf $x$ above and a part rooted at the attachment below. Conversely these parts can be joined. Suppressions on either side lift to the joined graph. In particular advancing a unary root below corresponds to redirecting the incoming attachment arc. Once both parts are stable the join is binary, so uniqueness of the normal form gives the assertion. The choice $T=\tip(x)$ gives a target solely in $H$. Any given singleton is a display, by tracing one path to that leaf.
+
+\begin{lemma}[Isolation and assembly]\label{lem:isolation}
+Put $N=B[x\leftarrow H]$. For every row $S$ of $N$ there are rows $I$ of $H$ and $O$ of $B$ with the following properties. Conversely, given such rows $I,O$, there is a row $S$ satisfying the same properties. In either direction tree-child rows can be taken to tree-child rows.
+
+Let $T,U$ be displays of $B,H$ respectively. In the table the right column is equivalent to $\hit_s(N,M,S)$ for the specified target $M$.
+\[
+\begin{array}{ll}
+\toprule
+ M & \text{Necessary and sufficient condition}\\
+\midrule
+ T,\quad x\notin\leaf(T)& \hit_s(B,T,O)\\
+ U & \hit_s(H,U,I)\ \land\ (s=0\ \lor\ \win(B,O)=x)\\
+ T[x\leftarrow U],\quad x\in\leaf(T),\ E(T)\ne\varnothing
+   & \hit_s(B,T,O)\ \land\ \hit_1(H,U,I)\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+While the full lower network still has an arc, an effective pick cannot use one label from each side. In a cherry the parents would coincide. In a reticulated cherry the crossing arc would have to enter a hybrid, whereas the only crossing enters the lower root of indegree one in the join. The parents of inside and outside leaves lie on their respective sides. Testing and performing an internal pick therefore agrees with operating on its own side, followed by reattachment. Both the cut and the suppressions lift. This remains true of picks within a side in a target, even if they are ineffective there. An inside pick is ineffective if its target part has already become a singleton.
+
+Read $S$ until the inside becomes $\tip(d)$. Record the inside picks in $I$ and the outside picks, which avoid $x$, in the prefix of $O$. Such a point must occur since the joined graph finishes. The rest of the full graph is the current outside graph with $x$ renamed $d$. Append the suffix of $S$ to $O$ with $d$ renamed $x$. This gives effective finishing lists on both sides, with $d=\win(H,I)$. The winner of $S$ is $\win(B,O)$ with $x$ replaced by $d$. A TCS gives TCSs by taking subsequences and renaming. In the converse direction play $I$, then $O$ with $x$ renamed $d$. A TCS winner never occurs as a first coordinate, since it is the final second coordinate. Thus the only label shared across the concatenation cannot violate the TCS rule.
+
+For targets omitting $x$, all inside picks do nothing. For targets solely in $H$, outside picks do nothing, as does the final suffix since every pair there includes an outside label. Comparing the respective winners gives the first two lines.
+
+For the last line, follow the same prefix on the target. The top part retains $x$ and at least one arc. Indeed a pick avoiding $x$, if effective, leaves both $x$ and its distinct second coordinate. At the end of this prefix the bottom part is the result of applying $I$ to $U$. If it is $\tip(d)$, the rest of the play is exactly the renamed outer play. Otherwise either $d$ is absent or a nontrivial bottom part remains. No suffix pair lies wholly inside. An effective crossing with $d$ is impossible while the bottom part is nontrivial, and impossible on a different singleton. Hence only picks avoiding the attachment can act. Those leave the top part nontrivial, so the target cannot finish. This proves necessity as well as sufficiency.
+\end{proof}
+
+In particular, an ordinary hit on a target occupying several attachments forces common survival in each occupied attachment. This is why ordinary minima at a parent depend on survival minima at the children.
+
+\section{Structure of level one}
+
+An arc is a bridge if deleting it disconnects its endpoints in the underlying undirected graph. Call the nonbridges cyclic arcs. We say $N$ has \emph{level one} if no distinct hybrids are joined by an undirected path of cyclic arcs. Trees are included. For the graph definition of \emph{short arms}, consider any vertex with two outgoing cyclic arcs. Require that every directed path of cyclic arcs from it to a hybrid have at most two edges.
+
+\paragraph{Bridge splitting.}
+For an arc $u\to v$ let $D_v$ consist of $v$ and all its descendants. The arc is a bridge exactly when it is the only arc entering $D_v$ from outside. There is no exit from $D_v$. Any other entry supplies an alternative undirected walk between $u$ and $v$, via the root, the tail of that entry and a reversed path in $D_v$. Neither of the root paths to the two tails can have used $u\to v$. In particular every arc entering a hybrid is cyclic.
+
+Split at a bridge ending at a nonleaf $v$. Use all arcs with tail in $D_v$ for the lower network $H$, rooted at $v$, and the remaining arcs for the upper network $B$ with leaf $v$. The vertex $v$ has just one parent in the original graph and two children. Thus both pieces are binary, have fewer arcs and meet only at $v$. Their cyclic arcs are exactly those inherited from the join. An alternative walk inside a piece lifts, and a walk in the join projects by erasing excursions through $v$ in the other piece. No cyclic arc in $B$ is incident to its leaf $v$. Consequently the level-one and short-arm conditions hold in the join exactly when they hold in both pieces.
+
+\paragraph{The pieces without internal bridges.}
+Call a network an atom if every bridge ends at a leaf. All internal vertices of an atom are joined to the root by cyclic arcs. A level-one atom has at most one hybrid. A tree atom is a singleton or a fork (a root and two leaves), since all tree edges are bridges.
+
+Suppose the hybrid is $r$. Every internal vertex reaches $r$. Otherwise the descendants of a nonroot internal vertex failing this condition all have indegree one, making the arc entering the vertex a bridge. In particular the child $h$ of $r$ is a leaf. For any internal $v$ other than the root and $r$, some parent of $r$ lies outside $D_v$, since otherwise the sole entry to $D_v$ is at $v$. Within $D_v$ no vertex has two predecessors there. Hence the children of $v$ cannot both reach $r$, as their paths would have to merge. Precisely one child continues toward $r$, and the other is a side leaf. Both children of the root are internal. If one were a leaf, all internal vertices other than the root would lie below the other child. If that child is $r$ a second parent is impossible. Otherwise both parents of $r$ would be below that child, contradicting the outside-parent property.
+
+This gives two directed arms from the root to $r$ meeting only at their endpoints. We call this a gall. Each interior arm vertex has its side leaf, and $h$ hangs below $r$. A side vertex is terminal if it is a parent of $r$. Simplicity permits at most one direct arm. The only source of two outgoing cyclic arcs is the root. Short arms therefore mean that every side vertex is terminal. The gall is then a \emph{triangle} with one direct arm and one side vertex, or a \emph{diamond} with one side vertex on each arm. In a general level-one network the leaves of these atoms stand for attached subnetworks, called ports.
+
+\begin{theorem}[Closure and target families]\label{thm:targets}
+Every subnetwork of a level-one reference has level one, is tree-child and admits a minimal reducing TCS. All the target families above consequently give the same covers for either choice of row condition and either survival flag.
+\end{theorem}
+\begin{proof}
+Induct by bridge splitting. Displays of an atom have at most one hybrid because normalization cannot increase indegrees or create new vertices. Across a split each display either lies in one piece or joins displays of the two pieces. The cyclic arcs separate as in the bridge argument. Renaming preserves level one. In any level-one network a hybrid with a hybrid child, or a vertex with two hybrid children, would join distinct hybrids by cyclic arcs. This proves the tree-child property.
+
+For existence of a row, a nontrivial tree has a cherry at a deepest internal vertex. An ordinary pick removes its first label, so all tree rows are TCSs and we can avoid a specified label as second coordinate by orienting each cherry suitably. In a gall there is no ordinary cherry. A first pick must be $(h,a)$ for a terminal side leaf $a$. Such a side exists and the cut leaves a tree. Finish with a tree row avoiding $h$ as second coordinate. Across a split assemble the TCSs of the two pieces. Thus every display and every isomorphic copy passes both filters.
+\end{proof}
+
+\section{Finite covers and small obstructions}
+
+We record the local choices on short galls. In a triangle with side $a$ and hybrid leaf $h$, write $ha$ for the pick $(h,a)$. The row $ha,ha$ wins at $a$ and serves both the ordinary pair and the retained triangle with common survival. The row $ha,ah$ wins at $h$.
+
+For a diamond let $a,b$ be the side leaves and $h$ the hybrid leaf. Write $A,B,H$ for the respective ports. The targets on three labels are the full diamond and the trees $ah\mid b$ and $bh\mid a$, where the pair before the bar is a cherry. There are the ordinary pairs, the retained triangles on $AH$ and $BH$, and the singletons. This list follows by choosing the occupied leaves and keeping either or both parents of the hybrid.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Type & Initial picks & Ordinary hits among the tests below\\
+\midrule
+$R$ & $ha,hb$ or $hb,ha$ & $ah\mid b$, $bh\mid a$, ordinary $AB$\\
+$\pa$ & $ha,bh$ & $bh\mid a$, retained $AH$\\
+$\pb$ & $hb,ah$ & $ah\mid b$, retained $BH$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After the initial cut, $h$ and the opposite side form the unique cherry. The final pick uses the remaining pair in either direction. This exhausts the rows. For instance the retained $AH$ requires $ha$ and then another meeting of $a,h$. Only $\pa$ supplies these. The tree $ah\mid b$ needs a meeting of $a,h$ followed by a pick joining the survivor to $b$, which $\pa$ cannot give. Exchanging sides and noting that only $R$ uses $a,b$ gives the table. All types also hit the full diamond, both ordinary pairs involving $h$, and every singleton without a survival requirement.
+
+Use a superscript for the winner. Fix $R^A=(ha,hb,ba)$, and use $\pa^A,\pa^H,\pb^B,\pb^H$ with the indicated final orientations. Direct evaluation gives the following sufficient choices for common survival.
+\[
+\begin{array}{ll}
+\toprule
+\text{Target} & \text{Choices}\\
+\midrule
+ah\mid b & R^A,\ \pb^B,\ \pb^H\\
+bh\mid a & R^A,\ \pa^A,\ \pa^H\\
+\text{retained } AH & \pa^A,\ \pa^H\\
+\text{retained } BH & \pb^B,\ \pb^H\\
+\text{ordinary } AB & R^A\\
+\text{ordinary } AH & R^A,\ \pa^A,\ \pb^H\\
+\text{ordinary } BH & \pb^B,\ \pa^H\\
+\bottomrule
+\end{array}
+\]
+For example $\pa^H$ first removes $h$ on the ordinary $AH$ target, leaving $a$ there. On the ordinary $BH$ target its first pick is ineffective and its second removes $b$, leaving $h$. On the retained $AH$ the first cut keeps both labels, so either final orientation agrees with the reference. The full diamond accepts every row and a singleton accepts precisely rows ending there.
+
+\begin{theorem}[Unrestricted rows at level one]\label{thm:finite}
+For a level-one reference, $\co$ is finite exactly when the arms are short. In that case every subnetwork admits a common-survivor row. If an arm is long, some subnetwork with two leaves and one hybrid has no ordinary hit.
+\end{theorem}
+\begin{proof}
+For short atoms the local choices above supply a common-survivor row for each target. For a fork orient the final cherry toward a present label. In a join, if a target avoids the attachment, take a successful outer row and any inner row. Otherwise take common-survivor rows for both displays, using an outer row winning at the attachment when the top display is a singleton. The assembly identities prove the inductive step. Theorem~\ref{thm:search} gives finiteness.
+
+In a long gall atom choose a nonterminal vertex $v$ with side leaf $a$, and let $r$ have child $h$. Keep both arms and trace to $\{a,h\}$. The arcs $v\to a$ and $r\to h$ remain, $v$ reaches $r$ and a parent of $r$ lies outside $D_v$. These conditions persist through suppression. Indeed $v$ branches, $r$ has two parents and the leaves are fixed. If the outside parent is suppressed, it cannot be a unary root with sole child $r$, since the root must reach $v$. Its own parent is still outside $D_v$ and replaces it. Contraction creates no reachability between surviving vertices. Thus the normalized target has one hybrid and distinct parents for $a,h$. Its first effective pick must retain both leaves.
+
+The first full pick uses $h$ and a terminal side leaf, so it does nothing on this target. The full remainder is a tree. If a later pick first acts on the target, it deletes its first label on the full tree, yet both labels remain necessary in the target. No further effective full pick can contain the lost label. This proves impossibility.
+
+An obstruction in an attachment is itself a display of the join. An outer obstruction lifts unchanged if it omits the substituted leaf, and otherwise lifts by replacing that leaf by any displayed singleton below. Leaf and hybrid counts are preserved. The isolation identities force a hit in the obstructed piece from any hit above it. Since the arm condition splits across bridges, this covers every failure.
+\end{proof}
+
+\begin{theorem}[Tree-child rows at level one]\label{thm:tcs}
+For a level-one reference, $\ct$ is finite exactly for trees and for networks whose only gall is a triangle starting at the root. In these cases $\ct=\co$. Every other case has a two-leaf target with no TCS hit.
+\end{theorem}
+\begin{proof}
+First, any level-one network containing a hybrid has a leaf that cannot win under a TCS. In a gall atom the first full pick has first coordinate $h$, which excludes $h$ as a winner. This property lifts through a bridge. If the lower piece has an excluded leaf, winning there is necessary for that leaf to win globally. An excluded upper leaf persists unless it is the attachment itself, in which case every lower leaf is excluded.
+
+When a lower piece with a hybrid is attached to a nontrivial upper piece, take an excluded lower leaf and one outside leaf. To see that an outside leaf exists, follow indegree-one children from each of the two root children of the upper piece. The tree-child property gives paths to leaves. They cannot merge, since each continuing vertex has a unique parent. Keep one parent per hybrid and trace to the attachment and an outside leaf. This displays an upper pair. Substitute the excluded singleton below. Isolation makes a common-survivor hit on that singleton necessary, which is impossible.
+
+It remains to consider atoms and attachments of trees. A long atom has the nonterminal obstruction just constructed. In a diamond the retained $AH$ requires $\pa$, which uses $h$ as second coordinate after using it as first. The obstruction lifts across a tree attachment by the singleton substitution argument. The property of being a tree or having just a root triangle holds in a join with nontrivial upper piece exactly when it holds above and the lower piece is a tree. Indeed the hybrids of the pieces are disjoint, and a root triangle cannot cross a bridge. This proves the negative direction by induction.
+
+In a passing atom, every row can be replaced by a TCS hitting all its ordinary targets. In a tree keep the row. In the triangle use $ha,ha$, which hits every target. In a join with a tree below, factor any row, keep the inner tree row and replace the outer row by induction. Assembly preserves all ordinary hits. For a mixed target the inner survival requirement is unchanged, and a target solely below imposes no condition on the outer winner. Passing graphs have short arms, so the local common-survivor construction and Theorem~\ref{thm:search} supply a finite ordinary optimum. Replacing its rows as above cannot increase its size, and every TCS is an allowed unrestricted row. This gives equality.
+\end{proof}
+
+\section{Tree-child sequences with common survival}
+
+The additional survival requirement gives a criterion that does not need the level-one condition.
+
+\begin{theorem}[Singleton obstruction]\label{thm:survival}
+Let $N$ be any simple rooted binary network. If it has a hybrid, it has a singleton display $\tip(y)$ with no common-survivor TCS hit. For any of the target families, a cover by tree-child rows with common survival exists exactly when $N$ is a tree. In the finite case the full-family minimum is $\sv(N)$.
+\end{theorem}
+\begin{proof}
+We first show that when a hybrid $r$ directly parents a leaf $x$, the leaf cannot win in a TCS. The essential point is that suppression after a pick elsewhere cannot merge the parents of $r$.
+
+Immediately after deleting the arc of an effective pick, every suppressible vertex has a leaf as its sole child. Only the endpoints of the deleted arc can have become suppressible. Its tail retains the second leaf of the pick. Its head is either the deleted first leaf or a hybrid whose child is the first leaf. The property persists after each suppression. Indeed, if a suppressible vertex with a nonleaf child appeared, it could not be the leaf to which arcs were redirected. Its indegree would be unchanged, and its only child could not have come from such a redirection. It could not have lost another child by redirection either, since that would leave a leaf child. Thus it was already suppressible with that nonleaf child, a contradiction.
+
+As long as no pick uses $x$ first, no deleted arc enters $r$. A cut entering $r$ would have to use its sole child $x$ first. No pick deletes $r\to x$ either. During suppression $r$ remains of indegree two, since every redirection ends at a leaf, and $r\to x$ persists. Hence a finishing row must use $x$ first somewhere, excluding $x$ as a TCS winner.
+
+Choose a hybrid $r$ with no hybrid strictly below it and let $v$ be its child. If $v$ is a leaf the claim follows directly. Otherwise $r\to v$ is a bridge, since every vertex in $D_v$ has indegree one. Splitting there leaves $r$ directly above the placeholder $v$ in the upper graph. The previous argument excludes $v$ as an upper winner. Factoring a TCS into inner and outer rows gives TCSs on both pieces, and the full winner can be a lower leaf only if the outer winner is $v$. Thus any leaf $y$ of this attachment is excluded. Its singleton is a display accepted by every family.
+
+For a tree every row is a TCS. The short-arm construction gives a common-survivor row on each target and Theorem~\ref{thm:search} gives a finite cover. Since imposing the TCS condition changes no tree row, the optima agree.
+\end{proof}
+
+\section{Exact values with nested diamonds}
+
+A short shape is built from a leaf, a fork with child shapes $A,B$, a triangle with side and hybrid shapes $A,H$, or a diamond with side shapes $A,B$ and hybrid shape $H$. All vertices have distinct identifiers. Define
+\[
+ G(x,y,z)=xyz+z\max(x,y)+
+ \begin{cases}
+ \min(x,y),&z=1,\\
+ 1,& z>1,\ x=y=1,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+\begin{theorem}[Block values]\label{thm:value}
+For any short shape, put $x=\sv(A)$, $y=\sv(B)$ and $z=\sv(H)$ at the ports that occur. The graph of the shape has the following optima.
+\[
+\begin{array}{lcc}
+\toprule
+ &\co & \sv\\
+\midrule
+\text{leaf} & 1&1\\
+\text{fork} & xy&\max(xy,x+y)\\
+\text{triangle} & xz&xz+z\\
+\text{diamond} & G(x,y,z)&G(x,y,z)\\
+\bottomrule
+\end{array}
+\]
+For shapes built from forks and triangles, these survival weights give the ordinary product rule. If a diamond occurs only at the root, the weights of its children give the ordinary value $G$.
+\end{theorem}
+\begin{proof}
+We prove more at each node. There is an indexed family of survival rows of size $\sv$ covering every target and an equally large family of targets pairwise incompatible under survival, meaning that no row can hit two of them with common survival. We use separate ordinary bounds where needed. At a leaf take the empty row and the singleton target.
+
+Index the child rows and the child witnesses separately using indices starting at zero. To construct a row, play the chosen child rows followed by the local picks on their surviving representatives. The attachment identities apply successively. Every target is obtained by choosing a local display and substituting child displays at its occupied ports. Common survival at the occupied children together with a local hit suffices for a global hit, with the local survival flag chosen as at the parent. A target confined to one child only needs the local winner to be there when the parent requires survival.
+
+Conversely any full row, however interleaved, determines a local row and a fixed row at each child. For every hit on a target occupying several ports, the local row must hit the local display and each occupied child row must hit its own target with common survival. In particular, if two such targets use different child witnesses at any shared port, they cannot have a common row. Assigning each incompatible target a row serving it gives an injection into any cover.
+
+\paragraph{Fork.}
+All $xy$ pairs of child witnesses at the ordinary two-port display are incompatible, even for ordinary hits. Taking every pair of child rows with a fixed orientation attains this ordinary bound. For survival, all $x+y$ individual child witnesses, each used alone, are incompatible. Within a port this follows by induction, and across ports the full winner would have to belong to both. Choose the larger of the two witness families.
+
+When $x,y\ge 2$, use each pair $(i,j)$ of rows, letting $A$ win precisely when $i=0$ and $j=0$ have the same truth value. Each $i$ occurs with an $A$ win and each $j$ with a $B$ win. This achieves $xy\ge x+y$, as in the tree construction of \cite[\S3]{kms}. If either weight is one, use the pairs $(i,0)$ winning at $A$ and $(0,j)$ winning at $B$. These include every pair and attain $x+y$.
+
+\paragraph{Triangle.}
+All $xz$ pairs of child witnesses at the ordinary pair display give the ordinary lower bound. Use every pair of child rows with $ha,ha$ for the ordinary cover. This also gives survival on both mixed displays and on targets confined to $A$. Add one $ha,ah$ row for each hybrid index, using any side index, to cover targets confined to $H$ with survival. For the lower bound add the $z$ individual hybrid witnesses to the mixed ordinary pair witnesses. On the ordinary pair the first local pick removes $h$, so a survival hit requires an $A$ win. A hybrid-only witness requires an $H$ win. These families are therefore incompatible under survival.
+
+\paragraph{Diamond lower bounds.}
+If $x\ge y$, use the tree $ah\mid b$ with all $xyz$ tuples of child witnesses, together with the retained triangle on $AH$ with all $xz$ pairs. The diamond table precludes any local row hitting both displays. Within each family a shared port with different indices precludes a hit. Exchanging $A,B$ when $y>x$ gives the ordinary lower bound
+\[
+ xyz+z\max(x,y).
+\]
+Another incompatible family takes all $xy$ ordinary $AB$ pairs and all $xz+yz$ retained triangles of the two types. Their local types must respectively be $R,\pa,\pb$. Thus $xy+xz+yz$ is another ordinary lower bound. It equals $G$ if $z=1$ or $x=y=1$. In all other cases the first bound equals $G$. At every diamond one of these families gives $G$ incompatible witnesses even for ordinary hits.
+
+\paragraph{Diamond construction.}
+A cell $(i,j,k)$ specifies child rows for $A,B,H$. A type placed at that cell specifies one local row, whose final orientation we choose below. We require
+\begin{enumerate}
+\item at every cell, either an $R$ or both a $\pa$ and a $\pb$,
+\item a $\pa$ for every $(i,k)$ and a $\pb$ for every $(j,k)$,
+\item an $R$ for every $(i,j)$.
+\end{enumerate}
+If $z=1$ or $x=y=1$, place $R$ at $(i,j,0)$, $\pa$ at $(i,0,k)$ and $\pb$ at $(0,j,k)$ for all indicated indices. Every cell then has an $R$ in the first case or both other types in the second. The cost is $xy+xz+yz=G$.
+
+Otherwise suppose $x\ge y$, so $x,z\ge 2$. In layer $k$ match each column $j$ to the row
+\[
+ f_k(j)=
+ \begin{cases}
+ j,&k=0,\\
+ (j+1)\bmod x,&k>0.
+ \end{cases}
+\]
+Place $\pb$ on the matching and $R$ off it. Add one $\pa$ in each row, at its matched cell if it has one and in any column otherwise. Each $f_k$ is injective. No pair $(i,j)$ is matched in all layers, so an $R$ occurs for every such pair. We have used $xy+x$ placements per layer. When $y>x$, transpose this construction, interchanging the two $P$ types. In either orientation the total is $G$.
+
+\paragraph{Choosing survivors.}
+Call a layer active if it contains an $R$. Use $R^A$ throughout. In an active layer choose $\pb^B$ for every $\pb$. Choose $\pa^H$ in a row $i$ containing an $R$ in this layer and $\pa^A$ in every other row. In an inactive layer choose $\pa^H$ and $\pb^H$ throughout.
+
+The common-survivor table proves coverage as follows. For three occupied ports, the prescribed cell has an $R$ or both $P$ types. Each retained triangle obtains its designated type at the required pair of indices, and $AB$ obtains an $R$. In an active layer, ordinary $AH$ obtains $R^A$ in its row or $\pa^A$ when that row has no $R$. Ordinary $BH$ obtains $\pb^B$ in its column. An inactive layer has both $P$ types in every cell, so $\pb^H$ handles ordinary $AH$ and $\pa^H$ handles ordinary $BH$. For singleton ports, each $i$ has an $R^A$ and each $j$ has a $\pb^B$ in some active layer, since at least one $R$ exists. Each $k$ has a $\pa^H$, using a row with an $R$ if the layer is active. These choices allow arbitrary child displays by taking indices of child survival rows hitting them.
+
+This is a survival cover of size at most $G$. The ordinary witnesses force size at least $G$ even without survival, so both optima equal $G$. They are also survival-incompatible witnesses for use at the next node. The induction proves the table.
+\end{proof}
+
+\begin{theorem}[Graph formula]\label{thm:formula}
+Every level-one network with short arms has a short shape representation with distinct identifiers and exactly the given root and arc set. The value table computes both $\co$ and $\sv$ of the network.
+\end{theorem}
+\begin{proof}
+Induct by bridge splitting. In an atom the forms established above give a short shape by listing the root, interior vertices, hybrid and leaves in their graph positions as applicable. In the split case both pieces have short arms, so take their representations. Replace the unique tip for the bridge head in the upper shape by the lower shape. The shapes share only this vertex, which is the root of the lower shape. The substitution thus preserves distinctness, keeps the upper arcs (including the bridge) and adds exactly the lower arcs. Its graph is the given network. Apply Theorem~\ref{thm:value}.
+\end{proof}
+
+\paragraph{Consequences and computation.}
+A diamond with leaf ports has both optima equal to three, although a single $R$ row covers all its displayed trees without survival. Placing this diamond at the side of a triangle with a leaf hybrid port gives ordinary value three and survival value four. For the finite tree-child cases the ordinary cost applies by the row replacement argument.
+
+Bridges and their cyclic components can be found by a depth-first traversal with lowlink values. In a level-one graph each nontrivial cyclic component is a gall, so scanning its arms and evaluating the table in postorder uses linearly many graph operations and linearly many integer operations. Each positive output is at most a fixed constant times the product of its child weights. Thus bit lengths are linear in the size of a shape, giving polynomial bit complexity for the values. The rows can be generated by index using the product and matching constructions. Listing a whole optimum can take exponential time, as successive triangles with a leaf side and the preceding shape at the hybrid port double the survival value at each step. The general budget search imposes no level bound and gives no polynomial time guarantee.
+
+\section{Full subnetwork coverage at arbitrary level}
+
+Allowing every subnetwork as a target has a strong consequence. One can test whether the reference has level at most one by asking whether every nontrivial display has a possible first pick.
+
+\begin{theorem}[Hereditary reducibility]\label{thm:hereditary}
+The following properties of a simple rooted binary network are equivalent.
+\begin{enumerate}
+\item It has level at most one.
+\item Every subnetwork is tree-child.
+\item Every subnetwork is orchard.
+\item Every subnetwork with an arc admits an effective pick.
+\end{enumerate}
+If the level exceeds one, a single display with an arc and no effective pick witnesses failure of all the subnetwork properties.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:targets} proves the positive assertions. An orchard network with an arc must start with an effective pick. In a nontrivial tree-child network take a last vertex of outdegree two in topological order. A child of indegree one is a leaf by the choice of vertex. The other child is a leaf or a hybrid whose own child is a leaf, by the tree-child condition. This gives an ordinary or reticulated cherry.
+
+For the converse we construct the display by induction on the number of arcs. Call the reference $N$. If there is a bridge to a nonleaf, split there. Some piece has level greater than one since the cyclic arcs are separated by the bridge. Apply induction to that piece. A lower display is a display of the join. An upper display using the attachment label lifts by substituting any displayed singleton below. This just renames a leaf, so it preserves the absence of picks.
+
+We are left with an atom of level greater than one. If there is no effective pick, take the atom itself. Otherwise let $(x,y)$ be an effective pick. The parent $v$ of $y$ has another child $r$, which is either $x$ or a hybrid with sole child $x$. In particular $v$ is a tree vertex or the root. It cannot be the root, since then every possible hybrid would equal $r$. Let $u$ be its unique parent.
+
+There is no arc $u\to r$. Indeed, if it existed, all descendants of $u$ would lie in $\{u,v,r,x,y\}$. Both parents of $r$ would be present there, and the leaves and $v$ have unique parents there. If $u$ were not the root, its incoming arc would be an internal bridge. If $u$ were the root, the whole network would have at most one hybrid.
+
+Delete $y$ and suppress $v$, replacing $u\to v\to r$ by $u\to r$. This operation retains both parents of a hybrid $r$. There is no coincidence of arcs by the preceding argument. Thus the graph is binary with unchanged degrees at the surviving vertices. All hybrids survive. The internal cyclic connections between hybrids survive as well. To see this, map $v,y$ to $r$ and fix every other vertex. Each arc maps to a point or to an arc whose original preimage is unique. For a noncollapsed cyclic arc, a walk avoiding that arc maps to a walk avoiding its image after repeated vertices are removed from consecutive positions. Hence cyclic arcs either collapse or remain cyclic. Projecting a path between distinct hybrids leaves a walk between the same distinct endpoints. The smaller graph has level greater than one.
+
+Every display obtained there lifts to a display of $N$. In its defining part, expand the replacement arc to its old path if used. The resulting part is rooted with the same leaves, and suppression recovers the given part. If the arc is absent, the part itself works. Induction supplies the required display, completing the proof.
+\end{proof}
+
+\begin{theorem}[Full family]\label{thm:complete}
+For any simple rooted binary reference, unrestricted rows cover all subnetworks if and only if the reference has level at most one and short arms. The same condition characterizes finiteness with common survival. For ordinary tree-child rows a finite cover exists exactly for trees and networks whose only gall is a root triangle.
+\end{theorem}
+\begin{proof}
+Above level one, Theorem~\ref{thm:hereditary} gives a target on which every list of pairs acts as the identity. For level at most one, Theorems~\ref{thm:finite} and~\ref{thm:tcs} give the ordinary conditions. Every survival cover works for ordinary coverage, and Theorem~\ref{thm:formula} supplies survival covers under the short-arm condition. A tree or a network with only a root triangle automatically has level at most one.
+\end{proof}
+
+Thus the full-family values at arbitrary level require just the block test and the finite formulas, including the singleton obstruction for tree-child rows with common survival. An explicit unpickable display can be constructed by selecting a cyclic component with distinct hybrids, replacing each outgoing bridge attachment by one of its leaves and tracing one path to the component from above. The result is the corresponding atom. Delete second leaves as in the proof until there is no pick. Subdividing or shortening the indicated path preserves the atom property, since its arcs are internal cyclic arcs before and after the operation. The general search remains useful for the restricted target families, which exclude this obstruction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{kms}
+B. Kollmann, Y. Murakami and T. Suzuki.
+How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree?
+\href{https://arxiv.org/abs/2608.19916v2}{arXiv:2608.19916v2}.
+
+\bibitem{jm}
+R. Janssen and Y. Murakami.
+On cherry-picking and network containment.
+\href{https://arxiv.org/abs/1812.08065v2}{arXiv:1812.08065v2}.
+Published in \emph{Theoretical Computer Science} 856 (2021), 121--150.
+\href{https://doi.org/10.1016/j.tcs.2020.12.031}{doi:10.1016/j.tcs.2020.12.031}.
+
+\bibitem{ltl}
+K. Landry, O. Tremblay-Savard and M. Lafond.
+Finding agreement cherry-reduced subnetworks in level-1 networks.
+\href{https://arxiv.org/abs/2305.00033v1}{arXiv:2305.00033v1}.
+\end{thebibliography}
+
+\end{document}

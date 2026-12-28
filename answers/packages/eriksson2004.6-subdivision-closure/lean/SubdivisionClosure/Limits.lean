@@ -13,17 +13,17 @@ theorem tendsto_of_error {u : ℕ → ℝ} {x : ℝ}
     tendsto_one_div_add_atTop_nhds_zero_nat
 
 /-- Below unit modulus, a nonzero limit of variable powers has a bounded exponent. -/
-theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {λ t : ℝ}
-    (hu : Tendsto u atTop (𝓝 λ))
+theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {lam t : ℝ}
+    (hu : Tendsto u atTop (𝓝 lam))
     (hv : Tendsto (fun n => u n ^ m n) atTop (𝓝 t))
-    (hm : ∀ n, 1 ≤ m n) (hλ : |λ| < 1) (ht : t ≠ 0) :
-    ∃ k : ℕ, 1 ≤ k ∧ t = λ ^ k := by
-  let c := (|λ| + 1) / 2
+    (hm : ∀ n, 1 ≤ m n) (hlam : |lam| < 1) (ht : t ≠ 0) :
+    ∃ k : ℕ, 1 ≤ k ∧ t = lam ^ k := by
+  let c := (|lam| + 1) / 2
   have hc0 : 0 ≤ c := by dsimp [c]; positivity
   have hc1 : c < 1 := by dsimp [c]; linarith
-  have hλc : |λ| < c := by dsimp [c]; linarith
+  have hlamc : |lam| < c := by dsimp [c]; linarith
   have ht0 : 0 < |t| := abs_pos.mpr ht
-  have hevent : ∀ᶠ n in atTop, |u n| < c := hu.abs.eventually (gt_mem_nhds hλc)
+  have hevent : ∀ᶠ n in atTop, |u n| < c := hu.abs.eventually (gt_mem_nhds hlamc)
   have hlarge : ∀ᶠ n in atTop, |t| / 2 < |u n ^ m n| :=
     hv.abs.eventually (lt_mem_nhds (by linarith : |t| / 2 < |t|))
   obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (by linarith : 0 < |t| / 2) hc1
@@ -52,18 +52,18 @@ theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {λ t : ℝ}
   rw [hfun] at hactual
   exact ⟨k, hk1, tendsto_nhds_unique hactual hfixed⟩
 
-theorem negative_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {λ t : ℝ}
-    (hu : Tendsto u atTop (𝓝 λ))
+theorem negative_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {lam t : ℝ}
+    (hu : Tendsto u atTop (𝓝 lam))
     (hv : Tendsto (fun n => u n ^ m n) atTop (𝓝 t))
-    (hm : ∀ n, 1 ≤ m n) (ht : t < 0) : λ < 0 := by
+    (hm : ∀ n, 1 ≤ m n) (ht : t < 0) : lam < 0 := by
   by_contra hnot
-  have hλ0 : 0 ≤ λ := le_of_not_gt hnot
-  by_cases hz : λ = 0
+  have hlam0 : 0 ≤ lam := le_of_not_gt hnot
+  by_cases hz : lam = 0
   · obtain ⟨k, hk, heq⟩ := nonzero_power_limit hu hv hm (by simp [hz]) (ne_of_lt ht)
     rw [hz, zero_pow (by omega : k ≠ 0)] at heq
     linarith
-  · have hλpos : 0 < λ := lt_of_le_of_ne hλ0 (Ne.symm hz)
-    have hpos : ∀ᶠ n in atTop, 0 < u n := hu.eventually (lt_mem_nhds hλpos)
+  · have hlampos : 0 < lam := lt_of_le_of_ne hlam0 (Ne.symm hz)
+    have hpos : ∀ᶠ n in atTop, 0 < u n := hu.eventually (lt_mem_nhds hlampos)
     have hnon : ∀ᶠ n in atTop, 0 ≤ u n ^ m n :=
       hpos.mono (fun n hn => pow_nonneg hn.le _)
     have hlim : 0 ≤ t := ge_of_tendsto hv hnon

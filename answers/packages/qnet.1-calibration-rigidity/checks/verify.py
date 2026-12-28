@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Exact independent set-based checks; no floating point or third-party packages.
-
-The split census uses cyclic boundary counts, independently of the interval
-encoding in Lean.  certify_profile is also a usable exact fixed-order checker.
-These finite checks do not replace the proofs or Lean compilation.
-"""
+"""Check circular incidences, distance extraction and independent-site calculations."""
 from fractions import Fraction as F
 from itertools import combinations, product
 import json
@@ -54,7 +49,7 @@ def certify_profile(n, observations):
 
     observations maps canonical quartet pairs to exact nonnegative numbers.
     The fixed taxon order is 0,1,...,n-1.  A certificate is a row whose predicted
-    value differs from the observed value; private rows force every candidate
+    value differs from the observed value. Private rows force every candidate
     to have the returned split coefficients.
     """
     ss, qq, supp = incidence(n)
@@ -68,7 +63,70 @@ def certify_profile(n, observations):
     return coefficients, witness
 
 
+def estimator_tests():
+    from math import comb, factorial, log
+    from pathlib import Path
+    from weights import estimate, pair_score, split_weight, weight
+    example = json.loads(Path(__file__).with_name('example.json').read_text())
+    result = estimate(example)
+    assert [F(x['weight']) for x in result['quartets']] == [F(44,81), 0, 0]
+    assert [F(x['weight']) for x in result['splits']] == [F(44,81), 0]
+    for n in range(4, 9):
+        ss, qq, supp = incidence(n)
+        w = {s: F((7*i+4) % 11, 13) for i,s in enumerate(ss)}
+        d = {(i,j): F(i+j+1, 3) + sum(v for s,v in w.items() if (i in s) != (j in s))
+             for i,j in combinations(range(n), 2)}
+        e = F(1, 17)
+        disturbed = {(i,j): x + (-1)**(i+j)*e for (i,j),x in d.items()}
+        for (a,b),(c,h) in qq:
+            target = sum(v for s,v in w.items() if displays(s, ((a,b),(c,h))))
+            assert weight(d,a,b,c,h) == target
+            assert abs(weight(disturbed,a,b,c,h)-target) <= 2*e
+        for size in range(2,n-1):
+            for side in combinations(range(1,n),size):
+                rest = sorted(set(range(n))-set(side))
+                target = w.get(frozenset(side),0)
+                assert split_weight(d,side,rest) == target
+                assert abs(split_weight(disturbed,side,rest)-target) <= 2*e
+    # Integrate over the exact conditional mismatch pattern distribution.
+    for m in range(1,5):
+        q, block = F(1,2), 3
+        length = block*m
+        for z in [F(0), F(2,5), q]:
+            p = z * F(3,4)
+            mass = mean = square = 0
+            for pattern in product('AC', repeat=length):
+                n = pattern.count('C')
+                probability = p**n*(1-p)**(length-n)
+                value = pair_score('A'*length, pattern, block, m)
+                mass += probability
+                mean += probability*value
+                square += probability*value**2
+            assert mass == 1 and mean == sum(z**k/k for k in range(1,m+1))
+            assert abs(mean + log(1-z)) <= q**(m+1)/(1-q)
+            assert square <= log(1-float(q)**0.5)**2
+    # Direct finite JC edge probabilities with a positive baseline length.
+    for m in range(1,9):
+        n = m+1
+        grid = range(n+1)
+        h = F(1,2*n)
+        coeff = [(-1)**(n-k)*comb(n,k) for k in grid]
+        assert sum(max(0,x) for x in coeff) == 2**m
+        for j in range(n):
+            assert sum(coeff[k]*k**j for k in grid) == 0
+        for j in range(m+1):
+            def alignment(k):
+                survival = F(9,10)*(1-h*k)
+                return ((1+3*survival)/4)**j*((1-survival)/4)**(m-j)
+            assert sum(coeff[k]*alignment(k) for k in grid) == 0
+        gap = sum(-coeff[k]*log(1-h*k) for k in grid)
+        assert gap >= h**n*factorial(m)
+    x, y = F(1,4), F(3,4)
+    assert (x*x+y*y)/2 > ((x+y)/2)**2
+
+
 def main():
+    estimator_tests()
     counts = dict(split_census=0, private_rows=0, incidence_entries=0,
                   overlap_paths=0, exact_profiles=0, nonlinear_failures=0,
                   diagonal_assignments=0, weighted_loss_pairs=0)

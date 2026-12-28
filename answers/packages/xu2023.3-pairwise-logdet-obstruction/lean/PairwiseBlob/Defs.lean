@@ -11,7 +11,7 @@ abbrev Parameters := Fin 9 → ℝ
 abbrev Vertex := Fin 9
 abbrev Edge := Vertex × Vertex
 
-/-- Order of pairs: AB, AC, AD, BC, BD, CD. -/
+/-- Pairs in the order AB, AC, AD, BC, BD, CD. -/
 def pairEnds : Fin 6 → Vertex × Vertex := ![(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]
 
 /-- Vertices 0,1,2,3 are A,B,C,D. Other vertices are R,U,V,X,H. -/
@@ -88,7 +88,7 @@ def pathKernel (w : Fin 9 → ℝ) (γ : ℝ)
     (left right : Fin 6 → List (Fin 9)) : Six :=
   fun i => γ * pathProduct w (left i) + (1-γ) * pathProduct w (right i)
 
-/-- All nine edge attenuations, in the literal graph's edge order. -/
+/-- Edge attenuations, in the literal graph's edge order. -/
 def cycleWeights (r₁ r₂ x z w a b c d : ℝ) : Fin 9 → ℝ :=
   ![r₁,r₂,a,x,b,z,c,w,d]
 def triangleWeights (r₁ r₂ u v s a b c d : ℝ) : Fin 9 → ℝ :=
@@ -139,7 +139,7 @@ def goodRootPaths (E : Fin 9 → Edge) (deleted : Fin 9)
     (vertices i).Nodup ∧ (vertices i).head? = some 4 ∧
     (vertices i).getLast? = some (leafVertex i) ∧ deleted ∉ paths i
 
-/-- The standard JC character formula: an edge contributes iff the number of
+/-- The standard JC character formula. An edge contributes iff the number of
 selected descendants is odd. Here all four leaves carry the same nontrivial
 Klein-four character, and the root factor is one. -/
 def parityProduct (w : Fin 9 → ℝ) (paths : Fin 4 → List (Fin 9)) : ℝ :=
@@ -149,7 +149,7 @@ def parityMixture (w : Fin 9 → ℝ) (γ : ℝ)
     (left right : Fin 4 → List (Fin 9)) : ℝ :=
   γ * parityProduct w left + (1-γ) * parityProduct w right
 
-/-- General source parameters: k,u,v,s,gamma,a,b,c,d. -/
+/-- The source parameter order is k,u,v,s,gamma,a,b,c,d. -/
 def admissible (θ : Parameters) : Prop := ∀ i, 0 < θ i ∧ θ i < 1
 
 def fB (θ : Parameters) : ℝ := armB (θ 0) (θ 1) (θ 2) (θ 3) (θ 4)

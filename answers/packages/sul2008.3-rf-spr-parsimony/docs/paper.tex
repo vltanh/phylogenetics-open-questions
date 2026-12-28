@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\RF}{RF}
+\title{Robinson--Foulds profiles for parsimony subtree moves}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compute exact parsimony scores and Robinson--Foulds
+distances for every regraft location of a fixed pruned
+subtree. Two passes of parsimony messages score the
+placements, and one split replacement per adjacent
+placement updates distance to an arbitrary reference
+tree. These profiles give a nearest-improving subtree
+search and support distance constraints without
+rescoring the placement trees. We also construct a
+binary-character alignment on every taxon count
+$n\ge5$ with a unique improving tree from a specified
+start. That tree is one leaf-SPR move away and is at the
+largest possible Robinson--Foulds distance. All
+intermediate distance shells have strictly worse best
+scores.
+\end{abstract}
+
+\section{Model and search problem}
+Trees are unrooted binary phylogenetic trees on one
+label set of size $n$. For $T$, write $\Sigma(T)$ for
+its set of nontrivial edge splits and put
+\[
+     D(T,R)=\tfrac12\RF(T,R)
+            =\tfrac12|\Sigma(T)\mathbin{\triangle}\Sigma(R)|.
+\]
+The equality $|\Sigma(T)|=|\Sigma(R)|=n-3$ gives
+$D(T,R)=(n-3)-|\Sigma(T)\cap\Sigma(R)|$.
+We use half-RF as an integer radius. Parsimony is the
+weighted sum over characters of the minimum number
+of changing edges in an extension of the observed leaf
+states. Use nonnegative integer character weights and
+a finite alphabet of size $q$. An ambiguous or missing
+observation may allow any specified nonempty set of
+states at that leaf. Ordinary repeated columns realize
+the integer weights used in our example.
+
+In an oriented subtree-prune-and-regraft (SPR)
+operation, cut off one component with its attachment
+root. Suppress the degree-two endpoint in the
+remaining component $B$. Connecting the original
+root of the pruned component $A$ to a new degree-three
+vertex subdividing an edge $e$ of $B$ yields $T_e$.
+The old graft position $e_0$ is the edge created by
+suppression, and $T_{e_0}$ is the incumbent tree.
+We assume $B$ has at least two leaves, as the
+receiving component needs a regraft edge.
+
+Sul, Matthews and Williams use RF to compare
+the output of maximum-parsimony searches and propose
+using topological distance during the search
+\cite[\S6, p.~245]{Sul}. Go\"effon, Richer and Hao's
+\emph{progressive neighborhood} already uses a
+topological path length to restrict SPR in a parsimony
+search, and changes the allowed distance by iteration
+\cite[\S\S IV-B and V-B]{GRH}. Zwickl's GARLI manual identifies
+its limited SPR reconnection distance with half-RF
+and uses it to bias likelihood proposals
+\cite[option \texttt{distanceswapbias}]{GARLI}.
+Our search explicitly builds the complete score
+profile by RF radius, with optional reference
+distances, and guarantees the nearest strictly
+improving SPR move when one is available.
+
+\section{Exact scores for all attachment locations}
+For a character, let $M_{u\to v}(s)$ be the minimum
+cost on the $u$-side of an edge $uv$, including the
+edge $uv$, when $v$ is fixed to state $s$. At $u$ let
+$\phi_u(t)$ be zero for states allowed by its observation
+and infinity otherwise. At an unobserved internal vertex
+$\phi_u$ is always zero. Then let
+\[
+ L_{u\setminus v}(t)=\phi_u(t)
+                      +\sum_{w\sim u,\;w\ne v}M_{w\to u}(t).
+\]
+The message is
+\[
+  M_{u\to v}(s)=\min_t\bigl(L_{u\setminus v}(t)
+                                      +\mathbf 1_{\{s\ne t\}}\bigr)
+               =\min\{L_{u\setminus v}(s),\;1+\min_t L_{u\setminus v}(t)\}.
+\]
+The last equality follows by considering whether $s$ is
+a minimizing state. With bounded degree, all $q$ entries
+are therefore determined in $O(q)$ operations per
+directed edge. An upward and a downward pass from a
+temporary root compute every message for the component.
+This is the usual local optimization for unit-cost
+parsimony \cite{Fitch,Goloboff}.
+
+Let $J_A(s)$ be the analog of $M_{u\to v}(s)$
+for the pruned component, including its connection edge
+to a new attachment vertex fixed at $s$. It needs one
+rooted pass in $A$. On regrafting to $e=uv$, fixing
+the new attachment vertex's state decouples three parts.
+Thus the inserted tree's cost for this character is
+\[
+    \min_s\bigl(M_{u\to v}(s)+M_{v\to u}(s)+J_A(s)\bigr).
+                                                              \tag{1}
+\]
+Within each term the two $B$ messages refer to the old
+edge $uv$. They each include one connection edge to the
+new attachment vertex, and there is no direct $uv$ edge
+in the new tree. Equation (1) computes all positions in
+$O(nq)$ operations per character after the two passes.
+Summing weighted columns can be done one column at a
+time using $O(nq)$ working storage apart from input and
+the accumulated scores.
+
+\section{Exact distances and profile search}
+Let $\ell_B(e,f)$ be the graph distance between
+edges $e,f$ in the line graph of $B$. Thus consecutive
+edges of a shortest chain share a vertex, and the
+number of transitions in the chain is the distance.
+
+\begin{lemma}[The attachment radius]\label{lem:radius}
+For one fixed oriented prune and any $e,f$ in $B$,
+\[
+                         D(T_e,T_f)=\ell_B(e,f).
+\]
+\end{lemma}
+\begin{proof}
+The splits within $A$ and the split separating
+$A$ from $B$ stay constant. Each edge $g$ of $B$
+determines a split on the leaves of $B$. Its appearances
+in $T_e$ put all of $A$ on the side containing $e$,
+with both placements represented if $e=g$. Ignore
+trivial splits in the final tree. Switching attachments
+from $e$ to $f\ne e$ changes the side at exactly the
+edges strictly between them, contributing one lost
+split each. Among the two extensions of $e$ in $T_e$,
+one is lost. It is nontrivial because $A$ is on the
+side away from $f$, and the other side contains at
+least two remaining leaves. The edge $f$ contributes
+no lost split. All other splits remain.
+The count of strictly intervening edges plus one is
+$\ell_B(e,f)$. The case $e=f$ has distance zero.
+\end{proof}
+
+For a fixed reference tree $R$, the adjacent transition
+$e=uv$ to $f=vw$ removes the extension of $e$ placing
+$A$ on the $u$ side and adds the extension of $f$
+placing $A$ on the $w$ side. Call these splits
+$\sigma_-$ and $\sigma_+$. The RF update is
+\[
+  D(T_f,R)-D(T_e,R)=
+    \mathbf1_{\{\sigma_-\in\Sigma(R)\}}
+     -\mathbf1_{\{\sigma_+\in\Sigma(R)\}}.                   \tag{2}
+\]
+This follows by subtracting the shared-split counts.
+A breadth-first traversal from $e_0$ supplies all
+radii and updates by (2). The line graph has bounded
+degree even when $B$ has many leaves.
+Each membership test can use canonical split bitsets.
+One tree pass supplies the leaf mask on each side of
+each edge of $B$, so the two extensions are obtained by
+adding the mask of $A$ to the corresponding side.
+This uses $O(n)$ membership queries per reference, with no
+need to materialize $T_e$ at intermediate positions.
+Exact equality of the split bitsets is required when
+using hashed membership tables. With $n$-bit masks and
+word length $w$, the bitset construction, membership
+lookups with expected constant hash-bucket size, and
+comparisons take $O(n\lceil n/w\rceil)$ word work
+per reference after preparing its split table.
+
+\begin{theorem}[Profile-guided parsimony search]\label{thm:profile}
+For $k$ weighted columns, an oriented prune admits an
+exact table of parsimony and RF radii for every
+regraft in $O(nkq)$ arithmetic operations. Appending
+distances to a separate reference costs $O(n)$ split
+membership lookups and mask constructions per prune.
+Taking the minima separately at each radius over all
+oriented prunes yields the exact score-by-radius table
+over the entire SPR neighborhood. At a search step,
+choose the smallest radius with a strictly improving
+candidate, then the least score at that radius.
+Any remaining tie may use reference distance. This
+procedure returns a nearest improving SPR neighbor,
+or certifies that no SPR neighbor improves the score.
+\end{theorem}
+\begin{proof}
+Use (1) for all scores, Lemma~\ref{lem:radius} for
+radii and (2) for any reference. Every SPR neighbor
+appears for at least one oriented prune and one
+placement, so duplicate representations of a move
+do not affect any minimum or the radius. Scanning
+these records gives the prescribed lexicographic
+choice. There are $O(n)$ oriented prunes, giving
+$O(n^2kq)$ score work for a full iteration. For a
+fixed prune it is also possible to filter positions by
+any condition on the two tabulated distances before
+taking a score minimum. The same rule applies if
+search deliberately restricts which components to
+prune. Strict improvement ensures termination
+after finitely many iterations on a finite tree
+space, with an SPR local optimum when all
+orientations are used.
+\end{proof}
+
+This update is compatible with a distance cap to the
+current tree, a distance cap to a reference, or a
+minimum reference distance for diversification. The
+example below concerns a hard distance cap to the
+current tree. It also gives a bound on uniform linear
+penalties for long moves. If no SPR move strictly
+improves the score, an optional diversification step
+chooses an equal-score placement at strictly greater
+distance from a fixed reference. The same profile gives
+the farthest eligible placement. This variant strictly
+decreases the lexicographic pair consisting of parsimony
+and negative reference distance, so it also terminates
+and preserves the best score seen.
+
+\section{A maximum-radius parsimony trap}
+\begin{theorem}[Exact RF shell minima]\label{thm:trap}
+For every $n\ge5$ there is an $n$-taxon alignment of
+$O(n)$ binary columns, an incumbent $T_0$ and an
+optimum $T_*$ with the following properties. The only
+tree of score lower than $T_0$ is $T_*$. A single
+leaf-SPR move connects them, with $D(T_0,T_*)=n-3$.
+For an integer $K$ depending on $n$, the best
+parsimony score among \emph{all} trees at distance
+$r$ from $T_0$ is
+\[
+     \begin{cases}
+       K+5 & r=0,\\
+       K+6 & 1\le r<n-3,\\
+       K+4 & r=n-3.
+     \end{cases}                                               \tag{3}
+\]
+\end{theorem}
+\begin{proof}
+Take a caterpillar $B$ on $n-1$ taxa and choose leaves
+$a,b$ at opposite ends of its internal path. Set aside
+taxon $x$. For every edge split $U\mid V$ of $B$,
+including pendant splits, use the two binary characters
+for $U\cup\{x\}\mid V$ and $U\mid V\cup\{x\}$, each
+with weight three. These characters specify a
+score term we call the backbone term. The minimum
+score of a nonconstant character is one, achieved
+precisely when its split is displayed.
+
+Any binary tree $T$ on all the taxa can be viewed as an
+attachment of $x$ to its restriction $B'$ to the other
+taxa. If $B'$ displays a split of $B$, exactly one of
+the two corresponding lifted splits is displayed, except
+at the attachment edge, where both are displayed.
+When exactly one is displayed the other has score two.
+Its score is at least two because its split is absent
+and at most two because changing the state at $x$
+alone changes an optimal extension of the displayed
+variant by at most one. If $B'$ omits the split of
+$B$, both lifted scores are at least two. At most one
+pair can have both lifts displayed.
+
+Write $M=2n-5$ for the number of edges of $B$ and set
+$K=3(3M-1)$. Every attachment on $B$ has backbone term
+$K$. Every tree on a different restriction $B'$ misses
+at least one split of $B$ and has backbone term at least
+$K+3$. Add a column for the cherry split $\{a,x\}$ of
+weight one and a column for $\{b,x\}$ of weight two.
+The two cherry scores are each one if displayed and
+two otherwise, by assigning both cherry leaves state
+one and other vertices state zero for the upper bound.
+Both cherries cannot occur together. Thus the combined
+extra score is five at the attachment to $a$, four
+at the attachment to $b$, and six at any other
+attachment on $B$. On any other restriction its
+minimum is at least four, giving total at least $K+7$.
+
+Now take $T_0$ and $T_*$ as the attachments to the
+two endpoint leaves respectively. The chain between
+these pendant edges of $B$ runs through every internal
+edge. Its length in the line graph is $n-3$.
+The chain also contains a position at every smaller
+positive radius. The preceding scores and
+Lemma~\ref{lem:radius} give (3) and uniqueness.
+The number of actual unweighted columns after
+replicating integer weights is $6M+3$.
+\end{proof}
+
+\begin{corollary}[Fixed caps and penalties]
+No strict-improvement step that examines only trees
+at half-RF radius at most $n-4$ can leave the incumbent
+in Theorem~\ref{thm:trap}. The profile-guided rule
+reaches the optimum in one move. Minimizing
+parsimony plus $\lambda D(T_0,\cdot)$ with the incumbent
+allowed reaches that optimum uniquely if
+$0\le\lambda<1/(n-3)$. At equality the incumbent ties
+the optimum, and above it the incumbent is unique.
+\end{corollary}
+\begin{proof}
+The only lower score is $K+4$ at distance $n-3$.
+The selected leaf prune places that candidate in
+the search profile. For any nonnegative $\lambda$,
+all intermediate radii are worse than the incumbent.
+Comparing the incumbent and optimum gives the stated
+cutoff.
+\end{proof}
+
+\section{Relation to existing search methods}
+Distance-based tree crossover for parsimony also
+predates the source question \cite{DiBIP}.
+It combines topological leaf-distance matrices
+from parent trees and builds offspring from that
+information. The progressive SPR work \cite{GRH}
+guides local descent by the placement distance and
+evaluates the schedule empirically. The shell construction isolates the score and RF tradeoff on
+all shells for a constructed family and compute the
+nearest improving shell independently of a schedule.
+For history DAGs, Howard-Snyder et
+al.\ use RF to select a representative minimum-parsimony
+history after the exploration step \cite{HSD}.
+Collienne and Matsen prove strictly decreasing
+RF paths toward a specified reference in the SPR
+graph \cite[Theorem 3]{CM}. That path guarantee
+places no restriction on the characters' parsimony
+scores. The trap and the profile concern the joint
+distance and score constraints. The implementation
+compares both scores and distances against direct
+scoring on synthetic trees and enumerates every topology in the
+small-tree trap fixtures.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{Sul}
+S.-J. Sul, S. Matthews and T. L. Williams.
+New approaches to compare phylogenetic search heuristics.
+\emph{IEEE BIBM} (2008), 239--246.
+\href{https://doi.org/10.1109/BIBM.2008.81}{DOI}.
+\bibitem{GRH}
+A. Go\"effon, J.-M. Richer and J.-K. Hao.
+Progressive tree neighborhood applied to the maximum parsimony problem.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 5 (2008), 136--145.
+\href{https://doi.org/10.1109/TCBB.2007.1065}{DOI}.
+\bibitem{GARLI}
+D. J. Zwickl.
+\emph{GARLI 0.95 Manual}, October 2006.
+\href{https://www.phylo.org/sub_sections/GARLIv0.95manual.pdf}{Author manual}.
+\bibitem{Fitch}
+W. M. Fitch. Toward defining the course of evolution:
+minimum change for a specific tree topology.
+\emph{Syst. Zool.} 20 (1971), 406--416.
+\href{https://doi.org/10.2307/2412116}{DOI}.
+\bibitem{Goloboff}
+P. A. Goloboff. Methods for faster parsimony analysis.
+\emph{Cladistics} 12 (1996), 199--220.
+\href{https://doi.org/10.1111/j.1096-0031.1996.tb00009.x}{DOI}.
+\bibitem{DiBIP}
+A. Go\"effon, J.-M. Richer and J.-K. Hao.
+A distance-based information preservation tree crossover for the maximum parsimony problem.
+\emph{PPSN IX, LNCS} 4193 (2006), 761--770.
+\href{https://leria-info.univ-angers.fr/~jinkao.hao/papers/PPSN06.pdf}{Author copy}.
+\bibitem{HSD}
+W. Howard-Snyder et al. The structure of deviations from
+maximum parsimony for densely-sampled data and applications for clade support estimation.
+\emph{IEEE Trans. Comput. Biol. Bioinform.} 22 (2025), 2608--2618.
+\href{https://doi.org/10.1109/TCBBIO.2025.3595782}{DOI}.
+\bibitem{CM}
+L. Collienne and F. A. Matsen IV.
+Tree rearrangement graphs admit paths of decreasing Robinson--Foulds distance.
+\emph{Bull. Math. Biol.} 88 (2026), 200.
+\href{https://doi.org/10.1007/s11538-026-01748-7}{DOI}.
+\end{thebibliography}
+\end{document}

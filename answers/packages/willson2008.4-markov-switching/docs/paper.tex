@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\mrca}{\operatorname{mrca}}
+\title{Recovering normal base-set networks under a single-switch Markov model}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Willson asked whether a phylogenetic network can be reconstructed when characters follow a Markov process. We give an affirmative finite-block identifiability result for his structural class of normal base-set networks. Each ordered site evolves by a two-state Markov process on a spanning tree. Between sites a stationary hidden chain changes at most one hybrid's retained parent. From identified emission laws we recover the unknown common mutation scale and the full switched trees, including unsampled vertices. A pair of switched trees at a positive hidden transition can be aligned by the two signs in the change of their most-recent-common-ancestor depth rows. The union of the aligned trees is the network.
+\end{abstract}
+
+\section{Network, sampling and process}
+Willson's base-set convention \cite[\S2, pp. 339--340]{willson} samples the root, every leaf and every vertex of original outdegree one. An underlying network is a finite rooted acyclic digraph with no redundant arc, where an arc is redundant if a directed path of at least two edges connects the same endpoints. Write $N=(V,A,r,X)$, with distinct observed names on $X$. Vertices of indegree at least two are hybrids. Normality means that every vertex starts a path to $X$ along which every vertex after the start has indegree one. The trivial path is allowed when the starting vertex is sampled. No upper bound on indegree is needed here.
+
+A switching $s$ selects exactly one incoming arc at each hybrid and retains the incoming arc at each other nonroot vertex. The retained arcs form a rooted spanning tree $T_s$. Every normal path is present in every $T_s$. For each ordered site conditional on its switch, assign a fresh fair spin $Z_r\in\{-1,1\}$ at the root and transmit along each retained arc by a fresh independent spin multiplier of mean $\rho$, where the same unknown $0<\rho<1$ is used on every original arc. Record the vector $(Z_a)_{a\in X}$. Emissions at different sites are conditionally independent given the sequence of switchings.
+
+The hidden chain starts uniformly on all switchings. If there are $h>0$ hybrids, then at each step it holds with probability $1-\varepsilon$ and otherwise chooses one hybrid uniformly and resamples the retained parent uniformly at that vertex. Assume $0<\varepsilon<1$. When $h=0$ use the one-state chain. The chain has $K=\prod_v d_v$ states, where the product is over hybrids of indegree $d_v$. In particular, its off-diagonal support consists exactly of pairs of switches differing in one hybrid coordinate.
+
+\begin{theorem}\label{thm:main}
+Fix observed names $X$, including a distinguished root $r$. Within the class above, the law of a bounded block of consecutive observed sites determines the network up to rooted isomorphism fixing the observed names. It also determines $\rho$ whenever the network has at least one arc. With $m=|X|\geq 2$, one uniform block-length bound is
+\[
+B=(m-1)^{m-1},\qquad
+(2B+1)(B^2-2B+2)+1 .
+\]
+The case $m=1$ has just the singleton network.
+\end{theorem}
+
+\section{Switch emissions and the mutation scale}
+Let $d_s$ be unweighted graph distance. Cancellation of common arc multipliers gives
+$\mathbb{E}[Z_a Z_b\mid s]=\rho^{d_s(a,b)}$. Put $t=-\log\rho>0$ and
+$D_s(a,b)=-\log\mathbb{E}[Z_aZ_b\mid s]$. To recover the compressed rooted metric tree, construct an interval of length $D_s(r,a)$ for each sampled $a$, and identify the initial segments of the intervals for $a,b$ up to position
+\[
+ H_s(a,b)=\frac{D_s(r,a)+D_s(r,b)-D_s(a,b)}2 .
+\]
+The original root-to-sample paths have precisely these common initial lengths. They cover the entire switched tree by normality. With vertices at samples and branch points, this realizes the unique compressed tree. Every compressed edge represents a positive integer number of unit arcs of metric length $t$.
+
+\begin{lemma}\label{lem:distinct}
+In any fixed candidate network the switched emissions are pairwise distinct.
+\end{lemma}
+\begin{proof}
+Two equal emissions have equal compressed metrics. Within one network both switches use the same $t$, so subdivision in units $t$ gives a rooted isomorphism fixing $X$ between the full trees. For every $v$, fix a normal path of $\ell$ arcs from $v$ to a named sample $a$. In either tree $v$ is the $\ell$th ancestor of $a$, so this isomorphism fixes $v$. The trees have equal arc sets and therefore equal switchings.
+\end{proof}
+
+\begin{lemma}\label{lem:scale}
+If the network has an arc, the least positive compressed edge length over all switched emissions is $t$.
+\end{lemma}
+\begin{proof}
+Fix an original arc $u\to v$. The sets of children of $u$ and $v$
+are disjoint. A shared child $w$ would make $u\to w$ redundant via
+$u\to v\to w$. Retain all arcs from $u$ and $v$ and choose the
+remaining incoming arcs arbitrarily, one for each nonroot vertex.
+This prescription never demands two parents at a vertex. An
+unsampled endpoint has original outdegree at least two, so both
+endpoints are either sampled or branching in this switching.
+The retained arc survives compression with length $t$. Every
+compressed edge has length at least $t$.
+\end{proof}
+
+For the hidden transition matrix, each coordinate resampling is the orthogonal projection $\Pi_v$ averaging across that coordinate of a function on the product of parent sets. For $h>0$ the symmetric matrix
+$P=(1-\varepsilon)I+(\varepsilon/h)\sum_v\Pi_v$
+is positive definite. Its diagonal is positive and its support is connected, giving an ergodic full-rank chain. The one-state matrix has these properties too. Alexandrovich, Holzmann and Leister \cite[Theorem~2 and Corollary~3 of the full version]{ahl} identify the number of states, emissions and transition matrix up to a common permutation from the observation law. Specifically compare the larger candidate state count $K$ with any $L\le K$ at length $(2K+1)(K^2-2K+2)+1$. The larger candidate meets both hypotheses by this argument and Lemma~\ref{lem:distinct}. This step provides the unordered emission list and the support between its entries. Lemma~\ref{lem:scale} then expands each metric tree to its full rooted unit-edge tree with no state-specific vertex names assumed.
+
+\section{Alignment of two adjacent switches}
+Take the two recovered trees at an off-diagonal positive entry in $P$. For proof only, use the common original vertex set. The move replaces $p\to v$ by $q\to v$ for a hybrid $v$. Both parents are incomparable in the original network, since a path from one to the other would make one incoming arc redundant. Removing those incoming arcs in the two trees leaves the same forest. The moved subtree has vertex root $v$ and observed set $M\subset X$. It contains a sample by normality, and the fixed component contains the sampled root.
+
+For either tree let $H(a,b)$ denote the depth in unit arcs of $\mrca(a,b)$, also defined for $a=b$ or an internal sample. Let $H'$ refer to the second tree.
+
+\begin{lemma}\label{lem:rows}
+The set $M$ is exactly the set of samples $a$ for which the row
+$\{H'(a,b)-H(a,b):b\in X\}$ contains both a positive and a negative value. In either tree $v$ is the highest vertex with sampled-descendant set $M$.
+\end{lemma}
+\begin{proof}
+If $a$ is outside $M$, the difference is zero for all $b$ outside $M$ and is constant as $b$ ranges over $M$. For $a$ in $M$, choose samples $a_p,a_q$ at the ends of normal paths from $p,q$. These paths cannot pass through the hybrid $v$ and lie in the fixed component. The paths from $p,q$ are on their respective branches below their common ancestor in the fixed tree. In the first tree the common ancestor of $a,a_p$ is $p$ and in the second it is the strictly shallower common ancestor of $p,q$. For $a,a_q$ the change is from that common ancestor to $q$, so the other sign occurs. This proves the row test. The parent of $v$ in either tree has an outside normal witness, so every proper ancestor of $v$ has an outside observed descendant. Any vertex with descendant set $M$ lies on the root path to a member of $M$, and hence is comparable with $v$. Therefore $v$ is the highest such vertex.
+\end{proof}
+
+Cut the two identified incoming arcs. Match the two fixed components by their sampled root and the two moved components by their moved root. Every vertex has a normal path to a sample in its own component, since the removed arc entered a hybrid. The rooted sample-preserving isomorphism of each component is unique: in a tree spanned by samples, the key consisting of distance from the component root and the least sampled descendant (under any fixed total order of the labels) distinguishes vertices. In the original network the identities give such isomorphisms. The two maps computed by the keys thus glue to the original common vertex correspondence.
+
+Propagate the adjacent correspondences through the connected transition support graph from any reference state. Every map agrees with the original names in the proof, so all paths give the same result. Take the union of the arcs on the aligned vertex set. Each original arc occurs in some switch, and every switched arc is original. The union gives $N$, with the sample labels and root preserved. Up to exact arithmetic the structural work is polynomial in the total size of the expanded trees and support graph. This construction starts from identified exact state parameters, and no finite-sample estimation rate is asserted.
+
+\section{Uniform bound and comparison to prior work}
+Deleting all arcs entering hybrids leaves a forest rooted at the original root and the $h$ hybrids. Each component contains a sample by normality, giving $h\le m-1$. A hybrid's parents are pairwise incomparable. Normal paths from distinct parents cannot end at the same sample: tracing backward across their common suffix forces one start to be on the other's path. A sample reached by a normal path from the hybrid itself is also different from all the parent witnesses: coincident ends would force the hybrid onto a parent's normal path, or a parent below the hybrid, both impossible. Thus $d_v\le m-1$ for any hybrid. These two bounds give $K\le B$ for $m\ge2$. The block bound used above is increasing in integer $K\ge1$ and smaller blocks are marginals of the larger. For $m=1$ the forest gives no hybrids, and the only possible tree is a singleton because every leaf and the root are sampled. This finishes Theorem~\ref{thm:main}.
+
+Francis and Moulton \cite[\S2, Theorem~3.5 and Corollary~6.3]{fm} obtain Markov network identifiability for a binary tree-child class on leaf labels. Their recombination process switches coordinates independently at each step. Their corollary fixes the hybrid count and excludes a root incident to a hybrid. The present inference uses the transition graph of a different process. On Willson's base set, internal labels and stable normal paths align whole spanning trees, and more than two parents are allowed. The switch restriction supplies exact one-parent moves, and the common positive fidelity supplies the hidden unit-edge scale. We have no conclusion for independent simultaneous switching, arbitrary branch mutation probabilities or sampling only the leaves. The paper answers Willson's request for a Markov-process construction on his structural normal network class. It uses no Simple Homoplasy origin, loss or separation assumptions.
+
+\paragraph{Reproducibility.}
+The structural decoder takes exact emission correlations and transition
+support as inputs. It uses
+$\rho^{2\operatorname{depth}(\mrca(a,b))}=c_{ra}c_{rb}/c_{ab}$ for correlations
+$c_{ab}$. The largest compressed edge ratio gives $\rho^2$.
+The exact replay covers small topologically ordered networks and
+examples with internal observations, nested switches and higher hybrid
+indegree. Lean verifies graph rigidity, exposure of each arc, and
+the positivity pattern of the transition formula. The proof of the
+two-sign row criterion and the application of the published HMM
+theorem are in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{willson} S. J. Willson. Reconstruction of certain phylogenetic networks from the genomes at their leaves. \emph{Journal of Theoretical Biology}, 252(2):338--349, 2008. \href{https://doi.org/10.1016/j.jtbi.2008.02.015}{doi:10.1016/j.jtbi.2008.02.015}.
+\bibitem{ahl} G. Alexandrovich, H. Holzmann and A. Leister. Nonparametric identification and maximum likelihood estimation for hidden Markov models. \emph{Biometrika}, 103(2):423--434, 2016. \href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}. Full version \href{https://arxiv.org/abs/1404.4210}{arXiv:1404.4210}.
+\bibitem{fm} A. Francis and V. Moulton. Identifiability of tree-child phylogenetic networks under a probabilistic recombination-mutation model of evolution. \emph{Journal of Theoretical Biology}, 446:160--167, 2018. \href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+\end{thebibliography}
+\end{document}

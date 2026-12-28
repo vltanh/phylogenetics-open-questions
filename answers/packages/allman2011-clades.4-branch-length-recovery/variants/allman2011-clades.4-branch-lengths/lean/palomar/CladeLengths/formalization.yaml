@@ -1,0 +1,160 @@
+version: v0.4
+project:
+  name: Recovering long species-tree branches from gene-tree clade probabilities
+  description: For every rooted binary species-tree topology, sufficiently long internal branches give global
+    identifiability from gene-tree clade probabilities with one sampled lineage per taxon. A competitor with
+    arbitrary positive lengths and possible polytomies agrees in topology if the maximum discrepancy D on
+    the true internal clades is below 1/3. The maximum discrepancy of the exponentials of negative lengths
+    is then at most 3D.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J90
+  - 62P10
+sources:
+- title: Recovering long species-tree branches from gene-tree clade probabilities
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks the finite-forest MSC limit and support, the isolated triple, the axis formula, the polynomial
+    extension, the strict derivative, the uniform bound and the arbitrary-topology comparison. The examples
+    and numerical tests are supplementary.
+- title: Determining species tree topologies from clade probabilities under the coalescent
+  authors: &id001
+  - Elizabeth S. Allman
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1016/j.jtbi.2011.08.006
+  type: article
+  location: Section 7
+  relationship: background
+  note: Question on recovery of internal lengths on general trees.
+  author_endorsement: not-contacted
+- title: On the genealogy of large populations
+  authors:
+  - J. F. C. Kingman
+  id: doi:10.2307/3213548
+  type: article
+  location: Journal of Applied Probability 19A (1982), 27-43
+  relationship: background
+  note: Finite coalescent transition and absorption.
+  author_endorsement: not-contacted
+- title: Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent
+  authors: *id001
+  id: doi:10.1007/s00285-010-0355-7
+  type: article
+  location: Sections 3 and 5
+  relationship: background
+  note: Rooted-triple laws on resolved and unresolved species trees and the coalescent history polynomial.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The threshold depends on the generating topology and is existential. Either sufficiently small edge
+    exponentials or sufficiently high true-clade probabilities suffice. The bound is for population probabilities
+    and exponential coordinates. Arbitrary generating lengths and multiple lineages per species remain open
+    in general.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Derive support and convergence from actual Kingman kernels. Prove the axis identity on
+      binary trees, calculate the derivative and control competitors without assuming their topology or lengths.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks the finite-forest MSC limit and support, the isolated triple, the axis formula,
+    the polynomial extension, the strict derivative, the uniform bound and the arbitrary-topology comparison.
+    The examples and numerical tests are supplementary.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The axiom audit includes the imported coalescent laws used by the proofs. Exact small-tree checks
+    enumerate ranked mergers and compute the clade probabilities.
+alignment:
+  namespace: CladeLengthsChallenge
+  statements:
+  - source: lem:limit
+    lean: CladeLengthsChallenge.axisForestDist_support
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:limit
+    lean: CladeLengthsChallenge.boundary_limit
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:limit
+    lean: CladeLengthsChallenge.axis_limit
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:limit
+    lean: CladeLengthsChallenge.axis_law
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:limit
+    lean: CladeLengthsChallenge.clade_limit
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:triple
+    lean: CladeLengthsChallenge.isolating_triple
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:triple
+    lean: CladeLengthsChallenge.clade_upper
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:axis
+    lean: CladeLengthsChallenge.boundary_clade
+    module: CladeLengths.Solution
+    status: formalized
+  - source: lem:extension
+    lean: CladeLengthsChallenge.smooth_extension
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:derivative
+    lean: CladeLengthsChallenge.exact_axis
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:derivative
+    lean: CladeLengthsChallenge.exact_origin
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:derivative
+    lean: CladeLengthsChallenge.strict_derivative
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:stability
+    lean: CladeLengthsChallenge.local_bounds
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:stability
+    lean: CladeLengthsChallenge.global_lower
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:stability
+    lean: CladeLengthsChallenge.long_edge_bound
+    module: CladeLengths.Solution
+    status: formalized
+  - source: thm:recovery
+    lean: CladeLengthsChallenge.recovery
+    module: CladeLengths.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

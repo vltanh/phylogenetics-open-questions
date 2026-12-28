@@ -1,12 +1,14 @@
-import Mathlib
+module
 
-/-!
-Concrete finite definitions for the B-quartet inference rule.  A table records
-the two cherries of each resolved quartet.  No compatibility promise on the
-table is needed.  The rule is Allman--Banos--Mitchell--Rhodes (2023), Theorem 2.
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Tauto
 
-This is a source-reviewed Lean draft.  It has NOT been compiled in this run.
--/
+@[expose] public section
 
 namespace BlobAmplification
 

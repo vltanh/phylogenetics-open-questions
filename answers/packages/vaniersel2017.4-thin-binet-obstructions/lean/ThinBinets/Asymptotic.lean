@@ -1,9 +1,13 @@
-import ThinBinets.Counting
+module
+public import ThinBinets.Counting
+
+@[expose] public section
 
 namespace ThinBinets
 
 open Filter Topology
 
+/-- `lem:margin` Every positive slack gives a positive logarithmic margin. -/
 theorem momentGap_pos {ε : ℝ} (hε : 0 < ε) : 0 < momentGap ε := by
   have hd : 0 < ε + 2 := by linarith
   have hq : 0 < (1 / 3 : ℝ) + ε := by positivity
@@ -18,9 +22,7 @@ theorem momentGap_pos {ε : ℝ} (hε : 0 < ε) : 0 < momentGap ε := by
   rw [he]
   linarith
 
-/-- Elementary logarithmic growth, specialized to the explicit prefix-code
-bound. The conclusion is proved, rather than supplied as a small-entropy
-assumption. -/
+/-- `lem:entropy` The logarithm of the code count is subquadratic. -/
 theorem prefix_entropy_eventually_lt {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop,
       (2 * (n : ℝ) - 1) * Real.log ((n : ℝ) + 2) <
@@ -50,7 +52,7 @@ theorem prefix_entropy_eventually_lt {δ : ℝ} (hδ : 0 < δ) :
     _ < (2 * (n : ℝ)) * (δ / 16 * ((n : ℝ) + 2)) :=
       mul_lt_mul_of_pos_left hl (by positivity)
     _ ≤ (2 * (n : ℝ)) * (δ / 16 * (2 * (n : ℝ))) := by
-      gcongr <;> linarith
+      gcongr; linarith
     _ = δ * ((n : ℝ) ^ 2 / 4) := by ring
     _ ≤ δ * ((n : ℝ) * ((n : ℝ) - 1) / 2) := by
       apply mul_le_mul_of_nonneg_left _ hδ.le
@@ -60,13 +62,12 @@ theorem pair_card (n : ℕ) : Fintype.card (Pair n) = n.choose 2 := by
   unfold Pair
   rw [Fintype.card_subtype, Fintype.card_product_filter_lt, Fintype.card_fin]
 
+/-- `lem:pairs` The pair count equals half the product of the taxon count and its predecessor. -/
 theorem pair_card_cast (n : ℕ) :
     (Fintype.card (Pair n) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 := by
   rw [pair_card, Nat.cast_choose_two]
 
-/-- A real logarithmic certificate implies the exact finite power certificate.
-The only entropy premise here is a numerical inequality for the explicit
-`(n+2)^(2n-1)` family, discharged eventually below. -/
+/-- `lem:power` Exponentiation turns the entropy bound into a finite certificate. -/
 theorem power_certificate_of_entropy (n N k : ℕ) (hn : 1 ≤ n)
     {ε : ℝ} (hε : 0 < ε)
     (hk : ((1 / 3 : ℝ) + ε) * (N : ℝ) ≤ k)
@@ -80,6 +81,7 @@ theorem power_certificate_of_entropy (n N k : ℕ) (hn : 1 ≤ n)
   have hc : (((2 * n - 1 : ℕ) : ℝ)) = 2 * (n : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega)]
     push_cast
+    rfl
   have hm : 0 < (((n + 2) ^ (2 * n - 1) : ℕ) : ℝ) := by positivity
   have hla : 0 ≤ Real.log (1 + ε) := Real.log_nonneg (by linarith)
   have hmul := mul_le_mul_of_nonneg_right hk hla
@@ -99,8 +101,7 @@ theorem power_certificate_of_entropy (n N k : ℕ) (hn : 1 ≤ n)
   rw [hdiv] at he
   nlinarith
 
-/-- The explicit power certificate is available for every sufficiently large
-number of taxa, at every fixed agreement fraction strictly above one third. -/
+/-- `lem:eventual` The power certificate holds eventually for each positive slack. -/
 theorem binet_certificate_eventually {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop,
       (((n + 2) ^ (2 * n - 1) : ℕ) : ℝ) *
@@ -114,11 +115,7 @@ theorem binet_certificate_eventually {ε : ℝ} (hε : 0 < ε) :
   rw [pair_card_cast]
   simpa only [mul_comm] using he
 
-/-- Asymptotic sharp upper obstruction, for the actual expression profiles:
-for every ε>0 and all sufficiently large n, some dense ternary binet input
-has fewer than `(1/3+ε) * binom(n,2)` agreements with every n-leaf expression.
-The passage from graph networks to expressions is the separately identified
-published triangle-reduction bridge. -/
+/-- `thm:sharp` Dense thin words force asymptotically at most one third agreement. -/
 theorem asymptotic_third_obstruction {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∃ x : Word (Pair n),
       ∀ t : Expr n, t.leafCount = n →

@@ -1,71 +1,34 @@
-# Sharp dependence of taxon-disjoint quartet scores
+# Comparing network pseudolikelihoods under quartet dependence
 
-**Status: Partial.** This advances `snaq.7` (Solís-Lemus–Ané, 2016) by determining
-the sharp worst-case variance inflation among taxon-disjoint quartet scores.
-Choosing the number of hybridizations remains open here.
+A predictive quartet pseudolikelihood test selects the least retained hybridization budget. With fixed positive conditional concordance factors and arbitrary dependence within each locus, the risk of ever exceeding a budget containing the truth is at most the test level. An explicit add-one penalty controls exclusion of lower budgets. With positive weights the estimate converges almost surely to the least budget whose marginal model contains the truth in its closure.
 
-For any number `m ≥ 2` of pairwise taxon-disjoint quartets, any nondegenerate
-tree-quartet law, and any nonconstant score on the three topologies, finite positive
-binary MSC species trees can make the scores almost identical. For nonnegative
-weights, writing `W = sum w_i` and `S = sum w_i²`, the inflation relative to
-independent quartet scores has supremum **W²/S**. No finite positive tree attains
-the supremum when at least two weights are positive. With equal weights it is
-**m**, and the effective number of quartet observations has infimum **one**.
+[Paper](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md) · [Source archive](palomar-source.zip)
 
-Four isolation stems of length `T` attain at least `1 − 12 exp(−T)` times the
-supremum, uniformly in `m`. In particular, `T = log(12/ε)` achieves a factor at
-least `1 − ε`, without increasing the stem length as more taxa are added.
+## Which count can the data support?
 
-The [paper](docs/paper.pdf) proves the actual MSC construction and explains why
-taxon-disjointness alone cannot calibrate pseudolikelihood contrasts. SNaQ's
-published independence statement also requires **no shared internal edges**;
-our example has shared internal edges and does not contradict that statement.
-Classical Cauchy–Schwarz and coalescent holding-time facts are credited.
+Each quartet contributes its log score at a locus. Normalize the nonnegative weights to sum to one. Predict the next topology from past counts by adding one to each cell, then compare the accumulated predictions with the supremum of the fitted network scores. Return the smallest budget that passes. If all budgets fail, report rejection of the entire tested family.
 
-## Formal coverage
+Comparisons require a global class optimum or a certified upper bound for rejection. Local optimization alone does not certify a hybridization count. Extra events giving the same quartet probabilities need not be identifiable. Even for taxon-disjoint quartets, variance inflation on finite positive species trees can approach the full replication factor. Use one common set of loci with a fixed distribution for each quartet conditional on the past. Estimated gene trees require a model for their reported probabilities. Within a locus the joint distribution may change arbitrarily subject to those marginals.
 
-The [Lean project](lean/) contains complete source proof drafts for every
-numbered finite theorem in the paper: weighted energy bounds and strictness,
-common-core mixtures, four-stem reduction, the exact Kingman moment product,
-disjoint taxon sets, graft pruning, and finite calibration identities.
-The [Challenge](lean/palomar/QuartetReplication/Challenge.lean) and
-[Solution](lean/palomar/QuartetReplication/Solution.lean) have 34 independent,
-literally synchronized targets and copied definitions, importing only Mathlib.
+## Exact comparisons
 
-**Lean is source-reviewed and uncompiled. Formal coverage is partial.** The
-continuous-time MSC process, integration of exponential holding times, MSC
-sampling consistency and strong-Markov interpretation, full-support argument,
-and passage to the actual-MSC supremum are explicit paper proofs/background.
-They are not Lean theorems about an implemented coalescent process. No kernel,
-Comparator, NanoDa, runtime axiom-audit, or Palomar acceptance is claimed.
+The [implementation](selection.py) uses integer weights normalized by their total, rational probabilities and integer powers. The tree test uses a product of separate maxima over tree quartet laws. This upper bound is exact for one quartet and conservative for several. The selection routine compares a supplied finite list only. Its result outside the budget range means no tested candidate passed.
 
-## Independent checks
+```python
+from fractions import Fraction as F
+from selection import select, tree_test
 
-`python checks/verify.py` uses only the Python standard library and exact rational
-arithmetic. It checks 201 moment products, 52 Kingman transition rows, 432 mixture
-score cases, and six full eight-taxon MSC joint laws with 54 score/weight cases.
-The actual-MSC calculation runs directly over labelled lineage partitions and
-finite-population transitions; it does not assume the mixture representation.
-Results are recorded in [checks/results.json](checks/results.json).
-
-```sh
-python checks/verify.py
-python lean/scripts/sync_targets.py --check
-cd docs
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+counts = [(50, 40, 10)]
+tree = [(F(1, 2), F(1, 4), F(1, 4))]
+hybrid = [(F(1, 2), F(2, 5), F(1, 10))]
+assert tree_test(counts, F(1, 20))
+assert select(counts, [(0, tree), (1, hybrid)], 1, F(1, 20)) == 1
 ```
 
-Prospective kernel and submission checks, not run in this work:
+The paper constructs the hybridization using inheritance probability $4/7$. The empirical quartet probabilities match it exactly. At level $1/20$ the test rejects every tree.
 
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/QuartetReplication/comparator.json
-```
+## Verification scope
 
-See [RESEARCH.md](RESEARCH.md), [VERIFICATION.md](VERIFICATION.md), and
-[SUBMISSION.md](SUBMISSION.md). This is an AI-assisted research draft, with no
-human expert endorsement. License: Apache-2.0.
+Lean proves the finite weighted-score and stem bounds, conditional likelihood comparison, crossing recursion, selection, multinomial regret bound and exclusion inequality. The paper gives the MSC interpretation, limiting arguments, concentration estimate and continuous-class comparison.
+
+Solís-Lemus and Ané pose the SNaQ selection question. Cai and Ané study network fit. The analysis uses the sequential composite likelihood approach of Nguyen and the Kingman coalescent for the sharp dependence examples.

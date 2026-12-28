@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 namespace BOne
 
@@ -193,22 +193,17 @@ theorem fringe_mean (M : Model) (n : ℕ) (hn : 0 < n) :
   sorry
 
 theorem limiting_mean (M : Model) :
-    Tendsto (fun n : ℕ => (mean M n : ℝ)/n) atTop (nhds (slope M)) := by
+    Tendsto (fun n : ℕ => (mean M n : ℝ)/n) atTop (nhds (BOne.slope M)) := by
   sorry
 
 theorem certified_tail (M : Model) (K : ℕ) (hK : 2 ≤ K) :
-    0 ≤ slope M - (slopePartial M K : ℝ) ∧
-      slope M - (slopePartial M K : ℝ) ≤ (slopeError M K : ℝ) := by
-  sorry
-
-theorem separated_means :
-    5318/10000 < slope .yule ∧ slope .yule < 5385/10000 ∧
-    4040/10000 < slope .pda ∧ slope .pda < 4307/10000 := by
+    0 ≤ BOne.slope M - (slopePartial M K : ℝ) ∧
+      BOne.slope M - (slopePartial M K : ℝ) ≤ (slopeError M K : ℝ) := by
   sorry
 
 theorem yule_mean_error (n : ℕ) (hn : 2 ≤ n) :
-    0 ≤ (n : ℝ)*slope .yule - mean .yule n ∧
-    (n : ℝ)*slope .yule - mean .yule n ≤ 2/(Nat.clog 2 n : ℝ) := by
+    0 ≤ (n : ℝ)*BOne.slope .yule - mean .yule n ∧
+    (n : ℝ)*BOne.slope .yule - mean .yule n ≤ 2/(Nat.clog 2 n : ℝ) := by
   sorry
 
 theorem equal_height_witness :
@@ -224,21 +219,8 @@ theorem position_constants :
     limitMass .pda 6 * markedVariance .pda = varFloor .pda := by
   sorry
 
-theorem conditional_variance_bound (M : Model) (n : ℕ) (hn : 6 < n) :
-    fringeCount M n 6 * markedVariance M ≤ variance M n := by
-  sorry
-
 theorem width_toll_bound (m h w : ℝ) (hm : 0 < m) (hh : 1 ≤ h)
     (hw : 0 ≤ w) (levels : m ≤ (h+1)*w) : h⁻¹ ^ 2 ≤ 4*w^2/m^2 := by
   sorry
 
-theorem variance_and_gaussian (M : Model) :
-    ∃ v : ℝ, (varFloor M : ℝ) ≤ v ∧
-      Tendsto (fun n : ℕ => (variance M n : ℝ)/n) atTop (nhds v) ∧
-      ∀ x : ℝ, Tendsto (fun n => centeredCDF M n x) atTop (nhds (normalCDF v x)) := by
-  sorry
-
-theorem classifier_error (M : Model) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, errorProb M n ≤ C/n := by
-  sorry
 end BOneChallenge

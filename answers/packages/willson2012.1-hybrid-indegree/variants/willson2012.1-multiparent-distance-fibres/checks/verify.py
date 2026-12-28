@@ -81,7 +81,7 @@ def observed_distances(parameters):
 
 
 def recover_summary(k, calibrated, distance):
-    """Recover exactly the observable summary; requires exact model distances."""
+    """Recover exactly the observable summary. Requires exact model distances."""
     t = (distance["r", ("x", 0)] + distance["r", ("x", 1)]
          - distance[("x", 0), ("x", 1)]) / 2
     u = tuple(distance["r", ("x", i)] - t for i in range(k))
@@ -173,7 +173,6 @@ def check_scaffold_inverse():
 
 def main():
     rng = Random(20261129)
-    unique_cases = ambiguous_cases = 0
     for k in range(2, 8):
         for _ in range(3):
             weights = [rng.randint(1, 9) for _ in range(k)]
@@ -189,7 +188,6 @@ def main():
                 assert reconstruct(k, calibrated, distances, probabilities) == parameters
                 if missing <= 1:
                     assert reconstruct(k, calibrated, distances) == parameters
-                    unique_cases += 1
                 else:
                     i, j = k - 2, k - 1
                     q = list(probabilities)
@@ -199,7 +197,6 @@ def main():
                     alternative = parameterize(summary, q)
                     assert alternative != parameters
                     assert observed_distances(alternative) == distances
-                    ambiguous_cases += 1
     check_scaffold_inverse()
     example = Parameters(F(1), F(2), (F(2), F(3), F(6)),
                          (F(3), F(2), F(1)), {0: F(4)}, (F(1, 2), F(1, 3), F(1, 6)))
@@ -208,8 +205,7 @@ def main():
     assert alternative.arms == (F(2), F(10, 3), F(5))
     assert alternative.anchors == (F(3), F(5, 3), F(2))
     assert observed_distances(alternative) == example_distances
-    print(f"PASS: {unique_cases} unique recoveries; {ambiguous_cases} complete-matrix ambiguity checks;")
-    print("      arbitrary non-star scaffold inverse; exact paper example; all distances from graph paths.")
+    print("Positive star reconstruction, non-star inverse and exact path distances passed.")
 
 
 if __name__ == "__main__":

@@ -1,13 +1,10 @@
-import StickyStar.Gap
+module
+
+public import StickyStar.Gap
+
+@[expose] public section
 
 namespace StickyStar
-
-noncomputable def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
-  if x = r then 2 else if x = a ∨ x = b then 1
-  else 1 + ((x.val : ℝ)+1)/((n : ℝ)+1)
-
-noncomputable def combFamily (n : ℕ) : Family (Fin n) :=
-  fun r a b x y => max (combHeight r a b x) (combHeight r a b y)
 
 theorem interior_height {n : ℕ} (x : Fin n) :
     1 < 1+((x.val : ℝ)+1)/((n : ℝ)+1) ∧
@@ -48,8 +45,8 @@ theorem comb_height_injective {n : ℕ} (r a b x y : Fin n)
     (hyr : y ≠ r) (hya : y ≠ a) (hyb : y ≠ b)
     (heq : combHeight r a b x = combHeight r a b y) : x = y := by
   have hn : (n : ℝ)+1 ≠ 0 := by positivity
-  simp only [combHeight, if_neg hxr, if_neg hyr,
-    if_neg (not_or.mpr ⟨hxa,hxb⟩), if_neg (not_or.mpr ⟨hya,hyb⟩)] at heq
+  simp only [combHeight, ite_eq_right hxr, ite_eq_right hyr,
+    ite_eq_right (not_or.mpr ⟨hxa,hxb⟩), ite_eq_right (not_or.mpr ⟨hya,hyb⟩)] at heq
   have hh : ((x.val : ℝ)+1)/((n : ℝ)+1) =
       ((y.val : ℝ)+1)/((n : ℝ)+1) := by linarith
   have he : (x.val : ℝ)+1 = (y.val : ℝ)+1 := (div_left_inj₀ hn).mp hh
@@ -68,7 +65,8 @@ theorem max_height_ultrametric {X : Type*} (h : X → ℝ) :
     · exact (le_max_left (h b) (h c)).trans (le_max_right _ _)
 
 theorem comb_ultrametric (n : ℕ) (r a b : Fin n) :
-    Ultrametric (combFamily n r a b) := max_height_ultrametric _
+    Ultrametric (combFamily n r a b) := by
+  exact max_height_ultrametric _
 
 theorem comb_extremes (n : ℕ) :
     Extremes (combFamily n) (fun _ _ _ => 1) (fun _ _ _ => 2) := by
@@ -86,8 +84,7 @@ theorem comb_extremes (n : ℕ) :
 
 theorem unit_error_zero {X : Type*} [Fintype X] :
     coefficientError (fun _ _ _ : X => 1) (fun _ _ _ => 1) (fun _ _ _ => 2) = 0 := by
-  have hz : |2 * (1 : ℝ) * (2 - 1) - 2| = 0 := by norm_num
-  simp only [coefficientError, hz, tripleSum, ite_self, Finset.sum_const_zero]
+  norm_num [coefficientError, tripleSum]
 
 theorem explicit_gap (n : ℕ) [Nontrivial (Fin n)] (v : Array (Fin n))
     (hs : Symmetric v) :

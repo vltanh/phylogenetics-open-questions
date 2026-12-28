@@ -66,7 +66,7 @@ def edgeCount : Tree → ℕ
   | .leaf => 0
   | .node J fin children =>
       letI := fin
-      ∑ j, edgeCount (children j) + 1
+      ∑ j, (edgeCount (children j) + 1)
 
 /-- Separate transition matrix on every directed edge. -/
 def Params (B K : Type) : Tree → Type

@@ -98,10 +98,9 @@ theorem clause_intersection (C : Finset (Literal n)) (K : Finset (Taxon n)) :
   ext x
   by_cases hx : x ∈ clauseTaxa C ∩ K
   · simp [hx]
-  · rcases x with (literal | (guardIndex | anchor))
-    · simp [hx, a, b, c, d]
-    · simp [hx, a, b, c, d]
-    · fin_cases anchor <;> simp [hx, a, b, c, d]
+  · simp only [Finset.mem_inter, Finset.mem_union, hx, false_or,
+      Finset.mem_insert, Finset.mem_singleton]
+    simp [and_or_left, or_and_right, a,b,c,d] <;> grind
 
 /-- Clause roots are apparent duplications exactly when a literal survives. -/
 theorem clause_test (C : Finset (Literal n)) (K : Finset (Taxon n))
@@ -114,13 +113,11 @@ theorem clause_test (C : Finset (Literal n)) (K : Finset (Taxon n))
     rw [keep_keep]
     exact md_keep_subtree _ _ base_subtree
   have sl := clause_half_support C ({a,b} : Finset (Taxon n)) K
-    (Finset.insert_subset_iff.mpr ⟨by simp [a, h],
-      Finset.singleton_subset_iff.mpr (by simp [b, h])⟩)
-    (Finset.insert_subset_iff.mpr ⟨ha, Finset.singleton_subset_iff.mpr hb⟩)
+    (by simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, a, b, h])
+    (by simpa only [Finset.insert_subset_iff, Finset.singleton_subset_iff] using And.intro ha hb)
   have sr := clause_half_support C ({c,d} : Finset (Taxon n)) K
-    (Finset.insert_subset_iff.mpr ⟨by simp [c, h],
-      Finset.singleton_subset_iff.mpr (by simp [d, h])⟩)
-    (Finset.insert_subset_iff.mpr ⟨hc, Finset.singleton_subset_iff.mpr hd⟩)
+    (by simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, c, d, h])
+    (by simpa only [Finset.insert_subset_iff, Finset.singleton_subset_iff] using And.intro hc hd)
   let X := clauseTaxa C ∩ K
   have hla : a ∈ X ∪ {a,b} := by simp
   have hlb : b ∈ X ∪ {a,b} := by simp

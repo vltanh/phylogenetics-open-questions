@@ -2,10 +2,7 @@
 
 ## Verification status
 
-The proof is a source-reviewed draft. No Lean compiler, kernel, Comparator,
-NanoDa or axiom audit was run. This follows the requested uncompiled workflow.
-The absence of admitted source commands is not a substitute for kernel checking;
-elaboration or library-API errors may remain.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 Completed checks:
 

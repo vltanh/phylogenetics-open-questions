@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Exact total-score kernel and consensus-block DP for complete rooted MDC.
+The incomplete mode scores gene-specific induced species subtrees.
 
 Trees are a leaf string or a two-entry JSON list. The model is rooted binary,
-with each taxon occurring exactly once in every tree. Python integers are exact.
+with labels unique within each tree. Python integers are exact.
 """
 from __future__ import annotations
 import argparse
@@ -233,14 +234,111 @@ def lift_kernel_solution(ts, reduced_species):
     return answer
 
 
+def anchor_candidates(g, outside, budget):
+    """Enumerate clades via mixed nodes below a smallest enclosing gene clade."""
+    empty = frozenset()
+
+    @lru_cache(None)
+    def marks(t, expansions):
+        # Full and empty marks are terminal. Expansions split at an internal node.
+        if expansions == 0:
+            return {empty, leaves(t)}
+        if isinstance(t, str):
+            return set()
+        result = set()
+        for left in range(expansions):
+            for a in marks(t[0], left):
+                for b in marks(t[1], expansions - 1 - left):
+                    result.add(a | b)
+        return result
+
+    def visit(t):
+        for j in range(min(budget + 1, len(leaves(t)) - 1) + 1):
+            yield from marks(t, j)
+        if not isinstance(t, str):
+            yield from visit(t[0])
+            yield from visit(t[1])
+
+    inside = set(visit(g))
+    marks.cache_clear()
+    for j in range(len(outside) + 1):
+        for extra_taxa in combinations(sorted(outside), j):
+            for a in inside:
+                yield a.union(extra_taxa)
+
+
+def solve_incomplete(trees, k, h=None):
+    """Exact induced-subtree MDC optimum and count if the score is at most k.
+
+    Select the h largest genes. If h is omitted, minimize the exponent in
+    the candidate bound. Taxa are the union of the nonempty input trees.
+    """
+    ts = tuple(map(freeze, trees))
+    if not ts or type(k) is not int or k < 0:
+        raise ValueError("Supply a nonempty profile and a nonnegative integer budget")
+    for t in ts:
+        validate(t)
+    universe = frozenset().union(*(leaves(g) for g in ts))
+    order = sorted(ts, key=lambda g: -len(leaves(g)))
+    if h is None:
+        h = min(range(1, len(ts) + 1),
+                key=lambda j: len(universe) - len(leaves(order[j-1])) + 3 * (k // j))
+    if type(h) is not int or not 1 <= h <= len(ts):
+        raise ValueError("The anchor count must lie between one and the profile size")
+    candidates = set()
+    for g in order[:h]:
+        candidates.update(anchor_candidates(g, universe - leaves(g), k // h))
+    candidates.discard(frozenset())
+    # Each unordered split is considered once. An optimum is a choice of
+    # split together with independent optimal subtrees on its two sides.
+    table = {}
+    smaller = []
+    for x in sorted(candidates, key=lambda y: (len(y), sorted(y))):
+        if len(x) == 1:
+            table[x] = (0, next(iter(x)), 1)
+        else:
+            first = min(x)
+            for a in smaller:
+                if first not in a or not a < x:
+                    continue
+                b = x - a
+                if b not in table:
+                    continue
+                va, ta, na = table[a]
+                vb, tb, nb = table[b]
+                cost = va + vb
+                if cost > k:
+                    continue
+                for g in ts:
+                    if not leaves(g).isdisjoint(a) and not leaves(g).isdisjoint(b):
+                        cost += lineage_count(g, x & leaves(g)) - 1
+                if cost > k:
+                    continue
+                if x not in table or cost < table[x][0]:
+                    table[x] = (cost, canonical(ta, tb), na * nb)
+                elif cost == table[x][0]:
+                    table[x] = (cost, table[x][1], table[x][2] + na * nb)
+        if x in table:
+            smaller.append(x)
+    if universe not in table:
+        return {'kind': 'no'}
+    score, tree, count = table[universe]
+    return {'kind': 'yes', 'tree': tree, 'score': score, 'number_of_optima': count}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('profile', type=Path, help='JSON {"genes": [...], "budget": k optional}')
-    p.add_argument('--kernel', action='store_true', help='Return polynomial-time decision kernel instead of optimum')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--incomplete', action='store_true', help='Solve induced-subtree MDC up to the budget')
+    mode.add_argument('--kernel', action='store_true', help='Return polynomial-time decision kernel instead of optimum')
     a = p.parse_args()
     data = json.loads(a.profile.read_text())
-    ts = profile(data['genes'])
-    result = kernel(ts, data['budget']) if a.kernel else solve(ts)
+    if a.incomplete:
+        result = solve_incomplete(data['genes'], data['budget'], data.get('anchors'))
+    else:
+        ts = profile(data['genes'])
+        result = kernel(ts, data['budget']) if a.kernel else solve(ts)
     print(json.dumps(result, indent=2))
 
 

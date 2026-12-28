@@ -39,7 +39,7 @@ theorem actual_book_cost (D : Sample I K) (j k : K) (hjk : j ≠ k) (X Z : ℝ) 
         abs_of_nonpos hz', ↓reduceIte]
       ring
     · by_cases hk : D.page i = k
-      · simp only [bookSquared, planePoint, observation, pairCost, hz, hj, hk,
+      · simp only [bookSquared, planePoint, observation, pairCost, hz, hj, hk, Ne.symm hjk,
           abs_of_nonpos hz', ↓reduceIte]
         ring
       · simp [bookSquared, planePoint, observation, pairCost, hz, hj, hk, Ne.symm hk, abs_of_nonpos hz']
@@ -74,6 +74,8 @@ theorem endpoints_in_plane (j₀ k₀ : K) (h₀ : j₀ ≠ k₀)
     ∃ j k, j ≠ k ∧ ∃ z z',
       bookSquared (planePoint j k p.x z) p = 0 ∧ bookSquared (planePoint j k q.x z') q = 0 := by
   classical
+  change 0 ≤ p.y at hp
+  change 0 ≤ q.y at hq
   by_cases he : p.page = q.page
   · let k := if p.page = j₀ then k₀ else j₀
     have hpk : p.page ≠ k := by
@@ -88,7 +90,7 @@ theorem endpoints_in_plane (j₀ k₀ : K) (h₀ : j₀ ≠ k₀)
     · simp [bookSquared, planePoint, hp, abs_of_nonneg hp]
     · by_cases hz : q.y = 0
       · simp [bookSquared, planePoint, hz]
-      · have hneg : ¬0 ≤ -q.y := by linarith
+      · have hneg : ¬0 ≤ -q.y := not_le.mpr (neg_neg_of_pos (lt_of_le_of_ne hq (Ne.symm hz)))
         simp [bookSquared, planePoint, hneg, abs_neg, abs_of_nonneg hq]
 
 variable [Fintype I]

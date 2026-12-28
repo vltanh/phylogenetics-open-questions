@@ -1,48 +1,40 @@
-# Palomar submission handoff
+# Verification
 
-**Project directory:** `ectoblob.8-anomaly-tolerant-quartet-score/lean`.
-
-**Immutable revision:** use the commit published in the associated pull request.
-The project is packaged for a later verifier run. No external Palomar
-registration or verifier acceptance has taken place.
-
-## Included files
-
-- `palomar/AnomalyScore/Challenge.lean`: independent shared definitions and
-  twelve theorem statements with intentional proof placeholders.
-- `palomar/AnomalyScore/Solution.lean`: the same twelve theorem statements,
-  proved by the admission-free source library.
-- `palomar/AnomalyScore/comparator.json`: matching target list and permitted
-  standard axioms, with NanoDa enabled for a future run.
-- `palomar/AnomalyScore/formalization.yaml`: v0.4 metadata, source alignment,
-  review status, authorship, and explicit formalization boundaries.
-- `lakefile.toml`, `lake-manifest.json`, and `lean-toolchain`: pinned Lean and
-  Mathlib dependencies.
-
-## Completed review
-
-The mathematical argument and Lean source were reviewed by agents. The source
-alignment check verifies exact shared definitions, exact theorem headers in
-Challenge, Solution, and the library, matching target lists, and no source
-admissions in the library or Solution. Exact Python arithmetic checks cover
-literal grafts, count-score identities, and an anomalous inference example.
-These checks do not perform Lean elaboration or kernel verification.
-
-## Pending formal verification
-
-Lean compilation was deliberately omitted as requested. Before presenting
-this package as kernel-verified or accepted, run from the project directory:
+The [toolchain](lean/lean-toolchain) and [manifest](lean/lake-manifest.json) pin Lean, Mathlib, ECToBlob and their dependencies. The checks use Python 3.10 or later with the packages in [requirements.txt](checks/requirements.txt). Run from the package root.
 
 ```sh
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/AnomalyScore/comparator.json
+python3 -B checks/catalogue.py --schema
+python3 -B lean/scripts/check_alignment.py
+python3 -B checks/count_check.py
+python3 -B checks/independent_graft.py
+(cd lean && lake build)
+python3 -B checks/check_anchors.py --lean
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
 ```
 
-Resolve any elaboration or verifier issues and update the metadata with the
-observed results. The permitted axiom list is a configuration, not an audit
-result. The full NMSC process, the tree-metric representation theorem, the
-permutation-counting correspondence with unordered CF tables, and probability
-and concentration arguments remain outside the Lean targets. Their paper
-arguments must retain that distinction when the submission is described.
+## Proofs and statements
+
+The [export checker](lean/scripts/sync_challenge_defs.py) matches each challenge and solution theorem to a named library declaration. The [Challenge](lean/palomar/AnomalyScore/Challenge.lean) imports definitions and pinned external mathematics and contains the placeholders. The [Solution](lean/palomar/AnomalyScore/Solution.lean) uses the proof library. The [declaration audit](lean/scripts/Audit.lean) applies `collectAxioms` throughout the library and Solution and records proof dependencies. The permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
+
+The [Comparator driver](checks/comparator.py) runs the audit, exports Challenge and Solution and checks the [targets](lean/palomar/AnomalyScore/comparator.json) using Lean, NanoDa and verified Con-Ron. It needs the corresponding executables from the pinned toolchain. Temporary exports go under the local Lake build directory.
+
+The [route checker](checks/check_routes.py) compares the numbered proof references in the TeX source with the snapshot and the dependencies obtained from that audit, grouped by paper label. The [proof map](docs/FORMALIZATION.md) explains the scope of the statements.
+
+## Algorithm checks
+
+The [anchor tests](checks/check_anchors.py) compare the cubic sweep with exhaustive subset predicates, permute quartet orders, and exercise ties, anomalies and conflicting rows. On binary trees they recover the topology inferred independently from edge deletion. Synthetic rows include off-line data away from a bridge. With `--lean`, they send ordered counts and split masks to [StartSmoke](lean/scripts/StartSmoke.lean), which executes the Lean count program.
+
+The [graft tests](checks/independent_graft.py) enumerate binary trees and verify distances, gains and maximizing splits by exact arithmetic. The [count tests](checks/count_check.py) use binomial expectations and a small anomalous example.
+
+## Archive and paper
+
+In the catalogue copy, verify the stored files before rebuilding the PDF.
+
+```sh
+sha256sum -c MANIFEST.sha256
+sha256sum -c palomar-source.zip.sha256
+python3 -B checks/build_archive.py --check
+```
+
+The [source archive](palomar-source.zip) contains the paper, the Lean project and the checks. The archive and its outer checksums are excluded from the archive itself. To typeset the paper use `tectonic docs/paper.tex` in a separate copy. The figure is drawn in TeX.

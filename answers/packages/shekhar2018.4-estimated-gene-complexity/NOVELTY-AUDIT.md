@@ -21,7 +21,7 @@ This is a snapshot statement, not a claim about work created later by concurrent
 Nearby questions were excluded:
 
 | Question | Prior work |
-| --- | --- |
+|---|---|
 | `shekhar2018.1`, `.3` | NJst short-branch/sample-complexity draft already in main |
 | `shekhar2018.2` | Bipartition-cover work in [PR #182](https://github.com/vltanh/phylogenetics-open-questions/pull/182) |
 | `wastral.2` | Hybrid support–length consistency work in [PR #155](https://github.com/vltanh/phylogenetics-open-questions/pull/155) |
@@ -39,7 +39,7 @@ results and full available primary articles were checked for the question itself
 not merely matching keywords.
 
 | Source | What is already established | Relation to this draft |
-| --- | --- | --- |
+|---|---|---|
 | [Shekhar–Roch–Mirarab 2018](https://arxiv.org/abs/1704.06831), §4.1 | Correct-gene-tree sample complexity and a simplistic unbiased quartet-error argument; finite-sequence `f^-4` is proposed heuristically. | Target question; no novelty claimed for the original concentration bound. |
 | [Dasarathy–Nowak–Roch 2015](https://arxiv.org/abs/1404.7055) | A direct-sequence distance method with a full data-requirement analysis and better overall dependence on the short species branch. | Different pipeline; this draft does not claim `f^-4` is information-theoretically necessary. |
 | [Roch–Nute–Warnow 2019](https://arxiv.org/abs/1803.02800), [DOI](https://doi.org/10.1093/sysbio/syy061) | Bounded-locus-length inconsistency of likelihood-based summary methods under the MSC+CFN framework. | Published negative result is credited. The present bound grows locus length and uses explicit NJ gene inference; it is not a new inconsistency theorem. |
@@ -52,3 +52,5 @@ No source located in this search gave the specific integrated-hazard, joint
 minimum–height finite-CFN analysis of this draft. Absence from a search does not
 prove novelty; the result remains a **Partial research claim** pending independent
 review. No authors were contacted and no publication or Palomar submission occurred.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

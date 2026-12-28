@@ -1,0 +1,11 @@
+# Sharp substitution-count intervals from stationary LogDet
+
+For `lockhart1994.3`, population leaf LogDet and a known common stationary distribution generally fail to identify the expected number of substitutions on a tree edge. For each edge, multiply its unscaled determinant length by the smallest and largest harmonic means over two distinct state frequencies. The resulting intervals give the exact joint range over all edges, and reversible generators attain every point. A positive-length edge is identifiable precisely for two states or uniform frequencies. [TeX](docs/paper.tex) · [PDF](docs/paper.pdf)
+
+The theorem uses a fixed leaf-labeled topology with no degree-two vertices, common positive stationary frequencies, and independent sites. General point identification is impossible even when every off-diagonal rate is positive. The sharp range for models with evolving composition remains open. Lockhart et al. distinguish edgewise expected change from topology recovery on pp. 606 and 610. [Original article](https://doi.org/10.1093/oxfordjournals.molbev.a040136)
+
+Run `python3 checks/verify.py` to reproduce exact endpoint witnesses, two different counts with all-positive rates at the same determinant length, and 640 tests on stationary reversible or balanced directed flow generators. The count interval proof works for all positive frequency vectors. [Exact results](checks/results.json)
+
+The [standalone Palomar source](palomar-source.zip) contains the manuscript, executable checks, and pinned project. Use the `lean/` directory as the Lake project root. The pinned build and axiom audit passed. All four Solution targets passed Comparator with Lean, NanoDa and con-ron. The path theorem formalizes the algebraic determinant identity for two products of edge transitions. The count theorems use supplied determinant lengths and prove their interval and identification properties through symmetric flows. The manuscript derives edge recovery from known leaf distances and the interpretation of the count as the expected number of jumps.
+
+Peter Lockhart, Mike Steel, Michael Hendy and David Penny posed the question. The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed and independently reviewed the proof, wrote the exact checks and prepared the draft Lean statements.

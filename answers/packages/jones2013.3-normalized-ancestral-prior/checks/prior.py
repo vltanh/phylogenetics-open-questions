@@ -1,11 +1,11 @@
-"""Exact finite-history reference scorer for the paper and uncompiled Lean draft model.
+"""Exact finite-history reference scorer for the paper and Lean model.
 
-No dependencies. The structural network chart has ranked D/T/H event vertices,
-labelled sampled tips, and two donor feet per H event. diprootisroot is not imposed.
+The structural network chart has ranked D/T/H event vertices,
+labelled sampled tips and a pair of donor feet per H event.
 """
 from fractions import Fraction as F
 from itertools import combinations
-from math import comb, log
+from math import comb, isfinite, log
 
 
 def count_law(t, theta):
@@ -24,7 +24,7 @@ def count_law(t, theta):
 
 def transitions(d, t, a, theta):
     if d < 1 or t < 0 or a <= 0 or theta <= 0:
-        raise ValueError("at least one diploid; positive rates required")
+        raise ValueError("at least one diploid and positive rates required")
     q = a * comb(d, 2) + 2 * comb(t, 2) + theta * t
     if (d, t) == (1, 0):
         return
@@ -39,7 +39,7 @@ def transitions(d, t, a, theta):
 def enumerate_histories(d, t, a=F(3, 2), theta=F(2, 3)):
     a, theta = F(a), F(theta)
     if d < 1 or t < 0 or a <= 0 or theta <= 0:
-        raise ValueError('at least one diploid; nonnegative T count; positive rates')
+        raise ValueError('expected a positive D count, nonnegative T count and positive rates')
     if (d, t) == (1, 0):
         yield (), F(1)
         return
@@ -49,11 +49,15 @@ def enumerate_histories(d, t, a=F(3, 2), theta=F(2, 3)):
 
 
 def graph_from_history(d, t, history):
-    """Return a ranked typed graph as immutable records; ordinary child pairs unordered."""
+    """Return immutable ranked records with unordered pairs of ordinary children."""
+    if any(type(n) is not int or n < 0 for n in (d, t)) or d + t == 0:
+        raise ValueError('expected a nonempty labelled sample')
     active_d = [f'd{i}' for i in range(d)]
     active_t = [f't{i}' for i in range(t)]
     records = []
     for rank, (kind, code) in enumerate(history):
+        if type(code) is not int:
+            raise ValueError('expected an integer event index')
         if kind in ('D', 'T'):
             active = active_d if kind == 'D' else active_t
             choices = list(combinations(range(len(active)), 2))
@@ -99,6 +103,8 @@ def history_from_graph(d, t, graph):
         history.append((kind, code))
     if active_d != [root] or active_t:
         raise ValueError('root mismatch')
+    if graph_from_history(d, t, history) != graph:
+        raise ValueError("graph is outside the canonical ranked chart")
     return tuple(history)
 
 
@@ -131,19 +137,21 @@ def marking_multiplicity(graph):
 
 
 def log_density(d, t, history, gaps, a, theta, scale=1, unmarked=False, target=None):
-    """Normalized density in chronological gaps; optional arbitrary H distribution.
+    """Normalized density in chronological gaps with an optional count distribution.
 
     target is a length-(t+1) probability list. The density includes all dimension
-    constants. It is not an RJ acceptance ratio: the move's proposal/Jacobian is separate.
+    constants. A reversible jump also requires proposal probabilities and a Jacobian.
     """
     if d < 1 or t < 0:
         raise ValueError('at least one diploid and a nonnegative T count are required')
-    if a <= 0 or theta <= 0 or scale <= 0 or len(gaps) != len(history):
+    if not all(isfinite(x) and x > 0 for x in (a, theta, scale)) or len(gaps) != len(history):
         raise ValueError('positive parameters and one gap per event required')
     dd, tt = d, t
     value = 0.0
     for (kind, code), gap in zip(history, gaps):
-        if gap <= 0:
+        if type(code) is not int or kind not in ('D', 'T', 'H'):
+            raise ValueError('invalid event')
+        if not isfinite(gap) or gap <= 0:
             raise ValueError('strict positive gaps required')
         q = a * comb(dd, 2) + 2 * comb(tt, 2) + theta * tt
         rate = {'D': a, 'T': 2, 'H': theta}[kind]

@@ -18,6 +18,7 @@ theorem early_ab_topology (j : Fin 3) : (geneHistory 0 j).quartet = 0 := by
 theorem early_cd_topology (j : Fin 3) : (geneHistory 5 j).quartet = 0 := by
   exact ProjectiveCollapse.early_cd_topology j
 
+set_option maxHeartbeats 900000 in
 theorem root_score_equal (q : Fin 3) (h : Weight) :
     rootScore q h = rootScore 0 h := by
   exact ProjectiveCollapse.root_score_equal q h
@@ -79,8 +80,8 @@ theorem caterpillar_early_positive (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
 theorem threshold_tail_positive (τ : ℝ) : tailPositive (thresholdWeight τ) := by
   exact ProjectiveCollapse.threshold_tail_positive τ
 
-theorem poisson_tail_positive (λ : ℝ) (hλ : 0 < λ) : tailPositive (poissonWeight λ) := by
-  exact ProjectiveCollapse.poisson_tail_positive λ hλ
+theorem poisson_tail_positive (rate : ℝ) (hrate : 0 < rate) : tailPositive (poissonWeight rate) := by
+  exact ProjectiveCollapse.poisson_tail_positive rate hrate
 
 theorem balanced_strict (s t : ℝ) (hs : 0 < s) (q : Fin 3) (hq : q ≠ 0)
     (h : Weight) (hh : tailPositive h) (hfinite : balancedScore s t q h ≠ ∞) :
@@ -93,17 +94,17 @@ theorem caterpillar_strict (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     caterpillarScore s t q h < caterpillarScore s t 0 h := by
   exact ProjectiveCollapse.caterpillar_strict s t hs ht q hq h hh hfinite
 
-theorem path_exponential (λ : ℝ) (ls : List ℝ) :
-    pathUnresolved (collapseProbability λ) ls = collapseProbability λ ls.sum := by
-  exact ProjectiveCollapse.path_exponential λ ls
+theorem path_exponential (rate : ℝ) (ls : List ℝ) :
+    pathUnresolved (collapseProbability rate) ls = collapseProbability rate ls.sum := by
+  exact ProjectiveCollapse.path_exponential rate ls
 
-theorem collapse_probability_bounds (λ l : ℝ) (hλ : 0 ≤ λ) (hl : 0 ≤ l) :
-    0 < collapseProbability λ l ∧ collapseProbability λ l ≤ 1 := by
-  exact ProjectiveCollapse.collapse_probability_bounds λ l hλ hl
+theorem collapse_probability_bounds (rate l : ℝ) (hrate : 0 ≤ rate) (hl : 0 ≤ l) :
+    0 < collapseProbability rate l ∧ collapseProbability rate l ≤ 1 := by
+  exact ProjectiveCollapse.collapse_probability_bounds rate l hrate hl
 
-theorem poisson_path_retention (λ : ℝ) (ls : List ℝ) :
-    1 - pathUnresolved (collapseProbability λ) ls = 1 - Real.exp (-λ * ls.sum) := by
-  exact ProjectiveCollapse.poisson_path_retention λ ls
+theorem poisson_path_retention (rate : ℝ) (ls : List ℝ) :
+    1 - pathUnresolved (collapseProbability rate) ls = 1 - Real.exp (-rate * ls.sum) := by
+  exact ProjectiveCollapse.poisson_path_retention rate ls
 
 theorem subdivision_iff (c : ℝ → ℝ) : subdivisionCompatible c ↔
     c 0 = 1 ∧ ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → c (x+y) = c x * c y := by
@@ -111,7 +112,7 @@ theorem subdivision_iff (c : ℝ → ℝ) : subdivisionCompatible c ↔
 
 theorem threshold_not_subdivision :
     ¬ subdivisionCompatible (fun x : ℝ => if x < 1 then 1 else 0) := by
-  exact ProjectiveCollapse.threshold_not_subdivision fun x
+  exact ProjectiveCollapse.threshold_not_subdivision
 
 theorem profile_maximum {Q : Type*} [Fintype Q] [DecidableEq Q]
     (w : Q → Fin 3 → ℝ) (target candidate : Q → Fin 3)
@@ -170,8 +171,8 @@ theorem caterpillar_wrong_finite (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
 theorem threshold_bounded (τ l : ℝ) : thresholdWeight τ l ≤ 1 := by
   exact ProjectiveCollapse.threshold_bounded τ l
 
-theorem poisson_bounded (λ l : ℝ) : poissonWeight λ l ≤ 1 := by
-  exact ProjectiveCollapse.poisson_bounded λ l
+theorem poisson_bounded (rate l : ℝ) : poissonWeight rate l ≤ 1 := by
+  exact ProjectiveCollapse.poisson_bounded rate l
 
 theorem strict_quartet_signal (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     (q : Fin 3) (hq : q ≠ 0) (h : Weight) (hb : ∀ l, h l ≤ 1) (hp : tailPositive h) :
@@ -185,11 +186,11 @@ theorem threshold_signal (s t τ : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     caterpillarScore s t q (thresholdWeight τ) < caterpillarScore s t 0 (thresholdWeight τ) := by
   exact ProjectiveCollapse.threshold_signal s t τ hs ht q hq
 
-theorem poisson_signal (s t λ : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hλ : 0 < λ)
+theorem poisson_signal (s t rate : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hrate : 0 < rate)
     (q : Fin 3) (hq : q ≠ 0) :
-    balancedScore s t q (poissonWeight λ) < balancedScore s t 0 (poissonWeight λ) ∧
-    caterpillarScore s t q (poissonWeight λ) < caterpillarScore s t 0 (poissonWeight λ) := by
-  exact ProjectiveCollapse.poisson_signal s t λ hs ht hλ q hq
+    balancedScore s t q (poissonWeight rate) < balancedScore s t 0 (poissonWeight rate) ∧
+    caterpillarScore s t q (poissonWeight rate) < caterpillarScore s t 0 (poissonWeight rate) := by
+  exact ProjectiveCollapse.poisson_signal s t rate hs ht hrate q hq
 
 theorem carrier_count_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
     (t.rename p).focalCount = t.focalCount := by
@@ -265,5 +266,25 @@ theorem full_threshold_carrier_invariant (τ : ℝ)
 theorem full_threshold_of_long_edge (τ l : ℝ) (ls : List ℝ)
     (hl : l ∈ ls) (hτ : τ ≤ l) : fullThresholdWeight τ ls = 1 := by
   exact ProjectiveCollapse.full_threshold_of_long_edge τ l ls hl hτ
+
+theorem coupling_margin {Ω : Type*} [Fintype Ω]
+    (p : Ω → ℝ) (a b : Ω → Fin 4) (j : Fin 4) (hp : ∀ i, 0 ≤ p i)
+    (δ ε : ℝ)
+    (hgap : δ ≤ ∑ i, p i * ((if a i = 0 then 1 else 0 : ℝ) - (if a i = j then 1 else 0)))
+    (herr : (∑ i, if a i = b i then 0 else p i) ≤ ε) :
+    δ - 2 * ε ≤ ∑ i, p i * ((if b i = 0 then 1 else 0 : ℝ) - (if b i = j then 1 else 0)) := by
+  exact ProjectiveCollapse.coupling_margin p a b j hp δ ε hgap herr
+
+theorem bootstrap_loss {Ω : Type*} [Fintype Ω]
+    (p f : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (hf : ∀ i, 0 ≤ f i)
+    (b η : ℝ) (hb : b < 1) (he : (∑ i, p i * f i) ≤ η) :
+    (∑ i, if 1 - f i ≤ b then p i else 0) ≤ η / (1 - b) := by
+  exact ProjectiveCollapse.bootstrap_loss p f hp hf b η hb he
+
+theorem four_point_stable (a b c d A B C D γ : ℝ) (hg : 0 < γ)
+    (hgap : a + b + 2 * γ ≤ c + d)
+    (ha : |A - a| ≤ γ/4) (hb : |B - b| ≤ γ/4)
+    (hc : |C - c| ≤ γ/4) (hd : |D - d| ≤ γ/4) : A + B < C + D := by
+  exact ProjectiveCollapse.four_point_stable a b c d A B C D γ hg hgap ha hb hc hd
 
 end ProjectiveCollapseChallenge

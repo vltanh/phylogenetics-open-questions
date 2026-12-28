@@ -1,4 +1,8 @@
-import LogDetAnomalies.Prevalence
+module
+
+public import LogDetAnomalies.Prevalence
+
+@[expose] public section
 
 noncomputable section
 

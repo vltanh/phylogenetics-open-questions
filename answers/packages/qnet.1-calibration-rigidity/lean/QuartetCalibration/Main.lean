@@ -1,4 +1,10 @@
-import QuartetCalibration.Geometry
+module
+
+public import QuartetCalibration.Geometry
+
+@[expose] public section
+
+open scoped NNReal
 
 namespace QuartetCalibration
 
@@ -11,18 +17,19 @@ theorem nnreal_additive_linear (f : ℝ≥0 → ℝ≥0) (h0 : f 0 = 0)
     intro a b hab
     obtain ⟨z, rfl⟩ := exists_add_of_le hab
     rw [map_add]
-    exact le_add_of_nonneg_right (zero_le _)
+    exact le_add_of_nonneg_right zero_le
   have hr (q : ℚ≥0) : h (q : ℝ≥0) = h 1 * (q : ℝ≥0) := by
     simpa only [smul_eq_mul, mul_one, mul_comm] using
       (map_nnratCast_smul h ℝ≥0 ℝ≥0 q (1 : ℝ≥0))
   have hd {a b : ℝ≥0} (hab : a < b) :
       ∃ q : ℚ≥0, a < (q : ℝ≥0) ∧ (q : ℝ≥0) < b := by
     obtain ⟨q, hq, hqa, hqb⟩ := (NNReal.lt_iff_exists_rat_btwn a b).mp hab
-    have he : ((⟨q, hq⟩ : ℚ≥0) : ℝ≥0) = Real.toNNReal (q : ℝ) := by
+    let t : ℚ≥0 := ⟨q, hq⟩
+    have he : (t : ℝ≥0) = Real.toNNReal (q : ℝ) := by
       apply Subtype.ext
       change (q : ℝ) = max (q : ℝ) 0
       exact (max_eq_left (Rat.cast_nonneg.mpr hq)).symm
-    exact ⟨⟨q, hq⟩, by simpa only [he] using hqa, by simpa only [he] using hqb⟩
+    exact ⟨t, by simpa only [he] using hqa, by simpa only [he] using hqb⟩
   intro x
   change h x = h 1 * x
   by_cases hz : h 1 = 0
@@ -31,7 +38,7 @@ theorem nnreal_additive_linear (f : ℝ≥0 → ℝ≥0) (h0 : f 0 = 0)
     have hx := hm hmgt.le
     rw [he] at hx
     simp only [hz, zero_mul]
-    exact le_antisymm hx (zero_le _)
+    exact le_antisymm hx zero_le
   · have hc : 0 < h 1 := pos_iff_ne_zero.mpr hz
     apply le_antisymm
     · by_contra hx
@@ -76,7 +83,7 @@ theorem calibration_on_split {n : ℕ} (F : Quartet n → ℝ≥0 → ℝ≥0)
     by_cases ht : t = s
     · subst t; simp [spike]
     · simp [spike, ht, h0 (corner t)]
-  rw [he, profile_spike, profile_spike, if_pos hd, if_pos hd] at h
+  rw [he, profile_spike, profile_spike, ite_eq_left hd, ite_eq_left hd] at h
   exact h
 
 theorem common_corner {n : ℕ} (hn : 5 ≤ n) (F : Quartet n → ℝ≥0 → ℝ≥0)
@@ -116,10 +123,10 @@ theorem common_additive {n : ℕ} (hn : 5 ≤ n) (F : Quartet n → ℝ≥0 → 
     by_cases hrs : r = s
     · subst r; simp [w, spike, hne]
     · by_cases hrt : r = t
-      · subst r; simp [w, spike, hne, Ne.symm hne]
+      · subst r; simp [w, spike, Ne.symm hne]
       · simp [w, spike, hrs, hrt, h0 (corner r)]
   have hi := preservation_identity F hF w q
-  rw [hw, he, profile_add, profile_spike, profile_spike, if_pos hs, if_pos ht] at hi
+  rw [hw, he, profile_add, profile_spike, profile_spike, ite_eq_left hs, ite_eq_left ht] at hi
   rw [common_active hn F h0 hF q ⟨s, hs⟩ (x + y),
     common_corner hn F h0 hF t y] at hi
   exact hi
@@ -150,7 +157,7 @@ theorem uniform_preserves_four (f : ℝ≥0 → ℝ≥0) (h0 : f 0 = 0) :
   intro q
   by_cases he : support q = ∅
   · simp [profile, he, h0]
-  · obtain ⟨s, hs⟩ := Finset.nonempty_iff_ne_empty.mpr he
+  · obtain ⟨s, hs⟩ := Finset.ne_empty_iff_nonempty.mp he
     have hsingle : support q = {s} := by
       ext t
       constructor
@@ -233,7 +240,8 @@ theorem weighted_loss_minimizer {n : ℕ} (β : Quartet n → ℝ)
     have hle : loss β (profile u) w ≤ 0 := by simpa [loss] using hmin u
     have hzero := le_antisymm hle (loss_nonneg β hβ (profile u) w)
     exact (weighted_loss_identifies β hβ hcorner u w).mp hzero
-  · rintro rfl v
+  · intro hw v
+    subst w
     have hle := loss_nonneg β hβ (profile u) v
     simpa [loss] using hle
 

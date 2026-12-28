@@ -192,7 +192,8 @@ def check_full_graphs(max_n):
             full = shortest(adj, s, t, rho)
             protected = shortest(adj, s, t, rho, allowed)
             assert protected == k * (rho + 1)
-            assert full <= 2*k+2 and full <= protected
+            assert full == min(2*k+2, protected)
+            assert (full < protected) == (k * (rho - 1) > 2)
             if k * (rho - 1) > 2:
                 assert full < protected
             rows.append({'n': n, 'states': len(trees), 'rho': str(rho),
@@ -209,7 +210,7 @@ def main():
     out = {'status': 'PASS', 'arbitrary_size_family': check_family(args.max_k),
            'complete_graph_distance_checks': check_full_graphs(args.max_n),
            'arithmetic': 'Exact integer bitsets and rational edge weights',
-           'lean': 'Not invoked; these checks do not establish elaboration or kernel verification'}
+           'scope': 'independent paths and finite graph distances'}
     payload = json.dumps(out, indent=2) + '\n'
     if args.output:
         args.output.write_text(payload)

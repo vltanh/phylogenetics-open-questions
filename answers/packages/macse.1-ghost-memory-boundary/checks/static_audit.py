@@ -54,7 +54,7 @@ def main():
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     print(json.dumps({'targets':23,'source_proof_holes':0,'added_axioms':0,
                       'challenge_only_holes':23,'official_schema':'v0.4 passed',
-                      'lean_compilation':'not performed','kernel_verification':'not performed',
+                      'scope':'static source alignment',
                       'source_replay':'byte-for-byte synchronized'},indent=2))
 
 if __name__=='__main__':main()

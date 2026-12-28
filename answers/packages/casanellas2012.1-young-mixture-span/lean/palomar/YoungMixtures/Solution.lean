@@ -2,9 +2,6 @@ import YoungMixtures.Affine
 import YoungMixtures.JohnsonPositive
 import YoungMixtures.JohnsonAutomorphisms
 
-/-! Generated source proofs with identical target signatures.
-Do not import Challenge. These drafts have not been compiled. -/
-
 noncomputable section
 
 namespace YoungMixturesChallenge
@@ -82,6 +79,8 @@ theorem positive_model_representation {B I : Type} [Fintype B] [Nonempty B] [Fin
       ∃ (a : Fin N → ℝ) (P : Fin N → Model B I ℝ G),
         (∀ i, (P i).tree = M.tree) ∧ (∀ i, (P i).Positive) ∧
           M.spectrum = ∑ i, a i • (P i).spectrum := by
+  have hsize := M.positive_interpolation_size
+  letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
   exact YoungMixtures.positive_model_representation M hM
 
 theorem young_positiveSpan_eq_fixedSpace {B C I : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] (color : B → C) :
