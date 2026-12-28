@@ -1,0 +1,18 @@
+# A local annealing barrier in two-sequence alignment
+
+This draft advances `hernandezguia2005.3`. Hernández-Guía et al. observed CLUSTALW overtaking their finite simulated annealing procedure on synthetic evolutionary histories as the number of rows grew. Their outcome was distance to the planted alignment. Their separate relaxation experiment measured energy. [Original paper, Fig. 3 and Sections IV A and IV C](https://doi.org/10.1103/PhysRevE.72.031915)
+
+For \(W^nA^{2n}\) and \(A^{2n}W^n\), a specified PAM250 cost and gap charge give an exact barrier \(8n\) from the paper's ungapped initializer and a maximum nonglobal depth \(16n\). The allowed splits, merges and gap moves cannot cross directly from an AA match to a WW match. The deepest depth yields an exact logarithmic cooling threshold. A path-reversal bound controls first passage for finite monotone schedules with symmetric proposals, and a lower bound on the source's rowwise edit distance holds before the first planted WW match. A three-row extension gives a linear barrier under the same bounded-column principle. [PAM250 matrix](https://ftp.ncbi.nlm.nih.gov/blast/matrices/PAM250) · [Hajek, Theorem 1](https://doi.org/10.1287/moor.13.2.311)
+
+Deterministic copies preserve the observations available for inference while changing the polymer dimension. A progressive same-score merge of the two identical-row profiles is exact for the replicated family. Under iid sequence letters, the exact covariance of the polymer energies depends on shared residues and shared homology pairs. It can stay positive at arbitrarily separated lattice locations, including fixed-time transverse displacements in dimension at least four. [CLUSTALW's progressive scoring choices](https://doi.org/10.1093/nar/22.22.4673) · [Classical iid polymer environment](https://doi.org/10.1214/009117905000000828) · [Pairwise alignment disorder](https://doi.org/10.1089/10665270050081414)
+
+Earlier repository work treats exact local score updates for blocked annealing, progressive parameter cells, refinement and Carrillo–Lipman projection bounds. The crossover on the paper's kinase data and its finite schedule remains open. [Natural-gap annealing #894](https://github.com/vltanh/phylogenetics-open-questions/pull/894) · [Progressive parameter cells #1242](https://github.com/vltanh/phylogenetics-open-questions/pull/1242) · [Progressive refinement #884](https://github.com/vltanh/phylogenetics-open-questions/pull/884) · [Dimension bounds #553](https://github.com/vltanh/phylogenetics-open-questions/pull/553)
+
+## Evidence
+
+- [Draft TeX](docs/paper.tex) and [draft PDF](docs/paper.pdf)
+- [Exact finite verifier](checks/verify.py). It enumerates the two-row state and move graphs, checks the energy levels and maximum depth, verifies row distances and finite cooling probabilities, and compares covariance formulas to rational expectations.
+- [Lean definitions](lean/PolymerBarrier/Defs.lean) and [theorem draft](lean/PolymerBarrier/Main.lean). Eleven proof bodies are unfinished. The manuscript derives the cooling criterion from Hajek and includes an additional three-row argument and a positive-surcharge extension.
+- [Standalone Palomar source archive](submission/palomar-submission.tar.gz), with pinned Lean and Mathlib. Verify with `sha256sum -c SHA256SUMS` in `submission/`. Lean compilation and Comparator were deferred.
+
+M. Hernández-Guía, R. Mulet and S. Rodríguez-Pérez posed the question and specified the score and move model. The-Anh Vu-Le directed the research. OpenAI Codex drafted the derivations, verification code and Lean statements with AI assistance. Independent mathematical review is pending.

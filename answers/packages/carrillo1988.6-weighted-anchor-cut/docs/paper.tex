@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\1}{\mathbf1}
+\title{A graph-cut threshold for weighted multiple alignment with one anchor string}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For a multiple alignment in which all rows except one are single letters, we express weighted sum-of-pairs optimization as uniform metric labeling. Each pair may use a different metric and the singleton letters may lie outside the anchor alphabet. The number of distinct letters in the exceptional string, called the anchor, determines a complexity threshold: two letters admit a single minimum cut, whereas three suffice for MAX SNP-hardness, even with the common unit metric, binary pair weights and an anchor of length three. We give an L-reduction with constants $14$ and $1/2$. For arbitrary anchor alphabets the labeling characterization gives a polynomial factor-two approximation.
+\end{abstract}
+
+\section{Question and model}
+Carrillo and Lipman \cite[Sec.~8, p.~1081]{CL} proposed studying compatible pair alignments when pairs have different weights or use different dissimilarity scores. Weighted alignment has an extensive literature. Altschul, Carroll and Lipman \cite{ACL} introduced tree-based weighting; Altschul and Lipman \cite{AL} discussed weighted projections. Manthey \cite{M1,M2} proved hardness for binary pair weights, including for arbitrary metrics on a binary alphabet. His reductions already have bounded word length for a fixed metric and use many nonsingleton words, e.g. the control, vertex and edge words of \cite[Sec.~3.1]{M2}. Tak\'acs and Grolmusz \cite{TG} studied short equal-length inputs with unweighted scores. We restrict to one nonempty anchor $s_1\cdots s_p$ and one letter $x_i$ in each other row $i\in V$.
+
+For each unordered pair $e$ let $d_e$ be its nonnegative weight times its metric on letters and the gap $-$. Thus $d_e$ is symmetric, has zero diagonal and satisfies the triangle inequality, including when the weight is zero. Sum $d_e$ over all row pairs and alignment columns. Each row spells its input after gaps are erased, and all-gap columns are omitted. Algorithmic claims use rational input tables and weights. Distinct positions in the anchor may carry the same symbol. Write $L$ for its set of distinct letters, $q=|L|$, and fix one representative occurrence of each letter. For Theorems 1 and 2 a singleton may use any letter of the scoring alphabet, including a letter absent from the anchor.
+
+\begin{theorem}[Alignment as uniform labeling]\label{label}
+There exists an optimal alignment of width $p$ placing each singleton at a representative anchor occurrence. For $i,j\in V$ put
+\[
+ b_{ij}=d_{ij}(x_i,x_j),\quad c_{ij}=d_{ij}(x_i,-)+d_{ij}(-,x_j)-b_{ij}\ge0.
+\]
+If $r(a)$ is the representative of $a\in L$ and $0$ denotes the anchor row, define
+\[
+ u_i(a)=d_{0i}(a,x_i)+\sum_{t\ne r(a)}d_{0i}(s_t,-).
+\]
+The optimal alignment cost equals the minimum over $f:V\to L$ of
+\[
+ B+\sum_i u_i(f_i)+\sum_{i<j}c_{ij}\1[f_i\ne f_j],\qquad
+ B=\sum_{i<j}b_{ij}. \tag{1}
+\]
+Every feasible alignment yields such a labeling of no higher score in polynomial time, and every labeling attains its score as an alignment.
+\end{theorem}
+\begin{proof}
+Each singleton occupies one column. Map every anchor column to its symbol's representative and map all other columns to one fixed representative. Move singleton letters by this common map, keeping the anchor intact. Previously coincident singleton pairs stay coincident. Previously separated pairs stay separated or change from the two gap costs to the direct cost, which is no greater. For an anchor--singleton pair already coincident with a letter, moving to another occurrence of that letter leaves its cost unchanged. For a previously off-anchor singleton moved to letter $a$, the charge $d_{0i}(a,-)+d_{0i}(-,x_i)$ becomes $d_{0i}(a,x_i)$. The triangle inequality again suffices. After removal of the empty columns this gives width $p$. The direct evaluation of a representative placement gives (1); it realizes any choice of labels.
+\end{proof}
+
+\begin{theorem}[Algorithms]\label{alg}
+For $q=1$ all singletons may take its sole label. For $q=2$ one minimum $s$--$t$ cut yields an optimum for arbitrary pair metrics and weights. For any $q$ there is a deterministic polynomial-time factor-two approximation.
+\end{theorem}
+\begin{proof}
+Call the two labels $a,b$. Assign vertices on the source side $a$ and vertices on the sink side $b$. Add arcs $s\to i$ of capacity $u_i(b)$ and $i\to t$ of capacity $u_i(a)$. Add an undirected edge of capacity $c_{ij}$ between each interacting pair. The cut cost is (1) minus $B$. Minimize by max flow and read the labels to construct the alignment. With indexed letters and constant-time score lookups, counting the anchor's symbols once and using their multiplicities to compute each $u_i$ takes $O(p+|V|q)$ arithmetic operations for all unaries (a sum per row followed by constant-time updates per symbol). Computing $B,c_{ij}$ costs $O(|E|)$ for a list of supported singleton pairs. The network has $|V|+2$ vertices and $O(|V|+|E|)$ edges; dense output additionally costs $O(p(|V|+1))$. For any $q$, apply Kleinberg and Tardos's deterministic factor-two approximation for uniform metric labeling with arbitrary nonnegative unary costs \cite{KT}. The omitted $B$ is nonnegative, so adding it back preserves the factor.
+\end{proof}
+
+\section{Hardness with three letters}
+An unweighted three-terminal cut instance is an undirected graph with distinct terminals $t_0,t_1,t_2$. A labeling in $\{0,1,2\}$ with label $i$ at $t_i$ pays one per edge whose endpoints disagree. This minimum equals the least number of edges separating the terminals: a cut induces labels by connected components, with any labels on terminal-free components. Dahlhaus et al. \cite[Theorems 3 and 5 of the conference version]{D} prove NP-hardness and MAX SNP-hardness.
+
+\begin{theorem}[Three-letter hardness]\label{hard}
+Weighted alignment is MAX SNP-hard and its threshold decision problem NP-complete when the sole nonsingleton is $012$, all other rows are single letters in $\{0,1,2\}$, every pair weight is zero or one, and all pairs use the unit metric on letters and the gap. The L-reduction from three-terminal cut has constants $14$ and $1/2$.
+\end{theorem}
+\begin{proof}
+First perform the terminal isolation contractions of Dahlhaus et al. \cite[Sec.~4 of the conference version]{D}. For each terminal in turn, find a minimum edge-boundary set $X$ containing it and neither other terminal, using a single minimum cut after identifying the other two. Contract $X$ and keep parallel edges. To see preservation, take an optimum partition and let $A=X\cap P_i$, where $P_i$ is the part of the selected terminal. Put $D=X\setminus A$. Both $A$ and $X$ isolate the terminal. Comparing their boundaries gives $|E(D,V\setminus X)|\le |E(D,A)|$. Moving $D$ into $P_i$ saves every edge from $D$ to $A$ and can add at most its edges to $V\setminus X$, so it preserves optimality. Conversely every partition of the quotient lifts exactly. After the contraction the singleton terminal has degree equal to its minimum isolating cost. Further contractions of sides belonging to other terminals preserve that degree, forbid some cuts, and retain the singleton cut. Thus in the final graph $G$ the terminal degrees $d_i$ are minimum isolating costs. The three boundaries of an optimal partition imply
+\[
+ d_0+d_1+d_2\le 2K,\qquad K=\opt(G).
+\]
+
+Introduce a row carrying the letter $0$ for every vertex. For each edge $uv$ of $G$, create a private row carrying $0$ and join it to rows $u$ and $v$ by unit-weight comparisons. This realizes even parallel graph edges without repeated comparison pairs. Given labels at $u,v$, a minimizing placement for the private letter pays $2\1[f_u\ne f_v]$, since two equal letters in different columns pay two gaps. Use one anchor $012$. For each terminal $t_i$ attach $2d_i$ private rows carrying the letter $i$; each is compared to the anchor and to $t_i$ with unit weight. All remaining comparisons have zero weight.
+
+For terminal label $z$ and copy label $y$, put $b_i=\1[i\ne0]$. The copy costs
+\[
+ 2+b_i+\1[y\ne i]+(2-b_i)\1[y\ne z].
+\]
+Minimization over $y$ gives $2+b_i+\1[z\ne i]$: taking $y=z$ attains this, while $y=i$ when $z\ne i$ pays at least one. All auxiliary rows can be placed independently. For fixed original vertex labels $f$ their best total is therefore
+\[
+ B_0+2\,\mathrm{cut}(f)+\sum_i 2d_i\1[f(t_i)\ne i],\quad
+ B_0=\sum_i 2d_i(2+b_i).
+\]
+Repair each incorrect terminal in turn. Changing its label increases twice the cut size by at most $2d_i$, while saving exactly $2d_i$ in the penalty. The repair works also for isolated terminals. Theorem~\ref{label} first normalizes any input alignment; then auxiliary minimization and repairs obtain a feasible source labeling whose doubled cost plus $B_0$ is at most the original alignment score. Lifting across contractions recovers a labeling of the original graph. Conversely a source optimum lifts to an alignment of cost $B_0+2K$ by choosing an optimal quotient labeling and minimizing its auxiliary terms (the equality of the two source optima was proved above). We have $B_0\le6\sum_i d_i\le12K$ and target optimum $B_0+2K\le14K$. The recovered source gap is at most half the target gap. These also hold for $K=0$. All steps are polynomial and the construction has $O(|V(G)|+|E(G)|)$ rows. For the decision problem translate threshold $k$ to $B_0+2k$; a labeling is a polynomial certificate by Theorem~\ref{label}.
+\end{proof}
+
+Thus a single anchor over a binary alphabet and arbitrary singleton rows can be aligned exactly, even for pair-specific metrics. A fixed ternary anchor already prevents a PTAS unless $\mathrm{P}=\mathrm{NP}$. The construction uses zero weights to select relevant pairs, as in Manthey's binary-weighted model. These results resolve the single-anchor specialization of Carrillo and Lipman's broader research direction. Neither this reduction nor Manthey's weighted hardness settles the PTAS question for unrestricted, uniformly weighted metric alignment.
+\section{Formal verification and scope}
+All sixteen original Lean targets are proved on the original Lean 4.36.0 and
+Mathlib pins. An enforcing audit checks 214 library declarations, including
+private and generated helpers, with only standard axioms. The actual NanoDa
+and Lean default Comparator kernels accept the solution. The proofs evaluate
+the original raw columns, normalize actual placements, identify the canonical
+energy, compare isolating cuts, minimize the actual gadget, repair terminals,
+and establish the exact optimum identity. All original target statements are
+preserved. Two mechanical definition repairs spell the identity embedding
+available on the pinned compiler and parenthesize the intended two-addend
+summation bodies.
+
+The binary-cut target is a cost identity; the factor-two target transfers an
+explicit rounding bound through the nonnegative base. The published flow and
+labeling algorithms, repeated-contraction implementation, bit complexity and
+NP/MAX SNP language encodings remain manuscript arguments. No assumed
+alignment or gadget oracle enters the Lean proofs. The independent program
+checks the raw grids, exact cuts, actual contractions and reduction labelings
+described above. The companion audit records exact source and scope receipts.
+
+\begin{thebibliography}{9}
+\bibitem{CL} H. Carrillo and D. Lipman. The multiple sequence alignment problem in biology. SIAM J. Appl. Math. 48 (1988), 1073--1082. \href{https://doi.org/10.1137/0148063}{Journal}.
+\bibitem{ACL} S. F. Altschul, R. J. Carroll and D. J. Lipman. Weights for data related by a tree. J. Mol. Biol. 207 (1989), 647--653. \href{https://doi.org/10.1016/0022-2836(89)90234-9}{Journal}.
+\bibitem{AL} S. F. Altschul and D. J. Lipman. Trees, stars, and multiple biological sequence alignment. SIAM J. Appl. Math. 49 (1989), 197--209. \href{https://doi.org/10.1137/0149012}{Journal}.
+\bibitem{M1} B. Manthey. Non-approximability of weighted multiple sequence alignment. \href{https://ris.utwente.nl/ws/portalfiles/portal/6538706/Manthey03non.pdf}{Author manuscript}.
+\bibitem{M2} B. Manthey. Non-approximability of weighted multiple sequence alignment for arbitrary metrics. \href{https://ris.utwente.nl/ws/files/275801305/Manthey2003non_approximability.pdf}{Author manuscript}.
+\bibitem{TG} K. Tak\'acs and V. Grolmusz. The multiple alignments of very short sequences. FASEB BioAdvances 3 (2021), 523--530. \href{https://doi.org/10.1096/fba.2020-00118}{Journal}.
+\bibitem{D} E. Dahlhaus, D. S. Johnson, C. H. Papadimitriou, P. D. Seymour and M. Yannakakis. The complexity of multiterminal cuts. SIAM J. Comput. 23 (1994), 864--894. \href{https://doi.org/10.1137/S0097539792225297}{Journal}; \href{https://www.researchgate.net/profile/Elias-Dahlhaus/publication/221591875_The_Complexity_of_Multiway_Cuts_Extended_Abstract/links/0f31753b15fca27c94000000/The-Complexity-of-Multiway-Cuts-Extended-Abstract.pdf}{conference version}.
+\bibitem{KT} J. Kleinberg and \'E. Tardos. Approximation algorithms for classification problems with pairwise relationships. J. ACM 49 (2002). \href{https://www.cs.cornell.edu/home/kleinber/focs99-mrf.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}

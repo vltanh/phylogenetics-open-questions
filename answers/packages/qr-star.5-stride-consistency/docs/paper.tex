@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\linespread{0.96}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\U}{\mathcal U}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\ind}{\mathbf 1}
+\title{Rooting species trees under gene duplication and loss with STRIDE and DISCO+QR}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give conditions for strong consistency of STRIDE and DISCO+QR on a supplied unrooted species tree. With no losses, every STRIDE call supports a true clade. The true root uniquely minimizes conflict exactly when each nonsingleton root side occurs among the calls. A count-weighted loss bound yields a positive loss radius and a finite-sample error bound. For DISCO+QR a contrasting regime is informative. Stem duplications followed by extensive loss produce a detectable asymmetry among unrooted quintets even without incomplete lineage sorting. We characterize which quintet samples admit almost-sure eventual unique recovery for some rates. With exhaustive sampling this holds for a pendant root or a split with at least four species on each side. A missing witness forces an exact tie with an adjacent rooting for every data set from the model. In particular, with three species on a root side the implemented score can reject the true root with probability tending to one.
+\end{abstract}
+
+\section{Question and model}
+
+Tabatabaee, Roch and Warnow~\cite[Section 6]{qrstar} ask whether STRIDE and DISCO+QR are statistically consistent under any gene duplication and loss (GDL) model. We take this as an existence question for each method. We use the same branch-dependent linear birth and death model, with different parameter regions. Consistency concerns the returned topology. Probability calibration is a separate question.
+
+Let $S$ be a rooted binary species tree on $n\geq3$ distinct taxa, and let $A,B$ be its two root-child taxon sets. The correct unrooted species topology is given. Every species edge $e$ has duration $\ell_e\geq0$, birth rate $\lambda_e\in[0,\Lambda]$, and death rate $\mu_e\in[0,\rho]$, with $\Lambda>0$. A family starts from one lineage at the species root. A speciation copies each surviving lineage into both daughter populations. Independent families follow these linear birth and death processes. Gene trees are observed without topology error. There is no coalescence, transfer, or sequence-estimation error. The data are unrooted binary genealogies with the degree-two root suppressed and no stem length on the Newick root. We count all generated families, with empty contributions for extinct families. The algorithms receive no true root or ancestral event labels.
+
+\paragraph{STRIDE.}
+The maximum-parsimony (MP) rule of Emms and Kelly~\cite{stride} minimizes the number of detected duplications whose supported blocks conflict with the proposed root. Families with fewer than three represented species contribute no calls, matching the inspected implementation.
+
+Write $H>0$ for the longest root-to-tip duration and $L$ for total species-edge duration. Let $\mathcal R$ contain the root-child edges with at least two descendant taxa, and assume
+\[
+ b=\min_{e\in\mathcal R}\lambda_e\ell_e>0.
+\]
+Other edges may have zero duplication exposure. Define
+\begin{align}
+ C&=12n,&
+ Q&=n^2\bigl(2e^{2\Lambda H}-e^{\Lambda H}\bigr),\label{eq:CQ}\\
+ p&=b e^{-2(\Lambda+\rho)L},&
+ \delta&=p-C\rho H Q.\label{eq:delta}
+\end{align}
+The MP root is strongly consistent whenever $\delta>0$. A convenient explicit sufficient condition, always giving a positive interval, is
+\begin{equation}
+ 0\leq\rho\leq\rho_0:={\min}\left\{\Lambda,
+       \frac{b e^{-4\Lambda L}}{2CHQ}\right\}.
+ \label{eq:radius}
+\end{equation}
+For $M\geq1$ families, the probability that a wrong edge is an MP minimizer, including a tie, is at most
+\begin{equation}
+ \min\left\{1,\frac{(2n-4)C^2 Q}{M\delta^2}\right\}.
+ \label{eq:error}
+\end{equation}
+This sufficient radius can be very small.
+
+\section{The detector on literal lossless histories}
+
+A gene genealogy is a binary tree whose tip labels may repeat. A lossless history refines $S$ by the following rules. A tip gives one gene tip, a split is refined separately on its two sides, and duplication produces two separately refined copies of the same subtree. Thus this representation includes every finite lossless genealogy and any number or nesting of duplications.
+
+The blocks of the unrooted species tree are the two sides of its edges. For convenience include the whole taxon set $U$ and the empty set. Neither can be a proper duplication call. For an observed component taxon set $X$, a minimum block is a block containing $X$ with smallest cardinality. All ties are retained. STRIDE's nonterminal calls require two incident components with the same minimum proper block, followed by occupancy and local topology checks. Terminal calls support singletons, which never affect the rooting score.
+
+\begin{lemma}[Lossless soundness]\label{lem:sound}
+Every block accepted by the common-minimum-block test on a lossless genealogy is a true rooted clade of $S$. Consequently every call made by STRIDE's stricter detector is a proper true clade.
+\end{lemma}
+\begin{proof}
+Every refinement of a species subtree $T$ has exactly the taxon set of $T$ by induction over the history rules. At a node refining the species clade $D$, the parent-directed component has taxon set $U\setminus D$ if there has been no duplication among its gene ancestors, and has taxon set $U$ otherwise. This second assertion is a simultaneous induction. Crossing a duplication adds another complete copy of $D$, turning $(U\setminus D)\cup D$ into $U$. Crossing a speciation into a child $D_1$ adds the sibling $D_2$, turning $U\setminus(D_1\cup D_2)$ into $U\setminus D_1$. A full outside set stays full.
+
+All component sets are therefore themselves blocks, or $U$. A block is its own unique cardinality-minimal containing block. At a speciation the two descendant sets are disjoint. Neither can equal the outside component. At a duplication the two descendants both have set $D$, while the outside component is either its disjoint complement or $U$. Thus every accepted proper pair consists of the two true duplicate descendants and supports $D$. The suppressed degree-two gene root creates no additional proper call. The extra occupancy and topology filters only discard calls.
+\end{proof}
+
+STRIDE further requires each proposed copy to meet the expected child/grandchild blocks, and its child split to match the species-tree split. In the inspected source, the additional alternatives in \texttt{LocalCheck\_clades} permit any further split wholly within the expected child block. The resulting binary-tree condition is precisely a matching first split plus the separate grandchild occupancy test. The independent checker compares this interpretation against upstream outputs.
+
+\begin{lemma}[An actual detector witness]\label{lem:witness}
+Suppose $D\in\{A,B\}$ is nonsingleton. A genealogy containing exactly one duplication on the root-child edge leading to $D$, and no other duplications or losses, yields a STRIDE call for $D$.
+\end{lemma}
+\begin{proof}
+Its two descendant copies are literal copies of the rooted species subtree on $D$. Their species sets are both $D$, their child splits agree with the expected split, and both copies contain every expected grandchild block. The third component contains the nonempty opposite root side, so the duplication remains an internal degree-three vertex after the gene root is suppressed. All detector conditions hold. In Lean the complete local test is \texttt{StrongPairCall}.
+\end{proof}
+
+\section{An exact root certificate}
+
+For a multiset/list of detected blocks $\mathcal D$, let
+\[
+ s_R(\mathcal D)=\#\{D\in\mathcal D:D\not\subseteq R,
+                       \ D\not\subseteq U\setminus R\}.
+\]
+Multiplicities are counted. This is the conflict score in upstream \texttt{ParsimonyRoot}. The two complementary representations of an edge have the same score. The implementation stores proper sides of size at least two. For $n\geq3$ this includes the complement of every singleton and represents every edge.
+
+\begin{theorem}[Necessary and sufficient root evidence]\label{thm:certificate}
+Suppose all calls are proper true clades. Then $s_A(\mathcal D)=s_B(\mathcal D)=0$. The correct edge is the unique zero-score edge if and only if every nonsingleton set among $A,B$ occurs in $\mathcal D$.
+\end{theorem}
+\begin{proof}
+Every proper true clade is contained in $A$ or $B$, so the true score is zero. Any other nonempty proper bipartition $R\mid U\setminus R$ splits at least one of $A,B$. Otherwise the two blocks must coincide with $A,B$. A split side has at least two taxa. A call for that side gives the alternative a positive score. This even proves sufficiency among all bipartitions, not only edges.
+
+Conversely, suppose a nonsingleton root side $A$ is absent. Let its two children have taxon sets $A_1,A_2$. Every proper true clade other than $A$ is contained in $A_1$, $A_2$, or $B$. The genuine species-tree edge $A_1\mid U\setminus A_1$ therefore also has zero score. Its root differs from the true root. The case of absent $B$ is symmetric. The formal edge version explicitly checks that this competing grandchild split is a species-tree block.
+\end{proof}
+
+\begin{lemma}[A deterministic contamination budget]\label{lem:batch}
+Partition a batch into good and bad calls. If the good calls give true score zero and wrong-root score at least $W$, while the bad calls give true score at most $E<W$, the combined batch strictly prefers the true root.
+\end{lemma}
+\begin{proof}
+Scores add across the two lists. The combined true score is at most $E$. The combined wrong score is at least $W$, since all scores are nonnegative.
+\end{proof}
+
+\section{Controlling unbounded family sizes}
+
+\begin{lemma}[Finite combinatorial bounds]\label{lem:bounds}
+(a) On a gene tree with $N$ tips, the number of detector calls is at most $CN$, with $C=12n$.
+(b) A finite genealogy of height at most $H$, with nonnegative edge durations and $N$ tips, has total lineage duration at most $HN$.
+\end{lemma}
+\begin{proof}
+(a) Each call has a distinct key consisting of an internal gene vertex, one of its three pairs of incident directions, and a species-tree block. There are fewer than $N$ internal vertices and at most $4n$ blocks. Every additional filter only removes keys. This bound also covers terminal calls and all minimum-block ties. The Lean statement bounds an arbitrary accepted finite subset of these literal keys.
+
+(b) For a tree with incoming stem duration $t$ and two descendant trees, total duration is $t+B_1+B_2$ and height is $t+\max(H_1,H_2)$. Apply induction to the descendants and use $N_1+N_2\geq1$ to charge the stem to all descendant tips. The tip case is equality.
+\end{proof}
+
+Couple a birth and death family with its lossless birth genealogy, retaining lineages that would be killed. Write $N$ for the number of tips in that full genealogy and $B_g$ for its total lineage duration. Independent Poisson marks of rate $\rho$ on the full genealogy dominate the actual edge-specific losses. For $\rho>0$ retain marks with probabilities $\mu_e/\rho$. At $\rho=0$ there are no marks. Let $F$ be the event of at least one dominating mark. On $F^c$ the observed genealogy is lossless. On $F$ arbitrary erroneous calls are allowed. Pruning cannot increase the number of tips, so the total number of observed calls is at most $CN$ in all cases.
+
+For a given species, its no-loss copy count follows a Yule process on its root-to-tip path, with cumulative birth exposure $a\leq\Lambda H$. The elementary Yule law is
+\[
+ \Prob(Z=k)=e^{-a}(1-e^{-a})^{k-1}\quad(k\geq1),
+ \qquad \E Z^2=2e^{2a}-e^a.
+\]
+It follows either from the forward birth equations or the geometric-series generating function. The second moment increases with $a\geq0$. Putting $z=e^a\geq1$, it is $2z^2-z$, an increasing polynomial on $[1,\infty)$.
+
+\begin{lemma}[No independence across species is needed]\label{lem:moment}
+If $N_1,\ldots,N_n$ are square-integrable real random variables with $\E N_i^2\leq q$, then
+\[
+ \E\left(\sum_iN_i\right)^2\leq n^2q.
+\]
+\end{lemma}
+\begin{proof}
+Pointwise, Cauchy--Schwarz gives $(\sum_iN_i)^2\leq n\sum_iN_i^2$. Integrate and sum the individual moment bounds. Shared ancestry can create arbitrary dependence among the species counts.
+\end{proof}
+Applied to the Yule marginals, Lemma~\ref{lem:moment} gives $\E N^2\leq Q$ from~\eqref{eq:CQ}.
+
+\begin{lemma}[A loss bound with the count weight]\label{lem:loss}
+(a) If $C,\rho,N\geq0$ and $B_g\leq HN$, then
+\[
+ CN(1-e^{-\rho B_g})\leq C\rho HN^2.
+\]
+(b) Let $N,B_g$ be real random variables, with $C,\rho,H\geq0$, $N\geq0$ and $B_g\leq HN$ pointwise. Suppose $N^2$ and $CN(1-e^{-\rho B_g})$ are integrable and $\E N^2\leq Q$. Then
+\[
+ \E[CN(1-e^{-\rho B_g})]\leq C\rho HQ.
+\]
+\end{lemma}
+\begin{proof}
+Use $1-e^{-x}\leq x$ and multiply by $CN$ for (a). Integrating this pointwise bound and using $\E N^2\leq Q$ proves (b).
+\end{proof}
+In the GDL coupling, the conditional probability of $F$ given the full genealogy is $1-e^{-\rho B_g}$. Conditional expectation therefore identifies $\E[CN\ind_F]$ with the expression bounded in Lemma~\ref{lem:loss}(b). The integrands are measurable, nonnegative with the count-weighted conditional loss term bounded by $CN$. The Poisson marking construction and conditional-probability identity are external background inputs to this model application.
+
+\section{Positive loss, finite samples, and strong consistency}
+
+Fix a wrong candidate root. Choose a nonsingleton true root side $D$ split by this root, as guaranteed by Theorem~\ref{thm:certificate}. Let $W_D$ be the event that the full genealogy has exactly one birth, on the edge leading to $D$, and no dominating loss marks. Conditional on its location, the genealogy's total duration is at most $2L$. The extra copy adds only a descendant subtree. Integration over that species edge therefore gives
+\begin{equation}
+ \Prob(W_D)\geq\lambda_D\ell_D e^{-2(\Lambda+\rho)L}\geq p.
+ \label{eq:witness}
+\end{equation}
+This uses the ordinary exponential no-event probability for a continuous-time birth process, with its total birth intensity bounded by $\Lambda$ times lineage duration. It remains valid when some other edges have zero birth rate.
+
+\begin{lemma}[Pointwise score gap and expectation transfer]\label{lem:gap}
+(a) Let $D_R=s_R-s_A$ for a finite list of calls on a valid species tree. Suppose all calls are proper true clades on $F^c$, $W\subseteq F^c$, a call split by $R$ occurs on $W$, and the true score is at most $K$. Then
+\[
+ D_R\geq\ind_W-K\ind_F.
+\]
+(b) For integrable real random variables $D,W',E'$, a pointwise inequality $D\geq W'-E'$, together with $\E W'\geq p$ and $\E E'\leq C\rho HQ$, implies $\E D\geq p-C\rho HQ=\delta$, with the constants of~\eqref{eq:CQ}--\eqref{eq:delta}.
+\end{lemma}
+\begin{proof}
+On $F^c$ the true score is zero and all wrong scores are nonnegative. On $W$ the specified call makes the wrong score at least one. On $F$ the true score is at most $K$ and the wrong score is nonnegative. These three cases prove (a). Integrating the pointwise inequality and substituting the two expected-value bounds proves (b).
+\end{proof}
+For the stated process, Lemmas~\ref{lem:sound}, \ref{lem:witness} and~\ref{lem:bounds} verify (a) with $W=W_D$ and $K=CN$. The coupling identity after Lemma~\ref{lem:loss} and~\eqref{eq:witness} verify (b) with $W'=\ind_{W_D}$ and $E'=CN\ind_F$. These variables are integrable by the count second moment. This yields $\E D_R\geq\delta$, controlling erroneous calls with their multiplicities.
+
+\begin{theorem}[A nonempty positive-loss region]\label{thm:radius}
+For $n,b,\Lambda,H>0$ and $L\geq0$, the number $\rho_0$ in~\eqref{eq:radius} is positive. If $0\leq\rho\leq\rho_0$, then
+\[
+ \delta\geq \tfrac12 b e^{-4\Lambda L}>0.
+\]
+\end{theorem}
+\begin{proof}
+All factors in the denominator of~\eqref{eq:radius} are positive. Since $\rho\leq\Lambda$, the witness lower bound is at least $b e^{-4\Lambda L}$. The other inequality in the minimum defining $\rho_0$ bounds $C\rho HQ$ by half this quantity. Subtract.
+\end{proof}
+
+\begin{theorem}[Finite-candidate error bound]\label{thm:tail}
+For each of $k$ wrong candidates, suppose its per-family score gaps are pairwise independent across families, square integrable, have expectations at least $\delta>0$, and variances at most $V$. After $M\geq1$ families, the probability that any candidate's total gap is nonpositive is at most $kV/(M\delta^2)$. Independence between different candidates' scores is unnecessary.
+\end{theorem}
+\begin{proof}
+For one candidate, the summed gap has mean at least $M\delta$ and variance at most $MV$. A nonpositive sum deviates from its mean by at least $M\delta$, so Chebyshev's inequality bounds its probability by $V/(M\delta^2)$. Take a union bound over the finite candidate set.
+\end{proof}
+
+\begin{theorem}[Almost-sure eventual unique MP root]\label{thm:slln}
+Let the set of wrong root candidates be finite. Suppose each candidate's per-family gap is integrable, pairwise independent and identically distributed across families, and has positive expectation. Then, almost surely, every wrong root has strictly larger total score than the true root for all sufficiently large sample sizes.
+\end{theorem}
+\begin{proof}
+The strong law of large numbers gives, for each candidate, convergence of its average gap to its positive expectation. Intersect the finitely many probability-one events. Every average is then eventually positive, simultaneously. Because scores add across families, all total score comparisons are strict.
+\end{proof}
+
+\paragraph{Application to the stated GDL model.}
+The process estimates above and Lemma~\ref{lem:gap} provide positive expected gaps whenever~\eqref{eq:delta} is positive, in particular throughout~\eqref{eq:radius}. Moreover $|D_R|\leq CN$, so $\E D_R^2\leq C^2Q$ and $\operatorname{Var}D_R\leq C^2Q$. There are $2n-4$ wrong edges in an unrooted binary $n$-taxon tree. Theorems~\ref{thm:tail} and~\ref{thm:slln} yield~\eqref{eq:error} and strong consistency. This also establishes the lossless case. The proof allows arbitrary branch-dependent birth rates bounded by $\Lambda$, and arbitrary death rates bounded by $\rho$. It does not require positive births away from the nonsingleton root-child edges.
+
+STRIDE's source first chooses among the MP roots and subsequently computes root probabilities. An eventually unique MP edge removes any dependence on the source's tie-breaking heuristics. This does not assert that its reported probability converges to one, or that it is calibrated.
+
+\section{Quintet costs and a necessary sampling condition}
+
+Let $n\geq5$. DISCO+QR~\cite[Section 3]{discoqr} applies DISCO~\cite{disco} to each family and gives the resulting single-copy trees to Quintet Rooting~\cite{qr}. The argument needs just the following properties. The output trees restrict the input genealogy to disjoint sets of gene leaves, with at most one leaf per species in each output. A family with distinct species labels and at least five leaves passes intact as an unrooted tree. Indeed, the overlap test cannot tag a duplication in such a family. Otherwise the postorder cuts separate subtrees and do not change the topology on the retained leaves. Suppress degree-two vertices and ignore trees too small to contribute. Incorrect rooting or duplication tags on multicopy families are allowed. Any random choices in decomposition are independent between families with the same rule throughout.
+
+Fix a nonempty multiset $\mathcal Q$ of $K$ quintets from the given species tree. A hit of $q$ is an output tree containing its labels. Count the unrooted restrictions of hits, pooling across families. Use counts up to a common positive factor or divide each quintet's counts by its own hit total, with zero for no hits. Both conventions are analyzed below. QR minimizes the sum over $\mathcal Q$ of the costs for the induced rootings, considering every species edge. We use the exact real QR objective without a shape penalty. Floating-point comparisons and errors in parsing or sampling are outside this analysis.
+
+In the order of Allman, Degnan and Rhodes~\cite[Table 5]{adr} write a quintet by its cherries. The coordinates $1,\ldots,15$ are
+\[
+\begin{array}{ccccc}
+ab.de&ab.ce&ab.cd&ac.de&ac.be\\
+ac.bd&ad.ce&ad.be&ad.bc&ae.cd\\
+ae.bd&ae.bc&bc.de&bd.ce&be.cd .
+\end{array}
+\]
+For each proposed rooting relabel so its unrooted tree is $ab.de$, with rooted form
+$C=((((a,b),c),d),e)$, $B=(((a,b),c),(d,e))$, or $P=(((a,b),(d,e)),c)$.
+The classes and directed comparisons in QR~\cite[Table 1]{qr} are displayed below. Name a class by its first entry. An arrow from class $I$ to $J$ requires $x_i\geq x_j$ for $i\in I,j\in J$ to avoid penalty.
+\[
+\small
+\begin{array}{c|l}
+ C & (1),(2),(3),(4,13),(5,12),(6,9),(7,8,10,11,14,15)\\
+   & 1\to 2,4\quad 2\to5\quad 4\to5\quad 5\to7\quad 3\to2,6\quad 6\to5\\[2pt]
+ B & (1),(2,3),(4,13),(5,6,9,12),(7,8,10,11,14,15)\\
+   & 1\to2,4\quad 2\to5\quad 4\to5\quad 5\to7\\[2pt]
+ P & (1),(2,3),(4,13),(8,11),(5,6,7,9,10,12,14,15)\\
+   & 1\to2,4,8\quad 2\to5\quad 4\to5\quad 8\to5
+\end{array}
+\]
+Writing $t_+=\max(0,t)$, sum $w_{ij}(x_j-x_i)_+$ over all within-class ordered pairs and all arrow pairs. This represents ordered absolute differences within a class $I$ with $w_{ij}=2/|I|$, or unordered ones with $1/|I|$. Across $I\to J$, equation (2) in~\cite{qr} uses $1/|J|$ and the scoring code at \texttt{70882c49} uses $1/|I|$. The code uses ordered absolute differences. Use the same convention throughout. All weights lie in $[1/8,2]$.
+
+\begin{lemma}[Ideal profiles]\label{lem:profiles}
+Uniform mass on the unrooted quintets fits every proposed root at zero cost. Uniform mass on the three topologies with cherry $de$ fits $B$. For a distinguished species $o$ let $u(o)$ have weight $1/9$ on each topology with $o$ outside both cherries and $1/18$ elsewhere. This profile fits the root at $o$ at zero cost. Every different root has a directed excess of at least $1/18$ before weighting. Each profile sums to one and the comparison list has length at most $225$.
+\end{lemma}
+\begin{proof}
+Each ordered pair occurs at most once. The $de$ support is $1,4,13$. The heavy indices for $o=a,b,c,d,e$ respectively are
+\[
+(13,14,15),\quad(4,7,10),\quad(1,8,11),\quad(2,5,12),\quad(3,6,9).
+\]
+All other indices have the smaller mass. For $C$ at $e$ and $P$ at $c$ every class is constant and every arrow weakly decreases. For $o=a,b$ class $(4,13)$ fails in all shapes. For $o=c$ the last class fails in $C,B$. For $o=d,e$ class $(2,3)$ fails in $B,P$. For $o=d$ the arrow $1\to2$ fails in $C$. This exhausts the possible positions. Each profile has total mass one by direct addition.
+\end{proof}
+
+\begin{lemma}[Forced cherry]\label{lem:tie}
+Suppose the data vector is supported on $1,4,13$ with entries $x,y,z\geq0$ respectively. The roots at the stems of $de$ and $ab$ and at the pendant edges $c,d,e$ all have cost
+\[
+ h|y-z|+b\big((y-x)_++(z-x)_+\big),
+\]
+where $h=1$ for ordered absolute differences and $1/2$ for unordered ones. Here $b=1/2$ for the printed arrow weights and $1$ for the code.
+\end{lemma}
+\begin{proof}
+For $C,B,P$ only the pair of orientations within $(4,13)$ and the arrows from $1$ to these entries can contribute. Switching $d,e$ preserves this description. For the other balanced rooting exchange the cherries, so the possible nonzero entries are $1,2,3$ in its canonical coordinates. The same comparison with class $(2,3)$ gives the formula.
+\end{proof}
+
+\paragraph{Sampling obstruction.}
+For a nonsingleton root side $D$ call $q$ a witness if it contains one species outside $D$ and four in $D$ meeting both child clades of $D$. If a side has no witness, move the root to an adjacent edge inside $D$. Whenever a quintet misses one of the three incident components at their common endpoint, suppression gives identical induced roots. Otherwise a nonwitness has two or three species in $D$. Since the family started from one lineage at the species root, the pair on the smaller side of this induced split must be a cherry in every hit. Indeed, the original root separates the two species sets and restriction preserves that split. Put that pair at $de$. Moving across the junction enters one pendant of the pair, the singleton of the triple, or the stem of its cherry. Lemma~\ref{lem:tie} gives equality in each case. Thus no sample can make the true edge uniquely optimal.
+
+\begin{lemma}[Strict competitors]\label{lem:rival}
+With the same support, the remaining pendant costs, in some order, are
+\[
+ (y-x)_+ + (y-z)_+,\qquad (z-x)_+ + (z-y)_+.
+\]
+If $y\ne z$, one of these beats the stem of $de$. For ordered absolute differences their sum is strictly less than twice its cost. More generally, if a pair of costs sums to at most twice a reference on each quintet and strictly less on some quintet, some total cost beats the reference.
+\end{lemma}
+\begin{proof}
+For these caterpillars the nonzero entries are at $1,2,3$ after relabeling. Only the arrows $1\to2$ and $3\to2$ can charge. The cheaper cost is $(\min(y,z)-x)_+$, at most half the sum of the two excesses over $x$. The sum of the rivals is that sum of excesses plus $|y-z|$. Apply Lemma~\ref{lem:tie} and add the comparisons to obtain the total-cost claim.
+\end{proof}
+
+\paragraph{Failure independent of tie breaking.}
+Let a root side be $((a,b),c)$, and suppose some sampled quintet contains that triple. For ordered absolute differences compare the pendant edges $a,b$ to truth. On any such quintet the other pair is forced, so Lemma~\ref{lem:rival} applies. On every other quintet the comparisons are equal. Indeed, with two sampled members of the triple their pair is forced and a rerooting either preserves the induced root or goes to one of these pendants. With at most one member nothing changes. Thus one unequal pair of discordant counts on a triple-containing quintet suffices to exclude the true root. Normalizing within a quintet preserves all these comparisons. For $n=5$ the cheaper pendant works even for unordered differences, because every sampled quintet is the same.
+
+For strictly positive edge durations and rates, fix such a quintet. Its per-family difference $Y-Z$ between the discordant hit counts has finite second moment by the total tip bound. It can take either sign. Permit exactly one duplication on the stem of the triple and terminal losses leaving one daughter represented by $a,c$ and the other by $b$, with one surviving copy of each outside species. Interchange $a,b$ for the other sign. These finite event specifications have positive probability and DISCO passes each family intact. For nonzero mean the strong law makes a zero sum improbable. For zero mean the iid central limit theorem gives a continuous nondegenerate normal limit for the sum divided by the square root of the sample size. The probability of exactly zero tends to zero by bounding it in arbitrarily short closed intervals around zero. Hence the probability that truth is even a minimizer tends to zero.
+
+\section{A duplication and loss regime for DISCO+QR}
+
+\begin{lemma}[Stability of the score]\label{lem:stability}
+For $A,\varepsilon\geq0$, suppose every observed coordinate differs from $A$ times one of the ideal profiles by at most $\varepsilon$. A fitting root from Lemma~\ref{lem:profiles} costs at most $900\varepsilon$. For a singleton profile with a different proposed root the cost is at least $(A/18-2\varepsilon)/8$. All costs are nonnegative.
+\end{lemma}
+\begin{proof}
+Each difference moves by at most $2\varepsilon$. Use at most $225$ terms of weight at most $2$ for the upper bound. For the lower bound keep just the violated comparison of weight at least $1/8$, using nonnegativity if the displayed bound is negative.
+\end{proof}
+
+Assume every nonsingleton root side has a witness. All edge durations are positive. The existence construction allows the finite rate bounds to depend on the durations, tree and sample of quintets. Choose $0<\alpha<1$. Each such side of size $m$ has a pure birth stem of exposure $-\log\alpha$, producing $N$ founders with
+$\Prob(N=j+1)=\alpha(1-\alpha)^j$, $j\geq0$. Subsequent speciations copy every founder through that side. Only terminal edges have losses and each copy survives independently with probability $s=\alpha^2$ (death exposure $-2\log\alpha$). All other exposures are zero. A singleton root side retains its one copy. The two sides evolve independently. These rates are fixed before the sample size tends to infinity.
+
+For $q$ taking $k$ members of a nonsingleton side, call that side clean if each of its $k$ targets has exactly one surviving copy, they come from distinct founders, and there are no other surviving copies on that side. For $k=0$ this requires extinction on that side. Write $(r)_{\underline k}$ and $(r)^{\overline k}$ for falling and rising factorials, with the empty product one. The clean probability and expected number of choices of a copy per target are
+\[
+ G_{m,k}=s^k\E[(N)_{\underline k}(1-s)^{(mN-k)_+}],
+ \qquad U_{m,k}=s^k\E[N^k].
+\]
+Indeed, assign distinct founders injectively and prescribe survival or death for each terminal copy. For the second formula multiply independent binomial counts conditional on $N$. The product of choice counts over the root sides bounds the number of hits pointwise by disjointness. If all sides are clean, the family passes through DISCO and contributes exactly one hit, even if it contains an additional singleton outgroup.
+
+\begin{lemma}[Geometric bounds]\label{lem:geometric}
+For $0<\alpha\leq1$ put $J=N-1$ and $D_k=k!/\alpha^k$. Then
+\[
+ \E (J+1)^{\overline k}=D_k,\qquad
+ \E (J)_{\underline k}=D_k(1-\alpha)^k,\qquad \E N^k\leq D_k.
+\]
+For $m,k\geq0$ integers,
+\[
+ \E[(N)_{\underline k}(1-\alpha^2)^{(mN-k)_+}]
+ \geq D_k\bigl(1-(k+(k+1)m)\alpha\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Sum $k!\binom{j+k}{k}$ and $k!\binom{j}{k}$ against the geometric probabilities, using the binomial series. The rising factorial dominates the ordinary power. Bernoulli's inequality bounds the integrand in the last display below by
+$(J)_{\underline k}-m\alpha^2 N^{\overline{k+1}}$,
+since $N(J)_{\underline k}\leq N^{k+1}$ and the survival factor is nonnegative. Take expectations and use $(1-\alpha)^k\geq1-k\alpha$ and $D_{k+1}=(k+1)D_k/\alpha$.
+\end{proof}
+
+\paragraph{The conditional topology.}
+Given $N$, the clean assignment is uniform over injections and independent of the birth tree. One lineage splits uniformly at each birth. Conditioning on $N$ affects holding times but not these choices. To see the reverse law, give the terminal founders uniform distinct labels and order the two daughters at each split. Every ordered ranked labeled history has the same probability, since its successive leaf choices and final labels determine it. Forgetting daughter order multiplies by the same $2^{N-1}$ for every unordered history. Thus backward merges choose an unordered pair uniformly at each step, as this too produces uniform ranked labeled histories. Mark the ancestral lineages of the selected founders. A merge with at most one marked participant preserves their partition. Conditional on a merge joining two marked lineages, their pair is uniform. Ignoring the other merges therefore gives the same uniform-pair rule on the selected labels.
+
+With all five targets on one side, exchangeability gives uniform unrooted topology. For a $2\mid3$ split the pair is forced and the triple is exchangeable. For $1\mid4$, the rooted four-leaf history is balanced with probability $1/3$, since after the first merger the other two tips merge next with this probability. Attaching the singleton $o$ opposite the four leaves puts it outside both cherries precisely for a balanced history. Exchangeability within each shape gives $1/9$ on each of three topologies and $1/18$ on each of twelve. These are exactly the profiles of Lemma~\ref{lem:profiles}. No coalescent process is part of the model.
+
+\begin{lemma}[Envelopes and normalization]\label{lem:envelope}
+For nonnegative scales $A,B$ and $u,v\geq0$, if $G\geq A(1-u)$ and $B(1-v)\leq H\leq B$ with $H\geq0$, then $GH\geq AB(1-u-v)$.
+For an ideal profile $p$ and $A-\varepsilon\leq G\leq A$, a vector with
+\[
+ Gp_i\leq x_i\leq Gp_i+A-G
+\]
+is coordinatewise within $\varepsilon$ of $Ap$. If instead $0<T\leq A$, $A(1-\eta)\leq G\leq T$, $\eta\leq1$ and $Gp_i\leq x_i\leq Gp_i+T-G$, then $x/T$ is within $\eta$ of $p$. Division by a vector's coordinate sum is continuous wherever that sum is nonzero.
+\end{lemma}
+\begin{proof}
+Use $GH\geq AH-AuH\geq AB(1-v)-AuB$. For the coordinate claim subtract $Ap_i$ and use $0\leq p_i\leq1$. For normalization divide through by $T$ and use $G/T\geq1-\eta$. Continuity follows from continuity of sums and quotients.
+\end{proof}
+
+\paragraph{Scale of the hit vector.}
+Multiply $G_{m,k},U_{m,k}$ and $k!\alpha^k$ separately across the nonsingleton sides to obtain $G_q,U_q,A_q$. Write $T_q$ for the expected number of hits and $x$ for the expected vector per family. Lemmas~\ref{lem:geometric} and~\ref{lem:envelope} give
+\[
+ \eta=(5+6n)\alpha,\qquad
+ (1-\eta)A_q\leq G_q\leq T_q\leq U_q\leq A_q .
+\]
+Indeed $\sum k\leq5$ and $\sum(k+1)m\leq6n$. The clean contribution is $G_qp$ and the remaining nonnegative mass totals $T_q-G_q$. Thus the raw vector differs from $A_qp$ by at most $\eta A_q$ per coordinate. For $\eta<1$ all hit means are positive and the normalized limit $x/T_q$ differs from $p$ by at most $\eta$.
+
+\begin{lemma}[Score separation]\label{lem:separation}
+Suppose the true root fits every local ideal profile and every vector has error at most $\varepsilon$ relative to that profile scaled by $A_q\geq0$. A competing root with a different induced rooting on a singleton-profile quintet $q$ has larger total cost if
+\[
+ 900K\varepsilon < (A_q/18-2\varepsilon)/8.
+\]
+This holds at a witness with $A_q\geq D>0$ and $\varepsilon=6\eta D$ whenever
+\begin{equation}\label{eq:qr}
+ 108(7200K+2)\eta<1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Sum the upper bounds in Lemma~\ref{lem:stability} and retain only the witness lower bound for the competitor. The scaling assertion follows by multiplication.
+\end{proof}
+
+\begin{theorem}[Eventual unique QR minimum]\label{thm:qr}
+Use finite candidate and quintet sets, with coordinates expressed in each candidate's canonical labels. Suppose each hit coordinate is integrable, pairwise independent and identically distributed across families. Apply the same transformation to each local empirical mean vector, continuous at its expectation. Suppose the transformed population vectors satisfy the profile conditions in Lemma~\ref{lem:separation} with error at most $\delta<\varepsilon$, including a separating witness for each wrong candidate with the strict gap at $\varepsilon$. Then the true candidate uniquely minimizes the transformed empirical cost eventually almost surely.
+\end{theorem}
+\begin{proof}
+The strong law applies separately to each coordinate. Intersect the finitely many probability-one events. Continuity makes every transformed coordinate eventually differ from its limit by less than $\varepsilon-\delta$. Apply Lemma~\ref{lem:separation} simultaneously. Different quintets, copies and candidate scores in the same family may be dependent.
+\end{proof}
+
+\paragraph{Characterization for GDL.}
+A fixed sample admits eventual almost-sure unique recovery for some rates if and only if every nonsingleton root side has a witness. Necessity is the sampling obstruction above. For sufficiency move toward any alternative edge. It lies inside a nonsingleton side $D'$ and the witness for $D'$ meets the three components at the junction on that side. The true induced root is on the singleton outside $D'$, whereas the alternative projects into one of the other two components. The roots therefore differ. The witness has the singleton profile in the clean event. All remaining quintets fit their true root under their respective ideal profiles.
+
+Choose $\alpha$ satisfying~\eqref{eq:qr}. For raw means take $D=24\alpha^4$ for a pendant root and $D=24\alpha^5$ otherwise. Every witness has $A_q=D$ and every quintet has $A_q\leq5D$, since $k!(5-k)!\leq120$. For normalization replace every scale and $D$ by one. In both cases use $\delta=5\eta D$ and $\varepsilon=6\eta D$. Theorem~\ref{thm:qr} applies since the hit counts have finite expectation and $\eta<1$. Dividing by all emitted trees instead of the family count merely rescales all costs by the same eventually positive factor. This proves strong consistency for either convention.
+
+The result persists in a neighborhood of these edge rates, including vectors with every rate positive. For clarity, dominate nearby birth rates by a finite common rate and generate the full no-loss genealogy, with independent candidate death marks at a common upper rate. Thin candidate events by independent uniform marks. Rejecting a candidate birth discards the new daughter and continues the original lineage. This construction has the desired marginal processes. The full tree and all marks are finite almost surely. At a fixed rate vector no uniform mark equals its threshold almost surely. With common random seeds the family output is consequently locally constant in the rates on this event. The full tip count dominates each hit count and is integrable. Dominated convergence gives continuity of the hit means. Positive denominators and strict population score gaps persist over the finite comparison set, so the strong law and continuity give the assertion.
+
+Exhaustive sampling therefore permits eventual uniqueness exactly for a pendant root or at least four species per side. For a pendant root the linear encoding rule~\cite{qr,qrstar} takes a quintet meeting each component at the pendant junction, hence includes the required witness. For an internal root one must check coverage. The proof applies to any fixed finite sample with that coverage, including a single random draw independent of the families with almost-sure coverage and a deterministic bound on $K$ used in~\eqref{eq:qr}. It makes no uniform claim over increasing tree sizes.
+
+\section{Scope of verification}
+
+The proof map links the numbered statements to the Lean interfaces. The formal development covers recursive lossless histories, STRIDE tests and score gaps, the ADR comparisons, geometric series, error bounds and strong-law transfers. The application arguments supply the continuous-time construction, Yule sampling law, event densities, DISCO restrictions, tree projections, and continuity in the rates. The central limit argument for strict failure is mathematical. The executable checks compare the detector and score functions against pinned sources. Program equivalence, input error, incomplete lineage sorting and calibration of STRIDE probabilities are outside the bounds proved here.
+
+\begin{thebibliography}{9}
+\bibitem{stride}
+D. M. Emms and S. Kelly.
+STRIDE: Species Tree Root Inference from Gene Duplication Events.
+\emph{Molecular Biology and Evolution} 34(12):3267--3278, 2017.
+\href{https://doi.org/10.1093/molbev/msx259}{doi:10.1093/molbev/msx259}.
+
+\bibitem{qrstar}
+Y. Tabatabaee, S. Roch and T. Warnow.
+QR-STAR: A Polynomial-Time Statistically Consistent Method for Rooting Species Trees Under the Coalescent.
+\emph{Journal of Computational Biology} 30(11), 2023.
+\href{https://doi.org/10.1089/cmb.2023.0185}{doi:10.1089/cmb.2023.0185}.
+
+\bibitem{discoqr}
+J. Willson, Y. Tabatabaee, B. Liu and T. Warnow.
+DISCO+QR: Rooting Species Trees in the Presence of GDL and ILS.
+\emph{Bioinformatics Advances} 3(1):vbad015, 2023.
+\href{https://doi.org/10.1093/bioadv/vbad015}{doi:10.1093/bioadv/vbad015}.
+\bibitem{qr}
+Y. Tabatabaee, K. Sarker and T. Warnow.
+Quintet Rooting: rooting species trees under the multi-species coalescent model.
+\emph{Bioinformatics} 38, i109--i117, 2022.
+\href{https://doi.org/10.1093/bioinformatics/btac224}{doi:10.1093/bioinformatics/btac224}.
+
+\bibitem{adr}
+E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent.
+\emph{Journal of Mathematical Biology} 62, 833--862, 2011.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+
+\bibitem{disco}
+J. Willson, M. S. Roddur, B. Liu, P. Zaharias and T. Warnow.
+DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition.
+\emph{Systematic Biology} 71, 610--629, 2022.
+\href{https://doi.org/10.1093/sysbio/syab070}{doi:10.1093/sysbio/syab070}.
+\end{thebibliography}
+\end{document}

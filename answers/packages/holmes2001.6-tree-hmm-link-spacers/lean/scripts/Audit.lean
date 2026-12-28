@@ -1,0 +1,10 @@
+module
+
+import TreeHMMSpacers.Solution
+
+#print axioms TreeHMMSpacersChallenge.noSpacerBirths
+#print axioms TreeHMMSpacersChallenge.zeroScaffold
+#print axioms TreeHMMSpacersChallenge.scaffoldFactor
+#print axioms TreeHMMSpacersChallenge.silent_solution_exists_unique
+#print axioms TreeHMMSpacersChallenge.projection_compression
+#print axioms TreeHMMSpacersChallenge.two_site_compression_gap
