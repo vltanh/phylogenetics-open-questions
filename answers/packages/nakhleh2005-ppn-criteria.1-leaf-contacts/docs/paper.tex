@@ -1,62 +1,446 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,needspace,xcolor}
+\usepackage[colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{corollary}[theorem]{Corollary}
-\title{Contact edges and borrowing events in perfect linguistic phylogenetic networks}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\loans}{\ell}
+\newcommand{\state}{\mathcal S}
+\newcommand{\excess}{\varepsilon}
+\title{Choosing between compatibility, contacts and borrowing\\ in perfect phylogenetic networks}
 \author{}
-\date{December 2026}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-On a fixed genetic tree with terminal contacts, the minimum number
-of network contacts and the minimum number of borrowing events
-can disagree. Five languages suffice for a strict conflict.
-With six languages, the minimum occurs at two contacts and its
-borrowing score can approach twice the global optimum. We
-give an exact coloring and connectivity calculation of loan
-parsimony and use it to compute the contact-budget tradeoff.
+A genetic tree can fit many characters without borrowing yet require
+many loans for the remaining characters. We give an exact choice rule
+for perfect linguistic phylogenetic networks. For each pair of budgets
+on incompatibility and contacts, minimize the loan count and discard
+ties that waste a budget. This recovers every efficient score triple.
+Positive weighted sums miss an efficient network even on six languages.
+With contacts allowed between arbitrary contemporary lineages, the least
+loan count on a given genetic tree is the sum of the character parsimony
+scores in excess of their convex minima. This gives a finite bound for
+the search over placements on earlier branches. For terminal contacts
+a component calculation avoids enumerating the displayed trees.
 \end{abstract}
 
-\section{Source and scope}
-Nakhleh, Ringe, and Warnow \cite[\S3, pp.~390--392]{nrw}
-evaluate a perfect phylogenetic network (PPN) by
-the number of characters incompatible with the underlying
-genetic tree, the number of contact edges in the network, and
-the number of borrowing events explained by those edges.
-Section~7, p.~408 asks how to resolve conflicts among the
-criteria. Appendix~A, Theorem~1 provides an exact search that
-first minimizes the number of contact edges for a fixed tree.
-Nakhleh's dissertation defines weakly acyclic linguistic
-networks in Definition~12.1.1. Its Theorem~19 tests
-compatibility by enumerating displayed trees, and
-Theorem~20 searches for a minimum contact increment
-\cite[pp.~194--195, 201 and 204--205]{thesis}.
-The authors find an Indo-European candidate that simultaneously
-minimizes their criteria within their examined networks.
+\section{What to optimize}
 
-We study their fixed-tree setting with contacts restricted to
-pairs of terminal lineages. Each edge can be unused for a character,
-or it can be used in either direction by replacing the recipient's
-genetic parent edge. The choices must yield a rooted tree on
-which that character is convex. This is the specialization
-to leaf endpoints of the three resolutions in
-\cite[\S3, Fig.~4 and Appendix~A]{nrw}. There is no directed cycle containing a genetic edge, so
-this host meets the dissertation's weak acyclicity condition.
-The genetic edges between internal vertices therefore stay in every displayed tree.
-A contact transmits one state to its recipient, and each use
-counts separately across characters. Leaf states are fully
-observed. A contact can be permitted or prohibited in advance.
-The examples permit every pair of terminal lineages.
-Earlier parsimony methods for networks with horizontal transfer
-minimize substitution scores on displayed trees \cite{jnp}.
-Our objective requires a convex history and counts its contact
-transmissions.
+Nakhleh, Ringe and Warnow~\cite[\S\S3,7 and Appendix A]{nrw} ask how to
+reconcile conflicting measures of departure from a genetic tree.
+Write $(b,p,\loans)$ for the numbers of tree-incompatible characters,
+distinct undirected contact edges and individual borrowing events.
+Smaller values are preferred. Multiplicity means repeated characters.
+An edge used for different characters costs one contact but each
+transmission counts toward $\loans$. The same edge can transmit in
+opposite directions for different characters.
 
-\section{Loan score on a given network}
-Let $T$ have leaf set $L$ and internal tree $I$.
+We use the following decision procedure. Impose hard historical constraints
+first. Among admissible networks with $b\le B$ and $p\le P$, find the
+least possible $\loans$. If the budgets can be relaxed or tightened,
+report the triples at which tightening either budget would increase this
+minimum or cause infeasibility. Each such triple has a witness genetic tree,
+contact set and character histories. This separates a mathematical
+conflict from a decision about the historical cost of a loan.
+In particular one can test whether the separate minima can coexist.
+
+The fixed-tree algorithm of~\cite[Appendix A]{nrw} searches by increasing
+contact count and tests the displayed trees. Related display searches
+appear in~\cite[Def.~12.1.1 and Thms.~19,20]{thesis}.
+Minimizing substitution scores on displayed trees~\cite{jnp} and
+statistical identification of a linguistic network~\cite{wen} address
+different objectives. Here each history must be convex and we charge
+for transmission.
+
+\paragraph{Model.}
+The genetic tree is rooted, with observed languages at the leaves.
+Discrete dates increase strictly on genetic edges. Contacts are allowed
+between specified pairs at equal dates, possibly ancestral.
+For a finite undated host the existence of such dates is equivalent to
+absence of a directed cycle containing a genetic edge when contacts
+can be traversed both ways. Indeed, contract the contact components
+and order the resulting acyclic digraph. Conversely a genetic edge
+on a directed cycle would strictly increase the date.
+
+Each character has a finite alphabet consisting of its observed states,
+and each sampled state is fixed. For a character choose a parent $q(x)$
+of every nonroot vertex, either the genetic parent $g(x)$ or an incident
+contact neighbor, giving a rooted tree. Set $q(o)=g(o)=o$ at the root.
+Equivalently, contact steps to parents decrease a secondary integer rank
+within each date. Necessity follows by ordering the resolution, and
+sufficiency by lexicographic descent to the root. This is the
+unused-or-oriented substitution convention in~\cite[Fig.~4]{nrw}.
+The parent choices are made separately for each character.
+
+A coloring $c$ is convex if each state occupies a connected set on
+the chosen tree. Define
+\[
+ O_q(c)=\{o\}\cup\{x:c(q(x))\ne c(x)\}.
+\]
+These vertices are the tops of the monochromatic components. Convexity
+therefore means that $c$ is injective on $O_q(c)$. This description
+includes vertices left unobserved by a resolution. Pruning a hanging
+unobserved subtree has no effect on feasibility, since its boundary
+color extends constantly over it. The same holds for suppressing a
+unary path without observations. A sampled language acting as a donor
+retains its prescribed state.
+
+\begin{lemma}\label{lem:restore}
+Every convex history admits a resolution with the same coloring in
+which exactly its state-transmitting contacts remain.
+\end{lemma}
+\begin{proof}
+Restore the genetic parent wherever the chosen parent has a different
+state. The rank condition still holds on all retained contacts.
+The new origin set is contained in $O_q(c)$ and injectivity persists.
+The remaining changes of parent are exactly the same-state transmissions.
+\end{proof}
+
+We work with these normalized histories. A perfect network has one
+convex history per character. To minimize event counts on a given
+network, every character compatible on the genetic tree may use that
+tree. Each other character uses at least one and at most $p$ contacts,
+so $b\le\loans\le bp$. An undirected edge cannot be used twice by
+a character because that would make a cycle.
+
+\section{The exact cost of borrowing on a genetic tree}
+
+Let $r$ be the number of states in a character and $s$ the minimum
+number of changes over genetic extensions of its observed states.
+Its \emph{excess} is $\excess=s-(r-1)$. This is nonnegative, and is zero
+precisely for compatibility on the genetic tree. Subdividing genetic
+edges leaves $s$ unchanged. A path joining differently colored endpoints
+requires a change, and copying one endpoint until the last step realizes
+the original cost. This observation applies also to a subdivided root
+stem.
+
+\begin{lemma}\label{lem:lower}
+In any convex history of coloring $c$ with $m$ same-state
+transmissions, $|O_g(c)|\le r+m$. In particular $m\ge\excess$.
+\end{lemma}
+\begin{proof}
+An origin for $g$ is either an origin for $q$ or a vertex at which
+borrowing replaces a genetic change by transmission of the same state.
+There are at most $r$ origins for $q$ by injectivity.
+The genetic coloring has at least $s+1$ origins.
+\end{proof}
+
+For attainment suppose that the leaves are sampled at a common final
+date $h$ and all contemporaneous pairs can have contacts. Subdivide
+edges at intermediate integer dates. Every nonroot has a parent one
+date earlier, and every vertex before $h$ has a child. Call this a grid.
+
+\begin{lemma}\label{lem:continue}
+Among genetic extensions minimize first the number of origins and
+then the sum of their dates. Such an extension exists and every
+vertex before $h$ has a child of its own state.
+\end{lemma}
+\begin{proof}
+The set of extensions is nonempty and finite. Suppose no child of
+$x$ has its color. Recolor $x$ to the color of a child $y$.
+The origin at $y$ disappears, no child becomes a new origin and only
+$x$ might become one. Even at equal origin counts the date sum
+decreases because $x$ is earlier. No observation changes.
+\end{proof}
+
+\begin{theorem}\label{thm:join}
+On the grid a coloring that continues each state through a child at
+every nonfinal vertex admits a convex resolution with exactly
+$|O_g(c)|-r$ transmissions. The least possible number for the character
+is $\excess$. On a shared genetic tree the minimum total loan count
+is $M=\sum_i\excess_i$.
+\end{theorem}
+\begin{proof}
+For each state choose one earliest vertex of that state as founder.
+It is a genetic origin, and the root is the founder of its own state.
+Leave all genetic parents in place except at nonfounding origins.
+For such an origin $x$, take a donor of the same state at its date.
+If the founder is contemporary use the founder. Otherwise follow
+a same-state child from the founder repeatedly to the date of $x$.
+This donor has a same-state genetic parent and so cannot be a
+nonfounding origin. Thus no donor changes parent. The contact rank
+can be zero for donors and one for recipients.
+
+Only the founders remain as origins, one per state. The removed
+origins account for exactly the claimed transmissions.
+Apply Lemma~\ref{lem:continue} to attain the genetic minimum and
+Lemma~\ref{lem:lower} to bound every competitor. The grid is common
+to the characters. Their contact sets can be united because all
+endpoints remain contemporary and each character chooses its own
+resolution.
+\end{proof}
+
+The hypothesis on available contacts matters. A prohibition on ancestral
+contacts, geographic restrictions or a fixed list of dated endpoints
+can make the lower bound strict. The grid result applies to the
+optimization over all placements, including on earlier branches.
+It does not require any inference of dates from character states.
+
+\section{Search with budgets}
+
+A \emph{row} $(A,u)$ gives the contact set used by a history and
+its event cost. For a fixed tree with a finite allowed list, enumerate
+the normalized histories of each character and form its option table.
+Use a common set of edge identifiers within a tree.
+
+\begin{lemma}\label{lem:choices}
+The table of a character is the image of the admissible pairs
+$(q,c)$ under the map that records the undirected edges of changed
+parents and counts their recipients. It contains $(\emptyset,0)$
+exactly for a compatible character on the genetic tree.
+\end{lemma}
+\begin{proof}
+Take all parent maps satisfying the rank condition and all extensions
+with distinct colors on the origins. Require each changed parent to be
+allowed and to have its recipient's color. These tests are precisely
+the requirements of a normalized history. Zero recipients forces the
+genetic parent map, and a compatible genetic coloring gives the empty row.
+\end{proof}
+
+One may omit forbidden contacts when generating parents. Another
+implementation enumerates resolutions first and tests the existence of
+a coloring. Root the resolution and tabulate, for each root state of each
+subtree, its least number of genetic changes. Enforce any observation
+at that vertex. Across a contact the two states must agree. Across a
+genetic edge take the lesser of keeping the state and paying one plus
+the minimum over child states. Sum over children. The row is possible
+if and only if the final minimum is $r-1$, by the origin count.
+With $v$ vertices and $a$ allowed contacts, the unused-or-oriented
+enumeration tests at most $3^a$ patterns, with an $O(vr)$ tree pass
+for each character and valid resolution, using child minima.
+A parent-based enumeration also rejects cycles and conflicting recipients.
+
+\begin{theorem}\label{thm:product}
+Start with $(\emptyset,0)$. Combine tables by taking all products
+\[
+ (A,u)\cdot(B,v)=(A\cup B,u+v).
+\]
+After each step keep only rows minimal under inclusion of the
+support and weak inequality of the cost. Every retained row is
+an actual product. Every full product has a retained row using
+a subset of its contacts at no greater cost.
+If each input has $|A|\le u$, so does every product.
+\end{theorem}
+\begin{proof}
+A row in a finite table has a minimal row below it. Among the rows
+below it minimize $|A|+u$. A strict improvement would decrease this
+sum. Both union with a fixed set and addition of a fixed number
+preserve the order. Induct on the list of tables, using the empty
+row as identity. The cardinality inequality follows by subadditivity
+of union.
+\end{proof}
+
+Replacing a set by its cardinality before the last step can lose a
+solution. If a first character can use either $\{e\}$ or $\{f\}$
+and a second must use $\{f\}$, only one of the tied options permits a
+single contact. One can group identical characters with multiplicity
+$w$ by multiplying their event costs by $w$. In any solution reuse a
+least-cost history among the copies. Its support is contained in their
+union and repeating it cannot increase the event total.
+For a menu with $a$ possible contacts on a tree there are at most
+$2^a$ surviving supports per table. With an array indexed by masks,
+subset minima can be propagated by visiting each bit and comparing
+the minimum with that of the mask omitting the bit. Induction on the
+processed bits gives all subset minima in $O(a2^a)$ comparisons.
+A direct pair product uses at most $4^a$ row combinations before
+pruning. These are finite search bounds, exponential in the permitted
+contact list.
+
+\begin{theorem}\label{thm:boundary}
+Take a finite menu of genetic trees with option tables. For each tree
+count the characters without an empty row. Pair this count with the
+support sizes and costs of its retained products. Let $F(B,P)$ be the
+least resulting cost under the two budgets, with an empty minimum
+equal to $+\infty$. The efficient triples are exactly
+\[
+ (B,P,F(B,P))\quad\text{with}\quad
+ F(B,P)<\infty,\quad F(B,P)<F(B-1,P),\quad F(B,P)<F(B,P-1),
+\]
+where a negative budget is infeasible. If the menu is feasible,
+the separate minima coexist precisely when the budget test at
+the first two minima returns the third.
+\end{theorem}
+\begin{proof}
+A retained product gives real histories using the union of the
+specified contacts. Conversely each feasible network gives a
+product after normalization and removal of unused contacts.
+Theorem~\ref{thm:product} preserves feasibility of every triple of
+upper bounds. Thus the minimal triples are the same before and after
+pruning. Feasibility increases with each budget. A feasible triple
+can be dominated strictly if and only if one budget can be reduced
+with the others fixed, including the budget on loans. This gives the
+stated tests. A point below the separate minima must equal them.
+\end{proof}
+
+An empty table for any character rules out its tree. Required genetic
+compatibility, exclusions of particular contact pairs and a supplied
+tree menu are immediate restrictions. If whole contact sets must
+satisfy an additional constraint, apply the pruning rule only when
+the constraint survives deletion. Otherwise enumerate admissible
+hosts separately, charge for their full sets and check each host
+for its minimum loan score. A network on a fixed tree with no
+admissible resolutions has no finite score.
+
+\begin{theorem}\label{thm:cap}
+Fix a genetic topology and the associated incompatibility count.
+Suppose a benchmark uses at most $m$ contacts and $m$ events,
+and every feasible triple admits removal of unused contacts
+without increasing either cost. In particular, suppose the resulting
+support has size at most its event count. Every efficient triple on
+this topology then has $p\le\loans$ and $p\le m$.
+\end{theorem}
+\begin{proof}
+Trimming an efficient point cannot change its scores, so $p\le\loans$.
+If $p>m$, both coordinates are worse than the benchmark.
+\end{proof}
+
+\paragraph{Arbitrary placements.}
+For a genetic topology with common final sampling time, the construction
+of Theorem~\ref{thm:join} gives the benchmark $m=M$. Trim by retaining
+only used contacts. Hence Theorem~\ref{thm:cap} bounds the contact count
+at every globally efficient point as well, since a better point on
+that same topology would dominate it. Each contact adds at most two
+subdivision vertices. Suppress unused subdivisions. On a path of
+genetic edges this preserves a convex history by restriction, and one
+can extend a coloring back by copying. At a changed parent the unused
+final genetic edge is absent, so copy the state of the last retained
+ancestor to any unused subdivisions above the recipient.
+All contact endpoints themselves are retained.
+
+For each reduced rooted topology on the given labels, distribute at
+most $2M$ extra vertices in order along its edges. List the weak
+orders on the resulting vertices that strictly respect descent and put
+all leaves last. Equal dates give the permitted pairs. These finite
+menus suffice, since only the order and equalities of dates matter.
+A reduced tree here has no unlabelled unary vertices and hence at
+most $2n-1$ vertices for $n$ leaves. If sampled tips may end at
+different dates, the finite-menu algorithm still works on their
+specified dates. In an unrestricted placement model with freely
+extendible terminal lineages, a complete terminal solution on the
+common final date is available. Even without the genetic excess
+construction, joining the leaves of each state by a terminal tree
+uses at most $\sum_i(n-r_i)$ contacts and events. For this last
+benchmark, give the genetic interior a state of the character and
+leave one founding leaf per state attached genetically.
+
+\section{An efficient network missed by linear penalties}
+
+Consider binary characters on leaves $0,\ldots,5$ given by their
+state-one sets. Write $15$ for $\{1,5\}$ and similarly for other sets.
+Use
+\[
+\begin{array}{c|rrrr}
+ & A & B & C & D\\ \hline
+\text{Set} & 15 & 134 & 23 & 135\\
+\text{Multiplicity} &2&5&6&2
+\end{array}
+\]
+Let $a,b',c,d$ be their respective genetic excesses. Denote the
+total number of incompatible characters by $I$ to distinguish it
+from $b'$, and put $J=2a+5b'+6c+2d$.
+
+Root the undirected genetic tree at the reference leaf $0$ for the
+purpose of reading edge splits. The sides away from $0$ form a
+laminar family $\mathcal P$. A character with zero excess has its
+state-one set in $\mathcal P$, and conversely. With excess one its
+set is the symmetric difference of two members. Indeed each path
+from $0$ changes its binary state once per changed edge, so the odd
+parity paths give the observed ones. This works also on unresolved
+trees and with repeated edge splits.
+
+\begin{lemma}\label{lem:cherry}
+If $C\in\mathcal P$, then $A\in\mathcal P$ forces $b'\ge2$, and
+at least one of $b',d$ is at least two.
+\end{lemma}
+\begin{proof}
+Both $B$ and $D$ separate $2$ and $3$. In an expression with two
+changed edges, one of the sides must distinguish the pair.
+Laminarity forces that side to be contained in $C$. On the other
+leaves the character is therefore a single side. The same restriction
+holds trivially for a single changed edge.
+For $B$ the restricted side is $14$ and for $D$ it is $15$.
+These sides intersect and neither contains the other, so both
+cannot occur. A side for $A$ already restricts to $15$.
+\end{proof}
+
+\begin{lemma}\label{lem:envelope}
+Every genetic tree has $I\ge7$ and $J\ge10$. If $I<10$, then
+$J\ge11$, and if $I<9$, then $J\ge12$. A feasible score at most
+$(9,2,11)$ in every coordinate must equal that triple.
+\end{lemma}
+\begin{proof}
+The sides $A,B$ conflict, as do $B,C$, $B,D$ and $C,D$.
+Without $C$ the total compatible weight is at most five, from
+$B$ alone or $A,D$. Thus $I\ge10$ and $J\ge I$.
+With $C$, both $B$ and $D$ are incompatible. If $A$ is compatible,
+$I=7$ and Lemma~\ref{lem:cherry} gives $J\ge 2\cdot5+2=12$.
+Otherwise $I=9$ and the same lemma gives $J\ge9+2=11$.
+Every feasible loan minimum satisfies $J\le\loans\le pI$
+by the origin and contact bounds. Therefore $I\le9$ and
+$\loans\le11$ require $I=9$ and $\loans=11$, and $p\le2$ then
+forces $p=2$.
+\end{proof}
+
+\begin{lemma}\label{lem:witness}
+There are genetic trees with terminal contacts realizing
+$(7,2,12)$, $(9,2,11)$ and $(10,2,10)$ as upper bounds.
+\end{lemma}
+\begin{proof}
+In each row the tree is rooted at the outermost pair of parentheses.
+The notation $u\to v$ means that $u$ is the donor and $v$ the
+recipient. A blank uses no borrowing.
+\[
+\begin{array}{c@{\quad}l@{\quad}cccc}
+\toprule
+ & \text{Genetic tree}& A&B&C&D\\
+\midrule
+1 &(0,((1,5),((2,3),4)))&&3\to1,\ 0\to2&&1\to3\\
+2 &(0,((1,4),((2,3),5)))&5\to1&1\to3&&1\to3,\ 1\to5\\
+3 &(0,(((1,3),4),(2,5)))&5\to1&&2\to3&1\to5\\
+\bottomrule
+\end{array}
+\]
+For a direct check number the internal vertices $6,\ldots,10$ in
+left-to-right postorder. The internal states as bit strings in that
+order are
+\[
+\begin{array}{c@{\qquad}cccc}
+ & A&B&C&D\\
+1&10000&01100&01000&10000\\
+2&00000&10000&01000&00000\\
+3&00000&11000&00000&10000
+\end{array}
+\]
+Each column in each row has a single genetic change after the indicated
+parent substitutions. Donors retain their genetic parent, hence each
+resolution reaches the root. The transfers agree in state, and use
+exactly two distinct undirected contacts per row of the table.
+The weights of nonempty histories and the weighted transmission
+counts give the stated bounds.
+\end{proof}
+
+The envelope forces equality of the incompatibility and loan scores
+in the witness table. In particular the middle triple is efficient
+even among networks allowing ancestral contacts. It is selected by
+the budgets $B=9$ and $P=2$.
+
+\begin{theorem}\label{thm:unsupported}
+The middle triple cannot minimize a linear cost with strictly positive
+loan price, whatever the incompatibility and contact prices.
+\end{theorem}
+\begin{proof}
+The average of the first triple with weight $1/3$ and the last with
+weight $2/3$ is $(9,2,32/3)$. Its cost is strictly lower than the
+cost of $(9,2,11)$, so one of those actual networks is strictly cheaper.
+\end{proof}
+
+\section{A faster score for terminal contacts}
+
+Let $T$ have leaf set $L$ and a nonempty internal tree $I$.
+Here $I$ denotes the tree of internal vertices.
 Write $p(x)$ for the genetic parent of leaf $x$.
 Fix a character $c:L\to R$ taking every state in the finite
 set $R$. For a set $A$ of terminal contacts, let $G_s$ be the
@@ -112,17 +496,7 @@ forests is a rooted tree, and each state is connected. The
 number of substituted parent edges attains the stated count.
 \end{proof}
 
-In a minimum-loan history the borrowed characters are exactly
-those incompatible with $T$. In fact the compatible characters
-can use a genetic-only history. Consequently, on any
-perfect network with $p$ contacts and $b$ tree-incompatible
-characters its loan score lies between $b$ and $pb$.
-The upper bound follows because each contact can be used at
-most once in a history. This comparison concerns the three
-objectives in the original formulation on a fixed genetic
-tree.
-
-For a fixed number $r=|R|$ of states, Theorem~\ref{thm:score}
+For a fixed number $r=|R|$ of states on a reduced genetic tree, Theorem~\ref{thm:score}
 gives a polynomial scoring algorithm. Cut at most $r-1$
 internal edges and assign distinct states to the resulting
 components. Every admissible coloring arises this way. The
@@ -153,20 +527,7 @@ other orientation. Subtree counts of leaf states give the
 number of nonmatches in either case. Monochromatic cases are
 tested directly.
 
-\section{Conflicts and the tradeoff}
-Let $E$ be the complete allowed contact list. For a feasible
-network $A\subseteq E$ write $L(A)$ for its total loan score.
-It is nonincreasing as contacts are added. A decision maker
-can set a contact budget $p$ and report
-\[
-   F(p)=\min_{\substack{A\subseteq E\\ |A|\le p}} L(A).
-\]
-Its finite strict drops give exactly the nondominated pairs
-of contact number and loan score. For each budget this is
-an exact search over $\sum_{j\le p}\binom{|E|}{j}$ networks
-using Theorem~\ref{thm:score}. Choices of budget or of
-relative objective costs remain historical or statistical
-inputs to this procedure.
+\subsection{The price of minimizing contacts first}
 
 \begin{theorem}\label{thm:conflict}
 Five is the smallest number of languages supporting a
@@ -248,24 +609,43 @@ to two. The general upper bound $L(A)\le pb$ and lower
 bound $L(A)\ge b$ show the factor is sharp for $p=2$.
 \end{proof}
 
-These results give an explicit conflict and resolve the
-comparison conditional on a specified contact budget.
-They leave optimization over genetic trees, contacts on
-earlier branches, and empirical choice of tradeoff open.
+\section{Scope of the checks}
+
+The Lean library models a genetic tree by parents and dates. It
+proves the restoration and excess bounds, continuation, construction
+and optimality on a grid. The product and budget theorems use finite
+tables. The cap uses the trimming and benchmark conditions.
+For the varying-tree example, Lean proves the obstruction and score
+bounds on a laminar family with the stated cut representation, and
+checks the parent maps, colorings and costs of the witnesses.
+For terminal networks it proves the exact normalized history test
+and sharp witness bounds. The graph interpretations, the enumeration
+of subdivisions, the minimality argument for fewer than five leaves,
+the limiting ratio and the running times are manuscript arguments.
+
+The program \texttt{checks/frontier.py} takes a finite dated tree
+menu. It returns a contact set and parent maps per surviving triple.
+The tests compare the numerical envelope against binary genetic
+topologies by Fitch recursion, expand the multiplicities, enumerate
+small colorings and check a contact between ancestors. A separate
+terminal test compares the component rule with parent substitution.
 
 \begin{thebibliography}{9}
 \bibitem{nrw} L.~Nakhleh, D.~Ringe, and T.~Warnow.
 Perfect phylogenetic networks: A new methodology for
 reconstructing the evolutionary history of natural languages.
-\emph{Language} 81(2):382--420, 2005.
+\emph{Language} 81(2):382\textendash{}420, 2005.
 \href{https://doi.org/10.1353/lan.2005.0078}{doi:10.1353/lan.2005.0078}.
 \bibitem{jnp} G.~Jin, L.~Nakhleh, S.~Snir, and T.~Tuller.
 Inferring phylogenetic networks by the maximum parsimony
 criterion: A case study.
-\emph{Molecular Biology and Evolution} 24(1):324--337, 2007.
+\emph{Molecular Biology and Evolution} 24(1):324\textendash{}337, 2007.
 \href{https://doi.org/10.1093/molbev/msl163}{doi:10.1093/molbev/msl163}.
 \bibitem{thesis} L.~Nakhleh. \emph{Phylogenetic Networks}.
 Ph.D. dissertation, University of Texas at Austin, 2004.
 \href{https://www.researchgate.net/publication/37255405_Phylogenetic_networks}{Author copy}.
+\bibitem{wen} T.~Warnow, S.~N.~Evans and L.~Nakhleh.
+Progress on constructing phylogenetic networks for languages.
+\href{https://arxiv.org/abs/2306.06298}{arXiv:2306.06298}, 2023.
 \end{thebibliography}
 \end{document}
