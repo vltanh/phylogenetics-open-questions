@@ -1,8 +1,20 @@
-import Mathlib
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Finsupp.SMul
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-! Exact algebra of diploid viability selection and ABBA and BABA contrasts. -/
 
--- BEGIN SHARED DEFINITIONS
 noncomputable section
 namespace DSelection
 
@@ -60,7 +72,7 @@ def countA (c : PatternCounts) : PatternCounts := (c.1 + 1, c.2)
 def countB (c : PatternCounts) : PatternCounts := (c.1, c.2 + 1)
 
 /-- Sum of payoff times probability over the complete independent ternary experiment.
-The third outcome is uninformative; it leaves both counts unchanged. -/
+The third outcome is uninformative. It leaves both counts unchanged. -/
 def countEval : List Trial → (PatternCounts → ℝ) → ℝ
   | [], f => f (0, 0)
   | p :: ps, f => trialNull p * countEval ps f +
@@ -107,4 +119,3 @@ def overdominantPair (x z : ℝ) : List Trial :=
    (abba 1 2 1 x z, baba 1 2 1 x z)]
 
 end DSelection
--- END SHARED DEFINITIONS

@@ -1,68 +1,456 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
 \setlength{\emergencystretch}{1em}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
-\newtheorem{theorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\R}{\mathbb R}
-\title{Exact ABBA--BABA calibration and finite-locus law\\under diploid viability selection}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Prb}{\mathbb P}
+\title{How natural selection changes the ABBA--BABA statistic on a finite panel}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We analyze a restricted, explicit instance of Durand et al.'s question about selection and the
-ABBA--BABA statistic: the sister populations have the same allele frequency before deterministic
-viability selection acts in one sister. For arbitrary positive diploid fitnesses $(a,h,b)$ and any
-finite ancestral-frequency spectrum, the ratio of expected discordant-pattern counts reduces to
-two moments. Its exact attainable interval has endpoints $(h-a)/(h+a)$ and $(b-h)/(b+h)$; it is
-independent of the spectrum exactly when $h^2=ab$. In this multiplicative case, any finite
-sequence of selection episodes gives $D_*=(R-1)/(R+1)$, where $R$ is the product of allele-odds
-multipliers. We give a locuswise correction and an exact ordered-outcome likelihood for
-independent informative loci. For arbitrary dominance and heterogeneous independent loci, we also
-derive the complete sampled-count law, the exact expectation of the sampled ratio conditional
-on a nonzero denominator, and a pairwise formula for its difference from the population contrast.
-This difference can reverse the sign: with common fitnesses $(1,2,1)$, initial frequencies
-$1/10,7/10$, and common third-population frequency $9/10$, the population contrast is positive
-but the conditional expected sampled ratio is negative. An exact threshold gives an open family
-of such reversals. A two-sister extension shows that spectrum independence occurs exactly when the fitness triples
-are proportional or both are multiplicative, and three interior frequencies certify this property.
-Selection bias itself is established in earlier literature; the
-contribution proposed here is this exact characterization and calibration within the stated
-model. Drift, linkage, and general selected genealogies remain outside the result. The algebraic
-and finite-experiment theorems are verified in Lean.
+Selection in a sister population can increase the derived frequency at
+every site and still lower the conditional mean of the sampled
+ABBA--BABA statistic. We exhibit this effect on three linked sites under
+arbitrarily weak, strictly increasing additive diploid fitness and prove
+minimality under the stated sampling model. A coupled increase of the
+derived alleles on each chromosome, however, can only increase or preserve each
+conditional upper tail. For arbitrary dependence we give an exact response
+formula for any finite panel and sharp bounds from expected pattern counts
+and the observation probability. For selection over a finite history the
+response is a sum of fitness covariances with future payoffs. When only
+fitness order is specified, a finite optimization over upper sets gives
+the sharp extrema. We derive the corresponding independent-site law,
+including the exact ratio bias, and classify when diploid selection has a
+frequency-independent population contrast.
 \end{abstract}
 
-\section{Question, prior work, and scope}
-Durand et al.\ \cite{durand} ask how selection affects $D$, especially when only a few loci are
-observed. Their discussion already identifies the mechanism of increased derived-allele sharing
-without admixture. He, Chen, and Zhu\ \cite{he} subsequently demonstrate biases in $D$ and
-gene-tree discordance under purifying selection with population-size differences. We do not
-claim to discover this confounding effect. Martin, Davey, and Jiggins\ \cite{martin} establish
-limitations of local-window $D$ and its interpretation as an introgression estimator.
+\section{The selection question}
 
-The classical deterministic diploid selection model and the special role of multiplicative
-fitness $h^2=ab$ predate this work; see Lachance\ \cite{lachance}. Our proposed extension is the
-exact $D$-specific interval, its necessity-and-sufficiency characterization, and the resulting
-finite-locus calibration. Soraggi, Wiuf, and Albrechtsen\ \cite{soraggi} study normal limits for
-independent, nonidentically distributed contributions. Mughal and DeGiorgio\ \cite{mughal},
-Proposition 16, describe approximate unbiasedness of a $D$ ratio under an explicit
-ratio-of-means approximation. Our finite-locus calculation makes no such approximation and
-includes the positive probability of an undefined ratio. Generic count convolution is standard
-Poisson-multinomial computation\ \cite{lin}, and sampling-dependent ratio bias is established
-more generally\ \cite{aubry}. We claim neither as a new probability method. The contribution
-proposed here is the exact selection-specific calibration, bias decomposition, and robust
-biological sign reversal. A bounded literature search found no source stating these particular
-results; this is not a claim of exhaustive historical priority.
+Durand, Patterson, Reich and Slatkin \cite[p.~2250]{durand} ask how
+natural selection affects $D$, particularly when few loci are available.
+The mechanism they propose is an increase in derived alleles in one sister,
+which can increase sharing with a third population even without
+admixture. We distinguish a change in marginal allele frequencies from
+a change in entire sampled chromosomes. The distinction matters even
+for strictly advantageous alleles.
 
-Earlier repository notes cited the selection-bias literature when screening
-\texttt{durand2011.1}. Those notes appear in the \texttt{kolbow2026.1} package.
-The all-branch audit found no earlier theorem package or derivation of the present
-selection/frequency-spectrum result. Its scope is \textbf{Partial}; the full selection
-question remains unresolved.
+Take one chromosome from each of $P_1,P_2,P_3$ and use an ancestral
+outgroup allele at each of $n$ sites. Loci may contain several sites.
+Write $x,y,z\in\{0,1\}^n$ for the sampled chromosomes in that order, with
+$1$ denoting the derived state. Count
+\[
+ A=\sum_i(1-x_i)y_i z_i,\qquad B=\sum_i x_i(1-y_i)z_i,\qquad M=A+B.
+\]
+These count ABBA, BABA and their union. Report $\widehat D=(A-B)/M$
+only if $M>0$. Put $J=\ind_{\{M>0\}}$ and use zero at $M=0$ inside
+unconditional sums multiplied by $J$. Our summaries are
+\[
+ Z=\Prb(M>0),\qquad \mu=\E[\widehat D\mid M>0],\qquad
+ D_*=\frac{\E A-\E B}{\E A+\E B}.
+\]
+Both ratios require $Z>0$. An expectation of $J f(\widehat D)$ divided
+by $Z$ gives the conditional mean for $f(t)=t$, a tail for
+$f(t)=\ind_{\{t\ge r\}}$, or a point mass for $f(t)=\ind_{\{t=r\}}$.
+Together with $1-Z$, these describe the entire experiment. In the
+examples the neutral sister samples are exchangeable, so swapping
+sisters negates the numerator and leaves the denominator unchanged.
 
-\section{Model and pattern probabilities}
+\paragraph{Scope.}
+Theorem~\ref{thm:terminal} compares any two joint laws of the observed
+finite panel. Its input may be induced by a genealogy with continuous
+times. To compute the effect directly from fitnesses, Theorem~\ref{thm:response}
+uses finite histories of reproductive choices. It permits drift, linkage,
+recombination and dependence between populations. Theorem~\ref{thm:policy}
+allows independent variation of fitness scores across stages and states.
+The sign results and examples in Section~\ref{sec:sign} explain why the
+direction of the effect requires assumptions. An absolute numerical
+prediction needs a model for reproduction and sampling.
+A value of $D$ alone does not determine these mechanisms.
+
+\paragraph{Related work.}
+He, Chen and Zhu \cite{he} demonstrate biases under purifying selection
+with unequal population sizes. Martin, Davey and Jiggins \cite{martin}
+discuss limitations of local-window $D$. Soraggi, Wiuf and Albrechtsen
+\cite{soraggi} analyze heterogeneous sampling at independent sites.
+Mughal and DeGiorgio \cite[Proposition~16]{mughal} give a result using a
+ratio-of-means approximation. Our finite calculations retain the random
+denominator and the undefined outcome.
+We use the covariance form of selection \cite{price} and test a ratio
+by comparing linear combinations of its numerator and denominator
+\cite{dinkelbach}. The binary fitness rules below are related to the
+vertices of the order polytope \cite{stanley}. Categorical convolution
+\cite{lin} and the effect of unequal inclusion on sampled means
+\cite{aubry} are established tools.
+
+\section{Exact response to selection}
+
+\subsection{Joint panel laws}
+
+\begin{theorem}[Terminal comparison]\label{thm:terminal}
+Let $p,q$ be the neutral and selected laws on a common finite state space,
+including all sampled chromosomes. Put $D_i=\widehat D(i)$ where observed,
+and $D_i=0$ otherwise. For $Z_p,Z_q>0$ the change in the conditional
+expectation of any real function $f$ is
+\[
+ \frac{\sum_{i,j}p_i q_j J_i J_j\{f(D_j)-f(D_i)\}}{Z_p Z_q}.
+\]
+More generally for numerator $u$ and denominator $v$ with positive
+expectations of $v$, the change in $\E u/\E v$ is
+\[
+ \frac{\sum_{i,j}p_i q_j(u_jv_i-u_iv_j)}{\E_p v\,\E_q v}.
+\]
+\end{theorem}
+\begin{proof}
+Bring the difference of ratios over a common denominator and distribute
+the products of sums. Take $u=J f(\widehat D)$ and $v=J$ for the first
+display. The pair $u=A-B,v=M$ treats $D_*$.
+\end{proof}
+
+All ancestral details enter these identities through the joint law.
+For example, in a model with a random ancestral graph, one integrates
+the conditional panel probabilities against the graph law under each
+regime. The identities require neither an independence approximation
+nor a common support.
+
+\subsection{From fitnesses to observed ratios}
+
+For a probability row $p$ on a finite set and nonnegative relative
+fitness $w$ with $\bar w=\sum_y p_y w_y>0$, write
+$p^w_y=p_y w_y/\bar w$. Let $p f=\sum_y p_y f_y$.
+
+\begin{lemma}[Weighted choices]\label{lem:weights}
+The row $p^w$ is a probability law and for every payoff $f$,
+\[
+ p^w f-pf=\frac{\Cov_p(w,f)}{\bar w}.
+\]
+Any row $q$ supported on the support of $p$ is a reweighting of $p$.
+Any two rows are reweightings of their equally weighted mixture.
+For an ordered pair of independent chromosomes with common law $p$ and
+diploid viability $W(y,t)$, selection gives the first chromosome law
+$p^w$ with $w(y)=\sum_t p_t W(y,t)$. If
+$W(y,t)=1+u(y)+u(t)$ and $pu=0$, this is $w(y)=1+u(y)$.
+For $k$ independent choices from $p^w$, the joint law is the
+reweighting of the product base law by $\prod_{\ell=1}^k w(y_\ell)$ with
+normalizer $\bar w^k$.
+\end{lemma}
+\begin{proof}
+Sum the normalized nonnegative row. Its expectation is $p(wf)/\bar w$,
+and subtracting $pf$ gives the covariance formula. Set $w_y=q_y/p_y$
+on positive mass and zero elsewhere to obtain $q$. Apply the same
+argument twice from the mixture. For diploid selection, sum
+$p_y p_t W(y,t)$ over $t$ and normalize by the sum over both indices.
+The additive case follows by summation. Finally the sums over independent
+choices factor, both for the base mass and for its fitness-weighted mass.
+\end{proof}
+
+In the diploid case a symmetric $W$ gives the same marginal for either
+chromosome, hence also for a uniformly chosen chromosome. Relative
+fitnesses may be scaled by any common positive factor. In particular a
+finite nonnegative fitness row can be scaled to survival probabilities.
+
+Take a finite sequence of stages with states $x$ that include all
+history needed for subsequent transitions. At each stage $s$ the
+neutral row is $P_s(x,\cdot)$ and the selected row is
+$Q_s(x,\cdot)=P_s(x,\cdot)^{w_s(x,\cdot)}$.
+Each row satisfies the hypotheses above. Stage spaces may be embedded
+in a common disjoint union, filling unused rows by identity transitions.
+Any random initial law can be sampled by an extra row from a fixed
+start. Random choices unaffected by selection use $w=1$.
+
+For example, conditional on a finite parental pool, sample the required
+parental chromosomes with replacement using the fitness-weighted row.
+The product assertion of Lemma~\ref{lem:weights} gives a whole generation
+of sampling drift. Alternatively choose diploid parents as units and
+apply a further row for gamete transmission. That row may sample a
+crossover pattern jointly for the whole chromosome. The state may
+include pedigrees, mutations, and the full samples from other populations.
+Nothing in the following recursion requires a Markov property for the
+pattern counts alone.
+
+\begin{theorem}[Finite history response]\label{thm:response}
+For terminal payoff $g$, let $V_s(g)$ be its neutral expected continuation
+at stage $s$ and $U_s(g)$ the selected one. Both have final value $g$.
+Recursively set $V_s=P_s V_{s+1}$ and $U_s=Q_s U_{s+1}$. At the final
+state put $R(g)=0$ and recurse backwards by
+\[
+ R_s(g)(x)=
+ \frac{\Cov_{P_s(x,\cdot)}(w_s(x,\cdot),V_{s+1}(g))}
+      {\E_{P_s(x,\cdot)} w_s(x,\cdot)}
+ + (Q_s R_{s+1}(g))(x).
+\]
+For fixed start $x_0$, write $U(g),V(g),R(g)$ for the initial evaluations.
+Then $R(g)=U(g)-V(g)$. If $U(v),V(v)>0$ and $d_0=V(u)/V(v)$, then
+\[
+ \frac{U(u)}{U(v)}-d_0=\frac{R(u-d_0v)}{U(v)}.
+\]
+In particular take $g=J\{f(\widehat D)-d_0\}$ for the response in a
+conditional expectation, with $d_0$ the neutral conditional expectation.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:weights} the transition rows preserve constants and
+nonnegativity. The recursion preserves linear combinations by induction.
+Subtract neutral from selected continuations and insert $Q_s V_{s+1}$.
+The difference $Q_s V_{s+1}-P_s V_{s+1}$ is the covariance term by the
+same lemma. The remaining term is $Q_s(U_{s+1}-V_{s+1})$. Induction from
+the common terminal payoff proves the recursion. Since $V(u-d_0v)=0$,
+we obtain the ratio identity by dividing $U(u-d_0v)$ by $U(v)$.
+\end{proof}
+
+The response is a sum over stages of the local covariance contributions
+averaged along selected histories up to each stage. The continuation
+inside each covariance uses neutral dynamics from that point on.
+For $u=J$ and $v=1$ the calculation tracks the observation probability.
+If a selected transition can introduce a state of zero neutral probability,
+use the row mixture in Lemma~\ref{lem:weights} as a common reference.
+Compute the changes in the unnormalized expectations of $u$ and $v$
+from this reference for each regime, add each change to its reference
+expectation, and form the requested ratios. Positive
+observation probability is needed only for a regime whose ratio is reported.
+
+\section{Sharp bounds from partial information}
+
+\subsection{Knowing the order of fitnesses}
+
+At each state let $R$ prescribe which pairs must obey $w_y\le w_{y'}$.
+Call a subset $U$ upper if $y\in U$ and $y R y'$ imply $y'\in U$.
+The order can be partial and may depend on the state. To allow
+stage-dependent constraints include the stage in the state and order
+its possible successors, leaving dummy entries unconstrained. A binary rule
+keeps an upper set of positive base mass, with fitness one there and
+zero elsewhere. We allow zero viability in this section.
+
+\begin{lemma}[Upper-set test]\label{lem:upper}
+If a nonnegative order-preserving fitness $w$ with $pw>0$ has
+$p(wg)\ge0$, then some upper set $U$ of positive base mass has
+$p(\ind_U g)\ge0$. In particular, for each $f$ some binary rule has
+selected expectation at least $p^w f$.
+\end{lemma}
+\begin{proof}
+Take $U=\{w>0\}$, necessarily upper and of positive mass.
+If $p(\ind_U g)<0$, subtract the smallest positive fitness times
+$\ind_U$ from $w$. This preserves nonnegativity and all order relations,
+reduces the number of positive entries, and gives strictly positive
+weighted gain. The residual fitness has positive mean, since otherwise
+every base-mass times fitness would vanish. Repeat until a successful
+upper set is reached. For the last assertion center $g=f-p^w f$.
+Lemma~\ref{lem:weights} gives $p(wg)=0$ and division by $p(U)>0$
+proves the desired comparison.
+\end{proof}
+
+A policy assigns a fitness row to each state at each stage. We optimize
+over all policies satisfying the given order constraints with positive
+mean fitness at every row. In a stage consisting of multiple independent
+parental draws, a common fitness may couple the choices. The optimization
+below applies to freely chosen rows. If additional constraints tie
+fitnesses across states or impose a product form, it gives outer bounds.
+The response formula still evaluates a specified constrained policy.
+
+\begin{theorem}[Sharp response under order constraints]\label{thm:policy}
+Let $v\ge0$ and assume $u=0$ wherever $v=0$. Suppose some policy has
+$U(v)>0$. The maximum and minimum of $U(u)/U(v)$ over policies with
+$U(v)>0$ are attained by binary policies. In particular this applies
+to every conditional tail, to $\mu$ and to $D_*$. For any $r$ one can
+decide if the ratio can exceed $r$ by maximizing the terminal payoff
+$u-rv$ and testing for strict positivity.
+\end{theorem}
+\begin{proof}
+For any fixed terminal payoff, replace a policy by a binary one
+backwards, starting from the last stage. A weakly larger continuation
+everywhere gives a weakly larger average under the current row by
+the positivity in Theorem~\ref{thm:response}. At every state
+Lemma~\ref{lem:upper} supplies a binary rule that weakly improves this
+average. Thus the replacement dominates for the given payoff at every
+start. Maximizing over the finitely many eligible upper sets at each
+row implements this choice by backward recursion.
+
+If $U(v)=0$, then $U(u)=0$. Induct backwards, observing that every
+positive-probability successor must have zero continuation for $v$.
+Consequently a strictly positive value for $u-rv$ forces a positive
+denominator, and linearity gives the threshold test. The test with $r$
+below a feasible ratio proves there is a binary policy with positive
+denominator. Binary policies form a finite family, since each stage
+chooses a Boolean array on a finite state space. If a policy beat the
+largest defined binary ratio, the threshold test at that ratio would
+give a better binary policy. Apply the argument to $-u$ for the minimum.
+\end{proof}
+
+\subsection{Knowing only the expected counts and observation probability}
+Even without a reproductive model, one can bound the sample mean sharply
+when only the mean counts and the probability of an undefined statistic are available.
+
+\begin{theorem}[All attainable conditional means]\label{thm:panel}
+Let $n\ge1$, $a=\E A$, $b=\E B$, $0<Z\le1$, and $r=\E[J A/M]$.
+For arbitrary laws of the count pair with $A+B\le n$, the exact
+possibility conditions are
+\[
+ 0\le r\le Z,\qquad r\le a\le nr,\qquad Z-r\le b\le n(Z-r).
+\]
+Every feasible $r$ gives $\mu=2r/Z-1$. Equivalently,
+$\max(0,a/n,Z-b)\le r\le\min(Z,a,Z-b/n)$.
+\end{theorem}
+\begin{proof}
+On informative outcomes the shares $A/M,B/M$ sum to one, and the
+numerators are between their corresponding share and $n$ times that
+share. Set both shares to zero on the null event. Taking expectations
+gives all necessary inequalities and the expression for $\mu$.
+For sufficiency put mass $1-Z$ at $(0,0)$. If $n>1$ take
+\[
+ s=(a-r)/(n-1),\qquad t=(b-Z+r)/(n-1).
+\]
+Assign masses $r-s,s,Z-r-t,t$ respectively to
+$(1,0),(n,0),(0,1),(0,n)$. They are nonnegative, sum to $Z$ and give
+the prescribed quantities by substitution. For $n=1$ the inequalities
+force $a=r,b=Z-r$ and the same construction works with $s=t=0$.
+\end{proof}
+
+These bounds concern arbitrary count laws. Each atom can be represented
+by a panel of the prescribed size by filling unused sites with concordant
+states. A specified model of independent chromosomes or unlinked sites can
+impose additional restrictions.
+
+\section{When a rise in derived alleles changes the sign}\label{sec:sign}
+
+\begin{theorem}[Chromosome coupling]\label{thm:order}
+Suppose a coupling of two panels fixes $x,z$ and replaces $y$ by $y'$
+with $y'_i\ge y_i$ at every site. The joint law of the coupled
+chromosomes is otherwise arbitrary. If both observation probabilities
+are positive, the conditional expectation of every nondecreasing
+$f(\widehat D)$ is weakly larger in the second panel. This includes all
+conditional upper tails.
+\end{theorem}
+\begin{proof}
+Site by site, $A'\ge A$ and $B'\le B$. When both samples are informative,
+cross multiplication using $A B'\le A' B$ gives
+$\widehat D'\ge\widehat D$. A lost observation must have had
+$A=0$ and score $-1$. A gained observation must have $B'=0$ and score
+$1$. Let $c$ be the initial conditional expectation of $f$. Since every
+observed score is in $[-1,1]$, we have $f(-1)\le c\le f(1)$.
+In every case, including observations absent in both samples,
+\[
+ J'\{f(\widehat D')-c\}\ge J\{f(\widehat D)-c\}.
+\]
+The right side has mean zero. Average the inequality and divide by
+$\Prb(J'=1)$. Taking a threshold indicator gives the tail assertion.
+\end{proof}
+
+Thus a sitewise increase under an actual joint coupling controls both
+the statistic and which samples contribute. For example, independent
+Bernoulli sites with increased probabilities admit such a coupling by
+using a common uniform variate at each site. Marginal increases on a
+linked chromosome permit different behavior.
+
+\subsection{A minimal linked example}
+
+Start with independent, identically distributed sister chromosomes with
+law $p$. In the second population select chromosomes with marginal
+fitness $w$, giving $q=p^w$. The mask $z$ of derived sites in the third
+population is independent of the sisters. Within each chromosome the
+sites can be dependent. Write $x\le y$ for coordinatewise order.
+
+\begin{theorem}[Short panels]\label{thm:short}
+Suppose $w$ is nondecreasing in chromosome order and the derived
+frequency at every site under $q$ is at least that under $p$.
+For $n\le2$ the conditional mean is nonnegative whenever defined.
+\end{theorem}
+\begin{proof}
+Condition on the mask. The selected row is normalized by
+Lemma~\ref{lem:weights}. If the mask has at most one positive site then
+the score with zero for the null event equals
+$A-B=\sum_i z_i(y_i-x_i)$. Its mean is nonnegative by marginal ordering.
+This last difference formula holds for any number of sites.
+
+Otherwise all sites are active. Let $g(x,y)$ be the score including
+zero for no data. It is antisymmetric. Swapping the indices in the
+product expectation gives
+\[
+ \E_{p,q} g=
+ \frac{\sum_{x,y}p_x p_y (w_y-w_x)g(x,y)}{2\bar w}.
+\]
+If both patterns occur then $A=B=1$ and $g=0$. If $B=0$, then
+$x\le y$, so the fitness difference and the score are nonnegative.
+If $A=0$ the reversed inequalities hold. Every summand is therefore
+nonnegative. Averaging over the independent mask and dividing by $Z$
+proves the assertion.
+\end{proof}
+
+\begin{theorem}[Additive selection can reverse the sign]\label{thm:linked}
+Let the sister law before selection be given by
+\[
+\begin{array}{c|cccc}
+ x &001&100&010&111\\\hline
+ 8p_x & 5 & 1 & 1 & 1
+\end{array}
+\]
+and let $z$ be $111$ with probability $\rho$ and $110$ otherwise,
+independently of the sisters. In $P_2$ let chromosomes pair at random.
+For $0<e<5/24$ use additive diploid viability
+\[
+ W(x,t)=1+e\,g(x)+e\,g(t),\qquad
+ g(x)=\frac{9x_1+9x_2+26x_3-24}{10}.
+\]
+There is no migration. Fitness is positive and strictly increases with
+each derived allele. The frequency increases in $P_2$ are
+$(e/16,e/16,3e/8)$. Both neutral contrasts vanish. Under selection,
+\[
+ D_*=\frac{2e(1+3\rho)}{12+6\rho+e(1-3\rho)}>0,\quad
+ Z=\frac{9-e}{16},\quad
+ \mu=\frac{e(17\rho-1)}{4(9-e)} .
+\]
+In particular the conditional mean is negative exactly for
+$\rho<1/17$.
+\end{theorem}
+\begin{proof}
+The minimum breeding score on all chromosomes is $-24/10$, so the
+viability is at least $1-24e/5>0$. Each derived allele has a positive additive
+coefficient. On the stated support the scores are
+$1/5,-3/2,-3/2,2$, of mean zero. By Lemma~\ref{lem:weights}, a
+chromosome drawn from survivors has law $q_x=p_x(1+e g(x))$. Thus
+$16(q-p)=e(2,-3,-3,4)$. Summing over carriers gives the stated
+frequency differences.
+
+For each mask, sum over ordered pairs $(x,y)$ with probabilities
+$p_x q_y$. Pairs without an informative site contribute their full probability to the panel law.
+\[
+\begin{array}{c|cccc}
+z & \E(A-B) & \E(A+B) & \E J & \E(J\widehat D)\\\hline
+110 &e/8&3/4+e/16&(9-e)/16&-e/64\\
+111 &e/2&9/8-e/8&(9-e)/16&e/4
+\end{array}
+\]
+For example, at mask $110$ the scores compare the counts of derived
+alleles in the first two positions. From the perspective of the second
+chromosome, the means against $p$ for counts $0,1,2$ are respectively
+$-3/8,4/8,7/8$. At mask $111$ the first three chromosomes each have
+one derived site, and the last has all three. A comparison of unequal
+counts therefore gives score $1$ or $-1$. In either mask, equality of
+the masked chromosomes is precisely the null event. Mixing the rows
+with weights $1-\rho,\rho$ and dividing gives the formulas, including
+the neutral values at $e=0$. The denominators are positive throughout
+the stated range.
+\end{proof}
+
+Theorem~\ref{thm:short} makes this panel minimal under nondecreasing
+marginal fitness, increased marginal frequencies, independent sister
+sampling and an independent mask. For $0<\rho<1/17$ each site has
+positive probability of being active. The sign reversal holds for
+arbitrarily weak positive selection. The linked example relies on
+the distribution of whole chromosomes, whereas the next sections
+give closed forms for a common independent-site model.
+
+\section{Diploid selection and frequency spectra}
+
+For a single site the reweighting calculation simplifies to the
+classical diploid selection update \cite{lachance}. In this section each
+locus supplies one site. The population contrast uses expectations of
+the pattern counts and hence only their marginal probabilities.
 At locus $i$, let $x_i\in(0,1)$ be the preselection frequency of a derived allele $B$ in both
 sisters $P_1,P_2$. Population $P_1$ keeps this frequency. Population $P_2$ is large and randomly
 mating, starts in Hardy--Weinberg proportions, and undergoes one episode of viability selection
@@ -73,7 +461,7 @@ with relative genotype fitnesses
 There is no migration, mutation, or genetic drift in this episode. A chromosome is sampled
 independently from each population conditional on the allele frequencies. The outgroup state is
 $A$, and $z_i\in[0,1]$ is the probability of state $B$ in $P_3$. Correlation of $x_i,z_i$ across
-the finite collection of loci is unrestricted; the model conditions on this collection. A
+the finite collection of loci is unrestricted. The model conditions on this collection. A
 nonnegative deterministic weight $w_i$ describes the frequency of that locus class. At least one
 class has $w_i z_i>0$. Uninformative classes may be discarded.
 
@@ -89,10 +477,9 @@ $B(x,z)=zx(1-q(x))$ for BABA. Define
  D_* = \frac{\sum_i w_i A(x_i,z_i)-\sum_i w_i B(x_i,z_i)}
  {\sum_i w_i A(x_i,z_i)+\sum_i w_i B(x_i,z_i)}.
 \]
-This is a \emph{ratio of expected counts}. In general it is not the expectation of the
-finite-sample ratio $\widehat D$; no such equality is assumed below. The finite-sample section
-below keeps every actual locus and explicitly retains its uninformative outcome. Its locus
-counts are unweighted; integer class multiplicities can be represented by repeated independent loci.
+For integer class multiplicities, this is the ratio of the corresponding
+expected count difference and total. The sampled statistic uses each
+actual locus once.
 
 \begin{lemma}[Pattern factorization]\label{thm:factor}
 For $t(x,z)=zx(1-x)/W(x)$,
@@ -100,12 +487,16 @@ For $t(x,z)=zx(1-x)/W(x)$,
  A(x,z)=t(x,z)v(x),\qquad B(x,z)=t(x,z)u(x).
 \]
 If $z>0$, both are positive and their contrast is
-$d(x)=(v(x)-u(x))/(v(x)+u(x))$.
+$d(x)=(v(x)-u(x))/(v(x)+u(x))$. Its sign is the sign of $q(x)-x$.
 \end{lemma}
 \begin{proof}
-The expression for $q$ gives the first identity. Since $W-xv=(1-x)u$, it also gives
-$1-q=(1-x)u/W$ and the second. Positivity follows from positive fitnesses and $0<x<1$;
-cancel the common positive factor $t$ for the contrast.
+Draw a diploid with independent parental chromosomes. The weighted mass
+carrying $B$ on its first chromosome is $hx(1-x)+bx^2$, and the total
+mass is $W$. Their ratio gives $q$ and is invariant under a common
+positive rescaling of all fitnesses. The expression for $q$ gives the first identity. Since $W-xv=(1-x)u$, it also gives
+$1-q=(1-x)u/W$ and the second. Positivity follows from positive fitnesses and $0<x<1$.
+Cancel the common positive factor $t$ for the contrast and use
+$A-B=z(q-x)$ for its sign.
 \end{proof}
 
 \begin{theorem}[Two-moment reduction]\label{thm:moments}
@@ -122,7 +513,7 @@ By Lemma~\ref{thm:factor}, the total ABBA and BABA masses are $hU+bV$ and $aU+hV
 Every summand defining $U,V$ is nonnegative, and an informative class contributes positively to
 both. For a positive pair, $x=V/(U+V)$ lies in $(0,1)$ and
 $(1-x,x)=(U,V)/(U+V)$. Substitution into $d(x)$ proves $M(U,V)=d(x)$. Choosing
-$z=1$ realizes this contrast in the original sampling model; the exposure need not equal one,
+$z=1$ realizes this contrast in the original sampling model. The exposure need not equal one,
 because its positive scale cancels.
 \end{proof}
 
@@ -141,14 +532,14 @@ With $S=(h+a)U+(b+h)V>0$, direct subtraction gives
 These prove the strict inequalities and the constant case. Conversely, for $0<\theta<1$, choose
 $U=(1-\theta)/(h+a)$ and $V=\theta/(b+h)$. The denominator in
 \eqref{eq:moment} is one, so $M(U,V)=(1-\theta)L+\theta H$. Every point of the open
-interval is such a convex combination and is physically realized by Theorem~\ref{thm:moments}.
-The endpoints are limits, not attained by a nonempty finite spectrum of strictly polymorphic
-loci when $ab\ne h^2$.
+interval has $\theta=(D_*-L)/(H-L)$ in $(0,1)$.
+Theorem~\ref{thm:moments} and Lemma~\ref{thm:factor} give a realized
+single-locus contrast with $z=1$.
+For $ab\ne h^2$ the endpoints are strict limiting bounds.
 \end{proof}
 
-For example, $(a,h,b)=(1,2,1)$ gives $d(x)=(1-2x)/3$. The same overdominant fitnesses
-therefore produce either sign, depending on the frequency spectrum. In contrast,
-$(a,h,b)=(1,2,4)$ gives $D_*=1/3$ for every informative spectrum.
+For example, $(a,h,b)=(1,2,1)$ gives $d(x)=(1-2x)/3$. The sign therefore
+depends on the frequency spectrum. The multiplicative triple $(a,h,b)=(1,2,4)$ gives $D_*=1/3$ for every informative spectrum.
 
 \begin{theorem}[Universal calibration and correction]\label{thm:universal}
 The contrast is constant over all informative finite spectra if and only if $h^2=ab$.
@@ -159,13 +550,13 @@ The constant is $L$. For arbitrary positive fitnesses, the corrected expected sc
 equals zero, without requiring knowledge of $z_i$.
 \end{theorem}
 \begin{proof}
-The constant case follows from \eqref{eq:gaps}. Conversely, constancy implies
-$M(1,1)=M(1,2)$; multiplying the positive denominators and simplifying gives $ab=h^2$.
-The correction is zero term by term because $uA-vB=utv-vtu=0$.
+The constant case follows from Theorem~\ref{thm:interval}. Conversely, constancy implies
+$M(1,1)=M(1,2)$. Multiplying the positive denominators and simplifying gives $ab=h^2$.
+By Lemma~\ref{thm:factor} the correction is zero term by term because $uA-vB=utv-vtu=0$.
 \end{proof}
 For observed indicators the same weighted score has expectation zero under the model.
-It is not a parameter-free empirical correction: the preselection frequencies and relative
-fitnesses must be supplied or estimated. No confidence guarantee for plug-in estimates is claimed.
+The preselection frequencies and relative
+fitnesses must be supplied or estimated. Inference with estimated parameters requires a model for their uncertainty.
 
 \section{Arbitrarily many multiplicative-selection episodes}
 For positive $r$, fitnesses $(1,r,r^2)$ are multiplicative, and define
@@ -191,7 +582,7 @@ $D_*=(R_2-R_1)/(R_2+R_1)$ for every informative initial spectrum. In particular 
 cumulative selection in the two sisters cancels exactly.
 \end{theorem}
 \begin{proof}
-Substitute $(1,r,r^2)$ in $q$: its denominator is $(1-x+rx)^2$, and cancellation gives
+Substitute $(1,r,r^2)$ in $q$. Its denominator is $(1-x+rx)^2$, and cancellation gives
 $T_r(x)$. Direct substitution proves the composition law, and induction proves the finite
 sequence statement. Finally,
 $z(1-x)T_R(x)=Rzx(1-T_R(x))$ at every locus. Sum with the same weights and cancel the
@@ -210,12 +601,12 @@ Both $1+d$ and $1-d$ are positive. Substitute this $R$ into $(R-1)/(R+1)$.
 A single locus with $x=1/2,z=1$ is informative and realizes the value by
 Theorem~\ref{thm:dose}.
 \end{proof}
-This is a statement about the contrast and the selected model class, not an assertion that every
-complete genomic data distribution is identical to an admixture distribution.
+The equality concerns the scalar contrast. Other features of the genomic
+distribution may help discriminate between mechanisms.
 
 \section{Finite-locus likelihood and exact computation}
-For this section only, suppose chromosome samples at distinct loci are independent. Condition
-on a specified set of informative loci (ABBA or BABA) and on their preselection frequencies.
+Suppose chromosome samples at distinct loci are independent. Condition
+on the preselection frequencies and on an informative set (ABBA or BABA) of positive probability.
 
 \begin{theorem}[Ordered informative-outcome likelihood]\label{thm:likelihood}
 Under common cumulative dose $R>0$, the conditional ABBA probability at every informative
@@ -223,39 +614,34 @@ locus is $p=R/(1+R)$. If an ordered outcome word has $k$ ABBA and $\ell$ BABA en
 conditional probability is exactly $p^k(1-p)^\ell$.
 \end{theorem}
 \begin{proof}
-Since $A=RB$ and $B>0$, $A/(A+B)=R/(1+R)$. Independence gives a product over the
+By Theorem~\ref{thm:dose}, $A=RB$. Since $B>0$, $A/(A+B)=R/(1+R)$. Independence gives a product over the
 word. Starting from the empty word of mass one, prepend an ABBA to multiply by $p$ or a BABA
 to multiply by $1-p$. Induction gives the formula.
 \end{proof}
 Grouping words by their number $k$ of ABBA entries gives the usual binomial mass
-$\binom{m}{k}p^k(1-p)^{m-k}$ for $m$ informative loci. This is the standard count interpretation
-of the proved word likelihood; the Lean targets cover the probability and word-product
-identities, not a measure-theoretic construction of the conditional experiment. Exact rational
-enumeration in \texttt{checks/verify.py} independently groups all words through length eight and
-checks these binomial masses and their normalization. The code also supplies exact one-sided
-binomial tail computation for a specified dose. The neutral reference $p=1/2$ is correct only
-when the supplied model has $R=1$; calibration is conditional on the stated selection model.
+$\binom{m}{k}p^k(1-p)^{m-k}$ for $m$ informative loci.
+The neutral reference $p=1/2$ applies exactly at $R=1$.
 
 \section{Complete two-sister spectrum-independence classification}
 Both sisters may undergo one arbitrary diploid-selection episode. Normalize each heterozygote
-fitness to one, writing their positive fitness triples as $(a,1,b)$ and $(c,1,d)$; this loses no
-generality because relative fitness is unchanged by scaling. Write $A_x,B_x$ for their ABBA,
+fitness to one, writing their positive fitness triples as $(a,1,b)$ and $(c,1,d)$.
+Relative fitness is invariant under scaling. Write $A_x,B_x$ for their ABBA,
 BABA probabilities, with $z=1$. Allowing other positive $z$ only multiplies both probabilities.
 
 \begin{theorem}[Two-sister classification and three-frequency certificate]\label{thm:two}
-For fixed positive fitnesses and a number $K$, the following are equivalent:
+For fixed positive fitnesses and a number $K$, the following conditions are equivalent.
 \begin{enumerate}
-\item $A_x=K B_x$ for every $0<x<1$;
-\item $A_x=K B_x$ at $x=1/4,1/2,3/4$;
+\item $A_x=K B_x$ for every $0<x<1$.
+\item $A_x=K B_x$ at $x=1/4,1/2,3/4$.
 \item either $K=1$, $a=c$, $b=d$, or $ab=cd=1$ and $a=Kc$.
 \end{enumerate}
 Consequently the population contrast is independent of all finite initial-frequency spectra
 exactly when the original fitness triples are proportional, or when both are multiplicative.
-The first case has zero contrast; the second has the relative-dose contrast of
+The first case has zero contrast. The second has the relative-dose contrast of
 Theorem~\ref{thm:dose}.
 \end{theorem}
 \begin{proof}
-The factorization in Lemma~\ref{thm:factor}, applied in both sisters, gives
+Substituting both selected frequencies gives
 \[
  A_x-KB_x=\frac{x(1-x)}{W_1(x)W_2(x)}P(x),
 \quad
@@ -289,14 +675,14 @@ triples at different loci, or any supplied valid categorical probabilities. The 
 assumption is needed only for the final selection-specific ordering formula.
 
 The outcome is ABBA with probability $A_i$, BABA with probability $B_i$, and uninformative with
-probability $\gamma_i=1-t_i$. These are valid probabilities: $0<q_i<1$, so $A_i,B_i\geq0$ and
+probability $\gamma_i=1-t_i$. For diploid selection, $0<q_i<1$ gives $A_i,B_i\geq0$ and
 $A_i+B_i\leq z_i\leq1$. Let $N_A,N_B$ be the two counts and $M=N_A+N_B$.
 The sampled statistic is
 \[
  \widehat D=\frac{N_A-N_B}{M}\quad\hbox{when }M>0.
 \]
 We report no statistic when $M=0$. Assigning zero to that outcome below is solely a convention
-for an unconditional weighted sum; all reported means and tails explicitly condition on $M>0$.
+for an unconditional weighted sum. All reported means and tails explicitly condition on $M>0$.
 Assume at least one $t_i>0$, and put $T=\sum_i t_i$ and
 $Z=1-\prod_i(1-t_i)>0$. Here $D_*=\sum_i\delta_i/T$.
 
@@ -320,7 +706,7 @@ $(N_A,N_B)$ on $M>0$.
 \end{theorem}
 \begin{proof}
 The single-locus factors describe all three mutually exclusive outcomes. Independence multiplies
-the factors; grouping ordered outcome words by their two counts gives their coefficients and
+the factors. Grouping ordered outcome words by their two counts gives their coefficients and
 \eqref{eq:count-update}. Equivalently, for every payoff $f$, expectation satisfies
 \[
  E_{i: n}[f]=\gamma_i E_{i+1:n}[f]+A_i E_{i+1:n}[f(\,\cdot+(1,0))]
@@ -336,9 +722,7 @@ by $Z$ proves the conditional formulas.
 The supplied exact-rational implementation merges equal states after each step.
 There are at most $(i+1)(i+2)/2$ states after $i$ loci, so full-law computation takes
 $O(n^3)$ rational arithmetic operations and $O(n^2)$ stored rational numbers.
-These are arithmetic-operation counts, not bit-complexity bounds; numerator and denominator
-sizes can grow with the input. This generic categorical convolution is standard, not a new
-Poisson-multinomial algorithm\ \cite{lin}.
+Numerators and denominators may grow with the input.
 
 A mean-only calculation avoids the bivariate table. Let
 $F_m=\Pr(M=m)$ and $S_m=E[(N_A-N_B)\mathbf1_{\{M=m\}}]$ for the processed loci.
@@ -351,13 +735,10 @@ The three possible outcomes prove these identities directly. Thus
 \[
  E[\widehat D\mid M>0]=\frac{\sum_{m=1}^n S_m/m}{1-F_0}
 \]
-can be computed with $O(n^2)$ rational operations and $O(n)$ stored numbers. The Lean
-\path{signed_count_step} target proves the recurrence for an arbitrary function of $M$;
-its indicator specializations are \eqref{eq:moment-update}. Runtime complexity is an
-implementation operation count, not a formalized Lean cost model.
+can be computed with $O(n^2)$ rational operations and $O(n)$ stored numbers.
 
 \begin{theorem}[Exact mean and pairwise ratio bias]\label{thm:finite-mean}
-For an informative locus, let $d_i=\delta_i/t_i$; set $d_i=0$ when $t_i=0$.
+For an informative locus, let $d_i=\delta_i/t_i$. Set $d_i=0$ when $t_i=0$.
 Write $M_{-i}$ for the informative count excluding $i$ and $K_{ij}$ for the count excluding
 $i,j$, and define
 \[
@@ -383,16 +764,19 @@ and the exact difference from the ratio of expected counts is
 Consequently concordant ordering of $d_i,t_i$ makes the difference nonnegative, and opposite
 ordering makes it nonpositive. Equal informative probabilities or a common conditional contrast
 make it zero.
-For common fitnesses $(a,h,b)$, writing $s_i=u(x_i)+v(x_i)>0$,
+For common fitnesses $(a,h,b)$, writing $s_i=u(x_i)+v(x_i)>0$ and taking $d_i=d(x_i)$
+also on uninformative loci when evaluating a difference,
 \begin{equation}\label{eq:fitness-bias}
  \mu-D_* =\frac{2(ab-h^2)}{TZ}
  \sum_{i<j}\frac{t_it_j\kappa_{ij}(x_i-x_j)(t_i-t_j)}{s_i s_j}.
 \end{equation}
 This gives an exact sign criterion, including possible cancellation between pairs. In particular,
 if $x_i$ and $t_i$ are concordantly ordered, the sign is that of $ab-h^2$ whenever the sum is
-strictly positive; reversed ordering reverses this sign.
+strictly positive. Under opposite
+ordering and a strictly negative sum, the sign is reversed.
 \end{theorem}
 \begin{proof}
+Start with the count recursion in Theorem~\ref{thm:finite-law}.
 Conditional on the informative set, the expected signed contribution of locus $i$ is $d_i$ if
 it is present and zero otherwise. Independence therefore gives
 \[
@@ -414,25 +798,30 @@ leave-one-out reciprocals is
 \[
  (t_i-t_j)\left(\frac{1}{K+1}-\frac{1}{K+2}\right),
 \]
-which proves \eqref{eq:leave-diff}. The remaining-locus distribution is unchanged by any
-reordering of the list. Expanding the difference of the two weighted means gives
+which proves \eqref{eq:leave-diff}. The remaining-locus distribution is unchanged by
+reordering the list. To see this directly, swap adjacent Bernoulli
+trials in the recursion and expand the four terms. Deleting one
+occurrence of a repeated trial leaves the same list up to permutation
+as deleting another. Thus positional sums keep repeated loci
+distinct, with identical coefficients for equal trials. Expanding the difference of the two weighted means gives
 \[
  \mu-D_*=
  \frac{\sum_{i,j}t_it_j(d_i-d_j)(e_i-e_j)}{2TZ}.
 \]
-The diagonal vanishes; pair the two ordered terms and substitute
+The diagonal vanishes. Pair the two ordered terms and substitute
 \eqref{eq:leave-diff} to obtain \eqref{eq:pair-bias}. Its sign conclusions follow term by term,
 and common $d_i=d$ makes \eqref{eq:finite-mean} equal $d$.
 Finally direct subtraction in the local contrast gives
 \[
  d(x_i)-d(x_j)=\frac{2(ab-h^2)(x_i-x_j)}{s_i s_j},
 \]
-proving \eqref{eq:fitness-bias}. Thus fitness alone does not determine the finite-ratio bias:
-the ordering of informativeness across the frequency spectrum also enters.
+proving \eqref{eq:fitness-bias}. Any term involving $t_i=0$ vanishes
+regardless of the contrast assigned there. Thus fitness alone does not determine the finite-ratio bias.
+The ordering of informativeness across the frequency spectrum also enters.
 \end{proof}
 
 The common-contrast conclusion includes arbitrary numbers of heterogeneous loci under the
-multiplicative-selection calibration: $\mu=D_*=(R-1)/(R+1)$, even after conditioning only on
+multiplicative-selection calibration. It gives $\mu=D_*=(R-1)/(R+1)$, even after conditioning only on
 $M>0$ and allowing the informative set to be random. For arbitrary dominance, replacing
 $\mu$ by $D_*$ can even change its sign.
 
@@ -470,69 +859,34 @@ between zero and one. Rescaling the three relative fitnesses by $1/2$ gives surv
 probabilities $(1/2,1,1/2)$ with exactly the same result.
 \end{proof}
 
-This is an expectation-level reversal within one supplied selection model, not a claim that
-a two-locus observation reliably establishes any evolutionary history. Its conditional law is
-necessarily broad. The purpose is to show why the authors' ``few loci'' question requires the
-actual random denominator. The exact law provides appropriate model-conditional tails.
+The independent-locus reversal uses a fitness landscape with opposite
+local effects at the two frequencies. The linked example in
+Theorem~\ref{thm:linked} permits all marginal effects to be strictly
+positive.
 
-The executable \texttt{code/finite\_loci.py} accepts rational fitnesses and locus frequencies,
-returns the undefined-outcome probability, $D_*$, $\mu$, conditional variance and optional full
-law, and computes both inclusive tails at a supplied threshold. The example
-\texttt{code/reversal.json} reproduces the interior witness. It also permits per-locus fitness
-triples. All parameters are supplied rather than estimated from the same observations; no
-plug-in coverage guarantee or dependence correction is asserted.
+\section{Interpretation and computation}
+The finite-law calculator \texttt{code/finite\_loci.py} takes
+rational frequencies and fitnesses, reports the probability of no data,
+$D_*$, $\mu$, conditional variance, both inclusive tails and an
+optional full law. It accommodates different diploid fitness triples across loci. The linked calculator
+\texttt{code/selection.py} directly weights diploids from a haplotype
+distribution and sums the joint panel outcomes. Its finite-history
+routines evaluate the conditional response and optimize it under
+fitness order constraints.
 
-\section{Verification and remaining work}
-Lean verifies the algebraic identities and the finite probability model.
-The latter includes uninformative outcomes and a proof that the total
-mass is one. The independent Challenge imports Mathlib. The Solution
-imports the proof library. A dependency audit of the library and Solution
-permits only propositional extensionality, classical choice and quotient
-soundness.
-
-\begin{center}\small
-\begin{tabular}{p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.74\linewidth}}\toprule
-Paper & Lean declarations in \texttt{DSelection.Main} \\\midrule
-Lemma 1 & \texttt{pattern\_factorization}, \texttt{local\_contrast} \\
-Theorem 2 & \texttt{physical\_spectrum\_reduction}, \texttt{spectrum\_moments\_pos}, \texttt{moment\_to\_locus} \\
-Theorem 3 & \texttt{endpoint\_gaps}, \texttt{bounds\_increasing}, \texttt{bounds\_decreasing}, \texttt{interpolate\_endpoints} \\
-Theorem 4 & \texttt{constant\_spectrum\_iff}, \texttt{inverse\_odds\_correction}, \texttt{finite\_correction} \\
-Theorem 5 & \texttt{multiplicative\_selection}, \texttt{tilt\_composition}, \texttt{cumulative\_selection\_formula}, \texttt{tilt\_pattern\_ratio}, \texttt{finite\_dose\_ratio}, \texttt{dose\_contrast}, \texttt{two\_sided\_ratio}, \texttt{finite\_two\_sided\_ratio}, \texttt{two\_sided\_contrast} \\
-Theorem 6 & \texttt{every\_interior\_contrast} (with Theorem 5) \\
-Theorem 7 & \texttt{informative\_probability}, \texttt{word\_mass\_formula} \\
-Theorem 8 & \texttt{pair\_pattern\_difference}, \texttt{pair\_pattern\_ratio\_iff}, \texttt{two\_sister\_three\_point\_iff}, \texttt{two\_sister\_universal\_iff} \\ \bottomrule
-\end{tabular}
-\end{center}
-
-\begin{center}\small
-\begin{tabular}{p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.74\linewidth}}\toprule
-Paper & Main targets in \texttt{DSelection.FiniteLoci} \\\midrule
-Theorem 9 & \texttt{count\_table\_exact}, \texttt{count\_generating\_function}, \texttt{all\_uninformative\_probability}, \texttt{nonempty\_conditioning\_positive}, \texttt{conditional\_tail\_table} \\
-Equation (\ref{eq:moment-update}) & \texttt{count\_total\_bernoulli}, \path{signed_count_step} \\
-Theorem 10 & \texttt{finite\_score\_identity}, \texttt{sampled\_mean\_formula}, \texttt{informative\_weight\_sum}, \texttt{leave\_one\_out\_difference}, \texttt{pairwise\_bias\_identity}, \texttt{local\_contrast\_difference}, \texttt{common\_contrast\_sample\_mean} \\
-Theorem 11 & \texttt{two\_locus\_sample\_mean}, \texttt{biological\_two\_locus\_formulas}, \texttt{biological\_sign\_reversal\_iff}, \texttt{interior\_biological\_sign\_reversal} \\ \bottomrule
-\end{tabular}
-\end{center}
-
-Independent checks enumerate ternary outcomes and compare exact
-rational probabilities with the count algorithm. They cover undefined
-ratios, inclusive tails, the leave-two-out formula and the biological
-sign reversal.
-The algebraic Lean targets for ratios allow totalized real division; their probability
-interpretation throughout this manuscript explicitly requires valid trials and $Z>0$.
-
-The shared initial sister frequency is a substantive restriction. This work does not integrate
-selected genealogies or Wright--Fisher drift, infer fitnesses from D, handle linked-locus
-dependence, or provide a general test separating selection from migration. Resolving those issues
-would be necessary to settle Durand et al.'s full question. The exact formulas here provide a
-bounded analytic baseline against which such extensions can be checked.
+A few loci can have a broad conditional distribution even under a
+specified selective model. None of the formulas supplies coverage for
+fitness parameters estimated from the same data. The examples
+distinguish an expected increase in derived-allele sharing, the change
+in a conditional sample mean and evidence for admixture. The direction
+of one need not determine the others.
 
 \begin{thebibliography}{99}\small\raggedright
 \bibitem{durand} E. Y. Durand, N. Patterson, D. Reich, and M. Slatkin (2011).
 Testing for Ancient Admixture between Closely Related Populations.
 \emph{Molecular Biology and Evolution} 28:2239--2252.
 \href{https://doi.org/10.1093/molbev/msr048}{doi:10.1093/molbev/msr048}.
-\bibitem{he} C. He, M.-Y. Chen, and H. Zhu (2026; online 2025).
+\bibitem{he} C. He, M.-Y. Chen, and H. Zhu (2026, online 2025).
 Population Size Differences Can Lead to Biases in Phylogenetic Inference and Introgression
 Detection in the Presence of Purifying Selection. \emph{Systematic Biology} 75:752--775.
 \href{https://doi.org/10.1093/sysbio/syaf085}{doi:10.1093/sysbio/syaf085}.
@@ -561,5 +915,14 @@ and machine learning. \emph{Computational Statistics} 38:1851--1877.
 On the impact of preferential sampling on ecological status and trend assessment.
 \emph{Ecological Modelling} 492:110707.
 \href{https://doi.org/10.1016/j.ecolmodel.2024.110707}{doi:10.1016/j.ecolmodel.2024.110707}.
+\bibitem{price} G. R. Price (1970). Selection and covariance.
+\emph{Nature} 227, 520--521.
+\href{https://doi.org/10.1038/227520a0}{doi:10.1038/227520a0}.
+\bibitem{dinkelbach} W. Dinkelbach (1967). On nonlinear fractional programming.
+\emph{Management Science} 13, 492--498.
+\href{https://doi.org/10.1287/mnsc.13.7.492}{doi:10.1287/mnsc.13.7.492}.
+\bibitem{stanley} R. P. Stanley (1986). Two poset polytopes.
+\emph{Discrete \& Computational Geometry} 1, 9--23.
+\href{https://doi.org/10.1007/BF02187680}{doi:10.1007/BF02187680}.
 \end{thebibliography}
 \end{document}

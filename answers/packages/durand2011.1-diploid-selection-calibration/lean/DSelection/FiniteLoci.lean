@@ -1,4 +1,8 @@
-import DSelection.Main
+module
+
+public import DSelection.Main
+
+@[expose] public section
 
 open scoped BigOperators
 namespace DSelection
@@ -213,7 +217,7 @@ theorem conditional_tail_table (ps : List Trial) (d : ℝ) :
   rw [count_table_exact]
 
 /-- The usual Poisson-multinomial generating function, derived from the complete
-ternary experiment rather than postulated as its law. -/
+ternary experiment. -/
 theorem count_generating_function (ps : List Trial) (u v : ℝ) :
     countEval ps (fun c => u ^ c.1 * v ^ c.2) =
       (ps.map (fun p => trialNull p + p.1 * u + p.2 * v)).prod := by
@@ -335,7 +339,7 @@ theorem informative_weight_sum (ps : List Trial) :
     by_cases hz : c.1 + c.2 = 0
     · simp [hz, ← Nat.cast_add]
     · have hn : ((c.1 + c.2 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hz
-      rw [if_neg hz]
+      rw [ite_eq_right hz]
       simp only [one_mul, ← Nat.cast_add, one_div, mul_inv_cancel₀ hn]
   rw [hfun, informative_event] at h
   rw [h]
@@ -426,7 +430,7 @@ theorem bernoulli_order_invariant (ps qs : List ℝ) (h : ps.Perm qs) (f : ℕ �
   | swap p q ps => simp only [bernEval]; ring
   | trans h₁ h₂ ih₁ ih₂ => exact (ih₁ f).trans (ih₂ f)
 
-/-- Symmetrized exact bias identity. Here `e` is the leave-one-out reciprocal;
+/-- Symmetrized exact bias identity. Here `e` is the leave-one-out reciprocal.
 `Z = ∑ tᵢeᵢ` by `informative_weight_sum`. The double sum counts each pair twice. -/
 theorem pairwise_bias_identity {ι : Type} [Fintype ι] (t d e : ι → ℝ)
     (hT : (∑ i, t i) ≠ 0) (hZ : (∑ i, t i * e i) ≠ 0) :
@@ -552,8 +556,8 @@ theorem biological_two_locus_formulas {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) :
     norm_num
     ring
 
-/-- Selection-induced reversal is an entire open parameter family, not an isolated
-rational example. The ratio-of-expectations stays strictly positive. -/
+/-- The third-population frequency determines the sign of the sampled mean in
+this family. The population contrast stays strictly positive. -/
 theorem biological_sign_reversal_iff {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) :
     0 < expectedCountContrast (overdominantPair (7/10) z) ∧
     (sampledMean (overdominantPair (7/10) z) < 0 ↔ 52/189 < z) := by

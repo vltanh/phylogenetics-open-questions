@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks: genotype enumeration, spectra, doses, and word laws.
+"""Enumerate genotypes, spectra, doses and word laws.
 
 All arithmetic uses Fraction. Finite checks do not prove the general theorems.
 The exported binomial_upper_tail function is an exact model-conditional calculator.

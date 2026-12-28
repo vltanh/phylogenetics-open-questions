@@ -1,4 +1,8 @@
-import DSelection.Defs
+module
+
+public import DSelection.Defs
+
+@[expose] public section
 
 open scoped BigOperators
 namespace DSelection
@@ -25,14 +29,13 @@ lemma meanFitness_pos {a h b x : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
   have hv := derived_pos hh hb hx hx1
   positivity
 
-/-- Lemma 1: actual diploid-selection pattern probabilities factor through two marginal fitnesses. -/
+/-- actual diploid-selection pattern probabilities factor through two marginal fitnesses. -/
 theorem pattern_factorization {a h b x z : ℝ} (hw : meanFitness a h b x ≠ 0) :
     abba a h b x z = exposure a h b x z * derived h b x ∧
     baba a h b x z = exposure a h b x z * ancestral a h x := by
   unfold abba baba selected exposure derived ancestral
   constructor
   · field_simp
-    <;> ring
   · field_simp [hw]
     unfold meanFitness
     ring
@@ -48,9 +51,8 @@ theorem local_contrast {a h b x z : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
   rw [hA, hB]
   unfold contrast localD
   field_simp
-  <;> ring
 
-/-- Theorem 2: every finite ancestral-frequency spectrum reduces to two explicit moments. -/
+/-- every finite ancestral-frequency spectrum reduces to two explicit moments. -/
 theorem finite_spectrum_reduction {ι : Type*} (s : Finset ι) (a h b : ℝ)
     (x t : ι → ℝ) :
     contrast (∑ i ∈ s, t i * derived h b (x i))
@@ -112,7 +114,7 @@ theorem spectrum_moments_pos {ι : Type*} (s : Finset ι) (x t : ι → ℝ)
 lemma moment_den_pos {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
     (hU : 0 < U) (hV : 0 < V) : 0 < (h + a) * U + (b + h) * V := by positivity
 
-/-- Theorem 3(a): exact endpoint-gap formulas, including the determinant controlling dominance. -/
+/-- exact endpoint-gap formulas, including the determinant controlling dominance. -/
 theorem endpoint_gaps {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
     (hU : 0 < U) (hV : 0 < V) :
     momentD a h b U V - leftEnd a h =
@@ -125,7 +127,7 @@ theorem endpoint_gaps {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
   unfold momentD leftEnd rightEnd
   constructor <;> field_simp <;> ring
 
-/-- Theorem 3(b): sharp strict bounds when ab > h². -/
+/-- sharp strict bounds when ab > h². -/
 theorem bounds_increasing {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
     (hU : 0 < U) (hV : 0 < V) (hdet : h^2 < a * b) :
     leftEnd a h < momentD a h b U V ∧ momentD a h b U V < rightEnd h b := by
@@ -138,7 +140,7 @@ theorem bounds_increasing {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < 
   have hRpos : 0 < rightEnd h b - momentD a h b U V := by rw [hR]; positivity
   exact ⟨sub_pos.mp hLpos, sub_pos.mp hRpos⟩
 
-/-- Theorem 3(c): sharp strict bounds when ab < h². -/
+/-- sharp strict bounds when ab < h². -/
 theorem bounds_decreasing {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
     (hU : 0 < U) (hV : 0 < V) (hdet : a * b < h^2) :
     rightEnd h b < momentD a h b U V ∧ momentD a h b U V < leftEnd a h := by
@@ -157,7 +159,7 @@ theorem bounds_decreasing {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < 
       (mul_neg_of_pos_of_neg (by norm_num) h2) hU) (mul_pos h1 hd)
   constructor <;> linarith
 
-/-- Theorem 3(d): every convex combination of the two endpoints is attained by positive moments. -/
+/-- every convex combination of the two endpoints is attained by positive moments. -/
 theorem interpolate_endpoints {a h b θ : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
     (hθ : 0 < θ) (hθ1 : θ < 1) :
     let U := (1 - θ) / (h + a)
@@ -169,7 +171,7 @@ theorem interpolate_endpoints {a h b θ : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0
   refine ⟨by positivity, by positivity, ?_⟩
   have hd : (h + a) * ((1 - θ) / (h + a)) + (b + h) * (θ / (b + h)) = 1 := by
     field_simp
-    <;> ring
+    ring
   unfold momentD leftEnd rightEnd
   rw [hd, div_one]
   ring
@@ -181,7 +183,7 @@ theorem moments_realized {U V : ℝ} (hU : 0 < U) (hV : 0 < V) :
   have hs : 0 < U + V := add_pos hU hV
   refine ⟨div_pos hV hs, (div_lt_one hs).mpr (by linarith), ?_, ?_⟩
   · field_simp [ne_of_gt hs]
-    <;> ring
+    ring
   · field_simp [ne_of_gt hs]
 
 theorem moment_to_locus {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
@@ -198,7 +200,7 @@ theorem moment_to_locus {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
   field_simp
   ring
 
-/-- Theorem 4(a): all spectra have the same contrast exactly at multiplicative fitness. -/
+/-- all spectra have the same contrast exactly at multiplicative fitness. -/
 theorem spectrum_independent_iff {a h b : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b) :
     (∀ U V : ℝ, 0 < U → 0 < V → momentD a h b U V = leftEnd a h) ↔ h^2 = a * b := by
   constructor
@@ -229,7 +231,7 @@ theorem constant_spectrum_iff {a h b : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < 
   · intro he
     exact ⟨leftEnd a h, (spectrum_independent_iff ha hh hb).mpr he⟩
 
-/-- Theorem 4(b): locuswise correction removes arbitrary dominance without knowing z. -/
+/-- locuswise correction removes arbitrary dominance without knowing z. -/
 theorem inverse_odds_correction {a h b x z : ℝ} (hw : meanFitness a h b x ≠ 0) :
     ancestral a h x * abba a h b x z - derived h b x * baba a h b x z = 0 := by
   obtain ⟨hA, hB⟩ := pattern_factorization hw
@@ -253,7 +255,7 @@ lemma tilt_interior {r x : ℝ} (hr : 0 < r) (hx : 0 < x) (hx1 : x < 1) :
   unfold oddsTilt
   exact ⟨div_pos (mul_pos hr hx) hd, (div_lt_one hd).mpr (by linarith)⟩
 
-/-- Theorem 5(a): the standard multiplicative diploid model is an odds multiplier. -/
+/-- the standard multiplicative diploid model is an odds multiplier. -/
 theorem multiplicative_selection {r x : ℝ} (hr : 0 < r) (hx : 0 < x) (hx1 : x < 1) :
     selected 1 r (r^2) x = oddsTilt r x := by
   have hw := meanFitness_pos (by norm_num : (0 : ℝ) < 1) hr (sq_pos_of_pos hr) hx hx1
@@ -263,7 +265,7 @@ theorem multiplicative_selection {r x : ℝ} (hr : 0 < r) (hx : 0 < x) (hx1 : x 
   unfold meanFitness
   ring
 
-/-- Theorem 5(b): arbitrary positive generations compose by multiplying their odds factors. -/
+/-- arbitrary positive generations compose by multiplying their odds factors. -/
 theorem tilt_composition {r s x : ℝ} (hr : 0 < r) (hs : 0 < s)
     (hx : 0 < x) (hx1 : x < 1) : oddsTilt r (oddsTilt s x) = oddsTilt (r * s) x := by
   have hd := tilt_den_pos hs hx hx1
@@ -294,13 +296,13 @@ theorem cumulative_selection_formula {rs : List ℝ} (hrs : ∀ r ∈ rs, 0 < r)
       rw [ih htail]
       exact tilt_composition hr (prod_pos_of_list htail) hx hx1
 
-/-- Theorem 5(c): exact dose calibration, independent of the ancestral spectrum. -/
+/-- exact dose calibration, independent of the ancestral spectrum. -/
 theorem tilt_pattern_ratio {r x z : ℝ} (hr : 0 < r) (hx : 0 < x) (hx1 : x < 1) :
     tiltAbba r x z = r * tiltBaba r x z := by
   have hd := tilt_den_pos hr hx hx1
   unfold tiltAbba tiltBaba oddsTilt
   field_simp
-  <;> ring
+  ring
 
 theorem dose_contrast {r A B : ℝ} (hr : 0 < r) (hB : 0 < B) (hA : A = r * B) :
     contrast A B = doseD r := by
@@ -308,7 +310,6 @@ theorem dose_contrast {r A B : ℝ} (hr : 0 < r) (hB : 0 < B) (hA : A = r * B) :
   rw [hA]
   unfold contrast doseD
   field_simp
-  <;> ring
 
 theorem finite_dose_ratio {ι : Type*} (s : Finset ι) (r : ℝ) (A B w : ι → ℝ)
     (hAB : ∀ i ∈ s, A i = r * B i) :
@@ -326,7 +327,7 @@ theorem two_sided_ratio {r s x z : ℝ} (hr : 0 < r) (hs : 0 < s)
   have hd2 := tilt_den_pos hs hx hx1
   unfold twoSidedAbba twoSidedBaba oddsTilt
   field_simp [ne_of_gt hd1, ne_of_gt hd2]
-  <;> ring
+  ring
 
 theorem two_sided_contrast {r s A B : ℝ} (hr : 0 < r) (hs : 0 < s)
     (hA : 0 < A) (hB : 0 < B) (hAB : r * A = s * B) :
@@ -348,7 +349,7 @@ theorem finite_two_sided_ratio {ι : Type*} (q : Finset ι) (r s : ℝ) (A B w :
     _ = w i * (s * B i) := by rw [hAB i hi]
     _ = s * (w i * B i) := by ring
 
-/-- Theorem 6: every interior D value is produced by positive multiplicative selection, without migration. -/
+/-- every interior D value is produced by positive multiplicative selection, without migration. -/
 theorem every_interior_contrast {d : ℝ} (hd0 : -1 < d) (hd1 : d < 1) :
     0 < (1 + d) / (1 - d) ∧ doseD ((1 + d) / (1 - d)) = d := by
   have hm : 0 < 1 - d := by linarith
@@ -357,17 +358,17 @@ theorem every_interior_contrast {d : ℝ} (hd0 : -1 < d) (hd1 : d < 1) :
   have hr : 0 < (1 + d) / (1 - d) + 1 := by positivity
   unfold doseD
   field_simp
-  <;> ring
+  ring
 
-/-- Theorem 7(a): conditioning on an informative locus yields the exact common odds. -/
+/-- conditioning on an informative locus yields the exact common odds. -/
 theorem informative_probability {r A B : ℝ} (hr : 0 < r) (hB : 0 < B) (hA : A = r * B) :
     A / (A + B) = r / (1 + r) := by
   have hs : 0 < r * B + B := by positivity
   rw [hA]
   field_simp
-  <;> ring
+  ring
 
-/-- Theorem 7(b): exact ordered finite-locus likelihood; no asymptotic argument is used. -/
+/-- exact ordered finite-locus likelihood. -/
 theorem word_mass_formula (p : ℝ) (xs : List Bool) :
     wordMass p xs = p ^ xs.count true * (1 - p) ^ xs.count false := by
   induction xs with
@@ -375,7 +376,7 @@ theorem word_mass_formula (p : ℝ) (xs : List Bool) :
   | cons x xs ih =>
       cases x <;> simp [wordMass, ih, pow_succ] <;> ring
 
-/-- Theorem 8(a): the full two-sister model reduces to an explicit quadratic. -/
+/-- the full two-sister model reduces to an explicit quadratic. -/
 theorem pair_pattern_difference {a b c d K x z : ℝ}
     (hw1 : meanFitness a 1 b x ≠ 0) (hw2 : meanFitness c 1 d x ≠ 0) :
     pairAbba a b c d x z - K * pairBaba a b c d x z =
@@ -401,7 +402,7 @@ lemma pair_coefficients (a b c d K x : ℝ) :
   unfold pairPolynomial
   ring
 
-/-- Theorem 8(b): three interior frequencies certify all frequencies.
+/-- three interior frequencies certify all frequencies.
 Equal normalized fitnesses and multiplicative fitnesses are the only possibilities. -/
 theorem two_sister_three_point_iff {a b c d K : ℝ} (hc : 0 < c) :
     (pairPolynomial a b c d K (1/4) = 0 ∧
