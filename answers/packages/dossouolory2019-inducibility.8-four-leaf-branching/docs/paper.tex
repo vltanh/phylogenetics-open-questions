@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{E_4^3}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\title{The four-leaf ternary tree: exact inducibility\newline beyond ternary hosts}
+\author{The-Anh Vu-Le\thanks{Responsible maintainer. OpenAI Codex developed the argument and prepared the manuscript and formalization. No independent human specialist review is claimed.}}
+\date{December 1, 2026\\\small Claimed result; verified Lean formalization}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+Let $\E$ be the rooted tree with three root branches: a cherry and two single leaves. We claim that its inducibility in rooted topological trees of maximum outdegree four is $4/7$, and that its inducibility is $18/31$ for every maximum outdegree at least five. The latter value remains exact when no uniform outdegree bound is imposed. Complete four-ary and five-ary trees give the respective lower bounds. The upper bound follows from an elementary symmetric quartic inequality: with two coordinates of fixed sum, its dependence on their product is strictly concave, so a minimum on the simplex has equal positive coordinates. This reduces the problem to an integer support-size calculation. We give finite-size bounds and exact counts in the two extremal sequences. The pinned Lean build and all sixteen original targets pass both Comparator kernels, with an enforcing whole-library axiom audit.
+\end{abstract}
+
+\section{Problem and result}
+A rooted topological tree is a finite rooted tree with no vertex of outdegree one. Its size $|T|$ is its number of leaves. A $d$-ary tree has every internal outdegree between two and $d$. A leaf set induces a rooted tree by taking its connecting subtree, rooting at the most recent common ancestor, and suppressing vertices with one child. Let $c(T)$ count four-element leaf sets inducing $\E$, and put
+\[
+ \gamma(T)=\frac{c(T)}{\binom{|T|}{4}}\qquad(|T|\ge4).
+\]
+We regard the inducibility $I_d(\E)$ as the greatest attainable limit of $\gamma(T_h)$ along sequences of $d$-ary trees with $|T_h|\to\infty$. This is the usual subsequential formulation of inducibility. The analogous value over all topological trees, with outdegree allowed to grow along the sequence, is denoted $J(\E)$.
+
+Dossou-Olory and Wagner~\cite{small} list $I_3(\E)=6/13$ but explicitly leave the value in larger-degree hosts undetermined. Their later results~\cite{further} determine $I_d(E_k^d)$, where target and host have the same degree bound. They do not apply directly here: the target root has branch sizes $2,1,1$, whose zero padding to $d>3$ is not balanced in the sense of their Theorem~4.3. The general convergence theory is developed in~\cite{dary}; the 2025 sum-of-squares work~\cite{sos} concerns binary hosts.
+
+\begin{theorem}\label{thm:main}
+For the tree $\E$,
+\[
+ I_4(\E)=\frac47,\qquad
+ I_d(\E)=\frac{18}{31}\quad(d\ge5),\qquad
+ J(\E)=\frac{18}{31}.
+\]
+Each displayed value is attained as an ordinary limit by complete four-ary or complete five-ary trees, respectively.
+\end{theorem}
+
+\begin{theorem}\label{thm:finite}
+If $T$ has $n$ leaves and maximum outdegree at most four, then
+\[
+ 24c(T)\le\frac47(n^4-n).
+\]
+For every rooted topological tree $T$, without an outdegree restriction,
+\[
+ 24c(T)\le\frac{18}{31}(n^4-n).
+\]
+Consequently, for $n\ge4$, its density is at most the corresponding constant times
+$(n^4-n)/(n(n-1)(n-2)(n-3))$.
+\end{theorem}
+
+The catalogue row addressed is \texttt{dossouolory2019-inducibility.8}. A search of the repository's main tree, branches and pull requests found no prior treatment of this row. The separate five-leaf inducibility project is not extended here. The literature search found no later exact evaluation of this target in $d>3$ hosts; this is a documented search outcome, not a claim that priority has been independently established.
+
+\section{A root allocation identity}
+To make the combinatorial and formal models explicit, represent a tree recursively by a leaf or a root with a finite indexed family of child trees. Child indices are only bookkeeping. Four-leaf occurrences have two possible root allocations: all four selected leaves lie in one child, or two lie in one child and one lies in each of two different other children. This is a recursive enumeration of the actual selected leaf sets, with no tree-isomorphism decision hidden in the definition.
+
+For a nonnegative vector $x=(x_1,\dots,x_m)$ write $p_k=\sum_i x_i^k$ and $s=p_1$. Define
+\begin{align*}
+ A(x)&=s^2p_2-2sp_3+2p_4-p_2^2,\\
+ B(x)&=s^3-3sp_2+2p_3.
+\end{align*}
+
+\begin{lemma}\label{lem:allocation}
+If the child sizes of a root are $n_1,\dots,n_m$, the number of occurrences whose most recent common ancestor is that root is
+\[
+ R(n_1,\dots,n_m)=\sum_i\binom{n_i}{2}
+       \sum_{\substack{j<k\\j,k\ne i}}n_jn_k
+       =\frac{A(n_1,\dots,n_m)-B(n_1,\dots,n_m)}4.
+\]
+Thus $c(T)=\sum_i c(T_i)+R(n_1,\dots,n_m)$.
+\end{lemma}
+\begin{proof}
+The allocation description gives the first formula and the recurrence. For each $i$, twice the inner sum equals
+\[
+ (s-n_i)^2-(p_2-n_i^2).
+\]
+Multiplication by $\binom{n_i}{2}=n_i(n_i-1)/2$, followed by summation, gives the displayed moment polynomial. This identity is exact; no asymptotic estimate has yet been used.
+\end{proof}
+
+\begin{lemma}\label{lem:cubic}
+For every nonnegative vector $x$, $B(x)\ge0$.
+\end{lemma}
+\begin{proof}
+First $\sum_i x_i^2\le(\sum_i x_i)^2$. If a coordinate $a\ge0$ is appended to a vector with sum $s$ and second power sum $p_2$, the value of $B$ increases by $3a(s^2-p_2)\ge0$. Starting with the empty vector proves the claim.
+\end{proof}
+
+\section{The quartic reduction}
+For $c>0$ define the homogeneous symmetric quartic
+\[
+ F_c(x)=c s^4-6s^2p_2+12sp_3+6p_2^2-(12+c)p_4
+       =c(s^4-p_4)-6A(x).
+\]
+
+\begin{lemma}\label{lem:smoothing}
+Suppose
+\[
+ c r^4-6r^3+18r^2-(12+c)r\ge0
+ \quad\text{for every integer }1\le r\le m.
+\]
+Then $F_c(x)\ge0$ for every nonnegative $m$-coordinate vector $x$.
+\end{lemma}
+\begin{proof}
+Fix the sum $s$ of the coordinates. The zero-sum case is immediate. On the compact simplex $x_i\ge0$, $\sum x_i=s>0$, the polynomial has a minimum. Suppose that a minimizer has two unequal positive coordinates $a,b$. Hold their sum $u=a+b$ and all other coordinates fixed, and put $p=ab$, $q=u^2/4$. Let $x^{\rm merge}$ replace $a,b$ by $u,0$, and let $x^{\rm avg}$ replace them by $u/2,u/2$. Direct expansion gives the exact identity
+\[
+ qF_c(x)-(q-p)F_c(x^{\rm merge})-pF_c(x^{\rm avg})
+       =2cpq(q-p).
+\]
+Here $p>0$, $q>0$, and $q-p=(a-b)^2/4>0$. Minimality makes the left side nonpositive, whereas the right side is positive. This contradiction shows that every positive coordinate of a minimizer has a common value $t>0$. If its support has size $r$, substitution gives
+\[
+ F_c(x)=t^4\bigl(cr^4-6r^3+18r^2-(12+c)r\bigr)\ge0.
+\]
+The minimum is nonnegative, so every point of the simplex is nonnegative.
+\end{proof}
+
+\begin{lemma}\label{lem:quartics}
+For every finite nonnegative vector $x$, $F_{18/31}(x)\ge0$. If it has at most four coordinates, then $F_{4/7}(x)\ge0$.
+\end{lemma}
+\begin{proof}
+For $c=18/31$ the support polynomial factors as
+\[
+ cr^4-6r^3+18r^2-(12+c)r
+   =\frac6{31}r(r-1)(r-5)(3r-13).
+\]
+It is nonnegative for $r=1,2,3,4$, and for every integer $r\ge5$. For $c=4/7$ it factors as
+\[
+ \frac27r(r-1)(r-4)(2r-11),
+\]
+which is nonnegative for $1\le r\le4$. Apply Lemma~\ref{lem:smoothing}.
+\end{proof}
+
+\begin{corollary}\label{cor:zeros}
+If $x$ is nonnegative and nonzero and $F_{18/31}(x)=0$, then its positive coordinates are all equal and their number is either one or five. If $x$ has at most four coordinates and $F_{4/7}(x)=0$, their number is either one or four and they are again all equal.
+\end{corollary}
+\begin{proof}
+A zero is a global minimum on its fixed-sum simplex, because the relevant quartic is nonnegative everywhere. The strict smoothing argument forces equal positive coordinates. The factors in Lemma~\ref{lem:quartics} then give the stated integer support sizes.
+\end{proof}
+
+\begin{lemma}\label{lem:deficit}
+Define $D_c(T)=c(|T|^4-|T|)-24c(T)$. For every real $c$ and every root with children $T_i$ of sizes $n_i$,
+\[
+ D_c(T)=\sum_iD_c(T_i)+F_c(n_1,\ldots,n_m)+6B(n_1,\ldots,n_m).
+\]
+\end{lemma}
+\begin{proof}
+Substitute Lemma~\ref{lem:allocation}, use $\sum_i n_i=|T|$, and cancel terms. This is an identity, with no sign assumptions on $c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+The root identity, Lemma~\ref{lem:cubic}, and the appropriate quartic imply
+\[
+ 24R(x)=6A(x)-6B(x)\le c(s^4-p_4).
+\]
+Induct on the recursive tree. A single leaf has $c(T)=0$ and $n^4-n=0$. At an internal root, summing the inductive bounds for its children and the root bound gives
+\begin{align*}
+24c(T)
+ &\le c\sum_i(n_i^4-n_i)+c\left(n^4-\sum_i n_i^4\right)\\
+ &=c(n^4-n).
+\end{align*}
+For the unrestricted statement every finite root is covered by the same universal quartic, so no bound on its number of children is needed.
+\end{proof}
+
+\section{Attainment and ordinary density limits}
+Let $C_{r,h}$ denote the complete $r$-ary tree of height $h$, including $C_{r,0}$ as a single leaf. It has $r^h$ leaves.
+
+\begin{lemma}\label{lem:counts}
+For $N=4^h$ and $M=5^h$,
+\[
+ c(C_{4,h})=\frac{5N^4-21N^3+16N}{210},\qquad
+ c(C_{5,h})=\frac{6M^4-31M^3+25M}{248}.
+\]
+\end{lemma}
+\begin{proof}
+Both formulas vanish at height zero. If every child of an $r$-ary root has $m$ leaves, the root allocation count is
+\[
+ r\binom{m}{2}\binom{r-1}{2}m^2
+       =\frac{r(r-1)(r-2)}4(m^4-m^3).
+\]
+Add $r$ times the count at the previous height. Substitution proves the two displayed formulas by induction.
+\end{proof}
+
+\begin{lemma}\label{lem:limits}
+As $h\to\infty$,
+\[
+ \gamma(C_{4,h})\longrightarrow\frac47,
+ \qquad \gamma(C_{5,h})\longrightarrow\frac{18}{31}.
+\]
+\end{lemma}
+\begin{proof}
+Divide the exact formulas by $\binom{N}{4}$ or $\binom{M}{4}$. With $z=1/N$ or $1/M$ the resulting rational functions are
+\[
+ \frac{\frac47-\frac{12}5z+\frac{64}{35}z^3}
+ {(1-z)(1-2z)(1-3z)},\qquad
+ \frac{\frac{18}{31}-3z+\frac{75}{31}z^3}
+ {(1-z)(1-2z)(1-3z)}.
+\]
+Since $z\to0$, the limits follow by continuity at zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The finite bounds imply that every convergent ordinary density sequence of growing hosts has limit at most its stated constant: explicitly,
+\[
+ \frac{24c(T)}{|T|^4}
+ =\gamma(T)\prod_{j=1}^3\left(1-\frac j{|T|}\right),
+\]
+and the product tends to one. The complete four-ary and five-ary sequences attain the constants by Lemma~\ref{lem:limits}. The five-ary sequence is allowed for every $d\ge5$. The universal finite bound applies even if the maximum outdegree of a host grows with its size, proving the unrestricted claim as well.
+\end{proof}
+
+\section{Formal scope, checks, and limitations}
+The Lean model is the recursive finite tree described in Section~2. It stores an arbitrary ordering of children and counts occurrences by the explicit $(2,1,1)$ leaf-allocation rule, with the one-child allocation handled recursively. The definition does not assume the moment recurrence or any extremal inequality. \texttt{rootAlloc\_eq\_cross} derives the moment identity from that primitive count. Ordinary density uses $24c/[n(n-1)(n-2)(n-3)]$. The main theorems use \texttt{IsGreatest} of the set of limits along valid growing trees. This is exactly the formulation used here. The project does not claim a separate formal quotient construction from arbitrary graph representations of trees.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{inducibility\_four}, \texttt{inducibility\_ge\_five}, \\
+ & \texttt{unbounded\_inducibility} \\
+Theorem~\ref{thm:finite} & \texttt{finite\_four\_bound}, \texttt{finite\_universal\_bound} \\
+Lemma~\ref{lem:allocation} & \texttt{rootAlloc\_eq\_cross}; definition \texttt{copies} \\
+Lemma~\ref{lem:cubic} & \texttt{cubic\_nonnegative} \\
+Lemma~\ref{lem:smoothing} & \texttt{smoothing\_identity}, \texttt{nonnegative\_of\_uniform} \\
+Lemma~\ref{lem:quartics} & \texttt{universal\_quartic}, \texttt{four\_quartic} \\
+Corollary~\ref{cor:zeros} & \texttt{universal\_zero\_support}, \texttt{four\_zero\_support} \\
+Lemma~\ref{lem:deficit} & \texttt{deficit\_node} \\
+Lemma~\ref{lem:counts} & \texttt{complete\_four\_count}, \texttt{complete\_five\_count} \\
+Lemma~\ref{lem:limits} & \texttt{complete\_four\_limit}, \texttt{complete\_five\_limit} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pinned Lean 4.37.0-rc1 build passes. All sixteen original targets are accepted by NanoDa and the default Lean kernel. The enforcing audit checks all 154 public and private declarations in the five library modules and Solution; their only axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. All 36 original theorem and lemma statements and the mathematical definitions are preserved. The Challenge alone has sixteen intentional holes. Mathematical status remains \emph{Claimed}, since these are our unpublished results. No external registry submission or human specialist review is claimed.
+
+The independent Python companion checks the root identity against explicit leaf restriction, tests exact integer partitions against both quartics, and computes finite maxima by a moment-state dynamic program. These are validation and exploration tools; neither the proof nor a numbered theorem relies on their output. The algorithm's performance is not a formalized result of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{small} A.~A.~V.~Dossou-Olory and S.~Wagner, \emph{On the inducibility of small trees}, Discrete Mathematics \& Theoretical Computer Science 21(4), 2019. \url{https://doi.org/10.23638/DMTCS-21-4-13}.
+\bibitem{further} A.~A.~V.~Dossou-Olory and S.~Wagner, \emph{Further results on the inducibility of $d$-ary trees}, Australasian Journal of Combinatorics 81(1), 1--24, 2021. \url{https://ajc.maths.uq.edu.au/pdf/81/ajc_v81_p001.pdf}.
+\bibitem{dary} E.~Czabarka, A.~A.~V.~Dossou-Olory, L.~A.~Sz\'ekely and S.~Wagner, \emph{Inducibility of $d$-ary trees}, Discrete Mathematics 343(2), 111671, 2020. \url{https://doi.org/10.1016/j.disc.2019.111671}.
+\bibitem{sos} D.~Brosch and D.~Puges, \emph{Getting to the root of the problem: sums of squares for limits of trees}, Mathematical Programming, 2025. \url{https://doi.org/10.1007/s10107-025-02305-1}.
+\end{thebibliography}
+\end{document}

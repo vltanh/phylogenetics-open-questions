@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[T1]{fontenc}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Linear selection of quality and diversity candidates in generalized neighbor joining}
+\author{Formal Phylogenetics research project}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Pearson, Robins and Zhang keep $K=Q+D$ simultaneous neighbor-joining
+histories, sorting all proposed joins by cost at each iteration. We give a
+deterministic algorithm that returns the same $Q$ quality records and the
+same quota of cheapest records in each partition-distance group. An update
+for a single new split computes one candidate's group in constant time after
+linear preprocessing per parent tree. In the original cost-evaluation model
+this removes the sorting factor and yields $O(Kn^3)$ time. A runnable
+selector and an independent full-sort reference exercise ties, repeated
+topologies, and distance groups too small to meet their nominal quotas.
+\end{abstract}
+\section{The choice made by GNJ}
+At a stage of generalized neighbor joining (GNJ), $H\le K$ current trees
+have the same central degree $r\ge4$ and the same $n$ labeled leaves.
+The components incident to the central vertex are the active clusters.
+Each record $(p,i,j)$, with $0\le p<H$ and $0\le i<j<r$, joins
+two active clusters on parent $p$. There are $M=H\binom r2$ records.
+The selector takes the evaluator's complete cross-parent costs as input.
+A join criterion sufficient to rank the children of one parent need not
+rank the children of different parents correctly.
+
+On page 807 Pearson et al.\ \cite{gnj} retain the $Q$ cheapest records,
+breaking ties arbitrarily. They partition the remainder by distance to a
+best record, then take the cheapest $\lfloor D/G\rfloor$ from each of the
+$G$ occupied groups, with one extra in each of the $D\bmod G$ farthest
+groups. Their distance counts splits unmatched on one side of a comparison.
+Trees at the same level have the same number of internal splits, so either
+direction gives the same count. Page 815 gives $O(Kn^2)$ cost calculation
+per round and $O(Kn^3(\log K+\log n))$ overall time with sorting.
+
+Fix a total order extending increasing cost, including the tie choice for
+the reference tree. The implementation uses $(\mathrm{cost},p,i,j)$
+with parents in ancestral join order. We couple the reference and
+accelerated algorithms to the same tie order. History records remain
+distinct when they yield the same topology. For example, complementary
+pairs of four components give the same split. Such a record can have
+distance zero from the reference. The selection description concerns
+the remaining partial solutions and does not specify topology deduplication.
+A process suppressing topological duplicates must supply its own eligible
+stream and account for that preprocessing.
+
+If a group has fewer records than its quota, the text does not prescribe
+redistribution. We allow two interpretations. The first clips each quota
+at the available count. The second gives the groups one seat each in
+descending distance order per cycle, removing exhausted groups, until
+$D$ seats or all remaining records have been used. Without exhaustion
+both coincide with the published quota. When $Q>M$ retain every record.
+For $Q=0$ and $D>0$ we extend the rule using the same global minimum as
+reference. Budgets may be zero and an empty stream gives no selection.
+
+\section{Global and stratified order statistics}
+Write $B_b(S)$ for the cheapest $\min(b,|S|)$ records of $S$. A finite
+total order admits integer ranks, so the formal statements use natural
+number keys while the algorithm compares records directly.
+\begin{theorem}[Safe buffer pruning]
+Suppose $P\subseteq S$ and every $x\in S\setminus P$ has at least $b$
+cheaper witnesses in $P$. For any subsequent records $F$,
+\[
+ B_b(S\cup F)=B_b(P\cup F).
+\]
+This holds independently in each group for any specified quotas.
+\end{theorem}
+\begin{proof}
+A dropped record has $b$ cheaper witnesses in either union. If it precedes
+a record $y$, its witnesses also precede $y$. Consequently any winner on
+the right has exactly the same cheaper records on both sides. Conversely,
+any winner on the left survives and its cheaper competitors on the right
+form a subset of its prior competitors. Apply the identity to each group.
+Keeping the cheapest $b$ satisfies the premise, as every retained key
+precedes every discarded key whenever there is a discarded item.
+\end{proof}
+
+Maintain a buffer of up to $2b$ items. Once full, select the $b$th key
+using deterministic linear-time selection \cite{bfprt}, then discard larger
+records. Apply the same operation to the final buffer if needed. For $b=0$
+skip the stream. A full compaction is charged to at least $b$ arrivals,
+and finalization costs $O(m)$ for a group receiving $m$ records. This gives
+$O(m)$ comparisons and $O(\min(b,m))$ records per positive-budget group.
+
+\begin{theorem}[Exact stratified selection]
+Given repeatable keys and constant-time group lookup, all retained records
+can be selected in $O(M+n)$ time and $O(K+n)$ selection workspace when
+group indices lie in $\{0,\dots,n-3\}$.
+\end{theorem}
+\begin{proof}
+In pass one keep the global quality buffer and a minimum reference. Use
+the largest retained quality key as cutoff once the buffer is finalized,
+skipping the cutoff if $Q=0$. In pass two count all records above the
+cutoff in each group. Scan the occupied groups in descending order. The
+literal rule gives $G\lfloor D/G\rfloor+D\bmod G=D$ nominal seats. For
+redistribution, a queue of nonempty groups takes constant time per seat,
+at most $M$ seats. In pass three each remaining record enters its group's
+buffer at the final quota. Theorem 1 proves equality with a full sort for
+the quality choices and for each group. The total buffer space is at most
+$2Q+2D$. Scans and compactions cost $O(M+n)$. Three stable counting
+passes over the bounded digits $j,i,p$ return the winners in history order
+in $O(K'+H+r)$ time for $K'$ outputs. This order makes the tie priority
+for the next layer reproducible. An application requesting cost-order
+presentation may separately sort its $K'$ winners.
+\end{proof}
+
+\section{Distance for every join}
+Let $P$ be the parent set of nontrivial edge splits. Joining two incident
+clusters adds exactly the split $e$ separating those two clusters from the
+others. Both sides have at least two leaves. Since the central degree was
+at least four, $e\notin P$. For the reference candidate's split set $R$,
+\begin{equation}
+ |R\setminus(P\cup\{e\})|=|R\setminus P|-\mathbf1_{e\in R}.
+ \label{eq:update}
+\end{equation}
+
+\begin{theorem}[Constant-time distance tier]
+After $O(n)$ preprocessing for the reference and each parent, each pair's
+distance to the reference costs $O(1)$ worst-case time on a word RAM with a
+reusable $O(n^2)$ direct-address table.
+\end{theorem}
+\begin{proof}
+Fix a leaf $a$ and orient every split by its side excluding $a$. Root the
+reference traversal at $a$ and order leaves by depth-first visitation,
+placing $a$ first. Every reference split is an interval $[l,h]$ in this
+order. Mark its endpoints in the table. An arbitrary side $S$ with
+extrema $l,h$ equals the entire interval exactly when $|S|=h-l+1$.
+Therefore $S$ is a reference side exactly when the size test succeeds and
+the table marks $[l,h]$. This uses the contiguous-clade test of Day
+\cite{day}. The table needs one initialization per input and at most
+$O(n)$ marked entries cleared per layer.
+
+For each parent, aggregate counts and extrema in a traversal oriented from
+$a$. Testing its nontrivial sides gives its shared count and hence
+$|R\setminus P|$. A traversal from its central node supplies each active
+block's count, minimum and maximum. If $a$ lies outside the two joined
+blocks, combine their summaries by addition, minimum and maximum.
+Otherwise their complement is the oriented side. Its count follows by
+subtraction. Its smallest position is the first block minimum whose block
+index is neither $i$ nor $j$. Store the three smallest block minima with
+indices, as at most two fail this test. Similarly store the three greatest
+maxima. Each triple needs $O(r)$ preprocessing. One table lookup and
+(\ref{eq:update}) give the tier.
+\end{proof}
+
+\begin{corollary}[Overall cost]
+The $n-3$ GNJ stages take $O(Kn^3)$ worst-case time in the GNJ
+cost-evaluation model. Beyond the scoring structures, one can use
+$O(n^2+Hn+K)$ words at a layer. Selecting the single best of $M$
+unrestricted distinct costs requires $M-1$ comparisons in the worst case.
+\end{corollary}
+\begin{proof}
+At a stage the selection, indexing and history ordering cost
+$O(Hn+M+n)$ because $K',H,r=O(M)$ on a nonempty layer.
+Repeat the original score sweep at most three times, or materialize its
+scores once using $O(M)$ extra words. The cited GNJ score evaluation and
+updates take $O(Kn^2)$ per stage. The table allocation costs $O(n^2)$ once.
+Sum over the stages. For unrestricted keys, any record that has never lost
+a comparison can still be the minimum, so all but one must lose. This lower
+bound applies to the selection subproblem with independent keys.
+\end{proof}
+
+\section{Prior work and computational check}
+Deterministic linear selection is classical \cite{bfprt}. Day \cite{day}
+compares two labeled trees in linear time. Here one indexed split update
+serves all children of a shared parent. The earlier author manuscript of
+GNJ also gives the sorting bound. The RapidNJ authors describe their
+software as canonical neighbor joining \cite{rapid}. Its single-tree selection
+differs from the multiple-parent quality/diversity rule of Pearson et al.
+The local catalog, draft directories, all-state pull requests, and searches
+for GNJ candidate sorting, partition-distance diversity and subsequent
+acceleration yielded no prior explicit resolution for this selection rule.
+Wall-clock dominance of score evaluation depends on implementation costs.
+
+Our independent reference constructs every child, enumerates all of its
+splits, sorts its cost with all other candidates and ranks the remaining
+records within each group. It also uses a separate rank-within-tier order
+to test redistribution. On four through fourteen leaves, checks compared
+24,794 candidate distances and 3,696 complete selections including their
+history order. Another 3,840 small capacity and budget cases check the
+queue independently. The Lean files cover Theorem 1, groupwise pruning,
+the nominal quota identity, (\ref{eq:update}) and the interval cardinality
+test. Traversal invariants and complexity are proved above and the selector
+is implemented in Python. The full pinned build and all six original targets pass NanoDa and Lean. The enforcing audit checks 24 declarations with only standard axioms. Every original mathematical source, definition and configuration is unchanged; actual evidence is recorded in the source and verification packet.
+\begin{thebibliography}{9}
+\bibitem{gnj} W. R. Pearson, G. Robins, and T. Zhang. Generalized
+neighbor-joining: more reliable phylogenetic tree reconstruction.
+\emph{Molecular Biology and Evolution} 16 (1999), 806--816.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026165}{doi:10.1093/oxfordjournals.molbev.a026165}.
+\href{https://csaws.cs.technion.ac.il/~moran/COURSES/papers/robins98generalized.pdf}{Earlier author manuscript}, section 3.5.
+\bibitem{bfprt} M. Blum, R. W. Floyd, V. R. Pratt, R. L. Rivest and
+R. E. Tarjan. Time bounds for selection. \emph{JCSS} 7 (1973), 448--461.
+\href{https://doi.org/10.1016/S0022-0000(73)80033-9}{doi:10.1016/S0022-0000(73)80033-9}.
+\bibitem{day} W. H. E. Day. Optimal algorithms for comparing trees with
+labeled leaves. \emph{Journal of Classification} 2 (1985), 7--28.
+\href{https://doi.org/10.1007/BF01908061}{doi:10.1007/BF01908061}.
+\bibitem{rapid} M. Simonsen, T. Mailund and C. N. S. Pedersen.
+Rapid neighbour-joining. WABI 2008, 113--122.
+\href{https://birc.au.dk/software}{Authors' software catalog}.
+\end{thebibliography}
+\end{document}

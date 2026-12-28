@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\gap}{\square}
+\newcommand{\SP}{\operatorname{SP}}
+\newcommand{\ed}{\operatorname{ed}}
+\title{Approximating sum-of-pairs alignment at small average edit distance}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an unweighted metric sum of pairs, the average pairwise edit distance
+controls the cost of a deterministic approximation scheme. Write $N$ for
+the input size and $D$ for the sum of the optimal pair costs divided by the
+square of the row count. For each fixed rational symbol metric and fixed
+$\varepsilon>0$, the time for a $(1+\varepsilon)$ approximation is
+$2^{O_\varepsilon((D+1)\log(D+2))}N^{O(1)}$. The algorithm guesses
+frequent symbols at a sparse set of possible positions on an input row.
+A periodicity argument bounds the size of that set independently of the
+lengths of long common regions. The algorithm allows gaps anywhere.
+A separate guarantee uses a cover by representative words.
+\end{abstract}
+
+\section{Objective and guarantees}
+Bonizzoni and Della Vedova \cite[Sections 2 and 5]{bd} ask about a PTAS for
+multiple sequence alignment with a fixed metric sum-of-pairs score.
+Let the alphabet including the gap $\gap$ have size $q$. Fix a rational
+metric $d$ on it and scale to integers, with distinct symbols at distance at
+least one and all distances at most $M$. An alignment inserts gaps into
+each of $k\ge2$ words. Delete columns consisting only of gaps whenever
+desired. The cost $\SP$ sums $d$ over unordered pairs of rows in every
+column. Put
+\[
+ W=\sum_{i<j}\ed(w_i,w_j),\qquad D=W/k^2,\qquad N=k+\sum_i |w_i|,
+\]
+where $\ed$ minimizes the two-row alignment cost. Thus $W\le\OPT$.
+All words may be identical, in which case their common alignment is exact.
+
+\begin{theorem}\label{main}
+For $0<\varepsilon\le1$ put $\eta=\varepsilon/(10+40Mq)$ and
+$B=\lceil8D/\eta\rceil$. There is a deterministic algorithm returning a
+feasible alignment of cost at most $(1+\varepsilon)\OPT$ in time
+\[
+ 2^{O((B+1)\log(B+2))}\operatorname{poly}(N,1/\varepsilon)
+\]
+for the fixed metric. It gives a PTAS when
+$(D+1)\log(D+2)=O(\log(N+2))$.
+\end{theorem}
+
+The running time can be large even for short inputs. The theorem leaves
+the existence of a PTAS for unrestricted inputs open. Section~\ref{cover}
+gives a complementary result for clustered rows with no restriction on
+$D$. Neither procedure imposes a band on feasible alignments.
+
+\paragraph{Shared rows.}
+Alignments sharing a word can be joined by identifying its letters in
+order and interleaving the insertion columns in each intervening slot,
+including the two ends. Pad the opposite rows with gaps in each such
+column. Each old projection gains only all-gap columns. In particular,
+minimum pair alignments to a common input row give a star
+\cite{gus}. The column triangle inequality bounds its score by $k-1$
+times the sum of spoke costs. Averaging the center gives
+$k\OPT\le2(k-1)W$.
+
+\section{A sparse set of positions}
+Assume $W>0$. In some fixed optimum choose an input row $c$ for which
+the sum $S$ of costs to the other rows in that alignment satisfies
+$kS\le2\OPT\le4W$. Try all choices of $c$ whose minimum spoke sum is
+at most $4W/k$. The rest of the proof concerns this particular choice.
+Call $c$ the anchor. Split the alignment into a leading insertion slot
+and steps, one per anchor letter. Each step includes all insertion
+columns following that letter up to the next letter or the end. A cut
+at index $i$ is after consuming the first $i$ letters and their slots,
+including the leading slot. Word intervals are half open.
+
+\begin{lemma}\label{support}
+From the input and the anchor one can construct a set $P$ of
+$\operatorname{poly}(B+1)$ steps in polynomial time for fixed precision.
+There exists an alignment of score $V$ and anchor sum $S'$ such that
+\begin{equation}\label{potential}
+ V+\eta k S'\le\OPT+10\eta\OPT,\qquad k S'\le10\OPT.
+\end{equation}
+Outside $P$ at most $\eta k$ rows differ from the anchor in any given
+step, including all its insertions. The leading slot is always allowed.
+\end{lemma}
+
+\begin{proof}
+Fix a minimum alignment to the anchor for every row, called its reference.
+Give each step weight equal to the total number of nonidentities in
+the references at that step. The total is at most $4W/k\le\eta k B/2$.
+Mark steps of weight greater than $\eta k/2$ as allowed. Partition the
+remaining runs greedily into maximal successive blocks of weight at most
+$\eta k/2$. There are $O(B+1)$ blocks, since consecutive blocks within
+a run together weigh more than $\eta k/2$ and the number of heavy steps
+is bounded by $B$.
+
+For one light block, set aside as exceptional the rows costing more
+than $B$ to the anchor in the optimum, and those with a nonidentity in
+the reference on this block. Their union has size $z\le\eta k$, since
+$S\le\eta k B/2$ and the block weight is at most $\eta k/2$. These sets are used only in the proof. All remaining
+rows are called ordinary, including the anchor. For an ordinary row
+in either alignment the consumed word length at cut $i$ differs from
+$i$ by at most $B$. This follows by counting gaps opposite letters.
+Consequently its two cut positions differ by at most $r=2B$.
+
+Allow the first and last $r$ steps of the block, with overlaps allowed.
+Only the remaining interior will be changed. In the reference every
+ordinary row reads the anchor literally on the block. At the interior
+boundaries the optimum cuts thus lie inside this literal copy. In
+particular, the ordinary substrings in the interior are specified by
+the displacements at their two ends, with at most $(2r+1)^2$ types.
+This trimming is needed because letters just outside the light block
+can be arbitrary.
+
+\paragraph{Choosing common copies.}
+Work on the interior, keeping the anchor distinguished. Write $G$ for
+the ordinary pair cost and $A$ for the ordinary sum of distances to the
+anchor. Make ordinary rows of a type other than the distinguished row
+use a common gapped substring by copying one current member of that
+type. Choose it to minimize $G+(z+\eta k)A$. Averaging over members
+preserves contributions to rows outside the type and the linear term,
+and makes the internal cost zero. Thus the minimum does not increase. This is
+the duplicate argument of \cite[Lemma 3]{bd} with a linear charge.
+If some other rows have the anchor's substring they can be treated
+as a separate group. The chosen copies still have the cut displacement
+bound at every interior cut, since their starting offsets in the
+literal copies agree within a type.
+
+Delete columns empty on all ordinary rows for this projection.
+Call a step dirty when some ordinary row differs from the anchor in
+its letter or has an insertion there. The number of dirty steps in the
+interior is at most $T=(2r+1)^2B$, by counting one selected path per type.
+
+\paragraph{Markers.}
+A marker is a length $2r+1$ interval in the interior whose anchor text
+has no period between $1$ and $r$. A period $p$ means equality of letters
+$p$ positions apart wherever both indices are in the interval.
+Greedily take disjoint markers from left to right. Allow the steps of
+the first $T+1$ and the last $T+1$ selected markers, or all selected
+markers if fewer. If the two groups are disjoint and further selected
+markers lie between, each group contains a completely clean marker.
+On a clean marker the displacement of each ordinary row is constant.
+A nonzero displacement would give a period of the marker by comparing
+the two readings on their overlap. Hence every ordinary row is at its
+reference positions at both ends of that marker. Between the two clean
+markers replace the ordinary alignment by the common anchor substring.
+Neither cost increases. In particular the middle
+between the last early and first late retained markers is clean.
+This operation preserves the displacement bound.
+
+\paragraph{Periodic gaps.}
+Every remaining gap between retained markers, or between a retained
+marker and an interior boundary, other than the clean middle, contains
+no marker. Include the whole interior as a gap if there were none.
+Indeed an additional disjoint marker in such a gap would contradict
+greedy selection. A gap of length at least $2r+1$ has period $p\le r$.
+To see this, the least periods of adjacent length $2r+1$ windows agree.
+If these periods are $p,q$, the overlap has length at least $p+q$.
+The period $q$ extends from the overlap to the left window by shifting
+the missing comparison to the right by $p$ and back. Likewise $p$
+extends to the right window. Minimality gives equality. Sliding the
+window gives a common period on the gap.
+
+Allow $r(T+2)$ steps from both ends of every such gap, or the whole
+gap if those ends cover it. In a longer gap trim $r$ steps at both ends,
+then divide the core into successive chunks of $p$ steps and a final
+remainder. Every ordinary substring on this core lies in the periodic
+reference text of the gap, by the displacement bound. At most $T$ full
+chunks are dirty. Concentrate all clean full chunks at the last clean
+one. For each earlier clean chunk remove its columns and duplicate
+the last clean chunk in place. On every ordinary row the ungapped
+substring between and including those two chunks is $p$-periodic.
+For strings $X,Y,Z$ with $|X|=|Z|=p$ and $XYZ$ of period $p$,
+\[
+                 XYZ=YZZ.
+\]
+Indeed dropping the initial $p$ letters reads the same prefix as before
+and appending $Z$ restores the suffix. All ordinary words are therefore
+preserved, including the anchor. Only zero cost columns are moved.
+The dirty chunks and the remainder are within the allowed margins,
+since each side has at most $T$ dirty chunks and the remainder is
+shorter than $p$. If no clean chunk exists, the margins cover the gap.
+The set $P$ is the union of the allowed steps. All bounds defining it
+depend on $B$, and the coordinates are computed from the references
+and anchor text alone.
+
+\paragraph{Returning exceptional rows.}
+Join the original exceptional projection including the anchor to the
+new ordinary projection along the anchor, within the same interior.
+The exceptional pair costs and their anchor costs are unchanged.
+Write $G',A'$ for the new ordinary costs. The increase of cross costs
+is at most $z(A+A')$. This follows by comparing each exceptional row
+to the anchor and using the triangle inequality in the old and new
+alignments. Consequently the increase of the full score plus $\eta k$
+times the anchor sum is at most
+\[
+ G'-G+(z+\eta k)(A'-A)+2zA\le4\eta k A.
+\]
+The arguments on distinct interiors are independent since all
+boundary substrings are preserved. Summing gives
+$V+\eta kS'\le\OPT+5\eta k S\le\OPT+10\eta\OPT$.
+As $V\ge\OPT$, the second bound follows. Only exceptional rows can
+deviate on an unprotected step.
+\end{proof}
+
+\section{Guessing a profile}
+Consider the alignment in Lemma~\ref{support}. Retain all anchor letters.
+Keep an insertion column only if it has more than $\eta k$ nongaps.
+Such columns can occur only in slots following steps of $P$ or in the
+leading slot. The retained columns form a tape with a base symbol $e$
+at each position, namely the anchor letter or $\gap$. At a retained
+column let $x_a$ count the copies of symbol $a$. For each $a\ne e$
+use a target proportion
+\[
+       u_a=\eta\left\lfloor x_a/(\eta k)\right\rfloor .
+\]
+Use target zero at unprotected anchor letters, where $x_a\le\eta k$
+for all $a\ne e$. Only positive targets need recording.
+
+\begin{lemma}\label{guess}
+The correct tape, targets and integer budget $S'$ occur among
+$2^{O((B+1)\log(B+2))}\operatorname{poly}(N)$ guesses.
+\end{lemma}
+\begin{proof}
+Every nonbase occurrence costs at least one to the anchor. The number
+of retained insertion columns and the sum of target units $u_a/\eta$
+are each bounded by
+\[
+ \frac{S'}{\eta k}\le \frac{10\OPT}{\eta k^2}
+ \le \frac{20W}{\eta k^2}.
+\]
+Let $U$ be the ceiling of the right side. Each inserted tape position can
+be named by its allowed slot and rank from $1$ to $U$ within that slot.
+Use one token to specify the position, even when its target list is
+empty. Use another token per unit of a positive target, naming the
+position and symbol. The possible names form a set of size polynomial
+in $B+1$ since $U=O(B+1)$ and $P$ has polynomial size in $B+1$.
+Enumerate multisets of at most $2U$ tokens, rejecting invalid ranks,
+missing position records and targets above one. Enumerate budgets
+from the minimum spoke sum through $\lfloor20W/k\rfloor$.
+For fixed costs this range has polynomial size.
+\end{proof}
+
+\section{Fitting a guessed tape}
+A row script assigns a symbol to each tape position, including possibly
+a gap, and puts private insertion strings in the intervening slots
+and at the ends. Its ungapped reading must equal the input word.
+The anchor stays fixed. Place each private letter opposite gaps in all
+other rows. The anchor cost of a collection is the sum of row script
+costs against the tape, charging each private letter its distance to
+$\gap$. For the correct guess there is a collection within budget
+realizing at least the specified proportions. Simply make the discarded
+insertion columns private. This preserves anchor cost.
+
+Given nonnegative weights on the positive targets, maximize their
+weighted sum of achieved proportions subject to the budget. For one
+row, compute the maximum reward at each pair of prefix lengths and
+exact cost. A move can consume a tape position alone, a word letter
+alone as a private insertion, or both. At an insertion position on
+the tape a gap is allowed. Each move charges its anchor cost, and
+consuming a tape position earns the weight for the chosen symbol divided
+by $k$. Combine the resulting exact cost tables by the ordinary
+knapsack recurrence over rows. Discard infeasible guesses.
+
+\begin{lemma}\label{fit}
+With $l$ positive targets one can construct an equal mixture of
+budget-feasible collections whose mean frequencies meet every target
+up to additive $\eta$, using at most
+$\max(1,\lceil l/\eta^2\rceil)$ reward optimizations for a feasible
+target profile.
+\end{lemma}
+\begin{proof}
+Starting at $z=0$, use weights $z_i^+=\max(0,z_i)$.
+For the proportions $v$ returned by the optimization, add
+$g_i=u_i-v_i$ to $z_i$. The feasible target witness implies
+$\sum_i z_i^+g_i\le0$. As $|g_i|\le1$,
+\[
+ ((z_i+g_i)^+)^2\le (z_i^+)^2+2z_i^+ g_i+1.
+\]
+The sum of squared positive deficits after $J$ rounds is at most
+$Jl$. Hence each deficit divided by $J$ is at most $\eta$ for the
+stated number of rounds. If $l=0$ just use any feasible collection.
+\end{proof}
+
+\section{Independent choices and score}
+Select the script of each row independently from its marginal in
+the mixture. The expected anchor cost $S''$ is at most $S'$.
+At a retained position let $y_a$ be the expected counts.
+For every $a\ne e$ the correct guess gives $x_a\le y_a+2\eta k$.
+
+For nonnegative counts $x$ of mass $k$ put
+\[
+ A_e(x)=\sum_a d(e,a)x_a,\qquad
+ c_e(a,b)=d(e,a)+d(e,b)-d(a,b),\qquad
+ H_e(x)=\sum_{a,b} c_e(a,b)x_ax_b .
+\]
+The triangle inequality gives $0\le c_e(a,b)\le2M$, with zero
+when either argument is $e$. Also $c_e(a,b)\le2d(e,a)$.
+The ordered pair bill is $2kA_e(x)-H_e(x)$ by expansion.
+For integer counts this is twice the column score. For expected
+counts $y$ the same expression bounds twice the expected score from
+above. Indeed, expanding the products of the row marginals gives
+the correct cross terms by independence. The extra terms for two
+independent draws of the same row are nonnegative.
+
+\begin{lemma}\label{compare}
+A discarded column with base $\gap$ satisfies
+$H_\gap(x)\le 2\eta k A_\gap(x)$. For each retained column,
+\[
+ H_e(x)-H_e(y)\le
+  4M\eta k q\bigl(A_e(x)+A_e(y)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For a discarded column there are at most $\eta k$ nongaps. Sum
+$c_\gap(a,b)\le2d(\gap,a)$ only over those symbols. For a retained
+column ignore the base in both vectors. The difference of products is
+\[
+ x_ax_b-y_ay_b=(x_a-y_a)x_b+y_a(x_b-y_b)
+                 \le2\eta k(x_b+y_a).
+\]
+Multiply by $c_e(a,b)$, use the upper bound $2M$ and sum. Each nonbase
+mass is at most the corresponding anchor cost.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $H,H'$ sum the rewards on retained positions for $x,y$ respectively,
+and $J$ sum the discarded rewards in the witness. Let $C$ be the
+expected output score. Private letters have cost exactly $k-1$ times
+their anchor cost. Thus
+\[
+ 2V=2kS'-H-J,\qquad 2C\le2kS''-H'.
+\]
+Lemma~\ref{compare} gives $J\le2\eta kS'$ and
+$H-H'\le4M\eta kq(S'+S'')$. By~\eqref{potential},
+\[
+ C\le V+\eta kS'+4M\eta kq S'
+   \le (1+(10+40Mq)\eta)\OPT .
+\]
+Fix each row in turn to a marginal choice minimizing the conditional
+expected score, which cannot increase that expectation. Pair costs are
+computed directly from the two scripts, keeping private letters
+separate. Take the best feasible output over the guesses. A candidate
+of score at most $(1+\varepsilon)W$ permits early return.
+
+The references use ordinary pair alignment. All numeric budgets and
+the tape length are polynomial in $N,1/\varepsilon$. Marker searches,
+the prefix and cost tables, the rounds of Lemma~\ref{fit} and the
+conditional expectations all take polynomial work per guess. For
+rational precision the weights use integer counts and rational
+multiples of $\eta$ and $1/k$, with polynomial bit cost in the input
+encoding and $1/\varepsilon$. Lemma~\ref{guess} proves the running time.
+\end{proof}
+
+\section{Representative words}\label{cover}
+Choose up to $h$ input words by enumeration. Assign each row to a
+nearest chosen representative, and minimize $E$, the total distance
+to the representatives. Replacing a row by its representative can be
+implemented by joining their minimum pair alignment along the old row.
+After all attachments delete the old rows. The triangle inequality
+charges the distance of each attachment to at most $k-1$ pairs. Hence
+the optimum on the replicated representatives is at most
+$\OPT+(k-1)E$. By the copy argument of \cite[Lemma 3]{bd}, identical
+representatives can use a single gapped version per type.
+Compute the optimum by prefix dynamic programming on the distinct
+representatives. Each column advances a nonempty subset, and each
+pair cost is weighted by the product of its type multiplicities.
+Reverse the attachments to restore the original rows.
+
+\begin{corollary}
+The output costs at most $\OPT+2(k-1)E$. If for every fixed $\varepsilon$
+a bound $h(\varepsilon)$ suffices to give $2(k-1)E\le\varepsilon W$,
+this gives a PTAS on the family.
+\end{corollary}
+\begin{proof}
+The reverse joins cost at most another $(k-1)E$.
+There are at most $k^h$ ordered representative choices and at most
+$(n+1)^h$ prefix states for maximum length $n$, with at most $2^h-1$
+moves per state. Use $W\le\OPT$.
+\end{proof}
+
+For the unit metric take the words of length $k$ with one $b$ and
+all other letters $a$, using each position once. Any two have distance
+two by substitution and the impossibility of a single edit. Then
+$D=(k-1)/k$ but $E=2(k-h)$ for $h\le k$, so bounded covers fail
+the certificate at fixed small precision. Conversely, repeated copies
+of two arbitrarily distant words admit an exact cover.
+
+\section{Verification scope}
+The Lean development proves the interval shift and period arguments,
+the string identity for moving clean chunks, the bounds for selecting
+copies, exceptional rows and reassembly, the deficit estimate, the
+bilinear column calculations and the final score inequality.
+It checks the numerical representative certificate.
+The manuscript supplies the alignment operations, their use to
+construct the sparse set, the enumeration, the realization of the
+budget oracle and marginal choices, and the complexity proof.
+The implementation includes the exact prefix algorithm as a shortcut
+when its state space fits the time bound. The checks also exercise
+the script oracle and rounding directly.
+
+\begin{thebibliography}{9}
+\bibitem{bd} P. Bonizzoni and G. Della Vedova.
+\href{https://doi.org/10.1016/S0304-3975(99)00324-2}{The complexity of
+multiple sequence alignment with SP-score that is a metric}.
+Theoretical Computer Science 259 (2001), 63--79.
+\bibitem{gus} D. Gusfield.
+\href{https://doi.org/10.1007/BF02460299}{Efficient methods for multiple
+sequence alignment with guaranteed error bounds}.
+Bulletin of Mathematical Biology 55 (1993), 141--154.
+\end{thebibliography}
+\end{document}

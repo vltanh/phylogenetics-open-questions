@@ -1,0 +1,73 @@
+import ApartmentGeodesics.Feature
+import ApartmentGeodesics.Calibration
+import ApartmentGeodesics.Recognition
+import ApartmentGeodesics.Caterpillar
+import ApartmentGeodesics.Mean
+import ApartmentGeodesics.FlagChord
+
+#print axioms ApartmentGeodesics.frob_comm
+#print axioms ApartmentGeodesics.frob_add_left
+#print axioms ApartmentGeodesics.frob_smul_left
+#print axioms ApartmentGeodesics.frob_smul_right
+#print axioms ApartmentGeodesics.frob_sum_left
+#print axioms ApartmentGeodesics.frob_sum_right
+#print axioms ApartmentGeodesics.frob_outer
+#print axioms ApartmentGeodesics.outer_orthogonal
+#print axioms ApartmentGeodesics.feature_sq
+#print axioms ApartmentGeodesics.feature_sub
+#print axioms ApartmentGeodesics.feature_distance_sq
+#print axioms ApartmentGeodesics.tied_block_telescopes
+#print axioms ApartmentGeodesics.tied_block_refinement_invariant
+#print axioms ApartmentGeodesics.frob_self_nonneg
+#print axioms ApartmentGeodesics.flatten_norm_sq
+#print axioms ApartmentGeodesics.diagonal_contraction_sq
+#print axioms ApartmentGeodesics.frob_diagonal
+#print axioms ApartmentGeodesics.spectral_diagonal_bounds
+#print axioms ApartmentGeodesics.feature_lower_bound
+#print axioms ApartmentGeodesics.calibrated_path_is_shortest
+#print axioms ApartmentGeodesics.affine_difference
+#print axioms ApartmentGeodesics.affine_segment_length
+#print axioms ApartmentGeodesics.scalar_steps_telescope
+#print axioms ApartmentGeodesics.affine_chain_length
+#print axioms ApartmentGeodesics.rational_collision
+#print axioms ApartmentGeodesics.rational_collision_unique
+#print axioms ApartmentGeodesics.collision_count_bound
+#print axioms ApartmentGeodesics.finite_sum_saturation
+#print axioms ApartmentGeodesics.induced_forest_bound
+#print axioms ApartmentGeodesics.induced_forest_saturated_iff
+#print axioms ApartmentGeodesics.apartment_score_bound
+#print axioms ApartmentGeodesics.apartment_score_iff
+#print axioms ApartmentGeodesics.incidence_score_exchange
+#print axioms ApartmentGeodesics.maximum_tree_recognizes
+#print axioms ApartmentGeodesics.indexed_apartment_score_bound
+#print axioms ApartmentGeodesics.indexed_apartment_score_iff
+#print axioms ApartmentGeodesics.indexed_maximum_tree_recognizes
+#print axioms ApartmentGeodesics.smallest_earlier_clade
+#print axioms ApartmentGeodesics.simultaneous_parent_choice
+#print axioms ApartmentGeodesics.DecreasingPath.start_mem
+#print axioms ApartmentGeodesics.DecreasingPath.induced_reachable
+#print axioms ApartmentGeodesics.decreasing_path_to_minimum
+#print axioms ApartmentGeodesics.parent_clade_connected
+#print axioms ApartmentGeodesics.decreasing_parent_graph_isTree
+#print axioms ApartmentGeodesics.caterpillar_common_tree
+#print axioms ApartmentGeodesics.barycenter_balance
+#print axioms ApartmentGeodesics.weighted_variance
+#print axioms ApartmentGeodesics.feature_square_bound
+#print axioms ApartmentGeodesics.global_mean_gap
+#print axioms ApartmentGeodesics.global_mean_unique
+#print axioms ApartmentGeodesics.retraction_loss_bound
+#print axioms ApartmentGeodesics.basisSubsetSpan_mem_iff
+#print axioms ApartmentGeodesics.difference_mem_basisSubsetSpan
+#print axioms ApartmentGeodesics.basisSubsetSpan_inter
+#print axioms ApartmentGeodesics.affine_threshold_downset
+#print axioms ApartmentGeodesics.downset_span_rectangles
+#print axioms ApartmentGeodesics.downset_span_intersections
+#print axioms ApartmentGeodesics.common_flag_downset_independent
+#print axioms ApartmentGeodesics.partitionCollapse_basis
+#print axioms ApartmentGeodesics.partitionDifferenceSpan_le_ker
+#print axioms ApartmentGeodesics.partitionCollapse_section
+#print axioms ApartmentGeodesics.partitionDifferenceSpan_eq_ker
+#print axioms ApartmentGeodesics.partitionDifferenceSpan_dimension
+#print axioms ApartmentGeodesics.partition_flat_rank_test
+#print axioms ApartmentGeodesics.crossing_quartet_no_bad_prefix
+#print axioms ApartmentGeodesics.crossing_quartet_squared_distance
