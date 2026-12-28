@@ -1,0 +1,863 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Network inference from underestimated gene-tree dates},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\A}{\mathcal A}
+\newcommand{\J}{\mathcal J}
+\newcommand{\Lzero}{f_\star}
+\title{Network inference from underestimated gene-tree dates}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+An inferred coalescence at age zero can rule out every positive split
+time in a plug-in analysis. For an error model with systematic time
+compression and random loss shared across a locus, a zero estimate
+instead supplies information on the error rate. Every positive true
+date is underestimated before any binning. An identity on bounded functions removes
+the random loss from the law of the whole dated genealogy.
+For binned reports a finite recursion integrates over latent merger
+times, and a truncation bound controls the network posterior.
+A second procedure gives simultaneous confidence sets for arbitrary
+candidate families. For a three-species hybridization network with
+repeated sampling it identifies the hybrid label, the parental,
+root and hybridization dates, the inheritance probability, the
+compression and the random loss rate. The network estimator is
+consistent on compact interior parameter sets under explicit
+pair-coalescent assumptions. Unknown unrestricted bias precludes
+such a correction even on two taxa.
+\end{abstract}
+
+\section{The effect of a small estimated age}
+
+Wen, Yu and Nakhleh \cite[pp.~11 to 12]{Wen} ask how to use
+estimated gene-tree lengths in network inference. Under a dated
+multispecies network coalescent likelihood, a coalescence requires
+the corresponding ancestral lineages to be in the same population.
+If an estimate is inserted as a true age, a single very small
+observation can force a very recent population split or a recent
+reticulation. Related errors in divergence estimates on trees are
+documented in \cite{DG}.
+
+Yu et al.~\cite[Eqs.~(2) to (5)]{Yu} give a likelihood for dated
+gene trees, including averaging over alternative estimates at a
+locus. A locus can still have zero likelihood if no supplied estimate
+admits a history. Joint sequence analyses \cite{WN,Zhang} can move
+the gene-tree ages as latent variables using the alignments. Here the
+input consists solely of estimated genealogies. The measurement
+mechanism links them to unobserved true genealogies. The network
+clock and the error family must have a specified scale. To see the
+need for assumptions, consider a pair with true coalescence
+$T=r+E$ at a split of age $r>0$, where $E$ is exponential of rate one.
+
+\begin{proposition}\label{prop:unknown}
+With unrestricted unknown downward errors even the split age of a
+pair is unidentifiable at a known coalescent rate.
+\end{proposition}
+\begin{proof}
+For any $r$ let the reporting function be $t\mapsto(t-r)_+$, where
+$u_+=\max(0,u)$. Each positive observation is strictly younger than
+its true age. For every bounded measurable test $f$ its reported
+mean is
+$\int_0^\infty e^{-u} f((r+u-r)_+)\,du$.
+It equals the corresponding expression at every other split
+age when the unknown loss changes with that age.
+\end{proof}
+
+\section{A shared loss model}
+
+An age $t$ is measured backwards from contemporaneous tips. A
+nonnegative vector of internal ages ordered along paths, together
+with a topology, specifies an ultrametric tree, allowing zero
+estimated lengths. Use a common compression $0<\beta<1$, known
+loss step $d>0$ and unknown geometric parameter $0<\rho<1$.
+At each locus independently draw $G$ with
+$\Prb(G=k)=(1-\rho)\rho^k$ for $k=0,1,\ldots$, independently
+of the true tree. Report each internal age as
+\[
+                         Y=(\beta t-Gd)_+ .
+\]
+Use the same $G$ at all nodes of the locus. The topology may be
+recorded through ties. For the moment method it suffices to retain
+the selected pair ages. The specific loss law is a modeling
+assumption. Its distribution should be assessed in applications,
+for example using replicate data with a known clock calibration.
+
+Let $S$ act on a vector of ages by replacing each coordinate $v$
+by $(v-d)_+$ and leaving any topology unchanged. Write $S^k$ for
+iteration. Use $X$ for the latent compressed genealogy, so that
+$X$ has ages $\beta t$. The random loss acts on $X$.
+
+\begin{lemma}\label{lem:clip}
+The $k$-fold iterate on a compressed age is $(\beta t-kd)_+$.
+For $t>0$ this lies in $[0,t)$ and vanishes for all sufficiently
+large $k$. The map from true to reported ages preserves weak order.
+For the zero indicator $\Lzero(x)=\ind_{\{x_v\le0\}}$ at a
+designated coordinate $v$,
+$\Lzero\circ S^k=\ind_{\{x_v\le kd\}}$.
+\end{lemma}
+\begin{proof}
+The identity $((a)_+-d)_+=(a-d)_+$ holds for $d\ge0$.
+Iterate, using nonnegativity of the initial age. The upper bound
+$\beta t<t$ is strict for positive $t$, and $k\ge\beta t/d$
+suffices for zero. Multiplication by $\beta$, translation and taking
+a positive part preserve weak order. The indicator identity follows
+by induction from $(a-d)_+\le kd$ if and only if $a\le(k+1)d$.
+\end{proof}
+
+\subsection{Inverting the loss}
+
+Write $w_k=(1-\rho)\rho^k$ and, for a sequence $a$ in $[0,1]$,
+\[
+ T_\rho(a)=\sum_{k=0}^\infty w_k a_k,\qquad
+ T_{\rho,m}(a)=\sum_{k=0}^{m-1} w_k a_k.
+\]
+\begin{lemma}\label{lem:geometric}
+The weights are positive and sum to one. $T_\rho(a)$ belongs to
+$[0,1]$ and is positive if and only if some $a_k$ is positive.
+\end{lemma}
+\begin{proof}
+Sum the geometric series. Each term is between zero and $w_k$,
+so comparison gives convergence and the range. One positive term
+suffices, and otherwise the sum vanishes.
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+$T_\rho(a)=T_{\rho,m}(a)+\rho^mT_\rho((a_{k+m})_{k\ge0})$.
+The partial sum is nonnegative and its deficit is in $[0,\rho^m]$.
+\end{lemma}
+\begin{proof}
+Split the series of Lemma~\ref{lem:geometric} at $m$ and use
+$w_{k+m}=\rho^m w_k$. The translated sequence obeys the same
+range condition.
+\end{proof}
+
+Take $\mu f$ to be the latent mean of a test $f$ with values in
+$[0,1]$. More generally, in the algebra below $\mu$ need only
+preserve this range. For probability laws use measurable tests and
+measurable shifts. Define the reported means by conditioning on $G$,
+\[
+                 \nu f=T_\rho((\mu(f\circ S^k))_{k\ge0}).
+\]
+\begin{lemma}\label{lem:valid}
+Expectation under a probability measure preserves the range $[0,1]$.
+\end{lemma}
+\begin{proof}
+Use monotonicity of integration against the constant functions zero
+and one.
+\end{proof}
+
+\begin{theorem}\label{thm:renewal}
+The reported mean $\nu f$ belongs to $[0,1]$. It is positive exactly
+when some shifted latent mean is positive. Moreover
+\[
+ \nu f=(1-\rho)\mu f+\rho\,\nu(f\circ S),\qquad
+ \mu f=\frac{\nu f-\rho\,\nu(f\circ S)}{1-\rho}.
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:geometric}. In Lemma~\ref{lem:tail} set $m=1$.
+The translated term is the observed mean of the test $f\circ S$
+by associativity of composition. Solve for $\mu f$.
+\end{proof}
+
+\begin{theorem}\label{thm:rate}
+Suppose $\mu\Lzero=0$ and $\mu(\Lzero\circ S^k)>0$ for some $k$.
+Then $\nu(\Lzero\circ S)>0$ and
+\[
+                    \rho=\frac{\nu\Lzero}{\nu(\Lzero\circ S)} .
+\]
+Among models with the same $S$ and the same vanishing latent test,
+the reported means determine both $\rho$ and all latent test means.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:renewal} gives $\nu\Lzero>0$ and
+$\nu\Lzero=\rho\,\nu(\Lzero\circ S)$. This identifies the rate.
+If two models agree on the reported tests, the same positivity
+holds in the second model and the ratios agree. The inversion
+identity gives equality of each latent mean.
+\end{proof}
+
+\begin{proposition}\label{prop:calibrate}
+For a designated compressed coalescence age $X_v$ which is positive
+almost surely, the reported zero event has positive probability
+and
+\[
+           \rho=\frac{\Prb(Y_v=0)}{\Prb(Y_v\le d)}.
+\]
+\end{proposition}
+\begin{proof}
+Use Lemmas~\ref{lem:clip} and~\ref{lem:valid} with the zero test.
+The events $\{X_v\le kd\}$ cover the sample space as $k$ ranges
+over nonnegative integers. Some event has positive probability.
+Apply Theorems~\ref{thm:renewal} and~\ref{thm:rate}.
+\end{proof}
+
+\section{Likelihood for whole genealogies}
+
+A finite report can specify topology and bins of estimated ages.
+For example, round a positive reading up to a multiple of $d$, with
+a separate zero category. Given $G=k$, the zero bin requires a true
+age in $(0,kd/\beta]$ and positive bin $j$ requires an age in
+$((k+j-1)d/\beta,(k+j)d/\beta]$. The bins are used in this
+likelihood section. The moment procedure below uses the unrounded
+reports. Any other measurable report category can be treated by
+taking its preimage under the measurement map.
+
+For candidate $x$ including network topology, times, inheritance
+parameters and error parameters, let $a_{xi}(k)$ be the probability
+under its latent genealogy law that the observation at locus $i$
+would be in its reported category if the shift were $k$.
+Include the inferred topology in the category if it is observed
+and is assumed correct. The likelihood integrates
+over all compatible unobserved merger times. A zero reading permits
+a positive true merger age for every sufficiently large shift.
+If a reported topology itself has zero probability, the model
+does not correct that incompatibility.
+
+\subsection{An exact integration rule}
+
+Use unit pair-merger rates and independent parental choices at
+hybrid nodes as in the network coalescent \cite{Yu,Wen}. For fixed
+$x,i,k$, divide time at every species event and at every finite
+endpoint of a preimage interval. In the interior of an epoch keep
+a forest of current lineages, their descendant labels and their
+populations. A merger is allowed when its new clade and time agree
+with the reported information. With $n_p$ lineages in population
+$p$, the total rate is
+\[
+                    D=\sum_p\binom{n_p}{2}.
+\]
+It includes forbidden mergers, which give zero continuation.
+Allowed pairs have individual rate one. Distinct pairs contributing
+the same successor are counted with multiplicity. Write $v$ for
+the continuation at the next boundary if no event occurs before it.
+
+\begin{lemma}\label{lem:merger}
+After a within-population merger the total rate strictly decreases.
+\end{lemma}
+\begin{proof}
+The affected population size changes from $b+1$ to $b\ge1$.
+The decrease of the corresponding binomial coefficient is $b$.
+\end{proof}
+
+\begin{lemma}\label{lem:branch}
+For nonnegative integers $j<D$ and real $c$,
+\[
+ \int_0^t e^{-Du}c e^{-j(t-u)}\,du
+       =\frac{c}{D-j}\bigl(e^{-jt}-e^{-Dt}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Factor out $ce^{-jt}$ and integrate $e^{(j-D)u}$.
+\end{proof}
+
+\begin{theorem}\label{thm:epoch}
+Suppose each allowed successor $z$ has continuation
+$L_z(t)=\sum_{j=0}^{D_z}a_{zj}e^{-jt}$ where $D_z<D$.
+Put $b_j=\sum_{z:D_z\ge j}a_{zj}$. The continuation
+\[
+ L(t)=e^{-Dt}v+\int_0^t e^{-Du}\sum_z L_z(t-u)\,du
+\]
+equals $\sum_{j=0}^D c_j e^{-jt}$ where
+\[
+              c_j=\frac{b_j}{D-j}\ (j<D),\qquad
+              c_D=v-\sum_{j<D}c_j .
+\]
+\end{theorem}
+\begin{proof}
+Pad each successor's coefficient vector with zeros below the
+parent degree and collect the finite sums. Apply
+Lemma~\ref{lem:branch} term by term and combine the terms in
+$e^{-Dt}$ with the no-event contribution.
+\end{proof}
+
+\begin{theorem}\label{thm:recursion}
+In a system of states with finite lists of allowed successors and
+strictly decreasing nonnegative integer rates, truncate the
+first-event recursion by allowing at most $n$ further events.
+At depth zero use only $e^{-Dt}v$. At every depth the coefficient
+construction of Theorem~\ref{thm:epoch} equals the corresponding
+truncated integral. At depths $n\ge D$, increasing depth leaves the
+value unchanged.
+\end{theorem}
+\begin{proof}
+Use induction on $n$. At zero the coefficient at $D$ is $v$ and
+all others vanish. At the induction step apply
+Theorem~\ref{thm:epoch} to the coefficients for the smaller
+depth. For stability, a rate-zero state cannot have successors.
+If the rate is at most $n+1$, each successor has rate at most $n$,
+so the induction hypothesis leaves every successor under the
+integral unchanged.
+\end{proof}
+
+In a network epoch the exponential waiting law gives precisely this
+recursion, by conditioning on the first merger. Lemma~\ref{lem:merger}
+verifies the rate hypothesis. At a speciation boundary pool the
+appropriate populations. At a hybrid boundary average over the
+independent parental assignments of the surviving lineages. Above
+the last boundary in one ancestral population, take the sum over
+allowed first pairs divided by the total number of pairs, recursively
+until the tree is complete. Evaluate successive epochs backwards
+from this terminal continuation. Zero-length intervals need no
+integration. The coefficient method is exact on a grid with epoch
+lengths that are integer multiples of $\log 2$ and rational
+inheritance probabilities. It can enumerate many forest states.
+Signed coefficients can suffer cancellation in floating point.
+
+\subsection{Truncation, posterior inference and moves}
+
+\begin{theorem}\label{thm:likelihood}
+For independent loci let $L_x=\prod_i T_{\rho_x}(a_{xi})$ be the
+likelihood of their observed categories and
+$L_{xm}=\prod_i T_{\rho_x,m}(a_{xi})$. If at every locus some
+shift gives positive probability, then $L_x>0$. With $N$ loci,
+\[
+       0\le L_{xm}\le L_x\le1,\qquad L_x-L_{xm}\le N\rho_x^m .
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:geometric} for positivity and boundedness.
+Lemma~\ref{lem:tail} bounds each factor's deficit. Replace one
+factor at a time. All other factors have absolute value at most
+one, so the deficits add.
+\end{proof}
+
+\begin{theorem}\label{thm:posterior}
+Use nonnegative prior masses $\pi_x$ on a finite candidate set.
+Let $u_x=\pi_x L_x$, $v_x=\pi_x L_{xm}$, and let
+$Z=\sum_xu_x$, $Z_m=\sum_xv_x>0$. For any $F$ with values in
+$[0,1]$ the exact and truncated posterior means obey
+\[
+ \left|\frac{\sum_x u_x F(x)}{Z}
+           -\frac{\sum_x v_x F(x)}{Z_m}\right|
+ \le \frac{\sum_x\pi_x N\rho_x^m}{Z_m}.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:likelihood} gives $0\le v_x\le u_x$ and the
+bound on $Z-Z_m$. The sum $\sum_x(u_x-v_x)F(x)$ lies between
+zero and $Z-Z_m$, as does $Z-Z_m$ times the truncated mean.
+Their difference is $Z$ times the difference of the means.
+Divide by $Z\ge Z_m$.
+\end{proof}
+
+\begin{proposition}\label{prop:mh}
+On any finite candidate set with positive weights $u_x$, take
+a nonnegative row-stochastic proposal $q$. For each $x,y$ form
+\[
+ A_{xy}=\frac{\min(u_xq_{xy},u_yq_{yx})}{u_x},
+ \qquad P_{xy}=A_{xy}+\ind_{\{y=x\}}\left(1-\sum_z A_{xz}\right).
+\]
+Then $P$ is row-stochastic, satisfies detailed balance and preserves
+the weights $u$.
+\end{proposition}
+\begin{proof}
+$0\le A_{xy}\le q_{xy}$, so the diagonal correction is
+nonnegative and completes each row. Symmetry gives
+$u_xP_{xy}=u_yP_{yx}$. Sum over $x$ and use the row sum at $y$.
+\end{proof}
+
+For instance, propose moving a vertex time on an admissible
+network grid, changing inheritance, changing topology, or varying
+the error parameters. Require positive population durations and
+legal network order, applying the measurement likelihood to the
+proposed network. A reported zero does not impose an upper bound
+of zero on a proposed divergence. A mixture with a positive
+proposal on every candidate connects the positive-weight states.
+Detailed balance alone says nothing about a sampler's speed.
+Theorem~\ref{thm:posterior} controls truncation, separately from
+any sampling error or discretization of the parameter space.
+
+\section{Confidence sets from the reports}
+
+The following procedure works directly with bounded tests of
+estimated trees. It avoids evaluating a high-dimensional density.
+Fix a finite nonempty set $\J$ of tests $f_j$ in $[0,1]$, including
+one index $\star$ with $\mu f_\star=0$. Let
+\[
+ m_j=\mu f_j,\qquad a_j=\nu f_j,\qquad b_j=\nu(f_j\circ S),
+ \qquad b=b_\star.
+\]
+Use independent loci with deterministic nonnegative weights $w_i$
+summing to one. In this section $w_i$ are locus weights. Compute
+$\hat a_j,\hat b_j$ by averaging $f_j(Y_i)$ and $f_j(SY_i)$ with
+these weights. Each test is measurable. For the probability bounds
+it suffices that each of the scores separately is independent
+across loci and has its stated expectation at each locus. Scores
+at a given locus need not be independent. Write
+\[
+ s=\sum_i w_i^2,\qquad R(r)=4|\J|e^{-2r^2/s}.
+\]
+
+\begin{theorem}\label{thm:uniform}
+The scale $s$ is positive. For $r\ge0$, the probability of any
+score error exceeding $r$ is at most $R(r)$. For $0<\alpha\le1$,
+\[
+       r_\alpha=\sqrt{\frac{s}{2}\log\frac{4|\J|}{\alpha}}
+       \qquad\text{gives}\qquad R(r_\alpha)=\alpha .
+\]
+\end{theorem}
+\begin{proof}
+Some weight is positive. Each weighted observation for a fixed
+score lies in $[0,w_i]$. By the bounded-variable inequality
+\cite{Hoeffding}, the centered sum has sub-Gaussian variance proxy
+$s/4$. Each tail is at most $\exp(-2r^2/s)$. Union over both signs
+and both scores for every test. The identity follows by inserting
+the squared radius.
+\end{proof}
+
+For a proposed rate $\sigma\in(0,1)$ and proposed latent means
+$m'$ in $[0,1]^\J$ with $m'_\star=0$, declare a \emph{fit} when
+\[
+        |\hat a_j-\sigma\hat b_j-(1-\sigma)m'_j|\le 2r
+                        \quad\text{for all } j.
+\]
+The rate interval for fixed $m'$ is the intersection of linear
+inequalities in $\sigma$. The rule requires no division by an
+empirical probability that could vanish.
+
+\begin{theorem}\label{thm:enclosure}
+On simultaneous score accuracy to radius $r$, $(\rho,m)$ fits.
+Every fit satisfies
+\[
+ |\sigma-\rho|b\le4r,\qquad
+ (1-\rho)b|m'_j-m_j|\le4r(1+b)\quad(j\in\J).
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:renewal} gives
+$a_j-\rho b_j=(1-\rho)m_j$ and $0\le b_j\le1$.
+For any proposed rate the change in $\hat a_j-\sigma\hat b_j$
+on replacing sample scores by population means is at most $2r$.
+Thus the truth fits, and every fit has absolute population residual
+at most $4r$. The zero test gives the first inequality. For the
+second, use the identity
+\[
+ (1-\rho)(m'_j-m_j)
+   =(\sigma-\rho)(m'_j-b_j)
+       -\{a_j-\sigma b_j-(1-\sigma)m'_j\}.
+\]
+Since $|m'_j-b_j|\le1$, multiplication by $b$ proves the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+Under these bounds, if $b>0$, $4r<\epsilon b$ and
+$4r(1+b)<(1-\rho)b\epsilon$, every fit has rate and each latent
+mean within $\epsilon$ of the truth.
+\end{lemma}
+\begin{proof}
+Divide the respective bounds by the positive coefficients of the
+absolute errors.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+At $r_\alpha$, the probability that the true parameters fail to fit
+or some fit violates the bounds of Theorem~\ref{thm:enclosure}
+is at most $\alpha$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:uniform} controls the common event on which
+Theorem~\ref{thm:enclosure} applies.
+\end{proof}
+
+\begin{lemma}\label{lem:shrink}
+At fixed $\J$ and $s\to0$ through positive values, $s^{1/4}\to0$
+and $R(s^{1/4})\to0$.
+\end{lemma}
+\begin{proof}
+The exponent is $-2/\sqrt{s}$.
+\end{proof}
+
+\begin{theorem}\label{thm:consistent}
+For a fixed model and test set, assume
+$\mu(f_\star\circ S^k)>0$ for some $k$. As $s\to0$ and $r=s^{1/4}$,
+the probability that the truth fits and that every fit has
+rate and means within any fixed $\epsilon>0$ of the truth tends
+to one. Sampling spaces and weights may vary.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:rate}, $b>0$. The scales are positive by
+Theorem~\ref{thm:uniform}, and Lemma~\ref{lem:shrink} makes the
+hypotheses of Lemma~\ref{lem:local} hold eventually at vanishing
+risk. On the accuracy event of Theorem~\ref{thm:uniform}, use
+Theorem~\ref{thm:enclosure} and Lemma~\ref{lem:local}.
+\end{proof}
+
+The guarantees are simultaneous over arbitrary candidate families.
+The failure probabilities may be read as outer probabilities, since
+the exceptional sets are contained in measurable score-deviation
+events. A small value of $b$ or a rate close to one can make the
+bounds wide. A successful estimate of $\rho$ removes the random
+loss. It still leaves the compressed times, and recovery of the
+compression requires information on the coalescent scale.
+
+\section{A network with unknown hybrid, dates and compression}
+
+Consider species $A,B,C$ and let $H$ denote an unknown choice of
+hybrid species. Write $L,R$ for the parental species in a fixed
+order. At age $\tau$ a lineage of $H$ chooses the left parental
+population with probability $g$ and the right with probability
+$1-g$. The parental branches meet species $L,R$ at ages $l,r$,
+respectively, and the two sides meet each other at root age $a$.
+Assume
+\[
+   0<\tau<\min(l,r),\qquad \max(l,r)<a,\qquad
+      0<g<1,\quad 0<\beta<1 .
+\]
+All population pair rates equal one in the clock used here.
+This is a model of formation of a hybrid population, without a
+general claim for every process of introgression. Related branch
+length statistics for timing and direction are studied by
+Hibbins and Hahn \cite{HH}.
+
+Take two sampled individuals per species. For each distinct
+species pair use their first individuals. Also use the pair of
+individuals within each species. The following results require only
+the stated pair marginals for the compressed ages. In the usual
+network coalescent the pair rate remains one when the two traced
+lineages are in one population, even if other lineages merge into
+them. A merger with an untraced lineage leaves the same designated
+population and does not change this rate. While apart they cannot
+coalesce. Surviving distinct lineages choose parents independently.
+This gives the marginal calculation below. No product of pair
+densities within a locus is taken.
+
+For a nonnegative integer $s$ use $\ell_s(u)=e^{-s\max(0,u)}$ for
+the moment calculations, separate from the zero indicator. If the
+pair first shares a permanent population at age $t\ge0$, its
+compressed-age law has test mean
+\[
+      C_t(f)=\int_0^\infty e^{-u} f(\beta(t+u))\,du .
+\]
+Write $B_\tau(f)=\int_0^\tau e^{-u}f(\beta u)\,du$ and
+$z_t=e^{-\beta t}$.
+
+\begin{lemma}\label{lem:waiting}
+The Laplace tests are in $[0,1]$ and
+\[
+ (1+s\beta) C_t(\ell_s)= z_t^s,\qquad
+ (1+s\beta) B_\tau(\ell_s)=1-e^{-\tau} z_\tau^s .
+\]
+\end{lemma}
+\begin{proof}
+The exponent of a test is nonpositive. Integrate the exponential
+with rate $1+s\beta>0$ over the infinite and finite intervals.
+\end{proof}
+
+For the species pair $LR$ use $C_a$. For $HL$ use $g C_l+(1-g) C_a$.
+For $HR$ use $(1-g) C_r+g C_a$. For the within-species pairs at
+$L,R$ use $C_0$. For the two samples at $H$ use
+\[
+         B_\tau+e^{-\tau}\big[(1-p) C_\tau+p C_a\big],
+             \qquad p=2g(1-g).
+\]
+Here $e^{-\tau}$ is the probability of surviving to the hybridization
+event. On survival the lineages choose different sides with
+probability $p$. Otherwise they can continue to coalesce at rate
+one without interruption. These formulas specify the assumed
+marginals. The Lean proofs start at the corresponding integrals.
+
+\begin{proposition}\label{prop:gall}
+Write $m_{ij,s}$ for the compressed mean of $\ell_s$ at pair $ij$.
+For the law $g C_l+(1-g)C_a$,
+$(1+s\beta)m_{HL,s}=g z_l^s+(1-g)z_a^s$.
+Exchanging parental roles gives the corresponding expression
+for $HR$. For the hybrid samples,
+\[
+           (1+\beta)m_{HH,1}
+                  =1-p e^{-\tau}(z_\tau-z_a).
+\]
+\end{proposition}
+\begin{proof}
+Distribute the factor over each mixture and substitute
+Lemma~\ref{lem:waiting}. In the hybrid expression the contribution
+$-e^{-\tau}z_\tau$ from the finite interval cancels with the
+corresponding term from continuation on the same side.
+\end{proof}
+
+\begin{proposition}\label{prop:single}
+Varying $\tau$ in its admissible interval leaves every indicated
+between-species pair law unchanged.
+\end{proposition}
+\begin{proof}
+Only the within-hybrid law involves $\tau$.
+\end{proof}
+
+\subsection{Identifying the network from compressed moments}
+
+\begin{lemma}\label{lem:clock}
+The values $u=m_{LR,1}$ and $v=m_{LR,2}$ identify
+the compression and the transformed root date. More generally
+$u,v$ admit at most one positive pair $\beta,x$ satisfying
+$(1+\beta)u=x$ and $(1+2\beta)v=x^2$.
+\end{lemma}
+\begin{proof}
+If $\gamma$ is another compression, elimination gives
+$(\beta-\gamma)(\beta+\gamma+2\beta\gamma)u^2=0$.
+Here $u>0$, so $\gamma=\beta$ and $x=(1+\beta)u$.
+For computation, $e=v/u^2-1=\beta^2/(1+2\beta)$ and hence
+$\beta=e+\sqrt{e^2+e}$.
+\end{proof}
+
+\begin{lemma}\label{lem:parent}
+Given $\beta>0$ and $a$, the values
+$M_i=g z_l^i+(1-g)z_a^i$ for $i=1,2$ identify $l<a$ and $g>0$.
+\end{lemma}
+\begin{proof}
+$M_1-z_a=g(z_l-z_a)>0$. Thus
+$z_l=(M_2-z_a^2)/(M_1-z_a)-z_a$ and
+$g=(M_1-z_a)/(z_l-z_a)$. Recover $l$ by injectivity of the
+exponential.
+\end{proof}
+
+\begin{lemma}\label{lem:delay}
+For fixed $\beta>0$, $a$ and $0<g<1$,
+$p e^{-t}(z_t-z_a)$ decreases strictly on $t<a$.
+\end{lemma}
+\begin{proof}
+$p>0$ and both remaining factors are positive and strictly decreasing.
+\end{proof}
+
+\begin{lemma}\label{lem:basal}
+Among the between-species first moments, $m_{LR,1}$ is uniquely
+smallest.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:waiting} and Proposition~\ref{prop:gall},
+multiplying by $1+\beta$ gives $z_a$ and two mixtures in which
+positive weight is assigned to a strictly larger value.
+\end{proof}
+
+\begin{theorem}\label{thm:gall}
+With the roles of the species fixed, equality of the moments
+of orders one and two on $LR,HL,HR,HH$ implies equality of
+$a,l,r,\tau,g,\beta$.
+\end{theorem}
+\begin{proof}
+Use Lemmas~\ref{lem:waiting} and~\ref{lem:clock} for $\beta$ and
+$z_a$, hence for $a$. Proposition~\ref{prop:gall} and
+Lemma~\ref{lem:parent} recover the parental times and inheritance.
+The remaining deficit $1-(1+\beta)m_{HH,1}$ identifies $\tau$
+by Proposition~\ref{prop:gall} and Lemma~\ref{lem:delay}.
+\end{proof}
+
+A candidate $x$ consists of a hybrid label in $\{0,1,2\}$ and a
+real vector $(a,l,r,\tau,g,\beta)$. Identify $A,B,C$ with
+$0,1,2$. When $H=h$, take $L=h+2$, $R=h+1$ modulo three.
+The signature $m(x)$ includes the zero test on $BC$ and both
+Laplace orders on each within-species and between-species pair.
+For example, when $h=0$, the parental pair is $BC$.
+
+\begin{proposition}\label{prop:signals}
+The signature has entries in $[0,1]$. The scaled moments
+$(1+s\beta)m_{ij,s}$ are $z_a^s$ for the parental pair,
+the corresponding mixtures of powers for the pairs involving
+one hybrid sample, one for the nonhybrid within-species pairs and
+\[
+                 1-p e^{-\tau}(z_\tau^s-z_a^s)
+\]
+for the hybrid within-species pair.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:waiting} in the defining integrals and
+Proposition~\ref{prop:gall} for the parental mixtures. Each
+$z_t^s$ is in $[0,1]$ and the mixtures preserve this interval.
+The hybrid deficit is in $[0,1]$ since $p\in[0,1]$, $\tau<a$
+and $\tau>0$. Divide by $1+s\beta\ge1$. The zero-test mean is zero.
+\end{proof}
+
+\begin{theorem}\label{thm:network}
+In the signature, the between-species pair with smallest first
+moment excludes exactly the hybrid. The signature is injective
+over all admissible candidates.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:basal} identifies the missing label. With $h$
+known, the order of parental labels is fixed. Retrieve the
+moments by their labels and apply Theorem~\ref{thm:gall}.
+\end{proof}
+
+\begin{lemma}\label{lem:compact}
+On any set of admissible candidates the signature is continuous
+for the discrete topology of the hybrid label and the usual
+topology of real parameters. For a compact set $K$ of such
+candidates, $x\in K$ and any open neighbourhood $U$ of $x$,
+there exists $\epsilon>0$ such that every $y\in K$ with
+$\|m(y)-m(x)\|_\infty<\epsilon$ belongs to $U$.
+\end{lemma}
+\begin{proof}
+The formulas of Proposition~\ref{prop:signals} and
+Lemma~\ref{lem:waiting} are continuous on each label with nonzero
+denominators. The continuous image of $K\setminus U$ is compact
+and does not contain $m(x)$ by Theorem~\ref{thm:network}. Its
+complement therefore contains a ball about $m(x)$.
+\end{proof}
+
+\subsection{From underestimated dates to parameter sets}
+
+Assume that a compressed pair-age vector has law $P$ with positive
+$BC$ age almost surely and with the specified marginal test
+expectations for every bounded measurable test in $[0,1]$.
+Each estimated vector is drawn independently according to the
+reported law from $P$ and $S$ above. This formulation leaves all
+dependence among the pairs of a genealogy unrestricted subject to
+the stated marginals. Compute the raw and once-shifted scores for
+the signature tests at each locus.
+
+\begin{lemma}\label{lem:marginals}
+The latent means of these tests are $m(x)$. The observed vectors
+satisfy the sampling conditions of the confidence procedure.
+\end{lemma}
+\begin{proof}
+For the zero test use Lemma~\ref{lem:clip} at $k=0$ and positivity
+of the designated age. The other means are the assumed integrals
+with the bounded tests of Lemma~\ref{lem:waiting}. Composition with
+the continuous shift preserves measurability, and the zero test is
+a measurable indicator. Lemma~\ref{lem:valid} applies to $P$.
+The scores inherit independence across loci and have their stated
+expectations by the reported law.
+\end{proof}
+
+\begin{theorem}\label{thm:identify}
+Equality of the reported and once-shifted score means for two
+admissible models with the same $d$ implies equality of the network
+candidate and of $\rho$.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:calibrate} gives equality of the rates.
+Theorem~\ref{thm:renewal} applies by Lemmas~\ref{lem:valid}
+and~\ref{lem:waiting}. It gives equality of the compressed
+signature by Lemma~\ref{lem:marginals}. Apply
+Theorem~\ref{thm:network}.
+\end{proof}
+
+\begin{theorem}\label{thm:report}
+At $r_\alpha$ the true $(x,\rho)$ fits using $m(x)$ and
+every fit satisfies the simultaneous error bounds, with
+probability at least $1-\alpha$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:finite} to the scores of
+Lemma~\ref{lem:marginals}.
+\end{proof}
+
+\begin{theorem}\label{thm:networklimit}
+Let $x$ belong to a compact set $K$ of admissible candidates.
+As the scale of the locus weights tends to zero, use radius
+$s^{1/4}$. For every open neighbourhood $U$ of $x$ and
+$\delta>0$, with probability tending to one the truth fits
+and every fitting candidate $(y,\sigma)$ with $y\in K$
+satisfies $y\in U$ and $|\sigma-\rho|<\delta$.
+\end{theorem}
+\begin{proof}
+Take the separation radius from Lemma~\ref{lem:compact}.
+Use Proposition~\ref{prop:calibrate} and
+Theorem~\ref{thm:renewal} to obtain a positive shifted zero-test
+mean. Apply Lemmas~\ref{lem:valid}, \ref{lem:waiting}
+and~\ref{lem:marginals} to the observations. Theorem~\ref{thm:consistent}
+then applies with the smaller of $\delta$ and the separation
+radius. Every proposed signature is in range by
+Proposition~\ref{prop:signals}, so every fitting candidate meets
+the conclusion.
+\end{proof}
+
+\begin{theorem}\label{thm:collapse}
+Let $p_0$ be the probability of a reported $BC$ age of zero. Then
+$p_0>0$ and the probability that all reports for this pair have
+positive ages is at most $R(p_0/2)$.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:calibrate}. If all readings are positive,
+the empirical zero frequency vanishes, giving error $p_0$.
+Apply Theorem~\ref{thm:uniform} to the scores of
+Lemma~\ref{lem:marginals}.
+\end{proof}
+
+Thus the same sampling regime that drives the minimum estimate to
+zero can concentrate the calibrated fit at positive network dates.
+The consistency statement fixes the parameters. It makes no uniform
+accuracy claim at an inheritance boundary, for nearly coincident
+node times, or when an unknown clock changes across populations.
+
+\section{Reproducible calculations}
+
+For an exact likelihood example measure ages in units of $\log 2$.
+Take $H=A$, $a=5$, $l=3$, $r=4$, $\tau=1$, $g=3/5$,
+$\beta=1/2$ and a loss step of one grid unit. The first candidate
+has geometric parameter $1/3$. Use a second candidate with
+$\tau=2$ and rate $1/4$. Take prior masses $1/3,2/3$.
+At one locus observe $((A,B),C)$ with both merger ages reported
+as zero. At another observe a pair from $A$ coalescing at reported
+zero. A zero shift gives probability zero for the first locus
+under either candidate. The exact recursion and the geometric sum
+truncated to $0\le k<12$ give a posterior probability of about
+$0.59777$ for the first candidate with absolute truncation error
+below $0.00154$. The executable uses rational arithmetic here.
+
+A separate simulation draws whole genealogies by Kingman mergers
+and independent parent choices. In coalescent units take
+$H=B$, $(a,l,r,\tau)=(2.4,0.6,0.9,0.2)$, $g=0.48$,
+$\beta=0.72$, $d=0.6$ and $\rho=0.42$. For the seeded experiment
+with $20{,}000$ equally weighted loci the minimum reported $BC$ age
+is zero. The largest score discrepancy from its analytically
+integrated value is about $0.00415$, below the $95\%$
+radius $0.01318$. The true network and compression admit rates
+approximately in $[0.354,0.481]$ at this radius. Replacing the
+hybrid label by $C$ at the same numerical parameters gives no
+admissible rate. This comparison is conditional on those parameter
+values. The example illustrates the fit inequalities and does not
+establish exclusion of the entire alternative topology.
+
+The scripts also implement direct moment inversion by the formulas
+above and bisection for the hybrid time. Near small moment gaps
+point estimates can be unstable or fall outside the admissible
+domain. The finite-data theorem concerns the fit inequalities.
+The general Bayesian result uses a specified observation channel
+and latent category probabilities. The network identification
+result uses the pair laws stated here. Recurrent migration,
+incorrect gene-tree topology and unconstrained branch-specific
+measurement errors require additional modeling.
+
+\begin{thebibliography}{9}
+\bibitem{Wen} D. Wen, Y. Yu and L. Nakhleh.
+Bayesian inference of reticulate phylogenies under the multispecies
+network coalescent. \emph{PLoS Genetics} 12 (2016), e1006006.
+\url{https://doi.org/10.1371/journal.pgen.1006006}.
+\bibitem{Yu} Y. Yu, J. Dong, K. J. Liu and L. Nakhleh.
+Maximum likelihood inference of reticulate evolutionary histories.
+\emph{PNAS} 111 (2014), 16448--16453.
+\url{https://doi.org/10.1073/pnas.1407950111}.
+\bibitem{DG} M. DeGiorgio and J. H. Degnan.
+Robustness to divergence time underestimation when inferring species
+trees from estimated gene trees.
+\emph{Systematic Biology} 63 (2014), 66--82.
+\url{https://doi.org/10.1093/sysbio/syt059}.
+\bibitem{WN} D. Wen and L. Nakhleh.
+Coestimating reticulate phylogenies and gene trees from multilocus
+sequence data. \emph{Systematic Biology} 67 (2018), 439--457.
+\url{https://doi.org/10.1093/sysbio/syx085}.
+\bibitem{Zhang} C. Zhang, H. A. Ogilvie, A. J. Drummond and T. Stadler.
+Bayesian inference of species networks from multilocus sequence data.
+\emph{Molecular Biology and Evolution} 35 (2018), 504--517.
+\url{https://doi.org/10.1093/molbev/msx307}.
+\bibitem{HH} M. S. Hibbins and M. W. Hahn.
+The timing and direction of introgression under the multispecies
+network coalescent. \emph{Genetics} 211 (2019), 1059--1073.
+\url{https://doi.org/10.1534/genetics.118.301831}.
+\bibitem{Hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\url{https://doi.org/10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

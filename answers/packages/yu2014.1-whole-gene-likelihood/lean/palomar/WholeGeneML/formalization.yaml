@@ -1,0 +1,286 @@
+version: v0.4
+project:
+  name: Fitting whole gene trees on species networks with positive likelihood circuits
+  description: Nonnegative Bernstein circuits for whole gene-tree likelihoods under the network coalescent, simultaneous
+    parameter updates with a reverse pass, relative search certificates and a dated common-clock order-cell reduction.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F10
+  - 68W40
+sources:
+- title: Fitting whole gene trees on species networks with positive likelihood circuits
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The numbered results cover the finite-edge integration, network likelihood, grid and box bounds, simultaneous
+    update, reverse sweep and dated order cells.
+- title: Maximum likelihood inference of reticulate evolutionary histories
+  authors:
+  - Yun Yu
+  - Jianrong Dong
+  - Kevin J. Liu
+  - Luay Nakhleh
+  id: doi:10.1073/pnas.1407950111
+  location: https://doi.org/10.1073/pnas.1407950111
+  type: published
+  relationship: background
+  note: Equations (2) to (5) and the Discussion on page 16453 specify the complete gene-tree objective and identify
+    repeated parameter fitting as a bottleneck.
+  author_endorsement: not-contacted
+- title: Fast algorithms and heuristics for phylogenomics under ILS and hybridization
+  authors:
+  - Yun Yu
+  - Nikola Ristic
+  - Luay Nakhleh
+  id: doi:10.1186/1471-2105-14-S15-S6
+  location: https://doi.org/10.1186/1471-2105-14-S15-S6
+  type: published
+  relationship: background
+  note: Ancestral configurations for likelihood evaluation on complete gene trees.
+  author_endorsement: not-contacted
+- title: Maximum Likelihood from Incomplete Data via the EM Algorithm
+  authors:
+  - A. P. Dempster
+  - N. M. Laird
+  - D. B. Rubin
+  id: doi:10.1111/j.2517-6161.1977.tb01600.x
+  location: https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+  type: published
+  relationship: background
+  note: Background on expectation maximization.
+  author_endorsement: not-contacted
+- title: A Differential Approach to Inference in Bayesian Networks
+  authors:
+  - Adnan Darwiche
+  id: doi:10.1145/765568.765570
+  location: https://doi.org/10.1145/765568.765570
+  type: published
+  relationship: background
+  note: Circuit differentiation for inference.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Claimed for scaling repeated whole-topology likelihood fitting by reusable positive circuits, a simultaneous
+    parameter update and certified search over finite candidate families. Dated inputs use supplied compatible
+    histories on common-clock event cells. The guarantees allow exponential preprocessing and global search.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof references and exact rational tests.
+    prompting_notes: Check the complete gene-tree criterion, independent routing, averaging before multiplication,
+      the first-event integral, depth allowance, strict ascent, register sharing and one-sided limits at dated
+      event boundaries.
+  notes: Challenge imports only definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: All library and Solution declarations are covered by the axiom audit. Independent kernels check the exported
+    results. Exact tests compare full-history integration, simultaneous updates, reverse derivatives, grid choices,
+    dated compatibility and upper bounds.
+fidelity:
+  divergences: Lean defines the topology law by first-event integrals on a parent-indexed network. The dated proofs
+    use the history data for a fixed event order. Construction of those lists, common-subexpression identification,
+    floating point benchmarks, and program costs are separate implementation work.
+alignment:
+  namespace: WholeGeneML
+  verification_status: Lean verified
+  statements:
+  - source: lem:merger
+    lean:
+    - merger_count
+  - source: lem:fuel
+    lean:
+    - integral_depth
+  - source: lem:draw
+    lean:
+    - draw_value
+  - source: lem:elevate
+    lean:
+    - elevate
+  - source: thm:bernstein
+    lean:
+    - integrate
+  - source: thm:root
+    lean:
+    - root_value
+  - source: thm:edge
+    lean:
+    - edge_value
+  - source: lem:physical
+    lean:
+    - physical
+  - source: lem:route
+    lean:
+    - route_value
+  - source: lem:send
+    lean:
+    - send_value
+  - source: lem:step
+    lean:
+    - step_value
+  - source: thm:single
+    lean:
+    - topology_value
+  - source: thm:joint
+    lean:
+    - whole_value
+  - source: lem:drawdepth
+    lean:
+    - draw_depth
+  - source: thm:depth
+    lean:
+    - topology_depth
+  - source: lem:budget
+    lean:
+    - joint_depth
+  - source: lem:positive
+    lean:
+    - retention
+  - source: lem:round
+    lean:
+    - rounding
+  - source: thm:global
+    lean:
+    - global_grid
+  - source: cor:log
+    lean:
+    - log_grid
+  - source: lem:envelope
+    lean:
+    - box
+  - source: thm:prune
+    lean:
+    - exclusion
+  - source: lem:counts
+    lean:
+    - signal_counts
+  - source: thm:tangent
+    lean:
+    - gain_lower
+  - source: thm:ascent
+    lean:
+    - ascent
+  - source: cor:step
+    lean:
+    - strict_step
+  - source: thm:reverse
+    lean:
+    - pullback
+  - source: thm:sweep
+    lean:
+    - all_counts
+  - source: lem:history
+    lean:
+    - history_value
+  - source: thm:dated
+    lean:
+    - dated_value
+  - source: lem:boxes
+    lean:
+    - corner_weights
+  - source: thm:corner
+    lean:
+    - dated_corner
+  - source: thm:datefit
+    lean:
+    - dated_fit
+  - source: lem:datedcost
+    lean:
+    - dated_cost
+  - source: cor:implementation
+    lean:
+    - local_fit
+theorems:
+- id: merger_count
+  lean: WholeGeneML.merger_count
+- id: integral_depth
+  lean: WholeGeneML.integral_depth
+- id: draw_value
+  lean: WholeGeneML.draw_value
+- id: elevate
+  lean: WholeGeneML.elevate
+- id: integrate
+  lean: WholeGeneML.integrate
+- id: root_value
+  lean: WholeGeneML.root_value
+- id: edge_value
+  lean: WholeGeneML.edge_value
+- id: physical
+  lean: WholeGeneML.physical
+- id: route_value
+  lean: WholeGeneML.route_value
+- id: send_value
+  lean: WholeGeneML.send_value
+- id: step_value
+  lean: WholeGeneML.step_value
+- id: topology_value
+  lean: WholeGeneML.topology_value
+- id: whole_value
+  lean: WholeGeneML.whole_value
+- id: draw_depth
+  lean: WholeGeneML.draw_depth
+- id: topology_depth
+  lean: WholeGeneML.topology_depth
+- id: joint_depth
+  lean: WholeGeneML.joint_depth
+- id: retention
+  lean: WholeGeneML.retention
+- id: rounding
+  lean: WholeGeneML.rounding
+- id: global_grid
+  lean: WholeGeneML.global_grid
+- id: log_grid
+  lean: WholeGeneML.log_grid
+- id: box
+  lean: WholeGeneML.box
+- id: exclusion
+  lean: WholeGeneML.exclusion
+- id: signal_counts
+  lean: WholeGeneML.signal_counts
+- id: gain_lower
+  lean: WholeGeneML.gain_lower
+- id: ascent
+  lean: WholeGeneML.ascent
+- id: strict_step
+  lean: WholeGeneML.strict_step
+- id: pullback
+  lean: WholeGeneML.pullback
+- id: all_counts
+  lean: WholeGeneML.all_counts
+- id: history_value
+  lean: WholeGeneML.history_value
+- id: dated_value
+  lean: WholeGeneML.dated_value
+- id: corner_weights
+  lean: WholeGeneML.corner_weights
+- id: dated_corner
+  lean: WholeGeneML.dated_corner
+- id: dated_fit
+  lean: WholeGeneML.dated_fit
+- id: dated_cost
+  lean: WholeGeneML.dated_cost
+- id: local_fit
+  lean: WholeGeneML.local_fit

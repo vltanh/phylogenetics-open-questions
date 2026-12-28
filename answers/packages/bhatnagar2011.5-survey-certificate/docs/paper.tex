@@ -1,0 +1,383 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{A finite survey certificate for tree nonreconstruction}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A finite posterior survey bounds the information available at
+its depth. We give an explicit polynomial condition under which
+such a bound proves nonreconstruction. It uses a quadratic
+information inequality for two observations that are independent
+given a finite hidden state. The inequality allows nonuniform
+priors and vanishing observation likelihoods. For bounded-offspring
+finite-type tree broadcasts with compatible marginals, strictly
+stable linear covariance propagation gives a contracting region.
+A finite survey enters this region whenever the broadcast is
+nonreconstructible, if enough depth and resolution are allowed.
+An exact nine-point example illustrates the certificate.
+\end{abstract}
+
+\section{The survey question and model}
+
+In Section 3.3, p.~866, Bhatnagar and Maneva~\cite{bm} ask for
+a general way to convert their finite survey bound into a
+nonreconstruction proof. This is catalogue question
+\texttt{bhatnagar2011.5}. Their Theorems 3.1--3.4 establish
+preservation of the survey relation under recursive posterior
+updates and convex upper bounds from each survey. Section 4
+uses a specialized expansion for small-degree three-state
+Potts channels. We give a uniform entry test for a class of
+finite-type broadcasts.
+
+Let each vertex have a type $a$ in a finite set. Its spin has
+a known positive prior $\pi_a$ on a finite alphabet.
+Given type $a$, choose a recipe, consisting of an ordered
+list of child types $b_i$ and channels $P_i$ from type $a$
+to type $b_i$. The recipe is sampled independently of
+the spin and is observed. Condition on the vertex spin and
+recipe when generating the child spins, independently.
+The observed structures below different children are
+generated independently using the corresponding types.
+We assume finitely many recipes of each type and
+\begin{equation}\label{eq:compat}
+ \pi_a P_i=\pi_{b_i}.
+\end{equation}
+The alphabet may depend on type. Zero channel entries are
+permitted. The posterior at depth $n$ uses the spins in
+generation $n$ and the observed environment out to that
+depth. These broadcasts are tree MRFs, including row
+stochastic edge potentials with a common stationary prior
+and deterministic or bounded random branching. The source
+allows additional environment-dependent root priors and
+potentials, outside the compatibility assumption
+in~\eqref{eq:compat}.
+
+For a prior $\pi$ and posterior $p$, let $u=p/\pi-1$
+componentwise. These vectors are in the subspace
+$\mathcal H_\pi=\{u:\sum_x\pi_x u_x=0\}$. Their law under
+the unconditional observations has mean zero. Write
+$\|u\|_\pi^2=\sum_x\pi_x u_x^2$ and let $\|u\|_H^2$ be a
+positive definite quadratic form on $\mathcal H_\pi$.
+Given rational constants $0<\alpha\le\beta$ with
+\[
+  \alpha\|u\|_\pi^2\le\|u\|_H^2
+                 \le\beta\|u\|_\pi^2,
+\]
+define the information of an experiment to be
+$\E\|u\|_H^2$. For $H$ equal to the prior-weighted
+form this is the prior-restricted $\chi^2$ information.
+This quantity is a convex function of the posterior
+before the expectation, so a survey gives an upper bound.
+
+Gu and Polyanskiy~\cite[Lemmas 19--20]{gp} prove
+$\chi^2$ contraction and a local subadditivity estimate
+for fully symmetric channels in their Potts
+setting. Gu~\cite[Sections 3--4 and 7]{gu} combines
+robust estimates with rigorous population dynamics
+for binary symmetric hypertrees, and proposes using
+degradation with a local expansion for nonbinary models.
+The bound below gives explicit constants on arbitrary
+finite alphabets with a full-support prior, and yields
+a polynomial entry test directly from upper surveys.
+It also permits use of nonreversible transition kernels.
+
+\section{A posterior combination bound}
+
+\begin{lemma}\label{lem:combine}
+Let two observations be independent given a finite hidden state
+of positive prior $\pi$. Write $x,y$ for their separate expected
+quadratic informations in $H$ and $x_{12}$ for that from both.
+For $m=\min_s\pi_s$, put
+\[
+ C=\frac2\alpha+\frac{\beta}{m\alpha^2}\left(5+\frac2m\right).
+\]
+Then $x_{12}\le x+y+Cxy$. In the prior-weighted form
+$H=\pi$, one may use the sharper $C=5/m+2/m^2$.
+\end{lemma}
+
+\begin{proof}
+Use the product of the marginal observation laws as the
+reference experiment. The corresponding centered vectors
+$u,v$ are independent, with componentwise mean zero.
+Write $\langle\cdot,\cdot\rangle_\pi$ for the
+prior-weighted inner product. With $a=\langle u,v\rangle_\pi$
+and $Z=1+a$ the joint observation density, the posterior
+perturbation is $w=(\ell+r)/Z$, where
+$\ell=u+v$ and $r=\Pi_\pi(uv)$.
+Here products of vectors are componentwise and
+$\Pi_\pi t=t-\sum_s\pi_s t_s$ subtracts the common mean
+from every coordinate. This follows by multiplying
+$1+u_s$ and $1+v_s$ and renormalizing. When $Z=0$,
+all products $(1+u_s)(1+v_s)$ vanish, because each is
+nonnegative and $\pi_s>0$. Consequently $\ell+r=0$;
+we take $w=0$ in that case.
+
+The relative perturbation of a probability vector
+has prior-weighted norm squared at most
+$1/m-1$, since
+$\sum_s p_s^2/\pi_s-1\le 1/m-1$.
+In particular $0\le Z\le 1/m$ by Cauchy--Schwarz.
+The exact pointwise identity
+\begin{equation}\label{eq:energy-expansion}
+ Z\|w\|_H^2=(1-a)\|\ell+r\|_H^2+a^2 Z\|w\|_H^2
+\end{equation}
+uses $(1-a)Z=1-a^2$ and holds also at $Z=0$.
+The expectation of $\langle\ell,r\rangle_H$ vanishes
+by independence and zero means. In $a\|\ell\|_H^2$,
+the terms $a\|u\|_H^2$ and $a\|v\|_H^2$ likewise
+have expectation zero. The remaining term has absolute
+expectation at most $2xy/\alpha$ since
+$|a|\le\|u\|_H\|v\|_H/\alpha$.
+Under the prior-weighted norm it is $2\E a^2\ge0$
+and contributes with a negative sign.
+
+Set $D^2=\beta/m$. Then $\|u\|_H$, $\|v\|_H$,
+and $\|w\|_H$ are all at most $D$.
+Orthogonality of $\Pi_\pi$ in the prior-weighted norm
+and the coordinate bound give
+$\|r\|_H\le (D/\alpha)\|u\|_H\|v\|_H$.
+Thus the terms $\|r\|_H^2$,
+$2|a\langle\ell,r\rangle_H|$,
+$|a|\|r\|_H^2$ and $a^2 Z\|w\|_H^2$
+in~\eqref{eq:energy-expansion} are bounded by
+$D^2\alpha^{-2}\|u\|_H^2\|v\|_H^2$ times
+$1,4,1/m,1/m$, respectively.
+Independence gives expectation $xy$ of the product of
+norm squares, and $\E\|\ell\|_H^2=x+y$.
+Combining the bounds gives the claim.
+\end{proof}
+
+If $j$ observations are conditionally independent and their
+individual informations are $y_i$, repeated application
+of Lemma~\ref{lem:combine} gives the upper bound
+$(\prod_{i=1}^j(1+Cy_i)-1)/C$ for their joint information.
+It is important for stability that the coefficient of
+each individual $y_i$ is one.
+
+\section{The polynomial certificate}
+
+For each retained type $a$, choose a quadratic form $H_a$,
+constants for Lemma~\ref{lem:combine}, and write
+$x_a(n)$ for the true posterior information at depth $n$.
+For an edge in a type $a$ recipe into type $b_i$, the single
+branch posterior perturbation at the parent is $P_i u$
+when $u$ is the child posterior perturbation.
+This follows from Bayes' rule and~\eqref{eq:compat},
+which also implies $P_i\mathcal H_{\pi_{b_i}}
+\subseteq\mathcal H_{\pi_a}$.
+
+Use any bounds $q_i\ge0$ satisfying
+$P_i^T H_aP_i\preceq q_i H_{b_i}$ on the child subspace.
+For each root type $a$ and child type $b$ use any
+$B_{ab}\ge0$ satisfying the averaged inequality
+\begin{equation}\label{eq:matrix}
+ \E_a\sum_{i:b_i=b} P_i^T H_aP_i\preceq B_{ab}H_b .
+\end{equation}
+Here $\E_a$ averages over the recipe distribution at type
+$a$. The individual bounds always give the option
+$B_{ab}=\E_a\sum_{i:b_i=b}q_i$, and an averaged matrix
+bound may give a smaller coefficient.
+Define a nonnegative-coefficient polynomial
+\begin{equation}\label{eq:polynomial}
+ F_a(x)=(Bx)_a+
+   \E_a\sum_{S\subseteq\{1,\ldots,j\}:\ |S|\ge2}
+     C_a^{|S|-1}\prod_{i\in S}q_i x_{b_i}
+\end{equation}
+with $j$ the number of children in the sampled recipe.
+
+\begin{theorem}\label{thm:certificate}
+At every depth $x(n+1)\le F(x(n))$ coordinatewise.
+If finite surveys at depth $N$ give a bound $x(N)\le t$
+and $t$ and $0\le r<1$ satisfy $F(t)\le rt$,
+then $x(N+j)\le r^j t$ for every $j\ge0$.
+In particular all retained root types are nonreconstructible.
+\end{theorem}
+
+\begin{proof}
+Condition on a recipe. The boundary signals in its children
+are independent given the parent spin. Their individual
+expected parent informations are
+$y_i=\E[u_i^TP_i^T H_aP_i u_i]$. The iterated pair bound
+has linear term $\sum_i y_i$ and higher terms
+$C_a^{|S|-1}\prod_{i\in S}y_i$. Conditioned on the type
+of child $i$, the law of $u_i$ is the same as the
+depth-$n$ law for that type and does not depend on the
+other children in the recipe. This permits averaging the
+linear part using~\eqref{eq:matrix}. Bound each higher
+term using $y_i\le q_i x_{b_i}(n)$. Averaging gives the
+polynomial inequality. Its coefficients are nonnegative,
+and $F(st)\le s F(t)$ for $0\le s\le1$ because each
+monomial has degree at least one. Induction gives the
+claimed geometric estimate.
+
+By Cauchy--Schwarz,
+$\E\|p-\pi\|_1\le \sqrt{\E\|u\|_\pi^2}$.
+The quadratic estimate therefore implies that the
+conditional distributions of the observed boundary
+given different root states merge in total variation,
+using the positive prior factors in Eq.~(2.2) of~\cite{bm}.
+The environment is independent of the root spin, so
+the resulting total variation also equals the expectation
+of the conditional-environment total variation used
+in Definition 2.2 of~\cite{bm}.
+\end{proof}
+
+The survey update is the recursion of Theorem 3.3
+of~\cite{bm}: the raw parent probabilities are
+multiaffine in the input posteriors and are then
+normalized under their total-mass tilt. Recipe mixtures
+and additional survey compression preserve the upper
+survey relation. If only an expected posterior total
+variation bound $b_a$ is available, it still implies
+$x_a(N)\le 2\beta_a b_a/\min\pi_a$ by
+$\sum_s(p_s-\pi_s)^2\le\sum_s|p_s-\pi_s|$.
+The quadratic statistic usually gives a stronger test.
+
+\section{When the finite search is complete}
+
+\begin{theorem}\label{thm:complete}
+If $\rho(B)<1$, the polynomial $F$ in~\eqref{eq:polynomial}
+has a positive contracting box. For rational model data and
+rational forms and bounds, such a box can be verified with
+rational arithmetic. If, in addition, the broadcast is
+nonreconstructible for all retained types, a finite survey
+certificate exists, and a search over finite depths and
+rational grid resolutions eventually finds one.
+\end{theorem}
+
+\begin{proof}
+Use $w=(I-B)^{-1}\mathbf 1>0$ so that $Bw=w-\mathbf 1$.
+Take $t=\epsilon w$ with $\epsilon>0$ small.
+All nonlinear terms are $O(\epsilon^2)$; hence
+$F(t)\le rt$ for some fixed $r<1$ and small
+enough $\epsilon$. The strict inequalities allow rational
+choices and exact tests. Conversely, if every retained
+type is nonreconstructible then $x_a(n)\to0$:
+the posterior deviation tends to zero in mean
+total variation by Bayes' rule, and the quadratic
+information is bounded above by a constant times
+that deviation. At a finite depth the true moments
+therefore lie strictly inside the chosen box.
+
+For fixed depth, grid surveys can approximate the true
+posterior laws to arbitrary accuracy. On a rational
+simplex grid of step $1/M$, split a point into
+vertices with each coordinate equal to its floor
+or ceiling on this grid. In scaled units their
+sum is the fixed integer $M$. The intersection of
+the coordinate box with that sum constraint has
+integer vertices, since two fractional coordinates
+would permit a nontrivial perturbation at a claimed
+vertex. Such a splitting preserves the barycenter
+and moves every coordinate by at most $1/M$.
+With finite supports one can compute rational
+decompositions by successively splitting two
+fractional coordinates in opposite directions.
+For each finite recipe the Bayesian update is
+weakly continuous: the integrand $Z f(p')$ for
+a bounded continuous test function $f$ extends
+by zero where $Z=0$, because $|Z f(p')|\le
+Z\sup|f|$. Thus by induction on fixed depth,
+recursive grid surveys converge to the true posterior
+laws as $M\to\infty$. Their bounded quadratic
+moments converge as well. Some grid refinement
+therefore certifies entry at the finite depth already
+chosen. Searching over both depth and resolution
+eventually reaches that pair.
+\end{proof}
+
+For a homogeneous reversible channel on a $d$-ary tree
+one may use $H=\pi$ and $q_i=\lambda_*^2$, where
+$\lambda_*$ is the maximum absolute nontrivial eigenvalue.
+Then $B=d\lambda_*^2$ and the entry test applies throughout
+strictly subcritical Kesten--Stigum stability, subject to
+the finite survey reaching the box.
+For a nonreversible channel the same conclusion holds under
+$d\rho(P|_{\mathcal H_\pi})^2<1$. Choose a rational number
+$s$ between $\rho(P|_{\mathcal H_\pi})^2$ and $1/d$.
+On the centered subspace solve
+$H=G+s^{-1}P^T HP$, where $G$ is the prior-weighted
+form. The convergent positive series solving this equation
+shows $H>0$, and $P^THP=s(H-G)\preceq sH$.
+For rational data the solution comes from a rational
+linear system, so all the needed inequalities have
+finite rational certificates.
+
+The box can also be constructed under strict spectral
+stability of the full finite-dimensional covariance
+recursion for the typed model. Its adjoint on collections
+of quadratic forms is
+\[
+ (\mathcal L^*H)_b
+   =\sum_a \E_a\sum_{i:b_i=b} P_i^T H_a P_i .
+\]
+If its spectral radius is below one, choose $s$ strictly
+between that radius and one, and set
+$H=(I-s^{-1}\mathcal L^*)^{-1}G$ for positive definite
+forms $G$. Positivity gives $H\succ0$ and
+$\mathcal L^*H\preceq sH$.
+Summing the per-type information bounds before estimating
+the linear term bounds the total information by a scalar
+polynomial with linear coefficient $s$ and nonnegative
+higher coefficients. For those higher terms replace each
+$x_a$ by the total information. A sufficiently small
+positive interval contracts, and the same finite-depth
+and grid argument applies to the total. Positive-definite
+forms, rational comparisons and bounded offspring make
+this test effective for rational inputs.
+
+\section{An exact finite example}
+
+Take the binary prior $(1/3,2/3)$, two children per
+vertex, and the kernel
+\[
+ P=\begin{pmatrix}17/25&8/25\\4/25&21/25\end{pmatrix}.
+\]
+Its second eigenvalue is $13/25$ and the usual
+linear worst-case total variation bound
+$2|\lambda_*|<1$ fails. Using $H=\pi$ gives $C=33$ and
+\[
+ F(x)=2(13/25)^2x+33(13/25)^4x^2.
+\]
+It contracts the interval $[0,11/100]$ with factor
+at most $81/100$. The fully revealing starting
+information is $1$ and is outside this interval.
+Start from the fully revealing survey and round each
+updated binary posterior barycentrically to its
+neighbors on $\{0,1/8,\ldots,1\}$.
+The accompanying exact-arithmetic checker gives
+a depth-four upper bound below $2/25<11/100$.
+This is a finite nonreconstruction certificate with
+nine available grid points.
+
+The strict-stability result does not decide critical
+channels or channels whose finite surveys never enter
+the contracting region. It provides a finite
+criterion from the source's computed surveys
+without requiring model-specific expansion coefficients.
+
+\begin{thebibliography}{9}
+\bibitem{bm} N. Bhatnagar and E. Maneva. A computational method
+for bounding the probability of reconstruction on trees.
+\emph{SIAM Journal on Discrete Mathematics} 25(2),
+854--871, 2011.
+\url{https://doi.org/10.1137/090751244}.
+
+\bibitem{gp} Y. Gu and Y. Polyanskiy. Uniqueness of BP fixed point
+for the Potts model and applications to community detection.
+\emph{Proceedings of Machine Learning Research} 195,
+837--884, 2023.
+\url{https://proceedings.mlr.press/v195/gu23a.html}.
+
+\bibitem{gu} Y. Gu. Exact reconstruction thresholds on hypertrees
+over a symmetric binary alphabet. arXiv:2606.21699, 2026.
+\url{https://arxiv.org/abs/2606.21699}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{An exact alignment likelihood for a gamma Cox Poisson indel process}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
+\date{December 2026\\Research draft for \texttt{pip.5}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bouchard-C\^ot\'e and Jordan proposed giving the insertion intensity of the Poisson indel process a prior. Independent gamma intensities on edges and at the root give a Cox process with branch-specific rates. After an exponential tilt, the likelihood of a fixed alignment is a polynomial moment. Grouping columns by the most recent common ancestor of their nongap leaves reduces its computation to one univariate polynomial per node and $O(|V|(n+1)^2)$ arithmetic operations for an alignment of $n$ columns. Independently generated ordered blocks allow rates to vary along the alignment, with an exact sum over unobserved boundaries.
+\end{abstract}
+
+\section{Model and prior work}
+Fix a finite rooted tree with root $\rho$, vertex set $V$, and positive branch lengths $t_v$ on edges $e_v$ from $p(v)$ to each $v\ne\rho$. Let $\mu>0$ be a common, state-independent deletion rate and let $Q$ be a substitution generator on a finite alphabet with stationary distribution $\pi$. Upon insertion, the initial character has law $\pi$. Follow the global Poisson indel process (PIP) of \cite[Sections 2.2 and 3]{pip}, including independent uniform position marks, column histories inherited along the tree, and removal of all-gap columns.
+
+For each vertex let $R_v$ be independent gamma with shape $\alpha_v>0$ and rate $\beta_v>0$. Conditional on $R$, use the insertion intensity measure
+\begin{equation}\label{eq:measure}
+ \nu_R=R_\rho\delta_\rho+\sum_{v\ne\rho}R_v\,\mathrm{length}|_{e_v}.
+\end{equation}
+The inserted points form a Cox process by definition. The continuous edge rates are pairwise unequal almost surely when there are at least two edges. The root coordinate is an intensity mass, whereas the other coordinates are rates per unit length. The fixed-rate PIP of \cite[Theorem 1]{pip} is recovered by taking the constants $R_v=\lambda$ on edges and $R_\rho=\lambda/\mu$. A designated root is part of this model. A single sampled $R_v$ is shared by all columns in its block.
+
+The motivating question is the final paragraph of \cite[Section 5, p.~1165]{pip}. The Geometric PIP of \cite[pp.~700--702]{geopip} assigns an indel category to each segment, using the same rate on every branch within a given segment. Its conditional segment likelihood uses ordinary PIP. The construction here introduces a vector of continuous insertion rates within each segment. ARPIP \cite[Appendix S1]{arpip} uses the ordinary length-proportional PIP insertion weights and estimates ancestral states and events. We use its underlying PIP marking model and integrate a different intensity law.
+
+\section{Column intensities and likelihood}
+Put $d_v=e^{-\mu t_v}$ for $v\ne\rho$. Define $q_v$ as the probability of all gaps below $v$ when the character is present at $v$. It equals zero at a leaf, and at an internal node it is
+\begin{equation}\label{eq:gaps}
+ q_v=\prod_{w:\,p(w)=v}(1-d_w+d_wq_w).
+\end{equation}
+For present characters, deletion and survival are independent of substitution state, so $q_v$ is independent of the starting letter. Set $a_\rho=1$, $a_v=(1-d_v)/\mu$ on edges, and $u_v=a_v(1-q_v)$. Define $s_\rho=0$ and, for $v\ne\rho$,
+\begin{equation}\label{eq:transfer}
+ s_v=d_v\,\prod_{w:\,p(w)=p(v),\ w\ne v}(1-d_w+d_wq_w).
+\end{equation}
+For a nonempty leaf column $c$, let $v(c)$ be the MRCA of its nongap leaves, allowing a single leaf as the MRCA. Let $f_v(c)$ be the probability of its restriction below $v$ conditional on presence at $v$ and a letter drawn from $\pi$. Compute $f_v(c)$ by the usual pruning sum over $\Sigma\cup\{\text{gap}\}$ with an absorbing gap and present-to-present transition $d_w(e^{t_wQ})_{ij}$ on $e_w$. A leaf likelihood is the indicator of its observed state. This product of child sums follows the author's \href{https://www.stat.ubc.ca/~bouchard/pub/errata.pdf}{correction} to Supplemental Eq.~(1) of \cite{pip}.
+
+\begin{theorem}[Conditional column likelihood]\label{thm:mark}
+Define $X_\rho=R_\rho$ and $X_v=a_vR_v+s_vX_{p(v)}$ for $v\ne\rho$. Then the mean intensity of all observable columns is $\Lambda(R)=\sum_v u_vR_v$. The intensity of a specified nonempty column $c$ is $f_{v(c)}(c)X_{v(c)}$. For an ordered alignment $c_1,\ldots,c_n$ the conditional probability is
+\begin{equation}\label{eq:conditional}
+ \frac{e^{-\Lambda(R)}}{n!}\prod_{i=1}^n f_{v(c_i)}(c_i)X_{v(c_i)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+An insertion within $e_v$ at distance $z$ from its lower endpoint survives to $v$ with probability $e^{-\mu z}$ and then leaves a visible character with probability $1-q_v$. Integrating over $z$ yields $u_v$ per unit rate. The root term uses $a_\rho=1$. The same integration gives $a_vR_v$ arrivals at $v$ from its own edge. $X_v$ sums arrivals alive at $v$ for which every leaf outside the subtree at $v$ is a gap. Its only other arrivals come from $p(v)$. These require survival to $v$ and all gaps from every sibling, whose combined probability is $s_v$. All these conditions are independent of the letter at $v$. Stationarity gives $\pi$ for that letter after survival, including from arbitrary points along $e_v$. An arrival strictly below $v(c)$ cannot account for its nongap support, so the intensity of $c$ is $X_{v(c)}$ times the pruning probability there. Conditional on $R$, independent marking and thinning give a Poisson count with parameter $\Lambda(R)$. Given the count, position marks order independent draws from the normalized column intensity. Multiplying by the Poisson count probability yields (\ref{eq:conditional}), including empty alignments and repeated column patterns.
+\end{proof}
+
+\section{Integrating the intensity}
+Write $n_v=\#\{i:v(c_i)=v\}$ and $N_v=\sum_{w\text{ below or equal to }v}n_w$. For gamma variables, multiplication of their independent joint density by $\exp(-\sum_vu_vR_v)$ yields the tilted independent laws $\widetilde R_v\sim\operatorname{Gamma}(\alpha_v,\beta_v+u_v)$ multiplied by
+\begin{equation}\label{eq:tilt}
+ C=\prod_v \left(\frac{\beta_v}{\beta_v+u_v}\right)^{\alpha_v}.
+\end{equation}
+For an incoming value $x$ at the parent, define polynomials bottom-up by
+\begin{equation}\label{eq:message}
+ H_v(y)=y^{n_v}\prod_{w:\,p(w)=v}F_w(y),\qquad
+ F_v(x)=\E\left[H_v(a_v\widetilde R_v+s_v x)\right].
+\end{equation}
+With the rising factorial $(\alpha)_k=\prod_{j=0}^{k-1}(\alpha+j)$, the coefficient of $x^j$ in $F_v$ is
+\begin{equation}\label{eq:coeff}
+ s_v^j\sum_{k=j}^{N_v}[y^k] H_v(y)\binom{k}{j}
+ a_v^{k-j}\frac{(\alpha_v)_{k-j}}{(\beta_v+u_v)^{k-j}}.
+\end{equation}
+
+\begin{theorem}[Exact marginal likelihood]\label{thm:dp}
+The unconditional probability of the ordered alignment is
+\begin{equation}\label{eq:final}
+ \frac{C}{n!}\prod_{i=1}^n f_{v(c_i)}(c_i)\cdot F_\rho(0).
+\end{equation}
+The messages have degree at most $N_v$ and nonnegative coefficients. Once the tree quantities and column factors are given, (\ref{eq:coeff}) can be evaluated in $O(|V|(n+1)^2)$ arithmetic operations and $O(|V|(n+1))$ coefficient storage.
+\end{theorem}
+\begin{proof}
+Integrate (\ref{eq:conditional}) using (\ref{eq:tilt}). The only remaining random factor is $\E\prod_vX_v^{n_v}$ in the tilted laws. Conditional on $X_v=y$, the variables in distinct child subtrees have independent underlying gamma coordinates, which are independent of $X_v$. Thus their likelihood factors multiply. Integrating the independent $\widetilde R_v$ and inducting upward gives (\ref{eq:message}), with $F_\rho(0)$ as the desired product moment. Expand the shifted monomials by the binomial theorem and use the gamma moment formula to obtain (\ref{eq:coeff}). Each transform uses at most $O((n+1)^2)$ operations. A convolution bound of $O((n+1)^2)$ also applies per child multiplication, and there are $|V|-1$ children counted across the tree. The gamma moments up to degree $n$ are generated by adjacent ratios. The subtree count bounds the degree before and after each shift. Coefficient bounds account for arithmetic after evaluating scalar gamma tilt factors and the ordinary substitution, survival, and pruning quantities.
+\end{proof}
+
+The total number $N$ of observable columns has variance
+\begin{equation}\label{eq:variance}
+ \operatorname{Var}(N)=\E N+\sum_v u_v^2\alpha_v/\beta_v^2,
+\end{equation}
+by the conditional Poisson count of Theorem~\ref{thm:mark} and the law of total variance. Since a finite rooted tree has a leaf and all edge lengths are positive, at least one term is positive. Thus the construction can account for overdispersion in lengths, even before allowing rates to change along the alignment.
+
+\section{Ordered blocks and site variation}
+For a fixed positive number $K$ of blocks, generate one independent copy of (\ref{eq:measure}) in each ordered block $j$, with its own hyperparameters $\alpha_{jv},\beta_{jv}$. Concatenate their ordered alignments. This is also a Cox model on the disjoint union of $K$ copies of the tree. Equivalently, uniform position marks for distinct blocks can be supported in successive disjoint subintervals of the unit interval. A block can produce zero observed columns. One may choose different positive deletion rates, constant within each block, as well.
+
+\begin{corollary}[Likelihood with unobserved boundaries]\label{cor:blocks}
+For $0\le h\le i\le n$ let $L_j(h,i)$ be (\ref{eq:final}) applied to the substring $c_{h+1},\ldots,c_i$ with the parameters of block $j$. Set $D_0(0)=1$ and $D_0(i)=0$ for $i>0$. The marginal alignment probability is $D_K(n)$, where
+\begin{equation}\label{eq:seg}
+ D_j(i)=\sum_{h=0}^{i}D_{j-1}(h)L_j(h,i).
+\end{equation}
+Once the substring likelihoods are computed, the recurrence uses $O(K(n+1)^2)$ arithmetic operations. When the boundaries are observed, use the product of the indicated block likelihoods.
+\end{corollary}
+\begin{proof}
+Enumerate the weakly increasing endpoints $0=i_0\le i_1\le\cdots\le i_K=n$. For each endpoint vector, independence gives the product of the substring probabilities. Endpoint vectors specify disjoint events because each alignment is generated by its block with an observed random length. Splitting the sum at the penultimate endpoint gives (\ref{eq:seg}). This permits branch and site variation with exact likelihood on a given rooted tree and observed ordered alignment. Empirical adequacy and inference by summing over homology alignments require separate work.
+\end{proof}
+
+\paragraph{Credit.} Alexandre Bouchard-C\^ot\'e and Michael I. Jordan formulated the Cox-process question. The-Anh Vu-Le directed this work.
+
+\begin{thebibliography}{9}
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan. Evolutionary inference via the Poisson Indel Process. \emph{PNAS} 110(4), 1160--1166, 2013. \href{https://doi.org/10.1073/pnas.1220450110}{doi:10.1073/pnas.1220450110}.
+\bibitem{geopip} Y. Zhai and A. Bouchard-C\^ot\'e. A Poissonian model of indel rate variation for phylogenetic tree inference. \emph{Systematic Biology} 66(5), 698--714, 2017. \href{https://doi.org/10.1093/sysbio/syx033}{doi:10.1093/sysbio/syx033}.
+\bibitem{arpip} G. Jowkar, J. Pe\v{c}erska, M. Maiolo, M. Gil, and M. Anisimova. ARPIP: Ancestral sequence reconstruction with insertions and deletions under the Poisson Indel Process. \emph{Systematic Biology} 72(2), 307--318, 2023. \href{https://doi.org/10.1093/sysbio/syac050}{doi:10.1093/sysbio/syac050}.
+\end{thebibliography}
+\end{document}

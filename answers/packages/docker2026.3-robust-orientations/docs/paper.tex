@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Sub}{\operatorname{Sub}}
+\newcommand{\Safe}{\operatorname{Safe}}
+\newcommand{\Exact}{\operatorname{Exact}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\title{Uniform subdivision and robust st-orientations}
+\author{Research draft prepared with OpenAI ChatGPT}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+D\"ocker and Linz ask whether, for each fixed integer $q\geq2$, it is
+NP-hard to decide if a graph with designated vertices $s,t$ admits an
+$st$-orientation that remains acyclic after reversing any $q$ arcs.
+We give an explicit reduction: replace every edge by a path of length $q$.
+The resulting graph has such an orientation if and only if the original
+graph has a non-transitive $st$-orientation. Consequently the problem is
+NP-complete, already on subdivisions of cubic graphs.
+The reduction is an instance of an exact scaling law: for a coherently
+oriented subdivision with path length $\ell$, safety under at most $K$
+reversals is equivalent to safety of the original orientation under at
+most $\lfloor K/\ell\rfloor$ reversals. We distinguish this assertion from
+the literal exactly-$q$ condition. The finite graph reduction and its
+acyclicity semantics are formalized in Lean; the prior NP-completeness
+theorem and ordinary complexity deductions are identified separately.
+\end{abstract}
+
+\section{The question and the reduction}
+
+An $st$-orientation of a finite simple undirected graph is an acyclic
+orientation with unique source $s$ and unique sink $t$, where $s\neq t$.
+An arc is transitive if there is a directed path from its tail to its head
+that avoids the arc. D\"ocker and Linz prove that deciding whether a graph
+with designated $s,t$ has an $st$-orientation without transitive arcs is
+NP-complete even when the graph is cubic \cite[Theorem 4.6]{dockerlinz}.
+Their Question 3 asks about acyclicity after reversing any $q$ arcs, for
+fixed $q\geq2$, and explicitly identifies the case $q=1$ with this
+non-transitivity problem. Question 3 is stated for simple graphs; the
+degree-two vertices introduced below are permitted.
+
+For an orientation $D$ and an edge set $F$, write $D^F$ for the orientation
+obtained by reversing exactly the arcs indexed by $F$. The reversals are
+simultaneous and the edges of $F$ are distinct. Define
+\[
+\Safe_k(D)\quad\Longleftrightarrow\quad
+   D^F\text{ is acyclic for every }F\subseteq E\text{ with }|F|\leq k,
+\]
+and define $\Exact_k(D)$ by replacing $|F|\leq k$ with $|F|=k$.
+Only acyclicity is required after reversal; the source and sink conditions
+apply to the original orientation.
+
+Let $\ell\geq1$. The graph $\Sub_\ell(G)$ replaces every edge of $G$ with
+a path of length $\ell$, with pairwise disjoint new internal vertices.
+The old vertices, including $s$ and $t$, are retained. An orientation $D$
+of $G$ has a coherent lift $\widehat D$ in which every replacement path
+is directed from the original tail to the original head.
+
+\begin{theorem}[Uniform scaling]\label{thm:scaling}
+Let $D$ be an orientation of a finite graph $G$, and let
+$\ell\geq1$ and $k,K\in\N$ satisfy
+\[
+                 \ell k\leq K<\ell(k+1).
+\]
+Then
+\[
+          \Safe_K(\widehat D)\quad\Longleftrightarrow\quad\Safe_k(D).
+\]
+If $D$ is acyclic, then also
+\[
+          \Exact_\ell(\widehat D)\quad\Longleftrightarrow\quad\Safe_1(D).
+\]
+\end{theorem}
+
+The first assertion equivalently uses $k=\lfloor K/\ell\rfloor$; the
+interval formulation is the literal Lean statement. The second assertion
+has its own proof. Exactly-$q$ and at-most-$q$ safety are not interchangeable
+on arbitrary orientations.
+
+\begin{theorem}[Reduction with fixed source and sink]\label{thm:reduction}
+For a finite simple graph $G$ with designated distinct vertices $s,t$ and
+an integer $\ell\geq1$, the following are equivalent:
+\begin{enumerate}
+\item $\Sub_\ell(G)$ has an $st$-orientation satisfying $\Exact_\ell$;
+\item $G$ has an $st$-orientation satisfying $\Safe_1$.
+\end{enumerate}
+More generally, under $\ell k\leq K<\ell(k+1)$, an $st$-orientation
+satisfying $\Safe_K$ exists on $\Sub_\ell(G)$ if and only if one satisfying
+$\Safe_k$ exists on $G$.
+The constructed graph is simple, has
+$|V(G)|+(\ell-1)|E(G)|$ vertices and $\ell|E(G)|$ edges, preserves the
+incidences of every old vertex, and has two incident edges at every new
+vertex.
+\end{theorem}
+
+\paragraph{Complexity consequence and imported result.}
+For every fixed $q\geq2$, the problem in Question 3 of
+\cite{dockerlinz} is NP-complete. Apply Theorem~\ref{thm:reduction} with
+$\ell=q$ to the cubic instances of the cited NP-complete problem. As
+noted in the original question, for an acyclic orientation single-arc
+reversal safety is precisely non-transitivity. The construction has linear
+size for fixed $q$ and is generated by writing the displayed paths.
+Every old vertex still has degree three and every new vertex has degree
+two. Thus hardness already holds on uniform subdivisions of cubic graphs
+with path length $q$,
+in particular on graphs of maximum degree three.
+
+Membership in NP follows by guessing an orientation, checking its unique
+source and sink and its acyclicity, and checking acyclicity after each of
+the $\binom{m}{q}$ reversal sets. For fixed $q$ this takes
+$O(m^q(v+m))$ time using a standard topological-order check. The same
+argument gives membership in NP for the at-most-$q$ version, which is
+also hard by the general assertion of Theorem~\ref{thm:reduction}.
+These are classical complexity deductions from the proved reduction and
+the cited hardness theorem. The development does not encode Turing
+machines, NP, or the prior hardness reduction in Lean, and introduces no
+axiom asserting that source theorem.
+
+\section{Ranks and replacement paths}
+
+The formal graph is an edge-indexed endpoint system: a vertex type $V$, an
+edge type $E$, and endpoint maps $L,R:E\to V$. For a simple graph, $L(e)$
+and $R(e)$ are distinct, and no two different edges have the same unordered
+endpoint pair. Ordering the endpoints merely fixes a convention for the
+orientation bit. Bit $0$ directs an edge from $L(e)$ to $R(e)$, and bit $1$
+directs it the other way. This encoding is used throughout the paper and
+the Lean definitions. Statements about ranks below also apply to endpoint
+systems that are not simple.
+
+A rational rank of an orientation is a function $r:V\to\Q$ that strictly
+increases along every arc. A directed closed walk is required to have
+positive length.
+
+\begin{lemma}[Acyclicity semantics]\label{lem:acyclic}
+An orientation of a finite vertex set admits a rational rank if and only
+if it has no directed closed walk.
+\end{lemma}
+\begin{proof}
+A rank strictly increases along a positive-length directed walk, by
+induction on its length, so a closed one is impossible. Conversely, let
+$A(v)$ be the set of vertices from which $v$ is reachable by a
+positive-length directed walk. If $u\to v$ is an arc, then
+$A(u)\subseteq A(v)$ by appending the arc. Moreover, $u\in A(v)$ and
+$u\notin A(u)$, so the inclusion is strict. Thus $r(v)=|A(v)|$, regarded
+as a rational number, strictly increases on every arc.
+\end{proof}
+
+\begin{lemma}[Signed path interpolation]\label{lem:interpolate}
+Let $k>0$, let $b_0,\ldots,b_{k-1}\in\{0,1\}$, and prescribe endpoint
+heights $a,z\in\Q$. There are heights $p_0,\ldots,p_k$ with $p_0=a$,
+$p_k=z$ and
+\[
+ b_i=0\Rightarrow p_i<p_{i+1},\qquad
+ b_i=1\Rightarrow p_{i+1}<p_i
+\]
+provided that if all signs are zero then $a<z$, and if all signs are one
+then $z<a$. In particular a mixed sign sequence imposes no condition on
+its endpoint heights.
+\end{lemma}
+\begin{proof}
+Induct on $k$. The case $k=1$ is immediate. For a longer path choose its
+first internal height $c$, and apply the induction hypothesis to the
+remaining signs. If all remaining signs are zero, take $c=(a+z)/2$ when
+$b_0=0$ and $c=\min(a,z)-1$ when $b_0=1$. If all remaining signs are one,
+take $c=(a+z)/2$ when $b_0=1$ and $c=\max(a,z)+1$ when $b_0=0$.
+The relevant hypothesis gives the strict inequality needed for a midpoint.
+If the remaining signs are mixed, take $c=a+1$ when $b_0=0$ and $c=a-1$
+when $b_0=1$. Each choice meets the first-edge inequality and every
+condition imposed by the suffix, so the induction completes the path.
+\end{proof}
+
+\begin{lemma}[Endpoint constraints]\label{lem:constraints}
+Give the edges of $\Sub_\ell(G)$ any orientations, without assuming
+coherence. The resulting orientation admits a rational rank if and only
+if the old vertices have rational heights such that every entirely
+directed replacement path has its initial endpoint lower than its final
+endpoint.
+\end{lemma}
+\begin{proof}
+Restrict a rank to the old vertices. Strict inequalities along a directed
+path compose to give the required endpoint inequality. Conversely, use
+Lemma~\ref{lem:interpolate} separately on each replacement path to extend
+the prescribed endpoint heights to its internal vertices. The internal
+vertices of different paths are disjoint, so these extensions form one
+rank of the whole orientation.
+\end{proof}
+
+In particular, the coherent lift $\widehat D$ is acyclic if and only if
+$D$ is acyclic: its endpoint constraints are exactly the strict rank
+inequalities for the arcs of $D$.
+
+\section{Reversal budgets}
+
+Fix a set $F$ of edges of $\Sub_\ell(G)$ to reverse. Let $B(F)$ be the
+set of original edges for which all $\ell$ edges of the replacement path
+belong to $F$. The full paths are disjoint, so
+\begin{equation}\label{eq:fullpaths}
+                    \ell|B(F)|\leq |F|.
+\end{equation}
+
+\begin{lemma}[Partially reversed paths]\label{lem:partial}
+If $D^{B(F)}$ is acyclic, then $\widehat D^{F}$ is acyclic.
+\end{lemma}
+\begin{proof}
+Take a rank of $D^{B(F)}$. A replacement path that is still directed in
+$\widehat D^{F}$ must have had either all or none of its edges reversed,
+because it was initially coherent. Its direction is therefore the
+direction of the corresponding arc of $D^{B(F)}$. A path with a proper
+nonempty subset reversed is mixed and imposes no endpoint constraint.
+The rank of $D^{B(F)}$ consequently satisfies every endpoint constraint
+of $\widehat D^{F}$. Apply Lemma~\ref{lem:constraints}, followed by
+Lemma~\ref{lem:acyclic}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scaling}]
+Suppose first that $\Safe_K(\widehat D)$ holds. If $A\subseteq E(G)$
+has $|A|\leq k$, reverse all edges of the replacement paths for $A$.
+This reverses exactly $\ell|A|\leq\ell k\leq K$ edges, and produces the
+coherent lift of $D^A$. It is acyclic by hypothesis, and thus $D^A$ is
+acyclic by Lemma~\ref{lem:constraints}. This proves $\Safe_k(D)$.
+
+Conversely, assume $\Safe_k(D)$ and let $|F|\leq K$. Equation
+\eqref{eq:fullpaths} and $K<\ell(k+1)$ give $|B(F)|\leq k$. Hence
+$D^{B(F)}$ is acyclic, and Lemma~\ref{lem:partial} gives acyclicity after
+reversing $F$ in the subdivision.
+
+For the exactly-$\ell$ assertion, suppose $D$ is acyclic and
+$\Exact_\ell(\widehat D)$ holds. For a base reversal set of size at most
+one, the empty set is harmless by the assumed acyclicity of $D$.
+A singleton is handled by reversing all $\ell$ edges of its replacement
+path; this uses exactly the required number of reversals. The result is
+the coherent lift of that one-edge reversal, so it is acyclic in the base
+as well. This proves $\Safe_1(D)$. The reverse implication follows from
+the first assertion with $k=1$ and $K=\ell$.
+\end{proof}
+
+\section{Source, sink, and graph structure}
+
+\begin{lemma}[Incidences and coherence]\label{lem:coherence}
+In a subdivision, the old left endpoint of a replacement path is incident
+to its first edge, and the old right endpoint is incident to its last
+edge. No other edge of that path meets an old vertex. The internal vertex
+at position $i$, $1\leq i<\ell$, meets exactly the edges at positions
+$i-1$ and $i$, using zero-based edge positions.
+
+Consequently, every orientation having unique source $s$ and unique sink
+$t$ at old vertices is coherent on every replacement path. A coherent
+lift has these source and sink conditions if and only if its original
+orientation does.
+\end{lemma}
+\begin{proof}
+The incidence statements follow directly from the fresh internal labels.
+An internal vertex is neither $s$ nor $t$, so must have an incoming and
+an outgoing edge. Its two path edges must therefore have the same
+orientation bit. Induction along the path gives coherence. For a coherent
+lift every internal vertex has one incoming and one outgoing edge. The
+incoming and outgoing incidences of an old vertex correspond exactly to
+those of the original vertex. This proves both directions of the last
+assertion.
+\end{proof}
+
+\begin{proposition}[Simplicity and size]\label{prop:size}
+If $G$ is simple, then $\Sub_\ell(G)$ is simple. Its vertex and edge
+counts are $|V(G)|+(\ell-1)|E(G)|$ and $\ell|E(G)|$, respectively.
+\end{proposition}
+\begin{proof}
+The vertices at the successive positions of one replacement path are
+distinct, since its endpoints are distinct and its internal vertices have
+fresh labels. Thus there are no loops. If $\ell=1$, simplicity is that
+of $G$. If $\ell>1$, every replacement edge has an internal endpoint.
+Two edges with the same unordered endpoint pair therefore belong to the
+same original path, by the internal label. Distinct successive pairs on
+that path cannot agree, even in reverse order. This rules out parallel
+edges. The vertex set is the disjoint union of the old vertices and one
+set of $\ell-1$ labels for each original edge, and the edge set is
+$E(G)\times\{0,\ldots,\ell-1\}$. The counts follow.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reduction}]
+Any $st$-orientation of the subdivision is coherent by
+Lemma~\ref{lem:coherence}, so it comes from a base orientation $D$.
+The source and sink conditions descend by that lemma, and acyclicity
+descends by Lemma~\ref{lem:constraints}. Apply Theorem~\ref{thm:scaling}
+to obtain the stated safety condition on $D$. In the other direction,
+lift a base $st$-orientation coherently and apply the same lemmas and
+theorem. Proposition~\ref{prop:size} supplies simplicity and the counts;
+Lemma~\ref{lem:coherence} supplies the claimed incidences.
+\end{proof}
+
+\section{Formalization and scope}
+
+The parameter in Lean is $n=\ell-1$, the number of internal vertices per
+edge. Its vertex type is \texttt{V $\oplus$ (E $\times$ Fin n)} and its
+edge type is \texttt{E $\times$ Fin (n+1)}. The predicate \texttt{Ranked}
+means a rational topological numbering. Lemma~\ref{lem:acyclic} proves
+that this agrees with the standard no-directed-closed-walk definition
+on finite vertex sets; the safety predicates use \texttt{Ranked}.
+\texttt{Bipolar} states the source and sink incidence conditions,
+and \texttt{ST} conjoins them with \texttt{Ranked}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.33\linewidth}p{0.61\linewidth}@{}}
+\toprule
+Paper statement & Lean declaration(s), namespace \texttt{RobustOrientations} \\
+\midrule
+Theorem~\ref{thm:scaling} & \texttt{robust\_lift\_iff}, \texttt{exactly\_lift\_iff} \\
+Theorem~\ref{thm:reduction} & \texttt{exists\_robust\_subdivision\_iff},
+\newline\texttt{exists\_exactly\_subdivision\_iff}, together with the structure results below \\
+Lemma~\ref{lem:acyclic} & \texttt{ranked\_iff\_acyclic} \\
+Lemma~\ref{lem:interpolate} & \texttt{interpolate} \\
+Lemma~\ref{lem:constraints} & \texttt{ranked\_subdivide\_iff}, \texttt{ranked\_lift\_iff} \\
+Equation~\eqref{eq:fullpaths} & \texttt{fullPaths\_card} \\
+Lemma~\ref{lem:partial} & \texttt{ranked\_partial\_flip} \\
+Lemma~\ref{lem:coherence} & \texttt{left\_eq\_old}, \texttt{right\_eq\_old},
+\texttt{left\_eq\_inner}, \texttt{right\_eq\_inner},
+\texttt{bipolar\_coherent}, \texttt{bipolar\_lift\_iff} \\
+Proposition~\ref{prop:size} & \texttt{subdivide\_simple}, \texttt{vertex\_count}, \texttt{edge\_count} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Palomar challenge copies the definitions independently of the solution
+library. Its solution restates the main theorems with exactly the same
+types. A synchronization script checks the copied definitions; a separate
+audit rejects dependencies on any axiom other than Lean's standard
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The challenge's intentional proof placeholders are not part of the
+solution proofs. The package also contains independent exhaustive
+small-instance checks; those computations are not Lean premises.
+
+All eight proof modules and the independent Challenge and Solution were
+compiled with Lean 4.37.0-rc1 and automatic implicit parameters disabled.
+The audit checked all 142 library and Solution declarations and found only
+the standard axioms just listed. The clean-source sandboxed comparator
+attempt stopped while fetching the pinned Mathlib dependency because the
+host could not resolve \texttt{github.com}; it did not reach statement
+comparison or the external kernel. No comparator or NanoDa acceptance is
+claimed. That check must be rerun on a compatible host before Palomar
+validation is reported.
+
+The graph reduction is unconditional. Its NP-completeness consequence
+uses the explicitly cited prior hardness theorem and ordinary finite
+encoding arguments, as described in Section~1. No claim is made about
+exactly-$q$ safety on unsubdivided cubic graphs or binary phylogenetic
+networks, which disallow the introduced degree-two vertices. Questions
+1, 2 and 4 of \cite{dockerlinz} are outside the result. The draft and
+formalization were prepared with OpenAI ChatGPT; no human review or
+endorsement by the cited authors is recorded.
+
+\begin{thebibliography}{9}
+\bibitem{dockerlinz}
+J.~D\"ocker and S.~Linz.
+\newblock Orientations without transitive arcs for cubic graphs and
+phylogenetic networks.
+\newblock arXiv:2608.28654v1, 2026.
+\newblock \url{https://arxiv.org/abs/2608.28654}.
+\end{thebibliography}
+\end{document}

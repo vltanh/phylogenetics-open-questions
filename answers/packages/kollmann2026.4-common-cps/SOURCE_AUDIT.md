@@ -1,0 +1,7 @@
+# Source and proof coverage
+
+Kollmann, Murakami and Suzuki ask in Section 7 whether a displayed subtree of a tree-child network admits a common cherry-picking sequence. Appendix A defines the covering problem using sequences in which every pair changes the input network. Figure 2 excludes tree-child sequences, and Section 7 gives an ordinary minimal sequence reducing that example. The witnesses here exclude every minimal sequence and have proper-subset target leaf sets. Allowing ineffective pairs gives a common sequence by concatenation. [Kollmann, Murakami and Suzuki, v2](https://arxiv.org/abs/2608.19916v2)
+
+Janssen and Murakami's Theorem 4 and Figure 13 give a common minimal-reduction obstruction in a general binary cherry-picking network. Corollary 3 assumes tree-child networks on the same leaf set and proves that any tree-child sequence of the containing network reduces its subnetwork. [Janssen and Murakami](https://doi.org/10.1016/j.tcs.2020.12.031)
+
+The spine witness begins with a forced reticulated cherry. The normal witness permits distinct first choices, and each completed reticulation-pick prefix leaves a tree whose restriction differs from the target. The exact Python checks verify display and effective prefixes. Lean proves that every effective reduction enters a finite search bounded by the arc count and that the search excludes a common minimal reduction for each explicit pair. The general obstruction and the positive cases use the manuscript proof.

@@ -1,0 +1,108 @@
+version: v0.4
+project:
+  name: Pairwise summaries do not determine the improvement from triple alignment
+  description: A fixed-binary-alphabet, unit-cost obstruction to predicting triple SP excess from pairwise
+    distances, with a reusable uniform-stretch certificate theorem and exact finite pair-history summaries.
+    Partial progress on colbourn2007.2.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W30
+  - 92B05
+sources:
+- title: Pairwise summaries do not determine the improvement from triple alignment
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf in this question directory
+  relationship: formalizes
+  note: The manuscript and Lean library use the same grid paths and rounding potentials.
+- title: Lower bounds on multiple sequence alignment using exact 3-way alignment
+  authors:
+  - Charles J. Colbourn
+  - Sudhir Kumar
+  id: doi:10.1186/1471-2105-8-140
+  type: article
+  location: BMC Bioinformatics 8 (2007), 140; Conclusion
+  relationship: background
+  note: 'Original open direction: prediction of useful triples from exact pairwise alignment data.
+    This package treats distance and edit-count summaries only; full positional data and distribution-specific
+    prediction remain open.'
+  author_endorsement: not-contacted
+status:
+  scope: The separation uses specified triples of binary words with uniform positive integer stretching.
+    Equality of the optimal operation-count histograms is a unit-stretch result. The distance obstruction
+    concerns the sum-of-pairs optimum.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical analysis, Lean proofs, executable checks and local kernel replay.
+fidelity:
+  divergences: 'No intended mathematical divergence: both manuscript and Lean use discrete rounded
+    potentials and finite integer certificates. The formal scope covers the finite alignment costs
+    and summaries.'
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator
+    accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: TriplePredictionChallenge
+  statements:
+  - source: 'Theorem 1: five pairwise distance formulas for both binary triples'
+    lean: TriplePredictionChallenge.uniform_pair_distances
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Theorem 1: uniform three-way costs 7t and 8t'
+    lean: TriplePredictionChallenge.uniform_triple_costs
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Theorem 2: every alignment path obeys the generic integer-certificate lower bound'
+    lean: TriplePredictionChallenge.certificate_sound
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Theorem 2: a finite primal alignment witness stretches to all positive t'
+    lean: TriplePredictionChallenge.stretch_witness
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Lemma 3: closed-cell threshold-count identity'
+    lean: TriplePredictionChallenge.rounded_closed
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Lemma 3: exact affine evaluation including ties and faces'
+    lean: TriplePredictionChallenge.potential_cell
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Theorem 4: optimal pair-history summary multisets at t=1'
+    lean: TriplePredictionChallenge.optimal_edit_count_profiles
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Theorem 4: every ordinary pairwise history occurs in the enumeration'
+    lean: TriplePredictionChallenge.histories_complete
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Theorem 4: distinct multiplicities count distinct histories'
+    lean: TriplePredictionChallenge.histories_nodup
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Corollary 5: worst-case absolute prediction error at least t/2'
+    lean: TriplePredictionChallenge.additive_prediction_bound
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Corollary 5: any sound interval has width at least t'
+    lean: TriplePredictionChallenge.interval_width
+    module: TriplePrediction.Solution
+    status: lean-verified
+  - source: 'Corollary 5: distance-only classification cannot be correct on both inputs'
+    lean: TriplePredictionChallenge.no_distance_classifier
+    module: TriplePrediction.Solution
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib; original question due to Colbourn and Kumar.

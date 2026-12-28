@@ -1,0 +1,712 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=.94in,right=.94in,top=.84in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue!55!black}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\DC}{\mathrm{DC}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\LCA}{\operatorname{lca}}
+\newcommand{\out}{\operatorname{ch}}
+\newcommand{\bud}{\mathcal B}
+\newcommand{\arc}{\mathord\to}
+\title{A deep-coalescence lower bound for general\\binary phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+When two reticulation children lose their incoming arcs from a tree
+vertex, pruning can erase the vertex and turn its parent into a unary
+vertex. A reconciliation score that charges a branch at the parent can
+then exceed the true cost. We detect exactly which branches can disappear
+by asking whether a sibling separates the root from a taxon. These tests
+give the largest universally safe local branch charge along a surviving
+arc. A dynamic program minimizes the resulting score over all unfolded
+leaf assignments in $O(|G||N|)$ time, including preprocessing by a
+dominator tree. The minimum bounds the deep-coalescence cost of every
+displayed tree. A reachability test determines whether a particular
+minimizing trace realizes its bound. We also characterize simultaneous
+pruning and show that optimizing the weight of pruned or surviving marks
+is APX-hard even for binary reticulation-visible networks.
+\end{abstract}
+
+\section{When a branch disappears}
+
+Wawerka et al.~\cite[Section~5.4]{W21} and \cite[p.~13]{W22} ask whether
+one can detect removed tree vertices in polynomial time so that their
+deep-coalescence lower bound extends beyond networks with at most one
+reticulation child per vertex. The difficulty is that an arc which a
+switching must select can still vanish during leaf pruning.
+
+Let $N=(V,A)$ be a finite directed acyclic graph with unique root $\rho$
+and taxon set $L$ consisting of its sinks. A taxon is identified with its
+unique leaf. In a binary phylogenetic network the degrees
+(indegree, outdegree) are $(0,2)$ at the root, $(1,0)$ at the leaves,
+$(1,2)$ at tree vertices other than the root, and $(2,1)$ at reticulations.
+The root is a tree vertex. A \emph{switching} $p$ selects one parent
+$p(v)$ of every nonroot vertex $v$. Write $u\arc v$ for an arc, specifying
+the graph when needed. A vertex is \emph{live} in $p$ if it reaches some
+taxon by selected arcs, allowing a path of length zero. A selected arc
+is \emph{active} if its head is live.
+
+Repeated removal of unlabelled sinks leaves precisely the live vertices
+and active arcs. Indeed, in reverse topological order each nontaxon
+survives exactly when it has a surviving selected child. Suppress vertices
+having just one active child, including a unary root, to obtain $S_p$.
+The \emph{retained} vertices are the taxa and the vertices having at
+least two active children. We relate $S_p$ to the subdivision definition
+of display in Section~\ref{sec:span}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.81cm,y=.68cm,thick,>=stealth,
+  v/.style={circle,fill=black,inner sep=1.35pt},
+  h/.style={circle,draw=blue!70!black,fill=white,inner sep=1.7pt},
+  gone/.style={dashed,gray!90}]
+\node[v,label=above:$\rho$] (r) at (1,4.5) {};
+\node[v,label=above:$u$] (u) at (3.6,3.7) {};
+\node[v,label=above:$t$] (t) at (2.7,2.7) {};
+\node[v,label=right:$x$] (x) at (1.5,1.8) {};
+\node[h,label=left:$h$] (h) at (0,1.45) {};
+\node[h,label=left:$k$] (k) at (.7,.72) {};
+\node[v,label=below:$a$] (a) at (3.3,0) {};
+\node[v,label=below:$b$] (b) at (4.5,0) {};
+\node[v,label=below:$c$] (c) at (.7,0) {};
+\draw (r) -- (h) -- (k) -- (c) (r) -- (u) -- (b) (u) -- (t) -- (a);
+\draw[gone] (t) -- (x) -- (h) (x) -- (k);
+\node at (2.2,-1.2) {(a) Pruning and suppression};
+\begin{scope}[xshift=6.4cm]
+\node[v,label=above:$\rho$] (R) at (2.2,4.5) {};
+\node[v,label=above left:$u$] (U) at (.9,3) {};
+\node[v,label=above right:$v$] (V) at (3.5,3) {};
+\node[h,label=right:$h$] (H) at (2.2,1.6) {};
+\node[v,label=below:$a$] (A) at (0,0) {};
+\node[v,label=below:$b$] (B) at (4.4,0) {};
+\node[v,label=below:$c$] (C) at (2.2,0) {};
+\draw (A) -- (U) -- (R) -- (V) -- (B) (H) -- (C);
+\draw[blue!70!black] (U) -- (H) -- (V);
+\node at (2.2,-1.2) {(b) Incompatible skips};
+\end{scope}
+\end{tikzpicture}
+\caption{Arcs run downwards. Open circles are reticulations.
+In (a), the network of \cite[Fig.~3]{W21}, dashed arcs disappear
+when $h$ chooses $\rho$ and $k$ chooses $h$. The parent $t$ of $x$
+becomes unary. In (b) exactly one of $u,v$ becomes unary.}
+\label{fig:example}
+\end{figure}
+
+Let $G$ be a rooted binary gene tree with leaves labelled from $L$.
+Labels may repeat, and taxa may be absent. For a species tree $S$, map
+each tip to its taxon and each fork to the lowest common ancestor of the
+images of its children. Write $M$ for this map. The cost in
+\cite[eq.~(1)]{W22} is
+\[
+ \DC(G,S)=\sum_{(g,j)\in E(G)}\bigl(d_S(M(g),M(j))-1\bigr),
+\]
+where $d_S$ counts edges. A coincident pair of images contributes $-1$.
+We keep this signed convention even for repeated labels.
+
+Take $G=(a,b)$ in Figure~\ref{fig:example}(a). The indicated switching
+gives $S_p=((a,b),c)$ and cost zero. In the path $u,t,a$ the
+noninitial arc $t\arc a$ would receive a Type II charge in
+\cite[eq.~(2)]{W21} because $x$ is a tree vertex. But $x$ has lost both
+children. The right question at $t\arc a$ is whether \emph{some other
+active child is compulsory}.
+
+
+\section{Deletion tests}
+
+A rank strictly increasing on arcs is supplied by any topological numbering.
+Below, paths and reachability refer to directed arcs.
+
+\begin{lemma}[Selected paths]\label{lem:walk}
+Each switching is a spanning arborescence before pruning. Selected paths
+are network paths and remain paths under any enlargement of the arc set.
+\end{lemma}
+\begin{proof}
+The predecessor of every nonroot vertex has smaller rank. Following
+predecessors ends at the root and determines a unique path from it.
+Paths concatenate by appending their arcs. A nonempty path has a last
+arc, and every path persists when its arcs are preserved.
+\end{proof}
+
+\begin{theorem}[Prescribed pruning]\label{thm:avoid}
+A switching prunes all of $S\subseteq V$ if and only if deleting $S$
+leaves every taxon reachable from $\rho$. In particular, a vertex is live
+in every switching exactly when it dominates a taxon, that is, when every
+path from the root to that taxon contains the vertex.
+\end{theorem}
+\begin{proof}
+If the switching prunes $S$, each taxon has a root path by
+Lemma~\ref{lem:walk}. Every vertex on the path is live, so those paths
+avoid $S$. Conversely, let $R$ consist of the vertices reachable after
+deletion. Since $\varnothing\ne L\subseteq R$, the root survives.
+For each nonroot vertex in $R$, choose a predecessor on a surviving
+path to it. For every vertex outside $R$, choose any original parent.
+Following parents from a taxon stays in $R$. Thus every live vertex lies
+outside $S$. Apply this to singletons for the last claim.
+\end{proof}
+
+A graph traversal constructs the witness in linear time or identifies
+a missing taxon. The witness may prune additional vertices.
+
+\begin{lemma}[Permitted arcs]\label{lem:allowed}
+For $D\subseteq A$, all taxa are reachable in $(V,D)$ if and only if some
+switching has every active arc in $D$. Moreover, under this condition any
+specified arc on a root-to-taxon path in $D$ can be made active in such
+a switching.
+\end{lemma}
+\begin{proof}
+Every arc of a selected root-to-taxon path is active, so necessity
+follows from Lemma~\ref{lem:walk}. For sufficiency, let $R$ be the vertices
+reachable in $D$ and choose a parent from $R$ along an arc of $D$ for
+every nonroot vertex in $R$. Elsewhere choose arbitrary original parents.
+All selected ancestors of taxa lie in $R$, and all active arcs belong
+to $D$. To force the specified arc, follow the given path and prefer its
+arcs in the predecessor choices. These choices cannot conflict because
+rank increases along the path. Equivalently, one can install the chosen
+parents backwards from the taxon. Changing the parent of a vertex leaves
+its path to the taxon intact since that path visits only higher ranks
+after its start.
+\end{proof}
+
+For $u\arc v$ let $D_{uv}$ keep only $u\arc v$ among arcs out of $u$,
+leaving all other vertices' outgoing arcs untouched. Define
+\[
+ f(u,v)=\ind\{\text{some taxon is unreachable in }D_{uv}\},\qquad
+ c_p(u,v)=\ind\{\exists\,w\ne v:\ u\arc w\text{ is active in }p\}.
+\]
+The latter indicator on an active arc tests whether $u$ is retained.
+
+\begin{theorem}[Sharp local charge]\label{thm:branch}
+For every arc $u\arc v$, $f(u,v)\le c_p(u,v)$ for every switching $p$,
+and
+\[
+ f(u,v)=\min_{p:\,u\arc v\ \mathrm{active}}c_p(u,v).
+\]
+A nontaxon $u$ disappears from some displayed tree construction if and
+only if $f(u,v)=0$ for some child $v$. In that case some switching leaves
+$u$ live but unary.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:allowed}, $f(u,v)=0$ exactly when a switching has
+no active child of $u$ distinct from $v$. This proves the inequality.
+Any root path to $u$ and any path from $v$ to a taxon avoid the deleted
+arcs by rank. Such paths exist by Lemma~\ref{lem:walk} and by following
+children until a sink is reached. They concatenate through $u\arc v$.
+For $f=0$ apply Lemma~\ref{lem:allowed} to $D_{uv}$ with this arc forced.
+For $f=1$ apply it to $A$ to see that the minimizing set is nonempty.
+This proves sharpness. A pruned vertex has no active child, and a
+suppressed vertex has only one. In either case choose a child $v$
+accounting for all active departures. The converse follows from sharpness.
+\end{proof}
+
+\begin{lemma}[Sibling criterion]\label{lem:sibling}
+At a binary fork $u$ with children $v,w$, $f(u,v)=1$ exactly when $w$
+has a unique incoming arc and dominates a taxon. At a unary vertex the
+flag is zero. On a tree-child network, the flags on noninitial arcs
+coincide with the Type II indicators of \cite{W21,W22}.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:branch} and its deletion criterion, a positive flag
+requires $u\arc w$ active in every switching. An alternative parent for
+$w$ could be selected instead, with arbitrary valid choices elsewhere
+as in Lemmas~\ref{lem:walk} and~\ref{lem:allowed}. With a unique parent,
+the arc is active exactly when $w$ is live. By Theorem~\ref{thm:avoid}
+this holds in every switching precisely when $w$ dominates a taxon. A unary
+vertex loses no arcs in the test. In a tree-child network every nontaxon
+has a child with a unique incoming arc. Following such children produces
+a forced path to a taxon, so every vertex stays live. Only the indegree
+test remains at a fork.
+\end{proof}
+
+\paragraph{Preprocessing.}
+The deletion tests alone cost $O(|A|(|V|+|A|))$ time. On binary networks
+one can instead compute the dominator tree of the rooted graph in linear
+time \cite{dominators}. A vertex dominates a taxon if and only if its
+dominator subtree contains one. A bottom-up sum of taxon indicators
+therefore supplies all tests of Lemma~\ref{lem:sibling} and
+Theorem~\ref{thm:avoid} for singletons.
+
+A simpler implementation processes vertices in topological order.
+The strict dominators of a nonroot vertex are the intersection of its
+parents' dominator sets, since paths to it end at one of those parents.
+Thus its immediate dominator is their lowest common ancestor in the
+tree built so far. Store ancestors at distances $1,2,4,\ldots$, using
+the root for missing ancestors. Lift the deeper vertex to equal depth,
+then lift both by descending powers of two when their lifted ancestors
+differ. If distinct, they finish just below their common ancestor.
+This costs $O((|V|+|A|)\log(2+|V|))$ time and $O(|V|\log(2+|V|))$
+space.
+
+
+\section{The path score}
+
+The unfolding has one vertex for each path starting at $\rho$, with
+children obtained by appending one arc. A scenario chooses an occurrence
+of its label for each gene tip, independently even for repeated labels.
+The LCA of two occurrences is their longest common path prefix.
+
+A \emph{trace} records an image vertex of $N$ at each gene vertex and
+a path from the image of each parent to that of each child. Tips have
+their prescribed images. At each gene fork the two paths must either
+include an empty path or start with distinct arcs. Call this the
+\emph{split condition}. The paths may meet again in the network.
+
+\begin{lemma}[Path splitting]\label{lem:lca}
+In a switching, paths from a common ancestor satisfy the split condition
+exactly when their start is the LCA of their endpoints. Paths between
+given endpoints are unique whenever they exist.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:walk}, the ancestors of an endpoint are ordered along
+its unique root path. More explicitly, strip the common last arc while
+both paths are nonempty. Uniqueness of the parent forces the same
+predecessor, and the rank order of Lemma~\ref{lem:allowed} ensures that
+the ancestor of smaller rank is reached earlier on the root path. Thus
+different first moves from the same start cannot reach a common endpoint.
+If the split condition holds, a strictly lower common ancestor would
+force the same first move, or would lie below an endpoint that equals
+the start. Both are impossible. If the condition fails, the common first
+move itself leads to a lower common ancestor.
+\end{proof}
+
+\begin{lemma}[Traces and assignments]\label{lem:trace}
+The traces are exactly the projections of scenarios with their common
+stem above the gene root omitted. For each switching $p$ exactly one
+trace uses only selected arcs. Every image of this trace is retained.
+\end{lemma}
+\begin{proof}
+In a scenario, longest common prefixes impose the split condition.
+Conversely choose any root path to the top image, available by
+Lemma~\ref{lem:walk}, and extend it along the recorded paths down the
+gene tree. At each fork the extensions have exactly their starting
+prefix in common because of the split condition. This gives the required
+occurrences even if two extensions later project to the same vertex.
+
+For a switching the paths to the prescribed tips are unique. At a fork,
+remove the common prefix of the paths to its two child images to find
+the LCA and the residual paths, as in Lemma~\ref{lem:lca}. Induction
+gives existence and uniqueness. Each tip is live and retained. A fork
+with an empty child path inherits a retained image. With both paths
+nonempty, its different first moves lead to live images and hence to
+taxa, making it a retained branch point.
+\end{proof}
+
+For a path $P=(v_0,\ldots,v_k)$ put
+\[
+ b_c(P)=
+ \begin{cases}
+  0 & k=0,\\
+  1+\displaystyle\sum_{j=1}^{k-1}c(v_j,v_{j+1}) & k>0 .
+ \end{cases}
+ \qquad
+ \bud_c(T)=\sum_{e\in E(G)} b_c(P_e)-|E(G)|.
+\]
+Write $T_p$ for the selected trace. The first step always costs one,
+even when it enters a reticulation. The remaining steps are called
+\emph{interior visits}.
+
+\begin{lemma}[Length after suppression]\label{lem:length}
+For each path $P$ in $T_p$, $b_{c_p}(P)$ is its length in $S_p$.
+Consequently $\bud_{c_p}(T_p)=\DC(G,S_p)$.
+\end{lemma}
+\begin{proof}
+The endpoints are retained by Lemma~\ref{lem:trace}, and every arc of
+the path is active since the endpoint leads to a taxon. Suppression
+keeps the order of the retained vertices. For an empty path the length
+is zero. Otherwise count retained vertices after the start. The endpoint
+contributes one. Each interior vertex contributes one just when another
+active child exists, the criterion of Theorem~\ref{thm:branch}. These
+are exactly the summands of $b_{c_p}$. The retained LCAs still separate
+the same descendant paths after suppression, so summing yields the
+source cost.
+\end{proof}
+
+\begin{theorem}[Comparison for a switching]\label{thm:comparison}
+For every $p$, $\bud_f(T_p)\le\DC(G,S_p)$. Equality holds exactly when
+each interior visit $u\arc v$ with $f(u,v)=0$ has no other active
+departure from $u$.
+\end{theorem}
+\begin{proof}
+Compare terms in Lemma~\ref{lem:length} using Theorem~\ref{thm:branch}.
+All differences are nonnegative integers. Their sum vanishes precisely
+when every term agrees. A positive flag forces agreement, and a zero
+flag agrees precisely in the stated case.
+\end{proof}
+
+\section{A test for attaining the bound}
+
+For a trace $T$ let $U$ be the set of all arcs used on its paths, and
+$Z$ the arcs used on interior visits with zero flag. Keep an arc
+$a\arc b$ of $N$ exactly when the following conditions both hold.
+\[
+  (\forall\,x\arc b\in U,\ x=a)
+  \qquad\text{and}\qquad
+  (\forall\,a\arc y\in Z,\ y=b).
+\]
+Call this graph $D_T$. Forcing distinct parents of one vertex deletes
+all incoming arcs there. Requesting incompatible unary departures
+deletes all outgoing arcs at their common tail.
+
+\begin{theorem}[Exactness of a trace]\label{thm:certificate}
+All taxa are reachable in $D_T$ if and only if some switching $p$
+satisfies $T=T_p$ and $\bud_f(T)=\DC(G,S_p)$.
+\end{theorem}
+\begin{proof}
+For such a switching, the parent rule of Lemma~\ref{lem:walk} ensures
+the first condition on all active arcs. Theorem~\ref{thm:comparison}
+ensures the second, so Lemma~\ref{lem:allowed} gives reachability.
+
+Conversely, use Lemma~\ref{lem:allowed} to choose a switching whose active
+arcs lie in $D_T$. Starting at the tips of $G$, follow the paths of $T$
+backwards. Whenever a step $a\arc b$ is prescribed and $b$ is live,
+its selected incoming arc is active and the first condition forces its
+tail to be $a$. Thus $a$ is live too. Induction through the gene tree
+proves that all traced paths are selected. By Lemma~\ref{lem:trace}
+the trace is $T_p$. The second condition prevents every extra active
+departure at a zero-flag interior visit. Apply Theorem~\ref{thm:comparison}.
+\end{proof}
+
+The test needs linear time in the network size and total trace length.
+At each vertex, a required parent or departure can be recorded as
+unconstrained, a single choice, or a conflict. A successful test yields
+a switching. A failure rules out this specific trace at its score.
+A different trace may tie and succeed.
+
+
+\section{Dynamic programming}
+
+For a subtree rooted at $g$ define $H_g(u)$ to be the minimum total
+path charge over its traces with top image $u$, before subtracting the
+edge count. Define $R_g(u)$ by allowing a preliminary path from $u$ to the
+top image. Every arc of this preliminary path costs $f$, including its
+first arc. A minimum over no options is $\infty$.
+
+Write $M(u)=\{\bot\}\cup\out(u)$, with $\bot$ denoting no movement.
+For $x\in M(u)$ let
+\[
+ F_g(u,x)=
+ \begin{cases}
+ H_g(u)&x=\bot,\\
+ 1+R_g(x)&x\ne\bot .
+ \end{cases}
+\]
+Call $x,y$ compatible if $x=\bot$ or $y=\bot$ or $x\ne y$.
+
+\begin{lemma}[Local recurrences]\label{lem:bellman}
+A tip $g$ with label $a$ has $H_g(u)=0$ at $u=a$ and $\infty$
+elsewhere. For a fork $g$ with children $j,k$,
+\[
+ H_g(u)=
+ \min_{\substack{x,y\in M(u)\\ x,y\ {\rm compatible}}}
+       \bigl(F_j(u,x)+F_k(u,y)\bigr).
+\]
+For any $g$,
+\[
+ R_g(u)=\min\bigl(\{H_g(u)\}\cup
+    \{f(u,v)+R_g(v):v\in\out(u)\}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Every nonempty set of finite candidate charges has a least element.
+For $R$ the preliminary path is either empty or starts at a child $v$,
+leaving a preliminary path from $v$. An initial move to $x$ on a gene
+edge instead pays one and then uses such a preliminary path, giving
+$F$. Empty movement gives the exact-image choice $H$. The compatibility
+test is precisely the split condition. Each compatible pair of finite
+minimizers can be joined into a trace, and every trace splits into a
+pair costing at least the corresponding sum. Thus minimizing over
+the displayed candidates suffices. A tip has only its prescribed image.
+\end{proof}
+
+\begin{lemma}[Evaluation order]\label{lem:table}
+Process gene vertices in postorder. For each $g$, compute $H_g$, then
+$R_g$ in reverse topological order of $N$. The resulting
+$\min_{u\in V}H_{\mathrm{root}(G)}(u)$ is the minimum total charge
+over all traces before subtracting the edge count.
+\end{lemma}
+\begin{proof}
+In a sweep, suppose each update is correct whenever the values at the
+required neighbors are correct. Inducting from the end of an order in
+which dependencies come later shows correctness of the stored values.
+Apply this to $R_g$ with children as dependencies. The inputs to the
+$H_g$ update are available by postorder induction. By
+Lemma~\ref{lem:bellman} the stored values therefore equal the defined
+minima. Each trace has some top image, giving the last assertion.
+\end{proof}
+
+\begin{lemma}[Evaluation of removal tests]\label{lem:detection}
+For each $D_{uv}$ the forward sweep marking the root and each vertex
+with a marked parent along a permitted arc computes $f(u,v)$ by testing
+whether any taxon remains unmarked.
+\end{lemma}
+\begin{proof}
+A nonroot vertex is reachable precisely when some permitted last arc
+has a reachable tail, by Lemma~\ref{lem:walk}. Apply the sweep argument
+of Lemma~\ref{lem:table} in the opposite order, with parents as
+dependencies. The flags may be stored independently for every arc.
+\end{proof}
+
+\begin{theorem}[Deep-coalescence lower bound]\label{thm:lower}
+The algorithm returns a finite integer
+\[
+ B=\min_{u\in V}H_{\mathrm{root}(G)}(u)-|E(G)|
+   =\min_T\bud_f(T)\ \le\ \min_p\DC(G,S_p).
+\]
+Equality holds if and only if at least one minimizing trace passes
+the reachability test on $D_T$. On binary networks the bound and a
+certificate test for one chosen minimizing trace take $O(|G||N|)$
+time with linear dominator preprocessing.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:detection} computes exactly the arc flags used in
+Lemma~\ref{lem:bellman}. Lemma~\ref{lem:table} gives the minimum.
+A switching exists by choosing available predecessors as in
+Lemma~\ref{lem:allowed}. Each selected arc lies in the network by
+Lemma~\ref{lem:walk}. Thus every switching contributes its unique
+finite trace from Lemma~\ref{lem:trace}, and by
+Theorem~\ref{thm:comparison},
+\[
+ B\le\bud_f(T_p)\le\DC(G,S_p).
+\]
+If a switching attains $B$, its trace attains both inequalities and
+passes Theorem~\ref{thm:certificate}. Conversely, that theorem supplies
+an attaining switching from any passing minimizer.
+
+Put $|N|=|V|+|A|$ and let $|G|$ count gene vertices. With the dominator
+tree, all flags are available in $O(|N|)$ time. Each pair $(g,u)$
+requires only a bounded number of candidate additions and comparisons
+because $|\out(u)|\le2$. Store minimizing choices. A traceback uses at
+most one network path per gene edge, each shorter than $|V|$, so the
+test fits the same time bound. The storage bound is $O(|G||N|)$.
+The charge of a path is at most its length. Finite totals, including
+preliminary paths, are $O(|G||N|)$, so the analysis uses words of
+$O(\log(2+|G||N|))$ bits. Infeasibility can be a separate tag.
+\end{proof}
+
+The deletion implementation takes $O(|N|^2+|G||N|)$ time with
+adjacency lists and indexed arrays. The Lean program uses lists and
+function updates, which need not provide constant-time lookup. The
+Python implementation uses the simpler dominator tree construction
+above, with an extra logarithmic factor in preprocessing. Neither
+implementation constructs the unfolding.
+
+\paragraph{Examples.}
+In Figure~\ref{fig:example}(a) the flag of $t\arc a$ is zero.
+The two paths from $u$ cost one each, so $B=0$ after subtraction.
+The exactness test permits the switching shown. In
+Figure~\ref{fig:example}(b), take the same gene tree. The only trace
+uses $\rho,u,a$ and $\rho,v,b$. Both interior flags are zero since
+each incoming arc of $h$ can be avoided. The test deletes both,
+disconnecting $c$. Exactly one of $u,v$ is retained in every switching.
+Thus $B=0$ while the optimum displayed cost is one. Local sharpness
+does not imply joint attainability.
+
+
+\section{Display by subdivision}\label{sec:span}
+
+In \cite{W22} a species tree is displayed when its subdivision occurs as
+a subgraph. The subdivision may start below $\rho$. Consider a directed
+subtree with arcs $D\subseteq A$ and start $r$ reaching all of $L$.
+Require that each arc lies on a path in $D$ from $r$ to some taxon and
+each vertex has at most one parent in $D$. Any such subdivision has
+these properties.
+
+\begin{lemma}[Extending a subdivision]\label{lem:subdivision}
+The active arcs of a switching form such a subtree with start $\rho$.
+Conversely, every such subtree extends to a switching with all arcs of
+$D$ active and every other active arc on a unary stem above $r$.
+\end{lemma}
+\begin{proof}
+Each selected taxon path exists by Lemma~\ref{lem:walk} and consists
+of active arcs. Every active arc is on one of these paths. Conversely
+select all specified parents and fill in missing ones arbitrarily as
+in Lemma~\ref{lem:allowed}. Every arc of $D$ remains active because
+it has a taxon below it. Each path in $D$ from $r$ to a taxon extends by
+the selected root path to $r$. By uniqueness of selected paths in
+Lemma~\ref{lem:lca}, any extra active arc lies above $r$ on this common
+prefix. No tail of such an arc has another active child, since the
+first moves towards $r$ must agree and rank prohibits a return from
+$r$ to the tail. These vertices disappear by the retention criterion
+of Theorem~\ref{thm:branch}.
+\end{proof}
+
+\begin{theorem}[Subdivision bound]\label{thm:span}
+For every taxon-spanning subtree as above, $B$ bounds from below the
+cost of its suppression. In particular the bound applies to all
+displayed trees under the subgraph definition.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:subdivision} to obtain $p$. The tip paths in $D$
+exist by hypothesis. Prefix splitting in Lemma~\ref{lem:lca} constructs
+a trace entirely in $D$, unique by Lemma~\ref{lem:trace}. For each
+$u\arc v$ in $D$, every active departure from $u$ lies in $D$.
+Otherwise the extra arc would lead back to $r$ while $r$ reaches $u$
+in $D$, contradicting the selected tree structure of
+Lemma~\ref{lem:walk}. Hence the indicator for another child in $D$
+equals $c_p(u,v)$. Lemma~\ref{lem:length} gives exactly the same
+suppressed cost, and Theorem~\ref{thm:lower} bounds it from below.
+\end{proof}
+
+\section{What joint pruning can encode}
+
+Optimizing a collection of marked vertices is a separate problem. The
+weight here is measured after unlabelled-leaf pruning and \emph{before}
+unary suppression. A live unary vertex still counts. This objective
+distinguishes switchings that may give the same displayed tree.
+
+Let $H$ be a loop-free cubic graph with vertices $0,\ldots,n-1$,
+$n\ge2$. Parallel edges are allowed. At each vertex $v$ order the
+incident edges as $e_v^0,e_v^1,e_v^2$. Build a binary caterpillar
+with spine $s_0,\ldots,s_{n-2}$ and attachments $a_0,\ldots,a_{n-1}$.
+For $i<n-2$ give $s_i$ children $a_i,s_{i+1}$, and give $s_{n-2}$
+children $a_{n-2},a_{n-1}$. For each $v$ add
+\[
+ a_v\arc b_v,\quad a_v\arc r_{e_v^0},\quad
+ b_v\arc r_{e_v^1},\quad b_v\arc r_{e_v^2}.
+\]
+For every edge $e$, give $r_e$ one child, a distinct taxon $\ell_e$.
+Only the attachments $a_v$ are marked. Call the network $N_H$.
+
+\begin{lemma}[Network shape]\label{lem:network}
+$N_H$ is a binary acyclic network. It is stack-free and
+reticulation-visible, with a leaf child at every reticulation.
+\end{lemma}
+\begin{proof}
+The root $s_0$ has indegree zero. All other spine vertices, the
+attachments and the $b_v$ have one parent. Each of these tree vertices,
+including $s_0$, has two different children. Each edge has distinct
+endpoints and occurs in exactly one port at each, so $r_e$ has exactly
+two distinct parents. The taxon $\ell_e$ is its only child and has no
+other parent. Assign ranks $i,n,n+1,n+2,n+3$ respectively to
+$s_i,a_v,b_v,r_e,\ell_e$. They increase on all arcs. By the last-arc
+property of Lemma~\ref{lem:walk}, every root path to $\ell_e$ passes
+through $r_e$, proving visibility. No reticulation has a reticulation
+child.
+\end{proof}
+
+\begin{lemma}[Switchings of the construction]\label{lem:switch}
+Every switching of $N_H$ corresponds to the choice of one endpoint
+$q(e)$ for each edge $e$, and every such choice defines a switching.
+The root reaches all vertices before pruning.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:network}, the only choices are between the two
+endpoint ports at $r_e$. Choose the parent prescribed by $q(e)$,
+and take the unique parent at all other nonroot vertices. Conversely,
+read off the selected endpoint from the parent of each $r_e$.
+Lemma~\ref{lem:walk} gives root connectivity, which passes from the
+selected arcs to the network.
+\end{proof}
+
+\begin{theorem}[Independent sets]\label{thm:independent}
+The surviving marks correspond to $U_q=\{q(e):e\in E(H)\}$. A prescribed
+set of marks can all be pruned if and only if the corresponding vertices
+are independent in $H$.
+\end{theorem}
+\begin{proof}
+Tag $a_v,b_v$ by $v$ and $r_e,\ell_e$ by $q(e)$. By
+Lemmas~\ref{lem:network} and~\ref{lem:switch}, selected arcs starting
+at tagged vertices preserve the tag. Conversely, if $q(e)=v$, the port
+of $e$ at $v$ supplies a path from $a_v$ to $\ell_e$, directly through
+$r_e$ or through $b_v,r_e$. Thus $a_v$ reaches $\ell_e$ exactly when
+$q(e)=v$.
+
+The set $U_q$ covers every edge. Every cover $C$ supplies a choice with
+$U_q\subseteq C$ by picking an endpoint in $C$ on every edge. Taking
+complements gives independence of all pruned marks and a switching
+pruning at least any prescribed independent set. Every singleton is
+prunable, but endpoints of an edge cannot be pruned together.
+\end{proof}
+
+\begin{theorem}[Weighted objectives]\label{thm:weighted}
+For nonnegative integer weights, minimum surviving mark weight equals
+minimum vertex cover weight, and maximum pruned mark weight equals
+maximum independent set weight. The corresponding threshold problems
+have identical answers at every budget. The conversions preserve any
+multiplicative approximation guarantee.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:independent}, a switching yields a cover and an
+independent set of the stated weights. In reverse, a cover gives a
+surviving set of no greater weight and an independent set gives a
+pruned set of no smaller weight, by monotonicity of nonnegative sums.
+These comparisons prove both threshold and optimum equalities.
+For reference value $z$ and integers $p\ge q>0$, they preserve
+$q\,w(C)\le pz$ for minimization and $qz\le p\,w(I)$ for maximization.
+Taking $z$ equal to the respective optimum proves the ratio assertion.
+\end{proof}
+
+\paragraph{Complexity consequence.}
+The size and construction time are linear in the incidence-list size,
+and endpoint extraction and lifting take linear time. With unit weights,
+the results of Alimonti and Kann \cite[Section~3, including p.~129]{AK00}
+on simple cubic graphs give APX-hardness of the respective optimization
+problems. For decision hardness use the NP-completeness of Independent
+Set even on $3$-regular unit disk graphs \cite[Theorem~7]{DKS},
+and the equivalence with Vertex Cover at the complementary threshold.
+The marked threshold versions are thus NP-complete since a switching can
+be checked by reverse traversal and addition of the given weights in
+polynomial bit complexity. The hardness
+concerns optimization over marks. It entails no hardness result for
+computing $B$.
+
+
+\section{Formal model and checks}
+
+The Lean development uses ranked directed graphs, literal selected
+parents and lists of visited vertices. A path in a trace omits its
+start from the list. The compressed length counts the retained vertices
+on that list. The executable functions \texttt{run} and \texttt{certify}
+compute the signed minimum and test a supplied legal trace, respectively.
+Their specifications require correct parent and child lists, a covering
+topological order, the matching root and taxon set, and valid gene
+labels. Empty candidate sets are represented by \texttt{none}.
+
+The formal proofs cover the graph tests, the LCA and suppression
+identities, the recurrences, the executable bound and certificate,
+the subdivision bound and the finite reductions for marks. The paper
+identifies leaf pruning with live paths, interprets traces as projections
+from the unfolding, and uses external results for linear dominator
+computation and cubic graph complexity. The runtime analysis and Python
+implementation lie outside the formal proof.
+
+The accompanying tests enumerate small switchings and unfolded
+assignments separately. They compute the actual costs by pruning and
+suppressing paths before taking common prefixes, compare every local flag
+to its conditional minimum, and check each trace certificate against all
+switchings. The incidence construction is tested on simple cubic graphs
+as well as disconnected and parallel-edge examples. The networks in
+Figure~\ref{fig:example} are supplied as input files.
+
+\small
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AK00} P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theoretical Computer Science} 237 (2000), 123--134.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\bibitem{dominators} A. L. Buchsbaum, L. Georgiadis, H. Kaplan, A. Rogers,
+R. E. Tarjan and J. R. Westbrook.
+Linear-time algorithms for dominators and other path-evaluation problems.
+\emph{SIAM Journal on Computing} 38 (2008), 1533--1573.
+\href{https://doi.org/10.1137/070693217}{doi:10.1137/070693217}.
+\bibitem{DKS} M. Dvo\v{r}\'ak, D. Knop and \v{S}. Schierreich.
+On the complexity of target set selection in simple geometric networks.
+\emph{Discrete Mathematics \& Theoretical Computer Science} 26(2) (2024), article 11.
+\href{https://doi.org/10.46298/dmtcs.11591}{doi:10.46298/dmtcs.11591}.
+\bibitem{W21} M. Wawerka, D. D\k{a}bkowski, N. Rutecka, A. Mykowiecka and P. G\'orecki.
+Conflict resolution algorithms for deep coalescence phylogenetic networks.
+\emph{WABI 2021}, LIPIcs 201, article 17.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2021.17}{doi:10.4230/LIPIcs.WABI.2021.17}.
+\bibitem{W22} M. Wawerka, D. D\k{a}bkowski, N. Rutecka, A. Mykowiecka and P. G\'orecki.
+Embedding gene trees into phylogenetic networks by conflict resolution algorithms.
+\emph{Algorithms for Molecular Biology} 17 (2022), article 11.
+\href{https://doi.org/10.1186/s13015-022-00218-8}{doi:10.1186/s13015-022-00218-8}.
+\end{thebibliography}
+\end{document}

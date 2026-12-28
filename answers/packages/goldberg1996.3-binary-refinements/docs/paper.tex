@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Root conditions and refinement algorithms for binary phylogenetic numbers}
+\author{Codex (OpenAI), directed by vltanh}
+\date{3 December 2026 \quad Draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Goldberg et al.\ ask about unrestricted binary $(1,2)$- and $(2,2)$-phylogeny.
+The $(1,2)$-problem is equivalent to persistent phylogeny after exchanging
+states and requiring a common root of the original all-one profile. We show
+that this requirement excludes inputs already on four taxa. We also give an
+exact fixed-parameter algorithm for either bound when a designated set of
+$h$ characters may have multiple state components and every other character
+must be convex. The algorithm chooses the unknown refinements of the perfect
+characters' input tree and runs in $2^{O(h^2)}$ times a polynomial.
+\end{abstract}
+
+\section{Definitions and relation to persistent phylogeny}
+
+Goldberg et al.\ \cite[p.\ 114 and §7, p.\ 135, item (iii)]{goldberg} ask whether
+binary $(1,2)$ and $(2,2)$ can be decided in polynomial time. For each character,
+the two coordinates bound the numbers of connected components of vertices
+with state zero and one. Every observed vector labels a vertex. The unrestricted
+formulation also allows new ancestral labels. We use leaf labels throughout:
+if an observed vector labels an internal vertex, attach a new leaf carrying the
+same vector and place the observation there. It adds no character changes.
+An observed leaf can remain a leaf during this operation. Unobserved pendant
+vertices can be removed. The fixed-topology algorithm of Goldberg et al.\
+\cite[Theorem 13]{goldberg} is distinct from choosing refinements of an input tree.
+
+A persistent tree, also called a Dollo-1 tree, is a rooted tree whose root has
+state zero at each position. Each character changes from zero to one at most
+once and from one to zero at most once. If both changes occur, the loss lies
+below the gain. Bonizzoni et al.\ give a reduction algorithm and make a
+polynomial-time claim in their arXiv draft \cite[Definition 5 with no initially
+active characters, Algorithm 2 and Theorem 75]{dollo}. The condition on the root
+matters for comparison with Goldberg et al.
+
+\begin{proposition}[Common root and a sharp obstruction]\label{prop:root}
+Exchanging states in the input gives the following equivalence:
+a persistent phylogeny exists if and only if the original input has a
+$(1,2)$-phylogeny containing the all-one profile. Consequently the two
+unrestricted decision problems coincide on inputs that already contain an
+all-one observation. Without that observation, even a four-taxon input
+may have a $(1,2)$-phylogeny but no persistent tree of the complemented input.
+All inputs on at most three taxa have a persistent tree.
+\end{proposition}
+
+\begin{proof}
+Root a $(1,2)$-tree at its all-one vertex and exchange the states.
+A state-one vertex in the complemented tree lies in the only allowed
+state-one component. It can be entered from above on only one edge, since
+that component is connected. One state-zero component contains the root.
+The other, if present, is reached by one loss below the gain. Conversely,
+the connected gain subtree, with at most one descendant removal, contains
+all occurrences of state one in a persistent tree. The original all-one
+profile is at the root, and the original ones occupy at most the root
+component and one component below a loss.
+
+For the obstruction, take four taxa and one character for each of the
+six two-element subsets, with original state zero exactly on those two taxa.
+Use a star with its center carrying the all-zero vector. In each character
+the two zero leaves and center form a single connected part, while the
+remaining two leaves are singleton one-components. Suppose the complemented
+matrix has a rooted persistent tree. It can be refined into a rooted binary
+tree on the four taxa, copying the old state vectors along the refinements
+and retaining the root at the top. Restrict to the descendant subtree of
+the lowest common ancestor of all four taxa, suppressing unobserved degree-two
+vertices between branchings for the topological argument. If its top split
+is $2\mid 2$, choose a two-element presence set with one taxon from each side.
+The two absent taxa lie on opposite sides below this common ancestor. If the
+top split is $1\mid 3$, choose the singleton and a taxon from the cherry in the
+three-taxon side as the presence set. The two absent taxa lie in different
+child subclades of that three-taxon side. In both cases the rooted subtree
+spanned by the two present taxa must lie after the single gain. Each absent
+taxon is separated from it in a distinct descendant branch. Each branch
+requires its own loss, which is impossible. On at most three taxa a rooted
+star works. A singleton presence can be gained on one pendant edge. For any
+larger presence set, gain above the branching point and lose on at most one
+pendant edge.
+\end{proof}
+
+\section{Selecting refinements with a few designated exceptions}
+
+Let $H$ be a specified set of $h$ binary characters. Every character outside
+$H$ must be convex, meaning that it fits with at most one component of each
+state. For $j\in H$ let $(a_j,b_j)$ be its bounds on zero and one components.
+Assume $a_j,b_j\ge1$. The setting includes all bounds $(1,2)$ or all bounds
+$(2,2)$ on $H$. If the obligatory perfect characters are incompatible,
+reject. Otherwise collect their binary leaf splits and build their
+least resolved tree $S$. Two leaf splits are compatible when at least one
+of the four intersections of their sides is empty. The sufficiency of
+pairwise compatibility follows by orienting each split away from a fixed
+taxon, so that its chosen sides form a laminar family. The inclusion tree
+of this family and the singleton leaf clusters displays the splits.
+Therefore the eligible topologies are precisely the refinements of $S$.
+
+\begin{theorem}[Designated exceptional characters]\label{th:fpt}
+Let $L=1+\sum_{j\in H}(a_j+b_j-1)$. One can decide the existence of a phylogeny
+with the stipulated constraints and reconstruct a witness in
+\[
+ 2^{O(Lh+L\log(L+1))}\operatorname{poly}(n,m)
+\]
+time for $n$ taxa and $m$ characters. In particular the time is
+$2^{O(h^2)}\operatorname{poly}(n,m)$ for the binary bounds of the source question.
+The result permits unresolved vertices of arbitrary degree in $S$.
+\end{theorem}
+
+\begin{proof}
+In any valid tree, contract each edge on which the vector of the $h$
+exceptional characters is unchanged. This gives an $h$-bit vertex-labeled
+tree $Q$. For a single binary character the number of changing edges is its
+total number of state components minus one, by contracting each
+monochromatic region. The number of edges retained in $Q$ is at most the sum
+of those counts over $H$. Thus $|V(Q)|\le L$. Each taxon is assigned to a
+vertex of $Q$ with its exceptional bit profile. The component counts on $Q$
+also satisfy the original bounds.
+
+Enumerate all trees up to $L$ vertices and all their bit labels, using
+labeled tree codes if desired. Filter out a tree whose counts violate a
+bound. For a remaining $Q$, we must assign the taxa to vertices of the
+right profiles, so that the nonempty splits specified by the edges of
+$Q$ on those taxa are compatible with every split of $S$. This condition
+is necessary by the initial edge contractions. It is sufficient as well.
+Attach each taxon by a pendant edge to its assigned vertex of $Q$ and
+remove any unused pendant parts. Suppress degree-two unlabelled vertices,
+recording their original paths and labels. The resulting tree displays
+exactly the nontrivial splits from the assigned $Q$, and it can be
+refined jointly with $S$ because the union is pairwise compatible.
+Restore the suppressed paths by subdivision and copy the appropriate
+exceptional labels onto any vertices added by the refinement. Subdivision
+of an edge with endpoints of different states can retain exactly one change
+in each such character. A refinement at a vertex copies that vertex's
+vector, preserving its changes and all component bounds. The perfect
+characters are then realized by the edges for their splits.
+Pruning unused parts does not increase the number of components of either
+state, since in a tree the path between any two retained vertices is
+retained.
+
+For an assignment, root $S$ at an internal vertex. For an edge to a child,
+let $A$ be the set of $Q$ vertices used by its descendant taxa and $B$ the
+set used by all the other taxa. These sets may intersect. For a split
+$U\mid V$ of $V(Q)$, the two induced taxon splits are compatible if and only if
+some one of $A\cap U,A\cap V,B\cap U,B\cap V$ is empty. The equivalence follows
+because each nonempty intersection means that its defining leaf-side and
+vertex-side have a shared assigned taxon. Accordingly, use states $(A,B)$
+at nodes of $S$. A leaf chooses a permitted singleton $A$ and keeps external
+mask $B$. At the root require $B=\varnothing$. At an internal node, suppose
+the prior children use union $P$ and the not-yet-processed children are to
+use union $R$, initially $P=\varnothing$ and $R=A$. For the next child,
+guess its image set $A_i$ and the union $R'$ still to follow, require
+$R=A_i\cup R'$, and consult the child's table at
+\[
+             (A_i, B\cup P\cup R').
+\]
+Check the child's edge against every split of $Q$, as above.
+Update $P$ to $P\cup A_i$ and $R$ to $R'$. At the end require
+$P=A$ and $R=\varnothing$. By induction, the tables encode precisely
+the assignments with consistent outside masks and compatible splits.
+Recording choices recovers a full assignment. The number of masks in
+a state and transition is constant, so the work for fixed $Q$ is
+$2^{O(L)}\operatorname{poly}(n,m)$, including high-degree vertices.
+There are at most $2^{O(Lh+L\log(L+1))}$ candidate labeled trees and
+vertex vectors.
+\end{proof}
+
+Without knowing $H$, one can combine the algorithm with enumeration of
+all candidate exception sets of size at most $h$, giving
+$m^{O(h)}2^{O(h^2)}\operatorname{poly}(n,m)$ time. A solution with at most
+$h$ exceptions has one such set, and the test on that set will find it.
+The theorem does not bound the number of exceptions in general instances.
+The complexity of the unrestricted binary problems in Goldberg et al.\
+remains open here.
+
+\begin{thebibliography}{9}
+\bibitem{goldberg} L. A. Goldberg, P. W. Goldberg, C. A. Phillips, E. Sweedyk
+and T. Warnow. Minimizing phylogenetic number to find good evolutionary trees.
+\emph{Discrete Applied Mathematics} 71, 111--136, 1996.
+\href{https://doi.org/10.1016/S0166-218X(96)00060-1}{DOI}.
+\bibitem{dollo} P. Bonizzoni, G. Della Vedova, M. Soto Gomez and G. Trucco.
+On computing the Dollo-1 phylogeny in polynomial time.
+\href{https://arxiv.org/abs/1611.01017v2}{arXiv:1611.01017v2}, 2025.
+\end{thebibliography}
+\end{document}
