@@ -1,0 +1,8 @@
+import GammaScaling.Solution
+
+#print axioms GammaScaling.zero_category_blocks_stock
+#print axioms GammaScaling.positive_categories_same_rule
+#print axioms GammaScaling.zero_pruning_absorbs
+#print axioms GammaScaling.shift_preserves_decoded
+#print axioms GammaScaling.positive_pruning_message
+#print axioms GammaScaling.centered_mixture_identity

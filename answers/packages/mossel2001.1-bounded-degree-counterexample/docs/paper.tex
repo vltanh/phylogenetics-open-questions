@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\br}{\operatorname{br}}
+\newcommand{\Law}{\mathcal L}
+\title{A bounded-degree counterexample to branching-number extensions\\
+of below-Kesten--Stigum reconstruction}
+\author{The-Anh Vu-Le\\
+\small AI-assisted research draft}
+\date{November 29, 2026\\[3pt]\small Claimed result. Pinned Lean build and axiom audit passed.}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mossel's 2001 reconstruction theorems show that sufficiently asymmetric binary
+channels, and symmetric channels on sufficiently many states, can reconstruct
+on a regular $d$-ary tree whenever $d\lambda>1$. Remark~13 asks whether $d$
+can be replaced by the branching number of a general tree, and anticipates
+a negative answer. We give one explicit, spherically symmetric tree with
+branching number $2$ and at most $16$ children per vertex on which every
+finite-state channel
+$M=\lambda I+(1-\lambda)\mathbf1\pi$, with $\pi$ of full support and
+$0\leq\lambda\leq3/5$, is nonreconstructible.
+Since $2(3/5)>1$, both proposed extensions fail, even if the asymmetry or
+alphabet-size threshold is allowed to depend on this fixed tree.
+The proof bounds total variation after independent long unary paths,
+uniformly over all correlations among their starting states.
+The accompanying Lean draft proves this finite-channel bound, the exact
+tree-growth certificates, and the quantitative vanishing theorem.
+No compilation or kernel verification is claimed.
+\end{abstract}
+
+\section{Question and conclusion}
+
+Let $M$ be an irreducible, aperiodic transition matrix on a finite alphabet
+$A$. Broadcasting from a root state means that every edge independently
+applies $M$. If $P_i^n$ is the law of the labels at depth $n$ conditional on
+root state $i$, reconstruction means that
+$\lim_n\TV(P_i^n,P_j^n)>0$ for some $i,j$.
+The limit exists because moving to a deeper level is stochastic
+postprocessing.
+
+For an asymmetric binary channel
+\[
+ M=\begin{pmatrix}1-\delta_1&\delta_1\\1-\delta_2&\delta_2\end{pmatrix},
+ \qquad \lambda=\delta_2-\delta_1,
+\]
+Mossel's Theorem~1 says that if $d\lambda>1$, then sufficiently small
+positive $\delta_1$ permits reconstruction on the regular $d$-ary tree.
+For the symmetric $q$-state channel
+$M=\lambda I+(1-\lambda)\mathbf1\mathbf1^\mathsf T/q$,
+his Theorem~2 gives reconstruction when $d\lambda>1$ and $q$ is sufficiently
+large. Remark~13 explicitly doubts extensions to general trees in terms
+of branching number~\cite{Mossel2001}.
+This is catalogue question \texttt{mossel2001.1}.
+
+\paragraph{Claimed resolution.}
+There is a single spherically symmetric tree $T$ such that
+\[
+ \br(T)=2,\qquad \deg^+(v)\in\{1,16\},
+\]
+and every channel
+\begin{equation}\label{eq:reset}
+ M_{\lambda,\pi}(x,y)=\lambda\mathbf1_{\{x=y\}}+(1-\lambda)\pi(y),
+ \quad 0\leq\lambda\leq3/5,\quad \pi(y)>0,
+\end{equation}
+is nonreconstructible on $T$, for every finite $A$ and every probability
+vector $\pi$ on $A$. Its maximum undirected degree is $17$.
+There is no bound on alphabet size and no lower bound on the positive
+entries of $\pi$.
+
+Take $\lambda=3/5$. For the binary channel, choose
+$\pi(1)=\delta_1/(1-\lambda)$; then
+$\delta_2=\delta_1+\lambda$. All sufficiently small positive $\delta_1$
+are reconstructible on the regular binary tree by Mossel's theorem,
+but none are reconstructible on $T$.
+Taking $\pi$ uniform gives the same contrast for every sufficiently large
+finite $q$. Thus the counterexample addresses both original theorems,
+including an interpretation in which their parameter cutoffs may depend
+on the entire tree.
+
+The result concerns ancestral-state reconstruction, the subject of the
+original paper. It does not assert a new lower bound for species-tree
+topology estimation.
+
+\section{A finite-channel bound for terminal unary paths}
+
+All distributions below have finite state spaces. Write
+\[
+ L(p,q)=\sum_x|p(x)-q(x)|,\qquad
+ H^2(p,q)=\sum_x(\sqrt{p(x)}-\sqrt{q(x)})^2,
+ \qquad \TV(p,q)=L(p,q)/2.
+\]
+For fixed full-support $\pi$, set $C_\pi=\sum_x1/\pi(x)<\infty$.
+The constant need not be sharp: only finiteness is used.
+
+\begin{lemma}\label{lem:hellinger}
+For finite probability distributions:
+\begin{enumerate}
+\item $L(p,q)^2\leq4H^2(p,q)$.
+\item $H^2(p\otimes r,q\otimes s)\leq H^2(p,q)+H^2(r,s)$.
+\item If $w$ is a probability vector and $L(p_x,q)^2\leq D$ for every $x$,
+then $L(\sum_xw(x)p_x,q)^2\leq D$.
+\item For a stochastic kernel $K$, $\TV(pK,qK)\leq\TV(p,q)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $a(p,q)=\sum_x\sqrt{p(x)q(x)}$. Cauchy--Schwarz gives
+$0\leq a(p,q)\leq1$, and $H^2(p,q)=2-2a(p,q)$.
+Factor
+$|p-q|=|\sqrt p-\sqrt q|(\sqrt p+\sqrt q)$ pointwise and apply
+Cauchy--Schwarz. The second squared factor sums to
+$2+2a(p,q)\leq4$, proving (a).
+Affinity multiplies under independent products. The inequality in (b)
+is therefore equivalent to
+$2(1-a(p,q))(1-a(r,s))\geq0$.
+
+For (c), the triangle inequality gives
+$L(\sum_xw(x)p_x,q)\leq\sum_xw(x)L(p_x,q)$.
+Weighted Cauchy--Schwarz bounds the square of the latter by
+$\sum_xw(x)L(p_x,q)^2\leq D$.
+Finally,
+\[
+ \sum_y\left|\sum_x(p(x)-q(x))K(x,y)\right|
+ \leq\sum_x|p(x)-q(x)|\sum_yK(x,y)=L(p,q),
+\]
+which proves (d).
+\end{proof}
+
+For $0\leq\alpha\leq1$ let
+$K_{\alpha,\pi}(x,\cdot)=(1-\alpha)\pi+\alpha\delta_x$.
+
+\begin{lemma}\label{lem:reset}
+The following statements hold:
+\begin{enumerate}
+\item $K_{\alpha,\pi}K_{\beta,\pi}=K_{\alpha\beta,\pi}$, hence
+$M_{\lambda,\pi}^{\ell}=K_{\lambda^\ell,\pi}$.
+\item For every starting state $x$,
+$H^2(K_{\alpha,\pi}(x,\cdot),\pi)\leq C_\pi\alpha^2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (a), expand the finite sum over the intermediate state and use
+$\sum_y\pi(y)=1$. Induction gives the power identity.
+For (b), the identity
+\[
+ (\sqrt p-\sqrt q)^2
+ =\frac{(p-q)^2}{(\sqrt p+\sqrt q)^2}
+ \leq\frac{(p-q)^2}{q}
+ \quad(p\geq0,\ q>0)
+\]
+and direct summation give
+\[
+ H^2(K_{\alpha,\pi}(x,\cdot),\pi)
+ \leq\sum_y\frac{(K_{\alpha,\pi}(x,y)-\pi(y))^2}{\pi(y)}
+ =\alpha^2\left(\frac1{\pi(x)}-1\right)
+ \leq C_\pi\alpha^2.
+\]
+The denominator is positive because $q>0$.
+\end{proof}
+
+Let $N$ paths, each of length $\ell$, carry the same transition
+$M_{\lambda,\pi}$. Their starting states may have an arbitrary joint law
+$w$ on $A^N$. The independent edge mechanism gives the terminal law
+\begin{equation}\label{eq:observation}
+ {\cal O}_{N,\ell}(w)(y)
+ =\sum_{x\in A^N}w(x)\prod_{r=1}^N
+       M_{\lambda,\pi}^{\ell}(x_r,y_r).
+\end{equation}
+In particular, independence of the \emph{starting} states is not assumed.
+In Lean, the finite space $A^N$ is represented by nested pairs
+\texttt{Word A N}.
+
+\begin{lemma}\label{lem:one-law}
+For every $w$,
+\[
+ L({\cal O}_{N,\ell}(w),\pi^{\otimes N})^2
+ \leq4NC_\pi\lambda^{2\ell}.
+\]
+\end{lemma}
+\begin{proof}
+For each fixed $x$, Lemmas~\ref{lem:hellinger}(b)
+and~\ref{lem:reset}(b) give a product Hellinger bound
+$NC_\pi\lambda^{2\ell}$.
+Apply Lemma~\ref{lem:hellinger}(a), then its mixture assertion (c)
+to~\eqref{eq:observation}.
+\end{proof}
+
+\begin{theorem}[Terminal-path bound]\label{thm:pipes}
+For any two joint starting laws $u,v$ on $A^N$,
+\begin{equation}\label{eq:tv}
+ \TV({\cal O}_{N,\ell}(u),{\cal O}_{N,\ell}(v))^2
+ \leq4NC_\pi\lambda^{2\ell}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Compare both terminal laws to $\pi^{\otimes N}$.
+The triangle inequality, $(a+b)^2\leq2a^2+2b^2$, and
+Lemma~\ref{lem:one-law} bound the squared $L^1$ distance by
+$16NC_\pi\lambda^{2\ell}$. Divide by four.
+\end{proof}
+
+\section{The tree and its quantitative loss of information}
+
+For $j=0,1,\ldots$, put
+\[
+ h_j=16^j,\quad S_j=\sum_{i=0}^j h_i,\quad
+ t_j=4S_j,\quad N_j=16^{S_j},\quad \ell_j=3h_j.
+\]
+Stage $j$ consists of $h_j$ consecutive levels at which every vertex has
+$16$ children, followed by $3h_j$ levels at which every vertex has one
+child. Concatenate these stages. At depth $t_j$ there are $N_j$ vertices,
+and the last $\ell_j$ edges leading to each are disjoint unary paths.
+
+\begin{lemma}[Growth certificates]\label{lem:growth}
+If $s$ branching levels have occurred in completed stages, and a stage
+with $h$ branching levels is at offset $0\leq r\leq4h$, then
+\[
+ 2^{4s+r}\leq16^{s+\min(r,h)}.
+\]
+At every complete stage, $N_j=2^{t_j}$, and $t_j\geq j+1$.
+Consequently $\br(T)=2$.
+\end{lemma}
+\begin{proof}
+The exponent inequality is
+$4s+r\leq4(s+\min(r,h))$.
+For $r\leq h$ it is immediate; otherwise it is precisely $r\leq4h$.
+At a stage end, both sides are $16^{S_j}$.
+Also $S_j\geq j+1$, so $t_j=4S_j\geq j+1$.
+
+For completeness, the branching-number consequence can be seen without
+computing a limit formula. Give every vertex at depth $n$ equal flow
+$1/|L_n|$. Spherical symmetry makes this a unit flow, and the first
+inequality gives $1/|L_n|\leq2^{-n}$. Hence $\br(T)\geq2$.
+For any $b>2$, the level cutsets at depths $t_j$ have total
+$b$-capacity $N_jb^{-t_j}=(2/b)^{t_j}\to0$.
+Thus $\br(T)\leq2$.
+These are the standard flow and cutset characterizations of branching
+number~\cite{Lyons1990,MosselPeres2003}.
+\end{proof}
+
+Set $\theta=3/5$ and
+\[
+ B_j=16^{S_j}\theta^{6h_j},\qquad
+ R=16^{16}\theta^{90}=0.199311453833\ldots<1.
+\]
+The decimal is illustrative; the strict inequality is verified as an
+exact rational inequality.
+
+\begin{lemma}[Decay certificates]\label{lem:decay}
+For all $j$,
+\[
+ B_{j+1}=B_jR^{h_j},\qquad
+ 0\leq B_j\leq B_0R^j,\qquad B_j\longrightarrow0.
+\]
+\end{lemma}
+\begin{proof}
+Since $S_{j+1}=S_j+16h_j$ and $h_{j+1}=16h_j$,
+\[
+ \frac{B_{j+1}}{B_j}
+ =16^{16h_j}\theta^{90h_j}=R^{h_j}.
+\]
+All quantities are positive. Since $h_j\geq1$ and $0<R<1$,
+$R^{h_j}\leq R$, and induction gives the displayed geometric bound.
+The latter tends to zero.
+\end{proof}
+
+\begin{theorem}[Uniform stage law]\label{thm:stage}
+Fix any finite $A$, a full-support probability vector $\pi$,
+and $0\leq\lambda\leq3/5$.
+For \emph{arbitrary} sequences of starting laws $u_j,v_j$ on $A^{N_j}$,
+\begin{align*}
+ \TV({\cal O}_{N_j,\ell_j}(u_j),{\cal O}_{N_j,\ell_j}(v_j))^2
+ &\leq4C_\pi B_j,\\
+ \TV({\cal O}_{N_j,\ell_j}(u_j),{\cal O}_{N_j,\ell_j}(v_j))
+ &\longrightarrow0.
+\end{align*}
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:pipes} and $\lambda^{2\ell_j}\leq\theta^{6h_j}$
+give the bound. Lemma~\ref{lem:decay} and nonnegativity give convergence
+of the squared distance, and continuity of the square root gives the
+second assertion.
+\end{proof}
+
+To apply the theorem to broadcasting, take $u_j$ and $v_j$ to be the
+joint distributions of the starts of the terminal unary paths,
+conditional on two chosen root states. They can be highly correlated.
+Independent transitions along the terminal paths give exactly
+\eqref{eq:observation}. Thus the root-conditioned stage-end laws
+approach one another. Lemma~\ref{lem:hellinger}(d) implies that their
+total variation distance is nonincreasing along all depths.
+Since $t_j\to\infty$, the full-depth limit is zero. This proves the
+claimed resolution in Section~1.
+
+\section{Scope, prior work, and formal correspondence}
+
+\paragraph{What the counterexample establishes.}
+The tree is fixed before choosing alphabet size or the stationary vector.
+Therefore allowing a tree-dependent cutoff $Q(T,\lambda)$, or a
+tree-dependent positive asymmetry cutoff $\delta(T,\lambda)$, does not
+repair the proposed extensions. The construction uses unary vertices.
+It answers the question for general trees as stated; no claim is made
+that the same obstruction holds under a minimum out-degree of two.
+Suppressing unary vertices changes the per-edge transition matrices,
+so that operation does not preserve the original homogeneous-channel
+question.
+
+\paragraph{Related results are not treated as new.}
+The reconstructible examples on regular trees and the anticipated
+failure of general-tree extensions are Mossel's~\cite{Mossel2001}.
+Mossel and Peres prove reconstruction above
+$\br(T)|\lambda_2(M)|^2>1$ on general trees~\cite{MosselPeres2003}.
+Janson and Mossel obtain the corresponding below-threshold obstruction
+after sufficiently strong extra noise at the boundary~\cite{JansonMossel2004}.
+The present tree has no added boundary noise; long edges in its
+unary stretches implement the required loss of information internally.
+Searches of these sources, the 2004 survey~\cite{MosselSurvey}, and
+later general-tree reconstruction literature did not locate this
+fixed bounded-degree construction. This is a literature-search finding,
+not a guarantee of priority. The mathematical claim requires independent
+review.
+
+\paragraph{Lean scope.}
+All probability objects in the Lean draft are finite real mass functions.
+\texttt{pipeObservation} is the literal finite sum in~\eqref{eq:observation},
+with \texttt{chain} defined by repeated stochastic transitions;
+it is not an assumed information bound.
+The formal statement of Theorem~\ref{thm:stage} quantifies over arbitrary
+starting laws exactly as on paper.
+The tree is represented by its explicit stage and level counts.
+The graph-theoretic identification of the resulting unit flow and
+level cutsets with branching number, and the invocation of Mossel's
+published positive reconstruction theorems, are background applications
+outside the finite-law formal interface. They are not encoded as
+new axioms.
+
+\begin{center}\small
+\begin{tabular}{p{.22\linewidth}p{.66\linewidth}}
+\toprule
+Paper statement & Lean declarations\\
+\midrule
+Lemma~\ref{lem:hellinger}
+& \texttt{l1\_sq\_le\_four\_hsq}, \texttt{hsq\_tensor\_le},
+\texttt{l1\_sq\_mix\_le}, \texttt{tv\_kernel\_le}\\
+Lemma~\ref{lem:reset}
+& \texttt{reset\_comp}, \texttt{chain\_eq\_reset},
+\texttt{reset\_chi\_identity}, \texttt{reset\_hsq\_le}\\
+Lemma~\ref{lem:one-law} & \texttt{pipe\_observation\_l1\_sq}\\
+Theorem~\ref{thm:pipes} & \texttt{pipe\_observations\_tv\_sq}\\
+Lemma~\ref{lem:growth}, level certificates
+& \texttt{phase\_level\_bound}, \texttt{endpoint\_level\_identity},
+\texttt{endDepth\_unbounded}\\
+Lemma~\ref{lem:decay}
+& \texttt{budget\_step}, \texttt{budget\_geometric},
+\texttt{budget\_tendsto\_zero}\\
+Theorem~\ref{thm:stage}
+& \texttt{stage\_tv\_bound}, \texttt{stage\_tv\_tendsto\_zero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pinned Lean build and standard axiom audit passed for all six Solution
+targets. The independent Challenge contains the intended placeholders.
+Comparator and NanoDa remain pending. Exact rational checks and finite-channel computations supplement
+the proof but are not substituted for the all-size argument.
+
+\paragraph{Research provenance.}
+The user directed the problem selection and submission preparation.
+OpenAI Codex generated the construction, manuscript, formal draft,
+and checks, with independent agent review recorded separately.
+No endorsement by the authors of the original question is implied.
+
+\begin{thebibliography}{9}
+\bibitem{Mossel2001}
+E. Mossel.
+Reconstruction on trees: Beating the second eigenvalue.
+\emph{Annals of Applied Probability} 11 (2001), 285--300.
+\href{https://doi.org/10.1214/aoap/998926994}{doi:10.1214/aoap/998926994}.
+Author manuscript:
+\url{https://www.stat.berkeley.edu/~mossel/publications/second.pdf}.
+
+\bibitem{Lyons1990}
+R. Lyons.
+Random walks and percolation on trees.
+\emph{Annals of Probability} 18 (1990), 931--958.
+\href{https://doi.org/10.1214/aop/1176990730}{doi:10.1214/aop/1176990730}.
+
+\bibitem{MosselPeres2003}
+E. Mossel and Y. Peres.
+Information flow on trees.
+\emph{Annals of Applied Probability} 13 (2003), 817--844.
+\href{https://doi.org/10.1214/aoap/1060202828}{doi:10.1214/aoap/1060202828}.
+Author manuscript:
+\url{https://www.stat.berkeley.edu/~mossel/publications/inf_flow.pdf}.
+
+\bibitem{JansonMossel2004}
+S. Janson and E. Mossel.
+Robust reconstruction on trees is determined by the second eigenvalue.
+\emph{Annals of Probability} 32 (2004), 2630--2649.
+\href{https://doi.org/10.1214/009117904000000153}{doi:10.1214/009117904000000153}.
+
+\bibitem{MosselSurvey}
+E. Mossel.
+Survey: Information flow on trees.
+In \emph{Graphs, Morphisms and Statistical Physics},
+DIMACS Series in Discrete Mathematics and Theoretical Computer Science 63
+(2004), 155--170.
+\url{https://www.stat.berkeley.edu/~mossel/publications/inf_survey.pdf}.
+\end{thebibliography}
+\end{document}

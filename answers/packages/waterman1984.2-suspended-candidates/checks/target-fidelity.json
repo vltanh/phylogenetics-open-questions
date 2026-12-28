@@ -1,0 +1,162 @@
+{
+  "original_pr": 572,
+  "original_head": "28abe2ae97ea54ede3dd96189f84aa3a90964d20",
+  "original_public_theorem_headers_preserved": 9,
+  "submission_target_headers_preserved": 9,
+  "definition_count": 14,
+  "original_definition_source": "module\npublic import Mathlib\n@[expose] public noncomputable section\n-- BEGIN SHARED DEFINITIONS\nnamespace WatermanScan\nopen scoped BigOperators\n\ndef opener (m : \u2115) : \u2124 := 4096 * (m : \u2124)^2\ndef slope (m : \u2115) : \u2124 := 64 * (m : \u2124)^2 + 14*m\ndef shock (m : \u2115) : \u2124 := 32 * (m : \u2124)^2\ndef gap (m d : \u2115) : \u2124 :=\n  if d=0 then 0 else opener m + slope m*d - (d : \u2124)^2\n/-- Position j uses one-based numbering on the right string; the left string is constant. -/\ndef sub (m j : \u2115) : \u2124 :=\n  if j < 2*m then 128*(m:\u2124)^2 else if j=2*m then 96*(m:\u2124)^2 else 8192*(m:\u2124)^2\ndef prefix (m h : \u2115) : \u2124 :=\n  (2*slope m - 28*(m:\u2124))*h - if h=2*m then shock m else 0\n\n/-- Path scores of the full block-gap alignment on the two prefixes. -/\ninductive Reach (m : \u2115) : \u2115 \u2192 \u2115 \u2192 \u2124 \u2192 Prop where\n  | start : Reach m 0 0 0\n  | diagonal {i j : \u2115} {c : \u2124} (p : Reach m i j c) :\n      Reach m (i+1) (j+1) (c+sub m (j+1))\n  | vertical {i j d : \u2115} {c : \u2124} (p : Reach m i j c) (hd : 0 < d) :\n      Reach m (i+d) j (c+gap m d)\n  | horizontal {i j d : \u2115} {c : \u2124} (p : Reach m i j c) (hd : 0 < d) :\n      Reach m i (j+d) (c+gap m d)\ndef optimum (m i j : \u2115) : \u2124 := sInf {v | Reach m i j v}\ndef curve (m i h j : \u2115) : \u2124 := optimum m i h + gap m (j-h)\ndef common (m i j : \u2115) : \u2124 :=\n  2*opener m + slope m*((i:\u2124)+j) - (i:\u2124)^2 - (j:\u2124)^2\n\n/-- An entry records an origin and the first column at which it can be probed. -/\nabbrev Saved := List (\u2115 \u00d7 \u2115)\nstructure Cell where\n  winner : \u2115\n  probed : List \u2115\n  saved : Saved\ndef step (n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) (pool : Saved) : Cell :=\n  let fresh := j-1\n  let H := fun h => score h j\n  let awake := (pool.filter (fun e => decide (e.2 \u2264 j))).map Prod.fst\n  let best := awake.foldl (fun a h =>\n    if H h < H a \u2228 (H h = H a \u2227 h < a) then h else a) fresh\n  let seen := if eager && decide (H fresh = H best) then pool.map Prod.fst else awake\n  let updated := pool.filterMap fun e =>\n    if e.1 > best then none\n    else if e.1 \u2208 seen \u2227 H fresh < H e.1 then\n      let times := (List.range (n-j)).map (fun d => j+1+d)\n      let due := times.find? (fun t => if strict then decide (score e.1 t < score fresh t)\n                             else decide (score e.1 t \u2264 score fresh t))\n      due.map (fun t => (e.1,t))\n    else some e\n  \u27e8best, seen, if best=fresh then (fresh,j+1)::updated else updated\u27e9\ndef replay (n : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : \u2115 \u2192 Cell\n  | 0 => \u27e80, [], []\u27e9\n  | j+1 => step n (j+1) score strict eager (replay n score strict eager j).saved\ndef cell (m i : \u2115) (strict eager : Bool) := replay (16*m) (curve m i) strict eager\ndef rectangle (m : \u2115) (strict : Bool) : \u2115 :=\n  \u2211 a \u2208 Finset.range (m+1), \u2211 b \u2208 Finset.range (m+1),\n    (cell m (10*m+a) strict false (8*m+b)).probed.length\ndef early (m : \u2115) (strict : Bool) : \u2115 :=\n  \u2211 a \u2208 Finset.range (m+1), \u2211 b \u2208 Finset.range (2*m),\n    (cell m (10*m+a) strict true (1+b)).probed.length\nend WatermanScan\n-- END SHARED DEFINITIONS\n",
+  "definition_expressions_preserved": true,
+  "syntax_repairs": [
+    "Quote reserved identifier prefix as \u00abprefix\u00bb in every occurrence, including both independent definition copies and targets.",
+    "Insert whitespace after < and \u2264 before identifiers to avoid the pinned Mathlib <m, <i and \u2264i notation tokens. No mathematical expression changes."
+  ],
+  "declaration_locations": {
+    "gap_increments": "lean/WatermanScan/Bounds.lean",
+    "fixed_substitutions": "lean/WatermanScan/Bounds.lean",
+    "curve_expansion": "lean/WatermanScan/Bounds.lean",
+    "ordinary_difference": "lean/WatermanScan/Bounds.lean",
+    "fresh_premium": "lean/WatermanScan/Bounds.lean",
+    "probe_ceiling": "lean/WatermanScan/Bounds.lean",
+    "lazy_rectangle": "lean/WatermanScan/Bounds.lean",
+    "eager_rectangle": "lean/WatermanScan/Bounds.lean",
+    "prefix_paths": "lean/WatermanScan/OptimalPrefix.lean"
+  },
+  "original_public_theorem_headers": {
+    "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+    "fixed_substitutions": "(m : \u2115) (hm : 0<m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+    "prefix_paths": "(m i : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=prefix m h+gap m (i-h)) \u2227 (\u2200 j, 2*m<j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=prefix m h+gap m (i-h)+gap m (j-h)} (optimum m i j))",
+    "curve_expansion": "(m i h j : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) (small : h\u22642*m) (past : h<j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+    "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+    "fresh_premium": "(m d : \u2115) (hd : 0<d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+    "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+    "lazy_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+    "eager_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+  },
+  "current_public_theorem_headers": {
+    "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+    "fixed_substitutions": "(m : \u2115) (hm : 0< m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+    "curve_expansion": "(m i h j : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) (small : h\u22642*m) (past : h< j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+    "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+    "fresh_premium": "(m d : \u2115) (hd : 0< d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+    "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+    "lazy_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+    "eager_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict",
+    "prefix_paths": "(m i : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=\u00abprefix\u00bb m h+gap m (i-h)) \u2227 (\u2200 j, 2*m< j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=\u00abprefix\u00bb m h+gap m (i-h)+gap m (j-h)} (optimum m i j))"
+  },
+  "original_files": [
+    {
+      "file": "lean/WatermanScan/Defs.lean",
+      "original_sha256": "14fad89be364b7d94c537d3f6982db2b8d979b6177cfed818523271eb5fcc4a3",
+      "sha256": "1628f7d49e038b2e29d617c1e2e93de4902af4251acbde62b4e62e324b5fcff0",
+      "original_theorem_headers": {},
+      "theorem_headers": {}
+    },
+    {
+      "file": "lean/WatermanScan/Bounds.lean",
+      "original_sha256": "951844c3e543692959132ab79df8c082c96897e9509e88a6d8e9f626278dd171",
+      "sha256": "3cbc51661fe3fecde99eb3c2e14ef79c840a89eaa1edc3be50e35b10bd21a710",
+      "original_theorem_headers": {
+        "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+        "fixed_substitutions": "(m : \u2115) (hm : 0<m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+        "prefix_paths": "(m i : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=prefix m h+gap m (i-h)) \u2227 (\u2200 j, 2*m<j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=prefix m h+gap m (i-h)+gap m (j-h)} (optimum m i j))",
+        "curve_expansion": "(m i h j : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) (small : h\u22642*m) (past : h<j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+        "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+        "fresh_premium": "(m d : \u2115) (hd : 0<d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+        "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+        "lazy_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+        "eager_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+      },
+      "theorem_headers": {
+        "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+        "fixed_substitutions": "(m : \u2115) (hm : 0< m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+        "curve_expansion": "(m i h j : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) (small : h\u22642*m) (past : h< j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+        "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+        "fresh_premium": "(m d : \u2115) (hd : 0< d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+        "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+        "lazy_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+        "eager_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+      }
+    },
+    {
+      "file": "lean/palomar/WatermanScan/Challenge.lean",
+      "original_sha256": "cace88f0766d8a2579b6499024a2e3693cbe07400710a2c9184adf5975929d03",
+      "sha256": "5de9b762836d4e8d3b2f0988f2cc67de273a458f437e6fc6c271d0672a83f03c",
+      "original_theorem_headers": {
+        "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+        "fixed_substitutions": "(m : \u2115) (hm : 0<m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+        "prefix_paths": "(m i : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=prefix m h+gap m (i-h)) \u2227 (\u2200 j, 2*m<j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=prefix m h+gap m (i-h)+gap m (j-h)} (optimum m i j))",
+        "curve_expansion": "(m i h j : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) (small : h\u22642*m) (past : h<j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+        "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+        "fresh_premium": "(m d : \u2115) (hd : 0<d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+        "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+        "lazy_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+        "eager_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+      },
+      "theorem_headers": {
+        "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+        "fixed_substitutions": "(m : \u2115) (hm : 0< m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+        "prefix_paths": "(m i : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=\u00abprefix\u00bb m h+gap m (i-h)) \u2227 (\u2200 j, 2*m< j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=\u00abprefix\u00bb m h+gap m (i-h)+gap m (j-h)} (optimum m i j))",
+        "curve_expansion": "(m i h j : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) (small : h\u22642*m) (past : h< j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+        "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+        "fresh_premium": "(m d : \u2115) (hd : 0< d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+        "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+        "lazy_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+        "eager_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+      }
+    },
+    {
+      "file": "lean/palomar/WatermanScan/Solution.lean",
+      "original_sha256": "e4ea2056fee1dbb9d6b35d48749385b6f8c50eba61771756b973aa42abd9bb28",
+      "sha256": "6207c2c8faffd8a5b03c5b2f1824a3f307b9439f89d8079fe10dec934abc4b0f",
+      "original_theorem_headers": {
+        "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+        "fixed_substitutions": "(m : \u2115) (hm : 0<m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+        "prefix_paths": "(m i : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=prefix m h+gap m (i-h)) \u2227 (\u2200 j, 2*m<j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=prefix m h+gap m (i-h)+gap m (j-h)} (optimum m i j))",
+        "curve_expansion": "(m i h j : \u2115) (hm : 0<m) (lo : 10*m\u2264i) (hi : i\u226411*m) (small : h\u22642*m) (past : h<j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+        "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+        "fresh_premium": "(m d : \u2115) (hd : 0<d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+        "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+        "lazy_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+        "eager_rectangle": "(m : \u2115) (hm : 0<m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+      },
+      "theorem_headers": {
+        "gap_increments": "(m d : \u2115) (hm : 0 < m) (hd : 1 \u2264 d) (hn : d+1 < 16*m) : 0 < gap m (d+2) - gap m (d+1) \u2227 gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d",
+        "fixed_substitutions": "(m : \u2115) (hm : 0< m) : sub m 1=128*(m:\u2124)^2 \u2227 sub m (2*m)=96*(m:\u2124)^2 \u2227 sub m (2*m+1)=8192*(m:\u2124)^2",
+        "prefix_paths": "(m i : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) : (\u2200 h, h\u22642*m \u2192 optimum m i h=\u00abprefix\u00bb m h+gap m (i-h)) \u2227 (\u2200 j, 2*m< j \u2192 j\u22649*m \u2192 IsLeast {c : \u2124 | \u2203 h : \u2115, h\u22642*m \u2227 c=\u00abprefix\u00bb m h+gap m (i-h)+gap m (j-h)} (optimum m i j))",
+        "curve_expansion": "(m i h j : \u2115) (hm : 0< m) (lo : 10*m\u2264 i) (hi : i\u226411*m) (small : h\u22642*m) (past : h< j) : curve m i h j=common m i j+2*(h:\u2124)*((j:\u2124)-(14*m-i))-2*(h:\u2124)^2- (if h=2*m then shock m else 0)",
+        "ordinary_difference": "(t h l j : \u2124) : (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j)",
+        "fresh_premium": "(m d : \u2115) (hd : 0< d) : gap m d + gap m 1 - gap m (d+1)=opener m+2*d",
+        "probe_ceiling": "(n j : \u2115) (score : \u2115 \u2192 \u2115 \u2192 \u2124) (strict eager : Bool) : (replay n score strict eager j).probed.length \u2264 j-1",
+        "lazy_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)^2*(2*m-1) \u2264 rectangle m strict",
+        "eager_rectangle": "(m : \u2115) (hm : 0< m) (strict : Bool) : (m+1)*(2*m)*(2*m-1)/2 \u2264 early m strict"
+      }
+    }
+  ],
+  "original_and_current_configuration": {
+    "toolchain": "leanprover/lean4:v4.37.0-rc1",
+    "mathlib_commit": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+    "changes": [],
+    "files": [
+      {
+        "file": "lean/lean-toolchain",
+        "original_sha256": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
+        "current_sha256": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7"
+      },
+      {
+        "file": "lean/lakefile.toml",
+        "original_sha256": "72774a72104734080c5d642a4eb9ecfc7b90c80fcefdad420667c3d28fde389f",
+        "current_sha256": "72774a72104734080c5d642a4eb9ecfc7b90c80fcefdad420667c3d28fde389f"
+      },
+      {
+        "file": "lean/lake-manifest.json",
+        "original_sha256": "559b917f5d54c66178314061f7d7c88e9c1fc2d0dbdbaab5457d2d9b9e4a4fe7",
+        "current_sha256": "559b917f5d54c66178314061f7d7c88e9c1fc2d0dbdbaab5457d2d9b9e4a4fe7"
+      },
+      {
+        "file": "lean/palomar/WatermanScan/comparator.json",
+        "original_sha256": "365a748d8fc1f65c85c500dbd0094edae6f39a6b11c5fe9f95861314d26dd652",
+        "current_sha256": "365a748d8fc1f65c85c500dbd0094edae6f39a6b11c5fe9f95861314d26dd652"
+      }
+    ]
+  }
+}

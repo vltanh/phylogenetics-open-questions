@@ -1,0 +1,176 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Profile and marginal support on CFN and Jukes–Cantor quartets
+  description: An exact CFN alignment has greater normalized profile than posterior support for the same unique
+    winner over a continuum of known pendant fidelities. With all branches estimated, both CFN and four-state
+    Jukes–Cantor exhibit this reversal with nonvanishing probability at a star and on resolved quartets with
+    internal fidelity $1-h/\sqrt{n}$ for fixed $h>0$. The prior density on fidelities is common, positive and
+    continuous at the star.
+  authors:
+  - Anonymous
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F15
+sources:
+- title: Profile and marginal support on CFN and Jukes–Cantor quartets
+  authors:
+  - Anonymous
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Lean proves the finite CFN peak and integral comparisons, the continuum certificate, the surrogate obstruction
+    and the strict comparison of limiting weights under the stated scalar bounds. The joint score limit, localization
+    and boundary integration are manuscript arguments. The Fisher calculation uses exact external arithmetic.
+- title: 'Bayesian support is larger than bootstrap support in phylogenetic inference: a mathematical argument'
+  authors:
+  - Tom Britton
+  - B. Svennblad
+  - Per Erixon
+  - Bengt Oxelman
+  id: doi:10.1093/imammb/dqm008
+  type: article
+  location: https://staff.math.su.se/tom.britton/papers/dqm008v1.pdf
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 5.1 contains the Gaussian-coordinate assumption. Tables 1-2 already show numerical finite reversals,
+    which this paper explicitly credits.
+- title: Fundamental Differences Between the Methods of Maximum Likelihood and Maximum Posterior Probability
+    in Phylogenetics
+  authors:
+  - B. Svennblad
+  - Per Erixon
+  - Bengt Oxelman
+  - Tom Britton
+  id: doi:10.1080/10635150500481648
+  type: article
+  location: https://staff.math.su.se/tom.britton/papers/s9.pdf
+  relationship: background
+  author_endorsement: not-contacted
+  note: Earlier likelihood-versus-posterior examples include tied profiles and different topology decisions.
+- title: Effects of Branch Length Uncertainty on Bayesian Posterior Probabilities for Phylogenetic Hypotheses
+  authors:
+  - Bryan Kolaczkowski
+  - Joseph W. Thornton
+  id: doi:10.1093/molbev/msm141
+  type: article
+  location: Molecular Biology and Evolution 24 (2007), 2108-2118
+  relationship: background
+  author_endorsement: not-contacted
+  note: Prior numerical analysis of increases and decreases in support caused by branch-length integration.
+related_formalizations: []
+status:
+  scope: Lean proves the finite CFN peak and integral comparisons, the continuum certificate, the surrogate
+    obstruction and the strict comparison of limiting weights under the stated scalar bounds. The joint score
+    limit, localization and boundary integration are manuscript arguments. The Fisher calculation uses exact
+    external arithmetic. These obstructions rule out a uniform transfer of the support ordering near the star.
+    Fixed resolved generating trees and the bootstrap comparison remain separate questions.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: GaussianSupportChallenge.support_reversal
+    file: Solution.lean
+    sorry_count: 0
+    comparator_config: comparator.json
+    literature_dependencies: &id001 []
+  - declaration: GaussianSupportChallenge.continuum_support_reversal
+    file: Solution.lean
+    sorry_count: 0
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: GaussianSupportChallenge.no_close_B_surrogate
+    file: Solution.lean
+    sorry_count: 0
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: GaussianSupportChallenge.star_weight_reversal
+    file: Solution.lean
+    sorry_count: 0
+    comparator_config: comparator.json
+    literature_dependencies: *id001
+automation:
+  methods:
+  - method: agent
+    models:
+    - ChatGPT (GPT-6 Astra Pro)
+    framework: OpenAI multi-agent workspace
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: API agents and local Python execution
+    prompting_notes: Exact obstructions to a profile-to-marginal support comparison in a CFN family
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the finite CFN peak and integral comparisons, the continuum certificate, the surrogate
+    obstruction and the strict comparison of limiting weights under the stated scalar bounds. The joint score
+    limit, localization and boundary integration are manuscript arguments. The Fisher calculation uses exact
+    external arithmetic.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: GaussianSupportChallenge
+  statements:
+  - source: 'Lemma 2.1: CFN pattern probabilities'
+    lean:
+    - GaussianSupportChallenge.cfn_bridge
+    - GaussianSupportChallenge.family_cfn_bridge
+    - GaussianSupportChallenge.family_probability_sum
+    - GaussianSupportChallenge.family_probability_positive
+    status: lean-verified
+  - source: 'Section 2: positive alignment and exact generating frequencies'
+    lean:
+    - GaussianSupportChallenge.counts_positive
+    - GaussianSupportChallenge.counts_sum
+    - GaussianSupportChallenge.exact_expected_counts
+    status: lean-verified
+  - source: 'Lemma 3.1: peak bound'
+    lean:
+    - GaussianSupportChallenge.weighted_peak_le
+    - GaussianSupportChallenge.weighted_peak_lt
+    - GaussianSupportChallenge.profile_maxima
+    status: lean-verified
+  - source: 'Lemma 3.2: exact integrated likelihoods'
+    lean: GaussianSupportChallenge.evidence_exact
+    status: lean-verified
+  - source: 'Theorem 3.3: exact finite witness'
+    lean:
+    - GaussianSupportChallenge.same_unique_best
+    - GaussianSupportChallenge.profile_support_exact
+    - GaussianSupportChallenge.posterior_support_exact
+    - GaussianSupportChallenge.support_reversal
+    - GaussianSupportChallenge.gap_lower_bound
+    status: lean-verified
+  - source: 'Lemma 4.1: polynomial sign certificate'
+    lean:
+    - GaussianSupportChallenge.gMass8_integral
+    - GaussianSupportChallenge.gMass4_integral
+    - GaussianSupportChallenge.robust_bernstein_identity
+    - GaussianSupportChallenge.robust_coefficient_positive
+    - GaussianSupportChallenge.kernel_mass_reversal
+    status: lean-verified
+  - source: 'Theorem 4.2: continuum of genuine CFN reversals'
+    lean:
+    - GaussianSupportChallenge.family_normalization
+    - GaussianSupportChallenge.family_scale_positive
+    - GaussianSupportChallenge.family_parameter_range
+    - GaussianSupportChallenge.kernel8_peak
+    - GaussianSupportChallenge.kernel4_peak
+    - GaussianSupportChallenge.continuum_same_unique_best
+    - GaussianSupportChallenge.continuum_support_reversal
+    status: lean-verified
+  - source: 'Theorem 5.1: a 2.5 percent obstruction'
+    lean: GaussianSupportChallenge.no_close_B_surrogate
+    status: lean-verified
+  - source: Theorem 6.1, limiting weight comparison
+    lean: GaussianSupportChallenge.star_weight_reversal
+    status: lean-verified
+acknowledgements: Lean 4, Mathlib, and the source authors.
