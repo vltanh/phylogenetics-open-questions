@@ -1,15 +1,19 @@
-# Verification record
+# Verification
 
-## Mathematical review
+Run from the package root. Use Python 3.10 or later with PyYAML and jsonschema. The [Lean toolchain](lean/lean-toolchain) and [Lake manifest](lean/lake-manifest.json) pin the dependencies.
 
-Forcey and Scalzo ask for necessary conditions for Kalmanson resistance. The criterion here fixes a circular terminal order and requires the inequalities at every positive conductance assignment. Unit-conductance `K4` satisfies the fixed-weight inequalities even though each terminal order has a crossing linkage. A structural classification for a supplied numerical weighting and order recovery remain open here. [Source question, Section 5.3](https://doi.org/10.3389/fgene.2020.586664)
+```sh
+python3 -B checks/verify.py
+python3 -B checks/check_weighted.py
+python3 -B checks/check_package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
 
-The review checked the connected completion of disjoint walk supports, the actual spanning two-forest construction, and the signs of the two quartet coefficients. Each competing forest has the same edge count as the selected crossing forest and uses an outside edge. This gives the uniform bound from `1/(2^m+1)` and the strict violation of both inequalities. The finite test family and the pendant cancellation follow from those identities. [Paper and Lean correspondence](docs/coverage.md)
+The [forest tests](checks/verify.py) compare spanning subgraphs and disjoint paths against exact grounded-Laplacian inversion. The [voltage tests](checks/check_weighted.py) compare all feasible orders against direct quartet inequalities, including ties and simultaneous conductance families.
 
-The test suite compares independent linkage search, spanning-forest enumeration and rational grounded-Laplacian inversion. It checks connected graphs on four and five vertices, strict witness inequalities, and the equal-weight `K4` example. The voltage calculation exercises the classical electrical interpretation of the forest quotient. [Exact results](checks/results.json)
+The [package check](checks/check_package.py) compares all statement headers, the source map and the exported targets. The [audit](lean/scripts/Audit.lean) applies `collectAxioms` across the proof library and Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Only the Challenge contains proof placeholders. The [Comparator driver](checks/comparator.py) uses Lean exports and the Lean, NanoDa and verified con-ron kernels.
 
-## Lean and archive checks
-
-The pinned Lean build and package-wide standard-axiom audit pass. Comparator accepts the matching Solution in Lean, NanoDa and Con-Ron in verified mode. The extracted archive passes the standalone build, axiom audit, definition and statement synchronization, and exact computational checks. The metadata validates against the formalization v0.4 schema.
-
-Lean proves the spanning graph and forest statements using the Kirchhoff quotient as the resistance definition. The manuscript uses the weighted matrix-tree theorem for its electrical interpretation and Shiloach's algorithm for the polynomial recognition bound. The electrical series law supplies the application of the proved pendant cancellation identity. [Palomar coordinates](SUBMISSION.md)
+Run `python3 -B checks/build_archive.py --check` and `sha256sum -c palomar-source.zip.sha256` on the catalogue copy before rebuilding the PDF. The [archive builder](checks/build_archive.py) packages the manuscript, proof sources and executable checks.

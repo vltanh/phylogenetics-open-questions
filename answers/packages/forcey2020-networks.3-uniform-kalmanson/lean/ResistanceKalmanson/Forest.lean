@@ -14,6 +14,7 @@ namespace ResistanceKalmanson
 variable {V : Type*} [Fintype V] [DecidableEq V]
 attribute [local instance] Classical.propDecidable
 
+omit [DecidableEq V] in
 lemma weight_pos {F G : SimpleGraph V} {w : Sym2 V → ℝ}
     (hFG : F ≤ G) (hw : PositiveWeights G w) : 0 < weight F w := by
   classical
@@ -153,16 +154,19 @@ lemma twoForests_card_le (G : SimpleGraph V) :
     exact SimpleGraph.edgeFinset_inj.mp he
   simpa [Finset.card_image_of_injOn hi] using Finset.card_le_card hsub
 
+omit [DecidableEq V] in
 lemma witnessEpsilon_pos (G : SimpleGraph V) : 0 < witnessEpsilon G := by
   unfold witnessEpsilon
   positivity
 
+omit [DecidableEq V] in
 lemma witnessEpsilon_le_one (G : SimpleGraph V) : witnessEpsilon G ≤ 1 := by
   unfold witnessEpsilon
   have hp : 0 ≤ (2 : ℝ) ^ G.edgeFinset.card := by positivity
   apply (div_le_one (by positivity)).mpr
   linarith
 
+omit [DecidableEq V] in
 lemma witnessEpsilon_small (G : SimpleGraph V) :
     (2 : ℝ) ^ G.edgeFinset.card * witnessEpsilon G < 1 := by
   unfold witnessEpsilon
@@ -210,7 +214,7 @@ lemma weight_witness_other {F H G : SimpleGraph V}
     · exact (witnessEpsilon_pos G).le
   unfold weight
   rw [← Finset.mul_prod_erase F.edgeFinset _ heF]
-  simp only [witnessWeight, if_neg heH]
+  simp only [witnessWeight, ite_eq_right heH]
   have hp : (∏ x ∈ F.edgeFinset.erase e,
       witnessWeight H (witnessEpsilon G) x) ≤ 1 :=
     Finset.prod_le_one₀ (fun x _ => hnon x) (fun x _ => hbound x)

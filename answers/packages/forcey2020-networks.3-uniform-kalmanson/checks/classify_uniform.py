@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Exact certificate prototype for fixed-order, all-weight Kalmanson resistance.
 
-The witness search enumerates simple paths. It is intentionally a small-instance
-reference implementation, not the polynomial two-disjoint-paths algorithm cited
-in the paper. No third-party packages are required.
+The witness search enumerates simple paths on small networks.
 
-Input JSON: {"n": 5, "edges": [[0,1],...], "terminals": [0,1,2,3]}.
+An example input is {"n": 5, "edges": [[0,1],...], "terminals": [0,1,2,3]}.
 Use `python checks/classify_uniform.py input.json`.
 """
 from __future__ import annotations
