@@ -1,15 +1,16 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Counting distinct softwired clusters in temporal normal networks
-  description: The pivot triangles contribute either zero or two cut edges apiece. Reaching the maximum means
-    the vertices on the pivot side form an independent set, counted twice for the two pivot colors. Amplification
-    separates this coefficient from lower cut sizes. This is the distinct proper softwired-cluster count for
-    the constructed network class under a counting oracle reduction. It does not enumerate all displayed trees
-    or settle every network encoding.
+  name: Counting distinct trees and clusters in a phylogenetic network
+  description: 'Descendant-set keys enumerate the distinct rooted trees and nonempty proper clusters of a
+    network. On binary temporal tree-child inputs, r reticulations give 2^r trees. Counting distinct proper
+    softwired clusters is #P-complete even for temporal normal inputs of reticulation depth at most two. On
+    general binary networks the cluster count is #·NP-complete, even for temporal inputs without reticulation
+    stacks and with reticulation depth at most three.'
   authors:
   - Anonymous
   license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
   arxiv:
   - math.CO
@@ -20,15 +21,17 @@ classification:
   - 68Q17
   - 92D15
 sources:
-- title: Counting distinct softwired clusters is hard even in temporal normal networks
+- title: Counting distinct trees and clusters in a phylogenetic network
   authors:
   - Anonymous
   type: original-proof
-  location: ../../../docs/paper.pdf
-  relationship: formalizes
-  note: The formal statements cover reachability, explicit cluster counts, contraction and recovery of independent
-    sets. The complexity classification additionally uses the paper's polynomial construction and cluster-membership
-    argument.
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the hierarchy key and multiplicity formula, tree-child membership, distinct parent choices
+    under incomparability, the explicit switching paths and contraction argument, the independent-set decoder
+    and the projected-model decoder for arbitrary interior traces below the marker spines. Realization of
+    the traces by binary fan-outs, general pruning semantics, bit costs and complexity-class foundations are
+    manuscript arguments.
 - title: 'Phylogenetic Networks: Properties and Relationship to Trees and Clusters'
   authors:
   - Luay Nakhleh
@@ -37,8 +40,7 @@ sources:
   type: article
   location: Transactions on Computational Systems Biology II, LNBI 3680 (2005), 82-99
   relationship: background
-  note: Section 7 asks the original tree/cluster enumeration question. Section 2.2 uses edge-induced clusters;
-    accordingly the primary formal count excludes the full taxon set, with a separate root-inclusive target.
+  note: Sections 2.2, 3.2 and 7 fix the cluster convention, inheritance profiles and enumeration question.
   author_endorsement: not-contacted
 - title: 'Counting Trees in a Phylogenetic Network Is #P-Complete'
   authors:
@@ -49,7 +51,16 @@ sources:
   type: article
   location: SIAM Journal on Computing (2013)
   relationship: background
-  note: Published resolution of the tree-counting complexity direction; not a new result of this draft.
+  note: Hardness of counting displayed trees on general binary networks.
+  author_endorsement: not-contacted
+- title: 'Counting distinct trees displayed by a tree-child network is #P-complete'
+  authors:
+  - Miquel Pons Viver
+  id: arxiv:2612.19452
+  type: preprint
+  location: https://arxiv.org/abs/2612.19452
+  relationship: background
+  note: Tree-child tree counts under polynomial-time Turing reductions.
   author_endorsement: not-contacted
 - title: Locating a tree in a phylogenetic network
   authors:
@@ -60,9 +71,7 @@ sources:
   type: article
   location: Information Processing Letters 110 (2010), 1037-1043
   relationship: background
-  note: 'Section 4 explicitly reports polynomial Cluster Containment on tree-child networks, crediting Huson,
-    Rupp and Scornavacca. This is external background for restricted #P membership; general Cluster Containment
-    is NP-complete.'
+  note: Tree and cluster containment on restricted network classes.
   author_endorsement: not-contacted
 - title: On the challenge of reconstructing level-1 phylogenetic networks from triplets and clusters
   authors:
@@ -71,9 +80,9 @@ sources:
   - Steven Kelk
   id: doi:10.1007/s00285-016-1068-3
   type: article
-  location: Journal of Mathematical Biology 74 (2017), 1729-1751; online 2016
+  location: Journal of Mathematical Biology 74 (2017), 1729-1751, online 2016
   relationship: background
-  note: Credited exact and bounded cluster-counting results for level-1 networks.
+  note: Counting softwired clusters on level-one inputs.
   author_endorsement: not-contacted
 - title: The Complexity of Enumeration and Reliability Problems
   authors:
@@ -82,8 +91,7 @@ sources:
   type: article
   location: SIAM Journal on Computing 8 (1979), 410-421
   relationship: background
-  note: Classical counting-complexity background; the draft states completeness under polynomial-time Turing
-    reductions.
+  note: Counting-complexity foundations for independent sets.
   author_endorsement: not-contacted
 - title: The Complexity of Counting in Sparse, Regular, and Planar Graphs
   authors:
@@ -92,18 +100,94 @@ sources:
   type: article
   location: SIAM Journal on Computing 31 (2001), 398-427
   relationship: background
-  note: Independent-set counting hardness is cited background, not introduced as a Lean axiom.
+  note: Hardness for counting independent sets.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: The formal statements cover reachability, explicit cluster counts, contraction and recovery of independent
-    sets. The complexity classification additionally uses the paper's polynomial construction and cluster-membership
-    argument. This is the distinct proper softwired-cluster count for the constructed network class under a
-    counting oracle reduction. It does not enumerate all displayed trees or settle every network encoding.
+  scope: 'The counts identify rooted trees up to label-preserving isomorphism and clusters by their taxon
+    sets. The unrestricted convention prunes dead ends and suppresses unary vertices. Including the full cluster
+    adds one. The unrestricted tree count is #P-hard and in #·NP. Its exact enumeration does not require a
+    tighter complexity classification.'
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
+  - declaration: SoftwiredCountingChallenge.subtree_order
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.subtree_injective
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.hierarchy_key
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.distinct_count
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.sole_intersection
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.forced_mark
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.witness_criterion
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.choice_unique
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.temporal_incomparable
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
   - declaration: SoftwiredCountingChallenge.reaches_iff_desc
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.cluster_membership_iff_path
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.cluster_nonempty
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.contraction_preserves_cluster_family
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.arc_clock
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.leaf_clock
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.acyclic
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.tree_parent_unique
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.no_shortcut
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.encode_injective
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.properClusters_eq_image
     file: palomar/SoftwiredCounting/Solution.lean
     sorry_count: 0
     comparator_config: palomar/SoftwiredCounting/comparator.json
@@ -115,15 +199,11 @@ status:
     file: palomar/SoftwiredCounting/Solution.lean
     sorry_count: 0
     comparator_config: palomar/SoftwiredCounting/comparator.json
-  - declaration: SoftwiredCountingChallenge.acyclic
+  - declaration: SoftwiredCountingChallenge.triangle_distinct
     file: palomar/SoftwiredCounting/Solution.lean
     sorry_count: 0
     comparator_config: palomar/SoftwiredCounting/comparator.json
-  - declaration: SoftwiredCountingChallenge.no_shortcut
-    file: palomar/SoftwiredCounting/Solution.lean
-    sorry_count: 0
-    comparator_config: palomar/SoftwiredCounting/comparator.json
-  - declaration: SoftwiredCountingChallenge.contraction_preserves_cluster_family
+  - declaration: SoftwiredCountingChallenge.triangleScore_eq_top_iff
     file: palomar/SoftwiredCounting/Solution.lean
     sorry_count: 0
     comparator_config: palomar/SoftwiredCounting/comparator.json
@@ -131,65 +211,283 @@ status:
     file: palomar/SoftwiredCounting/Solution.lean
     sorry_count: 0
     comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.amplified_partition
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.partition_recovers_independent_sets
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
   - declaration: SoftwiredCountingChallenge.cluster_count_recovers_independent_sets
     file: palomar/SoftwiredCounting/Solution.lean
     sorry_count: 0
     comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.pair_select
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.panel_realization
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.fixed_output
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.forced_row_bound
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.panel_decode
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.signed_reconstruction
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.signed_satisfaction
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.projected_models
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.side_code_injective
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.local_tape_bound
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.spine_decode
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.routed_decode
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.marker_row
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.trace_routes
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.model_decoder
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  - declaration: SoftwiredCountingChallenge.trace_decoder
+    file: palomar/SoftwiredCounting/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftwiredCounting/comparator.json
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI multi-agent research session
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    prompting_notes: Counting distinct softwired clusters in temporal normal networks
-  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Verify the leaf-set key, the witness test, the disjoint codes, both integer decoders
+      and the role of hidden assignments.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: 'The new finite graph, distinct-cluster and integer reduction statements use the manuscript''s
-    definitions and constructions. Lean retains unary positions at nonincident edge indices; generic unary-contraction
-    transfer is proved, but the finite compact-normalization iteration and binary degree bookkeeping are not
-    packaged as a separate end-to-end Lean constructor theorem. The Python compact graph is checked independently
-    and is not formally refined to the Lean type. Published #IndependentSet hardness, tree-child cluster membership
-    and bit-complexity arithmetic remain external prose foundations.'
+  divergences: Lean proves the hierarchy key and multiplicity formula, tree-child membership, distinct parent
+    choices under incomparability, the explicit switching paths and contraction argument, the independent-set
+    decoder and the projected-model decoder for arbitrary interior traces below the marker spines. Realization
+    of the traces by binary fan-outs, general pruning semantics, bit costs and complexity-class foundations
+    are manuscript arguments.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof map distinguishes arbitrary graph interpretation, binary realizations and computational
+    costs from the formal finite counts. Tests enumerate small switchings and compare projected outputs with
+    Boolean truth tables.
 alignment:
   namespace: SoftwiredCountingChallenge
   statements:
-  - source: Section 5, literal switched-path interpretation
+  - source: lem:keys
+    lean: SoftwiredCountingChallenge.subtree_order
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:keys
+    lean: SoftwiredCountingChallenge.subtree_injective
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:keys
+    lean: SoftwiredCountingChallenge.hierarchy_key
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:distinct
+    lean: SoftwiredCountingChallenge.distinct_count
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:forced
+    lean: SoftwiredCountingChallenge.sole_intersection
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:forced
+    lean: SoftwiredCountingChallenge.forced_mark
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:witness
+    lean: SoftwiredCountingChallenge.witness_criterion
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:unique
+    lean: SoftwiredCountingChallenge.choice_unique
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:unique
+    lean: SoftwiredCountingChallenge.temporal_incomparable
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:paths
     lean: SoftwiredCountingChallenge.reaches_iff_desc
     module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Theorem 1, exact proper-cluster identity
-    lean: SoftwiredCountingChallenge.exact_cluster_count
+    status: formalized
+  - source: lem:paths
+    lean: SoftwiredCountingChallenge.cluster_membership_iff_path
     module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Section 1, root-inclusive convention
-    lean: SoftwiredCountingChallenge.root_inclusive_count
+    status: formalized
+  - source: lem:paths
+    lean: SoftwiredCountingChallenge.cluster_nonempty
     module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Lemma 3, acyclicity of the explicit subdivided graph
-    lean: SoftwiredCountingChallenge.acyclic
-    module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Lemma 3, no-shortcut property of the explicit subdivided graph
-    lean: SoftwiredCountingChallenge.no_shortcut
-    module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Section 5, complete unary-contraction transfer
+    status: formalized
+  - source: lem:compact
     lean: SoftwiredCountingChallenge.contraction_preserves_cluster_family
     module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Section 4, leading triangle coefficient equals twice the independent-set count
+    status: formalized
+  - source: lem:normal
+    lean: SoftwiredCountingChallenge.arc_clock
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:normal
+    lean: SoftwiredCountingChallenge.leaf_clock
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:normal
+    lean: SoftwiredCountingChallenge.acyclic
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:normal
+    lean: SoftwiredCountingChallenge.tree_parent_unique
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:normal
+    lean: SoftwiredCountingChallenge.no_shortcut
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:codes
+    lean: SoftwiredCountingChallenge.encode_injective
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:codes
+    lean: SoftwiredCountingChallenge.properClusters_eq_image
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:count
+    lean: SoftwiredCountingChallenge.exact_cluster_count
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:count
+    lean: SoftwiredCountingChallenge.root_inclusive_count
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:triangle
+    lean: SoftwiredCountingChallenge.triangle_distinct
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:triangle
+    lean: SoftwiredCountingChallenge.triangleScore_eq_top_iff
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:triangle
     lean: SoftwiredCountingChallenge.triangle_top_count
     module: SoftwiredCounting.Solution
-    status: lean-verified
-  - source: Equation (3), one-query integer decoder
+    status: formalized
+  - source: thm:hard
+    lean: SoftwiredCountingChallenge.amplified_partition
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:hard
+    lean: SoftwiredCountingChallenge.partition_recovers_independent_sets
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:hard
     lean: SoftwiredCountingChallenge.cluster_count_recovers_independent_sets
     module: SoftwiredCounting.Solution
-    status: lean-verified
-acknowledgements: Lean 4 and Mathlib; Nakhleh and Wang for the motivating question; the cited authors for published
-  tree-counting, cluster-membership and counting-complexity foundations.
+    status: formalized
+  - source: lem:pair
+    lean: SoftwiredCountingChallenge.pair_select
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:pair
+    lean: SoftwiredCountingChallenge.panel_realization
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:pair
+    lean: SoftwiredCountingChallenge.fixed_output
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:row
+    lean: SoftwiredCountingChallenge.forced_row_bound
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:row
+    lean: SoftwiredCountingChallenge.panel_decode
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:signs
+    lean: SoftwiredCountingChallenge.signed_reconstruction
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:signs
+    lean: SoftwiredCountingChallenge.signed_satisfaction
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:signs
+    lean: SoftwiredCountingChallenge.projected_models
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:spine
+    lean: SoftwiredCountingChallenge.side_code_injective
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:spine
+    lean: SoftwiredCountingChallenge.local_tape_bound
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:spine
+    lean: SoftwiredCountingChallenge.spine_decode
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:spine
+    lean: SoftwiredCountingChallenge.routed_decode
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:traces
+    lean: SoftwiredCountingChallenge.marker_row
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: lem:traces
+    lean: SoftwiredCountingChallenge.trace_routes
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:projected
+    lean: SoftwiredCountingChallenge.model_decoder
+    module: SoftwiredCounting.Solution
+    status: formalized
+  - source: thm:projected
+    lean: SoftwiredCountingChallenge.trace_decoder
+    module: SoftwiredCounting.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

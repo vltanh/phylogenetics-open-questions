@@ -1,23 +1,12 @@
-import Mathlib
+module
 
-/-!
-Exact integer extraction of the top coefficient of a finite positive polynomial.
-These lemmas supply the arithmetic in the one-query cluster-counting reduction.
-All sums are over actual finite assignment sets; no complexity axiom is used.
+public import SoftwiredCounting.WeightDefs
 
--/
+@[expose] public section
+
 namespace SoftwiredAmplification
 
-variable {α : Type*} [DecidableEq α]
-
-def weightedSum (s : Finset α) (score : α → ℕ) (B : ℕ) : ℕ :=
-  s.sum (fun a => B ^ score a)
-
-def topCount (s : Finset α) (score : α → ℕ) (D : ℕ) : ℕ :=
-  (s.filter (fun a => score a = D)).card
-
-def lowerSum (s : Finset α) (score : α → ℕ) (B D : ℕ) : ℕ :=
-  (s.filter (fun a => score a < D)).sum (fun a => B ^ score a)
+variable {α : Type*}
 
 private theorem power_mono (B i j : ℕ) (hB : 0 < B) (hij : i ≤ j) :
     B ^ i ≤ B ^ j := by
@@ -123,11 +112,6 @@ theorem binary_half_top_digit (s : Finset α) (score : α → ℕ) (k D q : ℕ)
     omega
   rw [hden]
   exact half_top_digit s score (2 ^ k) D q hbase hscore htop
-
-def cutBit (a b : Bool) : ℕ := if a = b then 0 else 1
-
-def triangleWeight (pivot a b : Bool) : ℕ :=
-  cutBit pivot a + cutBit a b + cutBit b pivot
 
 /-- A Boolean triangle has cut weight two unless both endpoints equal its pivot. -/
 theorem triangleWeight_formula (pivot a b : Bool) :

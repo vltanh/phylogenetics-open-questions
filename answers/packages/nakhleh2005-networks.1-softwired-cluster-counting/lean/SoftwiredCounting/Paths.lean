@@ -1,4 +1,8 @@
-import SoftwiredCounting.Defs
+module
+
+public import SoftwiredCounting.Membership
+
+@[expose] public section
 
 namespace SoftwiredCounting
 

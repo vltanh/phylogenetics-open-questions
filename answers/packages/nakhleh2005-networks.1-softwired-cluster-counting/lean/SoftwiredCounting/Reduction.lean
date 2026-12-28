@@ -1,24 +1,16 @@
-import SoftwiredCounting.Counting
-import SoftwiredCounting.Amplification
+module
+
+public import SoftwiredCounting.Counting
+public import SoftwiredCounting.Amplification
+public import SoftwiredCounting.ReductionDefs
+
+@[expose] public section
 
 namespace SoftwiredCounting
 
 open SoftwiredAmplification
 
 variable {n m : ℕ} (H : EdgeData n m)
-
-/-- Characteristic functions of independent vertex sets in the source graph. -/
-def independentAssignments : Finset (Fin n → Bool) :=
-  Finset.univ.filter (fun a => ∀ e : Fin m,
-    ¬(a (H.left e) = true ∧ a (H.right e) = true))
-
-abbrev Spin (n : ℕ) := Bool × (Fin n → Bool)
-
-def triangleScore (p : Spin n) : ℕ :=
-  ∑ e : Fin m, triangleWeight p.1 (p.2 (H.left e)) (p.2 (H.right e))
-
-def normalizeSpin (p : Spin n) : Spin n :=
-  (p.1, fun i => decide (p.2 i = p.1))
 
 theorem normalizeSpin_involutive : Function.Involutive (normalizeSpin (n := n)) := by
   rintro ⟨b, a⟩
@@ -86,17 +78,6 @@ def colorEquiv (n : ℕ) : Spin n ≃ (Fin (n + 1) → Bool) where
       simp only [Fin.val_last]
       omega
 
-def replicatedEdgeEquiv (m k : ℕ) : ((Fin m × Fin 3) × Fin k) ≃ Fin (m * 3 * k) :=
-  (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin k))).trans finProdFinEquiv
-
-def triangleLeft (e : Fin m) (t : Fin 3) : Fin (n + 1) :=
-  if t.val = 0 then Fin.last n
-  else if t.val = 1 then (H.left e).castSucc else (H.right e).castSucc
-
-def triangleRight (e : Fin m) (t : Fin 3) : Fin (n + 1) :=
-  if t.val = 0 then (H.left e).castSucc
-  else if t.val = 1 then (H.right e).castSucc else Fin.last n
-
 theorem triangle_distinct (e : Fin m) (t : Fin 3) :
     triangleLeft H e t ≠ triangleRight H e t := by
   fin_cases t
@@ -111,16 +92,6 @@ theorem triangle_distinct (e : Fin m) (t : Fin 3) :
     have := (H.right e).isLt
     simp [triangleLeft, triangleRight] at hv
     omega
-
-/-- One labelled triangle per source edge, with k parallel copies of each triangle edge. -/
-def amplifiedData (k : ℕ) : EdgeData (n + 1) (m * 3 * k) where
-  left e :=
-    let p := (replicatedEdgeEquiv m k).symm e
-    triangleLeft H p.1.1 p.1.2
-  right e :=
-    let p := (replicatedEdgeEquiv m k).symm e
-    triangleRight H p.1.1 p.1.2
-  distinct e := triangle_distinct H _ _
 
 theorem cut_card_as_sum {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) :
     (cut G a).card = ∑ e : Fin m, cutBit (a (G.left e)) (a (G.right e)) := by
