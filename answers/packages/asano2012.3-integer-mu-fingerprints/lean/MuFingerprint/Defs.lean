@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-Concrete topologically ordered simple DAGs and integer fingerprints.
+Topologically ordered simple DAGs and integer fingerprints.
 The graph is constructed by adding vertex n with an explicit finite set of
 out-neighbours in Fin n. Marks may occur at leaves or at internal vertices.
 Ordinary path-multiplicity vectors mark each leaf by its taxon and nothing else.
@@ -49,9 +49,9 @@ noncomputable instance pathFintype [DecidableEq α] {n : ℕ}
         letI : (c : {c // c ∈ children}) → Fintype (Path N c.1 a) :=
           fun c => ih c.1
         by_cases h : mark = some a
-        · rw [if_pos h]
+        · rw [ite_eq_left h]
           infer_instance
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           infer_instance
       · simpa only [Path, Fin.lastCases_castSucc] using ih j
 
@@ -112,7 +112,7 @@ noncomputable def estimatedDistance [DecidableEq α] [Fintype α]
   distance ((vectors N).map (fun v => fingerprint v W))
     ((vectors N').map (fun v => fingerprint v W))
 
-/-- The actual output of the scalar graph recurrences: no path-count vector
+/-- The actual output of the scalar graph recurrences. No path-count vector
 occurs in this definition. -/
 def computedSketches {n Q t : ℕ} (N : Network α n)
     (W : Fin t → Sample α Q) : Multiset (Fin t → ℤ) :=

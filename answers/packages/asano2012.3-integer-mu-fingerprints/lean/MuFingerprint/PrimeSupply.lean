@@ -61,7 +61,7 @@ theorem prime_supply_quadratic (M : ℕ) :
     linarith
   exact_mod_cast hreal
 
-/-- Corollary 6.7: a nonempty pool of exactly 4M+3 odd primes can be chosen
+/-- A nonempty pool of exactly 4M+3 odd primes can be chosen
  below the explicit quadratic bound. -/
 theorem exists_small_prime_pool (M : ℕ) :
     ∃ P : PrimePool, P.primes.card = 4 * M + 3 ∧
@@ -143,14 +143,14 @@ theorem prime_supply_quasilinear (M k : ℕ) (hk : 1 ≤ k)
     nlinarith
   exact Nat.le_of_mul_le_mul_right (hsmall.trans hnat) (by omega)
 
-/-- Corollary 6.8: instantiate the explicit parameter by the binary length. -/
+/-- Instantiate the explicit parameter by the binary length. -/
 theorem prime_supply_bitlength (M : ℕ) :
     8 * (M + 1) ≤ Nat.primeCounting (64 * (M + 1) * Nat.size (M + 1)) := by
   exact prime_supply_quasilinear M (Nat.size (M + 1))
     (Nat.size_pos.mpr (Nat.succ_pos M)) (Nat.lt_size_self _).le
     (Nat.lt_two_pow_self (n := Nat.size (M + 1))).le
 
-/-- Corollary 6.8: an actual O(M log M) bounded pool, including all small cases. -/
+/-- An actual O(M log M) bounded pool, including all small cases. -/
 theorem exists_fast_prime_pool (M : ℕ) :
     ∃ P : PrimePool, P.primes.card = 4 * M + 3 ∧
       ∀ p ∈ P.primes, p ≤ 64 * (M + 1) * Nat.size (M + 1) := by

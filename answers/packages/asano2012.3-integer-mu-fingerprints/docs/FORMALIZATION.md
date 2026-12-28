@@ -1,0 +1,69 @@
+# Correspondence between the paper and Lean
+
+The [paper](paper.tex) and the [formalization manifest](../lean/palomar/MuFingerprint/formalization.yaml) identify results by theorem label. The [Challenge](../lean/palomar/MuFingerprint/Challenge.lean) imports definitions and the [Solution](../lean/palomar/MuFingerprint/Solution.lean) applies the declarations below. The [reference check](../checks/check_routes.py) uses the direct dependencies of these proofs.
+
+| Paper result | Proof source | Declaration |
+| --- | --- | --- |
+| `lem:paths` | [Paths](../lean/MuFingerprint/Paths.lean) | `pathCount_new` |
+| `lem:paths` | [Paths](../lean/MuFingerprint/Paths.lean) | `count_eq_eval` |
+| `lem:linear` | [Paths](../lean/MuFingerprint/Paths.lean) | `eval_eq_linearHash` |
+| `lem:linear` | [Paths](../lean/MuFingerprint/Paths.lean) | `mass_eq_total_paths` |
+| `lem:bits` | [Paths](../lean/MuFingerprint/Paths.lean) | `mass_bound` |
+| `lem:bits` | [Paths](../lean/MuFingerprint/Paths.lean) | `scalar_bound_by_mass` |
+| `lem:bits` | [Paths](../lean/MuFingerprint/Paths.lean) | `scalar_bound` |
+| `lem:cost` | [Paths](../lean/MuFingerprint/Paths.lean) | `additionTrace_length` |
+| `lem:collision` | [Collision](../lean/MuFingerprint/Collision.lean) | `scalar_collision_count` |
+| `lem:repeat` | [Collision](../lean/MuFingerprint/Collision.lean) | `pair_collision_count` |
+| `thm:union` | [Collision](../lean/MuFingerprint/Collision.lean) | `bad_sample_count` |
+| `lem:contract` | [Distance](../lean/MuFingerprint/Distance.lean) | `distance_eq_symmetric_difference` |
+| `lem:contract` | [Distance](../lean/MuFingerprint/Distance.lean) | `distance_map_le` |
+| `lem:exact` | [Distance](../lean/MuFingerprint/Distance.lean) | `distance_map_eq_of_injOn` |
+| `lem:refine` | [Distance](../lean/MuFingerprint/Distance.lean) | `distance_refinement` |
+| `cor:network` | [Distance](../lean/MuFingerprint/Distance.lean) | `estimate_le_true` |
+| `cor:network` | [Distance](../lean/MuFingerprint/Distance.lean) | `estimate_refines` |
+| `thm:main` | [Main](../lean/MuFingerprint/Main.lean) | `computedSketches_eq` |
+| `thm:main` | [Main](../lean/MuFingerprint/Main.lean) | `computed_le_true` |
+| `thm:main` | [Main](../lean/MuFingerprint/Main.lean) | `exact_of_not_bad` |
+| `thm:main` | [Main](../lean/MuFingerprint/Main.lean) | `network_failure_count` |
+| `thm:main` | [Main](../lean/MuFingerprint/Main.lean) | `network_failure_probability` |
+| `thm:main` | [Main](../lean/MuFingerprint/Main.lean) | `computed_refines` |
+| `lem:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_eval_eq` |
+| `lem:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `pathCount_le_power` |
+| `lem:badprimes` | [Modular](../lean/MuFingerprint/Modular.lean) | `prime_divisor_count` |
+| `lem:goodprime` | [Modular](../lean/MuFingerprint/Modular.lean) | `fixed_prime_collision_count` |
+| `lem:half` | [Modular](../lean/MuFingerprint/Modular.lean) | `prime_scalar_collision_count` |
+| `thm:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_computed_eq` |
+| `thm:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_computed_le` |
+| `thm:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_exact_of_not_bad` |
+| `thm:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_network_failure_count` |
+| `thm:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_network_failure_probability` |
+| `thm:modular` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_computed_refines` |
+| `lem:modularbits` | [Modular](../lean/MuFingerprint/Modular.lean) | `modular_scalar_bound` |
+| `cor:supply` | [PrimeSupply](../lean/MuFingerprint/PrimeSupply.lean) | `prime_supply_quadratic` |
+| `cor:supply` | [PrimeSupply](../lean/MuFingerprint/PrimeSupply.lean) | `exists_small_prime_pool` |
+| `cor:fastsupply` | [PrimeSupply](../lean/MuFingerprint/PrimeSupply.lean) | `prime_supply_quasilinear` |
+| `cor:fastsupply` | [PrimeSupply](../lean/MuFingerprint/PrimeSupply.lean) | `prime_supply_bitlength` |
+| `cor:fastsupply` | [PrimeSupply](../lean/MuFingerprint/PrimeSupply.lean) | `exists_fast_prime_pool` |
+| `lem:vertex` | [Arc](../lean/MuFingerprint/Arc.lean) | `vertex_step` |
+| `lem:vertex` | [Arc](../lean/MuFingerprint/Arc.lean) | `marked_at` |
+| `lem:vertex` | [Arc](../lean/MuFingerprint/Arc.lean) | `unique_parent` |
+| `lem:component` | [Moment](../lean/MuFingerprint/Moment.lean) | `tail_counts` |
+| `lem:component` | [Moment](../lean/MuFingerprint/Moment.lean) | `forest_profile` |
+| `lem:component` | [Arc](../lean/MuFingerprint/Arc.lean) | `row_form` |
+| `lem:interval` | [Moment](../lean/MuFingerprint/Moment.lean) | `interval_moments` |
+| `lem:energy` | [Moment](../lean/MuFingerprint/Moment.lean) | `across_layout` |
+| `lem:energy` | [Moment](../lean/MuFingerprint/Moment.lean) | `pair_of_layouts` |
+| `thm:det` | [Exact](../lean/MuFingerprint/Exact.lean) | `sweep_moment` |
+| `thm:det` | [Exact](../lean/MuFingerprint/Exact.lean) | `exact_distance` |
+| `thm:det` | [Arc](../lean/MuFingerprint/Arc.lean) | `forest_distance` |
+| `lem:through` | [Dominator](../lean/MuFingerprint/Dominator.lean) | `through_recurrence` |
+| `lem:through` | [Dominator](../lean/MuFingerprint/Dominator.lean) | `through_reaches` |
+| `lem:through` | [Dominator](../lean/MuFingerprint/Dominator.lean) | `through_order` |
+| `lem:dom` | [Dominator](../lean/MuFingerprint/Dominator.lean) | `parent_exists` |
+| `lem:dom` | [Dominator](../lean/MuFingerprint/Dominator.lean) | `dominator_tree` |
+| `lem:pass` | [Triples](../lean/MuFingerprint/Triples.lean) | `mask_pass` |
+| `lem:pass` | [Triples](../lean/MuFingerprint/Triples.lean) | `pair_correct` |
+| `thm:trip` | [Triples](../lean/MuFingerprint/Triples.lean) | `trip_distance` |
+| `lem:stream` | [Ranks](../lean/MuFingerprint/Ranks.lean) | `rank_exact` |
+
+Lean verifies literal paths, scalar sweeps, finite collision bounds, prime supply, exact moment comparison from forest certificates, dominator parents, mask semantics, normalized charges and joint rank refinement. The paper gives the depth-first certificate construction, the data structures and cost analysis. Python uses binary lifting and dictionary interning. The word RAM bound uses linear dominator construction and radix sorting.
