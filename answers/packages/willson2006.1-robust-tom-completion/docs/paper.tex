@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\meet}{\mathbin{\wedge}}
+\newcommand{\down}[1]{\mathord{\downarrow}#1}
+\newcommand{\clip}[1]{\max\{0,#1\}}
+\title{Robust reconstruction of tree-like originating-weight networks\newline by pair completion}
+\author{The-Anh Vu-Le\thanks{Research and formalization draft prepared with GPT-6 Astra Pro
+using OpenAI Codex. The statements have not received external mathematical review.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Willson's exact reconstruction theorem for tree-like originating-weight metric (TOM)
+networks leaves robustness to perturbed distances as a direction for further work.
+We give a uniform reconstruction guarantee for the full finite source class, with
+the root, leaves, and every outdegree-one vertex observed. If every positive
+originating weight is at least $\lambda>0$, distance errors bounded by $\varepsilon$
+with $6\varepsilon<\lambda$ permit exact recovery of every vertex, labelled
+observation, ancestor relation, and arc. Originating weights are recovered within
+$3\varepsilon$ at one-parent vertices and $6\varepsilon$ at two-parent vertices.
+Zero-weight hybrids are allowed. The construction represents vertices by pairs of
+observations and completes their common-ancestor heights by a minimum of six
+observed overlaps. A rational reference implementation uses $O(m^4)$ arithmetic
+operations for $m$ observations. Every numbered mathematical result, including
+the bridge from the source distance and the zero-weight separation argument, is
+proved in Lean. The paper does not claim an optimal noise radius.
+\end{abstract}
+
+\section{Question, source model, and scope}
+
+Willson \cite{willson2006} proves exact reconstruction of TOM networks from
+distances on a base containing the root, all leaves, and all outdegree-one
+vertices. The introduction, p.~923, asks for theoretical results on robustness
+under perturbations of the input distances. The catalogue records this as
+\texttt{willson2006.1}. The theorem below supplies such a guarantee for the
+original observation regime; it does not infer an unobserved root or remove the
+requirement to observe outdegree-one vertices. Our method completes all
+pair-represented vertices at once, so the error bound does not grow with the
+number of reconstruction steps.
+
+We use ancestry order, writing $u\le v$ when $u$ is an ancestor of $v$.
+Let $V$ be a finite meet-semilattice with bottom $r$, with $u\meet v$ its most
+recent common ancestor. Arcs are precisely covers, written $u\prec v$:
+$u<v$ with no element strictly between them. This is the source paper's proper
+rooted MRCA network, with transitive arcs excluded. Its tree-like hypothesis is
+\begin{equation}\label{eq:breadth}
+ (a\meet b)\meet c\ \in\ \{a\meet b,a\meet c,b\meet c\}
+ \qquad(a,b,c\in V).
+\end{equation}
+Thus ``tree-like'' here is Willson's MRCA condition, not a restriction to trees,
+galled trees, or bounded reticulation level.
+
+Let $h:V\to\R_{\ge0}$ satisfy $h(r)=0$. Every nonroot vertex has either one
+parent and $h(v)>0$, or exactly two distinct parents $p,q$ with $h(p),h(q)>0$.
+A two-parent vertex may itself have zero weight. These are exactly the incoming
+degree and positivity restrictions used below; no positive lower bound is
+imposed on a zero-weight hybrid. For $\down v=\{u:u\le v\}$, the source distance
+and depth are
+\begin{equation}\label{eq:source}
+ d(v,w)=\sum_{u\in(\down v)\mathbin{\triangle}(\down w)}h(u),
+ \qquad H(v)=\sum_{u\le v}h(u).
+\end{equation}
+Choose $\lambda>0$ such that $h(v)>0$ implies $h(v)\ge\lambda$.
+The observed base $X\subseteq V$ contains $r$ and every vertex with at most one
+child. Equivalently, every vertex outside $X$ has two distinct children.
+Extra observations are allowed, and repeated pairs are essential.
+
+\section{Coverage and the source-to-metric bridge}
+
+\begin{lemma}[Pair coverage]\label{thm:coverage}
+Under \eqref{eq:breadth} and the base assumption, every $v\in V$ has the form
+$v=a\meet b$ for some $a,b\in X$, allowing $a=b$.
+\end{lemma}
+\begin{proof}
+Proceed by induction from descendants to ancestors, which is valid since $V$ is
+finite. An observed $v$ is $v\meet v$. Otherwise choose distinct children $p,q$.
+Their meet is $v$: a meet strictly above $v$ would, by the cover property, equal
+both $p$ and $q$. Write $p=a\meet b$ and $q=c\meet d$ by induction.
+Apply \eqref{eq:breadth} first to $a\meet b,c,d$, and then, if necessary, to
+$a,b,c$ or $a,b,d$. The fourfold meet is one of the six pairwise meets of
+$a,b,c,d$, so it too is a meet of two observations.
+\end{proof}
+
+\begin{lemma}[Distance identity and strict depth gap]\label{thm:bridge}
+For all vertices,
+\[
+ d(v,w)=H(v)+H(w)-2H(v\meet w),\qquad H(r)=0.
+\]
+Moreover, $u<v$ implies $H(v)-H(u)\ge\lambda$.
+\end{lemma}
+\begin{proof}
+The distance identity is indicator inclusion-exclusion, using
+$\down v\cap\down w=\down(v\meet w)$. The only ancestor of $r$ is $r$.
+For the gap, it suffices to find an origin of positive weight in
+$\down v\setminus\down u$. If $h(v)>0$, choose $v$. Otherwise $v$ has positive
+parents $p,q$. They cannot both lie below $u<v$: the cover property would force
+$u=p=q$. At least one parent is therefore outside $\down u$ and contributes at
+least $\lambda$. All other terms in the depth difference are nonnegative.
+This proves the gap also when $h(v)=0$.
+\end{proof}
+
+\section{Pair completion and exact classification from noisy data}
+
+Write a candidate as $P=(a,b)\in X^2$, and its vertex as $\nu(P)=a\meet b$.
+For a kernel $G:X\times X\to\R$, put
+\begin{align*}
+ M_G(P,Q)&=\min\{G_{ab},G_{ac},G_{ad},G_{bc},G_{bd},G_{cd}\},
+       &&P=(a,b),\ Q=(c,d),\\
+ E_G(P,Q)&=G_{ab}+G_{cd}-2M_G(P,Q),\\
+ S_G(P,Q)&=2\bigl(G_{ab}-M_G(P,Q)\bigr).
+\end{align*}
+No latent vertex is an input to these formulas.
+
+\begin{proposition}[Completion and stability]\label{thm:completion}
+Suppose \eqref{eq:breadth} holds, $H$ is monotone, and
+$|\widehat G_{ab}-H(a\meet b)|\le\eta$ for every observed pair. Then
+\begin{align*}
+ |M_{\widehat G}(P,Q)-H(\nu(P)\meet\nu(Q))|&\le\eta,\\
+ |E_{\widehat G}(P,Q)-[H(\nu(P))+H(\nu(Q))-2H(\nu(P)\meet\nu(Q))]|&\le4\eta,\\
+ |S_{\widehat G}(P,Q)-2[H(\nu(P))-H(\nu(P)\meet\nu(Q))]|&\le4\eta.
+\end{align*}
+For exact $G_{ab}=H(a\meet b)$ the corresponding expressions are equal.
+If $H(r)=0$ and $|\widehat d_{ab}-d(a,b)|\le\varepsilon$, where
+$d(a,b)=H(a)+H(b)-2H(a\meet b)$, then
+\[
+ \widehat G_{ab}:=\frac{\widehat d_{ra}+\widehat d_{rb}-\widehat d_{ab}}2
+ \quad\hbox{satisfies}\quad
+ |\widehat G_{ab}-H(a\meet b)|\le\frac32\varepsilon.
+\]
+\end{proposition}
+\begin{proof}
+The fourfold meet lies below every pairwise meet and, by the argument in
+Lemma~\ref{thm:coverage}, equals one of them. Monotonicity therefore gives the
+six-min formula exactly. Taking a minimum changes by at most $\eta$ when each
+argument changes by at most $\eta$. The two remaining bounds follow by adding
+two height errors and twice the minimum error, or twice a height and minimum
+error. The rooted overlap identity follows from $r\meet a=r$ and $H(r)=0$;
+its perturbation is a sum of three input errors divided by two.
+\end{proof}
+
+For a nonnegative error bound $\eta$, define the following data-only predicates:
+\begin{align*}
+ P\sim Q\quad&\Longleftrightarrow\quad
+ |\widehat G_{ab}-\widehat G_{cd}|\le2\eta
+ \ \hbox{ and }\ E_{\widehat G}(P,Q)\le4\eta,\\
+ P\preccurlyeq Q\quad&\Longleftrightarrow\quad
+ S_{\widehat G}(P,Q)\le4\eta,\\
+ P\longrightarrow Q\quad&\Longleftrightarrow\quad
+ P\preccurlyeq Q,\ P\not\sim Q,\quad
+ \forall R,\ P\preccurlyeq R\preccurlyeq Q\Rightarrow(R\sim P\ \hbox{or }R\sim Q).
+\end{align*}
+
+\begin{theorem}[Kernel classification]\label{thm:kernel}
+Assume the finite base and tree-like hypotheses. Suppose $\eta\ge0$,
+$4\eta<\lambda$, every strict ancestral interval has depth increment at least
+$\lambda$, and $|\widehat G_{ab}-H(a\meet b)|\le\eta$. Then $\nu$ is surjective and
+\[
+ P\sim Q\iff\nu(P)=\nu(Q),\qquad
+ P\preccurlyeq Q\iff\nu(P)\le\nu(Q),\qquad
+ P\longrightarrow Q\iff\nu(P)\prec\nu(Q).
+\]
+\end{theorem}
+\begin{proof}
+The strict gap makes $H$ monotone. If $\nu(P)\le\nu(Q)$, the exact ancestry
+slack is zero. Otherwise $\nu(P)\meet\nu(Q)<\nu(P)$, so that slack is at least
+$2\lambda$. Proposition~\ref{thm:completion} and $2\lambda>8\eta$ separate the
+cases at $4\eta$.
+
+Equal vertices pass both identity tests. If two distinct vertices are
+comparable, their heights differ by at least $\lambda$, so their estimated
+heights differ by more than $2\eta$ and they fail the first test. If they are
+incomparable, each lies strictly above their meet; their exact completed
+distance is at least $2\lambda$. Its estimate exceeds $4\eta$, failing the
+second test. This proves the identity equivalence.
+
+Surjectivity is Lemma~\ref{thm:coverage}. Thus the universal intermediate
+candidate in the arc test ranges over every actual intermediate vertex. The
+arc test is exactly the cover relation after substituting the first two
+equivalences.
+\end{proof}
+
+\begin{theorem}[Robust TOM reconstruction]\label{thm:main}
+For the source model of Section~1, let $\varepsilon\ge0$ and
+$6\varepsilon<\lambda$. From any observed array satisfying
+$|\widehat d_{ab}-d(a,b)|\le\varepsilon$, form the rooted overlap kernel and use
+the preceding predicates with $\eta=3\varepsilon/2$. All equivalences and the
+surjectivity conclusion of Theorem~\ref{thm:kernel} hold. Consequently the
+candidate classes recover every vertex, their order and arcs recover the
+original network, and the class of $(a,a)$ recovers each labelled observation.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{thm:bridge} supplies the exact metric expression, root depth and
+strict gap. Proposition~\ref{thm:completion} supplies the overlap error.
+Now $4\eta=6\varepsilon<\lambda$, so apply Theorem~\ref{thm:kernel}.
+Since $\nu$ is surjective and equality of its values is exactly $\sim$, its
+fibres are precisely the recovered classes. Finally $a\meet a=a$.
+\end{proof}
+
+\section{Stable weights and a polynomial implementation}
+
+Choose one pair representative for each recovered vertex and let $\widehat H(v)$
+be its estimated overlap. Choices may differ between vertices and need not be
+optimized. By Proposition~\ref{thm:completion},
+$|\widehat H(v)-H(v)|\le3\varepsilon/2$. Set the root's originating weight to zero.
+
+\begin{theorem}[Local origin formulas and weight bounds]\label{thm:weights}
+For a vertex $v$ with unique parent $p$,
+\[
+ h(v)=H(v)-H(p),\qquad
+ \left|\clip{\widehat H(v)-\widehat H(p)}-h(v)\right|\le3\varepsilon.
+\]
+For exactly two distinct parents $p,q$,
+\[
+ h(v)=H(v)-H(p)-H(q)+H(p\meet q),
+\]
+and
+\[
+ \left|\clip{\widehat H(v)-\widehat H(p)-\widehat H(q)+\widehat H(p\meet q)}
+       -h(v)\right|\le6\varepsilon.
+\]
+Under $6\varepsilon<\lambda$, every truly positive originating weight remains
+positive in the recovered network. Zero originating weights may become small
+positive values.
+\end{theorem}
+\begin{proof}
+In a finite poset every strict ancestor of $v$ lies below a parent. Hence the
+strict ancestor set is $\down p$ in the one-parent case, and
+$\down p\cup\down q$ in the two-parent case. Sum the origins, using
+inclusion-exclusion and $\down p\cap\down q=\down(p\meet q)$ in the latter.
+The two or four depth errors sum to $3\varepsilon$ or $6\varepsilon$.
+Clipping an estimate at zero cannot increase its error from a nonnegative
+true value. If $h(v)\ge\lambda$, an error at most $6\varepsilon<\lambda$ leaves
+its estimate strictly positive.
+\end{proof}
+
+\begin{lemma}[Height order and parent scans]\label{thm:scan}
+Suppose strict ancestral intervals increase $H$ by at least $\lambda$,
+$|\widehat H(v)-H(v)|\le\eta$, and $2\eta<\lambda$. Then $\widehat H$ is strictly
+increasing along strict ancestry. A strict ancestor of $v$ maximizing
+$\widehat H$ is a parent. If $v$ has parents $p,q$, a maximizing strict ancestor
+outside $\down p$ is $q$.
+\end{lemma}
+\begin{proof}
+For $u<v$, the estimated height increment is at least $\lambda-2\eta>0$.
+A strict ancestor maximizing height cannot have an intermediate descendant
+below $v$. For the last assertion, the two parents are incomparable, and every
+strict ancestor outside $\down p$ lies below $q$. Strict height monotonicity
+then makes $q$ the unique maximizer.
+\end{proof}
+
+The accompanying \texttt{algorithm/reconstruct.py} uses exact rational
+arithmetic. It first groups the $m^2$ ordered candidates by comparing each
+with existing representatives, then computes the full ancestor table on the
+$N\le m^2$ representatives. Sorting representatives by estimated height is
+valid along every comparable pair by Lemma~\ref{thm:scan}. For each vertex a
+decreasing scan takes the first strict ancestor as one parent, discards its
+ancestors, then takes the first remaining ancestor as the other parent, if one
+exists. There are at most two parents. Their meet is the maximum-height common
+ancestor, found by one further scan. Finally apply the local weight formulas.
+
+There are $O(m^2N)$ representative comparisons and $O(N^2)$ ancestry, parent
+and meet operations, each using constantly many kernel entries; sorting costs
+$O(N\log N)$. Thus the implementation uses $O(m^4)$ arithmetic/comparison
+operations and $O(m^4)$ storage. Rational bit complexity is additional. A naive
+cover test over all triples of representatives would instead cost $O(m^6)$.
+The algorithm uses the supplied noise bound $\varepsilon$ but need not know
+$\lambda$; the latter is a condition for its guarantee. Outside that promise,
+the returned graph is not certified, and detected inconsistencies raise an
+error rather than establish any optimal fit.
+
+\section{Formal verification, checks, and remaining directions}
+
+The Lean project fixes Lean and Mathlib to \texttt{v4.37.0-rc1}.
+Its definitions express the finite ancestry order, base, source originating
+weights, symmetric-difference distance, and data-only reconstruction predicates.
+The pair-coverage and strict-depth-gap conclusions are proved from those
+definitions; they are not assumptions hidden in a supplied reconstruction map.
+All numbered mathematical results above are represented by the following
+declarations, including the same arguments used in their proofs.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.76\textwidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{TomCompletion}\\
+\midrule
+Lemma~\ref{thm:coverage} & \texttt{inf\_upper\_covers}, \texttt{inf\_four\_choices}, \texttt{pair\_coverage}\\
+Lemma~\ref{thm:bridge} & \texttt{originDistance\_eq}, \texttt{depth\_bot}, \texttt{positive\_witness}, \texttt{depth\_rankGap}\\
+Proposition~\ref{thm:completion} & \texttt{common\_exact}, \texttt{common\_close}, \texttt{completedDistance\_close}, \texttt{ancestralSlack\_close}, \texttt{overlap\_exact}, \texttt{overlap\_close}\\
+Theorem~\ref{thm:kernel} & \texttt{kernel\_reconstruction} and its three predicate equivalences\\
+Theorem~\ref{thm:main} & \texttt{tom\_reconstruction}, \texttt{observed\_labels}\\
+Theorem~\ref{thm:weights} & \texttt{representative\_height\_error}, \texttt{one\_parent\_origin}, \texttt{two\_parent\_origin}, \texttt{tom\_one\_parent\_weight\_error}, \texttt{tom\_two\_parent\_weight\_error}, \texttt{recovered\_positive}\\
+Lemma~\ref{thm:scan} & \texttt{estimated\_height\_strictMono}, \texttt{maximal\_height\_parent}, \texttt{second\_parent\_selection}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Palomar Challenge imports only the theorem-free shared
+definitions. Its Solution supplies the named proofs from the library; an
+axiom audit is included. The executable Python program and its operation count
+are separate implementation artifacts, not a formally verified extraction of
+Lean code. Likewise, bibliographic attribution and the identification of the
+source graph definition with its finite ancestry order are mathematical
+interpretation, not claims about machine-checked source text.
+
+Independent checks construct directed source graphs, compute ancestor sets and
+their symmetric-difference distances, perturb those distances rationally, and
+compare reconstructed vertices, labels, arcs, orders and weights to the source.
+They cover 52 source graphs and 468 noise trials, including products of chains,
+serial diamonds, trees, and zero-weight terminal hybrids. Noise reaches
+$0.999\lambda/6$. These examples test the implementation; they do not restrict
+the arbitrary finite-size theorem. Products of two chains illustrate why the
+number of latent vertices can be quadratic in the number of observations.
+
+The guarantee answers the stated robustness direction within the original TOM
+model and observation regime. An optimal uniform noise radius, unknown-root
+reconstruction, and robustness after dropping required base observations remain
+separate questions. No first-priority claim is made without further literature
+review, and no external journal or Palomar submission has been made.
+
+\begin{thebibliography}{9}
+\bibitem{willson2006}
+S.~J.~Willson.
+Unique reconstruction of tree-like phylogenetic networks from distances between leaves.
+\emph{Bulletin of Mathematical Biology} 68 (2006), 919--944.
+\href{https://doi.org/10.1007/s11538-005-9044-x}{doi:10.1007/s11538-005-9044-x}.
+\end{thebibliography}
+\end{document}

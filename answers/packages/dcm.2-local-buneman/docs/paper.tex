@@ -1,0 +1,501 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Sk}{\operatorname{Spl}}
+\newcommand{\Th}{\operatorname{Thresh}}
+\newcommand{\diam}{\operatorname{diam}}
+\title{False-negative bounds and a selector obstruction for DCM--Buneman}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huson, Nettles and Warnow ask whether DCM--Buneman has a
+false-negative guarantee as a function of distance error.
+We prove a sufficient condition for retaining every edge of a
+contraction of the model tree. The witnesses use neighboring
+closest-leaf representatives in the contracted tree, which may have
+polytomies. Their graph is sufficient for strict consensus merging
+of arbitrary local refinements. With estimation error at most
+$\varepsilon$ on the pairs used by the clique computations, the
+retained edges can be any set of edges of length greater than
+$2\varepsilon$ satisfying the witness coverage condition. We give
+a deterministic threshold window and an explicit Jukes--Cantor
+length bound to control its distance errors. If the selected output
+is binary, the only distance pairs that need to be controlled are
+the witness pairs. The original selector can nevertheless miss
+every true split on a fixed five-taxon tree, even with arbitrarily
+accurate short distances and a scanned, certified candidate.
+\end{abstract}
+
+\section{Original algorithm and scope}
+Let $T$ be a positively edge-weighted unrooted binary phylogeny on
+$X$, with additive metric $d$ and $n=|X|\ge4$. Let $\widehat d$ be
+the dissimilarities from which the algorithm operates. Write
+$\Sk(T)$ for the nontrivial splits and
+\[
+ \epsilon(Q)=\max_{\min\{\widehat d_{ij},\,d_{ij}\}\le Q}
+                   |\widehat d_{ij}-d_{ij}|.
+\]
+This is Definition~7 of \cite{dcm}, using $d$ for the true distance.
+A false negative is a split in $\Sk(T)$ absent from the reported
+topology. We use the ratio to $n-3$.
+
+We analyze the theoretical version of DCM--Buneman in
+\cite[\S\S3.1--3.3]{dcm}. For each observed threshold $q$, it
+triangulates the graph $\Th[\widehat d,q]$ by minimizing the
+maximum weight of an added edge, fits a Buneman tree to each
+maximal clique, and merges via the simplicial-elimination SCA.
+We use the conservative collision rule of strict consensus merging,
+which attaches colliding pieces together at one subdivision vertex
+\cite[\S2.2]{dactal}. The final rule selects the most resolved
+candidate and then the greatest threshold on ties. A practical
+triangulation with a known fill bottleneck is also covered by the
+fixed-graph theorem below. The separate asymmetric-median rule in
+\cite[\S4.2]{dcm} is outside the proof.
+
+Huson et al.\ \cite[\S6, p.~384]{dcm} ask for a false-negative
+bound. Theorem~1(2) of their paper gives a sharp strict margin
+for plain Buneman: an edge of length greater than $2\varepsilon$
+is retained at uniform error $\varepsilon$. The full-data threshold
+of DCM--Buneman is plain Buneman, but the selection rule may return
+a different threshold. Their Theorems~4--6 use representative
+quartets and complete reconstruction. We extend the witness and
+merger arguments to contractions and local refinements.
+Gronau, Moran and Snir \cite{gronau} obtain adaptive edge guarantees
+for another algorithm. Daskalakis, Mossel and Roch \cite{forest}
+obtain bounds for contracted subforests. Neither guarantee is for
+the DCM--Buneman selector in Section~3.2.
+
+\section{Witnesses for a contracted tree}
+Let $S$ be any contraction of $T$ obtained by deleting a set of
+internal edges and identifying their endpoints. Keep the lengths
+of the surviving edges. The metric used to pick representatives in
+$S$ is this contracted metric. Fix a total order of leaf labels to
+break all ties. For each internal edge $uv$ of $S$, let $A_{uv}$
+consist of the closest leaf to $u$ in each incident direction
+apart from $v$. Define $B_{uv}$ at $v$ in the other directions.
+Pick any spanning tree of the pairs of $A_{uv}$ and any spanning
+tree of the pairs of $B_{uv}$, independently at every internal edge.
+For every pair $aa'$ in the first spanning tree and pair $bb'$ in
+the second, take the quartet $aa'\mid bb'$. Write $\mathcal W(S)$
+for the collection and $G_{\mathcal W}$ for the graph on $X$
+joining any taxa that appear in the same witness quartet.
+In the binary case this is the usual representative quartet of
+Erd\H{o}s et al.\ \cite[\S3.3]{logs} and \cite[Definition~10]{dcm}.
+
+\begin{lemma}
+\label{lem:defining}
+Any tree $U$ on $X$ that displays $\mathcal W(S)$ refines $S$.
+The choice of the two spanning trees at each edge can be arbitrary.
+\end{lemma}
+\begin{proof}
+In a tree, paths for the edges of a connected graph on a set of
+leaves cover its minimal spanning subtree. Display of all selected
+quartets at $uv$ implies disjointness of the minimal subtrees in
+$U$ spanned by $A_{uv}$ and $B_{uv}$. Indeed each edge path of
+one spanning tree must be disjoint from every edge path of the other,
+which is the path characterization of its quartet. Thus $U$ also
+displays the quartets given by all pairs of the two representative
+sets. We use this equivalent condition below.
+
+Induct on the number of internal vertices of $S$. For a star
+there is nothing to show. Otherwise pick a terminal vertex $v$
+of the tree induced by internal vertices, with a sole internal
+neighbor $u$ and fan $A$ of pendant leaves. Keep just the closest
+leaf $a\in A$ to $v$ and restrict the reference tree to
+$B\cup\{a\}$, where $B=X\setminus A$. Suppress $v$ and add the
+two lengths on the resulting edge to $a$. In every surviving
+representative set the nearest representative is unchanged.
+Whenever a direction could see a leaf of $A$, its paths to that
+fan went through $v$, so its nearest candidate from $A$ was $a$.
+All distances between leaves and surviving vertices are preserved
+by the restriction. The induction hypothesis shows that
+$U|_{B\cup\{a\}}$ refines this smaller reference tree.
+
+Let $B_1,\ldots,B_j$ be the branches at $u$ pointing away from $v$,
+with representatives $b_1,\ldots,b_j$ and $j\ge2$. Each $B_i$
+is a pendant split in $U|_{B\cup\{a\}}$, allowing the trivial
+singleton case. In $U$ lift the corresponding separator edges
+and take their $B_i$-side subtrees away from $a$. They are pairwise
+disjoint: two such rooted sides are disjoint or nested, and nesting
+would give nested nonempty intersections with $B$. Every cut edge is on an anchor path $b_i$ to
+$b_k$ for $k\ne i$. The minimal subtree on $B$ lies in the union
+of the $B_i$-side subtrees and the minimal subtree on the
+$b_i$'s: paths between different branches use their separator
+edges and the same intervening path as the corresponding
+representatives, and paths within one branch stay there.
+Now for each $a'\in A\setminus\{a\}$ the path $a$ to $a'$ is
+disjoint from the subtree on representatives by the witnesses
+at $uv$. This path starts outside every $B_i$-side subtree and
+cannot enter one without crossing its separator edge. It is
+therefore disjoint from the whole subtree on $B$. The minimal
+subtree on $A$ is the union of these paths. Consequently $U$
+displays $A\mid B$. Replacing $a$ by that pendant subtree lifts
+all the splits of the smaller reference tree, and $A\mid B$
+is the remaining split of $S$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:geo}
+If $S$ has an internal edge, then $G_{\mathcal W}$ is
+3-vertex-connected. Each leaf set of a direction at an internal
+vertex induces a connected subgraph. Let $Z\subseteq X$ have
+$|Z|\ge3$. For a leaf outside $Z$, its gate is its first meeting
+point with the geometric span $S[Z]$. Along the closed path
+$P$ of one edge of $S|_Z$, if outside leaves occur at more than
+one gate, then all outside leaves with gates on $P$ induce a
+connected subgraph.
+\end{lemma}
+\begin{proof}
+On each representative set the graph contains all cross pairs
+and the two spanning trees of within-side pairs. Both sides have
+at least two leaves. After deleting any two vertices, either
+both sides remain and the cross pairs connect them, or all
+deletions were on one side and the other side has its spanning
+tree. Around adjacent internal edges $uv,vw$ the representative
+sets share at least three leaves. These are the representative
+from $v$ toward $u$, that from $v$ toward $w$, and that from one
+other direction at $v$. Nearest choices are inherited on moving
+along a path containing the same branch, because the extra distance
+is constant and tie-breaking is global. The connected tree of
+internal edges thus joins these graphs even after any two
+deletions. Every leaf appears in at least one of them.
+
+For a direction at $v$, if it is more than a singleton its
+first edge goes to an internal $u$. The spanning tree on the
+off-$v$ directions at $u$ joins their representatives, and
+induction into the smaller branches joins every leaf to one of
+them. Finally, for the closed path, at each occupied gate the
+off-path directions containing outside leaves contribute their
+full leaf sets. At an interior vertex of $P$, all side directions
+contain no $Z$-leaf and at least one exists, since $S$ has no
+degree-two vertex. The occupied gate vertices therefore form a
+contiguous interval of vertices of $P$, with either endpoint
+optional. For each neighboring pair of occupied gates, all
+cross pairs of the representatives of their outside directions
+are present in the witness graph of their edge in $S$. The
+direction connectivity just proved joins their whole leaf sets.
+With at least two gates, every occupied gate participates in such
+a neighboring connection, as required.
+\end{proof}
+
+\section{Merging local refinements}
+Use the notation of SCA in \cite[\S3.1.3]{dcm}. A perfect
+elimination order $v_1,\ldots,v_n$ has later-neighbor cliques
+$X_i$ and uses the restriction to $C_i=X_i\cup\{v_i\}$ of a
+chosen maximal-clique tree.
+
+\begin{theorem}
+\label{thm:merge}
+Let $S$ have at least one internal edge. If a chordal graph $G$
+contains $G_{\mathcal W}$ and every maximal-clique tree refines
+the corresponding restriction of $S$, the conservative SCA
+candidate on $X$ refines $S$. This allows local polytomies,
+clique choices at preprocessing, and arbitrary perfect
+elimination orders.
+\end{theorem}
+\begin{proof}
+First, after removing a simplicial vertex, connectivity after
+deleting any two other vertices is preserved, as a path using
+the removed vertex can shortcut through its adjacent neighbors.
+By Lemma~\ref{lem:geo}, the overlap at each insertion after the
+final four-vertex clique has at least three taxa. Thus the
+starting candidate is a refinement of the reference restriction.
+
+Write $Y=\{v_{i+1},\ldots,v_n\}$ and $Z=X_i$. A useful elimination
+fact is the following. If some set $D$ disjoint from $Z$ induces
+a connected subgraph of $G$ and contains $v_i$, then $D$ contains
+no suffix vertex. Otherwise take a path in $D$ to its first suffix
+vertex, and bypass its earlier vertices in order of elimination
+using their later-neighbor cliques. This gives an edge from
+$v_i$ to a suffix vertex of $D$, contradicting $D\cap Z=\varnothing$.
+
+Inductively the suffix input refines $S|_Y$ and the clique input
+refines $S|_{Z\cup\{v_i\}}$. Their common backbone is a refinement
+of $S|_Z$, because each edge of $S|_Z$ is common to both overlap
+restrictions. In aligning the two overlap trees to that backbone,
+no edge needed to realize either reference restriction is
+contracted: a split having taxa of $Z$ on both sides restricts
+to a retained backbone split, and an edge with all of $Z$ on
+one side is in an attached piece. The first case includes edges
+on a path representing a single backbone edge.
+
+Consider where these pieces attach in the reference span $S[Z]$.
+Each component direction outside that span is occupied by at most
+one input. If $v_i$ and a suffix leaf occupied the same outside
+direction, its leaf set would be disjoint from $Z$ and connected
+by Lemma~\ref{lem:geo}, violating the elimination fact.
+Thus the reference pieces from the two inputs are disjoint
+directions of $S[Z]$ and can be retained separately.
+
+More explicitly, collapse the resolution edges of the common
+backbone to obtain $S|_Z$. A backbone vertex, or an edge inside
+a vertex resolution, refers to one vertex of the reference span.
+Merging attachments there can coalesce positions only within
+that vertex. A backbone edge projecting onto an edge of $S|_Z$
+refers to its closed path $P$ in $S[Z]$. Reference gates for
+pieces attached to it lie on $P$: contracting in either input
+to its reference restriction preserves the order along the
+overlap path. When only one input attaches pieces to a backbone
+edge, their order is preserved by the merger. When both attach
+to that edge, the gates of $v_i$ and of all suffix leaves on
+those pieces must be the same reference gate. If they differ,
+there is more than one occupied gate on $P$ and the outside
+leaves with gates there are connected and disjoint from $Z$
+by Lemma~\ref{lem:geo}. This contradicts the elimination fact.
+Coalescing the colliding pieces is therefore consistent with a
+contraction to the reference gate.
+
+These contractions can be made on each backbone vertex
+resolution and on each subdivided backbone edge, keeping the
+order of its reference gates. Off the backbone use the input
+contractions on the attached pieces. Since no reference
+off-backbone direction comes from both inputs, the resulting
+reference union is $S|_{Y\cup\{v_i\}}$. This proves preservation
+of the reference splits at the inductive step.
+\end{proof}
+
+\section{Quantitative false-negative guarantees}
+For a contraction $S$ of $T$ let $m$ be the number of contracted
+edges and set $W$ equal to the maximum \emph{true original}
+distance of any pair used by $\mathcal W(S)$. If $S$ is a star
+the false-negative upper bound $m/(n-3)=1$ is automatic.
+
+\begin{theorem}
+\label{thm:fn}
+Suppose each retained internal edge has length greater than
+$2\varepsilon$, and for an observed threshold $q$ and a cutoff
+$Q$ assume
+\[
+ W+\varepsilon\le q\le Q-2\varepsilon,\qquad
+ \epsilon(Q)\le\varepsilon.
+\]
+Then the DCM--Buneman candidate at $q$ contains every split of $S$.
+Its false-negative rate is at most $m/(n-3)$. The same applies
+to the original selected output whenever its selected threshold
+lies in this window, with no condition on whether it is binary.
+\end{theorem}
+\begin{proof}
+Every witness pair lies in $\Th[\widehat d,q]$. The three
+inclusions of the proof of \cite[Theorem~6]{dcm}, with $q$ as
+initial threshold, yield
+\[
+ \Th[\widehat d,q]\;\subseteq\;\Th[d,q+\varepsilon]
+       \;\subseteq\;\Th[\widehat d,q+2\varepsilon].
+\]
+The middle graph is chordal by \cite[Lemma~3]{dcm}, so any
+minimum-bottleneck triangulation only adds edges of estimated
+length at most $q+2\varepsilon$. Thus all pairs used by every
+maximal clique satisfy the error bound. If a retained edge
+induces a nontrivial restricted split of a clique, each quartet
+crossing that split has a true four-point gap at least twice
+the edge length. The estimated gap is reduced by at most
+$4\varepsilon$, leaving it strictly positive. Buneman's
+criterion \cite[Lemma~1]{dcm} therefore gives that restricted
+split. The clique tree refines the restriction of $S$, and
+Theorem~\ref{thm:merge} applies.
+\end{proof}
+
+\begin{corollary}
+\label{cor:binary}
+If the selected DCM--Buneman output is binary, the coverage
+assumption can instead be imposed directly on its triangulated
+graph. It is enough that it contain $G_{\mathcal W}$ and that
+each witness $aa'\mid bb'$ for a retained edge $e$ satisfy
+\[
+ \delta_{aa'}+\delta_{bb'}+
+ \max\{\delta_{ab}+\delta_{a'b'},\,\delta_{ab'}+\delta_{a'b}\}
+     <2\,\ell_e,\qquad \delta_{ij}=|\widehat d_{ij}-d_{ij}|.
+\]
+Then its false-negative rate is at most $m/(n-3)$. No error
+assumption on other pairs is needed.
+\end{corollary}
+\begin{proof}
+The strict margin makes each witness quartet correct by the
+four-point rule. The argument of \cite[Theorem~5]{dcm} shows
+that a binary candidate preserves the displayed quartets of
+its local trees: an overlap contraction, unresolved clique
+tree, or collision would otherwise give a persistent
+multifurcation. Each witness is covered by a maximal clique,
+and a binary clique Buneman tree displays the correct quartet
+on those four leaves by the Buneman rule. Apply
+Lemma~\ref{lem:defining}. Under equal pair errors the strict
+four-point margin $2\ell_e>4\varepsilon$ is worst-case sharp
+on a quartet: increase the two within-pair entries by
+$\varepsilon$ and decrease the entries of one cross-pair
+sum by $\varepsilon$. At equality this yields a tie, and one
+can choose pendant lengths large enough that the altered
+entries remain nonnegative. A single quartet is also a
+four-taxon DCM instance at its full threshold.
+\end{proof}
+
+For independent Jukes--Cantor sites let $K$ be the alignment
+length and set
+\[
+ z(Q,\varepsilon)=\tfrac34 e^{-4Q/3}(1-e^{-4\varepsilon/3}).
+\]
+At each pair the probability of a mismatch is
+$p=\tfrac34(1-e^{-4d/3})$. If the observed mismatch proportion
+differs from $p$ by at most $z$, then $x=e^{-4d/3}$ and
+$\widehat x=1-4\widehat p/3$ differ by at most
+$(1-e^{-4\varepsilon/3})e^{-4Q/3}$. Whenever
+$\min(d,\widehat d)\le Q$, the greater of $x,\widehat x$ is
+at least $e^{-4Q/3}$, so the lesser is positive and at least
+$e^{-4\varepsilon/3}$ times the greater.
+Here a nonpositive $\widehat x$ is interpreted as infinite
+estimated distance. Thus $\epsilon(Q)\le\varepsilon$ holds
+on the simultaneous mismatch-concentration event. A Hoeffding
+bound gives
+\[
+ \Pr\{\epsilon(Q)>\varepsilon\}
+ \le 2\binom n2 \exp(-2K z(Q,\varepsilon)^2).
+\]
+Consequently the event that the selected threshold falls in the
+stated window \emph{and} the false-negative rate exceeds
+$m/(n-3)$ has probability at most this bound. The rate statement
+uses the source's threshold error and separates it from any
+failure of the resolution-based selector to enter the window.
+The next result shows that short-distance accuracy alone cannot
+control that failure.
+
+\section{The original selector can miss every split}
+
+\begin{theorem}\label{thm:selector}
+There is a fixed positive-edge binary tree on five taxa for which
+the following holds for every $0<\varepsilon<1/8$.
+There is an estimated distance metric with
+$\epsilon(13)=\varepsilon$ and a scanned threshold whose candidate
+meets Theorem~\ref{thm:fn} with $m=1$. The candidate contains a true
+split, but the Section~3.2 selector returns a tree with
+false-negative rate $1$. All of the true tree's internal edges are
+longer than $2\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Use cherries $ac$ and $de$. Let the central interior vertex
+be incident to $b$, and let its edges to the cherry vertices have
+lengths $1/4$ and $1$, respectively. Give $a,b,c,d,e$ terminal
+lengths $10,2,9,1,1$ in that order. Put $q_0=49/4+\varepsilon$.
+All distances are determined by the entries below and symmetry.
+\[
+\begin{array}{c|rrrrrr}
+  \text{pair}& ab,ad,ae & ac & bc & bd,be & cd,ce & de\\ \hline
+  d & 49/4 & 19 & 45/4 & 4 & 45/4 & 2\\
+  \widehat d & q_0 & 22 & 45/4+\varepsilon/2 & 4 & 45/4 & 2
+\end{array}
+\]
+The estimates satisfy the triangle inequalities directly. The only
+pair with minimum true or estimated distance above $13$ is $ac$.
+Thus $\epsilon(13)=\varepsilon$.
+
+Contract the $ac$ edge in the true tree. Use within-side pairs
+$ab,bc$ of the $abc$ side and $de$ of the other side for the witnesses
+of $abc\mid de$. Their maximum true distance is $W=49/4$.
+The retained edge has length $1$, and the observed threshold
+$q_0=W+\varepsilon$ also satisfies $q_0\le13-2\varepsilon$.
+
+Below $q_0$, taxon $a$ is isolated. The four other taxa successively
+give the empty graph, an edge, a triangle with an isolated taxon,
+two triangles meeting at $de$, and the complete graph. Every
+threshold graph in this range is chordal. Thus a bottleneck
+triangulation leaves it as is, and there is no whole-taxon
+candidate below $q_0$.
+
+At $q_0$ the graph is $K_5$ minus $ac$, also chordal. Its
+maximal cliques yield $ab\mid de$ and $bc\mid de$ by the strict
+four-point comparison. Only $a$ and $c$ are eligible to be the
+first eliminated vertex. For either order the merger uses the
+shared star on $b,d,e$. Both nonshared leaves attach to the
+terminal edge leading to $b$, so the conservative collision rule
+attaches them together at one vertex. The only nontrivial split
+of the candidate is $abc\mid de$.
+
+The only higher scanned threshold is $22$. The graph is complete
+and the candidate is the full Buneman tree. Its only nontrivial
+split is $ab\mid cde$. Indeed $ab\mid cd$ and $ab\mid ce$ have
+positive margin $\varepsilon/2$, and $ab\mid de$ has positive
+margin $2$. The same strict comparison rules out $bc$ as a
+cherry. The quartet on $a,c,d,e$ rules out cherries $ac$ and $de$
+because $\widehat d_{ac}+\widehat d_{de}=24$ exceeds either cross
+sum. Any proposed cherry using one of $d,e$ and one other taxon
+fails a strict comparison on a quartet containing both $d,e$:
+one cross sum equals its within sum by symmetry. These cases
+exhaust the possible cherries. Both candidates thus have one
+nontrivial split. The Section~3.2 largest-threshold tie-break
+selects $ab\mid cde$, which is absent from the true tree.
+\end{proof}
+
+\begin{corollary}\label{cor:empirical}
+The all-splits miss can occur on empirical Jukes--Cantor distances
+from a finite alignment of positive probability under the same
+fixed model tree, with $\epsilon(13)$ arbitrarily small.
+\end{corollary}
+\begin{proof}
+Write $z_{ij}=\exp(-4\widehat d_{ij}/3)$ for the table's corrected
+correlations. Every positive distance in the table is at least $2$,
+so $\sum_{i<j}z_{ij}\le10e^{-8/3}<1$. Approximate these numbers
+closely by positive rationals $r_{ij}$, using a common rational for
+each group of equal distances. For state patterns $x\in\{1,2,3,4\}^5$
+the rational masses
+\[
+ p(x)=4^{-5}\left[1+\sum_{i<j}r_{ij}
+       \big(4\mathbf{1}_{x_i=x_j}-1\big)\right]
+\]
+are positive and sum to $1$. Under the uniform distribution, the
+centered pair indicators in parentheses have mean zero, variance
+$3$, and zero pairwise covariance, even for pairs sharing a taxon.
+Hence their expectations under $p$ equal $3r_{ij}$. An alignment
+with counts proportional to these rational masses has precisely
+the mismatch proportions $3(1-r_{ij})/4$, giving the corrected
+distances $-3\log(r_{ij})/4$.
+
+Sufficiently close approximation preserves every distance ordering,
+strict margin, and symmetry used in the selector proof. Write $q_0'$
+for the perturbed common value for $ab,ad,ae$. The largest error
+below the cutoff remains the common upward error
+$\varepsilon'=q_0'-49/4$, since the nominal $bc$ error was only half
+as large. The inequalities $q_0'+2\varepsilon'<13$ and
+$\varepsilon'<1/8$ persist. Each state pattern has positive
+probability under the fixed positive-edge Jukes--Cantor tree, so
+the alignment has positive probability. This argument is a
+possibility result for the selector. It does not estimate the
+probability of this outcome as a function of alignment length.
+\end{proof}
+
+The example rules out an upper bound below $1$ for the original
+selector based only on the stated short-distance profile and
+existence of a certified scanned candidate. It remains open
+to bound how often the selector leaves the window under site
+sampling. The Section~4.2 practical median selector and other
+collision resolutions are outside the example.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{dcm} D.~H. Huson, S.~M. Nettles, and T.~J. Warnow.
+Disk-Covering, a Fast-Converging Method for Phylogenetic Tree Reconstruction.
+\emph{J. Comput. Biol.} 6(3--4):369--386, 1999.
+\href{https://doi.org/10.1089/106652799318337}{doi:10.1089/106652799318337}.
+\bibitem{logs} P.~L. Erd\H{o}s, M.~A. Steel, L.~A. Sz\'ekely, and
+T.~J. Warnow. A few logs suffice to build (almost) all trees (I).
+\emph{Random Structures Algorithms} 14:153--184, 1999.
+\href{https://people.math.sc.edu/laszlo/ujrsa7.pdf}{Author copy}.
+\bibitem{dactal} S. Nelesen, K. Liu, D. Zhao, C.~R. Linder, and
+T. Warnow. DACTAL: divide-and-conquer trees (almost) without alignments.
+\emph{Bioinformatics} 28:i274--i282, 2012.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3371850/}{Full text}.
+\bibitem{gronau} I. Gronau, S. Moran, and S. Snir.
+Fast and reliable reconstruction of phylogenetic trees with indistinguishable edges.
+\emph{Random Structures Algorithms} 40:350--384, 2012.
+\href{https://doi.org/10.1002/rsa.20372}{doi:10.1002/rsa.20372}.
+\bibitem{forest} C. Daskalakis, E. Mossel, and S. Roch.
+Phylogenies without branch bounds: contracting the short, pruning the deep.
+\emph{SIAM J. Discrete Math.} 25:872--893, 2011.
+\href{https://doi.org/10.1137/09075576X}{doi:10.1137/09075576X}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\title{Arbitrary insertion batches in the Mikl\'os--Toroczkai model}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We replace geometric insertion rates by an arbitrary nonnegative summable
+sequence in the Mikl\'os--Toroczkai model with singleton deletions. One
+scalar flow and one cumulative integral give all three marked
+generating functions used in the alignment likelihood. We prove an
+explicit error bound for recovering their coefficients from finitely
+many input rates, including for infinite-mean batch laws. The minimal
+process is a probability model precisely when its branching flow
+satisfies the classical nonexplosion integral. We also give the
+stationary length criterion.
+\end{abstract}
+
+\section{The three link laws}
+
+Mikl\'os and Toroczkai \cite[\S2, eqs.~(5)--(29); \S4, p.~9]{MT}
+allow each live link to insert a geometric batch of independently
+mortal sites to its right. They ask how to use other insertion laws
+without the resulting characteristic equations becoming cumbersome.
+Their alignment likelihood uses three generating functions: the size
+of the immortal link's family including the immortal link, the size
+of a mortal founder's family when the founder survives, and its size
+when the founder has died. All three are needed in their
+eqs.~(36)--(37).
+
+For each \(j\ge1\), let \(a_j\ge0\) be the instantaneous rate of a
+birth adding \(j\) new sites immediately after its parent link. This
+applies to every live site and to the immortal link. Assume
+\(\alpha=\sum_{j\ge1}a_j<\infty\) and singleton death rate \(\mu>0\).
+Define
+\[
+ A(z)=\sum_{j\ge1}a_j z^j,\qquad B(z)=A(z)-\alpha,\qquad
+ V(z)=\mu(1-z)+zB(z).
+\]
+The process is constructed from the independent clocks up to the
+first accumulation of jump times. At such an explosion it is stopped
+and sent to a cemetery state. Generating functions count finite
+histories before explosion. A dead family with no descendants
+contributes to the constant term.
+
+\begin{theorem}[Scalar flow and founder marks]\label{thm:flow}
+On \(|z|<1\) solve
+\[
+ \frac{dF_t(z)}{dt}=V(F_t(z)),\qquad F_0(z)=z,\qquad
+ I_t(z)=\exp\left(\int_0^t B(F_s(z))\,ds\right).
+\tag{1}
+\]
+Then the three generating functions, in the order above, are
+\[
+ P^{\rm imm}_t(z)=zI_t(z),\qquad
+ P^{\rm surv}_t(z)=ze^{-\mu t}I_t(z),\qquad
+ P^{\rm dead}_t(z)=F_t(z)-ze^{-\mu t}I_t(z).
+\tag{2}
+\]
+For real \(z\in[0,1)\) with \(V(z)\ne0\), the equivalent quadratures are
+\[
+ \int_z^{F_t(z)}\frac{du}{V(u)}=t,\qquad
+ \log I_t(z)=\int_z^{F_t(z)}\frac{B(u)}{V(u)}\,du.
+\]
+If \(V(z)=0\), the trajectory is constant and \(\log I_t(z)=tB(z)\).
+\end{theorem}
+\begin{proof}
+At the first event of a mortal founder, death leaves zero sites and a
+birth of size \(j\) creates \(j+1\) live families. Residual clocks
+are independent by the memoryless property. The first-event equation
+is
+\[
+ F_t(z)=e^{-(\mu+\alpha)t}z+
+ \int_0^t e^{-(\mu+\alpha)(t-s)}
+       \bigl(\mu+F_s(z)A(F_s(z))\bigr)\,ds .
+\]
+The expectation of \(z^{N_t}\) over finite histories satisfies
+this equation by the independence of the descendant families. The no-event path gives
+\[
+ |F_s(z)|\le F_s(|z|)\le
+   1-(1-|z|)e^{-(\mu+\alpha)s}.
+\tag{3}
+\]
+Thus for every finite time horizon the vector field is analytic in a
+neighborhood of the entire trajectory when \(|z|<1\). The integral
+equation gives (1) on differentiation, and local uniqueness gives
+the claimed flow. By uniqueness, a real trajectory cannot reach a
+zero of \(V\) in the open unit interval in finite time unless it begins there.
+Separation of variables gives the quadrature of a nonconstant trajectory.
+
+The immortal link's insertion events form independent Poisson streams
+of rate \(a_j\). An arrival of age \(s\) and size \(j\) gives
+\(F_s(z)^j\); the Poisson product formula gives \(I_t(z)\) for the
+descendants of that link. To count its own link, multiply by \(z\).
+A surviving mortal founder has probability \(e^{-\mu t}\) of retaining
+its own site, independently of its birth clock, and its births
+conditional on survival give the same \(I_t\). Subtract from
+\(F_t\) to obtain the dead-founder law.
+\end{proof}
+
+The ordered descendants of each starting site remain consecutive
+because births are placed directly after their parent and deletions
+remove one site. They therefore give the same block decomposition
+as in eqs.~(36)--(37) of the source. Substitute the coefficients of
+(2) into that recursion for the directed sequence likelihood.
+Stationary letters on births and the founder's substitution transition
+give the same emission factors as in that recursion. On a tree the
+directed kernels can be used with an explicit root law. The
+two-tip time-summing convention of the source requires reversibility
+to represent a common-ancestor model. A positive rate for any batch
+\(j\ge2\) and singleton-only deaths violates detailed balance for the
+length process whenever it has a stationary law.
+
+\section{Explosion and equilibrium}
+
+\begin{theorem}[Normalization and equilibrium]\label{thm:expl}
+If \(V\) is nonnegative near 1 from below, the minimal process is
+nonexplosive. If \(V<0\) there, take \(v<1\) in that neighborhood.
+The process is nonexplosive if and only if
+\[
+ \int_v^1 \frac{du}{-V(u)}=\infty .
+\tag{4}
+\]
+When this integral is finite, there is positive explosion
+probability by every \(t>0\), including from an empty word with an
+immortal link. Every finite-mean batch rate law
+\(\sum_j j a_j<\infty\) is nonexplosive.
+
+If \(\alpha>0\), a stationary length probability exists precisely
+when \(V>0\) on \([0,1)\) and for some \(v\in[0,1)\),
+\[
+ \int_v^1 \frac{-B(u)}{V(u)}\,du<\infty .
+\tag{5}
+\]
+It is unique, with probability generating function
+\(\exp(\int_z^1 B(u)/V(u)\,du)\) on \(0\le z<1\).
+In particular \(\sum_j j a_j<\mu\) gives a stationary law.
+With \(\alpha=0\) the empty word is stationary.
+\end{theorem}
+
+\begin{proof}
+The mass of the finite mortal family at time \(t\) is \(F_t(1-)\).
+The vector field is strictly convex on \((0,1)\) when \(\alpha>0\).
+Since \(V(0)=\mu\) and \(V(1)=0\), either it is positive below 1
+or it has a unique zero \(q\in(0,1)\) and is negative on \((q,1)\).
+For \(\alpha=0\) it is positive below 1. In the nonnegative case,
+\(F_t(z)\ge z\) for real \(z\) sufficiently near 1. Otherwise for
+\(z>q\) the time to flow down to \(v<z\) is
+\(\int_v^zdu/(-V(u))\). If (4) diverges, for each \(v\in(q,1)\)
+that time tends to infinity as \(z\uparrow1\), implying
+\(F_t(1-)=1\). If it is finite, then
+\(F_t(1-)\) is the unique solution \(w\in(q,1)\) of
+\(\int_w^1du/(-V(u))=t\) for \(t>0\). Existence for all \(t\)
+follows from local Lipschitz continuity at \(q\), which forces the
+integral to diverge as \(w\downarrow q\).
+For \(n\) initial mortal sites and the immortal link, the mass of
+the finite word is \(F_t(1-)^n I_t(1-)\). The latter factor uses
+the limit of (1) by bounded convergence. It is strictly less than
+one in the explosive case, since \(B(F_s(1-))<0\) for every \(s>0\).
+If \(m=\sum_j j a_j<\infty\), then
+\[
+ 0\le -B(u)=\sum_{j\ge1}a_j(1-u^j)\le m(1-u).
+\]
+Where \(V<0\) this implies \(-V(u)\le m(1-u)\), proving the
+finite-mean assertion. These are the discrete Markov branching
+conditions of Harris as discussed by Grey \cite[pp.~226--227]{Grey}.
+
+For an initial length law with generating function \(H\), the
+length law at time \(t\) has generating function \(I_t(z)H(F_t(z))\).
+If there is an interior zero \(q\), for \(z=q\) this equals
+\(e^{tB(q)}H(q)\) and cannot be stationary since \(H(q)>0\).
+When \(V>0\), \(F_t(z)\uparrow1\) for \(z<1\). The limit of
+\(I_t(z)\) is the exponential in the assertion, by quadrature.
+If the integral diverges the limit is zero for every \(z<1\);
+a stationary \(H\) would be bounded by \(I_t(z)\), contradicting
+positivity for \(z>0\). If the integral converges, the limit is
+continuous from below at 1 with value 1 and is a probability generating
+function by the continuity theorem for probability generating
+functions. One may also construct it as the population from births
+on the immortal link on the whole negative time axis. The integral
+of the rate of families still nonempty at time zero is
+\(\int_0^\infty -B(F_s(0))\,ds\), finite by the same condition.
+The Poisson construction then gives a stationary finite population.
+Any stationary \(H\) must be the limit of \(I_t(z)H(F_t(z))\),
+which proves uniqueness. Finally if \(m<\mu\), then
+\(V(u)\ge(\mu-m)(1-u)\), so (5) holds.
+\end{proof}
+
+The distinction in (4) occurs among simple infinite-mean laws.
+For \(a_j=j^{-2}\), split the estimate for \(-B(1-x)\) at \(j=1/x\).
+The contribution up to the split is \(O(x\log(1/x))\) and the tail
+is \(O(x)\). Thus (4) diverges. For \(a_j=j^{-1-\beta}\),
+\(0<\beta<1\), the contribution from \(j\ge1/x\) is at least
+a positive constant times \(x^\beta\) since
+\(1-(1-x)^j\ge1-e^{-1}\). Near 1, \(-V(1-x)\) is then bounded
+below by a positive constant times \(x^\beta\) and (4) converges.
+With \(1<\beta<2\) and \(\mu=\sum_j j a_j\), the contribution from
+\(jx\ge2\) to \(\mu x+B(1-x)\) is at least
+\(\tfrac{x}{2}\sum_{j\ge2/x}j a_j\), of order \(x^\beta\).
+Then (5) converges, giving a critical law with stationary length.
+A nonzero critical finite-second-moment law has
+\(V(1-x)=O(x^2)\) from the second derivative bound and
+\(-B(1-x)\sim\mu x\), so (5) diverges there.
+
+\section{Certified recovery of coefficients}
+
+To approximate the rates beyond a finite prefix, replace \(A\) by
+\(A_J(z)=\sum_{j=1}^J a_j z^j\) and retain the original \(\alpha\)
+in \(B_J=A_J-\alpha\). An attempted birth of size greater than
+\(J\) kills the family, including all its marks, for purposes of
+recording that history. The retained histories give the same
+equations (1)--(2) with \(B_J\). In particular (3) is unchanged.
+The input to the calculation consists of the individual rates and
+their total \(\alpha\). The latter is required as a computable real
+for numerical certification.
+
+\begin{theorem}[Computable prefix and Fourier errors]\label{thm:cert}
+Fix \(0<\rho<1\) and a finite \(t\ge0\). Put
+\[
+ R=1-(1-\rho)e^{-(\mu+\alpha)t},\qquad
+ D=\frac{\alpha}{1-R},\qquad L=\mu+2\alpha+D,
+\]
+\[
+ E=t\alpha R^{J+2}e^{Lt},\qquad
+ W=E+t\bigl(DE+\alpha R^{J+1}\bigr).
+\tag{6}
+\]
+Each function in (2) differs from its truncated-rate value by at
+most \(W\) on \(|z|=\rho\).
+For a function \(G\) from (2), write \(g_k=[z^k]G(z)\) and let
+\(\widetilde G_m\) be a sample of the truncated-rate function at
+\(z_m=\rho e^{2\pi i m/M}\) to within error \(\delta\). Then for
+\(0\le k<M\),
+\[
+ \left|\frac{\rho^{-k}}{M}\sum_{m=0}^{M-1}
+          \widetilde G_m e^{-2\pi i km/M}-g_k\right|
+ \le \rho^M+\rho^{-k}(W+\delta).
+\tag{7}
+\]
+All three functions use the same scalar flow at each sampled point.
+\end{theorem}
+\begin{proof}
+All trajectories remain in \(|w|\le R\) by (3). On this disk
+\(|A'(w)|\le D\) by
+\(jR^{j-1}\le1+R+\cdots+R^{j-1}\). Also \(|B(w)|\le2\alpha\),
+so \(|V'(w)|\le L\). The rate tail on the disk is at most
+\(\alpha R^{J+1}\), and the vector field loses its product with
+\(w\) at error at most \(\alpha R^{J+2}\). Applying the
+integral Gr\"onwall inequality on the disk gives
+\(|F_s-F_{s,J}|\le E\) for all \(s\le t\). The exponents
+defining \(I_t\) differ by at most \(t(DE+\alpha R^{J+1})\).
+Both have real part at most zero, hence integration along the
+straight segment between them gives \(|e^u-e^v|\le |u-v|\).
+The triangle inequality applied to (2) gives (6).
+
+For the exact samples of \(G\), absolute convergence and the
+root-of-unity sum give the aliased coefficient
+\(g_k+\sum_{\ell\ge1}g_{k+\ell M}\rho^{\ell M}\).
+The coefficients are nonnegative and sum to at most one, so this
+tail is bounded by \(\rho^M\). The maximum absolute sample error
+from rate truncation and numerical integration is \(W+\delta\).
+Scaling the discrete Fourier sum gives (7).
+\end{proof}
+
+Choose \(J\) and \(M\) until the explicit bounds are below the desired
+absolute tolerance. The finite-prefix flow uses a polynomial vector
+field. The absolute sample error \(\delta\) covers the numerical flow,
+the immigration integral, and the complex exponential. Certified
+interval integration can attain any positive \(\delta\): one can use a
+slightly larger disk than in (3) and a bounded-derivative Euler
+remainder estimate for the flow and its integral. This yields coefficient intervals for arbitrary
+summable batch laws with computable inputs, even when the first
+moment is infinite. Nonnegative interval evaluation of the alignment
+recursion then gives directed likelihood intervals. For all \(k\le K\), the choice
+\(\rho=e^{-1/(K+1)}\) keeps \(\rho^{-k}<e\) and needs only
+\(O((K+1)\log(1/\varepsilon))\) samples to achieve alias error
+\(\varepsilon\). The number of required rate coefficients and the
+integration cost can grow with the branch time and requested
+precision.
+
+\section{Prior work and scope}
+
+The unmarked backward flow and Poisson immigration transform are
+classical; see Imomov \cite[eq.~(1.2)]{Imm} for the branching and immigration transforms.
+Abate and Whitt \cite[eqs.~(3)--(5)]{AW} give the general
+Fourier inversion and alias bound. The contributions here are the
+simultaneous founder-mark formulas and an explicit error certificate
+for finite rate input to their alignment likelihood. The construction
+uses arbitrary insertion batches, independently mortal sites and
+singleton deletions. The published long-indel process of Mikl\'os,
+Lunter and Holmes \cite{MLH} addresses block deletions and uses a
+finite trajectory approximation. Allowing block deletions changes
+the family factorization used in this draft.
+
+\section*{Credits}
+Istv\'an Mikl\'os and Zolt\'an Toroczkai posed the question and
+introduced the geometric model. The earlier branching-process and
+inversion results are credited below. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{MT} I. Mikl\'os and Z. Toroczkai.
+An improved model for statistical alignment. WABI, LNCS 2149,
+1--10, 2001. \href{https://doi.org/10.1007/3-540-44696-6_1}{DOI}.
+\bibitem{Imm} A. A. Imomov.
+On long-term behavior of continuous-time Markov branching processes allowing immigration.
+\emph{J. Sib. Fed. Univ. Math. Phys.} 7, 443--454, 2014.
+\href{https://www.mathnet.ru/eng/jsfu390}{Article}.
+\bibitem{Grey} D. R. Grey.
+A note on explosiveness of Markov branching processes.
+\emph{Adv. Appl. Probab.} 21, 226--228, 1989.
+\href{https://doi.org/10.2307/1427205}{DOI}.
+\bibitem{AW} J. Abate and W. Whitt.
+Numerical inversion of probability generating functions.
+\emph{Oper. Res. Lett.} 12, 245--251, 1992.
+\href{https://doi.org/10.1016/0167-6377(92)90050-D}{DOI}.
+\bibitem{MLH} I. Mikl\'os, G. Lunter, and I. Holmes.
+A long indel model for evolutionary sequence alignment.
+\emph{Mol. Biol. Evol.} 21, 529--540, 2004.
+\href{https://doi.org/10.1093/molbev/msh043}{DOI}.
+\end{thebibliography}
+\end{document}

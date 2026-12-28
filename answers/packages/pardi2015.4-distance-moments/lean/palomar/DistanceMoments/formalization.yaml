@@ -1,0 +1,182 @@
+version: v0.4
+project:
+  name: Distance moments and Bayesian inference for weighted phylogenetic networks
+  description: Joint distance moments identify the labelled binary cactus, hybrid choices, retention probabilities
+    and positive lengths up to hybrid transfers. A coded observation model compares weighted network candidates
+    by squared distance and by Bayesian posterior with finite-sample bounds.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F15
+sources:
+- title: Distance moments and Bayesian inference for weighted phylogenetic networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: The mathematical statements concern matrix laws of random displays, reconstruction of binary cacti from
+    moments and statistical fitting of finite candidate lists.
+- title: 'Reconstructible Phylogenetic Networks: Do Not Distinguish the Indistinguishable'
+  authors:
+  - Fabio Pardi
+  - Céline Scornavacca
+  id: doi:10.1371/journal.pcbi.1004135
+  location: https://doi.org/10.1371/journal.pcbi.1004135
+  type: published
+  relationship: background
+  note: The Importance of Edge Lengths, p. 4, and Figure 2.
+  author_endorsement: not-contacted
+- title: Identifiability of local and global features of phylogenetic networks from average distances
+  authors:
+  - Jingcheng Xu
+  - Cécile Ané
+  id: doi:10.1007/s00285-022-01847-8
+  location: https://doi.org/10.1007/s00285-022-01847-8
+  type: published
+  relationship: background
+  note: Theorem 12 on mean distances and Proposition 14 on random displayed paths.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: The graph theorem assumes connected simple binary cacti, disjoint cycles of length at least four, positive
+    lengths and independent switches with probabilities in (0,1). The comparison theorem allows arbitrary finite
+    switch path tables, an exact finite code and a shared positive contamination model.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof reference checks and exact rational enumeration.
+    prompting_notes: Check unknown topologies, port cuts, chain order, shared hybrid bridges, error integrals,
+      likelihood normalization and finite-sample risk bounds.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The review includes graph reconstruction, weighted length transfers, moment correction, decision stability
+    and Bayesian inference. The declaration audit, kernel comparisons, paper routes and executable reconstruction
+    checks passed.
+fidelity:
+  divergences: Lean uses ordered label pairs and includes all switch states. Independent measurement error uses
+    an explicit expectation over a common noise measure per switch. The stability theorem takes convergence and
+    accuracy conditions along a filter. The Gaussian specialization, empirical rate interpretation via Chebyshev
+    bounds, implementation details and operation costs appear in the discussion. The topology proof uses no external
+    identification theorem.
+alignment:
+  namespace: DistanceMomentsChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:display
+    lean:
+    - paths
+  - source: thm:responses
+    lean:
+    - cactus_responses
+  - source: cor:independent
+    lean:
+    - distinguish
+  - source: thm:scan
+    lean:
+    - moment_scan
+  - source: thm:law
+    lean:
+    - display_law
+  - source: thm:fiber
+    lean:
+    - same_skeleton_length_fiber
+  - source: thm:network
+    lean:
+    - network
+  - source: prop:noise
+    lean:
+    - deconvolve
+  - source: prop:threshold
+    lean:
+    - threshold
+  - source: prop:groups
+    lean:
+    - grouping
+  - source: thm:stable
+    lean:
+    - stability
+  - source: cor:stablegroup
+    lean:
+    - stable_group
+  - source: lem:code
+    lean:
+    - coding
+  - source: prop:reports
+    lean:
+    - positive_reports
+  - source: cor:alias
+    lean:
+    - report_fiber
+  - source: thm:risk
+    lean:
+    - brier
+  - source: thm:sample
+    lean:
+    - sample_bound
+  - source: thm:bayes
+    lean:
+    - bayes
+  - source: thm:selection
+    lean:
+    - selection
+theorems:
+- id: paths
+  lean: DistanceMomentsChallenge.paths
+- id: cactus_responses
+  lean: DistanceMomentsChallenge.cactus_responses
+- id: distinguish
+  lean: DistanceMomentsChallenge.distinguish
+- id: moment_scan
+  lean: DistanceMomentsChallenge.moment_scan
+- id: display_law
+  lean: DistanceMomentsChallenge.display_law
+- id: same_skeleton_length_fiber
+  lean: DistanceMomentsChallenge.same_skeleton_length_fiber
+- id: network
+  lean: DistanceMomentsChallenge.network
+- id: deconvolve
+  lean: DistanceMomentsChallenge.deconvolve
+- id: threshold
+  lean: DistanceMomentsChallenge.threshold
+- id: grouping
+  lean: DistanceMomentsChallenge.grouping
+- id: stability
+  lean: DistanceMomentsChallenge.stability
+- id: stable_group
+  lean: DistanceMomentsChallenge.stable_group
+- id: coding
+  lean: DistanceMomentsChallenge.coding
+- id: positive_reports
+  lean: DistanceMomentsChallenge.positive_reports
+- id: report_fiber
+  lean: DistanceMomentsChallenge.report_fiber
+- id: brier
+  lean: DistanceMomentsChallenge.brier
+- id: sample_bound
+  lean: DistanceMomentsChallenge.sample_bound
+- id: bayes
+  lean: DistanceMomentsChallenge.bayes
+- id: selection
+  lean: DistanceMomentsChallenge.selection

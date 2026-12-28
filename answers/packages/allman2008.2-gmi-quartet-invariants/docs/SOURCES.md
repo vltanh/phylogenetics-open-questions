@@ -1,0 +1,6 @@
+# Sources
+
+- Allman and Rhodes, Proposition 6 and Appendix A, determine the binary resolved ideal. The same appendix determines the binary star ideal. Propositions 5 and 9 give general corner-avoiding minors and the homogeneous constant-coordinate elimination identity. Proposition 12 uses a mixed pivot in the recovery of invariable coordinates. The paragraph following Conjecture 10 poses the arbitrary-state ideal question. [GM+I paper](https://doi.org/10.1016/j.mbs.2007.09.001)
+- Allman and Rhodes give the ordinary general Markov commutation construction. Allman, Rhodes and Taylor, Theorem 3.2 and Proposition 4.4, give ordinary-model reconstructions under nonsingularity conditions. [Ordinary Markov invariants](https://doi.org/10.1016/j.mbs.2003.08.004) [Semialgebraic model description](https://jarhodesuaf.github.io/papers/SemialgGM.pdf)
+- Draisma and Kuttler, Theorem 1.7, reduce ordinary equivariant tree ideals to the ideals of vertex flattenings. [Tree ideals](https://doi.org/10.1007/s00208-008-0320-6)
+- Maletzky, Theorems 2.3 to 2.6, gives the sufficient degree bound on shifts of the input equations for the Macaulay matrix construction, using the recursive Dubé bound. [Macaulay-matrix construction](https://www3.risc.jku.at/publications/download/risc_5929/Paper.pdf)

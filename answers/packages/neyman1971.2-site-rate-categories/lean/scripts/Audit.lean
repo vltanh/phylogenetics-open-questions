@@ -1,0 +1,10 @@
+import NeymanSiteClasses.Main
+
+#print axioms NeymanSiteClasses.distinct_pattern
+#print axioms NeymanSiteClasses.cell_mass_normalized
+#print axioms NeymanSiteClasses.mixture_pushforward
+#print axioms NeymanSiteClasses.ordered_count_likelihood
+#print axioms NeymanSiteClasses.single_count_law
+#print axioms NeymanSiteClasses.observed_classes_law
+#print axioms NeymanSiteClasses.latent_ordered_law
+#print axioms NeymanSiteClasses.latent_count_law
