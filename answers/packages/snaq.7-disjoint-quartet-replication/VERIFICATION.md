@@ -1,26 +1,19 @@
 # Verification
 
-## Mathematics
+Run from the package root. Use Python 3.10 or later with PyYAML and jsonschema. The [Lean toolchain](lean/lean-toolchain) and [Lake manifest](lean/lake-manifest.json) pin the dependencies.
 
-The published SNaQ discussion requires both a taxon-overlap bound and no
-shared internal edges. The construction shares internal edges. With the
-same strictly positive quartet marginal on every quartet, weighted
-Cauchy–Schwarz gives the upper envelope. Full gene-tree support gives strict
-inequality for finite trees. The holding-time product and four independent
-stems yield the uniform lower bound. The exact finite tests calculate the
-eight-taxon joint law from labeled lineage partitions and check the common
-marginals and weighted bounds.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/compare.py
+python3 -B checks/check_package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
 
-[Solís-Lemus and Ané, Discussion, p. 18](https://doi.org/10.1371/journal.pgen.1005896)
+The [coalescent checks](checks/verify.py) use labelled lineage partitions and exact finite-population probabilities. The [selection checks](checks/compare.py) enumerate predictive products and first crossings under shared, history-dependent and coalescent reports. They compare a one-hybridization example with the analytic supremum over all trees.
 
-## Lean
+The [generator](checks/generate_palomar.py) extracts the statement signatures and checks both exports. The [audit](lean/scripts/Audit.lean) applies `collectAxioms` across the proof library and Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Only the Challenge contains proof placeholders. The [Comparator driver](checks/comparator.py) uses Lean exports and the Lean, NanoDa and verified con-ron kernels.
 
-The pinned library and Solution build. Comparator matches the Challenge
-and replays the Solution with Lean, NanoDa and verified Con-Ron. The project
-axiom audit permits `propext`, `Classical.choice` and `Quot.sound`.
-
-Lean verifies finite energy and mixture bounds, the holding-time product,
-the conditional tail arithmetic, stem reduction, quartet disjointness,
-graft pruning and score identities. The manuscript constructs the
-continuous-time MSC tree experiment, identifies the stem probabilities,
-and proves the sharp supremum and non-attainment for actual trees.
+Run `python3 -B checks/build_archive.py --check` and `sha256sum -c palomar-source.zip.sha256` on the catalogue copy before rebuilding the PDF. The [archive builder](checks/build_archive.py) packages the manuscript, proof sources and executable checks.

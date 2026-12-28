@@ -1,71 +1,13 @@
 module
 
-public import Mathlib
+public import QuartetReplication.Defs
+public import QuartetReplication.Laplace
 
 @[expose] public section
-
-open scoped BigOperators
-open Finset
-
 namespace QuartetReplicationChallenge
-
-noncomputable def energy {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
-  ∑ ω, p ω * (x ω) ^ 2
-
-noncomputable def mean {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
-  ∑ ω, p ω * x ω
-
-noncomputable def totalWeight {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
-  ∑ i, w i
-
-noncomputable def weightSquares {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
-  ∑ i, (w i) ^ 2
-
-noncomputable def weightedScore {I Ω : Type*} [finiteI : Fintype I]
-    (w : I → ℝ) (x : I → Ω → ℝ) (ω : Ω) : ℝ := ∑ i, w i * x i ω
-
-noncomputable def mixtureMass {K Ω : Type*} (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) :
-    Sum K Ω → ℝ
-  | .inl k => r * p k
-  | .inr ω => (1 - r) * q ω
-
-def mixtureScore {I K Ω : Type*} (f : K → ℝ) (x : I → Ω → ℝ) (i : I) :
-    Sum K Ω → ℝ
-  | .inl k => f k
-  | .inr ω => x i ω
-
-/-- The exponential moment contributed by holding times at 3,...,n+2 lineages. -/
-noncomputable def kingmanMGF : ℕ → ℝ
-  | 0 => 1
-  | n + 1 => kingmanMGF n *
-      (((n : ℝ) + 3) * ((n : ℝ) + 2) / (((n : ℝ) + 1) * ((n : ℝ) + 4)))
-
-noncomputable def stemSuccess (b : Fin 4 → ℝ) : ℝ := ∏ i, (1 - b i)
-
-def quartet (m : ℕ) (j : Fin m) : Finset (Fin 4 × Fin m) :=
-  Finset.univ ×ˢ {j}
-
-inductive BTree (α : Type*) where
-  | leaf : α → BTree α
-  | branch : BTree α → BTree α → BTree α
-deriving DecidableEq
-
-def BTree.map {α β : Type*} (f : α → β) : BTree α → BTree β
-  | .leaf a => .leaf (f a)
-  | .branch l r => .branch (l.map f) (r.map f)
-
-def BTree.graft {α β : Type*} (g : α → BTree β) : BTree α → BTree β
-  | .leaf a => g a
-  | .branch l r => .branch (l.graft g) (r.graft g)
-
-def joinTrees {α : Type*} : Option (BTree α) → Option (BTree α) → Option (BTree α)
-  | none, r => r
-  | l, none => l
-  | some l, some r => some (.branch l r)
-
-def BTree.prune {α : Type*} (keep : α → Bool) : BTree α → Option (BTree α)
-  | .leaf a => if keep a then some (.leaf a) else none
-  | .branch l r => joinTrees (l.prune keep) (r.prune keep)
+open QuartetReplication
+open Finset Real
+open scoped Classical
 
 variable {I K Ω : Type*} [finiteI : Fintype I] [finiteK : Fintype K] [finiteΩ : Fintype Ω]
 
@@ -134,6 +76,36 @@ theorem inflation_bounds (A W S v r : ℝ) (hv : 0 < v) (hS : 0 < S)
     r * (W ^ 2 / S) ≤ A / (v * S) ∧ A / (v * S) ≤ W ^ 2 / S := by
   sorry
 
+omit finiteK finiteΩ in
+theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
+    ∀ z, 0 ≤ mixtureMass r p q z := by
+  sorry
+
+theorem mixture_mass_one (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (hp : ∑ k, p k = 1) (hq : ∑ ω, q ω = 1) :
+    (∑ z, mixtureMass r p q z) = 1 := by
+  sorry
+
+omit finiteI in
+theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (f : K → ℝ) (x : I → Ω → ℝ) (v : ℝ)
+    (hp : energy p f = v) (hx : ∀ i, energy q (x i) = v) (i : I) :
+    energy (mixtureMass r p q) (mixtureScore f x i) = v := by
+  sorry
+
+omit finiteI in
+theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (f : K → ℝ) (x : I → Ω → ℝ)
+    (hp : mean p f = 0) (hx : ∀ i, mean q (x i) = 0) (i : I) :
+    mean (mixtureMass r p q) (mixtureScore f x i) = 0 := by
+  sorry
+
+theorem effective_replication_bound (V W v r : ℝ) (hV : 0 < V)
+    (hr : 0 < r) (hbound : r * W ^ 2 * v ≤ V) :
+    W ^ 2 * v / V ≤ 1 / r := by
+  sorry
+
 theorem kingmanMGF_closed (n : ℕ) : kingmanMGF n = 3 * ((n : ℝ) + 1) / ((n : ℝ) + 3) := by
   sorry
 
@@ -160,19 +132,6 @@ theorem explicit_stem_length (ε : ℝ) (hε : 0 < ε) :
     12 * Real.exp (-Real.log (12 / ε)) = ε := by
   sorry
 
-theorem quartet_card (m : ℕ) (j : Fin m) : (quartet m j).card = 4 := by
-  sorry
-
-theorem quartet_disjoint (m : ℕ) (j k : Fin m) (hjk : j ≠ k) :
-    Disjoint (quartet m j) (quartet m k) := by
-  sorry
-
-theorem prune_graft {α β : Type*} (t : BTree α) (g : α → BTree β)
-    (keep : β → Bool) (select : α → β)
-    (hg : ∀ a, (g a).prune keep = some (.leaf (select a))) :
-    (t.graft g).prune keep = some (t.map select) := by
-  sorry
-
 theorem product_success_lower {J : Type*} (s : Finset J) (b : J → ℝ)
     (hb0 : ∀ j ∈ s, 0 ≤ b j) (hb1 : ∀ j ∈ s, b j ≤ 1) :
     1 - ∑ j ∈ s, b j ≤ ∏ j ∈ s, (1 - b j) := by
@@ -195,26 +154,17 @@ theorem four_stem_weighted_bounds (b : Fin 4 → ℝ) (n : Fin 4 → ℕ) (T : �
         (totalWeight w) ^ 2 * energy p f := by
   sorry
 
-omit finiteK finiteΩ in theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
-    ∀ z, 0 ≤ mixtureMass r p q z := by
+theorem quartet_card (m : ℕ) (j : Fin m) : (quartet m j).card = 4 := by
   sorry
 
-theorem mixture_mass_one (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (hp : ∑ k, p k = 1) (hq : ∑ ω, q ω = 1) :
-    (∑ z, mixtureMass r p q z) = 1 := by
+theorem quartet_disjoint (m : ℕ) (j k : Fin m) (hjk : j ≠ k) :
+    Disjoint (quartet m j) (quartet m k) := by
   sorry
 
-omit finiteI in theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (f : K → ℝ) (x : I → Ω → ℝ) (v : ℝ)
-    (hp : energy p f = v) (hx : ∀ i, energy q (x i) = v) (i : I) :
-    energy (mixtureMass r p q) (mixtureScore f x i) = v := by
-  sorry
-
-omit finiteI in theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (f : K → ℝ) (x : I → Ω → ℝ)
-    (hp : mean p f = 0) (hx : ∀ i, mean q (x i) = 0) (i : I) :
-    mean (mixtureMass r p q) (mixtureScore f x i) = 0 := by
+theorem prune_graft {α β : Type*} (t : BTree α) (g : α → BTree β)
+    (keep : β → Bool) (select : α → β)
+    (hg : ∀ a, (g a).prune keep = some (.leaf (select a))) :
+    (t.graft g).prune keep = some (t.map select) := by
   sorry
 
 theorem test_mixture_error (r a b : ℝ) (_hr0 : 0 ≤ r) (hr1 : r ≤ 1)
@@ -235,9 +185,190 @@ theorem replicated_contrast (W l₀ l₁ : ℝ) :
     2 * (W * l₁ - W * l₀) = W * (2 * (l₁ - l₀)) := by
   sorry
 
-theorem effective_replication_bound (V W v r : ℝ) (hV : 0 < V)
-    (hr : 0 < r) (hbound : r * W ^ 2 * v ≤ V) :
-    W ^ 2 * v / V ≤ 1 / r := by
+omit finiteI in
+theorem marginal_ratio (p : Ω → ℝ) (Y : I → Ω → K) (q r : I → K → ℝ)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ i x, reportMass p Y i x = r i x)
+    (hq : ∀ i, ∑ x, q i x = 1) (i : I) :
+    ∑ ω, p ω * (q i (Y i ω) / r i (Y i ω)) = 1 := by
+  sorry
+
+theorem exponential_step (p : Ω → ℝ) (Y : I → Ω → K) (w : I → ℝ) (q r : I → K → ℝ)
+    (hp : ∀ ω, 0 ≤ p ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ i x, reportMass p Y i x = r i x)
+    (hq0 : ∀ i x, 0 < q i x) (hq : ∀ i, ∑ x, q i x = 1) :
+    ∑ ω, p ω * exp (contrast w Y q r ω) ≤ 1 := by
+  sorry
+
+omit finiteK finiteΩ in
+theorem score_difference (w : I → ℝ) (Y : I → Ω → K)
+    (q : List Ω → I → K → ℝ) (r : I → K → ℝ)
+    (hq : ∀ h i x, 0 < q h i x) (hr : ∀ i x, 0 < r i x) (h : List Ω) :
+    logCapital w Y q r h = predictionScore w Y q h - fitScore w Y r h := by
+  sorry
+
+omit finiteI finiteK in
+theorem crossing_budget (law : List Ω → Ω → ℝ) (flag : List Ω → Bool)
+    (v : List Ω → ℝ) (b : ℝ) (hp : ∀ h ω, 0 ≤ law h ω)
+    (hstep : ∀ h, ∑ ω, law h ω * exp (v (ω :: h)) ≤ exp (v h))
+    (hflag : ∀ h, flag h = true → b ≤ v h) (n : ℕ) (h : List Ω) :
+    crossingMass law flag n h * exp b ≤ exp (v h) := by
+  sorry
+
+theorem anytime_contrast (law : List Ω → Ω → ℝ) (w : I → ℝ) (Y : I → Ω → K)
+    (q : List Ω → I → K → ℝ) (r : I → K → ℝ) (b : ℝ) (flag : List Ω → Bool)
+    (hp : ∀ h ω, 0 ≤ law h ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ h i x, reportMass (law h) Y i x = r i x)
+    (hq0 : ∀ h i x, 0 < q h i x) (hq : ∀ h i, ∑ x, q h i x = 1)
+    (hf : ∀ h, flag h = true → b ≤ predictionScore w Y q h - fitScore w Y r h)
+    (n : ℕ) : crossingMass law flag n [] ≤ exp (-b) := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem selection_le (cap d : ℕ) (accept : ℕ → Prop) (hd : d ≤ cap) (ha : accept d) :
+    selectRank cap accept ≤ d := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem selection_lower (cap d : ℕ) (accept : ℕ → Prop) (hd : d ≤ cap)
+    (ha : ∀ j < d, ¬accept j) : d ≤ selectRank cap accept := by
+  sorry
+
+theorem anytime_selection (law : List Ω → Ω → ℝ) (w : I → ℝ) (Y : I → Ω → K)
+    (q : List Ω → I → K → ℝ) (r : I → K → ℝ) (b : ℝ)
+    (family : ℕ → (I → K → ℝ) → Prop) (cap d n : ℕ) (hd : d ≤ cap)
+    (hmem : family d r)
+    (hp : ∀ h ω, 0 ≤ law h ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ h i x, reportMass (law h) Y i x = r i x)
+    (hq0 : ∀ h i x, 0 < q h i x) (hq : ∀ h i, ∑ x, q h i x = 1) :
+    crossingMass law (excessFlag family cap d w Y q b) n [] ≤ exp (-b) := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem cell_distance (a r : ℝ) (ha : 0 ≤ a) (ha1 : a ≤ 1) (hr : 0 < r) (hr1 : r ≤ 1) :
+    (a-r)^2 / 4 ≤ a * log a - a * log r + (r-a) := by
+  sorry
+
+omit finiteI finiteΩ in
+theorem report_distance (a r : K → ℝ) (ha : ∀ x, 0 ≤ a x) (has : ∑ x, a x = 1)
+    (hr : ∀ x, 0 < r x) (hrs : ∑ x, r x = 1) :
+    ∑ x, (a x - r x)^2 / 4 ≤ (∑ x, a x * log (a x)) - ∑ x, a x * log (r x) := by
+  sorry
+
+omit finiteΩ in
+theorem empirical_gap (w : I → ℝ) (a r : I → K → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (hr : ∀ i x, 0 < r i x) (hrs : ∀ i, ∑ x, r i x = 1) :
+    ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4 ≤
+      (∑ i, w i * ∑ x, a i x * log (a i x)) - ∑ i, w i * ∑ x, a i x * log (r i x) := by
+  sorry
+
+omit finiteΩ in
+theorem fit_grouped (w : I → ℝ) (Y : I → Ω → K) (r : I → K → ℝ) (h : List Ω) :
+    fitScore w Y r h = ∑ i, w i * ∑ x, tally Y i x h * log (r i x) := by
+  sorry
+
+omit finiteΩ in
+theorem fit_frequencies (w : I → ℝ) (Y : I → Ω → K) (a r : I → K → ℝ) (h : List Ω)
+    (he : ∀ i x, tally Y i x h = h.length * a i x) :
+    fitScore w Y r h = h.length * ∑ i, w i * ∑ x, a i x * log (r i x) := by
+  sorry
+
+omit finiteΩ in
+theorem exclusion (w : I → ℝ) (Y : I → Ω → K) (a r : I → K → ℝ) (h : List Ω)
+    (q : List Ω → I → K → ℝ) (b penalty : ℝ)
+    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (hr : ∀ i x, 0 < r i x) (hrs : ∀ i, ∑ x, r i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x)
+    (regret : fitScore w Y a h ≤ predictionScore w Y q h + penalty)
+    (gap : b + penalty ≤ h.length * ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4) :
+    b ≤ predictionScore w Y q h - fitScore w Y r h := by
+  sorry
+
+omit finiteΩ in
+theorem reject_ranks (w : I → ℝ) (Y : I → Ω → K) (a : I → K → ℝ) (h : List Ω)
+    (q : List Ω → I → K → ℝ) (b penalty : ℝ)
+    (family : ℕ → (I → K → ℝ) → Prop) (cap d : ℕ) (hd : d ≤ cap)
+    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x)
+    (regret : fitScore w Y a h ≤ predictionScore w Y q h + penalty)
+    (sep : ∀ j < d, ∀ r, family j r → (∀ i x, 0 < r i x) ∧ (∀ i, ∑ x, r i x = 1) ∧
+      b + penalty ≤ h.length * ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4) :
+    d ≤ selectRank cap (accepted family w Y q b h) := by
+  sorry
+
+omit finiteI finiteΩ in
+theorem log_type_bound (k : K → ℕ) (a : K → ℝ) (ha : ∀ x, 0 ≤ a x)
+    (hs : ∑ x, a x = 1) (support : ∀ x, a x = 0 → k x = 0) :
+    exp (∑ x, k x * log (a x)) * (↑(∑ x, k x).factorial : ℝ) ≤
+      ∏ x, (↑(k x).factorial : ℝ) := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem count_identity (Y : I → Ω → K) (h : List Ω) (i : I) (x : K) :
+    tally Y i x h = hits Y i x h := by
+  sorry
+
+omit finiteI finiteΩ in
+theorem hits_sum (Y : I → Ω → K) (h : List Ω) (i : I) :
+    ∑ x, hits Y i x h = h.length := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem addOne_distribution (Y : I → Ω → Fin 3) (h : List Ω) (i : I) :
+    (∀ x, 0 < addOne Y h i x) ∧ ∑ x, addOne Y h i x = 1 := by
+  sorry
+
+omit finiteI finiteΩ in
+theorem update_product (Y : I → Ω → K) (h : List Ω) (i : I) (ω : Ω) :
+    (∏ x, (hits Y i x (ω :: h)).factorial) =
+      (∏ x, (hits Y i x h).factorial) * (hits Y i (Y i ω) h + 1) := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem row_factorial (Y : I → Ω → Fin 3) (h : List Ω) (i : I) :
+    exp (rowPrediction Y i h) * ((h.length + 2).factorial : ℝ) =
+      2 * ∏ x, ((hits Y i x h).factorial : ℝ) := by
+  sorry
+
+omit finiteI finiteK finiteΩ in
+theorem regret_cell (Y : I → Ω → Fin 3) (h : List Ω) (i : I)
+    (a : Fin 3 → ℝ) (ha : ∀ x, 0 ≤ a x) (has : ∑ x, a x = 1)
+    (he : ∀ x, tally Y i x h = h.length * a x) :
+    (∑ x, tally Y i x h * log (a x)) ≤ rowPrediction Y i h + regretBound h.length := by
+  sorry
+
+omit finiteK finiteΩ in
+theorem prediction_grouped (w : I → ℝ) (Y : I → Ω → Fin 3) (h : List Ω) :
+    predictionScore w Y (addOne Y) h = ∑ i, w i * rowPrediction Y i h := by
+  sorry
+
+omit finiteK finiteΩ in
+theorem predictor_regret (w : I → ℝ) (Y : I → Ω → Fin 3)
+    (a : I → Fin 3 → ℝ) (h : List Ω)
+    (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x) :
+    fitScore w Y a h ≤ predictionScore w Y (addOne Y) h + regretBound h.length := by
+  sorry
+
+omit finiteK in
+theorem rank_control (law : List Ω → Ω → ℝ) (w : I → ℝ) (Y : I → Ω → Fin 3)
+    (r : I → Fin 3 → ℝ) (b : ℝ) (family : ℕ → (I → Fin 3 → ℝ) → Prop)
+    (cap d n : ℕ) (hd : d ≤ cap) (hmem : family d r)
+    (hp : ∀ h ω, 0 ≤ law h ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ h i x, reportMass (law h) Y i x = r i x) :
+    crossingMass law (excessFlag family cap d w Y (addOne Y) b) n [] ≤ exp (-b) := by
+  sorry
+
+omit finiteK finiteΩ in
+theorem rank_power (w : I → ℝ) (Y : I → Ω → Fin 3) (a : I → Fin 3 → ℝ) (h : List Ω)
+    (b : ℝ) (family : ℕ → (I → Fin 3 → ℝ) → Prop) (cap d : ℕ) (hd : d ≤ cap)
+    (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x)
+    (sep : ∀ j < d, ∀ r, family j r → (∀ i x, 0 < r i x) ∧ (∀ i, ∑ x, r i x = 1) ∧
+      b + regretBound h.length ≤ h.length * ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4) :
+    d ≤ selectRank cap (accepted family w Y (addOne Y) b h) := by
   sorry
 
 end QuartetReplicationChallenge
