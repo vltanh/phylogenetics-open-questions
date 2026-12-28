@@ -1,0 +1,351 @@
+version: v0.4
+project:
+  name: Species tree inference with linked sequences, gene flow and changing copy number
+  description: A finite population model uses several sampled sequences per species and allows incomplete
+    lineage sorting, hybridization, migration, gene transfer, duplication and loss in the same family. Family
+    likelihoods marginalize shared ancestry across linked sites. A pair recursion gives a rooted cluster estimator
+    with exponentially decreasing error when each marked pair retains enough vertical ancestry. A separate
+    affinity bound compares full sequence likelihoods over a finite family of candidate histories.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F10
+  - 68W40
+sources:
+- title: Species tree inference with linked sequences, gene flow and changing copy number
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean verifies finite likelihood operations, linked-site projection, explicit copy events, transfer
+    of a vertical meeting schedule, the moment recursion, pairwise perturbation, concentration, cluster decoding
+    and the likelihood comparison. Population assignment to a tree, interpretation of the meeting schedule,
+    assembly of the tree from its clusters and arithmetic costs are in the paper. Executable examples use
+    exact rational arithmetic.
+- title: High-resolution species trees without concatenation
+  authors:
+  - S. V. Edwards
+  - L. Liu
+  - D. K. Pearl
+  type: published
+  location: https://doi.org/10.1073/pnas.0607004104
+  id: doi:10.1073/pnas.0607004104
+  relationship: background
+  author_endorsement: not-contacted
+  note: Discussion on multi-allele reticulate inference.
+- title: Estimating species trees using multiple-allele DNA sequence data
+  authors:
+  - L. Liu
+  - D. K. Pearl
+  - R. T. Brumfield
+  - S. V. Edwards
+  type: published
+  location: https://doi.org/10.1111/j.1558-5646.2008.00414.x
+  id: doi:10.1111/j.1558-5646.2008.00414.x
+  relationship: background
+  author_endorsement: not-contacted
+  note: Species tree inference with multiple alleles and the proposed extension to other sources of discordance.
+- title: Bayesian inference of species networks from multilocus sequence data
+  authors:
+  - C. Zhang
+  - H. A. Ogilvie
+  - A. J. Drummond
+  - T. Stadler
+  type: published
+  location: https://doi.org/10.1093/molbev/msx307
+  id: doi:10.1093/molbev/msx307
+  relationship: background
+  author_endorsement: not-contacted
+  note: Network coalescent for several sampled alleles.
+- title: Phylogeny estimation by integration over isolation with migration models
+  authors:
+  - J. Hey et al
+  type: published
+  location: https://doi.org/10.1093/molbev/msy162
+  id: doi:10.1093/molbev/msy162
+  relationship: background
+  author_endorsement: not-contacted
+  note: Inference of population splits with migration.
+- title: The multilocus multispecies coalescent
+  authors:
+  - Q. Li
+  - C. Scornavacca
+  - N. Galtier
+  - Y.-B. Chan
+  type: published
+  location: https://doi.org/10.1093/sysbio/syaa084
+  id: doi:10.1093/sysbio/syaa084
+  relationship: background
+  author_endorsement: not-contacted
+  note: Gene-family evolution with locus and coalescent histories.
+- title: SpeciesRax
+  authors:
+  - B. Morel et al
+  type: published
+  location: https://doi.org/10.1093/molbev/msab365
+  id: doi:10.1093/molbev/msab365
+  relationship: background
+  author_endorsement: not-contacted
+  note: Tree inference with gene-family reconciliation.
+- title: Species tree estimation under joint modeling of coalescence and duplication
+  authors:
+  - M. Hill
+  - B. Legried
+  - S. Roch
+  type: published
+  location: https://doi.org/10.1214/22-AAP1799
+  id: doi:10.1214/22-AAP1799
+  relationship: background
+  author_endorsement: not-contacted
+  note: Sample bounds under duplication and coalescence.
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: A joint generative and inference model in discrete generations with finite populations and copy capacity,
+    variable occupancy, repeated gene flow and transfer from contemporaneous populations. The cluster guarantee
+    uses independent binary marker families, homogeneous mutation attenuation, a vertical meeting schedule
+    and an explicit positive gap. The likelihood allows other event regimes. Distinguishing mechanisms with
+    identical parental maps is impossible from these observations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Use one inherited map per linked family. Check absent copies, within-family dependence,
+      conditioning on a pair of markers and the transfer of triple orders to clusters.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof dependencies and exact likelihood tests cover marker marginalization, the decoder, the
+    survival recursion and loss with duplicate copies. The numerical fixtures enumerate maps and prune ancestral
+    states.
+fidelity:
+  divergences: Lean verifies finite likelihood operations, linked-site projection, explicit copy events, transfer
+    of a vertical meeting schedule, the moment recursion, pairwise perturbation, concentration, cluster decoding
+    and the likelihood comparison. Population assignment to a tree, interpretation of the meeting schedule,
+    assembly of the tree from its clusters and arithmetic costs are in the paper. Executable examples use
+    exact rational arithmetic.
+alignment:
+  namespace: JointAncestryChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:prob
+    lean: JointAncestryChallenge.avg_bind
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:prob
+    lean: JointAncestryChallenge.avg_push
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:prob
+    lean: JointAncestryChallenge.observed_law
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:linked
+    lean: JointAncestryChallenge.extract_linked
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:linked
+    lean: JointAncestryChallenge.marker_law
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:events
+    lean: JointAncestryChallenge.untouched_parent
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:events
+    lean: JointAncestryChallenge.preserve_marker
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:events
+    lean: JointAncestryChallenge.event_coverage
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:events
+    lean: JointAncestryChallenge.shared_schedule
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:moments
+    lean: JointAncestryChallenge.transmit_spin
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:moments
+    lean: JointAncestryChallenge.pair_step
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:moments
+    lean: JointAncestryChallenge.pair_recursion
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:moments
+    lean: JointAncestryChallenge.moments_bounded
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: JointAncestryChallenge.posterior_law
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: JointAncestryChallenge.affinity_strict
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: JointAncestryChallenge.affinity_product
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: JointAncestryChallenge.comparison
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:reference
+    lean: JointAncestryChallenge.surviving
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:reference
+    lean: JointAncestryChallenge.waiting_moment
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:reference
+    lean: JointAncestryChallenge.reference_bounds
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:reference
+    lean: JointAncestryChallenge.reference_gap
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:perturb
+    lean: JointAncestryChallenge.pair_minorization
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:perturb
+    lean: JointAncestryChallenge.perturbation
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:perturb
+    lean: JointAncestryChallenge.pair_advantage
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:sample
+    lean: JointAncestryChallenge.likelihood_factorization
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:sample
+    lean: JointAncestryChallenge.exponential_bound
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:sample
+    lean: JointAncestryChallenge.tail
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:sample
+    lean: JointAncestryChallenge.risk_union
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:sample
+    lean: JointAncestryChallenge.contrast_mean
+    module: JointAncestry.Solution
+    status: formalized
+  - source: lem:sample
+    lean: JointAncestryChallenge.contrast_bound
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:recover
+    lean: JointAncestryChallenge.recovery
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:recover
+    lean: JointAncestryChallenge.decode_exact
+    module: JointAncestry.Solution
+    status: formalized
+  - source: thm:recover
+    lean: JointAncestryChallenge.cluster_risk
+    module: JointAncestry.Solution
+    status: formalized
+theorems:
+- id: avg_bind
+  lean: JointAncestry.avg_bind
+- id: avg_push
+  lean: JointAncestry.avg_push
+- id: observed_law
+  lean: JointAncestry.observed_law
+- id: extract_linked
+  lean: JointAncestry.extract_linked
+- id: marker_law
+  lean: JointAncestry.marker_law
+- id: untouched_parent
+  lean: JointAncestry.untouched_parent
+- id: preserve_marker
+  lean: JointAncestry.preserve_marker
+- id: event_coverage
+  lean: JointAncestry.event_coverage
+- id: shared_schedule
+  lean: JointAncestry.shared_schedule
+- id: transmit_spin
+  lean: JointAncestry.transmit_spin
+- id: pair_step
+  lean: JointAncestry.pair_step
+- id: pair_recursion
+  lean: JointAncestry.pair_recursion
+- id: moments_bounded
+  lean: JointAncestry.moments_bounded
+- id: posterior_law
+  lean: JointAncestry.posterior_law
+- id: affinity_strict
+  lean: JointAncestry.affinity_strict
+- id: affinity_product
+  lean: JointAncestry.affinity_product
+- id: comparison
+  lean: JointAncestry.comparison
+- id: surviving
+  lean: JointAncestry.surviving
+- id: waiting_moment
+  lean: JointAncestry.waiting_moment
+- id: reference_bounds
+  lean: JointAncestry.reference_bounds
+- id: reference_gap
+  lean: JointAncestry.reference_gap
+- id: pair_minorization
+  lean: JointAncestry.pair_minorization
+- id: perturbation
+  lean: JointAncestry.perturbation
+- id: pair_advantage
+  lean: JointAncestry.pair_advantage
+- id: likelihood_factorization
+  lean: JointAncestry.likelihood_factorization
+- id: exponential_bound
+  lean: JointAncestry.exponential_bound
+- id: tail
+  lean: JointAncestry.tail
+- id: risk_union
+  lean: JointAncestry.risk_union
+- id: contrast_mean
+  lean: JointAncestry.contrast_mean
+- id: contrast_bound
+  lean: JointAncestry.contrast_bound
+- id: recovery
+  lean: JointAncestry.recovery
+- id: decode_exact
+  lean: JointAncestry.decode_exact
+- id: cluster_risk
+  lean: JointAncestry.cluster_risk
+acknowledgements: Lean 4 and Mathlib

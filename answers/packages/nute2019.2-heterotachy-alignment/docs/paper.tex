@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\title{Selection, heterotachy and protein alignment error in BAli-Phy}
+\author{Formal Phylogenetics project}
+\date{December 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In paired simulations of protein quartets, the error of homogeneous BAli-Phy inference depends strongly on how evolutionary rates and amino-acid preferences vary. Sharing a rate pattern within blocks raises mean error by 0.139 relative to drawing the pattern independently at each site, despite identical single-site distributions. A stable, strong preference makes the observed strings easier to align. On those same strings, fitting a homogeneous substitution model costs 0.022 in mean error compared with fitting the generating profile mixture. A lineage shift in preference instead gives high error. We give an exact example in which heterotachy preserves every triplet distribution but reverses a residue-weighted alignment decision. The measurements concern a fixed tree and a finite inference budget.
+\end{abstract}
+
+\section{The question and related results}
+
+Nute, Saleh and Warnow~\cite[Conclusions, p.~409]{nute} propose measuring alignment accuracy under model misspecification, particularly selection and heterotachy. Their study fits JTT to WAG simulations. The main text describes an effect of 0.01. Supplementary Section 2.4 gives a maximum loss of 0.004 in recall and 0.003 in precision under the hardest condition and 0.001 under the others. Table S8 rounds the displayed WAG and JTT scores to the same values.
+
+Redelings
+\cite[pp.~1985--1986, 1988, Figs.~6--7]{redelings} compares estimated
+and true alignments in fixed-tree codon simulations. For instance the
+median estimated length differs from truth by one codon for the sampled
+BAli-Phy alignments in the FY$-$ condition. That experiment estimates
+under a branch-site codon model with an indel model, and the FY$-$
+condition has no lineage-specific positive selection. It supplies a
+related benchmark under a different model and accuracy criterion.
+The BAli-Phy v3 paper~\cite[Section 2]{bali3} reports the implementation
+of several heterotachy models. Gupta, Zaharias and Warnow~\cite[Section 2]{gupta} evaluate posterior decoding on simulations that include an RNA structural fitness landscape. The experiment here uses amino-acid sequences and varies the generating and fitted substitution laws separately.
+
+The analytic construction isolates a higher-order effect on the evidence for homology under a common alignment prior. The equal-input transition model is that of Casanellas and Steel~\cite[Section 2]{equalinput}, where the nonretention probability is the edge parameter. Their results concern spaces of phylogenetic mixtures and invariants on fixed alignments. In the binary case Matsen and Steel~\cite[Appendix 1, equation (2)]{matsen} express the quartet's Fourier coordinates as products of edge fidelities. The calculation below applies to arbitrary finite alphabets and compares competing alignment likelihoods.
+
+\section{Two mixtures with the same proper marginals}
+
+Let \(\Sigma\) be a finite alphabet of at least two states with
+a stationary mass function \(\pi\) that is positive on every state.
+For a fidelity \(u\in(0,1)\), put
+\[
+ K_u(a,b)=\pi(b)+u(\ind_{a=b}-\pi(b)).
+\]
+This is the equal-input transition at time \(-\log u\) when the
+total refresh rate is one. Fix the quartet \(12\mid 34\). Draw the
+state \(A\) at its first internal node from \(\pi\), then draw
+the state \(B\) at its other internal node from \(K_\eta(A,\cdot)\)
+with \(\eta\in(0,1)\). Write \(P_1=P_2=A\) and \(P_3=P_4=B\)
+for the states at the parents of the leaves.
+
+Choose baseline pendant fidelities \(u_i\in(0,1)\) and perturbations
+\(\delta_i>0\) with \(0<u_i-\delta_i<u_i+\delta_i<1\).
+For \(\sigma\in\{-1,1\}\), take \(Z_1,Z_2,Z_3\) independent
+uniform signs and \(Z_4=\sigma Z_1Z_2Z_3\), independently of \(A,B\).
+Conditional on \(A,B,Z\), generate the leaves independently with
+fidelities \(u_i+\delta_i Z_i\). Resampling the signs for each site
+gives heterotachy since a site's rate changes differ among the
+branches. The integrated columns remain independent and identically distributed when the signs are sampled independently by site. Each mixture has eight equally weighted branch-length
+vectors, all with positive finite lengths. Let \(p_\sigma(S,x)\)
+be its probability of a pattern \(x=(x_i)\) observed only on
+\(S\subseteq[4]\). Let \(p_0(S,x)\) be the corresponding probability
+using the fixed fidelities \(u_i\).
+
+\begin{theorem}\label{thm:prob}
+For every proper subset \(S\subsetneq[4]\) and every pattern \(x\),
+\[
+ p_{-1}(S,x)=p_0(S,x)=p_{+1}(S,x).
+\]
+For observations on all four leaves,
+\[
+ p_\sigma([4],x)=p_0([4],x)+
+     \sigma\left(\prod_{i=1}^4\delta_i\right)
+     \E\!\left[\prod_{i=1}^4(\ind_{P_i=x_i}-\pi(x_i))\right].
+\]
+For any constant pattern \(x_i=b\), the coefficient of \(\sigma\)
+is strictly positive.
+\end{theorem}
+\begin{proof}
+Condition on \(A,B\). Write \(g_i=\ind_{P_i=x_i}-\pi(x_i)\).
+The conditional pattern probability is a product of
+\(\pi(x_i)+u_i g_i+\delta_i g_i Z_i\) over the observed leaves.
+When this product is expanded, the expectation of
+\(\prod_{i\in J}Z_i\) is zero for each nonempty proper index subset \(J\).
+If \(4\notin J\), at least one independent sign occurs exactly once.
+If \(4\in J\) but \(J\ne[4]\), substituting \(Z_4=\sigma Z_1 Z_2 Z_3\)
+still leaves a sign occurring exactly once. The full product equals
+\(\sigma\), so averaging over \(A,B\) gives the two identities.
+For \(x_i=b\), the product of the \(g_i\) is
+\((\ind_{A=b}-\pi(b))^2(\ind_{B=b}-\pi(b))^2\). It is strictly
+positive for every \(A,B\), since \(0<\pi(b)<1\).
+\end{proof}
+
+\section{Consequences for a finite alignment problem}
+
+Each of the four observed sequences consists of one residue.
+An alignment represents a partition of the four residues into
+columns. Column order is immaterial to the model. Under a given
+candidate partition, let each block \(S\) have emission probability
+\(p_m(S,x)\) for \(m\in\{-1,0,+1\}\), independently across blocks.
+The mechanism that chooses the partition is given by a prior that
+is held fixed across the three analyses. Thus the comparison
+perturbs the substitution law but holds the distribution of
+homology histories fixed. This model restricts the alignment
+and the tree and contains no estimated gap or substitution
+parameters.
+
+\begin{theorem}\label{thm:odds}
+For any fixed prior giving \(H=\{[4]\}\) positive mass and giving
+its complement positive mass, the posterior odds of \(H\) under
+mixture \(\sigma\), divided by its posterior odds under model 0, is
+\[
+ \frac{p_\sigma([4],x)}{p_0([4],x)} .
+\]
+The posterior probability of \(H\) satisfies
+\(\Pr_{-1}(H\mid x)<\Pr_0(H\mid x)<\Pr_{+1}(H\mid x)\) for every
+constant pattern \(x\).
+\end{theorem}
+\begin{proof}
+Every block of every alternative partition is proper. Its
+likelihood, and hence the sum of prior times likelihood over
+alternative partitions, is identical under all three models by
+Theorem~\ref{thm:prob}. It is positive since all transition
+probabilities are positive. The numerator is the prior mass of
+\(H\) times its single-column likelihood. This yields the ratio and,
+for a constant pattern, the strict posterior ordering.
+\end{proof}
+
+For the next statement restrict the prior to \(H\) and
+\(U=\{\{1\},\{2\},\{3\},\{4\}\}\). The prior probability of \(H\)
+is \(\alpha\in(0,1)\). Residue-weighted posterior decoding scores an
+alignment by summing the exact posterior probability of each of its
+columns, weighted by the number of residues in that column. This
+is the infinite-sample objective of the weighted-sum option that
+BAli-Phy 2.3.8 uses by default in \texttt{alignment-max}~\cite{decoding}. The objective is applied
+here to the posterior over these two candidate alignments.
+
+\begin{theorem}\label{thm:loss}
+Fix a constant pattern \(x=(b,b,b,b)\), put \(p=p_0([4],x)\),
+\(d=p_{+1}([4],x)-p>0\), and let \(v=\pi(b)^4\).
+For every
+\[
+ \frac{v}{v+p+d}<\alpha<\frac{v}{v+p},
+\]
+residue-weighted posterior decoding under model 0 chooses \(U\) at
+\(x\), while the same rule under model \(+1\) chooses \(H\).
+If the data are generated from the prior and model \(+1\), the
+misclassification risk for the unknown partition when decoding
+under model 0 exceeds the risk when decoding under model \(+1\)
+by at least \(\alpha(p+d)-(1-\alpha)v\). In particular the gap
+is at least \(\alpha d/2\) at \(\alpha=v/(v+p+d/2)\).
+\end{theorem}
+\begin{proof}
+The likelihood of \(U\) is \(v\), since the four independent
+one-residue columns each have the common marginal \(\pi\).
+For posterior mass \(h\) of \(H\), the weighted scores are \(4h\)
+and \(4(1-h)\). Thus the rule for these two candidates is also
+maximum a posteriori. The prior interval gives
+\(\alpha p<(1-\alpha)v<\alpha(p+d)\), proving the choices.
+Under the true model \(+1\), the wrong choice at \(x\) adds
+the joint probability of \((H,x)\) minus that of \((U,x)\) to
+the risk. At every other pattern the true posterior mode minimizes
+conditional misclassification probability, so the full risk
+gap is bounded below by the single contribution. The stated
+choice of \(\alpha\) makes that contribution \(\alpha d/2\).
+\end{proof}
+
+More generally, for any decoder on these hypotheses let $T$ consist of its disagreements with the true posterior mode, with ties resolved in favor of $U$. The exact excess risk is
+\[
+ \sum_{x\in T}\left|\alpha p_{+1}([4],x) -
+ (1-\alpha)\prod_i\pi(x_i)\right|.
+\]
+Each disagreement replaces the smaller joint error mass by the larger one. Ties cost zero. Summing over any subset of $T$ gives a lower bound.
+
+For column weights $w_1\ge0,w_4>0$ and likelihoods $p,v>0$, the full alignment wins strictly when
+\[
+ w_4 \Pr(H\mid x)>4 w_1(1-\Pr(H\mid x))
+ \quad\Longleftrightarrow\quad
+ \alpha>\frac{4 w_1 v}{4 w_1 v+w_4 p}.
+\]
+Theorem~\ref{thm:loss} uses $w_k=k$. BAli-Phy 4.3 also offers this score as \texttt{wsum}. Its default \texttt{wsum2} uses $w_k=\binom{k}{2}$ with the same whole-column frequency~\cite{bali4}. In the exact $H,U$ comparison the latter selects $H$ for every positive posterior mass of $H$. It gives no reversal here.
+
+For a fixed candidate alignment with independent columns $j$ on subsets $S_j$ and patterns $x_j$, the likelihood ratio is
+\[
+ \frac{\prod_j p_\sigma(S_j,x_j)}{\prod_j p_0(S_j,x_j)}
+ =\prod_{j:S_j=[4]}
+ \left(1+\frac{\sigma I(x_j)}{p_0([4],x_j)}\right),
+\]
+where $I$ is the coefficient in Theorem~\ref{thm:prob}. This follows by cancellation. Thus even on longer inputs only fully occupied columns affect this particular ratio. Realignment changes which residues appear in those columns.
+
+\section{Protein simulations}
+
+\subsection{Paired design}
+
+Use 96 independently seeded replicates of a resolved quartet. Each starts with 56 ancestral sites. Terminal deletion of each ancestral residue occurs independently with probability 0.07. After each site each leaf independently receives a single private insertion with probability 0.04, uniform on the amino-acid alphabet. Order simultaneous insertions by leaf and discard empty columns. Shared ancestry gives the true residue pairs. Each replicate reuses the same random numbers across treatments, including the entire indel history. BAli-Phy receives only the ungapped leaf strings and a fixed tree. The sampled RS07 gap model is a common approximation to the simulation process.
+
+Use mean-rate-one JC69 on 20 letters in the neutral control. The equal-input fidelity on length $t$ is $\exp(-t/0.95)$, since the nonself jump rate for unit refresh is $19/20$. Use pendant fidelity 0.55 and internal fidelity 0.82 throughout the control. In the positive and negative parity treatments each site has the signs of Section 2 with $\delta_i=0.42$. In the block treatment reuse the positive-parity signs across consecutive groups of eight ancestral sites. For independent signs across sites the distribution of every restricted triplet of strings agrees exactly with the control, conditional on the gap history. Apply Theorem~\ref{thm:prob} at each ancestral site, take products, then include the common insertion law. In the block treatment only the sitewise assertion follows. The perturbations preserve expected fidelity, while the mean of the transformed edge lengths can change.
+
+In particular consider the indicator of a match between the sister leaves 1 and 2 at an ancestral site, before deletion. Summing the product of their transition probabilities over the common letter gives conditional mean
+\[
+ M=\tfrac1{20}+\tfrac{19}{20}(u+\delta Z_1)(u+\delta Z_2),
+ \qquad u=0.55,\quad\delta=0.42 .
+\]
+The formula does not depend on the parent letter. The signs on these leaves are independent fair signs under either parity. Hence $\E M=(1+19u^2)/20$. For two distinct sites in the same block, conditional independence given the signs makes the covariance of their match indicators equal to
+\[
+ \E M^2-(\E M)^2=(19/20)^2(2u^2\delta^2+\delta^4)=0.1243996614 .
+\]
+This covariance is zero under independent sign draws. Thus the block comparison changes cross-site dependence while preserving the entire one-site law.
+
+\subsection{A fitness profile and its transition law}
+
+For each ancestral site choose a preferred letter uniformly. Give it scaled fitness $s\ge0$ and all other letters fitness zero. With the uniform background rate $1/19$ to each other letter, use the relative fixation factor of Wang, Susko and Roger~\cite[eqs.~4 and 5]{wang}. The rate from $i$ to $j\ne i$ is
+\[
+ Q_{ij}=\frac{1}{19}\frac{F_j-F_i}{1-\exp(-(F_j-F_i))},
+\]
+with factor one for equal fitnesses and diagonal entries giving zero row sums. This is a stylized model of selection on amino-acid preferences. It specifies no protein function.
+
+The total rate out of the preferred state to ordinary letters and the rate from each ordinary letter to the preferred state are respectively
+\[
+ A=\frac{s}{e^s-1},\qquad B=\frac{s}{19(1-e^{-s})},
+\]
+with limits $1,1/19$ at zero. The preferred equilibrium mass $h=B/(A+B)=e^s/(19+e^s)$ satisfies $h A=(1-h)B$. The other states share the remaining mass equally. The mean equilibrium jump rate is
+\[
+ m=h A+(1-h)(18/19+B)>0 .
+\]
+For time $\tau$ let $e=\exp(-(A+B)\tau)$ and $f=\exp(-(1+B)\tau)$. Write $c$ for the preferred state. Given parent $i$, the transition probability to $c$ and to $j\ne c$ is respectively
+\begin{align*}
+ p_i &= h+(\ind_{i=c}-h)e,\\
+ P_{ij} &= (1-p_i)/19+
+      \left(\ind_{i=j}-(1-\ind_{i=c})/19\right)f .
+\end{align*}
+The aggregated preferred-state indicator relaxes at rate $A+B$. Differences among ordinary-state probabilities relax at rate $1+B$ by symmetry of their off-diagonal rates. These formulas give nonnegative rows of sum one since $0\le f\le e\le1$ and $A\le1$. Multiplication composes the two decay factors, $P(0)$ is the identity and the derivative at zero is $Q$, proving the transition law. At $s=0$ it reduces to the neutral control.
+
+The root is sampled at equilibrium for its site. Weak and strong treatments use $s=2,4$ respectively and $\tau=t/m$, so their expected equilibrium jump counts per edge agree with the neutral control. In the slow treatment use $s=4$ and $\tau=t$. In the switch treatment use $s=4$ and replace the preferred letter by a uniformly chosen different letter on the internal edge and throughout the right subtree. Apply $\tau=t/m$ there too. The internal edge and the right pendant edges start out of equilibrium, so stationary scaling does not generally match their actual expected jump counts. Compare the strong and slow treatments to separate a fixed fitness preference from the choice of rate normalization.
+
+\subsection{Inference and scoring}
+
+Run BAli-Phy 4.3~\cite{bali4} on each treatment with the same fixed branch lengths as in the neutral control, scale one, constant indel rates and the RS07~\cite{rs07} prior on alignments. Sample the gap rate and mean length. The homogeneous fit uses amino-acid JC69. A change in accuracy relative to neutral can reflect the information in the sequences as well as the adequacy of the fit.
+
+To compare fits on identical data, use an additional fit in each independent parity treatment and in the strong treatment. Keep the same tree, sequences, gap settings, seeds and iteration budget. For parity, mix the branch models uniformly over the sign vectors, scaling the neutral pendant lengths by $\log(0.55+0.42 Z_i)/\log(0.55)$ for the substitution process alone. The internal edge has multiplier one. For strong preference use the uniform mixture over preferred letters with $s=4$ in BAli-Phy's mutation-selection model. Each component has the same equilibrium mean rate before normalization, by relabeling. The fitted models integrate over latent classes without observing the generating signs or preferred residues. These fits match the substitution component. The gap prior remains an approximation. The same-input comparison is a supplementary analysis.
+
+Run two chains per fit for 1,000 iterations each. Use the stored alignments at iterations 260 through 1,000 in steps of ten. Project to the observed rows, suppress empty columns and pool the chains. Call \texttt{alignment-max} with homology column frequencies and \texttt{wsum}, and compare with \texttt{wsum2}. Disable final column sorting to preserve path order. For each output, compute its score independently by counting bare columns in the draws and finding the maximum over paths of emitted residue counts. The recurrence at each state is the largest sum of an outgoing column weight and the best continuation value. The terminal value is zero. All scores are checked as integers up to a common factor. Check the initial alignment likelihoods against a separate calculation that sums over all internal states and mixture classes. The supplement contains the draws as leaf occupancy masks and the decoder outputs, with code to replay the scoring.
+
+For reference and estimated sets of aligned residue pairs $R,P$ write $r(P)=|R\cap P|/|R|$ for recall and $p(P)=|R\cap P|/|P|$ for precision, using zero for a zero denominator. Our primary error is
+\[
+ D(P)=1-\tfrac12\{r(P)+p(P)\}\in[0,1].
+\]
+Expansion divides estimated column count by true column count. Identity is the fraction of true pairs carrying equal amino acids. Every replicate receives equal weight. For a second estimate $Q$ against the same $R$,
+\[
+ 2(D(P)-D(Q))=
+ \frac{|(R\cap Q)\setminus P|-|(R\cap P)\setminus Q|}{|R|}
+ +p(Q)-p(P).
+\]
+Thus replacing the subtraction of counts by addition and the precision difference by its absolute value bounds twice the absolute change, including after averaging over replicates.
+
+With paired differences $d_i$ and $n=96$, the reported standard error is
+\[
+ \mathrm{SE}=\sqrt{\frac{\sum_i(d_i-\bar d)^2}{n(n-1)}} ,
+ \qquad
+ \mathrm{SE}^2=\frac{n\sum_i d_i^2-(\sum_i d_i)^2}{n^2(n-1)} .
+\]
+Each independent unit is a simulated family together with its inference runs. As sensitivity analyses use the chains separately, compare the first and last 37 retained draws of each chain pooled across chains, and average error over the retained draws themselves. The split comparison omits iteration 630. These are fixed-budget measurements, without an assumption that the chains reached stationarity.
+
+\section{Results}
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Generator &Identity&Recall&Precision&Expansion&Error&Change&SE\\
+\midrule
+Neutral&.3032&.7161&.6971&.9997&.2934& & \\
+Positive parity&.3065&.7172&.6938&.9890&.2945& .0011&.0084\\
+Negative parity&.2996&.7004&.6842&1.0100&.3077& .0143&.0093\\
+Block&.3016&.5544&.5792&1.1460&.4332& .1398&.0139\\
+Weak&.3515&.7474&.7227&.9816&.2649&$-.0285$&.0080\\
+Strong&.6204&.8850&.8535&.9617&.1308&$-.1627$&.0085\\
+Slow&.7452&.9158&.8847&.9594&.0997&$-.1937$&.0084\\
+Switch&.1977&.3607&.4599&1.4225&.5897& .2963&.0126\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table compares homogeneous fits across generators. Change is the treatment error minus the neutral error. Identity varies little across the rate treatments. Yet sharing the positive-parity rate pattern within a block increases error by 0.1387 (paired SE 0.0134) compared with independent positive parity. Recall falls by 0.1628 and precision by 0.1146. The error increase is 0.1309 under \texttt{wsum2} and 0.1187 for the mean of individual draws. With independent signs, changes relative to neutral are small compared to this block effect. Neither small estimate establishes equality.
+
+At a common expected stationary jump count, stable preferences increase the probability that related residues match. Strong preference increases identity from 0.3032 to 0.6204 and lowers error by 0.1627. Omitting rate normalization lowers error by a further 0.0310 (SE 0.0041). Switching the favored residue increases error by 0.4589 (SE 0.0115) relative to stable strong preference. In this comparison both signal and realized substitution rates can differ. These are effects of changing the input distribution under the specified analysis.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{3}{c}{Matching substitution fit}&\multicolumn{3}{c}{Homogeneous excess error}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Data&Recall&Precision&Error&Mean&SE&Approx.~95\% interval\\
+\midrule
+Positive parity&.7192&.6988&.2910&.0035&.0034&$[-.0031,.0101]$\\
+Negative parity&.7110&.6950&.2970&.0107&.0034&$[.0040,.0174]$\\
+Strong&.8980&.8853&.1084&.0224&.0036&$[.0154,.0294]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here the strings are held fixed. The excess is homogeneous error minus error with the generating substitution mixture. Intervals are descriptive normal approximations $\bar d\pm1.96\,\mathrm{SE}$ for each contrast separately. On the strong treatment, homogeneous inference loses 0.0130 recall and 0.0317 precision. Although the same treatment gives higher raw accuracy than neutral, fitting its preference model yields an additional improvement. For positive parity the interval crosses zero. Negative parity suggests a modest loss in this experiment.
+
+Using \texttt{wsum2}, the respective excess errors in table order are 0.0039, 0.0098 and 0.0238. The strong effect is 0.0216 and 0.0200 on separate chains and 0.0206 and 0.0177 on the early and late subsets. For positive parity the early and late estimates are $-0.0021$ and $0.0061$. Mean absolute differences in error between separate chains range from 0.0104 to 0.0347 across fits. These fluctuations matter for individual families. The paired estimates include Monte Carlo variation.
+
+\section{Scope}
+
+The paired fits measure the consequence of using a misspecified substitution component in a particular finite-budget BAli-Phy workflow. The generating parameters supplied to the comparison fits would usually be unknown. No matching fit was used for blocks or for a change of preferred residue. Different tree sizes, estimated branch lengths, joint tree inference, a different gap process or longer chains can yield different effects. The experiment uses simulated ancestry as its target. It does not apportion disagreements with structural alignments in biological benchmarks.
+
+\begin{thebibliography}{99}
+\bibitem{nute}
+M. Nute, E. Saleh and T. Warnow.
+Evaluating statistical multiple sequence alignment in comparison to other alignment methods on protein data sets.
+\emph{Systematic Biology} 68 (2019), 396--411.
+\href{https://doi.org/10.1093/sysbio/syy068}{DOI 10.1093/sysbio/syy068}.
+Supplementary material at \href{https://doi.org/10.5061/dryad.8k821ds}{DOI 10.5061/dryad.8k821ds}.
+
+\bibitem{redelings}
+B. D. Redelings. Erasing errors due to alignment ambiguity when estimating
+positive selection. \emph{Molecular Biology and Evolution} 31 (2014), 1979--1993.
+\href{https://doi.org/10.1093/molbev/msu174}{DOI 10.1093/molbev/msu174}.
+
+\bibitem{bali3}
+B. D. Redelings. BAli-Phy version 3, model-based co-estimation of alignment
+and phylogeny. \emph{Bioinformatics} 37 (2021), 3032--3034.
+\href{https://doi.org/10.1093/bioinformatics/btab129}{DOI 10.1093/bioinformatics/btab129}.
+
+\bibitem{equalinput}
+M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants
+for equal input models. \emph{Journal of Mathematical Biology} 74
+(2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{DOI 10.1007/s00285-016-1055-8}.
+
+\bibitem{matsen}
+F. A. Matsen and M. Steel. Phylogenetic mixtures on a single tree can
+mimic a tree of another topology. \emph{Systematic Biology} 56 (2007),
+767--775.
+\href{https://doi.org/10.1080/10635150701627304}{DOI 10.1080/10635150701627304}.
+
+\bibitem{decoding}
+BAli-Phy 2.3.8, commit \texttt{e0c7c5847994d699e61ebd21814b46c0630d5603}.
+\href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/src/tools/alignment-max.C\#L474-L489}{Weighted column scores},
+\href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/src/tools/alignment-max.C\#L76-L83}{default option},
+and \href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/scripts/bp-analyze.pl\#L1349-L1355}{analysis script}.
+\bibitem{gupta} M. Gupta, P. Zaharias and T. Warnow.
+Accurate large-scale phylogeny-aware alignment using BAli-Phy.
+\emph{Bioinformatics} 37 (2021), 4677--4683.
+\href{https://doi.org/10.1093/bioinformatics/btab555}{DOI}.
+\bibitem{wang} H.-C. Wang, E. Susko and A. J. Roger.
+An amino acid substitution-selection model adjusts residue fitness to improve phylogenetic estimation.
+\emph{Molecular Biology and Evolution} 31 (2014), 779--792.
+\href{https://doi.org/10.1093/molbev/msu044}{DOI}.
+\bibitem{rs07} B. D. Redelings and M. A. Suchard.
+Incorporating indel information into phylogeny estimation for rapidly emerging pathogens.
+\emph{BMC Evolutionary Biology} 7 (2007), 40.
+\href{https://doi.org/10.1186/1471-2148-7-40}{DOI}.
+\bibitem{bali4} B. Redelings and contributors.
+\href{https://github.com/bredelings/BAli-Phy/tree/80b0402eed0157f31ecb57e0efc34c03ed83050c}{BAli-Phy 4.3}.
+See \href{https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/tools/alignment-max.cc\#L538-L557}{column weights},
+\href{https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/builtins/SModel.cc\#L1312-L1361}{fitness adjustment}
+and \href{https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/haskell/SModel/BranchModel.hs}{branch models}.
+\end{thebibliography}
+\end{document}

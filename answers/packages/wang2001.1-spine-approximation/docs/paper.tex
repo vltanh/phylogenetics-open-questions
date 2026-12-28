@@ -1,0 +1,691 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A sublinear approximation for rooted recombination networks},
+ pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\pk}{\mathcal P}
+\newcommand{\res}{\mathcal R}
+\newcommand{\G}{\mathcal G}
+\newcommand{\sz}[1]{\lvert #1\rvert}
+\title{A sublinear approximation for rooted recombination networks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a binary matrix with a known all-zero ancestral row, let \(H\) be the
+number of distinct rows and \(L\) the size of a longest chain under inclusion
+of derived sites. A polynomial algorithm constructs a perfect network with
+at most \(\min\{H-L,9\OPT^2\}\) recombinations, where \(\OPT\) is the
+minimum in the unordered model with coordinatewise inheritance. The
+approximation ratio is at most \(3\sqrt{H-L}\) for positive optimum.
+The main step removes the top layers of the inclusion order after private
+mutations have been stripped away. A latest surviving gain identifies a
+distinct recombination charged to each round. A bound on layer sizes
+controls the cost of rebuilding the network. A second guarantee is linear
+in the largest conflict-component width. A constant ratio independent of
+both parameters remains open here.
+\end{abstract}
+
+\section{Question and model}
+
+Wang, Zhang and Zhang ask for an approximation guarantee in the general
+case and raise the possibility of a constant ratio
+\cite[p.~78]{wang}. We take the rooted unordered interpretation of
+their binary characters. Each input label reports the subset of sites
+carrying state \(1\). One label has the empty set, as in their
+Lemma~4. Distinct labels can report the same subset. A network is a
+finite directed acyclic graph with an empty root. Its sinks correspond
+bijectively to labels and carry their reported subsets. Every nonroot vertex has one or
+two parents.
+
+On an ordinary edge into a one-parent vertex, sites can be gained and
+none are lost. Each site is gained at most once in the network. At a
+two-parent vertex the state of each site is taken from one of the parents,
+independently across sites. The cost is the number of two-parent vertices,
+called recombinations. The construction imposes neither disjoint cycles
+nor a bound on the number of changes of parent along a sequence. We use
+the fixed-root multiple-crossover convention of
+\cite[\S\S1 and 5]{cc}, including the two-parent choices in
+\cite[pp.~74--75]{wang}. A fresh gain at a recombination can be placed
+on a new ordinary edge immediately below it, preserving cost. Copy
+edges similarly allow a recombination to have one child and allow a
+sample at an internal vertex to be a leaf.
+
+These rules imply the connectivity and highest-\(1\) condition (X) in
+\cite[p.~70]{wang}. From any occurrence of \(1\), follow a parent
+carrying \(1\) until the gain is reached. Uniqueness makes that gain the
+origin of every such path. Each \(0\) has a same-state path from the root.
+An unused column can be set to zero throughout. The lower bounds use
+directed inheritance and irreversible gains. Merely requiring weak
+connectivity while allowing ordinary losses would change the problem.
+
+Write \(S\) for the set of distinct profiles, \(H=\sz S\), and \(M_i\)
+for the profile with input label \(i\). For any site set \(C\), let
+\(\pi_C M=\{M_i\cap C:i\text{ a label}\}\) and \(H_C=\sz{\pi_C M}\).
+Write \(L(Y)\) for the greatest length of a strict inclusion chain in
+a finite family \(Y\), \(L=L(S)\), and \(L_C=L(\pi_C M)\).
+
+\section{A mutation path}
+
+\begin{lemma}\label{lem:zero}
+Every projection contains the empty profile.
+\end{lemma}
+\begin{proof}
+Intersect the ancestral row with the chosen sites.
+\end{proof}
+
+\begin{lemma}\label{lem:longest}
+In any finite profile family \(Y\), the supremum of the attainable
+strict-chain lengths is attained.
+\end{lemma}
+\begin{proof}
+The empty chain has length zero. Strict growth prevents repetitions,
+so the attainable lengths form a nonempty subset of
+\(\{0,\ldots,\sz Y\}\).
+\end{proof}
+
+\begin{lemma}\label{lem:single}
+If every profile in \(Y\) lies on a strict chain in \(Y\) or belongs
+to an exception set \(E\), then \(\sz Y-L(Y)\le\sz E\).
+\end{lemma}
+\begin{proof}
+The chain contributes at most \(L(Y)\) distinct profiles. The others
+belong to \(E\).
+\end{proof}
+
+\begin{theorem}\label{thm:path}
+A network of cost exactly \(H-L\) exists.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:zero} and~\ref{lem:longest} take a longest chain,
+which starts at the empty set since otherwise it can be extended.
+Grow it by ordinary gains. If some profiles remain off the chain,
+extend the tip to the union of all profiles unless it already equals
+that union. This gives a full donor. For each off-chain profile mix the
+full donor with the root, selecting the donor on just its sites.
+All gains occur on the path. Every extra donor is used, and an observed
+state can supply all its labels by ordinary copy edges. This yields the
+claimed cost even for the single empty profile.
+\end{proof}
+
+In the proof the final donor can include unused sites too, since its
+extra \(1\)'s need never be inherited. The implementation omits them.
+Lemma~\ref{lem:single} shows optimality within the family using one
+ordinary path and terminal recombinations with copies. This class can
+be expensive even when a single recombination suffices in a branched
+network.
+
+\section{Removing and restoring upper layers}
+
+A private site of a current family \(Y\) occurs in exactly one distinct
+profile \(P\). Delete it from \(P\), retaining just one copy of each
+resulting profile. This is a rooted form of the singleton and coalescence
+reductions in the history bound \cite[Algorithm~3]{hap}. A paid round
+here removes inclusion layers in bulk. The bound below applies to
+every schedule of the stated form and does not minimize over possible
+histories.
+
+Let \(\pk(Y)\) consist of its nonempty inclusion-maximal profiles.
+Write \(\res(Y)=Y\setminus\pk(Y)\). Start with \(S\) and repeat.
+\begin{enumerate}
+\item Stop at \(\{\varnothing\}\).
+\item If there is a private site, remove one as above at zero cost.
+\item Otherwise, remove \(\pk(Y)\) and then \(\pk(\res(Y))\), leaving
+\(Z=\res^2(Y)\). Record a paid round with allowance
+\[
+ b(Y)=\sz{\pk(Y)}+\sz{\pk(\res(Y))}+\sz{\pk(Z)}.
+\]
+\end{enumerate}
+The schedule has \(r\) paid rounds and total allowance \(K=\sum b(Y)\)
+over those rounds. At every paid round each site still present occurs
+in at least two distinct profiles. Call such a family shared.
+
+\begin{theorem}\label{thm:plan}
+Every finite family containing the empty profile has a terminating schedule.
+\end{theorem}
+\begin{proof}
+The sum of the number of profiles and the number of sites in their union
+decreases. A private step removes a site and cannot increase the number of
+profiles. A shared family other than the stopping family has a nonempty
+maximal profile. A paid round therefore removes profiles and introduces
+no site. Both operations retain the empty profile.
+\end{proof}
+
+\begin{theorem}\label{thm:round}
+For any such schedule on \(S\) and any realizing network with \(a\)
+recombinations,
+\[
+ r\le a,\qquad 2K+3r^2\le (18a+3)r .
+\]
+\end{theorem}
+\begin{proof}
+Fix a topological numbering of the network. At any stage keep a set \(C\)
+of retained sites and for each \(P\in Y\) a representing vertex \(v_P\)
+whose state restricted to \(C\) is \(P\). Initially take all sites and a
+sample vertex for each profile. A private step deletes the corresponding
+site from \(C\) and keeps a representative for each resulting profile.
+For a paid round simply retain representatives of surviving profiles.
+
+Call a directed path ordinary if every vertex entered has one parent.
+The path of length zero is permitted. The ordinary ancestors of any one
+vertex are linearly ordered by reachability, since the backward path is
+forced until it reaches a recombination or the root. Their states are
+nested. For a nonempty profile \(P\), walk backwards from \(v_P\) through
+ordinary edges while the restricted profile stays equal to \(P\). The
+stopping vertex \(u\) either is a recombination or gains a site \(x\in P\).
+In either case \(u\) has restricted profile \(P\) and is an ordinary
+ancestor of \(v_P\).
+
+\smallskip
+\noindent\textit{Layer sizes.}
+At the start of paid round \(i+1\), suppose \(i\) events have been
+removed from the available set as described below. There are at most
+\(3a-i\) markers, the available recombinations together with all
+parents of recombinations. Maintain that every recombination that
+is an ordinary ancestor of a current representative is available.
+For any nonempty \(P\) its stopping vertex is an ordinary ancestor of
+a marker if it is a recombination. If it gains \(x\), either some
+ordinary path from it reaches a parent of a recombination or every
+vertex carrying \(x\) is reached by an ordinary path from it.
+Indeed, trace \(x\) backwards to its unique gain. If this path
+contains a recombination, the parent before the first recombination
+in forward order is a marker.
+
+For maximal \(P\) in the shared family \(Y\), the last possibility
+would give a strict superset of \(P\) by taking another carrier of
+\(x\). Thus some vertex with restricted state \(P\) is an ordinary
+ancestor of a marker. This conclusion holds also for nonmaximal
+\(P\). In the last possibility take a maximal \(Q\) containing \(x\).
+The vertex of restricted state \(Q\) just shown to reach a marker
+carries \(x\), so prepend the ordinary path from the gain at \(P\).
+Consequently every maximal layer of \emph{any} subfamily of \(Y\)
+uses the same marker set. Distinct members of one layer cannot use
+the same marker because ordinary ancestors of a common vertex have
+nested profiles. Each layer has size at most \(3a-i\), giving
+\(b(Y)\le 3(3a-i)\).
+
+\smallskip
+\noindent\textit{Distinct charges.}
+Initially every recombination is available. Private steps preserve
+the requirement on the available set. At a paid step choose the latest gain \(g\) in the fixed
+numbering among sites present in \(Y\), and a site \(x\) gained there.
+At least two profiles containing \(x\) occur among the removed layers.
+Indeed some maximal profile contains \(x\). If no other maximal one
+does, another carrier survives in \(\res(Y)\), hence some maximal
+profile there contains \(x\).
+
+Choose a removed carrier \(Q\) that differs from the restricted state
+of \(g\). Its stopping vertex \(u\) carries \(x\), so it is strictly
+later than \(g\). It cannot be an ordinary gain of a site of \(Q\),
+by the choice of \(g\). It is therefore an available recombination.
+No surviving representative can have \(u\) as an ordinary ancestor.
+If it did, its restricted profile would contain \(Q\), and any extra
+site would require a gain strictly later than \(g\). Equality is
+impossible since \(Q\) was removed. Delete \(u\) from the available
+set. This proves the distinct charges and the first inequality.
+Summing \(b(Y)\le 3(3a-i)\) for \(0\le i<r\) gives
+\(K\le 9ar-3r(r-1)/2\), proving the second.
+\end{proof}
+
+\begin{theorem}\label{thm:rebuild}
+A schedule on \(S\) with allowance \(K\) yields a realizing network
+of cost at most \(K\).
+\end{theorem}
+\begin{proof}
+Run the schedule in reverse. The initial forward family contains zero
+by Lemma~\ref{lem:zero}, and every step retains zero. Start the reverse
+construction at the empty root. For each restored family keep a vertex
+for each profile, allow every previously seen state to be reused, and
+maintain that every sink has a requested profile. All sites ever gained
+so far lie in the union of the current profiles.
+
+A private restoration adds its site by an ordinary edge from the stripped
+profile. The site is fresh. If the parent profile ceases to be requested,
+its vertex has just acquired a child. This step adds no cost.
+
+To reverse a paid round from \(Z\) to \(Y\), stop as soon as all of \(Y\)
+is available. The union of the profiles of \(Z\) is the union of
+\(\pk(Z)\), with the empty root sufficient when that set is empty.
+Form this union by successive binary unions of its members. A union
+of two states can be made by one recombination taking a \(1\) wherever
+possible. Use at most \(\sz{\pk(Z)}\) events. For precision about sinks,
+order the donors and begin at the longest prefix whose union is already
+available, including the empty prefix. Skip repeated prefix unions.
+Each new prefix union uses its predecessor, and the last is used by the
+next step unless it is itself a requested profile. If the procedure
+stops early, the state just created was the last missing profile.
+
+Extend the union of \(Z\) to the union of \(Y\) by a single ordinary
+edge if needed. The added sites are fresh. For every missing profile
+mix this full donor with the empty root. The number of missing profiles
+is bounded by the sizes of the removed layers. The full donor has
+a child unless it already supplies the last request. The sink and
+freshness conditions thus hold for \(Y\). Finally attach an ordinary
+leaf copy for each original label, so even repeated observations give
+distinct sinks.
+\end{proof}
+
+\begin{theorem}\label{thm:general}
+For every schedule on the original matrix, \(r\le\OPT\) and a network
+of cost \(c\le K\) can be obtained with
+\[
+ 2c^2\le (H-L)\OPT(15\OPT+3),\qquad c^2\le 9(H-L)\OPT^2.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:path} supplies a feasible cost, so the minimum over
+natural costs is attained. Apply Theorem~\ref{thm:round} to an optimum
+and Theorem~\ref{thm:rebuild} to the given schedule. Choose the cheaper
+of its network and the mutation path. Its cost is bounded both by
+\(H-L\) and by \(K\). For \(a=\OPT\) and \(r\le a\),
+\[
+ a(15a+3)-[(18a+3)r-3r^2]=(a-r)(15a-3r+3)\ge0.
+\]
+Thus \(2K\le a(15a+3)\le18a^2\). Multiply by the path bound.
+\end{proof}
+
+Thus the ratio is \(O(\sqrt H)\) without any width restriction. Zero
+optimum forces zero cost. The schedule requires at most one private
+step per site and at most \(H-1\) paid rounds. Each layer can be found
+by pairwise subset tests. Forming and storing the unions, checking for
+previous occurrences and appending the new vertices all take polynomial
+time. A longest chain is found in \(O(H^2)\) subset tests by processing
+profiles in order of increasing cardinality and storing the best strict
+predecessor of each profile.
+
+\section{Compression and component attachment}
+
+We develop a second construction and lower bounds. The support of a
+site \(x\) is \(D_x=\{i:x\in M_i\}\). For a set of sites \(C\), write
+\(U_C=\bigcup_{x\in C}D_x\) and
+\(F_{C,p}=\{i:M_i\cap C=p\}\). Call a matrix reduced if its supports
+are nonempty and pairwise distinct.
+
+\begin{theorem}\label{thm:transfer}
+Suppose two matrices have the same labels, and every column of the
+second is zero or a specified copy of a column of the first. Every
+achievable cost for the first is achievable for the second.
+\end{theorem}
+\begin{proof}
+Keep all vertices, parents and leaf assignments. At every vertex recode
+the columns using the same map. Copies inherit monotonicity, their
+unique possible gain, and their choices of recombination parent.
+A constant zero coordinate can always inherit from either parent.
+\end{proof}
+
+\begin{corollary}\label{thm:compress}
+Every matrix admits a reduced matrix on the same labels with the
+same optimum, with recodings in both directions.
+\end{corollary}
+\begin{proof}
+Index the new columns by the distinct nonempty supports and select one
+representative of each. The original columns can be recovered by
+repetition and insertion of zero columns. Theorem~\ref{thm:transfer}
+gives equality of the sets of achievable costs.
+\end{proof}
+
+In the remainder the matrix is reduced, with \(m\) sites. Compression
+preserves the equality and inclusion relations among profiles, hence
+\(H\) and \(L\). Two sites conflict if their supports intersect and
+neither contains the other. Equivalently the pair has the patterns
+\(11,10,01\), with \(00\) supplied by the root label. A conflict
+partition has nonempty, pairwise disjoint, connected parts covering the
+sites, each closed under taking conflict neighbours.
+
+\begin{lemma}\label{thm:partition}
+The conflict graph has a conflict partition.
+\end{lemma}
+\begin{proof}
+For each site take its set of reachable sites. Concatenation and reversal
+of walks show that intersecting sets coincide. Walks from the same
+starting site stay within its reachable set and appending an edge
+preserves reachability. The distinct sets therefore give the partition,
+including the empty partition when there are no sites.
+\end{proof}
+
+Let \(\G\) be the family of nontrivial parts, those with at least two
+sites. For each part set
+\(w(C)=2\sz{U_C}+\mathbf 1_{\sz C=1}\). We will process the parts in
+decreasing order of \(w\). The attachment principle is closely related
+to the decomposition of Gusfield, Bansal, Bafna and Song
+\cite[Theorem~1 and \S3]{decomp}. That work also gives counterexamples
+to unrestricted optimality of full decomposition
+\cite[\S5.3]{decomp}. We use decomposition only for a feasible cost.
+
+\begin{lemma}\label{lem:off}
+For a nonempty connected site set \(C\) and any site \(x\) compatible
+with every member of \(C\), either \(U_C\subseteq D_x\) or
+\(D_x\subseteq F_{C,p}\) for some \(p\), possibly empty.
+\end{lemma}
+\begin{proof}
+If a support in \(C\) lies inside \(D_x\), every conflict neighbour
+meets \(D_x\) and cannot contain \(D_x\), since it would then contain
+the first support. Thus it lies inside \(D_x\). Propagation along
+paths gives the first case. Otherwise each support in \(C\) is
+disjoint from \(D_x\) or contains it, so all labels of \(D_x\)
+have the same projection.
+\end{proof}
+
+A useful consequence of Lemma~\ref{lem:off} is
+\[
+ C\ne D,\quad w(C)\le w(D)
+ \quad\Longrightarrow\quad U_C\subseteq F_{D,p}
+ \text{ for some }p
+\]
+for conflict parts. Indeed, apply the lemma to \(D\) and each site in
+\(C\). Unless one such support contains \(U_D\), connectivity in \(C\)
+forces all its supports into the same \(D\)-fibre because adjacent
+supports intersect. In the exceptional case the size comparison forces
+\(U_C=U_D\) and that particular support equals \(U_C\). It then has no
+conflict neighbour in \(C\), so \(C\) is a singleton. The priority
+comparison forces \(D\) to be a singleton as well, giving a constant
+projection on \(U_C\).
+
+\begin{lemma}\label{lem:laminar}
+The full label set, singleton labels, isolated supports, and the sets
+\(U_C\) and nonempty fibres \(F_{C,p}\) for \(C\in\G\),
+\(p\ne\varnothing\), form a laminar family. Distinct members of
+\(\G\) have distinct support unions.
+\end{lemma}
+\begin{proof}
+Use the priority consequence of Lemma~\ref{lem:off}. Every set from a
+lower-priority part lies in a single fibre of a higher-priority part,
+so it lies entirely inside or entirely outside each of the latter's
+listed sets. Within one part the fibres are disjoint subsets of its
+union. The full set and individual labels preserve laminarity.
+For a nontrivial part, a conflicting pair yields different nonzero
+profiles, so no single fibre can contain the whole union. This rules out
+equal unions for distinct nontrivial parts.
+\end{proof}
+
+\begin{lemma}\label{lem:children}
+For \(C\in\G\), the maximal proper listed subsets of \(U_C\) are
+exactly its nonempty fibres of nonzero profile.
+\end{lemma}
+\begin{proof}
+The fibres partition \(U_C\) and are proper by the different profiles
+of a conflicting pair. Every proper listed subset from a different part
+lies inside one of these fibres by the priority comparison from
+Lemma~\ref{lem:off}. Indeed the other ordering of priorities would make
+it contain \(U_C\) or be disjoint from it. Singletons inside \(U_C\)
+belong to a unique fibre. Consequently no intermediate listed set can
+strictly contain a fibre and lie strictly inside \(U_C\).
+\end{proof}
+
+\begin{theorem}\label{thm:decompose}
+A realizing network exists with cost
+\(\displaystyle D=\sum_{C\in\G}(H_C-L_C)\).
+\end{theorem}
+\begin{proof}
+Insert parts in decreasing order of priority, starting at the empty
+root. After treating a site union \(A\), keep a vertex for every
+observed \(A\)-profile. Every sink must carry such a profile, and no
+site outside \(A\) has yet appeared. For the next part \(C\), the
+priority comparison from Lemma~\ref{lem:off} implies that all labels
+of \(U_C\) have the same \(A\)-profile \(B\). From its vertex run a
+mutation path through a longest chain of \(C\)-profiles, which exists
+and starts at zero by Lemmas~\ref{lem:zero} and~\ref{lem:longest}.
+Hold \(B\) fixed and use a full \(C\)-donor for any off-chain
+recombinations with the entry vertex.
+
+Every nonzero local profile \(p\) thus occurs as \(B\cup p\). Earlier
+profiles other than \(B\) persist unchanged because their labels lie
+outside \(U_C\). The vertex for \(B\) gains a child, so if no such
+label keeps profile \(B\) it leaves no spurious sink. This maintains
+the conditions for \(A\cup C\), with cost increment \(H_C-L_C\).
+For a singleton part this increment is zero. Finish with ordinary
+copies for all labels.
+\end{proof}
+
+The inclusion tree of the laminar family realizes the same construction
+with explicit copies. An isolated support receives its gain on its
+entering edge, before any part with the same union. At a nontrivial
+union attach each fibre subtree to the corresponding output of the
+local path construction. Lemma~\ref{lem:children} specifies exactly the
+required children.
+
+\section{Lower bounds}
+
+\begin{lemma}\label{lem:haplotype}
+For any site set \(C\) and any realizing network of cost \(a\),
+\(H_C\le 1+\sz C+a\).
+\end{lemma}
+\begin{proof}
+Count the first occurrence of each projected state in a topological
+order. Apart from the root and the recombinations, a first occurrence
+requires a new gain in \(C\). There are at most \(\sz C\) vertices
+making such gains. This is the projected haplotype argument
+\cite[Eq.~(4)]{hap}.
+\end{proof}
+
+A family \(T\) of site sets is \emph{separated} if, for every distinct
+\(C,D\in T\), either \(U_C\) lies in a single \(D\)-fibre or \(U_D\)
+lies in a single \(C\)-fibre. A part is visible on a subset of labels
+when it contains a pair of sites with patterns \(11,10,01\) among
+those labels. This definition does not require \(00\) to persist.
+
+\begin{theorem}\label{thm:pack}
+If \(T\) is separated and every member is visible on the original
+labels, then every realizing network costs at least \(\sz T\).
+\end{theorem}
+\begin{proof}
+Walk backwards in a topological order. Start with every label live
+at its leaf. Keep every still-visible member of \(T\) and require
+that the current vertices of all live labels preserve their original
+bits on both sites of every still-witnessed pair in each retained
+member. Deleting labels and members can only reduce these requirements.
+
+At the latest occupied vertex with one parent, move all its labels to
+the parent. An enforced bit could change only at its gain. But each
+enforced site is \(1\) on two live labels differing on the other
+enforced site of its pair. They occupy different vertices, so some
+earlier vertex already carries that \(1\), excluding a gain here.
+
+At a recombination remove all labels occupying it and discard members
+losing visibility. Suppose a member \(C\) is lost. Some removed label
+belongs to \(U_C\), since all witnesses of the three required patterns
+lie there. A surviving label belongs to \(U_C\) as well, by the same
+two-label observation. If \(U_C\) lies in a \(D\)-fibre, any witnessed
+pair of \(D\) survives. The removed labels agree at the occupied
+vertex on both of its enforced bits. They can therefore all be replaced
+in the witness list by the surviving label in \(U_C\), which agrees
+with the removed label from \(U_C\) on \(D\). Hence \(D\) cannot be
+lost at this step. Separation, applied in either direction, rules out
+two simultaneous losses.
+
+The latest occupied position decreases at every step. With just the
+empty root or no live label, no pair remains visible. Each loss has
+therefore used a distinct recombination.
+\end{proof}
+
+\begin{corollary}\label{thm:charge}
+Every realizing network costs at least \(g=\sz{\G}\).
+\end{corollary}
+\begin{proof}
+Each nontrivial part contains a conflict edge and is visible. The priority
+comparison from Lemma~\ref{lem:off} makes the parts separated. Apply
+Theorem~\ref{thm:pack}. This recovers the fixed-root component bound
+\cite[Theorem~3.2]{cc}.
+\end{proof}
+
+To obtain another packing, scan conflicting site pairs and accept a
+pair when its two-site set is separated from each previously accepted
+set. This uses polynomially many support comparisons and may select
+several pairs from the same component.
+
+\section{Simultaneous guarantees}
+
+Write \((s)_+=\max\{0,s\}\) and
+\[
+ A=\min\{H-L,D\},\qquad
+ B_0=\max\bigl(\{g,H-m-1\}\cup
+        \{H_C-\sz C-1:C\in\G\}\bigr).
+\]
+
+\begin{theorem}\label{thm:cert}
+Cost \(A\) is achievable and \(B_0\le\OPT\le A\).
+If \(\sz C\le d\) on \(\G\), then \(A\le(2^d-2)_+B_0\).
+\end{theorem}
+\begin{proof}
+Choose the cheaper construction of Theorems~\ref{thm:path}
+and~\ref{thm:decompose}. An optimum exists by feasibility. Apply
+Lemma~\ref{lem:haplotype} to the whole matrix and each part, and
+Corollary~\ref{thm:charge} to the network, giving the lower bound.
+By Lemma~\ref{lem:zero} each nontrivial part contains an empty and
+a nonempty profile forming a chain, so \(L_C\ge2\). As
+\(H_C\le2^d\), summing over at most \(B_0\) parts proves the estimate,
+including the empty sum.
+\end{proof}
+
+\begin{corollary}\label{thm:saturated}
+If \(L=m+1\), then \(\OPT=H-m-1\).
+\end{corollary}
+\begin{proof}
+The upper bound of Theorem~\ref{thm:path} meets the lower bound of
+Lemma~\ref{lem:haplotype} on all sites.
+\end{proof}
+
+\begin{corollary}\label{thm:one}
+If \(H_C-L_C=1\) for every \(C\in\G\), then \(\OPT=g\).
+\end{corollary}
+\begin{proof}
+An optimum exists by Theorem~\ref{thm:path}. Its lower bound in
+Corollary~\ref{thm:charge} equals the construction cost of
+Theorem~\ref{thm:decompose}.
+\end{proof}
+
+Define the total nontrivial width \(W=\sum_{C\in\G}\sz C\) and
+\[
+ E=\sum_{C\in\G}(H_C-2-\sz C)_+ .
+\]
+
+\begin{theorem}\label{thm:agg}
+Every network costs at least \(E\), and at least \(E+1\) if \(E>0\).
+\end{theorem}
+\begin{proof}
+For positive \(E\) select exactly the contributing components. Insert
+them in decreasing priority. If \(A'\) is the union already inserted,
+the next \(U_C\) has a common \(A'\)-profile \(B\) by the consequence
+of Lemma~\ref{lem:off}. Thus all old profiles except possibly \(B\)
+persist, and each nonempty \(C\)-profile gives a distinct new one.
+By Lemma~\ref{lem:zero} this yields at least \(H_C-2\) additional
+profiles. The first component contributes all \(H_C\) of its profiles.
+Writing \(J\) for the union of the selected components gives
+\[
+ H_J\ \ge\ 2+\sum_{C\text{ selected}}(H_C-2)
+ \ =\ 2+\sz J+E.
+\]
+Apply Lemma~\ref{lem:haplotype} to \(J\). For zero \(E\) only
+nonnegativity is required.
+\end{proof}
+
+\begin{lemma}\label{thm:linear}
+We have \(D\le W+E\), and \(W\le dg\) whenever \(\sz C\le d\)
+for all \(C\in\G\).
+\end{lemma}
+\begin{proof}
+Each such \(C\) admits a chain from zero to a nonempty profile by
+Lemma~\ref{lem:zero}. Hence
+\(H_C-L_C\le \sz C+(H_C-2-\sz C)_+\).
+Sum over the parts, and bound each summand of \(W\) by \(d\).
+\end{proof}
+
+For a schedule and any separated visible packing \(T\), put
+\[
+ B=\max\left\{B_0,\ E+\mathbf 1_{E>0},\ \sz T,\ r,\
+              \left\lceil\frac{2K+3r(r-1)}{18r}\right\rceil\right\},
+\]
+with the last term defined to be zero at \(r=0\).
+
+\begin{theorem}\label{thm:combined}
+There is a realizing network of cost \(c\) with
+\[
+ B\le\OPT\le c\le\min\{A,K,W+B\},\qquad
+ 2K+3r^2\le(18B+3)r ,
+\]
+\[
+ 2c^2\le AB(15B+3),\qquad c^2\le 9AB^2 .
+\]
+If \(\sz C\le d\) on \(\G\), then
+\(c\le\min\{(2^d-2)_+,d+1\}B\).
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:path} ensures attainment of the minimum.
+Theorems~\ref{thm:cert}, \ref{thm:agg}, \ref{thm:pack}
+and~\ref{thm:round} give all terms of the lower bound. Choose the
+cheaper network from the spine comparison and
+Theorem~\ref{thm:rebuild}. This gives \(c\le A\) and
+\(c\le K\). By the ceiling term, \(2K+3r^2\le(18B+3)r\)
+for \(r>0\), and \(K=0\) when \(r=0\).
+As \(r\le B\), adding \((B-r)(15B-3r+3)\) to the resulting bound
+on \(2K\) gives \(B(15B+3)\le18B^2\). Multiplication by \(A\)
+proves the square inequalities.
+Lemma~\ref{thm:linear} gives \(c\le D\le W+B\) and
+\(W\le dg\le dB\). The exponential estimate follows from the spine
+comparison since \(B_0\le B\).
+\end{proof}
+
+For \(B>0\), the explicit certificate \(c/B\) is bounded above by
+\(\min\{9r,\sqrt{A(15+3/B)/2},d+1,(2^d-2)_+\}\). The case \(B=0\) gives
+a tree. Supports, conflicts, parts, fibres and all terms of the
+certificate are found by polynomially many scans, comparisons and
+set operations. All local chain searches and the explicit network
+output have polynomial size. Expand the final states to the original
+columns by the recoding in Corollary~\ref{thm:compress}.
+
+\section{Examples and checks}
+
+Take two disjoint blocks of \(\ell\ge2\) sites. Include the empty
+profile, every nonempty prefix of either block, and the union of both
+full blocks. All cross-block pairs conflict, so there is one nontrivial
+part. We have \(H=2\ell+2\), \(L=\ell+2\), and \(A=\ell\).
+The optimum is one by separate ordinary paths and a single union event.
+The schedule removes the union and the two full blocks, after which
+private reductions suffice. The reverse replay merges the two remaining
+prefix donors, gains the last sites, and mixes with zero to recover
+the full blocks. It costs at most three regardless of \(\ell\).
+
+For another example use the rows
+\[
+ 00000,\quad11111,\quad11000,\quad11001,\quad10011,\quad00010,\quad10111 .
+\]
+Here \(B_0=1\), and the schedule has \(r=2\). A longest chain has
+length five, giving cost two and certifying optimality.
+
+The executable checks enumerate rooted profile sets through four
+sites. For a separate exact calculation, a search state records every
+distinct profile already created. From a state with union \(U\), a
+missing profile \(z\) is available for free when \(z\cap U\) is already
+present. Otherwise one event suffices for a transition when two previous
+states can supply all its bits. Start at the empty profile and take
+minimum cost over all supersets of the request. Reading any network in
+topological order gives these transitions after skipping repeated
+states. Conversely each transition is realized by appending one vertex.
+Deleting vertices not ancestral to requested outputs and attaching
+labelled copies finishes a network. Thus the search computes the optimum
+on these small instances. Its exponential state space is used only
+for testing.
+
+\paragraph{Formal scope.}
+The numbered results concern finite matrices, networks, schedules and
+costs. The complexity estimates, the examples, the executable search,
+and the interpretation of the biological model are separate from the
+Lean proofs.
+
+\begin{thebibliography}{9}\small
+\bibitem{wang} L. Wang, K. Zhang and L. Zhang. Perfect phylogenetic networks with recombination. \emph{J. Comput. Biol.} 8 (2001), 69--78. \href{https://doi.org/10.1089/106652701300099119}{doi:10.1089/106652701300099119}.
+\bibitem{cc} D. Gusfield, D. Hickerson and S. Eddhu. An efficiently computed lower bound on the number of recombinations in phylogenetic networks: Theory and empirical study. \emph{Discrete Appl. Math.} 155 (2007), 806--830. \href{https://doi.org/10.1016/j.dam.2005.05.044}{doi:10.1016/j.dam.2005.05.044}.
+\bibitem{hap} S. R. Myers and R. C. Griffiths. Bounds on the minimum number of recombination events in a sample history. \emph{Genetics} 163 (2003), 375--394. \href{https://doi.org/10.1093/genetics/163.1.375}{doi:10.1093/genetics/163.1.375}.
+\bibitem{decomp} D. Gusfield, V. Bansal, V. Bafna and Y. S. Song. A decomposition theory for phylogenetic networks and incompatible characters. \emph{J. Comput. Biol.} 14 (2007), 1247--1272. \href{https://doi.org/10.1089/cmb.2006.0137}{doi:10.1089/cmb.2006.0137}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,156 @@
+version: v0.4
+project:
+  name: Quadratic search for Bayes trees under squared path difference
+  description: On unrooted binary trees under empirical squared unit-edge path difference, a full SPR sweep
+    and a best TBR move each take O(n²) arithmetic operations after posterior summarization. Extending strict
+    NNI descent with SPR and then TBR never increases empirical risk. SPR escapes a strict NNI minimum on five
+    taxa. Eight taxa are necessary and sufficient for TBR to improve an SPR minimum, even at a strict SPR minimum
+    that is the unique posterior mode.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+sources:
+- title: Quadratic search for Bayes trees under squared path difference
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the graft distances for simple graphs, the score and moment identities under the indicated
+    membership conditions, the lower envelope comparisons, the weighted cherry example and the sharp local separation
+    in binary branch encodings. The threshold uses the coupled score. The manuscript identifies the tree neighbourhoods,
+    justifies the traversal and counts operations. Python checks global optimality on the eight-taxon example
+    and the empirical comparisons.
+- title: Bayes estimators for phylogenetic reconstruction
+  type: article
+  relationship: background
+  id: doi:10.1093/sysbio/syr021
+- title: Improving the efficiency of SPR moves in phylogenetic tree search methods based on maximum likelihood
+  type: article
+  relationship: background
+  id: doi:10.1093/bioinformatics/bti713
+- title: Improved Variational Bayesian Phylogenetic Inference with Normalizing Flows
+  type: article
+  relationship: background
+  location: https://arxiv.org/abs/2012.00459
+- title: Posterior topology weights for DS1 through DS4
+  type: other
+  relationship: background
+  location: https://github.com/zcrabbit/vbpi-nf/tree/ba68c5d3beba22c94aa79f68ee0631f6d222432b/data/raw_data_DS1-11
+related_formalizations: []
+status:
+  scope: Lean proves the graft distances for simple graphs, the score and moment identities under the indicated
+    membership conditions, the lower envelope comparisons, the weighted cherry example and the sharp local separation
+    in binary branch encodings. The threshold uses the coupled score. The manuscript identifies the tree neighbourhoods,
+    justifies the traversal and counts operations. Python checks global optimality on the eight-taxon example
+    and the empirical comparisons.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Determine when larger neighbourhoods improve the path difference objective and how to search
+      them.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the graft distances for simple graphs, the score and moment identities under the
+    indicated membership conditions, the lower envelope comparisons, the weighted cherry example and the sharp
+    local separation in binary branch encodings. The threshold uses the coupled score. The manuscript identifies
+    the tree neighbourhoods, justifies the traversal and counts operations. Python checks global optimality
+    on the eight-taxon example and the empirical comparisons. The proposed larger moves give a provable improvement
+    in attainable empirical risk over strict interchange descent, including at a posterior mode. The comparison
+    on public posterior samples measures final risk and accepted moves. The answer concerns fully resolved unrooted
+    decisions and squared path difference. It makes no uniform claim about elapsed time, true-tree accuracy
+    or reaching a global optimum.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: SPRScoringChallenge.graftGeometry
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Lemma 2, distances in the grafted graph
+  - lean: SPRScoringChallenge.subdivisionCharge
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 2, unit increase
+  - lean: SPRScoringChallenge.crossMoment
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 2, heights at the attachment
+  - lean: SPRScoringChallenge.increment
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Equation (1), charge increment
+  - lean: SPRScoringChallenge.singleCross
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 2, cross contribution
+  - lean: SPRScoringChallenge.residualCharge
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Equation (2), cancellation on the residual side
+  - lean: SPRScoringChallenge.heightStep
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Equation (3), changes of the height moments
+  - lean: SPRScoringChallenge.coupleCross
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Equation (4), cross terms under joint reconnection
+  - lean: SPRScoringChallenge.combine
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 3, evaluating the joint score
+  - lean: SPRScoringChallenge.discard
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 3, deletion at the tail
+  - lean: SPRScoringChallenge.advance
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 3, monotonicity of a query comparison
+  - lean: SPRScoringChallenge.front
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Section 3, minimum on a list with increasing intersections
+  - lean: SPRScoringChallenge.strictTrap
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Proposition 3, weight two
+  - lean: SPRScoringChallenge.values5
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Proposition 3, losses at the displayed trees
+  - lean: SPRScoringChallenge.weightedTrap
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Proposition 3, optimum and NNI threshold
+  - lean: SPRScoringChallenge.escape
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Proposition 3, threshold for an improving regraft
+  - lean: SPRScoringChallenge.threshold
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Theorem 4, lower bound under the joint score
+  - lean: SPRScoringChallenge.mapBarrier
+    module: SPRScoring.Solution
+    status: lean-verified
+    source: Theorem 4, all proper regrafts and the joint witness

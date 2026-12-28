@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\cov}{cov}
+\title{Minimum tree covers of binary phylogenetic networks}
+\author{Formal Phylogenetics project research draft}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+How many embedded trees on all the taxa are needed to cover every arc of a given network?
+We express the minimum as a maximum of locally computable integers. At level $r$ the value
+can be computed in $4^r\operatorname{poly}(r+1)|V|$ time, with a constructive variant
+using $8^r\operatorname{poly}(r+1)|V|$ time. Single-terminal pieces of any level instead
+admit a polynomial min--max characterization by an antichain of arcs. The cover number is
+at most $r+1$ and this is sharp.
+\end{abstract}
+
+\section{The question and the pieces}
+Semple and Simpson~\cite[\S2, after Theorem 2.4]{SS} ask for the least positive
+integer $k$ for which $k$ phylogenetic tree embeddings can cover all arcs of a given network.
+We use their finite, simple rooted binary directed acyclic networks. The root has two
+children, a leaf has indegree one, and the other vertices have degree pairs $(1,2)$ and $(2,1)$.
+A one-vertex network is also allowed. An embedding is the union of paths in a rooted
+out-tree from the network root to every labelled leaf, with no extraneous dead ends.
+Suppressing unary vertices (including a possible initial unary stem) recovers the
+displayed tree. The embedded arc sets distinguish different embeddings of the same tree.
+Tuples may repeat entries, so exact length $k>0$ means at most $k$ for feasibility.
+Write $\cov(N)$ for the minimum positive $k$.
+
+A \emph{piece} is a connected component left after deleting the undirected bridges of $N$.
+In the contracted tree of pieces every bridge points away from the root piece, since every vertex
+is reachable from the root. Write $B$ for a piece including all its internal arcs. It has a
+unique entry, the root or the head of its entering bridge. Write $D_B$ for the original
+leaves in $B$ together with the tails in $B$ of outgoing bridges. All internal vertices are
+reachable from the entry and reach a vertex of $D_B$. A local embedding is a rooted
+out-tree in $B$ that reaches every vertex in $D_B$, trimmed to these destinations.
+A destination can be internal. An isolated piece has a single empty-arc embedding.
+Let $b$ be the number of indegree-two vertices in $B$ counting internal arcs.
+No arc into a reticulation can be a bridge, since paths from the root through its two
+parents give a cycle through both incoming arcs after their last common ancestor
+on those paths. Thus $b=|E(B)|-|V(B)|+1$. Set $r=\max_B b$. This is the binary
+network level: in a graph of maximum undirected degree three, two nontrivial blocks
+cannot share a vertex (it would need four incident edges). Each nontrivial
+bridge component is therefore a biconnected block.
+
+\begin{theorem}[Gluing and a sharp upper bound]\label{glue}
+$\cov(N)=\max_B\cov(B,D_B)\le r+1$, where the local optimum covers every internal arc
+by local embeddings. For every $r\ge0$ the bound is attained.
+\end{theorem}
+\begin{proof}
+Every bridge lies on every global embedding: a taxon below the bridge can only be
+reached through that bridge. Restriction of each embedding to a piece gives a local
+embedding. Conversely take a cover in each piece and repeat entries to make their
+lengths the maximum local length. For each index, unite its local trees and all bridges.
+Gluing roots to outgoing bridge tails gives a rooted tree reaching all taxa. An internal
+dead end of a restricted tree either is a taxon or has an outgoing bridge, whose
+subtree leads to a taxon. The resulting trees cover all arcs.
+
+Within a piece start with one local embedding. If an arc is missing from the union, choose a
+directed path from the entry through that arc to a destination. This path extends to a local
+embedding: keep its incoming choices, choose an incoming arc arbitrarily at every
+other non-entry vertex and trim the resulting arborescence to the destinations.
+The union remains connected. Along the path a new segment leaves the old union and
+returns, because the entry and final destination already belong to the union. More precisely
+split the path at all its vertices in the old union; a segment containing a missing arc
+has endpoints there and interior outside. This segment increases the undirected cycle
+rank by one. All other added edges keep or increase the rank. The final rank cannot exceed
+$b$, so at most $b$ embeddings are added.
+
+For sharpness, $r=0$ is a tree. For $r\ge1$ start with any binary tree on $r+1$ feeder
+vertices. Give each feeder a private leaf and a second outgoing arc into a reversed binary
+tree with $r+1$ input arcs, $r$ merging reticulations and one final output to a new taxon.
+A tree containing a feeder input arc follows it all the way to this last taxon.
+It contains at most one feeder input arc, since the taxon has a unique root path.
+This requires $r+1$ embeddings. The level is at most $r$ by construction and at least
+$r$ by the upper bound.
+\end{proof}
+
+\section{An exact formula}
+Let $R_B$ be the $2b$ arcs entering reticulations in a piece. For each of the $2^b$
+choices of one parent per reticulation, keep all arcs of indegree-one heads and
+the chosen parents. Trim this spanning arborescence to the paths to $D_B$.
+Its \emph{mask} is the subset of $R_B$ surviving the trim. Let $\mathcal M_B$ be
+the family of distinct masks. For $Y\subseteq R_B$ let
+$a_B(Y)=|\{M\in\mathcal M_B:M\subseteq Y\}|$.
+\begin{theorem}[Minimum by local counts]\label{count}
+For any positive $k$ put
+\[
+ C_B(k)=\sum_{Y\subseteq R_B}(-1)^{|R_B\setminus Y|} a_B(Y)^k.
+\]
+Then $N$ has a $k$-cover exactly when $C_B(k)>0$ in every piece. In particular
+\[
+ \cov(N)=\max_B\min\{1\le j\le b+1:C_B(j)>0\}.
+\]
+\end{theorem}
+\begin{proof}
+A switching trims to a local embedding. Conversely extend the incoming choice at
+every used vertex of a local embedding to a full switching. Its unique entry-to-destination
+paths are the original ones, so trimming recovers precisely that embedding.
+The masks must cover every reticulation arc. This is sufficient: from the head of any
+other arc follow a directed path towards a destination, stopping at the first reticulation
+arc or upon reaching the destination. In the first case a covering tree containing the
+stopping arc contains the whole prior segment by the unique parents. In the second case
+every embedding reaches the destination through that segment. The same observation on
+forced tree arcs underlies Semple and Simpson's Lemma 4.1 and proof of Theorem 2.4.
+Finally an ordered $k$-tuple of masks with union $U$ contributes
+$\sum_{U\subseteq Y\subseteq R_B}(-1)^{|R_B\setminus Y|}$, which is one if $U=R_B$ and
+zero otherwise. This is the set-cover identity of Bj\"orklund, Husfeldt and Koivisto
+\cite[\S3.1, Lemma 3]{BHK}. Theorem~\ref{glue} finishes the calculation.
+\end{proof}
+
+Compute all masks in $O(2^b |V(B)|\operatorname{poly}(b+1))$ time by reverse
+topological propagation from the destinations. Apply the subset zeta transform to
+the indicator of the resulting mask family. It takes $2b\,4^b$ additions to obtain
+all the $a_B$. Testing $1,\ldots,b+1$ takes $4^b\operatorname{poly}(b+1)$ bit operations
+afterwards, since every intermediate signed sum has $O((b+1)^2)$ bits.
+Bridge decomposition takes linear time. Thus the value requires
+$4^r\operatorname{poly}(r+1)|V|$ time on an indexed graph (unit-cost vertex indices).
+To construct a minimum cover, use breadth-first search on unions of masks,
+starting at $\varnothing$, with a transition from $U$ to $U\cup M$ for each mask.
+Predecessor pointers recover a shortest sequence reaching $R_B$. If $b=0$, use one
+embedding. Store one switching witness per mask and glue. This gives
+$8^r\operatorname{poly}(r+1)|V|$ time, including the output.
+
+\section{Pieces with one destination}
+\begin{theorem}[A min--max formula independent of level]\label{width}
+Suppose $D_B=\{d\}$ and $B$ has an arc. Order its arcs by
+$e<f$ if the head of $e$ can reach the tail of $f$, allowing a path of length zero.
+The local minimum equals the largest size of an antichain in this order.
+\end{theorem}
+\begin{proof}
+Each local embedding is an entry-to-$d$ path and its arcs form a chain. Every chain
+extends to such a path by joining consecutive arcs using reachability and completing
+both ends. Acyclicity ensures the resulting walk is a path. A cover by chains can
+be made a chain partition by assigning each arc to its first chain. The result now
+follows from Dilworth's theorem~\cite{Dilworth}. Constructively, match left and
+right copies of the arcs, allowing a match $(e,f)$ when $e<f$. Matched links form
+vertex-disjoint chains by acyclicity and the matching constraints, isolated arcs included.
+A partition into $q$ chains has $|E(B)|-q$ consecutive links forming a matching.
+A maximum matching therefore yields a minimum partition, whose chains extend to witness paths.
+\end{proof}
+
+This gives a polynomial algorithm for networks in which all nontrivial pieces
+have one destination, with unlimited level and without a visibility assumption.
+For example, split a root into two tree vertices. Split both into the same pair of
+reticulations, each having one incoming arc from each tree vertex. Before repeating
+a layer, continue each reticulation into its own new tree vertex. After the last layer
+merge the two reticulations into one reticulation and append the single taxon.
+With $h$ layers the nontrivial piece has level $2h+1$; to see it is a single
+piece, the four arcs of every complete bipartite layer lie on a cycle, and the two
+links between consecutive layers lie on a cycle through both layers. The initial and
+final forks also lie on cycles. For $h\ge2$ each first-layer reticulation is followed by a
+tree vertex and is invisible. Four paths suffice, by indexing the paths so that each
+layer uses each of its four arcs once; two paths enter either side and can be routed
+one per outgoing arc. Each path covers one first-layer arc, so four are necessary.
+
+Semple and Simpson's Theorem 2.1 recognizes two-tree coverability, and their
+Theorem 2.4 gives a source-arc formula for sink-visible inputs. Theorems~\ref{glue}
+and~\ref{count} determine the minimum on all their inputs. A polynomial-time
+classification on unrestricted inputs and an elementary structural formula
+valid without enumerating local switching masks remain open here.
+\begin{thebibliography}{9}
+\bibitem{SS} C. Semple and J. Simpson. When is a phylogenetic network simply an
+amalgamation of two trees? \emph{Bull. Math. Biol.} 80 (2018), 2338--2348.
+\href{https://doi.org/10.1007/s11538-018-0463-x}{doi:10.1007/s11538-018-0463-x}.
+\bibitem{BHK} A. Bj\"orklund, T. Husfeldt and M. Koivisto. Set partitioning via
+inclusion--exclusion. \emph{SIAM J. Comput.} 39 (2009), 546--563.
+\href{https://doi.org/10.1137/070683933}{doi:10.1137/070683933}.
+\bibitem{Dilworth} R. P. Dilworth. A decomposition theorem for partially ordered sets.
+\emph{Ann. of Math.} 51 (1950), 161--166.
+\href{https://doi.org/10.2307/1969503}{doi:10.2307/1969503}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A strict phylogenetic hill-climbing trap on additive distances}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a six-leaf tree metric for which nonnegative weighted least
+squares has a strict suboptimal local minimum even under tree
+bisection and reconnection. The global criterion remains a
+consistent estimator, while every non-increasing hill climb from
+the displayed starting tree has failure probability tending to one.
+For balanced minimum evolution, an earlier subtree-prune-and-regraft
+consistency proof gives a quantitative improvement margin. We use
+it to bound steepest descent by a polynomial number of exact score
+evaluations when the branch-length spread and noise slack are
+controlled.
+\end{abstract}
+
+\section{The question}
+
+In Section 5.3 of \cite{warnow}, Warnow asks whether branch swapping
+from an arbitrary tree consistently optimizes a statistically
+consistent phylogenetic criterion in polynomial time. This
+requires more than consistency of the global minimizer.
+We take a tree to be unrooted, binary and leaf labelled.
+A step replaces the current topology by one in the stated
+neighborhood and refits all branch lengths. Only non-increasing
+scores may be accepted. A tree bisection and reconnection (TBR)
+cuts one edge, suppresses newly created degree-two vertices,
+and reconnects the two resulting trees on chosen edges or
+directly at a singleton leaf. Subtree pruning and regrafting
+(SPR) and nearest-neighbor interchange (NNI) use subsets of
+these moves~\cite{allen}. The balanced minimum evolution
+criterion in Section~\ref{sec:bme} scores a topology directly.
+
+\section{A strict trap for weighted least squares}
+
+Let \(D\) be a complete dissimilarity vector indexed by
+unordered pairs \(p\), and let \(w_p>0\) be fixed, independently
+of the inferred topology. Write \(A_T\) for the pair-by-edge
+matrix of indicators for paths in \(T\). Its nonnegative
+weighted least-squares residual is
+\[
+     F_T(D)=\min_{x\ge 0}\ \sum_p w_p\big((A_Tx)_p-D_p\big)^2.
+     \tag{1}
+\]
+For a tree metric \(d_*\) whose generating binary tree \(T_*\)
+has positive branch lengths, \(F_{T_*}(d_*)=0\) and every other
+binary topology has \(F_T(d_*)>0\). Indeed a positive internal
+edge resolves its transversals by the strict four-point
+condition. The resolved quartets determine all the splits
+\cite{buneman}. For every fixed \(T\) the minimum is attained:
+the image of the nonnegative orthant is a closed polyhedral
+cone. The square root of \(F_T\) is distance to this cone in
+the weighted Euclidean norm and is therefore \(1\)-Lipschitz.
+Since there are finitely many topologies for a fixed leaf set,
+global minimization of (1) is consistent whenever \(D\)
+converges in probability to \(d_*\).
+
+\begin{theorem}\label{thm:trap}
+There are positive weights and a positive additive metric on
+six leaves with a unique global minimizer of (1) and a strict
+suboptimal TBR local minimum. The starting tree is a strict
+NNI and SPR local minimum as well.
+\end{theorem}
+\begin{proof}
+Label the leaves \(0,\ldots,5\). Specify a split by the
+integer bitmask of its side excluding leaf 5. The true tree
+has three internal masks \(18,19,27\), with lengths \(1,1,2\),
+respectively. Every pendant length is 10. Take the starting
+tree with masks \(5,7,24\). Both sets of three splits are
+compatible and determine binary trees. In lexicographic pair
+order \(01,02,\ldots,45\), take
+\[
+ w=(300,500,1,1,200,\ 1,500,250,1,\ 1,400,30,\ 175,500,\ 5).
+ \tag{2}
+\]
+The true metric for the pair \(p\) is 20 plus the sum of the
+lengths of the true internal edges whose splits separate \(p\).
+
+To enumerate the TBR neighbors, begin with the triples of
+mutually compatible nontrivial split masks. Two masks on the
+outgroup-excluding side are compatible exactly when they are
+nested or disjoint. This gives all 105 binary trees. For each
+candidate, test each split it shares with the start,
+including pendant splits. The split is a possible TBR cut
+exactly when the two topologies have identical unrooted
+restrictions on both sides. To see this, cutting and
+suppressing the endpoints gives precisely those restrictions.
+Reconnecting their edges gives any topology with these two
+components and the same cut split. Singleton components
+only require their leaf. For computing each restriction,
+intersect the sides of every split with the retained taxa,
+discard trivial splits, and remove duplicates. These tests
+give 34 distinct neighbors.
+
+For reproducibility, use \(G=A_T^{\mathsf T}WA_T\),
+\(b=A_T^{\mathsf T}Wd_*\), and \(W=\operatorname{diag}(w)\).
+For each topology, enumerate the sets \(J\) consisting of all
+six pendant edges and a subset of the three internal edges.
+For each set solve \(G_{JJ}x_J=b_J\) and take \(x_{J^c}=0\).
+Keep a solution with \(x_J\ge0\) and
+\((Gx-b)_{J^c}\ge0\). This certifies a global
+fixed-topology minimum: for any \(y\ge0\), the increase in
+(1) from \(x\) to \(y\) equals
+\[
+   (y-x)^{\mathsf T}G(y-x)+2(Gx-b)^{\mathsf T}(y-x)\ \ge\ 0 .
+\]
+Such an active set was found for each tested topology. The
+rational calculations give:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Tree or class & Internal masks & Minimum score\\
+\midrule
+True & \(18,19,27\) & \(0\)\\
+Start & \(5,7,24\) & \(48231005201573500/184182684435983\)\\
+Best of 34 TBR neighbors & \(5,7,15\) &
+\(7885746592899761800/15170664245794991\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The start has score below 262 and the best neighbor has
+score above 519. The package supplies executable rational
+arithmetic for every comparison. In particular the
+separation is strict even after refitting every branch.
+\end{proof}
+
+\begin{theorem}\label{thm:stats}
+Scale the generating metric in Theorem~\ref{thm:trap} by any
+\(\tau>0\) and let \(d_*^\tau\) denote the result. With the
+same weights, every non-increasing TBR, SPR or NNI search
+from the displayed starting tree stops there when
+\(\|D-d_*^\tau\|_W<3\tau\). Under iid sites from the symmetric
+two-state model on this tree with rate one, a consistently
+corrected distance estimator satisfies this condition with
+probability tending to one. Global weighted least squares
+recovers the true topology with probability tending to one.
+\end{theorem}
+\begin{proof}
+Scaling all distances and fitted lengths by \(\tau\) scales
+the square roots of all scores by \(\tau\). At the
+generating metric the gap between the starting residual norm
+and that of any neighbor exceeds
+\(\tau(\sqrt{519}-\sqrt{262})>6\tau\).
+Apply the Lipschitz property to the start and to each
+neighbor. The strict comparisons exclude equal-score moves
+as well.
+
+For the two-state model a pair of distance \(d\) has
+mismatch probability \(p=(1-e^{-2d})/2\). Estimate it by
+its sample proportion and apply \(p\mapsto-\tfrac12
+\log(1-2p)\); for proportions at or above \(1/2\) one
+can use any finite placeholder. Since each true \(p<1/2\),
+the estimated distances converge by the law of large
+numbers. More explicitly, set
+\(\rho=\min_p e^{-2(d_*^\tau)_p}\) and \(W_0=\sum_p w_p\).
+If every mismatch proportion differs from its mean by
+less than
+\[
+       \eta=\min\!\left(\rho/4,\frac{3\tau\rho}{2\sqrt{W_0}}\right),
+\]
+the estimated correlation is positive, the derivative of
+the correction is bounded by \(2/\rho\) along each
+interpolation segment, and the weighted norm error is
+less than \(3\tau\). Hoeffding's inequality and the union
+bound give failure probability for this event at most
+\(30e^{-2m\eta^2}\) at \(m\) sites. The consistency of the
+global minimizer follows from the previous section.
+\end{proof}
+
+A deterministic start at the local minimum disproves the
+arbitrary-start assertion. Any random initialization that
+visits that start with probability bounded away from zero
+has error probability bounded away from zero, including
+uniform random initialization for six taxa. The example uses
+unequal weights. Equal-weight least squares and likelihood
+are separate cases.
+
+\section{An arbitrary-start polynomial regime for balanced minimum evolution}
+\label{sec:bme}
+
+Balanced minimum evolution (BME) minimizes the linear score
+\[
+     B_D(T)=\sum_{i<j}\pi^T_{ij}D_{ij},\qquad
+     \pi^T_{ij}=2^{1-|P_T(i,j)|},
+     \tag{3}
+\]
+where \(|P_T(i,j)|\) is the number of edges in the path
+between \(i\) and \(j\). BME is a tree-length criterion
+\cite{desper}, distinct from the residual in (1).
+Bordewich, Gascuel, Huber and Moulton~\cite[Theorem 5.2]{bordewich}
+show that, when the estimated distances are within one third
+of the smallest true edge length in maximum norm, every
+wrong topology has an improving SPR neighbor. Their proof
+gives a gain of at least
+\((1-2^{-k})(\ell(e)-3\epsilon)\) for a correcting SPR, where
+\(\epsilon\) bounds the input error, \(k\ge1\) for the
+nonadjacent subtrees and \(e\) is their true joining edge.
+We use this numerical bound to control the number of
+steepest-descent steps.
+
+\begin{theorem}\label{thm:bme}
+Let \(D\) and a positive binary tree metric \(d_*\) on \(n\)
+leaves satisfy \(\|D-d_*\|_\infty\le\epsilon<\ell_{\min}/3\),
+where \(\ell_{\min}\) is the shortest true edge, and let
+\(L_{\mathrm{int}}\) be the sum of true internal lengths.
+Steepest BME descent over the full SPR neighborhood, from
+any binary start, reaches the true tree in at most
+\[
+     \frac{n(L_{\mathrm{int}}+2\epsilon)}
+          {\ell_{\min}-3\epsilon}
+     \tag{4}
+\]
+accepted moves. It makes at most \(O(n^2)\) score
+evaluations per step. In particular it runs in polynomial
+time on rational distance inputs when
+\(L_{\mathrm{int}}/(\ell_{\min}-3\epsilon)\) is
+polynomially bounded.
+\end{theorem}
+\begin{proof}
+The gain of a steepest step from any wrong topology is at
+least \((\ell_{\min}-3\epsilon)/2\) by the bound in the
+proof of \cite[Theorem 5.2]{bordewich}. The row sums
+\(\sum_{j\ne i}\pi^T_{ij}=1\), since the coefficients
+are the probabilities of arriving at \(j\) by a walk
+starting at \(i\) and taking either forward edge with
+equal probability at every internal node. Therefore
+\(\sum_{i<j}\pi^T_{ij}=n/2\). Writing \(d_*\) as the sum
+of its weighted split metrics, the contribution of a
+pendant edge to (3) is the same for every topology and
+the coefficient of every internal edge lies between
+\(0\) and \(n/2\). The score range over topologies for
+\(d_*\) is consequently at most \(nL_{\mathrm{int}}/2\).
+Changing to \(D\) changes each score by at most
+\(n\epsilon/2\), so the range for \(D\) is at most
+\(nL_{\mathrm{int}}/2+n\epsilon\). Dividing by the
+minimum step gain proves (4). A non-true tree always
+has an improving neighbor. Since the graph is finite
+and the steps decrease the BME score, the true tree
+is the unique minimum and the destination of the search.
+There are \(O(n^2)\) prune and regraft choices. Scores
+are sums of \(O(n^2)\) rational terms with dyadic
+coefficients of bit length \(O(n)\), so each score
+is computable in polynomial bit time.
+\end{proof}
+
+For example, uniformly bounded branch-length ratios and
+\(\epsilon\le c\ell_{\min}\) for fixed \(c<1/3\)
+give \(O(n^2)\) accepted moves. A search that accepts the
+first improving neighbor has the convergence guarantee in
+the same radius from \cite{bordewich}. The step-size
+argument applies to steepest descent. An unconditional
+bit-time bound would require a different analysis.
+
+\section{Relation to earlier work}
+
+Urheim, Ford and St.~John~\cite[Theorems 2--3]{urheim}
+find parsimony terraces for NNI even on fully compatible
+binary data, while strict parsimony descent under SPR
+reaches the unique tree on such data. Their examples of
+NNI failure can depend on the rule for ties. The
+least-squares example here uses a strictly positive
+neighbor gap on an open set of data and applies to TBR.
+\v{S}tefankovi\v{c} and Vigoda~\cite[\S2.3--2.4]{sv}
+give a different positive answer for the fully profiled
+likelihood in a short-branch regime: the homogeneous
+four-state reversible generating model has a positive
+rate matrix and branch lengths in
+\((\alpha_{\min}\varepsilon,\varepsilon)\) with
+\(\alpha_{\min}>0\) and sufficiently small
+\(\varepsilon\). Strictly improving SPR moves exist
+with high probability given sufficiently many iid sites.
+Their polynomial topology mixing bound is for a
+heat-bath chain with profile likelihood weights. Computing
+the continuous profile likelihood is a separate
+computational problem. The general
+arbitrary-start behavior of equally weighted least
+squares and ordinary likelihood remains open here.
+
+\paragraph{Credits.}
+Tandy Warnow posed the question and attributed the
+branch-swapping observation to Mike Steel. The-Anh Vu-Le
+directed this contribution. OpenAI Codex (GPT-6.2) assisted
+with deriving the results, checking the finite example,
+and drafting the manuscript and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow.
+Some combinatorial optimization problems in phylogenetics.
+In \emph{Graph Theory and Combinatorial Biology},
+Bolyai Society Mathematical Studies 7, pp.~363--413,
+J\'anos Bolyai Mathematical Society, 1999.
+Section 5.3, manuscript pp.~29--30.
+\href{https://experts.illinois.edu/en/publications/some-combinatorial-optimization-problems-in-phylogenetics/}{Publication record}.
+\bibitem{allen} B. L. Allen and M. Steel.
+Subtree transfer operations and their induced metrics
+on evolutionary trees. \emph{Annals of Combinatorics}
+5, 1--15, 2001.
+\href{https://doi.org/10.1007/s00026-001-8006-8}{DOI}.
+\bibitem{buneman} P. Buneman. The recovery of trees from
+measures of dissimilarity. In \emph{Mathematics in the
+Archaeological and Historical Sciences}, pp.~387--395,
+Edinburgh University Press, 1971.
+\href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Publication record}.
+\bibitem{desper} R. Desper and O. Gascuel.
+Theoretical foundation of the balanced minimum evolution
+method of phylogenetic inference and its relationship to
+weighted least-squares tree fitting.
+\emph{Molecular Biology and Evolution} 21(3), 587--598, 2004.
+\href{https://doi.org/10.1093/molbev/msh049}{DOI}.
+\bibitem{bordewich} M. Bordewich, O. Gascuel,
+K. T. Huber, and V. Moulton. Consistency of topological
+moves based on the balanced minimum evolution principle
+of phylogenetic inference.
+\emph{IEEE/ACM Transactions on Computational Biology
+and Bioinformatics} 6(1), 110--117, 2009.
+\href{https://doi.org/10.1109/TCBB.2008.37}{DOI}.
+\bibitem{urheim} E. Urheim, E. Ford, and K. St.~John.
+Characterizing local optima for maximum parsimony.
+\emph{Bulletin of Mathematical Biology} 78, 1058--1075, 2016.
+\href{https://doi.org/10.1007/s11538-016-0174-0}{DOI}.
+\bibitem{sv} D. \v{S}tefankovi\v{c} and E. Vigoda.
+Fast convergence of Markov chain Monte Carlo algorithms
+for phylogenetic reconstruction with homogeneous data on
+closely related species. \emph{SIAM Journal on Discrete
+Mathematics} 25(3), 1194--1211, 2011.
+\href{https://doi.org/10.1137/100790550}{DOI}.
+\end{thebibliography}
+\end{document}

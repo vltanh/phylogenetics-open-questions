@@ -1,0 +1,7 @@
+# Sources and interpretation
+
+Gupta, Zaharias and Warnow use BAli-Phy 3.5.0 with GTR and posterior decoding by `bp-analyze`. [Methods and Table 1](https://doi.org/10.1093/bioinformatics/btab555) give the protocols and paired R0 measurements. The [data citation](https://doi.org/10.13012/B2IDB-7863273_V1) describes the companion material. The calculations here use the journal scores.
+
+The [wrapper](https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/scripts/bp-analyze.pl#L1641) feeds the alignment sample to `alignment-max`. The [pinned implementation](https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/src/tools/alignment-max.cc) specifies `wsum` by default. It counts bare columns, stores emitted positions and maximizes the score along a path. Lines 489 to 507 define the column objectives. Lines 648 to 655 select the mode. The exact arithmetic argument applies to the retained sample after thinning or truncation. The executable uses double precision.
+
+The [version 3 description](https://doi.org/10.1093/bioinformatics/btab129) presents joint alignment and tree inference. [Seo, Redelings and Thorne](https://doi.org/10.1073/pnas.2204435119) study alignment summaries with the product objective. Their design does not supply paired replications of these timed protocols. A population ranking requires an explicit population of cases and representative paired comparisons.

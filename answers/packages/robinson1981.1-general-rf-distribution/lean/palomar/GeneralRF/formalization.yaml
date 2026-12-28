@@ -1,0 +1,194 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Robinson-Foulds distributions for general taxon-labeled trees"
+  description: >-
+    Claimed answer to robinson1981.1. The full original Robinson-Foulds tree space,
+    permitting internal and multiple vertex labels, is an isometric product of
+    the ordinary all-resolution leaf-tree space and a Boolean cube. An explicit
+    weighted-core dynamic program evaluates the classical all-resolution
+    contraction polynomial in polynomial time. The nonbinary leaf-only recurrence
+    is prior work of Hendy, Little and Penny. The 13 formal targets passed the
+    pinned Lean build, independent local Comparator and axiom inspection.
+  authors: ["AI-assisted repository draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Repository maintainer; review pending"]
+
+classification:
+  arxiv: ["math.CO", "cs.DS", "q-bio.PE"]
+  msc2020: ["05C05", "05C85", "92D15"]
+
+sources:
+  - title: "Exact Robinson-Foulds distributions for general taxon-labeled trees"
+    authors: ["AI-assisted repository draft"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Accompanying Claimed draft. Section 6 specifies the exact canonical-model and dynamic-evaluation formalization boundary."
+  - title: "Comparison of phylogenetic trees"
+    authors: ["D. F. Robinson", "L. R. Foulds"]
+    id: "doi:10.1016/0025-5564(81)90043-2"
+    type: article
+    location: "Mathematical Biosciences 53 (1981), 131-147"
+    relationship: background
+    note: "Original general vertex-label model, split representation, contraction distance and counting question."
+    author_endorsement: not-contacted
+  - title: "Comparing trees with pendant vertices labelled"
+    authors: ["M. D. Hendy", "C. H. C. Little", "D. Penny"]
+    id: "doi:10.1137/0144075"
+    type: article
+    location: "SIAM Journal on Applied Mathematics 44 (1984), 1054-1065"
+    relationship: background
+    note: "Prior exact contraction recurrence for all-resolution leaf-labeled trees."
+    author_endorsement: not-contacted
+  - title: "Distribution of the symmetric difference metric on phylogenetic trees"
+    authors: ["M. A. Steel"]
+    id: "doi:10.1137/0401050"
+    type: article
+    location: "SIAM Journal on Discrete Mathematics 1 (1988), 541-551"
+    relationship: background
+    note: "Theorem 1 explicitly states all-resolution P(T,x) and binary-target Q(T,x) recurrences."
+    author_endorsement: not-contacted
+  - title: "Distributions on bicoloured evolutionary trees"
+    authors: ["M. A. Steel"]
+    type: thesis
+    location: "https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf"
+    relationship: background
+    note: "Definitions 1.2, Lemma 1.3 and Theorem 2.3 supply leaf-only model, insertion enumeration and contraction recurrence."
+    author_endorsement: not-contacted
+  - title: "Computing the distribution of a tree metric"
+    authors: ["D. Bryant", "M. Steel"]
+    id: "doi:10.1109/TCBB.2009.32"
+    type: article
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 6 (2009), 420-426"
+    relationship: background
+    note: "Prior polynomial algorithm for the binary-target distribution."
+    author_endorsement: not-contacted
+  - title: "Computing the distribution of the Robinson-Foulds distance"
+    authors: ["M. Hayati", "L. Chindelevitch"]
+    id: "doi:10.1016/j.compbiolchem.2020.107284"
+    type: article
+    location: "Computational Biology and Chemistry 87 (2020), 107284"
+    relationship: background
+    note: "Prior faster binary-case algorithm using number-theoretic transforms."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Kernel-checked targets for the canonical compatible-split product,
+    RF isometry and generating-polynomial factor; dynamic table equality with
+    an independent cut-choice sum; and state, choice-count and degree bounds.
+    The classical graph-to-split correspondence, leaf-insertion enumeration and
+    leaf-tree interpretation of the cut polynomial are cited background outside
+    these targets. Operational complexity is established in the manuscript.
+    Independent graph tests check the Python solver. The 13 Solution targets
+    passed local Comparator replay with the default Lean kernel.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI ChatGPT"
+      tool_setup: >-
+        Parallel repository and primary-literature audit; derivation of the
+        full-model product and weighted-core evaluator; paper, Lean source
+        drafts, exact Python implementation and independent finite enumeration.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: >-
+        Choose long-standing discrete tree-space and network geometry questions,
+        avoid previous repository attempts, strengthen results and prepare one
+        question per PR with paper and matching draft Lean; compilation not required.
+  spend_usd: "not tracked"
+  notes: >-
+    The listed standard axioms are the measured dependencies of all 13 Solution
+    targets. The local Comparator replay used the default Lean kernel because
+    NanoDa was unavailable.
+
+fidelity:
+  divergences: >-
+    The canonical split-space statements, independent cut specification, table
+    recurrence and finite bounds follow the paper's arguments. Section 6
+    explicitly separates classical graph/counting interpretation and operational
+    complexity from the Lean targets. The Python implementation is independently
+    tested, without a verified compiler connection to the Lean definitions.
+
+review:
+  status: "agent-reviewed and kernel-checked"
+  reviewers:
+    - "AI author source review"
+    - "Independent parallel research agent: split factorization and cut-table induction"
+  notes: >-
+    Independent review checked the product, distance isometry, powerset
+    involution, cutTable_join and state/degree arguments, finding no mathematical
+    gap. Relevant pinned Mathlib source APIs, shared definitions and statement
+    headers were inspected. The rebuilt PDF was rendered and visually inspected.
+    Literal graph-operation enumeration reproduced the exact distance counts
+    through five taxa and for twelve six-taxon references.
+
+alignment:
+  namespace: "GeneralRFChallenge"
+  verification: "local-default-kernel-checked"
+  statements:
+    - source: "Theorem 1: number of trivial coordinates"
+      lean: "GeneralRFChallenge.trivial_card"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Theorem 1: uniqueness of the two factors"
+      lean: "GeneralRFChallenge.trivial_extension_injective"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Theorem 1: full product decomposition"
+      lean: "GeneralRFChallenge.allFamilies_product"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Theorem 1: distance isometry"
+      lean: "GeneralRFChallenge.splitDistance_product"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Theorem 1: distance-polynomial factor"
+      lean: "GeneralRFChallenge.general_rf_factor"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Theorem 2: dynamic equality with cut specification"
+      lean: "GeneralRFChallenge.dynamic_eq_cutPolynomial"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Lemma 1: number of table states"
+      lean: "GeneralRFChallenge.dynamic_support_card_le"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Section 6: independent cut configurations"
+      lean: "GeneralRFChallenge.choices_card"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Section 3: local-polynomial degree bound"
+      lean: "GeneralRFChallenge.star_degree"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Lemma 1: degree of an individual configuration"
+      lean: "GeneralRFChallenge.cutTerm_degree"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Lemma 1: stored polynomial degree"
+      lean: "GeneralRFChallenge.dynamic_coefficient_degree"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Lemma 1: degree after closing the root"
+      lean: "GeneralRFChallenge.dynamic_polynomial_degree"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+    - source: "Theorem 2: multiplication by the trivial-split factor"
+      lean: "GeneralRFChallenge.full_dynamic_eq_cut"
+      module: "GeneralRF.Solution"
+      status: kernel-checked
+
+acknowledgements: "Lean 4 and Mathlib. Hendy, Little and Penny's all-resolution recurrence is prior work; no author endorsement is claimed."
