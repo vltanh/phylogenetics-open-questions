@@ -1,13 +1,13 @@
-#!/usr/bin/env python3
 """Independent literal-DAG and cubic-network enumeration, no third-party packages."""
+
 from __future__ import annotations
 
-from itertools import combinations, product
 import json
-from pathlib import Path
 import random
+from itertools import combinations, product
+from pathlib import Path
 
-from solver import prepare, reachable, live_vertices, prune_avoiding, cubic_network
+from solver import cubic_network, live_vertices, prepare, prune_avoiding, reachable
 
 
 def subsets(items):
@@ -17,11 +17,17 @@ def subsets(items):
 
 
 def check_general_dags():
-    totals = {"ranked_dags": 0, "literal_switchings": 0, "forbidden_sets": 0,
-              "constructed_witnesses": 0}
+    totals = {
+        "ranked_dags": 0,
+        "literal_switchings": 0,
+        "forbidden_sets": 0,
+        "constructed_witnesses": 0,
+    }
     for n in range(1, 7):
-        choices = [list(combinations(range(v), 1)) + list(combinations(range(v), 2))
-                   for v in range(1, n)]
+        choices = [
+            list(combinations(range(v), 1)) + list(combinations(range(v), 2))
+            for v in range(1, n)
+        ]
         for incoming_choices in product(*choices):
             arcs = [(u, v) for v, inc in enumerate(incoming_choices, 1) for u in inc]
             out = {v: [] for v in range(n)}
@@ -65,12 +71,25 @@ def all_cubic_small():
 
 def extra_graphs():
     yield "parallel-cubic-two-vertex", 2, [(0, 1)] * 3
-    yield "cube", 8, [(v, v ^ (1 << j)) for v in range(8) for j in range(3)
-                       if v < (v ^ (1 << j))]
-    yield "two-K4", 8, list(combinations(range(4), 2)) + list(combinations(range(4, 8), 2))
-    yield "Petersen", 10, ([(i, (i + 1) % 5) for i in range(5)]
-                          + [(i, i + 5) for i in range(5)]
-                          + [(i + 5, (i + 2) % 5 + 5) for i in range(5)])
+    yield (
+        "cube",
+        8,
+        [(v, v ^ (1 << j)) for v in range(8) for j in range(3) if v < (v ^ (1 << j))],
+    )
+    yield (
+        "two-K4",
+        8,
+        list(combinations(range(4), 2)) + list(combinations(range(4, 8), 2)),
+    )
+    yield (
+        "Petersen",
+        10,
+        (
+            [(i, (i + 1) % 5) for i in range(5)]
+            + [(i, i + 5) for i in range(5)]
+            + [(i + 5, (i + 2) % 5 + 5) for i in range(5)]
+        ),
+    )
 
 
 def check_cubic(name, n, edges):
@@ -80,8 +99,15 @@ def check_cubic(name, n, edges):
     assert len(arcs) == 6 * n + len(edges) - 2
     for v in nodes:
         kind = v.split(":")[0]
-        expected = ((0, 2) if v == root else (1, 0) if kind == "l"
-                    else (2, 1) if kind == "r" else (1, 2))
+        expected = (
+            (0, 2)
+            if v == root
+            else (1, 0)
+            if kind == "l"
+            else (2, 1)
+            if kind == "r"
+            else (1, 2)
+        )
         assert (len(inc[v]), len(out[v])) == expected
     for e in range(len(edges)):
         r, l = f"r:{e}", f"l:{e}"
@@ -112,32 +138,54 @@ def check_cubic(name, n, edges):
         result = prune_avoiding(root, arcs, leaves, {f"v:{v}" for v in s})
         assert result["feasible"] == is_independent
     rng = random.Random(20261129 + n)
-    for w in ([1] * n, [0] * n, *[[rng.randrange(8) for _ in range(n)] for _ in range(10)]):
-        score = lambda s: sum(w[v] for v in s)
+    for w in (
+        [1] * n,
+        [0] * n,
+        *[[rng.randrange(8) for _ in range(n)] for _ in range(10)],
+    ):
+
+        def score(s, w=w):
+            return sum(w[v] for v in s)
+
         assert min(map(score, profiles)) == min(map(score, covers))
-        assert max(score(set(range(n)) - p) for p in profiles) == max(map(score, independent))
-    return {"name": name, "source_vertices": n, "source_edges": len(edges),
-            "network_vertices": len(nodes), "network_arcs": len(arcs),
-            "switchings": switching_count, "distinct_marked_survival_profiles": len(profiles),
-            "minimum_unit_survivors": min(map(len, profiles)),
-            "maximum_unit_pruned": max(n - len(p) for p in profiles),
-            "weight_vectors_checked": 12, "marked_forbidden_sets": 1 << n}
+        assert max(score(set(range(n)) - p) for p in profiles) == max(
+            map(score, independent)
+        )
+    return {
+        "name": name,
+        "source_vertices": n,
+        "source_edges": len(edges),
+        "network_vertices": len(nodes),
+        "network_arcs": len(arcs),
+        "switchings": switching_count,
+        "distinct_marked_survival_profiles": len(profiles),
+        "minimum_unit_survivors": min(map(len, profiles)),
+        "maximum_unit_pruned": max(n - len(p) for p in profiles),
+        "weight_vectors_checked": 12,
+        "marked_forbidden_sets": 1 << n,
+    }
 
 
 def main():
     general = check_general_dags()
     cases = [check_cubic(*g) for g in list(all_cubic_small()) + list(extra_graphs())]
-    result = {"general": general, "cubic_cases": cases,
-              "cubic_networks": len(cases),
-              "cubic_switchings": sum(c["switchings"] for c in cases),
-              "cubic_marked_forbidden_sets": sum(c["marked_forbidden_sets"] for c in cases),
-              "weighted_optimum_pairs": sum(c["weight_vectors_checked"] for c in cases),
-              "lean_compiled": False, "palomar_run": False}
+    result = {
+        "general": general,
+        "cubic_cases": cases,
+        "cubic_networks": len(cases),
+        "cubic_switchings": sum(c["switchings"] for c in cases),
+        "cubic_marked_forbidden_sets": sum(c["marked_forbidden_sets"] for c in cases),
+        "weighted_optimum_pairs": sum(c["weight_vectors_checked"] for c in cases),
+    }
     target = Path(__file__).with_name("verification.json")
-    target.write_text(json.dumps(result, indent=2) + "\n")
+    assert json.loads(target.read_text()) == result
     root, arcs, leaves, _ = cubic_network(4, list(combinations(range(4), 2)))
-    Path(__file__).with_name("example.json").write_text(json.dumps(
-        {"root": root, "arcs": arcs, "leaves": leaves, "forbidden": ["v:0"]}, indent=2) + "\n")
+    assert json.loads(Path(__file__).with_name("example.json").read_text()) == {
+        "root": root,
+        "arcs": [list(edge) for edge in arcs],
+        "leaves": leaves,
+        "forbidden": ["v:0"],
+    }
     print(json.dumps({k: v for k, v in result.items() if k != "cubic_cases"}, indent=2))
 
 
