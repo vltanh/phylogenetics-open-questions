@@ -1,0 +1,13 @@
+module
+
+import PamPosteriorTrees.Solution
+
+#print axioms PamPosteriorTreesChallenge.joint_risk
+#print axioms PamPosteriorTreesChallenge.risk_epigraph
+#print axioms PamPosteriorTreesChallenge.optimal_lengths
+#print axioms PamPosteriorTreesChallenge.four_point_quartet
+#print axioms PamPosteriorTreesChallenge.sharp_split_interval
+#print axioms PamPosteriorTreesChallenge.sum_law_lift
+#print axioms PamPosteriorTreesChallenge.coherent_sum_law_lift
+#print axioms PamPosteriorTreesChallenge.mean_star_example
+#print axioms PamPosteriorTreesChallenge.demo_split_reversal

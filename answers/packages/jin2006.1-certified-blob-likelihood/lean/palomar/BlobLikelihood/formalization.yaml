@@ -1,0 +1,227 @@
+version: v0.4
+project:
+  name: Certified component messages for best-tree network likelihood
+  description: For best-tree site likelihood, replacing a component table by statewise maxima can overestimate
+    the optimum by a factor exponential in the number of galls. On the exhibited binary scaffolds, choosing
+    every transfer is optimal and is uniquely optimal as soon as the scaffold branches. For heterogeneous
+    four-state tables with a common state order, a linear scan finds an exact representative for decreasing
+    contexts whenever one exists. Representatives compose under joins preserving that order in both messages
+    and contexts.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 92D15
+  - 68R10
+  - 60J20
+sources:
+- title: Certified component messages for best-tree network likelihood
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: formalizes
+  note: Lean verifies the finite gall, amplification, exact tables, all-transfer optimum, uniqueness, prefix
+    criterion and composition. The paper explains the graph construction and arithmetic cost. Independent
+    checks prune literal switched DAGs and enumerate ordered contexts and candidate tables.
+- title: Maximum likelihood of phylogenetic networks
+  authors:
+  - Guohua Jin
+  - Luay Nakhleh
+  - Sagi Snir
+  - Tamir Tuller
+  id: doi:10.1093/bioinformatics/btl452
+  type: article
+  location: Bioinformatics 22 (2006), 2604-2611, Sections 2.2 and 3
+  relationship: background
+  note: Best-tree site score and component decomposition.
+  author_endorsement: not-contacted
+- title: Anytime marginal maximum a posteriori inference
+  authors:
+  - Denis Deratani Maua
+  - Cassio Polpo de Campos
+  id: https://icml.cc/2012/papers/728.pdf
+  type: article
+  location: ICML 2012, 1471-1478
+  relationship: background
+  note: Feasible factors and marginal maximum a posteriori inference.
+  author_endorsement: not-contacted
+- title: 'NetRAX: accurate and fast maximum likelihood phylogenetic network inference'
+  authors:
+  - Sarah Lutteropp
+  - Celine Scornavacca
+  - Alexey M Kozlov
+  - Benoit Morel
+  - Alexandros Stamatakis
+  id: doi:10.1093/bioinformatics/btac396
+  type: article
+  location: Bioinformatics 38 (2022), 3725-3733, Section 2
+  relationship: background
+  note: Displayed-tree vector reuse.
+  author_endorsement: not-contacted
+- title: 'The NET-HMM approach: phylogenetic network inference by combining maximum likelihood and hidden
+    Markov models'
+  authors:
+  - Sagi Snir
+  - Tamir Tuller
+  id: doi:10.1142/S021972000900428X
+  type: article
+  location: Journal of Bioinformatics and Computational Biology 7 (2009), 625-644
+  relationship: background
+  note: Hidden Markov model for linked sites.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The score sums ancestral states for each fixed switching. The algorithm is linear in supplied table
+    size and tree size for certified joins of constant arithmetic cost. General table construction, topology
+    search, branch optimization and mixture likelihood remain separate. NetRAX exploits reuse of displayed-subtree
+    likelihoods.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check full messages, orientation choices, sharpness, the ordered-context test and its
+      composition.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean verifies the finite gall, amplification, exact tables, all-transfer optimum, uniqueness,
+    prefix criterion and composition. The paper explains the graph construction and arithmetic cost. Independent
+    checks prune literal switched DAGs and enumerate ordered contexts and candidate tables.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof map links numbered claims to Lean declarations. Exact rational checks compare direct pruning
+    to the full and compressed tables.
+alignment:
+  namespace: BlobLikelihoodChallenge
+  statements:
+  - source: thm:criterion
+    lean: BlobLikelihoodChallenge.envelope_bound
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: BlobLikelihoodChallenge.envelope_exact_iff
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: cor:universal
+    lean: BlobLikelihoodChallenge.universal_collapse_iff
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:dominance
+    lean: BlobLikelihoodChallenge.dominance_safe
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:values
+    lean: BlobLikelihoodChallenge.jc_gall_values
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: prop:local
+    lean: BlobLikelihoodChallenge.jc_gall_gap
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:stem
+    lean: BlobLikelihoodChallenge.mean_stem
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:stem
+    lean: BlobLikelihoodChallenge.jc_stem_factor
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:amplification
+    lean: BlobLikelihoodChallenge.scaffold_amplification
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:amplification
+    lean: BlobLikelihoodChallenge.scaffold_ratio
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: cor:size
+    lean: BlobLikelihoodChallenge.arbitrary_size
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:table
+    lean: BlobLikelihoodChallenge.frontier_exact
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:table
+    lean: BlobLikelihoodChallenge.frontier_nonempty
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:table
+    lean: BlobLikelihoodChallenge.frontier_best
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.stem_formula
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.stem_dual
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.ordered_stem
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.sharp_stem
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.sharp_product
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.eval_sharp
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: lem:order
+    lean: BlobLikelihoodChallenge.local_preference
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:transfer
+    lean: BlobLikelihoodChallenge.transfer_context
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:transfer
+    lean: BlobLikelihoodChallenge.transfer_optimal
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:prefix
+    lean: BlobLikelihoodChallenge.prefix_iff
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:prefix
+    lean: BlobLikelihoodChallenge.test_representative
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:prefix
+    lean: BlobLikelihoodChallenge.representative_best
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:combine
+    lean: BlobLikelihoodChallenge.combine_representatives
+    module: BlobLikelihood.Solution
+    status: formalized
+  - source: thm:combine
+    lean: BlobLikelihoodChallenge.jc_preserves_order
+    module: BlobLikelihood.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

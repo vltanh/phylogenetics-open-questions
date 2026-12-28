@@ -1,0 +1,176 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Complete one-swap scores for ADCL by tree separator aggregation
+  description: Removing the designated nearest representative exposes the runner-up. Every other removal preserves
+    a nearest distance even at ties. Inserting a candidate then takes a pointwise minimum. This accelerates
+    evaluation of a fixed selection’s exchanges. Global optimality and machine runtime are separate questions.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 68W40
+  - 92D15
+sources:
+- title: Complete one-swap scores for ADCL by tree separator aggregation
+  authors:
+  - The-Anh Vu-Le
+  type: paper
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves nearest-pair existence and the actual cost identity for arbitrary real dissimilarities and
+    demand weights. The routed version uses a finite Boolean cut distance and an explicit separator certificate.
+    The singleton theorem is separate. Constructing the certificate for a tree, finding the nearest pairs efficiently
+    and counting machine operations are paper arguments.
+- title: Minimizing the Average Distance to a Closest Leaf in a Phylogenetic Tree
+  authors:
+  - F. A. Matsen IV
+  - Aaron Gallagher
+  - Connor O. McCoy
+  id: doi:10.1093/sysbio/syt044
+  type: paper
+  location: Systematic Biology 62 (2013), 824-836; Discussion, page 831
+  relationship: background
+  author_endorsement: not-contacted
+  note: ADCL optimization and continuous-mass refinement.
+- title: A fast swap-based local search procedure for location problems
+  authors:
+  - Mauricio G. C. Resende
+  - Renato F. Werneck
+  id: doi:10.1007/s10479-006-0154-0
+  type: paper
+  location: Annals of Operations Research 150 (2007), 205-230
+  relationship: adapts
+  author_endorsement: not-contacted
+  note: Gain, loss and interaction decomposition.
+- title: Fast and eager k-medoids clustering
+  authors:
+  - Erich Schubert
+  - Peter J. Rousseeuw
+  id: arxiv:2008.05171
+  type: paper
+  location: Information Systems 101 (2021), 101804
+  relationship: background
+  author_endorsement: not-contacted
+  note: Fast PAM exchange baseline.
+- title: Sum-of-Local-Effects Data Structures for Separable Graphs
+  authors:
+  - Xing Lyu
+  - Travis Gagie
+  - Meng He
+  - Yakov Nekrich
+  - Norbert Zeh
+  id: https://web.cs.dal.ca/~mhe/publications/cocoon23_localeffects.pdf
+  type: paper
+  location: COCOON 2023; author manuscript
+  relationship: adapts
+  author_endorsement: not-contacted
+  note: Tree-separator aggregation of local effects.
+- title: PARNAS - Objectively Selecting the Most Representative Taxa on a Phylogeny
+  authors:
+  - Alexey Markin
+  - Sanket Wagle
+  - Siddhant Grover
+  - Amy L. Vincent Baker
+  - Oliver Eulenstein
+  - Tavis K. Anderson
+  id: doi:10.1093/sysbio/syad028
+  type: paper
+  location: Systematic Biology 72 (2023), 1052-1063
+  relationship: background
+  author_endorsement: not-contacted
+  note: Exact global optimization and practical representative-count selection already have substantial literature
+    answers.
+related_formalizations: []
+status:
+  scope: Lean proves nearest-pair existence and the actual cost identity for arbitrary real dissimilarities
+    and demand weights. The routed version uses a finite Boolean cut distance and an explicit separator certificate.
+    The singleton theorem is separate. Constructing the certificate for a tree, finding the nearest pairs efficiently
+    and counting machine operations are paper arguments. This accelerates evaluation of a fixed selection’s
+    exchanges. Global optimality and machine runtime are separate questions.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Complete one-swap scores for ADCL by tree separator aggregation
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared CPU workspace
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves nearest-pair existence and the actual cost identity for arbitrary real dissimilarities
+    and demand weights. The routed version uses a finite Boolean cut distance and an explicit separator certificate.
+    The singleton theorem is separate. Constructing the certificate for a tree, finding the nearest pairs efficiently
+    and counting machine operations are paper arguments. This accelerates evaluation of a fixed selection’s
+    exchanges. Global optimality and machine runtime are separate questions.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: TreeSwapChallenge
+  statements:
+  - source: Theorem 1, existence
+    lean: TreeSwapChallenge.nearest_pair_exists
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Theorem 1, current nearest value
+    lean: TreeSwapChallenge.nearest_pair_cost
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Theorem 1, exchange nearest value
+    lean: TreeSwapChallenge.nearest_after_swap
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Theorem 1, singleton case
+    lean: TreeSwapChallenge.singleton_change
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: TreeSwapChallenge.min_hinge
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: TreeSwapChallenge.swap_delta_formula
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Lemma 4
+    lean: TreeSwapChallenge.split_distance_routes
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Theorem 5
+    lean: TreeSwapChallenge.separator_cones
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Lemma 6
+    lean: TreeSwapChallenge.threshold_moments
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Corollary 7
+    lean: TreeSwapChallenge.certified_swap_scores
+    module: TreeSwap.Solution
+    status: lean-verified
+  - source: Lemma 8
+    lean: TreeSwapChallenge.incidence_budget
+    module: TreeSwap.Solution
+    status: lean-verified
+acknowledgements: Lean, Mathlib, and the cited algorithmic literature.

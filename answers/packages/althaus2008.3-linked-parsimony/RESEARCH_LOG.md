@@ -1,0 +1,9 @@
+# Source model and scope
+
+[Althaus and Naujoks](https://doi.org/10.1007/978-3-540-68552-4_21), Sections 2 and 4, specify the linked objective and an exact algorithm for one recombination with unit mutation cost. Section 6, page 287, asks for more recombinations and an arbitrary mutation matrix. The [dissertation](https://d-nb.info/1051324181/34), Section 1.9, describes the original algorithm and pruning tests. The number of reticulation vertices and the number of switches along the alignment are different parameters.
+
+A site chooses an incoming arc at each reticulation. Costs accrue on the retained arcs in their directed orientation. An unselected reticulation arc with inserted ancestors loses just its last step. The common length of a subdivided arc applies to every site. The direct topology model uses the original matrix on every selected arc. Suppression can change that cost, so the subdivision model is a separate optimization.
+
+[Sankoff](https://doi.org/10.1137/0128004) provides the tree dynamic programming principle. [Kannan and Wheeler](https://doi.org/10.1089/cmb.2013.0134) study network parsimony under general costs. [Felzenszwalb and Huttenlocher](https://doi.org/10.4086/toc.2012.v008a019) give the separable minimum transform. In the linked problem, separate sites share parental choices through transition fees. The coordinate update implements the transition on a cube of parental bit vectors.
+
+The global optimum follows from enumerating binary candidates, with safe exclusion when a nonnegative transition penalty and lower bounds on the emissions already force a score worse than the incumbent. The source's Hamming-specific pruning tests are unnecessary for exactness. The [related speed question](../../../questions/althaus2008.2.json) concerns scaling to larger data.
