@@ -8601,29 +8601,24 @@
    "text": "Can bi-convexity of a graph on $m$ nodes be tested, and a minimum node cover of a bi-convex graph be found, in linear time rather than $O(m^2)$? The authors conjecture so.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 3.1 (Selecting the recombination point r on Q), p. 189",
-   "answer": "On adjacency lists, biconvex recognition and minimum vertex cover can both be done in $O(v+e)$ time. When only adjacency-entry queries are available, a draft on GitHub gives quadratic lower bounds on sparse connected graphs for both tasks. Given a suitable convex order with interval endpoints, the matching step can use that representation. The source's conjecture did not specify its input model.",
+   "answer": "Ordinary adjacency lists give linear time in the input size for biconvex recognition and minimum cover. Dense lists force quadratic cost in the vertex count for both tasks, even with all degrees given. The recognition bound allows sorted lists. The cover bound uses unordered lists of connected biconvex graphs. One given column order with row endpoints supports both tasks in vertex-linear time. Each list probe reads a neighbor by position on either side. The cover lower bound for lists assumes arbitrary list order without adjacency tests. Entry lower bounds use individual cells without degrees or the exact edge count. Randomized trees use finite seeds and per-input error. Endpoint algorithms take the interval representation as input.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "The lower bound rules out vertex-linear query algorithms when the only input access is to individual adjacency entries, with the labelled bipartition supplied. It does not rule out algorithms for adjacency lists or compact interval input.",
+     "relation": "resolution",
+     "scope": "Each list probe reads a neighbor by position on either side. The cover lower bound for lists assumes arbitrary list order without adjacency tests. Entry lower bounds use individual cells without degrees or the exact edge count. Randomized trees use finite seeds and per-input error. Endpoint algorithms take the interval representation as input.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Biconvex graph subroutines: input size and entry access",
+       "title": "Biconvex recognition and minimum vertex cover from lists, matrices and intervals",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gusfield2004-optimal.1-biconvex-input-models",
-       "shows": "The draft proves quadratic adjacency-entry query lower bounds for biconvex recognition and minimum vertex cover even on connected sparse graphs. In the cover family, all inputs are chain graphs and the optimum is two or three. For a finite randomized algorithm with error at most $\\epsilon$ on each input, the baseline requires at least $(1-2\\epsilon)pq$ expected queries in the family with $p+q+2$ vertices.",
+       "shows": "Ordinary adjacency lists give linear time in the input size for biconvex recognition and minimum cover. Dense lists force quadratic cost in the vertex count for both tasks, even with all degrees given. The recognition bound allows sorted lists. The cover bound uses unordered lists of connected biconvex graphs. One given column order with row endpoints supports both tasks in vertex-linear time.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -8636,11 +8631,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -8652,14 +8642,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-27",
+          "note": "Reconciled the entry oracle and endpoint statements with the actual graph definitions. Lean uses nonempty rows and the component bridge hypothesis in the necessity direction. The sorted simulation reads one Boolean cell. For cover the cost counts reads of the varying prefixes, with fixed answers public. The expectation uses finite random seeds with per-input error.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/EndpointDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/ProbeDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/ScanDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-12",
           "note": "Biconvexity quantifies over injective orders on both sides, and the cover number requires witnesses and a universal lower bound. The query tree branches on individual entries. The randomized result uses nonnegative normalized weights on finite seeds and a separate error bound on every instance. The approximation gap requires a feasible alternative cover and a strict factor below 3/2.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Graphs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Queries.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 bcf784c887daec5309f330c4372a6de390bfa0a5e9e10952cc477cb86d25a99e.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -8668,7 +8678,7 @@
           "note": "The pinned Lake project builds. The library and Solution pass the Lean axiom audit allowing only propext, Classical.choice and Quot.sound. Local Comparator accepted the independent Challenge and Solution with Lean, NanoDa and verified Con-Ron. The expected query bound uses a finite normalized seed law and a separate error bound on the baseline and each changed instance. The lower bound is (1−2ε)pq on the baseline.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/931fabfe07985550bde3ded7818da3667a217e82/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/931fabfe07985550bde3ded7818da3667a217e82/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/931fabfe07985550bde3ded7818da3667a217e82/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/931fabfe07985550bde3ded7818da3667a217e82/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/931fabfe07985550bde3ded7818da3667a217e82/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -8678,7 +8688,7 @@
           "note": "The pinned Lake build succeeded. A separate Lean audit traced the axioms of the library and Solution declarations, checked that each registered target was present and allowed only propext, Classical.choice and Quot.sound. The Challenge was excluded from the proof audit.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
@@ -8686,11 +8696,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-27",
+          "note": "Compared the shape and obstruction proofs, the scheduling and sweep certificates, conflict-site witnesses, sorted list simulation and staircase layout bound to their numbered proof dependencies. The implementation, component bookkeeping, word RAM costs, free simulation of common suffixes and use of published algorithms are manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Necessity.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Sufficiency.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Sweep.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/SiteGraphs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Exchange.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Hidden.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-12",
           "note": "Explicit ranks prove the interval properties, matchings bound the cover numbers, and the forbidden cycle uses all possible middle positions. Induction fixes both answer and transcript under agreement. The formal indicator inequality uses the same seed on each paired run, and injectivity bounds hits by transcript length before averaging.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Graphs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Queries.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -8702,11 +8722,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "Checked why component bridges force the endpoint inequalities, the ordering of tied anchors and nested classes, and the greedy matching and backward cover sweep. In the dense cover family the four translated rows preserve degrees and connectivity while the optimum drops by one. The common padding and the token transposition give the expected probe bound even with adaptive queries. The executable checks compare endpoint decisions with direct order searches and verify covers by matching certificates.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://csiflabs.cs.ucdavis.edu/~gusfield/exfinalrec.pdf#page=13", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/checks/verify_intervals.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/checks/verify_access.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/code/intervals.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "In the cover family, selecting the two hubs covers the baseline and the inserted edge forces a third vertex by a matching when p,q≥2. Both graphs admit nested neighborhoods. In the recognition family the insertion creates an induced six-cycle whose three restricted pairs cannot all be intervals. Coupling executions on the same seed forces each changed cell to appear in the baseline transcript with probability at least 1−2ε. Summing over distinct cells bounds expected query count even with repetitions.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Graphs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Queries.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -8714,11 +8744,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "Section 3.1 asks about both graph tasks without specifying how input is accessed. The paper gives linear time in adjacency-list size and rules out vertex-linear time on dense unordered lists even with degrees. The recognition lower bound allows sorted lists and adjacency tests. A given interval presentation permits vertex-linear time. The separate binary matrices use the rooted conflict test without a realizability promise.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://csiflabs.cs.ucdavis.edu/~gusfield/exfinalrec.pdf#page=13", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/212b6e3d9645b4c8294a8cc6db97d46830b6671f/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/FORMALIZATION.md"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The lower bound holds for individual adjacency entries given the bipartition. The cover family has p+q+2 vertices and the recognition family has p+q+4. Balanced choices give quadratic cost for fixed error below 1/2. Neighbor lists, exact edge counts and interval encodings can convey information beyond this oracle.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/318", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Graphs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/BiconvexInput/Queries.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/gusfield2004-optimal.1-biconvex-input-models/lean/palomar/BiconvexInput/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -8727,8 +8767,8 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. The lower bound rules out vertex-linear query algorithms when the only input access is to individual adjacency entries, with the labelled bipartition supplied. It does not rule out algorithms for adjacency lists or compact interval input.",
         "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://github.com/vltanh/phylogenetics-open-questions/blob/7f8601f723961df9e8352fad74f5419f16665a0b/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://doi.org/10.1016/S0166-218X(99)00217-6"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
