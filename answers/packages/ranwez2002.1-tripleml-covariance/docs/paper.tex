@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\ones}{\mathbf{1}}
+\title{Covariance propagation for TripleML distances}
+\author{The-Anh Vu-Le, research direction\\ \small Draft prepared with OpenAI Codex}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ranwez and Gascuel substituted their triplet-fit distances into Weighbor and
+asked for variances and covariances suited to these estimates. We propagate
+one score contribution per full alignment column through the local likelihood
+fits and through earlier branch lengths used to construct new subtree
+messages. The resulting covariance can be computed only for the contrasts
+used in a join. We give covariance-aware versions of Weighbor's additivity
+and quartet positivity calculations. The analysis covers regular fitting
+histories and histories that are locally stable at the population pattern
+law. A numerical JC69 example checks both the initial fits and a subsequent
+subtree fit.
+\end{abstract}
+
+\section{The distance being estimated}
+
+For each pair of active subtrees \(i,j\), TripleML first fits their connecting
+length and chooses a third subtree \(k\) to minimize
+\((d_{ik}-d_{jk})^2+d_{ik}d_{jk}\) using available pilot distances.
+It connects \(i,j,k\) to a new central node, fits the three incident
+lengths \(t_i,t_j,t_k\), and reports \(t_i+t_j\) as the distance for
+the pair. The same construction applies to both leaves and previously
+merged subtrees \cite[pp.~1955--1956, Eqs.~(8)--(10)]{ranwez}.
+Let \(C_x(b)\) be the incoming partial likelihood at the root of one
+subtree for site pattern \(x\) and state \(b\).
+With stationary state frequencies \(\pi\) and transition matrix \(P(t)\),
+the site contribution of a three-subtree fit is
+\[
+ f_x(t)=\sum_a\pi_a
+ \prod_{v\in\{i,j,k\}}\left(\sum_b P_{ab}(t_v)C_{v,x}(b)\right).
+\]
+The likelihood of a two-subtree fit uses one connecting edge as in
+their Eq.~(9). At a leaf, \(C_{v,x}\) is the observation vector.
+After a merge, a new message combines the two old messages with
+transition matrices on the newly estimated limbs. Consequently, a later
+local likelihood has two sources of sampling variation. The sites vary,
+and the input limb lengths fitted from those same sites vary.
+
+We use the observed full column as the unit of analysis, so two fits
+retain their dependence even when their helper subtrees differ. Susko's
+pairwise-distance score covariance already uses shared columns
+\cite[Eqs.~(3)--(5)]{susko}. Dessimoz and Gil and Gil estimate related
+covariances for pairwise-fitted distances \cite{dessimoz,gil}.
+Dessimoz et al. use the inverse joint Hessian for the contrast between
+two limbs in a single leaf triplet \cite[Methods]{dessimozTriplet}.
+Gilks et al. track fitted distance covariances through agglomeration
+from a distance-matrix variance-components model \cite[Sec.~2.9]{gilks}.
+Here separate triplet optimizations can share sites without sharing the
+same fitted likelihood. Their downstream score functions can also depend
+on earlier site-based branch estimates.
+The stacked-estimating-equation calculation below is a standard statistical
+method \cite{stefanski}. The application here specifies the score blocks for
+TripleML, the propagation of estimated clade messages, and the contrasts
+required to replace Weighbor's pairwise variances.
+
+\section{A covariance for staged triplet fits}
+
+Let \(X_1,\ldots,X_n\) be independent columns with the same law \(p\) on a
+finite pattern set \(\mathcal X\). Fix the discrete choices of helpers,
+agglomerations and numerical fit branches. Index all continuously fitted
+parameters in their computation order by blocks \(g=1,\ldots,G\). Write
+\(s_g(x;\theta_g,\theta_{<g})\) for the score of block \(g\) at column
+\(x\), evaluated using the earlier parameters. In a local likelihood
+fit it is \(\partial_{\theta_g}\log f_x\).
+A smooth deterministic operation \(h(\theta_{<g})\), such as a limb
+calculation, can either be substituted in the next score or represented
+by the score equation \(s_g=h(\theta_{<g})-\theta_g\).
+Write \(s(x;\theta)\) for the stacked score and
+\[
+ M(q,\theta)=\sum_x q(x)s(x;\theta).
+\]
+Assume that the population solution \(\theta^*\) is interior, that all
+score functions are continuously differentiable on a neighborhood, and that
+\(M(p,\theta^*)=0\).
+Assume that the diagonal blocks
+\[
+ A_g=-\sum_xp(x)D_gs_g(x;\theta^*)\quad\text{are invertible}.
+\]
+Let \(B_{gh}=\sum_xp(x)D_hs_g(x;\theta^*)\) for \(h<g\), and write
+\(A\) for the lower triangular block matrix with diagonal \(A_g\)
+and blocks \(-B_{gh}\) below the diagonal. Let \(D=H(\theta)\) be
+the vector of distances, where \(H\) is continuously differentiable near \(\theta^*\).
+
+\begin{theorem}[Sensitivity and covariance]\label{thm:influence}
+There is a differentiable local solution \(\theta(q)\) through \(\theta^*\).
+Its directional derivative at \(p\) in any tangent \(a\) of total mass zero is
+\[
+ D\theta(p)[a]=\sum_x a(x)\phi(x),\qquad
+ \phi_g(x)=A_g^{-1}
+ \left(s_g(x;\theta^*)+\sum_{h<g}B_{gh}\phi_h(x)\right).
+\]
+With \(J=DH(\theta^*)\), the distance response is \(\psi(x)=J\phi(x)\).
+For the fit in this neighborhood at the empirical law, the limiting Gaussian
+covariance of \(\sqrt n(\widehat D-D^*)\) is
+\[
+ \Sigma=\Cov_p\{\psi(X)\}.
+\]
+Evaluating the derivative matrices and score rows at the empirical fit and
+taking their centered covariance over empirical frequencies gives a
+consistent estimator of \(\Sigma\). The covariance estimate on the
+original distance scale is \(\widehat\Sigma/n\).
+\end{theorem}
+\begin{proof}
+The implicit-function theorem supplies the local branch because the
+block-triangular derivative of \(M\) in \(\theta\) is \(-A\).
+Differentiate \(M(p+ta,\theta(p+ta))=0\) at zero. This gives
+\(A D\theta(p)[a]=\sum_x a(x)s(x;\theta^*)\).
+Each column response solves this same triangular system with
+\(s(x;\theta^*)\) on the right, so forward substitution gives the stated
+recursion. The chain rule gives \(\psi\), whose \(p\)-mean is zero.
+For independent columns, the empirical frequencies obey the finite
+multinomial central limit theorem. Applying the delta method to the local
+branch gives the displayed covariance. Continuity of the scores, their
+derivatives, inverse matrices and the finite sum defining the covariance
+gives consistency of the plug-in estimate.
+\end{proof}
+
+The sandwich includes all cross-products between block scores. Taking a
+separate covariance from each triplet loses the shared-column terms.
+Holding the earlier fitted clade messages fixed also discards the
+\(B_{gh}\phi_h\) terms. When the discrete choices themselves are estimated,
+one sufficient condition for using this calculation is that a neighborhood
+of \(p\) selects the same finite history. The empirical law lies in that
+neighborhood with probability tending to one, giving the same limiting
+covariance. Strict comparisons of finitely many continuous decision scores
+can provide this condition when their population comparisons are strict.
+This argument does not calibrate decisions at ties or at branch-at-zero
+boundaries.
+
+\section{The Weighbor calculations}
+
+Weighbor combines an additivity score and a positivity score
+\cite[Eqs.~(2)--(5), Appendix~1]{bruno}.
+The pairwise-distance derivation subtracts additive variances under a
+star approximation. The covariance above instead permits direct calibration
+of the linear combinations of triplet-fit distances.
+
+For candidate neighbors \(i,j\), let \(y_k=D_{ik}-D_{jk}\) for
+\(k\notin\{i,j\}\), assembled as \(y=LD\).
+Let \(C\) be a full-row-rank contrast matrix with \(C\ones=0\) and
+\(m-1\) rows when there are \(m\) choices of \(k\).
+At the additive null, \(y^*\) is constant.
+Set
+\[
+ z=C L \widehat D,\qquad V=C L\widehat\Sigma L^T C^T,\qquad
+ T_{\rm add}=n z^T V^{-1}z.
+\]
+A simple basis subtracts one reference value \(y_{k_0}\) from each
+of the other values. The covariance can be computed by transforming
+the site rows first.
+
+\begin{proposition}[Additivity contrasts]\label{prop:add}
+If \(V\) is positive definite, \(T_{\rm add}\) is the same for every
+basis \(C\) of the contrast space. Under the regular conditions
+of Theorem~\ref{thm:influence}, a constant population vector \(y^*\) and
+a positive definite population contrast covariance, \(T_{\rm add}\)
+converges in law to \(\chi^2_{m-1}\) for a prespecified pair.
+\end{proposition}
+\begin{proof}
+Another basis has the form \(RC\) for an invertible matrix \(R\). Its
+contrast and covariance are \(Rz\) and \(RVR^T\). Substitution of
+\((RVR^T)^{-1}=R^{-T}V^{-1}R^{-1}\) cancels \(R\). In the stated
+null model, the limiting centered Gaussian in Theorem~1 yields the
+chi-square law after standardizing its covariance.
+\end{proof}
+
+For the positivity part, fix two other subtrees \(k,l\) and form
+\[
+ q_1=(D_{ik}+D_{jl}-D_{ij}-D_{kl})/2,\qquad
+ q_2=(D_{il}+D_{jk}-D_{ij}-D_{kl})/2.
+\]
+For an additive metric with split \(ij\mid kl\), both means equal the
+internal length. Let \(Q\) be the two-row contrast matrix in these formulas,
+and let \(W=Q\widehat\Sigma Q^T\). With a positive definite \(W\), use
+\[
+ w=\frac{W^{-1}\ones}{\ones^TW^{-1}\ones},\qquad
+ \widehat t=w^TQ\widehat D,\qquad
+ \widehat{\Var}(\widehat t)=\frac{1}{n\ones^TW^{-1}\ones}.
+\]
+The standardized \(\widehat t\) can be used in the positivity score of
+Weighbor's Eq.~(14) for this quartet. The selected minimum of scores over
+quartets in Eq.~(15) is a separate step. A standardized score at that
+minimum has a different null calibration from a prespecified quartet.
+
+\begin{proposition}[Positivity weights]\label{prop:pos}
+For any positive definite two-dimensional covariance \(W\), the vector
+\(w\) above uniquely minimizes \(u^TWu\) subject to
+\(\ones^Tu=1\). Its value is \((\ones^TW^{-1}\ones)^{-1}\).
+\end{proposition}
+\begin{proof}
+The sum of the entries of \(w\) is one, and
+\(Ww=\ones/(\ones^TW^{-1}\ones)\).
+Write any feasible vector as \(u=w+v\), where \(\ones^Tv=0\).
+The mixed term is zero and \(v^TWv>0\) for \(v\ne0\).
+\end{proof}
+
+\section{Implementation check and scope}
+
+The supplied checker uses a generated five-taxon JC69 distribution with
+\(4^5=1024\) full patterns. It computes all ten pilot pair fits, chooses
+helpers by the original criterion at the population law, and computes all
+ten initial triplet fits. For one fixed merge it computes the new partial
+likelihood from the limb estimates in Ranwez and Gascuel's Eq.~(5). It then
+fits two further three-subtree likelihoods with prespecified helpers. The
+numerical implementation
+uses analytic site scores and centered coordinate differences for score
+Jacobians. Refits of the same history in eight probability-perturbation
+directions check the derivative prediction. For a downstream pair sum,
+the estimated variance on the \(\sqrt n\) scale is about \(0.896\) with propagation
+and \(0.853\) when upstream lengths are frozen. The checker also verifies
+the positivity weights against the two-dimensional covariance, and checks
+additivity basis invariance on a sampled alignment.
+These fits idealize the original iterative optimizer by solving its local
+score equations. A fixed early stopping tolerance is outside the
+root-based asymptotic argument.
+
+For practical use, retain site rows or weighted full-pattern rows and
+apply the desired contrasts before taking cross-products. This avoids
+materializing a dense covariance over all active pair distances when
+only a few contrasts are required. It still requires derivative and
+likelihood calculations, and a test treating all quartets exactly can
+be more expensive than Weighbor's original heuristics. The approach
+requires a regular fit and a nonsingular covariance on the tested
+contrasts. The reference code checks a fixed history. A complete
+performance comparison of covariance-aware agglomeration, behavior at
+ties or boundaries, and a justified large-tree pruning rule remain open.
+
+\begin{thebibliography}{9}
+\bibitem{ranwez} V. Ranwez and O. Gascuel. Improvement of distance-based
+phylogenetic methods by a local maximum likelihood approach using triplets.
+\emph{Mol. Biol. Evol.} 19 (2002), 1952--1963.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a004019}{doi}.
+\bibitem{bruno} W. J. Bruno, N. D. Socci and A. L. Halpern.
+Weighted neighbor joining, a likelihood-based approach to distance-based
+phylogeny reconstruction. \emph{Mol. Biol. Evol.} 17 (2000), 189--197.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026231}{doi}.
+\bibitem{susko} E. Susko. Confidence regions and hypothesis tests for
+topologies using generalized least squares.
+\emph{Mol. Biol. Evol.} 20 (2003), 862--868.
+\href{https://doi.org/10.1093/molbev/msg093}{doi}.
+\bibitem{dessimozTriplet} C. Dessimoz, M. Gil, A. Schneider and G. H. Gonnet.
+Fast estimation of the difference between two PAM/JTT evolutionary
+distances in triplets of homologous sequences.
+\emph{BMC Bioinformatics} 7 (2006), 529.
+\href{https://doi.org/10.1186/1471-2105-7-529}{doi}.
+\bibitem{gilks} W. R. Gilks, T. M. W. Nye and P. Liò.
+A variance-components model for distance-matrix phylogenetic reconstruction.
+\emph{Stat. Appl. Genet. Mol. Biol.} 10 (2011), Article 16.
+\href{https://doi.org/10.2202/1544-6115.1574}{doi}.
+\bibitem{dessimoz} C. Dessimoz and M. Gil. Covariance of maximum likelihood
+evolutionary distances between sequences aligned pairwise.
+\emph{BMC Evol. Biol.} 8 (2008), 179.
+\href{https://doi.org/10.1186/1471-2148-8-179}{doi}.
+\bibitem{gil} M. Gil. Fast and accurate estimation of the covariance
+between pairwise maximum likelihood distances. \emph{PeerJ} 2 (2014), e583.
+\href{https://doi.org/10.7717/peerj.583}{doi}.
+\bibitem{stefanski} L. A. Stefanski and D. D. Boos.
+The calculus of M-estimation. \emph{Amer. Statist.} 56 (2002), 29--38.
+\href{https://doi.org/10.1198/000313002753631330}{doi}.
+\end{thebibliography}
+\end{document}

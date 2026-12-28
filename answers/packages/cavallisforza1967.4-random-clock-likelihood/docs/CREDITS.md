@@ -1,0 +1,7 @@
+# Scope and attribution
+
+The-Anh Vu-Le commissioned the study for the phylogenetic open questions catalogue. The inference agent researched the historical question, derived the nonparametric identification results, wrote the manuscript and draft Lean declarations, and implemented the reference computation. The coordinating agent independently reviewed the mathematics, including the Hessian normalization, the single-trait obstruction, the independent increment inversion, and the chronological recursion. The Lean files await compilation.
+
+Cavalli-Sforza and Edwards proposed the time-varying variance model and gave the joint-position criterion. Harmon et al., Revell, Martin et al., Hiscott et al., and Quintero developed related likelihoods and inference methods. Yakowitz and Spragins proved finite multivariate Gaussian mixture identifiability. The finite-bank optimality bound follows directly from the directional derivatives of a concave log likelihood. See the primary citations in the [manuscript](paper.pdf).
+
+The catalogue row had empty evidence, works, and draft fields. Searches for the question identifier in existing draft paths and all-state pull requests found no earlier question-specific package before this submission. Related Cavalli-Sforza and Edwards drafts address different models or estimation problems. Literature searches covered variable-rate Brownian trait models, time-changed comparative models, Gaussian mixture identifiability, and recovery of phylogenetic covariance and rate processes.

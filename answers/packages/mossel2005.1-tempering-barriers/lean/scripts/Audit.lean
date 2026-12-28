@@ -1,0 +1,20 @@
+import TemperingBarriers.Main
+
+#print axioms TemperingBarriers.fifteen_distinct_encodings
+#print axioms TemperingBarriers.peaks_not_adjacent
+#print axioms TemperingBarriers.topology_exit
+#print axioms TemperingBarriers.permutation_preserves_allIn
+#print axioms TemperingBarriers.replica_exit
+#print axioms TemperingBarriers.allIn_mass
+#print axioms TemperingBarriers.exitLayer_mass_bound
+#print axioms TemperingBarriers.choose_cold_peak
+#print axioms TemperingBarriers.trajectory_escape
+#print axioms TemperingBarriers.conditional_survival
+#print axioms TemperingBarriers.coupled_cold_bias
+#print axioms TemperingBarriers.integrated_tempering_gap
+#print axioms TemperingBarriers.normalization_preserves_gap
+#print axioms TemperingBarriers.prior_power_envelope
+#print axioms TemperingBarriers.prior_power_integrals
+#print axioms TemperingBarriers.sum_temperature_bound
+#print axioms TemperingBarriers.coupled_cold_bias_exponential
+#print axioms TemperingBarriers.temperature_resource_bound

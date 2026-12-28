@@ -1,0 +1,933 @@
+[
+  {
+    "name": "unit_product",
+    "module": "Cube",
+    "header": "theorem unit_product {M : Type*} (s : Finset M) {z : M → ℝ} (hz : Cube z) :\n    0 ≤ ∏ i ∈ s, z i ∧ (∏ i ∈ s, z i) ≤ 1",
+    "named_arguments": [
+      "M",
+      "s",
+      "z",
+      "hz"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "product_lipschitz",
+    "module": "Cube",
+    "header": "theorem product_lipschitz {M : Type*} (s : Finset M) {z w : M → ℝ}\n    (hz : Cube z) (hw : Cube w) {δ : ℝ} (hδ : 0 ≤ δ)\n    (hzw : ∀ i, |z i-w i| ≤ δ) :\n    |(∏ i ∈ s, z i)-(∏ i ∈ s, w i)| ≤ s.card*δ",
+    "named_arguments": [
+      "M",
+      "s",
+      "z",
+      "w",
+      "hz",
+      "hw",
+      "δ",
+      "hδ",
+      "hzw"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "rank_lift_cube",
+    "module": "Cube",
+    "header": "theorem rank_lift_cube {E M : Type*} (ranks : E → Finset M)\n    {z : M → ℝ} (hz : Cube z) : Cube (rankLift ranks z)",
+    "named_arguments": [
+      "E",
+      "M",
+      "ranks",
+      "z",
+      "hz"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "interior_edge_fidelity",
+    "module": "Cube",
+    "header": "theorem interior_edge_fidelity {E M : Type*} (ranks : E → Finset M)\n    {z : M → ℝ} (hz : Interior z) (e : E) (he : (ranks e).Nonempty) :\n    0 < rankLift ranks z e ∧ rankLift ranks z e < 1",
+    "named_arguments": [
+      "E",
+      "M",
+      "ranks",
+      "z",
+      "hz",
+      "e",
+      "he"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "ranked_likelihood_bounds",
+    "module": "Cube",
+    "header": "theorem ranked_likelihood_bounds {S E A M : Type*}\n    [Fintype S] [DecidableEq S] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (data : Fin N → A → S) {z : M → ℝ} (hz : Cube z) :\n    0 ≤ rankedLikelihood π t ranks data z ∧ rankedLikelihood π t ranks data z ≤ 1",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "data",
+      "z",
+      "hz"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "ranked_likelihood_lipschitz",
+    "module": "Cube",
+    "header": "theorem ranked_likelihood_lipschitz {S E A M : Type*}\n    [Fintype S] [DecidableEq S] [Fintype M] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (data : Fin N → A → S) :\n    CubeLipschitz (rankedLikelihood π t ranks data)\n      ((N:ℝ)*t.edges*Fintype.card M)",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "data"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "height_difference",
+    "module": "Cube",
+    "header": "theorem height_difference {m a b : ℕ} (δ : Fin m → ℝ) (hab : a ≤ b) :\n    height δ b-height δ a = ∑ i ∈ crossingRanks m a b, δ i",
+    "named_arguments": [
+      "m",
+      "a",
+      "b",
+      "δ",
+      "hab"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "positive_increments_strict_heights",
+    "module": "Cube",
+    "header": "theorem positive_increments_strict_heights {m a b : ℕ} (δ : Fin m → ℝ)\n    (hδ : ∀ i, 0 < δ i) (hab : a < b) (hb : b ≤ m) : height δ a < height δ b",
+    "named_arguments": [
+      "m",
+      "a",
+      "b",
+      "δ",
+      "hδ",
+      "hab",
+      "hb"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "exponential_rank_product",
+    "module": "Cube",
+    "header": "theorem exponential_rank_product {E M : Type*} (ranks : E → Finset M)\n    (δ : M → ℝ) (e : E) :\n    rankLift ranks (fun i => Real.exp (-δ i)) e =\n      Real.exp (-(∑ i ∈ ranks e, δ i))",
+    "named_arguments": [
+      "E",
+      "M",
+      "ranks",
+      "δ",
+      "e"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "nonnegative_increments_cube",
+    "module": "Cube",
+    "header": "theorem nonnegative_increments_cube {M : Type*} (δ : M → ℝ) (hδ : ∀ i, 0 ≤ δ i) :\n    Cube (fun i => Real.exp (-δ i))",
+    "named_arguments": [
+      "M",
+      "δ",
+      "hδ"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "interior_clock_realization",
+    "module": "Cube",
+    "header": "theorem interior_clock_realization {E M : Type*} (ranks : E → Finset M)\n    {z : M → ℝ} (hz : Interior z) :\n    ∃ δ : M → ℝ, (∀ i, 0 < δ i) ∧\n      ∀ e, Real.exp (-(∑ i ∈ ranks e, δ i)) = rankLift ranks z e",
+    "named_arguments": [
+      "E",
+      "M",
+      "ranks",
+      "z",
+      "hz"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "interiorize_bounds",
+    "module": "Cube",
+    "header": "theorem interiorize_bounds {M : Type*} {z : M → ℝ} (hz : Cube z)\n    {δ : ℝ} (hδ : 0 < δ) (hsmall : δ < 1/2) :\n    Interior (interiorize δ z) ∧ ∀ i, |interiorize δ z i-z i| ≤ δ",
+    "named_arguments": [
+      "M",
+      "z",
+      "hz",
+      "δ",
+      "hδ",
+      "hsmall"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "interiorize_likelihood",
+    "module": "Cube",
+    "header": "theorem interiorize_likelihood {S E A M : Type*}\n    [Fintype S] [DecidableEq S] [Fintype M] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (data : Fin N → A → S) {z : M → ℝ} (hz : Cube z)\n    {δ : ℝ} (hδ : 0 < δ) (hsmall : δ < 1/2) :\n    Interior (interiorize δ z) ∧\n    |rankedLikelihood π t ranks data (interiorize δ z)-rankedLikelihood π t ranks data z|\n      ≤ ((N:ℝ)*t.edges*Fintype.card M)*δ",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "data",
+      "z",
+      "hz",
+      "δ",
+      "hδ",
+      "hsmall"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "prune_positive",
+    "module": "Cube",
+    "header": "theorem prune_positive {S E A : Type*} [Fintype S] [DecidableEq S] [Nonempty S]\n    (π : Stationary S) {z : E → ℝ} (hz : Cube z) (y : A → S)\n    (t : Tree E A) (hpend : PendantInterior z t) (s : S) : 0 < prune π 1 z y t s",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "π",
+      "z",
+      "hz",
+      "y",
+      "t",
+      "hpend",
+      "s"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "ranked_likelihood_positive",
+    "module": "Cube",
+    "header": "theorem ranked_likelihood_positive {S E A M : Type*}\n    [Fintype S] [DecidableEq S] [Nonempty S] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (hspans : PendantSpans ranks t) (data : Fin N → A → S)\n    {z : M → ℝ} (hz : Interior z) : 0 < rankedLikelihood π t ranks data z",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "hspans",
+      "data",
+      "z",
+      "hz"
+    ],
+    "paper": "Section 2 and Lemma 2: clock coordinates, Lipschitz bounds and positivity"
+  },
+  {
+    "name": "ranked_likelihood_continuous",
+    "module": "Compact",
+    "header": "theorem ranked_likelihood_continuous {S E A M : Type*}\n    [Fintype S] [DecidableEq S] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (data : Fin N → A → S) : Continuous (rankedLikelihood π t ranks data)",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "data"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "ranked_cube_maximum",
+    "module": "Compact",
+    "header": "theorem ranked_cube_maximum {S E A M : Type*}\n    [Fintype S] [DecidableEq S] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (data : Fin N → A → S) :\n    ∃ z : M → ℝ, Cube z ∧\n      ∀ w, Cube w → rankedLikelihood π t ranks data w ≤ rankedLikelihood π t ranks data z",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "data"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "finite_chart_maximum",
+    "module": "Compact",
+    "header": "theorem finite_chart_maximum {S E A M T : Type*}\n    [Fintype S] [DecidableEq S] [Fintype T] [Nonempty T] {N : ℕ}\n    (π : Stationary S) (trees : T → Tree E A) (ranks : T → E → Finset M)\n    (data : Fin N → A → S) :\n    ∃ t : T, ∃ z : M → ℝ, Cube z ∧\n      ∀ u w, Cube w → rankedLikelihood π (trees u) (ranks u) data w ≤\n        rankedLikelihood π (trees t) (ranks t) data z",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "T",
+      "N",
+      "π",
+      "trees",
+      "ranks",
+      "data"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "interior_grid_bounds",
+    "module": "Compact",
+    "header": "theorem interior_grid_bounds {M : Type*} (q : ℕ) (v : M → Fin (q+1)) :\n    Interior (interiorGrid q v)",
+    "named_arguments": [
+      "M",
+      "q",
+      "v"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "interior_grid_cover",
+    "module": "Compact",
+    "header": "theorem interior_grid_cover {M : Type*} (q : ℕ) {z : M → ℝ} (hz : Cube z) :\n    ∃ v : M → Fin (q+1), ∀ i, |z i-interiorGrid q v i| ≤ 2/((q:ℝ)+2)",
+    "named_arguments": [
+      "M",
+      "q",
+      "z",
+      "hz"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "finite_grid_epsilon",
+    "module": "Compact",
+    "header": "theorem finite_grid_epsilon {T M : Type*} [Fintype T] [Nonempty T] [Fintype M]\n    (f : T → (M → ℝ) → ℝ) {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε)\n    (hf : ∀ t, CubeLipschitz (f t) C) :\n    ∃ q : ℕ, ∃ t : T, ∃ v : M → Fin (q+1), Interior (interiorGrid q v) ∧\n      ∀ u z, Cube z → f u z ≤ f t (interiorGrid q v)+ε",
+    "named_arguments": [
+      "T",
+      "M",
+      "f",
+      "C",
+      "ε",
+      "hC",
+      "hε",
+      "hf"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "finite_clock_epsilon",
+    "module": "Compact",
+    "header": "theorem finite_clock_epsilon {S E A M T : Type*}\n    [Fintype S] [DecidableEq S] [Fintype M] [Fintype T] [Nonempty T] {N D : ℕ}\n    (π : Stationary S) (trees : T → Tree E A) (ranks : T → E → Finset M)\n    (data : Fin N → A → S) (hD : ∀ t, (trees t).edges ≤ D)\n    {ε : ℝ} (hε : 0 < ε) :\n    ∃ q : ℕ, ∃ t : T, ∃ v : M → Fin (q+1), Interior (interiorGrid q v) ∧\n      ∀ u z, Cube z → rankedLikelihood π (trees u) (ranks u) data z ≤\n        rankedLikelihood π (trees t) (ranks t) data (interiorGrid q v)+ε",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "T",
+      "N",
+      "D",
+      "π",
+      "trees",
+      "ranks",
+      "data",
+      "hD",
+      "ε",
+      "hε"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "finite_edge_upper_bounds",
+    "module": "Compact",
+    "header": "theorem finite_edge_upper_bounds {M : Type*} [Fintype M]\n    (f : (M → ℝ) → ℝ) {C B : ℝ} (hC : 0 ≤ C) (hf : CubeLipschitz f C) :\n    (∀ z, Cube z → f z ≤ B) ↔ (∀ z, Interior z → f z ≤ B)",
+    "named_arguments": [
+      "M",
+      "f",
+      "C",
+      "B",
+      "hC",
+      "hf"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "finite_dyadic_depth",
+    "module": "Compact",
+    "header": "theorem finite_dyadic_depth {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) :\n    ∃ D : ℕ, C/(2:ℝ)^(D+1) ≤ ε",
+    "named_arguments": [
+      "C",
+      "ε",
+      "hC",
+      "hε"
+    ],
+    "paper": "Lemma 2 and Lemma 4: compact closure, finite grids and depth"
+  },
+  {
+    "name": "projected_mass_nonnegative",
+    "module": "Projection",
+    "header": "theorem projected_mass_nonnegative {Ω X : Type*} [Fintype Ω] [DecidableEq X]\n    (mass : Ω → ℝ) (observe : Ω → X) (hmass : ∀ ω, 0 ≤ mass ω) (x : X) :\n    0 ≤ projectedMass mass observe x",
+    "named_arguments": [
+      "Ω",
+      "X",
+      "mass",
+      "observe",
+      "hmass",
+      "x"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "projected_mass_probability",
+    "module": "Projection",
+    "header": "theorem projected_mass_probability {Ω X : Type*}\n    [Fintype Ω] [Fintype X] [DecidableEq X]\n    (mass : Ω → ℝ) (observe : Ω → X) (htotal : ∑ ω, mass ω = 1) :\n    ∑ x, projectedMass mass observe x = 1",
+    "named_arguments": [
+      "Ω",
+      "X",
+      "mass",
+      "observe",
+      "htotal"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "projection_dominates",
+    "module": "Projection",
+    "header": "theorem projection_dominates {Ω X Y : Type*} [Fintype Ω]\n    [DecidableEq X] [DecidableEq Y]\n    (mass : Ω → ℝ) (observe : Ω → X) (restriction : X → Y)\n    (hmass : ∀ ω, 0 ≤ mass ω) (x : X) :\n    projectedMass mass observe x ≤\n      projectedMass mass (restriction ∘ observe) (restriction x)",
+    "named_arguments": [
+      "Ω",
+      "X",
+      "Y",
+      "mass",
+      "observe",
+      "restriction",
+      "hmass",
+      "x"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "projected_likelihood_bound",
+    "module": "Projection",
+    "header": "theorem projected_likelihood_bound {Ω X Y : Type*} [Fintype Ω]\n    [DecidableEq X] [DecidableEq Y] {N : ℕ}\n    (mass : Ω → ℝ) (observe : Ω → X) (restriction : X → Y)\n    (hmass : ∀ ω, 0 ≤ mass ω) (data : Fin N → X) :\n    sampleProduct (projectedMass mass observe) data ≤\n      sampleProduct (projectedMass mass (restriction ∘ observe)) (restriction ∘ data)",
+    "named_arguments": [
+      "Ω",
+      "X",
+      "Y",
+      "N",
+      "mass",
+      "observe",
+      "restriction",
+      "hmass",
+      "data"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "completion_class_bound",
+    "module": "Projection",
+    "header": "theorem completion_class_bound {Θ Ω X Y : Type*} [Fintype Ω]\n    [DecidableEq X] [DecidableEq Y] {N : ℕ}\n    (mass : Θ → Ω → ℝ) (observe : Ω → X) (restriction : X → Y)\n    (data : Fin N → X) (region : Set Θ) (U : ℝ)\n    (hmass : ∀ θ ∈ region, ∀ ω, 0 ≤ mass θ ω)\n    (hprefix : ∀ θ ∈ region,\n      sampleProduct (projectedMass (mass θ) (restriction ∘ observe)) (restriction ∘ data) ≤ U) :\n    ∀ θ ∈ region, sampleProduct (projectedMass (mass θ) observe) data ≤ U",
+    "named_arguments": [
+      "Θ",
+      "Ω",
+      "X",
+      "Y",
+      "N",
+      "mass",
+      "observe",
+      "restriction",
+      "data",
+      "region",
+      "U",
+      "hmass",
+      "hprefix"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "monotone_class_bound",
+    "module": "Projection",
+    "header": "theorem monotone_class_bound {Θ : Type*} (L : Θ → ℝ) (parent child : Set Θ)\n    (U V : ℝ) (hsub : child ⊆ parent)\n    (hU : ∀ θ ∈ parent, L θ ≤ U) (hV : ∀ θ ∈ child, L θ ≤ V) :\n    (∀ θ ∈ child, L θ ≤ min U V) ∧ min U V ≤ U",
+    "named_arguments": [
+      "Θ",
+      "L",
+      "parent",
+      "child",
+      "U",
+      "V",
+      "hsub",
+      "hU",
+      "hV"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "prune_completion_class",
+    "module": "Projection",
+    "header": "theorem prune_completion_class {Θ : Type*} (L : Θ → ℝ) (region : Set Θ)\n    (U incumbent : ℝ) (hU : ∀ θ ∈ region, L θ ≤ U) (hcut : U < incumbent) :\n    ∀ θ ∈ region, L θ < incumbent",
+    "named_arguments": [
+      "Θ",
+      "L",
+      "region",
+      "U",
+      "incumbent",
+      "hU",
+      "hcut"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "ordered_relative_likelihood",
+    "module": "Projection",
+    "header": "theorem ordered_relative_likelihood {X : Type*} {N : ℕ}\n    (p : X → ℝ) (data : Fin N → X) (q : ℝ) :\n    sampleProduct (fun x => p x/q) data = sampleProduct p data/q^N",
+    "named_arguments": [
+      "X",
+      "N",
+      "p",
+      "data",
+      "q"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "refresh_average",
+    "module": "Projection",
+    "header": "theorem refresh_average (S : Type*) [Fintype S] (π : Stationary S)\n    (x : ℝ) (f : S → ℝ) : average π (refresh π x f) = average π f",
+    "named_arguments": [
+      "S",
+      "π",
+      "x",
+      "f"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "refresh_semigroup",
+    "module": "Projection",
+    "header": "theorem refresh_semigroup {S : Type*} [Fintype S]\n    (π : Stationary S) (x y : ℝ) (f : S → ℝ) (s : S) :\n    refresh π x (refresh π y f) s = refresh π (x*y) f s",
+    "named_arguments": [
+      "S",
+      "π",
+      "x",
+      "y",
+      "f",
+      "s"
+    ],
+    "paper": "Lemma 1 and Section 3: projection and completion classes"
+  },
+  {
+    "name": "upper_kernel_bounds",
+    "module": "Interval",
+    "header": "theorem upper_kernel_bounds {S : Type*} [Fintype S] [DecidableEq S]\n    (π : Stationary S) {a b : ℝ} (ha : 0 ≤ a ∧ a ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1)\n    (s v : S) : 0 ≤ upperKernel π a b s v ∧ upperKernel π a b s v ≤ 1",
+    "named_arguments": [
+      "S",
+      "π",
+      "a",
+      "b",
+      "ha",
+      "hb",
+      "s",
+      "v"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "upper_kernel_dominates",
+    "module": "Interval",
+    "header": "theorem upper_kernel_dominates {S : Type*} [Fintype S] [DecidableEq S]\n    (π : Stationary S) {a b z : ℝ} (haz : a ≤ z) (hzb : z ≤ b) (s v : S) :\n    z*(if s=v then 1 else 0)+(1-z)*π.prob v ≤ upperKernel π a b s v",
+    "named_arguments": [
+      "S",
+      "π",
+      "a",
+      "b",
+      "z",
+      "haz",
+      "hzb",
+      "s",
+      "v"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "upper_prune_bounds",
+    "module": "Interval",
+    "header": "theorem upper_prune_bounds {S E A : Type*} [Fintype S] [DecidableEq S]\n    (π : Stationary S) {lo hi : E → ℝ} (hlo : Cube lo) (hhi : Cube hi)\n    (y : A → S) (t : Tree E A) (s : S) :\n    0 ≤ upperPrune π lo hi y t s ∧ upperPrune π lo hi y t s ≤ 1",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "π",
+      "lo",
+      "hi",
+      "hlo",
+      "hhi",
+      "y",
+      "t",
+      "s"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "interval_prune_upper",
+    "module": "Interval",
+    "header": "theorem interval_prune_upper {S E A : Type*} [Fintype S] [DecidableEq S]\n    (π : Stationary S) {lo hi z : E → ℝ} (hlo : Cube lo) (hhi : Cube hi)\n    (hz : Cube z) (hbox : BoxContains lo hi z)\n    (y : A → S) (t : Tree E A) (s : S) :\n    prune π 1 z y t s ≤ upperPrune π lo hi y t s",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "π",
+      "lo",
+      "hi",
+      "z",
+      "hlo",
+      "hhi",
+      "hz",
+      "hbox",
+      "y",
+      "t",
+      "s"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "interval_site_upper",
+    "module": "Interval",
+    "header": "theorem interval_site_upper {S E A : Type*} [Fintype S] [DecidableEq S]\n    (π : Stationary S) {lo hi z : E → ℝ} (hlo : Cube lo) (hhi : Cube hi)\n    (hz : Cube z) (hbox : BoxContains lo hi z)\n    (y : A → S) (t : Tree E A) :\n    siteProb π 1 t z y ≤ upperSite π t lo hi y",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "π",
+      "lo",
+      "hi",
+      "z",
+      "hlo",
+      "hhi",
+      "hz",
+      "hbox",
+      "y",
+      "t"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "rank_interval_contains",
+    "module": "Interval",
+    "header": "theorem rank_interval_contains {E M : Type*} (ranks : E → Finset M)\n    {lo hi z : M → ℝ} (hlo : Cube lo) (hhi : Cube hi) (hz : Cube z)\n    (hbox : BoxContains lo hi z) :\n    BoxContains (rankLift ranks lo) (rankLift ranks hi) (rankLift ranks z)",
+    "named_arguments": [
+      "E",
+      "M",
+      "ranks",
+      "lo",
+      "hi",
+      "z",
+      "hlo",
+      "hhi",
+      "hz",
+      "hbox"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "interval_likelihood_upper",
+    "module": "Interval",
+    "header": "theorem interval_likelihood_upper {S E A M : Type*}\n    [Fintype S] [DecidableEq S] {N : ℕ}\n    (π : Stationary S) (t : Tree E A) (ranks : E → Finset M)\n    (data : Fin N → A → S) {lo hi z : M → ℝ}\n    (hlo : Cube lo) (hhi : Cube hi) (hz : Cube z) (hbox : BoxContains lo hi z) :\n    rankedLikelihood π t ranks data z ≤\n      ∏ j, upperSite π t (rankLift ranks lo) (rankLift ranks hi) (data j)",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "N",
+      "π",
+      "t",
+      "ranks",
+      "data",
+      "lo",
+      "hi",
+      "z",
+      "hlo",
+      "hhi",
+      "hz",
+      "hbox"
+    ],
+    "paper": "Lemma 3: interval upper certificates"
+  },
+  {
+    "name": "box_midpoint_interior",
+    "module": "Search",
+    "header": "theorem box_midpoint_interior {M : Type*} {lo hi : M → ℝ}\n    (hlo : Cube lo) (hhi : Cube hi) (hstrict : ∀ i, lo i < hi i) :\n    Interior (boxCenter lo hi)",
+    "named_arguments": [
+      "M",
+      "lo",
+      "hi",
+      "hlo",
+      "hhi",
+      "hstrict"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "box_midpoint_distance",
+    "module": "Search",
+    "header": "theorem box_midpoint_distance {M : Type*} {lo hi z : M → ℝ} {r : ℝ}\n    (hz : BoxContains lo hi z) (hwidth : ∀ i, hi i-lo i ≤ 2*r) :\n    ∀ i, |z i-boxCenter lo hi i| ≤ r",
+    "named_arguments": [
+      "M",
+      "lo",
+      "hi",
+      "z",
+      "r",
+      "hz",
+      "hwidth"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "midpoint_upper_certificate",
+    "module": "Search",
+    "header": "theorem midpoint_upper_certificate {M : Type*} (f : (M → ℝ) → ℝ) {C r : ℝ}\n    (hf : CubeLipschitz f C) (hr : 0 ≤ r) {lo hi z : M → ℝ}\n    (hlo : Cube lo) (hhi : Cube hi) (hstrict : ∀ i, lo i < hi i)\n    (hz : Cube z) (hbox : BoxContains lo hi z) (hwidth : ∀ i, hi i-lo i ≤ 2*r) :\n    f z ≤ f (boxCenter lo hi)+C*r",
+    "named_arguments": [
+      "M",
+      "f",
+      "C",
+      "r",
+      "hf",
+      "hr",
+      "lo",
+      "hi",
+      "z",
+      "hlo",
+      "hhi",
+      "hstrict",
+      "hz",
+      "hbox",
+      "hwidth"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "box_bisect_cover",
+    "module": "Search",
+    "header": "theorem box_bisect_cover {M : Type*} [DecidableEq M]\n    (lo hi z : M → ℝ) (j : M) (hbox : BoxContains lo hi z) :\n    BoxContains lo (Function.update hi j ((lo j+hi j)/2)) z ∨\n    BoxContains (Function.update lo j ((lo j+hi j)/2)) hi z",
+    "named_arguments": [
+      "M",
+      "lo",
+      "hi",
+      "z",
+      "j",
+      "hbox"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "scalar_grid_cover",
+    "module": "Search",
+    "header": "theorem scalar_grid_cover {q : ℕ} (hq : 0 < q) {x : ℝ} (hx : 0 ≤ x ∧ x ≤ 1) :\n    ∃ v : Fin q, (v:ℝ)/(q:ℝ) ≤ x ∧ x ≤ ((v:ℝ)+1)/(q:ℝ)",
+    "named_arguments": [
+      "q",
+      "hq",
+      "x",
+      "hx"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "dyadic_grid_cover",
+    "module": "Search",
+    "header": "theorem dyadic_grid_cover {M : Type*} (D : ℕ) {z : M → ℝ} (hz : Cube z) :\n    ∃ v : M → Fin (2^D), BoxContains (gridLo (2^D) v) (gridHi (2^D) v) z",
+    "named_arguments": [
+      "M",
+      "D",
+      "z",
+      "hz"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "grid_box_properties",
+    "module": "Search",
+    "header": "theorem grid_box_properties {M : Type*} {q : ℕ} (hq : 0 < q) (v : M → Fin q) :\n    Cube (gridLo q v) ∧ Cube (gridHi q v) ∧\n    (∀ i, gridLo q v i < gridHi q v i) ∧\n    ∀ i, gridHi q v i-gridLo q v i = 1/(q:ℝ)",
+    "named_arguments": [
+      "M",
+      "q",
+      "hq",
+      "v"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "finite_dyadic_epsilon",
+    "module": "Search",
+    "header": "theorem finite_dyadic_epsilon {T M : Type*}\n    [Fintype T] [Nonempty T] [Fintype M]\n    (f : T → (M → ℝ) → ℝ) {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε)\n    (hf : ∀ t, CubeLipschitz (f t) C) :\n    ∃ D : ℕ, C/(2:ℝ)^(D+1) ≤ ε ∧\n      ∃ t : T, ∃ v : M → Fin (2^D),\n        Interior (boxCenter (gridLo (2^D) v) (gridHi (2^D) v)) ∧\n        ∀ u z, Cube z → f u z ≤\n          f t (boxCenter (gridLo (2^D) v) (gridHi (2^D) v))+ε",
+    "named_arguments": [
+      "T",
+      "M",
+      "f",
+      "C",
+      "ε",
+      "hC",
+      "hε",
+      "hf"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "no_expansion_at_depth",
+    "module": "Search",
+    "header": "theorem no_expansion_at_depth {C ε value incumbent upper : ℝ} {D : ℕ}\n    (hdepth : C/(2:ℝ)^(D+1) ≤ ε) (hvalue : value ≤ incumbent)\n    (hupper : upper ≤ value+C/(2:ℝ)^(D+1)) :\n    ¬incumbent+ε < upper",
+    "named_arguments": [
+      "C",
+      "ε",
+      "value",
+      "incumbent",
+      "upper",
+      "D",
+      "hdepth",
+      "hvalue",
+      "hupper"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "split_depth_cap",
+    "module": "Search",
+    "header": "theorem split_depth_cap {M : Type*} [DecidableEq M] (depth : M → ℕ)\n    (D : ℕ) (j : M) (hcap : ∀ i, depth i ≤ D)\n    (hmin : ∀ i, depth j ≤ depth i) (hbelow : ∃ i, depth i < D) :\n    ∀ i, Function.update depth j (depth j+1) i ≤ D",
+    "named_arguments": [
+      "M",
+      "depth",
+      "D",
+      "j",
+      "hcap",
+      "hmin",
+      "hbelow"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "total_depth_cap",
+    "module": "Search",
+    "header": "theorem total_depth_cap {M : Type*} [Fintype M] (depth : M → ℕ)\n    (D : ℕ) (hcap : ∀ i, depth i ≤ D) :\n    (∑ i, depth i) ≤ Fintype.card M*D",
+    "named_arguments": [
+      "M",
+      "depth",
+      "D",
+      "hcap"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "finite_state_count",
+    "module": "Search",
+    "header": "theorem finite_state_count {T M : Type*} [Fintype T] [Fintype M] (D : ℕ) :\n    Fintype.card (T × ((M → Fin (D+1)) × (M → Fin (2^D)))) =\n      Fintype.card T*((D+1)^Fintype.card M*(2^D)^Fintype.card M)",
+    "named_arguments": [
+      "T",
+      "M",
+      "D"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "finite_visited_bound",
+    "module": "Search",
+    "header": "theorem finite_visited_bound {T M : Type*} [Fintype T] [Fintype M] (D : ℕ)\n    (visited : List (T × ((M → Fin (D+1)) × (M → Fin (2^D)))))\n    (hvisited : visited.Nodup) :\n    visited.length ≤ Fintype.card T*((D+1)^Fintype.card M*(2^D)^Fintype.card M)",
+    "named_arguments": [
+      "T",
+      "M",
+      "D",
+      "visited",
+      "hvisited"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "global_epsilon_certificate",
+    "module": "Search",
+    "header": "theorem global_epsilon_certificate {Θ B : Type*} (L : Θ → ℝ) (U : B → ℝ)\n    (incumbent ε : ℝ) (hε : 0 ≤ ε)\n    (hcover : ∀ θ, L θ ≤ incumbent ∨ ∃ b, L θ ≤ U b)\n    (hstop : ∀ b, U b ≤ incumbent+ε) :\n    ∀ θ, L θ ≤ incumbent+ε",
+    "named_arguments": [
+      "Θ",
+      "B",
+      "L",
+      "U",
+      "incumbent",
+      "ε",
+      "hε",
+      "hcover",
+      "hstop"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "relative_global_certificate",
+    "module": "Search",
+    "header": "theorem relative_global_certificate {Θ B : Type*} (L : Θ → ℝ) (U : B → ℝ)\n    {incumbent ρ : ℝ} (hinc : 0 ≤ incumbent) (hρ : 0 ≤ ρ)\n    (hcover : ∀ θ, L θ ≤ incumbent ∨ ∃ b, L θ ≤ U b)\n    (hstop : ∀ b, U b ≤ (1+ρ)*incumbent) :\n    ∀ θ, L θ ≤ (1+ρ)*incumbent",
+    "named_arguments": [
+      "Θ",
+      "B",
+      "L",
+      "U",
+      "incumbent",
+      "ρ",
+      "hinc",
+      "hρ",
+      "hcover",
+      "hstop"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "relative_depth",
+    "module": "Search",
+    "header": "theorem relative_depth {C ρ initial : ℝ} (hC : 0 ≤ C)\n    (hρ : 0 < ρ) (hinit : 0 < initial) :\n    ∃ D : ℕ, ∀ incumbent, initial ≤ incumbent → C/(2:ℝ)^(D+1) ≤ ρ*incumbent",
+    "named_arguments": [
+      "C",
+      "ρ",
+      "initial",
+      "hC",
+      "hρ",
+      "hinit"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "relative_interval_ratio",
+    "module": "Search",
+    "header": "theorem relative_interval_ratio {upper incumbent ρ : ℝ} (hinc : 0 < incumbent)\n    (hstop : upper ≤ (1+ρ)*incumbent) : upper/incumbent ≤ 1+ρ",
+    "named_arguments": [
+      "upper",
+      "incumbent",
+      "ρ",
+      "hinc",
+      "hstop"
+    ],
+    "paper": "Lemma 3, Lemma 4, Section 5 and Corollary 6: finite search and relative stopping"
+  },
+  {
+    "name": "finite_clock_dyadic_epsilon",
+    "module": "Main",
+    "header": "theorem finite_clock_dyadic_epsilon {S E A M T : Type*}\n    [Fintype S] [DecidableEq S] [Nonempty S]\n    [Fintype M] [Fintype T] [Nonempty T] {N B : ℕ}\n    (π : Stationary S) (trees : T → Tree E A) (ranks : T → E → Finset M)\n    (data : Fin N → A → S) (hB : ∀ t, (trees t).edges ≤ B)\n    (hspans : ∀ t, PendantSpans (ranks t) (trees t))\n    {ε : ℝ} (hε : 0 < ε) :\n    ∃ D : ℕ, ((N:ℝ)*B*Fintype.card M)/(2:ℝ)^(D+1) ≤ ε ∧\n      ∃ t : T, ∃ v : M → Fin (2^D),\n        Interior (boxCenter (gridLo (2^D) v) (gridHi (2^D) v)) ∧\n        0 < rankedLikelihood π (trees t) (ranks t) data\n          (boxCenter (gridLo (2^D) v) (gridHi (2^D) v)) ∧\n        ∀ u z, Cube z → rankedLikelihood π (trees u) (ranks u) data z ≤\n          rankedLikelihood π (trees t) (ranks t) data\n            (boxCenter (gridLo (2^D) v) (gridHi (2^D) v))+ε",
+    "named_arguments": [
+      "S",
+      "E",
+      "A",
+      "M",
+      "T",
+      "N",
+      "B",
+      "π",
+      "trees",
+      "ranks",
+      "data",
+      "hB",
+      "hspans",
+      "ε",
+      "hε"
+    ],
+    "paper": "Theorem 5: finite-positive epsilon-global clock likelihood"
+  }
+]

@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prb}{\mathbb P}
+\title{Migration and intralocus recombination on SimPhy locus trees}
+\author{The-Anh Vu-Le (research direction)}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+SimPhy simulates gene trees conditional on a dated locus history and requires coalescence to a single lineage at designated daughter origins. We give a companion ancestry sampler that accepts its labeled locus-tree and bounded-daughter outputs and allows migration and crossover recombination within a locus. The sampler conditions jointly on the daughter constraints. It generates an ancestral carrier graph and a local genealogy at each modeled site. We prove that the simulator agrees in distribution with the fixed-locus SimPhy gene stage at zero migration and recombination, for matched rates and sampling. The code is tested against independent small continuous-time chains and the original SimPhy release on synthetic inputs.
+\end{abstract}
+
+\section{Which SimPhy assumptions change}
+
+Mallo, de Oliveira Martins and Posada~\cite[p.~336, Evolutionary Processes Implemented]{simphy} propose relaxing the absence of individual migration between species or within-locus recombination. They distinguish replacing horizontal gene transfer at the locus stage from migration of individuals. Their gene stage is a multilocus coalescent with one lineage emerging at each designated bounded subtree, including daughters created by duplication and certain transfer or conversion events. The original program computes lineage-count probabilities and samples the bounded gene trees as described on pp.~337--338 and in the supplementary methods. The SimPhy-X design specifies the same input model and changes the execution and numerical algorithms~\cite{simphyx}.
+
+The ordinary ancestral recombination graph and its event simulation are due to Hudson~\cite{hudson}. Baumdicker et al.~\cite[Table~1 and Recombination]{msprime} implement recombination, migration and demographic events in \texttt{msprime}. The multilocus multispecies coalescent allows linked loci and gene-family events~\cite{mlmsc}. Our extension takes the locus history and its daughter-bound schedule from SimPhy and changes the ancestry law inside it. Migration moves one backward ancestral chromosome between two explicitly allowed contemporary homolog populations. A crossover changes which site ancestries it carries. The locus-stage duplication, loss, transfer and conversion annotations continue to determine the population schedule. Their rates are properties of the input locus generator.
+
+\section{Dated structured ancestry model}
+
+Choose $s\ge1$ ordered sites and $n\ge1$ labeled sampled chromosomes. Calendar time runs backward. Fix a finite schedule of populations $P(t)$ and merger maps at dated boundaries. A locus branch corresponds to one active population. In each interval specify a constant coalescence rate $c_p$ per pair in population $p$, a backward migration rate $m_{pq}$ per carrier from $p$ to $q$, and one crossover rate for each of the $s-1$ links. The final open epoch consists of one common ancestral population with positive pairwise coalescence rate. A complete trajectory runs through the finite boundaries and stops in the final epoch when every site has one ancestor. In the converter, migration contacts are supplied by the caller on named locus branches and their time ranges. Biologically appropriate contacts pair homologs of contemporaneous species.
+
+A carrier consists of a population label and the subset of sites for which it is ancestral to at least one sample. For each such site it stores its current local genealogy vertex. Initially every sample owns one carrier with all sites. The backward events below use independent exponential clocks with the stated hazards.
+\begin{itemize}
+\item Every pair of carriers in one population coalesces at rate $c_p$. The new carrier has the union of their site sets. At each shared site, a parent vertex is added to its local genealogy. A merger of disjoint material creates a carrier but no local coalescent vertex.
+\item A crossover cut within the span of a carrier partitions its material into two nonempty carriers in the same population. Rates for links across untracked positions within the span are retained. Cuts that leave one side empty have no observable effect and are omitted.
+\item A migration switches the population of the whole carrier. At a scheduled merger map, a carrier moves to its specified parent population. No local gene-tree vertex is created by a location change.
+\end{itemize}
+
+At a designated daughter boundary, measure occupancy just before the merger. The event $B$ requires at most one ancestral carrier in each bounded daughter population at its boundary. If migration leaves no tracked ancestry there at that time, occupancy zero satisfies the condition. In the no-migration regime every represented bounded daughter has at least one descendant sample and its occupancy criterion is exactly one. This is a condition on carriers, not an independent per-site constraint. Two disjoint sets of material in the same daughter still count as two carriers.
+
+The model concerns ancestry at the specified sites. The reference implementation stores a carrier-event graph and marginal genealogies. A separately chosen mutation model can be applied to those genealogies.
+
+\section{Exact conditioning and limiting cases}
+
+\begin{theorem}\label{thm:exact}
+The rate-and-boundary simulation has the specified unconditioned law. Every run has at most $ns$ active carriers and reaches completion almost surely. For any fixed admissible locus schedule with $\Prb(B)>0$, independently proposing trajectories and accepting the first one satisfying $B$ gives the conditional law given $B$. A finite cap on attempts may return failure. Conditional on returning an ancestry, the finite-cap sampler has the same conditional law.
+\end{theorem}
+\begin{proof}
+Within an epoch the minimum waiting time is exponential with rate equal to the sum of the enabled hazards, and the first event is selected in proportion to its rate. If the waiting time crosses a fixed boundary, apply that boundary first. The exponential survival probability gives exactly the law of no stochastic event before the boundary, after which the new hazards are used.
+
+For each site, the descendant sample sets of the current ancestral material form a partition of the samples. Coalescence joins parts, crossover moves a site to exactly one of two carriers, and population changes preserve the parts. Each carrier has a nonempty site set. There are at most $n$ parts at each of $s$ sites and hence at most $ns$ carriers. With finitely many bounded rates, this rules out explosion before the final open epoch.
+
+In the final population, when the local ancestry is unfinished, there is a pair of carriers available to coalesce. There is a uniformly positive probability of a sequence of at most $ns-1$ coalescences, with no crossover, in a fixed interval of length one. For example, subdivide that unit interval into $ns$ blocks of length $\delta=1/(ns)$. Until completion, require a chosen available pair to coalesce and no other events in each block. With pair rate $c>0$ and a uniform total intensity bound $\Lambda$, the probability of one such block is at least $c\delta e^{-\Lambda\delta}$, by integrating over the event time. Each chosen event reduces the carrier count by one. Thus the conditional probability of completion within the unit interval is bounded below by a positive constant independent of the entrance state. Repeating the estimate proves almost-sure completion.
+
+For a measurable set $E$ of complete trajectories, write $b=\Prb(B)$. The probability that the first accepted proposal is in $E$ and occurs by attempt $K$ is
+\[
+ \sum_{j=0}^{K-1}(1-b)^j\Prb(E\cap B)
+   = \bigl(1-(1-b)^K\bigr)\frac{\Prb(E\cap B)}b.
+\]
+This proves both claims about the conditional law. Aborting a proposal at a failed bound leaves the accepted outcomes unchanged. For a positive-length SimPhy locus schedule with positive pairwise coalescence rates, the event of no migration or recombination before the last bound and successive coalescence to one carrier on every represented daughter edge has positive probability. This supplies a sufficient condition for $b>0$.
+\end{proof}
+
+\begin{theorem}[Compatibility at zero rates]\label{thm:bridge}
+Set migration and crossover rates to zero. Suppose the schedule, sample counts, and pairwise population rates agree with a given SimPhy locus tree and its designated bounds. Each returned site genealogy has the distribution of the SimPhy gene tree conditional on that locus history. All site genealogies then coincide. In the absence of daughter constraints the simulator gives the usual structured coalescent with crossovers on the specified finite set of sites.
+\end{theorem}
+\begin{proof}
+With both rates zero every carrier contains all sites, and whenever two carriers coalesce their site genealogies are joined at the same vertex and time. The process is consequently the unconditioned multispecies coalescent on the locus populations, with the supplied pairwise hazards and population mergers. Each occupied bounded daughter emits exactly one lineage under $B$. Conditioning on these events defines the bounded multilocus coalescent~\cite[p.~763, The multilocus coalescent]{dlcoal}, and SimPhy applies it to the designated daughter types~\cite[pp.~337--338]{simphy}. For each branch, let $p_i$ be the input-count probability, incorporating the bounds in its descendant subtrees, and let $P_{ik}$ be the coalescent transition probability. Given output count $k$, the conditional input-count weights are proportional to $p_i P_{ik}$. At an internal node, the input counts are obtained by convolving child output counts. Conditional on the total, the child counts are drawn with weights given by products of their branch probabilities. Starting at each constrained output count and proceeding toward the tips gives the conditional branch counts. Conditional on its input and output counts, a branch has the ordinary coalescent bridge with uniform merging pairs. This is the count sampler and branch law specified by SimPhy. The equality is an equality of probability laws for matched calendar rates, branch times and sampling. At general rates, if the constraints are absent, the allowed recombination, migration, and coalescence events give the structured ancestral recombination process restricted to the sites. Its stochastic state includes carriers with disjoint ancestral material, as needed when a later crossover can split them again.
+\end{proof}
+
+The conditioning in Theorem~\ref{thm:exact} is on the joint event, including with migration between populations that enter different bounds. Conditioning separately on each interval while keeping its entrance state fixed does not implement this law in general. Such a construction omits the effect of future acceptance on the distribution of the entrance state. The acceptance rate of the reference sampler can be small when many daughter bounds are tight. For $b=\Prb(B)>0$, the expected proposal count is $1/b$ with no cap and $(1-(1-b)^K)/b$ with cap $K$.
+
+\section{Implementation and validation}
+
+The simulator accepts a compact JSON schedule. A companion accepts the plain labeled Newick and bounded-daughter rows written with \texttt{-OL 1 -ON 1 -OT 0}. It requires contemporaneous leaves and internally labeled, positive dated locus edges, and allows normal rounding errors in the Newick lengths. The converter takes a supplied common pair rate. For the native fixture this rate is $1/N_e$, with $N_e=3$ in the release's generation units. Per-epoch population-specific rates can be specified directly in JSON. The companion records explicit effective migration contact intervals for the caller's named locus branches. The original binary and any additional native input or transformation are kept external to this package.
+
+The exact-law statements are probability results about the event construction. The Python implementation uses floating-point rates and pseudorandom variates. Small-state checks include a one-site bounded coalescent, single-population recombination with a disjoint merge, two-population migration, and joint migration and recombination. In the pure recombining one-sample two-site case, the occupancy switches between one and two at rates $r$ and $c$, so the probability of passing a daughter bound at time $t$ is $(c+r e^{-(c+r)t})/(c+r)$. This case detects omission of disjoint-material coalescence.
+
+The native fixture uses SimPhy 1.0.2 on a synthetic species tree with nested daughter bounds. The ancestry-graph checks validate local binary trees and the transfer of site material across carrier events in the migration-and-recombination regime. In the zero-rate comparison, the native and companion root-age means agree within their sampling error.
+
+\begin{thebibliography}{9}
+\bibitem{simphy} D. Mallo, L. de Oliveira Martins, and D. Posada. SimPhy: Phylogenomic simulation of gene, locus, and species trees. \emph{Systematic Biology} 65, 334--344, 2016. \href{https://doi.org/10.1093/sysbio/syv082}{doi:10.1093/sysbio/syv082}.
+\bibitem{simphyx} A. Saha. SimPhy-X design documentation. \href{https://github.com/aaniksahaa/simphy-x/blob/09609d84debb90e45497653316c39b8b0ba6333c/DOCS/02-design.md}{Pinned implementation}.
+\bibitem{hudson} R. R. Hudson. Gene genealogies and the coalescent process. \emph{Oxford Surveys in Evolutionary Biology} 7, 1--44, 1990.
+\bibitem{msprime} F. Baumdicker et al. Efficient ancestry and mutation simulation with msprime 1.0. \emph{Genetics} 220, iyab229, 2022. \href{https://doi.org/10.1093/genetics/iyab229}{doi:10.1093/genetics/iyab229}.
+\bibitem{mlmsc} Q. Li, C. Scornavacca, N. Galtier, and Y.-B. Chan. The multilocus multispecies coalescent: a flexible new model of gene family evolution. \emph{Systematic Biology} 70, 822--837, 2021. \href{https://doi.org/10.1093/sysbio/syaa084}{doi:10.1093/sysbio/syaa084}.
+\bibitem{dlcoal} M. D. Rasmussen and M. Kellis. Unified modeling of gene duplication, loss, and coalescence using a locus tree. \emph{Genome Research} 22, 755--765, 2012. \href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+\end{thebibliography}
+\end{document}

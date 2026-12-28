@@ -1,0 +1,9 @@
+import IntermediateExcess.Main
+import IntermediateExcess.Solution
+
+#print axioms IntermediateExcess.pow_ge_two_mul
+#print axioms IntermediateExcess.strict_excess_window
+#print axioms IntermediateExcess.intermediate_nonreconstructible
+#print axioms IntermediateExcessChallenge.pow_ge_two_mul
+#print axioms IntermediateExcessChallenge.strict_excess_window
+#print axioms IntermediateExcessChallenge.intermediate_nonreconstructible

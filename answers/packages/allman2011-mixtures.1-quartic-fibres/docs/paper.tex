@@ -1,0 +1,504 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\M}{\mathsf M}
+\newcommand{\C}{\mathsf C}
+\newcommand{\Obs}{\mathcal O}
+\title{Finite stochastic fibres of two-class Jukes--Cantor quartet mixtures}
+\author{}
+\date{29 November 2026}
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Allman, Petrovi\'c, Rhodes and Sullivant asked whether exactly six, ten or twelve
+stochastic parameter choices can produce one distribution in the two-class
+Jukes--Cantor model on one quartet topology. We construct an exact six-preimage
+distribution with every edge positive and finite. We prove that every finite
+biological fibre has at most eight ordered preimages, allowing zero-length
+edges. The proof uses a reciprocal parametrization, a centered matrix of rank
+at most one and a quartic in one variable. When the centered matrix vanishes,
+the normalized class weight varies over an interval. A separate inverse
+enumerates the regular fibres by exact algebraic arithmetic.
+
+\end{abstract}
+
+\section{Question, scope and prior work}
+
+Allman et al.~\cite{aprs} study mixtures on the quartet $12\mid34$. Their
+Proposition*~25 reports computational evidence of generic twelve-to-oneness for
+the ordered JC parametrization. Their Example~26 exhibits two, four and eight
+stochastic preimages, and asks whether six, ten or twelve occur. The supplementary
+Singular files~\cite{supplement} reproduce the examples and describe the
+random-point calculations. The regular inverse below gives an explicit
+enumerator. Section~\ref{sec:finite} treats all biological fibres, including
+singular data. Related work on dimensions~\cite{dimensions} and large
+mixtures~\cite{kagy} addresses different identifiability questions.
+
+Throughout, a parameter tuple is
+\[
+ v=(p,a_1,a_2,a_3,a_4,e,b_1,b_2,b_3,b_4,f).
+\]
+The factors $a_i,e$ belong to the first class and $b_i,f$ to the second.
+They are JC Fourier edge factors: the associated transition matrix has diagonal
+entry $(1+3a)/4$ and off-diagonal entry $(1-a)/4$.
+Biological parameters mean $0<p<1$ and all ten factors in $(0,1]$,
+as in Proposition~6 of~\cite{aprs}. A factor strictly below one corresponds to a
+positive finite branch length. We count class swaps separately, following
+Example~26. All six representations constructed here lie strictly inside these
+constraints.
+
+Call a tuple nonzero when $p$, $1-p$ and all ten edge factors are nonzero.
+The regularity conditions used by the enumerator are observable. Theorem~\ref{allfibres}
+does not require those conditions. Allowing a mixing weight of zero cannot
+produce additional finite fibre sizes because the unused class then varies freely.
+
+\section{The observable matrix}
+
+Put $u(x,y)=(x,y,xy)^T$. Let
+\begin{align}
+ \M&=pe\,u(a_1,a_2)u(a_3,a_4)^T
+       +(1-p)f\,u(b_1,b_2)u(b_3,b_4)^T,\label{matrix}\\
+ X&=pa_1a_2+(1-p)b_1b_2,\nonumber\\
+ Y&=pa_3a_4+(1-p)b_3b_4,\nonumber\\
+ Z&=pa_1a_2a_3a_4+(1-p)b_1b_2b_3b_4.\label{moments}
+\end{align}
+Write $\Obs(v)=(\M,X,Y,Z)$, with matrix indices $1,2,3$.
+
+\begin{lemma}[Complete observable table]\label{table}
+The full 256-entry Fourier vector of a JC mixture on $12\mid34$ is determined
+by $\Obs(v)$, and conversely determines $\Obs(v)$.
+\end{lemma}
+
+\begin{proof}
+Identify character labels with $\mathbb Z_2^2=\{0,1,2,3\}$ and use the standard
+Fourier parametrization in Eq.~(2) of~\cite{aprs}. A coordinate vanishes unless
+the four labels sum to zero. If the sum on the left cherry is nonzero, its
+nonzero labels have support $\{1\},\{2\}$, or $\{1,2\}$; these index the three
+rows of~\eqref{matrix}. The analogous support on the right indexes the column.
+If both cherry sums are zero, the coordinate is respectively $1,X,Y,Z$,
+according to which cherries have nonzero labels. In particular,
+\[
+ \M=\begin{pmatrix}
+ q_{1010}&q_{1001}&q_{1023}\\
+ q_{0110}&q_{0101}&q_{0123}\\
+ q_{1230}&q_{1203}&q_{1212}
+ \end{pmatrix},\qquad
+ (X,Y,Z)=(q_{1100},q_{0011},q_{1111}).
+\]
+This also gives the converse. The Lean proof checks all 256 label quadruples
+directly. The invertibility of the Fourier transformation is standard
+background; it is not replaced by a numerical comparison of selected moments.
+
+\end{proof}
+
+Two factorizations will be useful:
+\begin{align}
+ \Delta&:=M_{11}M_{22}-M_{12}M_{21}\\
+ &=pe(1-p)f(a_1b_2-a_2b_1)(a_3b_4-a_4b_3),\label{delta}\\
+ \C&:=Z-XY
+   =p(1-p)(a_1a_2-b_1b_2)(a_3a_4-b_3b_4).\label{covariance}
+\end{align}
+Thus $\Delta\ne0$ excludes mixing weights zero and one automatically, even
+if those endpoints are allowed in a larger parameter convention.
+
+\section{The quartic and its inverse}
+
+Suppose $\Delta\ne0$. Define
+\begin{align*}
+ \ell_1&=(M_{21}M_{32}-M_{31}M_{22})/\Delta,&
+ \ell_2&=(M_{31}M_{12}-M_{11}M_{32})/\Delta,\\
+ A(t)&=-\ell_1t-\ell_2,&
+ d_j(t)&=M_{1j}-tM_{2j},\\
+ L(t)&=A(t)^2/t,&
+ R(t)&=d_3(t)^2/(d_1(t)d_2(t)).
+\end{align*}
+The required polynomial is
+\begin{equation}\label{quartic}
+ F(t)=\bigl(Xt-A(t)^2\bigr)d_3(t)^2+
+       \bigl(YA(t)^2-Zt\bigr)d_1(t)d_2(t).
+\end{equation}
+It has degree at most four. We call observable data \emph{regular} when
+\begin{equation}\label{regular}
+ \Delta\ne0,\qquad \C\ne0,\qquad F\not\equiv0.
+\end{equation}
+Every model image also satisfies the plane equations
+\begin{equation}\label{plane}
+ \ell_1M_{1j}+\ell_2M_{2j}+M_{3j}=0\quad(j=1,2,3).
+\end{equation}
+
+For distinct real roots $t,u$ of $F$, define
+\begin{align}
+ p'&=\frac{X-L(u)}{L(t)-L(u)},\label{inverse}\\
+ (a'_1,a'_2,a'_3,a'_4)&=\bigl(A(t),A(t)/t,d_3(u)/d_2(u),d_3(u)/d_1(u)\bigr),\nonumber\\
+ (b'_1,b'_2,b'_3,b'_4)&=\bigl(A(u),A(u)/u,d_3(t)/d_2(t),d_3(t)/d_1(t)\bigr),\nonumber\\
+ e'&=\frac{d_1(u)d_2(u)}{d_3(u)(t-u)(A(t)/t)p'},\nonumber\\
+ f'&=\frac{d_1(t)d_2(t)}{d_3(t)(u-t)(A(u)/u)(1-p')}.\nonumber
+\end{align}
+Reject a pair if any denominator is zero, either $A(t)$ or $A(u)$ is zero,
+or $p'$ or $1-p'$ is zero. Equivalently, these are exactly the nonvanishing
+conditions in \texttt{Candidate} in the canonical Lean definitions.
+
+\begin{theorem}[Complete regular inverse]\label{inverse-theorem}
+Let regular observable data satisfy~\eqref{plane}. Every nonzero parameter
+representation is recovered by~\eqref{inverse} from its ordered root pair
+$(a_1/a_2,b_1/b_2)$. Conversely every nonrejected ordered real root pair gives
+a nonzero representation of these data. Different ordered pairs give different
+representations. The biological fibre is obtained exactly by retaining the
+tuples with $0<p'<1$ and all ten edge factors in $(0,1]$.
+\end{theorem}
+
+\begin{proof}
+The cross product of the first two columns of $\M$, divided by $\Delta$, is
+$(\ell_1,\ell_2,1)$. It annihilates both left cherry vectors in~\eqref{matrix}.
+Writing $t=a_1/a_2$ yields $a_1=A(t)$, $a_2=A(t)/t$ and $a_1a_2=L(t)$;
+similarly the second left product is $L(u)$.
+
+The row combination $d(u)=M_{1,*}-uM_{2,*}$ kills the second class, giving
+\[
+ d(u)=pe(a_1-ua_2)u(a_3,a_4)^T.
+\]
+It recovers $a_3,a_4$ by the two ratios in~\eqref{inverse}; exchanging $t,u$
+recovers $b_3,b_4$. In particular $b_3b_4=R(t)$ and $a_3a_4=R(u)$.
+Equation~\eqref{covariance} makes $L(t)-L(u)$ nonzero. Equation~\eqref{moments}
+therefore recovers $p$ and then the two row coefficients recover $e,f$.
+All divisions are legitimate for a biological representation; more generally
+they are legitimate for every nonzero representation with~\eqref{regular}.
+
+Eliminating $p$ from~\eqref{moments} gives
+\begin{equation}\label{root-equation}
+ (X-L(t))R(t)+YL(t)-Z=0,
+\end{equation}
+and the same equation at $u$. Clearing the nonzero denominator
+$t\,d_1(t)d_2(t)$ yields $F(t)=0$.
+
+For the converse, the reconstructed first two rows of $\M$ are respectively
+\[
+ \frac{t\,d(u)-u\,d(t)}{t-u}=M_{1,*},\qquad
+ \frac{d(u)-d(t)}{t-u}=M_{2,*}.
+\]
+Both reconstructed left vectors satisfy the plane relation, so the third row
+also agrees. The definition of $p'$ gives $X$. Subtracting the two equations
+\eqref{root-equation} gives $Y$ after division by $L(t)-L(u)$. Multiplying
+the equation at $u$ by $L(t)$ and the one at $t$ by $L(u)$, then subtracting,
+gives $Z$. Thus the complete observable data agree. The reconstructed left
+ratios are exactly $(t,u)$, proving injectivity. Lemma~\ref{table} upgrades
+observable equality to full Fourier-vector equality.
+
+\end{proof}
+
+The theorem gives an exact algorithm: form one quartic, isolate its real roots,
+and inspect at most six unordered pairs using~\eqref{inverse}. The script
+\texttt{checks/fibres.py} implements this for rational input using exact SymPy
+algebraic arithmetic. It returns a clear error on the exceptional stratum.
+It is a population-distribution enumerator; it is not an estimator for noisy
+empirical coordinates, which usually fail the exact rank and model equations.
+
+\section{An eight-preimage bound}
+
+\begin{theorem}[Regular stochastic bound]\label{bound}
+A regular JC two-class quartet distribution has at most eight ordered
+biological parameter representations. Hence it has at most four representations
+after identifying class swaps.
+\end{theorem}
+
+\begin{proof}
+There are at most four distinct real roots of the nonzero polynomial $F$.
+For a biological representation,
+\[
+ X=pL(t)+(1-p)L(u),\qquad 0<p<1,\qquad L(t)\ne L(u).
+\]
+Consequently one root has $L$-value below $X$, the other above $X$.
+If $m$ roots lie below $X$ and $n$ do not, then $m+n\le4$ and every
+ordered biological pair belongs to one of the two products of these classes.
+There are at most $2mn\le8$ such pairs. Additional edge constraints can only
+remove pairs. Theorem~\ref{inverse-theorem} makes the count exact at the
+parameter level.
+
+\end{proof}
+
+The argument allows factors equal to one, so excluding zero-length edges is
+unnecessary for this upper bound. The eight-preimage example in~\cite{aprs}
+passes the regularity checks and attains the bound. The independent check
+reproduces that example.
+
+\section{Exactly six preimages}
+
+\begin{theorem}[An exact six-preimage distribution]\label{six}
+For
+\[
+ p=\frac1{20},\quad
+ (a_1,a_2,a_3,a_4,e)=\left(\frac1{30},\frac1{40},\frac25,\frac1{60},\frac1{300}\right),
+\]
+\[
+ (b_1,b_2,b_3,b_4,f)=\left(\frac1{12},\frac16,\frac1{40},\frac3{10},\frac25\right),
+\]
+the full quartet distribution has exactly six ordered biological parameter
+representations. All six have strictly positive finite branch lengths.
+\end{theorem}
+
+\begin{proof}
+Direct rational arithmetic gives
+\[
+ \M=\begin{pmatrix}
+ 1429/1800000&102601/10800000&12827/54000000\\
+ 317/200000&273601/14400000&17101/36000000\\
+ 33/250000&684001/432000000&42751/1080000000
+ \end{pmatrix},
+\]
+\[
+ (X,Y,Z)=\left(\frac{953}{72000},\frac{179}{24000},\frac{1429}{14400000}\right),
+ \quad \Delta=\frac{5453}{207360000000},\quad
+ \C=\frac{893}{1728000000},
+\]
+and $(\ell_1,\ell_2)=(3/50,-17/150)$. The quartic factors exactly as
+\begin{align*}
+ F(t)&=\frac{-323}{83980800000000000000000}(2t-1)(3t-4)Q(t),\\
+ Q(t)&=162687771t^2-375397701t+144403814.
+\end{align*}
+Put $s=\sqrt{208677757430449}$ and
+\[
+ \alpha=\frac{125132567-5s}{108458514},\qquad
+ \beta=\frac{125132567+5s}{108458514}.
+\]
+The four roots are $\alpha<1/2<4/3<\beta$. The integer inequalities
+\[
+ 14445683^2<208677757430449<14445684^2
+\]
+give a rational certificate for every sign needed below. Substitution in
+\eqref{inverse}, reducing $s^2$ to its radicand, gives the following table.
+All nonconstant interval endpoints displayed here are rational bounds, not
+rounding-based acceptance decisions.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc l@{}}
+\toprule
+Unordered pair & $p'$ & $e'$ & $f'$ & Outcome\\
+\midrule
+$(\alpha,1/2)$ & $(-1.090,-1.088)$ & $(.0015,.0016)$ & $(.194,.195)$ & weight invalid\\
+$(\alpha,4/3)$ & $(.908,.909)$ & $(.398,.399)$ & $(.426,.427)$ & biological\\
+$(\alpha,\beta)$ & $(.913,.914)$ & $(.398,.399)$ & $(3.146,3.147)$ & edge invalid\\
+$(1/2,4/3)$ & $.95$ & $.4$ & $1/300$ & biological\\
+$(1/2,\beta)$ & $(.952,.954)$ & $(.398,.400)$ & $(.024,.025)$ & biological\\
+$(4/3,\beta)$ & $(16.054,16.055)$ & $(.428,.429)$ & $(3.159,3.160)$ & weight invalid\\
+\bottomrule
+\end{tabular}
+
+\end{center}
+The eight pendant factors of the three accepted rows lie in $(0,1)$;
+these rows also have $p',e',f'\in(0,1)$. The package records all eleven exact expressions
+for all six rows, each linear in $s$, in \texttt{WitnessDefs.lean} and
+\texttt{checks/witness-exact.json}. Rational endpoint evaluation certifies the
+strict inequalities, and reduction modulo $s^2-208677757430449$ proves that all
+six rows have the stated observables. Theorem~\ref{inverse-theorem} makes the
+six pairs exhaustive. Exactly three rows survive; each has a distinct class
+swap, giving exactly six biological preimages. Lemma~\ref{table} proves equality
+of all Fourier coordinates, hence of the full distributions.
+
+\end{proof}
+
+\section{All biological fibres}\label{sec:finite}
+
+\begin{theorem}\label{allfibres}
+Every finite biological fibre has at most eight ordered elements.
+Consequently the possible nonempty finite sizes are exactly two, four,
+six and eight.
+\end{theorem}
+
+\begin{proof}
+We use reciprocal pendant factors, so this argument does not require
+the particular minor $\Delta$ to be nonzero. Write $p_i$ for the two
+mixing probabilities and $e_i$ for the internal factors. In each class
+write $L_i=(1/a_2,1/a_1)^T$, $R_i=(1/a_4,1/a_3)^T$ using that class's
+pendant factors. Let $P_i,Q_i$ be the products of the coordinates of
+$L_i,R_i$ respectively. Set
+\[
+ m=M_{33},\quad r=m/Z,\quad
+ w_i=\frac{p_i}{ZP_iQ_i},\qquad q_i=\frac{w_i e_i}{r}.
+\]
+The weights $w,q$ are positive probability vectors, $0<r\le1$ and
+$w_i\ge r q_i$. Appending a coordinate one is denoted by a tilde. Then
+\begin{equation}\label{eq:normalized}
+ M/m=\sum_i q_i\widetilde L_i\widetilde R_i^T,\quad
+ A=Y/Z=\mathbb E_w P,\quad B=X/Z=\mathbb E_w Q,\quad
+ C=1/Z=\mathbb E_w(PQ).
+\end{equation}
+These conditions, with coordinates at least one, are sufficient as well.
+Recover $p_i=Zw_i P_i Q_i$ and $e_i=rq_i/w_i$. The equation for $C$
+normalizes the probabilities, and substitution recovers all the observables.
+Thus these coordinates lose no representations.
+
+Let $L_0,R_0$ be the $q$-means read from the last column and row of $M/m$.
+The upper left block minus $L_0 R_0^T$ is
+\[
+ K=q_1 q_2(L_1-L_2)(R_1-R_2)^T.
+\]
+
+\paragraph{Nonzero centered block.}
+Fix any factorization $K=l s^T$ with $l,s$ nonzero. For every representation
+the two left points lie on $L(t)=L_0+t l$ and the two right points on
+$R(y)=R_0+y s$. Write $t,u$ for the ordered left coordinates and $q=q_1$.
+Then $qt+(1-q)u=0$, so $t,u$ have opposite signs and $q=-u/(t-u)$.
+The right coordinates have mean zero and their mixed moment with the left
+coordinates is one under $q$. Solving gives the ordered right coordinates
+$-1/u,-1/t$. Conversely these assignments give the required normalized matrix
+for any such $t,u$.
+
+Write $P(t),Q(y)$ for the coordinate products along these lines. Both are
+nonconstant of degree at most two. If a slope component vanishes the other
+multiplies a positive constant, and otherwise the quadratic coefficient is
+nonzero. Write $D=C-AB$. Then
+\[
+ D=w_1 w_2(P_1-P_2)(Q_1-Q_2).
+\]
+If $D=0$, either both left products equal $A$ or both right products
+equal $B$. In the first case there are at most two ordered choices for
+the distinct roots of $P(t)=A$, and the other case has the same bound
+from $Q(y)=B$. Either ordered choice fixes both sides and $q$.
+For each, the feasible $w_1$ form an interval, possibly empty or a point,
+by the linear equations in \eqref{eq:normalized} and the inequalities
+$r q_1\le w_1\le1-r q_2$. Finiteness therefore permits at most four tuples.
+
+Suppose $D\ne0$. Then $w_1$ is uniquely determined by $A$.
+The identity $(P_1-A)(Q_2-B)=-D$, and its class swap, show that $t,u$
+are roots of
+\[
+ H(z)=(P(z)-A)\underbrace{z^2(Q(-1/z)-B)}_{\text{polynomial after clearing the denominator}}+Dz^2.
+\]
+For a nonzero $H$ there are at most four distinct roots. If $i$ are positive
+and $j$ negative, at most $2ij\le8$ ordered pairs survive.
+
+If $H$ vanishes identically, put $P(z)-A=a+bz+cz^2$ and
+$z^2(Q(-1/z)-B)=d+ez+fz^2$. Their product is $-Dz^2$.
+Both factors must be monomials since the lowest and highest degrees add
+in a product. The first takes opposite signs at $t,u$ by positive $w_i$,
+so it has degree one. Thus $P(z)=A+bz$, $Q(y)=B-ey$ and $be=-D$.
+The mean constraint forces $w=q$. Conversely take any $t>0,u<0$
+with $L(t),R(-1/t),L(u),R(-1/u)$ coordinatewise at least one.
+Use the paired assignment above, $w=q$ and internal factors $r$.
+The two means and the mixed moment one give exactly $A,B,C$.
+The inequalities for each variable define an interval on its half-line,
+since multiplication by the signed variable reduces each to a linear
+inequality. The feasible set for this orientation is the product of those
+intervals. A finite nonempty product is a singleton. Swapping classes
+gives at most two ordered tuples.
+
+\paragraph{Zero centered block.}
+In any representation either the left or the right points coincide.
+By interchanging cherries if necessary fix a representation with $L_1=L_2=L_0$.
+Then $A$ is their common coordinate product and $C=AB$. Write
+$R_0=(1+x,1+y)^T$ with $x,y\ge0$. We show that this fibre is infinite,
+including when a coordinate equals one.
+
+For fixed $0<q<1$ all right points with the required mean and all permissible
+weights are parametrized by $0\le u\le x$, $0\le v\le y$, $0\le h\le1$:
+\[
+ R_1=(1+u/q,1+v/q)^T,\quad
+ R_2=(1+(x-u)/(1-q),1+(y-v)/(1-q))^T,\quad
+ w_1=rq+(1-r)h.
+\]
+Only the condition $G_q(u,v,h)=w_1 Q_1+(1-w_1)Q_2=B$ remains.
+This continuous function is affine in each argument separately. Its
+range is an interval whose endpoints occur at corners, by moving one
+coordinate at a time. Let $q_0$ be the weight of the given representation.
+There is a corner at $q_0$ with value at most $B$. By a class swap we may
+take $h=1$, replacing $q_0$ by $1-q_0$ if necessary. With $J=1+r(x+y)$
+the corner values are
+\[
+\begin{array}{c|c}
+ (u,v) & G_q(u,v,1)\\ \hline
+ (0,0)& J+rxy/(1-q)\\
+ (x,0)& J+(1-r)x/q\\
+ (0,y)& J+(1-r)y/q\\
+ (x,y)& J+(1-r)(x+y)/q+(rq+1-r)xy/q^2 .
+\end{array}
+\]
+The last is at least the second. For every $0<q<\min(q_0,1-q_0)$
+there is a corner of value at most $B$. For the first row decrease
+$q_0$ to $q$. For the second or third use $1-q$ in that row and
+swap the classes, giving the same value at weight $q$.
+
+For the upper endpoint, the corner $(0,0,1)$
+at $q_0$ has value $J+rxy/(1-q_0)$, at most $J+rxy/q$ for our choice
+of $q$. Each of the other rows at $q_0$ is bounded by the last row at
+$q$, and the same argument applies to $1-q_0$, accounting for all class
+swaps. Thus the maximum at $q$ is at least $B$. Continuity supplies
+the prescribed value between the corners, even when the box has a
+degenerate side. These representations are distinct because $q$ is
+recovered from the parameters. This proves the assertion for $K=0$.
+
+Finally a class swap can fix a tuple only if its classes coincide,
+which forces $K=0$. Finite nonempty fibres thus have even size.
+Example~26 of~\cite{aprs} supplies two, four and eight, and
+Theorem~\ref{six} supplies six.
+\end{proof}
+
+\section{Formalization and verification boundary}
+
+The canonical definitions use the concrete four-state JC Fourier formula and
+the displayed eleven-parameter model. They do not assume identifiability,
+fibre cardinality, or a rank factorization of an arbitrary unknown distribution.
+The Challenge imports only these definitions, and the Solution imports the
+proof library. All selected statements are identical. The following map gives
+the corresponding principal declarations; helper arithmetic lemmas follow the
+same derivations.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}p{.64\linewidth}@{}}
+\toprule
+Paper result & Lean declaration(s)\\
+\midrule
+Lemma~\ref{table} & \texttt{fourier\_table}, \texttt{observable\_complete}\\
+Eqs.~\eqref{delta} and \eqref{covariance} & \texttt{delta\_factor}, \texttt{covariance\_factor}\\
+Theorem~\ref{inverse-theorem} & \texttt{decode\_inverse}, \texttt{decode\_forward},
+\texttt{decode\_encode}, \texttt{regular\_fibre\_enumeration}\\
+Theorem~\ref{bound} & \texttt{quartic\_degree}, \texttt{regular\_finite\_fibre\_bound},
+\texttt{regular\_fibre\_list\_bound}\\
+Theorem~\ref{six} & \texttt{candidate\_observations}, \texttt{candidate\_biological\_iff},
+\texttt{six\_distinct}, \texttt{six\_preimages\_exact},
+\texttt{six\_full\_fourier\_preimages}, \texttt{witness\_interior}\\
+Theorem~\ref{allfibres}, lemmas & \texttt{reciprocal\_pair}, \texttt{opposite\_moment},
+\texttt{singular\_affine}, \texttt{singular\_weights},
+\texttt{opposite\_root\_bound}, \texttt{affine\_corner},
+\texttt{rank\_one\_minimum}, \texttt{rank\_one\_box}\\
+\bottomrule
+\end{tabular}
+
+\end{center}
+
+Independent exact computations check the six-preimage witness by the literal
+hidden-state JC law and its Walsh transform. Rational tests exercise the
+normalized parametrization, identically vanishing polynomial, zero covariance,
+zero-length edges and the range of the corner values.
+
+Lean verifies the observable table, regular inverse and bound, exact six-preimage witness and scalar lemmas for the exceptional cases. The global finite-fibre theorem uses manuscript arguments for reciprocal parametrization, case assembly and interval continuity. The global bound has no end-to-end Lean proof.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{aprs} E. S. Allman, S. Petrovi\'c, J. A. Rhodes and S. Sullivant.
+Identifiability of two-tree mixtures for group-based models.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 8 (2011), 710--722.
+\href{https://doi.org/10.1109/TCBB.2010.79}{doi:10.1109/TCBB.2010.79}.
+Accessible manuscript: \href{https://arxiv.org/abs/0909.1854}{arXiv:0909.1854}.
+\bibitem{supplement} S. Sullivant. Author supplementary materials for
+\emph{Identifiability of two-tree mixtures for group-based models}.
+\url{https://sethsullivant.wordpress.ncsu.edu/twotrees/}.
+Accessed 29 November 2026.
+\bibitem{dimensions} H. Ba\~nos et al. Dimensions of group-based phylogenetic
+mixtures. \emph{Bull. Math. Biol.} 81 (2019).
+\href{https://doi.org/10.1007/s11538-018-0489-0}{doi:10.1007/s11538-018-0489-0}.
+\bibitem{kagy} B. Kagy and S. Sullivant. Identifiability of large phylogenetic
+mixtures for many phylogenetic model structures.
+\emph{Bull. Math. Biol.} (2026).
+\href{https://doi.org/10.1007/s11538-026-01782-5}{doi:10.1007/s11538-026-01782-5}.
+\end{thebibliography}
+
+\end{document}

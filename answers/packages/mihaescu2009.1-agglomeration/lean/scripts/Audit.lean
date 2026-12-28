@@ -1,0 +1,10 @@
+import SafeAgglomeration.Main
+
+#print axioms SafeAgglomeration.quartet_lower_bound
+#print axioms SafeAgglomeration.witness_initial_radius
+#print axioms SafeAgglomeration.witness_shift_lower
+#print axioms SafeAgglomeration.witness_sharp_reduction
+#print axioms SafeAgglomeration.endpoint_nonexpansive
+#print axioms SafeAgglomeration.reference_collapse
+#print axioms SafeAgglomeration.certified_nonexpansive
+#print axioms SafeAgglomeration.protected_split_consistency

@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tw}{tw}
+\newcommand{\Fitch}{\mathcal F}
+\newcommand{\ports}{N}
+\title{Exact character supports for optimal parsimony refinement}
+\author{The-Anh Vu-Le\thanks{Directed the research and packaging. OpenAI Codex developed the argument and drafted the manuscript, checks, and Lean source.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Optimal parsimony refinement resolves the polytomies of a supplied tree using a common refinement for every character. We give a polynomial-time algorithm, for fixed degree and alphabet size, that finds exactly the polytomies on which each character's parsimony score depends. An interaction graph connects any two polytomies that affect the same character. We obtain an exact algorithm fixed-parameter tractable in maximum degree, alphabet size, and the treewidth of this graph, with no bound on the number of characters or polytomies.
+\end{abstract}
+
+\section{Problem and prior work}
+
+Warnow \cite[\S1.3.4, p.~1-8]{warnow} asks for effective and fast maximum-parsimony refinement algorithms. The input is an unrooted tree $T$ with $n\ge3$ labelled leaves, no degree-two vertices, and $k$ completely observed characters $c_1,\ldots,c_k$ on those leaves, each with states in a finite alphabet $A$ of size $r\ge1$. Its maximum degree is $d$. A refinement is an unrooted leaf-labelled binary tree on the same leaves from which $T$ is obtained by contracting internal edges. The score of a character on a candidate is the minimum number of changed edges among all extensions to internal vertices. The objective is the sum of these scores, with one tree for all characters.
+
+Taking $T$ to be a star recovers the unrestricted parsimony problem \cite[Theorem~3 and surrounding discussion]{bonet}. Wu, Moulton and Steel \cite[Theorem~1.1 and \S6]{wu} give exact refinement and optimal score in $O(nd\,g(k,r))$ time, allowing arbitrary degree for bounded $k,r$. Our parameter is the interaction between resolution choices across characters. The catalogue's degree-four path construction \cite{catalogue} includes an exact decomposition for sites affecting at most one vertex of that specific path family. Here the tree can be any input as above and the support of each character is computed. SuperFine's parallel stage \cite[\S2]{neves} refines nodes independently under local objectives derived from source-tree MRP encodings. The algorithm below minimizes the global score of one supplied alignment.
+
+\section{Port choices and two-sided messages}
+
+Write $N(v)$ for the neighbors of an internal vertex $v$. A local resolver at $v$ is an unrooted binary tree whose leaves are the distinct ports indexed by $N(v)$. Replace each internal vertex by the internal part of its local resolver, and connect adjacent resolvers along the original edges using their corresponding ports. A port adjacent to an original leaf attaches to that leaf. Every combination of local resolvers gives a refinement. Conversely, choose a contraction from a binary refinement to $T$. Over each internal vertex its fiber is a connected subtree of the binary refinement. Mark the original edges incident to the fiber as labelled leaf ports. The resulting binary port trees recover that refinement by the same gluing. Thus it suffices to search the product of the $q_v=(2|N(v)|-5)!!$ local choices, with degree-three vertices having only one choice. Here $1!!=1$. A resolver can be enumerated by designating one port as the parent and enumerating rooted binary trees on the remaining ports.
+
+Use a fixed character $c$. For a rooted binary branch, let $(m,S)$ consist of its minimum parsimony cost and the nonempty set of root states attaining it. Its cost contribution when attached to a parent of state $a$ is
+\[
+m+\mathbf 1_{a\notin S}.
+\tag{1}\label{eq:attach}
+\]
+Indeed, an optimal root state costs at most one change on the attachment edge. When $a\notin S$, a root state equal to $a$ already costs at least $m+1$ inside the branch, and any different state costs a change on the attachment. The sum of the two child cost functions shows that the parent Fitch set is $S_1\cap S_2$ when this intersection is nonempty, and $S_1\cup S_2$ otherwise. The additional cost is zero or one, respectively \cite{fitch}. The same recursion applies to a tree whose terminal states are constrained to given nonempty sets, starting each terminal with cost zero.
+
+For a directed scaffold edge $v\to u$, let $R_{v\to u}$ be the collection of Fitch sets reachable at the root of the branch on the $v$ side of that edge when every local resolver on that side can vary. At a leaf, the collection consists only of $\{c(v)\}$. At an internal vertex $v$, choose a local resolver, root its internal part at the neighbor of port $u$, and delete port $u$. Give each remaining port $x$ a set from $R_{x\to v}$, then record the Fitch set at the root. Collect the results over all choices. Two traversals suffice to evaluate the recurrence in both directions. A root inserted into an edge of a binary tree preserves parsimony because the minimum number of changes across two edges with fixed endpoint states equals the original change cost.
+
+\begin{lemma}[Reachable port sets]\label{lem:reach}
+The recurrence for $R_{v\to u}$ computes exactly the reachable Fitch sets. At a fixed vertex, every tuple of sets from the incident incoming collections is simultaneously realizable.
+\end{lemma}
+\begin{proof}
+Induct on the size of the branch below $v\to u$. Once the resolver at $v$ has been chosen, the branches below its remaining ports are disjoint and their choices independent. The Fitch set at the root depends on their sets and the local binary shape. Their minimum costs add a constant and do not enter the set recursion. This proves inclusion in both directions. Cutting at a vertex similarly leaves disjoint branches, giving the tuple assertion.
+\end{proof}
+
+\section{Exact support and optimization}
+
+For a tuple $\mathbf S=(S_u:u\in N(v))$ of incoming Fitch sets and a resolver $t$ at $v$, let $h_v(t,\mathbf S)$ be the Fitch increment on $t$ when port $u$ is allowed precisely the states $S_u$. By \eqref{eq:attach}, the total score of the assembled tree equals $h_v(t,\mathbf S)$ plus the sum of the fixed branch costs. This works because each branch uses only its unique incident edge to the resolver, whose optimal cost is given by \eqref{eq:attach}.
+
+For a character $c$, let $D(c)$ be its support, the set of vertices where changing just the local resolver can change the total parsimony score. Write $a=2^r-1$ and $Q=(2d-5)!!$.
+
+\begin{theorem}[Exact support test]\label{thm:support}
+A polytomy $v$ is in $D(c)$ if and only if some tuple in $\prod_{u\in N(v)}R_{u\to v}$ gives different values of $h_v$ for two local resolvers. All supports can be computed in $O((k+1)n d^2 r Q a^d)$ elementary operations, using state sets with $O(r)$-time operations.
+\end{theorem}
+\begin{proof}
+If the score changes when only $v$ changes, all branch costs and sets stay fixed. Subtract the sum of the fixed branch costs to obtain a difference in increments. Conversely, Lemma~\ref{lem:reach} realizes the tuple with a single common choice in every incident branch. Using the two resolvers at $v$ gives the desired score difference.
+
+Each set collection has size at most $a$. One directed message at degree at most $d$ accounts for at most $a^{d-1}$ combinations and $Q$ choices, with at most $O(dr)$ Fitch work per combination. There are at most $d$ such messages per internal vertex. The local score test costs at most $O(a^d Qdr)$ per vertex. Compute the shapes by recursive bipartition of the labelled ports (orient each split by its first label), then record all rooted views. The labelled shape trees contain $O(d)$ vertices and this preprocessing is bounded by the displayed cost. Since $T$ has at most $2n-2$ vertices, summation gives the bound.
+\end{proof}
+
+Fix a baseline set of local resolutions. For each $c_j$, evaluate its factor $f_j$ on an assignment to $D(c_j)$ by installing that assignment on the baseline and computing its ordinary Fitch score. Let $G$ be the graph on polytomies putting a clique on each $D(c_j)$.
+
+\begin{theorem}[Support factors and exact minimization]\label{thm:minimum}
+Every complete resolver assignment $x$ has total score $\sum_{j=1}^{k} f_j(x|_{D(c_j)})$. Given an elimination order of $G$ with induced width $w$, an optimal refinement can be found in $F(d,r,w)\operatorname{poly}(n,k)$ time, including support computation. The optimal score from elimination is attained by the refinement returned by backtracking.
+\end{theorem}
+\begin{proof}
+Changing one coordinate outside $D(c_j)$ has no effect in any refinement. Replace missing coordinates with the baseline choices one by one to obtain the factor identity. Each initial factor has at most $w+1$ coordinates since its scope is a clique. Thus its at most $Q^{w+1}$ entries can be evaluated by direct Fitch scoring.
+
+Eliminate one variable at a time. Sum all current factors containing the variable and minimize that sum over its finite local choices for every assignment to the other variables in that sum. Any factor outside the sum is unchanged in this minimization. Replace the sum by the smaller factor and retain one minimizer in each entry. The new scope is contained in the remaining neighbors of the eliminated vertex in the filled graph. All evaluated sums therefore have at most $w+1$ coordinates. At the last step the remaining constant is the optimum. Reading the stored minimizers in reverse elimination order gives an attaining resolver assignment. This is the usual min-sum elimination recurrence \cite[\S2]{dechter}. Its polynomial overhead and the operations from Theorem~\ref{thm:support} give the claimed parameter dependence. All score integers are bounded by the number of refined edges times $k$.
+\end{proof}
+
+\begin{corollary}\label{cor:fpt}
+Optimal parsimony refinement is fixed-parameter tractable in $(d,r,\tw(G))$ for the computed graph $G$.
+\end{corollary}
+\begin{proof}
+Use the fixed-parameter tree-decomposition algorithm of Bodlaender \cite{bodlaender}. A width-$w$ decomposition gives a width-$w$ elimination order by eliminating vertices exclusive to a leaf bag, filling inside that bag, and then removing the bag once it is contained in its neighbor. Repeat until one bag remains. Apply Theorem~\ref{thm:minimum}.
+\end{proof}
+
+For instance, take a binary backbone with $t\ge3$ leaves and replace each original leaf by a degree-four vertex with three new labelled leaves. Give each such vertex a distinct character with state one at its first two new leaves and zero elsewhere. A resolver grouping those two leaves gives cost one, and any other resolver gives cost two. To see this, a single change would realize the split of the two ones against all remaining leaves, and changing their pendant edges realizes cost at most two. Choices at other polytomies do not affect this score. Here $k=t$, $G$ is edgeless, and $d=4$, $r=2$. The bound allows arbitrarily many independent polytomies and distinct informative characters. For practical use the reference code uses min-degree elimination and reports the width actually obtained.
+
+The statement draft defines the two-sided messages and factors, with an elimination identity representing the optimization recurrence. Proof holes and the mathematical interpretation of running time are documented beside the code. The reference executable was cross-checked on small cases against enumerated ancestral assignments and refinements. No run-time or topological-accuracy claim on biological alignments is made.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, \emph{Large-scale phylogenetic analysis}, Handbook of Computational Molecular Biology, CRC Press, 2005. \href{https://www.cs.utexas.edu/~tandy/dcm-chapter.pdf}{Author version}.
+\bibitem{bonet} M. Bonet, M. Steel, T. Warnow, S. Yooseph, Better methods for solving parsimony and compatibility, J. Comput. Biol. 5(3), 391--408, 1998. \href{https://pubmed.ncbi.nlm.nih.gov/9773340/}{PMID 9773340}.
+\bibitem{wu} T. Wu, V. Moulton, M. Steel, Refining phylogenetic trees given additional data: an algorithm based on parsimony, IEEE/ACM Trans. Comput. Biol. Bioinform. 6(1), 118--125, 2009. \href{https://doi.org/10.1109/TCBB.2008.100}{DOI}.
+\bibitem{catalogue} Formal Phylogenetics, \emph{Degree-four optimal parsimony refinement}, catalogue draft for dcm2.2 and wu2008.2. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/1858d5c59044613f3a07440565cd7bae11679562/answers/packages/dcm2.2-bounded-degree-parsimony}{Pinned draft}.
+\bibitem{neves} D. T. Neves, T. Warnow, J. L. Sobral, K. Pingali, Parallelizing SuperFine, ACM SAC, 2012. \href{https://tandy.cs.illinois.edu/acm-sac.pdf}{Author version}.
+\bibitem{fitch} W. M. Fitch, Toward defining the course of evolution: minimum change for a specific tree topology, Syst. Zool. 20(4), 406--416, 1971. \href{https://doi.org/10.1093/sysbio/20.4.406}{DOI}.
+\bibitem{dechter} R. Dechter, Bucket elimination: a unifying framework for reasoning, Artif. Intell. 113, 41--85, 1999. \href{https://doi.org/10.1016/S0004-3702(99)00059-4}{DOI}.
+\bibitem{bodlaender} H. L. Bodlaender, A linear-time algorithm for finding tree-decompositions of small treewidth, SIAM J. Comput. 25(6), 1305--1317, 1996. \href{https://doi.org/10.1137/S0097539793251219}{DOI}.
+\end{thebibliography}
+\end{document}
