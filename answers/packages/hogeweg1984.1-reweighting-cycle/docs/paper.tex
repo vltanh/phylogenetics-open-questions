@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\title{Cycling without a stable guide in progressive alignment}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the unweighted group-average iteration of Hogeweg and Hesper,
+five sequences give a strict two-cycle. Even allowing all ties,
+no rooted binary guide reproduces its unrooted topology. Only one
+sequence ever needs a gap. With the optional mutation weights a
+different example has the same instability despite a unique gapless
+alignment on every guide.
+\end{abstract}
+
+\section{The iteration}
+Hogeweg and Hesper~\cite[Sections 2 and 4]{HH} first align each
+pair and form a guide from those scores. They progressively align
+the original sequences along that guide. The next guide uses
+scores from the common alignment. They ask whether a stable
+alignment and tree always exist and whether iteration reaches
+one~\cite[Section 6, p.~185]{HH}. We use the untransformed group
+averages of Section 4.3. Merge a pair of clusters maximizing the
+arithmetic mean of the scores over all cross pairs of leaves.
+Root the binary guide at the final merge. A stable pair would
+require a guide whose common alignment could return that guide.
+
+Use global alignment with unit reward for an identical letter and
+zero for different letters. A gap run, including a terminal run,
+costs $X$ plus $Y$ per skipped letter. Use $(X,Y)=(5,0)$, the
+paper's initial bias, throughout the unweighted example.
+The choice is allowed by Section 2 of~\cite{HH}. Their experiments
+in Section 5.3 used $Y=1$ for the progressive step. In a
+guide comparison represent an open position by its possible
+states. Two positions score one if their sets meet. The parent
+retains their intersection if nonempty and their union otherwise.
+This is the binary best-match and minimum-change backtracking
+rule~\cite[pp.~177, 178]{HH}. A gap paired with a letter supplies
+the gap state on the gapped side. In a later comparison an inserted
+gap carries an opening charge even opposite an accessible gap,
+where the length charge may be waived. Newly inserted gaps earn
+no match reward. On the resulting common alignment use the same
+letter matches and gap penalties for each leaf pair. Only one row
+is ever gapped here. Thus there are no double-gap columns in any
+induced pair, and no swap between equivalent placements of a new
+gap and a preexisting gap arises.
+
+\section{An unweighted cycle}
+Each digit stands for a distinct amino acid, with repeated digits
+denoting the same amino acid. Index positions starting at zero.
+\[
+\begin{array}{cl}
+A&\mathtt{3333741010100101010433333}\\
+B&\mathtt{3333741010102222266433333}\\
+C&\mathtt{2323222122022122222433333}\\
+D&\mathtt{333371010101010101033333}\\
+E&\mathtt{5555751550505551022555555}
+\end{array}
+\]
+Write $T_C=((((A,B),C),D),E)$ and $T_D=((((A,B),D),C),E)$.
+Their nontrivial splits include $DE|ABC$ and $CE|ABD$,
+respectively, absent from the other tree.
+
+\begin{theorem}
+From the independent pair scores, the unweighted guides alternate
+strictly between $T_D$ and $T_C$, in that order. The progressive
+alignments on the cycle are unique. On any input guide every
+allowed update has different unrooted topology. The conclusions
+hold for $X>14/3$, $Y\ge0$, $X+Y<11/2$.
+\end{theorem}
+
+\begin{proof}
+First take $(5,0)$. We give a finite proof with the comparison
+bounds detailed below. Every progressive alignment has just one
+gap, in $D$. Write $g$ for the number of letters preceding it.
+Here are the scores in the initial matrix and on the cycle.
+\[
+\begin{array}{c|rrrrrrrrrr}
+ &AB&AC&AD&AE&BC&BD&BE&CD&CE&DE\\ \hline
+\text{initial}&18&9&12&6&12&11&4&5&2&-1\\
+g=19&18&9&12&6&12&5&4&5&2&-2\\
+g=5&18&9&11&6&12&11&4&2&2&-1
+\end{array}
+\]
+The $AB$ pair merges first. The next choice switches because
+the mean against $C$ is $21/2$ while the mean against $D$
+is respectively $23/2,17/2,11$. To check all subsequent merges
+and every gap position, insert a gap into $D$ at $g$ and add five
+to every score. Thus pairs involving $D$ simply count letter
+matches, while the other pairs add five to the count. For the
+initial matrix maximize the count separately for each pair involving
+$D$. Compare mean scores after multiplying by twelve, divisible by
+every possible product of cluster sizes. The following table gives
+the entire merge order, with the root implicit.
+\[
+\begin{array}{c|ccc}
+  & \text{first} & \text{second} & \text{third}\\ \hline
+\text{initial or }g=5 & A,B & AB,D & ABD,C\\
+0\le g<25,\ g\ne5 & A,B & AB,C & ABC,D
+\end{array}
+\]
+The scaled lead over every rival is at least six.
+
+\paragraph{Checking all guides.}
+Start at leaf $A$. Insert each successive leaf by making it the
+sibling of every possible subtree, including the whole tree. Deleting
+the latest leaf and suppressing its parent recovers the predecessor,
+so this enumerates all rooted binary guides up to child exchanges.
+Exchanging the children leaves all outcomes unchanged by
+symmetry of the scores and ancestral operation.
+For each guide return at every node all pairs of an ancestral
+profile and the position of the gap in $D$ if present. At leaves
+use singleton profiles. For equal lengths use the diagonal comparison.
+For unequal lengths one child is $D$ alone. Compare the other
+profile to $D$ with a gap at each of the positions $0,\ldots,24$.
+Keep every maximizing position. Apply the ancestral rule of Section 1
+column by column. The bounds below justify these restricted choices
+at every node and also cover the initial comparisons.
+
+The following are the unions of returned positions classified by
+unrooted topology. For reproducibility a split is detected by
+checking a clade or its complement among the subtrees.
+\[
+\begin{array}{c|l}
+\text{input}&g\\\hline
+\text{any rooting of }T_C & 5\\
+\text{any rooting of }T_D & 17,18,19\\
+\text{all guides combined} &5,14,15,16,17,18,19
+\end{array}
+\]
+The specified rootings $T_D,T_C$ give respectively $19,5$ uniquely.
+These finite tests give the cycle and exclude a fixed topology.
+Other trees cannot be stable because only $T_C,T_D$ are ever
+output. Every starting guide enters the cycle.
+
+\paragraph{Certificate for the alignment restriction.}
+Let the longer profile have length $m$, the shorter $n$,
+where $m-n\in\{0,1\}$, and let $S$ be the best restricted score
+including its penalty. An unrestricted competitor outside the
+restriction must open gaps in both profiles. Its match count is at
+most $n-1$. For each side, count positions whose state set meets
+the union of the opposite sets. The minimum of these counts and
+$n-1$ is a bound $U$ on the number of matches. The check
+$U<S+15$ suffices against at least three openings. If $U<S+10$
+the comparison is complete.
+
+For exactly two openings skip $k$ letters in the longer profile and
+$h$ in the shorter. Then $h\ge1$, $k=h+m-n$, and at most
+$n-h$ pairs remain. Only $n-h\ge S+10$ needs checking.
+For each order of the runs, write $p_i$ for the match at index
+pair $(i,i)$ and $z_i$ for the match at $(i+k,i+h)$.
+The middle match $y_i$ is at $(i+k,i)$ if the longer profile
+skips first, and $(i,i+h)$ otherwise. For $0\le j\le n-h$
+let $P_j=\sum_{i<j}p_i$, $B_0=0$ and
+\[
+ B_{j+1}=\max(P_{j+1},B_j+y_j).
+\]
+Thus $B_j$ is the best score from $j$ pairs before the second
+skip, with the first skip at any earlier boundary or immediately
+before the second one. The maximum over $j$ of
+$B_j+\sum_{i=j}^{n-h-1}z_i$ is the best raw count for these
+skips. In every tested comparison it is below $S+10$. These
+inequalities are evaluated in the kernel over every profile
+combination in the recursion. Independently, the program
+\texttt{checks/unweighted.py} enumerates by root bipartitions
+and traces all optimum choices by allowing every initial pair
+or gap run, with suffix scores computed by dynamic programming.
+
+\paragraph{Penalty range.}
+For $r=2$ competitor runs the raw lead over $S$ is at most
+nine and for $r\ge3$ at most fourteen, by integrality.
+In either case the corresponding bound is less than $rX$ and,
+after subtracting five, less than $(r-1)(X+Y)$ throughout the
+stated range.
+Use the first inequality for equal lengths, even if some extension
+charges are waived. For unequal lengths neither child has an
+existing gap, so use the second inequality to compare against
+the restricted raw score $S+5$ with one opening and one extension.
+Hence the maximizing gap choices are unchanged.
+In a fixed score matrix each mean shifts by $-(X+Y-5)$ times
+a number in $[0,1]$, the fraction of cross pairs involving $D$.
+The change of any difference is less than $1/2$ in absolute
+value. This preserves all strict choices.
+\end{proof}
+
+\section{Optional mutation weights}
+The experiments of~\cite[Section 4.3]{HH} omitted the weighting
+option in steps 6 and 7 of Section 4.1. It can cause a cycle even
+with a fixed alignment.
+
+On a fixed alignment write $x_i$ for the column at position $i$, $N_i$ for the number of different states it uses, and $M_i(T)$ for its unordered unit-cost parsimony score on $T$. The binary match and ancestral backtracking rule gives the minimum mutation count on gapless columns. We compute it with Fitch's intersection/union recurrence \cite{Fitch}. Each leaf returns its observed singleton, and at a parent one takes the intersection of the child sets if nonempty, or their union and one extra change otherwise. The initial distances use weight one. The update uses
+\[
+ w_i(T)=\frac{N_i}{M_i(T)+1},\qquad
+ d_T(u,v)=\sum_i w_i(T)\,[x_i(u)\ne x_i(v)].
+\]
+The total weight is independent of the leaf pair, so minimizing the average of $d_T$ over pairs of leaves from distinct clusters maximizes the average untransformed weighted match score. A group-average run always merges a pair with minimum average distance and may choose any minimizer.
+
+\begin{lemma}\label{lem:guard}
+Suppose equal-length input rows have $v\ge1$ variable slots, with more than $v$ consecutive copies of a fresh common separator between successive slots. In global pair alignment with binary match scores and a positive charge for each nonempty gap run, the unique optimum is gapless. The same holds at each progressive comparison using the binary best-match rule for unresolved ancestral states.
+\end{lemma}
+
+\begin{proof}
+At any progressive comparison the diagonal alignment earns one point at every separator and between zero and one at every variable slot. If a competing alignment leaves more than $v$ unpaired positions in either row, it pairs fewer positions than the number of separators. Otherwise every pair has offset at most $v$, since each row has skipped at most $v$ indices before the pair. Distinct variable slots are farther apart. A positive variable match can therefore occur only at a corresponding diagonal slot, and a separator paired with a variable slot earns zero. The diagonal already attains the maximum number of separator matches. Any other alignment pays a positive gap cost. At the next ancestral node separator slots keep the separator, and every variable slot uses only states from that slot. Induction along the guide proves the result for every rooted binary guide. The guard adapts a construction from \cite[Sec.~3]{quartet}.
+\end{proof}
+
+\paragraph{A gapless witness.}
+Read the display from left to right, row by row, as successive columns. Each eight-digit word lists the states at leaves $A,B,C,D,E,F,G,H$ in order. The digits $0,1,2,3$ stand for any four distinct amino acid symbols. Insert twenty copies of a fifth symbol between consecutive columns.
+\[
+\begin{array}{rrrrr}
+33331023 &22331311&31032210&22032313&23033013\\
+13200113&02231102&20323303&31212111&33323021\\
+13330233&31013021&11031203&12201301&00302131\\
+30333313&03313111&10230323&30103230&
+\end{array}
+\]
+The guard works with the paper's initial five-unit gap-opening charge and with arbitrary positive opening charges in subsequent rounds, including a zero extension charge. Constant guard columns have weight one and contribute zero to mismatch distances.
+
+\begin{theorem}\label{thm:cycle}
+For the displayed input the initialized weighted group-average iteration alternates between the rooted guides $T_0$ and $T_1$ in Table~\ref{tab:merges}, with a unique choice at every merge. Their unrooted splits differ. For this input no rooted binary guide, even up to unrooted equivalence, can be returned by a group-average run on the weights computed from that guide, regardless of tie choices.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cll}
+\toprule
+Step & Outcome $T_0$ & Outcome $T_1$ \\
+\midrule
+1 & $D,H$ & $D,H$ \\
+2 & $B,DH$ & $B,DH$ \\
+3 & $A,E$ & $A,E$ \\
+4 & $C,BDH$ & $C,BDH$ \\
+5 & $F,BCDH$ & $AE,BCDH$ \\
+6 & $AE,BCDFH$ & $F,ABCDEH$ \\
+7 & $G,ABCDEFH$ & $G,ABCDEFH$ \\
+\bottomrule
+\end{tabular}
+\caption{Merge histories. A string of leaves denotes their existing cluster.}
+\label{tab:merges}
+\end{table}
+
+\begin{proof}
+By Lemma~\ref{lem:guard}, all pair and progressive alignments are gapless for every possible guide. It suffices to work on the displayed columns.
+
+The rows below give the differences between the smallest and second-smallest cluster-pair averages at steps 1 through 6, scaled by $4{,}233{,}600$. The final step has one choice.
+\[
+\begin{array}{lrrrrrr}
+\toprule
+\text{Weights} & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+1
+ &12700800&2116800&7056000&1411200&1058400&846720\\
+w(T_0)
+ &9596160&2610720&6585600&2163840&26460&1411200\\
+w(T_1)
+ &10231200&2610720&6515040&2657760&26460&1136016\\
+\bottomrule
+\end{array}
+\]
+The minimizing pairs give $T_0$, $T_1$, and $T_0$, respectively. Every entry is positive. In $T_0$ the fifth merge gives $BCDFH\mid AEG$. In $T_1$ the fifth merge gives $ABCDEH\mid FG$. Each split is absent from the other tree.
+
+Suppose the output has the same unrooted topology as the guide
+providing the weights. Root subdivision preserves unordered
+parsimony, since minimizing the changes on a subdivided edge
+costs exactly the mismatch of its endpoints. Thus the output
+itself gives the weights. We exclude even a relaxation allowing
+different weights at each merge.
+
+For one column, suppose a prefix leaves $f$ clusters with Fitch
+sets $S_j$ and $c$ changes within them. Let $h$ be the largest
+number of sets containing a common state and $k$ the smallest
+cardinality of a set meeting every $S_j$. Any completion has cost
+\[
+ c+k-1\le M\le c+f-h.
+\]
+Indeed, read the remaining Fitch merges backwards from a singleton
+choice in the final root set. At an intersection merge a state
+hitting the intersection already hits both children. At a union
+merge add at most one state. This proves the lower bound. For
+the upper bound choose a state occurring in $h$ of the sets.
+Every disjoint merge reduces by one the number of current sets
+missing that state, and an intersection merge cannot increase
+this number.
+
+Scale weights by $840$ and mean scores by a further $5040$.
+These are common multiples of the possible denominators
+$M+1$ and products of cluster sizes, respectively. For a candidate
+merge $P$ and a rival $Q$ let $a_i,b_i$ be the mean match
+fractions in column $i$, times $5040$. Give the candidate its
+best possible difference over that rival by using the larger
+allowed weight if $a_i\ge b_i$ and the smaller otherwise.
+If the sum of these weighted differences is strictly negative
+then $P$ is impossible. This preserves all ties even though
+different rivals may use different choices of endpoints.
+
+Start from singleton clusters. Try each pair and recurse on all
+candidates passing every comparison. For the first four merges
+compute the bounds before the candidate. At the fifth include
+the proposed merge in the prefix for the bounds, since any
+completion returning this topology must include that merge.
+The first choice is forced to be $DH$. The next two are
+$AE$ and $(DH)B$ in either order. The next joins $C$ to $BDH$.
+No candidate passes at the fifth step. The kernel checks the
+empty set of surviving paths to this depth. The independent
+enumeration in \texttt{checks/verify.py} roots each unrooted tree
+at the edge incident to $H$ and explores every minimizing merge
+whose split occurs on that tree. It too finds no surviving
+tree after the fifth merge.
+\end{proof}
+
+\section{Scope of the checks}
+The examples answer the universal questions for group averaging.
+They do not concern the separate present-day ancestor transformation,
+local alignment, or empirical behavior of the historical ribosomal
+data. The scheme of Corpet~\cite{Corpet,corpetcase} has a different
+profile update.
+
+For the unweighted example Lean generates rooted guides by insertion,
+tests the numeric gap bounds and both skip orders on the reachable
+profiles, and checks the strict merge margins, initialized cycle
+and differing split for each returned position. The proof that
+these tests cover arbitrary alignments and all rooted binary
+guides is the recurrence argument in Section 2. Lean proves the
+real perturbation inequalities. For the weighted example Lean
+proves the guard for increasing matchings, checks strict merge
+traces, proves the hitting and missing-state bounds for abstract
+Fitch completions and excludes any admissible prefix of length
+five on the displayed columns. The interpretation of clades as
+splits, rerooting, and the correspondence between the finite
+encodings and tree operations are the arguments above. The
+Python checks use independent enumerations.
+
+\begin{thebibliography}{9}
+\bibitem{HH}
+P.~Hogeweg and B.~Hesper. The alignment of sets of sequences and the construction of phyletic trees: an integrated method. \emph{J. Mol. Evol.} 20, 175--186 (1984).
+\href{https://doi.org/10.1007/BF02257378}{doi:10.1007/BF02257378}.
+\bibitem{Fitch}
+W.~M.~Fitch. Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Syst. Zool.} 20, 406--416 (1971).
+\href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{Corpet}
+F.~Corpet. Multiple sequence alignment with hierarchical clustering. \emph{Nucleic Acids Res.} 16, 10881--10890 (1988).
+\href{https://doi.org/10.1093/nar/16.22.10881}{doi:10.1093/nar/16.22.10881}.
+\bibitem{quartet}
+Formal Phylogenetics. Parsimony of the Hogeweg--Hesper group-average guide. Draft, \texttt{hogeweg1984.2} at revision
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/hogeweg1984.2-guide-parsimony}{f1297b3bf}.
+\bibitem{corpetcase}
+Formal Phylogenetics. A robust two-cycle for Corpet's hierarchical alignment. Draft, \texttt{corpet1988.1} at revision
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/corpet1988.1-robust-two-cycle}{f1297b3bf}.
+\end{thebibliography}
+\end{document}

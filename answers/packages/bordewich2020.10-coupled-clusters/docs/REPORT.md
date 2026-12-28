@@ -1,0 +1,24 @@
+# Mathematical scope and finite checks
+
+## Which display problem?
+
+[Dagstuhl Report 19443](https://doi.org/10.4230/DagRep.9.10.134), §4.3 and §5.1 problem 8, asks for tractability with total reticulation budget `k` alone. All inputs share a leaf set. Following [van Iersel, Kelk and Scornavacca](https://arxiv.org/abs/1311.4045), an output may refine multifurcations in an input. Its switching must realize the entire input. The [paper](paper.pdf) explains the correspondence between this display convention and inclusion of cluster families, using Observation 1 for binary output. Lean begins with the finite row model. The source question is **Partial** because profiles can have unbounded coupled count and width while failing the binary-cover promise.
+
+The [example on four taxa](../checks/examples.py) separates the demands. The rows with clusters `{01,012}` and `{03,12}` cover all individual clusters, including those of `{12,012}`. A rank-one witness displays the first pair of rows. Each of the three rows determines a distinct binary tree, so the full profile needs rank at least two. The finite solver supplies a rank-two witness.
+
+## Scope of the proof
+
+- A switching projects to a binary tree by removing empty descendant sets and identifying equal nonempty sets. The exact count of clades discharges the hypothesis in the conditional anchor bounds. The host construction projects bags along connected preimages, including those of shared leaves. The incidence decoder recovers an equivalent profile for every witness.
+- Cutting incoming reticulation arcs gives the component indices and slots of a template. Local compatibility by recursive cuts is equivalent to binary hierarchy realizability. For the reverse construction a separate stem and distinct slots avoid parallel edges during assembly. Suppression of unary vertices may identify arcs and decrease rank. The equivalence therefore uses **rank at most** the template bound.
+- Once the profile has at least `2^k − 1` distinct binary rows, every residual demand fits in the same switching family. Packing preserves the optimum because it transfers feasibility at each test budget through `k`. More generally, when binary covers of a chosen pivot family need at least that many members, branching on binary completions attains the threshold. The number of completions is bounded in terms of the deficit of the pivot alone.
+- The finite search theorem proves existence of an answer and correctness of any answer satisfying its specification. It uses a minimum successful template rank. The [machine statements](../lean/CoupledClusters/Machine.lean) transfer the search guarantee under the execution hypotheses [HostRun and PackedRun](../lean/CoupledClusters/Common.lean). They quantify over a finite control, a computable time factor and a uniform polynomial exponent. They require encoded minimum-rank witnesses on acceptance.
+
+The manuscript gives the execution argument with the [individual-cluster search](https://arxiv.org/abs/1108.3653), a monadic second-order translation, bounded-treewidth algorithms and recovery of a witness. It bounds the cost of enumerating options from unresolved nodes and testing the cover promise. This part uses external algorithmic results. Lean proves the finite bounds and conditional time implications. It does not implement a tape machine for those algorithms.
+
+## Executable evidence
+
+[The oracle](../checks/oracle.py) chooses a topological ordering of internal vertices before the leaves, chooses the reticulation positions and enumerates all distinct earlier parent sets respecting the remaining outdegrees. For `n > 1` the degree sums give `n − 1 + 2r` internal vertices at rank `r`. This covers every binary witness up to renaming and allows duplicates. The singleton has its own trivial network. The oracle checks degrees, acyclicity, reachability, switching projections and clade counts on the generated graphs.
+
+[The checks](../checks/verify.py) compare the [component solver](../checks/components.py) with the oracle for one through four taxa at budgets zero through two. Rows come from all subfamilies of binary tree clades. Tests include all nonempty profiles of at most three rows, fixed-seed larger profiles on four taxa, duplicate demands, large label identifiers and degenerate suppression cases. For the cover promise, [completion and packing](../checks/completion.py) are compared against all binary extensions and the oracle answers at each smaller budget. The rank-two caterpillar family tests the promise without binary inputs.
+
+The [recorded output](../checks/results.json) is regenerated in memory by the verifier. The enumeration solver and oracle provide finite evidence only. The solver enumerates homes and switching choices explicitly, so its timing gives no test of the parameterized running time. See [verification](../VERIFICATION.md) and the [proof map](FORMALIZATION.md).

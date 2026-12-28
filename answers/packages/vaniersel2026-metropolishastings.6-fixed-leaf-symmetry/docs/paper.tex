@@ -1,0 +1,773 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Symmetry is rare in binary phylogenetic networks},
+  pdfauthor={The-Anh Vu-Le},
+  pdfsubject={Uniform bounds for leaf-labelled topology counts},
+  pdfkeywords={phylogenetics, reticulation, automorphism, enumeration}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\wt}{\operatorname{wt}}
+\title{Symmetry is rare in binary phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Choose a simple rooted binary phylogenetic network uniformly up to isomorphism, with
+\(n\) distinctly labelled leaves and \(r\) reticulations. The probability of a
+nonidentity automorphism is of order \(r(r-1)/(n+r)^3\), with absolute constants
+for \(n\ge1\), \(r\ge2\) and \(n+r\) large. At fixed leaf count it tends to zero
+at rate \(1/r\), disproving the conjecture of van Iersel and coauthors.
+The upper bound folds a symmetry into a connected region of a smaller network.
+A code for that region costs only exponentially many choices in the rank lost.
+Counting marked parallel pairs controls the extra networks needed for folding.
+Expanding a tree vertex in a rigid network gives the matching lower bound.
+The same rate governs the total variation distance caused by forgetting
+internal labels and the probability of a vertex symmetry when parallel
+arcs are allowed.
+\end{abstract}
+
+\section{Uniform topologies}
+
+The question of van Iersel et al.~\cite{source}, Section~4.1, p.~22, concerns
+a possible bias in sampling phylogenetic networks. A topology with nontrivial
+automorphisms has fewer distinct internal labellings than a rigid topology on the
+same numbers of leaves and reticulations. The authors conjectured that at fixed
+leaf count the proportion of symmetric topologies tends to one as the reticulation
+count grows. Here all topologies in a tier have equal probability. Theorem~\ref{thm:rate}
+gives the order of this probability uniformly in both parameters.
+
+Use the network of Definitions~7 and~9 of \cite{source}. The directed graph is
+finite and acyclic. The unique root has indegree and outdegree \((0,1)\), each
+tree vertex has \((1,2)\), each reticulation has \((2,1)\), and the leaves have
+\((1,0)\). The leaves carry distinct labels from a fixed set of size \(n\ge1\).
+Every vertex is reachable from the root, since tracing parents backwards must
+stop at the unique source. The rank \(r\) is the number of reticulations.
+An isomorphism preserves the directed arcs and every leaf label. A network is
+\emph{rigid} if its automorphism group is trivial, and \emph{symmetric} otherwise.
+
+The networks sampled are simple. For intermediate counts allow parallel arcs,
+with the same degree constraints counting multiplicities. Write \(w(x,y)\) for
+the multiplicity from \(x\) to \(y\). In this larger model an automorphism is a
+permutation of the vertices preserving kinds, labels and \(w\). Interchanging
+parallel arcs alone contributes no symmetry. Write \(\mathcal U_r\) for the
+classes in the larger model at a fixed \(n\), and \(\mathcal T_r\) for the simple
+classes. Use \(U_r,T_r\) for their cardinalities and \(M_r,S_r\) for their
+respective symmetric counts. Let \(A_r=T_r-S_r\) and put
+\[
+ W_r=\sum_{X\in\mathcal T_r}\frac{1}{|\Aut X|},\qquad
+ P(n,r)=\frac{S_r}{T_r}.
+\]
+Set the quotient to zero for an empty tier. In particular \(T_1=0\) when \(n=1\).
+For \(r\ge2\) the denominator is always positive. The reciprocal weight \(W_r\)
+is the count in \cite{batle}, Equation~(2). The elementary bounds
+\[
+ A_r\le W_r\le T_r\le U_r,\qquad T_r\le W_r+M_r,\qquad S_r\le M_r
+\]
+will let us use weighted counting to study the uniform law.
+
+\begin{lemma}\label{lem:model}
+At rank \(r\) the numbers of tree vertices, arcs and vertices, respectively, are
+\[
+ t_r=n+r-1,\qquad m_r=2n+3r-1,\qquad 2(n+r).
+\]
+The set \(\mathcal U_r\) is finite.
+\end{lemma}
+\begin{proof}
+Counting the arcs at their tails and heads gives \(1+2t_r+r=n+t_r+2r\).
+Substitution gives the formulas. Number the vertices in a set of the indicated
+size. The list of kinds, including leaf labels, and a square matrix of
+multiplicities in \(\{0,1,2\}\) determine a representative. There are finitely
+many such lists and matrices.
+\end{proof}
+
+For growing leaf count, Batle~\cite{batle}, Theorem~6.13, obtains
+\[
+ P(n,r)=\frac{r(r-1)}{4n^3}
+ \bigl(1+O(n^{-1/2}+r^6/n)\bigr)
+ \quad\text{for }2\le r\le n^{1/100}.
+\]
+That estimate identifies the leading constant in its range. We seek bounds up
+to absolute factors including ranks much larger than the leaf count. To do so
+we need a way to count an arbitrarily large region of moved vertices without
+listing its possible graph types.
+
+\section{Folding a symmetry}
+
+\begin{lemma}\label{lem:fold}
+There is an absolute integer \(C\ge1\) such that
+\[
+ M_r \le \sum_{0\le j\le r-2} 2(n+j)\,C^{r-j}\,U_j.
+\]
+The sum is empty at ranks zero and one.
+\end{lemma}
+\begin{proof}
+\emph{Choice of symmetry.}
+In a symmetric network \(X\), choose a nonidentity automorphism \(\sigma\)
+moving as few vertices as possible. A first moved vertex in a topological
+ordering has a fixed parent. This parent has two outgoing arcs, one to the
+vertex and one to its image. Thus \(\sigma^2\) fixes the vertex and moves
+a proper subset of the support of \(\sigma\). Minimality gives \(\sigma^2=1\).
+All moved orbits are pairs. Regard two such pairs as adjacent if an arc runs
+between them, ignoring direction. These pairs form a connected graph. Otherwise
+apply \(\sigma\) just on the pairs of a single component. No arcs join them to
+other moved pairs, and every fixed vertex sees the same multiplicity to and from
+the members of a pair. This gives an automorphism with smaller nonempty support.
+
+\emph{Boundary and projection.}
+A fixed vertex adjacent to a moved vertex is a boundary vertex. If it feeds a
+moved vertex, it is a tree vertex feeding both members of that pair, once each.
+Call it a splitter. Dually, if a moved vertex feeds it, it is a reticulation
+receiving one arc from each member of that pair. Call it a join. The remaining
+single incident arc in either case goes to or comes from a fixed vertex, since
+it is unique on its side. Each boundary vertex therefore touches just one
+moved pair. A first and a last moved vertex give a splitter and a join.
+
+Choose one representative of each pair. Project both members and their boundary
+vertices to this representative. Keep all other fixed vertices as singletons.
+Write \(\pi\) for this projection and \(R\) for the set of representatives of
+moved pairs. Each retained vertex keeps its kind. Construct a graph \(Y\) by
+projecting all fixed-to-fixed arcs, with multiplicity. For \(u,v\in R\) add
+\[
+ w(u,v)+w(u,\sigma v)
+\]
+arcs from \(u\) to \(v\). These are all the arcs of \(Y\).
+
+For a representative \(u\), the added arcs count precisely its outgoing arcs
+to moved vertices. They also count its incoming arcs from moved vertices,
+by \(w(v,\sigma u)=w(\sigma v,u)\). Each arc from \(u\) to a fixed join is
+replaced by the join's single outgoing arc. Each incoming arc from a splitter
+is replaced by the splitter's single incoming arc. At every singleton the
+degrees are unchanged. The root and all leaves remain singletons.
+
+Choose a height \(h\) strictly increasing along arcs of \(X\). The height
+\(h(x)+h(\sigma x)\) is constant on pairs and strictly increases on arcs.
+On projecting a fixed-to-fixed arc, its source can only move down in height
+if it was a join, and its target can only move up if it was a splitter. Thus the
+height on retained vertices witnesses acyclicity. The graph \(Y\) may have
+parallel arcs. If its rank is \(j\), the number of vertices lost is
+\[
+ 2(r-j)=|R|+\#\{\text{boundary vertices}\}.
+\]
+There is at least one pair and at least one boundary vertex of each kind.
+Consequently \(d=r-j\ge2\) and \(1\le |R|\le2d\). Adjacency of moved pairs
+is preserved by the added arcs, so \(R\) is connected in \(Y\).
+
+\emph{Recovery.}
+Fix a representative of the class of \(Y\), and transport the projection to it
+by an isomorphism. The closed neighbourhood of every vertex of \(Y\), counting
+the vertex itself and ignoring orientation, has size at most five. Give its
+members distinct local indices from \(0\) to \(4\). A fibre over \(u\in R\)
+contains the pair and at most four boundary neighbours, since every such
+neighbour touches \(u\). Give the members of this fibre distinct slots from
+\(0\) to \(5\). Every unmarked vertex outside \(R\) has a singleton fibre in
+slot zero.
+
+For each \(u\in R\) record a letter with the following information.
+\begin{itemize}
+\item Indicate which local indices in the closed neighbourhood of \(u\)
+belong to \(R\).
+\item For each occupied slot at \(u\), give its kind, tree or reticulation.
+\item For each such slot and every occupied slot at any local index, record
+the two directed multiplicities between the corresponding vertices.
+\end{itemize}
+The alphabet has absolute finite size \(a\ge1\). Every arc of \(X\) projects
+either to one vertex or to adjacent vertices of \(Y\). Between unmarked
+singletons the old multiplicities are unchanged. The letters on \(R\)
+therefore determine the class of \(X\) by matching the slots over each vertex,
+including all zero entries of the matrix.
+
+Given a starting vertex of \(R\), read its letter and then repeatedly read the
+letter of the first exposed but unread marked neighbour in a fixed ordering of
+\(Y\). Connectivity exposes all of \(R\). The letters already read determine
+whether the procedure stops and, if it continues, which vertex comes next.
+The resulting decision tree has at most \(a\) branches per node and depth at
+most \(2d\), hence at most \(a^{2d}\) leaves. The starting vertex costs at most
+\(2(n+j)\) choices. Summing over classes of \(Y\) and ranks \(j\) proves the
+claim with \(C=a^2\).
+\end{proof}
+
+\section{Comparing adjacent ranks}
+
+The factor \(2(n+j)\) in the folding bound will be offset by growth over at
+least two successive ranks. Parallel arcs require a separate comparison.
+A double is an ordered pair of vertices with multiplicity two.
+
+\begin{lemma}\label{lem:parallel}
+At every rank,
+\[
+ 2U_{r+1}\le 2T_{r+1}+2M_{r+1}+(m_r+1)U_r+m_r T_r.
+\]
+\end{lemma}
+\begin{proof}
+Consider the rigid nonsimple classes of rank \(r+1\). Mark a double, and allow
+a second kind of mark if the marked double is the only one. Each such class
+has at least two marks.
+
+A double runs from a tree vertex \(t\) to a reticulation \(u\). Remove both,
+replacing the configuration \(a\to t\rightrightarrows u\to b\) by one arc
+\(a\to b\). The rank decreases by one and the degrees of the remaining vertices
+are preserved. A height still increases along the new arc. In a representative
+of the smaller class record the ordered pair \((a,b)\). Restoring the
+configuration on one copy of this arc determines the original marked class,
+even if the arc is double. Different marks of the same kind in a rigid class
+cannot give the same record, since this would give an automorphism relating
+them.
+
+There are at most \(m_r U_r\) possible records of the first kind. For the
+second kind, if the smaller network is simple it gives at most \(m_r\) choices.
+Otherwise all its doubles must occur at \((a,b)\), so there is at most one
+choice. The resulting bound \(m_r T_r+U_r\) for the second kind proves the
+inequality upon adding the simple and symmetric classes.
+\end{proof}
+
+\begin{lemma}\label{lem:growth}
+The simple weights satisfy
+\[
+ m_r(m_r-1)W_r\le4(r+1)W_{r+1}.
+\]
+\end{lemma}
+\begin{proof}
+For each representative \(X\) choose an increasing integral height \(h\).
+Use ordered pairs of distinct arcs \(a\to b,c\to d\) with \(h(a)\le h(c)\).
+These include an orientation of every unordered pair. Subdivide the first arc
+by a tree vertex \(t\), the second by a reticulation \(u\), and insert \(t\to u\)
+as in Definition~12 of \cite{source}. Take heights \(3h\) on the old vertices
+and \(3h(a)+1,3h(c)+2\) on \(t,u\). This gives a simple network of rank \(r+1\).
+
+For each choice on \(X\), count every isomorphism from the expansion to the
+chosen representative \(Y\) of its class, giving each such record weight
+\(1/(|\Aut X|\,|\Aut Y|)\). There are \(|\Aut Y|\) isomorphisms, so the total
+weight is at least \(\binom{m_r}{2}W_r\).
+
+Fix \(Y\) and the image of \(t\to u\). Given one record, any other record with
+this image gives an isomorphism between the two expansions taking each new
+vertex to its counterpart. On deleting the marked arc and suppressing its
+endpoints the isomorphism restricts to the base and respects the ordered pair.
+Thus the base representatives coincide. The restriction, an automorphism of
+\(X\), determines the other pair and the entire isomorphism, since the images
+of \(t,u\) are fixed. There are at most \(|\Aut X|\) records for this mark.
+The height choices need not be invariant under automorphisms. There are at
+most \(2(r+1)\) incoming reticulation arcs to mark in \(Y\), giving an upper
+bound \(2(r+1)W_{r+1}\) for the total weight.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+If \(n\ge1\) and \(r\ge2\), then \(W_r>0\) and \(T_r>0\).
+\end{lemma}
+\begin{proof}
+For a single leaf, take the directed path \(0,1,2,3,4,5\) with the additional
+arcs \(1\to3\) and \(2\to4\). This is simple of rank two. To add a leaf,
+subdivide the unique root arc by a tree vertex and give it the new leaf as
+its other child. This produces positive weight at rank two for all \(n\).
+Lemma~\ref{lem:growth} propagates positivity since \(m_r>1\) in this range.
+Finally \(W_r\le T_r\).
+\end{proof}
+
+\section{The uniform upper bound}
+
+\begin{theorem}\label{thm:upper}
+There is an absolute constant \(B>0\) such that, for \(n\ge1\) and \(k=n+r\)
+sufficiently large,
+\[
+ k^3M_r\le B r(r-1)W_r,\qquad k^3 P(n,r)\le B r(r-1).
+\]
+\end{theorem}
+\begin{proof}
+Take \(C\) from Lemma~\ref{lem:fold}. For each fixed \(n\), put
+\[
+ H_r=\sum_{0\le j<r}C^{r-1-j}U_j,\qquad H_{r+1}=U_r+C H_r.
+\]
+The folding bound gives
+\[
+ M_{r+1}\le 4k C^2 H_r .
+\]
+By Lemma~\ref{lem:growth}, when \(k\ge32\),
+\[
+ W_{r+1}\ge2(k+1)W_r.
+\]
+Indeed \(m_r=2k+r-1\), so
+\[
+ m_r(m_r-1)-8(k+1)(r+1)=(2k-r)^2-14k-11r-6\ge k^2-25k-6\ge0.
+\]
+
+\emph{An induction controlling the larger model.}
+Set \(K=32+64C^2\). For \(L\ge64\), consider the simultaneous inequalities
+\begin{equation}\label{eq:control}
+ H_{r+1}\le L W_r,\qquad
+ 128 C^2 H_r\le L W_r,\qquad
+ 64 M_r\le L W_r.
+\end{equation}
+Suppose they hold at rank \(r\) with \(k\ge K\). Write \(Z=L W_{r+1}\).
+Then \(Z\ge2(k+1)LW_r\), so
+\[
+ 128 C^2 H_{r+1}\le Z,\qquad
+ 64M_{r+1}\le 256k C^2 H_r\le 2k LW_r\le Z.
+\]
+To bound \(H_{r+2}\), use \(32T_r\le L W_r\), which follows from
+\(T_r\le W_r+M_r\). Since \(U_r\le H_{r+1}\) and
+\(2(m_r+1)\le7(k+1)\), we have
+\[
+ 4(m_r+1)U_r\le7Z,\qquad 128m_r T_r\le7Z .
+\]
+Lemma~\ref{lem:parallel} gives
+\begin{align*}
+ H_{r+2}
+ &\le W_{r+1}+2M_{r+1}+\tfrac12(m_r+1)U_r
+                 +\tfrac12m_r T_r+C H_{r+1}\\
+ &\le \left(\tfrac1{64}+\tfrac2{64}+\tfrac78+
+                   \tfrac7{256}+\tfrac1{128}\right) Z\le Z .
+\end{align*}
+Thus the inequalities propagate. The factor of two on the left of the
+parallel-pair bound is important for the coefficient \(7/8\).
+
+For \(n\ge K\) start at rank zero. No double is possible and \(M_0=0\) by
+folding, so \(U_0=W_0\) and \(H_0=0\). For \(1\le n<K\) start at rank \(K\),
+where \(W_K>0\) by Lemma~\ref{lem:positive}. Increase \(L\) to satisfy the
+three inequalities at each of those finitely many starting points. This gives
+a single absolute \(L\) for which \eqref{eq:control} holds whenever \(k\ge2K\).
+
+\emph{The two ranks saved by folding.}
+For \(k\ge2K\) use \(m_r-1\ge k+2\) in the growth bound at ranks \(r,r+1\).
+It follows that
+\[
+ (k+2)^4 W_r\le16(r+1)(r+2)W_{r+2}.
+\]
+On the other hand \(M_{r+2}\le4(k+2)C^2 H_{r+1}\le4(k+2)C^2 L W_r\).
+Combining gives
+\[
+ (k+2)^3 M_{r+2}\le64C^2 L(r+1)(r+2)W_{r+2}.
+\]
+Thus \(B=64C^2 L\) works for \(n+r\ge2K+2\), since \(M_0=M_1=0\).
+For \(r\ge2\), use \(S_r\le M_r\) and \(0<W_r\le T_r\) to get the probability
+bound. At smaller ranks the numerator vanishes.
+\end{proof}
+
+\begin{corollary}\label{cor:limits}
+For every fixed \(n\ge1\), \(P(n,r)\to0\) as \(r\to\infty\), so the
+conjectured limit one is false. For every sequence of ranks \(r(n)\),
+\(P(n,r(n))\to0\) as \(n\to\infty\).
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:upper} yields \(0\le P(n,r)\le B/(n+r)\) once \(n+r\)
+is large. The bound tends to zero in either regime. A real sequence cannot
+have both zero and one as limits.
+\end{proof}
+
+\section{Matching lower bound}
+
+To obtain a lower bound it suffices to start at a rigid topology, expand it
+at a tree vertex, and show that the result identifies the marked base.
+A deletion argument controls the loss in counting at the smaller rank.
+
+\begin{lemma}\label{lem:deletion}
+For every \(r\ge0\),
+\[
+ (r+1)A_{r+1}\le m_r^2 U_r.
+\]
+\end{lemma}
+\begin{proof}
+In a simple network of rank \(r+1\) there are \(2(r+1)\) incoming reticulation
+arcs. At most \(r+1\) start at reticulations. The root cannot have a
+reticulation as its only child, since a path from the root to the other parent
+would create a directed cycle. Thus at least \(r+1\) arcs run from tree
+vertices to reticulations.
+
+Mark any such \(t\to u\) in a rigid simple class. Delete the arc, suppress
+\(t\) and \(u\), and allow any resulting parallel arcs. These suppressions
+replace paths by arcs and preserve acyclicity and the remaining degrees.
+In the smaller representative record the ordered endpoints of the bypass
+arc for \(t\) and those for \(u\). They may be the same ordered pair, in which
+case the bypasses contribute two parallel arcs. The multiplicity matrix and
+this record specify how to remove both bypasses and restore the marked
+configuration. Hence equal records give isomorphic marked graphs, and
+rigidity distinguishes all the marks on a single representative. There are
+at most \(m_r^2\) records per smaller class.
+\end{proof}
+
+\begin{lemma}\label{lem:cross}
+The crossed cherry of \cite{batle}, Definition~3.6, gives
+\[
+ t_r A_r\le S_{r+2}.
+\]
+\end{lemma}
+\begin{proof}
+At a marked tree vertex \(p\) of a rigid simple network, replace the arcs
+\(p\to a,p\to b\) with
+\[
+ p\to u,\ p\to v,\qquad
+ \{u,v\}\to\{x,y\},\qquad x\to a,\ y\to b ,
+\]
+where the middle term denotes all four arcs. Here \(u,v\) are new tree
+vertices and \(x,y\) are new reticulations. The children \(a,b\) are distinct.
+The construction preserves simplicity and acyclicity, and transposing \(u,v\)
+is an automorphism.
+
+Consider an isomorphism between expansions. If it takes one of \(u,v\) to one
+of the corresponding tree vertices in the second expansion, it must take
+\(\{x,y\}\) to the corresponding set of children. Their parents recover
+\(\{u,v\}\) and hence the marked vertex \(p\). Removing the four fresh vertices
+and restoring the arcs from \(p\) to the children of \(x,y\) gives an
+isomorphism of marked bases.
+
+To see that this applies to every isomorphism, conjugate the transposition
+of \(u,v\) by it. The resulting automorphism of the target fixes every
+reticulation, in particular its two new reticulations. It permutes their
+parents, so the preceding argument applies to this automorphism. It acts
+trivially on the target base by rigidity. Its moved vertices are therefore
+precisely the two new tree vertices. These are the images of \(u,v\) under
+the original isomorphism. We can thus recover the marked base, and no two
+different choices of mark on a rigid base give isomorphic expansions.
+\end{proof}
+
+\begin{lemma}\label{lem:compare}
+For some absolute constant \(D>0\) and all sufficiently large \(n+r\) with
+\(n\ge1\), we have \(U_r\le D A_r\).
+\end{lemma}
+\begin{proof}
+The simultaneous estimates from Lemmas~\ref{lem:fold}, \ref{lem:parallel},
+\ref{lem:growth} and \ref{lem:positive} give \(U_r\le H_{r+1}\le L W_r\)
+by \eqref{eq:control}. Theorem~\ref{thm:upper} gives \(P(n,r)\le1/2\) for
+large \(n+r\), so \(T_r\le2A_r\), also valid for an empty tier.
+Take \(D=2L\).
+\end{proof}
+
+\begin{theorem}\label{thm:rate}
+There are absolute constants \(c,B>0\) such that for every \(n\ge1\) and
+\(r\ge0\) with \(k=n+r\) sufficiently large,
+\[
+ c\,r(r-1)\le k^3 P(n,r)\le B\,r(r-1).
+\]
+In particular, for any fixed \(n\ge1\), \(P(n,r)=\Theta(1/r)\) as
+\(r\to\infty\).
+\end{theorem}
+\begin{proof}
+The upper bound is Theorem~\ref{thm:upper}. For \(r\ge2\), take \(k\) large
+enough that Lemma~\ref{lem:compare} holds from rank \(r-2\) to rank \(r\).
+Use \(T_r\le U_r\) and apply Lemma~\ref{lem:deletion} twice, bounding both
+arc counts by \(3k\). Then
+\[
+ r(r-1)T_r\le D\,r(r-1)A_r
+ \le D^3(3k)^4 A_{r-2}.
+\]
+Since \(k\le 2t_{r-2}\) for \(k\ge6\), Lemma~\ref{lem:cross} yields
+\(k A_{r-2}\le2 S_r\). Hence \(r(r-1)T_r\le162 D^3 k^3 S_r\).
+By Lemma~\ref{lem:positive} we can divide by \(T_r\), giving \(c=1/(162D^3)\).
+At ranks zero and one the lower bound is trivial. For fixed \(n\) the ratio
+\(r(r-1)/(n+r)^3\) is asymptotic to \(1/r\).
+\end{proof}
+
+\begin{corollary}\label{cor:log}
+At every fixed \(n\ge1\), the rigid and symmetric counts are eventually
+positive and satisfy
+\[
+ \log A_r=r\log r+O_n(r),\qquad
+ \log S_r=r\log r+O_n(r).
+\]
+\end{corollary}
+\begin{proof}
+By Lemmas~\ref{lem:positive} and \ref{lem:compare}, \(0<W_r\le D A_r\)
+eventually. Take \(E=25D+1\). For large \(r\), Lemma~\ref{lem:growth}
+gives \((r+1)A_r\le 2(n+r+1)W_r\le W_{r+1}\le E A_{r+1}\).
+In the other direction, Lemma~\ref{lem:deletion} and \(m_r\le5(r+1)\)
+yield \(A_{r+1}\le E(r+1)A_r\). Thus
+\(\log A_{r+1}-\log A_r\) differs from \(\log(r+1)\) by at most \(\log E\).
+Since \(0\le r\log(1+1/r)\le1\), the absolute error relative to \(r\log r\)
+grows by at most \(1+\log E\) per step. For the symmetric count use
+Lemma~\ref{lem:cross} and the preceding estimates to get
+\[
+ 0<A_{r-2}\le S_r\le D A_r,\qquad A_r\le E^2r^2 S_r
+\]
+eventually. Taking logarithms transfers the linear error bound.
+\end{proof}
+
+\section{Sampling error and parallel arcs}
+
+If every internal vertex receives a distinct label within its kind,
+a topology has \(t_r!r!/|\Aut X|\) different labellings. Indeed the
+group acts freely on the label assignments. Thus forgetting the
+internal labels of a uniform fully labelled network gives mass
+\(1/(W_r|\Aut X|)\) to the class of \(X\). Write \(\delta(n,r)\) for
+the total variation distance between this law and the uniform law
+on simple topologies. Equivalently, sum the positive parts of the
+differences of the first mass and \(1/T_r\).
+
+\begin{theorem}\label{thm:bias}
+If \(W_r>0\) and \(P(n,r)\le1/2\), then
+\[
+ \delta(n,r)=A_r\left(\frac1{W_r}-\frac1{T_r}\right),\qquad
+ \frac{P(n,r)}3\le\delta(n,r)\le P(n,r).
+\]
+\end{theorem}
+\begin{proof}
+Every symmetric class contributes at most \(1/2\) to \(W_r\), since
+its group contains both the identity and a different automorphism.
+Hence \(A_r\le W_r\le A_r+S_r/2\). By the hypothesis,
+\(A_r\ge T_r/2\). A symmetric class therefore receives mass at most
+\(1/(2W_r)\le1/T_r\), whereas a rigid class receives \(1/W_r\ge1/T_r\).
+Summing the excess on the rigid classes gives the formula.
+Also \(T_r-W_r\ge S_r/2\) and \(W_r\le3A_r/2\), so
+\[
+ \delta(n,r)=\frac{A_r}{W_r}\frac{T_r-W_r}{T_r}
+ \ge \frac23\frac{S_r}{2T_r}.
+\]
+For the upper bound, \(A_r/W_r\le1\) and \(T_r-W_r\le S_r\).
+\end{proof}
+
+\begin{corollary}\label{cor:bias}
+For \(n\ge1\), \(r\ge2\) and \(n+r\) sufficiently large, the total
+variation distance has order \(r(r-1)/(n+r)^3\) with absolute constants.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:positive} gives positive weight. The upper bound of
+Theorem~\ref{thm:rate} is at most \(B/(n+r)\), hence at most \(1/2\)
+eventually. Apply Theorem~\ref{thm:bias} to the two bounds.
+\end{proof}
+
+For example, at \(n=r=2\) the uniform law gives the symmetric topology
+mass \(1/18\) and the law obtained by forgetting labels gives it \(1/35\).
+The discrepancy \(17/630\) equals the entire total variation distance.
+The bound concerns the target laws. It does not estimate the mixing
+time of a Markov chain with either target.
+
+\begin{corollary}\label{cor:multi}
+For uniform classes allowing parallel arcs and the same range of
+\(n,r\), the probability of a nontrivial vertex automorphism also
+has order \(r(r-1)/(n+r)^3\) with absolute constants.
+\end{corollary}
+\begin{proof}
+The denominator \(U_r\ge T_r\) is positive by Lemma~\ref{lem:positive}.
+Since \(W_r\le U_r\), the upper bound for \(M_r\) in
+Theorem~\ref{thm:upper} gives the required upper bound for \(M_r/U_r\).
+By Lemma~\ref{lem:compare}, \(U_r\le D A_r\le D T_r\), while
+\(M_r\ge S_r\). Thus \(M_r/U_r\ge P(n,r)/D\). Use the lower
+bound of Theorem~\ref{thm:rate}.
+\end{proof}
+
+\section{Finite counting tools and examples}
+
+The next bounds give ways to check the counts directly. For a finite set
+\(I\) with positive integer orders \(g_i\), write
+\(W(I)=\sum_{i\in I}1/g_i\). The conditional counting statements below
+separate the arithmetic from the examples of network constructions.
+The proof of Theorem~\ref{thm:rate} uses neither the examples nor any of
+their recovery assumptions.
+
+\begin{lemma}\label{lem:action}
+If a finite group acts freely on a set of size \(2^r\), its order divides
+\(2^r\). In particular, for a simple network \(X\) of rank \(r\),
+\(|\Aut X|\mid 2^r\).
+\end{lemma}
+\begin{proof}
+Each orbit has size equal to the order of the group. For a simple network
+choose a distinguished first parent at every reticulation, giving \(2^r\)
+possible choices. Automorphisms transport these choices. A nonidentity
+automorphism has a last moved vertex in a topological ordering. That vertex
+has a fixed child with two distinct parents interchanged by the automorphism,
+so the choice at this reticulation is not preserved.
+\end{proof}
+
+\begin{lemma}\label{lem:port}
+Suppose \(1\le g_i\le 2^r\) for \(i\in I\), and
+\[
+ W(I)2^{t_r+r}t_r!\,r!\le m_r!.
+\]
+Then \(|I|\,2^{t_r}t_r!\,r!\le m_r!\). Both the hypotheses and the conclusion
+hold for \(I=\mathcal T_r\) with \(g_X=|\Aut X|\).
+\end{lemma}
+\begin{proof}
+Sum \(1\le2^r/g_i\) over \(I\). For the network application
+Lemma~\ref{lem:action} bounds the orders. Give the internal vertices distinct
+labels of their types and order the outputs at each tree vertex and the inputs
+at each reticulation. This yields \(2^{t_r+r}t_r!r!\) decorations per chosen
+representative. They determine matchings of \(m_r\) distinguished outputs to
+\(m_r\) distinguished inputs. A common matching determines an isomorphism by
+matching vertex labels. With one decoration fixed, this isomorphism determines
+the other decoration because the arcs are simple. Thus distinct classes have
+disjoint sets of matchings and any matching occurs at most \(g_X\) times for
+\(X\). Summing and bounding the number of matchings by \(m_r!\) gives the
+weight hypothesis.
+\end{proof}
+
+\begin{lemma}\label{lem:permutation}
+If a finite set \(I\) admits an injective map from the permutations of a
+\(q\)-element set, then \(|I|\ge q!\).
+\end{lemma}
+\begin{proof}
+There are \(q!\) permutations and each yields a distinct image.
+\end{proof}
+
+\paragraph{Example with two chains.}
+For \(n\ge2\), take a splitter below the root with a chain of \(r\) tree vertices
+ending at leaf \(a\), and a chain of \(r\) reticulations ending at leaf \(b\).
+Use a permutation to join each tree vertex on the first chain to its assigned
+reticulation on the second. All cross arcs go in one direction. They fill the
+missing degrees, and the chain types and their order recover the permutation.
+For \(n>2\) attach the remaining labels in a fixed caterpillar at \(b\). The
+leaf labels rigidify this tree and distinguish the branches when \(r=0\).
+For \(n=1,r\ge2\), use a chain of \(r-1\) tree vertices below the splitter.
+Its last vertex sends its two arcs to the last two reticulations. Match the
+first \(r-2\) tree vertices to the first \(r-2\) reticulations, and end the
+reticulation chain at the unique leaf. Again the typed chains are recovered
+in order. The resulting rigid families give \(A_r\ge r!\) for \(n\ge2\)
+and \(A_r\ge(r-2)!\) for \(n=1,r\ge2\).
+
+\begin{lemma}\label{lem:mult}
+For integers \(m>0,j\ge0\), the set \(\mathcal D_{m,j}\) of nonnegative
+integer vectors of length \(m\) and sum \(j\) has cardinality
+\(\binom{m+j-1}{j}\).
+\end{lemma}
+\begin{proof}
+Each entry is at most \(j\). The vectors correspond to arrangements of \(j\)
+identical objects and \(m-1\) identical dividers by reading the entries as
+successive occupancies. Choosing the positions of the objects gives the count.
+\end{proof}
+
+\begin{lemma}\label{lem:family}
+Given an injection \(I\times\mathcal D_{m,j}\to J\) between finite sets with
+\(m>0\), we have \(|J|\ge\binom{m+j-1}{j}|I|\).
+\end{lemma}
+\begin{proof}
+Use the size of the domain and Lemma~\ref{lem:mult}.
+\end{proof}
+
+\paragraph{Example with a symmetric block.}
+In place of an arc \(p\to c\), use a splitter \(s\) with parent \(p\), tree
+children \(u,v\), and all four arcs from \(u,v\) to reticulations \(x,y\).
+Both \(x,y\) feed a reticulation \(z\) with child \(c\). This block \(G\) is
+the configuration in case (A) of \cite{batle}, Proposition~3.7. The two
+independent swaps on \(u,v\) and \(x,y\) give order four.
+
+Choose a rigid base of rank \(r\) and insert \(j\) copies in series on its
+arcs according to a vector in \(\mathcal D_{m_r,j}\). Distinct copies of this
+configuration in any simple network have disjoint interiors. Indeed a tree
+vertex is distinguished as splitter or middle vertex by its children's
+types, and a reticulation is distinguished as middle or exit by its parents'
+types. Overlap in any role forces the same splitter, which fixes the copy.
+Every copy disjoint from the inserted ones would survive in the base, contrary
+to rigidity. Contracting all copies therefore recovers the base and its arc
+multiplicities. An automorphism fixes every base vertex and the order of
+copies along each arc, so its choices are exactly the independent internal
+swaps. Writing \(B_r(g)\) for the number of simple classes with group order
+\(g\), this gives
+\[
+ B_{r+3j}(4^j)\ge\binom{m_r+j-1}{j} A_r .
+\]
+At fixed \(n\), if \(j=j(r)=o(r)\) is nonnegative integral, the lower bound
+from rank \(r-3j\) and the upper bound \(T_r\) give
+\(\log B_r(4^j)/(r\log r)\to1\) by Corollary~\ref{cor:log}.
+
+\begin{lemma}\label{lem:marks}
+Let finite sets \(I,J\) have positive orders \(g_i,g'_b\) and mark counts
+\(d_i,d'_b\) satisfying \(d_i\ge\binom{m_r}{2}\), \(d'_b\le 2(r+1)\) and
+\[
+ \sum_{i\in I}\frac{d_i}{g_i}=\sum_{b\in J}\frac{d'_b}{g'_b}.
+\]
+Then \(\binom{m_r}{2}W(I)\le2(r+1)W(J)\).
+\end{lemma}
+\begin{proof}
+Bound the left sum from below and the right sum from above, term by term.
+\end{proof}
+
+\begin{lemma}\label{lem:contract}
+For rational weights \(W_{\rm small}, W_{\rm large}, W_{\rm marked}\)
+and integers \(m\ge0,g>0\), suppose \(W_{\rm large}>0\) and
+\(g W_{\rm marked}=m W_{\rm small}\). Then
+\[
+ \frac{W_{\rm marked}}{W_{\rm large}}
+   =\frac{m W_{\rm small}}{g W_{\rm large}}.
+\]
+\end{lemma}
+\begin{proof}
+Divide the assumed equality by \(gW_{\rm large}\).
+\end{proof}
+
+\paragraph{Example under reciprocal weighting.}
+Give \(X\in\mathcal T_r\) probability \(1/(W_r|\Aut X|)\), assuming \(W_r>0\).
+For a fixed simple binary block with one entry, one exit, rank \(s\ge1\)
+and boundary-fixing order \(g\), mark a copy whose contraction to an arc is
+simple. Count the copy by its vertices and arcs, without ordering the
+attachment ports. For each orbit of marks, its size divided by the group
+order is the reciprocal stabilizer order. Thus the marked weight can be
+computed by summing reciprocal stabilizer orders over marked classes.
+
+Contraction identifies the marked classes with rank \(r-s\) simple classes
+carrying a marked arc. In the reverse direction replace this arc by the
+block. The boundary roles are distinct and all other incident arcs lie inside
+the block. Each marked-arc automorphism extends by the identity on the block,
+and independent choices inside the block multiply its order by \(g\).
+Consequently the expected number of contractible occurrences, for \(r\ge s+1\),
+is
+\[
+ \frac{m_{r-s}W_{r-s}}{gW_r}
+ \le \frac{m_{r-s}}{g\prod_{i=r-s}^{r-1}i}.
+\]
+Indeed Lemma~\ref{lem:growth} gives \(W_{i+1}\ge iW_i\) for \(i\ge1\)
+using \(m_i\ge3i+1\). For fixed \(n\) and block, this is \(O_n(r^{1-s})\).
+In particular the probability of a contractible copy of \(G\) under this
+law is \(O_n(r^{-2})\).
+
+\section{Finite checks and formal scope}
+
+The census generates vertices by nondecreasing longest-path level. At each
+level sort by kind, leaf label and sorted list of parents already generated.
+Every network permits such a listing, with ties broken arbitrarily. Generate
+only parent choices with enough available outgoing arcs and require distinct
+parents for a simple reticulation. Repeatedly refine the vertex colours by
+the colours of the parents and children, starting from kinds and labels.
+Permuting within the final colour classes and minimizing the resulting
+adjacency code gives a canonical representative. The number of permutations
+attaining the minimum is the automorphism order, by comparison with one fixed
+minimizer.
+
+\begin{center}
+\begin{tabular}{rr|rrrrr|r}
+\toprule
+\(n\)&\(r\)&\(B_r(1)\)&\(B_r(2)\)&\(B_r(4)\)&\(B_r(8)\)&\(B_r(16)\)&\(T_r\)\\
+\midrule
+1&6&41292&950&114&3&1&42360\\
+2&2&17&1&0&0&0&18\\
+2&3&216&6&3&0&0&225\\
+2&4&3764&99&18&0&0&3881\\
+2&5&84548&1698&201&6&0&86453\\
+3&4&111453&1767&204&0&0&113424\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \(1\le n\le3\), the totals through rank four agree with Yu and
+Zhang~\cite{yu}, Table~1. At ranks two and three the reciprocal weights
+agree with Tables~1 and~2 of \cite{batle}. In particular \(P(2,2)=1/18\),
+as in \cite{source}, Section~4.2. In the auxiliary model the census finds
+\(U_5=4066\) and \(M_5=150\) for \(n=1\), compared with \(T_5=1896\) and
+\(S_5=74\). The multigraph check folds minimum-support automorphisms, reads
+the local records, and compares the decoded graphs to the original classes.
+It tests suppression, insertion and crossed cherries on the enumerated tiers.
+
+The Lean library uses isomorphism classes of finite multiplicity matrices.
+It proves the numbered results, including the uniform estimates and limits,
+directly in this model. The finite counting tools have the hypotheses stated
+in their lemmas. The example-specific identifications for the permutation
+chains, serial blocks and marked occurrences, and the census algorithms, are
+outside the formal statements. The accompanying proof map specifies the
+declarations for each result.
+
+\begin{thebibliography}{9}
+\bibitem{source}
+L. van Iersel, R. Janssen, M. Jones, Y. Murakami and C. Reichling.
+Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for
+Symmetries. \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}, 2026.
+\bibitem{batle}
+J. Batle. Exact and asymptotic enumeration of unrestricted binary phylogenetic
+networks through automorphism weights.
+\href{https://arxiv.org/abs/2610.03856}{arXiv:2610.03856}, 2026.
+\bibitem{yu}
+H. Yu and L. Zhang. Exact Counts of Binary Phylogenetic Networks with Four
+Reticulations. \href{https://arxiv.org/abs/2609.21772}{arXiv:2609.21772}, 2026.
+\end{thebibliography}
+\end{document}

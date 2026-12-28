@@ -1,0 +1,8 @@
+module
+
+import PairDistanceConcordance.Solution
+
+#print axioms PairDistanceConcordanceChallenge.replacement_identity
+#print axioms PairDistanceConcordanceChallenge.nearest_common_core
+#print axioms PairDistanceConcordanceChallenge.regular_triad_calibration
+#print axioms PairDistanceConcordanceChallenge.component_evidence

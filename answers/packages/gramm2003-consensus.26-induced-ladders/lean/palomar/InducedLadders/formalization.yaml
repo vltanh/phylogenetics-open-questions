@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Induced contact-map patterns made of ladders"
+  description: >-
+    Induced ordered contact matching for a single ladder simulates Independent
+    Set on unrestricted hosts. For a host matching, a ladder occurrence is an
+    oriented endpoint subsequence across a cut, and choosing the earliest
+    finishing occurrence gives a correct greedy algorithm for a sequence of
+    ladder blocks.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68R10", "68Q25"]
+
+sources:
+  - title: "Induced contact-map patterns made of ladders"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Theorems 1 and 4 and Lemma 3"
+    relationship: other
+    note: "The paper gives the proofs. The Lean file is an uncompiled statement draft."
+  - title: "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data"
+    authors: ["Jens Gramm"]
+    id: "https://d-nb.info/973911271/34"
+    type: dissertation
+    location: "Ch. 8, p. 137, APS definition, and §8.4, Question 4, p. 154"
+    relationship: background
+    note: "Defines APS and asks whether structure in the pattern can give a polynomial-time algorithm."
+    author_endorsement: not-contacted
+  - title: "Dictionary of protein secondary structure: Pattern recognition of hydrogen-bonded and geometrical features"
+    authors: ["Wolfgang Kabsch", "Christian Sander"]
+    id: "doi:10.1002/bip.360221211"
+    type: article
+    location: "Figure 4 and Table AII"
+    relationship: background
+    note: "Motivates the parallel and antiparallel ladder pairing patterns."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Bridge construction, exact Independent Set equivalence, cut recognition
+    and the earliest-finish feasibility test. Complexity analysis is in the
+    paper. No Lean build or Comparator run was performed.
+  sorry_count: 4
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Original proofs, primary source comparison, manuscript, independent finite implementations and Lean statement packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "OpenAI Codex developed and drafted the package at The-Anh Vu-Le's direction."
+
+fidelity:
+  divergences: >-
+    Ordered vertices are represented by zero-based natural positions.
+    The reduction and greedy test are specified semantically. Parameterized
+    hardness and the running-time bound are consequences argued in the paper.
+
+review:
+  status: unchecked
+  notes: "The finite replay passed. Lean elaboration and independent mathematical review are pending."
+
+alignment:
+  namespace: "InducedLaddersChallenge"
+  statements:
+    - {source: "Theorem 1 (valid host and no isolates)", lean: "InducedLaddersChallenge.bridge_host_valid", status: draft-uncompiled}
+    - {source: "Theorem 1 (reduction)", lean: "InducedLaddersChallenge.independent_iff_ladder", status: draft-uncompiled}
+    - {source: "Lemma 3", lean: "InducedLaddersChallenge.ladder_cut_exact", status: draft-uncompiled}
+    - {source: "Theorem 4 (greedy correctness)", lean: "InducedLaddersChallenge.earliest_finish_exact", status: draft-uncompiled}

@@ -1,0 +1,377 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\OPT}{\operatorname{OPT}}
+\title{A compatible-input obstruction for exact-ratio Quartets MaxCut}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We analyze the ideal version of Quartets MaxCut that chooses a cut maximizing the ratio of crossed good edges to crossed bad edges. Three compatible quartets on six taxa have a unique maximizing split, and it irrevocably violates one of them. We give a sharp weighted classification of this obstruction, and replace weights by distinct taxa and unweighted, thin quartet inputs. For every $n\geq6$ there is an all-active compatible input of $3(n-5)$ quartets for which the unique maximizing split forces every completed tree to satisfy exactly two thirds of the input. For the exact rule with weight-preserving marker recursion and both parts of size at least two, the worst-case agreement relative to optimum has infimum $1/3$. A tree of colored cherries and a cyclic construction attain ratios arbitrarily close to this bound even on thin compatible unweighted inputs. The behavior of approximate cut solvers is a separate question.
+
+\end{abstract}
+
+\section{Question and scope}
+Snir and Rao's Quartets MaxCut (QMC) partitions taxa using a graph assembled from quartet information, recurses, and joins the resulting trees \cite{sr2010,sr2012}. Catalogue question \texttt{qmc.2} asks for theoretical analysis of the approach, including optimality and running time. We isolate the quality of the cut objective. Theorem~\ref{thm:third} specifies the recursion and gives its sharp guarantee.
+
+For a quartet $ab\mid cd$, its four good edges are $ac,ad,bc,bd$ and its two bad edges are $ab,cd$. Multiplicities are retained when edges contributed by distinct quartets coincide. For a bipartition $C$, write $G(C)$ and $B(C)$ for the total crossed good and bad edge weights. The exact-ratio rule chooses a nontrivial cut maximizing $G(C)/B(C)$, with a positive-good, zero-bad cut having infinite ratio. This is the ideal optimization behind searching for the greatest parameter $\alpha$ for which a cut of positive $G-\alpha B$ exists. The graph and cut conventions occur explicitly in Snir and Yuster, Section 2.2 \cite{sy2010}, and in Snir and Rao, Section 2.1.1 \cite{sr2012}. Our constructions have $B(C)>0$ for every nontrivial cut, so no convention at infinity is needed.
+
+A cut satisfies $ab\mid cd$ when $a,b$ lie on one side and $c,d$ on the other; it violates it when both $ab$ and $cd$ cross. The four cases contribute
+\[
+\begin{array}{c|rrrr}
+ &\text{satisfied}&\text{violated}&\text{deferred }(3\!:\!1)&\text{unaffected}\\\hline
+G&4&2&2&0\\
+B&0&2&1&0
+\end{array}
+\]
+to the graph objective. Hence the rule is not the ratio of numbers of satisfied and violated quartets. All quartets in our examples are either satisfied or violated by the chosen first split. Later recursion cannot alter their status.
+
+We use the standard split description of unrooted trees. Two splits are compatible if at least one of their four pairwise intersections is empty. Edge splits of a tree are pairwise compatible. A tree displays a quartet exactly when an edge split satisfies it. These facts also follow directly by deleting edges. In particular, a split that violates a quartet is incompatible with every split satisfying that quartet. Our Lean statements use precisely these explicit split predicates. The graph-to-split facts and the elementary construction of a binary tree by attaching and refining leaf groups are the stated mathematical interpretation; no claimed Lean kernel verification of a graph library is made.
+
+\section{The weighted six-taxon obstruction}
+On the taxa $0,1,2,3,4,5$, let
+\begin{equation}\label{eq:seed}
+q_0=02\mid14,\qquad q_1=01\mid25,\qquad q_2=03\mid15.
+\end{equation}
+These three quartets are compatible: take the binary tree with three cherries $\{0,3\}$, $\{1,4\}$ and $\{2,5\}$ adjacent to a central vertex. The cherry $14$ displays $q_0$, cherry $25$ displays $q_1$, and cherry $03$ displays $q_2$.
+Give $q_0,q_2$ weight $p>0$ and $q_1$ weight $q>0$. Define
+\[
+C_* = \{1,4,5\}\mid\{0,2,3\},\qquad
+H(p,q)=4p^2-pq-2q^2.
+\]
+
+\begin{theorem}[Sharp weighted threshold]\label{thm:seed}
+If $H(p,q)>0$, the unique maximizing split of the weighted seed, up to exchanging sides, is $C_*$. Its ratio is $(4p+q)/q$, and every tree containing $C_*$ displays exactly weight $2p$ out of the compatible total $2p+q$. If $H(p,q)=0$, $C_*$ and the true split $\{2,5\}\mid\{0,1,3,4\}$ tie for the maximum. If $H(p,q)<0$, that true split has strictly greater ratio than $C_*$. Thus $C_*$ is a maximizer exactly when $H(p,q)\geq0$, and is the unique maximizer exactly when $H(p,q)>0$.
+\end{theorem}
+
+\begin{proof}
+Set $D(c)=(4p+q)B(c)-qG(c)$ for any Boolean cut $c$. The full finite certificate below records every possible coefficient tuple, where $G=g_pp+g_qq$, $B=b_pp+b_qq$ and $D=Ap^2+B'pq+Cq^2$. It includes singleton and trivial cuts. There are $64$ oriented cuts; masks use bit $i$ for taxon $i$.
+
+\begin{center}\small
+\begin{tabular}{rrrr|rrr|l}
+\toprule
+$g_p$&$g_q$&$b_p$&$b_q$&$A$&$B'$&$C$&masks\\\midrule
+0&0&0&0&0&0&0&0,63\\
+4&2&2&1&8&2&-1&1,2,12,15,48,51,61,62\\
+4&4&4&0&16&0&-4&3,60\\
+2&2&1&1&4&3&-1&4,31,32,59\\
+6&2&1&2&4&3&0&5,29,34,58\\
+4&2&3&2&12&7&0&6,30,33,57\\
+4&2&3&1&12&3&-1&7,10,17,28,35,46,53,56\\
+2&0&1&0&4&-1&0&8,16,47,55\\
+6&2&1&1&4&-1&-1&9,18,45,54\\
+4&4&3&0&12&-1&-4&11,19,44,52\\
+8&2&0&2&0&0&0&13,50\\
+4&2&4&2&16&8&0&14,49\\
+2&2&2&1&8&4&-1&20,23,40,43\\
+4&2&2&2&8&6&0&21,22,41,42\\
+4&0&2&0&8&-2&0&24,39\\
+6&2&2&1&8&0&-1&25,26,37,38\\
+4&4&2&0&8&-2&-4&27,36\\\bottomrule
+\end{tabular}
+
+\end{center}
+Every row with $A>0$ has the identity
+\[
+D=\frac A4H+(B'+A/4)pq+(C+A/2)q^2,
+\]
+and all displayed coefficients on the right are nonnegative. If $H>0$, its value is strictly positive. The only zero rows are the two trivial cuts and the two orientations of $C_*$. Equivalently, equality holds precisely when
+\begin{equation}\label{eq:special}
+c(0)=c(2)=c(3),\qquad c(1)=c(4)=c(5).
+\end{equation}
+The bad-edge graph of the seed is connected (it contains $02,14,01,25,03,15$), so every nontrivial cut has positive bad weight. Dividing the certificate by $qB(c)$ proves the maximizing claim for $H>0$ and the non-strict claim for $H=0$.
+
+At $C_*$ the totals are $G=8p+2q$, $B=2q$. This cut satisfies $q_0,q_2$ and violates $q_1$. Every compatible split system containing it therefore has displayed weight exactly $2p$. The rival split $25$ has $G=4p+4q$ and $B=2p$. Its comparison with $C_*$ is exactly the sign of $H$. At $H=0$ it is a distinct maximizer; for $H<0$ it beats $C_*$. This proves all assertions.
+
+\end{proof}
+
+For $p=q=1$, the optimum agreement is $3$, but the unique ratio maximum is $5$ at $C_*$, forcing agreement $2$. All other nontrivial cuts have ratio at most $4$. Independent enumeration of all $105$ six-taxon binary trees verifies that exactly one tree displays the three inputs, and that every tree containing $C_*$ displays exactly two. Enumeration is a cross-check, not an assumption of the proof.
+
+\section{Distinct taxa replace weights}
+Let $t,a,b$ be positive integers. Replace the six labels by disjoint nonempty classes
+\[
+|X_0|=t,\quad |X_1|=1,\quad |X_2|=|X_5|=a,
+\quad |X_3|=|X_4|=b.
+\]
+For each seed quartet take every transversal copy: one leaf from each of its four indicated classes, with the indicated split. Write this input as $\Q(t,a,b)$. Its three families have sizes $tab,ta^2,tab$. Their four-class supports are distinct, so the input is \emph{thin}: each four-taxon subset supports at most one input quartet. Every leaf appears in at least one quartet. Moreover, $\Q(t,a,b)$ is compatible: replace each leaf of the balanced seed tree by a binary subtree on its class, and retain the three branches joining class pairs $03,14,25$. Thus
+\begin{equation}\label{eq:counts}
+n=t+1+2a+2b,\qquad m=ta(a+2b),\qquad \OPT=m.
+\end{equation}
+Let $C_*$ now denote the class split $(X_1\cup X_4\cup X_5)\mid(X_0\cup X_2\cup X_3)$.
+
+\begin{lemma}[Representative transfer]\label{lem:transfer}
+Suppose $4b^2-ab-2a^2>0$. Every nontrivial cut of $\Q(t,a,b)$ has positive bad weight, and $C_*$ is its unique maximizing split.
+\end{lemma}
+
+\begin{proof}
+Use the weighted seed with $p=ab$, $q=a^2$, for which
+$H(p,q)=a^2(4b^2-ab-2a^2)>0$.
+Choose one representative from each of the six classes, and project any fixed expanded cut $c$ onto these six representatives. Sum the seed deficit over all $ta^2b^2$ choices. Each copy of $q_0$ is repeated $ab$ times, each copy of $q_1$ is repeated $b^2$ times, and each copy of $q_2$ is repeated $ab$ times. Multiplying by the respective seed weights $ab,a^2,ab$ gives the same factor $a^2b^2$ in every case. Hence
+\begin{equation}\label{eq:lift}
+\sum_{\text{representatives}}D(c|_{\text{representatives}})
+=a^2b^2\big((4ab+a^2)B(c)-a^2G(c)\big).
+\end{equation}
+Each summand is nonnegative by Theorem~\ref{thm:seed}. Equality is possible only when every projection satisfies~\eqref{eq:special}. Fixing arbitrary representatives in the other classes shows that all leaves of $X_0,X_2,X_3$ have the same cut value and all leaves of $X_1,X_4,X_5$ have the same cut value. This argument includes projections that are trivial cuts; it does not divide their $0/0$ scores. Thus equality means a trivial expanded cut or $C_*$, up to complementation.
+
+The expanded bad-edge graph is connected: it includes the complete bipartite links $X_0$--$X_2$, $X_1$--$X_4$, $X_0$--$X_1$, $X_2$--$X_5$, $X_0$--$X_3$, and $X_1$--$X_5$. Nontrivial cuts have $B>0$, and division of~\eqref{eq:lift} proves uniqueness of the ratio maximum.
+
+\end{proof}
+
+\begin{theorem}[Unweighted compatible family]\label{thm:blowup}
+For positive integers $t,a,b$ with $4b^2-ab-2a^2>0$, the thin, all-active, compatible input $\Q(t,a,b)$ has the counts~\eqref{eq:counts}. Its unique exact-ratio first split is $C_*$. Every tree containing that split, regardless of the completion rule, displays exactly $2tab$ input quartets. Consequently its agreement divided by the optimum is
+\[
+R(a,b)=\frac{2b}{a+2b}.
+\]
+\end{theorem}
+
+\begin{proof}
+Compatibility, thinness, activity and cardinality follow from the explicit construction. Lemma~\ref{lem:transfer} proves the maximizing statement. The first and third families are satisfied by $C_*$; every quartet of the second family is violated. These are all $2$--$2$ outcomes. A tree retaining $C_*$ displays the first and third families, and cannot display a quartet of the second family because the satisfying split would cross $C_*$. Its agreement is therefore exactly $2tab$. In QMC terminology there are no deferred or unaffected records to route; the subproblem completions cannot change this value.
+
+\end{proof}
+
+\begin{corollary}[Every order]\label{cor:every}
+For every integer $n\geq6$, an all-active thin compatible input on exactly $n$ taxa and $3(n-5)$ quartets forces agreement exactly $2(n-5)$ after the unique exact-ratio first split.
+\end{corollary}
+
+\begin{proof}Take $a=b=1$, $t=n-5$. The inequality is $4-1-2=1>0$.\end{proof}
+
+\section{An explicit limiting obstruction}
+Define positive integers $(a_k,b_k)$ by
+\begin{equation}\label{eq:pell}
+(a_0,b_0)=(1,1),\qquad
+(a_{k+1},b_{k+1})=(19a_k+32b_k,\ 16a_k+27b_k).
+\end{equation}
+Put $W_k=a_k+2b_k$ and $R_k=2b_k/W_k$.
+
+\begin{theorem}[Quantitative limiting family]\label{thm:limit}
+The recurrence~\eqref{eq:pell} satisfies
+\[
+4b_k^2-a_kb_k-2a_k^2=1,\qquad W_k\geq k+3.
+\]
+For $\lambda=(7-\sqrt{33})/2$,
+\[
+0<R_k-\lambda<\frac{2}{5W_k^2}.
+\]
+Consequently the worst-case agreement ratio of exact-ratio QMC on unweighted thin compatible inputs is at most $\lambda$. Section~\ref{sec:sharp} determines the infimum using a different family.
+\end{theorem}
+
+\begin{proof}
+A polynomial expansion gives
+\[
+4(16a+27b)^2-(19a+32b)(16a+27b)-2(19a+32b)^2
+=4b^2-ab-2a^2.
+\]
+Induction proves the invariant and positivity. Also
+$W_{k+1}=51a_k+86b_k\geq W_k+1$, giving $W_k\geq k+3$.
+Since $0<R_k<1$, substitution in the invariant gives
+\[
+R_k^2-7R_k+4=-\frac{2}{W_k^2}.
+\]
+The smaller root of $z^2-7z+4$ is $\lambda\in(0,1)$ and the larger root exceeds $6$. Factoring yields
+\[
+2=W_k^2(R_k-\lambda)(7-R_k-\lambda).
+\]
+The last factor is strictly greater than $5$, so $R_k>\lambda$ and the asserted error bound follows. Since $W_k\to\infty$, the ratios converge to $\lambda$. Theorem~\ref{thm:blowup}, with $t=1$, realizes every ratio by a finite unweighted input, proving the worst-case upper bound.
+
+\end{proof}
+
+The first two pairs are $(1,1)$ and $(51,43)$. The second gives $n=190$, $m=6987$ and agreement ratio $86/137\simeq0.62773723$. A smaller non-recurrence choice $(a,b)=(7,6)$ gives $n=28$, $m=133$ and ratio $12/19\simeq0.631579$. No large multiplicities or inactive padding taxa are used.
+
+\section{Sharp agreement for exact ratio maximization}
+\label{sec:sharp}
+The six-taxon construction is useful on small instances. A hierarchy of
+balanced subtrees gives the exact infimum.
+
+\begin{theorem}\label{thm:third}
+Consider positive weighted quartets on distinct leaves. At each recursive call
+with records, maximize $G/B$ among cuts with at least two leaves per side,
+ignoring cuts with $G=B=0$. Discharge the $2:2$ records, retain unaffected
+records, and route each $3:1$ record to its larger part, replacing the singleton
+by the marker for the other side. Preserve multiplicities and weights.
+Join the two output trees at their markers. With no records choose any binary
+tree. The infimum of displayed weight divided by optimum is $1/3$.
+It is the same on thin, unweighted, all-active compatible inputs with a unique
+first split that decides every record.
+\end{theorem}
+
+\begin{proof}[Lower bound]
+For an independent fair bit on each leaf, every edge crosses with
+probability $1/2$. Thus the mean of $G-2B$ is zero.
+Trivial and singleton cuts contribute zero. Some admissible cut has
+positive $G+B$ since there is a quartet. It follows that a maximizing
+cut has $G\ge 2B$, including the infinite case. If $S,V,D$ denote the
+satisfied, violated and deferred weights, then
+\[
+  0\le G-2B=4S-2V,\qquad S+V\le3S .
+\]
+Each child has strictly fewer leaves, even including its marker.
+Replacing the marker by the opposite tree preserves display of each
+routed quartet, since it uses only one leaf in the opposite tree.
+Unaffected quartets keep their topology too. Consequently each record
+is decided exactly once, and summing the inequality gives the claim
+since the optimum is at most the total weight.
+\end{proof}
+
+\paragraph{Weighted examples.}
+For an integer $k\ge1$, put
+\[
+ r=2+1/k,\quad s=\frac{r-1}{r+1}=\frac{k+1}{3k+1},\quad
+ d=9k,\quad M=9k+1 .
+\]
+Start with a perfect binary tree of depth $d$. Give each terminal block
+$M$ distinct positions and attach an anchor position $z$ above the root.
+At every position, including the anchor, place a cherry with leaves labelled
+$+$ and $-$. Refine each block arbitrarily. Use the following finite
+probability law as rational input weights.
+
+Choose a level uniformly from $0,\ldots,d-1$, a vertex uniformly on that
+level and one of its children uniformly. From the chosen child's positions
+draw an ordered pair $i,j$ uniformly without replacement. Draw $\ell$
+uniformly and independently from its sibling. Use $ij\mid\ell z$.
+The child edge displays this quartet regardless of the colors selected.
+On the four positions choose two leaves of each color, one leaf per
+position. With probability $s$ take equal colors on each pair, uniformly
+over both orientations. Otherwise take opposite colors within each pair,
+independently orienting the pairs by fair coins. Aggregate identical
+quartets by adding their weights. Every position and both its leaves
+occur. Compatibility gives thin support.
+
+The split by color satisfies weight $s$ and violates $1-s$. Its ratio is
+$(1+s)/(1-s)=r$. The following calculation rules out all competing splits.
+
+\paragraph{Two energy estimates.}
+For real values $w$ on the positions, let $D_g(w),D_b(w)$ be the expected
+sums of $(w_x-w_y)^2$ on good and bad edges of the position quartet,
+respectively. Put $L=D_g-2D_b$. Then
+\begin{equation}\label{eq:energy}
+ -\frac{4}{M-1}D_b(w)\le L(w)\le\frac{8}{d}D_b(w).
+\end{equation}
+Indeed, the edge $\ell z$ alone contributes
+$\mathbb E(w_\ell-w_z)^2$, where $\ell$ is uniform on all ordinary positions.
+This dominates their population variance $V_0$, and $D_b(w)=0$ forces
+$w$ constant including the anchor.
+
+At a fixed vertex let the child means be $a,b$, their population variances
+$A,B$, and the size of each child in positions $m$. Sampling without
+replacement makes the expected squared difference in the first child
+$2Am/(m-1)$. For this orientation the good sum in expectation is
+$2(A+B+(a-b)^2)+2(A+(a-w_z)^2)$ and the bad sum is
+$2Am/(m-1)+B+(b-w_z)^2$. Averaging over orientations gives
+\[
+  L_{\rm vertex}=2(a-b)^2-\frac{2(A+B)}{m-1}.
+\]
+Write $V_j$ for the mean within-vertex variance at level $j$.
+By variance decomposition the level mean of $2(a-b)^2$ equals
+$8(V_j-V_{j+1})$. The positive terms therefore average to
+$8(V_0-V_d)/d$. The magnitude of the correction averages to at most
+$4V_0/(M-1)$ since $m\ge M$ and $V_{j+1}\le V_0$.
+This proves \eqref{eq:energy}.
+
+\paragraph{Uniqueness.}
+For a cut with bits $x_{i,+},x_{i,-}$ put
+$u_i=(x_{i,+}+x_{i,-})/2$ and $v_i=(x_{i,+}-x_{i,-})/2$.
+A sampled endpoint has bit $u_i+\sigma_i v_i$ with a fair sign.
+The sign products have means $-s$ on good edges and $2s-1$ on
+bad edges. The expected crossing indicator on an edge is
+\[
+ (u_i-u_j)^2+v_i^2+v_j^2-2\mathbb E(\sigma_i\sigma_j)v_i v_j .
+\]
+Write $T$ for the expected sum of $v_i^2$ over the four positions.
+Every endpoint has good degree two and bad degree one, so
+\begin{align*}
+ G &= D_g(u)+2T+s(2T-D_g(v)),\\
+ B &= D_b(u)+T-(2s-1)(T-D_b(v)),\\
+ G-rB &= L(u)-(r-2)D_b(u)-sL(v)-(r-2)D_b(v).
+\end{align*}
+The last line uses $s(r+1)=r-1$. Both
+$8/d$ and $4s/(M-1)$ are strictly below $r-2$.
+Thus \eqref{eq:energy} gives $G-rB<0$ unless $u,v$ are both
+constant. The constant cases are precisely the trivial cuts and the
+two orientations of the color split. In particular a nontrivial cut
+cannot have zero bad weight.
+
+\paragraph{Removing weights.}
+Clear denominators to get integer weights $w_q>0$.
+Replace each leaf by $t$ copies indexed modulo $t$, for any
+$t\ge\max_q w_q$. For each supported quartet take exactly the
+transversals whose four indices sum modulo $t$ to a residue below $w_q$.
+This gives $t^3 w_q$ records per quartet. Each fixed pair of indices
+has exactly $t w_q$ completions, by choosing one index freely and
+then the sum residue. Distinct supports persist, every copy is active
+and the tree with copies attached below each old leaf displays the input.
+
+Consequently the unweighted cut scores are $t^3$ times the expected
+integer-weighted scores of the cut projected by one independent
+uniform representative per leaf. Equality in $G-rB\le0$ requires
+every projection to be trivial or a color cut. No two such bit vectors
+differ at a single leaf. Varying one representative proves that
+every copy class is monochromatic. The unique nontrivial maximizing
+split is therefore the lifted color split. Every completion displays
+fraction $s$, and $s-1/3=2/(9k+3)$ tends to zero.
+This proves the upper bound of Theorem~\ref{thm:third}.
+
+\paragraph{Cost of a direct implementation.}
+For $n$ leaves and $m>0$ records the specified rule takes
+$O(m2^n+n^2)$ arithmetic and indexing operations by exhaustive cut search.
+At a call of size $h$ enumerate bit vectors by a binary recursion with
+$O(2^h)$ total enumeration overhead, maintaining side sizes. Scan the
+local records per cut and compare ratios by cross multiplication. Charge
+each record along its single path. Its charges sum to at most
+$\sum_{h=4}^n O(2^h)=O(2^n)$. The potential $h-2$ splits additively
+between children, each of which has potential at least one. Thus even
+linear bookkeeping per call costs $O(n^2)$ overall. This count uses
+exact arithmetic at unit cost and does not estimate a heuristic solver's
+runtime.
+
+\section{Interpretation and formal scope}
+The first-split obstruction applies to any completion that respects the
+maximizing split. The lower bound requires the specified recursion.
+An approximate solver may choose a different first split. The guarantees
+for uniform sampling in \cite{sy2010,aclm2026} concern a different input
+model. The guarded algorithm for efficient quartet systems in the catalogue
+entry \texttt{davidson2018.1} uses additional structure.
+
+The Lean project follows the split formulation used above. Its definitions explicitly construct the six quartet positions, concrete taxon classes, representative projections, cut scores, split compatibility, and the integer recurrence. The Challenge imports only Mathlib and repeats the public definitions. The Solution supplies the corresponding source proofs. The table lists representative declarations.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.29\textwidth}p{.66\textwidth}@{}}\toprule
+Paper & Lean declaration(s)\\\midrule
+Theorem~\ref{thm:seed}, certificate & \texttt{seed\_deficit\_nonneg}, \texttt{seed\_deficit\_zero}\\
+Lemma~\ref{lem:transfer} & \texttt{lifted\_deficit\_nonneg}, \texttt{lifted\_deficit\_zero}\\
+Theorem~\ref{thm:blowup} & \texttt{compatible\_family}, \texttt{forced\_agreement}\\
+Corollary~\ref{cor:every} & \texttt{every\_order}\\
+Theorem~\ref{thm:limit} & \texttt{pell\_invariant}, \texttt{pell\_growth}, \texttt{ratio\_error}, \texttt{ratios\_approach}\\
+Theorem~\ref{thm:third}, estimates & \texttt{decision\_share}, \texttt{color\_energy}, \texttt{sibling\_energy}, \texttt{variance\_budget}, \texttt{sharp\_certificate}, \texttt{third\_limit}\\\bottomrule
+\end{tabular}
+
+\end{center}
+Lean proves the six-taxon obstruction, class expansion and Pell bounds in the split model. For the sharp bound it proves the decision inequality, color and sibling identities, variance summation, strictness criterion and parameter estimates. The hierarchy, sampling law, cyclic expansion, recursion and cost analysis are manuscript arguments. The standard-library Python checker independently enumerates all $64$ seed cuts and all $105$ six-leaf binary trees, verifies the exact polynomial certificate and recurrence, and exhaustively checks expanded cuts on selected small instances. For a separate finite example with $d=5$, $M=2$, $r=11/3$, $s=4/7$,
+the checker constructs the grounded matrices of $D_g,D_b$ from all
+position draws. Exact positive pivots certify $rD_b-D_g$ and
+$sD_g+(r-2-2s)D_b$ positive definite on vectors vanishing at the anchor.
+The color calculation therefore applies to this instance directly.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{sr2010} S. Snir and S. Rao. Quartets MaxCut: A divide and conquer quartets algorithm. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 7(4):704--718, 2010. \href{https://doi.org/10.1109/TCBB.2008.133}{doi:10.1109/TCBB.2008.133}.
+\bibitem{sr2012} S. Snir and S. Rao. Quartet MaxCut: A fast algorithm for amalgamating quartet trees. \emph{Molecular Phylogenetics and Evolution} 62(1):1--8, 2012. \href{https://doi.org/10.1016/j.ympev.2011.06.021}{doi:10.1016/j.ympev.2011.06.021}.
+\bibitem{sy2010} S. Snir and R. Yuster. Reconstructing approximate phylogenetic trees from quartet samples. \emph{Proceedings of SODA 2010}, 1035--1044. \href{https://math.haifa.ac.il/raphy/papers/quartets.pdf}{Author manuscript}, especially Section 2.2.
+\bibitem{hm2023} Y. Han and E. K. Molloy. Improving quartet graph construction for scalable and accurate species tree estimation from gene trees. \emph{Genome Research} 33:335--346, 2023. \href{https://doi.org/10.1101/gr.277629.122}{doi:10.1101/gr.277629.122}.
+\bibitem{aclm2026} D. Arvanitakis, V. Chatziafratis, Y. Luo and K. Makarychev. Optimal phylogenetic reconstruction from sampled quartets. \emph{STOC 2026}. \href{https://doi.org/10.1145/3798129.3800885}{doi:10.1145/3798129.3800885}; \href{https://arxiv.org/abs/2604.17461}{arXiv:2604.17461}.
+\end{thebibliography}
+
+\end{document}

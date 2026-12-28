@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\unip}[1]{\href{https://www.uniprot.org/uniprotkb/#1/entry}{#1}}
+\title{Testing equal substitution rates and ordered walks on a hemoglobin triplet}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Neyman's models have observable implications even without fitting a tree or estimating the jump rates. For the equal-rate model we bound an odds ratio in the site-equality table, with a separate binomial check for long sister branches. For a path shared by the amino acid labels we bound the frequency of pairs whose endpoints span intermediate states. Conditioning on endpoint and crossing totals gives a test uniform over every ordering, including orders chosen after seeing the data. In a comparison of horse, chimpanzee and rhesus hemoglobins the strongest discrepancies concern the shared path and the stationary uniform choice of labels. The test based on equality alone gives much weaker evidence. The historical pair totals do not determine its outcome.
+\end{abstract}
+
+\section{Which observations test which assumptions?}
+
+Neyman \cite[pp.~7, 9--16, 21--25]{N} asks how to test the realism of substitution models. At each site the tips are contemporaneous, transitions down daughter branches are independent given their starting letters, and the mechanism is homogeneous in time. Sites are independent replicates. Model 1 below uses the equal choice in (13) and (14) of \cite{N}. The more general notation $r_{ij}$ in (12) allows alternatives. Model 2 has forward rates $\lambda_i$ and backward rates $\mu_i$ on a path with reflecting endpoints.
+
+Take horse $A$ as outgroup and chimpanzee $C$ and rhesus macaque $M$ as sisters. In the order of (1) of \cite{N} write $(Y,X,B,D,Z)$ for the counts all different, $A$ alone different, $C$ alone different, $M$ alone different and all equal. Equality data allow different physical occupants at different sites, as on p.~14 of \cite{N}. They require a consistent identification within each site. Under either model, sister symmetry gives a fair binomial law for $B$ conditional on $B+D$. Use twice the smaller inclusive tail, capped at one. A branch effect that breaks this symmetry is a natural alternative. A second alternative gives the two hemoglobin chains different pattern probabilities. Conditional on the pooled column counts $n_i$ and first chain size $h$, under a common pattern law a first row $x$ has mass
+\[
+ \frac{\prod_i \binom{n_i}{x_i}}{\binom{\sum_i n_i}{h}} .
+\]
+Indeed every subset of $h$ positions is equally likely. Sum all masses no greater than the observed mass. This probability ordering gives a valid test since each rejection set is a lower set of masses with ties included.
+
+The labeled diagnostics below impose additional hypotheses. For each tested pair we use independent identically distributed columns with the same alphabet of 20 named amino acids. A common path means the order also stays fixed across sites. Each separate-chain test makes these assumptions within that chain. A pooled test makes them across chains too. For Model 2 we allow any ancestral distribution common to the columns of the pair, and any adjacent rates. No equilibrium or drift direction is required. The labeled Model 1 test uses uniform ancestry. A failure of a labeled test can implicate the identification of states across sites. Site-specific orders are outside the path test.
+
+\section{An equal-rate test from site equality}
+
+For $2\le s\le20$ possible occupants take exit rate $\lambda$ and uniform destination among the other $s-1$ states. Write $k=s\lambda/(s-1)$ and
+\[
+ R_v(i,j)=(1-v)/s+v\ind_{\{i=j\}} .
+\]
+The kernel is stochastic for $0\le v\le1$. The uniform averaging matrix is idempotent, so $R_uR_v=R_{uv}$, and $R_{\exp(-kt)}$ has the required generator by differentiation at zero. Let $t$ and $T\ge t$ be the times back to the sister split and the root. Equality events are unchanged by a simultaneous permutation of the states at a site. Their probabilities conditional on the root letter are therefore constant in that letter. Take a uniform root for this calculation and reverse the branch to the sister split using symmetry. Conditional on the letter there, the incident kernels have parameters
+\[
+ v=e^{-kt},\qquad v,\qquad w=e^{-k(2T-t)}\le v
+\]
+for $C,M,A$ respectively. This calculation permits any initial letter.
+
+Put $S=\Pr(C\ne M)$ and let $a,b$ be the probabilities that $A$ differs from both sisters given respectively agreement and disagreement between the sisters. Use the formulas by continuity on zero-mass conditioning events. Then
+\begin{align*}
+ S&=\tfrac{s-1}{s}(1-v^2),\\
+ a&=\tfrac{s-1}{s}\left(1-\frac{wv(2+(s-2)v)}{1+(s-1)v^2}\right),&
+ b&=\tfrac{s-2}{s}\left(1-\frac{2wv}{1+v}\right).
+\end{align*}
+In fact $\sum_jR_v(i,j)^2=1-S$. Multiplying the summands by $R_w(i,j)$ gives $(1-S)(1-a)$ on summing, the all-equal probability. By inclusion and exclusion the all-different probability is
+\[
+ 1-(1-S)-2(1/s+(s-1)vw/s)+2(1-S)(1-a)=Sb .
+\]
+
+\begin{theorem}\label{odds}
+Let $N$ be the site count, $K=Y+B+D$, $U=X+Y$, $J=N-K$. For $Y>0$ take the larger of
+\begin{itemize}
+\item the lower inclusive tail at $K$ of $\operatorname{Bin}(N,19/150)$,
+\item the upper inclusive tail at $Y$ in the distribution with weights
+$\binom{K}{y}\binom{J}{U-y}(3/2)^y$ on $\max(0,U-J)\le y\le\min(K,U)$.
+\end{itemize}
+Use one for $Y=0$. This gives a valid $p$-value for the equal-rate model with the indicated outgroup.
+\end{theorem}
+
+\begin{proof}
+For $s=2$ the all-different class is impossible. For $s\ge3$ and $v\le9/10$ we have $S\ge(2/3)(19/100)=19/150$. Thus $K$ is binomial with at least this success probability. Its lower tail is bounded by the stated reference tail, for instance by using the same uniform random variables for the Bernoulli trials. Equivalently $N-K$ has success probability at most $131/150$. For probabilities $p\le r=131/150$, the inequality $p(1-r)\le r(1-p)$ gives the adjacent weight comparison below for binomial upper tails by factoring the common powers.
+
+For $v\ge9/10$ the bound is
+\[
+ 2b(1-a)\le3a(1-b).
+\]
+Multiply the right minus left by $s^2(1+v)(1+(s-1)v^2)$. The result is a concave quadratic or affine function of $w$, since the product term is $-ab$ before multiplication and both slopes are nonpositive. At zero the value is $2(2s-1)(1+v)(1+(s-1)v^2)$. At $v$ it is
+\[
+ 2(1-v)\big[(s-1)v^2\{3(s-1)-(s-2)^2v(1-v)\}+(2s-1)(2v+1)\big].
+\]
+Both are nonnegative by $(s-2)^2\le18(s-1)$ and $v(1-v)\le1/10$.
+
+Condition on $K,U$ with positive probability. Given the positions of sister disagreement, outgroup differences from both sisters are independent Bernoulli trials with parameters $b$ there and $a$ elsewhere. Conditioning their sum to be $U$ gives weights
+\[
+ A_y=\binom K y\binom J{U-y} b^y(1-b)^{K-y}a^{U-y}(1-a)^{J-(U-y)} .
+\]
+For the positive reference weights $H_y$ in the theorem, $A_{y+1}H_y\le A_y H_{y+1}$ by the odds bound after factoring out common nonnegative terms. This avoids division by possibly zero probabilities. Iterating and pairing terms $i<j$ in a double sum gives, for every increasing $g$,
+\begin{equation}\label{comparison}
+ \left(\sum A_i g(i)\right)\sum H_i\le \left(\sum A_i\right)\sum H_i g(i).
+\end{equation}
+Indeed the difference of right and left is the sum of $(A_iH_j-A_jH_i)(g(j)-g(i))$ over $i<j$. Apply this to upper-tail indicators. At any level $\alpha$, rejections using the reference tail lie in the upper tail starting at the smallest rejected index, whose reference mass is at most $\alpha$. Average over the conditioning strata. In either parameter range the maximum is at least the applicable valid test.
+\end{proof}
+
+Taking the maximum with the fair-binomial sister tests for the other two outgroup choices gives a valid test even for unknown topology. At least one component uses a true split under the null. An excess of all-different sites relative to the margins would be natural if changes clustered at fast sites. This alternative is directional and the test does not estimate a rate mixture.
+
+\paragraph{Repeated labeled pairs.}
+If ancestry is uniform on a common alphabet, for distinct $i,j$ the ordered pair mass along two incident branches with parameters $u,v$ is $(1-uv)/s^2$ by symmetry and composition. Given the mismatch positions, the unordered labels there are independent uniform draws from $m=\binom s2$ possibilities. Let $r$ be the largest occupancy among $d$ mismatches. Use
+\[
+ p_{\rm rep}=\min\{1,m\Pr(\operatorname{Bin}(d,1/m)\ge r)\}.
+\]
+The union bound covers the choice of the most frequent pair. Repeated preferred exchanges and unequal compositions can both produce large occupancies. A site-rate mixture alone with independent sites, stationary uniform letters and the same equal-choice mechanism preserves conditional uniformity.
+
+\section{A constraint at positive time for an ordered walk}
+
+\paragraph{Instantaneous comparisons.}
+Zero stationary flow across each cut of a reflecting path gives
+$\pi_i\lambda_i=\pi_{i+1}\mu_{i+1}$. Equivalently the first balance equation forces zero flow on the first edge and the interior equations propagate it. For constant positive forward and backward rates the equilibrium is geometric with ratio $\lambda/\mu$. Interior inequalities $\lambda_i>\mu_i$ alone do not suffice for increasing equilibrium. Take $\lambda_1=1$, $\mu_2=2$, $\lambda_2=3$, $\mu_3=1$. Then $\pi=(1/3,1/6,1/2)$.
+
+A path cannot have a triangle of direct jumps. In the WAG generator \cite{W}, the A--R, A--N and R--N exchangeabilities in amino acid notation are $0.551571,0.509848,0.635346$. Multiplication by the respective positive target frequencies $0.043972,0.0390894,0.0390894$ and a common positive scale gives positive rates. Among any three distinct positions at least one pair is nonadjacent. This rules out matching WAG at the generator level or for all small times by differentiation. At a fixed positive time even nonadjacent endpoints can communicate through several jumps. A statistical test needs a constraint on the resulting probabilities.
+
+\begin{theorem}\label{tp}
+Order the states along the path. Let $P$ be the transition matrix for either branch from the most recent common ancestor of two contemporaneous tips, with common rates. For ancestral probabilities $q$, let $J=P^\top\operatorname{diag}(q)P$. Write $w_{ij}=2J_{ij}$ for $i<j$ and $w_{jj}=J_{jj}$ for unordered observations. Then
+\begin{equation}\label{local}
+ 2w_{il}w_{jj}\le w_{ij}w_{jl}\qquad(i<j<l).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We give the finite second-order argument for the positivity property of birth and death processes \cite{KM}. Let $Q$ be the generator multiplied by the branch duration. For sufficiently large $m$, $I+Q/m$ is nonnegative, with diagonal at least $1/2$ and off-diagonal at most $1/2$. In a minor with increasing row and column indices, a nonzero antidiagonal product forces the two rows and the two columns to be the same consecutive pair, by tridiagonality. Thus every such second-order minor is nonnegative. Products preserve this property by expanding each minor as a sum of products of minors over increasing intermediate pairs.
+
+Pass to the entrywise limit of $(I+Q/m)^m$. This limit is $\exp Q$ since the coefficient of $Q^j$ converges to $1/j!$ and the norm of the term is bounded by $\|Q\|^j/j!$ in a submultiplicative operator norm. Nonnegativity of the minors passes to the limit and is preserved by transposition and nonnegative row or column scaling. Thus $J$ has nonnegative minors of order two. It is symmetric by construction and is the ordered pair law by conditional independence. Use rows $i,j$ and columns $j,l$, and account for the two orientations off the diagonal.
+\end{proof}
+
+\section{A conditional test uniform over paths}
+
+For a fixed order sort each observed pair from left to right. At vertex $j$ let $L_j$ and $R_j$ count pairs crossing the cuts just before and just after $j$. Let $n_j$ be the number of endpoints at $j$, including two per loop. Condition on all these margins, and write $k_j$ for the count of pairs strictly spanning $j$. Suppress $j$ and put $c=(n-L-R)/2$. For $k$ spans there are $L-k$ arrivals from the left, $R-k$ departures to the right and $c+k$ loops. Therefore $c$ is integral and
+\[
+ h=\max(0,-c)\le k\le u=\min(L,R).
+\]
+Form positive reference weights by $b(h)=1$ and
+\begin{equation}\label{rec}
+ \frac{b(k+1)}{b(k)}
+ =\frac{(L-k)(R-k)}{2(k+1)(c+k+1)},\qquad h\le k<u .
+\end{equation}
+For a fixed tilt $z\ge1$ let $M_j=\sum_k b(k) z^k/\sum_k b(k)$ using the margins at $j$.
+
+\begin{theorem}\label{test}
+For independent pairs with common law satisfying \eqref{local} in the true order, the value
+\[
+ p_z=\max_{\text{orders}}\min\left(1,\prod_j \frac{M_j}{z^{k_j}}\right)
+\]
+is a valid $p$-value. All margins are computed in the order being evaluated.
+\end{theorem}
+\begin{proof}
+Work in the true order on a stratum of positive mass. Fix $j$ and multiply the product probability of each indexed sample by an arbitrary nonnegative function of the margins and the spans at all other vertices. Let $A_k$ be this weighted mass at $k$ spans of $j$ within the stratum.
+
+At two designated positions replace $(i,l),(j,j)$ by $(i,j),(j,l)$, for $i<j<l$, swapping the second endpoints. This preserves the margins at every vertex and the spans elsewhere. It lowers the span count at $j$ by one. For these positions the map is an involution between the two patterns with a unique inverse. The source contribution times two is at most the target contribution by \eqref{local}. At level $k+1$ there are $(k+1)(c+k+1)$ ordered choices of span and loop. At level $k$ the reverse uses $(L-k)(R-k)$ ordered choices of arrival and departure. Summing gives
+\[
+ 2(k+1)(c+k+1)A_{k+1}\le (L-k)(R-k)A_k .
+\]
+It holds even if some patterns have zero probability.
+
+By \eqref{rec} and \eqref{comparison}, inserting the factor $g_j(k)=z^k/M_j$ cannot increase weighted mass, since it is increasing with reference mean one. Take the other factors as the multiplier and remove one factor at a time. This proves
+$\E[\prod_j g_j(k_j)\mid\text{margins}]\le1$ without assuming conditional independence of the spans. Markov's inequality implies the reciprocal capped at one is valid conditionally, hence also unconditionally. For any realization the maximum dominates the value for the true order. No ordering is estimated under a simple null.
+\end{proof}
+
+\paragraph{Computation.}
+Let $C(S)$ be the number of mismatched pairs crossing from a prefix set $S$ to its complement. For $j\notin S$, let $d_j$ count incident mismatches, and $e(j,S)$ those with the other end in $S$. Appending $j$ gives
+\[
+ L=C(S),\qquad R=C(S\cup\{j\})=L+d_j-2e(j,S),\qquad
+ 2k_j=L+R-d_j .
+\]
+The latter identity counts spans twice and incident mismatches once in $L+R$. These values and $n_j$ determine the factor $f(S,j)=M_j/z^{k_j}$. Before capping, set
+\[
+ V(\varnothing)=1,\qquad
+ V(T)=\max_{j\in T} V(T\setminus\{j\}) f(T\setminus\{j\},j).
+\]
+Every nonempty prefix ends in some $j$. Positive multiplication preserves the optimal predecessor, and extending that predecessor attains the displayed value. For minimum total path distance use start zero, addition of $C(T)$ and minimum, or maximize the negative distance. Every traversed cut contributes one step. The optimizing orders may differ.
+
+A label with $d_j=0$ has $k_j=L=R=u$, so its factor is at most one. Deleting it leaves the other factors unchanged and cannot increase distance. Putting all such labels at an end attains factor one and adds no distance. With $r$ remaining labels the recursion examines $O(r2^r)$ extensions. Each distinct margin tuple needs at most a linear scan in the number of sites for the reference sums, cached across extensions. Arithmetic uses exact fractions and the memory for prefix values is $O(2^r)$ excluding the cache and bit lengths.
+
+\section{An application and a historical sensitivity calculation}
+
+\paragraph{Observations.}
+Wilson and Sarich \cite[Table 1 and note 14]{WS} pool the hemoglobin chains. Their amino acid differences in the order $AC,AM,CM$ are $(43,43,12)$, the values in (8) of \cite{N}. They distinguish amino acid differences from minimum base changes. In contrast, our separate data set is derived from the following UniProtKB entries \cite{U}. Parentheses indicate sequence versions.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+ & Horse & Chimpanzee & Rhesus macaque\\
+\midrule
+$\alpha$ & \unip{P01958} (2)& \unip{P69907} (2)& \unip{P63108} (2)\\
+$\beta$ & \unip{P02062} (1)& \unip{P68873} (2)& \unip{P02026} (1)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Remove the leading methionine where present, giving lengths 141 and 146 respectively with leading valine. Compare corresponding positions within each chain without gaps. This assumes positional homology and uses the specified records, without averaging over alleles, paralogs or alignment uncertainty. These pairs give $(41,42,12)$ when pooled. The following values are rounded.
+\begin{center}
+\begin{tabular}{llllll}
+\toprule
+Chain & $(Y,X,B,D,Z)$ & Sister & Odds tail & Binomial tail & Theorem~\ref{odds}\\
+\midrule
+$\alpha$ & $(0,14,3,1,123)$ & .625 & 1 & $4.38\times10^{-5}$ & 1\\
+$\beta$ & $(5,19,0,3,119)$ & .25 & .01362 & .003380 & .01362\\
+Pooled & $(5,33,3,4,242)$ & 1 & .04772 & $8.28\times10^{-7}$ & .04772\\
+\bottomrule
+\end{tabular}
+\end{center}
+The unknown-topology maximum gives the same values as the last column. The conditional chain comparison yields $.03233$. An all-different column occurs only in the $\beta$ chain here. A small binomial tail alone is compatible with short sister branches.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrlrrr}
+\toprule
+Chain & Pair & $d$ & Steps & $r$ & $p_{\rm rep}$ & $p_2$ & $p_4$ & $p_8$\\
+\midrule
+$\alpha$ & AC&17&26&4&.0003285&.1255&.06293&.1359\\
+ & AM&15&22&2&.5280&.1147&.04444&.06746\\
+ & CM&4&4&2&.03136&1&1&1\\
+$\beta$ & AC&24&41&4&.001424&.009152&.001142&.002302\\
+ & AM&27&50&4&.002322&.002168&.0001140&.0001694\\
+ & CM&8&10&1&1&.5571&.4980&.7915\\
+Pooled & AC&41&80&5&.0004911&$9.36\times10^{-7}$&$1.42\times10^{-10}$&$4.77\times10^{-12}$\\
+ & AM&42&83&5&.0005550&$8.70\times10^{-7}$&$1.48\times10^{-10}$&$6.78\times10^{-12}$\\
+ & CM&12&16&2&.3354&.1413&.03646&.02229\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table gives the mismatch count $d$, minimum distance in steps and largest unordered mismatch multiplicity $r$. For example, alanine and glycine account for four $\alpha$ mismatches in $AC$. Aspartate and glutamate account for five in each pooled horse comparison. The distance column describes the cost of any path explanation. A distance excess alone has no significance calibration.
+
+\paragraph{Interpretation.}
+The analysis is exploratory. For a fixed family consisting of the sister, fixed-outgroup and unknown-topology tests per row, chain homogeneity, and the repeat and three path tilts per labeled table, a Bonferroni multiplier of $3\cdot3+1+9\cdot4=46$ covers all comparisons, including the tilt choice. The internal odds and binomial tails are components of a single maximum. No independence between tests is needed. At a family level of $.05$ neither site equality alone nor chain homogeneity suffices here. The $\alpha$ $AC$ repeated pair result survives ($.0152$ or less after adjustment), as do both pooled horse repeat tests. Even within $\beta$, the $AM$ path test with $z=4$ gives an adjusted value below $.0053$. The pooled $AC$ and $AM$ path results are strong throughout the tilt grid. The adjustment concerns this specified family only. It cannot correct for retrospective choices of questions, data sets or statistics.
+
+\paragraph{Incomplete historical data.}
+The differences are $Y+X+B,Y+X+D,Y+B+D$. At the illustrative total $N=287$ the historical differences allow exactly
+\[
+ (2j,37-j,6-j,6-j,238+j),\quad 0\le j\le6,\quad j\in\mathbb Z .
+\]
+In order of increasing $j$ the values in Theorem~\ref{odds} are
+\[
+ 1,\ .6833,\ .1693,\ .01358,\ .0003402,\ 2.19\times10^{-6},\ 8.28\times10^{-7}.
+\]
+A test retaining the most favorable completion for the null returns one. Neither repeated labels nor crossings can be read from the reported differences. The length convention is an explicit sensitivity assumption. This calculation supplies no missing historical columns.
+
+\section{Model choices and verification}
+
+A common linear ordering is restrictive even with unrestricted adjacent rates. A neighborhood graph allowing cycles, as suggested in the postscript of \cite{N}, or site-dependent constraints would address this issue. The repeat result motivates unequal equilibrium frequencies or pair-specific exchangeabilities. To distinguish these mechanisms one would need comparisons on independent records with a specified alignment and site model. Fitting separate chain parameters would avoid relying on a pooled law. The sister tests provide little evidence for relaxing the clock on this triplet.
+
+These directions have independent support. Goldman \cite{G} finds the stationary equiprobable clock model inadequate on primate globin pseudogene data. Yang, Nielsen and Hasegawa \cite[Table 1]{Y} report single-rate log likelihoods $-42774.51,-40448.55,-36372.15$ for Poisson, equal input and mtREV24-F on mitochondrial proteins. The successive gains are $2325.96,4076.40$. Poisson with gamma variation gives $-40611.30$, a gain of $2163.21$. These comparisons use other data and fitted branch lengths. They supply examples of plausible alternatives, without attributing a unique cause to the triplet discrepancies.
+
+The Lean development checks the reset identities, odds inequality, adjacent weight comparisons and tail calibration, the ordered transition result given the Euler limit, and the conditional product bound from the pair law through the test for a dominating reported value. It checks the last-step optimization principle, the cut count, finite union and stratification arguments, and the equilibrium and empirical matrix calculations. The stochastic interpretation of kernels, the exponential limit identification, enumeration of binomial and conditional sample multiplicities and translation from labels to the prefix algorithm are arguments in the text. The data, historical sources and executable implementations are outside the kernel. The package provides exact rational calculations, source checksums, comparisons with enumeration of small samples and checks over permutations including unused labels.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{N} J. Neyman (1971). \href{https://doi.org/10.1016/B978-0-12-307550-5.50005-8}{Molecular studies of evolution, a source of novel statistical problems}. Statistical Decision Theory and Related Topics.
+\bibitem{WS} A. C. Wilson and V. M. Sarich (1969). \href{https://doi.org/10.1073/pnas.63.3.1088}{A molecular time scale for human evolution}. PNAS 63, 1088--1093.
+\bibitem{U} The UniProt Consortium. \href{https://www.uniprot.org/}{UniProtKB}, records linked in Section 5. Aggregation and initiator removal as described there. \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{KM} S. Karlin and J. McGregor (1959). \href{https://msp.org/pjm/1959/9-4/pjm-v9-n4-p12-s.pdf}{Coincidence properties of birth and death processes}. Pacific J. Math. 9.
+\bibitem{W} S. Whelan and N. Goldman (2001). \href{https://doi.org/10.1093/oxfordjournals.molbev.a003851}{A general empirical model of protein evolution derived from multiple protein families using a maximum-likelihood approach}. Mol. Biol. Evol. 18. \href{https://github.com/sanger-pathogens/fastml/blob/bb5d76126528971b1126cd63098717a9716e0813/libs/phylogeny/replacementMatrixSource/wag.dat}{WAG parameter file}.
+\bibitem{G} N. Goldman (1993). \href{https://doi.org/10.1007/BF00166252}{Statistical tests of models of DNA substitution}. J. Mol. Evol. 36.
+\bibitem{Y} Z. Yang, R. Nielsen and M. Hasegawa (1998). \href{https://doi.org/10.1093/oxfordjournals.molbev.a025888}{Models of amino acid substitution and applications to mitochondrial protein evolution}. Mol. Biol. Evol. 15.
+\end{thebibliography}
+\endgroup
+\end{document}

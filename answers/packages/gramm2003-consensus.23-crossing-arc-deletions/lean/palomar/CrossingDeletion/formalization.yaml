@@ -1,0 +1,150 @@
+version: v0.4
+project:
+  name: Arc-preserving common subsequences with few deletions in two crossing matchings
+  description: Two-sided arc-preserving common subsequence is fixed-parameter tractable in K = k_A + k_B for
+    arbitrary crossings in two matchings. With a nested second input the decision takes O(4^{k_A} 3^{k_B} (n+1))
+    time. The general algorithm uses a bounded-degree graph with partial permutations outside neighborhoods
+    of deletions.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+sources:
+- title: Arc-preserving common subsequences with few deletions in two crossing matchings
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the crossing obstruction, mixed search and marker reduction with a correct nested oracle,
+    the leaf charge and choice bounds, and the unconditional equivalence with the bounded graph instance. The
+    graph proof includes propagation, boundary substitution, representative bounds, isolation, majority, assembly
+    and recursion size. Flow and coloring constructions, algorithm organization, asymptotic time, the interval
+    cover algorithm and software correspondence are paper arguments.
+- title: The Longest Common Subsequence Problem with Crossing-Free Arc-Annotated Sequences
+  type: article
+  relationship: background
+  id: doi:10.1007/978-3-642-34109-0_14
+- title: Designing FPT algorithms for cut problems using randomized contractions
+  type: article
+  relationship: background
+  id: doi:10.1137/15M1032077
+  note: Sections 2 and 3 on separation, contraction and propagation.
+related_formalizations: []
+status:
+  scope: Lean proves the crossing obstruction, mixed search and marker reduction with a correct nested oracle,
+    the leaf charge and choice bounds, and the unconditional equivalence with the bounded graph instance. The
+    graph proof includes propagation, boundary substitution, representative bounds, isolation, majority, assembly
+    and recursion size. Flow and coloring constructions, algorithm organization, asymptotic time, the interval
+    cover algorithm and software correspondence are paper arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Prove the crossing reductions and the bounded labelling equivalence, and verify the separation
+      and propagation arguments.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the crossing obstruction, mixed search and marker reduction with a correct nested
+    oracle, the leaf charge and choice bounds, and the unconditional equivalence with the bounded graph instance.
+    The graph proof includes propagation, boundary substitution, representative bounds, isolation, majority,
+    assembly and recursion size. Flow and coloring constructions, algorithm organization, asymptotic time, the
+    interval cover algorithm and software correspondence are paper arguments. Theorems 2 and 7 give fixed-parameter
+    algorithms in the deletion budgets alone for both classes in Gramm’s question. In the crossing class the
+    arcs form a matching. Induced arc preservation is imposed from both sides and both words may lose positions.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: CrossingDeletionChallenge
+  statements:
+  - lean: CrossingDeletionChallenge.crossing_obstruction
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Lemma 1, a crossing forces a deletion
+  - lean: CrossingDeletionChallenge.mixed_correct
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 2, branching with a nested oracle
+  - lean: CrossingDeletionChallenge.nested_leaf_charge
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 2, weighted leaf bound
+  - lean: CrossingDeletionChallenge.choice_count
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Lemma 3, displaced mates of a marked arc
+  - lean: CrossingDeletionChallenge.cover_reduction
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 4, equivalent search on expanded words
+  - lean: CrossingDeletionChallenge.band_criterion
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Lemma 5, local conditions and global feasibility
+  - lean: CrossingDeletionChallenge.labelling_reduction
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Lemma 5 and Theorem 7, exact graph instance and parameter bounds
+  - lean: CrossingDeletionChallenge.regular_bound
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, assignments on a connected regular region
+  - lean: CrossingDeletionChallenge.contracted_force
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, propagation into a contracted region
+  - lean: CrossingDeletionChallenge.patch_key
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, substitution with equal boundary data and costs
+  - lean: CrossingDeletionChallenge.shrink
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, restricting exceptions to the union of stored witnesses
+  - lean: CrossingDeletionChallenge.blocks_bound
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, components after removing bounded-degree vertices
+  - lean: CrossingDeletionChallenge.large
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, order outside the large component
+  - lean: CrossingDeletionChallenge.paint
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, size of a sufficient white set
+  - lean: CrossingDeletionChallenge.isolate
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, components outside the large white regions
+  - lean: CrossingDeletionChallenge.majority_iff
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, votes with bounded path incidence at exceptions
+  - lean: CrossingDeletionChallenge.combine
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, assembly and exact cost addition
+  - lean: CrossingDeletionChallenge.recursion_work
+    module: CrossingDeletion.Solution
+    status: lean-verified
+    source: Theorem 6, excess size in recursive calls
+  status: lean-verified
