@@ -1,0 +1,12 @@
+import FrontierHistories.Solution
+
+#print axioms FrontierHistoriesChallenge.history_length
+#print axioms FrontierHistoriesChallenge.completed_of_visit
+#print axioms FrontierHistoriesChallenge.count_through
+#print axioms FrontierHistoriesChallenge.through_hook_formula
+#print axioms FrontierHistoriesChallenge.forest_hook_count
+#print axioms FrontierHistoriesChallenge.through_forest_formula
+#print axioms FrontierHistoriesChallenge.full_front_count
+#print axioms FrontierHistoriesChallenge.pure_clade_factorization
+#print axioms FrontierHistoriesChallenge.configuration_count
+#print axioms FrontierHistoriesChallenge.caterpillar_front_count

@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,xurl,lmodern}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\Exp}{Exp}
+\title{An ancestral-cut test for ranked gene-tree anomalies}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\usepackage{lmodern}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ranked species-tree topologies admitting anomalous ranked gene trees were left incompletely characterized by Disanto and Rosenberg. We propose a complete criterion: at every ancestral population cut, read the matching mergers as decrements of the total pair-merger rate. A strict adjacent increase in any such word supplies an anomalous adjacent rank exchange; if all words are nonincreasing, the matching ranked tree dominates every competing ranked tree for every positive interval vector. The test uses quadratic work and can return explicit finite positive branch lengths. The complete tree/process argument is recorded in a companion extension note. This manuscript states the precise algebraic, analytic and finite-likelihood certificates supplied as complete uncompiled Lean proof drafts. These include fractional token-selection dominance, population-rate telescoping, lower-integral domination, strict exchange and error bounds, and an exact six-taxon witness beyond the earlier non-maximally-probable-subtree test. No Lean compilation or kernel verification is claimed.
+\end{abstract}
+
+\section{Question, result and scope}
+A ranked tree records both the rooted labeled topology and the order of its internal events. We use youngest-first order. An anomalous ranked gene tree (ARGT) has greater probability than the matching ranked gene tree under the multispecies coalescent (MSC). The question concerns whether \emph{some} positive branch lengths produce an ARGT for a given ranking.
+
+Degnan, Rosenberg and Stadler classified the unranked shapes admitting an anomalous ranking and introduced the two-population interleaving argument \cite{drs}. Disanto and Rosenberg counted the rankings certified by non-maximally-probable (NMP) subtrees while leaving the full ranked classification open \cite{dr}. The 2019 result that some probability-maximizing ranked gene tree shares the species tree's unranked topology is prior work \cite{dmn}. We do not claim that result, the classical exponential path likelihood, or generic integral monotonicity as new.
+
+The proposed additional criterion considers \emph{every ancestral cut}. After the first $e$ species mergers, let the population leaf capacities be $c_1,\ldots,c_m$, where $m=n-e$. Read the first $e$ matching mergers. A merger in population $i$ receives its current lineage count minus one, so population $i$ contributes $c_i-1,c_i-2,\ldots,1$. Write the interleaved word as $w_e$.
+
+\paragraph{Companion hand classification (outside the numbered Lean scope).}
+A ranked species tree admits an ARGT if and only if some $w_e$ has a strict adjacent increase. The exchanged adjacent ranks are incomparable nodes and preserve the entire unranked topology. If every word passes, then for every competing ranked tree $G\ne S$ and every finite positive consecutive interval vector,
+\[
+ P_S(S)-P_S(G)\ \ge\ \prod_{e=1}^{n-2}(1-e^{-\tau_e})>0.
+\]
+The complete proof, including the actual tree-to-token representation, density-domain inclusion, root tail, and a process coupling yielding explicit parameters, is in \href{../EXTENSIONS.md}{EXTENSIONS.md}. The criterion and its constructive witness are uniform in $n$. The Lean project proves the precise certificates below; it does not silently replace these representation and coupling bridges by axioms.
+
+The intended model has one sampled lineage per species, a common coalescent clock, pair-merger rate one in each population, and strictly positive intervals between consecutive speciations. Heterogeneous population clocks are outside the claim. A targeted literature search found no prior statement of the cut criterion; specialist novelty review remains necessary.
+
+\section{The finite prefix certificates}
+All sums in this section are over finite sets. For a Boolean selection $h$, write $\ind_h(i)\in\{0,1\}$ for its indicator. These statements also apply to repeated decrement values, because the indexed tokens remain distinct.
+
+\begin{theorem}[Largest-token selection]
+Let $a_i,w_i,t\in\RR$, with $0\le w_i\le1$. Suppose $a_i\ge t$ on a selected set $H$, $a_i\le t$ outside $H$, and $\sum_iw_i=|H|$. Then
+\[
+ \sum_iw_i a_i\le\sum_{i\in H}a_i.
+\]
+In particular, if $a_0\ge a_1\ge\cdots\ge a_{N-1}$ and $0\le k<N$, every fractional selection of mass $k$, and every set of $k$ distinct tokens, has total value at most $\sum_{i<k}a_i$.
+\end{theorem}
+\begin{proof}
+For each $i$, $(w_i-\ind_H(i))(a_i-t)\le0$. Sum and cancel $t\sum_i(w_i-\ind_H(i))=0$. For the prefix take $H=\{0,\ldots,k-1\}$ and $t=a_k$. A distinct-token selection is the special case $w_i\in\{0,1\}$. The complete-prefix case, when needed in the companion interpretation, follows by using every token.
+\end{proof}
+
+Put $B(c)=c(c-1)/2$ for real $c$.
+\begin{theorem}[Pair-rate telescoping and prefix hazards]
+For every $c\in\RR$ and $d\in\NN$,
+\[
+ \sum_{j=0}^{d-1}(c-1-j)=B(c)-B(c-d).
+\]
+For any finite family $(c_i,d_i)$, the corresponding identity sums to
+\[
+ \sum_iB(c_i-d_i)=\sum_i B(c_i)-\sum_i\sum_{j<d_i}(c_i-1-j).
+\]
+Under the hypotheses of Theorem~1, for any real initial rate $Q$,
+\[
+ Q-\sum_{i\in H}a_i\le Q-\sum_iw_i a_i.
+\]
+\end{theorem}
+\begin{proof}
+The first identity follows by induction on $d$, adding $c-1-d$; the induction step is a polynomial identity. Sum it over populations for the second assertion. Subtract Theorem~1 from $Q$ for the third. No integrality or positivity of $c$ is needed for these identities. In an actual population $c$ is its initial number of lineages and $d\le c-1$ is the number of mergers already completed.
+\end{proof}
+
+Theorem~1 thus handles every admissible prefix selection rather than assuming the desired rate inequality. The representation of an actual coalescent prefix by distinct decrement tokens is proved in the companion note. It uses the fact that one merger removes one lineage from exactly one current population.
+
+\section{Density and strict-exchange certificates}
+For a finite index set $I$, real rates $q_i$ and nonnegative durations $t_i$, put
+\[
+ H(q,t)=\sum_{i\in I}q_it_i,\qquad
+ D(V,q,t)=\begin{cases}\exp[-H(q,t)]&V\text{ holds},\\0&\text{otherwise}.\end{cases}
+\]
+For formal integration we regard $D$ as an extended nonnegative real number.
+
+\begin{theorem}[Density, integral and exclusive-region comparison]
+If $V_G\Rightarrow V_S$, $t_i\ge0$, and $q_{S,i}\le q_{G,i}$ whenever $V_G$ holds, then
+\[
+ D(V_G,q_G,t)\le D(V_S,q_S,t).
+\]
+If these hypotheses hold pointwise on any measure space, the same inequality holds after taking lower integrals. Separately, for extended nonnegative functions $f,g,h$, if $g$ is measurable and $g+h\le f$ pointwise, then
+\[
+ \int g+\int h\le\int f.
+\]
+The lower-integral comparison does not require an integrability assumption.
+\end{theorem}
+\begin{proof}
+On the rival's valid domain, weighted summation gives $H(q_S,t)\le H(q_G,t)$ and exponentiation reverses the sign of the hazards. Outside that domain the rival density is zero. Lower-integral monotonicity gives the second assertion. For the last, use additivity for a measurable nonnegative summand and monotonicity. In the companion application, $h$ is the matching density on the exclusive one-merger-per-species-interval region.
+\end{proof}
+
+For a cut word $w$ of positive integers, the probability of a specified sequence of pair mergers completing in an isolated infinite cut is
+\[
+ R(w)=\prod_{k=0}^{e-1}\left(\sum_{j=k+1}^{e}w_j\right)^{-1}.
+\]
+Only one denominator changes when adjacent decrements are exchanged; all other factors can be collected in a positive constant $C$.
+
+\begin{theorem}[Adjacent exchange]
+For real $C>0$ and $a<b<R$,
+\[
+ \frac{C}{R-b}-\frac{C}{R-a}
+ =\frac{C(b-a)}{(R-a)(R-b)}>0.
+\]
+\end{theorem}
+\begin{proof}
+Both denominators are positive. Put the fractions over a common denominator. This is the strict comparison used by the companion construction; its tree-level realization requires the two events to lie in distinct cut populations.
+\end{proof}
+
+\section{Finite-positive error certificates}
+Define
+\[
+ L_s(\varepsilon)=-\log(1-\varepsilon),\qquad
+ L_\ell(e,\Delta)=-e\log\!\left(\frac{\Delta}{8e}\right).
+\]
+\begin{theorem}[Interval and perturbation budgets]
+The following statements hold.
+\begin{enumerate}
+\item If $0<\varepsilon\le1/2$, then $0<L_s(\varepsilon)\le2\varepsilon$.
+\item For real $e>0$ and $\Delta>0$,
+$e\exp[-L_\ell(e,\Delta)/e]=\Delta/8$.
+\item Let $\Delta,B,m>0$ and $\varepsilon=\Delta/(16Bm)$. Suppose
+\[
+ b\le2Bm\varepsilon+\Delta/8,\quad
+ q_G-q_S=\Delta,\quad p_S\le q_S+b,\quad q_G-b\le p_G.
+\]
+Then $p_G-p_S\ge\Delta/2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first assertion, apply $\log z\le z-1$ to $z=(1-\varepsilon)^{-1}$ and use $(1-\varepsilon)^{-1}\le1+2\varepsilon$; positivity follows from $0<1-\varepsilon<1$. The second assertion follows from $\exp(\log z)=z$ for positive $z$. In the third assertion, substitution gives $2Bm\varepsilon=\Delta/8$, so $b\le\Delta/4$, and the claimed difference follows by subtraction.
+\end{proof}
+
+In the companion construction $B=\binom n2$, $m=n-3$, and $\Delta$ is the positive limiting probability gap. A bad cut requires two distinct populations of at least two and three leaves, so $n\ge5$ and the denominator $n-3$ is positive; smaller trees need no witness construction. The survival parameters are
+\[
+ x_s=1-\frac{\Delta}{16\binom n2(n-3)},\qquad
+ x_\ell=\left(\frac{\Delta}{8e}\right)^e.
+\]
+A coupling bounds all short-interval events by $\Delta/8$ and failure to finish the cut's at most $e$ mergers by $\Delta/8$. This is an unconditional coupling argument: conditioning on the good event is not asserted to preserve the original law. The stochastic coupling and its tree interpretation are hand proofs, while Theorem~5 is precisely the analytic/algebraic budget in Lean.
+
+\section{An exact six-taxon certificate}
+Let the taxa $a,b,c,d,e,f$ have bit values $1,2,4,8,16,32$. Set
+\[
+ S=(3,12,28,35,63),\qquad G=(12,3,28,35,63),
+\]
+where each list records merger clades, youngest first. Thus $S$ orders $ab,cd,cde,abf,abcdef$. Both rankings have unranked topology $((a,b),f)$ joined with $((c,d),e)$.
+
+The finite likelihood implemented in Lean enumerates lineage partitions along a specified ranked path. During one species interval it computes the total rates $q_j$ from the literal population memberships. For a permitted path from state $j$ to state $k$, with $x=e^{-t}$, its transition weight is
+\[
+ K_{jk}(x)=\sum_{q\in\{q_j,\ldots,q_k\}}
+ \frac{x^q}{\prod_{r\in\{q_j,\ldots,q_k\}\setminus\{q\}}(r-q)}.
+\]
+Allowed mergers strictly lower the total rate, so the denominators are nonzero. This follows either by integrating the consecutive exponential holding times or by partial fractions of the product Laplace transform. At the root, a specified remaining ranked sequence has probability $\prod_{r=2}^{n-j}\binom r2^{-1}$. The Lean definition uses this explicit finite recurrence; it does not assume a table of probabilities. Its continuous-time interpretation is mathematical background, not a separately formalized process equivalence.
+
+\begin{theorem}[Literal finite witness]
+The lists $S,G$ are valid six-taxon rankings. Every node of $S$ passes the sibling-only MP test, but its third cut word is $(1,2,1)$ and its all-cut test fails. At
+\[
+ x=(999/1000,999/1000,1/100,999/1000),
+\]
+the finite likelihood gives
+\begin{align*}
+ P_S(S)&=\frac{275076877716446503617654181951954037}{10000000000000000000000000000000000000},\\
+ P_S(G)&=\frac{408701375631491463192367091535704037}{10000000000000000000000000000000000000},\\
+ P_S(G)-P_S(S)&=\frac{106899598332035967659770327667}{8000000000000000000000000000000}>0.
+\end{align*}
+At the constructive parameter vector
+\[
+ (51839/51840,51839/51840,1/5159780352,51839/51840),
+\]
+all coordinates lie strictly between zero and one and the probability gap is at least $1/144$.
+\end{theorem}
+\begin{proof}
+The literal merger enumerator, cut-lineage counter and sibling-word counter give the first assertions. Rational evaluation of the stated finite recurrence gives the remaining assertions. The source proof scripts use kernel \texttt{decide}; they have not been compiled. An independent Python polynomial recurrence reproduces the values and verifies that all 2,700 ranked probabilities sum to one at the first vector.
+\end{proof}
+
+\section{Algorithm, checks and correspondence}
+The accompanying \texttt{checks/classify.py} implements the actual tree criterion. It validates clade-mask input, scans the population cuts, and returns either a passing classification or a swapped-rank witness with a positive rational parameter vector and a certified lower gap. For a child-pointer representation, population ancestor pointers and counters require $O(n^2)$ arithmetic/comparison operations and $O(n)$ working storage. The full algorithm proof and bit-length discussion are in the companion note; this Python implementation and its operation count are not independently verified in Lean.
+
+The independent checker compares the pointer algorithm with direct lineage-partition counts, checks 49 distinct ranked-shape boundary and finite-positive witnesses through seven taxa, checks 749 admissible count-vector rate comparisons, and normalizes the complete six-taxon distribution. The resulting anomaly-admitting labeled counts at $n=5,6,7$ are $30,1080,35910$; respectively $0,180,5670$ have no NMP subtree. These counts are finite validation evidence, not a substitute for the uniform proof.
+
+\begin{center}\small
+\begin{tabular}{p{.25\linewidth}p{.68\linewidth}}
+\toprule
+Manuscript statement & Lean declaration(s)\\\midrule
+Theorem 1 & \texttt{fractional\_selection\_bound}, \texttt{prefix\_selection\_bound}, \texttt{admissible\_prefix\_bound}\\
+Theorem 2 & \texttt{population\_rate\_telescope}, \texttt{forest\_rate\_telescope}, \texttt{prefix\_hazard\_bound}\\
+Theorem 3 & \texttt{density\_domination}, \texttt{integrated\_density\_domination}, \texttt{exclusive\_region\_gap}\\
+Theorem 4 & \texttt{adjacent\_exchange\_gain}\\
+Theorem 5 & \texttt{short\_length\_bound}, \texttt{long\_completion\_budget}, \texttt{finite\_witness\_budget}\\
+Theorem 6 & \texttt{six\_cut\_obstruction}, \texttt{six\_exact\_probabilities}, \texttt{six\_recipe\_margin}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean/Mathlib are pinned to \texttt{v4.37.0-rc1}. Proof libraries and Solution contain complete proof drafts with no \texttt{sorry}, \texttt{admit}, problem-specific axioms, or native evaluation. Intentional holes occur only in the independent Challenge specification. No Lean elaboration, kernel verification, axiom-audit execution, Comparator, NanoDa, Palomar submission or human review is claimed. Mathematical novelty and the full hand classification require specialist review.
+
+\begin{thebibliography}{9}
+\bibitem{drs} J.~H. Degnan, N.~A. Rosenberg and T. Stadler. A characterization of the set of species trees that produce anomalous ranked gene trees. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 9 (2012), 1558--1568. \url{https://doi.org/10.1109/TCBB.2012.110}.
+\bibitem{dr} F. Disanto and N.~A. Rosenberg. On the number of ranked species trees producing anomalous ranked gene trees. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 11 (2014), 1229--1238. \url{https://doi.org/10.1109/TCBB.2014.2343977}.
+\bibitem{dmn} F. Disanto, P. Miglionico and G. Narduzzi. On the unranked topology of maximally probable ranked gene tree topologies. \emph{Journal of Mathematical Biology} 79 (2019), 1205--1225. \url{https://doi.org/10.1007/s00285-019-01392-x}.
+\bibitem{likelihood} J.~H. Degnan, N.~A. Rosenberg and T. Stadler. The probability distribution of ranked gene trees on a species tree. \emph{Mathematical Biosciences} 235 (2012), 45--55. \url{https://doi.org/10.1016/j.mbs.2011.10.006}.
+\end{thebibliography}
+\end{document}

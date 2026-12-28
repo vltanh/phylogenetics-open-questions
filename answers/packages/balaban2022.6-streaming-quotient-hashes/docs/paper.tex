@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rc}{\operatorname{rc}}
+\newcommand{\NSB}{\operatorname{NSB}}
+\title{Four exact NSB Jaccards from an unmodified input stream}
+\author{The-Anh Vu-Le\thanks{Research directed by the maintainer. OpenAI Codex generated this draft, its implementation and the Lean proof draft. No human peer review is claimed.}}
+\date{November 29, 2026\quad---\quad Claimed computational result}
+\begin{document}
+\maketitle
+\begin{abstract}
+The NSB distance estimator compares four pairs of DNA k-mer sets after merging
+the pairs of letters $AC$, $AG$, $AT$ and $CG$. Its authors ask whether these
+Jaccards can be computed without actually replacing letters. We give an exact
+streaming construction: eight radix-three rolling states produce the four
+quotient sets from each unchanged input sequence, with both DNA orientations
+included before taking the quotient. The result holds for arbitrary finite
+inputs, without an evolutionary assumption or a hashing-collision allowance.
+We prove preservation of all set cardinalities needed for ordinary and
+containment Jaccards, stream mergeability, and the precise obstruction to
+performing complementation on the reduced alphabet. The Lean proofs cover every numbered mathematical result. This is a
+source-specific algorithmic completion; alphabet reduction, radix encoding
+and set hashing are established methods, not claimed as new inventions.
+\end{abstract}
+
+\section{Question, prior work and scope}
+
+Balaban et al.\ \cite{nsb}, Section 4, ask whether all four NSB Jaccards can be
+computed without replacing the input letters. This is question
+\texttt{balaban2022.6} in the catalogue. Their Section 2.5 and Algorithm 1
+first add reverse complements, encode the resulting k-mers, construct
+four arrays of replaced encodings, and remove duplicates. The official
+implementation at
+\href{https://github.com/nishatbristy007/NSB/tree/6e284f897cf48ce3f8abe0729efd3f74bd675489}{commit \texttt{6e284f8}} does this in
+\texttt{replaceEncoding} and \texttt{saveReplacedEncoding}.
+The construction below eliminates the intermediate original-encoding array
+and all separately replaced sequence or encoding arrays. It emits the
+target quotient keys directly. Retaining these keys, in memory or an external
+set store, is still necessary for our exact set implementation.
+
+Reduced-alphabet word hashing predates this question; it is used, for example,
+in protein sequence clustering \cite{mmseqs} and reduced-alphabet sketching
+\cite{dashing}. Classical MinHash \cite{broder,mash} can be applied to the
+quotient keys, but this draft makes no randomized sketch accuracy claim.
+Our contribution is a fully specified, strand-correct completion of the
+NSB computational task with exact equality to its raw set statistics.
+The source paper's evolutionary corrections and statistical assumptions are
+separate: we neither improve them nor infer a distance solely from the
+algorithmic equality proved here. No biological accuracy or speed benchmark
+is claimed.
+
+\section{Exact quotient keys}
+
+Let $\Sigma=\{A,C,G,T\}$, with complement
+$\bar A=T,\bar C=G,\bar G=C,\bar T=A$.
+Let $\rho_p$ be literal replacement of the first letter of $p$ by its second,
+for $p\in\{AC,AG,AT,CG\}$. The following maps replace no strings; their
+values are the digits used when updating a hash state.
+
+\begin{center}
+\begin{tabular}{c|rrrr|ccc}
+\toprule
+$p$ & $q_p(A)$ & $q_p(C)$ & $q_p(G)$ & $q_p(T)$ & $d_p(0)$ & $d_p(1)$ & $d_p(2)$\\
+\midrule
+$AC$&0&0&1&2&C&G&T\\
+$AG$&0&1&0&2&G&C&T\\
+$AT$&0&1&2&0&T&C&G\\
+$CG$&1&0&0&2&G&A&T\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Write $q_p(w)$ and $\rho_p(w)$ for the characterwise maps of a word.
+For a digit word $z=z_0\cdots z_{r-1}$, define its little-endian radix code
+\[
+ H(z)=\sum_{i=0}^{r-1}z_i3^i,\qquad K(z)=(r,H(z)).
+\]
+All k-mers have the same known length, so the implementation stores only
+$H$; the length component in the formal interface prevents mixing lengths.
+
+\begin{theorem}[Exact quotient equality]\label{thm:quotient}
+For every merge $p$, the digit map $q_p$ is onto $\{0,1,2\}$ and $d_p$ is
+injective, with $d_pq_p=\rho_p$. Hence
+$q_p(a)=q_p(b)$ exactly when $\rho_p(a)=\rho_p(b)$. For arbitrary words $u,v$,
+\[
+ K(q_p(u))=K(q_p(v))\quad\Longleftrightarrow\quad
+ \rho_p(u)=\rho_p(v).
+\]
+Thus these are collision-free hashes for exactly the intended quotient.
+\end{theorem}
+\begin{proof}
+The table gives the assertions about letters directly. Lemma~\ref{lem:radix}
+gives injectivity of $K$. Applying the injective characterwise map $d_p$ to
+digit words gives the forward direction. Conversely, equality after literal
+replacement, and injectivity of $d_p$ on digit words, give equality of the
+digit words and hence of their keys.
+\end{proof}
+
+\begin{lemma}[Radix bounds and rolling identities]\label{lem:radix}
+For every digit word $z$, $0\le H(z)<3^{|z|}$. Equal-length words with equal
+codes are equal, and $K$ is injective on all digit words. For digit words
+$u,v$, and digits $a,b$,
+\begin{align*}
+ H(uv)&=H(u)+3^{|u|}H(v),\\
+ H(ub)&=\lfloor H(au)/3\rfloor+b3^{|u|},\\
+ H(bu)&=3\bigl(H(ua)\bmod 3^{|u|}\bigr)+b.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Induct on the length, using $H(az)=a+3H(z)$ and $0\le a<3$, for the bound.
+Equality of two such expressions gives equal first digits by reduction
+modulo 3, then equal tail codes after division by 3. Induction gives
+equal-length injectivity, and the length component gives injectivity of $K$.
+The concatenation formula follows by induction on $u$. Division removes the
+first digit, giving the second identity. The bound on $H(u)$ means reducing
+$H(u)+3^{|u|}a$ modulo $3^{|u|}$ leaves $H(u)$, giving the third identity.
+\end{proof}
+
+\section{The one-pass construction and exact statistics}
+
+Fix $k\ge1$ and set $P=3^{k-1}$. For each of the four merges maintain states
+$F_p,R_p$, initially zero, and a valid-run counter. On reading an unchanged
+input base $b$, perform
+\[
+ F_p\leftarrow\lfloor F_p/3\rfloor+q_p(b)P,\qquad
+ R_p\leftarrow3(R_p\bmod P)+q_p(\bar b).
+\]
+After $k$ valid bases, the two states are the codes of the current word and
+its reverse complement after quotienting. This follows by warming up for
+$k$ bases and applying Lemma~\ref{lem:radix}; the old first forward digit is
+discarded, and the old last reverse digit is discarded. Insert \emph{both}
+states in the set for $p$. Clear all eight states and the counter at record
+boundaries and at any non-ACGT symbol. Wrapped lines within a record do not
+clear the state. These rules specify the literal comparator used below.
+
+For a finite set $S$ of DNA words let
+\[
+ S^{\pm}=S\cup\rc(S),\qquad L_p(S)=\rho_p(S^{\pm}),\qquad
+ E_p(S)=K(q_p(S^{\pm})).
+\]
+For a list $W$ of words, define the streaming set recursively by inserting
+$K(q_p(w))$ and $K(q_p(\rc(w)))$ for each occurrence of $w$.
+Duplicates have no effect. For finite sets define
+\[
+ \mathrm{Stats}(S,T)=(|S|,|T|,|S\cap T|,|S\cup T|).
+\]
+Ordinary Jaccard is $|S\cap T|/|S\cup T|$, with the explicit software
+convention $J(\varnothing,\varnothing)=1$.
+
+\begin{theorem}[Exactness and mergeability]\label{thm:exact}
+For every merge and arbitrary finite word sets $S,T$,
+\[
+ \mathrm{Stats}(E_p(S),E_p(T))=\mathrm{Stats}(L_p(S),L_p(T)),\qquad
+ J(E_p(S),E_p(T))=J(L_p(S),L_p(T)).
+\]
+For every list $W$, its streaming set equals $E_p(\operatorname{set}(W))$.
+For any lists $U,V$, the streaming set of $UV$ is the union of their
+streaming sets. These identities hold for arbitrary lengths and multiplicities;
+the fixed-$k$ implementation omits the common length from each key.
+\end{theorem}
+\begin{proof}
+An injective map preserves the cardinality of a finite set, commutes with
+intersection, and, like every map, commutes with union. Apply this fact first
+to $K$ on the digit word sets and then to the injective map of words induced
+by $d_p$. The latter image is exactly the literal replaced word set because
+$d_pq_p=\rho_p$. All four cardinalities therefore agree. Their common ratio
+(or common empty-set convention) gives the Jaccard equality. A key belongs
+to the streaming set exactly when it is one of the two keys emitted by some
+word in the list, by induction on that list. This is the membership definition
+of $E_p(\operatorname{set}(W))$. The same characterization for an appended
+list yields the union identity.
+\end{proof}
+
+The two containment fractions, $|S\cap T|/|S|$ and $|S\cap T|/|T|$ when
+their denominators are nonzero, are consequently identical too. The Python
+program reports the four integer cardinalities, ordinary Jaccard as an exact
+rational, and both directional containment fractions. Any deterministic
+downstream correction supplied the same additional parameters and these
+same sufficient statistics receives identical input. Its biological validity
+is not asserted by this equality.
+
+The scanner performs eight updates and at most eight insertions per valid
+window. After initialization, it uses $O(N)$ arithmetic updates for $N$ input
+bases. This is not a constant-time bit-complexity claim for unbounded $k$:
+the states contain $O(k)$ bits and elementary rolling updates take $O(k)$ bit
+work. Four Python sets retain $O(Uk)$ key bits for $U$ distinct channel/key
+pairs, in addition to runtime object overhead. The \texttt{--disk} backend
+inserts the exact keys into SQLite sets and configures the page cache instead
+of retaining all keys in Python memory. This trades disk and database operations
+for working memory; the configured page-cache size is not a total RSS bound.
+No original k-mer library, replaced text, or reversed input record is stored.
+These operation counts and the parser/database refinement are ordinary code
+analysis, outside the Lean theorem boundary.
+
+\section{Why the order of operations matters}
+
+\begin{theorem}[Complement descent criterion]\label{thm:complement}
+Let $q:X\to Y$ be onto and let $c:X\to X$. There exists a map $g:Y\to Y$
+with $gq=qc$ exactly when
+\[
+ q(a)=q(b)\ \Longrightarrow\ q(c(a))=q(c(b))\qquad(a,b\in X).
+\]
+For the four digit maps above and DNA complementation, this holds exactly
+for $p=AT$ or $p=CG$.
+\end{theorem}
+\begin{proof}
+If $g$ exists the implication follows by applying $g$. Conversely choose
+one preimage $a_y$ of each $y$ and define $g(y)=q(c(a_y))$. The implication
+makes this value independent of the preimage and gives $gq=qc$.
+For $AC$, the equal digits of $A,C$ have distinct complementary digits
+corresponding to $T,G$; for $AG$ use $A,G$ and their complements $T,C$.
+For $AT$, complementation fixes the merged digit and swaps the other two;
+for $CG$ it does the same. The table proves the classification.
+\end{proof}
+
+Even when a complement descends, an unweighted strand-canonical set requires
+separate analysis: a strand-closed set can contain both singleton and
+two-element reverse-complement orbits. Our algorithm performs no such
+canonicalization. In particular the following concrete shortcut is invalid.
+
+\begin{proposition}[A strand shortcut changes the objective]\label{prop:shortcut}
+Take $k=1$, $p=AC$, and one-record inputs $A$ and $C$. Their full two-strand
+literal quotient sets have Jaccard $1/3$. Keeping just the original orientation
+before the replacement gives Jaccard 1. These one-letter inputs are also their
+usual DNA strand-canonical representatives under $A<C<G<T$.
+\end{proposition}
+\begin{proof}
+The full replaced sets are $\{C,T\}$ and $\{C,G\}$, with one common element
+and three union elements. The one-orientation sets are both $\{C\}$.
+\end{proof}
+
+\begin{proposition}[Optimal per-key alphabet size]\label{prop:size}
+Every injective representation of all length-$k$ ternary words in a finite
+code space $B$ requires $|B|\ge3^k$. The radix code has precisely the
+range bound $0\le H<3^k$, so its per-key alphabet size meets this bound.
+\end{proposition}
+\begin{proof}
+There are $3^k$ functions from $\{0,\ldots,k-1\}$ to $\{0,1,2\}$.
+An injection into $B$ cannot decrease cardinality. Lemma~\ref{lem:radix}
+supplies the matching range bound and injectivity. This is a per-key
+pigeonhole bound, not a lower bound on compressing an entire set.
+\end{proof}
+
+\section{Executable checks and exact formal scope}
+
+The independent checker constructs literal strings, appends their reverse
+complements, performs literal replacements, and computes sets. It agrees
+with the rolling algorithm on 21,817 exhaustive word/length cases, 200 seeded
+record-pair cases, record-merge checks, wrapped FASTA and FASTQ, ambiguity
+resets, four malformed-input rejections, length $k=101$, and five comparisons
+of the memory and external-set backends, including $k=10000$ to exercise
+large-integer serialization. These are implementation checks,
+not the proof of an infinite input family and not a biological benchmark.
+
+Every numbered mathematical claim maps to the following Lean declarations.
+All 22 declarations, including supporting lemmas, are independent Palomar
+targets. Their Challenge imports only Mathlib and copies the definitions
+verbatim; the Solution replays the reviewed library proofs. A source checker
+compares all definitions, theorem signatures and proof bodies.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.75\linewidth}}
+\toprule
+Paper & \texttt{QuotientHash} declarations\\
+\midrule
+Theorem 1 & \texttt{decode\_digit}, \texttt{decode\_injective}, \texttt{digit\_surjective}, \texttt{digit\_eq\_iff}, \texttt{key\_eq\_iff}\\
+Lemma 2 & \texttt{radix\_lt}, \texttt{radix\_injective\_same\_length}, \texttt{key\_injective}, \texttt{radix\_append}, \texttt{rolling\_forward}, \texttt{rolling\_reverse}\\
+Theorem 3 & \texttt{stats\_image\_injective}, \texttt{decode\_projected}, \texttt{exact\_statistics}, \texttt{exact\_jaccard}, \texttt{mem\_streamKeys}, \texttt{stream\_exact}, \texttt{stream\_merge}\\
+Theorem 4 & \texttt{complement\_descends\_iff}, \texttt{which\_complements\_descend}\\
+Proposition 5 & \texttt{strand\_shortcut\_counterexample}\\
+Proposition 6 & \texttt{alphabet\_lower\_bound}, with Lemma 2\\
+\bottomrule
+\end{tabular}\end{center}
+
+The Lean development has been source reviewed against pinned Mathlib
+\texttt{v4.37.0-rc1}. The pinned Lean build passed. All 22 Solution targets passed the axiom audit. Python byte parsing, stream
+warm-up, SQLite behavior, complexity analysis and downstream NSB distance
+corrections are outside the formalization. The algebraic input to the stream
+theorem is an arbitrary finite list of literal DNA words, so it applies to
+the k-window list of every correctly parsed input. The gap between this
+specification and the supplied scanner is covered here by source review and
+independent executable checks, not by a Lean refinement theorem.
+
+\begin{thebibliography}{9}
+\bibitem{nsb} M. Balaban, N. A. Bristy, A. Faisal, M. S. Bayzid and S. Mirarab.
+Genome-wide alignment-free phylogenetic distance estimation under a no
+strand-bias model. \emph{Bioinformatics Advances} 2(1), vbac055, 2022.
+\href{https://doi.org/10.1093/bioadv/vbac055}{doi:10.1093/bioadv/vbac055}.
+\bibitem{mmseqs} M. Steinegger and J. S\"oding.
+Clustering huge protein sequence sets in linear time.
+\emph{Nature Communications} 9, 2542, 2018.
+\href{https://doi.org/10.1038/s41467-018-04964-5}{doi:10.1038/s41467-018-04964-5}.
+\bibitem{dashing} D. N. Baker and B. Langmead.
+Genomic sketching with multiplicities and locality-sensitive hashing using
+Dashing 2. \emph{Genome Research} 33, 1218--1227, 2023.
+\href{https://genome.cshlp.org/content/33/7/1218}{Primary article}.
+\bibitem{broder} A. Z. Broder.
+On the resemblance and containment of documents.
+\emph{Compression and Complexity of Sequences}, 21--29, 1997.
+\href{https://doi.org/10.1109/SEQUEN.1997.666900}{doi:10.1109/SEQUEN.1997.666900}.
+\bibitem{mash} B. D. Ondov et al.
+Mash: fast genome and metagenome distance estimation using MinHash.
+\emph{Genome Biology} 17, 132, 2016.
+\href{https://doi.org/10.1186/s13059-016-0997-x}{doi:10.1186/s13059-016-0997-x}.
+\end{thebibliography}
+\end{document}

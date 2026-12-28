@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,geometry,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Pow}{\mathcal P}
+\title{A finite obstruction criterion for common boundary supports in tree broadcasting}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Janson and Mossel asked in 2004 for a characterization of finite-state transition
+matrices whose root-conditioned laws on some level of a regular rooted tree
+have identical supports. We give a necessary and sufficient finite obstruction
+criterion, using only the directed graph of positive transitions. For a state set
+$A$ of cardinality $q$, a decreasing family of positions $(a,S)$, where
+$a\in A$ and $S\subseteq A\setminus\{a\}$, records exactly the boundary
+observations possible at root state $a$ and impossible at every state in $S$.
+A local rule computes the next family. It stabilizes in at most its initial
+cardinality, and hence at most $q2^q$ rounds, independently of the branching
+number. Common support occurs at some height if and only if no singleton
+exclusion survives this finite computation. Equivalently, failure is certified
+by a family of locally persistent exclusions containing a singleton exclusion. The characterization
+applies without irreducibility, reversibility, or strictly positive transition
+probabilities. The finite broadcast probability formula, its support semantics,
+the exact recursion, the stopping bound, and the obstruction equivalence are
+formalized in Lean. This settles the finite-support characterization recorded
+in Remark~2.10; it does not determine the reconstruction threshold or establish
+that common support is necessary for non-erasure-robust-solvability.
+\end{abstract}
+
+\section{The question and its role}
+A finite-state channel broadcasts a root state down a tree: each child independently
+samples its state from the row of the transition matrix indexed by its parent's
+state. The boundary of a depth-$n$ tree consists of all vertices at distance $n$
+from the root. Reconstruction asks whether observations at increasingly remote
+boundaries retain information about the root. Robust reconstruction adds noise
+to the boundary observations.
+
+Janson and Mossel proved a second-eigenvalue criterion for robust reconstruction
+on regular trees~\cite{JM}. Their erasure-noise argument initially assumes that
+every transition probability is positive. In Remark~2.10 they explain that the
+argument extends whenever the conditional laws $\mu_a^n$, for all root states
+$a$, have a common support at some finite depth $n$. They explicitly ask for a
+simple characterization of the matrices with this property, observing that it
+depends only on their zero entries. The question recorded as
+\texttt{janson2004.3} in the phylogenetics catalogue is this characterization.
+
+The condition is exact support equality, rather than equality of probabilities
+or an asymptotic assertion. It also permits a boundary configuration to have
+zero probability for every root state. A method that merely verifies positivity
+of a matrix power does not address simultaneous compatibility across branches.
+The finite obstruction below handles those joint constraints explicitly.
+
+\paragraph{Prior machinery and the contribution.}
+Finite tree automata represent possible root states by subsets of a finite
+state set. Their usual determinization construction and its induction on trees
+are classical~\cite{TATA}. Those facts already suggest that support calculations
+can be made finite. A direct evolution of the family of attainable subsets,
+however, has a state space contained in $\Pow(\Pow(A))$ and need not visibly
+form a decreasing sequence. Our contribution is an exact, monotone exclusion
+representation adapted to the equal-height broadcasting question. Its positions
+include one required root and any set of forbidden roots. There are only
+$|\{(a,S):a\notin S\}|\le q2^q$ positions, and they can only disappear.
+This gives a uniform finite height bound, a local obstruction certificate, and
+an executable zero-pattern test. We do not claim that finite-state
+fixed-point methods or subset constructions themselves are new. A search of
+the subsequent literature did not locate this explicit answer to
+Remark~2.10; the novelty assessment remains subject to expert review.
+
+\section{Boundary laws and exclusion positions}
+Let $A$ be a finite set of states and $B$ a finite set indexing the children
+of each vertex. The usual $d$-ary tree has $B=\{1,\ldots,d\}$. Write
+$\Omega_0=A$ and $\Omega_{n+1}=\Omega_n^B$. Thus $\Omega_n$ is exactly
+the set of leaf labellings of the complete tree of height $n$.
+Let $M=(M_{ac})_{a,c\in A}$ have nonnegative real entries. Define
+\begin{align}
+p_0(a,t)&=\mathbf1\{a=t\},\\
+p_{n+1}(a,t)&=\prod_{b\in B}\sum_{c\in A}M_{ac}\,p_n(c,t_b).
+\label{eq:prob}
+\end{align}
+For a stochastic matrix these are the root-conditioned broadcast
+probabilities, summing over the hidden states. The support arguments below
+only need nonnegativity, so the formal statements allow unnormalized weights
+as well. Let $R(a,c)$ mean $M_{ac}>0$ and put $N(a)=\{c:R(a,c)\}$.
+
+Define $a\Vdash_n t$ recursively by
+\[
+a\Vdash_0t\ \Longleftrightarrow\ a=t,
+\qquad
+a\Vdash_{n+1}t\ \Longleftrightarrow\
+\forall b\in B\ \exists c\in N(a):c\Vdash_n t_b.
+\]
+
+\begin{lemma}[Probability and support]\label{lem:support}
+For every nonnegative matrix, every depth, every root state, and every boundary,
+$p_n(a,t)>0$ if and only if $a\Vdash_n t$.
+\end{lemma}
+\begin{proof}
+At depth zero the assertion is the definition. At the next depth a finite
+product of nonnegative numbers is positive exactly when each factor is
+positive. A finite sum of nonnegative terms is positive exactly when some
+term is positive. Finally $M_{ac}p_n(c,t_b)>0$ exactly when both factors are
+positive. Apply the induction hypothesis to the second factor.
+\end{proof}
+
+The common-support condition at depth $n$, denoted $C_n$, is
+\[
+\forall a,a'\in A\ \forall t\in\Omega_n,
+\qquad a\Vdash_n t\ \Longleftrightarrow\ a'\Vdash_n t.
+\]
+An exclusion position is a pair $(a,S)\in A\times\Pow(A)$. It is
+\emph{realized at depth $n$} if there exists $t\in\Omega_n$ such that
+$a\Vdash_n t$ and $s\not\Vdash_n t$ for all $s\in S$. Let
+$\mathcal E_n$ denote the family of realized positions. In particular,
+\[
+\mathcal E_0=\{(a,S):a\notin S\}=:\mathcal I.
+\]
+Empty exclusion sets are retained; their role is to permit a child to impose
+no forbidden-root constraint while still having a valid realization.
+
+For a family $E\subseteq A\times\Pow(A)$ define $F(E)$ as follows:
+$(a,S)\in F(E)$ precisely when there exist states $c_b$ and sets $S_b$,
+one for each $b\in B$, such that
+\begin{align}
+& R(a,c_b)\quad\hbox{and}\quad(c_b,S_b)\in E\qquad(b\in B),\label{eq:local1}\\
+& \text{for every }s\in S\text{ there is }b\in B\text{ with }N(s)\subseteq S_b.
+\label{eq:local2}
+\end{align}
+Condition~\eqref{eq:local2} says that each forbidden parent is blocked by at
+least one child: none of that parent's allowed successors can realize the
+boundary used at that child.
+
+\begin{theorem}[Exact local recursion]\label{thm:recursion}
+For every $n\ge0$, $\mathcal E_{n+1}=F(\mathcal E_n)$. Moreover,
+$C_n$ holds if and only if $(a,\{a'\})\notin\mathcal E_n$ for every
+$a,a'\in A$.
+\end{theorem}
+\begin{proof}
+Suppose $t$ realizes $(a,S)$ at height $n+1$. For each child choose
+$c_b\in N(a)$ with $c_b\Vdash_n t_b$, and set
+$S_b=\{u:u\not\Vdash_n t_b\}$. The boundary $t_b$ realizes
+$(c_b,S_b)$. If $s\in S$, then $s\not\Vdash_{n+1}t$, so for some
+child $b$ no member of $N(s)$ realizes $t_b$. Hence $N(s)\subseteq S_b$.
+
+Conversely, choose a realizing boundary $t_b$ for each $(c_b,S_b)$ in
+\eqref{eq:local1}. Their tuple is possible at root $a$. For a forbidden
+root $s$, choose the blocking child supplied by~\eqref{eq:local2}. Every
+allowed successor of $s$ is in $S_b$ and therefore cannot realize $t_b$.
+Consequently $s$ cannot realize the whole boundary. The last assertion is
+exactly the negation of equality of the two root-conditioned supports.
+\end{proof}
+
+\section{A finite characterization}
+The map $F$ is monotone under inclusion: all witnesses to membership in
+$F(E)$ remain valid when $E$ is enlarged. Also $F(\mathcal I)\subseteq
+\mathcal I$. Indeed, if a putative position $(a,S)$ had $a\in S$, its
+blocking child $b$ would have both $c_b\in N(a)\subseteq S_b$ and
+$(c_b,S_b)\in\mathcal I$, a contradiction. It follows by induction that
+\[
+\mathcal E_0\supseteq\mathcal E_1\supseteq\mathcal E_2\supseteq\cdots.
+\]
+Put $H=|\mathcal I|$. The rough closed bound $H\le q2^q$ follows by
+embedding $\mathcal I$ in $A\times\Pow(A)$; the implementation uses the
+actual cardinality $H$.
+
+\begin{theorem}[Finite height test]\label{thm:finite}
+The sequence is stationary by height $H$:
+$\mathcal E_{H+1}=\mathcal E_H$, and $\mathcal E_{H+m}=\mathcal E_H$
+for every $m\ge0$. In particular,
+\[
+\exists n\ge0:\supp(\mu_a^n)\text{ is independent of }a
+\quad\Longleftrightarrow\quad C_H.
+\]
+The theorem holds for every finite channel and every finite branching set;
+no irreducibility or positivity assumption is needed.
+\end{theorem}
+\begin{proof}
+Every strict decrease removes at least one position. If there were no
+stationary step among indices $0,\ldots,H$, induction would give
+$|\mathcal E_{H+1}|+(H+1)\le H$, impossible. Once two consecutive
+families agree, application of the same function $F$ proves equality at
+all subsequent heights. Thus stationarity holds at $H$.
+For every $n$, $\mathcal E_H\subseteq\mathcal E_n$: use monotonicity
+if $n\le H$ and stationarity otherwise. Therefore if some height has no singleton exclusion, none is present at
+height $H$. The converse is
+immediate. Theorem~\ref{thm:recursion} and Lemma~\ref{lem:support} identify
+this condition with the stated support equality.
+\end{proof}
+
+Call $E$ a \emph{blocking family} if
+\[
+E\subseteq\mathcal I,\qquad E\subseteq F(E),\qquad
+(a,\{a'\})\in E\text{ for some }a,a'.
+\]
+This is a certificate expressed entirely in terms of finite sets and allowed
+transitions.
+
+\begin{theorem}[Finite obstruction criterion]\label{thm:obstruction}
+The root-conditioned boundary laws fail to have a common support at every
+finite depth if and only if a blocking family exists.
+\end{theorem}
+\begin{proof}
+If common support never occurs, take $E=\mathcal E_H$. It is contained
+in $\mathcal I$, satisfies $F(E)=E$, and contains a singleton exclusion.
+Conversely, suppose $E$ is a blocking family. By induction,
+$E\subseteq\mathcal E_n$ for every $n$: the initial inclusion is part
+of the certificate, and
+$E\subseteq F(E)\subseteq F(\mathcal E_n)=\mathcal E_{n+1}$ is the
+inductive step. Its singleton exclusion thus witnesses unequal supports
+at every height.
+\end{proof}
+
+\section{Consequences and computation}
+The algorithm starts from $\mathcal I$ and repeatedly applies
+\eqref{eq:local1}--\eqref{eq:local2}. It returns success when no singleton
+exclusion remains, and otherwise returns the stationary family as a negative
+certificate. This is a terminating exact algorithm, with exponential dependence
+on the number of states. It is not a polynomial-time algorithm in $q$ and it
+is not a tree-inference method. Its practical role is to decide, for a specified
+small-state channel, whether the finite-support hypothesis singled out by
+Janson and Mossel holds.
+
+Only the zero pattern is used. Thus every channel with the same positive-entry
+graph gives the same answer, regardless of its nonzero transition values. For
+computation, encode $S$ and $N(a)$ by bit masks. For a fixed parent $a$, each
+eligible child position $(c,S_c)$ contributes the mask
+$\{s:N(s)\subseteq S_c\}$; membership in $F(E)$ reduces to covering the
+forbidden-root set with one such mask for each child. The supplied Python
+implementation follows this rule without floating-point arithmetic.
+
+\begin{corollary}[One-step criterion and replication]\label{cor:branching}
+For a nonempty branching set, common support at height one is equivalent to
+all rows of $M$ having the same support. If $f:C\to B$ is a surjection of
+finite child-index sets, common support at a fixed height on the $C$-branching
+tree implies common support at that height on the $B$-branching tree.
+\end{corollary}
+\begin{proof}
+At height one, a boundary $t$ is possible from $a$ exactly when
+$R(a,t_b)$ holds for every child $b$. Equal row supports therefore suffice.
+For necessity use a boundary with the same state $c$ at every child.
+For the second assertion, replicate each branch along $f$, recursively at
+every level. Surjectivity ensures by induction that a replicated boundary is
+possible from exactly the same root states as the original boundary. Thus
+any pair of different supports for branching set $B$ would give different
+supports for branching set $C$.
+\end{proof}
+
+\paragraph{Independent checks.}
+The code in \texttt{checks/verify.py} compares the exclusion recursion with
+a separate direct computation of possible-root support sets, for every serial
+zero pattern on at most three states, branching degrees one through three,
+and heights zero through three: 1,059 channel/degree pairs. It also checks
+proper-colouring channels on up to six states. These finite checks are not
+used in the proof and make no statement about untested parameters.
+
+\paragraph{Scope of the answer.}
+The characterization provides a finite, necessary and sufficient answer to
+the support question in Remark~2.10. Its consequence for erasure robustness
+uses Janson and Mossel's already published analytic argument, rather than a
+new threshold theorem here. Whether common support is necessary for
+non-erasure-robust-solvability, the critical spectral case, and sharper bounds
+on the minimal common-support height remain separate problems. In particular,
+the uniform stopping bound is not asserted to be optimal.
+
+\section{Formal verification and reproducibility}
+The Lean project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The
+finite probability recursion uses nonnegative real numbers; it is not replaced
+by an assumed support recursion. Lemma~\ref{lem:support} proves their
+agreement. All channels, state-set sizes, and finite branching sets in the
+statements are universally quantified. No enumeration is used by the main
+proof. The Palomar Challenge repeats the definitions and statement types;
+the Solution proves those statements from the library.
+
+\begin{longtable}{p{0.27\textwidth}p{0.66\textwidth}}
+\toprule
+Paper & Lean declaration(s) \\
+\midrule
+Lemma~\ref{lem:support} & \texttt{probability\_pos\_iff}; \texttt{common\_probability\_iff} \\
+Theorem~\ref{thm:recursion} & \texttt{witness\_zero\_iff}; \texttt{witness\_succ\_iff}; \texttt{mem\_exclusions\_iff}; \texttt{common\_iff\_no\_singleton} \\
+Theorem~\ref{thm:finite} & \texttt{step\_mono}; \texttt{exclusions\_antitone}; \texttt{stationary\_at\_bound}; \texttt{stationary\_add}; \texttt{heightBound\_le}; \texttt{eventual\_common\_iff} \\
+Theorem~\ref{thm:obstruction} & \texttt{postfixed\_subset\_all}; \texttt{no\_eventual\_common\_iff\_blocking} \\
+Corollary~\ref{cor:branching} & \texttt{common\_one\_iff}; \texttt{supports\_replicate\_iff}; \texttt{common\_of\_surjection} \\
+Zero-pattern invariance & \texttt{supports\_congr}; \texttt{common\_congr} \\
+\bottomrule
+\end{longtable}
+The pinned Lean build, axiom audit, Palomar statement comparison, and both
+Lean and NanoDa kernel checks passed in CI on 29 November 2026. The 31 audited
+declarations use only the standard axioms \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}; no proof uses a placeholder
+or custom axiom. Source hashes and the complete audit are recorded in
+\texttt{lean/VERIFICATION.md}. The draft and code were produced with AI
+assistance. Specialist review of their interpretation and novelty remains
+appropriate. Reproduction commands and the submission manifest are in the README.
+
+\begin{thebibliography}{9}
+\bibitem{JM} S.~Janson and E.~Mossel.
+Robust reconstruction on trees is determined by the second eigenvalue.
+\emph{Annals of Probability} 32(3B), 2630--2649, 2004.
+\href{https://doi.org/10.1214/009117904000000153}{doi:10.1214/009117904000000153}.
+See Remark~2.10, p.~2643; electronic reprint
+\href{https://arxiv.org/abs/math/0406447}{arXiv:math/0406447v2}.
+\bibitem{TATA} H.~Comon, M.~Dauchet, R.~Gilleron, F.~Jacquemard,
+D.~Lugiez, S.~Tison, and M.~Tommasi.
+\emph{Tree Automata Techniques and Applications}.
+Online monograph, 2001 edition, Chapter~1 (determinization by the subset construction).
+\url{https://www.eecs.harvard.edu/shieber/Projects/Transducers/Papers/comon-tata.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,114 @@
+version: "v0.4"
+
+project:
+  name: "Small-block alignment seeds for metric sum-of-pairs annealing"
+  description: "Exact routed and interaction-block metric alignment seeds, and finite-run incumbent retention."
+  authors: ["OpenAI Codex"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "92B05"]
+
+sources:
+  - title: "Small-block alignment seeds for metric sum-of-pairs annealing"
+    type: original-proof
+    authors: ["OpenAI Codex"]
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Metric sum-of-pairs bounds, interaction blocks and seven-row family."
+  - title: "An Efficient Multiple Sequence Alignment Method"
+    type: article
+    authors: ["Hongwei Huo", "Vojislav Stojkovic"]
+    id: "doi:10.1109/ICNC.2007.139"
+    location: "Sections 2.1, 3.1, 3.2, 4 and 5, pp. 270–274"
+    relationship: background
+    note: "Poses the seed question and supplies the metric objective."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Thirteen draft targets on gluing, routing, interaction blocks, guide partitions, the seven-row family and incumbent retention."
+  sorry_count: 13
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "TeX proof draft, independent Python checks and draft Lean with pinned Palomar dependencies."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The model specializes metric costs to rationals. Rooted bag orders and valid
+    routes are supplied to the main declarations. The geometric contraction
+    step is the shortcut target. The manuscript supplies graph preprocessing,
+    runtimes, and the gap-swap argument that every visited alignment is legal.
+    The annealing target concerns incumbent retention for valid visited states.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Synthetic executable checks and source locations reviewed. Lean elaboration and Comparator compilation are deferred."
+
+alignment:
+  namespace: "BlockSeedsChallenge"
+  statements:
+    - source: "Lemma 1 (gluing at a single shared row)"
+      lean: "BlockSeedsChallenge.glue_single"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 2 proof (rooted gluing)"
+      lean: "BlockSeedsChallenge.glue_forest"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 2 proof (side-product weights)"
+      lean: "BlockSeedsChallenge.crossing_count"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 2 (routing upper bound)"
+      lean: "BlockSeedsChallenge.route_certificate"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 2 (local minima attain the routing optimum)"
+      lean: "BlockSeedsChallenge.routed_minimum"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 2 proof (triangle step in connected-bag contraction)"
+      lean: "BlockSeedsChallenge.shortcut_leg"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Section 2 (fixed guide order recurrence)"
+      lean: "BlockSeedsChallenge.best_path_partition"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Section 3 (constant baseline for absent edges)"
+      lean: "BlockSeedsChallenge.noninteracting_constant"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 3 (independent interaction-block optima)"
+      lean: "BlockSeedsChallenge.interaction_optimum"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 4 (global optimum of the seven-row family)"
+      lean: "BlockSeedsChallenge.witness_optimum"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 4 (routing seed attains the global optimum)"
+      lean: "BlockSeedsChallenge.witness_bag_seed"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 4 (center-star lower bound and equality)"
+      lean: "BlockSeedsChallenge.witness_star_bound"
+      module: "BlockSeeds.Solution"
+      status: stated
+    - source: "Theorem 5 (finite-run retention)"
+      lean: "BlockSeedsChallenge.retains_seed_pool"
+      module: "BlockSeeds.Solution"
+      status: stated

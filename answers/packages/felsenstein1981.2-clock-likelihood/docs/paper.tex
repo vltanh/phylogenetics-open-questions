@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{hidelinks}
+\title{A historical resolution of Felsenstein's molecular-clock likelihood question}
+\author{Formal Phylogenetics catalogue project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Felsenstein proposed comparing clock-constrained and unrestricted likelihoods for aligned DNA. His later DNAMLK program fits the clock model and its manual specifies the comparison with DNAML. Yang, Goldman and Friday reported the comparison for four species. We identify the assumptions of the two calculations, explain why branching times enforce the required constraint, and distinguish numerical fitting from a global optimum certificate.
+\end{abstract}
+
+\section{The historical answer}
+Felsenstein's 1981 paper, p.~374, asks how to obtain the constrained likelihood for a test of constant substitution rate. In his homogeneous model the root has base frequencies $\pi$ and the probability of base $j$ descending from $i$ after time $t$ is
+\[
+ K_{ij}(t)=e^{-ut}{\bf1}_{i=j}+(1-e^{-ut})\pi_j
+\]
+[1, Eq.~(7)]. Sites evolve independently for the basic likelihood. The earlier free-branch update need not preserve equal root-to-tip lengths. Pruning, Eqs.~(4)--(5), is a likelihood evaluator for proposed lengths and remains applicable under the constraint.
+
+Felsenstein's DNAMLK program does the missing numerical fitting [2, introductory paragraph, User tree and Output sections]. It estimates branching times on rooted trees with equidistant tips and reports the fitted log likelihood. With a user-supplied rooted topology one may fix its branching order and estimate times. The ordinary tree-search mode uses iterative addition and rearrangement. Giving the program both a fixed topology and fixed lengths requests evaluation alone. Its Output section explicitly prescribes comparing DNAMLK and DNAML on the same data and checking agreement of the unrooted topology. It includes a caveat about numerical iteration. An exhaustive comparison of tree topologies still needs a continuous fit for each one.
+
+The version 3.69 manual describes a substitution process mixing within-purine or within-pyrimidine replacement with replacement from the overall base pool. Choosing only the overall-pool replacement recovers Eq.~(7) as a model, up to the scale of time. The manual's transition/transversion option is a flux ratio and its default value does not specify F81. With fixed positive frequencies the overall-pool model gives ratio
+$(\pi_A\pi_G+\pi_C\pi_T)/[(\pi_A+\pi_G)(\pi_C+\pi_T)]$
+by summing the two directed equilibrium flows for each unordered pair. DNAMLK permits supplied frequencies. Yang's BASEML separately identifies F81 as model 2 and a global clock as clock 1 [3]. Its default homogeneous frequency treatment uses observed frequencies. To compare the two models, the frequency and site-rate conventions must be the same in both fits.
+
+\section{Why the substitution into pruning works}
+On a rooted binary tree with $n\ge 2$ contemporary tips, place every tip at age zero and assign age $h_v$ to each branching point, subject to $h_v\ge h_w$ when $w$ is its child. Use edge length $h_v-h_w$ in the same time units as $K$. Summing on a root-to-tip path gives $h_{\rm root}$. Conversely, given nonnegative edges whose root-to-tip sums are all $D$, the height of any vertex $v$ is $D$ minus its distance from the root. All descendants at tips have age zero and the edge differences reproduce the supplied lengths. Thus both descriptions give exactly the same attainable likelihood values on the fixed topology, including trees with a zero-length edge. Substituting the differences into the ordinary pruning recursion and taking the root average computes the objective. This is a statement about a feasible set and a function on it. It supplies no convergence rate or global optimality guarantee for a numerical optimizer.
+
+Under stationarity and reversibility the unrestricted rooted likelihood depends on the two edges meeting at the degree-two root through their combined length [1, pulley principle]. The resolved unrooted binary tree has $2n-3$ edges, and the rooted binary clock tree has $n-1$ free branching times in its interior. The nominal difference is $n-2$. The likelihood ratio statistic is $2(\ell_{\rm free}-\ell_{\rm clock})$. A chi-squared reference uses regularity assumptions. Zero-length edges, topology selection and uncertain numerical maxima require separate consideration [2,4].
+
+\section{A published application and its limits}
+Yang, Goldman and Friday [4, pp.~394--395, Table~2] fit the HKY85 model to four primate globin sequences under both hypotheses. Table~2 includes the likelihoods for the three unrooted binary topologies and fifteen rooted ones. Their reported best log likelihoods are $-10130.14$ without and $-10132.47$ with a clock. At the reported precision the statistic is $4.66$ with two nominal degrees of freedom. These results illustrate the optimization and test in a model allowing transition bias. HKY85 reduces to F81 at transition-bias parameter one. Their estimated bias differs from one. They discuss topology uncertainty and recommend examining several competitive trees.
+
+Sainudiin [5] treated rigorous interval enclosures in the simplest DNA model. The earlier catalogue package for Hendy and Holland's search proposal [6, Secs.~2, 5--6] certifies the supremum within a specified positive tolerance over ranked clock charts for homogeneous CFN and JC, including unbounded-time limits. JC is the uniform-frequency four-state case. Neither the reported numerical fits nor this cited implementation certify an arbitrary fixed, unequal-frequency F81 instance. A coupled-epoch line optimizer for that general model remains outside this note. The 1981 request for a clock-constrained fitting method has a published and implemented answer. We attribute the practical method and example to their original authors.
+\begin{thebibliography}{9}
+\bibitem{f} J. Felsenstein. Evolutionary trees from DNA sequences: A maximum likelihood approach. \emph{J. Mol. Evol.} 17 (1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{ph} J. Felsenstein. \href{https://phylipweb.github.io/phylip/doc/dnamlk.html}{DNAMLK manual, v.~3.69}. See also \href{https://github.com/felsenst/phylip/blob/bc7a67f7b525baf74b488085043996e1b45e1782/doc/dnamlk.html}{the release-source manual}, especially User tree and Output.
+\bibitem{p} Z. Yang. PAML 4: Phylogenetic analysis by maximum likelihood. \emph{Mol. Biol. Evol.} 24 (2007), 1586--1591. \href{https://doi.org/10.1093/molbev/msm088}{doi:10.1093/molbev/msm088}. \href{https://github.com/abacus-gene/paml/wiki/BASEML}{BASEML manual}, options model, clock and nhomo.
+\bibitem{y} Z. Yang, N. Goldman and A. Friday. Maximum likelihood trees from DNA sequences: A peculiar statistical estimation problem. \emph{Syst. Biol.} 44 (1995), 384--399. \href{https://doi.org/10.1093/sysbio/44.3.384}{doi:10.1093/sysbio/44.3.384}.
+\bibitem{s} R. Sainudiin. \href{https://hdl.handle.net/1813/32255}{Enclosing the maximum likelihood of the simplest DNA model evolving on fixed topologies}. Cornell technical report BU-1653-M.
+\bibitem{c} Formal Phylogenetics project. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/277}{Certified clock likelihood branch and bound}, catalogue package for hendy2003.3.
+\end{thebibliography}
+\end{document}

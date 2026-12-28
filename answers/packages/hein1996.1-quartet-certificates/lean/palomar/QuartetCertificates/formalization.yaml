@@ -1,0 +1,111 @@
+version: v0.4
+project:
+  name: Certifying unrooted subtree-transfer distances with discordant quartets
+  description: A polynomial quartet packing lower bound, exact leaf-move upper bound,
+    and certificates for TBR and literal unrooted SPR.
+  authors:
+  - Formal Phylogenetics Project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D20
+  - 05C85
+sources:
+- title: Certifying unrooted subtree-transfer distances with discordant quartets
+  authors:
+  - Formal Phylogenetics Project
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/c07801836dc5ce4a58b49ac46062670a2683ed59/answers/packages/hein1996.1-quartet-certificates/docs/paper.tex
+  relationship: other
+  note: Draft manuscript.
+- title: On the complexity of comparing evolutionary trees
+  authors:
+  - Jotun Hein
+  - Tao Jiang
+  - Lusheng Wang
+  - Kaizhong Zhang
+  id: doi:10.1016/S0166-218X(96)00062-5
+  type: article
+  location: Discrete Applied Mathematics 71 (1996), pp. 153–169
+  relationship: background
+  note: Original question and its claimed unrooted extension.
+  author_endorsement: not-contacted
+- title: Subtree transfer operations and their induced metrics on evolutionary trees
+  authors:
+  - Benjamin Allen
+  - Mike Steel
+  id: doi:10.1007/s00026-001-8006-8
+  type: article
+  location: Annals of Combinatorics 5 (2001), Definition 2.12 and Theorem 2.13
+  relationship: background
+  note: Agreement-forest characterization of TBR.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Seven draft statements about the required cuts, greedy exchange, single-leaf
+    distance and the two certificate guarantees.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Literature audit, proof, direct graph search, Python implementation,
+      Lean targets and manuscript.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Document the unrooted scope and defer Lean compilation.
+  spend_usd: not tracked
+fidelity:
+  divergences: Lean represents restriction isomorphism by quartet agreement and single-leaf
+    SPR by agreement after deleting that leaf. It states the cut lower bound against
+    cut witnesses and takes the TBR inequalities as hypotheses in the arithmetic guarantee.
+    The imported TBR identity, complexity bounds and concrete infinite families are
+    in the paper.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex
+  notes: Exact Python checks passed. Lean and Comparator were deferred.
+alignment:
+  namespace: QuartetCertificatesChallenge
+  statements:
+  - source: Theorem 1, distinct agreement-forest cuts are required for packed quartet
+      spans
+    lean: QuartetCertificatesChallenge.packing_le_agreement_cuts
+    module: QuartetCertificates.Solution
+    status: stated
+  - source: Theorem 1, every remaining overlapping span contains the deepest top
+    lean: QuartetCertificatesChallenge.overlaps_deepest_top
+    module: QuartetCertificates.Solution
+    status: stated
+  - source: Theorem 1, exchange step of the optimal greedy packing
+    lean: QuartetCertificatesChallenge.greedy_exchange
+    module: QuartetCertificates.Solution
+    status: stated
+  - source: Theorem 2, leaves never moved form an agreement set
+    lean: QuartetCertificatesChallenge.leaf_sequence_lower
+    module: QuartetCertificates.Solution
+    status: stated
+  - source: Theorem 2, constructive leaf insertion retaining the agreement set
+    lean: QuartetCertificatesChallenge.leaf_sequence_exists
+    module: QuartetCertificates.Solution
+    status: stated
+  - source: Theorem 2, exact single-leaf distance
+    lean: QuartetCertificatesChallenge.single_leaf_distance_eq
+    module: QuartetCertificates.Solution
+    status: stated
+  - source: Theorem 2, exact and factor-two certificate consequences
+    lean: QuartetCertificatesChallenge.certificate_consequences
+    module: QuartetCertificates.Solution
+    status: stated

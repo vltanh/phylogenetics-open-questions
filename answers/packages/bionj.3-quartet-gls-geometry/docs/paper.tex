@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{When BIONJ and generalized least squares agree on a quartet}
+\author{The-Anh Vu-Le and OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The quartet join in BIONJ agrees on every input with nonnegative-internal-edge
+generalized least-squares topology selection exactly when the covariance
+on the two quartet contrasts is isotropic in the natural three-sum
+geometry. Every anisotropic covariance gives strict disagreement on
+an open set of metrics arbitrarily close to any positive star.
+For the corrected binary symmetric distances on a star this equivalence
+holds exactly when at least three pendant lengths coincide.
+An exact rational example has different uniquely preferred resolutions
+even with all fitted branches required to be nonnegative.
+The contrast calculation also gives the local GLS scores at any
+degree-four vertex of a larger fixed scaffold.
+\end{abstract}
+
+\section{Question and scope}
+
+BIONJ uses the neighbor-joining criterion (1) for choosing a pair and
+a variance-minimizing reduction (4)--(9) afterward.
+Gascuel \cite[p.~694]{bionj} explicitly asked how its theory relates
+to generalized least squares (GLS). His subsequent MVR method
+\cite[abstract]{mvr} uses variance-aware agglomeration under general
+data covariance. His short account \cite[pp.~403--405]{me} discusses
+the roles of unbiased limb estimates, chosen pairs and reductions.
+The quartet expression of the NJ criterion is also part of the
+quartet-consistency analysis by Mihaescu, Levy and Pachter
+\cite[Section~2]{why}. Susko \cite[pp.~862--863,
+equations (1)--(4)]{susko} defines the full GLS statistic on pair
+distances and discusses fitting nonnegative branches.
+We compare the BIONJ join to the best GLS residual over the three
+resolutions using one frozen covariance shared by all candidates,
+as in a comparison based on a covariance estimated from the data.
+Our companion draft \cite{fit} instead fits branch lengths efficiently
+when a topology is specified.
+
+\section{An exact score with two contrasts}
+
+For an input \(y\in\mathbb R^6\) with pairs in lexicographic order,
+write the opposition sums
+\[
+ (S_1,S_2,S_3)=(y_{01}+y_{23},\ y_{02}+y_{13},\ y_{03}+y_{12}),
+ \qquad x=(S_2-S_1,S_3-S_1)=B y .
+\]
+The corresponding indices label the three quartet splits.
+For the pair \(i,j\) corresponding to split \(r\), the BIONJ
+criterion is \(S_r-\sum_h S_h\), since the number of taxa is
+four and \(Q_{ij}=2y_{ij}-\sum_k y_{ik}-\sum_k y_{jk}\).
+BIONJ chooses the least \(S_r\), with ties giving a set of split
+winners. The later variance choice does not change this split.
+
+Let \(\Sigma\) be any fixed positive definite covariance on
+the six distances. Put \(\Gamma=B\Sigma B^t\) and
+\(M=\Gamma^{-1}\). For each candidate fit an unrestricted real
+pendant vector and constrain the internal length \(t\ge0\).
+For split \(r\), the action of its unit-length internal column
+under \(B\) is \(2v_r\), where
+\[
+ v_1=(1,1),\qquad v_2=(-1,0),\qquad v_3=(0,-1).
+\]
+These vectors sum to zero. For a fixed \(t\), minimizing the GLS
+residual over all pendant lengths is the same as minimizing
+\(z^t\Sigma^{-1}z\) subject to \(Bz=x-2t v_r\).
+Indeed, the kernel of \(B\) is the four-dimensional pendant
+mean space. The matrix \(B\) annihilates the pendant columns,
+and they have rank four by the usual three-tip inversion identities.
+The constraint has minimal residual vector
+\(z=\Sigma B^t M(x-2t v_r)\). This follows by the multiplier
+equations, or by its \(\Sigma^{-1}\)-orthogonality to the kernel
+of \(B\). Thus the residual after profiling all pendants is
+\((x-2t v_r)^t M(x-2t v_r)\).
+Write \(b_+=\max(0,b)\). The exact fit and improvement over the
+unresolved star are
+\[
+ \widehat t_r=\frac{(v_r^t Mx)_+}{2 v_r^t Mv_r},\qquad
+ J_r=\frac{((v_r^t Mx)_+)^2}{v_r^t Mv_r}.
+ \tag{1}
+\]
+Pendant estimates follow by subtracting the internal column from
+the fitted \(y-z\) and applying three-tip inversion. When all
+these pendant estimates are positive, the same solution also
+minimizes GLS under nonnegative lengths on every edge.
+
+\section{The exact matching criterion}
+
+\begin{theorem}\label{thm:iso}
+The BIONJ and GLS winning split sets agree for every observation
+if and only if
+\[
+ \Gamma=\sigma\begin{pmatrix}2&1\\1&2\end{pmatrix}
+ \quad\text{for some }\sigma>0.
+ \tag{2}
+\]
+If (2) fails, there are strict disagreements on an open set of
+metrics arbitrarily close to any positive additive star.
+In that set the disagreement persists under nonnegative
+constraints on every pendant edge. For a rational covariance
+there is a terminating rational certificate construction.
+\end{theorem}
+
+\begin{proof}
+In (2), \(M\) is proportional to
+\(M_0=\left(\begin{smallmatrix}2&-1\\-1&2\end{smallmatrix}\right)\).
+All three ray norms in that metric coincide.
+The three values \(v_r^t M_0x\) are
+\(\sum_h S_h-3S_r\), so their ordering reverses the order of the
+opposition sums. They sum to zero and at least one is positive
+unless \(x=0\). Maximizing the positive part in (1) preserves
+the winner set. At \(x=0\) both have all three tied.
+
+For necessity take any two distinct indices \(i,j\) and
+\(x_0=v_i+v_j=-v_k\). BIONJ ties \(i\) and \(j\)
+as its top choices. Put \(s_i^2=v_i^t Mv_i\),
+\(s_j^2=v_j^t Mv_j\), and \(b=v_i^t Mv_j\).
+The difference between the two standardized linear GLS scores at
+\(x_0\) is
+\[
+ \frac{v_i^t Mx_0}{s_i}-\frac{v_j^t Mx_0}{s_j}
+  =(s_i-s_j)\left(1-\frac{b}{s_i s_j}\right).
+\]
+The factor in parentheses is positive by strict Cauchy--Schwarz
+for independent rays. The standardized score of \(k\) is
+negative. At least one score of \(i,j\) is positive since
+\(x_0^t M x_0>0\). Thus agreement requires \(s_i=s_j\).
+Taking the three pairs, equality of the norms of \(v_2,v_3\)
+gives equal diagonal entries of \(M\). Equality with the norm
+of \(v_1\) forces the negative half diagonal as the off-diagonal
+entry. This gives (2) by inversion.
+
+If \(s_i>s_j\), then at \(x_0\) the GLS winner is uniquely
+\(i\). At \(x=v_i+(1+\varepsilon)v_j\), BIONJ uniquely
+chooses \(j\) for every sufficiently small \(\varepsilon>0\).
+By continuity GLS still chooses \(i\). This establishes an open
+strict disagreement set. Take dyadic \(\varepsilon\) and halve
+until the two exact scores differ in the specified directions.
+Termination follows from the strict GLS gap at \(x_0\).
+The three score improvements in (1) can be compared without
+square roots. Every observed \(x\) has a six-distance preimage.
+Adding a common constant to all six distances changes only their
+fitted pendant lengths, each by half that constant. A sufficiently
+large common shift yields strict triangle inequalities and
+positive fitted pendants for all three fits. Alternatively,
+adding a sufficiently small positive multiple of the preimage to
+the distances of any fixed positive additive star produces the same
+strict disagreement. By continuity all three fits then have positive
+pendants and define metrics in a neighborhood of the star.
+\end{proof}
+
+\section{A binary symmetric covariance and a strict example}
+
+For an independent-site binary symmetric model let the
+true star have pendant lengths \(\ell_i>0\) and set
+\(q_i=e^{4\ell_i}-1\). The covariance of the corrected log
+distances, up to the common positive asymptotic scale, is
+the product over the overlap of the two paths of \(1+q_i\)
+minus one. To see this, write the product of the pair's leaf
+signs as the product of its independent edge signs. In the product
+of two pair statistics the common signs cancel. Divide the resulting
+centered covariance by the product of the means to obtain the log
+delta-method expression. Equivalently, on this star,
+\[
+ \Sigma=A_{\mathrm{star}}\,\operatorname{diag}(q)\,
+                A_{\mathrm{star}}^t+
+         \operatorname{diag}_{ij}(q_i q_j).
+ \tag{3}
+\]
+Here \(A_{\mathrm{star}}\) is the pendant path incidence matrix.
+Thus the first-order shared edge term cancels under \(B\).
+The contrast covariance is
+\[
+ \Gamma=\begin{pmatrix}v^{*}_1+v^{*}_2&v^{*}_1\\
+         v^{*}_1&v^{*}_1+v^{*}_3\end{pmatrix},
+ \quad v^{*}_r=q_iq_j+q_kq_l
+ \text{ for split }ij\mid kl .
+\]
+The terms \(v^{*}_1,v^{*}_2,v^{*}_3\) are equal exactly when
+at least three \(q_i\) are equal. Indeed, for their sorted values
+\(a\le b\le c\le d\), the successive differences between the
+three product sums \(ab+cd, ac+bd, ad+bc\) are
+\((d-a)(c-b)\) and \((b-a)(d-c)\). Both vanish precisely when
+the three smallest or the three largest values coincide.
+Because \(q_i\) is a strictly increasing function of \(\ell_i\),
+this class also characterizes equality for the underlying lengths.
+
+For a rational example take \(q=(1,2,4,8)\) in (3) and
+use this same covariance for all three fits of
+\[
+ y=(10, 21/2, 27/2, 27/2, 21/2, 10).
+\]
+The opposition sums are \((20,21,27)\). BIONJ selects \(01\mid23\).
+The three GLS residuals are \(1,49/50,555/386\).
+GLS therefore uniquely selects \(02\mid13\), with internal
+length \(47/25\). The first and second fits have all five lengths
+positive. The third has positive pendants and its internal length
+is zero. The same ranking thus holds for fully nonnegative fits
+and for small perturbations of the input.
+
+The strict disagreement is observable in the sampling model
+at any positive nonisotropic binary symmetric star.
+The contrast central limit theorem has positive definite
+covariance (3) projected by \(B\), so its limit distribution
+has positive density on every open cone in the contrast plane.
+Both winner sets are unchanged by positive rescaling of the contrasts.
+With the oracle covariance, or a consistent frozen estimator of
+it, the probability of disagreement has a positive limit.
+The polygonal decision boundaries of the two selectors have
+Gaussian measure zero, so convergence in distribution suffices.
+Fitted pendants are positive with probability tending to one on
+all three candidates. The result concerns a true star and the
+choice among its three refinements from noisy data.
+Ties of the limiting selectors have probability zero.
+
+\section{GLS at a degree-four vertex}
+
+The calculation extends to the three resolutions of a
+degree-four vertex in a larger fixed tree. Let \(A_0\) be
+the distance design for all existing edges and let \(c_i\) be
+the internal cut column for refinement \(i\).
+Use the same frozen precision matrix \(W\) on all distances.
+Fit the existing edges as nuisance parameters over the reals.
+Project \(W^{1/2}y\) and \(W^{1/2}c_i\) orthogonally
+off the column space of \(W^{1/2}A_0\), obtaining \(x\)
+and \(v_i\). Then use (1) with Euclidean inner product and with
+\(t\) in place of \(2t\), since the actual unit-length internal
+column was projected. The improvements depend only on the
+projection of \(x\) to the span of the three \(v_i\).
+
+This span is two dimensional. The sum of the cut columns lies
+in the base design: it equals the sum of the four old
+incident columns. A pair of leaves in different incident groups
+crosses exactly two of the proposed cuts and exactly two of
+those old edges. Pairs within a group contribute zero to both
+sums. Any two of the projected cuts are independent because
+restricting the design rows to one representative from each
+incident group recovers the original quartet, where the two
+independent internal contrasts cannot lie in the pendant space.
+This gives an exact two-dimensional local GLS calculation for
+three resolutions after the same nuisance fit. The claim about
+BIONJ's winner in Theorem~\ref{thm:iso} is for the four-current-
+taxon join, including the last join of its agglomeration.
+
+\section{Checks and credits}
+
+The reference program reads a rational six-distance vector and
+frozen covariance, or generates (3) from four supplied excesses.
+It fits the three resolutions, tests (2), and constructs a strict
+metric counterexample when (2) fails. Independent dense rational
+normal equations agree on 160 arbitrary arrays and all three
+fits of the displayed example. The checker also exhausts 32
+possible active sets per fit on that example. A further 96
+isotropic cases, 256 star-limb configurations and 32 constructed
+strict metric witnesses check the classification and construction.
+
+Olivier Gascuel posed the question. The-Anh Vu-Le directed the
+research. OpenAI Codex developed and tested the criterion,
+counterexample and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{bionj} O. Gascuel. BIONJ: an improved version of the NJ
+algorithm based on a simple model of sequence data.
+\emph{Mol. Biol. Evol.} 14 (1997), 685--695.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{DOI}.
+\bibitem{mvr} O. Gascuel. Data model and classification by trees:
+the minimum variance reduction (MVR) method.
+\emph{J. Classification} 17 (2000), 67--99.
+\href{https://doi.org/10.1007/s003570000005}{DOI}.
+\bibitem{me} O. Gascuel. On the optimization principle in
+phylogenetic analysis and the minimum-evolution criterion.
+\emph{Mol. Biol. Evol.} 17 (2000), 401--405.
+\href{https://academic.oup.com/mbe/article/17/3/401/993363}{Article}.
+\bibitem{why} R. Mihaescu, D. Levy and L. Pachter.
+Why neighbor-joining works. \emph{Algorithmica} 54 (2009), 1--24.
+\href{https://arxiv.org/abs/cs/0602041}{Author preprint}.
+\bibitem{susko} E. Susko. Confidence regions and hypothesis tests for
+topologies using generalized least squares.
+\emph{Mol. Biol. Evol.} 20 (2003), 862--868.
+\href{https://doi.org/10.1093/molbev/msg093}{DOI}.
+\bibitem{fit} Formal Phylogenetics project. Quadratic-time branch-length
+GLS by BIONJ-style cherry reduction.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1006}{Research draft}.
+\end{thebibliography}
+\end{document}
