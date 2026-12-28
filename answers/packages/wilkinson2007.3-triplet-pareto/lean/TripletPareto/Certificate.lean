@@ -199,7 +199,7 @@ private theorem row_62 : ∀ B : Mask, disjoint 62 B = true →
 private theorem row_63 : ∀ B : Mask, disjoint 63 B = true →
     upper 63 + upper B + crossScore 63 B ≤ upper (union 63 B) := by decide +kernel
 
-/-- All disjoint split inequalities, proved row by row by kernel reduction. -/
+/-- `lem:table` The support table majorizes every disjoint split. -/
 theorem split_certificate : ∀ A B : Mask, disjoint A B = true →
     upper A + upper B + crossScore A B ≤ upper (union A B) := by
   intro A
