@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Identifying discrete site rates and an unrooted phylogeny from pairwise sequence distributions},pdfsubject={Generic identifiability and pairwise inference under rates across sites}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\title{Identifying discrete site rates and an unrooted phylogeny from pairwise sequence distributions}
+\author{Research draft}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yang's discrete-gamma model averages substitution probabilities over a small number of site rates. Can leaf data determine the discretization, the invariant fraction, and the tree simultaneously? We give a generic affirmative answer using only pairwise joint distributions. For each fixed stationary irreducible reversible generator and each fixed mean-one rate law in the model, six leaves with generic positive branch lengths suffice. Four suffice on a binary tree when the generator has two distinct nonzero decay rates. Both bounds allow an unknown and unbounded number of conditional-mean gamma categories, and distinguish a finite discretization from a continuous gamma law. For an arbitrary mixture of at most $K$ positive rates and an optional zero atom, the respective sufficient bounds are $2K+3$ and $K+2$ taxa. Moving one pendant edge forces an isolated root of a translation equation for any wrong rate law. A second spectral mode instead gives a dilation equation on independent path lengths. We give a consistent estimator and a numerical implementation. Finite-alignment estimation can be poorly conditioned.
+\end{abstract}
+
+\section{Introduction}
+A short alignment can make a rapidly evolving site look constant. Even unlimited sequence data would be insufficient if a change in branch lengths could exactly offset a change in the site-rate distribution. This ambiguity matters for interpreting invariant-site fractions and branch lengths, as well as for selecting a tree. Pairwise tables are attractive input because their size is quadratic in the taxon count, regardless of the number of possible full site patterns.
+
+Yang introduced the equal-probability discrete-gamma approximation in 1994 \cite{yang}. Allman, Ané and Rhodes explicitly asked for proofs of identifiability for the discretized models, with and without invariant sites \cite[Section 7]{aar}. Nguyen, von Haeseler and Minh described the discrete model with invariant sites as still awaiting a proof \cite{nguyen}. We address the generic version of this question for the conditional-mean discretization. Our quantifiers allow any given rate shape and any given irreducible reversible substitution matrix. Exceptional branch lengths are permitted separately for each such choice. Competing explanations may use any topology and any admissible parameters, including exceptional ones.
+
+When two decay rates differ, the two eigenvalues measured on each sequence pair must obey a common curve. With a single decay rate, each pair supplies only one number. In that case the redundant distances among taxa supply the missing information. Table~\ref{tab:bounds} quantifies the resulting sampling designs. With at most $K$ positive rates of freely varying positions and weights and an optional invariant class, $2K+3$ taxa suffice for an arbitrary generator. Two distinct nonzero decay rates reduce the sufficient count to $K+2$ on binary trees. Determining whether a smaller design identifies every such rate law remains an extremal problem even at the population level.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Candidate family & law dimension $d$ & every $Q$ & two decay rates\\
+\midrule
+Discrete gamma, no zero atom & 1 & 5 & 3\\
+Discrete gamma, optional zero atom & 2 & 6 & 4\\
+At most $K$ free positive rates & $2K-2$ & $2K+2$ & $K+2$\\
+At most $K$ free positive rates, optional zero & $2K-1$ & $2K+3$ & $K+2$\\
+\bottomrule
+\end{tabular}
+\caption{Sufficient numbers of taxa on a binary tree, interpreted as at least three. A resolved unrooted split requires four. Each gamma row allows a countable choice of category count $k\ge2$, including the continuous alternative. In the free-rate rows $K$ bounds the competing models.}\label{tab:bounds}
+\end{table}
+
+\subsection{Prior work}
+Steel, Székely and Hendy showed that an unrestricted unknown rate distribution can erase tree information in simple models \cite{ssh}. Steel later constructed equal-input trees with different continuous gamma shapes and topologies but exactly identical pairwise data, on arbitrarily many leaves \cite{steel}. These collisions rule out an all-metrics pairwise theorem even for a one-dimensional family. A null set may contain examples for every taxon count.
+
+Rogers proposed a pairwise argument for continuous gamma rates with invariant sites \cite{rogers}. Allman, Ané and Rhodes identified two gaps and proved generic identifiability of continuous GTR+$\Gamma$ from triples, including all four-state parameter choices under their assumptions \cite{aar}. Wu and Susko used pairwise spectral information for continuous gamma rates \cite{wu}. Chai and Housworth treated continuous gamma plus invariant sites with distinct decay rates and distance hypotheses \cite{chai,nguyen}. Their work motivates our two-mode statistic. Continuous gamma has an explicit inverse transform which changes with discretization. McGahan investigated the two-positive-rate, no-invariant case numerically and analytically in 2016 \cite{mcgahan}.
+
+Allman and Rhodes established generic tree identifiability for classes of hidden-state and mixture models under rank conditions \cite{ar}. Matsen, Mossel and Steel distinguished a CFN rates-across-sites mixture from an unmixed process on a different tree \cite[Theorem 30]{mms}. Rhodes and Sullivant established generic recovery for large identical-tree mixtures of general Markov processes \cite{rs}. Yourdkhani, Allman and Rhodes treated finite protein profile mixtures \cite{profiles}. A common stationary profile, proportional rate matrices and an exactly invariant class impose constraints. A null exceptional set in an ambient mixture family can contain a whole constrained model. Baños, Susko and Roger discuss precisely this issue for fixed profile vectors \cite{banos}. Our proof works on the common-profile model directly. Chifman and Kubatko proved generic species-tree topology identification with discrete gamma and invariant sites under the multispecies coalescent \cite{ck}; their data average over latent gene trees and their target is the species-tree split. Our numerical-parameter theorem assumes a single substitution tree. Mossel and Roch obtained large-tree topology guarantees for nonparametric rate distributions through site clustering \cite{mr}. Here the taxon count can be small, and the numerical mixing law is an estimand.
+
+Susko and coauthors fitted flexible discrete rates by likelihood \cite{susko}. Guindon and Gascuel used pairwise distance criteria to choose gamma corrections for topology inference \cite{gg}. Choosing corrections by additivity and diagonalizing reversible pairwise matrices both have prior histories. Our estimator combines three-anchor quartet equations with proportionality of inverse spectral distances, with a proof of uniqueness for generic metrics. Ferretti and coauthors found branch-length bias from a discrete approximation to continuously distributed rates \cite{ferretti}. Exact identification within a generating model and approximation bias address different data-generating regimes. Our continuous-versus-discrete result is pointwise. Arbitrarily fine discretizations can approximate the continuous law closely.
+
+\section{Model and observable distances}
+Let $T$ be a finite unrooted leaf-labelled tree with $n\ge3$ leaves, positive edge lengths and no degree-two vertices. Write $E$ for the number of edges, $d_{ab}$ for leaf path distances, and $s\ge2$ for the alphabet size. At each site draw a shared rate $R\ge0$ with law $\mu$, $\E R=1$. Start a stationary Markov process with stationary distribution $\pi>0$ at any vertex and use transition $\exp(R\ell Q)$ along an edge of length $\ell$, with conditionally independent descendant branches. The homogeneous generator $Q$ is irreducible and reversible. Fix its scale by $-\sum_i\pi_iQ_{ii}=1$. A zero rate has the same stationary profile as the other classes.
+
+Let $D=\diag(\pi)$, let $0=\lambda_0<\lambda_1\le\cdots\le\lambda_{s-1}$ be the eigenvalues of $H=-D^{1/2}QD^{-1/2}$, and put $L_\mu(t)=\E[e^{-tR}]$. The pairwise joint state table $P_{ab}$ has marginal $\pi$. Detailed balance and the semigroup law along a path give
+\begin{equation}\label{eq:spectral}
+ D^{-1/2}P_{ab}D^{-1/2}=L_\mu(d_{ab}H).
+\end{equation}
+The right side uses spectral calculus for a symmetric matrix. The stationary eigenvector is $\sqrt\pi$. On its orthogonal complement the eigenvalues are $L_\mu(c_j x_{ab})$, where $x_{ab}=\lambda_1d_{ab}$ and $c_j=\lambda_j/\lambda_1$. They appear in decreasing order because $L_\mu$ is strictly decreasing. Repeated eigenvalues give identifiable eigenspaces as a whole. The effective edge lengths $\lambda_1\ell$ vary freely whenever the physical lengths do.
+
+Consider a countable union of families of normalized candidate laws, each described locally by at most $d$ real coordinates. Require that $L_\nu(t)$ be smooth jointly in these coordinates and $t>0$, with lower-dimensional faces treated as separate charts. For fixed parameters a Laplace transform is real analytic on $(0,\infty)$, has negative derivative there, $L(0)=1$ and $L'(0+)=-1$. For the one-mode argument assume additionally that each individual true and candidate transform is definable (real constants allowed) in a common o-minimal expansion of the real field, or that both laws are finite atomic. We use eventual monotonicity of a definable one-variable derivative; finite laws also admit an elementary proof below. The gamma family does not require uniform definability of its quantiles in the shape variable.
+
+\begin{theorem}[Pairwise identifiability]\label{thm:main}
+Fix $T,Q,\mu$ in the model. For Lebesgue-almost every choice of its positive edge lengths, all pairwise joint tables determine $\mu,\pi,Q$ and the unrooted metric tree against the entire candidate family whenever either condition holds:
+\begin{enumerate}
+\item $n-3>d$ and the one-mode transform assumption holds;
+\item $Q$ has two distinct positive decay rates and $E>d+1$.
+\end{enumerate}
+Case 2 uses no definability assumption. On a binary tree $E=2n-3$. Identification of a named law parameter additionally requires that its parametrization distinguish distinct values.
+\end{theorem}
+
+\section{Why a wrong rate law changes the metric}
+Fix the true law $\mu$ and a candidate $\nu$. Write $p_\eta=\eta(\{0\})$. The data force the change of scale
+\[
+ h(t)=L_\nu^{-1}(L_\mu(t)),\qquad 0<t<U,\qquad
+ U=\sup\{t>0:L_\mu(t)>p_\nu\}.
+\]
+A candidate that cannot invert an observed eigenvalue at finite time cannot match the data. The function $h$ is increasing and analytic on $(0,U)$, extends continuously to $h(0)=0$, and $h(t)/t\to1$ as $t\downarrow0$. The last fact follows by taking the ratio of $1-L_\mu(t)$ and $1-L_\nu(h(t))$. If $h$ is affine on any open interval, analyticity and normalization give $h(t)=t$ throughout. The identity theorem for the two transforms gives equality on all positive times. This identifies the laws: the integer moments of $e^{-R}$ determine its law on $[0,1]$ by polynomial approximation.
+
+\begin{lemma}[Translation rigidity]\label{lem:trans}
+For different laws satisfying the one-mode assumption, $s>0$ and $b\in\R$, the solutions of $h(t+s)-h(t)=b$ are isolated on $0<t<U-s$.
+\end{lemma}
+\begin{proof}
+An accumulating interior zero gives an identity by analyticity. If $U<\infty$, then $h(t+s)\to\infty$ as $t\uparrow U-s$ whereas $h(t)$ stays finite (a nonempty interval requires $s<U$). If $U=\infty$, differentiation gives $h'(t+s)=h'(t)$. The derivative is definable and eventually monotone \cite{wilkie}. A monotone periodic function on a half-line is constant there, and analyticity extends this to the whole domain. Thus $h$ is affine and identifies the laws.
+
+For finite laws there is an alternative elementary proof. Their transforms extend to all real arguments and $h$ extends to $(-\infty,U)$. If $r$ is the largest atom location of $\mu$ and $w$ its mass, then $\log L_\mu(t)=-rt+\log w+o(1)$ as $t\to-\infty$, by dividing by the leading exponential. Define $r',w'$ similarly for $\nu$. Since $h(t)\to-\infty$ there,
+\[
+ h(t)= A t+B+o(1),\qquad A=r/r',\quad B=(\log w'-\log w)/r'.
+\]
+Continue the translation identity to the left and take its limit there, giving $b=As$. Thus $h(t)-At$ has period $s$ wherever both arguments are defined. Along $t-js$ it has constant value and converges to $B$, so $h(t)=At+B$. Normalization finishes the proof.
+\end{proof}
+
+\begin{lemma}[Dilation rigidity]\label{lem:dil}
+Let $c>1$ and $b>0$. For different normalized laws, $h(ct)=b h(t)$ has only isolated solutions for $0<t<U/c$. For identical laws the identity requires $b=c$.
+\end{lemma}
+\begin{proof}
+An identity on an open interval extends to $(0,U/c)$. Dividing by $t$ and taking $t\downarrow0$ gives $b=c$. For each $0<x<U$, iteration then yields $h(x)/x=h(x/c^j)/(x/c^j)\to1$. Uniqueness of the transform identifies the laws.
+\end{proof}
+
+\begin{lemma}[Independent scalar constraints]\label{lem:inc}
+Let $v$ run over countably many smooth charts of dimension at most $q$. Suppose $m$ equations have the separated form $F_i(v,t_i)=0$. On open domains the functions are jointly smooth and are analytic in $t_i$. On the admissible parameter set, every solution has finite order in its scalar argument. Then the set of observation vectors $(t_1,\ldots,t_m)$ admitting such a parameter lies in countably many locally Lipschitz images of subsets of $\R^q$. Its Hausdorff dimension is at most $q$, and it is Lebesgue-null if $m>q$. If the equations depend on $b$ additional shared real coordinates, retaining them with the observations gives dimension at most $b+q$.
+\end{lemma}
+\begin{proof}
+Stratify incidence points by the integer root multiplicities $k_1,\ldots,k_m\ge1$. At a point on such a stratum, replace equation $i$ by $\partial_{t_i}^{k_i-1}F_i=0$. The replacement contains the stratum locally. Its Jacobian in the $t_i$ is diagonal with nonzero diagonal entries. The implicit function theorem gives a smooth local graph over the parameter and shared coordinates. Each stratum is second countable and admits a countable subcover by these neighborhoods. Restricting to smaller bounded coordinate balls makes each chart Lipschitz. Projection preserves the dimension bound. This controls the union over a continuum of competitors. Generic experiment arguments of a related form appear in Sontag \cite{sontag}.
+\end{proof}
+
+\section{Recovering the model}
+\begin{proof}[Proof of Theorem~\ref{thm:main}, case 1]
+Fix three anchor leaves $a,b,c$. For each other leaf $i$, let $t_i$ be its effective pendant length and $A_{iu}$ the distance from its adjacent vertex to anchor $u$. The offsets and the anchor-to-anchor distances depend only on the remaining $E-(n-3)$ edges: a path to an anchor cannot traverse a different mobile pendant edge. For each $i$ the three offsets are distinct off finitely many proper linear hyperplanes. The pendant length at $u$ has coefficient one in $A_{iu}$ and zero in the other two offsets.
+
+In any tree metric the two largest of the three quartet sums are equal. On $(a,b,c,i)$ each sum consists of one mobile-to-anchor distance and the distance between the other two anchors. Whatever the competing topology, at least one of three equalities holds. For instance, equality of $ia+bc$ and $ib+ac$ gives
+\[
+ h(t_i+A_{ia})-h(t_i+A_{ib})=h(x_{ac})-h(x_{bc}).
+\]
+In each equality the right side involves only anchor-to-anchor distances. For a wrong law its roots in $t_i$ have finite order by Lemma~\ref{lem:trans}. There are finitely many choices of equality across the $n-3$ quartets. We allow even combinations that no tree could realize. Lemma~\ref{lem:inc}, with the other edges retained as shared coordinates, bounds the off-hyperplane exceptional dimension by $E-(n-3)+d$. The excluded hyperplanes are null. Thus a wrong law cannot reproduce even these anchor equalities for generic lengths if $n-3>d$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}, case 2]
+Use the slowest and fastest modes, with true ratio $c=\lambda_{s-1}/\lambda_1>1$. A competing ratio $b$ must satisfy $h(c x_{ij})=b h(x_{ij})$ on every pair. It costs one competitor coordinate.
+
+The linear map from edge lengths to pair distances has rank $E$. A pendant edge at $a$ equals $(d_{ab}+d_{ac}-d_{bc})/2$ when $b,c$ are in two other branches at its adjacent vertex. For an internal edge take two leaves in different incident branches at either end. Half the difference between a cross sum and the within-side sum gives that edge. These are linear left inverses on the fixed topology, including at multifurcations. Select $E$ pair coordinates forming an invertible linear coordinate change. This selection need only exist in the proof; the estimator uses all measured pairs. By Lemmas~\ref{lem:dil} and~\ref{lem:inc}, wrong-law incidence projects to dimension at most $d+1$ in these coordinates. Pulling back through the linear isomorphism proves the assertion.
+\end{proof}
+\paragraph{Numerical parameters and topology.}
+Once $L$ is known, invert each nonconstant eigenvalue of each pair. The slow mode gives $x_{ab}$, a positive constant times a tree metric. Its four-point splits and the edge formulas above recover the unrooted tree, including unresolved vertices under the convention of contracting zero edges \cite{buneman}. On any pair, apply $L^{-1}$ to the eigenvalues in~\eqref{eq:spectral} (set $L^{-1}(1)=0$) and divide the resulting matrix by $x_{ab}$. This gives $H/\lambda_1$ and hence $Q_0=Q/\lambda_1$. If $m=-\sum\pi_i(Q_0)_{ii}$, then $Q=Q_0/m$ and $d_{ab}=m x_{ab}$. Matrix functions eliminate any within-eigenspace label ambiguity. This completes recovery in both cases.
+
+\section{Which rate laws are covered?}
+\paragraph{Free rates.}
+With $k$ distinct positive atoms, the weights sum to one and the weighted mean of the rates is one. The dimension is $2k-2$. With a zero atom of unknown positive weight it is $2k-1$. Ordered positive rates, positive weights, and free ratios (rescaled to mean one) give smooth charts. Vanishing weights and coincident atoms lie in smaller minimal-support strata. Finite exponential sums are definable in $\R_{\exp}$, or the elementary negative-tail argument applies. Taking the finite union $1\le k\le K$ proves the free-rate rows of Table~\ref{tab:bounds} and identifies the minimal number of occupied classes. Artificially splitting an atom into repeated classes does not affect its law.
+
+\paragraph{Yang categories.}
+Let $X_\alpha$ be gamma with shape $\alpha>0$ and rate $\alpha$. Divide its distribution into $k\ge2$ consecutive intervals of probability $1/k$. In the discrete law an interval is represented by the conditional mean of $X_\alpha$ in it. With invariant probability $p$, scale each positive rate by $1/(1-p)$ so the overall mean is one. Equivalently one may use variable-site branch lengths and convert using the recovered $p$. For fixed $k$ the bin boundaries are smooth in $\alpha$ by the implicit function theorem: the gamma density is positive at every interior quantile and the lower incomplete-gamma integral is smooth in its parameters on positive compact neighborhoods (differentiate under the integral). The same applies to bin means, with the last obtained by subtraction from the total mean. For fixed rates their transform is a finite sum of exponentials.
+
+\begin{lemma}[The smallest bin identifies the shape]\label{lem:shape}
+For every $0<u<1$, the conditional mean of a mean-one gamma variable below its $u$-quantile is strictly increasing in its shape.
+\end{lemma}
+\begin{proof}
+Take $0<a<b$, $Y\sim\mathrm{Gamma}(b,1)$ and an independent $B\sim\mathrm{Beta}(a,b-a)$. The beta-gamma change of variables gives $BY\sim\mathrm{Gamma}(a,1)$ (equivalently start with two independent unit-rate gammas and transform to their sum and proportion). Thus $X_a=BY/a$ and $X_b=Y/b$ form a coupling with $\E[X_a\mid X_b]=X_b$. For every $t>0$ conditional Jensen yields $\E(t-X_a)_+>\E(t-X_b)_+$. Strictness holds on $Y>at$: the conditional support $(0,Y/a)$ crosses the kink at $t$. For a variable $X$ with strictly positive density, $ut-\E(t-X)_+$ is maximized at the $u$-quantile and its maximum equals $\int_0^u F_X^{-1}(z)\,dz$. Evaluate the two functions at the maximizing $t$ for $X_a$. This gives strict ordering of the maxima, and division by $u$ proves the result.
+\end{proof}
+
+\begin{corollary}[Unknown discretization and continuous alternative]
+In the gamma rows of Table~\ref{tab:bounds} the pairwise distributions identify $p$, the number of positive categories $k$, and $\alpha$, with no prior finite upper bound on $k$. One may include the mean-one conditional continuous gamma as a competing model.
+\end{corollary}
+\begin{proof}
+The countable union over $k\ge2$ does not increase the dimension bound in Lemma~\ref{lem:inc}. The continuous transform is
+\[
+ p+(1-p)\left(1+\frac{t}{(1-p)\alpha}\right)^{-\alpha}.
+\]
+For fixed constants it too is definable in $\R_{\exp}$. The continuous conditional law is distinguished from every finite support. Read $p$ from the atom at zero. In the discrete case the conditional bin means strictly increase from bin to bin, so counting distinct positive atoms gives $k$. Multiply the smallest positive rate by $1-p$ and apply Lemma~\ref{lem:shape} with $u=1/k$. In the continuous case the variance of the rescaled conditional law is $1/\alpha$.
+\end{proof}
+
+\paragraph{Ultrametric trees.}
+Under a strict molecular clock, pairwise one-mode data alone cannot identify an unknown rate law in general. For example, take two distinct mean-one laws with no zero atom. The function $h$ is defined on every positive time. Applying it to the distances of any ultrametric yields another ultrametric, realized by transforming each node height $t$ to $h(2t)/2$ in slow-mode units. The same equal-input generator with the competing law reproduces every pair matrix. A second mode changes the conclusion: each internal rooted node contributes a distinct freely variable height coordinate on a generic clock tree. Select one pair with that node as its most recent common ancestor. The dilation proof applies to those coordinates. Thus $n-1>d+1$ suffices on a rooted binary clock tree with generic heights, identifying its ultrametric even against competitors without a clock. Five taxa suffice for the gamma-plus-invariant family in this case.
+
+\paragraph{A sufficient condition without generic branch lengths.}
+For any fixed upper bound on both finite support sizes, there exists a finite number $N$ depending only on that bound such that two distinct decay rates and more than $N$ distinct positive path distances suffice for every branch-length assignment. To see this, take all normalized pairs of finite laws of the prescribed sizes, true and competing spectral ratios, and the equation $h(ct)=bh(t)$ with $c>1$. Restrict to wrong-law pairs, characterized by inequality of the ordered minimal-support lists. The positive root sets form a definable family in $\R_{\exp}$ (inversion is specified by its graph). They contain no interval by Lemma~\ref{lem:dil}. In an o-minimal structure each fiber is therefore finite, and cell decomposition bounds their sizes uniformly \cite{wilkie}. Finitely many support strata give a common $N$. Here distinct observed slow-mode eigenvalues count distinct distances. This argument supplies no practical numerical value for $N$.
+
+\section{A pairwise inference algorithm}
+For complete aligned data, estimate $\pi$ by pooled state frequencies and form the symmetrized empirical joint tables. Whiten as in~\eqref{eq:spectral} and restrict to the orthogonal complement of $\sqrt{\widehat\pi}$. One may diagonalize each matrix separately. In the implementation we diagonalize their mean, in decreasing order, and read the diagonal entries of every pair in this common basis. Generic or repeated eigenspaces both work at population level since the mean eigenvalue is strictly decreasing in the underlying decay rate. Denote the readings by $y_{ij}$, with $i$ indexing pairs and $j$ indexing nonstationary modes, slowest first.
+
+For a proposed normalized law $\nu$, invert all readings to times $t_{ij}$. With noise we use the continuous clipped inverse on $[0,M]$ (and charge the discrepancy $y_{ij}-L_\nu(t_{ij})$). Let $z_i=t_{i1}$. Use the following residuals:
+\begin{enumerate}
+\item the clipping discrepancies on all pairs and modes;
+\item for $j>1$, the entries of
+$\{\|z\|^2t_{\cdot j}-z(z^\top t_{\cdot j})\}/(1+\|z\|^2)$;
+\item the difference of the two largest quartet sums of the $z_i$ for each anchor quartet.
+\end{enumerate}
+Minimize their sum of squares over the rate-law parameters. The displayed second expression vanishes exactly at proportionality if $z\ne0$. Under zero clipping error on genuine data every slow distance is positive. Additional quartets and continuous strictly positive residual weights preserve the zero set. Our code weights the second residual by $|L_\nu'(t_{ij})|$ and the third by the minimum corresponding slow-mode slope. These weights limit the influence of nearly saturated pairs. It uses all quartets up to twelve taxa and three anchor triples thereafter, always including the first three leaves. The rate search has $d$ continuous dimensions independent of the taxon count and does not enumerate tree topologies. For each trial law, bisection for $P$ pairs, $s-1$ modes, $k$ finite atoms and $b$ bits of precision costs $O(Pskb)$, plus the chosen quartet checks.
+
+Recover distances from the minimizing law, apply neighbor joining \cite{nj}, and refit nonnegative edge lengths to all distances by least squares on the returned topology. To recover $Q$ in finite samples, average the inverse spectral matrices by least squares against their slow times, project negative off-diagonal exchange rates to zero, restore row sums and apply the mean-rate normalization. At the population point these operations reproduce the matrix above.
+
+\begin{theorem}[Consistency on a compact parameter box]\label{thm:est}
+Fix a correctly specified compact rate-parameter box, a time cap exceeding the true inverse times of every observed mode, and a tree with positive edges satisfying the generic conclusion in either proof of Theorem~\ref{thm:main}. Assume iid sites and a continuous injective law parametrization on the box. Global approximate minimizers with loss within $o(1)$ of the empirical infimum converge almost surely to the true parameter. The recovered generator and distances converge, and the binary topology is eventually correct.
+\end{theorem}
+\begin{proof}
+All empirical tables converge jointly. The averaged whitened matrix separates the distinct decay eigenspaces in the limit. Every sequence of empirical orthonormal bases has convergent subsequences, and each subsequential limit diagonalizes the true average. Every true pair matrix is scalar on each of its eigenspaces. Thus the diagonal readings converge in the common decay order even at repeated eigenvalues. Clipped inversion is jointly continuous on the compact box and the bounded observation range, by strict decrease, compactness and continuity of the transform. Hence the residual objectives converge uniformly. The true objective is zero. In case 1, zero error implies all the anchor equalities; in case 2 it implies the two-mode dilation relations. The corresponding proof excluded every wrong law satisfying even these necessary conditions. Compactness gives a positive gap outside each neighborhood of the true parameter. Matrix reconstruction converges by the same subsequence argument. Continuous rescaling gives distance convergence. The positive internal-edge margin then gives eventual neighbor-joining recovery \cite{atteson}. The length refit converges by full column rank of the path matrix. Multifurcations are identified at population level; a positive threshold tending to zero at a suitable rate is a separate issue in finite data.
+\end{proof}
+
+A growing prefix of a dense sequence in the search box attains the required $o(1)$ optimization error, by uniform convergence and continuity of the limit objective. The implementation uses a deterministic Halton sequence, retaining its best point before local refinement. Its default search budget grows with alignment length. The consistency argument is for exact arithmetic, or numerical error tending to zero; the prototype fixes the bisection and solver tolerances. The implementation also provides the following order selector.
+
+\paragraph{Consistent selection among infinitely many gamma models.}
+Give the continuous model index 1 and the $k$-category discretization index $k\ge2$. Take a common compact box in $(\log\alpha,p)$ containing the truth and fix a time cap as above. At alignment length $N$, consider the prefix through $J_N=2+\lfloor\log_2(\max(1,\log_2(N+1)))\rfloor$. Within each box retain the best squared loss over a rectangular grid with $\lceil N^{1/8}\rceil$ divisions per coordinate; local refinement may only improve it. Add a penalty $10^{-4}jN^{-1/8}$ for index $j$. Return a minimum. The positive prefactor affects finite samples and has no role in the asymptotic argument.
+
+To prove eventual selection of the true index $j_0$, let $\epsilon_N=(\log N/N)^{1/2}$. The finitely many empirical table entries differ from their probabilities by $O(\epsilon_N)$ almost surely by Hoeffding's inequality and Borel--Cantelli. At the fixed truth, whitening is locally Lipschitz. The common-basis readings have the same error order even with repeated modes: an empirical unit eigenvector in a limiting cluster has projection of norm $O(\epsilon_N)$ off the true cluster. This follows by applying the eigenvector equation to the complementary space and using the fixed gap between distinct cluster eigenvalues, including the stationary mode if needed. Every true pair matrix acts as a scalar in its cluster. One may equivalently diagonalize the full average after projecting out the estimated stationary vector and assigning its span a separate eigenvalue. The clipped inverse is locally Lipschitz at each true reading since $L'<0$ at its finite time. The parameter derivatives are bounded on a compact neighborhood in the true chart. At the nearest grid point in the true chart, each residual is $O(\epsilon_N+N^{-1/8})$ and the squared loss is $o(N^{-1/8})$ almost surely. No index larger than $j_0$ can then win. Each of the finitely many smaller indices has a positive population gap on its box by compactness and the pairwise theorem. Uniform convergence excludes all of them eventually. The box may include $p=0$ using one-sided neighborhoods. The proof is pointwise in $j_0$ and the true parameters.
+
+\section{Numerical checks and limitations}
+The supplied script computes population tables by matrix exponentiation independently of the fitting code. It checks recovery of every pair distance, the entire generator and the mixing law. The four-state examples use $\pi=(.13,.22,.29,.36)$. In the gamma examples $\alpha=.8$ and $k=4$. The positive-invariant examples use $p=.18$. One six-leaf example has only a single positive decay rate. Four population runs gave the following maximum absolute errors in expected substitutions per site.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Model & taxa & maximum pair-distance error\\ \midrule
+Discrete gamma + invariant, distinct modes &4&$5.1\times 10^{-14}$\\
+Discrete gamma + invariant, equal input &6&$4.7\times 10^{-6}$\\
+Two free positive rates + invariant, distinct modes &6&$5.6\times 10^{-13}$\\
+Discrete gamma, equal input, no invariants &6&$5.4\times 10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+We also simulated five independent alignments of 100,000 sites on the same six-leaf, three-cherry tree, with four gamma classes and a nonscalar generator. All five fits recovered the three cherries. The first seed was used in developing the numerical weighting; the four subsequent seeds were held out. In order of seed, the five fitted values of $\alpha$ were $0.793,1.585,0.694,0.740,0.704$. The fitted invariant fractions ranged from $0.140$ to $0.237$ and maximum distance errors from $0.038$ to $0.543$. These are fixed-category fits. Given the first alignment and no category count, the penalized selector chose two positive categories; four generated the alignment. The output lists the competing scores. Five replicates on one topology do not establish comparative accuracy. In particular, the second replicate exhibits substantial error in rate shape and branch lengths despite recovering the topology. A common generator, stationary shared class frequencies, iid sites for consistency, and homologous complete columns are explicit assumptions. Neither heterotachy nor alignment and gene-tree uncertainty is modeled.
+
+The Lean project verifies the finite-law tail limit and injectivity, inverse asymptote, translation rigidity and isolation, normalized dilation rigidity, and the measure-zero projection of lower-dimensional differentiable charts, including countable localization. Lean also derives the projection result for a regular incidence stratum via the inverse function theorem. The identification of root-multiplicity strata and their block derivatives for this model, tree and spectral arguments, gamma-bin lemma, model-order and statistical conclusions are proved in this manuscript. The formalization boundary is recorded so that the kernel-checked statements can be audited directly.
+
+\begin{thebibliography}{99}\small
+\bibitem{yang} Z. Yang (1994). Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: approximate methods. \emph{J. Mol. Evol.} 39, 306--314. \doi{10.1007/BF00160154}.
+\bibitem{ssh} M. A. Steel, L. A. Székely and M. D. Hendy (1994). Reconstructing trees when sequence sites evolve at variable rates. \emph{J. Comput. Biol.} 1, 153--163.
+\bibitem{rogers} J. S. Rogers (2001). Maximum likelihood estimation of phylogenetic trees is consistent when substitution rates vary according to the invariable sites plus gamma distribution. \emph{Syst. Biol.} 50, 713--722.
+\bibitem{aar} E. S. Allman, C. Ané and J. A. Rhodes (2008). Identifiability of a Markovian model of molecular evolution with gamma-distributed rates. \emph{Adv. Appl. Probab.} 40, 228--249. \doi{10.1239/aap/1208358894}.
+\bibitem{steel} M. Steel (2009). A basic limitation on inferring phylogenies by pairwise sequence comparisons. \emph{J. Theor. Biol.} 256, 467--472.
+\bibitem{wu} J. Wu and E. Susko (2010). Rate-variation need not defeat phylogenetic inference through pairwise sequence comparisons. \emph{J. Theor. Biol.} 263, 587--589. \doi{10.1016/j.jtbi.2009.12.022}.
+\bibitem{chai} J. Chai and E. A. Housworth (2011). On Rogers' proof of identifiability for the GTR+$\Gamma$+I model. \emph{Syst. Biol.} 60, 713--718. \doi{10.1093/sysbio/syr023}.
+\bibitem{nguyen} L.-T. Nguyen, A. von Haeseler and B. Q. Minh (2018). Complex models of sequence evolution require accurate estimators as exemplified with the invariable site plus gamma model. \emph{Syst. Biol.} 67, 552--558. \doi{10.1093/sysbio/syx092}.
+\bibitem{mcgahan} K. McGahan (2016). GTR+$\Gamma$+I model identifiability using a discrete gamma distribution. \emph{Indiana University Mathematics REU final reports}, p.~109 ff. \href{https://math.indiana.edu/documents/reu/reu2016.pdf}{Report}.
+\bibitem{ar} E. S. Allman and J. A. Rhodes (2006). The identifiability of tree topology for phylogenetic models, including covarion and mixture models. \emph{J. Comput. Biol.} 13, 1101--1113.
+\bibitem{mms} F. A. Matsen, E. Mossel and M. Steel (2008). Mixed-up trees: the structure of phylogenetic mixtures. \emph{Bull. Math. Biol.} 70, 1115--1139. \doi{10.1007/s11538-007-9293-y}.
+\bibitem{rs} J. A. Rhodes and S. Sullivant (2012). Identifiability of large phylogenetic mixture models. \emph{Bull. Math. Biol.} 74, 212--231.
+\bibitem{profiles} S. Yourdkhani, E. S. Allman and J. A. Rhodes (2021). Parameter identifiability for a profile mixture model of protein evolution. \emph{J. Comput. Biol.} 28. \doi{10.1089/cmb.2020.0315}.
+\bibitem{banos} H. Baños, E. Susko and A. J. Roger (2024). Is over-parameterization a problem for profile mixture models? \emph{Syst. Biol.} 73, 53--75. \doi{10.1093/sysbio/syad063}.
+\bibitem{ck} J. Chifman and L. Kubatko (2015). Identifiability of the unrooted species tree topology under the coalescent model with time-reversible substitution processes, site-specific rate variation, and invariable sites. \emph{J. Theor. Biol.} 374, 35--47. \doi{10.1016/j.jtbi.2015.03.006}.
+\bibitem{mr} E. Mossel and S. Roch (2013). Identifiability and inference of non-parametric rates-across-sites models on large-scale phylogenies. \emph{J. Math. Biol.} 67, 767--797. \doi{10.1007/s00285-012-0571-4}.
+\bibitem{susko} E. Susko, C. Field, C. Blouin and A. J. Roger (2003). Estimation of rates-across-sites distributions in phylogenetic substitution models. \emph{Syst. Biol.} 52, 594--603. \doi{10.1080/10635150390235395}.
+\bibitem{gg} S. Guindon and O. Gascuel (2002). Efficient biased estimation of evolutionary distances when substitution rates vary across sites. \emph{Mol. Biol. Evol.} 19, 534--543. \doi{10.1093/oxfordjournals.molbev.a004109}.
+\bibitem{ferretti} L. Ferretti, T. Golubchik, F. Di Lauro, M. Ghafari, J. Villabona-Arenas, K. E. Atkins, C. Fraser and M. Hall (2026). Biased estimates of phylogenetic branch lengths resulting from the discretised gamma model of site rate heterogeneity. \emph{Syst. Biol.} \doi{10.1093/sysbio/syag037}.
+\bibitem{sontag} E. D. Sontag (2002). For differential equations with $r$ parameters, $2r+1$ experiments are enough for identification. \emph{J. Nonlinear Sci.} 12, 553--583. \href{https://arxiv.org/abs/math/0111135}{Preprint}.
+\bibitem{wilkie} A. J. Wilkie (2009). O-minimal structures. \emph{Séminaire Bourbaki, Astérisque} 326, 131--142. \href{https://numdam.org/item/AST_2009__326__131_0/}{Article}.
+\bibitem{buneman} P. Buneman (1971). The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences}, Edinburgh University Press, 387--395.
+\bibitem{nj} N. Saitou and M. Nei (1987). The neighbor-joining method: a new method for reconstructing phylogenetic trees. \emph{Mol. Biol. Evol.} 4, 406--425.
+\bibitem{atteson} K. Atteson (1999). The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica} 25, 251--278.
+\end{thebibliography}
+\end{document}

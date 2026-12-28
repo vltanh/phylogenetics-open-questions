@@ -1,0 +1,6 @@
+import ToweringPaths.Solution
+
+#print axioms ToweringPathsChallenge.radial_restriction_contraction
+#print axioms ToweringPathsChallenge.pendant_zero_lower_bound
+#print axioms ToweringPathsChallenge.saturating_segments
+#print axioms ToweringPathsChallenge.interior_directions_distinct

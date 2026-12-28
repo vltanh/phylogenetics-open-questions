@@ -1,0 +1,31 @@
+# Bayesian tree inference with dependent nucleotide sites
+
+[Question `mau1999.4`](../../../questions/mau1999.4.json) comes from §9, p. 10 of Mau, Newton and Larget (1999). Their cichlid analysis in §7 used different HKY parameters for the three known codon-position classes. Conditional on the model parameters and the tree, its likelihood still multiplied single-column probabilities. The discussion asks how to allow actual dependence and proposes using the resulting likelihood in the Metropolis–Hastings ratio of Eq. (3) whenever likelihood evaluation and the additional parameters are manageable. [Mau, Newton and Larget, §§3–4, 7 and 9](https://pages.stat.wisc.edu/~newton/papers/publications/mau-newton-larget99.pdf#page=10).
+
+## Correlated positions inside a codon or pair
+
+Schöniger and von Haeseler model nonoverlapping pairs of sites as joint characters. MrBayes 3.2 implements their doublet model using a 16-state continuous-time Markov chain. The user supplies the pairs. The likelihood for each pair is computed by pruning on the 16 joint states and enters the likelihood as one factor, with a shared tree across the factors. For aligned coding regions another option is the Goldman–Yang codon model. Under the standard genetic code the states are the 61 sense codons, and the rate of a change at one nucleotide depends on whether that change alters the amino acid in the current codon. The likelihood factors over complete codons conditional on the model and tree. This permits dependence of nucleotide columns within each codon. [Schöniger and von Haeseler (1994), pp. 240–247](https://doi.org/10.1006/mpev.1994.1026), [Goldman and Yang (1994), p. 726, Eq. (1)](https://doi.org/10.1093/oxfordjournals.molbev.a040153), [MrBayes 3.2.7a manual, §§6.1.2–6.1.3](https://raw.githubusercontent.com/NBISweden/MrBayes/0176ac2d0bfed53a5bc0aaf3f5a3def71f23575f/doc/manual/Manual_MrBayes_v3.2.pdf#page=140).
+
+Yang's (2008) baleen-whale analysis used the one-ratio codon model M0 in MrBayes. The Methods describe MCMC over trees and Table 3 gives posterior probabilities for distinct topologies under M0. This supplies the Bayesian tree calculation for the coding-region example. [Yang (2008), §2 and Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC2607411/#tbl3).
+
+Meyer, Dib, Silvestro and Salamin (2019) also allow the pairing to be unknown. In CoevRJ each column is either a single-site character or a member of exactly one coevolving pair in each sample. Their likelihood multiplies pruning factors over singletons and pair states for the proposed configuration. A reversible-jump sampler jointly updates the configuration, tree topology, branch lengths and substitution parameters. Figure 1 specifies the sampled posterior quantities, and the Methods specify the topology proposals and the moves that add or remove coevolving pairs. The 16S rRNA analysis used an alignment of 146 taxa. [Meyer et al. (2019), Fig. 1, Results and Materials and Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC6421416/).
+
+## Correlated rates along the alignment
+
+Felsenstein and Churchill (1996) give an exact likelihood at fixed tree and model parameters under a finite stationary Markov chain of rate categories $C_i$. With stationary weights $\pi_j$, transition probabilities $A_{jh}$, and pruning likelihoods $e_i(j)=\Pr(D_i\mid C_i=j,T,\theta)$, their backward recursion is
+
+```text
+b_n(j) = e_n(j)
+b_i(j) = e_i(j) sum_h A[j,h] b_(i+1)(h)
+L(T, theta) = sum_j pi[j] b_1(j)
+```
+
+The sum integrates every hidden rate path in $O(nk^2)$ arithmetic for $n$ columns and $k$ categories once the emissions are available. The observations are independent conditional on the entire rate path. Marginalizing a correlated path can make neighboring columns dependent even at a fixed tree and parameter values. For example, with the same substitution model at two consecutive sites and the transition law $A_{jh}=\lambda\mathbf{1}_{j=h}+(1-\lambda)\pi_h$ in Eq. (17), the probability of a given pattern occurring at both sites exceeds the square of its marginal probability by $\lambda$ times the stationary variance of its emission probability. Identical rows of $A$ recover the independent-rate likelihood. [Felsenstein and Churchill (1996), pp. 94–97, Eqs. (2)–(3), (6), (10)–(11), (17)](https://doi.org/10.1093/oxfordjournals.molbev.a025575).
+
+Yang (1995) describes a separate autocorrelated discrete-gamma model. Its finite category transitions approximate the continuous rate process. MrBayes implements it as `lset rates=adgamma` in nucleotide tree MCMC, with a prior on the correlation parameter. Given the finite-category approximation, the hidden-state sum is part of the sequence likelihood used to sample trees. The same likelihood recurrence can evaluate branch lengths supplied by a molecular-clock tree. [Yang (1995), pp. 993–1005](https://doi.org/10.1093/genetics/139.2.993), [Ronquist et al. (2012)](https://doi.org/10.1093/sysbio/sys029), [MrBayes 3.2.7a manual, §6.6.2 and Appendix A](https://raw.githubusercontent.com/NBISweden/MrBayes/0176ac2d0bfed53a5bc0aaf3f5a3def71f23575f/doc/manual/Manual_MrBayes_v3.2.pdf#page=154).
+
+## Scope of the answer
+
+These are published computational realizations of the proposed extension for models with factorizations that make likelihood evaluation feasible. The other example in Mau et al., the Tavaré–Feng process, permits a general positive stationary law on whole sequences. Direct pruning for an alignment of length $n$ represents each ancestral sequence as a state in a set of size $4^n$. The block and rate models give tractable likelihoods for their specific dependence structures. A practical posterior sampler for an arbitrary sequence-wide law lies outside their scope. Tavaré and Feng's simulations study the behavior of an independent-site tree estimator on dependent data. In the catalogue, `felsenstein1996.5` instead concerns HMMs whose hidden states change the tree topology along an alignment. [Tavaré and Feng (1995), pp. 55–57](https://www.columbia.edu/cu/simontavare/STpapers-pdf/TF95.pdf#page=2), [question `felsenstein1996.5`](../../../questions/felsenstein1996.5.json).
+
+The cited authors developed the results. OpenAI Codex checked the source correspondence and drafted this catalogue entry under the direction of the repository maintainers.

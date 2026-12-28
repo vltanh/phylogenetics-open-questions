@@ -1,0 +1,760 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\definecolor{ink}{RGB}{22,57,91}
+\definecolor{rust}{RGB}{156,65,28}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\MC}{\mathcal M}
+\newcommand{\R}{\mathbb R}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\iid}{\mathrm{iid}}
+\newcommand{\sep}{\operatorname{sep}}
+\newcommand{\err}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\up}{\mathrm{up}}
+\newcommand{\lo}{\mathrm{lo}}
+\title{Tree compatibility tests for alignments and split scores}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A split network may show conflict even when every site evolved on the same tree.
+We test for a unique minimum among the products of pair similarities on a quartet.
+For independent sites the test has a finite uniform size bound and an explicit power
+guarantee. It applies to the equal-input model with a uniform refresh distribution,
+including binary symmetric and Jukes--Cantor evolution. At level $5\%$, 600 sites
+suffice for power at least $98\%$ on a specified mixture of discordant DNA trees.
+For binary patterns on $d=4m$ taxa, the minimax sample size to detect a quartet
+product gap $\delta$ is of order
+$\delta^{-2}\max\{\log(d/\alpha),\log(1/\beta)\}$ for small gaps and
+errors $\alpha,\beta\le 1/4$. A star and a single unknown block of discordant
+splits give the lower bound. For a separate additive experiment on split weights,
+we determine the exact worst-case false positive probability of incompatible-pair
+rejection. This gives a cubic calibration algorithm on a fixed circle.
+\end{abstract}
+
+\section{What constitutes evidence against a tree?}
+Huson and Bryant~\cite[p.~265]{HB06} consider a network inferred from an
+alignment. Does its conflict exceed what sampling on a tree could plausibly
+produce? Their procedure rejects when the splits whose simultaneous confidence
+intervals exclude zero are incompatible. They report low power in simulations.
+The question is \texttt{huson2005.3} in the catalogue.
+
+We use two criteria for adequate power. First specify a departure that changes
+the distribution of observations. Then demand a miss probability at most
+$\beta$ at level $\alpha$ and compare the number of sites required with that
+of \emph{any} test. The product gap below admits this comparison, even for
+randomized tests using the entire alignment. A large gap also admits a short
+finite-sample certificate for a DNA example. These statements concern power
+against specified departures. A mixture can give the same pair means as a tree.
+An arbitrarily small perturbation cannot be detected with uniformly high power
+at a fixed sample size.
+
+The test uses the alignment underlying the network. It can scan every quartet,
+without a fitted order, or report only witnesses in a data-selected region
+of the network. The latter choice preserves the size bound with the full
+threshold. Power then depends on retaining the witness. The guarantee is
+unconditional over sampling, including when a network is drawn from those data.
+It does not give conditional size among alignments selected for a conflicting
+picture, or control multiplicity across many genes.
+
+\paragraph{Related work.}
+Four-point deviations underlie the $\delta$ plots of Holland et al.~\cite{Holland}.
+Cherryh, Minh and Lanfear~\cite{CML21} use tree proportion and a parametric
+bootstrap. Products of correlations appear in tests of Gaussian latent trees
+such as Leung and Drton~\cite{LD18}. Bryant~\cite{Bryant05} treats evolution on
+split systems. The companion catalogue studies \texttt{huson2005.1} and
+\texttt{huson2005.2} examine additive quartet contrasts, aggregate split energy
+and balanced confidence intervals. Here normalized sequence similarities
+enter products directly. This allows zero similarities and avoids estimating
+logarithmic distances near saturation. A separate part of this paper studies
+the incompatible-pair test itself, when a noise law for split scores is available.
+
+\section{Testing by quartet products}
+Let $X_{ab}$ be a function of a single site, for taxa $a,b$ in a set of
+size $d\ge1$. Sites are independent draws from the same finite law. The entries
+within a site may depend on each other arbitrarily. Initially assume
+$-1\le X_{ab}\le1$ and $0\le p_{ab}=\E X_{ab}\le1$. Write $\widehat p$ for
+the average over $n>0$ sites. The null condition $H$ requires, for each
+ordered quartet of distinct taxa, that
+\[
+ p_{ab}p_{cd}\ \ge\ \min\{p_{ac}p_{bd},p_{ad}p_{bc}\}.
+\]
+In a symmetric table the least of the three products must be repeated.
+On positive similarities, taking negative logarithms gives the usual
+requirement that the largest of the three distance sums be repeated.
+We use only this necessary condition for tree evolution. For a general
+table it need not imply a tree model. A quartet has gap at least $\delta$
+in the specified ordering when
+\[
+ p_{ab}p_{cd}+\delta\ \le\ \min\{p_{ac}p_{bd},p_{ad}p_{bc}\}.
+\]
+
+For a table $v$ define $U_{ab}=\clip(v_{ab}+r)$ and
+$L_{ab}=\clip(v_{ab}-r)$ with $\clip(x)=\max(0,\min(1,x))$.
+Write $\sep(v,r;a,b,c,d)$ for
+\[
+ U_{ab}U_{cd}<\min\{L_{ac}L_{bd},L_{ad}L_{bc}\}.
+\]
+Reject if $\sep(\widehat p,r;a,b,c,d)$ holds for any ordered quartet.
+A tie at an endpoint is inconclusive. A symmetric table needs only
+three choices of the candidate minimum per unordered quartet.
+Accumulating features of constant cost and scanning takes
+$O(nd^2+d^4)$ operations and $O(d^2)$ working storage beyond the input.
+Set $e_n(x)=\exp(-nx^2/2)$.
+
+\begin{theorem}[Size and a single witness]\label{thm:scan}
+For $r,u\ge0$, under $H$ the chance of rejection is at most $2d^2 e_n(r)$.
+If a fixed quartet has gap at least $\delta>4(r+u)$, the chance of failing
+to reject is at most $12 e_n(u)$.
+\end{theorem}
+\begin{proof}
+For a bounded feature $Y$, Hoeffding's lemma~\cite{Hoeffding} gives
+$\E\exp(x(Y-\E Y))\le\exp(x^2/2)$. Multiply over sites. On an upper
+deviation above $x\ge0$ the exponential of the centered sum times $x$
+is at least $\exp(nx^2)$. Markov's inequality gives $e_n(x)$.
+Apply this to $-Y$ too. A union bound gives probability at most $2d^2e_n(r)$
+that any entry misses its radius. Otherwise clipping preserves coverage
+since the means are in $[0,1]$. Products of nonnegative entries are
+monotone in both factors. A rejection would force a strict minimum at
+the population table.
+
+For power use just the six entries of the specified quartet. Except with
+probability $12 e_n(u)$ they all have error at most $u$. Every upper endpoint
+is then at most its mean plus $r+u$, and every lower endpoint is at least
+its mean minus $r+u$. In $[0,1]$, moving two factors by at most $r+u$
+in the adverse direction costs at most $2(r+u)$ in the product, by changing
+one factor at a time. Comparing an upper and a lower product therefore costs
+at most $4(r+u)$. Both strict inequalities follow.
+\end{proof}
+
+\begin{corollary}[A sample size for prescribed errors]\label{cor:budget}
+For $0<\alpha,\beta<1$ choose
+\[
+ r_\alpha=\sqrt{2\log(2d^2/\alpha)/n}.
+\]
+This gives size at most $\alpha$. Against any quartet with gap at least
+$\delta>0$, the miss probability is at most $\beta$ if
+\[
+ n\ \ge\ N_{\up}(d,\delta,\alpha,\beta)
+ :=\frac{162}{\delta^2}\max\{\log(2d^2/\alpha),\log(12/\beta)\}.
+\]
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:scan} gives the size bound. Take
+$u=\sqrt{2\log(12/\beta)/n}$. The budget puts each radius at most
+$\delta/9$, so $4(r_\alpha+u)<\delta$. The miss bound follows.
+\end{proof}
+
+The threshold uses neither the gap nor the location of the witness.
+For fixed positive gap and fixed $d$, the miss probability tends to zero.
+The next result uses the actual products when the factorwise bound loses
+too much precision.
+
+\begin{theorem}[Range and interval refinement]\label{thm:scaled}
+Suppose $X_{ab}\in[1-2s,1]$ with $s>0$. At half-width $sr$ the size
+bound under $H$ is $2d^2 e_n(r)$, for $r\ge0$. If
+$\sep(p,s(r+u);a,b,c,d)$ holds for one quartet and $u\ge0$,
+the miss probability is at most $12 e_n(u)$.
+\end{theorem}
+\begin{proof}
+The feature $(X_{ab}-(1-s))/s$ lies in $[-1,1]$. Applying the exponential
+moment estimate to this feature bounds a deviation above $sx$ in absolute
+value by $2e_n(x)$ for $x\ge0$. The union bound over the table and monotonicity
+of products give size control. For power, restrict to the six entries.
+When all six errors are at most $su$, the observed intervals of half-width
+$sr$ lie in the population intervals of half-width $s(r+u)$ by monotonicity
+of clipping. Separation survives this restriction.
+\end{proof}
+
+\section{Sequence models and a testable network alternative}
+Index a finite family of cuts by $i$. A cut is a Boolean assignment $S_i$
+to the taxa. Give it attenuation $q_i\in[0,1]$, calling it active if
+$q_i<1$. Its pair factor is $q_i$ if it separates the pair, and $1$
+otherwise. Denote by $p_{ab}$ the product of these factors over the family.
+On a quartet the cut groups $ac\mid bd$ when $a,c$ have one value and $b,d$
+the opposite value.
+
+Two cuts conflict when some ordered quartet has the groups $ac\mid bd$
+and $ad\mid bc$, respectively. This is equivalent to having a taxon in
+each intersection of sides. Call the active family compatible if no pair
+conflicts. Call it weakly compatible if no quartet exhibits all three
+pairings as groups of active cuts. In particular, a circular system is weakly
+compatible. In the induced cyclic order of four taxa an interval cannot
+group the alternating pair against its complement.
+
+\begin{theorem}[What the products detect]\label{thm:cuts}
+A compatible active family satisfies $H$, even with zero attenuations.
+For a weakly compatible family with positive attenuations, $H$ is equivalent
+to compatibility. More quantitatively, let active cuts $i,j$ group
+$ac\mid bd$ and $ad\mid bc$ respectively in a weakly compatible family.
+If $q_i^2,q_j^2\le1-w$ and all pair means are at least $\rho$, with
+$w,\rho\ge0$, then this quartet has gap at least $w\rho^2$.
+\end{theorem}
+\begin{proof}
+Consider the factor from one cut in each of the three products. The
+possibilities are $(1,1,1)$ for a constant cut, $(q_i,q_i,q_i)$ for
+a singleton against the other three, and $(1,q_i^2,q_i^2)$ up to permutation
+for a paired cut. The $1$ marks its group. If no active cut groups
+$ac\mid bd$, the $ac,bd$ product is at most the $ab,cd$ product.
+If some active cut does group $ac\mid bd$, compatibility excludes
+$ad\mid bc$ and gives the other inequality in $H$.
+
+In the stated conflict, weak compatibility excludes $ab\mid cd$. Isolate
+the factor from $i$ and use the absence of that grouping at every other cut.
+Repeat with $j$ to obtain
+\[
+ p_{ab}p_{cd}\le q_i^2 p_{ac}p_{bd},
+ \qquad p_{ab}p_{cd}\le q_j^2 p_{ad}p_{bc}.
+\]
+The gaps are each at least $w\rho^2$. With all attenuations positive
+and both specified cuts active, both inequalities between the low product
+and its competitors are strict. This proves the converse.
+\end{proof}
+
+Both restrictions in the converse matter. Three equally attenuated pairings
+on four taxa can make all products equal. A pendant factor of zero can
+erase the contrast on a quartet. Thus failure to reject need not certify
+the absence of conflict.
+
+\paragraph{A generating law.}
+Use a finite abelian group of $K\ge2$ states, such as additions modulo
+four for DNA. For each site draw independent increments $Z_i$ with mass
+$q_i\ind_{\{z=0\}}+(1-q_i)/K$ at $z$. Start all taxa in a common state
+and add $Z_i$ to every taxon on the designated side $S_i=1$. Denote the
+resulting states by $Y_a$. A common translation cancels from the score
+\[
+ X_{ab}=\frac{K\ind_{\{Y_a=Y_b\}}-1}{K-1}.
+\]
+In a rooted tree take the designated sides to be the clades below its edges.
+The increment law copies a parent's state with probability $q_i$, otherwise
+refreshing uniformly. This is the uniform equal-input transition. For
+$K=4$ it gives the Jukes--Cantor model, including the limiting uniform
+transition. On overlapping sides the construction is an explicit split
+model. It need not describe a directed history of reticulation.
+
+\begin{theorem}[A sequence test with a model guarantee]\label{thm:model}
+The increments define a probability law. The score lies in $[-1,1]$ and its
+mean is exactly the pair product of separating cut factors. With $n>0$
+independent sites the scan at $r_\alpha$ has size at most $\alpha$ on every
+compatible family. For a weakly compatible family with a conflict as in
+Theorem~\ref{thm:cuts} and $w,\rho>0$, it has power at least $1-\beta$
+as soon as $n\ge N_{\up}(d,w\rho^2,\alpha,\beta)$.
+\end{theorem}
+\begin{proof}
+Each increment has nonnegative mass summing to one, and the joint law
+is their product. The possible scores are $1$ and $-1/(K-1)$.
+For a fixed state at one endpoint the sum over all possible states
+at the other is zero. If an increment affects just one endpoint, averaging
+over that increment therefore multiplies the current score by $q_i$.
+If it affects both or neither, the score stays fixed. Independence justifies
+averaging an increment with the other values fixed. Equivalently, exchanging
+one coordinate of the product space with an independent draw of that
+coordinate preserves joint mass. Induct on the set of increments, starting
+from equality at the common state. This gives the claimed means, all in
+$[0,1]$. Apply Theorem~\ref{thm:cuts} and Corollary~\ref{cor:budget}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[line cap=round,line join=round,thick]
+\foreach \x/\u/\v in {0/B/C,4.4/C/B} {
+  \begin{scope}[xshift=\x cm]
+  \draw[ink] (-1.3,0.85) node[left]{$A$} -- (-0.55,0) -- (-1.3,-0.85) node[left]{$\u$};
+  \draw[ink] (1.3,0.85) node[right]{$\v$} -- (0.55,0) -- (1.3,-0.85) node[right]{$D$};
+  \draw[rust] (-0.55,0) -- node[above,font=\small]{$.04$} (0.55,0);
+  \end{scope}
+}
+\begin{scope}[xshift=8.9cm]
+  \draw[ink] (0,0) rectangle (1.7,1.7);
+  \node[above left] at (0,1.7) {$A$};
+  \node[above right] at (1.7,1.7) {$B$};
+  \node[below left] at (0,0) {$C$};
+  \node[below right] at (1.7,0) {$D$};
+  \draw[rust,dashed] (0,1.7) -- (1.7,0) (0,0) -- (1.7,1.7);
+\end{scope}
+\end{tikzpicture}
+\caption{The DNA mixture chooses a tree independently for each site. Each
+pendant attenuation is $.95$. At right the solid pairs have mean $.4693$
+and the dashed pairs mean $.0361$. The dashed diagonals give the unique low pairing.}
+\end{figure}
+
+\begin{corollary}[An explicit DNA mixture]\label{cor:example}
+On four taxa let $K=4$ and $n\ge600$. The half-width $1/10$ gives
+size at most $1/20$ under $H$ for the normalized score with means in $[0,1]$.
+At each site independently choose $AB\mid CD$ or $AC\mid BD$ with equal
+probability. Give each pendant edge attenuation $19/20$ and the internal
+edge attenuation $1/25$. The probability of missing this alternative
+is at most $1/50$. The miss bound applies to any independent and identically
+distributed sites with the same six means and score range.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:model} the $AD$ and $BC$ means are
+$(19/20)^2/25=361/10000$. For each remaining pair the internal edge
+separates it in just one topology. The mean is
+$(19/20)^2(1+1/25)/2=4693/10000$. The range is $[-1/3,1]$, so use
+$s=2/3$ and $r=u=3/20$ in Theorem~\ref{thm:scaled}. At population
+half-width $1/5$, $(.0361+.2)^2<(.4693-.2)^2$. Hence the low pairing
+is separated. Since $\exp(27/4)\ge(2.7)^6(1+3/4)>640$,
+the size is at most $32/640$ and the miss probability at most
+$12/640<1/50$.
+\end{proof}
+
+For the synthetic data in \texttt{checks/mixture.fasta}, the $AD,BC$ upper
+product at this width is $793/40500$. The other two lower products are
+at least $27547/202500$, so the test rejects. The power calculation
+uses the sampling law independently of this realization.
+
+\section{How many sites are necessary?}
+Consider $m\ge1$ blocks with taxa $A,B,C,D$ in each, giving $d=4m$.
+Use binary states, so $X_{ab}$ is the product of the signs $(-1)^{Y_a}$
+and $(-1)^{Y_b}$. At a star with common root state zero let every leaf flip
+independently with probability $1/4$. Its word mass in one block is
+\[
+ b(x)=3^{4-|x|}/256,\qquad x\in\{0,1\}^4,
+\]
+where $|x|$ counts the ones. Write $x^J$ for reversal of the bits in $J$.
+Take $0<t\le1/4$ and $0\le u\le t^2$. In one unknown block use mass
+\[
+ a(x)=(1-2t+u)b(x)+(t-u)\{b(x^{BD})+b(x^{CD})\}+u b(x^{BC}).
+\]
+This is the effect of flips on $BD$ and $CD$, each of marginal probability
+$t$, with joint probability $u$. The double flip affects $BC$.
+At $u=t^2$ these are independent cut increments. The two overlapping sides
+are intervals in the order $A,B,D,C$, also when the blocks are concatenated.
+At $u=0$ a fair choice of one of the sides, followed by a flip with probability
+$2t$ on that side, gives a mixture of trees with the same pendant noise.
+The remaining taxa attach directly to the root. The root state is fixed
+for the lower bound, so the argument even allows knowledge of that state.
+
+Let $P$ denote the star law on the full site and $Q_j$ the law with just
+block $j$ changed, with blocks independent in both cases. For $n$ sites
+write $\E_0,\E_j$ for expectations under $P^{\otimes n},Q_j^{\otimes n}$.
+
+\begin{lemma}[Binary witnesses and the cost of a local change]\label{lem:profiles}
+The scores are bounded by one in absolute value. These laws have all
+pair means in $[0,1]$. The star satisfies $H$, and each changed law
+has gap at least $t/32$ on its $AD,BC$ pairing. For $L=a/b$,
+\[
+ \E_b L^2=1+\chi,\qquad
+ \chi=\frac{104t^2-160tu+96u^2}{9}\le\frac{104}{9}t^2 .
+\]
+\end{lemma}
+\begin{proof}
+The flip probabilities are nonnegative and sum to one. Each sign has
+absolute value one and star mean $1/2$, so all distinct star pair means
+are $1/4$. In the altered block the sign means, in order, are
+$(1,1-2t,1-2t,1-4(t-u))/2$. They are nonnegative, giving nonnegative
+means across blocks by independence. Within that block the $AD,BC$ pair
+means are $(1-4(t-u))/4$ and the other distinct pair means are $(1-2t)/4$.
+This follows by counting flips that reverse exactly one endpoint.
+Consequently the gap is
+\[
+ \frac{(2t-4u)(2-6t+4u)}{16}\ \ge\ \frac{t}{32}
+\]
+since $4u\le t$ and $6t\le3/2$.
+
+For the second moment let $R_J=b(x^J)/b(x)$. A single bit reversal has
+likelihood ratio $1/3$ or $3$, with mean one and second moment $7/3$.
+Independence yields $\E_b R_I R_J=(7/3)^{|I\cap J|}$.
+Expand the square of
+$1+(t-u)(R_{BD}+R_{CD}-2)+u(R_{BC}-1)$.
+The distinct pairs of flipped sets intersect in one bit. Substitution
+gives the displayed polynomial, also obtained by summing over the binary
+words. Since $0\le u\le t$, its last two terms sum to a nonpositive number.
+\end{proof}
+
+\begin{theorem}[A lower bound for every test]\label{thm:lower}
+Let $0<\alpha,\beta\le1/2$. For any rejection probability $\phi$ taking
+values in $[0,1]$ as a function of the whole alignment, suppose that
+$\E_0\phi\le\alpha$ and $\E_j\phi\ge1-\beta$ for every $j$.
+Writing $\Delta=1-\alpha-\beta$, one must have
+\[
+ \begin{split}
+ m\Delta^2&\le\alpha(1-\alpha)\big((1+\chi)^n-1\big),\\
+ \Delta^2&\le\beta(1-\beta)\big((1+2\chi)^n-1\big).
+ \end{split}
+\]
+In particular $n\ge N_{\lo}(m,t,\alpha,\beta)$, where
+\[
+ N_{\lo}=\frac{9}{104t^2}\max\left\{
+ \log\!\left(1+\frac{m\Delta^2}{\alpha(1-\alpha)}\right),
+ \frac12\log\!\left(1+\frac{\Delta^2}{\beta(1-\beta)}\right)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+If $0\le f\le1$, $\E f\le h\le1/2$ and $\E g=0$, then
+\[
+ (\E fg)^2\le h(1-h)\E g^2.
+\]
+Indeed $\E(f-h)^2\le (1-2h)\E f+h^2\le h(1-h)$ by $f^2\le f$.
+Apply Cauchy--Schwarz to $(f-h)g$.
+
+The likelihood ratio $L_j$ of the changed law to the star is the product
+of the block ratios $L$ over the $n$ sites. Under the star it has mean
+one and second moment $(1+\chi)^n$ by Lemma~\ref{lem:profiles}.
+Ratios at distinct block locations are independent. Thus
+$g=\sum_j(L_j-1)$ is centered with second moment
+$m((1+\chi)^n-1)$. Since
+$\E_0(\phi g)=\sum_j(\E_j\phi-\E_0\phi)\ge m\Delta$,
+the preceding inequality gives the first bound after division by $m$.
+
+For any one location the reverse change of measure is legitimate since
+$a\ge b/2>0$. At a single block,
+\[
+ \E_a (1/L)^2=\E_b(1/L)
+ \le \E_b\{2-L+2(L-1)^2\}=1+2\chi .
+\]
+Here $1/L=2-L+(L-1)^2/L$. Over sites, $L_j^{-1}-1$ has mean zero
+under the changed law, and its second moment is at most $(1+2\chi)^n-1$.
+Use $f=1-\phi$, $g=L_j^{-1}-1$ and $h=\beta$ under this law.
+The left side involves
+$\E_j(fg)=\E_0(1-\phi)-\E_j(1-\phi)\ge\Delta$.
+This proves the second bound. Use $1+x\le\exp(x)$ with the stated
+upper bound on $\chi$ and take logarithms to finish.
+\end{proof}
+
+\begin{corollary}[Minimax order on observed binary patterns]\label{cor:rates}
+On $d=4m$ taxa consider all binary site laws with nonnegative pair
+means. Require size at most $\alpha$ on $H$ and miss probability at most
+$\beta$ whenever some quartet has gap at least $\delta$. For
+$0<\delta\le1/128$ and $0<\alpha,\beta\le1/4$, the least sample size lies
+between $N_{\lo}(m,32\delta,\alpha,\beta)$ and
+$\lceil N_{\up}(4m,\delta,\alpha,\beta)\rceil$. In particular it has order
+\[
+ \delta^{-2}\max\{\log(d/\alpha),\log(1/\beta)\}.
+\]
+\end{corollary}
+\begin{proof}
+Use the indicator of the rejection event in Corollary~\ref{cor:budget}.
+For the other direction put $t=32\delta$ and $u=0$ in
+Lemma~\ref{lem:profiles}. Uniform risk control includes this star and
+all these alternatives, so Theorem~\ref{thm:lower} applies.
+For the order comparison, $\Delta\ge1/2$ and $m\ge1$.
+The logarithms in the lower bound dominate
+$\log(1+m/(4\alpha))$ and $\log(1+1/(4\beta))$, respectively.
+For $x\ge4$, $\log(1+x/4)\ge\tfrac12\log x$ since
+$(1+x/4)^2\ge x$. Replacing $m$ by $4m$ in the logarithm costs at most
+a constant factor. The upper logarithms have the same order.
+\end{proof}
+
+The lower bound also applies with $u=t^2$ to a class containing the
+star and these independent overlapping cuts. It concerns the hardest
+unknown location. Many large conflicts, known locations, or other
+structural information can lead to higher power. The constants in the
+two budgets need not be close.
+
+\section{An exact envelope for split scores}
+What if only split weights are available? In a separate experiment, take a
+fixed finite simple undirected graph $G=(V,E)$ of incompatibilities, a
+real noise vector $Z$ with fixed joint law and fixed thresholds $\tau$.
+Observe $Y_v=\theta_v+Z_v$. The null consists of nonnegative signals
+supported on a compatible set, meaning a set containing no incompatible pair.
+For splits this is the classical pairwise compatibility criterion for
+a tree~\cite{HB06,BH23}. Trivial splits are isolated vertices and may be
+omitted. Consider the events
+\[
+ R_\theta=\{\exists\,ij\in E\colon Y_i>\tau_i,\ Y_j>\tau_j\},\qquad
+ B_S=\{\exists\,i\notin S\colon Z_i>\tau_i\}.
+\]
+We assume a supplied additive law. Data-dependent orders and estimated
+NeighborNet weights need their own justification for such a law.
+
+Write $\MC(G)$ for the inclusion-maximal compatible sets. Each compatible
+set extends to a member of $\MC(G)$ by finite enlargement. For $S\in\MC(G)$
+every outside vertex has a neighbour in $S$.
+
+\begin{theorem}[Arbitrary dependent noise]\label{thm:general}
+Put $\theta^{S,k}_i=k\ind_{\{i\in S\}}$. Then
+\[
+ \sup_{k\in\mathbb N}\Prb(R_{\theta^{S,k}})=\Prb(B_S)
+ \quad(S\in\MC(G)),\qquad
+ \sup_{\theta\text{ null}}\Prb(R_\theta)=\max_{S\in\MC(G)}\Prb(B_S).
+\]
+\end{theorem}
+\begin{proof}
+If a null support lies in $S\in\MC(G)$ then an incompatible pair
+has at least one endpoint outside $S$. There the signal is zero.
+Thus $R_\theta\subseteq B_S$. This proves the upper bounds.
+For any fixed maximal $S$, the events for $\theta^{S,k}$ are increasing.
+Given an outcome in $B_S$, pick an outside exceedance $j$ and its
+neighbour $i\in S$. Since $Z_i$ is real, some natural number $k$ makes
+$k+Z_i>\tau_i$. Hence the union of these events is $B_S$.
+Continuity from below proves the saturation formula. These signals are
+null, giving the reverse bound. The maximum exists by finiteness.
+\end{proof}
+
+Attainment at finite signal need not hold under unbounded negative noise.
+On a finite sample space a large enough common amplitude forces all
+coordinates in $S$ above their thresholds everywhere. Without independence,
+the outside event probabilities may be computationally difficult.
+
+\begin{theorem}[Heterogeneous independent coordinates]\label{thm:independent}
+Suppose the coordinates are independent and put
+$q_v=\Prb(Z_v\le\tau_v)$. For any $S\subseteq V$,
+\[
+ \Prb(B_S)=1-\prod_{v\notin S}q_v,\qquad
+ \sup_{\theta\text{ null}}\Prb(R_\theta)=
+ 1-\min_{T\in\MC(G)}\prod_{v\notin T}q_v.
+\]
+\end{theorem}
+\begin{proof}
+The complement of $B_S$ requires the simultaneous non-exceedance of
+every coordinate outside $S$. Independence gives the product including
+the empty product $1$. Substitute in Theorem~\ref{thm:general}.
+\end{proof}
+
+\begin{corollary}[Common non-exceedance probability]\label{cor:homogeneous}
+If $q_v=q$ for all $v$ under independence, put
+$K=\max_{S\in\MC(G)}|V\setminus S|$. The exact null size is $1-q^K$.
+When all maximal supports have size $r$, $K=|V|-r$.
+\end{corollary}
+\begin{proof}
+The product in Theorem~\ref{thm:independent} is $q^{|V\setminus S|}$.
+For $0\le q\le1$ it is nonincreasing in the exponent. The largest exponent
+is attained, including when $V$ is empty.
+\end{proof}
+
+Thus a smallest maximal compatible set is least favourable under a common
+$q$. On a path $a,b,c$, the maximal sets are $\{b\}$ and $\{a,c\}$.
+For $0<q<1$ using only the larger set would give $1-q$ in place of
+$1-q^2$.
+
+\begin{proposition}[Pair power]\label{prop:power}
+Under independence, for any signal and incompatible pair $ij$,
+\[
+ \Prb(R_\theta)\ge
+ \Prb(Z_i>\tau_i-\theta_i)\Prb(Z_j>\tau_j-\theta_j).
+\]
+\end{proposition}
+\begin{proof}
+The endpoints are distinct because loops are excluded. Their exceedances
+are independent, and their intersection implies rejection.
+\end{proof}
+
+For independent standard Gaussian errors the bound is
+$\Phi(\theta_i-\tau_i)\Phi(\theta_j-\tau_j)$. On a graph consisting of one
+edge, a common exceedance probability $p$ at zero gives rejection probability
+$p^2$ at the star but null supremum $p$. Calibrating $p^2=.05$ can therefore
+give size near $.224$. Conversely, for $K>0$, direct calibration
+$q=(1-\alpha)^{1/K}$ permits a weakly smaller common threshold than
+simultaneous non-exceedance on all $|V|$ coordinates, since $K\le|V|$.
+For continuous standardized Gaussian noise the threshold is
+$\Phi^{-1}((1-\alpha)^{1/K})$. With atoms a chosen quantile may have
+a larger non-exceedance probability than the target.
+
+\section{Calibration on a fixed circle}
+For $N\ge4$ taxa in a fixed circular order put polygon vertices
+$0,\ldots,N-1$ at the gaps between taxa. Label the diagonal $(i,j)$ by the
+split with half-open side $[i,j)$, for $0\le i<i+1<j<N$ and
+$(i,j)\ne(0,N-1)$. This side excludes the taxon indexed by $N-1$,
+so the representation is unique. Assume the full diagonal set, with
+each diagonal used exactly once. The interval $[i,j]$ of polygon vertices
+has a recursive triangulation consisting of a single edge if $j=i+1$.
+Otherwise choose a pivot $i<k<j$, take recursive triangulations of
+$[i,k]$ and $[k,j]$, and insert $(i,j)$. Thus the record contains the
+closing edge of every nonsingle interval, including the outer edge of the
+full polygon.
+
+\begin{lemma}[Compatible sets and triangulations]\label{lem:polygon}
+The represented splits conflict precisely when their diagonals interlace.
+There are $N(N-3)/2$ coordinates. Maximal compatible sets are precisely
+the recursive triangulations after deleting the outer edge. Each contains
+$N-3$ diagonals, leaving $(N-2)(N-3)/2$ outside.
+\end{lemma}
+\begin{proof}
+The intersection of the two complements contains $N-1$. The other
+intersections are all nonempty exactly when the two half-open intervals
+overlap without nesting. This is strict interlacing of their endpoints.
+Counting potential right endpoints for each left endpoint gives
+$\sum_{\ell=1}^{N-2}\ell$ chords of span at least two, including the outer
+edge. Removing that edge gives $N(N-3)/2$.
+
+A recursive triangulation on $[i,j]$ has $j-i-1$ recorded chords by
+induction. Its subintervals share only the pivot and neither contains the
+new closing edge. The same separation shows inductively that no chords
+interlace. Conversely, any noninterlacing set of chords of span at least
+two on $[i,j]$ extends to a recursive triangulation. For a nonsingle
+interval choose $k<j$ largest among $i+1$ and endpoints of supplied
+chords $(i,k)$. Every supplied chord other than $(i,j)$ lies on one side
+of $k$. Indeed, a chord $(a,b)$ with $a<k<b$ and $a=i$ forces $b=j$
+by the largest choice. If $i<a$, then $k>i+1$ and $(i,k)$ would interlace
+$(a,b)$. Recurse on both sides. On the full interval any maximal compatible
+set therefore gives a triangulation when the outer edge is inserted.
+Every triangulation is maximal after deletion of that edge, since an
+enlargement would extend to one of greater cardinality. Subtracting
+the support size from the coordinate count gives the outside size.
+\end{proof}
+
+\begin{corollary}[Exact common-tail circle size]\label{cor:circle}
+With independent coordinates and common non-exceedance probability $q$,
+the size on the complete circle is $1-q^{(N-2)(N-3)/2}$.
+\end{corollary}
+\begin{proof}
+Use the outside size from Lemma~\ref{lem:polygon} in
+Corollary~\ref{cor:homogeneous}.
+\end{proof}
+
+For $N=3$ there are no coordinates and rejection is impossible.
+For heterogeneous $q_{ij}$ set $q_{0,N-1}=1$. An edge interval has product
+one. At a pivot multiply $q_{ij}$ by the two subinterval products.
+Compute the nonnegative table
+\[
+ D(i,i+1)=1,\qquad
+ D(i,j)=q_{ij}\max_{i<k<j}\{D(i,k)D(k,j)\}\quad(i+1<j).
+\]
+
+\begin{theorem}[Bellman certificate]\label{thm:bellman}
+Suppose the factors and table entries are nonnegative. Suppose the
+edge equalities hold, each pivot value $q_{ij}D(i,k)D(k,j)$ is at most
+$D(i,j)$, and at each nonsingle interval some pivot attains equality.
+Then $D(i,j)$ is the greatest recursive triangulation product on $[i,j]$.
+This holds for tables on the natural numbers and for a finite table
+restricted to $0\le i<j<N$.
+\end{theorem}
+\begin{proof}
+Induct on the triangulation. Its product is nonnegative. At an edge it
+equals the table entry. At a join multiply the bounds for the two
+subintervals, multiply by $q_{ij}$ and apply the pivot inequality.
+For attainment induct on the interval length. A single edge already
+attains the entry. Otherwise take an attaining pivot and join the
+attaining subtriangulations on both shorter intervals. For a finite table,
+extend the factors by zero beyond the table, setting exterior edge entries
+to one and other exterior entries to zero. The certificate holds there
+automatically. The extension leaves all interior products unchanged.
+\end{proof}
+
+\begin{theorem}[Maximum retained product]\label{thm:retained}
+For the complete circle, the certified $D(0,N-1)$ is the maximum of
+$\prod_{e\in S}q_e$ over $S\in\MC(G)$.
+\end{theorem}
+\begin{proof}
+At each join, the subinterval chord sets are disjoint and the closing edge
+is absent from both. Induction therefore identifies a recursive product
+with the product over its chord set. Conversely, a record built by adjoining
+closing edges admits such a recursive product by following its splits.
+The outer factor is one. Lemma~\ref{lem:polygon} identifies the underlying
+sets with the maximal supports, and Theorem~\ref{thm:bellman} gives the
+greatest value.
+\end{proof}
+
+\begin{theorem}[Exact heterogeneous circle size]\label{thm:calibration}
+For independent coordinates on the complete circle, the exact size is
+\[
+ \begin{cases}
+ 1 & \text{if some diagonal has } q_e=0,\\
+ 1-\displaystyle\frac{\prod_e q_e}{D(0,N-1)}
+       &\text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+For positive factors the outside product equals the total product divided
+by the retained product. Theorem~\ref{thm:retained} maximizes the denominator
+and Theorem~\ref{thm:independent} gives the size.
+For a zero factor on $(i,j)$ there is a conflicting diagonal.
+If $i>0$ take $(i-1,i+1)$, otherwise take $(j-1,j+1)$, possible because
+the diagonal is internal. Extend that singleton to a maximal compatible
+set. Its outside product is zero, so the same independent formula gives one.
+\end{proof}
+
+Filling intervals in order of increasing span examines $\binom{N}{3}$
+pivots, so the table takes $O(N^3)$ arithmetic operations and $O(N^2)$
+entries. This is classical polygon optimization~\cite{MR08}. Exact
+rational bit costs depend on the input lengths. For positive probabilities
+backtrack an attaining pivot at every join. For a zero factor one can
+instead take the fan of all diagonals incident to $i+1$, which omits
+$(i,j)$. The checker verifies all pivot values and independently checks the
+support for noncrossing, maximality and the required product.
+In \texttt{checks/example.json} the diagonal probabilities are
+$q_{02}=19/20$, $q_{03}=9/10$, $q_{13}=99/100$, $q_{14}=4/5$ and
+$q_{24}=9/10$. The support $\{(0,3),(1,3)\}$ leaves outside product
+$171/250$, giving size $79/250$.
+
+\section{Scope and reproducibility}
+\paragraph{Sequence data.}
+The finite-site law, independent samples, score means, probability bounds,
+sparse alternatives and testing inequalities are encoded in Lean.
+The minimax statement uses the two explicit finite inequalities.
+Its order notation follows by the elementary logarithm comparison in the text.
+The mutation model uses sums over cuts and fixes the common root to zero,
+which leaves equality scores unchanged. The relationship to clades, circular
+intervals and named substitution models is the interpretation of these
+equations. Rate mixtures on a single tree need not satisfy the product
+identity. Linked sites, selected alignments, missing data, heterogeneous
+compositions and arbitrary substitution processes are outside this
+calibration. Rejection can indicate model failure as well as network signal.
+
+\paragraph{Computation.}
+For a $K$-letter alignment, \texttt{checks/sequence.py} takes
+$s=K/(2(K-1))$ and computes all scores from equality counts. Its default
+width is $sz$, with $z$ chosen by rational bisection on the grid of step
+$1/(1000n)$. The level check, for a positive integer $h$, is
+\[
+ (1+nz^2/(2h))^h\ge 2d^2/\alpha .
+\]
+Since $1+x\le e^x$ this implies $2d^2e_n(z)\le\alpha$.
+The grid implementation is conservative. The minimax upper bound uses
+the analytic radius of Corollary~\ref{cor:budget}. The script also accepts
+a prescribed width satisfying its level check. It rejects missing states.
+
+\paragraph{Split scores.}
+The Lean envelope uses Mathlib measures, nonnegative extended-real
+probabilities and coordinate independence in the form
+\texttt{iIndepFun}. The saturation and general supremum identities hold
+even for outer measures induced by a measure when measurability has not
+been imposed. For the probability interpretation the noise functions are
+measurable. The circle formalization uses a bijective labeling by the
+internal diagonals, arithmetic on half-open intervals and two equivalent
+encodings of recursive triangulations. The elementary noncrossing completion
+argument and chord counts share the polygon construction of the companion
+\texttt{huson2005.1} formalization. The map in \texttt{docs/theorem-map.tsv}
+records the Lean statements. Python programs, running time, numerical input
+files and the interpretation of biological models are separate from the
+kernel proofs.
+
+\begin{thebibliography}{9}
+\bibitem{Bryant05} D. Bryant.
+Extending tree models to split networks.
+In L. Pachter and B. Sturmfels, editors,
+\emph{Algebraic Statistics for Computational Biology},
+Cambridge University Press, 322--334 (2005).
+\href{https://www.maths.otago.ac.nz/~dbryant/publications.html}{Author bibliography}.
+\bibitem{BH23} D. Bryant and D. H. Huson.
+NeighborNet: improved algorithms and implementation.
+\emph{Frontiers in Bioinformatics} 3, 1178600 (2023).
+\href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\bibitem{CML21} C. Cherryh, B. Q. Minh and R. Lanfear.
+A test statistic to quantify treelikeness in phylogenetics.
+Preprint (2021).
+\href{https://doi.org/10.1101/2021.02.16.431544}{doi:10.1101/2021.02.16.431544}.
+\href{https://github.com/caitlinch/treelikeness}{Author implementation}.
+\bibitem{Hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58, 13--30 (1963).
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{Holland} B. R. Holland, K. T. Huber, A. Dress and V. Moulton.
+$\delta$ plots: A tool for analyzing phylogenetic distance data.
+\emph{Molecular Biology and Evolution} 19, 2051--2059 (2002).
+\href{https://pubmed.ncbi.nlm.nih.gov/12446797/}{PMID 12446797}.
+\bibitem{HB06} D. H. Huson and D. Bryant.
+Application of phylogenetic networks in evolutionary studies.
+\emph{Molecular Biology and Evolution} 23, 254--267 (2006).
+\href{https://doi.org/10.1093/molbev/msj030}{doi:10.1093/molbev/msj030}.
+\bibitem{LD18} D. Leung and M. Drton.
+Algebraic tests of general Gaussian latent tree models (2018).
+\href{https://arxiv.org/abs/1810.11526}{arXiv:1810.11526}.
+\bibitem{MR08} W. Mulzer and G. Rote.
+Minimum-weight triangulation is NP-hard.
+\emph{Journal of the ACM} 55, Article 11 (2008).
+\href{https://arxiv.org/abs/cs/0601002}{arXiv:cs/0601002}.
+\end{thebibliography}
+\end{document}

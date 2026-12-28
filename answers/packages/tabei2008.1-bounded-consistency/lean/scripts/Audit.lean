@@ -1,0 +1,11 @@
+import BoundedConsistency.Main
+
+#print axioms BoundedConsistency.cutoff_row_card
+#print axioms BoundedConsistency.cutoff_column_card
+#print axioms BoundedConsistency.cutoff_preserves_mass
+#print axioms BoundedConsistency.product_preserves_mass
+#print axioms BoundedConsistency.convex_preserves_mass
+#print axioms BoundedConsistency.sparse_join_exact
+#print axioms BoundedConsistency.mask_preserves_mass
+#print axioms BoundedConsistency.mask_cannot_add_support
+#print axioms BoundedConsistency.projection_exact

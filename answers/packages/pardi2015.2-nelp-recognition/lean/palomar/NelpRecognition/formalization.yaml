@@ -1,0 +1,285 @@
+version: v0.4
+project:
+  name: Canonical network inference from sets of rooted weighted trees
+  description: Every realizable finite set of rooted weighted trees has a unique selected funnel-free
+    representative of minimum vertex count for a fixed taxon order. A finite Boolean projection tests
+    signatures before constructing a network. For rational observations the method minimizes symmetric
+    difference over all networks with finite sets of positive real edge lengths, without a supplied bound
+    on vertices, reticulations or hidden lengths.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q17
+  - 92D15
+sources:
+- title: Canonical network inference from sets of rooted weighted trees
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+  note: Lean verifies path extension, visible depths, bounded witness unions, exact encoding of restricted
+    displays, Boolean elimination, representative recovery, rational sampling, score transport and finite
+    minimization. The proof uses Pardi and Scornavacca's canonical reduction. Tree coding, host numbering,
+    minimum-size assembly and the transition from arc subsets to the score theorem are manuscript arguments.
+    Lean checks the arithmetic reduction and saturated recurrence for NELP. Source complexity results,
+    running times and Python code are external.
+  authors:
+  - The-Anh Vu-Le
+- title: 'Reconstructible Phylogenetic Networks: Do Not Distinguish the Indistinguishable'
+  type: article
+  relationship: background
+  location: https://doi.org/10.1371/journal.pcbi.1004135
+- title: A mathematical theory of explicit phylogenetic networks with edge lengths
+  type: article
+  relationship: background
+  location: https://doi.org/10.1371/journal.pcbi.1004135.s001
+- title: Indistinguishable weighted networks with different NELP status
+  type: article
+  relationship: background
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/9718f18360344e29244d8cf3b94a25ce0728b6eb/answers/packages/pardi2015.1-two-taxon-reduction/docs/paper.pdf
+- title: On the equal-subset-sum problem
+  location: https://doi.org/10.1016/0020-0190(92)90226-L
+  type: article
+  relationship: background
+- title: Equal-Subset-Sum Faster Than the Meet-in-the-Middle
+  location: https://doi.org/10.4230/LIPIcs.ESA.2019.73
+  type: article
+  relationship: background
+- title: A sharp size bound for indistinguishable networks with different NELP status
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/1dd0c8aec63cdd2615af1fc3e75e862337aa4fe4/answers/packages/pardi2015.1-open-separation/docs/paper.pdf
+  type: article
+  relationship: background
+related_formalizations: []
+status:
+  scope: Lean verifies path extension, visible depths, bounded witness unions, exact encoding of restricted
+    displays, Boolean elimination, representative recovery, rational sampling, score transport and finite
+    minimization. The proof uses Pardi and Scornavacca's canonical reduction. Tree coding, host numbering,
+    minimum-size assembly and the transition from arc subsets to the score theorem are manuscript arguments.
+    Lean checks the arithmetic reduction and saturated recurrence for NELP. Source complexity results,
+    running times and Python code are external.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa
+      and verified Con-Ron.
+    prompting_notes: Relate the display set to weighted path patterns. Verify the witness bound, Boolean
+      projection, recovery and score transport. Check the arithmetic reduction and path counts for NELP.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
+fidelity:
+  divergences: Lean verifies path extension, visible depths, bounded witness unions, exact encoding of
+    restricted displays, Boolean elimination, representative recovery, rational sampling, score transport
+    and finite minimization. The proof uses Pardi and Scornavacca's canonical reduction. Tree coding,
+    host numbering, minimum-size assembly and the transition from arc subsets to the score theorem are
+    manuscript arguments. Lean checks the arithmetic reduction and saturated recurrence for NELP. Source
+    complexity results, running times and Python code are external.
+review:
+  status: AI reviewed and Lean verified
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts
+    the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  verification_status: Lean verified
+  namespace: NelpRecognitionChallenge
+  statements:
+  - lean: NelpRecognitionChallenge.vertex_count
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.spine_has_two_children
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.leaf_has_no_children
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.child_rank_increases
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.parent_none_iff_root
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.children_iff_parent
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.terminal_path_length
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.nelp_iff_subsetWeight_injective
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.not_nelp_iff_subsetCollision
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.collision_iff_equalSubsetSum
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.not_nelp_iff_equalSubsetSum
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:reduction
+  - lean: NelpRecognitionChallenge.nelp_total_increment_bound
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: prop:range
+  - lean: NelpRecognitionChallenge.root_only_iff
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:root
+  - lean: NelpRecognitionChallenge.histogram_recurrence
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:dp
+  - lean: NelpRecognitionChallenge.cappedCount_correct
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:dp
+  - lean: NelpRecognitionChallenge.collision_test_correct
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:dp
+  - lean: NelpRecognitionChallenge.pathWeights_complete
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:dp
+  - lean: NelpRecognitionChallenge.pathWeights_length_bound
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:dp
+  - lean: NelpRecognitionChallenge.displayed_code
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:visible
+  - lean: NelpRecognitionChallenge.exposes
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:visible
+  - lean: NelpRecognitionChallenge.prefix_observed
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:visible
+  - lean: NelpRecognitionChallenge.option_difference
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:visible
+  - lean: NelpRecognitionChallenge.option_observed
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:visible
+  - lean: NelpRecognitionChallenge.path_limit
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:bound
+  - lean: NelpRecognitionChallenge.support_limit
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:bound
+  - lean: NelpRecognitionChallenge.trim_image
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:bound
+  - lean: NelpRecognitionChallenge.bounded_witness
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:bound
+  - lean: NelpRecognitionChallenge.requirements_iff
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:clauses
+  - lean: NelpRecognitionChallenge.embedding_table
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:clauses
+  - lean: NelpRecognitionChallenge.forget_iff
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:projection
+  - lean: NelpRecognitionChallenge.project_iff
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:projection
+  - lean: NelpRecognitionChallenge.realizable
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:projection
+  - lean: NelpRecognitionChallenge.host_test
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:projection
+  - lean: NelpRecognitionChallenge.recover_correct
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:selector
+  - lean: NelpRecognitionChallenge.chosen
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:selector
+  - lean: NelpRecognitionChallenge.unique_code
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:selector
+  - lean: NelpRecognitionChallenge.essential
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:selector
+  - lean: NelpRecognitionChallenge.host_choice
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:selector
+  - lean: NelpRecognitionChallenge.straddling
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:sample
+  - lean: NelpRecognitionChallenge.rational_sample
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: lem:sample
+  - lean: NelpRecognitionChallenge.rational_replacement
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:replace
+  - lean: NelpRecognitionChallenge.preserve_score
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:replace
+  - lean: NelpRecognitionChallenge.score_budget
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:fit
+  - lean: NelpRecognitionChallenge.trimming
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:fit
+  - lean: NelpRecognitionChallenge.fitting_budget
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:fit
+  - lean: NelpRecognitionChallenge.finite_optimum
+    module: NelpRecognition.Solution
+    status: lean-verified
+    source: thm:fit
+repository:
+  role: substantive-development

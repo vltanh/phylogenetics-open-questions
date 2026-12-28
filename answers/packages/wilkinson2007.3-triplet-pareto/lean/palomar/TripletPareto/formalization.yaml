@@ -1,0 +1,368 @@
+version: v0.4
+project:
+  name: When triplet fit reverses a unanimous resolution
+  description: For every n at least seven, three binary input trees unanimously display a rooted triple contradicted
+    by the unique triplet-fit topology. The best score omitting the opposing resolution is n minus six votes below
+    the optimum. A violating optimum can tie on six labels. An unsupported resolution survives strict consensus
+    on five labels. The six-label optimum condition has an exact description by input support and score.
+    In a tie violating unanimity, distinct optimal input patterns each have frequency at least 2/15.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
+sources:
+- title: When triplet fit reverses a unanimous resolution
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: formalizes
+  note: The profile families, split bounds, topology arguments and sharp thresholds.
+- title: Properties of Supertree Methods in the Consensus Setting
+  authors:
+  - Mark Wilkinson
+  - James A. Cotton
+  - François-Joseph Lapointe
+  - Davide Pisani
+  id: doi:10.1080/10635150701245370
+  type: article
+  location: Systematic Biology 56 (2007), 330–337
+  relationship: background
+  note: Appendix, pages 336 to 337. Triplet Pareto, co-Pareto and sub-Pareto questions.
+  author_endorsement: not-contacted
+- title: On the Weighted Quartet Consensus Problem
+  authors:
+  - Manuel Lafond
+  - Celine Scornavacca
+  type: article
+  id: doi:10.4230/LIPIcs.CPM.2017.28
+  location: Theorem 14
+  relationship: background
+  author_endorsement: not-contacted
+  note: Unrooted quartet analogue. The triplet proof is independent.
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Triplet fit on binary inputs with identical leaf sets. The counterexamples cover unresolved output hierarchies
+    and strict consensus. Sharp label thresholds are proved for binary candidates. A violating binary optimum through six
+    labels forces input topologies to be optimal, giving simultaneous preservation of all agreements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Lean standard library, project-wide axiom collection, separate exports, Comparator with Lean, NanoDa
+      and verified Con-Ron, and independent integer checks.
+    prompting_notes: Check support multiplicities, complete pattern enumeration, laminar refinements and the difference
+      between common triples and common clusters.
+  notes: The Challenge imports definitions and certificate data. The Solution imports the proofs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Numbered statements and direct proof references are mapped to the library. Numerical cross-checks cover
+    canonical weights, split inequalities, integer mixtures, small hierarchies including contractions and larger
+    instances of the copy family.
+fidelity:
+  divergences: For the finite lower bounds the formal statements fix the distinguished resolution and label consecutive
+    leaves starting at zero. Relabelling gives the general names used in the paper. Topology means equality of proper
+    cluster sets. The literature interpretation and independent Python checks lie outside the kernel.
+alignment:
+  namespace: TripletParetoChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:occurrence
+    lean:
+    - agreement_profile
+  - source: lem:weights
+    lean:
+    - weights_correct
+  - source: lem:compress
+    lean:
+    - fitScore_eq_score
+  - source: lem:raw
+    lean:
+    - fitScore_le_rawScore
+  - source: lem:table
+    lean:
+    - split_certificate
+  - source: lem:bound
+    lean:
+    - rawScore_le_upper
+  - source: thm:upper
+    lean:
+    - fitScore_le_36
+  - source: lem:witness
+    lean:
+    - witness_score
+  - source: lem:ties
+    lean:
+    - input_scores
+  - source: lem:count
+    lean:
+    - input_triple_counts
+  - source: thm:ordinary
+    lean:
+    - pareto_counterexample
+  - source: thm:two
+    lean:
+    - two_inputs
+  - source: lem:forced
+    lean:
+    - force_cluster
+  - source: lem:determine
+    lean:
+    - same_from_triples
+  - source: lem:refine
+    lean:
+    - six_refinement
+  - source: lem:anchortable
+    lean:
+    - anchor_certificate
+  - source: lem:adjusted
+    lean:
+    - adjusted_bound
+  - source: thm:anchor
+    lean:
+    - projected_bounds
+  - source: lem:binary
+    lean:
+    - grown_binary
+  - source: lem:copy
+    lean:
+    - copy_display
+  - source: lem:extra
+    lean:
+    - extra_display
+  - source: lem:size
+    lean:
+    - extra_size
+  - source: lem:profile
+    lean:
+    - input_properties
+  - source: lem:distinct
+    lean:
+    - profile_distinct
+  - source: lem:score
+    lean:
+    - score_formula
+  - source: lem:list
+    lean:
+    - listed_nodup
+  - source: lem:coverage
+    lean:
+    - supported_list
+  - source: thm:fit
+    lean:
+    - fit_formula
+  - source: lem:budget
+    lean:
+    - score_bound
+  - source: lem:attain
+    lean:
+    - witness_attains
+  - source: lem:avoid
+    lean:
+    - first_attains
+  - source: thm:maximize
+    lean:
+    - witness_maximizes
+  - source: thm:margin
+    lean:
+    - exclusion_bound
+  - source: cor:margin
+    lean:
+    - exact_loss
+  - source: cor:robust
+    lean:
+    - robust_reversal
+  - source: lem:pinned
+    lean:
+    - optimal_pinned
+  - source: lem:front
+    lean:
+    - force_front
+  - source: lem:shape
+    lean:
+    - force_shape
+  - source: thm:unique
+    lean:
+    - unique_shape
+  - source: lem:common
+    lean:
+    - shared_shape
+  - source: thm:star
+    lean:
+    - star_reversal
+  - source: thm:family
+    lean:
+    - family_counterexample
+  - source: cor:seven
+    lean:
+    - seven_scores
+  - source: thm:pareto
+    lean:
+    - triplet_fit_counterexample
+  - source: thm:sharp
+    lean:
+    - sharp_deficit
+  - source: lem:enumerate
+    lean:
+    - pattern_mem
+  - source: lem:realize
+    lean:
+    - pattern_realized
+  - source: lem:mixture
+    lean:
+    - dominating_mixture
+  - source: thm:small
+    lean:
+    - small_dominance
+  - source: cor:threshold
+    lean:
+    - small_exception
+  - source: thm:inputs
+    lean:
+    - optimal_inputs
+  - source: thm:classify
+    lean:
+    - balanced_iff
+  - source: thm:four
+    lean:
+    - unsupported_improves
+  - source: lem:five-check
+    lean:
+    - five_checked
+  - source: lem:five-bound
+    lean:
+    - five_bound
+  - source: thm:five
+    lean:
+    - unsupported_five
+theorems:
+- id: agreement_profile
+  lean: TripletParetoChallenge.agreement_profile
+- id: weights_correct
+  lean: TripletParetoChallenge.weights_correct
+- id: fitScore_eq_score
+  lean: TripletParetoChallenge.fitScore_eq_score
+- id: fitScore_le_rawScore
+  lean: TripletParetoChallenge.fitScore_le_rawScore
+- id: split_certificate
+  lean: TripletParetoChallenge.split_certificate
+- id: rawScore_le_upper
+  lean: TripletParetoChallenge.rawScore_le_upper
+- id: fitScore_le_36
+  lean: TripletParetoChallenge.fitScore_le_36
+- id: witness_score
+  lean: TripletParetoChallenge.witness_score
+- id: input_scores
+  lean: TripletParetoChallenge.input_scores
+- id: input_triple_counts
+  lean: TripletParetoChallenge.input_triple_counts
+- id: pareto_counterexample
+  lean: TripletParetoChallenge.pareto_counterexample
+- id: two_inputs
+  lean: TripletParetoChallenge.two_inputs
+- id: force_cluster
+  lean: TripletParetoChallenge.force_cluster
+- id: same_from_triples
+  lean: TripletParetoChallenge.same_from_triples
+- id: six_refinement
+  lean: TripletParetoChallenge.six_refinement
+- id: anchor_certificate
+  lean: TripletParetoChallenge.anchor_certificate
+- id: adjusted_bound
+  lean: TripletParetoChallenge.adjusted_bound
+- id: projected_bounds
+  lean: TripletParetoChallenge.projected_bounds
+- id: grown_binary
+  lean: TripletParetoChallenge.grown_binary
+- id: copy_display
+  lean: TripletParetoChallenge.copy_display
+- id: extra_display
+  lean: TripletParetoChallenge.extra_display
+- id: extra_size
+  lean: TripletParetoChallenge.extra_size
+- id: input_properties
+  lean: TripletParetoChallenge.input_properties
+- id: profile_distinct
+  lean: TripletParetoChallenge.profile_distinct
+- id: score_formula
+  lean: TripletParetoChallenge.score_formula
+- id: listed_nodup
+  lean: TripletParetoChallenge.listed_nodup
+- id: supported_list
+  lean: TripletParetoChallenge.supported_list
+- id: fit_formula
+  lean: TripletParetoChallenge.fit_formula
+- id: score_bound
+  lean: TripletParetoChallenge.score_bound
+- id: witness_attains
+  lean: TripletParetoChallenge.witness_attains
+- id: first_attains
+  lean: TripletParetoChallenge.first_attains
+- id: witness_maximizes
+  lean: TripletParetoChallenge.witness_maximizes
+- id: exclusion_bound
+  lean: TripletParetoChallenge.exclusion_bound
+- id: exact_loss
+  lean: TripletParetoChallenge.exact_loss
+- id: robust_reversal
+  lean: TripletParetoChallenge.robust_reversal
+- id: optimal_pinned
+  lean: TripletParetoChallenge.optimal_pinned
+- id: force_front
+  lean: TripletParetoChallenge.force_front
+- id: force_shape
+  lean: TripletParetoChallenge.force_shape
+- id: unique_shape
+  lean: TripletParetoChallenge.unique_shape
+- id: shared_shape
+  lean: TripletParetoChallenge.shared_shape
+- id: star_reversal
+  lean: TripletParetoChallenge.star_reversal
+- id: family_counterexample
+  lean: TripletParetoChallenge.family_counterexample
+- id: seven_scores
+  lean: TripletParetoChallenge.seven_scores
+- id: triplet_fit_counterexample
+  lean: TripletParetoChallenge.triplet_fit_counterexample
+- id: sharp_deficit
+  lean: TripletParetoChallenge.sharp_deficit
+- id: pattern_mem
+  lean: TripletParetoChallenge.pattern_mem
+- id: pattern_realized
+  lean: TripletParetoChallenge.pattern_realized
+- id: dominating_mixture
+  lean: TripletParetoChallenge.dominating_mixture
+- id: small_dominance
+  lean: TripletParetoChallenge.small_dominance
+- id: small_exception
+  lean: TripletParetoChallenge.small_exception
+- id: optimal_inputs
+  lean: TripletParetoChallenge.optimal_inputs
+- id: balanced_iff
+  lean: TripletParetoChallenge.balanced_iff
+- id: unsupported_improves
+  lean: TripletParetoChallenge.unsupported_improves
+- id: five_checked
+  lean: TripletParetoChallenge.five_checked
+- id: five_bound
+  lean: TripletParetoChallenge.five_bound
+- id: unsupported_five
+  lean: TripletParetoChallenge.unsupported_five
