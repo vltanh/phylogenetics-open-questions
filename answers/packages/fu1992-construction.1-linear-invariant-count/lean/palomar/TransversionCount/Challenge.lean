@@ -1,13 +1,12 @@
-import Mathlib
+module
 
-/-! Independent challenge: only listed theorem proofs are holes. -/
+public import Mathlib
 
--- BEGIN SHARED DEFINITIONS
 /-! Exact source-model definitions for balanced-transversion invariant counting.
 The observable order is E,V,R,Y; nucleotide order is A,G,C,T.
-Source-reviewed proof draft. No Lean compilation is claimed. -/
+The same basis is used for the proof and the challenge. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators
 
 namespace TransversionCount
@@ -55,6 +54,13 @@ def Balanced (M : Matrix4) : Prop :=
   M 0 2 = M 0 3 ∧ M 1 2 = M 1 3 ∧ M 2 0 = M 2 1 ∧ M 3 0 = M 3 1 ∧
   M 0 1 + M 0 2 = M 1 0 + M 1 2 ∧
   M 2 0 + M 2 3 = M 3 0 + M 3 2
+
+/-- Fu and Li's stochastic semigroup, with the diagonal difference equalities of p. 202. -/
+def FuLiBalanced (M : Matrix4) : Prop :=
+  (∀ i, ∑ j, M i j = 1) ∧
+  M 0 2 = M 0 3 ∧ M 1 2 = M 1 3 ∧ M 2 0 = M 2 1 ∧ M 3 0 = M 3 1 ∧
+  M 0 0 - M 0 1 = M 1 1 - M 1 0 ∧
+  M 2 2 - M 2 3 = M 3 3 - M 3 2
 
 def Strict (p : Params) : Prop := ∀ i j, 0 < sourceMatrix p i j
 
@@ -180,7 +186,7 @@ def selectedWord : (t : Tree) → t.Decor (Fin 7) → t.Word
   | .fork l r, d => (l.selectedWord d.2.1,r.selectedWord d.2.2)
 
 def amplitude : (t : Tree) → t.Decor (Fin 7) → t.Word → ℝ
-  | .leaf, d, w => if input d = w then 1 else 0
+  | .leaf, d, w => if input d = (show Letter from w) then 1 else 0
   | .fork l r, d, w => l.amplitude d.2.1 w.1 * r.amplitude d.2.2 w.2 *
       multiplicationCoefficient (output (l.rootLabel d.2.1))
         (output (r.rootLabel d.2.2)) (input d.1)
@@ -206,14 +212,22 @@ def InvariantSpace (t : Tree) : Submodule ℝ (t.Word → ℝ) where
     exact (congrArg₂ (· + ·) (hv d) (hw d)).trans (zero_add 0)
   smul_mem' := by
     intro c v hv d
-    simp only [relation, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
-    rw [hv d, smul_zero]
+    change (∑ w, (c • v) w • t.run elementary d w) = 0
+    calc
+      _ = c • t.relation elementary v d := by
+        rw [relation, Finset.smul_sum]
+        exact Finset.sum_congr rfl (fun w _ => mul_smul c (v w) (t.run elementary d w))
+      _ = 0 := by rw [hv d, smul_zero]
 
 end Tree
 
 inductive Kind where
   | zero | e | r | y | full
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype Kind where
+  elems := {.zero, .e, .r, .y, .full}
+  complete k := by cases k <;> decide
 
 namespace Kind
 
@@ -280,6 +294,13 @@ def inverseObservation : (t : Tree) → t.Word → t.Word → ℝ
   | .leaf, x, w => fromStates (unit x) w
   | .fork l r, x, w => l.inverseObservation x.1 w.1 * r.inverseObservation x.2 w.2
 
+theorem sum_smul_pattern {ι : Type} [Fintype ι] (c : ℝ) (f g : ι → ℝ) :
+    (∑ x, (c • f) x * g x) = c * ∑ x, f x * g x := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  exact mul_assoc c (f x) (g x)
+
 def observableMap (t : Tree) : (t.Word → ℝ) →ₗ[ℝ] (t.Word → ℝ) where
   toFun v x := ∑ w, v w * t.observation w x
   map_add' := by
@@ -287,7 +308,8 @@ def observableMap (t : Tree) : (t.Word → ℝ) →ₗ[ℝ] (t.Word → ℝ) whe
     simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
   map_smul' := by
     intro c v; ext x
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+    change (∑ w, (c • v) w * t.observation w x) = c * ∑ w, v w * t.observation w x
+    exact sum_smul_pattern c v (fun w => t.observation w x)
 
 def inverseObservableMap (t : Tree) : (t.Word → ℝ) →ₗ[ℝ] (t.Word → ℝ) where
   toFun f w := ∑ x, f x * t.inverseObservation x w
@@ -296,7 +318,8 @@ def inverseObservableMap (t : Tree) : (t.Word → ℝ) →ₗ[ℝ] (t.Word → �
     simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
   map_smul' := by
     intro c f; ext w
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+    change (∑ x, (c • f) x * t.inverseObservation x w) = c * ∑ x, f x * t.inverseObservation x w
+    exact sum_smul_pattern c f (fun x => t.inverseObservation x w)
 
 /-- Literal conditional nucleotide-pattern probabilities, including a root stem. -/
 def patternRun : (t : Tree) → t.Decor Params → t.Word → Vec
@@ -319,8 +342,8 @@ def PatternInvariantSpace (t : Tree) : Submodule ℝ (t.Word → ℝ) where
       zero_add]
   smul_mem' := by
     intro c f hf d hd i
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum,
-      hf d hd i, mul_zero]
+    change (∑ x, (c • f) x * t.patternUnstem d x i) = 0
+    rw [sum_smul_pattern, hf d hd i, mul_zero]
 
 end Tree
 
@@ -332,7 +355,7 @@ end TransversionCount
 /-! Partial for the catalogue question; exact all-edge-rootings definitions.
 These are direct probability-model definitions, not assumptions of the count. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators
 
 namespace TransversionCount
@@ -355,12 +378,16 @@ def identity (t : Tree) : t.RootView where
 def swap (l r : Tree) : (Tree.fork l r).RootView where
   shape := .fork r l
   relabel := Equiv.prodComm _ _
-  observation_eq := by intro w x; simp [Tree.observation, mul_comm]
+  observation_eq := by rintro ⟨a,b⟩ ⟨c,d⟩; change r.observation b d * l.observation a c = l.observation a c * r.observation b d; exact mul_comm _ _
 
 def left (l r c : Tree) : (Tree.fork (Tree.fork l r) c).RootView where
   shape := .fork l (.fork r c)
   relabel := Equiv.prodAssoc _ _ _
-  observation_eq := by intro w x; simp [Tree.observation, mul_assoc]
+  observation_eq := by
+    rintro ⟨⟨a,b⟩,d⟩ ⟨⟨x,y⟩,z⟩
+    change l.observation a x * (r.observation b y * c.observation d z) =
+      (l.observation a x * r.observation b y) * c.observation d z
+    ring
 
 def right (l r c : Tree) : (Tree.fork (Tree.fork l r) c).RootView where
   shape := .fork r (.fork l c)
@@ -369,7 +396,11 @@ def right (l r c : Tree) : (Tree.fork (Tree.fork l r) c).RootView where
     invFun := fun w => ((w.2.1,w.1),w.2.2)
     left_inv := by rintro ⟨⟨a,b⟩,c⟩; rfl
     right_inv := by rintro ⟨b,⟨a,c⟩⟩; rfl }
-  observation_eq := by intro w x; simp [Tree.observation]; ring
+  observation_eq := by
+    rintro ⟨⟨a,b⟩,d⟩ ⟨⟨x,y⟩,z⟩
+    change r.observation b y * (l.observation a x * c.observation d z) =
+      (l.observation a x * r.observation b y) * c.observation d z
+    ring
 
 def trans {t : Tree} (a : t.RootView) (b : a.shape.RootView) : t.RootView where
   shape := b.shape
@@ -410,15 +441,19 @@ def WeakInvariantSpace (t : Tree) : Submodule ℝ (t.Word → ℝ) where
       hf v hv d hd i, hg v hv d hd i, zero_add]
   smul_mem' := by
     intro a f hf v hv d hd i
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum,
-      hf v hv d hd i, mul_zero]
+    change (∑ x, (a • f) x * v.shape.patternUnstem d (v.relabel x) i) = 0
+    rw [sum_smul_pattern, hf v hv d hd i, mul_zero]
 
 end Tree
 
 /-- Eleven sufficient boundary states for the unknown-root intersection. -/
 inductive Packet where
   | z | zy | zr | ze | zey | zer | za | e | r | y | f
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+instance : Fintype Packet where
+  elems := {.z, .zy, .zr, .ze, .zey, .zer, .za, .e, .r, .y, .f}
+  complete k := by cases k <;> decide
 
 namespace Packet
 
@@ -626,7 +661,8 @@ def weakCaterpillarClosed (n : ℕ) : ℚ :=
   ((4:ℚ)^(n+1) - 18*(n:ℚ)^3 + 117*(n:ℚ)^2 - 111*n - 4)/81
 
 end TransversionCount
--- END SHARED DEFINITIONS
+
+public noncomputable section
 
 namespace TransversionCountChallenge
 
@@ -643,6 +679,9 @@ theorem positive_interpolation (j : Fin 7) (a b : Letter) :
 
 theorem elementary_from_positive (i : Fin 7) (x : Vec) :
     elementary i x = ∑ j : Fin 7, frameWeights i j • positiveFrame j x := by
+  sorry
+
+theorem fu_li_constraints (M : Matrix4) : FuLiBalanced M ↔ Balanced M := by
   sorry
 
 theorem source_model_exact (t : Tree) (v : t.Word → ℝ) :
@@ -686,6 +725,20 @@ theorem sharp_equality (t : Tree) :
 theorem caterpillar_attainment (n : ℕ) :
     (Module.finrank ℝ (comb n).PatternInvariantSpace:ℚ) =
       (2*(4:ℚ)^(n+1)-6*(n+1)-2)/9 := by
+  sorry
+
+theorem sequential_recurrence (n : ℕ) :
+    (Module.finrank ℝ (comb (n+1)).PatternInvariantSpace : ℚ) =
+      4 * (Module.finrank ℝ (comb n).PatternInvariantSpace : ℚ) + 2*(n+1) := by
+  sorry
+
+theorem sequential_five_and_six :
+    Module.finrank ℝ (comb 4).PatternInvariantSpace = 224 ∧
+      Module.finrank ℝ (comb 5).PatternInvariantSpace = 906 := by
+  sorry
+
+theorem five_leaf_split_two_three :
+    Module.finrank ℝ (Tree.fork (comb 1) (comb 2)).PatternInvariantSpace = 308 := by
   sorry
 
 theorem source_iff_ordinary (t : Tree) (v : t.Word → ℝ) :

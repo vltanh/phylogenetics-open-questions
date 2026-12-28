@@ -1,36 +1,59 @@
-#!/usr/bin/env python3
-"""Create a reproducible Palomar draft archive, including checks and manuscript."""
-from pathlib import Path
+"""Build or check the deterministic source and manuscript archive."""
+
+import argparse
 import hashlib
-import json
+from io import BytesIO
+from pathlib import Path
 import zipfile
 
-ROOT = Path(__file__).resolve().parent.parent
-ARCHIVE = ROOT/'palomar-submission.zip'
-EXCLUDED = {'.git','.lake','__pycache__'}
-TEMP_SUFFIXES = {'.pyc','.aux','.log','.out','.toc','.synctex.gz'}
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "submission.zip"
+CHECKSUM = ROOT / "submission.sha256"
+
+
+def material():
+    omitted = {"MANIFEST.sha256", OUTPUT.name, CHECKSUM.name}
+    for path in sorted(ROOT.rglob("*")):
+        name = path.relative_to(ROOT)
+        if {".lake", ".git", "__pycache__"}.intersection(name.parts):
+            continue
+        if path.is_file() and name.as_posix() not in omitted:
+            yield name.as_posix(), path.read_bytes()
+
+
+def build():
+    buf = BytesIO()
+    with zipfile.ZipFile(buf, mode="w") as archive:
+        for name, data in material():
+            info = zipfile.ZipInfo(name, (2026, 12, 4, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    return buf.getvalue()
+
+
+def checksum(data):
+    return f"{hashlib.sha256(data).hexdigest()}  {OUTPUT.name}\n"
 
 
 def main():
-    paths = [p for p in sorted(ROOT.rglob('*')) if p.is_file()
-             and not (set(p.relative_to(ROOT).parts)&EXCLUDED)
-             and p.suffix not in TEMP_SUFFIXES
-             and p.name not in {'palomar-submission.zip','submission-manifest.json'}]
-    manifest = {'format':'Palomar draft source archive', 'lean_compiled':False,
-                'comparator_run':False, 'nanoda_run':False,
-                'files':[{'path':str(p.relative_to(ROOT)),
-                          'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in paths]}
-    manifest_path = ROOT/'submission-manifest.json'
-    manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
-    with zipfile.ZipFile(ARCHIVE,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
-        for path in paths+[manifest_path]:
-            info = zipfile.ZipInfo(str(path.relative_to(ROOT)),date_time=(2026,11,30,0,0,0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info,path.read_bytes())
-    print(f'Created {ARCHIVE.name}: {len(paths)+1} files, {ARCHIVE.stat().st_size} bytes; '
-          'no build or verification receipt claimed.')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare the archive to the package")
+    args = parser.parse_args()
+    if not args.check:
+        data = build()
+        OUTPUT.write_bytes(data)
+        CHECKSUM.write_text(checksum(data))
+    if CHECKSUM.read_text() != checksum(OUTPUT.read_bytes()):
+        raise SystemExit("Archive checksum mismatch")
+    with zipfile.ZipFile(OUTPUT) as archive:
+        if archive.namelist() != [name for name, _ in material()]:
+            raise SystemExit("Archive member list mismatch")
+        for name, data in material():
+            if archive.read(name) != data:
+                raise SystemExit(f"Archive differs at {name}")
+    print("PASS source archive and checksum")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

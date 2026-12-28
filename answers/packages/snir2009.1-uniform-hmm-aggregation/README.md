@@ -1,151 +1,37 @@
-# Exact state aggregation while NET-HMM transition rates are fitted
+# Certified beam search and exact state aggregation for NET-HMMs
 
-**Question:** `snir2009.1`, Snir–Tuller (2009), network estimation.
+[Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Theorem map](docs/theorem-map.tsv) · [Scope](COVERAGE.md) · [Source conventions](RESEARCH.md) · [Verification](docs/AUDIT.md)
 
-**Catalogue outcome:** **partial**. The unrestricted network-search problem remains open.
+A transfer network with $r$ binary choices can have $2^r$ hidden states. The heuristic keeps at most $b$ sources per alignment column, expands their sparse transitions and charges the discarded mass against suffix likelihood bounds. With single-bit changes this requires at most $b(r+1)$ destinations per column. The resulting interval can certify a hill-climbing step or a winner among fitted networks. It bounds posterior errors and can certify a decoded path.
 
-**Formal status:** the pinned Lean build and axiom audit passed. Comparator accepted all 20 targets with Lean and NanoDa.
+For `snir2009.1` this is a **claimed resolution** of the request for more efficient heuristics in [Snir and Tuller, p. 641](https://doi.org/10.1142/S021972000900428X). Sampling biological data to estimate transfer-length distributions is a separate question. Full-width evaluation can still be necessary for a decisive comparison.
 
-The [paper](docs/paper.pdf) ([TeX](docs/paper.tex)) classifies exactly which state mergers remain
-valid throughout transition fitting in three families of switching HMMs. The theorem is uniform
-in the number of reticulations and the sequence length.
+## Run a fit
 
-| Transition family | All parameter-uniform exact partitions | Coarsest partition retaining emissions `E` |
+Use Python 3.10 or later from this directory. The inference examples use the standard library.
+
+```sh
+python3 -B checks/mosaic.py
+python3 -B checks/quotient.py checks/example.json
+python3 -B checks/verify.py
+```
+
+[The network example](checks/mosaic.py) fits a temporal network of DNA triples by comparing a change of edge lengths, a change of transfer positions, a transfer insertion and a proposed transition update with the incumbent. The transition proposal has a certified gain. The reported posterior bound is below $0.008$, and the maximum path changes at the first altered column.
+
+[The sparse engine](checks/beam.py) accepts a model with integer state IDs, a normalized prior accessible on selected states, sparse transition rows, column emissions and guaranteed bounds for all states. `scan` computes score and path certificates plus restricted posterior counts. `optimize` compares a dictionary of fitted models and widens unresolved beams. The `limit` argument sets a cap. A positive returned gap bounds the loss relative to the best supplied candidate. Fractions are exact throughout the inference. Decimal output is for display.
+
+## Exact reductions
+
+[The quotient compiler](checks/quotient.py) accepts integer or rational-string probabilities and full emission tables. The bit of index zero is least significant. The JSON fields are `r`, `family`, `initial` and `sites`. Each site supplies `weights` and `emissions`. Use zero event weights for the first site to emit directly from the initial law.
+
+| Family | Event order | Coarsest valid labels |
 | --- | --- | --- |
-| Freely fitted source-specific single-bit rates | Discrete partition or one block | Discrete unless `E` is constant |
-| Direction-specific rates for each coordinate, tied across the other coordinates | Coordinate projections | Retain precisely the emission-essential coordinates |
-| Symmetric rate for each coordinate, independently variable across coordinates | Cosets of binary linear subspaces | Cosets of the full translation-period subspace of `E` |
+| `symmetric` | Flip each bit in index order | Translation profiles by repeated neighbor pairing |
+| `directed` | Bit index, then reset value zero or one | Emission-essential coordinates |
+| `source` | Source code, then bit index | Single block for constant emissions, singleton states otherwise |
 
-The development also proves **exact full-likelihood preservation for every initial distribution
-and site-varying transition sequence**. It includes a rooted four-taxon network with two stacked
-reticulations whose switching displays form a `2+1+1` partition. Equal displayed trees cannot
-be merged in that switching chain: one flip takes the two members of the merged block to
-different tree blocks. The proof uses clade sets, so it distinguishes ordinary unordered rooted
-trees, not just different child orders in a drawing.
+Equal displayed trees can fail to give an exact reduction. The compiler checks signatures and event maps and retains a certificate of the quotient. It materializes the event tables, so the source-specific option is best used for small instances. The beam engine accepts implicit rows even when the only exact reduction is the identity.
 
-## Relation to the source problem
+## Verification
 
-Snir and Tuller ask for more efficient NET-HMM computations
-([journal paper](https://doi.org/10.1142/S021972000900428X);
-[preceding conference paper](https://doi.org/10.1007/978-3-540-87361-7_30)). Their source already
-uses transitions at Hamming distance at most one. We do not claim the usual sparse
-`O(r·2^r)` update as a new result.
-
-The classification concerns a **full switching-cube implementation**. NET-HMM can instead be
-defined directly on distinct displayed trees; the obstruction does not invalidate such a
-directly specified HMM. The coordinate-tied families are explicit additional assumptions,
-not consequences of unrestricted sparse transition fitting. Uniformity means validity for
-every independently varied rate vector, not just one fitted transition matrix. For instance,
-equal symmetric rates admit Hamming-weight aggregation, which generally fails when one
-coordinate rate changes.
-
-General HMM aggregation is established work
-([White–Mahony–Brushe, 2000](https://doi.org/10.1109/9.895565)); product/symmetry lumpings also
-predate this package ([D'Angeli–Donno, 2013](https://arxiv.org/abs/1304.4180)). The proposed
-contribution is the explicit parameter-uniform cube classification and its phylogenetic
-application. Historical priority has not been established by an exhaustive literature review.
-
-## Exact definitions and proof boundary
-
-The canonical [definitions](lean/CubeHMM/Defs.lean) contain no solution theorems. All scalar
-identities use rational numbers. A finite set of very lazy diagnostic chains, with total event
-weight at most `1/4`, separates the event coefficients. This is a **probe domain**, not a global
-constraint on general NET-HMM transition matrices. `events_mass_eq` proves sufficiency for
-arbitrary rational weights; the program checks actual per-row stochasticity.
-
-An emission signature may contain all site-pattern probabilities, structural identifiers known
-to determine them, or just the emissions for the supplied data. The last option certifies that
-data's likelihood. It does not certify unseen site patterns or later branch-length/substitution
-changes. Those changes require a renewed emission check or a structural certificate valid
-throughout the parameter family.
-
-The formal recurrence applies a transition before a site's emission. Set the first transition
-weights to zero for the conventional HMM initial-emission convention. It preserves sum-based
-likelihoods; a Viterbi maximum-path claim is not included.
-
-The finite stacked-network display is implemented explicitly by pruning unlabelled dead ends
-and suppressing unary vertices. The formal `SameTree` relation allows child swaps anywhere;
-`sameTree_invariants` proves that leaf sets and clades survive such swaps. A general graph-to-HMM
-compiler and phylogenetic pruning likelihoods are outside this package. The Python solver is
-separately checked reference code, not extracted or formally refined code.
-
-## Paper-to-Lean map
-
-| Paper | Declarations in `CubeHMM` |
-| --- | --- |
-| Proposition 2.1: finite diagnostic and stochastic masses | `uniform_iff_events`, `events_mass_eq`, `mass_nonnegative`, `mass_sum_one` |
-| Theorem 3.1: complete trichotomy | `symmetric_uniform_iff`, `directed_uniform_iff`, `source_uniform_iff`, `periods_closed` |
-| Theorem 4.1: coarsest symmetric quotient | `profile_compatible`, `profile_refines`, `profile_cosets`, `profile_coarsest` |
-| Theorem 4.2: coarsest directed quotient | `coordinates_minimal` |
-| Theorem 5.1: arbitrary initial law and changing rates | `descend_events`, `backward_lift`, `likelihood_exact` |
-| Proposition 6.1: actual displayed-tree obstruction | `stacked_display_table`, `sameTree_invariants`, `stacked_clades_table`, `stacked_clades_not_uniform` |
-
-There are **20 independent Palomar targets**. The extra ordered-display obstruction target is a
-supporting computational statement; the paper's non-plane tree claim uses clades.
-
-## Reference implementation
-
-```sh
-python3 checks/quotient.py checks/example.json
-python3 checks/verify.py
-python3 lean/scripts/check_draft.py
-```
-
-The example reduces eight switching states to two parity classes, with a nonuniform initial
-distribution and changing transition rates. Inputs and outputs use exact rational strings.
-`quotient.py` produces a partition, descended event maps, and the exact reduced likelihood.
-Its certificate checker returns a conflicting state pair and event if a proposed merger fails.
-
-Maximal symmetric-period search currently uses up to `O(4^r)` signature comparisons. Directed
-essential-coordinate detection uses `O(r·2^r)`. Certifying a supplied partition takes
-`O((1+|J|)·2^r)`, and reduced likelihood propagation then uses
-`O(L·(1+|J|)·|Q|)` rational arithmetic operations. Input validation and quotient construction
-have their own preprocessing costs. These are reference-program loop counts, not formal
-bit-complexity claims. The implementation
-does not remove worst-case exponential dependence on reticulation number.
-
-### Checks performed
-
-- **4,158** partitions exhaustively checked on all cubes through three coordinates.
-- **834** binary-emission/family cases checked for coarsest-quotient minimality.
-- **105** exact-rational likelihood comparisons with literal transition matrices.
-- **9** explicit sums over all hidden paths.
-- Four displays derived independently from the eleven-vertex edge list.
-- Common-rate Hamming-weight exceptions and source-row rates outside the global probe bound.
-- Challenge/Solution header equality, theorem-free definition closure, and a textual
-  placeholder/axiom scan.
-
-The reproducible output is in [results.json](checks/results.json).
-
-## Palomar package and kernel verification
-
-Project path: `snir2009.1-uniform-hmm-aggregation/lean`.
-
-The [Challenge](lean/palomar/CubeHMM/Challenge.lean) imports only canonical definitions;
-its 20 `sorry` placeholders are intentional. The [Solution](lean/palomar/CubeHMM/Solution.lean)
-repeats the statement headers exactly and uses the proof library. The proof library, Solution,
-and canonical definitions have no proof placeholders or custom axioms in their source.
-
-[Comparator configuration](lean/palomar/CubeHMM/comparator.json) and
-[formalization.yaml v0.4](lean/palomar/CubeHMM/formalization.yaml) are prepared. The axiom audit allowed only `propext`, `Classical.choice`, and `Quot.sound`.
-
-Lean and dependencies are pinned to the reference layout's `v4.37.0-rc1` toolchain and manifest.
-The following commands reproduce the verification.
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/CubeHMM/comparator.json
-```
-
-No external Palomar submission has been made. Source and mathematical review were performed
-by collaborating GPT-6 Astra Pro agents; no human proof review is claimed.
-
-## Remaining work
-
-The most useful next step is to characterize phylogenetic networks whose full weighted
-emission signatures have nontrivial translation periods, and to certify those periods across
-branch-length fitting. Approximate aggregation, general network search, and empirical
-performance remain open. The main 2009 optimization question is not marked solved.
+The [Lean project](lean/) and [Comparator configuration](lean/palomar/CubeHMM/comparator.json) cover the mathematical statements in the paper. [Reproduction instructions](docs/AUDIT.md) describe the source checks, Lean audit, kernel replay and independent finite tests. The [source archive](palomar-source.zip) includes the manuscript and local verification tools. See its [checksum](palomar-source.zip.sha256) and the [package manifest](MANIFEST.sha256).

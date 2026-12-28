@@ -1,11 +1,13 @@
 version: v0.4
 project:
-  name: Contact edges and borrowing events
-  description: Draft statements for scoring and contact-budget conflicts with terminal
-    contacts.
+  name: Choosing between compatibility, contacts and borrowing in perfect phylogenetic networks
+  description: Minimizing loan events under joint incompatibility and contact budgets recovers every Pareto-efficient
+    triple and tests whether the separate minima coexist. A six-language example has an efficient triple (9,2,11)
+    that every positive linear weighting misses. With unrestricted contemporary contacts, the minimum loan
+    count on a genetic tree is the sum of the character parsimony scores above their convex minima. This bounds
+    the contact placements needed for the search.
   authors:
-  - The-Anh Vu-Le (research direction)
-  - OpenAI Codex (draft and formalization)
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -17,67 +19,184 @@ classification:
   - 92D15
   - 05C85
 sources:
-- title: Contact edges and borrowing events in perfect linguistic phylogenetic networks
-  authors:
-  - OpenAI Codex
+- title: Choosing between compatibility, contacts and borrowing in perfect phylogenetic networks
   type: original-proof
   relationship: other
-  location: docs/paper.pdf in the answer package
-- title: 'Perfect Phylogenetic Networks: A New Methodology for Reconstructing the
-    Evolutionary History of Natural Languages'
+  location: docs/paper.tex
+  note: Lean covers normalization, the excess lower bound, its attainment on a common grid, finite support
+    pruning, budget extraction, the support cap given a benchmark and trimming, the laminar cut obstruction,
+    explicit parent maps and terminal score bounds. Graph interpretations, the finite enumeration of subdivision
+    orders, small-tree minimality, the limit and running times are manuscript arguments.
+- title: 'Perfect Phylogenetic Networks: A New Methodology for Reconstructing the Evolutionary History of
+    Natural Languages'
   authors:
   - Luay Nakhleh
   - Don Ringe
   - Tandy Warnow
   type: article
   relationship: background
-  doi: 10.1353/lan.2005.0078
-  location: Language 81(2), §§3 and 7, pp. 390–392 and 408
+  location: https://www.cs.rice.edu/~nakhleh/Papers/81.2nakhleh.pdf
   author_endorsement: not-contacted
+  id: doi:10.1353/lan.2005.0078
+  note: Sections 3 and 7 define the criteria and ask how to resolve conflicts. Appendix A addresses minimum
+    completion.
 related_formalizations: []
 status:
-  scope: Draft statements for normalized histories, exact scoring and the finite examples.
-    The general displayed-tree equivalence, search complexity and asymptotic amplification
-    remain outside the Lean draft.
-  sorry_count: 4
+  scope: Characters are fully observed and can use different resolutions of the same contacts. Finite dated
+    menus can restrict ancestral and terminal contacts. Arbitrary placements on reduced genetic trees allow
+    subdivisions and contemporary tips. Terminal histories admit a component score, a smallest binary conflict
+    at five leaves and a sharp factor of two at a two-contact minimum. Historical constraints and the choice
+    of budgets are external inputs.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: One Codex session wrote the manuscript, checker and Lean declarations
-      under vltanh’s direction.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local machine
-  spend_usd: not tracked
-  notes: Lean and Comparator compilation were deferred.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check contemporaneous donors, support union, the competing triples, terminal costs and
+      agreement with the source criteria.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 review:
-  status: self-assessed
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI Codex
-  notes: Compared the formulation against the original paper and independently enumerated
-    both graph scores and displayed trees.
+  - Automated mathematical review
+  notes: An independent enumeration tests the witnesses against genetic parsimony across binary topologies.
+    Separate colorings and displayed resolutions check the event counts. The proof map states the graph and
+    algorithmic scope.
 alignment:
-  namespace: LoanCriteriaSolution
+  namespace: LoanCriteriaChallenge
   statements:
-  - source: Theorem 1
-    lean: LoanCriteriaSolution.colored_history_minimum
+  - source: lem:restore
+    lean: LoanCriteriaChallenge.history_normalization
     module: LoanCriteria.Solution
-    status: sorry
-  - source: Theorem 2, five languages
-    lean: LoanCriteriaSolution.five_leaf_frontier
+    status: formalized
+  - source: lem:lower
+    lean: LoanCriteriaChallenge.genetic_lower_bound
     module: LoanCriteria.Solution
-    status: sorry
-  - source: Theorem 2, unique six-leaf minimum
-    lean: LoanCriteriaSolution.six_leaf_unique_two
+    status: formalized
+  - source: lem:continue
+    lean: LoanCriteriaChallenge.optimum_exists
     module: LoanCriteria.Solution
-    status: sorry
-  - source: Theorem 2, global six-leaf optimum
-    lean: LoanCriteriaSolution.six_leaf_three
+    status: formalized
+  - source: lem:continue
+    lean: LoanCriteriaChallenge.optimal_continues
     module: LoanCriteria.Solution
-    status: sorry
+    status: formalized
+  - source: thm:join
+    lean: LoanCriteriaChallenge.join_origins
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:join
+    lean: LoanCriteriaChallenge.exact_loan_optimum
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:choices
+    lean: LoanCriteriaChallenge.choices_exact
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:choices
+    lean: LoanCriteriaChallenge.compatible_iff
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:product
+    lean: LoanCriteriaChallenge.prune_covers
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:product
+    lean: LoanCriteriaChallenge.search_correct
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:product
+    lean: LoanCriteriaChallenge.contact_bound
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:boundary
+    lean: LoanCriteriaChallenge.fits_iff
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:boundary
+    lean: LoanCriteriaChallenge.boundary_test
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:boundary
+    lean: LoanCriteriaChallenge.exact_frontier
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:boundary
+    lean: LoanCriteriaChallenge.simultaneous_minima
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:cap
+    lean: LoanCriteriaChallenge.support_cap
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: LoanCriteriaChallenge.cherry_obstruction
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:envelope
+    lean: LoanCriteriaChallenge.score_envelope
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:envelope
+    lean: LoanCriteriaChallenge.efficient_middle
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:witness
+    lean: LoanCriteriaChallenge.six_clock
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:witness
+    lean: LoanCriteriaChallenge.six_histories
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:witness
+    lean: LoanCriteriaChallenge.witness_realization
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: lem:witness
+    lean: LoanCriteriaChallenge.witness_totals
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:unsupported
+    lean: LoanCriteriaChallenge.unsupported_network
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:score
+    lean: LoanCriteriaChallenge.colored_history_minimum
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:conflict
+    lean: LoanCriteriaChallenge.five_leaf_frontier
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:conflict
+    lean: LoanCriteriaChallenge.six_leaf_unique_two
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:conflict
+    lean: LoanCriteriaChallenge.six_leaf_three
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:conflict
+    lean: LoanCriteriaChallenge.five_floor
+    module: LoanCriteria.Solution
+    status: formalized
+  - source: thm:conflict
+    lean: LoanCriteriaChallenge.six_weighted_frontier
+    module: LoanCriteria.Solution
+    status: formalized
+fidelity:
+  divergences: Lean covers normalization, the excess lower bound, its attainment on a common grid, finite
+    support pruning, budget extraction, the support cap given a benchmark and trimming, the laminar cut obstruction,
+    explicit parent maps and terminal score bounds. Graph interpretations, the finite enumeration of subdivision
+    orders, small-tree minimality, the limit and running times are manuscript arguments.
+acknowledgements: Lean 4 and Mathlib

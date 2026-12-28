@@ -1,265 +1,1269 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,array,xcolor}
 \usepackage[hidelinks]{hyperref}
+\definecolor{teal}{RGB}{0,101,104}
+\definecolor{wine}{RGB}{154,37,67}
+\definecolor{umber}{RGB}{150,78,0}
 \setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\allowdisplaybreaks[1]
+\raggedbottom
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Triplet-fit consensus can contradict a unanimous rooted triple}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\yes}{01\mid 2}
+\newcommand{\rev}{02\mid 1}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\fit}{\operatorname{fit}}
+\newcommand{\wt}{\operatorname{wt}}
+\title{When triplet fit reverses a unanimous resolution}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Triplet-fit consensus chooses a rooted tree maximizing the total number of
-rooted triples shared with its input trees. We give three equally weighted,
-fully resolved trees on six taxa with a globally optimal triplet-fit tree
-that contradicts a rooted triple displayed by every input. The optimum is
-36 out of 60 input-triple occurrences. This refutes the Pareto-on-triplets
-conjecture recorded as question \texttt{wilkinson2007.3} in the accompanying
-catalogue, and the unstarred binary-input part of its co-Pareto conjecture.
-The proof uses a 64-entry certificate and induction over arbitrary candidate
-trees. Lean checks the certificate and the induction, not merely a list of
-enumerated candidates. The result concerns the consensus objective; it makes
-no claim of statistical inconsistency under a coalescent model.
+A rooted triple can occur in every input tree and be contradicted by the
+unique triplet-fit optimum. For every $n\ge7$, three distinct binary input
+trees on the same $n$ taxa force the opposite resolution even in the strict
+consensus of all optima. Omitting that resolution costs exactly $n-6$
+matches at best. With six taxa a violating optimum forces distinct optimal inputs, each
+with frequency at least $2/15$. We classify exactly which profiles
+allow this conflict.
+With five taxa a unique optimum can contain an unsupported triple when the
+inputs disagree on how to resolve its taxa.
+These thresholds are sharp for binary profiles and binary candidates.
+The upper bounds for the examples allow arbitrary unresolved candidates.
+The proofs use split inequalities and finite mixtures of competing trees,
+with exact certificates in Lean.
 \end{abstract}
 
-\section{The question and its significance}
-Combining gene trees is a central step in species-tree estimation. Even
-before specifying a stochastic model, one can ask what information a tree
-combination criterion preserves. A natural requirement is Pareto agreement:
-if every input tree displays the same rooted triple, every optimal output
-should display it. This requirement is local. It is stronger than merely
-returning an input tree when all inputs are identical, and differs from
-preserving a full cluster common to all inputs.
+\section{What a unanimous vote guarantees}
 
-Wilkinson, Cotton, Lapointe and Pisani studied these distinctions in the
-consensus setting, where all input trees have the same leaf set
-\cite{wilkinson2007}. Their Appendix conjectures that triplet fit is Pareto
-on triplets. It also asks whether triplet fit, with binary input trees, can
-display a triple contradicted by every input. We answer both questions
-negatively for the proposed desirable properties. Three equally weighted
-inputs suffice. The failure occurs at a global optimum and therefore does
-not result from a heuristic search or an approximate optimization algorithm.
-
-The distinction matters when an inference pipeline treats unanimous
-gene-tree relationships as guaranteed properties of its summary tree.
-Maximizing the aggregate triplet score does not supply that guarantee. Our
-example is an adversarial consensus profile, not a model-generated
-distribution of genes. It does not assess the empirical frequency of the
-failure, the accuracy of any software package, or consistency under the
-multispecies coalescent.
-
-\paragraph{Related work.}
-Wilkinson et al. compared the shape-related behavior of fourteen supertree
-methods \cite{wilkinson2005}. Cotton, Slater and Wilkinson subsequently
-analyzed support and contradiction through rooted triples
-\cite{cotton2006}. The SuperTriplets work gives an algorithmic treatment of
-triplet-based supertree objectives and distinguishes these from other
-matrix-representation criteria \cite{supertriplets}. Our score is the total
-number of input triple occurrences displayed by the candidate; multiplicities
-are retained.
-
-Positive Pareto theorems are available for other objectives and other
-relationships. In particular, Lin et al. prove a cluster-Pareto property for
-the deep-coalescence consensus problem and use it to divide the search into
-smaller problems \cite{lin2012}. That result concerns clusters and a different
-objective. Delucchi, Hoessly and Paolini establish incompatibilities between
-stability axioms and Pareto requirements for consensus methods
-\cite{delucchi2020}. Their impossibility results do not by themselves
-establish the failure of this particular optimization criterion. The present
-contribution is an explicit profile and a complete optimality certificate for
-triplet fit. A search of these sources and later indexed references did not
-identify an earlier resolution of this particular conjecture; novelty remains
-subject to specialist review.
-
-\section{Definitions and the counterexample}
-The taxa are $X=\{0,1,2,3,4,5\}$. Write $ab\mid c$ for the rooted triple in
-which the most recent common ancestor of $a,b$ lies strictly below the common
-ancestor of all three taxa. A binary rooted tree displays this triple exactly
-when some vertex has $a,b$ in one child subtree and $c$ in the other. We use
-$a<b$ to avoid counting $ab\mid c$ and $ba\mid c$ twice.
-
-For a profile $\mathcal P=(T_1,T_2,T_3)$ let $w(ab\mid c)$ be the number of
-its trees displaying the triple. The triplet-fit score is
+On a common leaf set, write $xy\mid z$ if some cluster of a rooted tree
+contains $x,y$ and omits $z$. In a binary tree exactly one resolution occurs
+on any three distinct labels. For a profile $P$ with equal input weights,
+let $R(T)$ be the displayed rooted triples and put
 \[
- F(T)=\sum_{\substack{a<b\\c\notin\{a,b\}}}
-        w(ab\mid c)\,\mathbf 1\{T\text{ displays }ab\mid c\}.
+ F_P(T)=\sum_{S\in P}|R(S)\cap R(T)|.
 \]
-This equals $\sum_i |R(T)\cap R(T_i)|$, where $R(T)$ is the set of displayed
-rooted triples. Each binary input on six taxa displays $\binom63=20$ triples.
+The sum runs over input occurrences, so repeated trees retain their votes.
+Triplet fit maximizes $F_P$. The starred method returns the strict consensus
+of the maximizers, intersecting their cluster families.
 
-Consider the following rooted Newick topologies:
-\begin{align*}
- T_1&=((((0,5),4),(1,3)),2),\\
- T_2&=((((0,5),1),(2,4)),3),\\
- T_3&=((0,(1,3)),((2,4),5)),\\
- W&=(((0,5),(2,4)),(1,3)).
-\end{align*}
-Every taxon occurs exactly once in each tree. Every input displays
-$01\mid2$, whereas $W$ displays $02\mid1$.
+Wilkinson, Cotton, Lapointe and Pisani \cite[Appendix, pp.~336--337]{wilkinson}
+ask whether every maximizer preserves every unanimous triple (Pareto).
+They also ask about excluding triples absent from all inputs (co-Pareto)
+and excluding those contradicted by every input (sub-Pareto), including
+for the starred method. With binary inputs on a common leaf set, every
+absent resolution has a conflicting alternative in each tree.
+The inputs may disagree about which alternative.
+The stronger situation in which they all agree is the subject of
+Figure~\ref{fig:example}.
 
-\begin{theorem}\label{thm:main}
-For the profile $(T_1,T_2,T_3)$, every binary rooted candidate tree on $X$ has
-score at most $36$, and $F(W)=36$. Every input displays $01\mid2$, while
-$W$ contradicts it by displaying $02\mid1$. Thus triplet fit is neither
-Pareto nor co-Pareto on rooted triples, even for three equally weighted
-binary input trees on a common six-taxon leaf set.
-\end{theorem}
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(92,110)
+\put(46,103){\makebox(0,0){$A_2$}}
+\put(83,85){\makebox(0,0)[l]{\color{umber}\footnotesize$0$}}
+\put(83,72){\makebox(0,0)[l]{\color{black}\footnotesize$5$}}
+\put(83,59){\makebox(0,0)[l]{\color{black}\footnotesize$6$}}
+\put(75,59){\line(0,1){13}}
+\put(75,72){\line(1,0){5}}
+\put(75,59){\line(1,0){5}}
+\put(58,65.5){\line(0,1){19.5}}
+\put(58,85){\line(1,0){22}}
+\put(58,65.5){\line(1,0){17}}
+\put(83,46){\makebox(0,0)[l]{\color{black}\footnotesize$4$}}
+\put(41,46){\line(0,1){29.25}}
+\put(41,75.25){\line(1,0){17}}
+\put(41,46){\line(1,0){39}}
+\put(83,33){\makebox(0,0)[l]{\color{teal}\footnotesize$1$}}
+\put(83,20){\makebox(0,0)[l]{\color{black}\footnotesize$3$}}
+\put(41,20){\line(0,1){13}}
+\put(41,33){\line(1,0){39}}
+\put(41,20){\line(1,0){39}}
+\put(24,26.5){\line(0,1){34.125}}
+\put(24,60.625){\line(1,0){17}}
+\put(24,26.5){\line(1,0){17}}
+\put(83,7){\makebox(0,0)[l]{\color{wine}\footnotesize$2$}}
+\put(7,7){\line(0,1){36.5625}}
+\put(7,43.5625){\line(1,0){17}}
+\put(7,7){\line(1,0){73}}
+\put(0,25.28125){\line(1,0){7}}
+\end{picture}\hfill
+\begin{picture}(92,110)
+\put(46,103){\makebox(0,0){$B_2$}}
+\put(83,85){\makebox(0,0)[l]{\color{umber}\footnotesize$0$}}
+\put(83,72){\makebox(0,0)[l]{\color{black}\footnotesize$5$}}
+\put(83,59){\makebox(0,0)[l]{\color{black}\footnotesize$6$}}
+\put(75,59){\line(0,1){13}}
+\put(75,72){\line(1,0){5}}
+\put(75,59){\line(1,0){5}}
+\put(58,65.5){\line(0,1){19.5}}
+\put(58,85){\line(1,0){22}}
+\put(58,65.5){\line(1,0){17}}
+\put(83,46){\makebox(0,0)[l]{\color{teal}\footnotesize$1$}}
+\put(41,46){\line(0,1){29.25}}
+\put(41,75.25){\line(1,0){17}}
+\put(41,46){\line(1,0){39}}
+\put(83,33){\makebox(0,0)[l]{\color{wine}\footnotesize$2$}}
+\put(83,20){\makebox(0,0)[l]{\color{black}\footnotesize$4$}}
+\put(41,20){\line(0,1){13}}
+\put(41,33){\line(1,0){39}}
+\put(41,20){\line(1,0){39}}
+\put(24,26.5){\line(0,1){34.125}}
+\put(24,60.625){\line(1,0){17}}
+\put(24,26.5){\line(1,0){17}}
+\put(83,7){\makebox(0,0)[l]{\color{black}\footnotesize$3$}}
+\put(7,7){\line(0,1){36.5625}}
+\put(7,43.5625){\line(1,0){17}}
+\put(7,7){\line(1,0){73}}
+\put(0,25.28125){\line(1,0){7}}
+\end{picture}\hfill
+\begin{picture}(92,110)
+\put(46,103){\makebox(0,0){$C_2$}}
+\put(83,85){\makebox(0,0)[l]{\color{umber}\footnotesize$0$}}
+\put(83,72){\makebox(0,0)[l]{\color{teal}\footnotesize$1$}}
+\put(83,59){\makebox(0,0)[l]{\color{black}\footnotesize$3$}}
+\put(41,59){\line(0,1){13}}
+\put(41,72){\line(1,0){39}}
+\put(41,59){\line(1,0){39}}
+\put(24,65.5){\line(0,1){19.5}}
+\put(24,85){\line(1,0){56}}
+\put(24,65.5){\line(1,0){17}}
+\put(83,46){\makebox(0,0)[l]{\color{wine}\footnotesize$2$}}
+\put(83,33){\makebox(0,0)[l]{\color{black}\footnotesize$4$}}
+\put(41,33){\line(0,1){13}}
+\put(41,46){\line(1,0){39}}
+\put(41,33){\line(1,0){39}}
+\put(83,20){\makebox(0,0)[l]{\color{black}\footnotesize$5$}}
+\put(83,7){\makebox(0,0)[l]{\color{black}\footnotesize$6$}}
+\put(41,7){\line(0,1){13}}
+\put(41,20){\line(1,0){39}}
+\put(41,7){\line(1,0){39}}
+\put(24,13.5){\line(0,1){26}}
+\put(24,39.5){\line(1,0){17}}
+\put(24,13.5){\line(1,0){17}}
+\put(7,26.5){\line(0,1){48.75}}
+\put(7,75.25){\line(1,0){17}}
+\put(7,26.5){\line(1,0){17}}
+\put(0,50.875){\line(1,0){7}}
+\end{picture}\hfill
+\begin{picture}(92,110)
+\put(46,103){\makebox(0,0){$W_2$}}
+\put(83,85){\makebox(0,0)[l]{\color{umber}\footnotesize$0$}}
+\put(83,72){\makebox(0,0)[l]{\color{black}\footnotesize$5$}}
+\put(83,59){\makebox(0,0)[l]{\color{black}\footnotesize$6$}}
+\put(58,59){\line(0,1){13}}
+\put(58,72){\line(1,0){22}}
+\put(58,59){\line(1,0){22}}
+\put(41,65.5){\line(0,1){19.5}}
+\put(41,85){\line(1,0){39}}
+\put(41,65.5){\line(1,0){17}}
+\put(83,46){\makebox(0,0)[l]{\color{wine}\footnotesize$2$}}
+\put(83,33){\makebox(0,0)[l]{\color{black}\footnotesize$4$}}
+\put(41,33){\line(0,1){13}}
+\put(41,46){\line(1,0){39}}
+\put(41,33){\line(1,0){39}}
+\put(24,39.5){\line(0,1){35.75}}
+\put(24,75.25){\line(1,0){17}}
+\put(24,39.5){\line(1,0){17}}
+\put(83,20){\makebox(0,0)[l]{\color{teal}\footnotesize$1$}}
+\put(83,7){\makebox(0,0)[l]{\color{black}\footnotesize$3$}}
+\put(24,7){\line(0,1){13}}
+\put(24,20){\line(1,0){56}}
+\put(24,7){\line(1,0){56}}
+\put(7,13.5){\line(0,1){43.875}}
+\put(7,57.375){\line(1,0){17}}
+\put(7,13.5){\line(1,0){17}}
+\put(0,35.4375){\line(1,0){7}}
+\end{picture}
+\caption{Inputs $A_2,B_2,C_2$ and the unique optimum $W_2$.
+The labels in question are \textcolor{umber}{$0$}, \textcolor{teal}{$1$} and \textcolor{wine}{$2$}.
+Each input displays $\yes$. The optimum displays $\rev$.
+The shared cherry on $5,6$ turns a six-label tie into a strict inequality.}
+\label{fig:example}
+\end{figure}
 
-The theorem asserts that a violating optimum exists. It does not assert
-that every optimum violates unanimity or that every choice of tie-breaking
-does so. In fact, the input trees themselves also attain score $36$.
-The original universal assertion about every optimal output is what fails.
+The following thresholds separate the phenomena. Each minimum is over
+nonempty profiles of binary trees and binary candidates on a common leaf
+set. The votes are equally weighted.
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Event & Minimum taxa & Witness score\\
+\midrule
+An unsupported triple survives strict consensus & 5 & $18/40$\\
+A maximizer contradicts unanimity & 6 & $36/60$\\
+Every maximizer contradicts the same unanimous triple & 7 & $71/105$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first and last examples each have a unique maximizing topology even with
+polytomies allowed. The distinction between the last two rows concerns
+the possibility of resolving a tie in favour of a specified unanimous
+triple. The lower bounds apply to that one triple at a time.
 
-\section{A certificate covering every candidate tree}
-For disjoint leaf sets $A,B$, define
+A related obstruction for unrooted weighted quartet consensus appears in
+Lafond and Scornavacca \cite[Theorem~14]{quartets}. Rooting all trees at
+a fixed outgroup turns the quartets containing that outgroup into rooted
+triples. It drops the scores of other quartets, so optimality needs a
+separate argument. Here the basic certificate counts contributions from
+root splits. A second certificate isolates the effect of replacing a leaf
+by a common subtree. To establish sharpness we compare each small violating
+tree with a mixture of competitors chosen independently of the profile.
+
+\section{The six-label tie}
+
+Take $X=\{0,1,2,3,4,5\}$. A parenthesized pair joins two rooted subtrees.
+Define $P=(A,B,C)$ and $W$ by
 \[
- C(A,B)=\sum_{ab\mid c}w(ab\mid c)
- \mathbf 1\{(a,b\in A,\ c\in B)\text{ or }(a,b\in B,\ c\in A)\}.
+\begin{array}{ll}
+A=((((0,5),4),(1,3)),2), & B=((((0,5),1),(2,4)),3),\\
+C=((0,(1,3)),((2,4),5)), & W=(((0,5),(2,4)),(1,3)).
+\end{array}
 \]
-For a rooted tree $T$, let $G(T)$ be the sum of these root contributions
-over its internal vertices. Thus $G$ is zero on a leaf and
+A canonical triple $ab\mid c$ has $a<b$ and $c\notin\{a,b\}$.
+Let $w(q)$ count inputs displaying $q$ and let $I_T(q)$ indicate display
+by $T$. For any tree with labels drawn from $X$, define
 \[
- G((L,R))=G(L)+G(R)+C(\operatorname{leaves}(L),\operatorname{leaves}(R)).
+ F(T)=\sum_{q}w(q)I_T(q),
 \]
-The formal datatype also allows empty branches, which contribute zero.
-Allowing them only enlarges the class covered by the upper bound.
+where the sum uses all canonical triples on $X$.
+
+\begin{lemma}\label{lem:occurrence}
+$F_P(T)=F(T)$ for each candidate.
+\end{lemma}
+\begin{proof}
+For each $q$ the contribution to the sum of intersections is
+$\sum_{S\in P} I_S(q)I_T(q)$. Exchange the two finite sums and collect
+the coefficient of $I_T(q)$.
+\end{proof}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c rrr rrrr c c rrr rrrr}
+\toprule
+$xyz$ & \multicolumn{3}{c}{votes} & $A$ & $B$ & $C$ & $W$ &&
+$xyz$ & \multicolumn{3}{c}{votes} & $A$ & $B$ & $C$ & $W$\\
+\midrule
+012 & 3 & 0 & 0 & 3 & 3 & 3 & 0 &  & 123 & 1 & 2 & 0 & 2 & 1 & 2 & 2 \\
+013 & 1 & 0 & 2 & 2 & 1 & 2 & 2 &  & 124 & 0 & 1 & 2 & 1 & 2 & 2 & 2 \\
+014 & 2 & 1 & 0 & 1 & 2 & 2 & 1 &  & 125 & 0 & 2 & 1 & 2 & 2 & 1 & 1 \\
+015 & 1 & 2 & 0 & 2 & 2 & 1 & 2 &  & 134 & 2 & 1 & 0 & 2 & 1 & 2 & 2 \\
+023 & 1 & 2 & 0 & 2 & 1 & 2 & 1 &  & 135 & 2 & 1 & 0 & 2 & 1 & 2 & 2 \\
+024 & 0 & 1 & 2 & 1 & 2 & 2 & 2 &  & 145 & 0 & 1 & 2 & 2 & 1 & 2 & 2 \\
+025 & 0 & 2 & 1 & 2 & 2 & 1 & 2 &  & 234 & 0 & 2 & 1 & 1 & 2 & 2 & 2 \\
+034 & 1 & 2 & 0 & 2 & 2 & 1 & 2 &  & 235 & 0 & 2 & 1 & 1 & 2 & 2 & 2 \\
+035 & 1 & 2 & 0 & 2 & 2 & 1 & 2 &  & 245 & 2 & 0 & 1 & 1 & 2 & 2 & 2 \\
+045 & 0 & 2 & 1 & 2 & 2 & 1 & 2 &  & 345 & 0 & 0 & 3 & 3 & 3 & 3 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+For $x<y<z$ the votes are ordered as $xy\mid z,xz\mid y,yz\mid x$.
+Each tree column gives the vote count for the resolution it selects.
+
+\begin{lemma}\label{lem:weights}
+The positive vote entries in this table are precisely the nonzero support
+rows $(q,w(q))$ of $P$.
+\end{lemma}
+\begin{proof}
+For each candidate pair and outgroup, inspect the displayed clusters of
+$A,B,C$ and add the three indicators. For instance the pair $0,5$ occurs
+as a cherry in $A,B$, while $C$ groups $5$ with $2,4$. Thus $05\mid 1$
+receives two votes and $01\mid 5$ receives one. The table gives the
+same calculation on every label set. The finite check compares the list
+of positive rows with the canonical triples in lexicographic order.
+\end{proof}
+
+\begin{lemma}\label{lem:compress}
+$F(T)$ equals the sum of $w(q)I_T(q)$ over the positive rows.
+\end{lemma}
+\begin{proof}
+A row of zero support contributes zero for either value of the indicator.
+Lemma~\ref{lem:weights} identifies the remaining rows.
+\end{proof}
+
+For disjoint leaf masks $U,V$, let $C_q(U,V)$ be one when the pair lies
+on one side and the outgroup on the other, and zero otherwise.
+Write $C_w(U,V)=\sum_q w(q)C_q(U,V)$.
+Let $G(T)$ sum $C_w$ over all forks of $T$, using their child masks.
+For this calculation an empty branch has empty mask and contributes zero.
 
 \begin{lemma}\label{lem:raw}
-For every candidate tree, $F(T)\leq G(T)$.
+$F(T)\le G(T)$.
 \end{lemma}
 \begin{proof}
-For a triple $q$ let $h_T(q)$ count internal vertices whose root split
-displays $q$. The recursive definition gives
-$G(T)=\sum_q w(q)h_T(q)$. A displayed triple has $h_T(q)\geq1$, so its
-indicator is at most $h_T(q)$. Multiply by the nonnegative weight and sum.
-The argument does not require an enumeration of candidate trees.
+For a displayed triple, the first fork separating its pair from its
+outgroup contributes a hit. Thus $I_T(q)$ is bounded by the number of
+hits. Multiply by the nonnegative support, sum using
+Lemma~\ref{lem:compress}, and exchange the sums over rows and forks.
 \end{proof}
 
-Index leaf sets by $m(S)=\sum_{i\in S}2^i$. The following table defines
-$B(S)$: the row is $\lfloor m(S)/8\rfloor$ and the column is $m(S)\bmod8$.
+Encode a subset $S$ by $\sum_{i\in S}2^i$.
+For a base mask $m$ read $B(m+j)$ in column $j$ below.
 \begin{center}
-\begin{tabular}{c|rrrrrrrr}
+\small
+\begin{tabular}{r|rrrrrrrr}
 \toprule
- &0&1&2&3&4&5&6&7\\\midrule
-0&0&0&0&0&0&0&0&3\\
-1&0&0&0&2&0&2&2&9\\
-2&0&0&0&2&0&2&2&9\\
-3&0&2&2&7&2&7&8&20\\
-4&0&0&0&2&0&2&2&9\\
-5&0&2&2&8&2&7&7&20\\
-6&0&2&2&7&2&8&7&20\\
-7&3&9&9&20&9&20&20&36\\\bottomrule
+$m\backslash j$&0&1&2&3&4&5&6&7\\
+\midrule
+0 &0&0&0&0&0&0&0&3\\
+8 &0&0&0&2&0&2&2&9\\
+16&0&0&0&2&0&2&2&9\\
+24&0&2&2&7&2&7&8&20\\
+32&0&0&0&2&0&2&2&9\\
+40&0&2&2&8&2&7&7&20\\
+48&0&2&2&7&2&8&7&20\\
+56&3&9&9&20&9&20&20&36\\
+\bottomrule
 \end{tabular}
 \end{center}
 
-\begin{lemma}\label{lem:certificate}
-For all disjoint subsets $A,B\subseteq X$,
+\begin{lemma}\label{lem:table}
+For disjoint masks $U,V$,
+$B(U)+B(V)+C_w(U,V)\le B(U\cup V)$.
+\end{lemma}
+\begin{proof}
+A finite check suffices. For each $U$ from $0$ to $63$ and each $V$
+in the same range, skip pairs with a common bit. For every positive row
+$ab\mid c$, add its weight if bits $a,b$ are both in $U$ and bit $c$ is
+in $V$, or vice versa. Add $B(U)+B(V)$ and compare with the entry for
+the bitwise union. The largest excess is zero. The certificate checks
+the comparisons separately for each fixed $U$.
+\end{proof}
+
+\begin{lemma}\label{lem:bound}
+$G(T)\le B(S)$ for any valid tree with leaf mask $S$.
+\end{lemma}
+\begin{proof}
+Validity requires distinct leaf labels. The empty tree and a leaf have
+score zero. At a fork the two child masks are disjoint. Add the root
+contribution to the inductive bounds on both children and apply
+Lemma~\ref{lem:table}.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+Every full valid candidate on $X$ has $F(T)\le36$.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:raw} and \ref{lem:bound} give $F(T)\le B(63)=36$.
+\end{proof}
+
+\begin{lemma}\label{lem:witness}
+$F(W)=36$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:compress} the sum in column $W$ gives the score.
+Rows avoiding $5$ contribute $16$ and the others contribute $20$.
+\end{proof}
+
+\begin{lemma}\label{lem:ties}
+Each input has score $36$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:compress} to the input columns. In the same partition
+the contributions are $(17,19)$ for $A,B$ and $(20,16)$ for $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:count}
+Each input displays twenty canonical triples.
+\end{lemma}
+\begin{proof}
+On every three-element subset a binary tree selects one of the three
+resolutions. The input masks each have all six bits, giving $\binom63=20$.
+\end{proof}
+
+\begin{theorem}\label{thm:ordinary}
+For the binary inputs $A,B,C$, a maximizing tree $W$ displays $\rev$,
+absent from all inputs and incompatible with their unanimous $\yes$.
+\end{theorem}
+\begin{proof}
+The clusters containing $0,1$ and excluding $2$ in $A,B,C$ can be taken
+to have leaf sets $X\setminus\{2\}$, $\{0,1,5\}$ and $\{0,1,3\}$,
+respectively. In $W$ the cluster $\{0,2,4,5\}$ excludes $1$. Its score in
+Lemma~\ref{lem:witness} attains Theorem~\ref{thm:upper}.
+\end{proof}
+
+\begin{theorem}\label{thm:two}
+For two binary inputs, either input maximizes the score. Any maximizer
+selects a supported resolution on every three-set and preserves every
+agreement.
+\end{theorem}
+\begin{proof}
+On a three-set where the inputs agree, the local ceiling is two.
+On a disagreement it is one, since a hierarchy cannot display two
+conflicting resolutions. An input attains all ceilings simultaneously.
+Equality in the sum forces equality everywhere, even if unresolved outputs
+are allowed. Duplicating a single input doubles its score function.
+\end{proof}
+Theorems~\ref{thm:ordinary} and \ref{thm:two} make three the smallest
+input size for an ordinary violation of either requirement.
+
+\section{What a hierarchy can force}
+
+A hierarchy $H$ is a laminar family of subsets of a finite label set.
+Two intersecting members must be nested. A hierarchy displays $xy\mid z$
+when a member contains $x,y$ and excludes $z$. Thus an unresolved
+candidate can lose a vote by failing to separate any pair on a three-set.
+A binary hierarchy resolves every three-set. A proper cluster here has
+at least two members and at least one outsider. Two hierarchies have the
+same topology if their proper clusters agree. Adding the root and the
+singletons leaves this notion unchanged.
+
+\begin{lemma}\label{lem:forced}
+Let $D$ be a proper subset with at least two members, and fix $x\in D$.
+If $H$ displays $xy\mid z$ for each $y\in D\setminus\{x\}$ and
+$z\notin D$, then $D\in H$.
+\end{lemma}
+\begin{proof}
+For each such $y$, take a smallest cluster containing $x,y$. One exists
+because there is an outsider. All clusters containing $x,y$ are nested.
+The smallest one therefore excludes every outsider, being contained in
+each separating witness. A largest cluster containing $x$ and contained
+in $D$ includes all these smallest clusters by nesting. It equals $D$.
+\end{proof}
+
+\begin{lemma}\label{lem:determine}
+If $K$ is binary and $H$ displays every triple of $K$, their topologies
+agree.
+\end{lemma}
+\begin{proof}
+A conflicting pair of resolutions would require intersecting, incomparable
+clusters. Since $K$ resolves every three-set, the displayed triples agree
+in both directions. Apply Lemma~\ref{lem:forced} to each proper cluster
+in each direction.
+\end{proof}
+
+\begin{lemma}\label{lem:refine}
+Pull back a hierarchy along any map $a:X\to Y$ from the six labels into
+its ground set. A valid binary tree on $X$ displays every pulled-back
+resolution.
+\end{lemma}
+\begin{proof}
+Work recursively on a list $S$ of distinct labels. Consider the nonempty
+proper traces $S\cap a^{-1}(D)$ of members $D$ of the hierarchy.
+Here a trace consisting of one label is allowed. If no trace exists,
+return any binary tree on $S$. Otherwise take a largest trace $L$, split
+$S$ into $L$ and $S\setminus L$, and recurse on both shorter lists.
+Every trace meeting $L$ lies inside $L$ by nesting and maximality.
+Consequently a separating trace places the pair in one child. If the
+outgroup is in the other child the root supplies the hit. Otherwise the
+trace still separates in the recursive call. Leaf labels stay distinct
+because the child lists partition the parent list.
+\end{proof}
+
+\section{A certificate for triples touching one leaf}
+
+Separate the positive rows into those avoiding label $5$ and those
+containing it. Call the latter the anchor rows. For a selection $U$ of
+resolutions let $c(U)$ and $p(U)$ denote the respective weighted sums.
+The anchor rows displayed by $W$ form the set
 \[
- B(A)+B(B)+C(A,B)\leq B(A\cup B).
+ D=\{05\mid1,05\mid2,05\mid3,05\mid4,13\mid5,24\mid5,
+       25\mid1,25\mid3,45\mid1,45\mid3\}.
 \]
-Also $B(X)=36$.
-\end{lemma}
-\begin{proof}
-Substitution into the displayed table proves the inequalities. There are
-$3^6=729$ ordered disjoint pairs, including empty sets: every taxon is in
-$A$, in $B$, or in neither. The Lean theorem \texttt{split\_certificate}
-checks this finite statement by kernel reduction from the three explicit
-input trees and the table. It assumes no enumeration-completeness theorem.
-The Python checker independently verifies the same inequalities using
-integer arithmetic. The final table entry is $36$.
-\end{proof}
+Every member has positive support. Write $d(U)=|D\setminus U|$.
+On anchor rows use the adjusted weight
+$\rho(q)=11w(q)-\ind_{\{q\in D\}}$ and give all other rows weight zero.
+The subtraction is small enough to preserve nonnegativity, and the
+identity
+\[
+       11p(U)+d(U)=10+\sum_{q\in U}\rho(q)
+\]
+will force the full set $D$ at equality.
 
-\begin{lemma}\label{lem:induction}
-Every rooted binary tree with distinct leaf labels in $X$ satisfies
-$G(T)\leq B(\operatorname{leaves}(T))$.
-\end{lemma}
-\begin{proof}
-Induct on the tree. The empty and single-leaf cases have score zero.
-At a fork, its two child leaf sets are disjoint. Apply the inductive bounds
-to the children, add the root contribution, and apply
-Lemma~\ref{lem:certificate}.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Lemmas~\ref{lem:raw} and \ref{lem:induction} give $F(T)\leq B(X)=36$ for
-every full candidate tree. Direct evaluation gives $F(W)=36$, shows that
-each input displays $01\mid2$, and that $W$ instead displays $02\mid1$.
-The latter triple is absent from every input, proving the co-Pareto failure
-as well as the Pareto failure.
-\end{proof}
-
-\section{Verification and scope}
-The proof is formalized in Lean 4.37.0-rc1. The project uses Lean's standard library only. The definitions specify actual
-rooted binary trees, their leaf sets encoded by six-bit masks, distinctness of leaf labels, display at
-root splits, and the input profile. The finite weight table is checked against
-the profile; the upper-bound induction quantifies over every tree in the
-datatype. No solver output or completeness claim about a generated list is
-assumed. The final proof uses no custom axioms or unproved declarations. The additional
-checks \texttt{input\_scores}, \texttt{input\_triple\_counts} and
-\texttt{unsupported\_conflict} verify the finite claims about the inputs.
-
-\begin{center}\small
-\begin{tabular}{p{0.31\linewidth}p{0.59\linewidth}}
+Let $E(m)$ be zero for $m<32$ and read $E(m+j)$ below.
+\begin{center}
+\small
+\begin{tabular}{r|rrrrrrrr}
 \toprule
-Statement & Lean declaration\\\midrule
-Profile/weight identity & \texttt{weights\_correct}, \texttt{fitScore\_eq\_score}\\
-Lemma~\ref{lem:raw} & \texttt{fitScore\_le\_rawScore}\\
-Lemma~\ref{lem:certificate} & \texttt{split\_certificate}, \texttt{upper\_full}\\
-Lemma~\ref{lem:induction} & \texttt{rawScore\_le\_upper}\\
-Theorem~\ref{thm:main} & \texttt{fitScore\_le\_36}, \texttt{pareto\_counterexample}\\\bottomrule
+$m\backslash j$&0&1&2&3&4&5&6&7\\
+\midrule
+32 &0&0&0&21&0&21&22&64\\
+40 &0&21&21&63&21&63&54&117\\
+48 &0&21&21&63&21&63&54&117\\
+56 &32&74&74&137&74&137&126&210\\
+\bottomrule
 \end{tabular}
 \end{center}
 
-The independent Python checker enumerates the 945 binary rooted topologies
-on six labels and confirms the optimum; enumeration is only a cross-check.
-The Palomar Challenge states the upper bound and the counterexample using
-definitions copied from the verified library. Its Solution imports the proof
-library and does not import the Challenge. The axiom audit checks the theorem
-dependencies against the permitted standard axioms.
+\begin{lemma}\label{lem:anchortable}
+For disjoint masks $U,V$,
+$E(U)+E(V)+C_\rho(U,V)\le E(U\cup V)$.
+\end{lemma}
+\begin{proof}
+Check all ordered pairs of masks from $0$ to $63$ with no shared bit.
+Accumulate $\rho(q)$ for each positive anchor row whose pair lies in
+one mask and outgroup in the other. Subtract this sum and the two child
+entries from the entry of the union. Every difference is nonnegative.
+Masks omitting $5$ on both sides have difference zero.
+\end{proof}
 
-We do not settle the separate quartet-fit question, the co-Pareto question
-for the strict-consensus version of triplet fit, or the analogous questions
-for incomplete input trees. The example also leaves open whether a unanimity
-preserving optimum always exists. Such a result would justify a suitable
-tie-break even though the stronger all-optima conjecture is false.
+\begin{lemma}\label{lem:adjusted}
+If $U\subseteq R(T)$ and $T$ has mask $S$, then
+$\sum_{q\in U}\rho(q)\le E(S)$.
+\end{lemma}
+\begin{proof}
+Count each selected resolution by at least one root hit in $T$.
+Nonnegativity bounds the sum by the total adjusted contribution of its
+forks. Induct from zero contributions at leaves or empty branches, using
+Lemma~\ref{lem:anchortable} at each disjoint split.
+\end{proof}
 
-\paragraph{Authorship and review.}
-OpenAI Codex produced the example, proof, formalization and manuscript at the
-maintainer's request. The mathematical result and its relationship to the
-literature have not been independently reviewed by a human. Kernel checking
-verifies the stated formal propositions; it does not replace review of the
-definitions or the novelty claim.
+\begin{theorem}\label{thm:anchor}
+For the resolutions $U$ induced by pulling back a hierarchy to $X$,
+\[
+         c(U)+p(U)\le36,\qquad 11p(U)+d(U)\le220 .
+\]
+In particular $p(U)\le20$, and equality forces every resolution of $D$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:refine} extend the induced resolutions to a valid full
+tree $T$. In the positive support representation of
+Lemma~\ref{lem:compress}, their total is at most $F(T)$, bounded by
+Theorem~\ref{thm:upper}. The adjusted sum is at most $E(63)=210$ by
+Lemma~\ref{lem:adjusted}. The identity for $d(U)$ gives the other
+inequality. If $p(U)=20$ there is no room for a missing member of $D$.
+\end{proof}
 
-\begingroup\small
+\section{Replacing the anchor by a common subtree}
+
+Let $r\ge1$. Keep the labels $0,\ldots,4$ and replace $5$ by the copies
+$b_0,\ldots,b_{r-1}$, numbered in that order after the old labels.
+For $T\in\{A,B,C,W\}$ write $T_r$ for the tree obtained by substituting
+the same rooted caterpillar at $5$. Its clusters on the copies are the
+prefixes $\{b_0,\ldots,b_j\}$, besides trivial singletons. The other
+clusters come from those of $T$ by replacing any occurrence of $5$ by
+the entire set of copies. Use $P_r=(A_r,B_r,C_r)$.
+
+\begin{lemma}\label{lem:binary}
+Each $T_r$ is binary.
+\end{lemma}
+\begin{proof}
+The clusters inherited from $T$ remain laminar. Each contains all the
+copies or none. The prefixes are nested and hence compatible with them.
+When three labels have distinct images under the collapse of all copies
+to $5$, use the original resolution. Two copies group together against an
+old label. Among three copies the prefix ending at the middle one groups
+the first two.
+\end{proof}
+
+\begin{lemma}\label{lem:copy}
+For any index $i$, identifying $5$ with $b_i$ and keeping the old labels
+gives exactly the resolutions of $T$ on these six labels.
+\end{lemma}
+\begin{proof}
+A separating cluster of $T$ lifts to a separating cluster of $T_r$.
+Conversely a pure prefix contains at most one label of this restriction,
+so a separating cluster for distinct labels must be inherited from $T$.
+\end{proof}
+
+\begin{lemma}\label{lem:extra}
+Every $T_r$ displays the extra requests
+\[
+ b_i b_j\mid x \quad(i<j,\ 0\le x\le4),\qquad
+ b_i b_j\mid b_k \quad(i<j<k).
+\]
+\end{lemma}
+\begin{proof}
+The cluster of all copies proves the first assertion. A prefix ending
+at $b_j$ proves the second.
+\end{proof}
+
+\begin{lemma}\label{lem:size}
+The number of extra requests is $Z_r=5\binom r2+\binom r3$.
+\end{lemma}
+\begin{proof}
+Removing the first copy leaves the same problem on a shorter list.
+For each remaining copy one loses its pair with the first copy and
+the five choices of old outgroup. In addition each remaining pair loses
+one request with the first copy. The pair and triple counts thus obey
+$p_{s+1}=s+p_s$ and $t_{s+1}=p_s+t_s$, with zero initial values.
+\end{proof}
+
+\begin{lemma}\label{lem:profile}
+Every member of $P_r$ is binary, displays $\yes$ and excludes $\rev$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:binary} and use Lemma~\ref{lem:copy} on the old
+labels $0,1,2$. Their original resolution in each input is $\yes$, which
+excludes $\rev$ by laminarity.
+\end{proof}
+
+\begin{lemma}\label{lem:distinct}
+The three input hierarchies are distinct.
+\end{lemma}
+\begin{proof}
+$A$ alone displays $04\mid1$, and $B$ displays $01\mid3$ while $C$ does
+not. These distinctions persist by Lemma~\ref{lem:copy}.
+\end{proof}
+
+\subsection{Accounting for every input vote}
+
+Fix a representative index $i$. List the canonical triples avoiding $5$,
+then for each $j$ list the triples containing $5$ with $b_j$ in its
+place. Finally list the extra requests. For a candidate $H$, denote the
+sum of input multiplicities of the displayed requests on this list by
+$L_i(H)$. The representative is used to read the old-label block as part
+of a six-label restriction. Its value has no effect on that block.
+Write $c(H)$ for the weighted score of the old-label block,
+$p_j(H)$ for the anchor score using $b_j$, and $e(H)$ for the number
+of extra requests displayed.
+
+\begin{lemma}\label{lem:score}
+For every hierarchy $H$,
+\[
+              L_i(H)=c(H)+\sum_{j=0}^{r-1}p_j(H)+3e(H).
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:copy} an old-label or single-copy request occurs as
+often as its collapsed triple in $P$. Lemma~\ref{lem:weights} gives
+exactly the positive rows, and the omitted zero rows have zero value.
+Lemma~\ref{lem:extra} gives weight three for each extra request.
+\end{proof}
+
+\begin{lemma}\label{lem:list}
+The list has no repeated request.
+\end{lemma}
+\begin{proof}
+The original canonical list is repetition-free. Collapse recovers the
+original triple in both of the first blocks. Within the anchor blocks
+the copy used determines the index. Extra requests use two or three
+copies and each increasing index tuple specifies a distinct request.
+\end{proof}
+
+\begin{lemma}\label{lem:coverage}
+The supported requests on this list are a permutation of all supported
+canonical triples.
+\end{lemma}
+\begin{proof}
+All entries are canonical. With at most one copy there is a corresponding
+old or single-copy request for every possible resolution. With several
+copies, all inputs put two copies together against an old label or put
+the earlier two together against the latest. Their binarity, proved in
+Lemma~\ref{lem:binary}, excludes every other resolution. The extra
+requests therefore include all remaining positive votes. Apply
+Lemma~\ref{lem:list} and uniqueness of the canonical pair order.
+\end{proof}
+
+\begin{theorem}\label{thm:fit}
+$F_{P_r}(H)=L_i(H)$, independently of $i$.
+\end{theorem}
+\begin{proof}
+Removing unsupported requests from either sum changes no contribution.
+Lemma~\ref{lem:coverage} identifies the two remaining sums up to order.
+\end{proof}
+
+\section{Exact loss and uniqueness}
+
+Put
+\[
+ M_r=36+20(r-1)+3Z_r,\qquad N_r=36+19(r-1)+3Z_r .
+\]
+The distinction between these values arises from a single lost anchor
+vote per additional copy. All optima below are taken over arbitrary
+hierarchies on the enlarged leaf set.
+
+\begin{lemma}\label{lem:budget}
+$L_i(H)\le M_r$ for every candidate $H$.
+\end{lemma}
+\begin{proof}
+Choose any $j$. Restricting to the old labels and $b_j$,
+Theorem~\ref{thm:anchor} gives $c(H)+p_j(H)\le36$.
+Each other copy contributes at most $20$ by the same theorem.
+Use $e(H)\le Z_r$ in Lemma~\ref{lem:score}.
+\end{proof}
+
+\begin{lemma}\label{lem:attain}
+$L_i(W_r)=M_r$.
+\end{lemma}
+\begin{proof}
+The old-label and single-copy sums are $16$ and $20$ by direct evaluation
+on $W$ and Lemma~\ref{lem:copy}. All extra requests hold by
+Lemma~\ref{lem:extra}. Hence Lemma~\ref{lem:score} gives
+$16+20r+3Z_r=M_r$.
+\end{proof}
+
+\begin{lemma}\label{lem:avoid}
+$A_r$ omits $\rev$ and $L_i(A_r)=N_r$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:profile} gives the omission. The scores on $A$ are $17$
+on the old labels and $19$ on anchor rows. Lemmas~\ref{lem:copy} and
+\ref{lem:extra} supply the same single-copy scores and full extra
+contribution in Lemma~\ref{lem:score}. This gives $17+19r+3Z_r=N_r$.
+\end{proof}
+
+\begin{theorem}\label{thm:maximize}
+$W_r$ is a binary maximizer of $L_i$.
+\end{theorem}
+\begin{proof}
+It is a binary hierarchy by Lemma~\ref{lem:binary}, and its value in
+Lemma~\ref{lem:attain} reaches the bound of Lemma~\ref{lem:budget}.
+\end{proof}
+
+For any hierarchy, $xy\mid z$ and $yu\mid z$ imply $xu\mid z$ when
+$x,u,z$ are distinct. The witnessing clusters meet at $y$, so the larger
+one contains $x,u$ and excludes $z$.
+
+\begin{theorem}\label{thm:margin}
+If $H$ omits $\rev$ then $L_i(H)\le N_r$.
+\end{theorem}
+\begin{proof}
+If $p_j(H)=20$, Theorem~\ref{thm:anchor} forces both
+$0b_j\mid1$ and $2b_j\mid1$. Their witnesses force $\rev$ by nesting.
+Thus each $p_j(H)\le19$ by integrality. Use one copy together with the
+old labels at cost at most $36$, again by Theorem~\ref{thm:anchor}.
+Bound all the remaining terms of Lemma~\ref{lem:score} by $19$ per copy
+and $3$ per extra request.
+\end{proof}
+
+\begin{corollary}\label{cor:margin}
+The best score $L_i$ retaining $\yes$ is $N_r=M_r-(r-1)$.
+\end{corollary}
+\begin{proof}
+A tree retaining $\yes$ must omit $\rev$, so Theorem~\ref{thm:margin}
+applies. By Lemmas~\ref{lem:profile} and \ref{lem:avoid}, $A_r$ is feasible
+and attains the bound. Subtract the expressions for $M_r,N_r$.
+\end{proof}
+
+\begin{corollary}\label{cor:robust}
+Every candidate with $L_i(H)>M_r-(r-1)$ displays $\rev$ and omits $\yes$.
+\end{corollary}
+\begin{proof}
+Corollary~\ref{cor:margin} identifies the threshold with $N_r$.
+Theorem~\ref{thm:margin} forces $\rev$ above it, excluding $\yes$.
+\end{proof}
+
+\subsection{The topology at equality}
+
+Call a hierarchy \emph{pinned} if it displays the list $D$ on every
+single-copy restriction and displays all extra requests.
+
+\begin{lemma}\label{lem:pinned}
+For $r\ge2$ every maximizer of $L_i$ is pinned.
+\end{lemma}
+\begin{proof}
+Theorem~\ref{thm:maximize} and Lemmas~\ref{lem:attain} and \ref{lem:budget}
+fix the value at $M_r$. In Lemma~\ref{lem:score}, charge the old labels
+and any chosen copy $b_j$ together at most $36$, every other copy at most
+$20$, and the extra requests at most $3Z_r$. These bounds come from
+Theorem~\ref{thm:anchor} and the size of the extra list.
+Equality forces every extra request and $p_k(H)=20$ for $k\ne j$.
+For each $k$ choose another $j$. Equality in the anchor inequality
+therefore supplies $D$ on every copy.
+\end{proof}
+
+Write $B_*=\{b_0,\ldots,b_{r-1}\}$ for the copy set and put
+\[
+     F_*=\{0,2,4\}\cup B_*, \qquad G_*=\{0\}\cup B_* .
+\]
+
+\begin{lemma}\label{lem:front}
+Every pinned hierarchy has the cluster $F_*$.
+\end{lemma}
+\begin{proof}
+Use label $0$ in Lemma~\ref{lem:forced}. For $z=1,3$, the list $D$
+gives $0b_j\mid z$, $2b_j\mid z$ and $4b_j\mid z$ on every copy.
+Nesting supplies $02\mid z$ and $04\mid z$, which are the remaining
+separations from these outsiders.
+\end{proof}
+
+\begin{lemma}\label{lem:shape}
+A pinned hierarchy contains every proper cluster of $W_r$.
+\end{lemma}
+\begin{proof}
+It contains $F_*$ by Lemma~\ref{lem:front}. All $0b_j\mid x$ for
+$x=1,2,3,4$ hold, forcing $G_*$ by Lemma~\ref{lem:forced}.
+A cluster witnessing $24\mid b_j$ meets $F_*$ and cannot contain $F_*$,
+so it lies inside $F_*$. It is disjoint from $G_*$ because it contains
+$2$ and excludes $b_j$. Thus it equals $\{2,4\}$.
+A witness for $13\mid b_j$ must be disjoint from $F_*$ and hence equals
+$\{1,3\}$.
+
+For a copy prefix with at least two members, use $b_0$ in
+Lemma~\ref{lem:forced}. Each other member pairs with $b_0$ against all old
+labels and all later copies outside the prefix by the extra requests.
+This forces every nontrivial prefix, including the full copy set when
+$r\ge2$. These are exactly the proper clusters left in $W_r$.
+\end{proof}
+
+\begin{theorem}\label{thm:unique}
+For $r\ge2$ every maximizer of $L_i$ has the topology of $W_r$.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:pinned} and \ref{lem:shape} supply every proper cluster
+of $W_r$, so every displayed triple of $W_r$ also holds in the maximizer.
+Use binarity from Lemma~\ref{lem:binary} and apply
+Lemma~\ref{lem:determine}.
+\end{proof}
+
+\begin{lemma}\label{lem:common}
+For $r\ge2$ the strict consensus of any nonempty collection of maximizers
+has the topology of $W_r$.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:unique} each proper cluster belongs either to every
+member of the collection or to none. Intersect the cluster families.
+\end{proof}
+
+\begin{theorem}\label{thm:star}
+For $r\ge2$ the strict consensus of all maximizers of $L_i$ displays
+$\rev$, omits $\yes$ and has the topology of $W_r$.
+\end{theorem}
+\begin{proof}
+The family of maximizers is nonempty by Theorem~\ref{thm:maximize}.
+Lemmas~\ref{lem:pinned} and \ref{lem:front} put $F_*$ in their
+intersection. It witnesses $\rev$ there. The intersection is laminar
+as a subfamily of the witness hierarchy, excluding $\yes$.
+Lemma~\ref{lem:common} identifies the full topology.
+\end{proof}
+
+\begin{theorem}\label{thm:family}
+For $r\ge2$ the list score of the distinct binary inputs $P_r$ has
+maximum $M_r$, attained by the binary hierarchy $W_r$. All inputs
+display $\yes$. Every maximizer and the strict consensus have the
+topology of $W_r$ and display $\rev$ instead.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:distinct}, \ref{lem:profile} and \ref{lem:binary} give
+the input properties and the binarity of $W_r$. Theorem~\ref{thm:maximize}
+and Lemmas~\ref{lem:attain} and \ref{lem:budget} give the common optimal
+value. It is strictly above $M_r-(r-1)$, so Corollary~\ref{cor:robust}
+forces the reversal. Theorems~\ref{thm:unique} and \ref{thm:star}
+give the topology and the strict consensus conclusion.
+\end{proof}
+
+\begin{corollary}\label{cor:seven}
+With seven labels the witness scores $71$ and the best score omitting
+$\rev$ is $70$. The strict consensus displays $\rev$.
+\end{corollary}
+\begin{proof}
+There are five extra requests, one per old outgroup. Substitute $r=2$
+in Lemmas~\ref{lem:attain} and \ref{lem:avoid} and
+Theorem~\ref{thm:margin}. The consensus statement follows from
+Theorem~\ref{thm:star}.
+\end{proof}
+
+\begin{theorem}\label{thm:pareto}
+For every $n\ge7$ there are three distinct binary rooted trees on the
+same $n$ labels that all display $\yes$, although triplet fit has a unique
+maximizing topology displaying $\rev$. Strict consensus gives this same
+topology.
+\end{theorem}
+\begin{proof}
+Take $r=n-5$. Theorem~\ref{thm:fit} identifies the objective and its set
+of maximizers with those of Theorem~\ref{thm:family}, hence also their
+strict consensus.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+For the family $P_r$, including $r=1$, omitting $\rev$ costs exactly
+$n-6$ votes at best. The same loss suffices to retain $\yes$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:fit} transfers Theorem~\ref{thm:margin} to the full
+score. Lemma~\ref{lem:avoid} gives attainment, and
+Corollary~\ref{cor:margin} identifies the loss as $r-1=n-6$ while
+retaining $\yes$.
+\end{proof}
+
+\section{Sharp lower bounds on the number of labels}
+
+This section treats nonempty profiles on common leaf sets with binary
+input and candidate trees. Relabel the triple under consideration as
+$\yes$ and assign consecutive labels starting at zero. Let $M$ be the
+mask of all labels in use, so $M\in\{7,15,31,63\}$ for three through
+six labels. For trees $S,T$ write $g(S,T)=|R(S)\cap R(T)|$.
+
+\subsection{Representing exactly the possibilities}
+
+Index the canonical triples on the six available labels in lexicographic
+order, starting at zero. The pattern $\bits(T)$ is the integer with bit
+$i$ set when $T$ displays the triple at index $i$. Bit zero records
+$\yes$. Missing labels contribute no displayed triples. For two patterns
+$u,v$ use $g(u,v)$ for the number of positions occupied in both.
+
+For every mask $S$ let $\mathcal T(S)$ be a finite list of patterns.
+The certificate checks the following equations as equalities of lists.
+An empty or singleton mask has list $[0]$. For every other mask,
+visit its nonempty disjoint splits $A\cup B=S$ with $A<B$ in increasing
+numerical order of $A$. Append all words
+\[
+                  x\lor y\lor c(A,B),
+        \qquad x\in\mathcal T(A),\quad y\in\mathcal T(B),
+\]
+in nested list order. Here $\lor$ is bitwise union and $c(A,B)$ records
+the triples separated by this root split.
+
+\begin{lemma}\label{lem:enumerate}
+Every valid tree with mask $S$ has its pattern in $\mathcal T(S)$.
+\end{lemma}
+\begin{proof}
+The pattern of a fork is the union of the child patterns and its root
+pattern. This follows bit by bit from display at a fork or below it.
+Induct on the tree, starting with pattern zero for an empty tree or a leaf.
+An empty child contributes zero and supplies no root hits. Otherwise the
+child masks give a split in one order or the other, and symmetry of the
+root test permits the listed order. The checked equations give membership.
+\end{proof}
+
+\begin{lemma}\label{lem:realize}
+Each pattern in $\mathcal T(S)$ is realized by a valid tree on $S$.
+\end{lemma}
+\begin{proof}
+Use induction on the numerical mask. The base patterns are realized by
+the empty tree and the appropriate leaves. Each nontrivial entry arises
+from child entries on strictly smaller masks by the checked equations.
+Join their realizing trees. Disjointness gives validity and the union of
+the patterns with the root hits gives the desired entry.
+\end{proof}
+
+\subsection{One comparison for every profile length}
+
+Let $\mathcal G$ consist of the entries of $\mathcal T(M)$ displaying
+$\yes$. Call a violating pattern exceptional if $M=63$ and it is the
+pattern of
+\[
+             (((a,x),(2,y)),(b,z)),
+   \qquad (a,b)\in\{(0,1),(1,0)\},\quad
+   (x,y,z)\text{ a permutation of }(3,4,5).
+\]
+Set $\delta(w)=0$ for an exceptional pattern and $1$ otherwise. The
+following comparison uses a different finite mixture for each violator,
+independently of which agreeing trees or multiplicities occur.
+
+\begin{lemma}\label{lem:mixture}
+For a violating candidate with pattern $w$ there are nonnegative integer
+weights $\lambda_y$ on $\mathcal G$ with $\Lambda=\sum_y\lambda_y>0$
+such that, for every profile $P$ displaying $\yes$ unanimously,
+\[
+ \Lambda F_P(w)+|P|\delta(w)\ \le\ \sum_{y\in\mathcal G}\lambda_y F_P(y).
+\]
+Here $F_P(v)=\sum_{S\in P} g(\bits(S),v)$.
+\end{lemma}
+\begin{proof}
+The finite certificate has a row for each entry of $\mathcal T(M)$ with
+bit zero clear, in list order. A row records $w$ and a list of
+$(y,\lambda_y)$ with positive coefficients, with absent coefficients
+understood to be zero. The files \texttt{Rows3.lean}, \texttt{Rows4.lean},
+\texttt{Rows5.lean} and \texttt{Rows6a.lean} through
+\texttt{Rows6c.lean} give these integers.
+For each row check membership $y\in\mathcal G$, positive total weight,
+and the inequalities
+\[
+ \Lambda g(v,w)+\delta(w)\ \le\ \sum_y\lambda_y g(v,y)
+                   \qquad(v\in\mathcal G).
+\]
+The row keys are checked against the entire filtered list.
+For example, on three labels the preserving pattern alone, with weight
+one, strictly improves on each rival.
+
+For clarity, the following is the arithmetic used to check the
+inequalities together. Enumerate $\mathcal G$ as $(v_0,\ldots,v_{s-1})$
+and choose base $b=2^{24}$. For $i=0,\ldots,59$ form
+$C_i=\sum_{j<s}b^j\ind_{\{i\in v_j\}}$, identifying a pattern with its
+set of occupied positions. Then
+\[
+ D(u)=\sum_{i\in u}C_i=\sum_{j<s}b^j g(v_j,u).
+\]
+The comparison on each row tests $\Lambda\cdot 60+1<b$, then compares
+corresponding digits of
+\[
+       \Lambda D(w)+\delta(w)\sum_{j<s}b^j
+             \quad\text{and}\quad \sum_y\lambda_y D(y).
+\]
+At each step compare remainders modulo $b$ and continue with the two
+quotients. The bound prevents carries on either side, so the tests give
+exactly the individual inequalities. The identity for $D$ follows by
+distributivity, and induction on the list of voters justifies the digit
+test. A direct check using intersections of sets of bits is given in
+\texttt{checks/verify.py}.
+
+By Lemma~\ref{lem:enumerate} every violating tree has a row and each
+voter of the profile has a pattern in $\mathcal G$. Sum the comparisons
+over these voters, retaining multiplicities, to obtain the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:small}
+For three through six labels, whenever all inputs display $\yes$, every
+candidate $T$ omitting it has a competitor $U$ displaying it with
+\[
+          F_P(U)\ \ge\ F_P(T)+\delta(\bits(T)).
+\]
+\end{theorem}
+\begin{proof}
+Realize the competing patterns of Lemma~\ref{lem:mixture} by
+Lemma~\ref{lem:realize}. If $\delta=0$, a strictly worse score for
+every competitor would violate the mixture inequality. If $\delta=1$,
+the weighted average is strictly greater than $F_P(T)$ because the
+profile is nonempty. Some individual competitor then gains at least one
+unit, since scores are integers.
+\end{proof}
+
+\begin{corollary}\label{cor:threshold}
+Through six labels, a maximizing tree that violates a unanimous rooted
+triple requires the full six labels, has an exceptional pattern after
+relabelling, and ties a maximizing tree preserving that triple.
+\end{corollary}
+\begin{proof}
+An optimal violator admits no strict improvement. Theorem~\ref{thm:small}
+forces $\delta=0$ and gives the required competitor at equality.
+\end{proof}
+
+Together with Theorems~\ref{thm:ordinary} and \ref{thm:pareto}, this
+gives the sharp six-label and seven-label thresholds. At six labels
+the relabellings of the example realize each of the exceptional patterns
+as a violating optimum for a suitable profile.
+
+\subsection{When can a conflict be optimal?}
+
+There is a stronger conclusion at the tie. A preserving optimum can be
+selected from the voters themselves. For the pattern $W$ in the example
+use the list $\mathcal K=(I,J,K,D,E,H)$ with $I=A$, $J=C$, $K=B$ and
+\[
+ D=(((((0,5),4),1),2),3),\quad E=(((0,1),((2,4),5)),3),
+ \quad H=(((0,5),(1,3)),(2,4)).
+\]
+Use the same names for the corresponding patterns. For a different
+exceptional pattern use the simultaneous relabelling taking $W$ to it,
+permuting $3,4,5$ and possibly exchanging $0,1$.
+
+\begin{theorem}\label{thm:inputs}
+Consider a nonempty binary profile and binary candidates through six
+taxa. If a maximizer contradicts a unanimous triple, two distinct input
+topologies are themselves optimal and each occurs at least $2|P|/15$
+times. In particular an optimum preserving all unanimous triples at
+once always exists on these leaf sets.
+\end{theorem}
+\begin{proof}
+By Corollary~\ref{cor:threshold} we are on six labels with an
+exceptional pattern $w$. Fix names so that the unanimous resolution
+is $\yes$. For a voter $v$ write $g_y=g(v,y)$. For every
+$v\in\mathcal G$ we have
+\begin{align*}
+ 3g_w &\le g_I+g_J+g_K,\\
+ 355g_w+16 &\le 94g_I+120g_J+100g_K+24g_D+17g_H
+             +120\ind_{\{v=I\}},\\
+ 355g_w+16 &\le 94g_J+120g_I+100g_K+24g_E+17g_H
+             +120\ind_{\{v=J\}}.
+\end{align*}
+These finite comparisons can be checked by iterating over the patterns
+of Lemma~\ref{lem:enumerate} containing bit zero, counting the common
+bits with each column, and substituting. The integer rows in
+\texttt{Ties.lean} give the relabelled columns. Their membership tests
+and Lemma~\ref{lem:realize} show that each is a feasible preserving
+candidate. The packed comparisons use the same radix as above, since
+$355\cdot60+120<2^{24}$.
+
+Sum over all voters. Maximality of $w$ forces equality of its score with
+each of $I,J,K$ by the first comparison. The coefficients of the scores
+on the right in each remaining comparison sum to $355$. Hence
+$16|P|\le120n_I$ and $16|P|\le120n_J$, with $n_y$ the multiplicity of
+pattern $y$. Both occur and are distinct. Every input preserves every
+unanimous triple. If no maximizer violates unanimity, any maximizer
+preserves all unanimous triples.
+\end{proof}
+
+\begin{theorem}\label{thm:classify}
+Let every voter on six labels display $\yes$. The candidate $W$
+maximizes the triplet-fit score among binary trees if and only if the
+profile uses only patterns in $\mathcal K$ and the multiplicity row
+$n=(n_I,n_J,n_K,n_D,n_E,n_H)$ satisfies $nM\le0$ coordinatewise for
+\[
+ M=\begin{pmatrix}
+ 8&-4&-4&1&-7&0\\
+ -4&8&-4&-7&1&0\\
+ -4&-4&8&3&3&0\\
+ 2&-6&4&9&1&-4\\
+ -6&2&4&1&9&-4\\
+ 0&0&0&-5&-5&8
+ \end{pmatrix}.
+\]
+\end{theorem}
+\begin{proof}
+Entry $(v,y)$ is the common-bit score $g(v,y)-g(v,W)$, with rows
+and columns indexed by $\mathcal K$. Direct counting on all voter
+patterns in Lemma~\ref{lem:enumerate} gives
+\[
+   3g(v,W)+\ind_{\{v\notin\mathcal K\}}
+   \ \le\ g(v,I)+g(v,J)+g(v,K).
+\]
+These competitors are realizable by Lemma~\ref{lem:realize}. Summing
+forces the support condition for a maximizer. The column tests follow
+from comparison with each listed candidate.
+
+For sufficiency, each binary candidate pattern $y$ admits a positive
+integer $d$ and nonnegative integers $\lambda_z$ for $z\in\mathcal K$
+such that for each $v\in\mathcal K$,
+\[
+ d\bigl(g(v,y)-g(v,W)\bigr)
+   \le\sum_{z\in\mathcal K}\lambda_z\bigl(g(v,z)-g(v,W)\bigr).
+\]
+The certificate in \texttt{Profiles.lean} gives \texttt{dualIndex} in
+the order of the pattern list for mask $63$. Each entry indexes a
+row of \texttt{dualRows} from zero. Read the first value as $d$ and
+the pairs as $(z,\lambda_z)$, with omitted coefficients zero. Check
+membership of $z$, positivity of $d$, and the displayed comparisons
+by counting common bits. For the packed check move the negative terms
+to the opposite sides and require $60(d+\sum_z\lambda_z)<2^{24}$.
+The list lengths agree and the inequalities cover all candidates by
+Lemma~\ref{lem:enumerate}. Weight by $n_v$ and sum. The right side
+is nonpositive by the column tests, proving maximality.
+\end{proof}
+
+For example, $n=(8,20,5,18,0,9)$ meets the column tests with
+$n_I=2|P|/15$. Thus the bound for this specified input pattern is tight.
+For distinct input topologies, substituting nonzero binary rows into
+the matrix test leaves exactly the supports $\{I,J,K\}$ and
+$\{I,J,D,E,H\}$. Relabelling gives the corresponding tests for every
+exceptional pattern.
+
+\subsection{When the voters reject a resolution but disagree}
+
+Suppose now that every voter omits $\yes$. The other two resolutions
+can both occur. This is the appropriate test for co-Pareto and sub-Pareto
+with binary inputs.
+
+\begin{theorem}\label{thm:four}
+Through four labels, a candidate displaying $\yes$ is strictly outscored
+by some candidate omitting it.
+\end{theorem}
+\begin{proof}
+Filter $\mathcal T(M)$ with $M=7,15$ into the voters with bit zero clear
+and the candidates with that bit set. Use the following mixtures indexed
+by these candidates, with entries expressed as patterns rather than
+trees. A term $k[y]$ denotes coefficient $k$ at $y$.
+\begin{center}\small
+\begin{tabular}{rl}
+\toprule
+Candidate $w$ & Comparison\\
+\midrule
+$1$ & $[16]+[1048576]$\\
+$206158430211$ & $8[206158430480]+8[206176256000]+3[2097202]+3[3145762]$\\
+$50332161$ & $7[68770856960]+3[137438954256]+7[50331696]+3[3146496]$\\
+$33555201$ & $7[137438954256]+3[68770856960]+7[3146496]+3[50331696]$\\
+$33554947$ & $[137438953776]+[68739399680]$\\
+$2097187$ & $[2097202]+[3145762]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row is for three labels. For each row the competitors have
+bit zero clear on the same mask. Directly counting common bits gives
+$\sum_y\lambda_y(g(v,y)-g(v,w))\ge1$ for each allowed voter $v$.
+By Lemmas~\ref{lem:enumerate} and \ref{lem:realize}, all input and
+candidate patterns are covered and all competitors are feasible.
+Summing over a nonempty profile gives strict improvement by at least one
+competitor.
+\end{proof}
+
+\section{An unsupported resolution on five labels}
+
+Consider the profile $Q$ and candidate $V$ given by
+\[
+\begin{array}{ll}
+Q_1=((((0,3),4),2),1), & Q_2=((0,4),(2,(1,3))),\\
+Q_3=((0,3),(2,(1,4))), & Q_4=((0,2),((1,4),3)),\\
+V=(((0,3),(1,4)),2).&
+\end{array}
+\]
+The votes on $\{0,1,2\}$ split evenly between $\rev$ and $12\mid0$.
+They give no support to $\yes$.
+
+\begin{lemma}\label{lem:five-check}
+In the pattern list $\mathcal T(31)$, the score against $Q$ is at most
+$18$ and equality forces $\bits(V)$.
+\end{lemma}
+\begin{proof}
+For each listed pattern $w$ add the common-bit counts with the patterns
+of the four displayed input trees. Only $\bits(V)$ reaches $18$. In fact $V$ selects nine resolutions of
+weight two and the unsupported $\yes$.
+\end{proof}
+
+\begin{lemma}\label{lem:five-bound}
+Every hierarchy on these labels scores at most $18$. If it attains $18$
+it displays all supported resolutions of $V$.
+\end{lemma}
+\begin{proof}
+Split a list of labels recursively at a largest nonempty proper cluster
+trace, returning an arbitrary binary tree when there is no such trace.
+Every separating trace meeting the chosen one is contained in it by
+maximality. Each separation is therefore preserved either at the split
+or within one child. This gives a binary refinement $T$ of the hierarchy.
+
+The score can only increase upon refinement. By Lemmas~\ref{lem:enumerate}
+and \ref{lem:five-check}, $T$ scores at most $18$, with equality forcing
+its pattern to be $\bits(V)$. The original and refined scores are sums
+of indicator terms, one for each input and each canonical resolution.
+Each original term is bounded by its refined term. Equality forces
+termwise equality, so every resolution of $V$ selected by an input is
+already displayed in the original hierarchy.
+\end{proof}
+
+\begin{theorem}\label{thm:five}
+The binary inputs $Q_1,\ldots,Q_4$ all contradict $\yes$.
+Their unique maximizing topology is $V$ with score $18$.
+Every optimizer and the strict consensus display $\yes$.
+\end{theorem}
+\begin{proof}
+The explicit trees give the indicated input split, and direct scoring
+of $V$ reaches $18$. By Lemma~\ref{lem:five-bound}, each maximizer
+displays all supported triples of $V$, including $03\mid2$ and $13\mid2$.
+The two separating clusters meet at $3$ and are nested, forcing
+$\yes$. This supplies the only remaining resolution of $V$.
+Lemma~\ref{lem:determine} gives equality of all proper clusters.
+Their intersection retains the cluster $\{0,1,3,4\}$, proving the
+strict consensus claim.
+\end{proof}
+
+Theorems~\ref{thm:four} and \ref{thm:five} give the five-label threshold.
+If a strict consensus displays a triple, the witnessing cluster belongs
+to every maximizer. Hence an unsupported consensus resolution cannot
+arise below the ordinary threshold.
+
+\section{Interpretation and verification}
+
+Theorem~\ref{thm:ordinary} disproves Pareto on rooted triplets.
+Theorem~\ref{thm:pareto} rules out repairing the failure by choosing
+among optima. Theorems~\ref{thm:pareto} and \ref{thm:five} disprove
+co-Pareto and sub-Pareto for triplet fit and its strict consensus version.
+All witnesses use binary input trees on the same leaf set.
+The conclusions concern the objective, with no distributional assumptions
+on the input trees. They do not address statistical consistency or the
+frequency of such profiles in biological data.
+
+The Lean formalization uses finite tree syntax for mask calculations
+and laminar families for arbitrary output resolutions. Equality of
+topologies is equality of proper cluster sets. Integer certificates
+are checked by reduction in the kernel. The accompanying proof map
+links each numbered statement to a declaration and records the
+dependencies used in its proof. An independent Python check enumerates
+the small examples by clade sets, including contractions, verifies
+the comparisons by integer intersection counts and evaluates the
+family on further label sets by a split recurrence.
+
+\begingroup\small\raggedright
 \begin{thebibliography}{9}
-\bibitem{wilkinson2007} M. Wilkinson, J. A. Cotton, F.-J. Lapointe and D. Pisani.
-Properties of Supertree Methods in the Consensus Setting.
+\bibitem{wilkinson}
+M.~Wilkinson, J.~A. Cotton, F.-J. Lapointe and D.~Pisani.
+Properties of supertree methods in the consensus setting.
 \emph{Systematic Biology} 56 (2007), 330--337.
 \href{https://doi.org/10.1080/10635150701245370}{doi:10.1080/10635150701245370}.
-\bibitem{wilkinson2005} M. Wilkinson et al.
-The Shape of Supertrees to Come: Tree Shape Related Properties of Fourteen
-Supertree Methods. \emph{Systematic Biology} 54 (2005), 419--431.
-\href{https://doi.org/10.1080/10635150590949832}{doi:10.1080/10635150590949832}.
-\bibitem{cotton2006} J. A. Cotton, C. S. C. Slater and M. Wilkinson.
-Discriminating Supported and Unsupported Relationships in Supertrees Using
-Triplets. \emph{Systematic Biology} 55 (2006), 345--350.
-\href{https://doi.org/10.1080/10635150500481556}{doi:10.1080/10635150500481556}.
-\bibitem{supertriplets} V. Ranwez, A. Criscuolo and E. J. P. Douzery.
-SuperTriplets: a triplet-based supertree approach to phylogenomics.
-\emph{Bioinformatics} 26 (2010), i115--i123.
-\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2881381/}{Open-access article}.
-\bibitem{lin2012} H. T. Lin et al.
-Consensus properties for the deep coalescence problem and their application
-for scalable tree search. \emph{BMC Bioinformatics} 13 (2012), S12.
-\href{https://doi.org/10.1186/1471-2105-13-S10-S12}{doi:10.1186/1471-2105-13-S10-S12}.
-\bibitem{delucchi2020} E. Delucchi, L. Hoessly and G. Paolini.
-Impossibility Results on Stability of Phylogenetic Consensus Methods.
-\emph{Systematic Biology} 69 (2020), 557--565.
-\href{https://academic.oup.com/sysbio/article/69/3/557/5613902}{Publisher article}.
+\bibitem{quartets}
+M.~Lafond and C.~Scornavacca.
+On the weighted quartet consensus problem.
+In \emph{28th Annual Symposium on Combinatorial Pattern Matching},
+LIPIcs 78 (2017), 28:1--28:18.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2017.28}{doi:10.4230/LIPIcs.CPM.2017.28}.
 \end{thebibliography}
 \endgroup
 \end{document}

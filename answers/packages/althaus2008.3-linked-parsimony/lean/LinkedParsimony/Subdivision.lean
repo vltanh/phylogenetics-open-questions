@@ -1,4 +1,10 @@
-import LinkedParsimony.Structure
+module
+
+public import LinkedParsimony.Structure
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace LinkedParsimony
 

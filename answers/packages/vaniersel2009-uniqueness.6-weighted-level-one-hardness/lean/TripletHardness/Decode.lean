@@ -1,4 +1,8 @@
-import TripletHardness.Ports
+module
+
+public import TripletHardness.Ports
+
+@[expose] public section
 
 namespace TripletHardness
 open Taxon

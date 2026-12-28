@@ -32,7 +32,7 @@ theorem child_rank_increases {n : ℕ} {u v : Vertex n} (h : v ∈ children u) :
   | inl i =>
     by_cases hi : i.val < n
     · simp [children, hi] at h
-      rcases h with rfl | rfl <;> simp [rank] <;> omega
+      rcases h with rfl | rfl <;> simp [rank]; omega
     · simp [children, hi] at h
       rcases h with rfl | rfl <;> simp [rank] <;> omega
 
@@ -45,7 +45,7 @@ theorem parent_none_iff_root {n : ℕ} (v : Vertex n) :
     · intro h
       have hz : i.val=0 := by
         by_contra hz
-        simp only [parent,dif_neg hz,Option.some_ne_none] at h
+        simp only [parent,dite_eq_right hz,Option.some_ne_none] at h
       exact congrArg Sum.inl (Fin.ext hz)
     · intro h
       have hi : i=⟨0,by omega⟩ := Sum.inl.inj h
@@ -66,8 +66,8 @@ theorem children_iff_parent {n : ℕ} (u v : Vertex n) :
     | inl j =>
       by_cases hi : i.val<n <;> by_cases hj : j.val=0 <;>
         simp only [children,parent,hi,hj,↓reduceDIte,Finset.mem_insert,Finset.mem_singleton,
-          Sum.inl.injEq,Sum.inl_ne_inr,Sum.inr_ne_inl,reduceCtorEq,Option.some.injEq,
-          Fin.ext_iff,Fin.val_mk,false_or,or_false] <;>
+          Sum.inl.injEq,Sum.inl_ne_inr,reduceCtorEq,Option.some.injEq,
+          Fin.ext_iff,or_false] <;>
         (have ii := i.isLt
          have jj := j.isLt
          have hsub : (j.val-1 : Nat)<n :=
@@ -77,8 +77,8 @@ theorem children_iff_parent {n : ℕ} (u v : Vertex n) :
     | inr j =>
       by_cases hi : i.val<n <;>
         simp only [children,parent,hi,↓reduceDIte,Finset.mem_insert,Finset.mem_singleton,
-          Sum.inr.injEq,Sum.inl_ne_inr,Sum.inr_ne_inl,Option.some.injEq,
-          Sum.inl.injEq,Fin.ext_iff,Fin.val_mk,false_or,or_false] <;>
+          Sum.inr.injEq,Sum.inr_ne_inl,Option.some.injEq,
+          Sum.inl.injEq,Fin.ext_iff,false_or] <;>
         have ii := i.isLt <;> have jj := j.isLt <;> omega
 
 theorem terminal_path_length {n : ℕ} (a : Fin n → ℕ) (s : Finset (Fin n)) :
@@ -117,7 +117,7 @@ theorem not_nelp_iff_subsetCollision {n : ℕ} (a : Fin n → ℕ) :
   constructor
   · intro h
     change ¬(∀ s t, subsetWeight a s = subsetWeight a t → s = t) at h
-    push_neg at h
+    push Not at h
     obtain ⟨s, t, heq, hne⟩ := h
     exact ⟨s, t, hne, heq⟩
   · rintro ⟨s, t, hne, heq⟩ hinj
@@ -138,7 +138,7 @@ theorem subsetWeight_zero_iff {n : ℕ} (a : Fin n → ℕ) (ha : ∀ i, 0 < a i
   constructor
   · intro h
     by_contra hs
-    have hp := (subsetWeight_pos_iff a ha s).mpr (Finset.nonempty_iff_ne_empty.mpr hs)
+    have hp := (subsetWeight_pos_iff a ha s).mpr (Finset.ne_empty_iff_nonempty.mp hs)
     omega
   · rintro rfl
     simp [subsetWeight]

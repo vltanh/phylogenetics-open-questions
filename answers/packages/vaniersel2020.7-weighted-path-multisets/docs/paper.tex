@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tria}{\mathsf T}
+\title{Two positive minimum-weight level-two networks with identical path multisets}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For each pair of named leaves, record the lengths of all vertex-simple paths, with multiplicities. Van Iersel, Moulton and Murakami ask whether these data uniquely determine a minimum-total-weight level-two realization. We exhibit a three-leaf data set with exactly two strictly positive realizations. Both have total weight 39, and its unique possible topology has three exits on its sole blob. The same topology also has an open region of uniquely identifiable weights. We certify open cubes of radius $1/100$ for both outcomes. Equal-length cherry extensions give examples at every larger leaf count. Positive minima may also fail to exist when two-port blobs are allowed. For arbitrary explicit rational data we give an exact finite recognition and optimization algorithm which distinguishes infeasibility, an unattained infimum, a unique minimizing class and multiple minima.
+\end{abstract}
+
+\section{Data and the unweighted result}
+A network on $X$ is a connected simple undirected graph whose degree-one vertices are bijectively named by $X$ and whose other vertices have degree three, as in \cite[Def.~2.1]{imm}. We assume $|X|\ge2$; the source's singleton convention is immediate. The level is the largest cycle rank over the components remaining after deleting the bridges. In a cubic graph these nontrivial components are biconnected: a cut vertex of a bridgeless component would have at least two edges in each of two incident pieces. For a positive edge weighting $w$, the multiset $D_{ij}$ contains one entry for each vertex-simple path between $i$ and $j$, equal to the sum of its edge weights. Write $W=\sum_e w_e$. Equivalence is by a label-fixing weight-preserving graph isomorphism.
+
+Van Iersel, Moulton and Murakami prove that unweighted level-two networks are reconstructible from these multisets \cite[Thm.~5.1]{imm}. Section~6, p.~29 asks about minimizing $W$ among realizations of weighted multisets. The shortest-metric comparison there invokes optimal cactus realizations \cite[Thm.~5]{cactus} and a higher-level example due to Althöfer \cite{alt}. Those graph realization results use shortest distances and allow metric points at internal vertices. A companion manuscript \cite{weighted} treats all-path identifiability for weighted cacti with at least four exits on each cycle, and exhibits positive ambiguities on triangles. The cactus result concerns identifiability within its restricted class.
+
+\section{A finite certificate on three leaves}
+The bridge tree is obtained by contracting each nonbridge component (a blob), including singleton vertices. In a nontrivial blob a vertex incident with a bridge has internal degree two. A rank-one blob is a simple cycle with at least three exits. A rank-two blob has precisely two degree-three hubs, since the excess degree beyond two is two. The blob consists of three internally disjoint paths between the hubs; a loop at one hub in the suppressed cubic generator would force its lone other edge to be a bridge. Each interior path vertex is one bridge exit. At most one hub path is unsubdivided, by simplicity. A two-exit blob is consequently a diamond, $K_4$ minus one edge, and no nontrivial blob has fewer exits. Compare the generators in \cite[Secs.~2,6]{bgm}. All bridge-tree leaves are actual named leaves.
+
+For any leaf pair the number of paths is the product of the local path counts along its bridge-tree route. Indeed all bridges on this route are forced and independent choices of simple paths within the blobs concatenate bijectively. The local factors are one at a bare vertex and two on a cycle. At a theta they are three for two distinct ports on the same hub path (direct interval or either detour), and four for ports on different hub paths (via either single hub or via both in either order using the third side). A two-port diamond therefore contributes four.
+
+\begin{lemma}\label{force}
+For three taxa $x,y,z$, the path counts $(3,4,4)$ in pair order $xy,xz,yz$ force the following unique topology. Write the hub paths as $U-X-Y-V$, $U-Z-V$, and $UV$ and join $x,y,z$ by pendant edges at $X,Y,Z$, respectively.
+\end{lemma}
+\begin{proof}
+The bridge tree, with its degree-two vertices suppressed, is a three-leaf star. The unique degree-three branch must contribute three to $xy$, since all possible other factors are diamond factors four. Its blob is thus a theta with the $x,y$ ports on one side. The $z$ port lies on a second side: placing all three on one side leaves two bare parallel edges. Its factors for $xz,yz$ are both four. No route can contain an additional diamond since the three products are already exact. Interchanging hub names if needed gives the displayed ordering.
+\end{proof}
+
+\begin{theorem}\label{two}
+For
+\[
+  D_{xy}=\{12,14,26\},\qquad D_{xz}=\{12,18,20,30\},\qquad
+  D_{yz}=\{8,20,22,30\},
+\]
+there are exactly two level-at-most-two realizations up to weighted isomorphism with nonnegative real edge weights and the stated graph convention. Both realizations are strictly positive. Both minimize the total edge weight, with value $39$. Both have positive integer edge lengths.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{force} the topology is fixed. Write $l,m,r$ for the successive lengths on $U-X-Y-V$, $a,b$ for those on $U-Z-V$, $c$ for $UV$ and $p,q,h$ for the three pendants. In an ordering of the paths set
+\begin{align*}
+ (u,v,t)&=(m,l+c+r,l+a+b+r)+(p+q){\bf1},\\
+ (i,j,k,f)&=(l+a,m+r+b,l+c+b,m+r+c+a)+(p+h){\bf1},\\
+ (s,d,g,e)&=(r+b,m+l+a,r+c+a,m+l+c+b)+(q+h){\bf1}.
+\end{align*}
+The last two path equations reduce to $g=s-j+f$ and $e=d-i+k$. The other nine have an invertible incidence matrix: twice the weight vector, in the above order, is
+\[
+\begin{pmatrix}
+ -u+v+j-f-s+d\\ -i+j-s+d\\ -u+v+j-k\\
+ -v+t-j+f\\ -v+t-i+k\\ -i-j+k+f\\
+ u+i-d\\ u-j+s\\ -t+i+s
+\end{pmatrix}.
+\]
+Direct substitution verifies this inverse. For an auditable exhaustive arithmetic check take all ordered pairs $(s,d)$ of distinct entries in $D_{yz}$ and permutations of $D_{xz}$; keep a pair if sorting $(s,d,s-j+f,d-i+k)$ yields $D_{yz}$. For each survivor permute the three entries of $D_{xy}$ and keep the nonnegative inverse vectors. The surviving ordered data and weights are
+\[
+\begin{array}{c|c|c|c}
+(u,v,t)&(i,j,k,f)&(s,d)&(l,m,r,a,b,c,p,q,h)\\ \hline
+(14,12,26)&(20,18,12,30)&(8,30)&(4,10,2,13,3,2,2,2,1)\\
+(12,14,26)&(20,18,12,30)&(8,30)&(6,10,4,12,2,2,1,1,1)\\
+\end{array}
+\]
+The table's ordered path entries can equivalently be obtained by multiplying the listed vectors by the incidence matrix. The short certificate program in the source package performs the stated loops using integer arithmetic. Both vectors are strictly positive and sum to $39$. The pendant at the named leaf $x$ distinguishes them. The inverse applies to arbitrary real unknowns, so the integer data and the arithmetic certificate impose no integrality restriction.
+\end{proof}
+
+\begin{corollary}
+At every taxon count $n\ge3$ there are complete path multisets with exactly two strictly positive minimizing networks, whose sole nontrivial blob has three exits.
+\end{corollary}
+\begin{proof}
+Replace any named leaf by the parent of two new leaves joined by equal edges of length 1. The new pair has the single distance 2, and the two outside rows are the old row plus 1. Iterate inside the three original taxon groups. In any realization all within-group pairs have a single path, so in the bridge tree no positive-rank blob can separate two leaves of the same group. Every nontrivial blob has at most three exits and a three-exit blob separates all three groups. There is at most one such vertex, since it is the median of any three group representatives. At least one occurs, because the $xy$-type count is three. The argument of Lemma~\ref{force} applies to representatives of the three groups and forces the median to be the specified theta. Each port serves one entire group, since the directions have nonempty leaf sets and no group can split across ports. For any intergroup pair the median alone contributes the required path count. For any intragroup pair the required count is one. Hence no pair route can contain a diamond. Every bridge or nontrivial blob is on a leaf-pair route, so the three groups occupy ordinary tree arms at the three ports.
+
+The latest added pair in an arm has equal rows to all remaining taxa. Along the pair's unique tree path any branch leading to another taxon must attach at the metric midpoint: the rows to that taxon differ by the difference of the two distances to the attachment, even if subsequent routes in the central blob vary. Each internal vertex on the pair path has such a branch. Thus the pair is a cherry with two length-one edges. Collapsing it recovers the preceding data and subtracts exactly 2 from $W$. Repeating gives a bijection of realizing weightings with the two base solutions.
+\end{proof}
+
+\begin{theorem}\label{boundary}
+For the fixed topology of Lemma~\ref{force}, both one positive realization and two equal-cost positive realizations occur on full-dimensional open subsets of its nine-dimensional weight space. In the coordinate order of Theorem~\ref{two}, the open sup-norm cubes of radius $1/100$ around
+\[
+   (16,14,18,22,2,10,3,4,1) \quad\hbox{and}\quad (4,10,2,13,3,2,2,2,1)
+\]
+have respectively these two properties. All path lengths remain distinct within each observed pair.
+\end{theorem}
+\begin{proof}
+At the first center the three sorted rows are $(21,51,65)$, $(32,38,42,68)$ and $(25,47,55,57)$. The integer elimination of Theorem~\ref{two} with the weak test that all doubled coordinates are nonnegative returns exactly one vector. Its ordered rows are $(21,51,65)$, $(42,38,32,68)$ and $(25,57,55,47)$ and give the stated center with cost 90. At the second center the same weak test returns precisely the two rows of Theorem~\ref{two}. The included certificate checks both weak tests. Thus every other permutation at each center violates at least one of the two residual equations or has a doubled coordinate at most $-1$.
+
+If every edge changes by at most $\eta=1/100$, each ordered path length changes by at most $9\eta$. The strict orders in the measured rows survive since all central gaps are at least one. Under any fixed assignment each residual has four unit terms and changes by at most $36\eta$, whereas the nonzero central residuals are integers. Each doubled inverse coordinate has at most six unit terms and changes by at most $54\eta$. Consequently all rejected permutations still fail and all accepted coordinates stay strictly positive whenever their residual equations hold.
+
+At the unique center the realization's actual path ordering continues to satisfy the equations. At the two-solution center the two assignments differ only by swapping $u$ and $v$ in the $xy$ row, which never enters the residual equations. They therefore both survive. The sum of the doubled inverse coordinates has coefficient zero on each of $u,v$, so their costs stay equal. Their $x$-pendants differ by one at the center and each pendant length changes by at most $27\eta$. This preserves their inequivalence. Finally, path cardinalities remain $(3,4,4)$, so Lemma~\ref{force} excludes other topologies.
+\end{proof}
+The same elimination gives a complete test for any data of cardinalities $(3,4,4)$, including ties, by keeping the distinct positive vectors of least sum over the surviving permutations. For distinct within-pair lengths, the residual equations, coordinate sign tests and comparisons of candidate sums are linear once the three rows have been sorted. These equalities and inequalities therefore also give a finite polyhedral description of its uniqueness boundary.
+
+\section{Nonattainment and finite recovery}
+A diamond with terminal stems of total length $P$, four exterior arms of length $b>0$, and central edge $\delta>0$, has four path lengths $P+2b,P+2b,P+2b+\delta,P+2b+\delta$. Fix $P+2b=L>0$. A two-leaf network is a chain of diamonds and has $4^m$ paths when there are $m$ diamonds. Thus exactly four paths force one diamond. In every positive realization, decrease its four exterior arms by a common $\epsilon$ smaller than their minimum, and increase one terminal stem by $2\epsilon$. Every path uses precisely two exterior arms. Each length is unchanged while $W$ falls by $2\epsilon$. The lower bound $W\ge L+\delta$ is approached by $b\downarrow0$. If zero weights are admitted without contracting edges, setting the arms to zero attains this bound with any division of $L$ between the stems. This boundary convention differs from the positive three-exit witness in Theorem~\ref{two}.
+
+\begin{theorem}\label{alg}
+For explicitly listed rational multisets there is an exact finite algorithm deciding realization by positive-weight simple binary networks of level at most two, computing the infimum of $W$ when feasible, and deciding attainment and uniqueness up to label-fixing weighted isomorphism. Recognition belongs to NP.
+\end{theorem}
+\begin{proof}
+Enumerate the labelled phylogenetic tree skeletons (bridge trees with degree-two vertices suppressed). At each branch enumerate a point of degree three, a circle of its incident directions, or three ordered lists of these directions up to path permutations and simultaneous reversal, at most one list empty. These are precisely the possibilities by the local description above. Every possible two-port blob along a skeleton edge is a diamond. For any pair $i,j$ let $b_{ij}$ be the product of the local factors along the skeleton route. Require $|D_{ij}|/b_{ij}=4^{g_{ij}}$ for an integer $g_{ij}\ge0$. If edge $s$ has $m_s$ diamonds, the $g_{ij}$ are exactly the sums of $m_s$ along the corresponding routes. Thus every $m_s\le\log_4 P$, $P=\max |D_{ij}|$. The skeleton has at most $2n-3$ edges.
+
+In fact the $m_s$ can be recovered directly. For a pendant edge at $i$, take $j,k$ in two other directions at its opposite vertex; then $2m_s=g_{ij}+g_{ik}-g_{jk}$. For an internal edge $uv$, choose $i,j$ on separate other directions of $u$ and $k,l$ likewise for $v$; then $2m_s=g_{ik}+g_{jl}-g_{ij}-g_{kl}$. At $n=2$ the sole value is $g_{12}$. Require nonnegative integers and verify every input sum. Construct the resulting finite candidates. Each has $O(n(1+\log P))$ vertices: a branch with $d$ exits needs at most $d+2$ vertices and a diamond needs four. Distinctness of all taxon directions makes the local symmetries sufficient; keeping duplicate topology representatives merely requires a final isomorphism test.
+
+For a candidate list all simple routes per pair. For each way of assigning that pair's observations to its routes write $Aw=y$, with the path versus edge incidence matrix $A$. Single occurrences with the same measured length may be exchanged. Keep only strictly feasible assignments. The nonnegative polyhedron $Q=\{w\ge0:Aw=y\}$ is bounded: each bridge lies on a leaf path, and each blob edge lies on some path between two of its ports. For the latter claim use the circle or theta description, including the two-port diamond. Alternatively a biconnected block with two distinct ports admits a simple path between them through any specified edge by applying the two disjoint paths lemma to its subdivision. Consequently each edge is bounded by the largest datum. The polytope is the closure of its strictly positive part whenever that part is nonempty, by mixing any point with a fixed strictly positive solution. A face contains a strictly positive point exactly when its vertices collectively have positive entries on all coordinates. Apply this test first to $Q$, then to its minimum-sum face. Enumerate vertices, or perform rational linear programming with a common slack in all positivity constraints. Take the minimum over the feasible assignments and test attainment there. A positive optimum in a positive-dimensional face gives infinitely many inequivalent realizations since each graph's isomorphism group is finite. Otherwise compare the finitely many optimal point solutions using weighted graph isomorphism fixing the taxa.
+
+For NP, a certificate gives the bounded-size topology, the explicit route assignments, and a rational strictly positive vertex or a convex average of at most one nonnegative vertex per coordinate. The latter exists by the support test. Standard determinant bounds on $0$--$1$ incidence matrices with rational right hand side bound the bit lengths polynomially; averaging polynomially many such entries still has polynomial bit length. To verify all paths, depth-first extend partial simple routes only if the destination remains reachable after deleting the vertices already used except the current endpoint. Every retained prefix extends to an output, so the delay is polynomial and one can reject upon encountering the first surplus route. The procedure is exact and may use exponential time. When the input itself stores multiplicities in compressed binary form this NP argument's explicit-input hypothesis matters.
+\end{proof}
+
+\paragraph{Lean scope.}
+The Lean project checks the real inverse and exhaustive nonnegative
+fibres on the three-port topology, the concrete graph and path-sum
+formulas, the equal-cost swap, and the diamond and positivity arguments.
+The topology-forcing lemma, the complete open-cube and cherry-extension
+statements, and the global recovery algorithm have manuscript proofs.
+
+\begin{thebibliography}{9}
+\bibitem{imm} L. van Iersel, V. Moulton and Y. Murakami. Reconstructibility of unrooted level-$k$ phylogenetic networks from distances. \emph{Adv. Appl. Math.} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{Article}.
+\bibitem{cactus} M. Hayamizu, K. T. Huber, V. Moulton and Y. Murakami. Recognizing and realizing cactus metrics. \emph{Inf. Process. Lett.} 157 (2020), 105916. \href{https://doi.org/10.1016/j.ipl.2020.105916}{Article}.
+\bibitem{alt} I. Althöfer. On optimal realizations of finite metric spaces by graphs. \emph{Discrete Comput. Geom.} 3 (1988), 103--122.
+\bibitem{bgm} M. Bouvel, P. Gambette and M. Mansouri. Counting phylogenetic networks of level 1 and 2. \emph{J. Math. Biol.} 81 (2020), 1357--1395. \href{https://doi.org/10.1007/s00285-020-01543-5}{Article}.
+\bibitem{weighted} Formal Phylogenetics research project. Weighted phylogenetic cacti from inter-leaf path lengths, draft for huber2022.4. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/huber2022.4-weighted-cactus-reconstruction}{Companion draft}.
+\end{thebibliography}\end{document}

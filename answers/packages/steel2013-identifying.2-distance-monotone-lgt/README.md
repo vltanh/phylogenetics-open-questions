@@ -1,12 +1,11 @@
 # Distance-dependent LGT on four species
 
-**Question:** `steel2013-identifying.2`
-**Status:** **Partial** overall; **Claimed** scoped results.
-**Formal status:** source-reviewed Lean draft, **uncompiled**. No kernel-verification or Palomar acceptance is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-This directory follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum`.
-It contains one question's manuscript, formal draft, independent checks, and a
-submission bundle. The original request is to analyze both four-taxon shapes
+The finite affine updates and limiting inequalities concern ordered rate profiles. The statistical sample-size corollary and the process interpretation require external probability inputs. The fork requires distinguishing triples containing the earlier cherry from the universal later-cherry guarantee. The sharp 3/2 ratio is a sufficient universal condition, not an instance-by-instance necessity claim.
+
+**Question:** `steel2013-identifying.2`
+**Partial.** The question concerns both four-taxon shapes
 under Steel et al.'s extended LGT model, where a common rate function depends on
 time and decreases with phylogenetic distance.
 
@@ -68,7 +67,7 @@ on two and three species; its full text was not accessible during this audit.
 
 ## Files and use
 
-- [docs/paper.pdf](docs/paper.pdf) and [docs/paper.tex](docs/paper.tex): draft paper,
+- [docs/paper.pdf](docs/paper.pdf) and [docs/paper.tex](docs/paper.tex): paper,
   proofs, explicit hypotheses, prior work, and exact formalization boundary.
 - `lean/DistanceLGT/{Defs,Algebra,Flow,Sharp}.lean`: mathematical definitions and
   proof bodies.
@@ -99,38 +98,10 @@ rates in `older` require `close >= far >= 0`. Durations must be nonnegative.
 The `lean` epoch lists instead use evaluation order directly. The numerical
 evaluator uses floating-point matrix exponentials and is not interval arithmetic.
 
-## Verification performed
+## Verification
 
-The mathematical checker passed:
+The independent checker constructs the literal placement chain and compares its probabilities with the reduced evaluator. Exact Taylor bounds certify a negative late-cherry gap at the parameters in the paper.
 
-- 48 exact symbolic literal-placement identities, covering both shapes;
-- 592 literal-probability or closed-form comparisons, with maximum observed
-  discrepancy `1.887379141862766e-15`;
-- 40 independently generated safe fork profiles;
-- a rational certificate that the late-cherry gap is below `-1/1000` at
-  `c=7/5`, recent duration `1/100`, and older gap `1/10000`.
+The CTMC interpretation uses uniformization and approximation. The older three-taxon gap, rooted-triple reconstruction, independent-locus sampling and Hoeffding bound are external inputs.
 
-The writing agent and a separate parent agent reviewed the generator, cone,
-uniformization, closed form and sharpness arguments. The supplied Lean files
-were reviewed at source level and checked for target alignment and absence of
-admissions outside the Challenge. **Lean has not been compiled.** A source/API
-review can miss elaboration or tactic errors. No extracted axiom inventory is
-reported; `lean/scripts/Audit.lean` is provided for the later kernel-checked run.
-
-The paper's genuinely new deterministic finite-state arguments are represented
-in the formal draft. Standard CTMC uniformization and approximation identify
-those flows with stochastic histories; the older three-taxon gap, rooted-triple
-reconstruction, independent-locus sampling and Hoeffding inequality are credited
-background. These are recorded as literature dependencies, not introduced as
-formal axioms. No complete measure-theoretic reconstruction is claimed.
-
-## Submission state
-
-The archive is prepared for review and submission, with Lean and Mathlib pinned
-to `v4.37.0-rc1` and the full manifest included. Compilation, the axiom audit,
-Comparator/NanoDa validation, and external Palomar submission remain unperformed.
-See [submission/README.md](submission/README.md) for the exact next steps.
-
-The draft and code were generated with AI assistance and have not received
-specialist human review. Authorship attribution is left for the maintainer.
-The repository's Apache-2.0 license is included.
+See [local verification](submission/README.md) for the pinned project and archive.

@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{Exact joint neutrality tests with shared allele identities}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The entropy of a sample records concentration but loses the identity of the frequent allele. We extend the conditional count test of Ewens to finite joint laws and give a criterion for the loss of power under any summary. In explicit related-population and serial models a single test for a shared majority is most powerful for every selection multiplier above one at sufficiently small sizes. It strictly outperforms every test using just the row entropies. In an independent-locus model a joint concentration test strictly beats either single row, and the entropies jointly suffice. A conditional version permits an unknown distribution of ancestral counts. A separate reference-panel procedure uses exchangeability. The power comparisons require specified alternatives, since unrestricted dependence can reproduce a signal of shared identity.
+\end{abstract}
+
+\section{The experiment}
+
+Ewens \cite[pp.~102--105]{E} asks how one could detect a high-frequency allele shared among related species, and more generally use spatial, serial or multilocus data to increase power. Entropy in a row of proportions $x_i$ is $-\sum_i x_i\log x_i$, using $0\log 0=0$. Even observing all sorted row profiles can leave the question of identity undecided. For example $(3,1)$ followed by $(3,1)$ has the same entropies as $(3,1)$ followed by $(1,3)$. The two columns here have the same labels across rows. At unrelated loci the column names need not correspond.
+
+Start with ancestral sample size $n$ in gene copies, conditioned on $k$ observed types. Assign exchangeable labels to the types independently of their sizes. On ordered positive compositions $a$ of $n$ into $k$ parts, equation (30) of \cite{E} gives
+\[
+ p_0(a)=\frac{w(a)}{\sum_b w(b)},\qquad w(a)=\prod_{i=1}^k a_i^{-1}.
+\]
+Require $1\le k\le n$. This is a law on labelled counts, so equal parts require no extra factor. For independent loci take products of the corresponding laws. A finite transition and reporting kernel $K_a(y)$ gives the observation $y$ given $a$. It can include an observed starting row, hidden vertices, repeated sampling and shared drift. It may generate correlated rows. For a predeclared ascertainment event $D$ of positive probability the joint null gives
+\begin{equation}\label{predict}
+ \E_P f=
+ \frac{\sum_a p_0(a)\sum_{y\in D} K_a(y) f(y)}
+      {\sum_a p_0(a)\sum_{y\in D} K_a(y)}.
+\end{equation}
+Indeed one sums each joint mass $p_0(a)K_a(y)$ over its unobserved index, then restricts and normalizes. In particular ascertainment generally changes the weights of the hidden states. This extends the single-row conditional law by an explicit data model. The ancestral conditioning is part of the experiment. If its value is unknown one must model or eliminate it. Conditioning on descendant allele counts alone need not remove its influence.
+
+Fix a finite observation space, restricting to the support of $P$. We consider alternatives $Q$ supported there, with the same ascertainment rule and their own normalizers. Sizes and powers are conditional probabilities in that experiment. An observation impossible under the null can always be rejected. Compare with entropy tests calibrated under this same null, including the best possible randomized tests using the stated entropy information. A nominal cutoff from an approximate single-sample calibration need not have the required size here.
+
+\section{Ordering outcomes and comparing summaries}
+
+A test $f$ gives a rejection probability in $[0,1]$ at each outcome. For a score $s$ and $0<\alpha<1$, choose the greatest attained $c$ for which $P(s\ge c)>\alpha$. This set contains the minimum score. At the next higher attained value the inclusive tail is at most $\alpha$, so $P(s>c)\le\alpha$, also true at a maximum. Use
+\begin{equation}\label{ties}
+ f=\ind_{\{s>c\}}+\frac{\alpha-P(s>c)}{P(s=c)}\ind_{\{s=c\}} .
+\end{equation}
+The fraction lies in $[0,1)$ and $\E_P f=\alpha$. A nonrandomized strict-tail version has size at most $\alpha$.
+
+\begin{theorem}\label{loss}
+Taking $s=Q/P$ gives a most powerful test of size $\alpha$. For a summary $T$, a test based on $T$ matches the full optimum at every size, allowing a different test at each size, exactly when $Q/P$ is constant on each fibre of $T$. For an arbitrary prescribed score, \eqref{ties} is simultaneously optimal for all alternatives whose likelihood ratios are nondecreasing functions of that score.
+\end{theorem}
+
+\begin{proof}
+For a threshold rule with $f=1$ where $Q>cP$ and $f=0$ where $Q<cP$, $c\ge0$, and any competitor $g$ of no larger size,
+\[
+ \E_Q f-\E_Q g
+ =c(\E_P f-\E_P g)+\sum_y (Q(y)-cP(y))(f(y)-g(y)).
+\]
+Every term is nonnegative. Equality requires and suffices that the weighted sizes agree and $g=f$ wherever $Q\ne cP$. This is the finite Neyman--Pearson argument \cite{NP}. For a ratio $h(s)$ with $h$ nondecreasing, take ratio cutoff $h(c)$ at the score cutoff $c$. For a ratio depending only on $T$, the rule is itself a function of $T$. Conversely choose a cutoff strictly between differing ratios on one fibre. Reject strictly above it. This has size strictly between zero and one, and equality of power would require incompatible decisions on that fibre.
+\end{proof}
+
+For a fixed size the comparison is computable by summing $P,Q$ on each fibre, sorting by their ratio and applying \eqref{ties}. Indeed the expectation of a summary test uses exactly these marginal masses. In particular its power is at most $\alpha$ times the greatest marginal ratio. If an event attaining that ratio has null mass at least $\alpha$, randomizing on it alone attains the bound. This last argument also applies to the full data. It detects losses at small sizes even if an optimal threshold can use a tie.
+
+For the shared-allele question a score can be the maximum, over allele labels, of the smallest row frequency of that allele. One can require the remaining frequencies to agree within a specified tolerance. Taking the maximum before calibration accounts for searching across labels. Other possibilities include a directed trajectory or a sum over loci of indicators of concentration. The null and the score, including any search over loci or time windows, must be specified before reading off the tail.
+
+\section{Unknown dependence and reference panels}
+
+Let $A$ denote a fixed event, for example a common majority given a stratum of sorted profiles. Suppose all nulls in the stratum have $P(A)\le u$ with $0<u<1$. This can follow from a bound conditional on every hidden state, since conditioning reweights a mixture by nonnegative weights. More explicitly, if
+$\sum_{y\in D}K_a(y)\ind_A(y)\le u K_a(D)$ for every $a$, multiply by any prior and sum as in \eqref{predict}. Null mixtures assigning zero probability to $D$ are excluded from this conditional comparison.
+
+\begin{theorem}\label{unknown}
+Use rejection probabilities $a_*,b_*$ on $A,A^c$, respectively, given by
+\[
+ (a_*,b_*)=
+ \begin{cases}
+   (\alpha/u,0)&\alpha\le u,\\
+   (1,(\alpha-u)/(1-u))&\alpha>u .
+ \end{cases}
+\]
+The rule has size at most $\alpha$, with equality at $P(A)=u$, and power greater than $\alpha$ whenever $Q(A)>u$. Among rules depending only on the event and valid at $u$, it maximizes power simultaneously for every $Q(A)\ge u$.
+\end{theorem}
+
+\begin{proof}
+Write $L_p(a,b)=pa+(1-p)b$. We have $0\le b_*<a_*\le1$ and $L_u(a_*,b_*)=\alpha$, so the first conclusions follow by linearity. For $q\ge u$ and any feasible competitor, if $\alpha\le u$, then
+$u L_q(a,b)=qL_u(a,b)-(q-u)b\le q\alpha$.
+If $\alpha>u$, then
+$(1-u)L_q(a,b)=(1-q)L_u(a,b)+(q-u)a\le(1-q)\alpha+q-u$.
+Both bounds are attained.
+\end{proof}
+
+If $P$ and $Q$ give the same distribution of the summary, any summary test has equal size and power. Theorem~\ref{unknown} then gives a strict advantage under its alternative condition. When $u=0$, the event can be rejected outright. When $u=1$, no larger event probability exists. More generally, an alternative in the convex hull of allowed null laws cannot have power above $\alpha$ for any uniformly valid test, by averaging. For example a null allowing an arbitrary distribution on common row profiles copied unchanged can reproduce an alternative concentrated on the same shared profiles. Knowledge of the marginal tests alone does not settle this question.
+
+\paragraph{An exchangeable reference design.}
+For a prespecified focal locus and matched control loci, a panel comprises all related populations or all sampling dates at a locus. Assume invariance of the joint null under permutation of the panels, possibly within a prespecified matched set. Conditional on the unordered panels, a uniformly random ordering reproduces the null. Indeed a permutation maps any arrangement to any other with equal probability, and duplicate panels give equal multiplicities to arrangements. Keep all rows of each panel together. Evaluate a focal sharing statistic for each possible assignment, recomputing any fitted quantities by the same rule, and use \eqref{ties} on the assignments including multiplicities. This is the finite permutation principle \cite{HG}. The conditional size is $\alpha$ and averaging gives exact size for every distribution of these strata. No independence of dates or of the matched panels is required. Mere neutrality without the matching symmetry is insufficient.
+
+Within each stratum the test is most powerful against nondecreasing likelihood ratios in that statistic. Compare only with tests respecting the same conditional size limits. If there is strict improvement in some stratum of positive alternative weight and weak improvement elsewhere, summing conditional powers gives strict improvement overall. The reference design and the hidden-state envelope of Theorem~\ref{unknown} are distinct ways to justify a null calibration.
+
+\section{A uniform comparison with the entropy test}\label{models}
+
+Consider two rows of four copies with two labelled alleles, both present in each row. Counts and identities are observed without error. The four parental copies form the actual reproductive pool. In the serial experiment the observed parent is this pool itself. Sampling a larger hidden population would require another observation kernel. A row is represented by the count $i\in\{1,2,3\}$ of the first label. At the root the neutral masses are proportional to $(4,3,4)$ by the Ewens conditional law. Specify a family of alternatives indexed by $t>1$. Conditional on the first label being favoured, weight each starting composition by $t^i$. In a descendant draw four copies independently with probability $ti/(ti+4-i)$ of the favoured label given parental count $i$. The starting tilt and the offspring rule are explicit model assumptions. No equilibrium under selection is presumed. The null is $t=1$.
+
+For fixed orientation use unnormalized starting mass $H_i=t^i/[i(4-i)]$ and transition
+\[
+ K_{ij}=\binom4j(ti)^j(4-i)^{4-j}/(ti+4-i)^4,\qquad 0\le j\le4.
+\]
+The serial experiment observes the starting row and one descendant. The spatial experiment observes conditionally independent sister samples from one hidden parent. The favoured label is chosen uniformly and shared across the rows. In the multilocus experiment the rows are independent starting samples, with independent choices of the favoured label. Write
+\[
+ W_{ij}=
+ \begin{cases}
+ H_i K_{ij} &\text{serial},\\
+ \sum_{h=1}^3 H_h K_{hi}K_{hj} &\text{spatial},\\
+ (H_i+H_{4-i})(H_j+H_{4-j}) &\text{independent loci}.
+ \end{cases}
+\]
+For observed $1\le i,j\le3$ normalize $W_{ij}+W_{4-i,4-j}$ jointly. The starting count is conditioned to be polymorphic by design. In descendants the restriction to polymorphic observations is made after summing hidden states. At independent loci the redundant reversal simply doubles all weights.
+
+Call a row skew if its count is one or three. Define classes $A$ (both skew with the same majority), $B$ (only the first skew), $C$ (only the second skew), $D$ (both even) and $E$ (both skew with opposite majorities). The independent-locus names in $A,E$ have no biological correspondence. The following are the neutral masses, with common denominators shown on the right.
+\[
+\begin{array}{lrrrrrr}
+\toprule
+ &A&B&C&D&E&\text{denominator}\\
+\midrule
+ \text{spatial}&1240&924&924&531&472&4091\\
+ \text{serial}&18&9&8&6&2&43\\
+ \text{independent loci}&32&24&24&9&32&121\\
+\bottomrule
+\end{array}
+\]
+
+\begin{theorem}\label{uniform}
+In the spatial and serial experiments, for every $0<\alpha\le P(A)$ reject on $A$ with probability $\alpha/P(A)$ and nowhere else. This is most powerful simultaneously for every $t>1$ and has strictly greater power than any level-$\alpha$ test of both entropies. In the independent-locus experiment the corresponding result holds with $A\cup E$ for $0<\alpha\le P(A\cup E)$, with strict improvement over either single entropy. There the two entropies jointly retain full power.
+\end{theorem}
+
+\begin{proof}
+Reversal gives constant likelihood ratios within the displayed classes. Both entropies together identify these classes except that $A,E$ merge to $J=A\cup E$. One row alone distinguishes $J\cup B$ from $C\cup D$, or $J\cup C$ from $B\cup D$.
+
+Here is a polynomial certificate for the required orderings. Use positive unnormalized class masses $m_S(t)$, additive on disjoint classes, and write
+\[
+ [S,T]=m_S(t)m_T(1)-m_T(t)m_S(1).
+\]
+The following signs suffice.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Comparison & spatial and serial & independent loci\\
+\midrule
+$[A,B],[A,C],[A,D],[A,E]$ & positive & $[A,E]=0$\\
+$[J,B],[J,C],[J,D]$ & positive & positive\\
+$[J\cup B,C\cup D],[J\cup C,B\cup D]$ & positive & positive\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility, put $d_i=ti+4-i$ and let $(u_i,v_i,w_i)$ be the numerators $d_i^4 K_{ij}$ for $j=1,2,3$. Put $z_i=12H_i\prod_{h\ne i}d_h^k$, with $h$ running from one to three, where $k=4$ for serial and $k=8$ for spatial. Multiplying the masses by common positive factors gives, in class order,
+\[
+\begin{aligned}
+ m_{\rm ser}&=(z_1u_1+z_3w_3,\ z_1v_1+z_3v_3,\ z_2(u_2+w_2),\
+ z_2v_2,\ z_1w_1+z_3u_3),\\
+ m_{\rm spa}&=\sum_i z_i\big(u_i^2+w_i^2,\ (u_i+w_i)v_i,\
+ (u_i+w_i)v_i,\ v_i^2,\ 2u_iw_i\big),\\
+ m_{\rm loc}&=(2h^2,2hj,2hj,j^2,2h^2),\qquad h=4t+4t^3,\quad j=6t^2.
+\end{aligned}
+\]
+These sums need only one orientation since each class is closed under reversal. To check the signs, substitute $t=1+x$ and expand the differences. All coefficients for the positive entries are nonnegative with a positive coefficient of $x^2$, except that the serial $[A,E]$ starts at $x^4$. One verification procedure represents constants by singleton lists and $t$ by $(1,1)$ in increasing degree, adds lists entrywise and uses convolution for products. For each bracket multiply the list for $S$ by the constant term for $T$ and subtract the list for $T$ times the constant term for $S$. The Lean proof normalizes the differences directly and proves positivity for $x>0$.
+
+The signs put $A$ strictly first in the spatial and serial experiments. The ratio for $J$ is a strict weighted average of the ratios for $A,E$, and exceeds every remaining ratio. At independent loci $A,E$ tie and $J$ again leads the coarsened ordering. Each single-row skew event has greater ratio than its complement and strictly smaller ratio than $J$, since it mixes $J$ with a lower class. The largest-ratio calculation of Section 2 applies to every comparison at the stated sizes.
+\end{proof}
+
+\paragraph{A hidden parent of unknown law.}
+Condition further on $J$ in the spatial experiment. Let the neutral parent have any distribution on $1,2,3$, retaining conditional independence and the neutral transition. Given skew, the probability of a first-label majority in one descendant is $i^2/(i^2+(4-i)^2)$, hence $1/10,1/2,9/10$ respectively. Thus the probabilities of $A$ given $J$ and the parent are $41/50,1/2,41/50$. The reweighted mixture is at most $41/50$, attained by a parent concentrated at either extreme. Under the specified Ewens null the probability is $155/214$. Under the spatial alternative of Theorem~\ref{uniform}, for every $t\ge4$ it exceeds $41/50$. Indeed $50m_A-41(m_A+m_E)$ has nonnegative coefficients and a positive constant term in $t-4$ by the same expansion. Theorem~\ref{unknown} gives conditional power above size uniformly over these alternatives, while both entropies are constant on $J$. At $t=4,\alpha=0.05$ this conditional power is $0.054388$ to six places. This guarantee concerns the conditional experiment. An unconditional rule can randomize at rate $\alpha$ off $J$, preserving validity and a strict gain over constant rejection when the alternative gives positive probability to $J$.
+
+In the serial case the corresponding conditional neutral probability is $9/10$ for either skew starting state. The bracket $[A,E]>0$ gives strictly higher agreement under every specified serial alternative $t>1$. The gain from identifying the majority can be tiny, as the fourth-order term indicates. Substituting an independence probability of $1/2$ for these shared-majority probabilities would give an anticonservative test.
+
+\section{Power calculations and scope}
+
+Table~\ref{tab} uses $\alpha=1/20$ without the extra conditioning on $J$. Each entry is the best achievable power with the indicated data. In a row of four copies with both labels present, skew versus even is equivalent to the entropy value. The comparison optimizes over every test using that information, so it also bounds any correctly calibrated choice of entropy tail. In spatial data, $t=4$ gives $Q(A)\simeq0.5293$ and $P(A)=1240/4091$. The full rule's power is $Q(A)/(20P(A))$. The same calculation with $J$ gives the entropy-pair entry.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+Design & $t$ & First entropy & Second entropy & Both entropies & Full counts\\
+\midrule
+Spatial & $1.05$ & .050012472 & .050012472 & .050028410 & .050051494\\
+Serial & $1.05$ & .050007135 & .050021344 & .050025599 & .050025603\\
+Loci & $1.05$ & .050016220 & .050016220 & .050032445 & .050032445\\
+Spatial & $4$ & .059023987 & .059023987 & .070898145 & .087309437\\
+Serial & $4$ & .055453994 & .062492862 & .067465700 & .069052678\\
+Loci & $4$ & .058437500 & .058437500 & .068298828 & .068298828\\
+\bottomrule
+\end{tabular}
+\caption{Power under the specified starting tilt and transmission laws.}\label{tab}
+\end{table}
+
+The programs use rational masses throughout. They compare enumeration of labelled counts with the class reduction, compute the best tests on each summary and check the hidden-state bound. The event comparison in the program uses $t=4$. The companion polynomial check reconstructs each bracket by finite differences and converts to powers of $t-1$. Degree bounds of $27,15,6$ for the spatial, serial and independent models follow from the displayed factors.
+
+\paragraph{Relation to other joint tests.}
+Slatkin \cite{S} studies combining deme-level results under weak migration. Bonhomme et al. \cite{B} use drift covariance to test differentiation. For identical population profiles, a weighted founder estimate with weights summing to one gives zero residual, even for a shared majority. Nishino \cite{N} uses independent neutral references to standardize frequency increments. A common positive scale cancels when a focal increment is divided by the root mean square of reference increments, provided that denominator is positive. The HKA test \cite{H} uses common scaling of expected polymorphism and divergence with a region's mutation rate, and Wright and Charlesworth \cite{W} allow a multiplier on polymorphism at a candidate locus. Those comparisons concern different experiments and alternatives.
+
+The exact joint calculation requires a specified transition law, a justified envelope, or a matching symmetry. It does not infer arbitrary ancestry from row entropies. The finite examples illustrate possibilities and limits of power gains. Extrapolating their magnitude or the optimality of the shared-majority statistic to more general selection processes would require new comparisons.
+
+\paragraph{Formal scope.}
+Lean proves the conditional mixture identities, calibration including ties, optimality and equality conditions, the fibre separation and marginal bounds, the event envelope, and combination across matched strata. It verifies the rational class sums at the null and $t=4$, the real polynomial inequalities for $t>1$ and the hidden-parent bound. The paper identifies the ordered-count law with equation (30), interprets the kernels, derives the class reduction, and gives the exchangeability argument. The code checks the numerical table and polynomial coefficients. The supporting comparisons in Lean concern algebraic identities for the published statistics. Their distributional approximations and reported empirical performance are literature evidence.
+
+\begin{thebibliography}{9}
+\bibitem{E} W.~J. Ewens (1972). The sampling theory of selectively neutral alleles. \emph{Theor. Popul. Biol.} 3, 87--112.
+\bibitem{NP} J. Neyman and E.~S. Pearson (1933). On the problem of the most efficient tests of statistical hypotheses. \emph{Philos. Trans. R. Soc. A} 231, 289--337.
+\bibitem{HG} J. Hemerik and J. Goeman (2018). Exact testing with random permutations. \emph{TEST} 27, 811--825.
+\bibitem{S} M. Slatkin (1982). Testing neutrality in subdivided populations. \emph{Genetics} 100, 533--545.
+\bibitem{B} M. Bonhomme et al. (2010). Detecting selection in population trees. \emph{Genetics} 186, 241--262.
+\bibitem{N} J. Nishino (2013). Detecting selection using time-series data of allele frequencies with multiple independent reference loci. \emph{G3} 3, 2151--2161.
+\bibitem{H} R.~R. Hudson, M. Kreitman and M. Aguad\'e (1987). A test of neutral molecular evolution based on nucleotide data. \emph{Genetics} 116, 153--159.
+\bibitem{W} S.~I. Wright and B. Charlesworth (2004). The HKA test revisited. \emph{Genetics} 168, 1071--1076.
+\end{thebibliography}
+\end{document}

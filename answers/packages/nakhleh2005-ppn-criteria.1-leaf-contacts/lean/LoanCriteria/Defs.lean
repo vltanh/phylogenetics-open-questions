@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace LoanCriteria
 
@@ -61,5 +65,11 @@ def sixCharacters (q : Fin 3) (x : Fin 6) : Bool :=
   (![![false, true, true, true, false, false],
       ![false, false, true, false, false, true],
       ![false, true, true, false, true, true]] : Fin 3 → Fin 6 → Bool) q x
+
+/-- Cost with multiplicity t on the middle six-leaf pattern. -/
+def weightedFits (A : Finset (Fin 6 × Fin 6)) (t b : ℕ) : Prop :=
+  ∃ c : Fin 3 → Fin 4 → Bool, ∃ f : Fin 3 → Fin 6 → Option (Fin 6),
+    (∀ q, TerminalHistory pathAdj (allowedBy A) sixParents (sixCharacters q) (c q) (f q)) ∧
+      loanCount (f 0) + t * loanCount (f 1) + loanCount (f 2) ≤ b
 
 end LoanCriteria

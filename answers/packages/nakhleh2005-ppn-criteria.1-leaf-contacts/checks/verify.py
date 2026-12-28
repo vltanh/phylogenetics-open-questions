@@ -112,6 +112,11 @@ def main():
         [4, 4, 5, 5], four_patterns, 2, [(0, None), (0, None), (4, 2)],
     )
     assert any(all(loan == 1 for loan in scores) for _, scores in four[-1])
+    star, _ = check_all(
+        [4, 4, 4, 4], four_patterns + [{0, 1}], 3,
+        [(0, None), (0, None), (0, None), (8, 3)],
+    )
+    assert all(scores == [1, 1, 1] for _, scores in star[-1])
     five, n5 = check_all(
         [5, 5, 6, 7, 7], [{1, 3}, {1, 2, 3}, {1, 4}, {1, 2, 4}], 4,
         [(0, None), (0, None), (0, None), (4, 6), (34, 4)],
@@ -123,7 +128,12 @@ def main():
     )
     assert six[2] == [(((0, 3), (0, 4)), [1, 2, 1])]
     assert (((0, 3), (0, 4), (2, 5)), [1, 1, 1]) in six[3]
-    print(f'Compared two exact loan scorers on {n4 + n5 + n6} contact sets.')
+    for t in (1, 2, 3, 17, 1000):
+        def best(rows):
+            return min(a + t * b + c for _, (a, b, c) in rows)
+        assert best(six[2]) == 2 * t + 2
+        assert best(six[3]) == t + 2
+    print('Displayed-tree scores and component scores agree.')
 
 
 if __name__ == '__main__':

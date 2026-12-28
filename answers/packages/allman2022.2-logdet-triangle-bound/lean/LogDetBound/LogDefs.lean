@@ -1,7 +1,10 @@
-import LogDetBound.Defs
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
 
+public import LogDetBound.Defs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
 namespace LogDetBound
 
 open scoped BigOperators

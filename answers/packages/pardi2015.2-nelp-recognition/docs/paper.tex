@@ -9,59 +9,394 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\NELP}{\mathsf{NELP}}
 \newcommand{\capc}{\operatorname{cap}_2}
-\title{Recognizing the NELP certificate for canonical network inference}
-\author{The-Anh Vu-Le\thanks{Research draft prepared with GPT-6 Astra Pro / OpenAI Codex.
-No external mathematical review or publication-priority certification is claimed.}}
-\date{November 29, 2026}
+\title{Canonical network inference from sets of rooted weighted trees}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Pardi and Scornavacca's canonical-network framework permits finite sets of positive
-lengths on an edge and uses the no-equally-long-paths (NELP) condition to obtain
-uniqueness. We identify a precise obstruction to using NELP as an exact filter in
-canonical inference: recognition is coNP-complete already when the underlying
-graph is a rooted binary caterpillar, with no topological reticulations and at
-most two positive integer lengths per edge. The reduction is an exact equivalence
-with the classical positive Equal-Subset-Sum problem. We also give a root-only
-saturated path-count dynamic program for arbitrary rooted acyclic networks,
-including collision witnesses and a pseudopolynomial bound. The restricted
-hardness, finite arithmetic reduction and counting recurrence are separated from
-the outstanding canonical-form conjecture. All eighteen original Lean targets have been compiled and checked by
-independent kernels, with the formal scope distinguished below from the
-remaining inference question.
+A network may have several funnel-free forms displaying the same rooted
+weighted trees. We select one of minimum vertex count from the display set
+alone. Every length option used by a minimum realization comes from a
+difference of observed depths. There is a finite bound on the required
+vertices, and a Boolean formula tests the proposed observations without
+listing networks. For rational data we minimize the number of missed and
+extra trees over networks with arbitrary positive real length options.
+The computation is finite but can be very large. We also characterize the
+cost of testing distinct path lengths, a sufficient condition for uniqueness
+within a restricted class.
 \end{abstract}
 
-\section{Question and model}
+\section{What the data identify}
+Pardi and Scornavacca \cite[recommendation 3]{pardi} ask for inference
+using a single representative per indistinguishability class. Use their
+model on a fixed, ordered, nonempty set of $n$ taxa. A network is a finite
+simple directed acyclic graph with one source and with its sinks bijectively
+labelled by the taxa. An edge has a nonempty finite set of positive real
+lengths. An \emph{option} is an edge together with one of these lengths.
+A weighted path specifies its options.
 
-Pardi and Scornavacca \cite{pardi} proposed searching among canonical networks:
-networks without a nonroot vertex of outdegree one, called a \emph{funnel}.
-Their networks are rooted finite DAGs whose leaves have distinct taxon labels.
-Each edge $e$ carries a finite nonempty set $\Lambda(e)$ of positive lengths.
-A weighted directed path chooses one length from each edge it traverses.
-The network has NELP when distinct weighted paths with the same ordered pair
-of endpoints never have equal total lengths.
+A contained tree uses the network root and all labelled sinks. Its edges
+use single options. Suppress nonroot vertices of indegree and outdegree
+one, adding lengths, to obtain a \emph{display}. The root survives even
+when it has just one child. The signature $S$ is the set of displays up
+to rooted, weighted, label-preserving isomorphism. It forgets multiplicities.
+Two networks are indistinguishable precisely when they have equal signatures.
+A funnel is a nonroot vertex of outdegree one. A canonical form is a
+funnel-free realization of the same signature \cite[Definition 1]{pardi}.
 
-This addresses catalogue question \texttt{pardi2015.2}, which asks for inference
-methods searching only one representative per indistinguishability class. An
-exact NELP test is a possible prerequisite for invoking the source's uniqueness
-guarantee, and its worst-case cost has to be understood. We establish that cost
-for binary-encoded integer length sets and provide a practical exact test when
-the relevant sum range is moderate. We do not construct a complete inference
-method or settle question \texttt{pardi2015.1}: whether an NELP canonical network
-can be indistinguishable from a non-NELP canonical network.
+We test a proposed signature directly and construct a network only when
+a representative is requested. In particular, when fitting the data,
+we can postpone construction until a winning signature is known.
+Every network admits a canonical form by funnel suppression and merging
+parallel arcs with union of their length sets \cite[Theorem 1]{pardi}.
+Each funnel suppression reduces vertex count. Thus every realization
+of minimum vertex count is funnel-free. We do not need uniqueness of
+this form or any condition on coincidences of path lengths.
 
-The distinction between a topology and its length representation matters here.
-The hard instances have a tree topology, but several lengths may decorate an
-edge. They are length-set networks in the source's terminology; they are not
-ordinary metric phylogenetic trees, for which one length is assigned to each
-edge. The source explicitly permits the finite length sets created by its
-canonical reductions. Its 2019 correction is a typesetting-republication notice,
-not a new mathematical result \cite{correction}.
+\paragraph{Tree coordinates.}
+Record the depths $t_x$ of the leaves and the depths $h_{xy}$ of the
+last common ancestors of distinct leaves. Put $h_{xx}=t_x$.
+Here depth means distance from the root. The conditions are
+$0\le h_{xy}<\min(t_x,t_y)$ for distinct taxa, symmetry and
+$h_{xy}\ge\min(h_{xz},h_{zy})$ for all triples.
+For a single taxon require $t_x\ge0$.
+Indeed take the intervals $[0,t_x]$ and identify points at equal
+depth $d$ exactly when $d\le h_{xy}$. The triple inequality makes
+this transitive. The classes refine with depth, so the result is a
+tree whose vertices are precisely the root, the tips and the forks
+after suppression. This proves existence and uniqueness, including
+multifurcations and a possible positive stem. Common-prefix lengths
+of compatible root paths give these coordinates directly.
+
+\section{Bounds from a proposed signature}
+Root paths are compatible if they use the same incoming option at every
+common nonroot vertex. A compatible family, one path per taxon, has
+a tree as its union. Conversely the paths in a contained tree are
+compatible. Any compatible subfamily extends to a full one. Keep the
+chosen incoming options and select an arbitrary incoming option at
+each other nonroot vertex. Tracing from a leaf backwards must reach
+the root and gives the prescribed paths whenever present.
+
+Write $s=|S|$ and
+\[
+ D_x=\{h_{xy}(T):T\in S,\ y\ne x\},\qquad
+ U=\{0\}\cup\bigcup_x(D_x\cup\{t_x(T):T\in S\}).
+\]
+We may omit zero from $D_x$ when counting internal vertices.
+
+\begin{lemma}[Visible depths]\label{lem:visible}
+In a funnel-free realization, any weighted prefix of a path to $x$
+ending at a nonroot internal vertex has length in $D_x$. Every option
+length is a positive difference of two elements of $U$.
+\end{lemma}
+\begin{proof}
+Let the prefix end at $v$. Choose distinct children of $v$. By
+\cite[Proposition 4]{supp} they admit vertex-disjoint tails to leaves.
+To prescribe $x$, take a path from $v$ to $x$. If it misses both tails,
+use that path and either original arm. Otherwise follow the original arm
+at the last intersection along the path to $x$, switching there to the
+suffix to $x$. The other arm stays disjoint. Thus a fork with one
+arm to $x$ can start at $v$. Acyclicity prevents either arm from
+returning to the prefix. Extend the resulting compatible paths to a
+full display. Its common-prefix length gives the assertion.
+Each option lies on some weighted root-to-leaf path. The two endpoint
+depths along this path belong to $U$, so their difference suffices.
+\end{proof}
+
+\paragraph{Incidence of displays.}
+In a finite host graph make a pattern $(P,T)$ for each compatible full
+family, where $P$ is its set of options and $T$ its code. Write $b_e$
+for the bit enabling option $e$. Selecting a subset need not give a
+network on every host vertex. We use only the paths in that subset.
+
+\begin{lemma}[Display clauses]\label{lem:clauses}
+The enabled options have signature $S$ exactly when
+\[
+ \bigwedge_{T\in S}
+ \left(\bigvee_{(P,T)}\bigwedge_{e\in P} b_e\right)
+ \quad\land\quad
+ \bigwedge_{(P,T): T\notin S}\left(\bigvee_{e\in P}\neg b_e\right)
+\]
+holds. The requirement for a wanted tree $T$ is equivalently the
+conjunction, over sets $B$ meeting every pattern of $T$, of
+$\bigvee_{e\in B} b_e$.
+\end{lemma}
+\begin{proof}
+A family survives the restriction precisely if all its options are
+enabled. The negative clauses exclude every other tree. An enabled
+pattern meets every blocking set in at least one enabled bit. Conversely,
+if no pattern of $T$ survives, the disabled options form a blocking
+set with no enabled bit. This includes the case of an absent pattern.
+\end{proof}
+
+\begin{theorem}[Small witnesses]\label{thm:bound}
+In a funnel-free realization of $S$ pick one contained tree for each
+$T$ in a nonempty $R\subseteq S$. The union of their options realizes
+a signature $F$ with $R\subseteq F\subseteq S$ and uses at most
+\[
+ |R| n \bigl(s(n-1)+1\bigr)
+\]
+options. For $R=S$ a realization needs at most
+\[
+ K(S)=\sum_{T\in S}\sum_x
+      |\{d\in D_x:0<d<t_x(T)\}|
+\]
+internal vertices other than the root.
+\end{theorem}
+\begin{proof}
+The union has one source, since every vertex lies on a selected path
+starting at that source. Its only sinks are the labels. Each selected
+family survives. Any family in the union uses options of the original
+network, so Lemma~\ref{lem:clauses} gives the inclusions.
+
+Along the selected path to $x$ the nonroot internal depths increase
+strictly. By Lemma~\ref{lem:visible} they lie in $D_x$ below $t_x(T)$.
+This gives the bound on internal vertices by summing over paths,
+even if vertices are counted repeatedly. A path uses at most
+$|D_x|+1\le s(n-1)+1$ options. Sum over the chosen trees.
+\end{proof}
+
+\paragraph{Finite hosts.}
+For $n\ge2$ and each $k=0,\ldots,K(S)$ give the root number zero,
+then number $k$ internal slots, then number the taxa in their fixed
+order. Allow every forward edge from the root or an internal slot
+to any later vertex. Give each the positive difference alphabet of
+Lemma~\ref{lem:visible}. Any minimum realization fits such a host.
+Indeed choose one witness per display inside that realization.
+By Theorem~\ref{thm:bound} its union still has signature $S$.
+No vertex can be missing by minimality. Number the internal vertices
+in topological order, placing the leaves last.
+Conversely a feasible host assignment yields a network by taking
+a witness union. Thus even assignments with unused slots or edges
+cannot give false positives.
+
+\section{Projection and selection}
+\begin{theorem}[Projection]\label{thm:projection}
+Eliminating all option bits decides realizability in a host. More
+generally the formula remaining after projecting a list of bits
+accepts precisely the assignments outside that list which have an
+extension with the specified signature.
+\end{theorem}
+\begin{proof}
+Use the clauses of Lemma~\ref{lem:clauses}. For a variable $b$, take
+the disjunction of the formulas obtained by fixing $b$ to false and
+true. In clause form delete the satisfied clauses in each cofactor,
+remove the falsified literals and take every union of a remaining
+clause on the left with one on the right. An assignment fails one
+such union precisely when it fails a clause on both sides. This
+proves the single elimination step including empty conjunctions
+and empty clauses. Induction gives the extension criterion.
+\end{proof}
+
+\begin{theorem}[Canonical selector]\label{thm:selector}
+Use the least feasible $k$. Order options lexicographically by tail,
+head and length. Recover a bit by taking zero whenever the current
+prefix extended by zero has a completion. The resulting assignment is
+unique, its network is funnel-free and it has minimum vertex count.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:projection} at least one branch of a feasible
+prefix has a completion. The first difference with any other feasible
+assignment must be a zero in the recovered one. Thus it is the
+unique least word.
+
+By Lemma~\ref{lem:clauses}, keeping one witness per wanted tree and
+disabling all other options preserves feasibility. Removing any enabled
+option gives a lexicographically smaller word. Hence the recovered
+assignment equals every such witness union. It uses all slots, since
+an unused slot would give a smaller host by renumbering. The finite
+host argument gives minimum vertex count, which rules out a funnel.
+The host and all choices depend only on $S$ and the fixed taxon
+order, even in the presence of automorphisms.
+\end{proof}
+
+For $n=1$ the singleton depth zero is realized by the root alone.
+A nonempty finite set of positive depths is realized by a single
+edge with exactly those choices. No network gives both zero and
+a positive depth, and these representatives have minimum size.
+
+\paragraph{Inference on a finite dictionary.}
+Enumerate nonempty subsets of a proposed finite dictionary of trees,
+without repetition. Test each subset by projection and score only the
+feasible signatures. For example minimize symmetric difference from
+a given observation set. To break ties one may prefer fewer extra
+trees and then compare the ordered lists of matched and extra trees.
+Reconstruct the representative only for the selected signature.
+This also works for any computable objective on such a dictionary.
+
+\paragraph{Boolean implementation.}
+The program uses ordered binary decision diagrams for the same
+Boolean operations. A node names an option and has a zero and a one
+successor. Identical nodes are shared and equal successors eliminate
+a test. Conjunction and disjunction recurse on the earliest variable
+of either operand. Thus the diagram represents the formula by induction.
+A subdiagram admits a completion exactly when it is not the false
+terminal. Following a feasible zero successor whenever possible, with
+skipped bits set to zero, implements the prefix rule.
+
+The program generates wanted paths using increasing internal slots
+and increasing positive depths from $D_x$ below the tip. It keeps
+all required pair depths. Only options occurring in some such
+wanted pattern need a bit. This retains each minimum witness union.
+A path with an impermissible internal depth is forbidden. A compatible
+partial family inconsistent with every requested tree is forbidden
+as well. These tests are necessary in a canonical realization by
+visibility and extension. They suffice with the wanted clauses,
+since any extra complete family is rejected at the latest when
+its last path is added. The extra exclusions are preserved under
+deleting options. Hence the minimum size and the least word at
+that size are unchanged. In particular no assignment representing
+a whole network needs to be enumerated to score a class.
+
+\section{Fitting rational observations without a supplied network bound}
+
+Let $Y$ be a nonempty set of observed rational trees on the same
+taxa. Minimize
+\[
+  L(Y,S)=|Y\setminus S|+|S\setminus Y|
+\]
+over all network signatures, with no supplied vertex or length bound.
+An unobserved display costs one, just as a missed observation does.
+A tree's multiplicity in a sample plays no role. We construct a
+finite dictionary containing an optimum, even against competitors
+with arbitrary positive real lengths.
+
+\begin{lemma}[Rational samples]\label{lem:sample}
+For rational $M\ge0$ and a finite family of rational affine forms in
+$r$ variables, one can construct a finite list of rational points
+meeting every sign pattern attained on $[0,M]^r$, including zeros.
+\end{lemma}
+\begin{proof}
+The empty vector covers dimension zero. In positive dimension write
+the forms as $a t+u(z)$. List the cuts $-u/a$ for $a\ne0$ together
+with the constants $0,M$. Recursively sample the tails $z$ for the
+family of all parts $u$ and all pairwise differences of cuts.
+This preserves the weak order of the cuts as well as the signs of
+the forms with $a=0$.
+
+At each sampled tail take all midpoints of pairs of cuts, including
+pairs with equal entries. To cover an original target $t$, take its
+greatest cut at most $t$ and least cut at least $t$ at the original
+tail. The midpoint of their counterparts at the sampled tail has
+the same comparisons to all cuts. Equality at a cut persists, and
+in a gap the new midpoint is strictly between the endpoints.
+The sign of $a(t-(-u/a))$ is therefore preserved. The bracketing
+midpoint lies in the box, so one may discard any outside points.
+\end{proof}
+
+\begin{theorem}[Preserving tree codes]\label{thm:replace}
+Fix $r$ positive weights at most $M$ and a finite set $O$ of rational
+observed coordinates. Suppose a finite family of codes has each
+coordinate specified by a subset of the weight indices, evaluated
+by summation. There is a finite rational dictionary, depending only
+on $r,O,M$, and a simultaneous positive rational replacement such
+that all new coordinates belong to the dictionary. Equality of
+codes, matches with rational observations using $O$, and the loss
+are preserved.
+\end{theorem}
+\begin{proof}
+Take the family of all subset sums including the empty sum, together
+with every constant in $O$. Apply Lemma~\ref{lem:sample} to all
+pairwise differences of this family. The dictionary is the union
+of the subset sums of the resulting sample points.
+Singletons compared with zero preserve strict positivity. The
+comparisons of any two sums preserve equality, and comparison with
+each observed coordinate preserves matches in both directions.
+Mapping each old code to its new evaluation is well defined and
+bijective onto the new code set. Its cardinality and its intersection
+with the observations are unchanged, hence so is the loss.
+\end{proof}
+
+\begin{theorem}[Finite optimization]\label{thm:fit}
+Put $b=|Y|$ and
+\[
+ H=2b-1,\qquad B=b n \bigl(H(n-1)+1\bigr).
+\]
+Any signature with loss below $b$ has size at most $H$ and matches
+some observation. From a funnel-free realization one can retain
+at most $B$ options, with no increase in loss, each lying in a
+witness for a matched observation. If a finite pool of realizable
+signatures supplies a weakly better fit for every signature with
+loss below $b$, the minimum over the pool is globally optimal.
+\end{theorem}
+\begin{proof}
+Writing $R=Y\cap S$, the loss equals $b+|S|-2|R|$. Thus
+$|S|<2|R|\le2b$ and $R$ is nonempty. Use
+Theorem~\ref{thm:bound} on $R$. The union retains the matches and
+can only remove extra trees. Its size in options is at most $B$.
+The signature consisting of a single observed tree has loss $b-1$,
+so the assumed pool contains a fit of loss less than $b$. Minimize
+within it. Any competitor of lesser loss would have a weakly better
+one in the pool, a contradiction.
+\end{proof}
+
+\paragraph{A universal dictionary.}
+Take $O$ to be the set of observed coordinates and $M=\max O$.
+Use Theorem~\ref{thm:replace} in all dimensions up to $B$ and
+form all valid tree codes on the union of the resulting dictionaries.
+To check the pool hypothesis, first suppress funnels in any real
+competitor, preserving its signature. Use the matched witness union
+of Theorem~\ref{thm:fit}. Each retained option is on a path to a
+tip of a matched tree. Positivity bounds its weight by $M$.
+
+Index the retained options separately, including options with the
+same value on different edges. Each root path and each common
+prefix uses a subset of these indices because there is no directed
+cycle. Replacing the weights preserves distinctness of choices on
+a given edge, so the compatible families correspond in both
+directions. In particular their maximal common prefixes use the
+same option indices. Their codes are exactly of the form required
+by Theorem~\ref{thm:replace}. Hence the finite dictionary has a
+realizable subset of loss no greater than that of the competitor.
+The finite dictionary search gives a global minimum and
+Theorem~\ref{thm:selector} gives its canonical representative.
+
+The universal grid is a termination argument. Enumerating its
+forms and their projected comparisons can be prohibitively costly.
+The code first checks subsets of the observations. If exact fit
+fails, a fit with loss one is optimal. It tests single additions
+using combinations of observed coordinate values before attempting
+the universal dictionary. A supplied domain dictionary can be
+much cheaper but bounds the allowed predictions.
+
+\section{Examples and the role of path lengths}
+
+\paragraph{An extra tree can help.}
+On two labelled taxa take the trees $(a,b,0)$ with
+$a,b\in\{1,2,3\}$ except $(3,3,0)$. A signature consisting only
+of such root forks has no nonroot internal vertex in its minimum
+realization by the visible depth lemma. Its tip choices must form
+a Cartesian product. The largest product contained in the data
+has size six. Restoring the missing combination gives the full
+product with loss one, which is optimal.
+
+\paragraph{Different NELP status in one class.}
+A network satisfies the no-equally-long-paths property (NELP)
+if distinct weighted paths with identical endpoints have different
+totals. In the example of \cite[Figure 1]{pair}, the signature is
+\[
+ \{(3,3,2),(4,4,3),(5,5,4),(3,4,1),(4,3,1),(4,5,2),(5,4,2)\}.
+\]
+The program obtains a stem from vertex 0 to 1 with options
+$\{1,2\}$, edges from 1 to 2 and 3 of lengths 2 and 1 respectively,
+and unit edges from each of 2 and 3 to each taxon. The choices
+$1+2+1$ and $2+1+1$ to the same taxon violate NELP. The companion
+example has a NELP realization. The lower bound of \cite[Section 5]{size}
+requires at least seven vertices on that side. Thus requiring NELP
+could discard every minimum representative. Pardi and Scornavacca's
+uniqueness result within NELP remains applicable to its own class.
+
+\paragraph{Testing a supplied network.}
+For an application requiring the NELP condition itself, we give
+a complexity classification and a pseudopolynomial algorithm.
+Binary-encoded positive integer alternatives on an edge can make
+recognition difficult even in a tree topology.
 
 \section{An exact caterpillar reduction}
 
-Let $a_0,\ldots,a_{n-1}$ be positive integers. Construct $C(a)$ with spine
+In this section $n$ is the input dimension. Let $a_0,\ldots,a_{n-1}$ be positive integers. Construct $C(a)$ with spine
 vertices $v_0,\ldots,v_n$, rooted at $v_0$. For $0\leq i<n$, add the edge
 $v_i v_{i+1}$ with length set $\{1,1+a_i\}$ and a private leaf adjacent to $v_i$
 by an edge of length one. Attach two distinct terminal leaves to $v_n$, also by
@@ -82,8 +417,8 @@ variable edge are distinct. This is the path representation used in Lean.
 \begin{theorem}[Exact reduction]\label{thm:reduction}
 The following are equivalent for every positive integer vector $a$:
 \begin{enumerate}
-\item $C(a)$ has NELP;
-\item $S\mapsto A(S)$ is injective on all subsets of $\{0,\ldots,n-1\}$;
+\item $C(a)$ has NELP.
+\item $S\mapsto A(S)$ is injective on all subsets of $\{0,\ldots,n-1\}$.
 \item there are no disjoint nonempty subsets $S,T$ with $A(S)=A(T)$.
 \end{enumerate}
 \end{theorem}
@@ -99,39 +434,35 @@ Thus NELP implies injectivity.
 
 If distinct $S,T$ have equal sums, remove their intersection. The remaining
 sets $S\setminus T$ and $T\setminus S$ are disjoint and still have equal sums.
-They are both nonempty: one being empty would force the other to have sum zero,
+Both are nonempty. An empty set would force the other to have sum zero,
 contradicting positivity unless $S=T$. The converse follows immediately from
 the disjoint nonempty witness.
 \end{proof}
 
 \paragraph{Complexity consequence, using an external hardness theorem.}
-Positive Equal-Subset-Sum is NP-complete \cite{woeginger,mucha}; the positive
+Positive Equal-Subset-Sum is NP-complete \cite{woeginger,mucha}. The positive
 input convention is stated explicitly in \cite[Section 2]{mucha}.
 The construction above has linear graph size and replaces an input integer
 $a_i$ only by $1+a_i$. It is therefore a polynomial many-one reduction to
-non-NELP. Non-NELP is in NP: two distinct directed paths, their selected edge
+non-NELP. Non-NELP is in NP. Two distinct directed paths, their selected edge
 lengths, and the equality of their sums form a certificate of polynomial bit
 length. Hence recognition of NELP is coNP-complete even on the class in
-Theorem~\ref{thm:reduction}. The NP-completeness of Equal-Subset-Sum and the
-formal language-theoretic definition of polynomial reductions are external to
-the Lean development; the complete finite equivalence used by the reduction is
-formalized. No new hardness theorem for Equal-Subset-Sum is claimed.
+Theorem~\ref{thm:reduction}.
 
 This rules out an exact polynomial-time recognition guarantee based only on
-small reticulation number, level or treewidth, unless P=NP: those topological
+small reticulation number, level or treewidth, unless P=NP. Those topological
 parameters are already constant on these instances. The obstruction concerns
-binary-encoded length alternatives. It says nothing adverse about ordinary
-single-length trees.
+binary-encoded length alternatives. A tree with a unique length per edge always has NELP.
 
 \begin{proposition}[A necessary range certificate]\label{prop:range}
 If $C(a)$ has NELP, then $2^n\leq 1+\sum_i a_i$.
 \end{proposition}
 \begin{proof}
-All $2^n$ subset sums must be different integers in the interval
+By Theorem~\ref{thm:reduction} all $2^n$ subset sums must be different integers in the interval
 $[0,\sum_i a_i]$. Map each subset to this finite interval and compare cardinalities.
 \end{proof}
 
-For example, $a=(1,2,3)$ fails NELP: subsets $\{0,1\}$ and $\{2\}$ yield
+For example, $a=(1,2,3)$ fails NELP. Subsets $\{0,1\}$ and $\{2\}$ yield
 root-to-terminal paths of length seven. The vector $(1,2,4)$ has distinct
 subset sums and gives a positive example, attaining the range certificate.
 The supplied code verifies both examples directly on their weighted graphs.
@@ -148,7 +479,7 @@ from $s$ to $t$, prepend the same weighted root-to-$s$ path to both. A DAG
 prevents a repeated vertex in either concatenation. Concatenating a fixed
 prefix is injective on arc lists and adds the same length, so the resulting
 root-to-$t$ paths are distinct and have equal lengths. In Lean the prefix
-argument is proved for explicit weighted arc lists and valid walks; in a DAG
+argument is proved for explicit weighted arc lists and valid walks. In a DAG
 these walks are paths.
 \end{proof}
 
@@ -171,25 +502,27 @@ addition and stores only zero, one or two. Equivalently,
 The implementation evaluates this table in topological order.
 
 \begin{theorem}[Exact collision recognition]\label{thm:dp}
-For every vertex and integer length, $\widehat c(v,d)=\capc(c(v,d))$.
-Consequently an entry equal to two is equivalent to two distinct weighted
-root-to-that-vertex paths of that length. A fuel-unrolled version of the
-recurrence stabilizes at fuel $v$ for vertex $v$. If every option has length at
-most $H$, all lengths in a fuel-$k$ unrolling are at most $kH$.
+The capped recurrence satisfies
+\[
+ \widehat c(v,d)=\capc(c(v,d)).
+\]
+The entry is two exactly when distinct weighted paths from the root
+to $v$ have length $d$. At vertex $v$ the recurrence stabilizes after $v$
+unrollings. If option lengths are at most $H$, the first $k$ unrollings
+produce lengths at most $kH$.
 \end{theorem}
 \begin{proof}
 The identity
 $\capc(\capc(x)+\capc(y))=\capc(x+y)$ holds for nonnegative integers.
 Induction over the incoming-option list and then over the unrolling depth
 therefore proves the first assertion. The accompanying uncapped semantics
-enumerates a multiset of path lengths by appending one incoming option;
-its histogram satisfies exactly the displayed recurrence.
+enumerates a multiset of path lengths by appending one incoming option.
+Its histogram satisfies exactly the displayed recurrence.
 
 For stabilization, induction on the topological index uses $u<v$ for all
-predecessors: after fuel $v$, each predecessor list has already stabilized.
+predecessors. After fuel $v$, each predecessor list has already stabilized.
 For the length bound, the empty path has length zero, and extending a path by
-one option adds at most $H$. These are the same inductions as in the Lean
-counting module. Finally, $\min(2,c)=2$ if and only if $c\geq2$.
+one option adds at most $H$. Finally, $\min(2,c)=2$ if and only if $c\geq2$.
 \end{proof}
 
 \paragraph{Implementation and witnesses.}
@@ -197,92 +530,56 @@ Let $D$ be the largest weighted root-path length and
 $Q=\sum_e|\Lambda(e)|$. A dense topological table costs
 $O((N+Q)(D+1))$ word operations and $O(N(D+1))$ words, with
 $D\leq(N-1)H$. This is a pseudopolynomial bound, consistent with the hardness
-result. The abstract Lean function is a fuel-unrolled recursive specification;
-naively evaluating that recursive function does not have this table bound.
+result. The abstract Lean function is a fuel-unrolled recursive specification.
+Naively evaluating that recursive function does not have this table bound.
 The Python implementation computes the actual table in a single topological
 pass. Its input validation rejects repeated $(u,v)$ arcs and repeated options.
 
 For a witness, retain a predecessor pointer for the first path reaching each
-pair $(v,d)$. A second arrival supplies a different predecessor history;
-following the two pointer chains returns the two paths. The reference witness
+pair $(v,d)$. A second arrival supplies a different predecessor history.
+Following the two pointer chains returns the two paths. The reference witness
 routine uses sparse dictionaries and exits at the first collision. It stores
-pointers rather than copying full paths at every propagation. These executable
-Python routines and their operation counts are reviewed reference code, not
-Lean-extracted programs.
+pointers and reconstructs paths only upon collision.
 
-On a caterpillar, the familiar subset-sum bitset update is especially simple:
-start with the bitset $B=\{0\}$; for increment $a_i$, a collision occurs if
+On a caterpillar, the familiar subset-sum bitset update is especially simple.
+Start with the bitset $B=\{0\}$. For increment $a_i$, a collision occurs if
 $B\cap(B+a_i)\ne\varnothing$, otherwise replace $B$ by $B\cup(B+a_i)$.
-This is a classical dynamic program specialized through Theorem~\ref{thm:reduction},
-not a claimed new subset-sum algorithm.
+This is a classical dynamic program specialized through Theorem~\ref{thm:reduction}.
 
-\section{Scope, formal alignment and evidence}
+\section{Proof boundaries}
+The Lean library models weighted arcs, compatible paths and their
+tree codes. It proves the visible depth statement, the witness bounds,
+the incidence clauses, projection and lexicographic recovery. It proves
+the rational sign sampling scheme, score preservation for subset-sum
+codes and finite minimization under the stated covering hypothesis.
+The interpretation of codes as trees, host numbering, passage from
+minimum slot count to a funnel-free graph, and the network application
+of the score transport are mathematical arguments above.
+The reference implementation uses decision diagrams. Lean verifies the
+clause semantics and the prefix rule. The implementation and its resource
+requirements are outside the kernel proofs.
 
-The unrestricted NELP canonical-form conjecture remains open here. The source's
-Supplementary Lemma 14(ii) immediately settles the comparison when the
-potentially non-NELP funnel-free competitor has a single length on each edge:
-distinct equal-length paths first separate through different children, and
-that lemma forces their corresponding paths in an NELP competitor to separate.
-The generalized finite length sets are precisely where this short argument
-stops. That observation is credited to the existing lemma, not presented as a
-new general proof.
-
-The Lean definitions contain the literal caterpillar adjacency and parent
-tables, with a rank certificate, as well as its exact path representation by
-endpoints and selected spine edges. The correspondence of that representation
-with generic graph-library paths is the explicit construction argument in
-Section 2; no independent graph-library isomorphism module is supplied.
-For general DAGs, the formal code proves the prefix lemma on actual arc lists,
-the histogram and saturated recurrence identities, stabilization and length
-bounds. Matching the input adjacency lists with the source's graph definition
-is a direct representation argument. Complexity classes, operation counts,
-Python extraction and historical priority are outside the formal kernel scope.
-
-\begin{center}\small
-\begin{tabular}{p{.28\textwidth}p{.63\textwidth}}
-\toprule
-Paper statement & Lean declarations (namespace \texttt{NelpRecognition})\\
-\midrule
-Construction & \texttt{vertex\_count}, \texttt{spine\_has\_two\_children},
-\texttt{leaf\_has\_no\_children}, \texttt{children\_iff\_parent},
-\texttt{parent\_none\_iff\_root}, \texttt{child\_rank\_increases}\\
-Theorem~\ref{thm:reduction} & \texttt{terminal\_path\_length},
-\texttt{nelp\_iff\_subsetWeight\_injective}, \texttt{not\_nelp\_iff\_equalSubsetSum}\\
-Proposition~\ref{prop:range} & \texttt{nelp\_total\_increment\_bound}\\
-Lemma~\ref{lem:root} & \texttt{root\_only\_iff}\\
-Theorem~\ref{thm:dp} & \texttt{histogram\_recurrence}, \texttt{cappedCount\_correct},
-\texttt{collision\_test\_correct}, \texttt{pathWeights\_complete},
-\texttt{pathWeights\_length\_bound}\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Exact independent checks compare literal all-endpoint graph path enumeration
-with subset sums and the root-only DP on 1,365 caterpillars, and compare all
-saturated table entries on 120 additional rooted DAGs. They cover 212,628
-endpoint pairs and 540,516 subset pairs; all tests passed. Witnesses are checked
-against the original edge lists. These finite checks supplement the uniform
-arguments; they do not replace them. The pinned Lean 4.37.0-rc1 build and all eighteen original target axiom checks
-pass. The import-all audit checks 279 public, private and generated declarations
-using only the three standard Lean axioms. Comparator accepts the original
-statements with con-ron (5,821 declarations in verified mode), NanoDa and Lean.
-Eight finite-index proof certificates use elementary Nat lemmas instead of
-automatically named omega auxiliaries. The four affected functions are proved
-definitionally equal to their original definitions by reflexivity; all original
-data, equations and theorem statements are preserved. This verifies the finite
-results listed above and does not supply a complete canonical-inference method.
-The package therefore remains partial progress on the original direction.
+For NELP the literal caterpillar adjacency and parent maps are checked.
+The weighted paths use the endpoint and subset representation. The
+construction explains its equivalence with actual graph paths. On
+general networks the prefix argument uses arc lists. The counting
+proofs apply to the fuel-unrolled multiset and its histogram.
+The external complexity results and operation counts are separate.
 
 \begin{thebibliography}{9}
 \bibitem{pardi} F. Pardi and C. Scornavacca.
 Reconstructible phylogenetic networks: Do not distinguish the indistinguishable.
 \emph{PLoS Computational Biology} 11(4), e1004135, 2015.
-\href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
-The supplementary text contains the finite length-set convention and Lemma 14.
-\bibitem{correction} The PLOS Computational Biology Staff.
-Correction: Reconstructible phylogenetic networks: Do not distinguish the
-indistinguishable. 15(6), e1007137, 2019.
-\href{https://doi.org/10.1371/journal.pcbi.1007137}{doi:10.1371/journal.pcbi.1007137}.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{Article}.
+\bibitem{supp} F. Pardi and C. Scornavacca.
+\href{https://doi.org/10.1371/journal.pcbi.1004135.s001}{S1 Text},
+Proposition 4, 2015.
+\bibitem{pair} T.-A. Vu-Le.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/9718f18360344e29244d8cf3b94a25ce0728b6eb/answers/packages/pardi2015.1-two-taxon-reduction/docs/paper.pdf}{Indistinguishable weighted networks with different NELP status}.
+Research draft.
+\bibitem{size} T.-A. Vu-Le.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/1dd0c8aec63cdd2615af1fc3e75e862337aa4fe4/answers/packages/pardi2015.1-open-separation/docs/paper.pdf}{A sharp size bound for indistinguishable networks with different NELP status}.
+Research draft.
 \bibitem{woeginger} G. J. Woeginger and Z. Yu.
 On the equal-subset-sum problem.
 \emph{Information Processing Letters} 42(6), 299--302, 1992.

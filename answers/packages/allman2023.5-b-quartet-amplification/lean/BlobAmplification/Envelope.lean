@@ -1,9 +1,14 @@
-import BlobAmplification.Defs
+module
+
+public import BlobAmplification.Defs
+
+@[expose] public section
 
 namespace BlobAmplification
 
 variable {α : Type*} [DecidableEq α]
 
+/-- `lem:shell` The shifted binomial bound is superadditive. -/
 theorem amplification_superadd (s t : ℕ) :
     amplification s + amplification t ≤ amplification (s + t) := by
   induction t with
@@ -24,6 +29,7 @@ theorem amplification_mono {s t : ℕ} (h : s ≤ t) :
     amplification s ≤ amplification t :=
   Nat.choose_le_choose 4 (by omega)
 
+/-- `lem:shell` Its successive increments are positive. -/
 theorem amplification_lt_succ (s : ℕ) :
     amplification s < amplification (s + 1) := by
   have hp : 0 < (s + 3).choose 3 := Nat.choose_pos (by omega)
@@ -57,6 +63,7 @@ theorem mergeAt_refines (F : Forest α) (b c : Block α) :
   · refine ⟨d, Finset.mem_insert_of_mem ?_, Finset.Subset.refl _⟩
     simp [hd, hdb, hdc]
 
+omit [DecidableEq α] in
 theorem refines_trans {F G H : Forest α} (hFG : Refines F G)
     (hGH : Refines G H) : Refines F H := by
   intro b hb
@@ -93,8 +100,7 @@ theorem mergeAt_card_lt {F : Forest α} {b c : Block α}
   unfold mergeAt
   omega
 
-/-- This constructs the finite terminal envelope.  It does not assume the
-existence of a clustering certificate: termination follows from forest size. -/
+/-- `lem:envelope` Merging yields a stable cover with bounded total weight. -/
 theorem stable_envelope_exists (F : Forest α) (hF : Good F) :
     ∃ G : Forest α, Good G ∧ Stable G ∧ Refines F G ∧ mass G ≤ mass F := by
   classical
@@ -108,7 +114,7 @@ theorem stable_envelope_exists (F : Forest α) (hF : Good F) :
       · exact ⟨F, hgood, hstable, fun b hb => ⟨b, hb, Finset.Subset.refl _⟩,
           Nat.le_refl _⟩
       · simp only [Stable] at hstable
-        push_neg at hstable
+        push Not at hstable
         obtain ⟨b, hb, c, hc, hbc, hbad⟩ := hstable
         have hshort : (mergeAt F b c).card < k := by
           simpa [hcard] using mergeAt_card_lt hb hc hbc
@@ -123,8 +129,7 @@ theorem initialForest_good (seeds : Finset (Finset α))
     (hseeds : ∀ q ∈ seeds, q.card = 4) : Good (initialForest seeds) := by
   intro b hb
   obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hb
-  simp only [Prod.fst, Prod.snd]
-  exact ⟨by omega, by simpa [hseeds q hq]⟩
+  exact ⟨by omega, by simp [hseeds q hq]⟩
 
 theorem initialForest_mass (seeds : Finset (Finset α)) :
     mass (initialForest seeds) = seeds.card := by
@@ -138,6 +143,7 @@ theorem mem_shell_iff {F : Forest α} {q : Finset α} :
     q ∈ shell F ↔ ∃ b ∈ F, q ⊆ b.1 ∧ q.card = 4 := by
   simp [shell, quartets, Finset.mem_powersetCard]
 
+/-- `lem:shell` The total weight bounds the entire shell. -/
 theorem shell_card_bound (F : Forest α) :
     Good F → (shell F).card ≤ amplification (mass F) := by
   classical

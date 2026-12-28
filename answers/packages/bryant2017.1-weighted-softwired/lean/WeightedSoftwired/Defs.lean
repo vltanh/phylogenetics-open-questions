@@ -1,12 +1,11 @@
-import Mathlib
+module
 
-/-! Definitions shared literally with the independent Palomar challenge.
-The weights are fixed during substitution-parameter optimization and may depend on the site.
-The likelihood is the source paper's maximum over displayed trees, not a sum over trees. -/
+public import Mathlib
+
+@[expose] public section
 
 noncomputable section
 
--- BEGIN SHARED DEFINITIONS
 namespace WeightedSoftwired
 
 open scoped BigOperators
@@ -69,12 +68,12 @@ def exampleEdges : Finset (Fin 9 × Fin 9) :=
 
 def exampleLeaves : Finset (Fin 9) := {5, 6, 7, 8}
 
-/-- False keeps 1→4; true keeps 3→4. These are the two incoming-edge choices at h=4. -/
+/-- False keeps 1→4 and true keeps 3→4 at h=4. -/
 def switchingEdges (b : Bool) : Finset (Fin 9 × Fin 9) :=
   exampleEdges.erase (if b then (1, 4) else (3, 4))
 
 /-- Literal degree-two-suppressed rooted trees on the same four taxa.
-False is ((1,4),(2,3)); true is (1,(3,(2,4))).
+False is ((1,4),(2,3)) and true is (1,(3,(2,4))).
 Vertices 0,1,2 are internal, and taxon j+1 is vertex j+3. -/
 def reducedEdges (b : Bool) : Finset (Fin 7 × Fin 7) :=
   if b then {(0, 3), (0, 1), (1, 5), (1, 2), (2, 4), (2, 6)}
@@ -139,4 +138,3 @@ def exampleLikelihood : ℚ := uniformSite chi * uniformSite psi
 def exampleTreeLikelihood : ℚ := treeSite chi * treeSite psi
 
 end WeightedSoftwired
--- END SHARED DEFINITIONS

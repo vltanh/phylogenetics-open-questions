@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\mathrm{TV}}
+\title{Self-consistent alignment fields for sequences of unequal length}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give two self-consistent forms of Dewey's mean-field alignment
+proposal. The rows may have unequal lengths and use arbitrary
+positive gap-run weights. Both algorithms reduce each row update to
+a two-dimensional partition calculation. An average-log field
+monotonically improves a variational bound, and an arithmetic field
+implements the weight average proposed by Dewey. Both have a unique
+fixed point under explicit weak-interaction conditions. We bound the
+full projected-pair partition by accounting for the alignments excluded
+by the center-row approximation.
+\end{abstract}
+
+\section{Alignment ensemble}
+
+Dewey \cite[\S6, eqs.~(6.1)--(6.5), pp.~187--188]{Dewey}
+proposes a product of pair weights for multiple alignments and
+an iterative calculation that aligns each row to an averaged field.
+The proposed arithmetic average is easy to write for equal lengths.
+With unequal lengths an alignment must determine which residues
+contribute to each profile position.
+
+Fix a center sequence of length \(m\), denoted by row 0, and
+\(r\ge1\) other sequences of lengths \(n_1,\ldots,n_r\).
+A multiple alignment is an ordered list of nonempty columns that
+consume every residue once in order. Project to two rows by retaining
+those rows and erasing columns with two gaps. Define the positive
+weight of the projected path as the product of its matched-residue
+weights and the weights of its maximal one-sided gap runs. A gap run
+may have any length. We allow both directions of gap and explicitly
+include opposite-direction successive runs as distinct ordered
+columns. This states the convention for the higher-order paths left
+implicit in Dewey's eq.~(6.2). The full multiple weight is the product
+of the projected pair weights, as in his eq.~(6.3) for a column of
+matched residues. We call its partition \(Z\).
+
+Let \(P_i\) be the full pair path from the center to row \(i\), and
+let \(\omega_i(P_i)>0\) be its pair weight, including arbitrary
+positive gap-run weights. Position-dependent pair weights are
+allowed. At a center site \(s\), let \(Y_i(s)\) be the indexed
+residue of row \(i\) matched there, or \(\bot\) if no residue was
+matched. Between center sites (also before and after them), every
+path specifies an ordered block of private residues. A tuple of
+paths lifts to a multiple alignment: combine the center-site matches
+and concatenate the private blocks between consecutive center sites
+in fixed row order. Projection recovers the tuple. This gives one
+canonical representative per tuple, including when the center is
+empty. Its noncenter matches occur only at shared center sites.
+
+Set \(u_{ij}(x,y)=\log w_{ij}(x,y)\) for a noncenter pair of indexed
+residues. Set \(u_{ij}=0\) when either argument is \(\bot\), and
+use reversed arguments when a pair is read in reverse order. For
+the tuple \(P=(P_1,\ldots,P_r)\), define
+\[
+ J(P)=\sum_{1\le i<j\le r}\sum_{s=1}^m u_{ij}(Y_i(s),Y_j(s)),
+ \qquad W_0(P)=\exp(J(P))\prod_{i=1}^r\omega_i(P_i).
+\tag{1}
+\]
+Thus \(W_0\) keeps every center-pair weight and all noncenter match
+weights of the canonical representative. The difference from the
+canonical representative's full weight is its noncenter gap factors.
+The relation between this surrogate and the full partition is given
+in Theorem~\ref{thm:partition}.
+
+\section{Average-log field}
+
+Use independent probability distributions \(q_i\) on the pair paths
+and write \(q=\prod_i q_i\). Put
+\[
+ \mathcal L(q)=\E_q\log W_0(P)+\sum_i H(q_i).
+\]
+Let \(d_{ij,s}\) be an upper bound on the oscillation (maximum minus
+minimum) of \(u_{ij}\) on the allowed pair of site states at \(s\),
+including \(\bot\), and use symmetric bounds \(d_{ij,s}=d_{ji,s}\).
+Write \(D_{ij}=\sum_s d_{ij,s}\) and \(B_i=\sum_{j\ne i}D_{ij}\).
+The field and update are
+\[
+ h_i(P_i)=\sum_s\sum_{j\ne i}\E_{q_j} u_{ij}(Y_i(s),Y_j(s)),
+ \qquad
+ T_i(q)(P_i)=\frac{\omega_i(P_i)e^{h_i(P_i)}}{Z_i(h_i)}.
+\tag{2}
+\]
+
+\begin{theorem}[Computation and monotonicity]\label{thm:step}
+A row update (2) and its required site marginals use
+\(O((m+1)(n_i+1)(m+n_i+1))\) arithmetic operations after the
+field table is available. Updating one row increases
+\(\mathcal L\) by \(\operatorname{KL}(q_i\Vert T_i(q))\).
+Every accumulation point of successive complete cyclic sweeps is a
+fixed point. If
+\[
+ \kappa=\tfrac12\max_i B_i<1,
+\tag{3}
+\]
+the fixed point is unique and synchronous or cyclic sweeps converge
+at least geometrically in maximum row total variation, with factor
+at most \(\kappa\) per sweep.
+\end{theorem}
+\begin{proof}
+For fixed other rows, the terms in \(\mathcal L\) that depend on
+\(q_i\) are \(\E_{q_i}(\log\omega_i+h_i)+H(q_i)\), which equal
+\(\log Z_i(h_i)-\operatorname{KL}(q_i\Vert T_i(q))\).
+This proves the objective gain, including starting distributions
+with some zero probabilities.
+
+For the partition calculation, use grid cells \((s,a)\) of consumed
+center and row residues. Record the last move type: match, gap in
+the center, gap in the row, or the initial sentinel. A match advances
+both indices by one and uses the base pair factor multiplied by its
+site field. A gap jump consumes a positive run in one row and has
+the supplied run weight; forbid successive jumps of the same type.
+Each valid path has exactly one such maximal-run representation.
+Terminal runs are included. Summing weighted paths by prefix and by
+suffix gives the row partition; the product of a prefix, a match
+arc and a suffix, divided by the partition, gives that arc's
+probability. Summing over incoming types gives the occupancy
+marginals of indexed residues. The gap occupancy at a center site
+is the complement. The grid has a constant number of last-type
+states per cell and at most \(m+n_i+1\) outgoing jump choices.
+This proves the bound. The field table only uses these marginals. Direct indexed lookups take
+\(O(m n_i\sum_{j\ne i}(n_j+1))\) arithmetic for one updated row.
+With residue-type scores, aggregate the marginals by residue type.
+An aligned tuple can be returned by pair traceback followed by
+the canonical lift.
+
+The objective is continuous and bounded on the finite product of
+simplices. The nonnegative gains are summable, so each single-coordinate
+change tends to zero in total variation by Pinsker's inequality.
+For a convergent subsequence of sweep endpoints, all intermediate
+rows in the next sweep have the same limiting tuple. Each update is
+continuous and therefore fixes the corresponding row at the limit.
+
+For a log-weight perturbation \(f\to f+a\) with positive fixed base
+weights, interpolate by \(f+ta\) for \(0\le t\le1\).
+The total variation derivative along the interpolation is at most
+\(\tfrac12\E|a-\E a|\le\operatorname{osc}(a)/4\).
+Indeed a variable in an interval of length \(d\) has variance at
+most \(d^2/4\). Integration proves the perturbation inequality.
+Changing row \(j\) changes each expected contribution to \(h_i\)
+by at most \(d_{ij,s}\TV(q_j,q'_j)\). The site occupancy is a
+function of the path, so its total variation is bounded by that of
+the path law. Hence the oscillation of the change in \(h_i\) is at
+most \(2\sum_{j\ne i}D_{ij}\TV(q_j,q'_j)\). This gives (3) in the
+maximum row metric. A synchronous update is a contraction on a
+complete space. For a cyclic sweep, compare with its unique fixed
+point. An updated coordinate has error at most \(\kappa\) times
+the error at the beginning of the sweep, while the maximum error
+never rises. At the end of the sweep all coordinates have that
+bound.
+\end{proof}
+
+\section{Arithmetic profile weights}
+
+To apply Dewey's arithmetic mean to slot marginals, let \(q_0\) be the
+point law on the center row. Write \(w_{ij}=e^{u_{ij}}\), extending
+the original center match weights to center pairs in the same way,
+and set the weight of comparing with an unoccupied site to one.
+At each occupied slot for row \(i\), use the profile factor
+\[
+ A_i(s,x)=\frac1r\sum_{j\ne i,\;0\le j\le r}
+                 \E_{q_j}w_{ij}(x,Y_j(s)).
+\tag{4}
+\]
+Keep the product of the original center-pair gap-run weights as a
+base and multiply it by these arithmetic factors at the chosen
+matches. Normalize over pair paths to update \(q_i\). Only the arithmetic factor (4) contributes the match weight
+in this update. The same grid calculation works. All paths and
+marginals refer to the common center coordinates, so an insertion
+or deletion does not change which position contributes to the
+average for another row.
+
+\begin{theorem}[Convergence of the arithmetic iteration]\label{thm:raw}
+Let \(0<l_{is}\le U_{is}\) be bounds for every weight
+\(w_{ij}(x,Y_j(s))\) used in (4) at a fixed row and slot, including
+one for an unoccupied neighbor. With
+\[
+ \kappa_{\rm ar}=
+ \frac{r-1}{2r}\max_i\sum_s\frac{U_{is}-l_{is}}{l_{is}}<1,
+\tag{5}
+\]
+there is a unique self-consistent field and synchronous and cyclic
+updates converge geometrically in maximum row total variation.
+\end{theorem}
+\begin{proof}
+If all current row laws change by at most \(\delta\) in total
+variation, their arithmetic mean changes at any residue and slot
+by at most \((r-1)(U_{is}-l_{is})\delta/r\). The center contribution
+is fixed. Both means are at least \(l_{is}\). The log mean changes
+by at most the same bound divided by \(l_{is}\). Adding the
+log factors of one path and then taking an oscillation gives at
+most twice the summed bound. The perturbation inequality of
+Theorem~\ref{thm:step} gives (5). Apply the same contraction
+and cyclic-sweep argument.
+\end{proof}
+
+For a fixed field, the arithmetic and geometric mean comparison is
+\(0\le\log\E e^U-\E U\le(\max U-\min U)^2/8\), with \(U\) the log
+weight of a uniformly sampled neighboring row and a residue drawn
+from its slot law. This is Hoeffding's lemma. In particular their
+log scores at fixed temperature scaling agree through first order
+in weak log weights. The variational update uses the sum of incident
+log scores, including the center match factor from \(\omega_i\).
+Its slot contribution is \(r\E U\), whereas (4) contributes
+\(\log\E e^U\). Multiplying the latter by \(r\) puts the two
+scores at the same scaling for that comparison. The arithmetic
+iteration itself uses (4) without that multiplication.
+The monotonicity statement of Theorem~\ref{thm:step} is for (2).
+
+\section{Bounds on the full partition}
+
+For each noncenter pair \(i,j\), let \(g^-_{ij}\le0\le g^+_{ij}\)
+bound the log of any gap-run weight together with zero. Let
+\(u^+_{ij}\ge0\) bound its log match weights. Define
+\[
+ G_{\pm}=\sum_{i<j}(n_i+n_j)g^{\pm}_{ij},\quad
+ M_+=\sum_{i<j}\min(n_i,n_j)u^+_{ij},\quad N=\sum_{i=1}^r n_i .
+\tag{6}
+\]
+Here and below these pair sums include noncenter pairs only.
+
+\begin{theorem}[Full projected-pair partition enclosure]\label{thm:partition}
+At any iterate of (2) initialized with zero fields, write
+\(q_i\propto\omega_i e^{h_i}\) for the field currently stored at each
+row, including rows last updated earlier in the sweep. Then
+\[
+ \mathcal L(q)+G_-\ \le\ \log Z\ \le\
+ \mathcal L(q)+\tfrac12\sum_i B_i^2+G_++M_++N\log(2r).
+\tag{7}
+\]
+A canonical lift with arbitrary center and arbitrary positive
+gap-run weights exists for every path tuple. The simpler product of
+center-pair partitions is the partition of (1) when the noncenter
+match factors are one.
+\end{theorem}
+\begin{proof}
+The fiber over a tuple of center projections consists of arbitrary
+valid multiple alignments of its private blocks, independently in
+each interval between center sites, with the known center columns
+inserted between them. Every gap-only-to-center column lies in one
+such interval. The canonical lift gives a member of each fiber
+and all fibers are disjoint. If an interval contains \(k\) private
+residues, encode its alignment by a length-\(k\) string of row
+indices and the cuts between columns, listing the row indices of
+each column in increasing order. This is injective and gives at
+most \((2r)^k\) choices, also for \(k=0\). All interval lengths
+sum to at most \(N\).
+
+Within any fiber, the center-pair weights and noncenter match
+weights at center columns are fixed. Additional matched pairs
+for rows \(i,j\) number at most \(\min(n_i,n_j)\). The projected
+pair has at most \(n_i+n_j\) gap runs. In the canonical lift there
+are no additional matches. Thus, writing \(Z_0=\sum_P W_0(P)\),
+\[
+ e^{G_-}Z_0\le Z\le e^{G_++M_+}(2r)^N Z_0 .
+\tag{8}
+\]
+This proves the comparison for the actual full path set, including
+all weights for overlapping projected gaps.
+
+For the variational part define the residual
+\(R(P)=J(P)-\sum_i h_i(P_i)\). With \(Z_i=Z_i(h_i)\),
+\[
+ \log Z_0=\sum_i\log Z_i+\log\E_q e^R,
+ \qquad
+ \mathcal L(q)=\sum_i\log Z_i+\E_q R.
+\]
+Jensen gives the lower bound. Changing only row \(i\) changes
+\(J\) by at most \(B_i\), and the stored field \(h_i\) has
+oscillation at most \(B_i\) because every field is a sum of
+averages from (2) or zero. This remains valid for older fields
+during a sweep. Thus the bounded difference of \(R\) at row
+\(i\) is at most \(2B_i\). With the independent row law, expose
+one row at a time in the conditional expectations of \(R\).
+The successive martingale differences have conditional mean
+zero and conditional range at most \(2B_i\). Conditional
+Hoeffding bounds then give
+\(\log\E_q e^{R-\E_q R}\le \tfrac12\sum_i B_i^2\).
+Combining with (8) proves (7). If all noncenter match factors
+are one, then \(J=0\) and \(Z_0\) factorizes by rows.
+\end{proof}
+
+The upper bound can be conservative because it counts all possible
+private-block interleavings. Its fiber term can use the actual
+number of private residues in place of \(N\) for a specified tuple.
+The partition inequalities do not estimate biological accuracy or
+select a statistically dominant path.
+
+\section{Prior work}
+
+Gusfield \cite[center-star method and appendix]{Gusfield} merges
+pairwise optima incident to an observed center with a metric
+sum-of-pairs objective. ProbCons \cite[Methods]{ProbCons} combines
+pair-HMM posterior residue matrices through third sequences, then
+progressively aligns profiles. Probalign \cite[\S\S2.2--2.3]{Probalign}
+uses pairwise partition posteriors in that consistency framework.
+Kinjo \cite[\S\S2.5--2.6]{Kinjo} uses a self-consistent lattice-gas
+field over sequences and alignments to a trained core. Here the
+fixed input sequences are the rows, the iterated profile comes
+from their path marginals, and the comparison is to their joint
+projected-pair partition. Product-distribution coordinate
+ascent and its variational treatment are classical
+\cite[\S5.3, eq.~(5.17)]{WJ}.
+
+\section*{Credits}
+T. Gregory Dewey posed the question and proposed the arithmetic
+profile field. The cited authors developed the alignment,
+mean-field and probabilistic methods used here. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{Dewey} T. G. Dewey. A sequence alignment algorithm with an arbitrary gap
+penalty function. \emph{J. Comput. Biol.} 8, 177--190, 2001.
+\href{https://doi.org/10.1089/106652701300312931}{DOI}.
+\bibitem{Gusfield} D. Gusfield. Efficient methods for multiple sequence
+alignment with guaranteed error bounds. \emph{Bull. Math. Biol.} 55,
+141--154, 1993. \href{https://doi.org/10.1007/BF02460299}{DOI}.
+\bibitem{ProbCons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and
+S. Batzoglou. ProbCons. \emph{Genome Res.} 15, 330--340, 2005.
+\href{https://doi.org/10.1101/gr.2821705}{DOI}.
+\bibitem{Probalign} U. Roshan and D. R. Livesay.
+Probalign. \emph{Bioinformatics} 22, 2715--2721, 2006.
+\href{https://doi.org/10.1093/bioinformatics/btl472}{DOI}.
+\bibitem{Kinjo} A. R. Kinjo. A unified statistical model of protein
+multiple sequence alignment integrating direct coupling and insertions.
+\emph{Biophys. Physicobiol.} 13, 45--62, 2016.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5042171/}{Article}.
+\bibitem{WJ} M. J. Wainwright and M. I. Jordan.
+Graphical models, exponential families, and variational inference.
+\emph{Found. Trends Mach. Learn.} 1, 1--305, 2008.
+\href{https://doi.org/10.1561/2200000001}{DOI}.
+\end{thebibliography}
+\end{document}

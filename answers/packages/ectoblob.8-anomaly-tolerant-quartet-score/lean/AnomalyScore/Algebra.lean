@@ -1,9 +1,12 @@
-import AnomalyScore.Defs
+module
+
+public import AnomalyScore.Defs
+
+@[expose] public section
 
 namespace AnomalyScore
 
-/-- Normal and anomalous cut CFs have the same strictly positive transformed
-advantage.  The sign of `p-q` is immaterial. -/
+/-- `lem:gap` The cut advantage is three times the square of the CF gap. -/
 theorem centered_square_gap {p q : ℝ} (h : p + 2 * q = 1) :
     centeredSquare p - centeredSquare q = 3 * (p - q) ^ 2 := by
   have hp : p = 1 - 2 * q := by linarith
@@ -11,14 +14,14 @@ theorem centered_square_gap {p q : ℝ} (h : p + 2 * q = 1) :
   unfold centeredSquare
   ring
 
+/-- `lem:gap` Every positive cut CF with distinct entries has a strict score preference. -/
 theorem centered_square_universal : UniversalCut centeredSquare := by
   intro p q _ _ h hne
   have hgap := centered_square_gap h
   have hsq : 0 < (p - q) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hne)
   linarith
 
-/-- Among scalar polynomial transforms of degree at most two, the centered
-square is forced, up to positive scaling and an additive constant. -/
+/-- `thm:unique` The sign condition characterizes quadratics up to scaling and translation. -/
 theorem quadratic_characterization (A B C : ℝ) :
     UniversalCut (quadratic A B C) ↔ 0 < A ∧ B = -(2 / 3 : ℝ) * A := by
   constructor
@@ -88,8 +91,7 @@ theorem quadratic_characterization (A B C : ℝ) :
     have hg : 0 < A * (p - q) ^ 2 / 3 := by positivity
     linarith
 
-/-- The correction is a positive affine transformation of an integer score
-when counts share a common sample size. -/
+/-- `prop:counts` A common denominator reduces the unbiased criterion to integer scores. -/
 theorem unbiased_integer_identity {m k : ℝ} (hm : 1 < m) :
     unbiasedCountScore m k = 3 * integerCountScore m k / (m * (m - 1)) + 1 := by
   have hm0 : m ≠ 0 := by linarith
@@ -98,6 +100,7 @@ theorem unbiased_integer_identity {m k : ℝ} (hm : 1 < m) :
   field_simp [hm0, hm1]
   ring
 
+/-- `prop:counts` The plug-in bias has a closed form. -/
 theorem unbiased_plugin_difference {m k : ℝ} (hm : 1 < m) :
     unbiasedCountScore m k - centeredSquare (k / m) =
       -9 * (k / m) * (1 - k / m) / (m - 1) := by
@@ -107,21 +110,19 @@ theorem unbiased_plugin_difference {m k : ℝ} (hm : 1 < m) :
   field_simp [hm0, hm1]
   ring
 
-/-- Sum of the pair kernel over all ordered distinct pairs of genes.  The
-three terms count pairs with two, one, and zero occurrences of a topology. -/
+/-- `prop:counts` The ordered-pair sum counts hits and misses. -/
 theorem ordered_pair_count_identity (m k : ℝ) :
     4 * k * (k - 1) - 4 * k * (m - k) + (m - k) * (m - k - 1) =
       9 * k * (k - 1) - 6 * k * (m - 1) + m * (m - 1) := by
   ring
 
-/-- The expected two-gene kernel is exactly the centered-square population
-score.  The expression is the explicit independent Bernoulli sum. -/
+/-- `prop:counts` Independent observations give the desired kernel expectation. -/
 theorem independent_pair_kernel (p : ℝ) :
     4 * p ^ 2 - 4 * p * (1 - p) + (1 - p) ^ 2 = centeredSquare p := by
   unfold centeredSquare
   ring
 
-/-- Deterministic error propagation for empirical CFs in the simplex. -/
+/-- `lem:lip` Concordance errors propagate through the scalar transform. -/
 theorem centered_square_lipschitz {p q : ℝ}
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     |centeredSquare p - centeredSquare q| ≤ 12 * |p - q| := by
@@ -136,9 +137,7 @@ theorem centered_square_lipschitz {p q : ℝ}
     _ ≤ 3 * |p - q| * 4 := mul_le_mul_of_nonneg_left hb (by positivity)
     _ = 12 * |p - q| := by ring
 
-/-- A finite algebraic form of the exchangeability calculation used in the
-paper's network-model discussion.  The model-to-first-hit decomposition is
-not a hypothesis hidden inside the optimizer theorem. -/
+/-- `lem:exchange` Equal conditional probabilities contribute one third of the survival mass. -/
 theorem first_hit_completion (h₀ h₁ h₂ r v₀ v₁ v₂ : ℝ)
     (h01 : v₀ = v₁) (h12 : v₁ = v₂) (hnorm : v₀ + v₁ + v₂ = 1) :
     h₀ + r * v₀ = h₀ + r / 3 ∧

@@ -1,5 +1,8 @@
-import GalledMinors.Minors
+module
 
+public import GalledMinors.Minors
+
+@[expose] public section
 namespace GalledMinors
 
 open Vertex
@@ -24,16 +27,6 @@ def vertexEquiv (n : ℕ) : Vertex n ≃ VertexCode n where
     | .inr (.inr (.inr (.inr (.inr _)))) => .tail
   left_inv v := by cases v <;> rfl
   right_inv c := by rcases c with k | p | p | h | h | ⟨⟩ <;> rfl
-
-instance {n : ℕ} : DecidablePred (Leaf (@Arc n)) := by
-  intro v
-  unfold Leaf
-  infer_instance
-
-instance {n : ℕ} : DecidablePred (Hybrid (@Arc n)) := by
-  intro v
-  unfold Hybrid Two
-  infer_instance
 
 noncomputable def hybridEquiv (n : ℕ) : Pair n ≃ {v : Vertex n // Hybrid Arc v} :=
   Equiv.ofBijective (fun h => ⟨.hybrid h, is_hybrid h⟩) (by
