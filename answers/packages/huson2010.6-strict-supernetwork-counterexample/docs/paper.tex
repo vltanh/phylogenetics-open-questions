@@ -1,0 +1,480 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz,needspace}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}[2]{#1\mid #2}
+\newcommand{\Z}{\mathrel{\mathsf Z}}
+\newcommand{\dom}{\operatorname{dom}}
+\title{Strict supernetwork consensus can retain incompatible splits}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A strict consensus filter checks each candidate split on each sampled
+tree. A conflict between candidates can involve taxa that the samples
+never see together. We give a five-taxon counterexample to the
+compatibility conjecture of Huson, Rupp and Scornavacca for a single
+run of the in-place Z-closure algorithm. Five taxa are necessary.
+On this profile, different orders retain either member of a crossing
+pair or both, and these exhaust the possibilities for the internal
+splits. Replacing leaves by blocks lifts entire runs, so even requiring
+arbitrarily large sides in each restricted split cannot restore
+compatibility. The four-way partition property characterizes the
+coverage guarantee for the filter alone.
+\end{abstract}
+
+\section{Which consensus is in question?}
+
+For a finite taxon set $X$, a partial split $\sg{A}{B}$ has disjoint
+nonempty parts in $X$. Its domain is $A\cup B$. Reversal gives the
+same split. A split is complete when its domain is $X$, and internal
+when both parts have at least two elements. Other splits are pendant.
+A pair $\sg{A}{B},\sg{C}{D}$ is compatible if at least one of the
+intersections between its parts is empty. Otherwise the splits cross.
+
+A partial tree has taxon set $V\subseteq X$ of size at least two.
+Cutting its edges gives compatible splits on $V$, including all
+pendants. Conversely, these conditions characterize tree split
+encodings \cite[Thm.~5.3.2]{HRS}. We work with such encodings. A
+tree is relevant to a complete split $\sg{A}{B}$ if $V$ meets both
+parts. The strict test requires
+\[
+  \sg{(A\cap V)}{(B\cap V)}
+  \quad\text{to be an edge split of every relevant tree.}
+\]
+Here the restriction is taken separately on each tree. Pendant
+restrictions count. This is occurrence as defined immediately before
+Definition~11.2.2 in \cite{HRS}.
+
+The candidates in that definition come from Algorithm~11.2.1.
+Put one copy of every distinct input edge split, including pendants,
+in a fixed array. Choose two slots and orient their values as
+$\sg{A}{B}$ and $\sg{C}{D}$. They are in Z relation when
+\[
+ A\cap C\ne\varnothing,\quad B\cap C\ne\varnothing,\quad
+ B\cap D\ne\varnothing,\quad A\cap D=\varnothing.
+\]
+For such a pair, replace their values in place by
+\[
+       \sg{A}{(B\cup D)},\qquad \sg{(A\cup C)}{D}.
+\]
+A move requires a change to at least one unordered split. Entries
+can become equal. At a terminal array no move is possible. Collect
+its complete splits and add all pendants on $X$ before applying the
+strict test.
+
+Huson, Dezulian, Kl\"opper and Steel \cite[\S4, p.~153]{HDKS} call
+the test strong induction. They explicitly note possible incompatibility
+for the complete Z-closure, which collects possibilities across
+orders. The later conjecture in \cite[\S11.2, p.~271]{HRS} asks for
+compatibility under the displayed consensus construction. The distinction
+matters. A conflict in a union could come entirely from mutually
+exclusive runs. The example below gives a conflict in one terminal
+array.
+
+\section{A certificate on five taxa}
+
+Let $X=\{a,b,c,d,e\}$ and abbreviate sets by juxtaposition. The
+partial trees are quartets with internal splits
+\[
+  R=\sg{ad}{bc},\qquad S=\sg{ac}{bd},\qquad
+  H=\sg{ab}{ce},\qquad K=\sg{ab}{de}.
+\]
+Each quartet consists of two adjacent internal vertices with the
+indicated leaf pairs attached to them. In particular $R$ and $S$
+are different trees on the same domain. The splits of interest are
+\[
+  {\color{ink}P=\sg{abd}{ce}},\qquad
+  {\color{rust}Q=\sg{abc}{de}}.
+\]
+
+\begin{theorem}[A single terminal run]\label{thm:main}
+The union of input splits has size 16. A productive run of 14
+moves makes every slot complete. The resulting strict output
+consists exactly of the pendants on $X$ and the crossing pair $P,Q$.
+\end{theorem}
+\begin{proof}
+Use these slots, numbered from zero. The internal edges and the
+pendants of the three distinct domains give precisely the entries
+listed, without repetition up to reversal.
+\begin{center}\small
+\begin{tabular}{rlrlrlrl}
+\toprule
+Slot&Split&Slot&Split&Slot&Split&Slot&Split\\
+\midrule
+0&$abc|d$&4&$abe|c$&8&$acd|b$&12&$ad|bc$\\
+1&$abc|e$&5&$abe|d$&9&$ace|b$&13&$a|bcd$\\
+2&$abd|c$&6&$ab|ce$&10&$ac|bd$&14&$a|bce$\\
+3&$abd|e$&7&$ab|de$&11&$ade|b$&15&$a|bde$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use $(12,6)$ with oriented inputs $R,H$. The required nonempty
+cells contain $a,b,c$ respectively, while $ad\cap ce$ is empty.
+The outputs are $ad|bce$ and $P$. Next use $(10,7)$ with $S,K$.
+The witnesses are $a,b,d$ and $ac\cap de$ is empty. The outputs
+are $ac|bde$ and $Q$. The pairs of slots are disjoint.
+
+For the remaining moves use the following table in row order.
+Within a row, pair each listed pendant with the indicated complete
+slot in turn.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Complete slot & Pendant slots\\
+\midrule
+$6$ carrying $P$ & $0,1$\\
+$7$ carrying $Q$ & $2,3$\\
+$6$ carrying $P$ & $4,5,8,11,13,15$\\
+$7$ carrying $Q$ & $9,14$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each case the absent taxon and the singleton lie on opposite
+sides of the complete split. Orient the singleton as $A$ and the
+complete side containing it as $C$. The sampled complement $B$
+meets $C$ and $D$, and $B\cup D$ supplies the absent taxon.
+Thus the pendant becomes complete and the other slot is unchanged.
+All slots are complete, so the disjointness $A\cap D=\varnothing$
+in any remaining relation implies $D\subseteq B$ and $A\subseteq C$.
+No productive pair remains.
+
+Each complete pendant occurs wherever relevant. The other candidates
+$ad|bce$ and $ac|bde$ fail on the trees with internal edges $S$ and
+$R$, respectively. The restrictions of the proposed pair are
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Input edge & \textcolor{ink}{Restriction of $P$} &
+\textcolor{rust}{Restriction of $Q$}\\
+\midrule
+$R$ or $S$ & $abd|c$ & $abc|d$\\
+$H$ & $ab|ce$ & $abc|e$\\
+$K$ & $abd|e$ & $ab|de$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every tree is relevant to both candidates and each entry is an
+edge split. Their intersection cells $ab,d,c,e$ are nonempty.
+\end{proof}
+
+\section{Run invariants and the minimum taxon count}
+
+\begin{lemma}[Persistence]\label{lem:persistence}
+On arrays of valid splits with domains in $X$, every legal run
+preserves these conditions. A complete split remains unchanged up to reversal.
+An array of complete splits is terminal.
+\end{lemma}
+\begin{proof}
+Both unions stay in $X$, and $A\cap D=\varnothing$ ensures disjoint
+parts. Each new split extends the corresponding old one. Completeness
+of the first input implies $D\subseteq B$, and completeness of the
+second implies $A\subseteq C$. The respective slot therefore keeps
+its underlying value. All other slots are untouched. Induct over
+the moves.
+\end{proof}
+
+\begin{theorem}[Continuation bound]\label{thm:bound}
+For array $s$ let $\Delta(s)=\sum_i(|X|-|\dom s_i|)$. A productive
+step strictly decreases $\Delta$. Every legal trace from $s$ to
+$t$ has length at most $\Delta(s)-\Delta(t)$ and every valid array
+admits a legal trace to a terminal array.
+\end{theorem}
+\begin{proof}
+Adding a taxon to either growing part can only add to the domain,
+since the unchanged part is disjoint from the enlarged part.
+Equality of the domains of a split and its extension forces equality
+of the aligned parts. A productive move therefore increases the
+sum of domain sizes in its two slots by at least one. Sum these
+inequalities along the trace. For existence use induction on the
+initial deficit, stopping when there is no productive pair and
+otherwise choosing any such pair.
+\end{proof}
+
+\begin{lemma}[Internal splits]\label{lem:internal}
+Crossing requires both splits to be internal. Each Z output is
+internal exactly when the input in its slot is internal. A move
+that changes the value of an internal slot needs two internal
+inputs.
+\end{lemma}
+\begin{proof}
+A crossing provides witnesses on opposite sides of one split
+inside each side of the other. In an oriented Z pair, $B$ contains
+witnesses in both $C,D$ and $C$ contains witnesses in both $A,B$.
+Thus $B,C$ already have size at least two. Since $A,D$ do not
+change, internal status is preserved. If $D$ is a singleton it
+lies in $B$, so the first slot is unchanged. If $A$ is a singleton
+it lies in $C$, so the second slot is unchanged.
+\end{proof}
+
+\begin{theorem}[Minimum number of taxa]\label{thm:minimal}
+If $|X|\le4$, the internal slots retain their underlying values
+throughout every run. Every complete candidate is compatible with
+every unanimously supported complete split. In particular the strict
+output is compatible.
+\end{theorem}
+\begin{proof}
+An internal input already uses at least four taxa, hence is complete.
+Use Lemmas~\ref{lem:internal} and~\ref{lem:persistence} to see that
+all internal slots stay fixed. If a candidate crossed a unanimously
+supported split, the candidate would be internal, hence an original
+edge of a tree with domain $X$. This tree is relevant and contains
+the other split as well, contradicting compatibility within the tree.
+\end{proof}
+
+\begin{lemma}[Fixed internal slots]\label{lem:frozen}
+From any array with all internal slots complete, the set of internal
+split values stays fixed through every legal continuation.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:internal} rules out any new internal slot and
+Lemma~\ref{lem:persistence} fixes each existing one. Iterate.
+\end{proof}
+
+\section{Every order on the quartet profile}
+
+\begin{lemma}[Possible internal choices]\label{lem:choices}
+The oriented internal inputs are $R,S,H,K$ and their reversals.
+Any Z relation between these inputs yields $P$ or $Q$.
+The only complete internal splits passing strict support are $P,Q$,
+up to reversal. Every complete pendant passes.
+\end{lemma}
+\begin{proof}
+The pair $R,S$ crosses and $H,K$ has two empty cells.
+Equal inputs have two empty cells as well. Each other pair has
+exactly one empty cell, giving these outputs up to reversal.
+\begin{center}\small
+\begin{tabular}{ccc}
+\toprule
+Inputs & Extension of first & Extension of second\\
+\midrule
+$R,H$ & $ad|bce$ & $P$\\
+$R,K$ & $ade|bc$ & $Q$\\
+$S,H$ & $ace|bd$ & $P$\\
+$S,K$ & $ac|bde$ & $Q$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A complete internal split has a side of size two. If this side
+avoids $e$, its restriction on $abcd$ is internal and cannot be
+in both $R$ and $S$ trees. Of $ae,be,ce,de$, the first two give
+unsupported internal restrictions on $abce$. The latter two
+give $P,Q$, which restrict to the indicated internal edge or a
+pendant wherever tested. A full pendant restricts to a pendant
+whenever relevant.
+\end{proof}
+
+\begin{theorem}[Exact dependence on order]\label{thm:orders}
+For any valid initial ordering or orientation, every terminal run
+on the quartet profile has the complete pendants and a nonempty
+subset of $\{P,Q\}$ as strict output. Each nonempty subset is
+attainable on the displayed initial array.
+\end{theorem}
+\begin{proof}
+Before any move between internal slots the internal values are
+unchanged by Lemma~\ref{lem:internal}. In particular the productive
+pair $R,H$ is available, so termination requires some internal
+pair to move. Lemma~\ref{lem:choices} gives $P$ or $Q$ at the first
+such step. Lemma~\ref{lem:persistence} retains it, and the support
+classification excludes every other internal candidate.
+
+Theorem~\ref{thm:main} attains both. To obtain $P$ alone, use slot
+pairs $(12,6),(10,6),(6,7)$ in order. To obtain $Q$ alone, use
+$(12,7),(10,7),(6,7)$. Substitution in the rule gives
+\begin{center}\small
+\begin{tabular}{ccccc}
+\toprule
+Choice & Slot 6 & Slot 7 & Slot 10 & Slot 12\\
+\midrule
+$P$ & $P$ & $ab|cde$ & $ace|bd$ & $ad|bce$\\
+$Q$ & $ab|cde$ & $Q$ & $ac|bde$ & $ade|bc$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each row the first step supplies the indicated choice.
+The second extends $S$ against that choice, and the third extends
+the remaining partial split from $H,K$. Each step is productive.
+Lemma~\ref{lem:frozen} fixes these internal slots and
+Theorem~\ref{thm:bound} provides a terminal continuation.
+\end{proof}
+
+The same observation simplifies exhaustive search on other profiles.
+Explore all productive pairs of internal slots until none remain.
+Each such sequence can be followed by a terminal continuation.
+A move with a pendant leaves all internal values unchanged, so
+deleting those moves from any execution gives a legal internal
+sequence with the same final internal values. Complete pendants
+are supplied automatically. Thus this search suffices for
+enumerating distinct strict outcomes. The state space can be
+exponential.
+
+\section{Arbitrarily large observed sides}
+
+Let $f:X'\to X$ be a surjection of finite taxon sets. Write $F$
+for inverse image on sets, and apply it to both parts of a split.
+Inflate an input tree by replacing each leaf $x$ by a star on
+$f^{-1}(x)$, leaving a singleton in place. Its split encoding
+consists of the lifted splits together with individual pendants on
+the inflated domain.
+
+\begin{lemma}[Lifting arrays]\label{lem:lift}
+Inflation preserves tree encodings and support of a lifted split.
+The lifted initial slots, in their original order, can be completed
+by a suffix to an initial array for the inflated trees. Every legal
+trace lifts on this prefix and leaves the suffix unchanged. Its
+result there is the lift of the original final array.
+\end{lemma}
+\begin{proof}
+Inverse image preserves intersections, unions and disjointness.
+Surjectivity reflects nonemptiness, disjointness and equality of
+sets, hence also equality of splits up to reversal. Thus the lifted
+splits are valid and compatible within each tree. The additional
+pendants are valid since there are at least two blocks on each
+input domain. Each is compatible with every split. Restriction
+commutes with inverse image, which transfers relevance and the
+support test.
+
+The lifted slots occur in the inflated trees and are distinct up
+to reversal. Process the list of all input edges, appending an
+edge only if its split is absent in both orientations. For the
+trace, replace every input and output by its inverse image. Each
+nonempty cell stays nonempty, the empty cell stays empty, and the
+output unions commute with $F$. A changed split stays changed.
+Each pair of replacements therefore acts on the original slot
+indices, and induction proves the result.
+\end{proof}
+
+\begin{theorem}[Lifting a legal run]\label{thm:inflation}
+For any legal run from the distinct input splits, the lifted
+run admits a terminal continuation from an initial array of the
+inflated profile. Every complete unanimously supported slot value
+present at the end of the given run lifts to a strict output of
+that continuation.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:lift} supplies valid inflated trees, the initial
+array, the lifted trace and support. Use Theorem~\ref{thm:bound}
+on the resulting array. By Lemma~\ref{lem:persistence} every
+lifted complete slot remains present to the end.
+\end{proof}
+
+\begin{theorem}[Block obstruction]\label{thm:blocks}
+Replace $a,b,c,d,e$ by nonempty blocks $A,B,C,D,E$, respectively.
+A legal terminal run on the inflated trees retains the incompatible
+splits
+\[
+  \sg{(A\cup B\cup D)}{(C\cup E)},\qquad
+  \sg{(A\cup B\cup C)}{(D\cup E)}.
+\]
+If every block has size at least $k$, all restrictions to input
+trees have both sides of size at least $k$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:lift} transports the first two Z relations of
+Theorem~\ref{thm:main} and gives the displayed splits as the
+second outputs. Apply Theorem~\ref{thm:inflation} to the whole
+trace. The intersection cells are $A\cup B,D,C,E$. Each side of
+each restriction contains a block, since every entry of the
+restriction table has nonempty sides.
+\end{proof}
+Thus a requirement that all supporting edges be internal, or
+that their sides meet any fixed size threshold, still permits
+a conflict.
+
+\section{Conditions ensuring compatibility}
+
+A sampling pattern has the \emph{four-way partition property}
+if every partition of $X$ into four nonempty cells has a sampled
+domain meeting each cell. This property characterizes phylogenetic
+decisiveness \cite[Thm.~2]{SS}. Here it controls a different
+question about the strict test itself. Equivalently, every crossing
+of complete splits is witnessed by crossing restrictions in some
+domain. Indeed the intersections form a partition, and every such
+partition arises by grouping its cells by rows and by columns
+of a two-by-two array.
+
+\begin{theorem}[Exact coverage criterion for the filter]\label{thm:coverage}
+Fix the sampled domains in $X$, each with at least two taxa. The
+four-way partition property holds if and only if for every assignment
+of input trees on those domains, all complete splits passing strict
+support are pairwise compatible.
+\end{theorem}
+\begin{proof}
+If two supported splits cross, a witnessing domain is relevant
+to both and contains incompatible restrictions. They cannot both
+be edges in its tree.
+
+Conversely, take crossing splits $p,q$ with no witnessing domain.
+On each domain $V$ include all pendants and the restriction of
+each of $p,q$ whenever it has nonempty parts. These restrictions
+are compatible by hypothesis. They cover $V$ and the pendants are
+valid and compatible with everything. This gives a tree encoding
+on each domain. The resulting profile supports both $p,q$.
+\end{proof}
+
+The converse constructs supported splits without requiring them
+to be Z candidates. It gives no necessity assertion for the
+Z algorithm. For instance, sparse domains can prevent any internal
+candidate from being generated.
+
+\begin{theorem}[Common displaying tree]\label{thm:display}
+Suppose a tree on $X$ contains, for each input edge split, an edge
+extending that split.
+Every Z-derived split extends to an edge of this tree. Every
+complete candidate occurs in the tree, so every output is compatible
+even before the strict test.
+\end{theorem}
+\begin{proof}
+For $\sg{A}{B}\Z\sg{C}{D}$, orient the extending edges as
+$\sg{A'}{B'}$ and $\sg{C'}{D'}$ with the unprimed parts included
+in their primed counterparts. The three nonempty intersections
+stay nonempty. Compatibility of the extending edges forces
+$A'\cap D'=\varnothing$. Since both edges split $X$, it follows
+that $D'\subseteq B'$ and $A'\subseteq C'$. Thus these same edges
+extend the new splits. Induct along the trace. A complete split
+equals its extension up to reversal, and all complete pendants
+are already edges of the displaying tree.
+\end{proof}
+
+\section{Verification}
+
+The Lean development uses split encodings, array updates and
+explicit tests of support. The map in \texttt{docs/theorem-map.tsv}
+gives the proof declarations and exported statements. The classical
+translation between compatible encodings and graphs, and the
+enumerator's search strategy, are interpreted in the manuscript.
+The independent checks extract splits by cutting edges of literal
+graphs, enumerate reachable arrays on the quartet profile with
+pendant moves enabled, compare the resulting strict sets to the
+internal search and replay lifted runs on finite block examples.
+
+\begin{thebibliography}{9}
+\bibitem{HRS}
+D.~H. Huson, R. Rupp and C. Scornavacca.
+\href{https://doi.org/10.1017/CBO9780511974076}{\emph{Phylogenetic
+Networks: Concepts, Algorithms and Applications}}.
+Cambridge University Press, 2010. Section~11.2,
+pp.~268\textendash{}271.
+\bibitem{HDKS}
+D.~H. Huson, T. Dezulian, T. Kl\"opper and M.~A. Steel.
+\href{https://doi.org/10.1109/TCBB.2004.44}{Phylogenetic super-networks
+from partial trees}.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+1 (2004), 151\textendash{}158.
+\bibitem{SS}
+M. Steel and M.~J. Sanderson.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{Characterizing
+phylogenetically decisive taxon coverage}.
+\emph{Applied Mathematics Letters} 23 (2010), 82\textendash{}86.
+\end{thebibliography}
+\end{document}

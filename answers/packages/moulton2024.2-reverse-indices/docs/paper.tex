@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\mass}{\mathop{\rm m}}
+\title{Reversing split-based phylogenetic diversity indices:\\exact fibers, positivity, and the Pauplin family}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft prepared at the maintainer's direction}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moulton, Spillner and Wicke ask how the split system associated with a cluster system can be used to construct cluster indices from split indices. We give a rowwise construction on the original taxon set, characterize every exact inverse of their weighted side lift, and identify its only obstruction for signed rows. All nonnegative complete split rows admit an exact disintegration; nonzero side masses force the local rows, and zero sides have explicitly described free fibers. The fixed half-lift has exactly the side-balanced rows as its range. An affine correction handles all signed rows, while a short impossibility theorem shows that a positive affine extension of the half-inverse cannot exist in general. Every generalized Pauplin row is side-balanced, including those arising from noncircular systems and signed right inverses, and hence has a unique exact half-inverse. An exact-rational implementation accompanies the Lean proof of the construction and its limits.
+\end{abstract}
+
+\section{The reverse question and its scope}
+Let $X$ be a finite nonempty taxon set. A cluster system $\C$ consists of nonempty subsets of $X$; its associated proper splits are
+\[
+ \Sset(\C)=\{\,C\mid(X\setminus C):C\in\C,\ C\ne X\,\}.
+\]
+The two orientations of a split represent the same element. Thus complementary clusters can give the same split, and the full cluster $X$ has no proper associated split. We keep $X$ fixed throughout; no additional root taxon is introduced.
+
+A linear complete split index has coefficients $g_{S,x}\in\R$ satisfying $\sum_x g_{S,x}=1$, and score $\sum_S\lambda_S g_{S,x}$. A descendant-supported linear complete cluster index has rows $h_{C,x}$ supported on $C$, with $\sum_xh_{C,x}=1$, and score $\sum_C w_C h_{C,x}$. Nonnegativity means nonnegative coefficients. These are the linear, complete and descendant-supported conditions in the framework of \cite{MSW}.
+
+For a split $A\mid B$, the forward construction combines local rows as
+\begin{equation}\label{eq:lift}
+ T_p(h,k)=p h+(1-p)k,\qquad
+ \operatorname{supp}(h)\subseteq A,\quad
+ \operatorname{supp}(k)\subseteq B,\quad
+ \sum h=\sum k=1.
+\end{equation}
+The source's equation (17) uses $p=1/2$. Its discussion following that equation, before Theorem 6.1, already allows unequal positive allocations; equation (15) uses them for the Shapley construction. We do not claim that weighted mixtures or finite conditional probabilities are new. The contribution is their complete inverse and fiber analysis for the stated reverse question, the positivity obstruction for affine extensions, and the exact application to a generalized Pauplin row given its source cut-matrix right inverse.
+
+For the signed inverse analysis we allow $p\in\R$. The nonnegative theorem yields $p\in[0,1]$, including the two boundary cases.
+
+\section{Exact disintegration and the half-lift}
+Write $u_A(x)=\one_{x\in A}/|A|$ and $m_A(g)=\sum_{x\in A}g_x$. A local row on $A$ is any real vector supported on $A$ and summing to one. Both sides of every split in this section are nonempty.
+
+\begin{theorem}[All exact fibers]\label{thm:fibers}
+Let $A\mid B$ partition $X$ and let $\sum_xg_x=1$. An exact decomposition \eqref{eq:lift} exists if and only if
+\begin{equation}\label{eq:zero}
+ m_A(g)=0\Longrightarrow g|_A=0,
+ \qquad m_B(g)=0\Longrightarrow g|_B=0.
+\end{equation}
+In every such decomposition $p=m_A(g)$. If $p\ne0$, then
+$h_x=\one_{x\in A}g_x/p$ is forced. If $p\ne1$, then
+$k_x=\one_{x\in B}g_x/(1-p)$ is forced. At $p=0$ the row $h$ is arbitrary among local rows on $A$, and at $p=1$ the row $k$ is arbitrary among local rows on $B$. These are all the fibers.
+\end{theorem}
+\begin{proof}
+Summing \eqref{eq:lift} over $A$ gives $m_A(g)=p$, because the $A$-sum of $h$ is one and that of $k$ is zero. For $x\in A$, the same identity gives $g_x=ph_x$. This proves the asserted uniqueness when $p\ne0$, and forces $g|_A=0$ when $p=0$. The argument on $B$ is identical. Conversely, use the displayed normalized restrictions on sides of nonzero mass, and choose any local row, for instance the uniform row, on a zero-mass side. The restrictions have sum one and reconstruct $g$ coordinatewise by \eqref{eq:zero}. Multiplication by zero makes the row on a zero-mass side invisible, proving both the freedom and exhaustiveness of the fibers.
+\end{proof}
+
+Define a canonical selection from these fibers, and also a complete local row when exact reconstruction fails, by
+\begin{equation}\label{eq:reverse}
+ H_A(g)_x=
+ \begin{cases}
+  \one_{x\in A}g_x/m_A(g),&m_A(g)\ne0,\\
+  u_A(x),&m_A(g)=0.
+ \end{cases}
+\end{equation}
+The uniform choice is a convention, not recovered information. For signed inputs violating \eqref{eq:zero}, \eqref{eq:reverse} remains a supported complete row but does not give an exact decomposition.
+
+\begin{corollary}[Positive disintegration]\label{cor:positive}
+Every nonnegative complete row $g$ admits
+\[
+ g=m_A(g)H_A(g)+m_B(g)H_B(g),
+ \qquad 0\le m_A(g)\le1,
+\]
+with both local rows nonnegative. Its exact nonnegative fiber is unique when both masses are positive, and is the full probability simplex on the zero-mass side otherwise.
+\end{corollary}
+\begin{proof}
+A finite sum of nonnegative numbers is zero only if every summand is zero. Thus \eqref{eq:zero} holds. Normalization by a positive sum preserves nonnegativity, as does the uniform fallback. The fiber description follows from Theorem~\ref{thm:fibers} with the additional nonnegativity requirement.
+\end{proof}
+
+\begin{theorem}[Exact range of the half-lift]\label{thm:half}
+A complete real row $g$ is in the range of $T_{1/2}$ if and only if
+$m_A(g)=m_B(g)=1/2$. Its preimage is unique and equals
+\[
+ H_A(g)_x=2\one_{x\in A}g_x,\qquad
+ H_B(g)_x=2\one_{x\in B}g_x.
+\]
+Nonnegative balanced rows have nonnegative preimages.
+\end{theorem}
+\begin{proof}
+The mass and uniqueness assertions are Theorem~\ref{thm:fibers} with $p=1/2$. Conversely, the displayed vectors have support in their respective sides, sum to one, and their half-mixture is $g$. The sign assertion is immediate.
+\end{proof}
+
+\section{A reverse index on any cluster system}
+For each proper $C\in\C$, let $g_C$ be the given row of its associated split. Complementary clusters use the same input row, but its two different restrictions. Put
+\begin{equation}\label{eq:kernel}
+ K_C=\begin{cases}H_C(g_C),&C\ne X,\\u_X,&C=X,\end{cases}
+ \qquad \Phi_G(w)_x=\sum_{C\in\C}w_C K_C(x).
+\end{equation}
+The full-cluster convention supplies precisely the information absent from $\Sset(\C)$.
+
+\begin{theorem}[Reverse construction]\label{thm:construction}
+For every cluster system, \eqref{eq:kernel} is a descendant-supported, linear complete cluster index for all real cluster weights. If the supplied split rows are nonnegative, its rows are nonnegative. Each proper split can be reconstructed from its two local rows and its recorded side mass exactly under condition \eqref{eq:zero}. In particular this reconstruction always succeeds for nonnegative complete input rows. It succeeds through the fixed half-lift exactly on its balanced range.
+\end{theorem}
+\begin{proof}
+For any nonempty $C$, both cases in \eqref{eq:reverse} give a row supported on $C$ with sum one: divide the nonzero side sum by itself, or sum the uniform row. The full-cluster row has the same properties. Consequently
+\[
+ \sum_{x\in X}\Phi_G(w)_x
+ =\sum_{C\in\C}w_C\sum_{x\in X}K_C(x)
+ =\sum_{C\in\C}w_C.
+\]
+The expression is linear in $w$ and its coefficients vanish outside their clusters. Corollary~\ref{cor:positive} gives positivity, and Theorems~\ref{thm:fibers} and~\ref{thm:half} give the reconstruction statements. If the opposite cluster is absent from $\C$, its local row can still be computed for reconstruction without adding that cluster to the output index.
+\end{proof}
+
+The transformation $G\mapsto K$ is generally nonlinear. This does not affect the required linearity of the resulting index in the biological weights $w$. Also, reconstructing the input row requires its side mass: normalization alone need not preserve that information.
+
+\begin{theorem}[Affine correction for signed rows]\label{thm:affine}
+For every real row $g$ and nonempty $A$, the vector
+\begin{equation}\label{eq:affine}
+ Q_A(g)_x=\one_{x\in A}\left(2g_x+\frac{1-2m_A(g)}{|A|}\right)
+\end{equation}
+is a complete local row and depends affinely on $g$. For $x\in A$,
+\begin{equation}\label{eq:reconstruct}
+ g_x=\frac{Q_A(g)_x}{2}+
+       \left(m_A(g)-\frac12\right)u_A(x).
+\end{equation}
+It agrees with the exact half-inverse when $m_A(g)=1/2$. In general it is neither a positive map nor an exact inverse of the half-lift.
+\end{theorem}
+\begin{proof}
+Summing \eqref{eq:affine} on $A$ gives $2m_A(g)+1-2m_A(g)=1$; the other coordinates vanish. Affine dependence and \eqref{eq:reconstruct} follow by expansion. On a balanced side the correction term is zero. To see the limitations, take $X=\{a,b,c\}$, $A=\{a,b\}$ and $g=(1,0,0)$. Then $Q_A(g)=(3/2,-1/2,0)$. Its half-lift cannot recover $g$, whose $A$-mass is one.
+\end{proof}
+
+\begin{theorem}[No positive affine extension]\label{thm:noaffine}
+Let $A\mid B$ partition $X$, with $|A|\ge2$ and $B\ne\varnothing$. No affine map from the probability simplex on $X$ to itself agrees with the $A$-side half-inverse on every nonnegative balanced row. More strongly, impossibility already follows from probability-valued outputs on point masses, midpoint preservation for pairs of point masses, and the asserted inverse property on balanced local mixtures.
+\end{theorem}
+\begin{proof}
+Choose distinct $a,a'\in A$ and $b\in B$, and denote point masses by $\delta_x$. The inverse and midpoint properties imply
+\[
+ \tfrac12 F(\delta_a)+\tfrac12 F(\delta_b)=\delta_a,
+ \qquad
+ \tfrac12 F(\delta_{a'})+\tfrac12 F(\delta_b)=\delta_{a'}.
+\]
+Since all terms on the left are nonnegative, the first identity forces $F(\delta_b)$ to vanish away from $a$. The second forces it to vanish at $a$, because $a\ne a'$. Thus $F(\delta_b)$ is zero everywhere, contradicting its sum of one. An affine simplex map satisfies these midpoint identities, so the first assertion follows. No property of $F$ outside the simplex is used.
+\end{proof}
+
+\section{Fair Proportion, Shapley, and every generalized Pauplin index}
+\begin{proposition}[The standard split rows]\label{prop:standard}
+Both unrooted Fair Proportion and the split Shapley index reverse to the uniform cluster Fair Proportion row:
+\[
+ g^{\rm FP}=\tfrac12u_A+\tfrac12u_B,
+ \qquad
+ g^{\rm SV}=\frac{|B|}{|X|}u_A+\frac{|A|}{|X|}u_B,
+ \qquad H_A(g^{\rm FP})=H_A(g^{\rm SV})=u_A.
+\]
+The Shapley side mass is $|B|/|X|$, recovering the unequal allocation of equation (15) in \cite{MSW}. Its literal coefficient on $A$ is $|B|/(|X||A|)$.
+\end{proposition}
+\begin{proof}
+The two mixture weights on $A$ are nonzero. Theorem~\ref{thm:fibers} therefore forces the normalized restriction to be $u_A$. Expanding the displayed mixture proves the coefficient formula and its side mass.
+\end{proof}
+
+For a split system $\Sset$, index all unordered taxon pairs by $E=\binom X2$. Let $M$ be its zero--one cut matrix, and let $R$ be any real right inverse, $MR=I$. The source's generalized Pauplin coefficients are
+\begin{equation}\label{eq:source}
+ \Gamma_{S,x}=\frac12\sum_{\substack{e\in E\\x\in e}}
+                \sum_{T\in\Sset}M_{S,e}R_{e,T}.
+\end{equation}
+This is the actual double-sum construction of \cite[Section 7]{MSW}. Put $t_e=\sum_TR_{e,T}$, so $Mt=\one$.
+
+\begin{theorem}[Universal Pauplin reverse]\label{thm:pauplin}
+For every real right inverse $R$ and every split $S=A\mid B$,
+\[
+ \sum_{x\in A}\Gamma_{S,x}
+ =\sum_{x\in B}\Gamma_{S,x}=\frac12.
+\]
+Consequently every generalized Pauplin row has a unique exact half-lift preimage,
+\begin{equation}\label{eq:pauplinreverse}
+ K_{A,x}=2\one_{x\in A}\Gamma_{S,x}.
+\end{equation}
+Applying these rows to the proper clusters of any $\C$ with associated system $\Sset(\C)$, and using $u_X$ for a full cluster if present, gives a complete descendant-supported linear cluster index. If $\Gamma$ is nonnegative, so is this reverse index. No circularity or maximum-size hypothesis is required, and the half-inverse remains exact for signed coefficients.
+\end{theorem}
+\begin{proof}
+Factor \eqref{eq:source} to obtain
+$\Gamma_{S,x}=\tfrac12\sum_{e\ni x}M_{S,e}t_e$.
+Every crossing pair has exactly one endpoint in $A$, while a noncrossing pair has $M_{S,e}=0$. Interchanging the finite sums gives
+\[
+ \sum_{x\in A}\Gamma_{S,x}
+ =\frac12\sum_{e\in E}M_{S,e}t_e
+ =\frac12(MR\one)_S=\frac12.
+\]
+The identical counting argument applies to $B$. Theorem~\ref{thm:half} proves uniqueness and \eqref{eq:pauplinreverse}; Theorem~\ref{thm:construction} proves the index properties. Every identity is over $\R$, so negative entries do not change the argument.
+\end{proof}
+
+\section{Algorithm, checks, and formal correspondence}
+The exact-rational implementation \texttt{checks/reverse.py} validates complete split rows, identifies complementary orientations, computes \eqref{eq:kernel}, and reports side masses, free fibers, signed obstructions and half-lift applicability. Row arithmetic is linear in the supplied and produced entries; rational bit costs depend on input sizes. No matrix inverse is needed to reverse a supplied index.
+
+Checks cover 560 rational rows on two through eight taxa, including 24 signed singular cases. Eight literal full cut matrices are inverted exactly to check the original nested formula \eqref{eq:source} on 101 rows, including 46 with negative entries. These finite checks supplement the proofs and matching Lean targets below.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}}
+\toprule
+Paper result & Principal Lean declarations in \texttt{ReverseIndices}\\
+\midrule
+Theorem 2.1 & \texttt{signed\_disintegration\_iff}, \texttt{lift\_forces\_mass}, \texttt{lift\_unique\_nonzero}, \texttt{lift\_unique\_compl\_nonzero}, \texttt{zero\_fiber}, \texttt{one\_fiber}\\
+Corollary 2.2 & \texttt{probability\_disintegration}, \texttt{zero\_mass\_nonnegative}\\
+Theorem 2.3 & \texttt{half\_lift\_range}, \texttt{half\_inverse\_formula}\\
+Theorem 3.1 & \texttt{cluster\_local}, \texttt{cluster\_nonnegative}, \texttt{cluster\_kernel\_complete}, \texttt{cluster\_kernel\_linear}\\
+Theorem 3.2 & \texttt{affine\_local}, \texttt{affine\_combination}, \texttt{affine\_balanced}, \texttt{affine\_reconstruction}\\
+Theorem 3.3 & \texttt{no\_positive\_midpoint\_inverse}, \texttt{linear\_map\_midpoint}\\
+Proposition 4.1 & \texttt{reverse\_fp}, \texttt{reverse\_shapley}, \texttt{shapley\_formula}\\
+Theorem 4.2 & \texttt{source\_factor}, \texttt{right\_inverse\_cut\_constraint}, \texttt{source\_half\_mass}, \texttt{source\_reverse\_formula}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean uses finite pair coordinates with explicitly distinct endpoints; genuine unordered pairs instantiate them. The nested source formula is separately defined and proved equal to its factored form. The cluster construction takes the associated split rows as input and implements the full-cluster convention. The midpoint target uses only point-mass identities, despite typing its function on the ambient row space. The manifest lists all 58 targets and 21 copied definitions.
+
+\paragraph{Verification status.}
+The pinned Lean build and axiom audit passed for all 58 targets. The shipped audit checked 228 declarations across the library and the independent Solution. Comparator passed with Lean’s default kernel. NanoDa was unavailable locally.
+
+\paragraph{Prior work and limits.}
+The recorded repository and primary-literature search located no earlier resolution of this exact question; it does not certify priority. Finite conditioning, unequal mixtures and the source FP/Shapley formulas are credited. Our construction does not imply a unique zero-side choice, recovery of discarded masses, a positive affine inverse, or uniqueness under further biological axioms.
+
+\begin{thebibliography}{9}
+\bibitem{MSW}
+V. Moulton, A. Spillner and K. Wicke.
+Phylogenetic diversity indices from an affine and projective viewpoint.
+\emph{Bulletin of Mathematical Biology} \textbf{86} (2024), article 103.
+\href{https://doi.org/10.1007/s11538-024-01332-x}{doi:10.1007/s11538-024-01332-x}.
+\end{thebibliography}
+\end{document}
