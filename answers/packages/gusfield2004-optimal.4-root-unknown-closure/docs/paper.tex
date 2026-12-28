@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A literature closure and a finite-root search certificate for root-unknown galled-tree reconstruction}
+\author{Research note (AI-assisted draft)}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Catalogue question \texttt{gusfield2004-optimal.4} asks for polynomial-time root-unknown galled-tree reconstruction with global recombination optimality. Gusfield (2005) resolved it completely. We record the precise published answer and a small, independently checkable finite-root optimization reduction. No novelty is claimed for the biological reconstruction theorem. The Lean proof checks the finite reduction with the cited network theorems as explicit hypotheses.
+\end{abstract}
+\section{Question and published answer}
+Let $M$ be a matrix of $n$ binary sequences on $m$ sites in the infinite-sites model. A galled-tree is a rooted phylogenetic network with vertex-disjoint recombination cycles and single-crossover recombination. The ancestral sequence is unspecified. The question in \cite{gel04}, Section 11, asks for a polynomial algorithm deciding existence and producing a galled-tree globally minimizing recombinations whenever such a tree exists.
+
+Gusfield \cite{g05}, Section 1.5 and Theorem 3.6 of the November 2004 technical report, gives an $O(nm+n^3)$-time existence and reconstruction algorithm. Its Theorem 2.4 identifies the optimum, conditional on existence of a galled-tree, as the number of nontrivial connected components of the four-gamete incompatibility graph of $M$. The lower bound applies to arbitrary networks with any ancestral sequence, including multiple-crossovers, in the same infinite-sites model. Theorem 2.2 further shows that some globally optimal galled-tree can be rooted at an observed sequence. The decision algorithm can reject inputs that have no galled-tree. The global optimality guarantee concerns inputs admitting a galled-tree.
+\section{A finite-root optimization interface}
+Let $R$ be a root type, $N$ a network type, $A=R\times N$, $c:A\to\mathbb N$ a cost, and $G,W\subseteq A$ predicates of being a valid galled-tree and a valid competing network. For a predicate $P$ and option $o$, write $\operatorname{Optimal}(P,c,o)$ if either $o$ is empty and no $P$-object exists, or $o=x$ with $P(x)$ and $c(x)\le c(y)$ for every $P$-object $y$. Define $\operatorname{GlobalSpec}(G,W,c,o)$ identically except that the minimum in the nonempty case ranges over $W$; the returned object must satisfy $G$.
+Let $\operatorname{chooseBest}_c(a,b)$ return the nonempty option if only one is nonempty, empty if both are empty, and a least-cost object (left on ties) otherwise.
+\begin{theorem}[Two-way minimization; \texttt{chooseBest\_spec}]
+If $\operatorname{Optimal}(P,c,a)$ and $\operatorname{Optimal}(Q,c,b)$, then $\operatorname{Optimal}(P\lor Q,c,\operatorname{chooseBest}_c(a,b))$.
+\end{theorem}
+\begin{proof}
+If both are empty, neither predicate has a witness. If one is empty, the other minimizes over the union. Otherwise, if $c(a)\le c(b)$, $a$ is no worse than every $P$-object by its optimality and no worse than every $Q$-object by transitivity through $b$. The opposite inequality is symmetric.
+\end{proof}
+Let $s:R\to\operatorname{Option}(A)$ be a fixed-root solver such that for every $r$ it satisfies $\operatorname{Optimal}((p_1=r)\land G(p),c,s(r))$. For a finite list $L$ of roots, define $\operatorname{scan}([])=\mathrm{none}$ and $\operatorname{scan}(r::L)=\operatorname{chooseBest}_c(s(r),\operatorname{scan}(L))$.
+\begin{theorem}[Finite scan; \texttt{scan\_spec}]
+For every root list $L$, $\operatorname{Optimal}((p_1\in L)\land G(p),c,\operatorname{scan}(L))$.
+\end{theorem}
+\begin{proof}
+Induct on $L$. The empty case is vacuous. In the cons case use the preceding theorem and the identity
+$(p_1=r\land G(p))\lor(p_1\in L\land G(p))
+\iff(p_1\in r::L\land G(p))$.
+Changing a predicate by pointwise equivalence preserves its optimality specification.
+\end{proof}
+\begin{theorem}[Global transfer; \texttt{root\_unknown\_global}]
+In addition to the fixed-root specification, suppose
+\begin{align*}
+&\forall p,\ G(p)\Rightarrow\exists q,\ q_1\in L,\ G(q),\ c(q)\le c(p),\\
+&(\exists p,\ G(p))\Rightarrow\exists a,\ G(a)\land
+      \forall q,\ W(q)\Rightarrow c(a)\le c(q).
+\end{align*}
+Then $\operatorname{GlobalSpec}(G,W,c,\operatorname{scan}(L))$.
+\end{theorem}
+\begin{proof}
+If the scan is empty, its specification rules out every feasible listed root, and the first hypothesis rules out every feasible galled-tree. Otherwise its answer $p$ is feasible. By the second hypothesis there is a globally optimal galled-tree $a$; by the first there is a feasible listed-root $b$ of cost at most $c(a)$. For any competitor $q$,
+$c(p)\le c(b)\le c(a)\le c(q)$.
+\end{proof}
+\section{Application, running time and scope}
+Use the rows of $M$ as $L$ and the rooted galled-tree reconstruction algorithm of \cite{gel04} as $s$. For the first hypothesis, Theorem 2.2 of \cite{g05} gives an observed-root optimal galled-tree whenever a galled-tree exists. For the second, Theorem 2.4 gives global optimality against all permitted networks. The text following Theorem 2.2 of \cite{g05} already records the simple scan over observed roots. The scan uses at most $n$ rooted-solver calls and $n$ option comparisons. If a rooted call costs $O(nm+n^3)$, this gives the conservative bound $O(n^2m+n^4)$, ignoring output-copy overhead by retaining references to candidates. The faster $O(nm+n^3)$ algorithm is the separate construction in Theorem 3.6 of \cite{g05}.
+
+The three interface theorems passed the pinned Lean build, local axiom audit, and Lake Comparator with the default Lean kernel. The two published structural results and the rooted-solver correctness are explicit hypotheses. The manuscript and cited literature provide the running-time analysis and graph semantics.
+\begin{thebibliography}{9}
+\bibitem{gel04} D. Gusfield, S. Eddhu, C. Langley. Optimal, efficient reconstruction of phylogenetic networks with constrained recombination. \emph{J. Bioinform. Comput. Biol.} 2 (2004), 173--213. \href{https://doi.org/10.1142/S0219720004000521}{DOI}.
+\bibitem{g05} D. Gusfield. Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured recombination. \emph{J. Comput. Syst. Sci.} 70 (2005), 381--398. \href{https://doi.org/10.1016/j.jcss.2004.12.009}{DOI}. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/unrootedform.pdf}{Technical report CSE-2004-31}.
+\end{thebibliography}
+\end{document}

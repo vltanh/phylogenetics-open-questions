@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=.92in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Sampling a tree posterior after empirical augmentation}
+\author{The-Anh Vu-Le (research direction) \and OpenAI Codex (AI-assisted draft)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Waddell, Kishino and Ota proposed averaging Bayesian tree posteriors computed from the observed sites together with resampled sites. On a fixed positive likelihood table, a cached categorical proposal and a per-resample likelihood-range bound give independent draws from this law without a mandatory scan of all candidate trees on each draw. Predictive distributions provide a calibration criterion for its distance from the ordinary posterior. A two-state quartet with positive edge lengths shows that appending a bootstrap resample can increase this distance relative to either resample-only posterior averaging or RELL.
+\end{abstract}
+
+\section{Three different resampling laws}
+
+Fix a model $M$, observed sites $X$, a future alignment of $m$ sites $Y$, and a tree $T$. Equation (3) of Waddell, Kishino and Ota \cite[pp.~88--89]{waddell} is conditional total probability. With the model included it reads
+\[
+ P_M(T\mid X)=\sum_y P_M(T\mid X,Y=y)P_M(Y=y\mid X).
+\]
+Equation (5) prints $P(Y,M)$ as its last factor. The conditional predictive weight follows from equation (3) and is the one named in the text immediately after equation (6). Let $E_X$ denote multinomial sampling of $m$ sites from the empirical frequencies of $X$. The proposed equation (6) averages $P_M(T\mid X,Y=y)$ over $E_X$. It retains all of $X$ and appends $y$. Equation (7) averages a resample-only support $P(T\mid Y=y)$. Choosing that support to be the model posterior gives the bagged posterior. Choosing it to be the winning tree indicator of a fixed likelihood table gives RELL \cite[section 3.1]{waddell}, with a tie convention when necessary.
+
+For explicit computation take a finite nonempty state set $\mathcal T$. A state may represent one tree topology with fixed parameters or one point in a finite prior over tree and nuisance parameters. A topology posterior in the latter case sums the weights of its states. There are $d$ possible site patterns. The $t$-th row gives a probability vector of strictly positive pattern probabilities $f_{tj}$ and a positive prior mass $a_t$. The $a_t$ sum to one. Write $s_{tj}=\log f_{tj}$ and $x_j$ for the observed counts. Given any real vector $z$ of nonnegative counts or weights define
+\[
+ p_z(t)=\frac{a_t e^{\sum_j z_js_{tj}}}{\sum_u a_u e^{\sum_j z_js_{uj}}}.
+\]
+For a fixed integer $m\geq0$, $Y$ now denotes the count vector of the extra sites. If $X$ contains $n>0$ sites, then $E_X$ is $\operatorname{Multinomial}(m,x/n)$. For a distribution $Q$ on such vectors define $A_Q(t)=\mathbb E_Q p_{x+Y}(t)$. Equation (6) corresponds to $A_{E_X}$. Parameters remain as supplied by the table. The following statements also permit a chosen $Q$ obtained by another sampling scheme.
+
+\section{Sampling from the augmented law}
+
+Choose a nonnegative reference count vector $c$ and preprocess $p_{x+c}$ for constant-time categorical proposals, for example using an alias table. The reference $c=mx/n$ is the mean of $E_X$. Precompute the minimum and maximum values of $s_{tj}$ over states for each column. Given $y$, write $D_t=\sum_j(y_j-c_j)s_{tj}$ and set
+\begin{align*}
+ L_y &= \sum_j \min_t \bigl((y_j-c_j)s_{tj}\bigr), &
+ U_y &= \sum_j \max_t \bigl((y_j-c_j)s_{tj}\bigr),\\
+ R_y&= U_y-L_y=\sum_j |y_j-c_j| \bigl(\max_t s_{tj}-\min_t s_{tj}\bigr).
+\end{align*}
+Signs of $y_j-c_j$ determine which stored endpoint to use, so these numbers require $O(d)$ arithmetic per $y$.
+
+\begin{theorem}[Independent draws]\label{sample}
+Sample $y\sim Q$. Propose successive candidates from $p_{x+c}$ and accept a candidate $t$ with probability $e^{D_t-U_y}$. After $h$ unsuccessful proposals, a fresh draw by direct normalization from $p_{x+y}$ can be used instead. The tree has marginal distribution $A_Q$, with independent draws when the procedure is restarted independently.
+
+Conditional on $y$, the uncapped acceptance probability per trial is at least $e^{-R_y}$. With the cap, the fallback probability is at most $(1-e^{-R_y})^h$. For $K=|\mathcal T|$, preprocessing takes $O(Kd)$ operations. Excluding the cost of drawing $y$, the expected conditional arithmetic cost of a draw is
+\[
+ O\left(d\left[1+\min\{h,e^{R_y}\}+K(1-e^{-R_y})^h\right]\right).
+\]
+Taking $h=K$ gives $O(d[1+\min\{K,e^{R_y}\}])$ expected conditional arithmetic cost.
+\end{theorem}
+\begin{proof}
+The single-trial mass of an accepted $t$ is $p_{x+c}(t)e^{D_t-U_y}$, proportional to $p_{x+y}(t)$. This uses $L_y\leq D_t\leq U_y$. Every trial has probability at least $e^{-R_y}$ of acceptance. A success at any trial has the same conditional law, and the fallback also has that law. This proves the conditional distribution for any cap, and averaging over $y$ proves the marginal. The conditional expected number of attempted proposals is bounded by the smaller of $h$ and the bound $e^{R_y}$ on the uncapped expectation. Each requires $O(d)$ scoring. The normalization for the fallback uses $O(Kd)$ arithmetic. For $h=K$, the fallback term is at most $Ke^{-Ke^{-R_y}}\leq e^{R_y}/e$ and at most $K$. The operation count treats probabilities, logs and exponentials as exact operations and excludes numerical evaluation error.
+\end{proof}
+
+\section{Predictive calibration}
+
+Let $G_X$ be the posterior predictive count distribution under the same model and prior. That distribution can be generated by a draw $t\sim p_x$ followed by $m$ independent sites from $f_t$. The multinomial coefficient in a conditional count probability depends only on the counts and cancels in the posterior. Write $\|u-v\|_{\mathrm{TV}}=\tfrac12\sum|u-v|$ for probability vectors. Define the row diameter $\eta=\max_{y,y'}\|p_{x+y}-p_{x+y'}\|_{\mathrm{TV}}$ on the feasible count vectors.
+
+\begin{theorem}[Calibration bounds]\label{calibrate}
+We have $A_{G_X}=p_x$, and for every $Q$,
+\[
+ \|A_Q-p_x\|_{\mathrm{TV}}\leq \eta\,\|Q-G_X\|_{\mathrm{TV}}.
+\]
+For any coupling $(Y,Y')$ of $Q$ and $G_X$ the following alternative bound holds:
+\[
+ \|A_Q-p_x\|_{\mathrm{TV}}\leq \mathbb E\!\left[
+ \tanh\!\left(\frac14\sum_j |Y_j-Y'_j|
+       (\max_t s_{tj}-\min_t s_{tj})\right)\right].
+\]
+In particular, choosing $Q_\alpha=(1-\alpha)G_X+\alpha E_X$ for $0\leq\alpha\leq1$ gives $A_{Q_\alpha}=(1-\alpha)p_x+\alpha A_{E_X}$.
+\end{theorem}
+\begin{proof}
+Conditional total probability gives the predictive identity. For the first bound, separate the positive and negative parts of $Q-G_X$, each of total mass $\|Q-G_X\|_{\mathrm{TV}}$. After dividing by that mass, each part averages posterior rows. Their difference has norm at most $\eta$ by convexity. If the mass is zero the bound holds directly.
+
+For two rows, the unnormalized likelihood tilt from $y'$ to $y$ has values $r_t>0$. Let $a=\min r_t$, $b=\max r_t$, and $\bar r=\sum_t p_{x+y'}(t)r_t$. Then the row distance is $\mathbb E|r_t-\bar r|/(2\bar r)$ under the latter row. If $a=b$ it is zero. Otherwise the secant line for the convex function $|r-\bar r|$ on $[a,b]$ bounds this expression by $(b-\bar r)(\bar r-a)/[(b-a)\bar r]$. Its maximum occurs at $\bar r=\sqrt{ab}$ and equals $\tanh(\log(b/a)/4)$. This is the finite positive special case of the sharp Hilbert-metric bound \cite{cohen}. The log-tilt range is bounded by the sum of the per-column ranges in the theorem. Average that inequality using the specified coupling and use the convexity of total variation. The last identity is linearity in $Q$.
+\end{proof}
+
+Summing states with the same topology only decreases total variation, so the bounds also hold for topology probabilities. These bounds compare to the posterior for a specified model. The empirical predictive law targets equation (6) exactly and can differ from $G_X$ even when the model is correctly specified.
+
+\section{No uniform improvement on a fixed quartet table}
+
+\begin{theorem}[Two comparisons on positive-length trees]\label{quartet}
+There exists a fixed pair of two-state symmetric quartet models and two observed sites such that the empirical-augmentation law of equation (6) is farther in total variation from $p_x$ than the resample-only posterior average of equation (7). On the same models and sites, another positive prior makes equation (6) farther from $p_x$ than RELL.
+\end{theorem}
+\begin{proof}
+Take the trees $12|34$ and $13|24$ with common pendant fidelities $p=3/4$ and internal fidelities $v_1=143/192$ and $v_2=527/576$. Fidelity $v$ gives same-state probability $(1+v)/2$ and each edge has strictly positive finite length. The root is uniform on two states. On a tree with this symmetry, a two-two site pattern concordant with the split has probability $(1+2p^2-4p^2v+p^4)/16$ and a discordant one has probability $(1-2p^2+p^4)/16$. To see this, use signs for the two states. Odd products have zero expectation. In the probability expansion $\mathbb E\prod_{i=1}^4(1+\epsilon_i Z_i)/16$, the pair correlations are $p^2$ on a cherry and $p^2v$ between cherries, and the four-way correlation is $p^4$. The prescribed concordant signs agree on each cherry and disagree on all cross pairs. Discordant signs reverse both cherry pair contributions and cancel among the cross pairs.
+
+Use one site of each of $0011$ and $0101$. Their likelihood ratios of tree 1 over tree 2 are $4$ and $1/2$. In a resample of two sites the count $J$ of the first type has probabilities $1/4,1/2,1/4$ for $0,1,2$. The three likelihood ratios on the resample are $1/4,2,16$. RELL selects tree 1 with probability $3/4$, with no ties.
+
+With prior odds $1/2$ for tree 1, its ordinary posterior mass is $1/2$. The resample-only posterior probabilities for $J=0,1,2$ are $1/9,1/2,8/9$, whose average is $1/2$. The augmented probabilities are $1/5,2/3,16/17$, whose average is $631/1020$. With prior odds $3/2$, the ordinary posterior mass and RELL both equal $3/4$. The augmented probabilities are $3/7,6/7,48/49$, whose average is $153/196$. On two trees the total variation distance is the absolute difference in mass of the first tree, proving both comparisons.
+\end{proof}
+
+\section{Earlier methods and scope}
+
+Douady et al.\ \cite{douady} and Huggins and Miller \cite[eqs.~(1)--(2) and section 5]{bayesbag} average posteriors on bootstrap replicates alone, with the latter analyzing the behavior of that mixture. The Dirichlet-weighted phylogenetic bootstrap \cite{bayesboot} assigns continuous random weights to the observed sites and optimizes the reweighted likelihood. Newton and Raftery \cite{wlb} analyze weighted likelihood optimization as an asymptotic posterior approximation for regular parametric models and use importance resampling to correct it. Efron, Halloran and Holmes \cite{efron} study bootstrap confidence for tree regions in a multinomial site-pattern model. Theorems~\ref{sample} and \ref{calibrate} instead address the posterior mixture from appending resampled sites. They apply to a complete candidate table or to a declared restriction of the prior to a finite set. The results give neither a model-free criterion for the true probability of a tree nor a guarantee that the fallback is rare on large data sets.
+
+\section*{Credit}
+Peter J.\ Waddell, Hirohisa Kishino and Rissa Ota formulated the probability comparison and proposed appending resampled sites. The-Anh Vu-Le directed the research. OpenAI Codex developed the draft mathematics, checks, Lean statement draft and Palomar archive.
+
+\begin{thebibliography}{9}
+\bibitem{waddell} P.~J.\ Waddell, H.\ Kishino, and R.\ Ota. Very fast algorithms for evaluating the stability of ML and Bayesian phylogenetic trees from sequence data. \emph{Genome Informatics} 13, 82--92, 2002. \href{https://doi.org/10.11234/gi1990.13.82}{DOI}.
+\bibitem{douady} C.~J.\ Douady, F.\ Delsuc, Y.\ Boucher, W.~F.\ Doolittle, and E.~J.~P.\ Douzery. Comparison of Bayesian and maximum likelihood bootstrap measures of phylogenetic reliability. \emph{Molecular Biology and Evolution} 20(2), 248--254, 2003. \href{https://doi.org/10.1093/molbev/msg042}{DOI}.
+\bibitem{bayesbag} J.~H.\ Huggins and J.~W.\ Miller. Reproducible model selection using bagged posteriors. \emph{Bayesian Analysis} 18(1), 79--104, 2023. \href{https://doi.org/10.1214/21-ba1301}{DOI}.
+\bibitem{bayesboot} F.~Lemoine and O.~Gascuel. The Bayesian Phylogenetic Bootstrap and its Application to Short Trees and Branches. \emph{Molecular Biology and Evolution} 41(11), msae238, 2024. \href{https://doi.org/10.1093/molbev/msae238}{DOI}.
+\bibitem{wlb} M.~A.\ Newton and A.~E.\ Raftery. Approximate Bayesian inference with the weighted likelihood bootstrap. \emph{JRSS B} 56(1), 3--48, 1994. \href{https://www.jstor.org/stable/2346025}{Article}.
+\bibitem{efron} B.\ Efron, E.\ Halloran, and S.\ Holmes. Bootstrap confidence levels for phylogenetic trees. \emph{PNAS} 93, 13429--13434, 1996 (corrected reprint). \href{https://pages.stat.wisc.edu/~larget/phylogeny/efron-halloran-holmes-PNAS-1996.pdf}{Corrected text}.
+\bibitem{cohen} S.~N.\ Cohen and E.\ Fausti. Hyperbolic contractivity and the Hilbert metric on probability measures. \href{https://arxiv.org/abs/2309.02413}{Author manuscript}.
+\end{thebibliography}
+\end{document}
