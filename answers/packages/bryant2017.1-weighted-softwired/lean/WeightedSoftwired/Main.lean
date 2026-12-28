@@ -1,3 +1,7 @@
-import WeightedSoftwired.Profile
-import WeightedSoftwired.Aggregation
-import WeightedSoftwired.Example
+module
+
+public import WeightedSoftwired.Profile
+public import WeightedSoftwired.Aggregation
+public import WeightedSoftwired.Example
+
+@[expose] public section

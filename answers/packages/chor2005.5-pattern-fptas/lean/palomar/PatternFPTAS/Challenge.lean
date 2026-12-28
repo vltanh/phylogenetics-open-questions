@@ -206,7 +206,7 @@ theorem baseline_loss (hr : 2 ≤ r) (t : Tree k r) (c : Fin k → ℕ)
     (mass c : ℝ)/2 ≤ loss t c p := by
   sorry
 
-theorem fptas_guarantee (hr : 2 ≤ r) (hH : 2 ≤ H) (hε : 0 ≤ ε)
+theorem fptas_guarantee {H : ℕ} (hr : 2 ≤ r) (hH : 2 ≤ H) (hε : 0 ≤ ε)
     (t : Tree k r) (c : Fin k → ℕ)
     (hprecision : 12*((edges t : ℝ)+1) ≤ ε*H)
     (p : Cfg t) (hp : admissible t p) (hpp : positive t p) :

@@ -71,11 +71,12 @@ lemma jointInfo_formula {m : ℕ} (hm : 0 < m) :
     simp only [atom_row, atom_column_other m w h0 h1]
     have ha (b : Bit) : atom m b w = 1 / (2 * denom m) := by
       fin_cases b <;> simp [atom, h0, h1]
-    simp [ha, ratio_independent hd]
+    simp only [ha, ratio_independent hd, Real.log_one, mul_zero, Finset.sum_const_zero]
   have ht (c : Bit) : term (const m c) =
       (1 / denom m) * Real.log (4 / 3 : ℝ) +
       (1 / (2 * denom m)) * Real.log (2 / 3 : ℝ) := by
-    fin_cases c
+    have hcases : c = 0 ∨ c = 1 := by fin_cases c <;> decide
+    rcases hcases with rfl | rfl
     · simp only [term, Fin.sum_univ_two,
         atom_row, atom_column_const hm, atom_at_const,
         atom_at_different_const hm (by decide : (1 : Bit) ≠ 0)]
@@ -133,7 +134,7 @@ lemma single_binary_table (m : ℕ) (a b : Bit) :
   rw [single_formula]
   have hd : denom (m + 1) ≠ 0 := ne_of_gt (denom_pos _)
   by_cases h : a = b
-  · simp only [h, if_pos rfl]
+  · simp only [h, ↓reduceIte]
     unfold denom at *
     rw [pow_succ] at *
     field_simp
@@ -185,7 +186,7 @@ lemma singleInfo_pos (m : ℕ) : 0 < singleInfo m := by
 lemma singleInfo_upper (m : ℕ) : singleInfo m ≤ 1 / denom (m + 1) ^ 2 := by
   rw [singleInfo_formula]
   have h := binaryInfo_le_sq (t := 1 / denom (m + 1))
-    (by positivity) ((div_lt_one (denom_pos _)).mpr (denom_succ_gt_one m))
+    (one_div_nonneg.mpr (denom_pos _).le) ((div_lt_one (denom_pos _)).mpr (denom_succ_gt_one m))
   simpa only [div_pow, one_pow] using h
 
 end MTP2Information

@@ -10,27 +10,27 @@
 \newcommand{\e}{\varepsilon}
 \newcommand{\T}{\mathcal T}
 \newcommand{\C}{\mathcal C}
-\title{Sharp error budgets for quartet reticulation signals}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026}
+\title{Error budgets and paired estimates for quartet reticulation tests}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Gene-tree estimation error can be confused with reticulation in methods based on quartet concordance factors. We give an exact sensitivity analysis for a single quartet when its unknown confusion matrix has conditional misclassification probability at most $\e$ in every true topology. For an observed probability vector with ordered entries $q_{(1)}\le q_{(2)}\le q_{(3)}$, the least such error budget permitting a true tree is $q_{(2)}-q_{(1)}$; for the cut-CF equality locus it is the smaller adjacent gap. We characterize every attainable observation from a specified interval of true minor-quartet probabilities and construct attaining stochastic channels. Coordinate uncertainty of radius $\eta$ reduces either sharp margin exactly to its positive part after subtracting $2\eta$. Every positive vector with distinct entries also has an explicit positive 4-cycle realization, so the tree/error ambiguity is attained inside the standard phylogenetic models. We also classify every stochastic channel preserving the tree or cut locus, including singular channels, give ten exact diagnostic probes, and prove sharp error cutoffs below which preservation forces symmetric errors. The result is a complete local error-region and channel-classification calculation, not an estimator of the error rate or a whole-network consistency theorem. The accompanying Lean proof scripts are reviewed drafts; they have not been compiled.
+Gene-tree error can imitate a reticulation signal in quartet concordance factors. Under a bound on the error probability conditional on each true topology, the least cap compatible with a tree is the gap between the middle and smallest observed frequencies. The least cap compatible with a cut is the smaller adjacent gap. We derive attaining channels, positive tree and cycle witnesses, and a classification of channels preserving either null locus. To estimate error, we use paired reports on each gene tree. Given a hidden locus state, the reports must be independent with the same distribution and have the true topology as a mode. Disagreement then bounds overall error, directional disagreements bound conditional error, and explicit confidence regions test a family of quartets with shared loci. Even with strict modes, a tree and a cycle can have identical paired reports and different error rates.
 \end{abstract}
 
 \section{Question, model and scope}
-Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors, and determine exactly when symmetry is forced by universal preservation. The overall catalogue status is \textbf{Partial}; all mathematical results below are claims supported by reviewed proof-script drafts, with kernel validation pending.
+Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors, and determine exactly when symmetry is forced by universal preservation. We then derive confidence bounds from paired estimates and show why point identification can fail.
 
-Write $\D=\{p\in\mathbb R_{\ge0}^3:p_0+p_1+p_2=1\}$. A row-stochastic matrix $M$ represents the conditional probability of reporting topology $j$ when the true topology is $i$; thus
+Write $\D=\{p\in\mathbb R_{\ge0}^3:p_0+p_1+p_2=1\}$. A row-stochastic matrix $M$ represents the conditional probability of reporting topology $j$ when the true topology is $i$. Thus
 \[
  q_j=\sum_{i=0}^2p_iM_{ij},\qquad M_{ii}\ge1-\e,\quad 0\le\e\le1.
 \]
-The cap is conditional on each true state. It is not the overall fraction of erroneous loci, and is not automatically estimated by a bootstrap support value. We write $p\rightsquigarrow_\e q$ when some such $M$ exists.
+This conditional cap may differ from the overall error fraction. A bootstrap support value alone does not establish the cap. We write $p\rightsquigarrow_\e q$ when some such $M$ exists.
 
-Set $s(t)=(1-2t,t,t)$. The tree locus with topology 0 is $s([0,1/3])$, and the equality line $p_1=p_2$ in the simplex is $s([0,1/2])$. Relabeling gives $\T$ and $\C$, respectively. The standard tree coalescent formula has $t=e^{-\ell}/3$ \cite[Eq.~(1)]{banos}; hence $0<t<1/3$ corresponds to a positive finite internal length. The closed interval includes its star and infinite-length limits.
+Set $s(t)=(1-2t,t,t)$. The tree locus with topology 0 is $s([0,1/3])$, and the equality line $p_1=p_2$ in the simplex is $s([0,1/2])$. Relabeling gives $\T$ and $\C$, respectively. The standard tree coalescent formula has $t=e^{-\ell}/3$ \cite[Eq.~(1)]{banos}. Hence $0<t<1/3$ corresponds to a positive finite internal length. The closed interval includes its star and infinite-length limits.
 
-All new statements concern these explicit finite probability models. The derivation of the tree and 4-cycle CF laws from the network coalescent is established background \cite{banos,snaq}. The formalization does not reconstruct that stochastic graph process. No compatibility of independently specified error channels across overlapping quartets is asserted. No particular sequence-estimation pipeline is assumed to satisfy a proposed numerical cap.
+The tree and 4-cycle CF laws follow from the network coalescent \cite{banos,snaq}. We treat these formulas as model inputs. Single-quartet channel witnesses need not fit one reporting mechanism on a full taxon set. The simultaneous bounds apply directly to the marginal laws of reports from a joint experiment.
 
 \section{The exact attainable region}
 \begin{lemma}[Surviving mass]\label{lem:survive}
@@ -66,7 +66,7 @@ Lemma~\ref{lem:survive} gives $kt\le q_1,q_2$ and $k(1-2t)\le q_0$. These imply 
 
 Conversely suppose \eqref{eq:region} holds and $k>0$. Let $w=\min\{q_1,q_2,kU\}$. Then $kL\le w\le kU$. Normalization and the gap inequality give $q_0+2q_1\ge k$ and $q_0+2q_2\ge k$, while the fourth inequality gives $q_0+2kU\ge k$. Thus $q_0+2w\ge k$. Taking $t=w/k$ satisfies all three surviving-mass inequalities. If $k=0$, every observation is reachable from every true probability vector by Lemma~\ref{lem:survive}.
 \end{proof}
-The interval permits prior branch-length bounds through $t=e^{-\ell}/3$. All four constraints are necessary; for example, fixing $L=U$ recovers the exact image of one prescribed true CF vector. Evaluation and witness construction require a constant number of rational operations.
+The interval permits prior branch-length bounds through $t=e^{-\ell}/3$. All four constraints are necessary. For example, fixing $L=U$ recovers the exact image of one prescribed true CF vector. Evaluation and witness construction require a constant number of rational operations.
 
 \begin{corollary}[A specified topology or equality line]\label{cor:fixed}
 The least error budget for a true tree of topology $i$, with $\{i,j,h\}=\{0,1,2\}$, is
@@ -85,12 +85,12 @@ Let $q\in\D$ with coordinates relabeled so that $q_0\ge q_1\ge q_2$, and let $0\
  E_{\T}(q)=q_1-q_2,\qquad
  E_{\C}(q)=\min\{q_0-q_1,q_1-q_2\}.
 \]
-There is $p\in\T$ with $p\rightsquigarrow_\e q$ exactly when $\e\ge E_{\T}(q)$; there is $p\in\C$ exactly when $\e\ge E_{\C}(q)$.
+There is $p\in\T$ with $p\rightsquigarrow_\e q$ exactly when $\e\ge E_{\T}(q)$. There is $p\in\C$ exactly when $\e\ge E_{\C}(q)$.
 \end{theorem}
 \begin{proof}
 For the cut locus, minimize the three pair gaps. For the tree locus, label $q_0\ge q_1\ge q_2$. Since $q_0\ge1/3$, $E_0(q)=q_1-q_2$. Next $E_1(q)\ge q_0-q_2\ge q_1-q_2$, while $E_2(q)\ge1-3q_2=q_0+q_1-2q_2\ge q_1-q_2$. Apply Corollary~\ref{cor:fixed}.
 \end{proof}
-Relabeling the three coordinates first gives the same formulas in terms of the ordered coordinates of any input; the Lean statements use the displayed order hypotheses explicitly. This gives three separate topology-compatibility decisions and two distinct reticulation-sensitivity margins. In particular, rejecting a treelike CF does not automatically reject the larger cut-CF null.
+Relabeling the three coordinates first gives the same formulas in terms of the ordered coordinates of any input. The Lean statements use the displayed order hypotheses explicitly. This gives three separate topology-compatibility decisions and two distinct reticulation-sensitivity margins. In particular, rejecting a treelike CF does not automatically reject the larger cut-CF null.
 
 \section{Coordinate uncertainty and boundary parameters}
 For $q\in\D$ and $\eta\ge0$, let $B_\eta(q)=\{z\in\D:|z_i-q_i|\le\eta\text{ for every }i\}$.
@@ -106,7 +106,7 @@ Every pair gap can decrease by at most $2\eta$. This proves the cut lower bound.
 
 For attainment of the tree bound, transfer $d=\min\{\eta,(q_1-q_2)/2\}$ from $q_1$ to $q_2$, leaving $q_0$ unchanged. The vector remains sorted and normalized and has the desired minor gap. For the cut bound, select a pair attaining the smaller adjacent gap and transfer the analogous $d$ from its larger to its smaller entry. That pair's new gap attains the lower bound, so the minimum of all pair gaps does as well. The exclusion statement follows from Theorem~\ref{thm:margins}.
 \end{proof}
-The box is a deterministic input. A separately justified simultaneous confidence box can be used here, but we prove no new sampling or multiple-testing calibration. Dependence between quartets has no role in this local deterministic calculation.
+Here the box is a deterministic input. Section~\ref{sec:family} constructs simultaneous regions using paired reports.
 
 \begin{proposition}[Finite positive tree parameters]\label{prop:positive}
 If $q_0\ge q_1\ge q_2>0$ and $q_0>q_2$, then at the sharp budget $\e=q_1-q_2$ the choice
@@ -116,18 +116,18 @@ If $q_0\ge q_1\ge q_2>0$ and $q_0>q_2$, then at the sharp budget $\e=q_1-q_2$ th
 has $0<t<1/3$ and $s(t)\rightsquigarrow_\e q$. Conversely, if $p_j>0$, $\e<1$ and $p\rightsquigarrow_\e q$, then $q_j>0$.
 \end{proposition}
 \begin{proof}
-Normalization gives $1-\e=q_0+2q_2>0$. The strict upper bound on $t$ is equivalent to $q_2<q_0$. The surviving masses are $(q_0,q_2,q_2)$, bounded coordinatewise by $q$. The converse follows from $q_j\ge(1-\e)p_j>0$.
+Normalization gives $1-\e=q_0+2q_2>0$. The strict upper bound on $t$ is equivalent to $q_2<q_0$. For Lemma~\ref{lem:survive} the surviving masses are $(q_0,q_2,q_2)$, bounded coordinatewise by $q$. The converse follows from $q_j\ge(1-\e)p_j>0$.
 \end{proof}
-At the uniform vector the zero-budget tree is the star boundary; Proposition~\ref{prop:positive} deliberately excludes it. A vector with a zero coordinate cannot arise from a positive finite-branch tree under a cap below one, even though closed-locus feasibility still has the threshold in Theorem~\ref{thm:margins}.
+At the uniform vector the zero-budget tree is the star boundary. A vector with a zero coordinate cannot arise from a positive finite-branch tree under a cap below one, even though closed-locus feasibility still has the threshold in Theorem~\ref{thm:margins}.
 
-\section{An attained tree--cycle ambiguity}
+\section{Distinguishing a tree from a cycle}
 The standard 4-cycle CF formula, after relabeling coordinates, is
 \begin{align*}
  F_0(\gamma,a,b)&=(1-\gamma)(1-2a/3)+\gamma b/3,\\
  F_1(\gamma,a,b)&=(1-\gamma)a/3+\gamma(1-2b/3),\\
  F_2(\gamma,a,b)&=(1-\gamma)a/3+\gamma b/3.
 \end{align*}
-This is Ba\~nos's Example~4, Eq.~(8), obtained from Lemma~10 \cite{banos}, with its second and third quartet coordinates exchanged. Here $a,b$ are the survival factors of the two non-hybrid internal edges. The parameters $0<a,b<1$ represent positive finite coalescent lengths. This displayed formula is the formal definition used below; its coalescent derivation is credited background.
+This is Ba\~nos's Example~4, Eq.~(8), obtained from Lemma~10 \cite{banos}, with its second and third quartet coordinates exchanged. Here $a,b$ are the survival factors of the two non-hybrid internal edges. The parameters $0<a,b<1$ represent positive finite coalescent lengths. This displayed formula is the formal definition used below. Its coalescent derivation is credited background.
 
 \begin{theorem}[An interior 4-cycle inverse]\label{thm:cycle}
 For every $q\in\D$ with $0<q_2<\min(q_0,q_1)$, set
@@ -139,7 +139,7 @@ For every $q\in\D$ with $0<q_2<\min(q_0,q_1)$, set
 Then $\gamma,a,b\in(0,1)$ and $F(\gamma,a,b)=q$.
 \end{theorem}
 \begin{proof}
-The denominators equal $2q_0+q_2$ and $2q_1+q_2$. Positivity and $a,b<1$ follow immediately from the strict minimum assumption; $0<\gamma<1$ follows from normalization. The identities $(1-\gamma)a=\gamma b=3q_2/2$ reduce the three displayed coordinates of $F$ to $q$.
+The denominators equal $2q_0+q_2$ and $2q_1+q_2$. Positivity and $a,b<1$ follow immediately from the strict minimum assumption. $0<\gamma<1$ follows from normalization. The identities $(1-\gamma)a=\gamma b=3q_2/2$ reduce the three displayed coordinates of $F$ to $q$.
 \end{proof}
 The triangular image of the 4-cycle map is already part of the published geometric analysis \cite[Section~7]{banos}. We use an explicit rational section of that known image to make the error ambiguity fully constructive.
 
@@ -149,7 +149,7 @@ For every $q\in\D$ with $q_0>q_1>q_2>0$, the same observed CF vector arises from
 \begin{proof}
 Combine Proposition~\ref{prop:positive}, Theorem~\ref{thm:cycle} and the sharp lower bound in Theorem~\ref{thm:margins}.
 \end{proof}
-For example $q=(1/2,3/10,1/5)$ has tree threshold $1/10$. An attaining true tree vector is $(5/9,2/9,2/9)$; use the reset channel of Lemma~\ref{lem:survive} with $r=(0,1,0)$. The same $q$ is $F(2/5,1/2,3/4)$. Thus the obstruction is not produced by zero branch lengths or degenerate inheritance.
+For example $q=(1/2,3/10,1/5)$ has tree threshold $1/10$. An attaining true tree vector is $(5/9,2/9,2/9)$. Use the reset channel of Lemma~\ref{lem:survive} with $r=(0,1,0)$. The same $q$ is $F(2/5,1/2,3/4)$ with positive finite branch lengths and interior inheritance probability.
 
 \section{All channels preserving the quartet loci}
 We classify fixed stochastic channels preserving an entire locus. Put $u=(1/3,1/3,1/3)$ and
@@ -169,7 +169,7 @@ Let $M$ be any $3\times3$ row-stochastic matrix.
 \]
 \item $\T M\subseteq\T$ if and only if either every row lies in one common spoke $R_k$, or the same displayed form holds with $0\le\lambda\le1$.
 \end{enumerate}
-No rank or invertibility hypothesis is imposed. The alternatives can overlap; the uniform channel belongs to both.
+No rank or invertibility hypothesis is imposed. The alternatives can overlap. The uniform channel belongs to both.
 \end{theorem}
 \begin{proof}
 Write $r_i$ for the rows and $c=uM=(r_0+r_1+r_2)/3$. For each input spoke, consider the four parameter values $s=0,1/3,2/3,1$ in
@@ -183,12 +183,12 @@ If two labels coincide, say $k_0=k_1=k$, the equality of the corresponding coord
 Otherwise the three labels are distinct. Relabel output coordinates so that $k_i=i$. The common center lies on all three equality lines and is a probability vector, hence $c=u$. Write
 $r_i=u+\lambda_i(e_i-u)$, possible since $r_i\in L_i$. The relation $r_0+r_1+r_2=3u$ forces $\lambda_0=\lambda_1=\lambda_2=\lambda$. Undoing the relabeling gives the displayed matrix. Its entries are $(1+2\lambda)/3$ in the permutation positions and $(1-\lambda)/3$ elsewhere, so nonnegativity is exactly $-1/2\le\lambda\le1$.
 
-For preservation of $\T$, every row is itself in $\T$, since the vertices are input tree-CF limits. A row on $L_k$ that lies in $\T$ must lie in $R_k$. In the permutation case, a negative $\lambda$ produces a unique smaller coordinate and two equal larger ones, so the row is outside $\T$; thus $\lambda\ge0$.
+For preservation of $\T$, every row is itself in $\T$, since the vertices are input tree-CF limits. A row on $L_k$ that lies in $\T$ must lie in $R_k$. In the permutation case, a negative $\lambda$ produces a unique smaller coordinate and two equal larger ones, so the row is outside $\T$. Thus $\lambda\ge0$.
 
 Conversely, convex combinations of rows on a common segment or spoke remain there. In the permutation case,
-$pM=\lambda(pP_\sigma)+(1-\lambda)u$. Coordinate equalities are preserved for either sign of $\lambda$; with $\lambda\ge0$, the ordering that defines a tree spoke is preserved as well. Stochasticity keeps the image in $\D$.
+$pM=\lambda(pP_\sigma)+(1-\lambda)u$. Coordinate equalities are preserved for either sign of $\lambda$. With $\lambda\ge0$, the ordering that defines a tree spoke is preserved as well. Stochasticity keeps the image in $\D$.
 \end{proof}
-This is an elementary application of the linear-preserver viewpoint \cite{lipierce}; no new general theorem about linear preservers is asserted. The result identifies every local stochastic channel compatible with the two quartet null loci, including the collapsing cases that an invertible-only argument would omit.
+The classification uses the linear-preserver viewpoint \cite{lipierce} and includes singular channels.
 
 \begin{theorem}[Ten exact probes]\label{thm:probes}
 For $H=\T$ or $H=\C$ and row-stochastic $M$, one has $HM\subseteq H$ if and only if $pM\in H$ for every point in
@@ -198,11 +198,11 @@ For $H=\T$ or $H=\C$ and row-stochastic $M$, one has $HM\subseteq H$ if and only
 These are ten distinct distributions. A failed preservation test has a counterexample in this explicit set.
 \end{theorem}
 \begin{proof}
-Necessity is immediate. For sufficiency the four parameter values used in Theorem~\ref{thm:preservers} give the same equality-line assignments. For $H=\C$ this already gives a preserving matrix. For $H=\T$, the three vertex probes additionally ensure that every row is treelike, excluding negative scaling and the wrong half of a collapsing equality line.
+Necessity is immediate. For sufficiency the affine coordinate differences vanish at repeated labels among the four parameter values. This gives exactly the row and center constraints in the classification proof. For $H=\C$ this already gives a preserving matrix. For $H=\T$, the three vertex probes additionally ensure that every row is treelike, excluding negative scaling and the wrong half of a collapsing equality line.
 \end{proof}
-The Lean predicate indexes twelve probes by $(i,n)\in\{0,1,2\}\times\{0,1,2,3\}$ with $s=n/3$; the three copies at $n=0$ are the same vector $u$. The probes concern the closed loci defined above. Six probes have positive finite tree lengths; the remaining four are the star and three infinite-length limits. A returned boundary probe is labeled as such; it is not presented as a finite-positive parameter witness.
+The Lean predicate indexes twelve probes by $(i,n)\in\{0,1,2\}\times\{0,1,2,3\}$ with $s=n/3$. The three copies at $n=0$ are the same vector $u$. The probes concern the closed loci defined above. Six probes have positive finite tree lengths. The remaining four are the star and three infinite-length limits. The implementation distinguishes boundary probes from finite positive parameters.
 
-\begin{corollary}[Universal safety at small error]\label{cor:symmetric}
+\begin{corollary}[Preservation at small error]\label{cor:symmetric}
 Suppose $M$ is row-stochastic and $M_{ii}\ge1-\e$ for every $i$.
 \begin{enumerate}
 \item If $0\le\e<2/3$, then $\T M\subseteq\T$ exactly when
@@ -228,43 +228,140 @@ The two strict cutoffs in Corollary~\ref{cor:symmetric} cannot be replaced by in
 are stochastic, satisfy conditional error caps $2/3$ and $1/2$, and preserve $\T$ and $\C$, respectively. Neither has the form $\lambda I+(1-\lambda)J/3$ for any real $\lambda$.
 \end{proposition}
 \begin{proof}
-All rows of $M_T$ lie in $R_0$. The second matrix is $\lambda P_\sigma+(1-\lambda)J/3$ with $\lambda=-1/2$ and $\sigma=(0\ 1\ 2)$. The classification proves preservation, and the displayed entries prove stochasticity and the diagonal caps. An identity-form matrix has equal diagonal entries and equal off-diagonal entries; $M_T$ violates the first equality and $M_C$ the second.
+All rows of $M_T$ lie in $R_0$. The second matrix is $\lambda P_\sigma+(1-\lambda)J/3$ with $\lambda=-1/2$ and $\sigma=(0\ 1\ 2)$. The classification proves preservation, and the displayed entries prove stochasticity and the diagonal caps. An identity-form matrix has equal diagonal entries and equal off-diagonal entries. Here $M_T$ violates the first equality and $M_C$ the second.
 \end{proof}
-Existing quartet error models already include retaining the true topology with one probability and otherwise drawing from a possibly biased distribution \cite{zhangmirarab}. The present result classifies universal preservation among all fixed stochastic channels; it does not claim that uniform resetting is a new model or that preserving one particular tree distribution requires symmetry.
+Existing quartet error models already include retaining the true topology with one probability and otherwise drawing from a possibly biased distribution \cite{zhangmirarab}. The classification requires preservation over the whole locus. Preservation at a particular point need not force symmetry.
 
-\section{Implementation, verification and remaining work}
-The exact-rational program \texttt{checks/error\_regions.py} returns the three fixed-topology thresholds, both overall margins, interval-feasibility witnesses including their full confusion matrices, box corrections and a 4-cycle witness when applicable. It takes a constant number of arithmetic operations per quartet. It expects population probabilities or a separately supplied coordinate uncertainty bound; its output is not a $p$-value. The exact-rational program \texttt{checks/classify\_channels.py} identifies every collapse or scalar-permutation representation and returns a failed probe when preservation fails, labeling its parameter as finite or boundary.
+\section{Estimating error from paired reports}
 
-Independent checks compare 7,644 interval instances with direct elimination of the one-variable survival inequalities, replay 3,681 explicit stochastic channels, verify 17,290 box relations, and replay 45 positive 4-cycle inverses. The preserver checker additionally tests 4,618 stochastic channels (1,438 singular), 228 parameterized family cases, 8,982 counterexample probes, and both cutoff examples. Exact rational row reduction verifies all 81 four-sample label patterns and all 27 spoke assignments used in the source proof. These are error-detection and algebraic-certificate checks, not replacements for kernel verification. Every numbered statement above has the following matching Lean declaration. The only trusted model input is the explicitly stated local CF law.
+Consider two reports $Y,Z$ of a quartet on the \emph{same} gene tree. One possible design uses disjoint, equal-size sets of independently evolving sites at a recombination-free locus, with identical estimation procedures fit separately. Independence here is conditional on all variables shared by the sites, including the realized gene tree and its edge lengths. Two genes independently sampled on the same species tree would not supply the required replicates.
 
-\begin{center}\small
-\begin{tabular}{@{}p{0.13\linewidth}p{0.80\linewidth}@{}}
-\toprule
-Paper & Lean declarations in namespace \texttt{QuartetErrors}\\\midrule
-Lemma 1 & \texttt{reachable\_iff}\\
-Theorem 2 & \texttt{interval\_feasible\_iff}\\
-Corollary 3 & \texttt{tree\_feasible\_iff}, \texttt{cut\_feasible\_iff}\\
-Theorem 4 & \texttt{any\_tree\_feasible\_iff}, \texttt{any\_cut\_feasible\_iff}, \texttt{tree\_margin\_sorted}, \texttt{cut\_margin\_sorted}\\
-Theorem 5 & \texttt{tree\_box\_lower}, \texttt{tree\_box\_attainment}, \texttt{cut\_box\_lower}, \texttt{cut\_box\_attainment}\\
-Prop. 6 & \texttt{positive\_survives}, \texttt{positive\_tree\_attainer}\\
-Theorem 7 & \texttt{four\_cycle\_inverse}\\
-Corollary 8 & \texttt{tree\_cycle\_ambiguity}\\
-Theorem 9 & \texttt{cut\_preserver\_iff}, \texttt{tree\_preserver\_iff}\\
-Theorem 10 & \texttt{cut\_preserver\_probes\_iff}, \texttt{tree\_preserver\_probes\_iff}\\
-Corollary 11 & \texttt{tree\_preserver\_small\_error\_iff}, \texttt{cut\_preserver\_small\_error\_iff}\\
-Prop. 12 & \texttt{tree\_preserver\_cutoff\_sharp}, \texttt{cut\_preserver\_cutoff\_sharp}\\\bottomrule
-\end{tabular}
-\end{center}
-The Lean sources contain complete proof-script drafts and no proof admissions outside the separate Challenge statements. They are mathematically and statically reviewed, but Lean elaboration, kernel checking, Comparator and NanoDa have not been run. The paper's proofs are the intended formal proofs, including the explicit stochastic channel; no result is obtained by assuming its desired conclusion.
+Let $K$ be a hidden state with finite distribution $(w_k)$ and true gene quartet $T=t_K$. Given $K=k$, let $Y,Z$ be independent with common distribution $x_k\in\D$, where
+\[
+                   x_{k,t_k}\ge x_{k,i}\quad\text{for all }i.
+\]
+The ordering is a substantive assumption. Common systematic error may make reports agree on an incorrect topology, even under conditional independence. A bootstrap using the same sites need not give conditionally independent reports. The model allows ties, different reporting laws for gene trees with the same topology, and dependence between quartets.
 
-This is a partial answer to \texttt{nanuq-plus.3}: it solves the local conditional-error-budget problem and the classification of all fixed locus-preserving stochastic channels exactly. Estimating defensible error budgets from sequences, allowing unresolved gene trees as a fourth output state, modeling missingness, enforcing a common whole-tree estimation mechanism, and propagating local sensitivity through full network reconstruction remain open. The original general question is not marked solved.
+Write $p_i=\Pr(T=i)$, $q_i=\Pr(Y=i)$ and
+\[
+ d_i=\Pr(Y=i,Z\ne i),\qquad
+ A_i=\Pr(T=i,Y\ne i),\qquad B_i=\Pr(T\ne i,Y=i).
+\]
+The reports identify $q_i$ and $d_i$ at population level. Define $D=\sum_i d_i=\Pr(Y\ne Z)$ and $E=\Pr(Y\ne T)$. The induced channel is $M_{ij}=\Pr(Y=j\mid T=i)$ on every positive row. Choose the identity row if $p_i=0$.
 
-\paragraph{Acknowledgments and disclosure.} The user directed the question selection and requested parallel research and formal drafts. OpenAI Codex developed the arguments, implementation and manuscript; a separate coordinating agent reviewed the mathematics and source correspondence. No original-author endorsement or independent human review is claimed.
+\begin{theorem}[Error calibration]\label{thm:panels}
+Under the paired model,
+\begin{align*}
+ p_i &= q_i+A_i-B_i,&
+ A_i&\le 2p_i/3,& A_i/3+B_i/2&\le d_i,\\
+ q_i-2d_i&\le p_i\le q_i+3d_i,&
+ D/2&\le E\le D,& D&\le 2/3 .
+\end{align*}
+For $p_i>0$, $L\le q_i$, $d_i\le U$, $2U\le L$ and $L+3U>0$,
+\[
+     1-M_{ii}=\frac{A_i}{p_i}\le \frac{3U}{L+3U}.
+\]
+Otherwise the bound $2/3$ applies to every row.
+\end{theorem}
+\begin{proof}
+Count reports of $i$ by true topology to get the balance identity. In a fixed state, write $x=x_k$, $t=t_k$. The contribution to $d_i$ before weighting is $x_i(1-x_i)$. If $t=i$, then $x_i\ge1/3$, giving at least $(1-x_i)/3$. Otherwise $2x_i\le x_i+x_t\le1$, giving at least $x_i/2$. Average and use $x_t\ge1/3$. Dropping the nonnegative term of the appropriate sign proves the bounds on $p_i$. For the conditional bound,
+\[
+ L A_i\le 3UL-\tfrac32 LB_i\le 3U(q_i-B_i)=3U(p_i-A_i).
+\]
+Finally $\sum_i x_i^2\le x_t$ and $\sum_i x_i^2\ge x_t^2\ge 2x_t-1$. Subtract from one and average. The bound on $D$ follows from $\sum_i(x_i-1/3)^2\ge0$.
+\end{proof}
+
+The upper coefficient $3$ is attained with a uniform reporting law and true state $i$. The lower coefficient $2$ is attained with probability $1/2$ on each of $i$ and another, true topology. The maximum of the row bounds supplies a cap for Lemma~\ref{lem:survive}. The direction-specific intervals can provide better information when a rare topology prevents a useful uniform cap.
+
+\section{Simultaneous tests across quartets}\label{sec:family}
+
+At a single locus let $Q_i=(\mathbf1_{Y=i}+\mathbf1_{Z=i})/2$ and $H_i=Q_i-\mathbf1_{Y=Z=i}$. Their expectations are $q_i,d_i$. Denote their sample means over loci by $\hat q_i,\hat d_i$. Write
+\[
+ \ell_i=\hat q_i-2\hat d_i-3r/2,\qquad
+ u_i=\hat q_i+3\hat d_i+2r
+\]
+for a nonnegative radius $r$. Consider the simultaneous inequalities
+\begin{equation}\label{eq:contain}
+  \ell_i\le q_i-2d_i,\qquad q_i+3d_i\le u_i
+  \qquad(i=0,1,2).
+\end{equation}
+
+\begin{theorem}[Screening the null loci]\label{thm:screen}
+The box $[\ell,u]$ intersects the spoke $s([0,b])$ precisely when
+\[
+ \max\{0,(1-u_0)/2,\ell_1,\ell_2\}
+   \le \min\{b,(1-\ell_0)/2,u_1,u_2\}.
+\]
+Under \eqref{eq:contain}, the screen retains every spoke containing $p$. If $p$ is uniform the box contains the uniform point.
+\end{theorem}
+\begin{proof}
+Intersect $0\le t\le b$ with the inequalities for $1-2t$ in coordinate zero and $t$ in the other coordinates. The displayed lower endpoint itself works when the intersection is nonempty. Theorem~\ref{thm:panels} and \eqref{eq:contain} put $p$ in the box.
+\end{proof}
+
+Permute the exceptional coordinate and use $b=1/3$ for trees or $b=1/2$ for cuts. Reject a union only when all its spokes fail. Reject the star exactly when at least one interval excludes $1/3$. An interval can be clipped to $[0,1]$ without changing any of these intersections.
+
+\begin{theorem}[Family probability bound]\label{thm:bound}
+Let $X_{ja}$ take values in $[0,1]$, with independent observations $a=1,\ldots,n$ for each $j=1,\ldots,m$, where $n>0$. For any $r\ge0$,
+\[
+ \Pr\left\{\exists j:\sum_{a=1}^n(X_{ja}-\mathbb E X_{ja})\ge nr\right\}
+ \le m\exp(-2nr^2).
+\]
+If $k$ is a nonnegative integer with $m\le\delta 2^k$ and $2nr^2\ge k$, the bound is at most $\delta$.
+\end{theorem}
+\begin{proof}
+Each centered summand has sub-Gaussian variance proxy $1/4$ by Hoeffding's lemma \cite{hoeffding}. Independence within a sum gives the upper-tail bound $\exp(-2nr^2)$. The union bound requires no independence across sums. Finally $\exp(2nr^2)\ge\exp(k)\ge 2^k$.
+\end{proof}
+
+Prespecify $M$ quartets with independent, identically distributed loci for each quartet. Within-locus dependencies between quartets are unrestricted. For each coordinate use the following variables in Theorem~\ref{thm:bound}.
+\[
+ \frac{Q_i-2H_i+1/2}{3/2},\qquad
+ 1-\frac{Q_i+3H_i}{2},\qquad Q_i,\qquad 1-H_i .
+\]
+Indeed $(Q_i,H_i)$ can only equal $(0,0),(1,0)$ or $(1/2,1/2)$. Thus the first two variables lie in $[0,1]$ and their one-sided inequalities imply \eqref{eq:contain}. The other two justify $L=\hat q_i-r$ and $U=\hat d_i+r$ in Theorem~\ref{thm:panels}. Include the disagreement indicator and its complement once per quartet. Then $|D-\sum_i\hat d_i|\le r$, so the overall error lies in
+\[
+ \left[\max\{0,(\sum_i\hat d_i-r)/2\},\;\min\{2/3,\sum_i\hat d_i+r\}\right].
+\]
+Set $m=14M$, take the least integer $k$ with $m\le\delta 2^k$ for $0<\delta<1$ and set $r=\lceil\sqrt{nk/2}\rceil/n$. These choices give simultaneous coverage at least $1-\delta$. With different fixed sample sizes, use the same $k$ and each quartet's own $n$. Each tail costs at most $2^{-k}$ by the same proof.
+
+For the NANUQ$^+$ tree and star decisions one may choose $\delta=\min(\alpha,\beta)$ to respect both family budgets, or use separate radii with $\delta=\alpha$ for the tree and $\delta=\beta$ for the star and a joint error bound $\alpha+\beta$. A preliminary star screen or later selection of quartets cannot increase the chance of any false exclusion beyond the simultaneous bound. These are alternative decision rules. They do not calibrate the original likelihood-ratio statistics. A retained hypothesis can be false, and rejecting the cut locus does not in itself identify a network. If even the simplex misses the box or $\sum_i\hat d_i-r>2/3$, report incompatible data and abstain. Such a flag also requires a failure of the simultaneous inequalities under the model.
+
+\section{What paired data cannot resolve}
+
+\begin{proposition}[Indistinguishable reports under strict modes]\label{prop:alias}
+There are paired models with unique true modes and identical joint laws of $(Y,Z)$ for which one true CF is treelike, the other is outside $\C$, and the overall error rates differ.
+\end{proposition}
+\begin{proof}
+In both models the reporting vector is the third vertex with probability $1/2$. Otherwise take $(z,1-z,0)$ with the following conditional distributions.
+\[
+\begin{array}{c|cc|cc}
+ &z_1&z_2&\Pr(z_1)&\Pr(z_2)\\\hline
+ A&1/4&3/4&1/2&1/2\\
+ B&3/10&13/16&25/41&16/41
+\end{array}
+\]
+Assign the unique mode as truth. Both conditional distributions have $\mathbb E z=1/2$ and $\mathbb E z^2=5/16$. The joint probability matrix has upper block with diagonal $5/32$ and off-diagonal $3/32$, last diagonal $1/2$, and zeros elsewhere. Yet
+\[
+ p_A=(1/4,1/4,1/2),\quad p_B=(8/41,25/82,1/2),
+ \qquad E_A=1/8,\quad E_B=21/164 .
+\]
+\end{proof}
+
+The first vector has a positive finite tree realization. Theorem~\ref{thm:cycle} after relabeling supplies a positive cycle for the second. Any such marginal realization can use the displayed conditional reporting law given its true topology. Products of the common report law remain identical at every sample size.
+
+Thus even a consistent point estimate of the error over this whole model is impossible. In contrast, the confidence regions give useful exclusions when disagreement is small relative to the gaps. The assumptions concern resolved quartets, preselected samples and fixed observation counts. Informative missingness, dependence across loci and consistency of the assembled graph require separate analysis.
+
+\section{Implementation and formal scope}
+
+The exact-rational programs \texttt{checks/error\_regions.py} and \texttt{checks/classify\_channels.py} construct population witnesses and diagnose preservation, including boundary violations. The paired procedure in \texttt{checks/panels.py} reads a contingency table of $(Y,Z)$ per quartet. It computes the radius by integer arithmetic.
+
+The declaration map is in \texttt{docs/FORMALIZATION.md}. Lean treats the published CF formulas as definitions. It proves the channel geometry, the finite mixture inequalities, the screen implications and the indistinguishable models. The probability theorem uses Mathlib's bounded-variable concentration result. The design of the locus statistics, their substitution in that theorem, and the interpretation for biological inference are given here. The implementation is checked with exact examples.
 
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association} 58, 13--30 (1963). \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
 \bibitem{nanuqplus} E.~S.~Allman, H.~Ba\~nos, J.~A.~Rhodes and K.~Wicke. NANUQ$^+$: A divide-and-conquer approach to network estimation. \emph{Algorithms for Molecular Biology} 20, 14 (2025). \href{https://doi.org/10.1186/s13015-025-00274-w}{doi:10.1186/s13015-025-00274-w}.
 \bibitem{nanuq} E.~S.~Allman, H.~Ba\~nos and J.~A.~Rhodes. NANUQ: a method for inferring species networks from gene trees under the coalescent model. \emph{Algorithms for Molecular Biology} 14, 24 (2019). \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
-\bibitem{banos} H.~Ba\~nos. Identifying species network features from gene tree quartets under the coalescent model. \emph{Bulletin of Mathematical Biology} 81, 494--534 (2019). \href{https://doi.org/10.1007/s11538-018-0485-4}{doi:10.1007/s11538-018-0485-4}. Accessible manuscript: \href{https://arxiv.org/abs/1711.10545}{arXiv:1711.10545}; Lemma~10 and Example~4, Eq.~(8).
+\bibitem{banos} H.~Ba\~nos. Identifying species network features from gene tree quartets under the coalescent model. \emph{Bulletin of Mathematical Biology} 81, 494--534 (2019). \href{https://doi.org/10.1007/s11538-018-0485-4}{doi:10.1007/s11538-018-0485-4}. Author manuscript \href{https://arxiv.org/abs/1711.10545}{arXiv:1711.10545}. Lemma~10 and Example~4, Eq.~(8).
 \bibitem{snaq} C.~Sol\'is-Lemus and C.~An\'e. Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting. \emph{PLoS Genetics} 12, e1005896 (2016). \href{https://doi.org/10.1371/journal.pgen.1005896}{doi:10.1371/journal.pgen.1005896}.
 \bibitem{lipierce} C.-K.~Li and S.~Pierce. Linear preserver problems. \emph{American Mathematical Monthly} 108, 591--605 (2001). \href{https://doi.org/10.1080/00029890.2001.11919790}{doi:10.1080/00029890.2001.11919790}.
 \bibitem{zhangmirarab} C.~Zhang and S.~Mirarab. Weighting by gene tree uncertainty improves accuracy of quartet-based species trees. \emph{Molecular Biology and Evolution} 39, msac215 (2022). \href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.

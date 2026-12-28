@@ -1,6 +1,6 @@
 # Exact proportional least-squares search along tropical tree segments
 
-**Question:** `bhatt2026.4`. **Result status: Partial.**
+**Partial answer to `bhatt2026.4`.** The interval optimization and certificate theorems are AI reviewed and Lean verified.
 
 This package gives an exact optimization subroutine for the distance-shape objective in
 [Bhatt et al. (2026), Section 3](https://doi.org/10.1007/s11538-026-01773-6): choose the
@@ -47,25 +47,9 @@ hardness of global least-squares ultrametric fitting. The proposed contribution 
 specific exact proportional-loss line search, incremental implementation, and certificate.
 Novelty has not been independently certified.
 
-[REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md) records the complete repository history/PR screening.
-Older tropical questions already approached in the repository were excluded. The selection
-does not assert that a 2026 question is longstanding; the older untouched Grassmannian
-classification question has a much larger unresolved scope.
+The formal model covers weighted scale profiling, the zero-data case, calibrated three-point coordinates, affine pieces and quadratic interval certificates. The complexity estimate for sorting and maintaining the coefficients is a paper argument. Global topology optimization and posterior sampling remain open.
 
-**Lean status: source-reviewed and uncompiled.** The paper's algebraic and analytic core
-has 34 independent Challenge/Solution targets, with literal definitions and signatures.
-The library and Solution have no intentional proof holes or added axioms. This is a proof
-draft: no elaboration, kernel verification, executed axiom audit, Comparator/NanoDa run,
-independent human review, or Palomar submission is claimed.
-
-The formal core covers weighted-loss reduction, positive-denominator/data dichotomy,
-coordinate regimes and ultrametric preservation, exact finite interval candidates, and
-certificate soundness. Classical graph realization of ultrametrics, automatic sorting of
-the breakpoint partition, operation counting, and refinement of the Python implementation
-are explicitly outside the formal core. See the manuscript's correspondence table.
-
-Exact checks pass for **263 certificates**, **4,788 independent comparisons and ultrametric
-checks**, and **1,006 rejected altered certificates**. These tests supplement the universal proofs.
+AI review checked the normalization at zero, strict positive-scale hypothesis, stationary candidate and flat-ratio case. Lean verified the library and Solution using only standard axioms.
 
 ## Files and reproduction
 
@@ -88,12 +72,11 @@ The first two solver input vectors use taxon-pair order `12,13,14,23,24,34`. The
 also accepts arbitrary positive coordinate vectors. The arithmetic-operation guarantee
 does not treat large Fraction numerators and denominators as constant-cost bit operations.
 
-## Next unresolved gates
+## Scope of repeated moves
 
-The current physical point must be an endpoint to obtain monotonic improvement from a
-move. A global convergence theorem for a specified family of moves and scalable global
-optimality bounds remain open here. Exact posterior sampling requires a correct proposal
-or transition kernel and is a separate task.
+If the current physical point lies on the segment, for example as an endpoint,
+exact minimization cannot increase the loss. Global convergence needs a condition
+on move selection. Exact posterior sampling would require a proposal or transition
+kernel with the desired stationary distribution.
 
-The-Anh Vu-Le directed this work. OpenAI Codex drafted the mathematics, implementation,
-paper and Lean sources. No person has checked this draft. License: Apache-2.0.
+See the [Apache-2.0 license](LICENSE).

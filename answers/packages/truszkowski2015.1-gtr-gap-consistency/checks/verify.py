@@ -178,6 +178,56 @@ def spectral_checks():
     return {"gtr_parameter_recoveries": checked, "repeated_eigenspace_rotation": True}
 
 
+def quartet_checks():
+    """An exact finite pattern table separating every true-split GTR fit."""
+    from math import lcm, prod
+    from itertools import permutations
+
+    def pair(x):
+        return tuple((1 + (3 if i == j else -1) * x) / 16
+                     for i, j in product(range(4), repeat=2))
+
+    def determinant(p):
+        def term(perm):
+            inversions = sum(perm[i] > perm[j] for i, j in combinations(range(4), 2))
+            return (-1) ** inversions * prod(p[4*i + perm[i]] for i in range(4))
+        return sum(term(perm) for perm in permutations(range(4)))
+
+    s = F(9, 10)
+    for r in [F(21, 20), F(101, 100), F(10001, 10000)]:
+        # Pendants in leaf order, then the edge of split 13|24.
+        a, b, c, d, e = s*s*r, s*s, s*r, s, 1/r
+        assert all(0 < x < 1 for x in [a, b, c, d, e])
+        assert a*e*b == s**4
+        fast = [a*c, b*d, a*e*d, b*e*c, c*e*d]
+        assert fast == [s**3*r*r, s**3, s**3, s**3, s**2]
+        tables = [pair(x) for x in fast]
+        dets = [determinant(p) for p in tables]
+        assert dets == [x**3/256 for x in fast]
+        gap = dets[0]*dets[1] - dets[2]*dets[3]
+        assert gap > 0
+        # Every determinant and every cofactor has magnitude at most one
+        # on probability matrices, so a true split misses some fast table
+        # by at least gap/4 in l1. Realize exact integer fast counts.
+        sep = gap / 4
+        unit = lcm(*(x.denominator for p in tables for x in p))
+        n = unit * (1 + int(8192 / (unit * sep**2)))
+        for p in tables:
+            counts = [n*x for x in p]
+            assert all(x > 0 and x.denominator == 1 for x in counts)
+            assert sum(counts) == n
+        # One all-A column per remaining nonempty mask. Fixing both
+        # hidden states to A gives probability at least 4^(-6) per column.
+        slow = 2**4 - 1 - len(fast)
+        assert n * sep**2 > 16 * slow * 12 + 8
+        # Product chi-square factor for the single perturbed fast pair.
+        truth = pair(s**3)
+        second = sum(x*x/y for x, y in zip(tables[0], truth))
+        assert second == 1 + sum((x-y)**2/y for x, y in zip(tables[0], truth))
+        assert second - 1 < 100 * (r-1)**2
+    return {"joint_gtr_quartet_separation": True, "tilt_second_moment": True}
+
+
 if __name__ == '__main__':
-    result = {**iid_checks(), **category_checks(), **spectral_checks()}
+    result = {**iid_checks(), **category_checks(), **spectral_checks(), **quartet_checks()}
     print(json.dumps(result, indent=2, sort_keys=True))

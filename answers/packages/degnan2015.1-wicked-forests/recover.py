@@ -1,9 +1,9 @@
 """Recover a rooted comb of cherries from rooted binary gene trees.
 
-Input: a JSON array of gene trees on the same labels. A leaf is a string and an
-internal node is a two-element array. Output: a tree in the same representation
-or null when the empirical order or the pairs are ambiguous. The guarantee is
-for the branch ordering and backbone-length regime specified in the paper.
+Read a JSON array of gene trees on the same labels. A leaf is a string and an
+internal node is a two-element array. Return a tree in the same representation
+or null when the pairs or the order of distinct forks are ambiguous. The
+paper specifies the branch ordering and backbone lengths for the guarantee.
 """
 from collections import Counter
 import json
@@ -40,7 +40,8 @@ def from_counts(labels, counts):
     if len(pairs) != len(labels)//2:
         return None
     pairs.sort(key=counts.__getitem__)
-    if len({counts[p] for p in pairs}) != len(pairs):
+    first = 1 if len(labels) % 2 else 2
+    if any(counts[pairs[i-1]] == counts[pairs[i]] for i in range(first, len(pairs))):
         return None
     unpaired = set(labels) - {a for pair in pairs for a in pair}
     if unpaired:

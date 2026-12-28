@@ -9,7 +9,9 @@ This package addresses `robinson1971.1` (1971), extending exact NNI chance proba
 - A proof that a pair at NNI distance at most five admits a shortest path preserving every common split.
 - Explicit local graph certificates on 4–8 ports, including the exact fourth and fifth sphere data.
 
-The question's unrestricted-radius programme remains open. This is also a **partial formalization of the paper**: numbered core results have matching Lean draft targets; the named actual-tree/scaffold and Prüfer applications remain mathematical prose, with the exact interfaces in [PROOF_MAP.md](PROOF_MAP.md). The Lean sources are source-reviewed and **uncompiled**; no kernel, Comparator or NanoDa run is claimed.
+The unrestricted radius problem remains open. The radius, ball and exact sphere results for split systems take a three-split small-scaffold condition as a hypothesis. The graph interpretation of compatible splits, cutting and gluing common scaffolds, completeness of the tree insertion procedure, shape orbits and Prüfer enumeration are paper arguments. See [the proof map](PROOF_MAP.md).
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Use
 
@@ -26,7 +28,7 @@ The input tree is a JSON undirected adjacency map: all vertices have degree one 
 
 ## Contents
 
-- `docs/paper.pdf`, `docs/paper.tex`: seven-page draft with complete mathematical proofs and explicit formal boundary.
+- `docs/paper.pdf`, `docs/paper.tex`: mathematical arguments and formal scope.
 - `src/neighborhoods.py`: source-tree dynamic program, unconditional formula and CLI.
 - `lean/`: pinned Lean/Mathlib project, actual finite core graphs and distance certificates, generic split/walk proofs, **109** synchronized independent Challenge/Solution targets.
 - `checks/`: independent binary-tree and NNI-graph constructions, exhaustive local certificates, source-DP and probability checks, offline metadata schema and reproducible archive builder.

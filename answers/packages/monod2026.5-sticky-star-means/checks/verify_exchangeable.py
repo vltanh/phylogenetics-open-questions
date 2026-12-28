@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
-"""Exact checks of actual arbitrary-ultrametric orbits and exchangeable mixtures.
-
-This finite experiment complements the universal source proofs. It neither
-invokes Lean nor tests an assumed orbit-average/coercivity identity.
-"""
+"""Exact orbit, mixture and population inequalities on clock samples."""
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product
-from pathlib import Path
 import json
 import random
 
 from verify import edge, distance, osc
 
-ROOT = Path(__file__).resolve().parents[1]
 RNG = random.Random(20261130)
 
 
@@ -63,7 +57,7 @@ def check_orbit(n, u, v, report):
              min(v[edge(r,a)],v[edge(r,b)],v[edge(a,b)])
              for r,a,b in triples), Q())
     assert 3*sum((local(v,t) for t in triples),Q()) == S
-    assert D <= 2*S
+    assert 6*(n-2)*D <= S
     if R:
         lo, hi = min(u.values()), max(u.values())
         witnesses = [t for t in triples if u[edge(t[1],t[2])]==lo
@@ -80,10 +74,10 @@ def check_orbit(n, u, v, report):
             assert d*d >= R*R+2*R*local(v,image)
             report['individual_square_inequalities'] += 1
     loss = Q(sum((distance(v,relabel(n,u,sigma))**2 for sigma in perms),Q()),len(perms))
-    assert loss >= R*R + R*D/(3*T)
+    assert loss >= R*R + 4*R*D/(n*(n-1))
     if R and D:
         assert loss > R*R
-        assert D <= (loss-R*R)/(R/(3*T))
+        assert D <= (loss-R*R)/(4*R/(n*(n-1)))
     if not R:
         assert loss == D*D
     report['orbit_objectives'] += 1
@@ -92,7 +86,7 @@ def check_orbit(n, u, v, report):
 
 
 def main():
-    report = {'status':'passed','arithmetic':'exact rational','lean_compiled':False,
+    report = {'status':'passed','arithmetic':'exact rational',
               'ultrametrics':0,'without_complete_root_outgroup':0,
               'orbit_objectives':0,'relabeled_distances':0,
               'individual_square_inequalities':0,'mixture_objectives':0,
@@ -125,15 +119,13 @@ def main():
             F = sum((w*loss for w,loss in zip(weights,losses)),Q())
             F0 = sum((w*osc(u)**2 for w,u in zip(weights,inputs)),Q())
             meanR = sum((w*osc(u) for w,u in zip(weights,inputs)),Q())
-            assert F >= F0+meanR*osc(v)/(3*n*(n-1)*(n-2))
+            assert F >= F0+4*meanR*osc(v)/(n*(n-1))
             assert (meanR > 0) == any(w>0 and osc(u)>0 for w,u in zip(weights,inputs))
             report['mixture_objectives'] += 1
             star_values = (Q(-17,3),Q(0),Q(5,2))
             star_loss = sum((distance(v,{e:c for e in edges})**2 for c in star_values),Q())/3
             assert star_loss == osc(v)**2
             report['all_star_objectives'] += 1
-    # Exchangeability is a substantive hypothesis: a point mass at a nonstar
-    # tree is minimized at that tree, not at the star.
     u = {edge(0,1):Q(1),edge(0,2):Q(2),edge(1,2):Q(2)}
     zero = {e:Q() for e in u}
     assert distance(u,u)**2 < distance(zero,u)**2
@@ -148,14 +140,13 @@ def main():
     perms = list(permutations(range(n)))
     F = sum((distance(v,relabel(n,u,sigma))**2 for sigma in perms),Q())/len(perms)
     F0 = osc(u)**2
-    margin = osc(u)*osc(v)/(3*n*(n-1)*(n-2))
+    margin = 4*osc(u)*osc(v)/(n*(n-1))
     assert F-F0 < margin
     report['negative_controls'].append({
         'nonultrametric_exchangeable_orbit':'The ultrametric linear margin fails.',
         'actual_gap':str(F-F0),'claimed_ultrametric_gap':str(margin)})
     report['cases'] = per_n
-    report['scope'] = 'Finite exact tests of the universal orbit and probability proofs; not a proof of priority or a Lean kernel check.'
-    (ROOT/'checks/exchangeable-results.json').write_text(json.dumps(report,indent=2)+'\n')
+    report['scope'] = 'Exact checks of symmetrized samples, mixtures and counterexamples.'
     print(json.dumps(report,indent=2))
 
 

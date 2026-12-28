@@ -1,4 +1,8 @@
-import PathAttachment.Fibres
+module
+
+public import PathAttachment.Fibres
+
+@[expose] public section
 
 noncomputable section
 
@@ -11,7 +15,7 @@ theorem atom_mass_nonneg (a : Atom) (ha : a.Positive) (j : ℕ) : 0 ≤ a.mass j
 theorem atom_mass_pos_iff (a : Atom) (ha : a.Positive) (j : ℕ) :
     0 < a.mass j ↔ Incident a j := by
   unfold Atom.mass Incident
-  split_ifs <;> simp_all [Atom.Positive] <;> linarith [ha.1, ha.2]
+  split_ifs <;> simp_all [Atom.Positive]
 
 theorem mass_nonneg {ι : Type*} [Fintype ι] (A : ι → Atom)
     (ha : ∀ i, (A i).Positive) (j : ℕ) : 0 ≤ mass A j := by
@@ -76,9 +80,9 @@ def coverAtom (p : ℕ → ℝ) (C : Finset ℕ) (i : C) : Atom where
 theorem incidence_pos_of_positive (p : ℕ → ℝ) (C : Finset ℕ)
     (h : Covers p C) (j : ℕ) (hj : 0 < p j) : 0 < incidence C j := by
   obtain hc | hc := h.2.2 j hj
-  · simp only [incidence, if_pos hc]
+  · simp only [incidence, ite_eq_left hc]
     split_ifs <;> norm_num
-  · simp only [incidence, if_pos hc]
+  · simp only [incidence, ite_eq_left hc]
     split_ifs <;> norm_num
 
 theorem cover_atom_positive (p : ℕ → ℝ) (C : Finset ℕ)
@@ -96,7 +100,7 @@ theorem cover_mass (p : ℕ → ℝ) (C : Finset ℕ) (h : Covers p C) (j : ℕ)
       if j ∈ C then p j / incidence C j else 0 := by
     by_cases hj : j ∈ C
     · let v : C := ⟨j, hj⟩
-      rw [if_pos hj]
+      rw [ite_eq_left hj]
       rw [show p j / incidence C j =
         (if j = v.val then p v.val / incidence C v.val else 0) by simp [v]]
       apply Finset.sum_eq_single v
@@ -108,7 +112,7 @@ theorem cover_mass (p : ℕ → ℝ) (C : Finset ℕ) (h : Covers p C) (j : ℕ)
           exact heq.symm
         simp [hne]
       · simp
-    · rw [if_neg hj]
+    · rw [ite_eq_right hj]
       apply Finset.sum_eq_zero
       intro i _
       have hne : j ≠ i.val := by
@@ -120,7 +124,7 @@ theorem cover_mass (p : ℕ → ℝ) (C : Finset ℕ) (h : Covers p C) (j : ℕ)
       if 0 < j ∧ j - 1 ∈ C then p j / incidence C j else 0 := by
     by_cases hj : 0 < j ∧ j - 1 ∈ C
     · let v : C := ⟨j - 1, hj.2⟩
-      rw [if_pos hj]
+      rw [ite_eq_left hj]
       have hv : j = v.val + 1 := by dsimp [v]; omega
       rw [show p j / incidence C j =
         (if j = v.val + 1 then p (v.val + 1) / incidence C (v.val + 1) else 0) by simp [hv]]
@@ -134,7 +138,7 @@ theorem cover_mass (p : ℕ → ℝ) (C : Finset ℕ) (h : Covers p C) (j : ℕ)
           omega
         simp [hne]
       · simp
-    · rw [if_neg hj]
+    · rw [ite_eq_right hj]
       apply Finset.sum_eq_zero
       intro i _
       have hne : j ≠ i.val + 1 := by
@@ -142,13 +146,13 @@ theorem cover_mass (p : ℕ → ℝ) (C : Finset ℕ) (h : Covers p C) (j : ℕ)
         apply hj
         refine ⟨by omega, ?_⟩
         have : j - 1 = i.val := by omega
-        simpa [this] using i.property
+        simpa only [this] using i.property
       simp [hne]
   rw [hleft, hright]
   by_cases hp : 0 < p j
   · have hd := incidence_pos_of_positive p C h j hp
     unfold incidence at *
-    split_ifs at * <;> norm_num at * <;> linarith
+    split_ifs at * <;> norm_num at *
   · have hz : p j = 0 := le_antisymm (le_of_not_gt hp) (h.1 j)
     simp [hz]
 

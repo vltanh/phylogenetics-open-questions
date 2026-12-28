@@ -133,7 +133,7 @@ def mean {ι : Type*} [Fintype ι] (w x : ι → ℝ) : ℝ := ∑ i, w i * x i
 def covariance {ι : Type*} [Fintype ι] (w x y : ι → ℝ) : ℝ :=
   mean w (fun i => x i * y i) - mean w x * mean w y
 
-/-- Noise is sampled first; the common inheritance choice is independent of that noise.
+/-- The common inheritance choice is independent of the sampled noise.
 The two noise coordinates may be correlated with one another. -/
 def decoratedCov {ι : Type*} [Fintype ι] (w x y : ι → ℝ) (g t : ℝ) : ℝ :=
   mean w (fun i => twoMean g (x i * (y i + t)) ((x i + t) * y i)) -

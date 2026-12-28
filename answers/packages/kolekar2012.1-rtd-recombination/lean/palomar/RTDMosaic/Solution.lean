@@ -17,34 +17,34 @@ theorem window_train_cons (L a p k : ℕ) (as : List ℕ)
   exact RTDMosaic.window_train_cons L a p k as hL ha
 
 theorem histogram_a (L k : ℕ) (as : List ℕ)
-    (hk : 0<k) (hL : k≤L) (ha : ∀ a∈as,k≤a) :
+    (hk : 0<k) (hL : k ≤ L) (ha : ∀ a∈as,k ≤ a) :
     returnHistogram (train L as) (List.replicate k Base.A) = formulaA L k as := by
   exact RTDMosaic.histogram_a L k as hk hL ha
 
 theorem histogram_c (L k : ℕ) (as : List ℕ)
-    (hk : 0<k) (hL : k≤L) (ha : ∀ a∈as,k≤a) :
+    (hk : 0<k) (hL : k ≤ L) (ha : ∀ a∈as,k ≤ a) :
     returnHistogram (train L as) (List.replicate k Base.C) = formulaC L k as := by
   exact RTDMosaic.histogram_c L k as hk hL ha
 
 theorem histogram_ca (L u v : ℕ) (as : List ℕ)
-    (hu : 0<u) (hv : 0<v) (hL : u+v≤L) (ha : ∀ a∈as,u+v≤a) :
+    (hu : 0<u) (hv : 0<v) (hL : u+v ≤ L) (ha : ∀ a∈as,u+v ≤ a) :
     returnHistogram (train L as) (List.replicate u Base.C ++ List.replicate v Base.A) =
       formulaCA L (u+v) as := by
   exact RTDMosaic.histogram_ca L u v as hu hv hL ha
 
 theorem histogram_ac (L u v : ℕ) (as : List ℕ)
-    (hu : 0<u) (hv : 0<v) (hL : u+v≤L) (ha : ∀ a∈as,u+v≤a) :
+    (hu : 0<u) (hv : 0<v) (hL : u+v ≤ L) (ha : ∀ a∈as,u+v ≤ a) :
     returnHistogram (train L as) (List.replicate u Base.A ++ List.replicate v Base.C) =
       formulaAC L (u+v) as := by
   exact RTDMosaic.histogram_ac L u v as hu hv hL ha
 
 theorem histogram_other (L : ℕ) (as : List ℕ) (w : DNA)
-    (hw : w ≠ []) (hL : w.length≤L) (ha : ∀ a∈as,w.length≤a)
+    (hw : w ≠ []) (hL : w.length ≤ L) (ha : ∀ a∈as,w.length ≤ a)
     (hnot : ¬simpleWord w) : returnHistogram (train L as) w = 0 := by
   exact RTDMosaic.histogram_other L as w hw hL ha hnot
 
 theorem short_profile_fibre (K L : ℕ) (as bs : List ℕ)
-    (hK : 2≤K) (hL : K≤L) (ha : ∀ a∈as,K≤a) (hb : ∀ b∈bs,K≤b) :
+    (hK : 2 ≤ K) (hL : K ≤ L) (ha : ∀ a∈as,K ≤ a) (hb : ∀ b∈bs,K ≤ b) :
     ShortEqual K (train L as) (train L bs) ↔ SameRunData as bs := by
   exact RTDMosaic.short_profile_fibre K L as bs hK hL ha hb
 
@@ -53,7 +53,7 @@ theorem interior_permutation_data (first last : ℕ) (xs ys : List ℕ)
   exact RTDMosaic.interior_permutation_data first last xs ys hp
 
 theorem arbitrary_bound_mosaic_profiles (K L s t : ℕ)
-    (hL : K≤L) (hs : K≤s) (ht : K≤t) :
+    (hL : K ≤ L) (hs : K ≤ s) (ht : K ≤ t) :
     ShortEqual K (train L (pRuns s t)) (train L (rRuns s t)) ∧
     ShortEqual K (train L (qRuns s t)) (train L (rRuns s t)) := by
   exact RTDMosaic.arbitrary_bound_mosaic_profiles K L s t hL hs ht
@@ -68,7 +68,7 @@ theorem family_single_crossover (K : ℕ) :
     familyR K = (familyP K).take (7*K+1) ++ (familyQ K).drop (7*K+1) := by
   exact RTDMosaic.family_single_crossover K
 
-theorem family_novel (K : ℕ) (hK : 1≤K) :
+theorem family_novel (K : ℕ) (hK : 1 ≤ K) :
     familyR K ≠ familyP K ∧ familyR K ≠ familyQ K := by
   exact RTDMosaic.family_novel K hK
 
@@ -122,7 +122,7 @@ theorem suffix_boundary_summary (k b : ℕ) (ps : List ℕ) :
   exact RTDMosaic.suffix_boundary_summary k b ps
 
 theorem prefix_summary_extend (k p q : ℕ) (ps : List ℕ)
-    (hq : lastPos (p::ps)+k≤q) :
+    (hq : lastPos (p::ps)+k ≤ q) :
     moments (returnGaps k ((p::ps) ++ [q])) =
       addGap (q-(lastPos (p::ps)+k)) (moments (returnGaps k (p::ps))) := by
   exact RTDMosaic.prefix_summary_extend k p q ps hq

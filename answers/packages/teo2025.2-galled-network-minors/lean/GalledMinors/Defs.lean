@@ -1,13 +1,15 @@
-import Mathlib.Logic.Relation
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.DeriveFintype
+module
 
--- BEGIN SHARED DEFINITIONS
+public import Mathlib.Logic.Relation
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.DeriveFintype
+
+@[expose] public section
 namespace GalledMinors
 
 /-- Exactly one neighbor, expressed without a cardinality convention. -/
@@ -36,7 +38,7 @@ structure BinaryNetwork {V : Type*} (A : V → V → Prop) (root : V) : Prop whe
 def TreeChild {V : Type*} (A : V → V → Prop) : Prop :=
   ∀ v, ¬ Leaf A v → ∃ w, A v w ∧ ¬ Hybrid A w
 
-/-- Tree arcs increase time; arcs into reticulations preserve time. -/
+/-- Tree arcs increase time and arcs into reticulations preserve time. -/
 def Temporal {V : Type*} (A : V → V → Prop) : Prop :=
   ∃ t : V → ℕ, ∀ u v, A u v →
     (Hybrid A v → t u = t v) ∧ (¬ Hybrid A v → t u < t v)
@@ -141,4 +143,3 @@ def branch {n : ℕ} (i : Fin n) : Set (Vertex n) := {v | match v with
   | _ => False}
 
 end GalledMinors
--- END SHARED DEFINITIONS

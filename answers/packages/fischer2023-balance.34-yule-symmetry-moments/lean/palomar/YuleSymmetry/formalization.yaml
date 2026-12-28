@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact Yule symmetry-node moments
-  description: Exact finite Yule moments via powers of ranked-history multiplicities, a certified mean
-    slope, and a positive lower variance bound.
+  description: Exact finite Yule moments via powers of ranked-history multiplicities, a certified mean slope,
+    and a positive lower variance bound.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,6 +18,12 @@ classification:
   - 05C05
   - 92D15
 sources:
+- title: Exact symmetry-node moments for Yule trees
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
 - title: Symmetry nodes index
   authors:
   - Mareike Fischer
@@ -25,7 +32,7 @@ sources:
   - Annemarie Luise Kühn
   - Kristina Wicke
   id: doi:10.1007/978-3-031-39800-1_18
-  type: other
+  type: book
   location: https://doi.org/10.1007/978-3-031-39800-1_18
   relationship: adapts
   note: Chapter 18, p. 212 asks for the finite Yule mean and variance.
@@ -45,8 +52,8 @@ sources:
   authors:
   - Cecilia Holmgren
   - Svante Janson
-  note: Theorem 1.7 and Corollary 1.15 establish the finite fringe expectation and general moment and
-    fluctuation limits.
+  note: The author preprint gives the fringe expectation in Theorem 1.4 and the bounded-toll limit in Corollary
+    1.24.
   location: https://doi.org/10.1214/EJP.v20-3627
   type: article
   relationship: adapts
@@ -63,75 +70,136 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 12 uncompiled compared statements, with 12 explicit holes in implementation proofs.
-  sorry_count: 12
+  scope: Unordered tree codes, factorial history counts, exact moments from grouped history mass, fuelled
+    evaluation under the ranked-history recurrence, quadratic weighted visit bounds and local symmetry identities.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: Lean, NanoDa and verified Con-Ron accepted the 27 listed targets.
 fidelity:
-  divergences: Chapter 18, p. 212 asks for the finite Yule mean and variance. The Lean draft uses finite
-    canonical unordered trees. Its pending proofs have not been compiled.
+  divergences: Lean proves the finite moment identities from actual grouped histories. The fuelled recurrence
+    evaluation assumes the ranked-history recurrence. The manuscript gives that recurrence, the bit bound,
+    mean and variance slopes, and the classifier.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted the 27 listed targets.
 alignment:
   namespace: YuleSymmetryChallenge
   statements:
-  - source: Theorem 1, equal-probability Yule growth histories
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.size_pos
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.join_size
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.sym_lt_size
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.grow_length
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.grow_size
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.histories_size
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
     lean: YuleSymmetryChallenge.total_histories
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 1, powered-history recurrence
-    lean: YuleSymmetryChallenge.recurrence
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.join_mem_shapes
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 1, dynamic evaluation equals indexed sum
-    lean: YuleSymmetryChallenge.exact_eval
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.size_of_mem_shapes
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 1, Yule normalizer and exact finite moments
-    lean: YuleSymmetryChallenge.finite_moments
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.Shape.grow_mem_shapes
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 1, quadratic bound for visits weighted by powering cost
+    status: proved
+  - source: Theorem 1, literal growth histories and support of the shape enumeration
+    lean: YuleSymmetryChallenge.histories_mem_shapes
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, normalization and exact moments of the literal-history law
+    lean: YuleSymmetryChallenge.sum_histories
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, normalization and exact moments of the literal-history law
+    lean: YuleSymmetryChallenge.mass_eq_sum_histories
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, normalization and exact moments of the literal-history law
+    lean: YuleSymmetryChallenge.mass_one_zero
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, normalization and exact moments of the literal-history law
+    lean: YuleSymmetryChallenge.moments_from_mass
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, quadratic bound for weighted split visits
+    lean: YuleSymmetryChallenge.weighted_visits_bound
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, quadratic bound for weighted split visits
     lean: YuleSymmetryChallenge.costs
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 1, bound on integer entries
-    lean: YuleSymmetryChallenge.entry_bound
+    status: proved
+  - source: Theorem 1, finite table identities and evaluation under the ranked-history recurrence
+    lean: YuleSymmetryChallenge.mass_nonnegative
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 2, exact fringe mean
-    lean: YuleSymmetryChallenge.finite_mean
+    status: proved
+  - source: Theorem 1, finite table identities and evaluation under the ranked-history recurrence
+    lean: YuleSymmetryChallenge.mass_one_leaf
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 2, certified slope
-    lean: YuleSymmetryChallenge.mean_slope_enclosure
+    status: proved
+  - source: Theorem 1, finite table identities and evaluation under the ranked-history recurrence
+    lean: YuleSymmetryChallenge.exact_eval_of_recurrence
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 2, Yule mean error
-    lean: YuleSymmetryChallenge.mean_error
+    status: proved
+  - source: Theorem 1, finite table identities and evaluation under the ranked-history recurrence
+    lean: YuleSymmetryChallenge.finite_moments_of_recurrence
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 2, protected four-fringe variance lower bound
-    lean: YuleSymmetryChallenge.protected_variance
+    status: proved
+  - source: Theorems 1 and 2, unordered codes, equal-child correction and unequal ancestors
+    lean: YuleSymmetryChallenge.Shape.code_eq_iff_unorderedIso
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Theorem 2, positive linear variance and normalized limit distribution
-    lean: YuleSymmetryChallenge.fluctuations
+    status: proved
+  - source: Theorems 1 and 2, unordered codes, equal-child correction and unequal ancestors
+    lean: YuleSymmetryChallenge.Shape.size_of_unorderedIso
     module: YuleSymmetry.Solution
-    status: stated
-  - source: Application, uniform-vs-Yule threshold error
-    lean: YuleSymmetryChallenge.model_classification
+    status: proved
+  - source: Theorems 1 and 2, unordered codes, equal-child correction and unequal ancestors
+    lean: YuleSymmetryChallenge.Shape.join_sym_of_size_ne
     module: YuleSymmetry.Solution
-    status: stated
+    status: proved
+  - source: Theorems 1 and 2, unordered codes, equal-child correction and unequal ancestors
+    lean: YuleSymmetryChallenge.Shape.protected_join_difference
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorems 1 and 2, unordered codes, equal-child correction and unequal ancestors
+    lean: YuleSymmetryChallenge.equal_child_binomial
+    module: YuleSymmetry.Solution
+    status: proved
+  - source: Theorem 1, bound for each entry in terms of the number of shapes
+    lean: YuleSymmetryChallenge.entry_bound_by_shape_count
+    module: YuleSymmetry.Solution
+    status: proved

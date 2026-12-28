@@ -1,112 +1,21 @@
-import Mathlib
+module
+
+public import RareRoute.Model
+
+@[expose] public section
 
 /-!
 # Literal single-blob ladder
 
 `k` counts the added ears.  The network has `r = k+1` hybrid vertices and
 `n = k+4` leaves.  The constructors `side i` and `z i` represent the paper's
-S_(i+1) and z_(i+1).  No connectivity or absence-of-bridges hypothesis is
-assumed.  The deleted-edge paths below are derived from the literal arcs.
-
-This file is a source-reviewed Lean draft; it has not been compiled.
+S_(i+1) and z_(i+1).
+The deleted-edge paths follow the arcs.
 -/
 
 namespace RareRoute.Graph
 
-inductive Vertex (k : ℕ) where
-  | root : Fin (k+1) → Vertex k
-  | hybrid : Fin (k+1) → Vertex k
-  | side : Fin k → Vertex k
-  | z : Fin k → Vertex k
-  | u | aNode | cNode | a | b | c | x
-  deriving DecidableEq, Fintype, Repr
-
-inductive CoreArc (k : ℕ) where
-  | ru | rc | ua | ah | ch
-  | up : Fin k → CoreArc k
-  | side : Fin k → CoreArc k
-  | down : Fin k → CoreArc k
-  | chain : Fin k → CoreArc k
-  deriving DecidableEq, Fintype, Repr
-
-inductive Arc (k : ℕ) where
-  | core : CoreArc k → Arc k
-  | a | b | c | x
-  | z : Fin k → Arc k
-  deriving DecidableEq, Fintype, Repr
-
 variable {k : ℕ}
-
-def CoreArc.src : CoreArc k → Vertex k
-  | .ru => .root 0
-  | .rc => .root 0
-  | .ua => .u
-  | .ah => .aNode
-  | .ch => .cNode
-  | .up i => .root i.succ
-  | .side i => .root i.succ
-  | .down i => .side i
-  | .chain i => .hybrid i.castSucc
-
-def CoreArc.dst : CoreArc k → Vertex k
-  | .ru => .u
-  | .rc => .cNode
-  | .ua => .aNode
-  | .ah => .hybrid 0
-  | .ch => .hybrid 0
-  | .up i => .root i.castSucc
-  | .side i => .side i
-  | .down i => .hybrid i.succ
-  | .chain i => .hybrid i.succ
-
-def CoreArc.stage : CoreArc k → ℕ
-  | .ru | .rc | .ua | .ah | .ch => 0
-  | .up i | .side i | .down i | .chain i => i.val+1
-
-def Arc.src : Arc k → Vertex k
-  | .core e => e.src
-  | .a => .aNode
-  | .b => .u
-  | .c => .cNode
-  | .x => .hybrid (Fin.last k)
-  | .z i => .side i
-
-def Arc.dst : Arc k → Vertex k
-  | .core e => e.dst
-  | .a => .a
-  | .b => .b
-  | .c => .c
-  | .x => .x
-  | .z i => .z i
-
-def Directed (u v : Vertex k) : Prop :=
-  ∃ e : Arc k, e.src = u ∧ e.dst = v
-
-def CoreAdj (u v : Vertex k) : Prop :=
-  ∃ e : CoreArc k, (e.src = u ∧ e.dst = v) ∨ (e.src = v ∧ e.dst = u)
-
-def Adj (u v : Vertex k) : Prop :=
-  ∃ e : Arc k, (e.src = u ∧ e.dst = v) ∨ (e.src = v ∧ e.dst = u)
-
-def DeletedCoreAdj (bad : CoreArc k) (u v : Vertex k) : Prop :=
-  ∃ e : CoreArc k, e ≠ bad ∧
-    ((e.src = u ∧ e.dst = v) ∨ (e.src = v ∧ e.dst = u))
-
-def IsCore : Vertex k → Prop
-  | .root _ | .hybrid _ | .side _ | .u | .aNode | .cNode => True
-  | _ => False
-
-def IsLeaf : Vertex k → Prop
-  | .a | .b | .c | .x | .z _ => True
-  | _ => False
-
-def rank : Vertex k → ℕ
-  | .root i => k - i.val
-  | .u => k+1
-  | .aNode | .cNode => k+2
-  | .side _ => k+1
-  | .hybrid i => k+3+i.val
-  | _ => 2*k+5
 
 theorem arc_rank_increases (e : Arc k) : rank e.src < rank e.dst := by
   cases e with
@@ -122,10 +31,6 @@ theorem directed_rank_increases {u v : Vertex k} (h : Directed u v) :
     rank u < rank v := by
   obtain ⟨e, rfl, rfl⟩ := h
   exact arc_rank_increases e
-
-inductive Reach {V : Type*} (R : V → V → Prop) : V → V → Prop
-  | refl (v) : Reach R v v
-  | tail {u v w} : Reach R u v → R v w → Reach R u w
 
 namespace Reach
 
@@ -203,7 +108,7 @@ theorem core_reachable (v : Vertex k) (hv : IsCore v) :
   | root i => exact root_reachable i
   | hybrid i => exact hybrid_reachable i
   | side i => exact .tail (root_reachable i.succ) (core_arc_forward (.side i))
-  | u => exact .single (core_arc_forward .ru)
+  | fork => exact .single (core_arc_forward .ru)
   | aNode => exact .tail (.single (core_arc_forward .ru)) (core_arc_forward .ua)
   | cNode => exact .single (core_arc_forward .rc)
   | a => exact False.elim hv
@@ -244,27 +149,30 @@ theorem old_spine_equal (bad : CoreArc k) (i : Fin k)
     intro heq
     have heq' := congrArg CoreArc.stage heq
     omega
-  simpa using spine_equal colour i.val (by omega) hh
+  have he : (⟨i.val, by omega⟩ : Fin (k+1)) = i.castSucc := Fin.ext rfl
+  have hsp := spine_equal colour i.val (by omega) hh
+  rw [he] at hsp
+  exact hsp
 
 theorem no_single_core_cut (bad : CoreArc k) (colour : Vertex k → Bool)
     (h : ∀ e : CoreArc k, e ≠ bad → colour e.src = colour e.dst) :
     colour bad.src = colour bad.dst := by
   cases bad with
   | ru =>
-    exact (h .rc (by decide)).trans ((h .ch (by decide)).trans
-      ((h .ah (by decide)).symm.trans (h .ua (by decide)).symm))
+    exact (h .rc (by simp)).trans ((h .ch (by simp)).trans
+      ((h .ah (by simp)).symm.trans (h .ua (by simp)).symm))
   | rc =>
-    exact (h .ru (by decide)).trans ((h .ua (by decide)).trans
-      ((h .ah (by decide)).trans (h .ch (by decide)).symm))
+    exact (h .ru (by simp)).trans ((h .ua (by simp)).trans
+      ((h .ah (by simp)).trans (h .ch (by simp)).symm))
   | ua =>
-    exact (h .ru (by decide)).symm.trans ((h .rc (by decide)).trans
-      ((h .ch (by decide)).trans (h .ah (by decide)).symm))
+    exact (h .ru (by simp)).symm.trans ((h .rc (by simp)).trans
+      ((h .ch (by simp)).trans (h .ah (by simp)).symm))
   | ah =>
-    exact (h .ua (by decide)).symm.trans ((h .ru (by decide)).symm.trans
-      ((h .rc (by decide)).trans (h .ch (by decide))))
+    exact (h .ua (by simp)).symm.trans ((h .ru (by simp)).symm.trans
+      ((h .rc (by simp)).trans (h .ch (by simp))))
   | ch =>
-    exact (h .rc (by decide)).symm.trans ((h .ru (by decide)).trans
-      ((h .ua (by decide)).trans (h .ah (by decide))))
+    exact (h .rc (by simp)).symm.trans ((h .ru (by simp)).trans
+      ((h .ua (by simp)).trans (h .ah (by simp))))
   | up i =>
     have old := old_spine_equal (.up i) i rfl colour h
     exact (h (.side i) (by simp)).trans ((h (.down i) (by simp)).trans
@@ -301,7 +209,7 @@ theorem reach_of_no_separating_colour {V : Type*} (R : V → V → Prop)
       simp [colour, hu, hv]
   have haa : Reach R a a := .refl a
   have contra := h colour mono
-  simpa [colour, haa, hab] using contra
+  simp [colour, haa, hab] at contra
 
 theorem core_arc_has_alternate_path (bad : CoreArc k) :
     Reach (DeletedCoreAdj bad) bad.src bad.dst := by
@@ -340,83 +248,27 @@ theorem all_vertices_reachable (v : Vertex k) :
   | root i => exact full_core_reachable _ trivial
   | hybrid i => exact full_core_reachable _ trivial
   | side i => exact full_core_reachable _ trivial
-  | u => exact full_core_reachable _ trivial
+  | fork => exact full_core_reachable _ trivial
   | aNode => exact full_core_reachable _ trivial
   | cNode => exact full_core_reachable _ trivial
-  | a => exact .tail (full_core_reachable .aNode trivial)
+  | a =>
+    exact .tail (full_core_reachable .aNode trivial)
       ⟨.a, Or.inl ⟨rfl, rfl⟩⟩
-  | b => exact .tail (full_core_reachable .u trivial)
+  | b =>
+    exact .tail (full_core_reachable .fork trivial)
       ⟨.b, Or.inl ⟨rfl, rfl⟩⟩
-  | c => exact .tail (full_core_reachable .cNode trivial)
+  | c =>
+    exact .tail (full_core_reachable .cNode trivial)
       ⟨.c, Or.inl ⟨rfl, rfl⟩⟩
-  | x => exact .tail (full_core_reachable (.hybrid (Fin.last k)) trivial)
+  | x =>
+    exact .tail (full_core_reachable (.hybrid (Fin.last k)) trivial)
       ⟨.x, Or.inl ⟨rfl, rfl⟩⟩
-  | z i => exact .tail (full_core_reachable (.side i) trivial)
+  | z i =>
+    exact .tail (full_core_reachable (.side i) trivial)
       ⟨.z i, Or.inl ⟨rfl, rfl⟩⟩
 
 /- These explicit equivalences count *actual vertices and arcs*, including the
 pendant arcs.  The cyclomatic number is therefore k+1, not an assumed label. -/
-def vertexCode : Vertex k ≃
-    (Fin 7 ⊕ (Fin (k+1) ⊕ (Fin (k+1) ⊕ (Fin k ⊕ Fin k)))) where
-  toFun
-    | .u => .inl 0
-    | .aNode => .inl 1
-    | .cNode => .inl 2
-    | .a => .inl 3
-    | .b => .inl 4
-    | .c => .inl 5
-    | .x => .inl 6
-    | .root i => .inr (.inl i)
-    | .hybrid i => .inr (.inr (.inl i))
-    | .side i => .inr (.inr (.inr (.inl i)))
-    | .z i => .inr (.inr (.inr (.inr i)))
-  invFun
-    | .inl i => match i with
-      | 0 => .u | 1 => .aNode | 2 => .cNode | 3 => .a
-      | 4 => .b | 5 => .c | 6 => .x
-    | .inr (.inl i) => .root i
-    | .inr (.inr (.inl i)) => .hybrid i
-    | .inr (.inr (.inr (.inl i))) => .side i
-    | .inr (.inr (.inr (.inr i))) => .z i
-  left_inv v := by cases v <;> rfl
-  right_inv c := by
-    rcases c with i | i | i | i | i
-    · fin_cases i <;> rfl
-    all_goals rfl
-
-def coreArcCode : CoreArc k ≃ (Fin 5 ⊕ (Fin 4 × Fin k)) where
-  toFun
-    | .ru => .inl 0 | .rc => .inl 1 | .ua => .inl 2
-    | .ah => .inl 3 | .ch => .inl 4
-    | .up i => .inr (0,i) | .side i => .inr (1,i)
-    | .down i => .inr (2,i) | .chain i => .inr (3,i)
-  invFun
-    | .inl i => match i with
-      | 0 => .ru | 1 => .rc | 2 => .ua | 3 => .ah | 4 => .ch
-    | .inr (i,j) => match i with
-      | 0 => .up j | 1 => .side j | 2 => .down j | 3 => .chain j
-  left_inv e := by cases e <;> rfl
-  right_inv c := by
-    rcases c with i | ⟨i,j⟩ <;> fin_cases i <;> rfl
-
-def arcCode : Arc k ≃ (CoreArc k ⊕ (Fin 4 ⊕ Fin k)) where
-  toFun
-    | .core e => .inl e
-    | .a => .inr (.inl 0) | .b => .inr (.inl 1)
-    | .c => .inr (.inl 2) | .x => .inr (.inl 3)
-    | .z i => .inr (.inr i)
-  invFun
-    | .inl e => .core e
-    | .inr (.inl i) => match i with
-      | 0 => .a | 1 => .b | 2 => .c | 3 => .x
-    | .inr (.inr i) => .z i
-  left_inv e := by cases e <;> rfl
-  right_inv c := by
-    rcases c with e | i | i
-    · rfl
-    · fin_cases i <;> rfl
-    · rfl
-
 theorem vertex_count : Fintype.card (Vertex k) = 4*k+9 := by
   rw [Fintype.card_congr (vertexCode (k:=k))]
   simp only [Fintype.card_sum, Fintype.card_fin]
@@ -438,14 +290,14 @@ theorem cyclomatic_count :
   omega
 
 
- theorem core_arc_endpoints_injective :
+theorem core_arc_endpoints_injective :
     Function.Injective (fun e : CoreArc k => (e.src,e.dst)) := by
   intro e f h
   have hs := congrArg Prod.fst h
   have ht := congrArg Prod.snd h
   cases e <;> cases f <;> simp_all [CoreArc.src, CoreArc.dst]
 
- theorem arc_endpoints_injective :
+theorem arc_endpoints_injective :
     Function.Injective (fun e : Arc k => (e.src,e.dst)) := by
   intro e f h
   have hs := congrArg Prod.fst h
@@ -536,7 +388,7 @@ theorem cyclomatic_count :
     | z j =>
       simp_all [Arc.src, Arc.dst]
 
- theorem arcs_ne_opposite (e f : Arc k) :
+theorem arcs_ne_opposite (e f : Arc k) :
     ¬(e.src = f.dst ∧ e.dst = f.src) := by
   rintro ⟨hs, ht⟩
   have he := arc_rank_increases e
@@ -544,430 +396,241 @@ theorem cyclomatic_count :
   rw [hs, ht] at he
   omega
 
- def incoming (v : Vertex k) : Finset (Arc k) :=
-  Finset.univ.filter (fun e => e.dst = v)
-
- def outgoing (v : Vertex k) : Finset (Arc k) :=
-  Finset.univ.filter (fun e => e.src = v)
-
- theorem in_u : incoming (k:=k) .u = {.core .ru} := by
-  ext e
+theorem in_u : incoming (k:=k) .fork = {.core .ru} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_aNode : incoming (k:=k) .aNode = {.core .ua} := by
-  ext e
+theorem in_aNode : incoming (k:=k) .aNode = {.core .ua} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_cNode : incoming (k:=k) .cNode = {.core .rc} := by
-  ext e
+theorem in_cNode : incoming (k:=k) .cNode = {.core .rc} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_a : incoming (k:=k) .a = {.a} := by
-  ext e
+theorem in_a : incoming (k:=k) .a = {.a} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_b : incoming (k:=k) .b = {.b} := by
-  ext e
+theorem in_b : incoming (k:=k) .b = {.b} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_c : incoming (k:=k) .c = {.c} := by
-  ext e
+theorem in_c : incoming (k:=k) .c = {.c} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_x : incoming (k:=k) .x = {.x} := by
-  ext e
+theorem in_x : incoming (k:=k) .x = {.x} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_z (i : Fin k) : incoming (k:=k) (.z i) = {.z i} := by
-  ext e
+theorem in_z (i : Fin k) : incoming (k:=k) (.z i) = {.z i} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_side (i : Fin k) : incoming (k:=k) (.side i) = {.core (.side i)} := by
-  ext e
+theorem in_side (i : Fin k) : incoming (k:=k) (.side i) = {.core (.side i)} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_hybrid_zero : incoming (k:=k) (.hybrid 0) = {.core .ah, .core .ch} := by
-  ext e
+theorem in_hybrid_zero : incoming (k:=k) (.hybrid 0) = {.core .ah, .core .ch} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_hybrid_succ (i : Fin k) : incoming (k:=k) (.hybrid i.succ) = {.core (.down i), .core (.chain i)} := by
-  ext e
+theorem in_hybrid_succ (i : Fin k) : incoming (k:=k) (.hybrid i.succ) = {.core (.down i), .core (.chain i)} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst, Ne.symm (Fin.succ_ne_zero i)]
+  | _ => simp [Arc.dst]
 
- theorem in_root_castSucc (i : Fin k) : incoming (k:=k) (.root i.castSucc) = {.core (.up i)} := by
-  ext e
+theorem in_root_castSucc (i : Fin k) : incoming (k:=k) (.root i.castSucc) = {.core (.up i)} := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem in_root_last : incoming (k:=k) (.root (Fin.last k)) = ∅ := by
-  ext e
+theorem in_root_last : incoming (k:=k) (.root (Fin.last k)) = ∅ := by
+  apply Finset.ext
+  intro e
+  rw [incoming, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [incoming, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
+  | _ => simp [Arc.dst]
 
- theorem out_u : outgoing (k:=k) .u = {.core .ua, .b} := by
-  ext e
+theorem out_u : outgoing (k:=k) .fork = {.core .ua, .b} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_aNode : outgoing (k:=k) .aNode = {.core .ah, .a} := by
-  ext e
+theorem out_aNode : outgoing (k:=k) .aNode = {.core .ah, .a} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_cNode : outgoing (k:=k) .cNode = {.core .ch, .c} := by
-  ext e
+theorem out_cNode : outgoing (k:=k) .cNode = {.core .ch, .c} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_a : outgoing (k:=k) .a = ∅ := by
-  ext e
+theorem out_a : outgoing (k:=k) .a = ∅ := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_b : outgoing (k:=k) .b = ∅ := by
-  ext e
+theorem out_b : outgoing (k:=k) .b = ∅ := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_c : outgoing (k:=k) .c = ∅ := by
-  ext e
+theorem out_c : outgoing (k:=k) .c = ∅ := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_x : outgoing (k:=k) .x = ∅ := by
-  ext e
+theorem out_x : outgoing (k:=k) .x = ∅ := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_z (i : Fin k) : outgoing (k:=k) (.z i) = ∅ := by
-  ext e
+theorem out_z (i : Fin k) : outgoing (k:=k) (.z i) = ∅ := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_side (i : Fin k) : outgoing (k:=k) (.side i) = {.core (.down i), .z i} := by
-  ext e
+theorem out_side (i : Fin k) : outgoing (k:=k) (.side i) = {.core (.down i), .z i} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_root_zero : outgoing (k:=k) (.root 0) = {.core .ru, .core .rc} := by
-  ext e
+theorem out_root_zero : outgoing (k:=k) (.root 0) = {.core .ru, .core .rc} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
- theorem out_root_succ (i : Fin k) : outgoing (k:=k) (.root i.succ) = {.core (.up i), .core (.side i)} := by
-  ext e
+theorem out_root_succ (i : Fin k) : outgoing (k:=k) (.root i.succ) = {.core (.up i), .core (.side i)} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src, Ne.symm (Fin.succ_ne_zero i)]
+  | _ => simp [Arc.src]
 
- theorem out_hybrid_castSucc (i : Fin k) : outgoing (k:=k) (.hybrid i.castSucc) = {.core (.chain i)} := by
-  ext e
+theorem out_hybrid_castSucc (i : Fin k) : outgoing (k:=k) (.hybrid i.castSucc) = {.core (.chain i)} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src, Ne.symm (Fin.castSucc_ne_last i)]
 
- theorem out_hybrid_last : outgoing (k:=k) (.hybrid (Fin.last k)) = {.x} := by
-  ext e
+theorem out_hybrid_last : outgoing (k:=k) (.hybrid (Fin.last k)) = {.x} := by
+  apply Finset.ext
+  intro e
+  rw [outgoing, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
   cases e with
-  | core e =>
-    cases e <;> simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | a  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | b  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | c  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | x  =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
-  | z j =>
-    simp [outgoing, Arc.src, Arc.dst, CoreArc.src, CoreArc.dst]
+  | core e => cases e <;> simp [Arc.src, CoreArc.src]
+  | _ => simp [Arc.src]
 
-
- theorem sources_are_core (e : Arc k) : IsCore e.src := by
+theorem sources_are_core (e : Arc k) : IsCore e.src := by
   cases e with
   | core e => cases e <;> trivial
   | a => trivial
@@ -976,14 +639,10 @@ theorem cyclomatic_count :
   | x => trivial
   | z i => trivial
 
- theorem core_not_leaf (v : Vertex k) (h : IsCore v) : ¬IsLeaf v := by
+theorem core_not_leaf (v : Vertex k) (h : IsCore v) : ¬IsLeaf v := by
   cases v <;> simp_all [IsCore, IsLeaf]
 
- def IsPendant : Arc k → Prop
-  | .core _ => False
-  | _ => True
-
- theorem pendant_target_is_leaf (e : Arc k) (he : IsPendant e) : IsLeaf e.dst := by
+theorem pendant_target_is_leaf (e : Arc k) (he : IsPendant e) : IsLeaf e.dst := by
   cases e with
   | core f => exact False.elim he
   | a => trivial
@@ -992,7 +651,7 @@ theorem cyclomatic_count :
   | x => trivial
   | z i => trivial
 
- theorem pendant_target_unique (e f : Arc k) (he : IsPendant e)
+theorem pendant_target_unique (e f : Arc k) (he : IsPendant e)
     (h : f.dst = e.dst) : f = e := by
   cases e with
   | core e => exact False.elim he
@@ -1037,18 +696,14 @@ theorem cyclomatic_count :
     | x  => simp_all [Arc.dst]
     | z j => simp_all [Arc.dst]
 
- def DeletedAdj (bad : Arc k) (u v : Vertex k) : Prop :=
-  ∃ e : Arc k, e ≠ bad ∧
-    ((e.src = u ∧ e.dst = v) ∨ (e.src = v ∧ e.dst = u))
-
- theorem reach_preserves_colour {V : Type*} {R : V → V → Prop}
+theorem reach_preserves_colour {V : Type*} {R : V → V → Prop}
     (colour : V → Bool) (hc : ∀ u v, R u v → colour u = colour v)
     {u v : V} (h : Reach R u v) : colour u = colour v := by
   induction h with
   | refl => rfl
   | tail _ e ih => exact ih.trans (hc _ _ e)
 
- theorem pendant_arc_is_bridge (e : Arc k) (he : IsPendant e) :
+theorem pendant_arc_is_bridge (e : Arc k) (he : IsPendant e) :
     ¬Reach (DeletedAdj e) e.src e.dst := by
   classical
   let colour : Vertex k → Bool := fun v => decide (v = e.dst)
@@ -1067,15 +722,15 @@ theorem cyclomatic_count :
       simp [colour, hsrc f, hdst]
   intro path
   have impossible := reach_preserves_colour colour hmono path
-  simpa [colour, hsrc e] using impossible
+  simp [colour, hsrc e] at impossible
 
- theorem core_not_bridge_full (e : CoreArc k) :
+theorem core_not_bridge_full (e : CoreArc k) :
     Reach (DeletedAdj (.core e)) e.src e.dst := by
   apply Reach.lift (R:=DeletedCoreAdj e) _ (core_arc_has_alternate_path e)
   rintro u v ⟨f, hf, h⟩
   exact .single ⟨.core f, by simpa using hf, h⟩
 
- theorem bridge_iff_pendant (e : Arc k) :
+theorem bridge_iff_pendant (e : Arc k) :
     (¬Reach (DeletedAdj e) e.src e.dst) ↔ IsPendant e := by
   cases e with
   | core f =>
@@ -1087,18 +742,11 @@ theorem cyclomatic_count :
   | x => exact ⟨fun _ => trivial, pendant_arc_is_bridge .x⟩
   | z i => exact ⟨fun _ => trivial, pendant_arc_is_bridge (.z i)⟩
 
- def Leaf (k : ℕ) := Fin 4 ⊕ Fin k
-
- def leafVertex : Leaf k → Vertex k
-  | .inl i => match i with
-    | 0 => .a | 1 => .b | 2 => .c | 3 => .x
-  | .inr i => .z i
-
- theorem leaf_count : Fintype.card (Leaf k) = k+4 := by
+theorem leaf_count : Fintype.card (Leaf k) = k+4 := by
   simp [Leaf, Fintype.card_sum]
   omega
 
- theorem leafVertex_injective : Function.Injective (leafVertex (k:=k)) := by
+theorem leafVertex_injective : Function.Injective (leafVertex (k:=k)) := by
   intro a b h
   rcases a with i | i <;> rcases b with j | j
   · fin_cases i <;> fin_cases j <;> simp_all [leafVertex]
@@ -1106,7 +754,7 @@ theorem cyclomatic_count :
   · fin_cases j <;> simp_all [leafVertex]
   · simpa [leafVertex] using h
 
- theorem isLeaf_iff (v : Vertex k) :
+theorem isLeaf_iff (v : Vertex k) :
     IsLeaf v ↔ ∃ x : Leaf k, leafVertex x = v := by
   constructor
   · intro hv
@@ -1124,64 +772,49 @@ theorem cyclomatic_count :
 
  /-- Literal incoming arc retained by the switch at hybrid i. True means
  continue down the ladder in backward ancestry, ultimately toward A. -/
- def selectedParentArc (bits : Fin (k+1) → Bool) (i : Fin (k+1)) : Arc k :=
-  Fin.cases (if bits 0 then .core .ah else .core .ch)
-    (fun j => if bits j.succ then .core (.chain j) else .core (.down j)) i
-
- theorem selectedParentArc_target (bits : Fin (k+1) → Bool) (i : Fin (k+1)) :
+theorem selectedParentArc_target (bits : Fin (k+1) → Bool) (i : Fin (k+1)) :
     (selectedParentArc bits i).dst = .hybrid i := by
   refine Fin.cases ?_ ?_ i
   · cases hb : bits 0 <;> simp [selectedParentArc, hb, Arc.dst, CoreArc.dst]
   · intro j
     cases hb : bits j.succ <;> simp [selectedParentArc, hb, Arc.dst, CoreArc.dst]
 
- theorem selectedParentArc_zero (bits : Fin (k+1) → Bool) :
+theorem selectedParentArc_zero (bits : Fin (k+1) → Bool) :
     (selectedParentArc bits 0).src =
       if bits 0 then Vertex.aNode else Vertex.cNode := by
   cases hb : bits 0 <;> simp [selectedParentArc, hb, Arc.src, CoreArc.src]
 
- theorem selectedParentArc_succ (bits : Fin (k+1) → Bool) (i : Fin k) :
+theorem selectedParentArc_succ (bits : Fin (k+1) → Bool) (i : Fin k) :
     (selectedParentArc bits i.succ).src =
       if bits i.succ then Vertex.hybrid i.castSucc else Vertex.side i := by
   cases hb : bits i.succ <;> simp [selectedParentArc, hb, Arc.src, CoreArc.src]
 
  /-- Integer chronological ages realizing the same graph without simultaneous
  ancestor/descendant events. Population sizes may vary between edges. -/
- def clockAge : Vertex k → ℕ
-  | .root i => k+5+i.val
-  | .u => k+4
-  | .aNode | .cNode | .side _ => k+3
-  | .hybrid i => k+2-i.val
-  | _ => 0
-
- theorem arc_clock_decreases (e : Arc k) : clockAge e.dst < clockAge e.src := by
+theorem arc_clock_decreases (e : Arc k) : clockAge e.dst < clockAge e.src := by
   cases e with
   | core e =>
     cases e <;> simp [Arc.src, Arc.dst, CoreArc.src, CoreArc.dst, clockAge] <;> omega
   | a => simp [Arc.src, Arc.dst, clockAge]
   | b => simp [Arc.src, Arc.dst, clockAge]
   | c => simp [Arc.src, Arc.dst, clockAge]
-  | x => simp [Arc.src, Arc.dst, clockAge] <;> omega
+  | x => simp [Arc.src, Arc.dst, clockAge]
   | z i => simp [Arc.src, Arc.dst, clockAge]
 
- theorem root_clock_age : clockAge (Vertex.root (Fin.last k)) = 2*k+5 := by
-  simp [clockAge] <;> omega
+theorem root_clock_age : clockAge (Vertex.root (Fin.last k)) = 2*k+5 := by
+  simp [clockAge]; omega
 
- theorem all_clock_ages_bounded (v : Vertex k) : clockAge v ≤ 2*k+5 := by
+theorem all_clock_ages_bounded (v : Vertex k) : clockAge v ≤ 2*k+5 := by
   cases v <;> simp [clockAge] <;> omega
 
- theorem leaf_clock_age (v : Vertex k) (hv : IsLeaf v) : clockAge v = 0 := by
+theorem leaf_clock_age (v : Vertex k) (hv : IsLeaf v) : clockAge v = 0 := by
   cases v <;> simp_all [IsLeaf, clockAge]
 
  /-- Coalescent lengths are tau times these positive integer units. -/
- def Arc.coalescentUnits : Arc k → ℕ
-  | .b => 2
-  | _ => 1
+theorem arc_coalescentUnits_pos (e : Arc k) : 0 < e.coalescentUnits := by
+  cases e <;> simp [Arc.coalescentUnits]
 
- theorem arc_coalescentUnits_pos (e : Arc k) : 0 < e.coalescentUnits := by
-  cases e <;> decide
-
- theorem baseline_path_lengths_equal :
+theorem baseline_path_lengths_equal :
     (Arc.core (CoreArc.ua (k:=k))).coalescentUnits +
       (Arc.a (k:=k)).coalescentUnits = (Arc.b (k:=k)).coalescentUnits := by
   rfl

@@ -1,0 +1,724 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Cl}{\mathcal C}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\one}{\mathbf 1}
+\title{When to stop adding reticulations in CAMUS}
+\author{Formal Phylogenetics contributors}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a simultaneous finite-sample rule for retaining displayed
+quartets and choosing the minimum CAMUS reticulation budget that covers
+them. It controls overestimation when the given tree is a base of the
+true level-1 network and recovers the actual count when different
+reticulations have sufficiently strong witnesses in disjoint
+base-tree clades. An exact comparison on separated clades quantifies the
+small-sample cost of simultaneous testing. The model samples a displayed metric tree at each locus and then samples a gene
+tree under the multispecies coalescent. We also exhibit an exact plateau
+for the CAMUS objective with distinct unit-weight quartets on eight
+taxa and bound the power of any test for a rare reticulation. A
+product test controls overestimation across repeated checks.
+Paired simulations compare the resulting counts and fitted
+networks with the CAMUS default path.
+\end{abstract}
+
+\section{Question and model}
+
+Willson and Warnow propose testing when to stop adding reticulations,
+with particular interest in reconstruction beyond a single reticulation
+\cite[\S6]{camus}. The dynamic program in
+\cite[\S2.4]{camus} has columns for exact counts. For an upper
+budget we take the running maximum over all feasible columns
+including the base. The distinction matters since an exact-count
+optimum can decrease \cite{form}. Their gene-tree
+pipeline always retains the empirical modal quartet and retains the
+runner-up when its gap over the least probable quartet exceeds a
+tuned fraction of their combined mass \cite[\S3.4, Algorithm~1]{camus}.
+We give a finite-sample procedure for their exact constrained
+optimization problem. Its guarantees concern the count and the
+displayed quartet evidence. The simulations measure accuracy
+for complete gene trees on a known base.
+
+A base is a rooted binary constraint tree \(T\). A candidate is
+a rooted level-1 extension of \(T\) in the sense of
+\cite[Definition~1]{camus}, with vertex-disjoint cycles.
+The population model takes a finite distribution on the displayed
+metric trees of a true such extension \(N\). Every switch state has
+positive probability. Independently at each locus, draw a
+switch state, then draw a gene tree from the ordinary
+multispecies coalescent on that displayed tree. There is one
+sampled lineage per species and every induced quartet internal
+edge of each displayed tree has positive length in coalescent units.
+The main results use complete resolved topological gene trees.
+The statistical argument allows arbitrary dependence among
+quartets within the same locus. The switch-state assumption
+specifies a common displayed tree for all lineages in a locus.
+Independent switches give the common inheritance coalescent
+\cite{gerard,triangles}.
+The usual network multispecies coalescent (NMSC) can instead send
+lineages independently through a reticulation \cite{nanuq}. We prove the population
+filter under the shared displayed-tree assumption.
+
+\section{Simultaneous quartet evidence}
+
+For a four-element leaf set \(A\), let \(D_A\) denote the
+displayed quartet of a sampled switch state and let \(t_A\) be its
+internal length. Write \(p_A(q)\) for the probability of unrooted
+gene quartet \(q\), and \(\mathcal D_A\) for the displayed topologies
+on \(A\). We assume \(|\mathcal D_A|\le2\), as in the level-1
+quartet configurations whose induced undirected quartet networks
+reduce to a tree or a single four-cycle after contracting
+2- and 3-cycles \cite[Definition~3.1]{nanuqplus}. Indeed these reduced
+configurations have at most two displayed unrooted topologies.
+Rooted switching can only restrict the choices available in the
+underlying undirected network.
+
+\begin{lemma}[Excess over the minimum]\label{lem:excess}
+For each \(q\) on \(A\),
+\[
+ s_A(q):=p_A(q)-\min_r p_A(r)
+     =\mathbb E\!\left[(1-e^{-t_A})\,\one\{D_A=q\}\right].
+\]
+In particular \(s_A(q)>0\) exactly when \(q\in\mathcal D_A\).
+\end{lemma}
+\begin{proof}
+Conditional on the switch state, the MSC assigns probability
+\(\frac13 e^{-t_A}\) to each of the two discordant quartets, with
+the displayed quartet getting excess \(1-e^{-t_A}\)
+\cite[\S4.1]{allman}. Averaging gives a common term
+\(\frac13\mathbb E[e^{-t_A}]\), which at least one topology
+attains since at most two are displayed. Every displayed topology
+has positive state mass and positive length, giving positive
+excess.
+\end{proof}
+
+Fix a nonempty family of \(M\) tested leaf sets in advance.
+Testing all of them gives \(M=\binom{n}{4}\). Let \(\ell\ge1\) be the number of loci
+and set
+\[
+  \varepsilon_\ell=\sqrt{\frac2\ell\log\frac{6M}{\alpha}}
+  \qquad (0<\alpha<1).
+\]
+For each \(A\) compute \(\widehat p_A(q)\) from the loci.
+Certify a topology \(q\) on \(A\) when
+\[
+ \widehat s_A(q)=\widehat p_A(q)-\min_r\widehat p_A(r)
+                 >\varepsilon_\ell .
+\]
+This can certify zero, one, or two topologies on \(A\).
+
+\begin{theorem}[Simultaneous filtering]\label{thm:filter}
+With probability at least \(1-\alpha\), every certified quartet
+is displayed by \(N\), and every quartet with
+\(s_A(q)>2\varepsilon_\ell\) is certified. If each observed
+quartet is coupled to its true quartet with error probability
+at most \(\eta\), uniformly in \(A\), and observations remain
+independent between loci, the corresponding threshold is
+\(\varepsilon_\ell+2\eta\), with certification guaranteed for
+\(s_A(q)>2\varepsilon_\ell+4\eta\).
+\end{theorem}
+\begin{proof}
+For fixed \(A,q,r\), the per-locus difference of the two
+indicators lies in \([-1,1]\). Hoeffding's one-sided bound
+\cite[Theorem~2]{hoeffding} and a union bound over the six ordered
+pairs on each \(A\) give error probability at most
+\(6M\exp(-\ell\varepsilon_\ell^2/2)=\alpha\).
+On the complementary event each directed empirical gap is
+within \(\varepsilon_\ell\) of its population value. Taking the
+maximum over \(r\) proves the claim by Lemma~\ref{lem:excess}.
+A change in a quartet observation changes the difference of
+indicators by at most two, so a coupling error at most \(\eta\)
+shifts each expected gap by at most \(2\eta\). The same argument
+also applies if the coupling varies across loci with the same
+uniform error bound.
+\end{proof}
+
+\section{Stopping with statistical control}
+
+All quartet sets and witnesses in this section are restricted
+to the prespecified leaf sets. For each possible single added edge \(e\), let \(C_e\) be the
+quartet trees displayed by \(T+e\) but absent from \(T\).
+A set \(F\) of edges is compatible when together they form a
+level-1 extension. In particular the empty set is compatible.
+CAMUS Lemma~1 identifies the non-base
+quartets of a compatible \(F\) with the disjoint union
+\(\bigcup_{e\in F} C_e\). Let \(R\) be the set of certified
+non-base quartets, counted once each. Compute
+\[
+  H(k)=\max_{\substack{F\text{ compatible}\\ |F|\le k}}
+                 \sum_{e\in F}|C_e\cap R|.
+\]
+These are the running maxima with unit weights on \(R\).
+In particular an empty \(R\) has minimum budget zero. We stop at the first \(k\) for which \(H(k)=|R|\).
+If no allowed budget covers \(R\), report infeasibility.
+This is the inversion of the tests that reject budget \(k\)
+when \(H(k)<|R|\). Compute the full constrained curve whenever
+the score stays flat below \(|R|\).
+
+\begin{theorem}[Lower confidence bound and exact recovery]\label{thm:stop}
+Assume that \(T\) is a base of \(N\) and the largest searched
+budget is at least the actual reticulation count \(k_0\). Let
+\(k_\star\) be the minimum size of a compatible set covering
+all tested non-base quartets displayed by \(N\). With probability at
+least \(1-\alpha\) the rule returns an integer
+\(\widehat k\le k_\star\le k_0\). The tests of all budgets
+\(k\ge k_0\) have simultaneous familywise error at most
+\(\alpha\). If all tested non-base displayed quartets have excess
+greater than \(2\varepsilon_\ell\), then on the same event
+\(\widehat k=k_\star\).
+
+More generally, let \(S(q)=\{e:q\in C_e\}\). If \(k_0\)
+tested non-base displayed quartets have pairwise disjoint sets \(S(q)\)
+and excess greater than \(2\varepsilon_\ell\), then
+\(\widehat k=k_0\) with probability at least \(1-\alpha\).
+It suffices that these \(k_0\) witnesses lie in pairwise
+disjoint clades of \(T\), one witness wholly inside each clade.
+\end{theorem}
+\begin{proof}
+On the event from Theorem~\ref{thm:filter}, a minimum cover
+of the tested displayed non-base quartets covers \(R\), and
+the true extension gives a cover of size \(k_0\).
+If \(R\) contains every tested true non-base quartet, the two minimum
+sizes coincide. In the disjoint-support case, each witness is
+certified and a covering set must contain a different edge
+for each witness.
+
+To verify the clade condition, consider the switch in \(T+e\)
+that deletes the original parent arc of the recipient.
+This prunes a rooted descendant clade \(B\) of \(T\) and
+re-attaches it along a donor edge. A quartet absent from \(T\)
+can appear only if it contains at least one leaf of \(B\)
+and at least one leaf outside \(B\). Quartets wholly inside
+\(B\) retain their induced subtree, and quartets wholly
+outside it retain the induced tree of the complement. If
+the witness is inside a clade \(G\), this forces \(B\) to
+intersect \(G\) and fail to contain \(G\). The clades of a
+tree are laminar, so \(B\) must be a proper subset of \(G\).
+It cannot change another witness inside a disjoint clade.
+\end{proof}
+
+The exact-count case applies to arbitrarily many reticulations.
+Graft disjoint four-taxon subtrees onto a binary backbone
+and give each a gall displaying an alternate
+quartet. Testing one local witness from each graft gives the
+clade condition. For example, start with
+\(((a,b),(c,d))\) in each four-taxon subtree and add an arc
+from above \(a\) into the branch above \(c\), which supplies
+\(ac|bd\). For a witness margin at least \(\gamma>0\), the
+sufficient number of loci is
+\(\ell>8\gamma^{-2}\log(6M/\alpha)\).
+
+The confidence event bounds the whole family of budget tests
+at once. It also holds for every input base \(T\) concurrently
+and uses the correct-base property when establishing the
+budget bound. In particular, if an estimated \(T\) is a true
+base with probability at least \(1-\beta\), the joint
+guarantee holds with probability at least \(1-\alpha-\beta\).
+Theorem~\ref{thm:filter}'s error allowance gives the same
+budget conclusions with its adjusted witness threshold. For fixed
+positive parameters and true gene trees, choosing
+\(\alpha_\ell\to0\) with \(\log(1/\alpha_\ell)=o(\ell)\)
+makes \(\widehat{k}\) consistent for \(k_\star\) on the fixed tested family.
+
+\subsection{Checking after each locus}\label{sec:monitor}
+
+The radius above is calibrated at a fixed sample size. To check
+repeatedly, use the following alternative on iid loci without
+observation error. For each ordered comparison \(q\ne r\) on \(A\)
+multiply an initial value of one by
+\[
+ W(X)=1+\tfrac12(\one\{X_A=q\}-\one\{X_A=r\})
+\]
+at each locus. Certify \(q\) permanently if any of its products
+ever reaches \(b=6M/\alpha\). With counts \(j,k\) for \(q,r\)
+at a prefix the product is \((3/2)^j(1/2)^k\). Apply the same
+minimum cover procedure to the cumulative certified non-base set.
+
+\begin{theorem}[Simultaneous control over prefixes]\label{thm:monitor}
+Assume the correct base and search through at least \(k_0\)
+as in Theorem~\ref{thm:stop}. For any finite horizon, the probability that the rule ever
+overestimates \(k_0\), counting infeasibility as overestimation,
+is at most \(\alpha\). This holds even if the report uses an
+arbitrary data-dependent subset of the certified non-base set
+at the horizon.
+\end{theorem}
+\begin{proof}
+For \(q\) absent from the displayed set, Lemma~\ref{lem:excess}
+gives \(\mathbb E W=1+(p_A(q)-p_A(r))/2\le1\). For a positive
+factor with this mean bound, the probability that its product
+crosses any \(b>0\) by time \(n\), including time zero, is at
+most \(1/b\). This is the product case of Ville's inequality
+\cite{ville}. For an elementary proof use induction on \(n\).
+The bound is trivial for \(b\le1\) and for \(n=0\).
+Otherwise, conditional on the first factor \(w\), the remaining
+iid sequence must cross \(b/w\). Its probability is at most
+\(w/b\) by induction. Averaging proves the bound.
+
+A union bound over at most \(6M\) comparisons excludes all
+false certifications throughout the horizon with probability
+at least \(1-\alpha\). On that event the true edges cover
+every report. Conversely if any report overestimates, then the
+cumulative set at the horizon cannot be covered with \(k_0\)
+edges. This also explains why selection of a prefix needs no
+additional correction.
+\end{proof}
+
+The increasing union of the finite-horizon failure events gives
+the same bound on an infinite iid sequence. The finite-horizon
+statement is the one proved in Lean. Count control alone does
+not guarantee detection. The mean log increment is
+\(p_A(q)\log(3/2)-p_A(r)\log2\). A positive value suffices for
+eventual crossing almost surely by the strong law. A small positive
+excess can have negative log drift at this fixed multiplier.
+
+\section{Count accuracy on separated reticulations}\label{sec:power}
+
+Prespecify three disjoint four-leaf clades on a binary backbone.
+In each, use base tree \((((a,b),c),d)\) and a reticulation into
+the branch leading to \(a\) from that leading to \(c\). The switch
+can produce \((((a,c),b),d)\). In backward time let \(b,c\)
+meet at age 3, their ancestor meet \(d\) at 4, and the possible
+parents of \(a\) lie on the \(b,c\) branches at
+\(3-\log(10/3)\), with the hybrid node at age \(1/2\).
+Choose the graft ages above 4. All intervals are positive.
+Use independent parent choices with alternate probability \(g\)
+and unit pairwise coalescence rate. Each hybrid has a single
+descendant lineage. On the local leaf set the base, alternate
+and remaining quartet probabilities are respectively
+\[
+       (4/5-7g/10,\ 1/10+7g/10,\ 1/10).
+\]
+
+Test only the local leaf sets, with \(M=3,\ \alpha=0.05,\ \eta=0\).
+The within-locus local resolutions are independent in this design.
+Indeed, simulate the disjoint descendant populations up to the
+top of each clade. These histories are independent. If a local
+pair has coalesced, its first merger determines the quartet.
+For each still unresolved clade, exchangeability permits arbitrary
+permutations of its four surviving lineages independently of
+the permutations for any other unresolved clade. Conditional on
+the local histories the joint law on unresolved resolutions is
+therefore invariant under a transitive product action, hence
+uniform on their Cartesian product. This also proves the
+unconditional independence.
+
+A non-base resolution from any clade can be supplied locally by
+one edge. For example, either \(a\) or \(b\) can be the recipient
+of an edge from above \(c\). Disjoint clades permit these choices
+simultaneously. No edge can serve different clades by the witness
+argument. A level-1 candidate retaining the base can display at
+most one alternate resolution per clade. Thus after collapsing
+the possible local moves to their gained labels, a set is feasible
+exactly when it contains at most one label from each clade.
+Its minimum budget then equals its size.
+
+For counts \(i,j,k\) in the displayed order above and \(u=\min(i,j,k)\),
+the confidence rule recovers the true count of three precisely when
+in each clade exactly one of \(j-u,k-u\) exceeds
+\(\lfloor\sqrt{2\ell\log360}\rfloor\). Counting infeasibility as
+failure includes the case of certifying both non-base labels.
+The comparison uses Algorithm~1 at its default threshold with
+base-first ties and chooses the smallest budget attaining the
+maximum filtered score. On these disjoint inputs this takes
+one edge for every clade with a positive non-base contribution.
+The local condition is
+\[
+    \max(j,k)>i\quad\text{or}\quad \max(j,k)>3\min(j,k).
+\]
+If a non-base label leads, it is included. Otherwise the strict
+comparison of the other labels decides. If both alternatives
+survive, a single move attains the better score.
+
+The table gives the probabilities of recovering the count.
+Each entry is the cube of the sum of the trinomial probabilities
+over the local count triples satisfying the corresponding test.
+The checker uses integer weights with denominator \(50^\ell\)
+locally and bounds the logarithm by a series with a geometric tail.
+\begin{center}
+\begin{tabular}{ccrr}
+\hline
+ \(g\)&\(\ell\)&Confidence rule&Default filter\\
+\hline
+ \(1/5\)&100&\(2.99\cdot 10^{-12}\)&0.021463\\
+ \(1/5\)&400&0.002444&0.001915\\
+ \(1/5\)&1000&0.886986&0.000041\\
+ \(2/5\)&100&0.003537&0.432755\\
+ \(2/5\)&400&0.999018&0.769841\\
+ \(2/5\)&1000&\(1-3.95\cdot10^{-17}\)&0.957988\\
+\hline
+\end{tabular}
+\end{center}
+Count recovery allows an incorrect alternate label. For the
+confidence rule the difference between count recovery and
+selection of exactly the true alternate labels is below \(10^{-22}\)
+in every row. At \(g=1/5\) the runner-up mass is below three
+times the third mass, so the default test loses power as
+frequencies concentrate. The confidence rule is conservative
+at small samples but consistent in both settings. This is an
+exact calculation on prespecified clades. Searching all leaf
+sets would require its own multiplicity adjustment and would
+allow interactions between witnesses.
+
+\subsection{Network accuracy on complete gene trees}\label{sec:fits}
+
+For paired simulations use three grafts as above with taxa
+\(ABCD,EFGH,IJKL\), in that order. The first two grafts join
+at age 5 and meet the last at age 6. Put reticulations in the
+first \(k_0\) grafts only. For \(k_0=0\) use the base tree.
+Each row below uses 32 independent replicates. Simulate
+genealogies with exponential waiting times at rate \(\binom m2\)
+for \(m\) lineages in a population, merging a uniformly chosen
+pair. Continue above the root until the genealogy is complete.
+Use the first \(100,400,1000\) gene trees of each replicate,
+with no sequence estimation error.
+
+Test all \(M=\binom{12}4=495\) leaf sets at \(\alpha=0.05\).
+Compare the final row of the CAMUS v1.0.2 \cite{software} default path (D)
+with fixed-sample certification (F) and the cumulative product
+test (S). The fixed rule requires count differences
+strictly greater than \(46,93,148\), respectively. These are
+separate fixed-sample decisions. Only S has the repeated-check
+guarantee. For S, the crossing condition is
+\(3^j\ge59400\cdot2^{j+k}\) at any prefix for a label and a
+competitor with counts \(j,k\). At a given prefix the least
+frequent competitor gives the largest product, and a crossing
+need be checked only when \(j\) increases.
+
+For F and S enumerate legal edge additions and compatible
+families, discarding moves that gain no certified resolution.
+Choose a smallest cover, then minimize the number of non-base
+quartets displayed on all leaf sets. Break remaining ties
+lexicographically by the sorted list of donor and recipient
+subtree masks, using bits in alphabetical order starting at
+zero. The cycle paths of a compatible family are disjoint on
+the original tree vertices. For subdivisions of the same edge,
+an ancestral donor attaches nearer the child than the endpoint
+of the cycle above it. The checker explicitly switches each
+compatible subset and checks both the union of gained quartets
+and the union of extra clusters against the singleton additions.
+For D the implementation chooses its own ties. A separate
+exhaustive maximization of default filtered multiplicity with
+base-first quartet ties gives the same selected budgets in these
+runs. This agreement need not hold on other data.
+
+The cluster loss counts the symmetric difference of the sets
+of proper nonsingleton descendant leaf sets across the displayed
+trees, using the softwired clusters of \cite[Section~4.4]{camus}
+and raw counts. We also check the symmetric difference of
+displayed unrooted quartet sets. The table reports replicates
+with the correct budget, overestimates by D and total cluster
+losses. Neither F nor S overestimated or reported infeasibility
+in these runs.
+\begin{center}
+\begin{tabular}{rrr|rrr|r|rrr}
+\hline
+ & & &\multicolumn{3}{c|}{Correct budget}&Over&\multicolumn{3}{c}{Total cluster loss}\\
+ \(k_0\)&\(g\)&\(\ell\)&D&F&S&D&D&F&S\\
+\hline
+0&0&100&0&32&32&32&149&0&0\\
+0&0&400&0&32&32&32&164&0&0\\
+0&0&1000&0&32&32&32&176&0&0\\
+2&1/5&100&17&0&0&3&193&64&63\\
+2&1/5&400&11&0&11&2&191&64&27\\
+2&1/5&1000&3&4&32&0&230&39&0\\
+2&2/5&100&14&0&3&15&154&64&51\\
+2&2/5&400&5&31&32&27&144&1&0\\
+2&2/5&1000&9&32&32&23&149&0&0\\
+3&1/5&100&7&0&0&2&212&96&96\\
+3&1/5&400&1&0&12&0&221&96&30\\
+3&1/5&1000&0&3&31&0&256&58&1\\
+3&2/5&100&17&0&0&8&137&96&66\\
+3&2/5&400&23&28&32&7&123&6&0\\
+3&2/5&1000&24&32&32&8&119&0&0\\
+\hline
+\end{tabular}
+\end{center}
+With \(k_0=3,g=1/5,\ell=1000\), S returned the correct count
+in 31 replicates and F in 3. At \(\ell=100\) neither did so
+in this condition. Under the tree control D added at least one reticulation
+in every replicate at each sample size. Even a rare discordant
+quartet can pass the default relative threshold when the other
+discordant resolution is unobserved. Arasti and Mirarab
+\cite{brooqs} report overestimation in a different design.
+
+In these data F and S had zero cluster and quartet losses
+precisely on correct-count fits under the specified tie rule.
+D never attained zero loss on either profile, even where it
+recovered the count. The replicates describe this model and
+sampling range. They do not estimate performance on empirical
+gene trees.
+
+\paragraph{Why the tie rule matters.}
+On a graft \((((a,b),c),d)\), switching to \(c\to a\) or
+\(a\to c\) yields the same alternate tree after suppression.
+Thus even exact recovery of both profiles does not determine
+direction. For a distinct ambiguity, the move \(d\to b\)
+gives \(((a,c),(b,d))\). It retains every true non-base
+resolution \(ac|bX\) with \(X\) outside \(abc\), yet adds
+the spurious cluster \(bd\) and the resolutions \(bd|aX\)
+and \(bd|cX\) for \(X\) outside \(abcd\). It therefore
+covers even the full true evidence at the same minimum budget.
+Minimizing extra displayed quartets distinguishes these alternatives.
+
+\section{A plateau in the CAMUS objective}
+
+The formal study of CAMUS \cite{form} includes a caterpillar
+with a repeated quartet on which stopping at the first equality
+fails for both exact counts and upper budgets. Here every
+target has unit weight and the leaf sets are distinct.
+
+\begin{proposition}[An eight-taxon plateau]\label{prop:plateau}
+Take the base \(T=(((((((a,b),c),d),e),f),g),h)\).
+Give unit weights to
+\(ad|bc,\ bh|cf,\ bh|fg,\ ce|df\) and zero to all
+other quartets. The best scores for at most \(0,1,2,3\)
+added edges are \(0,2,2,3\), respectively. Every larger
+upper budget still has optimum three. No extension covers all
+targets.
+\end{proposition}
+\begin{proof}
+The additions from above \(b\) to above \(c\), from above
+\(e\) to above the clade \(abc\), and from above \(g\) to
+above \(f\) have disjoint cycles. They jointly gain the
+first, fourth, and third weighted quartets. The first two of these additions already score two
+at exact budget two. The addition
+from above \(a\) to above \(h\) gains the second and third.
+
+For the upper bounds, write \(v_i\) for the least common ancestor of the
+first \(i\) leaves, \(2\le i\le8\). A directed addition
+is specified by its two child endpoints, with neither
+endpoint the root and with the donor outside the recipient
+clade. The cycle follows the path between the subdivision
+points. For incomparable child endpoints its original tree
+vertices form the path between the parents, inclusive. If the
+donor child is an ancestor of the recipient child, start at
+the donor child itself and end at the recipient parent. Thus
+even in the ancestral case the path contains precisely the strict
+ancestors of either endpoint at or below their least common
+ancestor. To evaluate gain, prune the recipient subtree and
+insert it as sister to the donor subtree in the remaining tree. The following enumeration
+lists all positive gain sets, using the displayed order of
+the four quartets. A standalone integer check accompanies
+the proof. In the formal calculation the distance between leaves
+is the cardinality of the symmetric difference of their sets
+of path vertices up to the root. The unique smallest of the
+three pair sums identifies the induced split, since both other
+sums include the positive internal path twice.
+\[
+\begin{array}{c|rrrrr}
+\text{gain set} & \{1\} & \{2\} & \{3\} & \{4\} & \{2,3\}\\\hline
+\text{number of additions} &13&6&14&14&7
+\end{array}
+\]
+Every double gain uses \(v_3,\ldots,v_7\). Each productive
+path uses at least two consecutive vertices of the spine
+\(v_2,\ldots,v_8\), so it intersects \(v_3,\ldots,v_7\). A compatible family with a double gain therefore has
+no other productive addition. In the remaining case the
+productive paths are disjoint and use at least two vertices
+each, so at most three productive additions can occur and each
+scores one. A zero-gain addition can be dropped without changing
+the score or violating an upper budget.
+\end{proof}
+
+\subsection{A plateau even with feasible evidence}
+
+On the same base, take only \(ah|bc,\ ah|fg,\ ce|df\)
+in that order. Enumeration by the same path test gives
+\[
+\begin{array}{c|rrrr}
+\text{gain set}&\{1\}&\{2\}&\{3\}&\{1,2\}\\\hline
+\text{number of additions}&10&18&14&3
+\end{array}
+\]
+The move from above \(a\) to above \(h\) scores two.
+Every double gain uses \(v_3,\ldots,v_7\), and every productive
+path intersects this interval. Thus a family of at most two
+edges scores at most two, whether or not it contains a double
+gain. The compatible triple from Proposition~\ref{prop:plateau}
+gains the first, third and second targets respectively.
+The upper-budget curve is again \(0,2,2,3\) and remains at
+three. Here the minimum cover is three. In particular, if
+the tested family consists of these leaf sets and this triple
+generates the network, the targets are exactly its displayed
+non-base evidence on that family. Stopping at the first
+equality can miss a feasible cover even with perfect evidence.
+
+\section{Invisible and rare reticulations}
+
+\begin{proposition}[Identical full topology laws]\label{prop:invisible}
+In the displayed-tree mixture model, a positive, binary
+level-1 triangular gall can have the same probability law
+on full topological gene trees as an ordinary tree. The
+reticulation count can differ by any prescribed number.
+\end{proposition}
+\begin{proof}
+Let \(a,b\) be sisters in \(T\) below a nonroot vertex \(v\),
+subdivide the branches to \(a\) and \(b\) by \(u,w\), and
+add \(u\to w\). Choosing either parent of \(w\) leaves
+\(a,b\) sisters in the displayed tree. The display that
+uses \(u\to w\) moves their ancestor from \(v\) to \(u\).
+Their stem length changes from \(x>0\) to \(x+y\), where
+\(y>0\) is the length of \(v\to u\). All other internal
+lengths are unchanged. Single-lineage pendant lengths have
+no effect on the full topological gene-tree distribution.
+At the top of the sister-pair stem the only alternatives
+are a coalesced pair or two distinct lineages. For mixture
+weight \(0<\lambda<1\) on the second display, the probability
+of the second alternative is
+\[
+       (1-\lambda)e^{-x}+\lambda e^{-(x+y)} .
+\]
+A tree with stem equal to minus the logarithm of this number
+has the same entrance distribution to the ancestral
+populations, hence the same entire topological gene-tree law.
+Replicate the construction at disjoint sister pairs with
+independent switches. The changes then occur in disjoint
+two-lineage populations and can each be replaced by the
+effective tree stem.
+\end{proof}
+
+The preservation of the full topological gene-tree law by
+contracting a triangle on a sister pair with the hybrid leading
+to one of the leaves is proved under the NMSC by Allman et al.\ \cite[Proposition~6(1), proof]{triangles}.
+Proposition~\ref{prop:invisible} specializes the reduction to the
+mixture model and to the reticulation count.
+
+\paragraph{Independent parent choices can give false evidence.}
+In a different triangle, the hybrid \(H\) feeds a cherry
+\(a,b\). Its parents are \(U,V\), with \(U\) ancestral to \(V\).
+The other child of \(V\) is \(c\), and \(d\) is the outgroup.
+Both displays give \(ab|cd\). Let the probabilities of a pair
+remaining distinct on the cherry stem, \(H\) to \(V\), \(V\)
+to \(U\) and \(H\) to \(U\) in backward time be
+\(p=99/100,\ h_1=99/100,\ x=1/2,\ h_2=99/200\).
+The path lengths agree since \(h_2=h_1x\). Give each lineage
+at \(H\) an independent probability \(\gamma=3/4\) of taking
+the \(V\) parent. Following \cite[Proposition~6(2), Eq.~(1)]{triangles},
+each discordant quartet has probability
+\[
+ y=\frac p3\left[\gamma^2h_1+(1-\gamma)^2h_2+
+                       \gamma(1-\gamma)(3-x)\right].
+\]
+Indeed if the lineages split between the parents, one can
+coalesce with \(c\) before reaching \(U\). The two assignments
+give a combined conditional contribution proportional to
+\((1-2x/3)+x/3\) for each discordant label.
+Here \(y=111573/320000\) and \(1-2y=48427/160000\).
+Both absent labels have excess \(14719/320000\).
+By the law of large numbers and the vanishing fixed-sample
+threshold, both are certified with probability tending to one,
+so the cover becomes infeasible. This explains the need for
+the shared-switch hypothesis in the excess argument.
+
+For a rare additional cycle let the one-locus topology law
+be \(Q=(1-\lambda)P+\lambda R\), where \(P\) is the law
+without the alternate arc and \(R\) the conditional law given
+its use. This model applies, for example, to an independent
+extra switch of weight \(\lambda\). Put \(\delta=\TV(P,R)\).
+
+\begin{proposition}[Power limit]
+For \(\ell\) independent loci,
+\[
+  \TV(Q^{\otimes\ell},P^{\otimes\ell})\le
+  1-(1-\lambda\delta)^\ell\le 1-(1-\lambda)^\ell .
+\]
+Any randomized test has sum of errors at least
+\((1-\lambda\delta)^\ell\).
+\end{proposition}
+\begin{proof}
+On a finite space, summing the absolute mass differences
+and dividing by two gives total variation. Consequently
+\[
+ \TV(Q,P)=\lambda\delta,\qquad
+ 1-\TV(Q,P)=\sum_x\min\{Q(x),P(x)\}.
+\]
+The minimum of two products of nonnegative masses is at least
+the product of the coordinatewise minima. Summing over samples
+gives the first bound. The second uses \(\delta\le1\).
+Let \(\phi(x)\) be the probability of rejecting the base on
+sample \(x\). Its contribution to the error sum satisfies
+\[
+ P^{\otimes\ell}(x)\phi(x)+Q^{\otimes\ell}(x)(1-\phi(x))
+ \ge\min\{P^{\otimes\ell}(x),Q^{\otimes\ell}(x)\}.
+\]
+Summing gives the stated lower bound.
+\end{proof}
+
+\section{Relationship to earlier methods}
+
+NANUQ and NANUQ+ already test quartet concordance factors
+and infer certain level-1 features under their versions
+of the NMSC \cite[Testing empirical quartet counts and Theorem~36]{nanuq}
+\cite[\S3]{nanuqplus}. They use distance reconstruction. Sol\'{i}s-Lemus and An\'e
+proposed extending a quartet goodness-of-fit test to determine
+whether a given budget suffices \cite[Uncertainty in the number of hybridizations]{snaq}.
+CAMUS instead fixes a base and optimizes display coverage.
+The cutoff here connects simultaneous quartet evidence
+directly to that constrained combinatorial budget. CATNIP
+supplies learned quartet filtering,
+weighting, and iterative guide refinement, with a configurable
+reticulation cap in its published software documentation
+\cite{catnip}. Positive triangular
+galls and small inheritance weights illustrate limitations
+even within the model of this draft. The paired fits address
+the question for simulated complete gene trees. Empirical
+accuracy with an estimated base and a replacement for the
+excess criterion under independent lineage switches remain open.
+
+{\small
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{form} Formal Phylogenetics. CAMUS formalization.
+\href{https://github.com/formal-phylogenetics/lean4-camus/tree/343e4799392e75bf2b54cf2c6b1cb6944ca06b1e/Camus/Restriction}{Budget recurrence and stopping examples}.
+\bibitem{camus} J.~Willson and T.~Warnow. CAMUS: scalable phylogenetic network estimation.
+\emph{Bioinformatics} 42(Suppl.~1), btag245, 2026.
+\href{https://doi.org/10.1093/bioinformatics/btag245}{doi:10.1093/bioinformatics/btag245}.
+\bibitem{nanuq} E.~S.~Allman, H.~Ba\~nos, and J.~A.~Rhodes.
+NANUQ: a method for inferring species networks from gene trees under the
+coalescent model. \emph{Algorithms for Molecular Biology} 14, 24, 2019.
+\href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+\bibitem{nanuqplus} E.~S.~Allman et al.
+NANUQ+: A divide-and-conquer approach to network estimation.
+\emph{Algorithms for Molecular Biology} 20, 14, 2025.
+\href{https://doi.org/10.1186/s13015-025-00274-w}{doi:10.1186/s13015-025-00274-w}.
+\bibitem{allman} E.~S.~Allman, J.~H.~Degnan, and J.~A.~Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene
+trees under the coalescent. \emph{J. Math. Biol.} 62, 833--862, 2011.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded
+random variables. \emph{J. Amer. Statist. Assoc.} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{gerard} D.~Gerard, H.~L.~Gibbs, and L.~Kubatko. Estimating hybridization in the
+presence of coalescence using phylogenetic intraspecific sampling.
+\emph{BMC Evol. Biol.} 11, 291, 2011.
+\href{https://doi.org/10.1186/1471-2148-11-291}{doi:10.1186/1471-2148-11-291}.
+\bibitem{triangles} E.~S.~Allman, H.~Ba\~nos, M.~Garrote-L\'opez, and J.~A.~Rhodes.
+Identifiability of level-1 species networks from gene tree quartets.
+\emph{Bull. Math. Biol.} 86, 110, 2024.
+\href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+\bibitem{snaq} C.~Sol\'{i}s-Lemus and C.~An\'e. Inferring phylogenetic networks with
+maximum pseudolikelihood under incomplete lineage sorting.
+\emph{PLOS Genetics} 12(3), e1005896, 2016.
+\href{https://doi.org/10.1371/journal.pgen.1005896}{doi:10.1371/journal.pgen.1005896}.
+\bibitem{catnip} T.-A.~Vu-Le and T.~Warnow. CATNIP software and documentation.
+\href{https://github.com/vltanh/CATNIP/tree/7cd58d4be03dd1032849b9d545c5e682051b755a}{Repository revision 7cd58d4}.
+\bibitem{ville} S.~R.~Howard, A.~Ramdas, J.~McAuliffe and J.~Sekhon.
+Time-uniform Chernoff bounds via nonnegative supermartingales.
+\href{https://arxiv.org/abs/1808.03204}{arXiv:1808.03204}.
+\bibitem{brooqs} S.~Arasti and S.~Mirarab.
+BROOQS: Quartet-based resolution of level-1 hybridization cycles
+without tests of symmetry. \emph{bioRxiv}, 2026.
+\href{https://doi.org/10.64898/2026.08.31.748319}{doi:10.64898/2026.08.31.748319}.
+\bibitem{software} J.~Willson. CAMUS, v1.0.2.
+\href{https://github.com/jsdoublel/camus/releases/tag/v1.0.2}{Software release}.
+\end{thebibliography}
+}
+\end{document}

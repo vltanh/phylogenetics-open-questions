@@ -19,11 +19,12 @@ variable {Ω Ω' S A B Z : Type*} [Fintype Ω] [Fintype S] [DecidableEq S]
   classical
   simp [delta]
 
+omit [Fintype S] in
 @[simp] theorem delta_mul (a b d : S) :
     delta a b * delta a d = delta b d * delta a b := by
   by_cases h : a = b
   · subst a; simp [delta]
-  · by_cases h' : a = d <;> simp [delta, h, h']
+  · simp [delta, h]
 
 theorem mean_add (p : Law Ω) (f g : Ω → ℝ) :
     mean p (fun x => f x + g x) = mean p f + mean p g := by
@@ -71,11 +72,12 @@ theorem covariance_linear [Fintype A] [Fintype B] (p : Law Ω)
   rw [covariance_comm, covariance_sum_right, Finset.mul_sum]
   apply Finset.sum_congr rfl; intro b _; ring
 
+omit [Fintype S] in
 theorem marginal_nonneg (p : Law Ω) (X : Ω → S) (b : S) :
     0 ≤ marginal p X b := by
   apply Finset.sum_nonneg
   intro x _
-  exact mul_nonneg (p.nonneg x) (by unfold delta; split_ifs <;> norm_num)
+  exact mul_nonneg (p.nonneg x) (by simp only [delta]; split_ifs <;> norm_num)
 
 theorem marginal_total (p : Law Ω) (X : Ω → S) :
     ∑ b, marginal p X b = 1 := by
@@ -95,6 +97,7 @@ theorem marginal_function (p : Law Ω) (X : Ω → S) (f : S → ℝ) :
   simp only [mul_assoc, ← Finset.mul_sum]
   simp [delta, eq_comm]
 
+omit [Fintype S] in
 theorem indicator_covariance (p : Law Ω) (X : Ω → S) (b d : S) :
     covariance p (fun x => delta (X x) b) (fun x => delta (X x) d) =
       delta b d * marginal p X b - marginal p X b * marginal p X d := by

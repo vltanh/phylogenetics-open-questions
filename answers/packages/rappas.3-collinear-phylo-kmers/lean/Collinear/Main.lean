@@ -230,7 +230,7 @@ theorem chain_le_dp {k : ℕ} {w : ℕ → ℕ → ℝ} {anchors : List Anchor}
           omega
       | succ n =>
           have hg : a.q ≤ n := by have hq := hab.1; omega
-          exact le_trans (add_le_add_right (ih n hg) _)
+          exact le_trans (add_le_add_left (ih n hg) _)
             (predecessor_le_dp (chain_last_mem previous) hab)
 
 theorem dp_attained (k : ℕ) (w : ℕ → ℕ → ℝ) (anchors : List Anchor)
@@ -259,7 +259,7 @@ theorem optimum_feasible (k : ℕ) (w : ℕ → ℕ → ℝ) (anchors : List Anc
   · exact Or.inl hzero
   · obtain ⟨a, ha, heq⟩ := List.mem_map.mp hmem
     obtain ⟨s, hs⟩ := dp_attained k w anchors n a ha
-    exact Or.inr ⟨a, s, heq ▸ hs⟩
+    exact Or.inr ⟨a, s, by simpa only [heq, optimum] using hs⟩
 
 theorem optimum_exact (k : ℕ) (w : ℕ → ℕ → ℝ) (anchors : List Anchor) (n : ℕ)
     (hn : ∀ a ∈ anchors, a.q ≤ n) :
@@ -279,7 +279,7 @@ theorem chain_le_upper_table {k : ℕ} {w : ℕ → ℕ → ℝ} {anchors : List
   induction h with
   | single ha => exact hd.1 _ ha
   | step previous hb hab ih =>
-      exact le_trans (add_le_add_right ih _)
+      exact le_trans (add_le_add_left ih _)
         (hd.2 _ (chain_last_mem previous) _ hb hab)
 
 theorem certified_table_exact (k : ℕ) (w : ℕ → ℕ → ℝ) (anchors : List Anchor)
@@ -291,7 +291,7 @@ theorem certified_table_exact (k : ℕ) (w : ℕ → ℕ → ℝ) (anchors : Lis
     · exact Or.inl hzero
     · obtain ⟨a, hamem, heq⟩ := List.mem_map.mp hmem
       obtain ⟨s, hs⟩ := ha a hamem
-      exact Or.inr ⟨a, s, heq ▸ hs⟩
+      exact Or.inr ⟨a, s, by simpa only [heq, optimum] using hs⟩
   · intro v hv
     rcases hv with rfl | ⟨a, s, h⟩
     · exact maxList_base _ _

@@ -8,11 +8,13 @@ construct it from an unrestricted minimum over finite sets of displayed cuts;
 the low-score facts are proved rather than assumed in the concrete theorem.
 -/
 namespace MultistateParsimony
+
+universe u v w
 open Finset
 
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-abbrev SplitSystem (α : Type*) := Finset (Finset α)
+abbrev SplitSystem (α : Type u) := Finset (Finset α)
 
 def complement (A : Finset α) : Finset α := univ \ A
 
@@ -46,7 +48,7 @@ The map from singleton witnesses to positive ternary partitions has fibers at mo
 Its validity and that of `binaryScore`/`ternaryScore` are classical parsimony
 representation facts, explicitly listed in the paper and README.
 -/
-structure ScoreInterface (S U : SplitSystem α) (γ : Type*) [DecidableEq γ] where
+structure ScoreInterface (S U : SplitSystem α) (γ : Type w) [DecidableEq γ] where
   B : Finset (Finset α)
   C : Finset γ
   binaryScore : Finset α → ℕ
@@ -60,18 +62,18 @@ structure ScoreInterface (S U : SplitSystem α) (γ : Type*) [DecidableEq γ] wh
   witness_fiber : ∀ P ∈ C,
     ((witnesses U S).filter (fun w => witnessMap w = P)).card ≤ 2
 
-def binaryDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def binaryDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) : ℤ :=
   ∑ A ∈ p.B, ((p.binaryScore A : ℤ) - 2)
 
-def ternaryDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def ternaryDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) : ℤ :=
   ∑ P ∈ p.C, ((p.ternaryScore P : ℤ) - 2)
 
 /-- Difference for the alignment containing every labelled r-state score-two
 character once. The binary sum uses both orientations, the ternary sum uses
 unordered partitions; hence the explicit factor 2 before the ternary term. -/
-def labelledDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def labelledDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) : ℤ :=
   (r.choose 2 : ℤ) *
     (binaryDifference p + 2 * ((r : ℤ) - 2) * ternaryDifference p)
@@ -114,7 +116,7 @@ def localLabelledDifference {S U : SplitSystem α} (s : LocalScores S U)
       2 * ((r : ℤ) - 2) *
         (∑ P ∈ sourceTernaryColumns s, ((s.targetTernary P : ℤ) - 2)))
 
-def weightedExtensionDifference {β : Type*} [DecidableEq β]
+def weightedExtensionDifference {β : Type v} [DecidableEq β]
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ) : ℝ :=
   ∑ i ∈ L, weight i * ((target i : ℝ) - (source i : ℝ))
 

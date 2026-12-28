@@ -1,84 +1,353 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Combining multifurcating trees by local triples and binary coverage},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\size}[1]{\lvert #1\rvert}
 \newcommand{\calC}{\mathcal C}
-\newcommand{\calT}{\mathcal T}
-\title{Combining multifurcating trees with few coupled cluster requirements}
-\author{Formal Phylogenetics research project}\date{}
-\begin{document}\maketitle
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\pack}{\operatorname{pack}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\bits}{\{0,1\}}
+\title{Combining multifurcating trees by local triples and binary coverage}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
 \begin{abstract}
-An unresolved rooted tree requires all its clusters to appear in a single switching of a network. Given an arbitrary number of such trees on a common taxon set, let $b$ count the distinct undominated trees specifying two or more proper nonsingleton clusters. We give a constructive fixed-parameter algorithm in total reticulation budget $k$ and $b$. The number of single-cluster trees and all vertex degrees can grow without bound. A second reduction handles arbitrary profiles with at least $2^k-1$ distinct binary inputs. The general question with $k$ as sole parameter remains open.
+A multifurcating tree may specify many clusters. A displaying network must realize all of them in one switching. We give a finite test for simultaneous display by prescribing a list of attachment slots and solving rooted triple constraints separately in the resulting components. Using a network that realizes clusters individually, we obtain a constructive fixed-parameter algorithm in total reticulation budget $k$ and the number of undominated inputs with multiple proper nonsingleton clusters. The incidence structure of that auxiliary network gives a second width parameter. On a different class, the budget suffices. It is enough that covering the input rows missing at most $k$ clades requires at least $2^k-1$ distinct binary refinements. Such profiles need not contain any binary inputs and may have arbitrarily large degree, tree count and incidence width at rank two. The unrestricted question remains open here.
 \end{abstract}
-\section{The question and the earlier results}
-Item 8 of Dagstuhl report 19443, \S5.1, p.~150, asks for a construction in $f(k)\,|I|^{O(1)}$ time given trees on a common leaf set; \S4.3, pp.~148--149, discusses the unbounded-degree, unbounded-tree-count case \cite{dag}. This question also appears in the conclusions of \cite{ks,vks}. We follow their rooted soft display convention. A cluster of a rooted tree is the set of labelled leaves below a vertex. We retain the proper nonsingleton clusters $\calC(T)$; the full set and singleton clusters occur in every tree. A rooted tree refines $T$ exactly when its clusters include $\calC(T)$. All taxa in the nonempty set $X$ occur in each input. For one taxon the singleton tree suffices.
 
-A binary network is a rooted acyclic digraph on $X$, with the usual binary tree vertices (one parent and two children), reticulations (two parents and one child), degree-two root and labelled leaves. Its rank is its number of reticulations. In the general network model the rank is $|E|-|V|+1$. Observation~1 of \cite{vks} permits binary witnesses of the same or smaller rank. A switching chooses one incoming arc per reticulation. Removing unlabelled dead ends and suppressing unary vertices, including a unary root, yields a full binary tree. A network displays $T$ if some switching refines $T$. There is no outgroup taxon in the algorithm. A planted unary stem, if used to represent the root, has no effect on the required clusters.
+\section{Question and model}
+The Dagstuhl report on Algorithms and Complexity in Phylogenetics asks for a network of reticulation number at most $k$ displaying a given set of rooted nonbinary trees on the same taxa, in fixed-parameter time with $k$ alone~\cite[\S\S4.3 and 5.1, problem 8]{dag}. The obstacle is the simultaneous absence of bounds on tree count and maximum outdegree. Van Iersel, Kelk and Scornavacca give kernels with $4k(5k)^t$ and $20k^2(\Delta-1)$ leaves for tree count $t$ and maximum outdegree $\Delta$, and an algorithm taking $n^{f(k)}t$ time~\cite{vks}. Related questions appear in~\cite{ks12,ks}. We use their rooted soft display convention.
 
-Theorems~1--3 of \cite{vks} give kernels of $4k(5k)^t$ and $20k^2(\Delta-1)$ taxa, and an $n^{f(k)}t$ algorithm; $t$ is the number of input trees, $\Delta$ their maximum outdegree. Theorem~3 and the extended Lemma~7 of \cite{ks} construct a network of bounded \emph{total} rank that represents an arbitrary family of individual clusters. This uses independent switchings for different clusters. We use this construction as a subroutine, then search again to enforce the whole-tree requirements. No input tree is resolved arbitrarily before this search.
+Let $X$ be a nonempty set of $n$ labelled taxa. A \emph{row} is the family of proper nonsingleton clusters of an input tree, where a cluster consists of the leaves below a vertex. Thus a row contains only subsets of $X$ of sizes from $2$ to $n-1$. Its members are laminar, meaning that each pair is disjoint or comparable under inclusion. Conversely, adjoining $X$ and the singletons and using immediate inclusion gives the tree, allowing a singleton root for $n=1$. Cluster inclusion between families characterizes refinement. Write $P$ for a nonempty set of rows on $X$ and $L$ for one plus the bit length of the input, with explicit cluster lists and budget. These conditions define a good profile.
 
-Delete duplicates and all inputs whose cluster families are contained in another input's family; one copy suffices in case of equality. A profile consisting entirely of stars is feasible at rank zero. Let $b$ be the number of remaining trees with $|\calC(T)|\ge2$. Write $L$ for the explicit input length.
-\section{A bounded-width representation}
-\begin{lemma}\label{host}
-In $f(k)L^{O(1)}$ time one can reject infeasible instances or build a relational structure in which each demanded cluster has a representative, cluster membership is monadic second-order definable, and every multi-cluster input has a vertex adjacent to its representatives. Its Gaifman graph has treewidth at most $2^k(k+2)-1+b$.
+We use finite simple rooted acyclic digraphs. The usual root has degree pair $(0,2)$, the labelled leaves $(1,0)$ and internal vertices $(1,2)$ or $(2,1)$, in the order indegree, outdegree. A singleton network is one labelled vertex. The rank is $\size{E}+1-\size{V}$. By Observation~1 of~\cite{vks} binary witnesses suffice. Indeed, resolve multifurcations by binary trees and implement multiple incoming choices by binary merges. Each old choice remains available and the total indegree surplus is preserved. An embedding followed by contraction corresponds to keeping one incoming arc at each nonroot vertex and requiring that the retained tree refine the input. One can extend the choices away from an embedded tree arbitrarily, since every label is already present. Conversely deletion of unused branches and suppression of unary vertices gives a tree from those choices.
+
+A \emph{switching} $A$ keeps one incoming arc at each nonroot vertex. Every nonroot vertex of a network has a predecessor, so acyclicity gives reachability from the root in every switching. Let $D_A(v)$ be the set of labels reachable from $v$, allowing paths of length zero. Discard empty sets, singletons and $X$ from the family of these values and write $\calC_A$ for the result. A row $t$ is displayed if $t\subseteq\calC_A$ for some $A$. We call $P$ feasible at $k$ if a network of rank at most $k$ displays each row, with switching choices allowed to depend on the row. All claims about a particular witness refer to this definition on the raw graph.
+
+\subsection{Individual and simultaneous demands}
+Use inclusion-maximal rows $P^*$, their union $M$, and the coupled rows $B=\{t\in P^*:\size{t}\ge2\}$. Write $b=\size{B}$. A star has row $\varnothing$. The \emph{relaxation} requires only that each $C\in M$ be displayed as the row $\{C\}$.
+
+\begin{lemma}\label{lem:dom}
+Replacing $P$ by $P^*$ preserves feasibility at every budget.
 \end{lemma}
 \begin{proof}
-Run the total-rank construction of \cite{ks} on the union of the proper cluster families. Failure excludes every witness for the profile. Complete absent taxa by attachment outside the entire represented part if necessary: a new root above the old root and the extra taxa preserves every represented cluster. Binary refinements of tree vertices and splitting a reticulation into binary merges preserve the bound and representations (the latter can select any original parent). Let $N_0$ denote the resulting network. Take private copies of the internal vertices of its at most $2^k$ switched trees $U_i$ and identify the leaves by their names. Give each tree its own oriented edge relation and vertex predicate. For every distinct required cluster $C$, choose one vertex of some $U_i$ whose descendants are $C$, and mark it. For each of the $b$ trees add its requirement vertex and undirected incidence edges to its marked clusters. The membership predicate for a mark and a taxon uses directed reachability in its coloured tree. Reachability is expressed by closure under directed successors in every monadic set containing the start. Input construction only needs polynomially many comparisons of explicit taxon sets per switching.
-
-The underlying graph of $N_0$ consists of a spanning tree plus at most $k$ arcs. Start with a width-one tree decomposition of the spanning tree; for each extra edge insert one endpoint along a bag path to the other endpoint. The resulting bags have size at most $k+2$. Duplicate the bags' vertex contents once per switching, retaining a single common copy of each labelled leaf. This decomposes the union of the network copies identified at leaves. The display graph of the $U_i$ is a minor: independently delete unused edges and unlabelled twigs, then contract unary paths in each private copy without contracting two labels. All leaves survive, including when a private path ends in a shared leaf. Treewidth does not increase. Finally insert the $b$ requirement vertices in every bag. Isolated slot markers introduced below use singleton bags.
+Among the rows containing a given row take one of largest cardinality. It is maximal, and its switching also displays the given row. The reverse direction uses $P^*\subseteq P$.
 \end{proof}
 
-\section{Switchings and rooted triples within each component}
-A template of rank $r$ has components $0,\ldots,r$. For every $j>0$ choose two distinctly named slot leaves $s_{j0},s_{j1}$ and give each a donor component smaller than $j$. Both donors can coincide. Assign each true taxon to a home component. A component's symbols are its home taxa and its donor slots; require at least one symbol per component. A switching $\sigma\in\{0,1\}^r$ selects one slot per recipient. The chosen component edges form a rooted tree oriented away from zero. Write $B_c^\sigma$ for the taxa whose homes are at or below $c$. Within component $c$, a home symbol represents its singleton; a selected slot for a child $j$ represents $B_j^\sigma$. The other slots represent the empty set. The nonempty blocks of symbols (the visible symbols) partition $B_c^\sigma$.
-
-Assign a switching to each input, including each single-cluster input. For every cluster $C$ required in an assigned switching, require the following.
-\begin{enumerate}
-\item Every region $B_c^\sigma$ and $C$ are laminar, i.e. disjoint or comparable by inclusion.
-\item At each $c$ for which $C\subseteq B_c^\sigma$ and $C$ is a union of visible symbol blocks, let $Q$ be its set of visible symbols. For distinct $u,v\in Q$ and every visible $w\notin Q$, put the rooted triple $uv\mid w$ on the constraint list of $c$.
-\end{enumerate}
-In particular there are no triples when $|Q|\le1$ or $Q$ is the whole visible set. The list for each component joins the constraints from \emph{all} switchings. Invisible slots have no role in a triple for that observation.
-
-\begin{lemma}\label{assembly}
-There exists a witness of rank at most $k$ if and only if some template of rank $r\le k$ with a home assignment and a switching assignment passes the laminarity tests and has compatible local triple lists on every component.
+\begin{lemma}\label{lem:relax}
+Feasibility implies feasibility of the relaxation at the same budget.
 \end{lemma}
 \begin{proof}
-In a witness remove both incoming arcs of every reticulation. The remaining forest has one rooted component per reticulation plus the root component. Replace each deleted outgoing attachment by its slot leaf. Suppress unary component roots; a component may consist of a single symbol. This produces rooted binary component trees. Topologically number the component DAG. Under a switching, each nonempty $B_c^\sigma$ is a cluster in the assembled tree. Restricting a component to visible symbols and substituting child trees at the selected slots gives precisely that switching, with unary vertices suppressed. A demanded cluster therefore passes laminarity and induces every listed triple.
-
-Conversely, choose a binary tree displaying all triples of each component (a singleton needs no edges). Build a new reticulation $h_j$ above each nonroot component. Replace its donor slots by arcs to $h_j$; a component consisting of a slot sends its entering edge directly onward. Equivalently, use a root above component zero and one connector per slot, glue each connector to the recipient reticulation, then suppress unary vertices. Arcs between components run in topological order. Parallel arcs formed from sibling slots can be merged, unary vertices suppressed, a unary root promoted, and unlabelled dead ends pruned. A duplicate edge has the same endpoint under both choices; one representative preserves the labelled switched trees. These operations do not increase rank. After cleanup the ordinary binary types hold (including adjacent reticulations if present). In particular directed loops cannot arise, and no two taxa merge.
-
-For the chosen switching and demanded $C$, start at component zero. While $C$ is contained in a selected child's nonempty region, move to that child. Component indices increase, so this stops, even if a succession of regions is identical. At the stopping component every visible block meeting $C$ is contained in $C$: for child blocks this follows from laminarity and the stopping rule, and for home taxa it is immediate. Thus $C$ is a union of whole blocks. If it is the whole region, it is a switched cluster. Otherwise the imposed triples place the selected visible symbols in a cluster of the component restricted to the visible symbols. Indeed the least common ancestor of those symbols cannot have any visible outsider below it, since two symbols spanning that ancestor would violate the corresponding triple. A single symbol also gives a cluster. Substitution yields $C$. All clusters of an input use the same switching, so the input is displayed.
+Use a switching for a maximal row containing each requested cluster.
 \end{proof}
 
-\begin{theorem}\label{main}
-A minimum-rank network under budget $k$ for a nonbinary profile can be constructed, or infeasibility reported, in $f(k,b)L^{O(1)}$ time. More generally $b$ can be replaced by the treewidth of the particular marked incidence structure returned in Lemma~\ref{host}.
+For example, write $01$ for $\{0,1\}$ and likewise for larger clusters. The binary rows $\{01,012\}$, $\{03,12\}$ and $\{12,012\}$ require three different switching trees. For the individual demands the first two suffice. They arise by placing taxon $0$ at pendant edge $1$ or $3$ of the tree with cherry $12$ on $\{1,2,3\}$.
+
+\section{Switching capacity}
+Put $m=\max(0,n-2)$. Different switchings can give the same family $\calC_A$.
+\begin{lemma}\label{lem:rank}
+The rank of a binary network equals its number of indegree-two vertices.
+\end{lemma}
+\begin{proof}
+Summing indegrees counts the arcs. Beyond one incoming arc per nonroot vertex there is exactly one extra per indegree-two vertex.
+\end{proof}
+
+\begin{lemma}\label{lem:switch}
+A network of rank $r$ has at most $2^r$ switchings.
+\end{lemma}
+\begin{proof}
+Designate one parent at each indegree-two vertex. Its selection bit determines the retained parent there. All other choices are forced. Use Lemma~\ref{lem:rank}.
+\end{proof}
+
+\begin{theorem}\label{thm:sweep}
+In a switching, delete vertices of empty descendant set and identify vertices of equal nonempty descendant set. Keep the arcs changing that set. The resulting graph is a binary tree on $X$ with exactly the family $\calC_A$ of proper nonsingleton clusters.
 \end{theorem}
 \begin{proof}
-Enumerate the donor lists for ranks $r=0,\ldots,k$. On the structure of Lemma~\ref{host}, quantify monadic sets for the $r+1$ home classes of taxa and a colour for each possible switching on every coupled requirement vertex. Give each marked cluster an additional switch colour of its own. Impose the tests of Lemma~\ref{assembly} for each mark in its own colour and in the colours of each incident requirement vertex. The own-colour tests cover every singleton requirement; on coupled clusters they add only a redundant individual demand. The template is fixed in a test. Membership of a taxon in $B_c^\sigma$ uses a finite disjunction over its possible home indices. Membership in $C$ is the reachability predicate of Lemma~\ref{host}. Laminarity, union of whole visible blocks, and membership in each local triple list are therefore MSO predicates. The $2r$ named slot symbols may be added as isolated coloured vertices.
-
-For a component with symbol set $D$, a rooted triple list is compatible iff for every $S\subseteq D$ of size at least two the Aho graph on $S$ is disconnected \cite{aho}. Its edge $uv$ requires an imposed triple $uv\mid w$ with $w\in S$. In a displaying tree the two root parts of the restricted tree separate the graph. Conversely split into connected components, recurse, then join their trees at the root and refine arbitrarily. Every triple has its close pair in one part; it is established at a split putting its outgroup elsewhere or in a recursive call. In logic, choose a nonempty proper part of $S$ with no crossing edge. Thus one monadic second-order sentence per template suffices. The vocabulary, colours and formula lengths depend on $k$ only. Use bounded-treewidth model checking \cite{courcelle}, with the decomposition in Lemma~\ref{host}, or a fixed-parameter treewidth algorithm \cite{bod} for the actual-width version. Construct the home and switching colours by successively fixing membership choices using unary predicates and the same decision test. Retrieve the local constraints explicitly, run BUILD, and glue as in Lemma~\ref{assembly}. The first successful budget is optimal. Computing memberships, lists and self-reductions costs a polynomial of absolute degree times a function of $k$. The procedure is a theoretical FPT construction; the logic meta-theorem does not yield a competitive implementation here.
+The vertices with a fixed nonempty value are comparable along a path to any label of that value, by uniqueness of incoming arcs. The value stays constant between any two occurrences. A retained edge entering a class enters its highest vertex, so there is at most one parent. Paths from the root project to paths from the class $X$, giving a parent for every other class. A retained edge out of a class leaves its lowest vertex. Indeed an ancestor of a label below that edge lies either above its tail or below its head. A vertex with the tail's larger descendant set cannot be below the head. Consequently there are at most two children. The classes of singletons are the leaves. Every nonsingleton class has at least two children because a sole child, if present, would contain all of the class's labels. Strict containment along edges precludes cycles. The rank is zero by Lemma~\ref{lem:rank}. Projection preserves paths to leaves, and inclusion along projected paths prevents any new labels from entering a descendant set.
 \end{proof}
 
-\section{Scope and an independent reduction}
-For unbounded $m\ge4$, use a caterpillar on $1,\ldots,m$ whose nested proper clusters are $\{1,\ldots,i\}$ for $2\le i<m$. Place an additional leaf $x$ by a reticulation choosing pendant edge $1$ or $m$. Call these binary switching trees $U,V$, respectively. Take $U$ as one complete input, and one separate single-cluster input for each cluster of $V$ absent from $U$. The sets $\{1,\ldots,i\}$ above, and $\{m,x\}$, all qualify. Each is undominated. Hence $b=1$, while both $t$ and $\Delta$ grow; the cherry-only input for $\{m,x\}$ has root degree $m$. Rank zero is impossible because $U$ requires $\{1,x\}$, which overlaps $\{m,x\}$ incompatibly. The displayed rank-one network proves optimality. This family meets neither of the boundedness conditions in \cite{vks} uniformly.
-
-The actual-width parameter also has a limit. Take $s$ distinct proper clusters of a single binary tree. For every pair, input the tree with exactly those two prescribed clusters (they are laminar). On the marked vertices and pair requirements the incidence graph contains a subdivision of $K_s$. Here the optimum is zero and no pair input dominates another. Lemma~\ref{host} alone cannot bound actual width by rank.
-
-\begin{proposition}\label{anchors}
-If there are at least $2^k-1$ distinct fully resolved input trees, there is a constructive $f(k)L^{O(1)}$ algorithm for arbitrary remaining inputs.
-\end{proposition}
+\begin{theorem}\label{thm:capacity}
+Every switching has exactly $m$ proper nonsingleton clades.
+\end{theorem}
 \begin{proof}
-At most $2^k$ distinct binary trees occur as switchings. If the number of binary inputs exceeds this, reject. Delete all unresolved inputs refined by some binary input. With $2^k$ binary inputs any remaining one is impossible. With $2^k-1$ binary inputs all remaining inputs must be refined by a single additional switching tree. Their combined cluster family must be laminar; if it is, form its rooted hierarchy by adding all singleton clusters and $X$ and ordering clusters by inclusion. Replace the remaining inputs by that single tree. These replacements are equivalences, including the case of no remaining inputs. There are at most $2^k$ reduced inputs; use the bounded-tree-count construction of \cite{vks} (their generator search reconstructs a witness, and resubstituting pendant subtrees and chains lifts it through the kernel). Alternatively apply Theorem~\ref{main} to the reduced input with $b\le2^k$. Use the reductions for the given budget and enforce the resulting reduced instance when minimizing; every smaller-rank original solution also satisfies them.
+By Theorem~\ref{thm:sweep} the classes represent distinct clades. If the tree has $I$ internal vertices, counting arcs gives $2I=I+n-1$. For $n>1$ discard the root among those internal vertices. A singleton has no internal vertex. The cardinality identity also holds vacuously for an empty label set in the graph formula.
 \end{proof}
 
-The general question still permits many mutually coupled unresolved trees and no binary inputs. Neither theorem supplies a bound on the number of essential couplings or the width of a replacement representation in that case.
+\section{Building and reading a host}
+A host $H$ for $P,k$ uses a list of at most $2^k$ binary trees on $X$. Some network of rank at most $k$ must display all their rows. Give each tree a separate edge relation and take private copies of internal vertices, identifying leaves by label. Mark one vertex realizing each $C\in M$, recording its tree index. For each $t\in B$ add a distinct requirement vertex with an incidence edge to each mark for $C\in t$. Colours distinguish requirements, marks, tree copies and leaves. These unary relations do not add Gaifman edges. Write $w(P,H)$ for treewidth of the underlying undirected graph. An empty graph admits an empty bag and width zero.
+
+We use decompositions indexed by integers in parent-before-child order. Every vertex and every edge must be covered by some bag. For a noninitial bag, its intersection with each earlier bag must occur in its parent. This is the connected-occurrence condition, since repeated application traces a vertex back to its first bag. Width at most $w$ means bag sizes at most $w+1$.
+\begin{lemma}\label{lem:add}
+Adjoining vertices in a set $S$ and edges between $S$ and the original graph increases a width bound by at most $\size{S}$.
+\end{lemma}
+\begin{proof}
+Place $S$ in every bag. A bag for the other endpoint covers each new edge.
+\end{proof}
+
+\begin{lemma}\label{lem:forest}
+A rank-$r$ network has treewidth at most $r+1$.
+\end{lemma}
+\begin{proof}
+Delete all arcs entering indegree-two vertices. The remaining acyclic digraph has at most one parent per vertex. It has width at most one by deleting a topologically last vertex inductively, then attaching a bag containing that vertex and its parent to any bag containing the parent. With no parent, attach a singleton to any earlier bag, starting from an empty bag. Restore the deleted edges by placing all their target vertices in every bag as in Lemma~\ref{lem:add}. Lemma~\ref{lem:rank} bounds the increase.
+\end{proof}
+
+\begin{lemma}\label{lem:copy}
+For $q>0$, the union of $q$ copies of a graph of width at most $w$, identified at the labelled leaves, has width at most $q(w+1)-1$.
+\end{lemma}
+\begin{proof}
+Replace the contents of each bag by all their copies, taking one copy of each shared vertex. Membership of a given copy or shared leaf follows the occurrences of the original vertex. Bag sizes are at most $q(w+1)$.
+\end{proof}
+
+\begin{theorem}\label{thm:host}
+If the relaxation is feasible at $k$, a host exists with
+\[
+ w(P,H)\le 2^k(k+2)-1+b.
+\]
+\end{theorem}
+\begin{proof}
+Take a network witnessing the relaxation. Use all its switchings, at least one by choosing one parent wherever necessary, and at most $2^k$ by Lemma~\ref{lem:switch}. Build the trees of Theorem~\ref{thm:sweep}. Their clade families are displayed by that network, and every requested mark has a representative.
+
+By Lemmas~\ref{lem:forest} and~\ref{lem:copy} the network copies with shared leaves admit bags of size at most $2^k(k+2)$. First delete unused arcs and empty-descendant vertices within each copy. Replace each retained vertex in every bag by the corresponding tree vertex. This replacement is well defined at a shared leaf, whose descendant set is the same singleton in every copy. The preimage of each internal vertex is a connected path in one copy. The preimage of a shared leaf is a union of such paths meeting at that leaf. For a connected preimage, the union of the bag subtrees of its vertices is connected, since each edge has a bag containing both endpoints. Each tree edge has a preimage edge and hence a bag, and the replacements do not increase bag size. Use Lemma~\ref{lem:add} for the requirement vertices.
+\end{proof}
+
+For any host vertex $v$, let its demand be the set of clusters whose marks equal $v$ or have an incidence edge from $v$. Let $Q(P,H)$ be the profile of these rows together with the empty row. Thus marking a coupled cluster creates a redundant individual demand at its mark, while the requirement vertex demands the whole row.
+
+\begin{theorem}\label{thm:decode}
+For a valid host, $Q(P,H)$ is good. A given network displays $P$ exactly when it displays $Q(P,H)$.
+\end{theorem}
+\begin{proof}
+Different clusters have distinct marks. Distinct copies could share the same vertex only at a taxon. There its descendant set is the same singleton, and within a tree the descendant set is determined by the vertex. In particular a host tree has no extra incoming choices by Lemma~\ref{lem:rank}. Requirement vertices are disjoint from marks and distinct from one another. Every nonempty demand is either a singleton belonging to some row or exactly a coupled row. The empty row is contained in any input row. Thus each demand inherits the conditions of a good row and is displayed whenever its containing row is displayed. Conversely all maximal rows occur as demands or are empty. Each row lies in such a maximal row.
+\end{proof}
+
+\begin{theorem}\label{thm:index}
+There is a choice $H(P,k)$ of hosts satisfying validity and the displayed width bound whenever $P$ is good and the relaxation succeeds.
+\end{theorem}
+\begin{proof}
+Choose the hosts of Theorem~\ref{thm:host} on these instances and a default value elsewhere. The minimum width is at most the exhibited bound. This is an existence assertion, independent of the running time of any selector.
+\end{proof}
+
+\section{Component tests}
+A rank-$r$ template uses components $0,\ldots,r$. For every $j>0$ choose two distinct slot symbols $s_{j0},s_{j1}$ and their donors $d(j,0),d(j,1)<j$. Both donors may coincide. Give each taxon one home component. These inequalities and range conditions form a \emph{layout}. The symbols $S_c$ of component $c$ are the home taxa there and the slots donated by $c$. They must form a nonempty set. Assign one switching word $\sigma(t)\in\bits^r$ to each maximal row $t$.
+
+For a fixed row, select the arc $d(j,\sigma_j)\to j$ at each recipient. These arcs form a rooted tree on the components. Let $B_c$ be the region of taxa with home at or below $c$. A home symbol has singleton block. A selected slot for $j$ has block $B_j$, and the unselected slot has empty block. Write $b_c(a)$ for these blocks and
+\[
+ \mu_c(D)=\bigcup_{a\in D}b_c(a)\qquad (D\subseteq S_c).
+\]
+These quantities depend on $t$. Nonempty blocks are called visible and partition $B_c$, since a path from $c$ to a home there or below it has either length zero or a unique first edge.
+
+For every $C\in t$ require laminarity with every $B_c$. Where $C\subseteq B_c$ and all blocks meeting $C$ lie inside it, impose the triple $ab\mid z$ for distinct visible symbols with $a,b$ inside $C$ and $z$ outside. Join these lists over all rows at each component. A local clade realizes $ab\mid z$ if it contains $a,b$ and excludes $z$. For a subset $U$ of the symbols, its Aho graph joins $a,b\in U$ if there is a listed $ab\mid z$ with $z\in U$. A component passes the cut test if every such graph on at least two symbols is disconnected. These tests and the layout conditions define an admissible template.
+
+A binary hierarchy on a nonempty symbol set includes the whole set and its singletons, is laminar, contains only nonempty subsets and splits each nonsingleton member into two disjoint members. Its immediate inclusions are a binary rooted tree.
+
+\begin{theorem}\label{thm:build}
+A nonempty component passes the cut test if and only if it has a binary hierarchy realizing its triple list.
+\end{theorem}
+\begin{proof}
+Suppose more generally that a laminar family realizes the triples. Take $U$ of size at least two. Among nonempty proper intersections with $U$, take one of largest size. Any crossing edge of the Aho graph would have a witness whose intersection with $U$ is proper because it excludes the outgroup, meets the chosen intersection, and extends outside it. Laminarity would make the new intersection strictly larger. If there is no proper nonempty intersection, there are no edges.
+
+Conversely choose a nonempty proper cut with no crossing edge. Split there and recurse on both parts, with singletons as base cases. Join the hierarchies and add their union. Each close pair of a triple stays together at a split on which the triple is present. Either the outgroup is separated at this split or the recursive construction realizes the triple. This is the cut formulation of BUILD~\cite{aho}.
+\end{proof}
+
+\begin{theorem}\label{thm:local}
+A template is admissible if and only if it has a layout and binary hierarchies on its symbol sets such that each $C\in t$, $t\in P^*$, is $\mu_c(D)$ for some local clade $D$ at some component $c$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:build} for the admissible template. Choose the largest component index $c$ with $C\subseteq B_c$, possible because $B_0=X$. Every visible block meeting $C$ lies inside it. This holds for a singleton, and a child region containing $C$ would contradict maximality of $c$. Choose a smallest local clade $D$ whose mass contains $C$. If it contains a visible outsider $z$, it cannot be a singleton. Each child of $D$ must then contain a visible symbol inside $C$, since neither child covers all of $C$. Pick one from each, say $a,b$. A clade realizing $ab\mid z$ would contain both children by laminarity and hence all of $D$, which is impossible. Consequently the mass is exactly $C$. The argument includes equal consecutive regions and invisible slots.
+
+For the converse, a union of blocks at $d$ is laminar with every region. A region below $d$ lies inside a single block there, and the remaining regions are disjoint or ancestral. Suppose an imposed triple at $c$ comes from $C=\mu_d(D)$. The regions meet. If $c$ is a strict ancestor of $d$, $C$ lies in a single block at $c$, contradicting the distinct visible inside symbols. If $d$ is a strict ancestor of $c$, the mass already contains all of $B_c$ as soon as it meets it, contradicting the visible outsider. Thus $c=d$. Uniqueness of the visible block containing each taxon forces $D$ to realize the triple. The necessity argument for the cut test uses only laminarity, so this direction also holds with arbitrary laminar local families and nonempty symbol sets.
+\end{proof}
+
+\section{Equivalence with binary networks}
+\begin{theorem}\label{thm:extract}
+Every network displaying the profile gives an admissible template of exactly its rank.
+\end{theorem}
+\begin{proof}
+Remove the arcs entering all reticulations. In the resulting graph each vertex has a unique path from a component entry, either the original root or a reticulation. Number the entries in topological order starting at zero, breaking ties consistently. By Lemma~\ref{lem:rank} the last index equals the rank. At recipient $j$, distinguish its two parents by a bit. For a deleted incoming arc put the slot at its parent's component. That component is earlier since its entry reaches the parent before the recipient. Put each taxon in its original component. For each maximal row take one displaying switching and copy its bits. A nondeleted arc occurs in every switching because its target has a unique parent.
+
+For a vertex $v$ in component $c$ collect as $D_v$ every home leaf reachable there and every slot whose donor vertex is reachable there. Local families of these sets are laminar. If sets intersect, their starting vertices lie on the path from the component entry to the same endpoint. Every component has a symbol, since a last vertex in that component is either a taxon or has an outgoing attachment to another component.
+
+In the row's switching, $D_A(v)=\mu_c(D_v)$. Indeed a path to a taxon either stays within the component or first leaves at a selected slot. From there it reaches a taxon of the corresponding child region. Conversely each path through selected components lifts to a directed path through the donor vertices, and the home entry reaches its leaf. This also covers slots whose donor is the component entry itself. The collected sets thus witness every demanded clade. For any triple at component $c$ the witnessing set must be there, because a strict descendant component would cover only one visible block and a strict ancestor would also cover the outgroup. Its local set therefore realizes the triple. The largest-intersection argument for a laminar family gives the cut condition.
+\end{proof}
+
+In the construction a \emph{loose network} may have unary vertices, including a unary root. More precisely, the indegrees and outdegrees are at most two. Only the root has indegree zero, the sinks are precisely the labelled leaves, and indegree two entails outdegree one. The graph is still finite, simple and acyclic.
+
+\begin{theorem}\label{thm:clean}
+On at least two labels, every loose network reduces to a binary network of no greater rank displaying all its displayed rows.
+\end{theorem}
+\begin{proof}
+If $v$ has at most one parent and sole child $w$, remove $v$ and redirect any entering edge to $w$, identifying duplicate arcs. For a unary root promote $w$. The latter has no other parent, since every vertex is reached from the root and any such parent would create a cycle. All retained edges respect the topological order. No remaining indegree increases. A nonroot stays of positive indegree except the promoted root. No new sink is made, and a vertex still of indegree two retains one child. The degree rules persist. Summing indegrees expresses the rank as the number of vertices with indegree two, so the rank cannot rise.
+
+In a switching using $vw$, perform the bypass, deleting $v$ and taking its parent for $w$ if it has one. In a switching omitting $vw$, delete $v$ and its entering edge. In each case every remaining nonroot retains exactly one parent. Paths between remaining vertices project by shortcutting through $v$, and shortcuts lift. The deleted vertex had either empty descendant set or the same one as $w$. Thus no demanded cluster is lost. Each step removes a vertex. At termination the root cannot be a leaf since it reaches all labels, and the degree rules are the binary ones.
+\end{proof}
+
+\begin{theorem}\label{thm:assemble}
+An admissible rank-$r$ template yields a displaying binary network of rank at most $r$.
+\end{theorem}
+\begin{proof}
+For a singleton use its trivial network. Otherwise take the hierarchies of Theorem~\ref{thm:local}. Give each component a stem vertex pointing to the root of its local inclusion tree. Direct each slot vertex to the recipient stem. Keep slots distinct even when they are siblings. A local root has one entering stem edge, every other local clade has a unique parent by laminarity, and each nonsingleton has exactly the two children in its split. Every nonzero stem has two distinct slot parents. The zero stem has none. Within components paths descend the hierarchy, and outside them indices strictly increase. This gives a loose network, with at most $r$ indegree-two vertices.
+
+Keep the incoming stem choices of the row's word. The descendant set at a stem is its region and at a local clade it is its mass. To verify this, substitute these values into the equations that a taxon has its singleton value and any other vertex takes the union of its active children's values. An unselected slot has empty union, and a selected slot has the recipient region. The equations hold at internal clades by the binary split and at stems by the partition of their regions. Reverse topological induction gives uniqueness. Every requested cluster occurs in the chosen switching. Theorem~\ref{thm:clean} removes unary vertices, and Lemma~\ref{lem:dom} covers the original profile.
+\end{proof}
+
+\begin{theorem}\label{thm:iff}
+A good profile is feasible at $k$ if and only if there exists an admissible template of rank at most $k$.
+\end{theorem}
+\begin{proof}
+Apply Theorems~\ref{thm:extract} and~\ref{thm:assemble} in the respective directions.
+\end{proof}
+
+\section{Covering rows by binary refinements}
+An \emph{anchor} is a distinct row of size $m$, with set $A(P)$. For a good profile these are exactly the binary inputs. Indeed the number of proper nonsingleton clades is maximized at a binary hierarchy, since resolving a vertex of higher degree strictly increases it. Call $t$ residual if no anchor contains $t$. Denote the family of such rows by $\res(P)$. We first isolate the switching counts from the clade bound.
+
+\begin{lemma}\label{lem:capof}
+Assume every switching on $X$ has at most $m$ proper nonsingleton clades. Feasibility at $k$ implies $\size{A(P)}\le2^k$.
+\end{lemma}
+\begin{proof}
+The assumed bound makes each displayed anchor equal the whole proper clade family of a switching. Count distinct families using Lemma~\ref{lem:switch}.
+\end{proof}
+
+\begin{lemma}\label{lem:switchof}
+Under the same clade bound, if the profile is feasible and $\size{A(P)}\ge2^k-1$, a witness has a family $T$ containing every residual row, where $T$ is empty or a switching family of that witness.
+\end{lemma}
+\begin{proof}
+Every anchor occupies a distinct whole switching family. By Lemma~\ref{lem:switch} at most one further distinct family is available. Any switching covering a residual row must have such a family. Take it for $T$, or the empty family if there is none.
+\end{proof}
+
+\begin{theorem}\label{thm:cap}
+A good profile feasible at $k$ has at most $2^k$ anchors.
+\end{theorem}
+\begin{proof}
+Use the equality in Theorem~\ref{thm:capacity} to discharge the hypothesis of Lemma~\ref{lem:capof}.
+\end{proof}
+
+\begin{theorem}\label{thm:share}
+If a feasible profile at $k$ has at least $2^k-1$ anchors, a witness has a common family $T$ as in the residual assertion.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:switchof} with Theorem~\ref{thm:capacity}.
+\end{proof}
+
+Let $\pack(P)$ have rows $A(P)\cup\{\bigcup\res(P)\}$, using an empty row if the residual family is empty.
+
+\begin{theorem}\label{thm:pack}
+Suppose $\size{A(P)}\ge2^k-1$. For every $r\le k$, feasibility at $r$ is equivalent to $\size{A(P)}\le2^k$, goodness of $\pack(P)$ and feasibility of $\pack(P)$ at $r$.
+\end{theorem}
+\begin{proof}
+The threshold at $k$ implies the threshold at $r$. Theorem~\ref{thm:cap} gives the cap, and the family of Theorem~\ref{thm:share} contains the residual union. An empty union uses any switching. A displayed row is good because two clusters meeting at a taxon have comparable witnessing vertices on the same root path. Conversely every original row is contained in some packed row, so any output network for the packed instance displays the original one.
+\end{proof}
+
+\subsection{From anchors to a binary-cover promise}
+Call a full binary row extending $t$ an option of $t$. It must be a good row of size $m$ containing $t$. Its deficit before completion is $\delta(t)=m-\size t$.
+
+\begin{theorem}\label{thm:extend}
+For any row $t$ of $P$, feasibility at $r$ is equivalent to feasibility at $r$ of $P\cup\{u\}$ for some option $u$ of $t$.
+\end{theorem}
+\begin{proof}
+Use the switching family of a displaying switching for $t$. It is laminar by unique paths and full by Theorem~\ref{thm:capacity}. Conversely omit the added demand.
+\end{proof}
+
+\begin{theorem}\label{thm:fan}
+A row of deficit $d$ has at most $2^{d\,2^{d+2}}$ options.
+\end{theorem}
+\begin{proof}
+For a singleton there is only the empty row. Otherwise use $X$, the row and all singletons as the inclusion hierarchy. Each internal clade has at least two maximal proper subclades as children, since maximal proper subclades cover it, are disjoint and are proper. Each child belongs to just one parent. Thus the sum of the child counts over $1+\size t$ internal clades is at most $n+\size t$. Subtracting two per internal clade leaves total excess at most $d$. At most $d$ internal clades can have more than two children, and none has more than $d+2$.
+
+Consider any new clade $C$ in an option. Choose a smallest original clade containing it, counting $X$. Its children meeting $C$ must lie inside $C$, by laminarity and minimality. Their union equals $C$. It uses at least two children since $C$ is new, and leaves one out by proper containment. The chosen parent therefore has at least three children. Listing all unions at such parents gives at most $d\,2^{d+2}$ candidates. Every option adds a subset of this list.
+\end{proof}
+
+For a collection $R\subseteq P$ of \emph{pivots}, require that every cover of $R$ by full binary rows have at least $2^k-1$ members. Here each pivot need only lie inside one member of the cover. Pairwise incompatible pivots of that cardinality suffice. The cover condition itself does not require pairwise incompatibility.
+
+\begin{theorem}\label{thm:branch}
+Under this cover condition, search with fuel $\ell$ such that $\size{A(P)}+\ell\ge2^k-1$. At threshold, test the cap and the packed instance. Otherwise choose an uncovered pivot, adjoin one of its options, decrease fuel and recurse, accepting if any option succeeds. At each test budget $r\le k$ this search accepts exactly the feasible profiles.
+\end{theorem}
+\begin{proof}
+The terminal test is Theorem~\ref{thm:pack}. Below threshold the existing anchors cannot cover all pivots. For any uncovered pivot the branching equivalence follows from Theorem~\ref{thm:extend}. No option of this pivot is an existing anchor. Every child therefore gains an anchor and keeps the cover lower bound, since the taxa and pivot collection are unchanged. Induction on the fuel proves the claim, including the zero-fuel case where the threshold must hold.
+\end{proof}
+
+\section{From a finite search to a running time}
+We distinguish the finite search, the machine implications and the use of algorithmic results from the literature.
+
+\subsection{Finite answers}
+A host search rejects if the relaxation fails. Otherwise set $Q=Q(P,H)$. Acceptance means there is an admissible template for $Q$ of rank at most $k$. For an accepting output use the encoding of a network displaying $Q$ with rank at most that of a minimum such template.
+
+\begin{theorem}\label{thm:search}
+If the host is valid whenever the relaxation succeeds, a search answer exists. Any such answer decides feasibility and on acceptance returns a minimum-rank network for $P$ under the budget.
+\end{theorem}
+\begin{proof}
+Relaxation failure is decisive by Lemma~\ref{lem:relax}. Otherwise Theorem~\ref{thm:decode} yields a good profile with exactly the same witnesses. Theorem~\ref{thm:iff} equates a feasible budget with a successful template. The possible ranks under budget form a finite set, so in the positive case take the smallest and apply Theorem~\ref{thm:assemble}. Every output meeting the specification is optimal. A smaller feasible budget would yield a smaller successful template.
+\end{proof}
+
+\subsection{Machine implications}
+The formal machine has a two-way tape, a blank and binary symbols, finite control and a Boolean halting answer. Its output starts at the head and runs to the first blank. Natural numbers use binary digits with a unary length prefix and delimiter. Lists have encoded lengths, vertices have a tag separating internal identifiers from taxa, and the input gives the budget, taxa and explicit row families. The output represents a graph by the root, vertices and arcs. Let $L$ be one plus the encoded input length for these bounds.
+
+A selector is \emph{indexed} when it meets the validity and width requirement of Theorem~\ref{thm:index}. The execution hypothesis \texttt{HostRun} specifies an indexed selector, a finite-control machine and time $f(q)L^c$ for a computable $f$ and absolute $c$. The run must give a host search answer whenever $q\ge k$ and, if the relaxation succeeds, $q\ge k+w(P,H)$. The parameter $q$ bounds the time and is not an extra input. The separate hypothesis \texttt{PackedRun} specifies an indexed selector and a machine on original inputs meeting the anchor threshold. It rejects on exceeding the cap or an invalid packed profile, and otherwise supplies the host search answer for $\pack(P)$, with time $f(k)L^c$.
+
+\begin{theorem}\label{thm:joint}
+Under \texttt{HostRun}, construction is fixed-parameter tractable in $k+b$.
+\end{theorem}
+\begin{proof}
+Put $a=k+b$ and use $q=a+2^a(a+2)+a$. This computable function is at least $k$ and covers $k+w(P,H)$ by the indexed bound. Theorem~\ref{thm:search} converts its run to the required answer. Composition preserves computability of the time factor.
+\end{proof}
+
+\begin{theorem}\label{thm:actual}
+Under \texttt{HostRun}, some indexed selector permits fixed-parameter construction in $k+w(P,H)$.
+\end{theorem}
+\begin{proof}
+Use the supplied selector and set $q=k+w(P,H)$ in the machine specification. Apply Theorem~\ref{thm:search}.
+\end{proof}
+
+\begin{theorem}\label{thm:near}
+Under \texttt{PackedRun}, construction with $k$ alone is fixed-parameter tractable for inputs with at least $2^k-1$ anchors.
+\end{theorem}
+\begin{proof}
+The cap and goodness tests and all smaller budgets transfer by Theorem~\ref{thm:pack}. The packed output, if positive, is optimal there by Theorem~\ref{thm:search}. It displays the original rows, and no smaller original budget is feasible.
+\end{proof}
+
+\subsection{Implementation by external algorithms}
+Here is the algorithmic argument for the execution hypotheses. It uses the cited construction and model-checking theorems in ordinary mathematics. The Lean proofs above concern the finite reductions and the implications from those execution hypotheses. They do not compile these external algorithms into the specified tape machine.
+
+\paragraph{Relaxation and host.}
+Apply the total-rank algorithm of Kelk and Scornavacca~\cite[extended Lemma~7 and Theorem~3]{ks} to the individual clusters. Use the constructive search on the collapsed cluster set for each candidate rank through $k$, then expand the collapsed sets by their compatible trees. Failure rejects. An empty cluster family needs only an arbitrary binary tree. If taxa are absent from the represented part, attach them above its root and refine the new branching. This preserves each required cluster and costs no rank. Resolve higher degrees by binary refinements and binary merges. A simple binary network has $O(n+k)$ vertices by degree counting. Enumerate its switchings, compute the descendant sets and use the host of Theorem~\ref{thm:host}. All comparisons of explicit sets, markings, and graph operations here cost $f_1(k)L^{O(1)}$ time for computable $f_1$. Fix the order of all choices to obtain the selector, using a default on negative relaxations.
+
+\paragraph{A monadic second-order test.}
+Fix candidate rank $r\le k$ and enumerate the donor maps. Use one colour per host tree, with an oriented arc relation for each colour, and the mark and incidence relations. A mark's membership test for a leaf is directed reachability in its own tree colour. In monadic second-order logic (MSO), this says that every set containing the mark and closed under its coloured successors also contains the leaf. The forward implication follows along a path and the reachable set witnesses the converse. The decoded row of a vertex is read by equality with a mark or by incidence to it. Inclusion and strict inclusion of rows are therefore expressible by quantification over marks. Retain the maximal nonempty demands. Empty demands impose no tests. Equal nonempty demands have a common representative because different marks denote different clusters, coupled rows are distinct and they have size at least two.
+
+Quantify unary sets partitioning taxa by home and sets assigning one of the $2^r$ switching words to each retained demand vertex. Add the slot symbols as isolated vertices with their own unary colours. No home or switching assignment is fixed by the host network. For a fixed word the selected component tree is known. Membership of a taxon in a region is a finite disjunction over possible home indices, and membership in a symbol block follows by a home equality or a selected slot test. Consequently nonemptiness, laminarity, containment and the condition for a listed triple are MSO predicates. In particular the triple predicate existentially quantifies a demand vertex and one of its marks, so its close pair and outgroup refer to the same switching. The cut test quantifies each symbol subset $U$ of size at least two, asks for a nonempty proper part of it, and forbids a listed triple crossing the part with all three symbols in $U$. Formula length and vocabulary size depend only on $k$. If a maximal demand is empty, assign it an arbitrary word. The tests are precisely those of Theorem~\ref{thm:iff} on the decoded profile.
+
+\paragraph{Witness and time.}
+Use bounded-treewidth MSO model checking~\cite{courcelle} with a decomposition. One is given by the host argument. To use the selected width itself, run the fixed-parameter treewidth test of~\cite{bod} for increasing bounds until it gives a decomposition. The unary predicates and isolated vertices cost no additional width. A fixed relational signature with oriented arcs fits the graph formulation by giving each ordered tuple a coloured incidence vertex and marking its argument positions. A bag containing both endpoints can carry an attached bag of constant size for this tuple. For a successful template query, fix the home and word colours successively by unary predicates marking the choices so far, retaining a feasible extension at every step. Their number of colours depends only on $k$, and this needs at most $f_2(k)L^{O(1)}$ further decisions. Form the lists explicitly and run BUILD recursively, splitting into connected components of the Aho graph and joining them by a binary tree. Construct and clean the graph as in Theorem~\ref{thm:assemble}. Take the least successful rank. This gives a search answer.
+
+With $w=w(P,H)$, the successful relaxation case takes $f_3(k+w)L^{O(1)}$ time, with an absolute exponent. Relaxation failure costs only $f_1(k)L^{O(1)}$. For packing, test the cap and goodness first. At most $2^k+1$ rows then remain. Their coupled count is bounded by that number and the packed input has polynomial size since the merged row is a union of existing clusters. Thus the same algorithm on the packed input takes $f_4(k)L^{O(1)}$ time. Comparisons may use dense internal taxon indices with restoration of the original labels at output. Parsing the supplied input needs no generation of its canonical sorting keys. Internal output identifiers may be consecutive, so sorting the vertex and arc lists by the prescribed numeric keys and writing the graph take polynomial time in the graph and label lengths. Finite algorithms on lists and bounded-treewidth decompositions can be run on a single binary tape with polynomial overhead by storing their working tapes as delimited blocks and scanning the used portion to simulate each step. Taking monotone computable upper envelopes absorbs this overhead and larger time allowances. These are the execution bounds used in Theorems~\ref{thm:joint}, \ref{thm:actual} and~\ref{thm:near}.
+
+\paragraph{A rank-only class without binary inputs.}
+Take as pivots all rows of deficit at most $d$, including any anchors. Their binary options can be listed by the child-union construction of Theorem~\ref{thm:fan}, testing size and laminarity on each candidate extension. To recognize the cover promise, search for a cover of size at most $2^k-2$ by taking any uncovered pivot and branching over its options. If the threshold is zero the promise is automatic. Otherwise a smaller cover exists exactly when a branch covers all pivots within that size. In particular the test does not enumerate arbitrary subsets of input rows.
+
+When the promise holds, use Theorem~\ref{thm:branch} with fuel $2^k-1$ and any uncovered pivot at each step. Every branch adds a full binary row, and the packed terminal tests use the preceding construction. The augmented profile grows by at most $2^k-1$ rows. Both searches have depth at most $2^k$ and branching bounded by a function of $d$ alone. Try all budgets $r\le k$ at the leaves, retaining an output at the least successful budget. Every output displays the original rows because adding demands only restricts witnesses and packing preserves their validity. The total time is $f_5(k,d)L^{O(1)}$. In particular $d=k$ gives the class in the abstract. The same applies to any fixed computable deficit bound in $k$. Feasibility with fewer than $2^k-1$ refinements covering these pivots is outside this promise.
+
+\section{Examples and limits}
+\paragraph{Coupled count.}
+On a caterpillar of $m\ge4$ taxa let the nested proper clusters be $\{1,\ldots,i\}$ for $2\le i<m$. Let $x$ choose pendant edge $1$ or $m$ via one reticulation. Use the first full tree and a singleton row for every proper nonsingleton cluster of the second absent from the first. These include all the listed prefixes and $\{m,x\}$. The latter row has root degree $m$. All are undominated and $b=1$. Rank zero fails since the first tree requires $\{1,x\}$, incompatible with $\{m,x\}$.
+
+\paragraph{A width obstruction.}
+Take $s$ distinct proper nonsingleton clades of a binary tree and all pair rows on them. The optimum is zero, yet incidences on these marks and pair vertices form a subdivision of $K_s$. Thus the selected width need not be bounded by rank.
+
+\paragraph{Unbounded width and degree with no binary rows.}
+Let $m\ge4$. The root has one arm $((a,b),c)$ and one caterpillar with clades $D_i=\{1,\ldots,i\}$ for $2\le i\le m$, including the full arm. Add $x$ by a reticulation taking a parent either from the pendant edge at $c$ or from another reticulation fed by the pendant edges at $a$ and $b$. The latter uses subdivisions of those edges. The network has rank two, and the placement of $x$ can be at $a,b$ or $c$.
+
+For each placement take the row consisting of all $D_i$, the clade $\{a,b,c,x\}$ and its placement cherry $\{x,v\}$ for $v\in\{a,b,c\}$. Each has deficit one. The cherries conflict pairwise, so their binary cover number is at least three. Hence rank one is impossible by Lemma~\ref{lem:switch}. For every pair $i<j$ add the row $\{\{a,b,x\},D_i,D_j\}$, displayed by the placement at $a$. No row is binary or dominated. The row with $i=2,j=3$ has root degree $m$, and the pair rows and the $D_i$ marks contain a subdivision of $K_{m-1}$. Thus the rank-only promise can hold with unbounded coupled count and unbounded width for every marked host. A sparse unresolved profile may have no pivot at all for the proposed deficit bound. The general question of~\cite{dag} allows these cases as well.
+
 \begin{thebibliography}{9}
-\bibitem{dag} M. Bordewich et al., Algorithms and Complexity in Phylogenetics, Dagstuhl Reports 9(10), 134--154 (2020), \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
-\bibitem{ks} S. Kelk and C. Scornavacca, Constructing minimal phylogenetic networks from softwired clusters is fixed parameter tractable, Algorithmica 68, 886--915 (2014), \href{https://arxiv.org/abs/1108.3653}{arXiv:1108.3653}.
-\bibitem{vks} L. van Iersel, S. Kelk and C. Scornavacca, Kernelizations for the hybridization number problem on multiple nonbinary trees, JCSS 82, 1075--1089 (2016), \href{https://arxiv.org/abs/1311.4045}{arXiv:1311.4045}.
-\bibitem{aho} A. Aho, Y. Sagiv, T. Szymanski and J. Ullman, Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions, SIAM J. Comput. 10, 405--421 (1981), \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
-\bibitem{courcelle} B. Courcelle, The monadic second-order logic of graphs. I. Recognizable sets of finite graphs, Inf. Comput. 85, 12--75 (1990), \href{https://doi.org/10.1016/0890-5401(90)90043-H}{doi:10.1016/0890-5401(90)90043-H}.
-\bibitem{bod} H. Bodlaender, A linear-time algorithm for finding tree-decompositions of small treewidth, SIAM J. Comput. 25, 1305--1317 (1996), \href{https://doi.org/10.1137/S0097539793251219}{doi:10.1137/S0097539793251219}.
+\bibitem{dag} M. Bordewich, B. Dorn, S. Linz and R. Niedermeier (eds.). Algorithms and Complexity in Phylogenetics. Dagstuhl Reports 9(10), 134--151 (2020). \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
+\bibitem{ks12} S. Kelk and C. Scornavacca. Towards the fixed parameter tractability of constructing minimal phylogenetic networks from arbitrary sets of nonbinary trees. \href{https://arxiv.org/abs/1207.7034}{arXiv:1207.7034}.
+\bibitem{ks} S. Kelk and C. Scornavacca. Constructing minimal phylogenetic networks from softwired clusters is fixed parameter tractable. Algorithmica 68, 886--915 (2014). \href{https://arxiv.org/abs/1108.3653}{arXiv:1108.3653}.
+\bibitem{vks} L. van Iersel, S. Kelk and C. Scornavacca. Kernelizations for the hybridization number problem on multiple nonbinary trees. JCSS 82, 1075--1089 (2016). \href{https://arxiv.org/abs/1311.4045}{arXiv:1311.4045}.
+\bibitem{aho} A. Aho, Y. Sagiv, T. Szymanski and J. Ullman. Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions. SIAM J. Comput. 10, 405--421 (1981). \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{courcelle} B. Courcelle. The monadic second-order logic of graphs. I. Recognizable sets of finite graphs. Inf. Comput. 85, 12--75 (1990). \href{https://doi.org/10.1016/0890-5401(90)90043-H}{doi:10.1016/0890-5401(90)90043-H}.
+\bibitem{bod} H. Bodlaender. A linear-time algorithm for finding tree-decompositions of small treewidth. SIAM J. Comput. 25, 1305--1317 (1996). \href{https://doi.org/10.1137/S0097539793251219}{doi:10.1137/S0097539793251219}.
 \end{thebibliography}
 \end{document}

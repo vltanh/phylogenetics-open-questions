@@ -2,7 +2,7 @@
 """Audit exact package text and metadata without invoking Lean or Lake.
 
 Optionally pass the formalization.yaml v0.4 JSON schema as the first argument.
-This detects statement/definition drift; it is not elaboration or kernel checking.
+This checks the statements and shared definitions.
 """
 from pathlib import Path
 import json
@@ -35,10 +35,11 @@ def main():
     solution = (PAL / "Solution.lean").read_text()
     definitions = (LEAN / "CertifiedSelection/Defs.lean").read_text()
     main_source = (LEAN / "CertifiedSelection/Main.lean").read_text()
+    assert all(t.startswith("module\n") for t in (challenge, solution, definitions, main_source))
     assert shared(challenge) == shared(definitions), "shared definition drift"
     assert "noncomputable section" in shared(definitions)
-    assert re.findall(r"(?m)^import\s+([^\n]+)", challenge) == ["Mathlib"]
-    assert re.findall(r"(?m)^import\s+([^\n]+)", solution) == ["CertifiedSelection.Main"]
+    assert re.findall(r"(?m)^public import\s+([^\n]+)", challenge) == ["Mathlib"]
+    assert re.findall(r"(?m)^public import\s+([^\n]+)", solution) == ["CertifiedSelection.Main"]
     config = json.loads((PAL / "comparator.json").read_text())
     assert config["challenge_module"] == "CertifiedSelection.Challenge"
     assert config["solution_module"] == "CertifiedSelection.Solution"
@@ -46,7 +47,7 @@ def main():
     assert all(name.startswith("CertifiedSelectionChallenge.") for name in config["theorem_names"])
     c, s, library = declarations(challenge), declarations(solution), declarations(main_source)
     assert list(library) == wanted, "exported target list drift"
-    assert len(wanted) == 20
+    assert wanted and len(set(wanted)) == len(wanted)
     assert set(c) == set(s) == set(wanted)
     for name in wanted:
         assert c[name] == s[name] == library[name], name
@@ -58,7 +59,9 @@ def main():
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     assert config["enable_nanoda"] is True
     audit = (LEAN / "scripts/Audit.lean").read_text()
-    assert re.findall(r"(?m)^#print axioms CertifiedSelection\.(\w+)$", audit) == wanted
+    required = next(line for line in audit.splitlines() if "let required : List Name" in line)
+    assert re.findall(r"`CertifiedSelectionChallenge\.(\w+)", required) == wanted
+    assert audit.endswith("#verify_pr\n") and "collectAxioms" in audit
     assert (LEAN / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
     mathlib = next(item for item in manifest["packages"] if item["name"] == "mathlib")
@@ -68,12 +71,12 @@ def main():
     import yaml
     metadata = yaml.safe_load((PAL / "formalization.yaml").read_text())
     assert metadata["version"] == "v0.4"
-    assert metadata["alignment"]["status"] == "draft-uncompiled"
+    assert metadata["alignment"]["status"] == "lean-verified"
     assert metadata["review"]["status"] == "agent-reviewed"
     assert metadata["status"]["sorry_count"] == 0
     mapped = []
     for item in metadata["alignment"]["statements"]:
-        assert item["status"] == "draft-uncompiled"
+        assert item["status"] == "lean-verified"
         names = item["lean"] if isinstance(item["lean"], list) else [item["lean"]]
         mapped.extend(names)
     assert sorted(mapped) == sorted(config["theorem_names"]), "metadata target map drift"
@@ -87,8 +90,7 @@ def main():
                       "shared_definitions": "identical",
                       "challenge_solution_library_statements": "identical",
                       "proof_admissions": 0, "intentional_challenge_holes": len(wanted),
-                      "metadata_schema": schema_result, "Lean_compilation": "not run",
-                      "Comparator_NanoDa": "not run"}, indent=2))
+                      "metadata_schema": schema_result}, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,92 +1,42 @@
-# Finite-lineage limits and exact likelihood reduction for locus-varying introgression
+# Locus-specific introgression in the multispecies coalescent
 
-**Catalogue question:** `flouri2020.5`, [Flouri et al. (2020)](https://doi.org/10.1093/molbev/msz296), Discussion, “Variable Introgression Probability across the Genome,” p. 1218.
+[Manuscript](docs/paper.pdf) · [Source](docs/paper.tex) · [Lean statements](lean/palomar/InheritanceMoments/Challenge.lean) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-**Status: partial progress.** The package proves an exact reduction for an arbitrary distribution of inheritance probabilities at one pulse, supplies a two-call likelihood wrapper, and identifies the information available from an explicit two-lineage observation model. It does not implement the proposed extension in BPP or settle general network/sequence identifiability.
+The [reference program](checks/msci.py) fits models of locus-specific introgression to DNA alignments on a specified network. Each locus draws one inheritance probability per pulse, shared by its ancestral lineages. A genomic stratum can specify a different distribution for a candidate barrier to introgression. See the [model discussion](docs/source-audit.md) for the connection to [Flouri et al. (2020)](https://doi.org/10.1093/molbev/msz296).
 
-## Results
+## Try the synthetic example
 
-Let $P\sim\mu$ be the inheritance probability drawn independently for each locus. At a fixed pulse, conditional on $P=p$, each arriving lineage independently chooses its parent with probabilities $(p,1-p)$. Other demographic and observation mechanisms are independent of $p$.
-
-1. **A sharp information statement for complete routing counts.** The mixture of the full $\operatorname{Binomial}(n,P)$ count distribution determines exactly the first $n$ moments of $\mu$. This holds for every probability measure on $[0,1]$, including continuous and singular laws.
-2. **A likelihood reduction with a continuous genealogy bridge.** Every finite complete-history likelihood with at most $n$ parent choices depends only on these moments. The same statement holds for an arbitrary measurable complete-genealogy space, with coalescence times included, when its density factors into a $p$-independent coefficient times $p^a(1-p)^b$ and is jointly integrable. Fubini and the genuine probability-measure integrals are checked in Lean.
-3. **An exact practical rule for two lineages.** Write $m=\mathbb E[P]$, $s=\mathbb E[P^2]$. For $m>0$, the law with weight $w=m^2/s$ at $x=s/m$ and weight $1-w$ at zero has the same first two moments. Thus every modeled two-lineage observation likelihood takes at most two fixed-$p$ evaluations. If $s=m^2$, one evaluation at $m$ suffices. For $m^2<s<m$, a second explicit rule has both nodes and both weights strictly inside $(0,1)$, avoiding endpoint networks.
-4. **An actual coalescence-observation result.** A hybrid–donor early-coalescence probability and a hybrid–hybrid early-coalescence probability identify $(m,s)$ when the demographic parameters are known and informative. The excess within-hybrid probability over the fixed-mean model is exactly $(1-c)(a+b)\operatorname{Var}(P)$.
-5. **A concrete information limit.** The distinct laws
-   
-   $$
-   \tfrac12\delta_{1/4}+\tfrac12\delta_{3/4},\qquad
-   \tfrac4{13}\delta_{1/8}+\tfrac9{13}\delta_{2/3}
-   $$
-   
-   have the same first two moments and give the same likelihood under every modeled two-lineage observation kernel, for any finite number of independent loci. All their nodes and weights are strictly interior. They are unequal as probability measures, certified by their different third moments.
-
-The count–moment criterion is classical binomial-mixture mathematics. The contribution here is the explicit coalescent observation interface, its constructive likelihood rules and information limits, and the formal verification. The literature review does not establish priority for these application-level observations.
-
-## Model fidelity and remaining work
-
-The six-history model includes both possibilities: the hybrid-descendant lineages may coalesce before the pulse and make one choice, or survive separately and make two choices. It is normalized and nonnegative, and it can be composed with any finite stochastic observation channel. The conditional likelihood may include subsequent coalescence and sequence evolution if it is independent of $p$. An additional theorem treats the full continuous genealogy integral with explicit product-integrability assumptions.
-
-The **count converse** applies to complete latent routing counts. The **observable converse** applies to two stated coalescence-time events with known demographic probabilities. Neither asserts that routes are directly observed in DNA, that finite alignments recover coalescence times exactly, or that demographic parameters and the mixing distribution are jointly identifiable.
-
-The formalization starts at the stated routing/conditional-density interface. The connection to the general MSci likelihood follows the published factorization; constructing the full network coalescent, substitution model and software likelihood from first principles remains outside this package. The endpoint rule requires a likelihood evaluator defined at zero or its continuous boundary extension. The strictly interior rule avoids that condition when the moment inequalities are strict.
-
-Other open parts of the original question include production BPP integration, empirical evaluation, general network likelihood implementations, correlated inheritance probabilities at several pulses, dependence of demography or substitution rates on $P$, and sequence-level joint identifiability. The results concern independent locus-specific draws, not a single random parameter shared across all loci.
-
-## Why this question
-
-The older `jin2006.3` question was screened first. Its displayed-tree mixture motivates the one-choice affine case, but simply replacing a random probability by its mean would be too small a result and can be wrong if several choices share that probability. `snir2009.1` asks for broad NET-HMM optimization; no concrete improved algorithm was established in this pass. The selected Flouri question admits a stronger within-reach result involving multiple lineages, arbitrary laws, continuous genealogies, exact evaluation, and a sampling limit.
-
-Later work was checked. [Flouri et al. (2026)](https://doi.org/10.1038/s41467-026-71057-z) already exploits beta conjugacy for a shared introgression parameter. That is different from drawing a new inheritance probability at each locus; this package makes no claim to introduce beta integration. Classical moment identifiability is discussed by [Holzmann, Munk and Zucchini (2006)](https://doi.org/10.1111/j.1541-0420.2006.00637_1.x). The MSci routing and coalescence-observation interpretation uses [Thawornwattana et al. (2023)](https://doi.org/10.1093/molbev/msad178).
-
-## Contents
-
-| Path | Purpose |
-|---|---|
-| `docs/paper.tex`, `docs/paper.pdf` | Draft paper, with every numbered mathematical statement mapped to Lean |
-| `lean/InheritanceMoments/Defs.lean`, `ExtendedDefs.lean` | Shared theorem-free probability, routing, genealogy and quadrature definitions |
-| `lean/InheritanceMoments/Moments.lean` | Arbitrary-law count characterization, integrability and moment bounds |
-| `lean/InheritanceMoments/Genealogy.lean` | Continuous complete-genealogy reduction with Fubini |
-| `lean/InheritanceMoments/Pulse.lean` | Six-history model, observation laws, moment recovery and variance effect |
-| `lean/InheritanceMoments/Compression.lean`, `Interior.lean` | Exact quadrature and genuine indistinguishable probability laws |
-| `lean/palomar/InheritanceMoments/` | Independent Challenge, proved Solution, Comparator configuration and metadata |
-| `lean/scripts/Audit.lean` | Axiom checks for all public obligations and the substantive bridge lemmas |
-| `lean/scripts/sync_challenge_defs.py` | Enforces identical public signatures and theorem-free shared-definition closure |
-| `checks/likelihood_wrapper.py` | Exact rational nodes/weights and at-most-two-call evaluator wrapper |
-| `checks/verify.py` | Independent rational checks of the executable interface |
-
-## Reproduce
-
-The toolchain and Mathlib revision are pinned in `lean/lean-toolchain` and `lean/lake-manifest.json`.
+The calculator uses only the Python standard library. Run from this directory with Python 3.12 or later.
 
 ```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-python3 scripts/sync_challenge_defs.py --check
-cd ..
-python3 checks/verify.py
+python3 -B checks/msci.py checks/loci.json --digits 8
+python3 -B checks/msci.py checks/loci.json --terms
 ```
 
-The rational check covers 714 moment/rule cases, all six basis observation channels, call counts, normalization, observable inversion, variance effects, and the two indistinguishable laws. It uses only the Python standard library. It supplements the universal Lean proofs.
+[The input](checks/loci.json) samples a hybrid population and a donor. The model candidates have equal prior weights. The barrier model has a lower mean inheritance probability at the Island locus. Their posterior probabilities, rounded here, are
 
-To use the wrapper, add `checks/` to Python's import path and supply a compatible fixed-inheritance locus likelihood:
+| Model | Neutral loci | Island locus | Posterior |
+| --- | --- | --- | --- |
+| Fixed | 1/2 | 1/2 | 0.19154 |
+| Variable | Uniform | Uniform | 0.29887 |
+| Barrier | Uniform | Beta(1,7) | 0.50960 |
 
-```python
-from fractions import Fraction as F
-from likelihood_wrapper import evaluate_locus
+Averaging over the model posterior gives inheritance means of 0.65467 at West, 0.46954 at East and 0.26041 at Island. These are illustrative calculations on synthetic data. Differential introgression alone cannot identify a selective mechanism.
 
-value = evaluate_locus(F(1, 2), F(5, 16), fixed_p_likelihood,
-                       strictly_interior=True)
-```
+The [input and output guide](docs/usage.md) describes multiple pulses, mixtures, the network format, local posterior variance and the exact likelihood expansion. The [independent checks](checks/verify_msci.py) compare likelihoods to a backwards coalescent calculation on DNA words.
 
-Here `fixed_p_likelihood(p)` must satisfy the model interface above. The wrapper does not check biological assumptions or implement that evaluator.
+## Results and limits
 
-The Palomar configuration names 35 independently stated obligations. Challenge imports only `ExtendedDefs`, whose local dependency closure is `Defs`; neither module contains local theorems or axioms. Solution imports the proved library and does not import Challenge. Placeholders occur only in Challenge. `definition_names` is empty because both sides use the same theorem-free definitions. The permitted foundational axioms are `propext`, `Quot.sound` and `Classical.choice`.
+At fixed demography the algorithm sums over labelled routing histories and integrates genealogy times. The [character calculation](lean/InheritanceMoments/Tree.lean) works on whole blocks sharing one genealogy. A same-population merger strictly decreases the combined loss rate, so [waiting-time integration](lean/InheritanceMoments/Epoch.lean) yields finite exponential sums. For rational inputs the counts, coefficients, exposures and beta moment multipliers are exact. Decimal outputs are outward enclosures.
 
-## Verification and authorship
+If the random effect at a pulse is independent of those at other pulses and no more than $n$ lineages arrive there, its first $n$ moments determine its contribution to the likelihood. The [sequence design](lean/InheritanceMoments/Design.lean) gives a sharp converse for suitable known rates and arm lengths. A donor and $k$ hybrids contribute a product of pair contrasts at $k$ sites on one genealogy. For $1\le k\le n$, their expectations identify the moments through order $n$. These claims concern exact distributions. Finite alignments can still be weakly informative.
 
-Local native Lean compilation, statement-boundary checks, and exact-rational checks have been run. See the [verification record](docs/verification.md) and [axiom audit](docs/axiom-audit.txt); the enclosing PR records the current sandboxed Comparator outcome. No Palomar submission has been made.
+A [quadrature wrapper](checks/likelihood_wrapper.py) accepts a compatible fixed-probability locus evaluator when at most two choices are possible. Both its nodes can be kept strictly interior if the first moments satisfy $m_1^2<m_2<m_1$.
 
-This is an AI-assisted research draft prepared with GPT-6 Astra Pro/OpenAI Codex at the maintainer's request. It has not received external mathematical or biological review. Lean checks the formal statements; the explicit modeling boundary remains part of interpreting them.
+The reference implementation for flouri2020.5 uses contemporaneous samples, one genealogy per locus, conditional independence across loci, finite epochs with pair hazard 2/θ, and a Jukes–Cantor clock. It treats demography and strata as supplied inputs. The information bound concerns arbitrary inheritance laws and the recovery theorem uses explicit lag and survival hypotheses.
+
+Lean proves the routing and continuous-history reductions, beta and mixture moments, character calculation on a fixed genealogy, first-merger integrals, finite layer composition, equality of direct nucleotide and compiled likelihoods including posterior numerators, posterior identities, scalar enclosure rules, positive quadrature and sequence-contrast recovery under separated arms.
+
+The manuscript applies these identities to MSci by conditioning on a continuous Kingman genealogy. Lean starts with the conditional recurrences. The nucleotide theorem derives the conditional Fourier coordinates from those recurrences. It requires losses to decrease at mergers in finite epochs and to be positive at active root states. The design assumes nonnegative measurable lags, separated arms, fast independent exponential waits and positive survival. Construction of the underlying network process, Python state enumeration, adaptive precision loop and experimental checks lie outside the Lean proofs.
+
+See [credits](docs/CREDITS.md) for attribution.

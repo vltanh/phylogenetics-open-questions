@@ -1,13 +1,13 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
-  name: Exact average-distance fibres and attachment complexity on a fixed phylogenetic path backbone
-  description: Partial progress on catalogue question rhodes2025.4. For a supplied metric path backbone
-    and added taxon, the draft proves canonical average-distance fibre coordinates, strict-interior positivity
-    feasibility, a sum-of-ceilings minimum source count, and the exact binary reticulation count spectrum.
-    The proof uses actual finite ranked mixing DAGs, their recursive routing law, and positive weighted
-    ladder realizations. The Lean proof text is source-reviewed and uncompiled; scoped mathematical results
-    remain Claimed.
+  name: Average distances, displayed quartets and reticulation counts on a fixed caterpillar
+  description: For one added taxon on a known metric caterpillar, average distances determine the mean
+    length outside the backbone and canonical masses on its knots. A positive binary realization exists
+    exactly for a positive mean and nonnegative masses with no isolated positive knot. Its minimum reticulation
+    count is the sum of half the positive run lengths rounded up separately, minus one. Adding the unrooted
+    displayed topology law determines the mass and first moment in each gap. The joint feasibility test
+    is exact and the joint minimum is the number of occupied gaps minus one. Every larger count occurs
+    in either model.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -23,14 +23,16 @@ classification:
   - 05C90
   - 92D15
 sources:
-- title: Exact average-distance fibres and attachment complexity on a fixed phylogenetic path backbone
+- title: Average distances, displayed quartets and reticulation counts on a fixed caterpillar
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex and docs/paper.pdf in rhodes2025.4-path-attachment-fibres
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Numbered statements 1–5, under the exact fixed-backbone model. The proof text is not kernel-checked;
-    see COVERAGE.md for model boundaries and the source-only verification status.
+  note: Lean proves routing, degree balance, the ladder, distance inversion, feasibility and optimality,
+    joint recovery from left-of-knot probabilities, both reticulation spectra and error bounds. The manuscript
+    gives the caterpillar interpretation of route distances and split events. The run extraction algorithm
+    and statistical interpretation are outside the formal statements.
 - title: Identifying circular orders for blobs in phylogenetic networks
   authors:
   - John A. Rhodes
@@ -41,9 +43,8 @@ sources:
   type: article
   location: Section 7.1 and the catalogue question rhodes2025.4
   relationship: background
-  note: The five-taxon high-level-to-sunlet average-distance mimic is already established. The present
-    fixed-tree backbone class is a subcase of its mechanism, generalized in number of anchors, not its
-    entire network class.
+  note: Proposition 7.1 compares average distances on a five-taxon network with those of a sunlet under
+    pendant length conditions.
   author_endorsement: not-contacted
 - title: Reconstruction of certain phylogenetic networks from their tree-average distances
   authors:
@@ -51,7 +52,7 @@ sources:
   id: doi:10.1007/s11538-013-9872-z
   type: article
   relationship: background
-  note: Restricted-class distance reconstruction, including single-cycle results, is prior art.
+  note: Reconstruction from average distances under restrictions on the network.
   author_endorsement: not-contacted
 - title: Identifiability of local and global features of phylogenetic networks from average distances
   authors:
@@ -61,15 +62,14 @@ sources:
   type: article
   relationship: background
   author_endorsement: not-contacted
-- title: Tree-like reticulation networks—When do tree-like distances also support reticulate evolution?
+- title: Tree-like reticulation networks. When do tree-like distances also support reticulate evolution?
   authors:
   - Andrew R. Francis
   - Mike Steel
   id: doi:10.1016/j.mbs.2014.10.008
   type: article
   relationship: background
-  note: Its temporal/tree-child restricted hybridization class differs from this positive fixed-length
-    arbitrary-stack class.
+  note: Time and tree-child constraints restrict the available networks.
   author_endorsement: not-contacted
 - title: Phylogenetic network models as graphical models
   authors:
@@ -78,115 +78,371 @@ sources:
   type: article
   location: Theorem 5.1 and Proposition 5.4
   relationship: background
-  note: Stacked-reticulation contraction and non-root two-blob removal already give broad displayed-tree
-    sequence-model equivalences. Qualitative hidden complexity is not claimed as new.
+  note: Sequence-model equivalences by contraction and removal of non-root two-blobs under transition-model
+    closure.
   author_endorsement: not-contacted
 related_formalizations:
 - id: https://github.com/vltanh/phylogenetics-open-questions/pull/20
   relationship: other
-  note: Existing fixed higher-indegree star-reticulation positive parameter-fibre and sampling result
-    for willson2012.1. Read and credited; fixed parent sites/zero incoming-reticulation lengths differ
-    from the present varying strict path sites and minimum binary reticulation count.
+  note: The star model fixes the sites and allows zero incoming lengths. The path model uses variable
+    sites and strictly positive lengths.
+automation:
+  methods:
+  - method: agent
+    tool_setup: Finite sums, induction on ranked parent instructions, interval covers, degree counts
+      and ordered field arithmetic in Lean.
 status:
-  scope: Question Partial; scoped theorems Claimed. Proof text covers paper results 1–5 with literal ranked-DAG
-    witnesses, finite atomic laws, raw feasibility, exact certificates, positive ladder realization, and
-    full count spectrum. General network reconstruction, other observables, noisy inference, graph-theoretic
-    caterpillar gluing, JSON parsing, and maximal-run extraction are outside the formal development. Lean
-    elaboration, kernel replay, executable axiom inspection, Comparator, NanoDa, and external Palomar
-    submission have not been performed.
+  question_status: Claimed
+  result_status: Claimed
+  scope: The path and added taxon are fixed. Sources lie strictly inside backbone gaps. The binary mixing
+    graph permits stacks, independent parental choices and freely chosen positive arc lengths. The displayed
+    quartets are marginal topologies of these switchings. The deterministic error bounds require a known
+    metric backbone, with a separation condition for gap selection.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Quot.sound
   - Classical.choice
-  axiom_status: Expected standard dependencies from source review; executable axiom audit remains pending.
-    No custom axioms or implementation proof admissions occur in source.
-automation:
-  methods:
-  - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI ChatGPT / Codex tools
-    tool_setup: Parallel agents screened all available repository refs and primary literature, developed
-      the proof, wrote exact-rational graph checks, and independently reviewed the mathematical model
-      and Lean sources. A separate agent contributed actual DAG routing, graph counting, and weighted
-      ladder modules. No Lean execution was permitted or performed.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared Linux workspace
-    prompting_notes: Choose untouched Tree of blobs questions, prioritize reachable meaningful results,
-      strengthen the scoped result, and produce a paper, uncompiled source-reviewed Lean draft, and Palomar
-      package.
-  spend_usd: not tracked
-  notes: The maintainer directed the research. AI agents wrote the draft proof, code, manuscript, and
-    checks. No human peer review or external acceptance is claimed.
-fidelity:
-  divergences: The formal ranked-DAG attachment model and the numbered paper results agree at the claimed
-    model boundary. An ordered metric path represents the supplied backbone; general caterpillar graph
-    gluing is explained in prose rather than formalized. Maximal positive runs are explicit certificate
-    data for the minimum theorem; raw-input feasibility is proved without assuming run extraction. All
-    proof text remains uncompiled.
+  main_results:
+  - declaration: PathAttachmentChallenge.atom_physical_distance
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.physicalAtom_spec
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.same_profile_iff
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.recover_decode
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.reconstruct_profile
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.raw_profile_realization
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.raw_profile_necessity
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.run_minimum_sites
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.singleton_run_obstruction
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.cover_sites_injective
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.refined_mass
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.refined_card
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.refined_sites_injective
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.refined_same_profile
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.uniform_minimum_sites
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.arbitrarily_large_site_minimum
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.binary_degree_count
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.one_sink_reticulation_count
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.ladder_binary_degrees
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.dag_attachment_law
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.graph_reticulation_lower_for_route
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.network_profile_necessary_conditions
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.network_reticulation_minimum_lower
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.dag_route_mean_pos
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.dag_route_source_bound
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.weighted_ladder_realization
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.weighted_ladder_constant_length
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.atom_ladder_realizes
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.refined_optimal_law
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.network_feasibility_iff
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.network_witness_minimum_lower
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.network_reticulation_spectrum
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.joint_ladder_realizes
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.gap_inverse
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.joint_fibre
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.joint_necessary
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.gap_reconstruct
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.refined_quartet
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.joint_spectrum
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.gap_stability
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
+  - declaration: PathAttachmentChallenge.gap_selection
+    file: palomar/PathAttachment/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PathAttachment/comparator.json
 review:
-  status: self-assessed
-  reviewers:
-  - Parallel OpenAI agents, source review only
-  notes: Independent agents reviewed binary positivity, degree conservation, raw graph routing, the finite-law
-    and graph minima, strict distinct source realization, and paper-to-declaration coverage. No human
-    reviewer, Lean kernel, Comparator or NanoDa acceptance is claimed.
+  status: AI reviewed and Lean verified
+  notes: The graph realization uses independent routing and positive arc lengths. Exact switching enumeration
+    tests the quartet interpretation and finite examples. The proof audit checks the kernel dependencies
+    of each numbered statement.
+fidelity:
+  divergences: Lean proves routing, degree balance, the ladder, distance inversion, feasibility and optimality,
+    joint recovery from left-of-knot probabilities, both reticulation spectra and error bounds. The manuscript
+    gives the caterpillar interpretation of route distances and split events. The run extraction algorithm
+    and statistical interpretation are outside the formal statements.
 alignment:
   namespace: PathAttachmentChallenge
   statements:
-  - source: 'Proposition 1: actual DAG routing'
-    lean: PathAttachmentChallenge.dag_attachment_law
+  - lean: PathAttachmentChallenge.atom_physical_distance
+    source: prop:routing
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Theorem 2: exact equivalence coordinates'
-    lean: PathAttachmentChallenge.same_profile_iff
+    status: lean-verified
+  - lean: PathAttachmentChallenge.physicalAtom_spec
+    source: prop:routing
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Theorem 2: raw inversion'
-    lean: PathAttachmentChallenge.reconstruct_profile
+    status: lean-verified
+  - lean: PathAttachmentChallenge.same_profile_iff
+    source: thm:fibre
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Theorem 3: complete raw network feasibility'
-    lean: PathAttachmentChallenge.network_feasibility_iff
+    status: lean-verified
+  - lean: PathAttachmentChallenge.recover_decode
+    source: thm:fibre
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Theorem 3: minimum attachment sites'
-    lean: PathAttachmentChallenge.run_minimum_sites
+    status: lean-verified
+  - lean: PathAttachmentChallenge.reconstruct_profile
+    source: thm:fibre
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Proposition 4: literal graph degree count'
-    lean: PathAttachmentChallenge.binary_degree_count
+    status: lean-verified
+  - lean: PathAttachmentChallenge.raw_profile_realization
+    source: thm:sites
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Proposition 4: positive weighted ladder'
-    lean: PathAttachmentChallenge.weighted_ladder_realization
+    status: lean-verified
+  - lean: PathAttachmentChallenge.raw_profile_necessity
+    source: thm:sites
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Proposition 4: equal complete-route lengths'
-    lean: PathAttachmentChallenge.weighted_ladder_constant_length
+    status: lean-verified
+  - lean: PathAttachmentChallenge.run_minimum_sites
+    source: thm:sites
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Proposition 4: actual profile realization'
-    lean: PathAttachmentChallenge.atom_ladder_realizes
+    status: lean-verified
+  - lean: PathAttachmentChallenge.singleton_run_obstruction
+    source: thm:sites
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-  - source: 'Theorem 5: full reticulation count spectrum'
-    lean: PathAttachmentChallenge.network_reticulation_spectrum
+    status: lean-verified
+  - lean: PathAttachmentChallenge.cover_sites_injective
+    source: thm:sites
     module: PathAttachment.Solution
-    status: source-reviewed draft; uncompiled
-    note: No implementation admissions; kernel and Comparator checking pending.
-acknowledgements: Lean 4 and Mathlib. Prior source authors were not contacted and are not claimed to endorse
-  the work.
+    status: lean-verified
+  - lean: PathAttachmentChallenge.refined_mass
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.refined_card
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.refined_sites_injective
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.refined_same_profile
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.uniform_minimum_sites
+    source: thm:sites
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.arbitrarily_large_site_minimum
+    source: thm:sites
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.binary_degree_count
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.one_sink_reticulation_count
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.ladder_binary_degrees
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.dag_attachment_law
+    source: prop:routing
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.graph_reticulation_lower_for_route
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.network_profile_necessary_conditions
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.network_reticulation_minimum_lower
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.dag_route_mean_pos
+    source: prop:routing
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.dag_route_source_bound
+    source: prop:routing
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.weighted_ladder_realization
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.weighted_ladder_constant_length
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.atom_ladder_realizes
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.refined_optimal_law
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.network_feasibility_iff
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.network_witness_minimum_lower
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.network_reticulation_spectrum
+    source: thm:spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.joint_ladder_realizes
+    source: prop:graph
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.gap_inverse
+    source: thm:joint
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.joint_fibre
+    source: thm:joint
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.joint_necessary
+    source: thm:joint-spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.gap_reconstruct
+    source: thm:joint-spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.refined_quartet
+    source: thm:joint-spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.joint_spectrum
+    source: thm:joint-spectrum
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.gap_stability
+    source: thm:error
+    module: PathAttachment.Solution
+    status: lean-verified
+  - lean: PathAttachmentChallenge.gap_selection
+    source: thm:error
+    module: PathAttachment.Solution
+    status: lean-verified

@@ -28,7 +28,7 @@ with only $n$ explanations, quantifying a limitation of direct prior sampling.
 The application concerns the decision event sampled in Proposition~7 of
 Pachter--Sturmfels; it does not compute the ordinary soft posterior integral.
 Classical order-polytope volume and counting complexity are credited
-background. A source-reviewed, uncompiled Lean draft proves the normalized
+background. Lean verifies the normalized
 model, the score/event reduction, and the actual event-measure formula under
 an explicit uniform-rank hypothesis.
 \end{abstract}
@@ -305,14 +305,11 @@ hardness of relative approximation. Indeed, randomized approximation
 algorithms for linear-extension counting are part of the classical
 literature\cite{brightwell}.
 
-\section{Formalization, checks, and remaining work}
-The Lean project uses Lean/Mathlib \texttt{v4.37.0-rc1}. It contains complete
-proof scripts without proof holes in the library or submission Solution.
-It is a \emph{source-reviewed, uncompiled draft}: no Lean elaboration,
-kernel verification, executable axiom audit, Comparator run, NanoDa run,
-or Palomar submission is claimed. The independent Challenge repeats the
-definitions and target signatures and intentionally leaves only the target
-proofs to a solver.
+\section{Lean formalization}
+The Lean project uses Lean/Mathlib \texttt{v4.37.0-rc1}. It formalizes
+the normalized model, the equality of the model event and the rank
+event, and the exact measure formula. The Challenge and Solution share
+the model definitions and specify 21 target statements.
 
 \begin{center}\small
 \begin{tabular}{p{0.38\linewidth}p{0.54\linewidth}}
@@ -329,29 +326,20 @@ Theorem~\ref{thm:chain} & \texttt{chain\_count}, \texttt{chain\_map\_mass}, \tex
 \end{tabular}
 \end{center}
 
-The full measure is defined as $\mu$ of the actual joint-score MAP event;
-it is not defined to be a quotient of combinatorial counts. Background
-boundaries are explicit: exchangeability implies uniform ranks; monomial
-negative-log costs give normal cones; known \#P-completeness results supply
-complexity hardness; independent sampling gives the Bernoulli product
-formula. No theorem in the library assumes the desired model-event
-equivalence or its integration formula.
+The measure is that of the joint-score MAP event. The formal measure
+theorem assumes measurable, uniform rank fibers. The distribution of
+parameter ranks, the normal-cone interpretation, the cited counting
+hardness and the independent-sampling formula are treated in the
+mathematical argument.
 
-The independent Python checks use exact integers and rational fractions.
-They compare actual slot-product scores, rank inequalities, and a classical
-order-ideal dynamic program over 1,161 comparison presentations and 134,940
-rank/model cases. They verify all joint-probability entries and normalization
-for 136 models (14,171 entries), as well as chain, cycle, tie, nonexchangeable,
-and soft-posterior fixtures. These finite checks support, but do not replace,
-the mathematical proofs. The ideal recurrence is used as an independent
-verification algorithm, not claimed as a new integration algorithm.
+Exact checks compare the slot-product scores, rank inequalities, and
+an order-ideal count on 1,161 comparison presentations and 134,940
+rank/model cases. Independent checks include direct rank-chamber
+enumeration for graph-incidence orders.
 
-For the original authors' longer-term program, the result suggests exploiting
-parameter dimension or tractable comparison structure before seeking exact
-integration. The present work leaves fixed-dimensional bounds, genuinely
-certified general-purpose tropical quadrature, fixed-state sequence models,
-and the soft-posterior integral open. It settles a concrete exact-computation
-barrier in the broader graphical-model setting of Proposition~7.
+The-Anh Vu-Le directed the research. OpenAI ChatGPT contributed the
+mathematical argument and original Lean formalization. OpenAI Codex
+reviewed the mathematics and completed the Lean proofs.
 
 \begin{thebibliography}{9}
 \bibitem{pachter} L. Pachter and B. Sturmfels,

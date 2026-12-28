@@ -1,6 +1,6 @@
 """Executable exact-rational construction and decoding for the manuscript.
 
-Taxa 0,1,2,3 are a,b,c,z; source vertex v is taxon v+4.
+Taxa 0,1,2,3 are a,b,c,z. Source vertex v is taxon v+4.
 Ports are None (bottom) or (side,index), and a code maps taxa to port lists.
 No external Python packages are required.
 """

@@ -1,6 +1,6 @@
 # Verification report
 
-**Status: agent-reviewed complete source draft, uncompiled.** No Lean invocation, kernel check, Comparator run, NanoDa check, or executed axiom inventory is claimed. This follows the user's request that compilation was unnecessary. The package is prepared for those later checks.
+**Status: mathematically reviewed and Lean verified.** The pinned build and a transitive audit of 722 local declarations passed. Comparator accepted all 25 targets using Lean, NanoDa and verified con-ron.
 
 ## Mathematical and source review
 
@@ -30,11 +30,11 @@ The paper's algebraic count arguments are proved rather than hidden in abstract 
 - Challenge and Solution import only Mathlib; neither imports the other or the proof library.
 - The concrete definitions are copied from the theorem-free definitions module.
 - All 25 targeted theorem signatures agree exactly between library, Challenge, and Solution.
-- Comparator names 26 concrete definitions in addition to the theorems.
+- The source check covers the 26 named concrete definitions. They are fixed in both inputs, and Comparator checks the 25 theorem targets.
 - All 66 library theorem declarations and the Solution have no `sorry`, `admit`, custom `axiom`, `unsafe`, `native_decide`, or `run_tac` escape.
 - The 25 deliberate theorem holes occur only in Challenge.
 
-The machine-readable [source-audit.json](../checks/source-audit.json) records these checks and explicitly sets every Lean/kernel/Comparator execution flag to false. The axiom list in metadata is the permitted expected standard set, not a measured inventory. `lean/Audit.lean` prepares `#print axioms` commands for later execution.
+The machine-readable [source-audit.json](../checks/source-audit.json) records the structural checks. The transitive Lean audit found only the three standard axioms listed in the metadata.
 
 ## Independent exact arithmetic
 
@@ -61,4 +61,4 @@ The parent agent independently reran the exact arithmetic and obtained the same 
 
 ## Remaining validation boundary
 
-Lean elaboration may still reveal source errors. Before describing this as kernel-verified or a completed formal registry acceptance, run the pinned build, axiom audit, and Comparator. Resolve any failures, regenerate the independent sources and archive, and update the status honestly. The question remains open for the original unspecified numerical fitting/tie procedure, for arbitrary jointly refitted base frequencies/rate ratios, and for parameter-convergence claims beyond the stated stopping method.
+The question remains open for the original unspecified numerical fitting/tie procedure, for arbitrary jointly refitted base frequencies/rate ratios, and for parameter-convergence claims beyond the stated stopping method.

@@ -1,40 +1,29 @@
-# How large can a wicked forest be?
+# Anomalous gene trees and the size of a wicked forest
 
-In a wicked forest each species tree generates every other member's rooted gene-tree topology more frequently than it generates its own. Under the standard multispecies coalescent with one lineage per species, the maximum forest size is **3 on six taxa** and **7 on seven taxa**.
+For a fixed rooted species topology, a gene tree is anomalous if some positive internal lengths make it more likely than the matching topology. In a wicked forest each member has one length assignment at which **every other member beats it simultaneously**.
 
-The sharp asymptotic growth is **log M(n) = ½ n log n + O(n)** for both rooted and unrooted gene-tree observations. In the rooted model a family restricted to exactly k cherries per tree has leading coefficient α when k/n tends to α. The upper bound aligns trees using one marked taxon per cherry. The lower bound constructs **k!** members on **2k+1** taxa and **k!/2** on **2k** taxa.
+[Research draft](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Reproduction instructions](VERIFICATION.md)
 
-On eight taxa the certified unrestricted range is **15 ≤ M(8) ≤ 432**. If every leaf belongs to a cherry in each member, the maximum is **12**, attained by a unique set of topologies up to relabelling. This restriction allows all 105 possible pairings. The unrestricted exact maximum remains open.
+## Results
 
-On the constructed family, ranked empirical cherry frequencies recover the rooted species tree. For the regularly spaced probabilities in the minimax theorem, the minimax number of independent, error-free gene trees is of order **k² log(k/δ)** for error probability **δ ≤ 1/4**. The guarantee assumes the ordering of cherry-edge coalescence probabilities by position and the backbone-length condition in the paper.
+A finite integer test decides which gene topologies can be anomalous on a prescribed species topology. It also decides simultaneous comparisons. For each source, form the probability differences in the edge survival variables, clear positive denominators and test all signs at the same point of an explicitly bounded grid. The proof supplies a stopping rule even for negative instances. Summing capped counts of qualifying topology sublists gives an exact finite formula for the maximum on any given taxon set. The grid bound is too large for practical enumeration.
 
-[Draft paper (PDF)](paper.pdf) · [LaTeX source](paper.tex)
+The rooted maxima are **M(6) = 3, M(7) = 7 and M(8) = 15**. For eight taxa with every leaf in a cherry in every tree, the maximum is **12**, and the maximizing topology set is unique up to relabelling. The unrestricted eight-taxon upper bound uses exhaustive computer-assisted search. Evaluations for larger taxon sets and the linear correction in the logarithmic asymptotic remain open in this analysis.
 
-## Reproduce
+For rooted and unrooted observations the sharp growth is **log M(n) = ½ n log n + O(n)**. For rooted trees with exactly k cherries and k/n tending to α, the leading constant is α. The proof aligns trees using one marked taxon per cherry and constructs factorial families on combs of cherries.
 
-From this directory, run the following commands with Lean 4.19.0 and Python 3.10 or later.
+On the ordered comb family, empirical frequencies of rooted gene-tree cherries recover the species tree. At regularly spaced cherry-coalescence probabilities the minimax locus complexity is of order **k² log(k/δ)** for error probability **0 < δ ≤ 1/4**, under the backbone-length assumptions in the paper.
 
-```sh
-lake build
-python verify.py
-```
+## Verification scope
 
-The Lean project has no external package dependencies. The Python checker uses only the standard library. Both generate their history counts and candidate graphs from the tree model. Python also verifies that the seven-taxon pairwise graph has clique number nine. The two-rival inequalities exclude every eight-clique at seven taxa and every thirteen-clique in the fully paired eight-taxon class.
+The [Lean library](lean/WickedForests.lean) proves the grid criterion, the topology tests and the finite sum for the population-history probability law. It verifies the exact integer certificates for six, seven and fully paired eight taxa, the positive-length witnesses and the weighted inequalities for unrestricted eight taxa. The [proof map](docs/FORMALIZATION.md) identifies the formal estimates used for the asymptotic and inference arguments.
 
-| Component | Coverage |
-| --- | --- |
-| [Anchors.lean](WickedForests/Anchors.lean) | Equal cherry signatures imply an alignment with a shared taxon at every cherry. For any number of taxa, transfers all legal schedules from the rival to the matching topology, compares their counts, proves disjoint signature counting, and verifies that a merger spanning both root sides must occur at the root. |
-| [Finite.lean](WickedForests/Finite.lean) | Exhaustive upper certificates for six, seven, and fully paired eight taxa. Exact positive-length witnesses, including all 42 seven-taxon and 210 mixed eight-taxon comparisons. The finite certificates use Lean's compiled `native_decide`. |
-| [Construction.lean](WickedForests/Construction.lean) | Arbitrary-length comb recurrence. Exact adjacent exchange, strict propagation, increasing order as unique minimizer for the odd recurrence, even-fork symmetry, and a weighted obstruction. |
-| [verify.py](verify.py) | Independent finite upper and lower certificates, uniqueness test for fully paired eight-taxon maximizers, and checks of history transfer under rooted and unrooted observations through seven taxa. |
-| [recover.py](recover.py) | Species-tree estimator from empirical rooted-cherry counts. |
+The unrestricted eight-taxon search coverage is checked by separate compiled Lean and C++ programs. The paper justifies the sampling interpretation, the search reductions, shape counting, couplings and statistical arguments. The [verification guide](VERIFICATION.md) explains the distinction between these checks and the kernel proofs.
 
-The paper proves the link to the continuous-time coalescent, the completeness of the finite reductions, the automorphism counts, rooted and unrooted asymptotics, robustness at positive lengths, and the statistical rates. Rebuild the PDF with two passes of `pdflatex paper.tex`.
-
-## Estimator input
+## Estimator
 
 ```sh
-python recover.py < rooted-gene-trees.json
+python3 recover.py < rooted-gene-trees.json
 ```
 
-The input is a JSON array of independent rooted gene trees on the same set of at least five taxa. Represent a leaf by a string and an internal node by its two children, for example `[[["a","b"],"s"],["c","d"]]` for a single rooted topology. The output is a rooted tree in the same representation, or `null` when the required pairs or their frequency order are ambiguous.
+The input is a JSON array of independent rooted gene trees on the same set of at least five taxa. A leaf is a string. A node is a pair of children, as in `[[["a","b"],"s"],["c","d"]]`. The output is a rooted tree in the same representation, or `null` if the required pairs or their frequency order cannot be resolved. In the even comb, the two deepest slots form one unordered fork and may tie.

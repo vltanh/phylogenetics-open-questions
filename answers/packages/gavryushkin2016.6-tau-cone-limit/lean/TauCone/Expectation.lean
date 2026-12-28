@@ -12,7 +12,8 @@ theorem integrate_certificate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
     (hz : Integrable z μ) (hdom : ∀ ω, f ω ≤ b ω + z ω) :
     (∫ ω, f ω ∂μ) ≤ (∫ ω, b ω ∂μ) + (∫ ω, z ω ∂μ) := by
   have h := integral_mono hf (hb.add hz) hdom
-  simpa only [integral_add hb hz] using h
+  rw [← integral_add hb hz]
+  exact h
 
 /-- Four event expectations require no independence among the events. -/
 theorem four_event_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -22,8 +23,9 @@ theorem four_event_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
     (ha₁ : (∫ ω, b₁ ω ∂μ) ≤ a) (ha₂ : (∫ ω, b₂ ω ∂μ) ≤ a)
     (hb₃ : (∫ ω, b₃ ω ∂μ) ≤ b) (hb₄ : (∫ ω, b₄ ω ∂μ) ≤ b) :
     (∫ ω, b₁ ω + b₂ ω + b₃ ω + b₄ ω ∂μ) ≤ 2*a + 2*b := by
-  rw [integral_add ((h₁.add h₂).add h₃) h₄,
-    integral_add (h₁.add h₂) h₃, integral_add h₁ h₂]
+  have h₁₂ : Integrable (fun x => b₁ x + b₂ x) μ := h₁.add h₂
+  have h₁₂₃ : Integrable (fun x => b₁ x + b₂ x + b₃ x) μ := h₁₂.add h₃
+  rw [integral_add h₁₂₃ h₄, integral_add h₁₂ h₃, integral_add h₁ h₂]
   linarith
 
 /-- Every one-coordinate first moment suffices; coordinates need not be independent. -/
@@ -55,7 +57,7 @@ theorem expected_failure_general {Ω α : Type*} [MeasurableSpace Ω] (μ : Meas
       (∫ ω, mass (p ω) (peripheral n k) + mass (q ω) (peripheral n k) ∂μ) := by
   exact (integrate_certificate μ hfi hbi hzi
     (fun ω => failure_domination hk hkn (hA ω) (hB ω) (hp ω) (hq ω))).trans
-    (add_le_add_right hb _)
+    (add_le_add hb le_rfl)
 
 theorem balanced_failure_bound {Ω α : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {n k : ℕ} (A B : Ω → ℕ → Setoid α) (p q : Ω → ℕ → ℝ)

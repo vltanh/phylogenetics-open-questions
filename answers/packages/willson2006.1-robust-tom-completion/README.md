@@ -1,102 +1,42 @@
-# Robust TOM reconstruction by pair completion
+# Sharp noise bounds for reconstructing tree-like originating networks
 
-**Question:** [`willson2006.1`](https://doi.org/10.1007/s11538-005-9044-x), theoretical robustness of reconstruction of tree-like originating-weight metric networks from perturbed distances.
+[Manuscript](docs/paper.pdf) · [Source](docs/paper.tex) · [Lean statements](lean/palomar/TomCompletion/Challenge.lean) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-This package proves a uniform reconstruction guarantee for every finite TOM network in Willson's source model. The observed base must include the root, every leaf, and every vertex with one child. The topology is unknown; zero originating weights at hybrid vertices are allowed.
+The source for willson2006.1 is a finite proper rooted TOM network. The base contains the root, all leaves and every vertex with one child. Additional observations and zero originating weights at hybrids are permitted. Distances are weighted symmetric differences of ancestor sets.
 
-If every positive originating weight is at least `λ > 0`, and every observed distance has error at most `ε ≥ 0`, then **`6 ε < λ` guarantees exact recovery of every vertex, observation label, ancestor relation, and arc**. Originating weights are recovered within `3 ε` at one-parent vertices and `6 ε` at two-parent vertices. Clipping negative estimates at zero preserves those bounds and the source positivity conditions.
+Let $\lambda>0$ be a lower bound on the positive originating weights. Each supplied distance may differ from the true distance by at most $\varepsilon$. The algorithm needs the root label and $\varepsilon$. It does not use $\lambda$.
 
-## Construction
-
-For observations `a,b` and observed root `r`, compute
-
-\[
-\widehat G_{ab}=(\widehat d_{ra}+\widehat d_{rb}-\widehat d_{ab})/2.
-\]
-
-Every latent vertex is the most recent common ancestor of two observations, allowing a repeated observation. Thus the `m²` ordered pairs cover every vertex. For pairs `P=(a,b)` and `Q=(c,d)`, take the minimum `M` of the six kernel entries on `ab, ac, ad, bc, bd, cd`. Set
-
-\[
-E(P,Q)=\widehat G_{ab}+\widehat G_{cd}-2M,
-\qquad S(P,Q)=2(\widehat G_{ab}-M).
-\]
-
-The pairs represent the same vertex exactly when both
-
-\[
-|\widehat G_{ab}-\widehat G_{cd}|\le3\varepsilon,
-\qquad E(P,Q)\le6\varepsilon.
-\]
-
-The vertex represented by `P` is an ancestor of the vertex represented by `Q` exactly when `S(P,Q) ≤ 6 ε`. Covers of this recovered order are the arcs. Pair coverage, the six-min identity, and strict depth separation are proved from the original source assumptions; none is assumed as a reconstruction oracle.
-
-The proof handles a zero-weight hybrid by finding a positive-weight parent outside any strict ancestor's downset. This is why zero hybrid weights do not cause vertex merging under the stated source conditions.
-
-## Contents
-
-| Path | Content |
+| Target | Guarantee |
 | --- | --- |
-| [`docs/paper.tex`](docs/paper.tex), [`docs/paper.pdf`](docs/paper.pdf) | Draft paper and rendered PDF; seven numbered mathematical results |
-| [`lean/TomCompletion`](lean/TomCompletion) | Definitions, finite coverage, stability, exact classification, source bridge, weight bounds |
-| [`lean/palomar/TomCompletion`](lean/palomar/TomCompletion) | Independent Challenge, proved Solution, comparator config, `formalization.yaml` v0.4 |
-| [`lean/scripts/Audit.lean`](lean/scripts/Audit.lean) | Axiom audit for every library theorem and every submitted Solution theorem |
-| [`algorithm/reconstruct.py`](algorithm/reconstruct.py) | Reusable exact-rational reconstruction program, `O(m⁴)` arithmetic operations |
-| [`checks/verify.py`](checks/verify.py) | Independent source-graph checks of topology, labels, order, and weights |
+| Labelled topology | Exact if $4\varepsilon<\lambda$ |
+| Depth with topology recovered | Error at most $3\varepsilon/2$ |
+| Regular weight | Error at most $2\varepsilon$ |
+| Hybrid weight | Error at most $3\varepsilon$ |
+| Support of positive weights | Exact if $6\varepsilon<\lambda$ |
 
-## Reproduce
+The strict inequalities matter. At $4\varepsilon=\lambda$ a star below the root stem and its resolution can fit the same distances. At $6\varepsilon=\lambda$ the graph is recoverable but a hybrid can have either zero or positive weight. The latter example also attains the uniform depth and weight error bounds.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. From this directory:
+## Reconstruction
+
+For observed $a,b$ and root $r$, define
+$G_{ab}=(D_{ra}+D_{rb}-D_{ab})/2$.
+Every vertex is the most recent common ancestor of an observed pair, allowing repetition. This vertex is ancestral to $c$ exactly when both $G_{ab}-G_{ac}$ and $G_{ab}-G_{bc}$ are at most $2\varepsilon$ under the topology promise. Each contrast cancels one root entry. Group identical signatures, then search for parents among pairs sharing an endpoint with the chosen representative.
+
+The [reference program](algorithm/reconstruct.py) uses $O(m^3)$ arithmetic operations and $O(m^2)$ space for $m$ observations. The maximum number of vertices is $1+\binom m2$, attained by a network of nested intervals. See the [source discussion](docs/source-audit.md).
 
 ```sh
-python checks/verify.py
-cd lean
-lake exe cache get
-lake build
-python scripts/sync_challenge_defs.py --check
-lake env lean scripts/Audit.lean
+python3 -B algorithm/reconstruct.py --input checks/hybrid.json
+python3 -B checks/verify.py
 ```
 
-The Challenge imports only `TomCompletion.Defs`, which contains no project theorem, axiom, or proof hole. The Solution imports the proof library and never imports the Challenge. The synchronization check verifies the proof-independent import closure, the verbatim theorem headers, and the comparator declaration list. Only deliberate Challenge placeholders use `sorry`; the proof library and Solution have none.
+Input JSON has distinct `labels`, the observed `root`, `epsilon` and a square `distances` matrix in label order. Integers, decimals and quoted fractions are accepted. The output gives labelled vertices, pair representatives, arcs, estimated depths and clipped originating weights. The bit `above_support_threshold` tests whether the estimate exceeds $3\varepsilon$. Interpret it as exact support only under the stronger separation.
 
-The independent checks build ancestor sets from directed graph inputs, calculate the source symmetric-difference distance directly, and perturb it using exact rational numbers. **52 source graphs and 468 noise trials pass**, including products of chains, serial diamonds, trees, zero-weight hybrids, and noise as large as `0.999 λ/6`. These are implementation checks; the Lean theorem holds for arbitrary finite sizes. See the [verification record](docs/verification.md) and [axiom audit](docs/axiom-audit.txt).
+In [the example](checks/hybrid.json), the pair `k,u` has estimated weight 3. Its true weight can be 0 or 6. The pair `j,u` has estimated weight 10 and depth $93/2$. Figure 1 in the paper gives both sources. The program assumes the model and a valid error bound. An output on arbitrary data does not certify those premises.
 
-To reconstruct supplied data:
+## Proof boundary
 
-```sh
-python algorithm/reconstruct.py --input distances.json
-```
+Lean proves the pair representation, rooted contrasts, signature refinement and order tests, preservation of observed labels, parent selection, clipped weight and support bounds, explicit lower bounds and the sharp vertex bound.
 
-The JSON fields are `labels`, `root` (an observed label), `epsilon` (a rational string), and a square `distances` array of rational strings. For example:
+Lean works in the finite ancestry order with arcs defined by covers. The correspondence with the graphical presentation, running time and Python implementation are outside the kernel proofs. The finite examples in the proof use explicit meet and weight tables.
 
-```json
-{
-  "labels": ["r", "a", "b"],
-  "root": "r",
-  "epsilon": "0",
-  "distances": [["0", "1", "2"], ["1", "0", "3"], ["2", "3", "0"]]
-}
-```
-
-The output gives vertex representatives, edges, originating weights, and the placement of every observed label. The algorithm needs the supplied error bound but does not need `λ`. Its correctness is conditional on the source model and separation promise; it is not a nearest-network fitting procedure for arbitrary data. The Python implementation is experimentally checked, not extracted from Lean. Rational bit complexity is additional to the stated arithmetic-operation bound.
-
-## Paper–Lean correspondence
-
-| Paper result | Main Lean declarations (`TomCompletion`) |
-| --- | --- |
-| Lemma 1: pair coverage | `pair_coverage` |
-| Lemma 2: source distance and depth gap | `originDistance_eq`, `depth_bot`, `positive_witness`, `depth_rankGap` |
-| Proposition 3: completion and errors | `common_exact`, `common_close`, `completedDistance_close`, `ancestralSlack_close`, `overlap_exact`, `overlap_close` |
-| Theorem 4: exact kernel classification | `kernel_reconstruction` |
-| Theorem 5: source reconstruction and labels | `tom_reconstruction`, `observed_labels` |
-| Theorem 6: weights | `one_parent_origin`, `two_parent_origin`, `representative_height_error`, `tom_one_parent_weight_error`, `tom_two_parent_weight_error`, `recovered_positive` |
-| Lemma 7: efficient parent scans | `estimated_height_strictMono`, `maximal_height_parent`, `second_parent_selection` |
-
-Every numbered mathematical statement is formally proved with the paper's argument. The operation count, executable implementation, literature interpretation, and the equivalence between the source directed-graph presentation and its finite ancestry order are explained separately rather than presented as machine-checked source text.
-
-## Original question and remaining scope
-
-Source: S. J. Willson, *Unique reconstruction of tree-like phylogenetic networks from distances between leaves*, Bulletin of Mathematical Biology **68** (2006), 919–944, [DOI](https://doi.org/10.1007/s11538-005-9044-x). The robustness direction appears in the introduction, p. 923; Section 5 specifies the full TOM restrictions and the base requirement. The full author manuscript is available [here](https://studylib.net/doc/10763088/unique-reconstruction-of-tree-like-phylogenetic-networks-...). The source's exact-distance reconstruction theorem is prior work; this package supplies a size-independent perturbation guarantee and explicit stable weight estimates.
-
-Targeted primary-source and later-title searches on 2026-11-29 found the original exact reconstruction and related 2007–2013 reconstruction work, but did not identify a previously proved TOM perturbation radius. This is not a complete priority review. We do not claim that `1/6` is the optimal radius. Removing required base observations, inferring an unobserved root, and proving guarantees for a different stochastic distance model remain outside the result.
-
-This draft was prepared with GPT-6 Astra Pro using OpenAI Codex. Lean checks the stated proofs; there has been no external mathematical review. The package is prepared for Palomar review; no journal or Palomar submission has been made.
+See [credits](docs/CREDITS.md) for attribution.

@@ -14,10 +14,12 @@ theorem mem_consensus (p q : ℚ) (a : SP α) :
   classical
   simp [consensus]
 
+omit [Fintype α] in
 theorem support_unanimous (hw : Weights w) (a : SP α)
     (ha : ∀ i, a ∈ P i) : support P w a = 1 := by
   simp [support, ha, hw.2]
 
+omit [Fintype α] in
 theorem positive_has_voter (a : SP α) (ha : 0 < support P w a) :
     ∃ i, a ∈ P i := by
   classical
@@ -25,6 +27,7 @@ theorem positive_has_voter (a : SP α) (ha : 0 < support P w a) :
   have hn : ∀ i, a ∉ P i := by simpa using h
   simp [support, hn] at ha
 
+omit [Fintype α] in
 theorem support_mono (hw : Weights w) (a b : SP α)
     (hab : ∀ i, a ∈ P i → b ∈ P i) : support P w a ≤ support P w b := by
   classical
@@ -36,6 +39,7 @@ theorem support_mono (hw : Weights w) (a b : SP α)
     · simpa [ha, hb] using hw.1 i
     · simp [ha, hb]
 
+omit [Fintype α] in
 theorem common_two (hw : Weights w) (a b : SP α)
     (h : 1 < support P w a + support P w b) :
     ∃ i, a ∈ P i ∧ b ∈ P i := by
@@ -53,6 +57,7 @@ theorem common_two (hw : Weights w) (a b : SP α)
   rw [hw.2] at hb
   linarith
 
+omit [Fintype α] in
 theorem common_three (hw : Weights w) (a b c : SP α)
     (h : 2 < support P w a + support P w b + support P w c) :
     ∃ i, a ∈ P i ∧ b ∈ P i ∧ c ∈ P i := by
@@ -72,7 +77,6 @@ theorem common_three (hw : Weights w) (a b c : SP α)
   rw [hs] at hb
   linarith
 
-/-- Local clauses, not any consensus conclusion, are inherited from actual common voters. -/
 theorem compatible_of_margins (hw : Weights w) (hP : ∀ i, Compatible (P i))
     (F : System α) (hr : (Finset.univ, ∅) ∈ F)
     (ht : ∀ x : α, ({x}, ∅) ∈ F)
@@ -95,6 +99,7 @@ theorem compatible_of_margins (hw : Weights w) (hP : ∀ i, Compatible (P i))
       linarith [hthird a ha hA, hthird b hb hB, hthird c hc hC])
     exact (hP i).triples a hi b hj c hk hf
 
+omit [Fintype α] in
 theorem quota_half {p q : ℚ} (hp : (1 : ℚ) / 2 ≤ p)
     (hq : (2 : ℚ) / 3 ≤ q) (a : SP α) : (1 : ℚ) / 2 ≤ quota p q a := by
   unfold quota
@@ -106,7 +111,7 @@ theorem consensus_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
     Compatible (consensus P w p q) := by
   apply compatible_of_margins hw hP
   · rw [mem_consensus, support_unanimous hw _ (fun i => (hP i).root)]
-    simpa [quota] using hp1
+    simpa [quota] using hpq.trans_lt hq1
   · intro x
     rw [mem_consensus, support_unanimous hw _ (fun i => (hP i).tips x)]
     simpa [quota] using hp1
@@ -114,14 +119,17 @@ theorem consensus_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
     have ha' := (mem_consensus p q a).mp ha
     have hm := support_mono hw a (stem a) (fun i hi => (hP i).stems a hi hne)
     apply (mem_consensus p q (stem a)).mpr
-    simp only [quota, stem, hne, if_false, if_true] at ha' ⊢
-    linarith
+    have haQuota : quota p q a = q := by simp [quota, hne]
+    have hsQuota : quota p q (stem a) = p := by simp [quota, stem]
+    rw [haQuota] at ha'
+    rw [hsQuota]
+    exact lt_of_le_of_lt hpq (ha'.trans_le hm)
   · intro a ha
     have ha' := (mem_consensus p q a).mp ha
     linarith [quota_half hp hq a]
   · intro a ha hne
     have ha' := (mem_consensus p q a).mp ha
-    simp only [quota, hne, if_false] at ha'
+    simp only [quota, hne, ite_false] at ha'
     linarith
 
 end QuotaConsensus

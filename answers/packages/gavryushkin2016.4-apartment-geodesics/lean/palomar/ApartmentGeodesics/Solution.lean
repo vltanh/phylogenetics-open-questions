@@ -1,12 +1,11 @@
 import Mathlib
 
-/- Generated independent source replay. Lean has not been compiled. -/
+/- Finite spectral calibration and partition flats. -/
 
 noncomputable section
 
 /-!
 Finite matrix algebra for the spectral calibration.
-Source-reviewed draft; deliberately not compiled in this task.
 
 The paper constructs the flag projectors in a finite-dimensional space.
 This module proves their required algebra from the explicit orthonormality
@@ -137,7 +136,8 @@ theorem frob_self_nonneg {d : ℕ} (A : Mat d) : 0 ≤ frob A A := by
   exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _
 
 theorem flatten_norm_sq {d : ℕ} (A : Mat d) : ‖flatten A‖^2 = frob A A := by
-  simp [flatten, PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, frob,
+  rw [PiLp.norm_sq_eq_of_L2]
+  simp [flatten, Fintype.sum_prod_type, frob,
     Real.norm_eq_abs, sq_abs, pow_two]
 
 /-- Removing off-diagonal entries contracts the squared Frobenius norm. -/
@@ -555,9 +555,10 @@ theorem simultaneous_parent_choice (family : Finset (Finset ℕ))
 def parentGraph (p : ℕ → ℕ) : SimpleGraph ℕ where
   Adj u v := u ≠ v ∧ (p u = v ∨ p v = u)
   symm := by
+    constructor
     intro u v h
     exact ⟨h.1.symm, h.2.symm⟩
-  loopless := by intro u h; exact h.1 rfl
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 inductive DecreasingPath (p : ℕ → ℕ) (C : Finset ℕ) : ℕ → ℕ → Prop
   | refl (v : ℕ) (hv : v ∈ C) : DecreasingPath p C v v
@@ -590,7 +591,7 @@ theorem decreasing_path_to_minimum (p : ℕ → ℕ) (C : Finset ℕ) (hC : C.No
     ∀ v ∈ C, DecreasingPath p C v (C.min' hC) := by
   intro v
   induction v using Nat.strong_induction_on with
-  | h v ih =>
+  | ind v ih =>
       intro hv
       by_cases heq : v = C.min' hC
       · subst v
@@ -604,7 +605,8 @@ theorem parent_clade_connected (p : ℕ → ℕ) (C : Finset ℕ) (hC : C.Nonemp
     (hp : ∀ v ∈ C, C.min' hC < v → p v ∈ C ∧ p v < v) :
     ((parentGraph p).induce (↑C : Set ℕ)).Connected := by
   let root : {v : ℕ // v ∈ C} := ⟨C.min' hC, C.min'_mem hC⟩
-  refine ⟨?_, ⟨root⟩⟩
+  letI : Nonempty (↑(↑C : Set ℕ)) := ⟨root⟩
+  refine ⟨?_⟩
   intro u v
   have hu := (decreasing_path_to_minimum p C hC hp u.val u.property).induced_reachable
     u.property (C.min'_mem hC)
@@ -678,7 +680,8 @@ theorem decreasing_parent_graph_isTree (p : ℕ → ℕ) (U : Finset ℕ)
     exact ⟨hmem v hv, hdec v hv (ne_of_gt hvroot)⟩)
   apply (SimpleGraph.isTree_iff_connected_and_card).mpr
   refine ⟨hc, ?_⟩
-  simpa only [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card] using hcard
+  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
+  convert hcard using 1 <;> congr 2 <;> exact Subsingleton.elim _ _
 
 theorem caterpillar_common_tree (family : Finset (Finset ℕ))
     (hlam : LaminarFamily family) (U : Finset ℕ) (hU : U.Nonempty)
@@ -929,8 +932,8 @@ theorem downset_span_intersections {ι V : Type*} [AddCommGroup V] [Module ℝ V
       ⨆ i, ⨆ (_ : i ∈ D),
         (basisSubsetSpan b {k | ρ k ≤ ρ i} ⊓
          basisSubsetSpan b {k | σ k ≤ σ i}) := by
-  simpa only [← basisSubsetSpan_inter] using
-    (downset_span_rectangles b ρ σ D hD)
+  simp only [← basisSubsetSpan_inter]
+  exact downset_span_rectangles b ρ σ D hD
 
 /-- Changing the simultaneous adapted basis leaves every chord threshold fixed. -/
 theorem common_flag_downset_independent {ι V : Type*}
@@ -967,7 +970,8 @@ theorem partitionDifferenceSpan_le_ker {X Y V W : Type*}
     partitionDifferenceSpan b p ≤ LinearMap.ker (partitionCollapse b c p) := by
   apply Submodule.span_le.mpr
   rintro v ⟨i, j, hij, rfl⟩
-  simp only [LinearMap.mem_ker, map_sub, partitionCollapse_basis, hij, sub_self]
+  change partitionCollapse b c p (b i - b j) = 0
+  simp only [map_sub, partitionCollapse_basis, hij, sub_self]
 
 theorem partitionCollapse_section {X Y V W : Type*}
     [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
@@ -1001,7 +1005,7 @@ theorem partitionDifferenceSpan_eq_ker {X Y V W : Type*} [Fintype X]
     Submodule.sum_mem _ (fun i _ => Submodule.smul_mem _ _ (hgen i))
   have hmap : (∑ i, b.repr x i • L (b i)) = L x := by
     calc
-      _ = L (∑ i, b.repr x i • b i) := by simp
+      _ = L (∑ i, b.repr x i • b i) := by rw [map_sum]; simp only [map_smul]
       _ = L x := by rw [b.sum_repr]
   have hdecomp : (∑ i, b.repr x i • (b i-L (b i))) = x-L x := by
     simp_rw [smul_sub]
@@ -1029,7 +1033,7 @@ theorem partitionDifferenceSpan_dimension {X Y V : Type*} [Fintype X] [Fintype Y
     have he := congrArg (fun f : (Y → ℝ) →ₗ[ℝ] (Y → ℝ) => f y) hsec
     simpa only [LinearMap.comp_apply, LinearMap.id_apply] using he
   have hd := (partitionCollapse b c p).finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hsurj, Submodule.finrank_top,
+  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top,
     ← partitionDifferenceSpan_eq_ker b c p s hs,
     Module.finrank_eq_card_basis c, Module.finrank_eq_card_basis b] at hd
   omega
@@ -1066,7 +1070,8 @@ theorem partition_flat_rank_test {X Y V : Type*} [Fintype X] [Fintype Y]
   have hd := partitionDifferenceSpan_dimension b p hp
   constructor
   · intro h
-    simpa only [h] using hd
+    rw [h]
+    exact hd
   · intro h
     have hr : Module.finrank ℝ (partitionDifferenceSpan b p) =
         Module.finrank ℝ U := by omega

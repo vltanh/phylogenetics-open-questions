@@ -1,27 +1,12 @@
-import SoftwiredCounting.Paths
+module
+
+public import SoftwiredCounting.Paths
+
+@[expose] public section
 
 namespace SoftwiredCounting
 
 variable {n m : ℕ} (G : EdgeData n m)
-
-/-- The union of the explicitly specified switching arcs is the original subdivided DAG. -/
-def Arc (u v : Vertex n m) : Prop := ∃ a q, Step G a q u v
-
-def reticulate : Vertex n m → Bool
-  | .selector _ => true
-  | .join _ => true
-  | _ => false
-
-/-- One simultaneous sampling time for all leaves; reticulation arcs have equal times. -/
-def clock : Vertex n m → ℕ
-  | .root => 0
-  | .top _ i => if i.val = n then n + m + 3 else i.val + 1
-  | .selector i => i.val + 1
-  | .track _ j => if j.val = m then n + m + 3 else n + j.val + 2
-  | .join e => n + e.val + 2
-  | .edge _ => n + m + 3
-
-def rank (v : Vertex n m) : ℕ := 2 * clock v + if reticulate v then 1 else 0
 
 theorem leaf_clock (l : Label n m) : clock (leafVertex l) = n + m + 3 := by
   cases l <;> simp [clock, leafVertex]
@@ -32,8 +17,7 @@ theorem step_clock {a : Fin n → Bool} {q : Fin m → Bool} {u v : Vertex n m}
     (reticulate v = false → clock u < clock v) := by
   cases h with
   | rootTop b =>
-      simp only [reticulate, Bool.false_eq_true, false_implies, true_and, forall_const]
-      simp only [clock, Fin.val_zero]
+      simp [reticulate, clock]
       split_ifs <;> omega
   | topNext b i =>
       have hi := i.isLt
@@ -45,8 +29,7 @@ theorem step_clock {a : Fin n → Bool} {q : Fin m → Bool} {u v : Vertex n m}
       simp [reticulate, clock, Nat.ne_of_lt hi]
   | selectorTrack i =>
       have hi := i.isLt
-      simp only [reticulate, Bool.false_eq_true, false_implies, true_and, forall_const]
-      simp only [clock, Fin.val_zero]
+      simp [reticulate, clock]
       split_ifs <;> omega
   | trackNext i e =>
       have he := e.isLt
@@ -59,7 +42,6 @@ theorem step_clock {a : Fin n → Bool} {q : Fin m → Bool} {u v : Vertex n m}
   | joinLeaf e =>
       have he := e.isLt
       simp [reticulate, clock]
-      omega
 
 theorem arc_clock {u v : Vertex n m} (h : Arc G u v) :
     (reticulate v = true → clock u = clock v ∧ reticulate u = false) ∧

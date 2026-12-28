@@ -57,7 +57,38 @@ def check(data):
     return distances, certificates
 
 
+def check_interval():
+    parents = [[], [0], [1], [0], [0], [1], [2], [3], [4], [2, 3, 4], [9]]
+    observed = [0, 5, 6, 7, 8, 10]
+    heights = [0, 2, 3, 2, 2, Q(5, 2)]
+    crossed = {(5, 6): 1, (5, 10): Q(1, 2), (6, 10): 1,
+               (7, 10): Q(1, 4), (8, 10): Q(1, 4)}
+    expected = [[0 if i == j else heights[i] + heights[j] -
+                 2 * crossed.get(tuple(sorted((u, v))), 0)
+                 for j, v in enumerate(observed)] for i, u in enumerate(observed)]
+    for num in range(8, 25):
+        t = Q(num, 64)
+        q = Q(1, 2) - t
+        b, c = Q(1, 4) / t, Q(1, 4) / q
+        w = [0, 1, 1, b, c, 1, 1, 2 - b, 2 - c, 0, 1]
+        assert min(w[1:9]) >= 0
+        assert (min(w[1:9]) == 0) == (num in (8, 24))
+        alpha = [[Q(1)] * len(p) for p in parents]
+        alpha[9] = [Q(1, 2), t, q]
+        direct = original_checks.enumeration(parents, alpha, w)
+        assert lengths.distances_from_covariance(direct, observed) == expected
+        recovered = parameters.recover(parents, observed, expected, {9: alpha[9]})
+        assert recovered == (alpha, w, 0, [])
+    try:
+        parameters.recover(parents, observed, expected)
+    except parameters.CertificateUnavailable:
+        pass
+    else:
+        raise AssertionError("The interval of solutions precludes a rank certificate")
+
+
 def main():
+    check_interval()
     for k in range(2, 31):
         check(fork_network([k]))
         check(fork_network([k], omit_one_fork=True))
@@ -66,8 +97,14 @@ def main():
     parents, alpha, observed, weights, _ = interacting
     data = {"parents": parents, "observed": observed,
             "distances": [list(map(str, row)) for row in distances]}
-    (root / "checks/unknown-example.json").write_text(json.dumps(data, indent=2) + "\n")
-    # The earlier positive star fiber has no informative external observation.
+    assert json.loads((root / "checks/unknown-example.json").read_text()) == data
+    for v in (v for v, pp in enumerate(parents) if len(pp) > 1):
+        inferred, w, residue, certs = parameters.recover(
+            parents, observed, distances, {v: alpha[v]})
+        assert inferred == alpha and w == weights and residue == 0
+        assert {c["hybrid"] for c in certs} == {u for u, pp in enumerate(parents)
+                                                if u != v and len(pp) > 1}
+    # The star has no informative external observation.
     p, a, obs, w = original_checks.star(3)
     d = lengths.distances_from_covariance(lengths.covariance(p, a, w), obs)
     try:
@@ -76,7 +113,7 @@ def main():
         pass
     else:
         raise AssertionError("The nonidentifiable star must not receive a full-rank certificate")
-    print("Unknown-inheritance exact verification passed: indegrees 2–30 with all forks and with one omitted fork; three interacting hybrids; deficient-rank star correctly reported.")
+    print("Verified the interval, fork recovery, mixed inheritance and rank failure.")
 
 
 if __name__ == "__main__":
