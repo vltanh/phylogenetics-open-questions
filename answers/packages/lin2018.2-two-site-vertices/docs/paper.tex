@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\newcommand{\vertset}{\operatorname{vert}}
+\newcommand{\lean}[1]{{\footnotesize\ttfamily\detokenize{#1}}}
+\title{Sharp ordinary-vertex counts for tropical two-site medians,\\
+realized by fully resolved phylogenetic trees}
+\author{Research draft for question \texttt{lin2018.2}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the symmetric tropical metric, we classify every ordinary vertex of the
+Fermat--Weber polytope of two observations. If their normalized coordinate
+difference has $k$ coordinates strictly between its minimum and maximum, the
+polytope has at most $k2^k+2$ vertices. Equality holds exactly when those middle
+levels are pairwise distinct and no two distinct levels are complementary.
+The list can be generated without duplication in $O(k\log k+kV)$ arithmetic
+operations, where $V$ is its size. We realize the sharp count with two positive,
+fully resolved ultrametric trees on $n\ge3$ taxa, with $k=\binom n2-2$ and
+integer coordinates of $O(n)$ bits. The same polytope occurs for every positive
+even sample size, with all observations projectively distinct binary trees.
+Polynomial total time for explicitly listing ordinary vertices is therefore
+impossible, even for phylogenetic inputs. This is compatible with existing
+strongly polynomial facet and tropical-generator algorithms. The accompanying
+Lean source is a complete source-reviewed draft; it has not been compiled or
+kernel checked.
+\end{abstract}
+
+\section{Question and prior work}
+Question~28 of Lin and Yoshida~\cite{LY} asks for the complexity of computing
+the tropical Fermat--Weber set and its vertices. We use their symmetric metric
+\[
+ d(u,v)=\max_e(u_e-v_e)-\min_e(u_e-v_e)
+\]
+on $\R^e/\R\mathbf1$. A vertex here means an ordinary extreme point, which
+is different from a tropical generator.
+
+Com\u{a}neci and Joswig~\cite{CJ} give transportation algorithms for the
+asymmetric metric. Their Example~8 realizes cubes, and their discussion of
+explicit representations already identifies exponential ordinary-vertex output.
+Sabol, Barnhill, Yoshida, and Miura~\cite{SBYM} extend the flow description to
+a family including the symmetric metric. Their min-cost-flow and shortest-path
+construction computes facet inequalities and tropical vertices in strongly
+polynomial time. It does not list all ordinary vertices in polynomial total time.
+
+Our contribution is an exact classification and sharp bound for all symmetric
+two-site samples, a sharp realization by genuine binary trees, and an extension
+to arbitrary even sample sizes. Exponential output for general polytropes and
+asymmetric Fermat--Weber sets is already known. The primary-source comparison
+is current to this draft's date; independent novelty review remains appropriate.
+
+\section{The box-slice normal form}
+For any metric the two-site minimizers are the metric interval
+$I(u,v)=\{x:d(u,x)+d(x,v)=d(u,v)\}$.
+Subtract $u$ coordinatewise and add a scalar to $v-u$ to obtain $p$ with
+minimum $0$ and maximum $L$. If $L=0$, the observations coincide projectively
+and the median set is one point. Assume $L>0$. Choose a minimum coordinate $a$
+and maximum coordinate $b$, and impose the gauge $x_a=0$.
+
+\begin{theorem}[Normal form]\label{thm:normal}
+With $t=x_b$, membership in $I(0,p)$ is equivalent to
+\begin{equation}\label{eq:box}
+ 0\le t\le L,\qquad
+ \max(0,t-L+p_i)\le x_i\le\min(t,p_i)\quad\text{for every }i.
+\end{equation}
+Coordinates with $p_i=0$ are forced to $0$, and those with $p_i=L$ are forced
+to $t$. On deleting these forced coordinates, let $p_1,\ldots,p_k$ denote
+the remaining levels, all strictly between $0$ and $L$. The reduced polytope
+$P(p,L)\subset\R^{k+1}$ is exactly~\eqref{eq:box} in variables $(t,x_1,\ldots,x_k)$.
+\end{theorem}
+\begin{proof}
+The pair $(a,b)$ gives $d(x,0)\ge t$ and $d(x,p)\ge L-t$. Equality in the
+sum forces both equalities. The first gives $0\le x_i\le t$ and the second
+gives $0\le p_i-x_i\le L-t$. These are~\eqref{eq:box}. Conversely these bounds
+give $d(x,0)\le t$ and $d(x,p)\le L-t$, forcing equality. Deleting and
+restoring forced coordinates is an affine bijection and preserves ordinary
+vertices, as do translation and choosing a projective gauge.
+\end{proof}
+
+Put $\ell_i(t)=\max(0,t-L+p_i)$ and $h_i(t)=\min(t,p_i)$. For a mask
+$s\in\{0,1\}^k$ define the slice corner
+\[
+ c(t,s)=\bigl(t,\,(s_i h_i(t)+(1-s_i)\ell_i(t))_{i=1}^k\bigr).
+\]
+Its selected endpoint in coordinate $i$ bends at $\tau_i(s)=p_i$ if $s_i=1$,
+and at $\tau_i(s)=L-p_i$ if $s_i=0$. Define $G(i,s)=c(\tau_i(s),s)$ and
+tips $z^-=(0,0)$, $z^+=(L,p)$.
+
+\section{All vertices and their sharp number}
+\begin{theorem}[Complete vertex list]\label{thm:list}
+For every $k\ge0$ and every $0<p_i<L$,
+\begin{equation}\label{eq:list}
+ \vertset P(p,L)=\{z^-,z^+\}\cup
+       \{G(i,s):1\le i\le k,\ s\in\{0,1\}^k\}.
+\end{equation}
+Thus an interior slice corner is a vertex exactly when a selected endpoint
+bends at that slice, and
+\[
+ V=2+|\operatorname{image}G|\le k2^k+2.
+\]
+Equality holds if and only if for every distinct $i,j$,
+\begin{equation}\label{eq:generic}
+ p_i\ne p_j\quad\text{and}\quad p_i+p_j\ne L.
+\end{equation}
+A single midpoint level is allowed. If $k\ge1$ and all $p_i=L/2$, then
+$V=2^k+2$. If $k=0$, the polytope is an interval and $V=2$.
+\end{theorem}
+\begin{proof}
+Each endpoint $t=0,L$ gives a singleton slice, hence an extreme tip. Every
+interior slice interval has positive width. A coordinate strictly between
+its endpoints can be perturbed in both directions, so an extreme point must
+be a slice corner.
+
+At a selected upper hinge, $t=p_i$ and the active equalities $x_i=p_i$ and
+$x_i=t$ force $t$ in every convex decomposition.
+At a selected lower hinge the active equalities $x_i=0$ and
+$x_i=t-L+p_i$ do the same. Once $t$ is fixed, every selected endpoint fixes
+its coordinate, proving extremality. Conversely, if no selected endpoint
+bends, choose $\varepsilon>0$ smaller than $t$, $L-t$, and the distances
+to every selected bend time. All selected endpoints are affine on
+$[t-\varepsilon,t+\varepsilon]$, so the corner is the midpoint of two distinct
+corners in that interval. This proves~\eqref{eq:list}.
+
+Neither tip is a hinge point. At an interior slice distinct masks give distinct
+corners. Condition~\eqref{eq:generic} excludes equal hinge times from distinct
+indices, so $G$ is injective and the bound is sharp. Conversely, $p_i=p_j$
+gives a collision with the all-upper mask. If $p_i+p_j=L$, choose $s_i=1$
+and $s_j=0$ to give a collision. Equality therefore implies~\eqref{eq:generic}.
+When all levels are $L/2$, every hinge is in that slice and all $2^k$ masks
+occur, giving a bipyramid over a $k$-cube and the stated count.
+\end{proof}
+
+\begin{theorem}[Output-sensitive enumeration]\label{thm:algorithm}
+For $k\ge1$, the vertices of $P(p,L)$ can be generated without repetition in
+$O(k\log k+kV)$ arithmetic operations and $O(k)$ working memory excluding
+output. Normalizing two $e$-coordinate observations adds $O(e)$ operations;
+restoring full coordinates costs $O(eV)$. The case $k=0$ takes constant time
+in reduced coordinates.
+\end{theorem}
+\begin{proof}
+Sort and group the events $(p_i,i,1)$ and $(L-p_i,i,0)$ by time. At a time $t$,
+a mask is valid precisely when it satisfies at least one literal $s_i=b$ in
+that group. Order the literals and partition valid masks by their first
+satisfied literal. For each block, fix earlier literals false and the current
+one true, then enumerate all assignments of the other bits. Discard contradictory
+blocks. If negating the current literal contradicts an earlier assignment,
+all later blocks are empty and the group ends. Every nonempty block has an
+output and each output costs $O(k)$ to construct. Groups and blocks are
+disjoint, and Theorem~\ref{thm:list} proves completeness. The exact-rational
+implementation in \texttt{checks/vertices.py} follows this partition.
+\end{proof}
+
+\section{Sharp realization by binary trees}
+Let taxa be $0,\ldots,n-1$, with $n\ge3$, and coordinates be pairs $i<j$.
+Put $e=\binom n2$ and
+\begin{equation}\label{eq:trees}
+ K=4\cdot5^n,\qquad u_{ij}=5^j,\qquad v_{ij}=K5^{n-1-i}.
+\end{equation}
+For $i<j<k$ we have $u_{ij}<u_{ik}=u_{jk}$ and
+$v_{jk}<v_{ij}=v_{ik}$. These are opposite, fully resolved rooted caterpillars
+with positive distances and positive internal lengths. Their internal cluster
+heights are half the displayed pair distances.
+
+\begin{theorem}[Sharp phylogenetic output]\label{thm:trees}
+The ordinary median polytope of the two ultrametrics~\eqref{eq:trees} has
+\[
+ \left(\binom n2-2\right)2^{\binom n2-2}+2
+\]
+vertices. Every input coordinate is an integer with $O(n)$ bits.
+\end{theorem}
+\begin{proof}
+Write $\delta_{ij}=v_{ij}-u_{ij}$. Its minimum is at $(n-2,n-1)$ and maximum
+at $(0,1)$: it decreases when either index increases. Equality of differences
+at two coordinates would give
+\[
+ K5^{n-1-i}+5^{j'}=K5^{n-1-i'}+5^j.
+\]
+Both low terms are below $K$, so reduction modulo $K$ forces $j=j'$ and
+then $i=i'$. Thus all differences, including the extrema, are distinct.
+
+If $\delta_{ij}+\delta_{i'j'}=\delta_{\min}+\delta_{\max}$, the sum of two
+low terms is also below $K$. Reduction modulo $K$ and then cancellation give
+\[
+ 5^j+5^{j'}=5+5^{n-1},\qquad
+ 5^{n-1-i}+5^{n-1-i'}=5+5^{n-1}.
+\]
+Two powers whose exponents are both strictly below $n-1$ sum to less than
+$5^{n-1}$. Each equality therefore forces the exponent multiset $\{1,n-1\}$.
+The pair must be the two extrema, unless it uses the other rectangle matching.
+That matching contains $(n-2,1)$, invalid for $n\ge3$.
+Subtracting $\delta_{\min}$ gives $k=e-2$ distinct, noncomplementary middle
+levels. Apply Theorem~\ref{thm:list}. The largest input is at most
+$4\cdot5^{2n-1}$, proving the bit bound.
+\end{proof}
+
+\begin{theorem}[Every even sample size, without duplicates]\label{thm:even}
+For every $r\ge1$, the $2r$ observations
+\[
+ u,2u,\ldots,ru,\qquad v,2v,\ldots,rv
+\]
+are pairwise projectively distinct positive binary ultrametric trees and have
+Fermat--Weber set exactly $I(u,v)$. The sharp vertex count persists for every
+positive even sample size.
+\end{theorem}
+\begin{proof}
+Let $a=(n-2,n-1)$ and $b=(0,1)$. The coordinates of $u$ lie between
+$u_b$ and $u_a$; those of $v$ lie between $v_a$ and $v_b$.
+For $\lambda,\mu\ge1$, these shared extreme coordinates give
+\[
+ d(\lambda u,\mu v)=d(\lambda u,u)+d(u,v)+d(v,\mu v).
+\]
+The triangle inequality implies $I(u,v)\subseteq I(\lambda u,\mu v)$.
+Pair $ju$ with $jv$. Every point in $I(u,v)$ attains all pairwise triangle
+lower bounds. Every global minimizer must attain each nonnegative pairwise
+bound, including the central $(u,v)$ bound, and hence belongs to $I(u,v)$.
+Positive scaling preserves strict caterpillar inequalities. Different scales
+in one group are projectively distinct because the tree is nonconstant.
+Across groups the strict orders between $a,b$ are opposite, so positive
+scales cannot coincide projectively.
+\end{proof}
+
+\section{Interpretation and formal scope}
+Theorem~\ref{thm:trees} rules out polynomial total time in the input size for
+explicitly listing ordinary vertices, already for two binary trees. This is
+an output-size argument, not an NP-hardness claim. Pair-coordinate inputs use
+$O(n^3)$ bits, while the vertex count is $2^{\Theta(n^2)}$. The result concerns
+the ambient polytope in tropical projective space; its vertices need not be
+ultrametrics. Intersecting it with tree space is a different problem.
+
+The compact facet and tropical-generator representations of~\cite{SBYM}
+remain available. Our enumeration covers all two-site samples and the even
+family above. Output-polynomial ordinary-vertex enumeration for arbitrary
+samples, and enumeration after intersection with the ultrametric fan, remain
+outside this result.
+
+The Lean draft uses the actual symmetric distance, Mathlib's
+\texttt{Set.extremePoints}, arbitrary finite middle-coordinate types, and
+actual unordered taxon pairs. No target conclusion is assumed. Proof-library
+files contain no \texttt{sorry} or added axioms.
+\begin{center}
+\begin{tabular}{p{0.36\textwidth}p{0.58\textwidth}}
+\toprule
+Paper statement & Lean declaration(s)\\
+\midrule
+Metric interval and normal form & \lean{two_site_iff_metric_interval}, \lean{two_site_box_iff}\\
+Complete ordinary vertex list & \lean{extreme_iff_list}\\
+Image count and sharp bound & \lean{vertex_count_image}, \lean{vertex_count_bound}\\
+Exact equality condition & \lean{vertex_count_maximal_iff}\\
+Cube-bipyramid vertex count & \lean{vertex_count_midpoint}\\
+Strict binary input trees & \lean{caterpillar_inputs}, \lean{caterpillar_ultrametrics}\\
+No interior complement pair & \lean{tree_complementary_pair}, \lean{tree_levels_separated}\\
+Sharp phylogenetic count & \lean{caterpillar_vertex_count}\\
+Even-sample reduction & \lean{paired_fw_iff}, \lean{caterpillar_even_fw_iff}\\
+Distinct binary scaled inputs & \lean{scaled_caterpillar_inputs}, \lean{caterpillar_samples_distinct}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The normal form is proved before forced coordinates are deleted; the extreme
+point and counting statements use reduced coordinates. The elementary affine
+identification by deleting and restoring those coordinates, interpretation of
+strict caterpillar metrics as rooted trees, and operation/bit accounting are
+given in the paper rather than as separate Lean equivalences or cost semantics.
+The executable enumerator is independently checked, not extracted from Lean.
+
+The Palomar challenge independently repeats definitions and theorem statements;
+its only placeholders are the intended challenge proof holes. The solution
+imports the matching draft proofs. Lean and Mathlib are pinned to
+\texttt{v4.37.0-rc1}. Compilation, kernel verification, strict axiom audit, and
+Palomar comparator execution have not been run and remain validation gates.
+
+\begin{thebibliography}{9}
+\bibitem{LY}
+B.~Lin and R.~Yoshida, \emph{Tropical Fermat--Weber points},
+SIAM Journal on Discrete Mathematics 32 (2018), 1229--1245.
+\href{https://doi.org/10.1137/16M1071122}{doi:10.1137/16M1071122}.
+\url{https://arxiv.org/abs/1604.04674}.
+\bibitem{CJ}
+A.~Com\u{a}neci and M.~Joswig, \emph{Tropical medians by transportation},
+Mathematical Programming (2024; online 2023).
+\href{https://doi.org/10.1007/s10107-023-01996-8}{doi:10.1007/s10107-023-01996-8}.
+\bibitem{SBYM}
+J.~Sabol, D.~Barnhill, R.~Yoshida, and K.~Miura,
+\emph{Tropical Fermat--Weber polytropes},
+Discrete \& Computational Geometry 76 (2026), 2220--2242.
+\href{https://doi.org/10.1007/s00454-026-00864-4}{doi:10.1007/s00454-026-00864-4}.
+\url{https://arxiv.org/abs/2402.14287}.
+\end{thebibliography}
+\end{document}

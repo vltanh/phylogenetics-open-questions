@@ -1,0 +1,7 @@
+# An approximation scheme for block parsimony on phylogenetic networks
+
+On a binary phylogenetic network of fixed level k, a gap-free alignment with a common display per prescribed block admits an efficient polynomial-time approximation scheme, including with binary-encoded site weights. For arbitrary masks, the exact word algorithm takes O(2^k N (b+1) p^b) operations after compression to b columns on N vertices with p states. Conflict certificates bound shared-block optima, and any display gives a factor k+1. On a fixed species tree, greedy transfer selection saves at least one third of the best savings from a matching of candidate transfers using at most one transfer per block.
+
+PSPN uses any prescribed partition, including equal-width blocks. The approximation scheme requires fixed symbols at the leaves. For FTMPPN the polynomial heuristic outputs a binary network satisfying both time conventions and a cost interval. Its savings guarantee compares matchings for a given ranking of branches. Joint transfers in a block can save more. The absolute lower bound covers arbitrary acyclic binary augmentations within the budget.
+
+[Paper](../../../answers/packages/nakhleh2005-reconstructing.2-block-parsimony/docs/paper.pdf) · [Proof map](../../../answers/packages/nakhleh2005-reconstructing.2-block-parsimony/docs/FORMALIZATION.md) · [Binary fixed-tree algorithms and hardness](../../../answers/packages/jin2007.1-block-hardness/docs/paper.pdf)

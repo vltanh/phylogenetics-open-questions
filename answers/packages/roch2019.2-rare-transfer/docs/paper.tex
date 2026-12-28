@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{Long-branch attraction at positive rates of horizontal gene transfer}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Roch, Nute and Warnow conjecture that short-locus inconsistency extends from incomplete lineage sorting to low-rate horizontal gene transfer. We prove that for every upper bound on locus length there is a four-species tree such that fully partitioned likelihood, the specified quartet summary, and the filtered weighted-binning pipeline all recover the same wrong topology at sufficiently low positive transfer rates. A sharp score-margin calculation quantifies the tolerance to arbitrary transfer-conditioned alignments. For one-site loci the tolerance has a closed form.
+\end{abstract}
+
+\section{Set-up and source results}
+
+The Discussion of Roch, Nute and Warnow~\cite[p.~287]{rnw} anticipates inconsistency at low horizontal transfer rates. Their proof for incomplete lineage sorting starts with strict population gaps under no gene tree discordance. We use these gaps with the Poisson replacement model for horizontal transfer of Roch and Snir~\cite[Definition~3]{rs}. Roch and Snir analyze true input gene tree topologies. The observation in this problem is a finite alignment per locus. The tree used in our counterexample is dated in chronological time, with branch-specific substitution rates. We use the symmetric two-state Cavender--Farris--Neyman (CFN) model with a uniform root state. The genealogical model uses transfer as its source of discordance.
+
+Let the three quartet topologies be \(T_0=ab|cd\), \(T_*=ac|bd\), and \(T_1=ad|bc\). The species topology is \(T_0\). Fix a positive integer \(K\) and let \(X_\ell=(\{0,1\}^4)^\ell\) be the alignments of a locus of length \(1\le\ell\le K\). For topology \(t\) use one of the following locus scores \(s_{t,\ell}\).
+\begin{itemize}
+\item For fully partitioned ML, use the maximum CFN log likelihood on \(t\) for the whole locus, fitting its branch lengths independently of other loci. Supremum has the same meaning here since the CFN edge flip probabilities may be taken in the closed parameter range \([0,1/2]\). The score lies in \([-4\ell\log 2,-\ell\log 2]\), by independence at the saturated pendant limit and by the uniform one-taxon marginal, respectively. See~\cite[Lemma~4]{rnw}.
+\item The quartet summary returns the most frequent topology among the exact per-locus ML trees. Its locus score is the vote for \(t\). Choose uniformly across per-locus ties, independently between loci. For population means one can equivalently use the conditional vote probability \(1/|A(x)|\) when \(t\) is in the set \(A(x)\) of locus ML optima and zero otherwise. The single-locus realized vote is in \([0,1]\).
+\item For the filtered weighted statistical binning pipeline (WSB*), use a score of one if every site supports the same resolved split \(t\), zero otherwise. A site supports a split when exactly the two taxa on each side have the same state and the states on the sides differ. Use exact bootstrap probabilities with uniform ML tie-breaking and a single threshold \(B<1\) at least \(\max_{1\le\ell\le K}[1-(2/3)\ell^{-\ell}]\). By~\cite[Lemmas~2, 8 and 9]{rnw}, all and only split-saturated loci pass the filter and they are binned by split. Every member of a bin gives a strict positive likelihood difference for that bin's split, so the fully partitioned ML supergene retains the split even when the admitted loci have different lengths. Replicating supergene trees by bin size gives exactly the stated sum of scores.
+\end{itemize}
+The exact estimators maximize the sum of the locus scores. Population margins use conditional mean scores \(s_{t,\ell}(x)\) when locus ties are randomized. A summary procedure that agrees with the modal quartet with probability tending to one inherits convergence in probability. The finite-sample and almost sure conclusions below concern the exact maximizers.
+
+Under the no-transfer law \(P_{0,\ell}\), evolve \(\ell\) independent CFN sites on \(T_0\) with flip probabilities \(\rho\) on the pendant edges to \(a,c\), and \(\rho^3\) on the other two pendant edges and the internal edge. Take \(0<\rho<1/2\). For each score, write
+\[
+ g_{\ell,t}=s_{T_*,\ell}-s_{t,\ell},\qquad
+ \Delta_{\ell,t}=\E_{P_{0,\ell}}g_{\ell,t},\qquad
+ b_{\ell,t}=\max_{x\in X_\ell}(-g_{\ell,t}(x)),\quad t\ne T_* .
+\]
+Claims~1--3 and their proofs in~\cite{rnw} give strictly positive no-transfer gaps for fixed \(\ell\) and all sufficiently small positive \(\rho\). In the likelihood and summary cases these are Lemmas~5 and 7 for \(\ell\ge2\). In the WSB* case the gap is the difference between probabilities of the corresponding saturated splits. The one-site case also follows from the explicit calculation below. Since there are finitely many lengths, one common sufficiently small \(\rho\) works for all lengths and all three score choices. For every score and rival \(t\), a locus saturated on \(t\) gives \(g_{\ell,t}<0\), so \(b_{\ell,t}>0\). We have \(b_{\ell,t}\le 3\ell\log 2\) for ML and \(b_{\ell,t}\le1\) for the other two scores.
+
+\section{Sharp stability under rare changes in genealogy}
+
+Suppose that, at a locus of length \(\ell\), an event has probability \(\eta\) and the conditional alignment law when it does not occur is \(P_{0,\ell}\). Conditional on the event, the law may be any distribution \(Q_\ell\) on \(X_\ell\). In this section both the baseline and contaminating laws are laws of the data. Let \(P_{\eta,\ell}=(1-\eta)P_{0,\ell}+\eta Q_\ell\).
+
+\begin{theorem}[Score margins]\label{th:margin}
+Fix \(\ell\) and one of the scores above with strictly positive baseline gaps. For each rival \(t\), the least possible expected margin over \(Q_\ell\) is
+\[
+ \inf_{Q_\ell}\E_{P_{\eta,\ell}}g_{\ell,t}
+ = (1-\eta)\Delta_{\ell,t}-\eta b_{\ell,t}.
+\]
+Consequently \(T_*\) is the unique population maximizer for every contaminating law if and only if
+\[
+ \eta < \min_{t\ne T_*}\frac{\Delta_{\ell,t}}{\Delta_{\ell,t}+b_{\ell,t}}.
+\]
+The sharpness refers to unrestricted laws of contaminated alignments.
+\end{theorem}
+
+\begin{proof}
+The expectation is affine in the mixture probabilities. Every value of \(g_{\ell,t}\) is at least \(-b_{\ell,t}\), and a point mass on a minimizing alignment attains equality. Strictly positive pairwise margins characterize a unique population maximizer. At equality in the threshold, the point mass for a minimizing rival makes its expected score equal to that of \(T_*\). Above the threshold it makes the rival score higher.
+\end{proof}
+
+\section{A dated quartet with genuine transfer discordance}
+
+Take the rooted time tree \(((a,b),(c,d))\), with tips at time zero, the two cherry ancestors at time one, and the root at time two. Use nonclock CFN rates that give the flip probabilities specified above. For the internal unrooted edge, choose the same rate on both interior time edges so the combined probability is \(\rho^3\). This leaves all five probabilities in \((0,1/2)\). On this fixed time tree sample independent Poisson recipients for each locus at a nonnegative rate \(\lambda_e\) per unit time along each species edge \(e\), with donors uniform on the contemporaneous locations in Definition~3. A coincident donor and recipient leave the genealogy unchanged. The proof also permits sampling uniformly among the other lineages. Use replacement transfers as in~\cite[Definition~3, unlimited donor range]{rs} and sample all four leaves. The tract in the model is the entire locus. Given the genealogy, generate independent CFN sites with the specified rates on traversed segments. In particular the conditional no-transfer law is exactly \(P_{0,\ell}\). The mean number of events per locus is \(\Lambda=\sum_e\lambda_e\tau_e\), with \(\tau_e\) the chronological edge length. The no-event probability is \(e^{-\Lambda}\).
+
+\begin{corollary}[Inconsistency at positive rates]\label{cor:hgt}
+For each finite upper bound \(K\) on length, take \(\rho>0\) sufficiently small as above. Consider the finitely many margins for all \(1\le\ell\le K\), both rivals, and all three scores. If
+\[
+ 0<\Lambda<\min_{\ell,t,\,\mathrm{score}}
+    \log\left(1+\frac{\Delta_{\ell,t}}{b_{\ell,t}}\right),
+\]
+then each of the three exact estimators converges almost surely to the wrong resolved topology \(T_*\). The assertion holds for independent loci of arbitrary deterministic lengths in \(\{1,\ldots,K\}\). Put \(\gamma=\min_{\ell,t,\,\mathrm{score}}
+ [e^{-\Lambda}\Delta_{\ell,t}-(1-e^{-\Lambda})b_{\ell,t}]>0\) and
+ \(C=\max(1,3K\log 2)\). After \(m\) loci, the probability of failure to select \(T_*\) as a unique optimum for a particular method is at most
+\[
+ 2 \exp\left(-\frac{m\gamma^2}{2C^2}\right).
+\]
+The model can have strictly positive probability of a gene-tree topology different from \(T_0\).
+\end{corollary}
+
+\begin{proof}
+Setting \(\eta=1-e^{-\Lambda}\) in Theorem~\ref{th:margin} gives the inequalities under the displayed rate condition. These margins also equal the means of the realized scores when ML gene trees are selected randomly from ties. The realized differences are bounded between \(-C\) and \(C\). For a rival, apply Hoeffding's inequality~\cite[Theorem~2]{hoeffding} to its sum of independent differences. Their expectations are at least \(\gamma\) per locus even when lengths vary. A union bound over the two rivals gives the displayed bound. Summability implies almost sure eventual selection on an infinite sequence of loci.
+
+For genuine discordance, set all recipient rates to the same strictly positive value so small that the condition holds. There is positive probability that a locus has exactly one event, with a recipient on the \(a\) lineage and donor on the \(c\) lineage during the interval from time zero to time one. The event prunes the \(a\) lineage from its sister \(b\) and attaches it to \(c\), giving an unrooted \(ac|bd\) genealogy. The zero-event genealogy has topology \(ab|cd\). This instantiates the perturbation with a genuine second topology. With \(e^{-\Lambda}>1/2\), the most common true gene-tree topology is still the species topology. The error above arises from the alignment-based scores.
+\end{proof}
+
+More generally, the same score-margin result applies to any source of rare discordance for which the conditional ordinary locus law is the same. The bound above controls low total transfer intensity on the specified finite tree. The sufficient intensity depends on the baseline tree and its mutation parameters. The adversarial point masses in Theorem~\ref{th:margin} range over unrestricted alignment laws.
+
+\section{An exact one-site radius}
+
+\begin{corollary}[One site]\label{cor:one}
+Take \(\ell=1\) and \(0<\rho<1/2\). For each of the three scores the sharp contamination threshold in Theorem~\ref{th:margin} equals
+\[
+ \frac{d}{1+d},\qquad d=(1-2\rho^3)\rho^2(1-\rho+\rho^4).
+\]
+In particular \(\Lambda<\log(1+d)\) suffices for all three methods.
+\end{corollary}
+
+\begin{proof}
+Write \(u=1-2\rho\) and \(v=1-2\rho^3\). For a sign state \(\sigma_i\in\{-1,1\}\), let \(G_{ij}=\E[\sigma_i\sigma_j]\), the product of fidelities on the path from \(i\) to \(j\). To compute the probability of a two-two split, add the probabilities of its two complementary sign patterns. By expanding the product \(2^{-4}\prod_i(1+\sigma_i x_i)\) for a fixed sign pattern \(x\), only even moments remain by symmetry. When taking a difference of two split probabilities the constant and four-way terms cancel. For \(ac|bd\) minus \(ab|cd\) the resulting difference is
+ \((G_{ac}+G_{bd}-G_{ab}-G_{cd})/4=v(u^2+v^2-2u)/4=d\).
+For \(ac|bd\) minus \(ad|bc\) it is \(v(u-v)^2/4=v(\rho-\rho^3)^2\).
+The first gap is smaller, since their difference is \(-uv\rho^3<0\), and it is positive.
+
+For a single CFN site, the optimized likelihood is \(2^{-1-k}\) where \(k\) is the parsimony score. This is the one-site case of Tuffley and Steel~\cite{ts}, also used explicitly in~\cite[Appendix]{rnw}. On informative sites \(k=1\) on the matching split and \(2\) on the alternatives; on other sites \(k\) is the same on all three. The log-likelihood gap therefore equals \(\log 2\) times the difference of split indicators. The conditional mean vote of the summary procedure and the WSB* score have the same differences without the factor \(\log 2\). For either rival, the worst adverse value of the difference is minus the corresponding factor. The factors cancel from the contamination threshold, so the smaller probability gap \(d\) gives the asserted formula.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{rnw} S.~Roch, M.~Nute, T.~Warnow. Long-branch attraction in species tree estimation: inconsistency of partitioned likelihood and topology-based summary methods. \emph{Syst. Biol.} 68(2):281--297, 2019. \href{https://doi.org/10.1093/sysbio/syy061}{doi:10.1093/sysbio/syy061}.
+\bibitem{rs} S.~Roch, S.~Snir. Recovering the treelike trend of evolution despite extensive lateral genetic transfer: a probabilistic analysis. \emph{J. Comput. Biol.} 20(2):93--112, 2013. \href{https://doi.org/10.1089/cmb.2012.0234}{doi:10.1089/cmb.2012.0234}.
+\bibitem{ts} C.~Tuffley, M.~Steel. Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bull. Math. Biol.} 59:581--607, 1997. \href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded random variables. \emph{J. Amer. Stat. Assoc.} 58:13--30, 1963. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

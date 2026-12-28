@@ -1,0 +1,13 @@
+# Fréchet mean central limit theorems beyond four leaves
+
+Barden, Le and Owen's 2013 introduction describes its treatment of the rooted BHV space $T_4$ as the first step toward Fréchet mean central limit theory on larger tree spaces. The model uses lengths of internal edges and fixes the set of labeled leaves. Their later paper uses the same tree space, writing $T_{m+2}$ for the space with $m+2$ leaves and $m$ internal-edge coordinates in each maximal orthant. [Barden, Le and Owen (2013), §1 and §4](https://doi.org/10.1214/EJP.v18-2201) · [Barden, Le and Owen (2018), §§1–2](https://doi.org/10.1007/s10463-016-0582-9)
+
+## Published limit laws
+
+**Top-dimensional mean.** Theorem 2 assumes a finite Fréchet function, iid observations, a population mean $T^*$ in a maximal orthant, and $\mu(D_{T^*})=0$. The set $D_{T^*}$ consists of boundaries in the geodesic-support subdivision based at $T^*$. With the assumed inverse $A=(I-\mathbb E M_{T^*}(T_1))^{-1}$, the centered and $\sqrt n$-scaled sample means converge to a Gaussian of covariance $A^{\mathsf T}VA$, where $V$ is the covariance of the log map at $T^*$. The log-map calculation replaces the four-leaf-specific embedding in the earlier proof. [Theorem 2 and Eq. (13), pp. 116–117](https://doi.org/10.1007/s10463-016-0582-9)
+
+**Codimension-one mean.** Theorem 3 assumes iid observations and $\mu(D_{T^*})=0$ at a mean in the spine of a three-page tangent open book. If the three normal directional derivatives are strictly positive, the limit is Gaussian on the spine. If exactly one derivative vanishes, the limit censors the Gaussian normal coordinate at zero on the corresponding page. If exactly two vanish, the limit is Gaussian in signed coordinates joining the corresponding pages. If all three vanish, the limit again lies on the spine. The covariance expressions use the appropriate folded or projected log maps. [Theorem 3 and Eqs. (14)–(16), pp. 119–123](https://doi.org/10.1007/s10463-016-0582-9)
+
+## Scope of the higher-codimension work
+
+These published results provide central limit theorems on spaces with more than four leaves. The follow-up's §5 separately asks about population means in strata of arbitrary codimension. Mattingly, Miller and Tran's later preprint gives a tangent-cone limit for localized, immured, amenable measures under Theorem 6.21. Example 3.10 verifies immurement for BHV treespace. The remaining measure hypotheses still govern application of that theorem. This is the conditional result already cross-referenced under `barden2018.3`. [Mattingly, Miller and Tran, Example 3.10 and Theorem 6.21](https://arxiv.org/html/2311.09455v1)

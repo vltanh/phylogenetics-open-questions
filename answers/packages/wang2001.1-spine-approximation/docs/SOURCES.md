@@ -1,0 +1,9 @@
+# Sources and model
+
+[Wang, Zhang and Zhang, 2001](https://doi.org/10.1089/106652701300099119) introduce the binary model on pages 70 to 71. Condition (X) describes the highest derived state and its descendants. Lemma 4 uses an observed ancestral row of zeros. The argument on pages 74 to 75 checks which parent can supply each bit and treats a new gain at a recombination. A fresh gain there may be placed on an ordinary edge below the mixing vertex. The remarks on page 78 ask for an approximation guarantee and mention the constant-factor question separately.
+
+[Gusfield, Hickerson and Eddhu, 2007](https://doi.org/10.1016/j.dam.2005.05.044) describe network construction by single-site changes on ordinary edges and inheritance at recombinations. Theorem 3.2 gives the fixed-root component bound. The proof of Theorem 3.1 and Section 5 explain why a bound on the number of crossovers is unnecessary. Here each site can choose a parent separately. Allowing losses on ordinary edges or imposing one crossover per recombination would change the optimization.
+
+[Myers and Griffiths, 2003](https://doi.org/10.1093/genetics/163.1.375) give the haplotype lower bound in Equation (4). Their Algorithm 3 uses coalescence and noninformative-site deletion in the history bound. The schedule in the [paper](paper.pdf) strips private derived sites on distinct profiles and deletes upper layers in bulk. Its lower bound uses a different recombination for each paid round, independent of the order of private deletions.
+
+[Gusfield, Bansal, Bafna and Song, 2007](https://doi.org/10.1089/cmb.2006.0137) give a decomposition in Theorem 1 and Section 3. Their Section 5.3 gives counterexamples to additive optimality of a full decomposition. The component paths here provide a feasible network. The aggregate lower bound uses a projection onto selected sites and counts the profiles retained under each attachment.

@@ -1,0 +1,3 @@
+# Credits
+
+The repository maintainer commissioned a literature search, mathematical draft, matching Lean proof, and Palomar package. OpenAI Codex developed the finite obstruction, all-size rigidity argument, mixture test, code, and manuscript. A second Codex agent independently reviewed the normalization, root-event decomposition, finite tests, and rigidity signs against the original literature. That agent also wrote the explicit existence proofs of the three canonical examples and the seven-leaf sharpness witness. The formalize-math-paper skill guided packaging. Review was automated. Runtime and expenditure per contributor were not individually tracked.

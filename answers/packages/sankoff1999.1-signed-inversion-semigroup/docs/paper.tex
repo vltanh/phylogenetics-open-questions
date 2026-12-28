@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A two-rate breakpoint model for random signed inversions}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sankoff and Blanchette asked whether a Kimura-type semigroup
+can improve on equal-input breakpoint models for pure signed
+inversions. We derive an exact equal-input projection for
+the absolute successor and a two-rate approximation for the
+signed successor. At a uniform stationary genome, the two-rate
+approximation has quadratic total-variation error on short
+branches. Even the best uniform equal-input fit has linear error there.
+We give exact pair error formulas and prove that their ranking
+reverses exactly once as the branch length increases. A linear
+quartet invariant for the two-rate model has a controlled error
+under the original signed process. An exact finite-state
+calculation on tagged positions also handles arbitrary root
+genomes and several leaves.
+\end{abstract}
+
+\section{The signed inversion process}
+
+Sankoff and Blanchette choose two circular adjacencies
+uniformly, invert the segment between them, and count time
+in expected inversions. They orient the circle with a chosen
+focal gene first and positive. Section~2.2 on p.~304 shows
+that the initial signed successor transition depends on
+orientation, so the equal-input rule of their mixed model
+does not apply directly. On p.~307 they ask whether another
+semigroup, such as a Kimura-type model, could approximate
+pure signed inversions better \cite{original}. The journal
+treatment retains this distinction \cite{journal}.
+
+Let $N+1\ge3$ be the number of genes. After fixing the focal
+gene, write the remaining word as $x_1,\ldots,x_N$, where
+$x_i$ is a signed label and the absolute labels are a
+permutation of $1,\ldots,N$. Each unordered cut pair chooses
+one interval $[l,r]$ of the word that omits the focal gene.
+Inverting it reverses the interval and changes all its signs.
+Using the other arc gives the same normalized circular
+genome. Each interval has Poisson rate
+\[
+             \lambda=\binom{N+1}{2}^{-1}.
+\]
+Write $X=x_1$ for the signed successor. The uniform law on
+all normalized signed words is stationary and reversible,
+since each interval inversion is an involution with the
+same rate in both directions.
+
+The original signed-position recurrence already gives the
+law of one tagged gene. Wang and Warnow use explicit
+signed-circular kernels for expected breakpoint distance
+\cite[\S4.3, Theorems~1--2]{wang}. Eriksen gives the leading
+spectral weights and the full discrete four-gene example
+\cite[Theorem~3 and Example~4]{eriksen}.
+Terauds, Stevenson and Sumner give the full signed-genome
+Markov chain in a symmetry-inclusive algebra
+\cite[Sections 2--3]{terauds}. Below we compare the induced
+successor marginals, their exact two-rate representation
+and a fixed two-rate tree model. The linear-invariant
+calculation is an instance of the group-based framework of
+Evans and Speed \cite{evans}.
+
+\section{Exact projections}
+
+Only a prefix inversion $[1,j]$ can change $X$.
+It maps $X$ to $-x_j$, with each $j$ occurring at rate
+$\lambda$. Consequently $|X|$ jumps to each different
+absolute label at rate $\lambda$, independently of the
+other positions or their signs.
+
+\begin{theorem}[Absolute and tagged projections]\label{projection}
+The absolute successor $|X|$ is exactly a Markov
+equal-input character with $N$ states, even from a fixed
+root genome. For any $k$ specified labels, their joint
+signed positions form an exact Markov chain on
+$2^k(N)_k$ states, where $(N)_k=N(N-1)\cdots(N-k+1)$.
+For a proposed leaf successor pattern on any tree, retaining
+only the absolute labels occurring in that pattern suffices
+to compute its exact probability by pruning.
+\end{theorem}
+\begin{proof}
+The absolute jump rates above depend only on the present
+absolute successor. Every tagged position is deterministically
+mapped by the chosen interval. A position in the interval
+moves from $i$ to $l+r-i$ with its sign reversed. Because
+an interval has a rate independent of hidden genes, the
+joint transition rates depend only on the tracked positions.
+These are the generator criterion for the two projections.
+The conditional distribution of the projected children given
+their projected parent is a product, since each branch uses
+independent intervals and the transition law depends only on
+the projected parent. The event at each leaf is that the
+specified tagged gene occupies the first position with the
+specified sign. Thus ordinary finite-state pruning computes
+its probability. A fixed root genome projects to a specified
+tuple. A uniform stationary root projects to the uniform law
+on these tuples.
+\end{proof}
+
+In particular, any equal-input linear invariant with a
+uniform root applies exactly to the \emph{absolute}
+successor data from pure signed inversions. This includes the
+full equal-input bases of Casanellas and Steel when their
+alphabet conditions hold \cite[Theorems~15 and~21]{casanellas}.
+For the signed successor alone, take two normalized
+words with the same $x_1$ and opposite signs on a
+different label. The one-step rates to a signed occurrence
+of that label differ, ruling out a generator valid for
+all starting genomes on just the signed successor.
+
+\section{Pair laws at stationarity}
+
+Condition the stationary root on $X=x$. For a different
+absolute label, either orientation occurs with probability
+one half. The instantaneous observed rates are
+\[
+ \bar Q_{x,-x}=\lambda,\qquad
+ \bar Q_{x,y}=\lambda/2\quad(|x|\ne|y|),\qquad
+ \bar Q_{x,x}=-N\lambda.
+                                                        \tag{1}
+\]
+This is a two-rate group-based family on
+$\mathbb Z_N\times\mathbb Z_2$, taking any coding of the
+absolute labels. For $N=2$ it is a Kimura two-rate model.
+Let $\bar P_t=\exp(t\bar Q)$ be the fixed-rate approximation.
+Absolute-label contrasts with mean zero decay by
+$a(t)=e^{-N\lambda t}$. All sign-odd contrasts decay by
+$g(t)=e^{-(N+1)\lambda t}$.
+
+The exact conditional two-point kernel $K_t$ for the
+stationary signed process also has these three invariant
+subspaces. Its constant eigenvalue is $1$ and its
+mean-zero sign-even eigenvalue is $a(t)$ by
+Theorem~\ref{projection}. To compute its odd eigenvalue,
+define for $1\le i,j\le N$
+\[
+ d_i=\min(i,N+1-i),\qquad W_{ij}=\min(d_i,d_j),\qquad
+ L_i=i(N+1-i),\qquad M=W+\operatorname{diag}(L_i).
+\]
+There are $W_{ij}$ intervals containing $i$ and moving
+it to $j$. This follows by setting $l+r=i+j$ and
+requiring $1\le l\le\min(i,j)$ and
+$\max(i,j)\le r\le N$. All $L_i$ containing intervals
+flip the sign of a tag. The signed-position generator on
+odd functions is therefore $-\lambda M$: each such
+event contributes a minus sign at its destination and
+subtracts the old value at its origin. Initially the
+signs of all genes other than $|x|$ remain independent and
+fair conditional on $X=x$. Their contributions to an
+odd conditional moment vanish. The odd eigenvalue is
+thus
+\[
+             b(t)=\bigl(e^{-\lambda tM}\bigr)_{11}.
+                                                        \tag{2}
+\]
+This proves $K_t$ has eigenvalues $1,a(t),b(t)$ on the
+three subspaces. It also gives an $N$-dimensional way to
+compute its entries.
+
+\begin{lemma}[Bounds and spectral support]\label{spectral}
+For $t>0$, $g(t)<b(t)<a(t)$ and $b(t)/a(t)\to1/2$ as
+$t\to\infty$. If $u=e^{-\lambda t}$ then
+\[
+        b(t)/a(t)=1/2+\sum_j w_j u^{p_j},
+        \qquad w_j>0,\quad p_j\ge1,\quad
+        \sum_j w_j=1/2,\quad \sum_j w_j p_j=1 .
+                                                        \tag{3}
+\]
+\end{lemma}
+\begin{proof}
+The matrix $W$ is a sum of outer products of the vectors
+$\mathbf 1\{d_i\ge h\}$ over levels $h$ and hence is
+positive semidefinite. Since $L_i\ge N$, all eigenvalues
+of $M$ are at least $N$. Its eigenspace at $N$ is generated
+by $e_1-e_N$. In fact, an eigenvector there must vanish
+where $L_i>N$ and be killed by $W$, which forces opposite
+endpoints. Its squared component in $e_1$ is $1/2$.
+
+For the remaining component of $e_1$, it suffices to
+consider the reflection-symmetric subspace, because both
+$W$ and the diagonal commute with reflection. A symmetric
+vector has identical endpoint entries $z$. If $N\ge3$,
+let $y$ be the sum of its interior entries. In the quadratic
+form of $M-(N+1)I$, the two endpoint diagonal terms
+give $-2z^2$ and the interior diagonal terms are nonnegative.
+The first two levels of $W$ give $(2z+y)^2+y^2$.
+These contributions sum to $2(z+y)^2\ge0$.
+For $N=2$, the same bound follows from
+$-2z^2+(2z)^2\ge0$. Thus the additional spectral offsets
+$p_j$ from $N$ are at least one. The derivative
+$b'(0)=-(N+1)\lambda$ follows from $M_{11}=N+1$ and gives
+the weighted sum in (3). In particular some $p_j>1$.
+This spectrum proves the strict upper bound and the limit.
+Strict Jensen inequality for the spectral weights gives
+$b(t)>e^{-\lambda tM_{11}}=g(t)$.
+\end{proof}
+
+The curve $t\mapsto K_t$ is not itself a homogeneous
+semigroup, because $b(t)$ is a nontrivial mixture of
+exponentials. Nevertheless every pair kernel $K_t$ is
+represented by a member of the same two-rate family:
+take the different-gene rate $\lambda/2$ and the
+opposite-orientation rate
+\[
+ \frac{-t^{-1}\log b(t)-(N-1)\lambda}{2}
+ \ \in\ (\lambda/2,\lambda).
+                                                        \tag{4}
+\]
+The rate in (4) varies with elapsed time. It represents
+the exact stationary pair law and does not impose
+conditional independence on the hidden process across a
+phylogeny.
+
+\begin{theorem}[Pairwise error and a unique crossover]\label{comparison}
+For any reference signed successor, the total-variation
+errors per row of the fixed two-rate approximation and
+the best fitting uniform equal-input transition are respectively
+\[
+ E_{\rm two}(t)=\tfrac12(b(t)-g(t)),\qquad
+ E_{\rm JC}(t)=\frac{N-1}{2N-1}(a(t)-b(t)).
+                                                        \tag{5}
+\]
+As $t\downarrow0$ these have leading terms
+$(N-1)\lambda^2 t^2/4$ and
+$(N-1)\lambda t/(2N-1)$. There is exactly one positive
+crossover time. The fixed two-rate approximation is
+closer before it, and the best equal-input fit is closer
+after it.
+\end{theorem}
+\begin{proof}
+Under $K_t$, each different-gene oriented label has
+probability $c=(1-a(t))/(2N)$. The opposite orientation
+of the same gene has probability $c+d$ with
+$d=(a(t)-b(t))/2>0$. Its own state has the remaining
+probability. Replacing $b$ by $g$ changes only the opposite
+orientation and the own state, in opposite directions,
+by $(b-g)/2$. This gives the first error. For the
+uniform equal-input comparison take off-diagonal probability
+$c+y$ at every label and put $m=2N-2$. Twice the error is
+\[
+       |d-y|+m|y|+|d-(m+1)y|.
+\]
+Its convex piecewise-linear minimum occurs at
+$y=d/(m+1)$, as seen from the slopes on the intervals
+between $0,d/(m+1),d$. This choice matches the diagonal,
+which is at least $1/(2N)$, so it is realized by a
+nonnegative equal-input branch length. It gives the
+second error. The leading quadratic term follows from
+$(M^2)_{11}-M_{11}^2=N-1$, and the linear term follows
+from $a'(0)-b'(0)=\lambda$.
+
+By (5), the two-rate model has smaller error exactly when
+\[
+ \Phi(u)=\tfrac12-(2N-1)u+(4N-3)\sum_j w_j u^{p_j}<0,
+ \qquad u=e^{-\lambda t}.
+\]
+By Lemma~\ref{spectral}, this function is strictly
+convex on $(0,1)$, with $\Phi(0)=1/2$,
+$\Phi(1)=0$ and $\Phi'(1)=2(N-1)>0$. It has exactly
+one zero in $(0,1)$, with the asserted signs.
+\end{proof}
+
+With four genes including the anchor, $\lambda=1/6$.
+The odd components of Eriksen's four-gene matrix
+\cite[Example~4]{eriksen} give eigenvalues $3,4,7$ for $M$
+with weights $1/2,1/3,1/6$ in (2). The interior crossover root
+solves $3u^3+3u^2+3u-1=0$, and the reversal time is
+between 8 and 9. At time 1 the errors are approximately
+$0.00644$ and $0.03209$, respectively. At time 12 they are
+$0.000508$ and $0.000451$.
+
+\section{A signed quartet invariant with a short-tree guarantee}
+
+Put a uniform root on the full signed process or on
+the two-rate character. Let $T_{\rm all}$ be the sum of
+the branch lengths in the tree. Both processes can use a
+unit-rate Poisson event process on each edge. For the
+character the one-event kernel is $I+\bar Q$, whose
+diagonal $1-N\lambda$ is nonnegative. Conditional on zero
+or one event on the whole tree, the projected leaf law
+agrees exactly between the two models by (1). The two
+leaf laws are therefore within
+\[
+           1-e^{-T_{\rm all}}(1+T_{\rm all})
+                      \le T_{\rm all}^2/2
+                                                        \tag{6}
+\]
+in total variation. The last bound follows from the second
+factorial moment of the event count.
+
+For each leaf $i$ write $G_i=|X_i|$ and $S_i=\operatorname{sgn}(X_i)$.
+Choose a nonzero absolute-label contrast $f$ with uniform
+mean zero and $|f|\le1$, and let $v$ be its uniform mean
+square. For a proposed split $AB\mid CD$ form the linear
+pattern contrast
+\[
+       I_{AB\mid CD}=
+       \mathbb E\left[
+           S_A S_B S_C S_D f(G_A)(f(G_C)-f(G_D))
+       \right].
+                                                        \tag{7}
+\]
+For the fixed two-rate model let $B$ be the total pendant
+length and $s$ the internal length.
+
+\begin{theorem}[Signed quartet contrast]\label{quartet}
+In the two-rate model, (7) equals zero on $AB\mid CD$,
+equals $v e^{-(N+1)\lambda B}(1-e^{-N\lambda s})$ on
+$AC\mid BD$, and equals its negative on $AD\mid BC$.
+Under the full stationary inversion model each of these
+expectations differs from its corresponding two-rate
+value by at most $2T_{\rm all}^2$. Thus the smallest
+absolute contrast identifies the true quartet whenever
+$v e^{-(N+1)\lambda B}(1-e^{-N\lambda s})>4T_{\rm all}^2$.
+This holds when a fixed positive internal length and fixed
+pendant lengths are scaled down together sufficiently.
+\end{theorem}
+\begin{proof}
+The leaf functions $S_i$ and $S_i f(G_i)$ are both odd,
+so propagating each to its side of the internal edge
+contributes its own pendant factor $g$. At a side with
+both marked leaves, multiplying their functions gives
+$f^2$ and the other side contributes one. Their paired
+expectation after propagation is $v$. With one marked
+leaf on each side, the functions multiply within each
+side to $f$ and both sides have covariance $va(s)$.
+Subtract the two terms according to whether $A,C$ and
+$A,D$ lie together or apart. The contrast has values in
+$[-2,2]$, so (6) bounds the expectation error by
+$4T_{\rm all}^2/2$. The stated strict inequality
+separates the bounds for the correct and incorrect
+splits. Under common shrinking the two-rate separation
+is linear to first order and the error bound is quadratic.
+\end{proof}
+
+The short-tree guarantee uses a stationary full-genome
+root. The exact tagged computation also accepts a fixed
+nonstationary root. Statistical estimation from the
+dependent successor observations within a single genome
+and accuracy on biological datasets are separate from
+the expectation guarantees.
+
+\section{Replay}
+
+The reference enumerates tagged interval moves and uses
+matrix uniformization on each edge. It sums the terms
+with at most a specified number of events and normalizes
+by their known total. The omitted Poisson tail, bounded
+by a geometric bound on the remaining weights, gives
+a certified error. The checker compares the projections
+with full signed-genome enumeration, checks the
+four-gene spectrum against discrete powers and evaluates
+the quartet formulas exactly under the rational truncated
+kernels. Continuous-time comparison uses the certified
+truncation bounds. Tests include fixed and stationary
+root genomes.
+
+Sankoff and Blanchette proposed the semigroup question and
+defined the inversion model. Wang and Warnow and Eriksen
+gave the tagged-position and spectral precedents.
+
+\begin{thebibliography}{9}
+\bibitem{original} D. Sankoff and M. Blanchette.
+Probability models for genome rearrangement and linear
+invariants for phylogenetic inference.
+\emph{RECOMB} (1999), 302--309.
+\href{https://doi.org/10.1145/299432.299506}{DOI}.
+\bibitem{journal} D. Sankoff and M. Blanchette.
+Phylogenetic invariants for genome rearrangements.
+\emph{Journal of Computational Biology} 6 (1999), 431--445.
+\href{https://doi.org/10.1089/106652799318373}{DOI}.
+\bibitem{wang} L.-S. Wang and T. Warnow.
+Reconstructing chromosomal evolution.
+\emph{SIAM Journal on Computing} 36 (2006), 99--131.
+\href{https://doi.org/10.1137/S0097539701397229}{DOI}.
+\bibitem{eriksen} N. Eriksen.
+Approximating the expected number of inversions given the
+number of breakpoints. \emph{Algorithms in Bioinformatics},
+LNCS 2452 (2002), 316--330.
+\href{https://doi.org/10.1007/3-540-45784-4_24}{DOI}.
+\bibitem{terauds} V. Terauds, J. Stevenson, and J. Sumner.
+A symmetry-inclusive algebraic approach to genome rearrangement.
+\emph{Journal of Bioinformatics and Computational Biology} 19 (2021), 2140015.
+\href{https://doi.org/10.1142/S0219720021400151}{DOI}.
+\bibitem{evans} S. N. Evans and T. P. Speed.
+Invariants of some probability models used in phylogenetic inference.
+\emph{Annals of Statistics} 21 (1993), 355--377.
+\href{https://doi.org/10.1214/aos/1176349030}{DOI}.
+\bibitem{casanellas} M. Casanellas and M. Steel.
+Phylogenetic mixtures and linear invariants for equal input models.
+\emph{Journal of Mathematical Biology} 74 (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{DOI}.
+\end{thebibliography}
+\end{document}
