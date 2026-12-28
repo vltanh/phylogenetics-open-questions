@@ -1,5 +1,8 @@
-import StarGuide.Defs
+module
 
+public import StarGuide.Defs
+
+@[expose] public section
 namespace StarGuide
 
 open Finset
@@ -24,7 +27,8 @@ lemma total_offdiag_const (t r : ℕ) (c : ℤ) :
     (∑ _b : Fin t, ∑ i : Fin r, ∑ j : Fin r, if i = j then 0 else c) =
       leafPairCount t r * c := by
   simp only [sum_offdiag_const]
-  simp [leafPairCount, leafCount] <;> ring
+  simp [leafPairCount, leafCount]
+  ring
 
 lemma endpoint_incidence {t r : ℕ} (f : Vertex t r → ℤ) :
     (∑ b : Fin t, ∑ i : Fin r, ∑ j : Fin r,
@@ -63,7 +67,9 @@ lemma endpoint_incidence {t r : ℕ} (f : Vertex t r → ℤ) :
   ring
 
 lemma guide_distinct {t r : ℕ} (p : Guide t r) (v : Vertex t r) :
-    p none ≠ p (some v) := fun h => Option.some_ne_none v (p.injective h).symm
+    p none ≠ p (some v) := by
+  intro h
+  exact Option.some_ne_none v (p.injective h).symm
 
 lemma leaf_distinct {t r : ℕ} (p : Guide t r) (b : Fin t) {i j : Fin r} (hne : i ≠ j) :
     p (some (b, i)) ≠ p (some (b, j)) := by
