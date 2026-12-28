@@ -49354,7 +49354,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Sect. 5 Main result, algorithm step 3, p. 24",
-   "answer": "Published work gives a general $O(n^5)$ worst-case B-quartet closure bound. The Lean formalization lean4-tinnik proves that the worklist of TINNiK computes the closure of the putative B-quartets under the B-quartet Inference Rule with at most $4n^5$ comparisons, a count of operations with no machine model. Drafts on GitHub analyze sparse seeds and false labels and output the complete B-quartet table in $O(n^4)$ time when the concordance factors are exactly network-compatible.",
+   "answer": "TINNiK supplies a general O(n⁵) worklist algorithm and its Lean formalization bounds the number of comparisons by 4n⁵. On exactly network-compatible data a separate draft constructs the B table in O(n⁴) time. On any fixed quartet split table, even an incompatible one, the maximum closure of s B seeds on n taxa is binom(min(n,s+3),4) for each feasible s. Any prescribed pair can occur in every seed of an optimal design. One false B label can erase every quartet supporting a bridge. A packed worklist takes O(n⁴+n⁵/w) operations with the stated word size w. A matrix procedure simulates each synchronous round in at most two passes.",
    "by": [
     {
      "relation": "resolution",
@@ -49387,49 +49387,38 @@
     },
     {
      "relation": "extension",
-     "scope": "TINNiK already establishes the worst-case $O(n^5)$ running time. The draft adds bounds in terms of the number of seeds and quantifies amplification of a false label.",
+     "scope": "The extremal equality and synchronous simulation use matching cherry pairs within each row. The upper bound and worklist permit arbitrary tables. The probability calculation uses independent errors in the specified two-group tree. The cost analysis assumes unit operations on the stated word representation.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Sharp seed bounds and sparse kernels for B-quartet inference",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allman2023.5-b-quartet-amplification",
-       "shows": "For an arbitrary quartet table with $s$ initial B-quartets, the least closure has at most $\\binom{s+3}{4}$ quartets, a sharp bound. Its support has at most $4s$ taxa, giving at most $16s\\binom{s+3}{4}$ replacement-neighbour scans. In a tree with two unresolved groups, one false two-plus-two seed can make every quartet a B-quartet when all correct seeds are present.",
-       "draft": true
+       "title": "The Tree of Blobs of a Species Network: Identifiability Under the Coalescent",
+       "url": "https://doi.org/10.1007/s00285-022-01838-9",
+       "authors": "Allman, Baños, Mitchell, Rhodes",
+       "year": "2023",
+       "shows": "Defines repeated B-quartet inference and discusses its complexity."
+      },
+      {
+       "title": "TINNiK: Inference of the Tree of Blobs of a Species Network Under the Coalescent Model",
+       "url": "https://doi.org/10.1186/s13015-024-00266-2",
+       "authors": "Allman, Baños, Mitchell, Rhodes",
+       "year": "2024",
+       "shows": "Gives the published quintic worst-case bound."
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
        "type": "human"
       }
      ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allman2023.5-b-quartet-amplification",
      "lean": [
       {
        "name": "BlobAmplification",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allman2023.5-b-quartet-amplification/lean",
        "credits": [
-        {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
         {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
@@ -49442,14 +49431,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "The Lean upper bound and queue range over arbitrary quartet tables. Attainment and the reverse containment for product rounds use the matching property. The bridge theorem uses the supplied partition and a finite product law. RAM costs, graph interpretation and the asymptotic cost of matrix multiplication are manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/BlobAmplification/TraceDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/BlobAmplification/MatrixDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The upper bound applies to a least closure for arbitrary quartet labels. Sharpness is existential for a positive seed count. The false seed example requires the correct seeds from the two unresolved groups.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 d23fb45d5b72b52b8266b215a710eca1746f6d65e6e31f4bbca615218bec96c6.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -49458,7 +49467,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -49468,7 +49477,7 @@
           "note": "Rebuilt the pinned Lean library and Solution and checked 157 declarations including 8 targets. Only standard axioms were used and the finite suite passed.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/afef5b0134dfa43d151050fdc9f92c76a995f2f6/answers/packages/allman2023.5-b-quartet-amplification/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
@@ -49476,11 +49485,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "The support and shell bounds, the fixed-pair attachment and the single-error construction give the extremal claims. The queue invariant gives exact closure and accounts for probes separately from reports. Product tests add a missing witness on the first pass and propagate to the remaining rows on the second.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/BlobAmplification/Basis.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/BlobAmplification/Noise.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/BlobAmplification/Trace.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/BlobAmplification/Product.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The closure envelope bounds the possible output, and support locality bounds eligible replacements. Their product yields the scan bound. The ordered cherry table attains the output bound. In the disjoint group example the added quartet lies outside the seed family and forces the whole quartet set.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/e62af4bed42ad0f42a232536fca26e871333fa46/answers/packages/allman2023.5-b-quartet-amplification/lean/palomar/BlobAmplification/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -49492,11 +49511,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-28",
+        "note": "The support envelope bounds the closure by the fourth binomial coefficient of the capped support. The attachment argument selects seeds sharing a fixed pair without requiring compatibility across rows. The two-group example collapses precisely when a crossing row is mislabeled. Both packed masks and the common-neighbor test implement the stated inference on the tested tables.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://doi.org/10.1007/s00285-022-01838-9", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/checks/scan_tests.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Checked the terminal envelope for arbitrary labels, the sharp caterpillar family, sparse exact worklist and the false-seed construction on a two-polytomy truth.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/8475e926025379d8405d65800453a01139abec31/answers/packages/allman2023.5-b-quartet-amplification", "https://github.com/vltanh/phylogenetics-open-questions/pull/38"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -49504,11 +49533,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-28",
+        "note": "The original worst-case question has a published TINNiK answer. This extension analyzes arbitrary-label error propagation and the cost of computing closure. It distinguishes an operation count on width-w words from a matrix cost depending on depth and does not require a network-compatible input for the worklist.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/38", "https://doi.org/10.1007/s00285-022-01838-9", "https://doi.org/10.1186/s13015-024-00266-2", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/aecc88c1fed1e927ffcdbd50e846d2a8aa50c597/answers/packages/allman2023.5-b-quartet-amplification/docs/FORMALIZATION.md"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. TINNiK already establishes the worst-case $O(n^5)$ running time. The draft adds bounds in terms of the number of seeds and quantifies amplification of a false label.",
         "evidence": ["https://doi.org/10.1007/s00285-022-01838-9", "https://github.com/vltanh/phylogenetics-open-questions/blob/a7feb651604540558b4dd6d7400fc920e54912e6/answers/packages/allman2023.5-b-quartet-amplification/docs/paper.tex", "https://doi.org/10.1186/s13015-024-00266-2"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
