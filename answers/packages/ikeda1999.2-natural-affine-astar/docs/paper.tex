@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact natural affine gap costs in $k$-group A* alignment}
+\author{The-Anh Vu-Le \\ OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend Ikeda and Imai's $k$-group A* from linear gaps to
+the exact affine sum of projected pair costs. The search
+state records which groups share each still relevant past
+column. The number of possible histories at a fixed profile
+coordinate is a multivariate Delannoy number determined by
+the rightmost letters of the rows present there. We preserve
+both of the original lower-bound strategies, conditioned on
+incoming gap histories. A suffix-dependent dominance test
+has a coordinate-only two-profile dynamic program. It gives
+the exact dominance condition for two profiles and a safe
+bound for any number of profiles.
+\end{abstract}
+
+\section{Fixed profiles and projected costs}
+
+Ikeda and Imai start with $k$ fixed profiles, one for each
+part of a partition of the rows. A move advances a nonempty
+subset of the profiles by one column. All rows in an
+unadvanced profile emit a gap. Each input column is preserved
+as an indivisible unit, and input columns consisting entirely
+of gaps are removed \cite[\S5.1, pp.~364--365]{ikeda}.
+Section~5.3 asks to replace $ax$ by $ax+b$ for runs of length
+$x$ in their $k$-group A* \cite[p.~367]{ikeda}. It separately
+asks whether the resulting slowdown is small on the
+experiments in that paper.
+
+For each pair of rows, remove columns with two gaps, then
+charge a substitution cost for each letter pair and $a\ell+b$
+for each maximal run of $\ell$ gaps in one row of this
+projection. Runs of opposite direction incur separate
+opening charges, including when consecutive. Leading and
+trailing runs use the same charges. Take $a,b\ge0$ and
+nonnegative pair weights. Substitution costs may have either
+sign. Within-group projected alignments are fixed because the
+new columns in each group are all gaps. It suffices to optimize
+the cross-group score. At $b=0$ this is the original linear
+gap model and its underlying profile coordinate graph.
+
+This convention is Altschul's natural gap score
+\cite[pp.~298--300]{altschul}. Zhou and Hansen implemented
+$k$-group A* with quasi-natural gap costs
+\cite[pp.~688--695]{zhou}. Their gap openings use a local
+approximation to the projected cost. Kececioglu and Starrett
+gave an exact two-profile dynamic program based on ordered
+row partitions, proved NP-completeness, and established a
+sharp two-profile worst-case shape count
+\cite[\S\S2--4]{kece}. The related catalogue result for
+Kobayashi and Imai uses the ordered row history and
+conditioned single-pair suffix bounds for initially unaligned
+strings \cite{kobayashi}. Below, the profile constraints
+determine an exact history count for each fixed input
+coordinate and enable a second, stronger suffix bound.
+The same constraints give a sharper dominance decision
+than charging for every advantageous incoming gap
+independently.
+
+\section{The exact finite state graph}
+
+Write $x_g$ for the number of columns already consumed in
+profile $g$, and $x=(x_1,\ldots,x_k)$. For a row $i$ in that
+profile, let $\ell_i(x_g)$ be the last local column at or
+before $x_g$ with a letter in row $i$, or zero. Put
+\[
+  V_g(x)=\{\ell_i(x_g): i\text{ belongs to }g\}\setminus\{0\}.
+\]
+For each past output column, record the set of groups whose
+advances at that time consumed a column in $V_g(x)$. Delete
+empty records. The resulting ordered list of nonempty subsets
+is $H$. Successive appearances of $g$ in $H$ are identified
+in order with the increasing elements of $V_g(x)$. Give every
+row the time stamp of the batch containing its last column,
+with time stamp zero when its last column is zero.
+
+\begin{theorem}[Quotient graph and exact coordinate size]\label{quotient}
+The pair $(x,H)$ determines the cost and successor state of
+each legal next move. The graph from the empty state to a
+fully consumed coordinate realizes the projected affine
+costs of all feasible profile alignments. At any fixed
+coordinate $x$, the number of reachable $H$ is exactly
+$D(|V_1(x)|,\ldots,|V_k(x)|)$, where $D$ counts lattice paths
+with nonzero $\{0,1\}^k$ steps.
+\end{theorem}
+\begin{proof}
+In a row pair projection the preceding column is
+a two-letter column, or the projection is empty, exactly
+when both rows' latest letter time stamps agree. Otherwise
+the later row determines the current gap direction.
+A raw double gap preserves this direction and contributes
+zero. A letter pair contributes its substitution cost and
+resets the direction. A one-letter column contributes $a$,
+and it adds $b$ if its direction differs from the preceding
+one. This is precisely the pair-run score after stripping
+double gaps.
+
+A move marks the newly consumed local column of every
+selected group as the latest output column. Those columns
+are all live, since each holds a letter. Recompute the
+$V_g$ from the new coordinate, filter the earlier batches to
+keep surviving keys, remove empty batches, and append the
+new subset in one batch. This update uses only $(x,H)$ and
+the move. Induction on output columns gives the graph cost
+identity.
+
+Each reachable history contains exactly $|V_g(x)|$
+occurrences of $g$ in increasing local-column order.
+Conversely, take any list of nonempty subsets satisfying
+those counts. Process its batches in order. For each group
+in a batch, first advance intervening columns up to its next
+live key with singleton moves. Then consume all keys in
+the batch at once. Finish any leftover unrecorded columns
+with singleton moves. Every preparatory move consumes a
+key outside $V_g(x)$, so filtering the constructed path at
+$x$ recovers the prescribed history. Lists with the required
+counts are exactly the step lists counted by $D$.
+\end{proof}
+
+The number of histories depends on the actual rightmost
+columns, rather than on the full number of rows. In
+particular, $|V_g(x)|\le\min(x_g,r_g)$ for $r_g$ rows.
+The upper bound at given $x,r_g$ is attained by a profile
+with a row occupied through column $x_g$ and other rows
+marking distinct earlier columns, as far as there are such
+rows and columns. The two-profile worst-case bound thus
+agrees with Kececioglu and Starrett's Theorem~2
+\cite{kece}. With no input gaps, every nonempty prefix
+has one live key, independent of its number of rows.
+The unpruned graph has at most $2^k-1$ outgoing edges per
+state and $\sum_x D(|V_1(x)|,\ldots,|V_k(x)|)$ states.
+
+\section{Two consistent suffix bounds}
+
+At $(x,H)$, compute either of the following estimates.
+
+\begin{enumerate}
+\item Sum optimal affine suffix costs over the cross-group
+row pairs. Each pair uses its two consumed residue counts
+and current gap direction. A three-state pair dynamic program
+gives each term.
+\item Sum optimal suffix costs over the unordered pairs of
+profiles. Restrict the coordinates and each batch of $H$
+to the two groups, deleting empty batches. Solve a
+two-profile problem with this initial shape, using only
+cross-group terms for those profiles. Memoize the suffix
+values for queried states.
+\end{enumerate}
+
+\begin{theorem}[A* with conditioned projections]\label{astar}
+Both estimates are consistent and admissible, and the
+profile-pair estimate is at least the row-pair estimate.
+A* with either estimate gives a minimum exact affine
+cost for the specified grouping.
+\end{theorem}
+\begin{proof}
+The projection to two full profiles deletes only moves
+when neither group advances. Every retained move
+has its original row symbols and its exact history
+restricted to the two groups. Further projecting to a
+row pair can delete its extra double gaps. Thus every
+one-step full move decomposes over either family of
+projection problems, with deleted moves contributing
+zero. In each projection the minimum suffix value
+is at most the projected step cost plus the succeeding
+minimum. Summing gives $h(v)\le c(v,w)+h(w)$ and
+$h=0$ at every goal. Telescoping gives admissibility.
+Inside each profile-pair suffix problem the sum of
+independent row-pair minima bounds any feasible suffix.
+This proves the order of the estimates.
+
+Equivalently, A* is Dijkstra's algorithm on the
+reduced edge lengths $c(v,w)+h(w)-h(v)\ge0$, with
+the same minimizing goal paths. This argument
+also applies when some letter-pair costs are negative.
+\end{proof}
+
+If a grouping is obtained by splitting a current alignment
+and deleting within-group all-gap columns, that current
+alignment is a feasible path. Its score therefore supplies
+an incumbent, and exact realignment and regrouping can
+repeatedly lower the total affine score. With strict
+improvement on accepted moves, the finite set of feasible alignments bounds the number of
+accepted realignments. Re-solving all groupings
+in a specified neighborhood until none improves yields a
+local optimum for that neighborhood.
+
+\section{Suffix-dependent dominance}
+
+Compare histories $S,T$ at the same coordinate. Consider
+one cross-group row pair $(i,j)$ of weight $w$ and write
+$\sigma_S,\sigma_T\in\{0,L,R\}$ for their incoming
+directions. For a fixed continuation, the pair's future
+cost difference, $S$ minus $T$, can occur only at the
+first non-double-gap column of its projection. It is zero
+if that column has two letters or if there is no such
+column. If its direction is $e\in\{L,R\}$, the difference
+is
+\[
+       wb(\mathbf 1\{\sigma_T=e\}-\mathbf 1\{\sigma_S=e\}).
+       \tag{1}
+\]
+This follows because the first visible column synchronizes
+the two histories for that pair. The signed expression is the
+weighted form of the boundary accounting used in
+Kececioglu and Starrett's \S5.1 \cite{kece}.
+
+For profiles $g,h$, let $F_i,F_j$ be the next local
+letter column of each row at the current coordinate, using
+a sentinel beyond its profile end when no letter remains.
+On a move in their two-dimensional suffix grid, the first
+visible symbol is one-sided to the left exactly when the
+left coordinate first reaches $F_i$ while the right
+coordinate is still below $F_j$. Right events are symmetric.
+If both first letter columns are reached on the same move,
+the pair contributes zero. Assign (1) to these moves for
+each relevant row pair. Let $M_{gh}(S,T)$ be the maximum
+path sum in this grid, which needs coordinates alone.
+
+\begin{theorem}[Dominance margin]\label{dominance}
+For every common feasible suffix the difference in the
+full cross-group costs under histories $S$ and $T$ is at
+most $\sum_{g<h}M_{gh}(S,T)$. For $k=2$ this is the
+exact maximum. If the prefix costs satisfy
+\[
+       C(S)+\sum_{g<h}M_{gh}(S,T)\le C(T),
+\]
+the A* search can discard $T$ and keep an optimum. The
+margin is no larger than summing $wb$ independently
+over all pairs where $T$ has a continuation direction
+absent in $S$.
+\end{theorem}
+\begin{proof}
+For every profile-pair projection, summing the first visible
+contributions gives its exact difference. Maximize separately
+over the profile-pair suffix paths and add the bounds.
+For two profiles the maximization is over the full suffix
+grid and attains the maximum. Substituting the prefix
+condition shows that replacing the prefix of any completed
+path through $T$ by one through $S$ cannot increase its
+cost. It preserves feasibility because the coordinates
+coincide. Each pair contributes at most its positive
+one-sided advantage, proving the last bound.
+\end{proof}
+
+The implementation buckets the two signed contributions
+by the two next-letter coordinates. For a left advance to
+$u$, the left-side charge is the suffix sum of bucket
+$(u,F_j)$ over $F_j$ strictly above the destination right
+coordinate. The right-side charge is obtained by transposing
+the roles. A reverse longest-path sweep then evaluates
+$M_{gh}$ in $O(r_g r_h+(m_g+1)(m_h+1))$ time and
+$O((m_g+1)(m_h+1))$ working space, where $m_g,m_h$
+are the two remaining profile lengths. Some queries require
+much less time than evaluating the entire affine suffix
+graph. The comparison is optional in the reference A*,
+since precomputing a margin per competing shape pair can
+cost more than the expansions it saves.
+
+\section{Exact replay and scope}
+
+The reference implementation reads the fixed profiles,
+returns the optimal score and aligned rows, and permits
+either suffix bound with or without dominance pruning.
+The independent checker materializes each feasible path,
+projects its row pairs, and measures gap runs directly.
+It also checks the reachable history count at visited
+coordinates and compares margins against independent
+enumeration of complete suffixes.
+
+For the three profiles $(\texttt{A-A},\texttt{-A-})$,
+$(\texttt{AAA})$ and $(\texttt{AC},\texttt{-C})$,
+use $(a,b)=(1,5)$, a match cost of $-2$, and mismatch
+cost $3$. The optimum cross-group score is $69$.
+With the same exact objective, dropping openings from the
+row bound expands 142 states, the conditioned row bound
+expands 24, and the profile-pair bound expands 3. The
+counts exclude suffix-table work. The exact guarantee is
+for the given grouping. The slowdown relative to the
+historical linear search in the original protein
+experiments remains an empirical question.
+
+Ikeda and Imai are credited for the original question
+and group search. The-Anh Vu-Le directed the work.
+OpenAI Codex derived the profile-coordinate count, the
+conditioned group bound and the new dominance certificate,
+and prepared the checker, manuscript and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{ikeda} T. Ikeda and H. Imai.
+Enhanced A* algorithms for multiple alignments.
+\emph{Theoretical Computer Science} 210 (1999), 341--374.
+\href{https://doi.org/10.1016/S0304-3975(98)00093-0}{DOI}.
+\bibitem{altschul} S. F. Altschul.
+Gap costs for multiple sequence alignment.
+\emph{Journal of Theoretical Biology} 138 (1989), 297--309.
+\href{https://doi.org/10.1016/S0022-5193(89)80196-1}{DOI}.
+\bibitem{zhou} R. Zhou and E. A. Hansen.
+K-group A* for multiple sequence alignment with quasi-natural
+gap costs. \emph{ICTAI} (2004), 688--695.
+\href{https://doi.org/10.1109/ICTAI.2004.77}{DOI}.
+\bibitem{kece} J. Kececioglu and D. Starrett.
+Aligning alignments exactly. \emph{RECOMB} (2004), 85--96.
+\href{https://doi.org/10.1145/974614.974626}{DOI}.
+\bibitem{kobayashi} Catalogue draft for \texttt{kobayashi1998.1}.
+The minimum history for exact affine gap scoring in multiple alignment.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/kobayashi1998.1-natural-affine-history}{Package}.
+\end{thebibliography}
+\end{document}
