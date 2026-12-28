@@ -1,0 +1,111 @@
+version: "v0.4"
+
+project:
+  name: "Nonlocal profile realignment for the Indelign annotation objective"
+  description: "Fixed-profile merge states, Indelign branch widgets and an anchored nonlocal likelihood witness."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "92D15"]
+
+sources:
+  - title: "Nonlocal profile realignment for the Indelign annotation objective"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Max-product merge recurrence, profile preservation and the likelihood barrier."
+  - title: "Indelign: a probabilistic framework for annotation of insertions and deletions in a multiple alignment"
+    authors: ["Jaebum Kim", "Saurabh Sinha"]
+    id: "doi:10.1093/bioinformatics/btl578"
+    type: article
+    location: "Sections 2.1–2.5, Figure 1C, Equation (2), and Sections 3.3 and 6"
+    relationship: background
+    note: "Defines the scoring widget and the original local realignment procedure."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Twelve draft statements on profile paths, anchors, widget weights and the strict likelihood witness."
+  sorry_count: 12
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, exhaustive independent widget re-scoring, and a pinned Palomar source archive."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Profile columns use unique coordinate tokens. Edge transitions
+    are exact rational weights with zero-weight paths permitted.
+    The general recurrence is stated for an arc interface with
+    bounded path length. Building that interface from connected
+    tree occupancies, stationary substitution and the runtime
+    bound are specified in the manuscript and Python prototype.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean and Comparator compilation are deferred."
+
+alignment:
+  namespace: "IndelignMergeChallenge"
+  statements:
+    - source: "Theorem 1 (frozen profile order)"
+      lean: "IndelignMergeChallenge.preserves_profile_column_order"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Theorem 1 (required pinned co-occurrence)"
+      lean: "IndelignMergeChallenge.preserves_pinned_pair"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Theorem 1 (acyclic progress)"
+      lean: "IndelignMergeChallenge.each_move_consumes_columns"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Section 1 (uniform occupancy within an extant block)"
+      lean: "IndelignMergeChallenge.same_block_same_action"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Lemma 1 (geometric event weights)"
+      lean: "IndelignMergeChallenge.geometric_event_exact"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Lemma 1 (alignment transition weights)"
+      lean: "IndelignMergeChallenge.widget_match_exit"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Lemma 1 (branch-double-gap convention)"
+      lean: "IndelignMergeChallenge.silence_length_cost"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Lemma 1 (terminal insertion decision)"
+      lean: "IndelignMergeChallenge.terminal_insertion"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Theorem 1 (max-product recurrence)"
+      lean: "IndelignMergeChallenge.dynamic_score_exact"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Theorem 1 (exchange against a feasible incumbent)"
+      lean: "IndelignMergeChallenge.candidate_dominates_incumbent"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Proposition 1 (anchored witness score ratio)"
+      lean: "IndelignMergeChallenge.anchored_shift_ratio"
+      module: "IndelignMerge.Solution"
+      status: stated
+    - source: "Proposition 1 (strict improvement at length nine)"
+      lean: "IndelignMergeChallenge.shift_strict_improvement"
+      module: "IndelignMerge.Solution"
+      status: stated

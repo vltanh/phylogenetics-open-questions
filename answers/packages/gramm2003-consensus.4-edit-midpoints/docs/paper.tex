@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ed}{\operatorname{ed}}
+\title{Center strings from pairs of edit alignments}
+\author{The-Anh Vu-Le}
+\date{2 December 2026 \quad\textup{(draft)}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize the intersection of two unit-cost edit balls whose radii add to their center distance.
+Every common word is obtained from an optimal alignment of the two centers by choosing one endpoint
+in each column, with the radii fixing the number of edit columns chosen from each side.
+The same argument puts an arbitrary common word within distance equal to the triangle slack of
+such a columnwise choice in a possibly nonoptimal alignment of bounded cost.
+The characterization gives an exact Center String algorithm when a pair of input words is
+tight and has few optimal alignments, independently of the number of input words in the
+parameter dependence. Conversely, a pair of equal-length words on three symbols can have
+order $n^d$ distinct radius-$d$ midpoints for every fixed even $d$.
+\end{abstract}
+
+\section{Problem and prior work}
+
+Gramm asks whether exact Center String for a fixed alphabet is fixed-parameter tractable in the
+radius $d$, allowing insertions and deletions as well as substitutions
+\cite[Sec.~5.3, Question~2, p.~84]{gramm}. The objective is the maximum over the input
+strings, and the center need not be an input word. We use unit edit costs. Our results apply
+to arbitrary lengths and therefore also to the equal-length-input restriction.
+
+Nicolas and Rivals \cite[Definition~2 and discussion, pp.~393--394]{nr} already use shortest
+edit paths to find a center of a pair. Their binary hardness in Sec.~2.1 concerns the number
+of input words as parameter. Maji and Izumi \cite{mi} list all centers for equal-length inputs
+using a product of automata, with parameter dependence exponential in the number of words.
+Bulteau et al. give a radius-parameter algorithm for the deletion-only common-subsequence problem
+and explicitly ask about mixed edits \cite[Theorem~1 and Sec.~3]{bjnt}.
+Hoppenworth et al. \cite[p.~61:3]{hbgt} state radius-only tractability in their introduction.
+Their references [11] and [26] concern Hamming distance, and [37] is Maji and Izumi's combined-parameter
+algorithm. Their own fine-grained lower bound in terms of input lengths and string count gives
+no bound with the radius held fixed. These results leave the question of fixed-parameter tractability in $d$
+alone unresolved here. Our contribution is the columnwise description, its extension to
+nonzero slack, and the resulting exact search and enumeration obstruction.
+
+\section{An alignment description of two edit balls}
+
+An alignment $A$ of words $x,y$ is a sequence of columns $(a,b)$ with $a,b$ each a symbol or
+a gap and never both gaps. Removing the gaps in the two rows returns $x$ and $y$. Let
+$c(a,b)=[a\ne b]$, including gaps, and let $c(A)$ be the sum of column costs.
+The unit-cost edit distance $\ed(x,y)$ is the minimum of $c(A)$ over these alignments.
+A \emph{blend} of $A$ chooses the first or second entry in each column and drops gaps.
+An edit column is a column of cost~1. Equal columns make the same contribution to
+the blend whichever entry is chosen.
+
+\begin{theorem}[Tight pair]\label{thm:tight}
+Let $x,y,z$ be words and $r,s$ nonnegative integers with $\ed(x,y)=r+s$.
+Then $\ed(x,z)\le r$ and $\ed(z,y)\le s$ if and only if $z$ is a blend of an
+optimal alignment of $x,y$ in which exactly $r$ edit columns are chosen from the
+second entry.
+\end{theorem}
+
+\begin{theorem}[Slack]\label{thm:slack}
+Suppose $\ed(x,z)\le r$ and $\ed(z,y)\le s$. There is an alignment $A$ of $x,y$ of cost
+at most $r+s$ and a blend $w$ of $A$ with
+\[
+\ed(w,z)\le r+s-c(A)\le r+s-\ed(x,y).
+\]
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:tight} and~\ref{thm:slack}]
+Choose optimal alignments of $x,z$ and $z,y$. Synchronize them on the successive occurrences
+of letters in $z$. Between two consecutive occurrences, and before the first and after the last,
+output the $x$-only and $y$-only columns in separate columns, preserving their original order
+in each row. The resulting triple alignment has columns $(a,b,c)$, where $b$ is a letter of
+$z$ or a gap and $a,c$ are entries in the first and last rows. It projects to the original
+two alignments upon discarding all-gap columns of each projection.
+
+The $x,y$ projection drops columns with $a=c$ both gaps. In every triple column, including
+those dropped, the nonnegative slack is
+$\delta=[a\ne b]+[b\ne c]-[a\ne c]$. Its sum is
+$\ed(x,z)+\ed(z,y)-c(A)$. When $a,c$ are both gaps, let the new middle entry be a gap, so
+it is discarded. Otherwise choose $b$ if it equals $a$ or $c$, and choose either of $a,c$
+if it equals neither. At every changed column $b$ differs from both $a$ and $c$, so
+$\delta\ge1$. The new middle row yields a blend $w$ of $A$. The old and new middle rows,
+with double gaps dropped, align $z,w$ at cost at most $\sum\delta$. This proves the slack
+bound.
+
+In the tight case, $r+s=\ed(x,y)\le c(A)\le\ed(x,z)+\ed(z,y)\le r+s$, so all
+the inequalities are equalities. No column has positive slack, hence $z$ already
+uses an endpoint in every column and there is no dropped column. Moreover
+$\ed(x,z)=r$ and $\ed(z,y)=s$. A cost-one column contributes to the former total
+exactly when $z$ uses its second entry. This proves the forward direction.
+Conversely, read a blend against the first and second rows and discard double
+gaps. This gives alignments of costs $r$ and $s$, respectively.
+\end{proof}
+
+\section{An exact search from a designated pair}
+
+Let $x,y$ be two of the $k\ge2$ inputs, all seeking radius $d$. Let $L$ be the maximum
+input length and $N$ the sum of input lengths plus $k$. A banded edit-distance computation
+tests whether $\ed(x,y)>2d$ in $O((d+1)(L+1))$ time. In this case the triangle
+inequality rules out a center. Otherwise, every alignment relevant to Theorems~\ref{thm:tight}
+and~\ref{thm:slack} is a path in the prefix grid in the band $|i-j|\le2d$.
+The band follows because a discrepancy of $|i-j|$ requires at least this many
+positive-cost gap columns. Each path edge reads the next symbol in one or both rows.
+
+\begin{corollary}[Tight-pair algorithm]\label{cor:search}
+If $\ed(x,y)=2d$ and $A$ is the number of optimal alignments of this pair, Center String
+can be decided, with a center returned if one exists, in
+\[
+O\!\left(\left(1+A\binom{2d}{d}\right)(d+1)(N+k d)\right)
+\]
+arithmetic and symbol operations, given the pair. In particular, the problem on
+instances with a designated tight pair is fixed-parameter tractable in $d+A$.
+\end{corollary}
+
+\begin{proof}
+Compute the shortest suffix cost from every cell of the band in reverse order, and
+from each cell mark the valid edges preserving that cost. Depth-first traversal of
+the marked paths from $(0,0)$ enumerates precisely the optimal alignments, with
+$O(L+1)$ work charged to each complete path. Dead branches cannot occur because
+every marked move lies on a shortest suffix path. If needed, the paths can be counted
+in reverse order on the same graph, saturating at any effort bound plus one.
+
+For each alignment choose all $d$-subsets of the $2d$ cost-one columns and build the
+corresponding blend. Theorem~\ref{thm:tight} implies that every feasible center appears.
+The number of generated candidates is $A\binom{2d}{d}$, counting repetitions.
+Test each against all inputs using band width $d$. A test costs $O((d+1)(|u|+|z|+1))$
+for a candidate $z$ and an input $u$. The proof also gives the cheaper bound
+$O((d+1)(|u|+1))$ by using the input's index for the rows and rejecting
+$\bigl||u|-|z|\bigr|>d$ first. Including the enumeration and construction time gives
+the displayed bound. A designated pair can be found if one exists by testing all
+$\binom{k}{2}$ pairs. If several pairs are tight, path counts allow selection of
+a pair of minimum count at additional polynomial cost.
+\end{proof}
+
+There is also an exact candidate filter when the pair distance is below $2d$.
+Set $\tau=2d-\ed(x,y)$. Enumerate all paths of cost at most $2d$ in the band,
+then every blend, then every word at distance at most $\tau$ from a blend over the
+specified finite alphabet. Use the potentially smaller bound $2d-c(A)$ on a
+particular alignment $A$. Verify each resulting candidate directly against the inputs.
+Theorem~\ref{thm:slack} proves completeness and direct verification proves soundness.
+A cost layer with remaining budget $0,\ldots,2d$ or the shortest suffix costs prune
+any alignment prefix with no feasible continuation. There are at most $2^{2d}$ blends
+per path. If the pair has $B$ alignments of cost at most $2d$, the number of generated words,
+counting repeats, is bounded by
+$B2^{2d}(1+3|\Sigma|(2L+\tau+1))^{\tau}$,
+using an elementary enumeration of insertions, deletions and substitutions.
+The factor depending on $L$ is bounded by a fixed-degree polynomial when $\tau$ is bounded by
+a fixed constant. This filter gives no radius-only bound on $B$.
+
+\section{The number of candidates can grow with the length}
+
+\begin{theorem}[Binary construction]\label{thm:binary}
+For integers $0\le d\le n$, let $u=(01)^n$ and $v=(01)^{n-d}$.
+Then $\ed(u,v)=2d$ and the two radius-$d$ balls intersect in at least $\binom{n}{d}$
+different words.
+\end{theorem}
+
+\begin{proof}
+For a set $S$ of $d$ block indices, form $w_S$ by deleting the zero in every block
+of $u$ indexed by $S$, retaining all ones. The distances $\ed(u,w_S)$ and
+$\ed(w_S,v)$ are $d$, because the indicated deletions attain the length lower bounds:
+to get $v$, delete the remaining ones in the marked blocks. The same length bound
+gives $\ed(u,v)=2d$. The $j$th one of $w_S$ is immediately preceded within its block
+by a zero exactly when $j\notin S$. In the resulting word the preceding symbol is
+then zero, while an unpreceded first one or a one preceded by another one identifies
+a marked block. So $w_S$ determines $S$.
+\end{proof}
+
+\begin{theorem}[Equal-length construction]\label{thm:ternary}
+For $0\le e\le n$ and $m\ge4e+1$, the two words
+$X=(01)^n\#^m(01)^{n-e}$ and $Y=(01)^{n-e}\#^m(01)^n$ have equal lengths,
+distance $4e$ and at least $\binom{n}{e}^2$ distinct common words at radius $2e$,
+over the alphabet $\{0,1,\#\}$.
+\end{theorem}
+
+\begin{proof}
+The indicated deletions and insertions at the two ends give distance at most $4e$.
+An alignment of cost at most $4e$ must align at least one $\#$ in $X$ to a $\#$ in $Y$.
+Otherwise the $m$ hash positions of $X$ each cost one. Split at such a matched column.
+In the prefix, the numbers of non-hash symbols in the two rows differ by $2e$.
+The same is true in the suffix, with the opposite sign. Each edit changes the number
+of non-hash symbols by at most one, so the two pieces together cost at least $4e$.
+For any two marked sets $S,T$ of $e$ blocks, take $w_S\#^m w_T$ with $w_S,w_T$
+as above. Its distances from $X,Y$ are both at most $2e$ by performing $e$ edits
+on each side and at least $2e$ by the triangle inequality. The hash block and the
+marked-set decoding show that the pair $(S,T)$ is recoverable.
+\end{proof}
+
+For fixed positive even $d=2e$ and $m=4e+1$ the equal-length construction has
+$\Theta(n)$ input length and at least $\binom n e^2=\Omega_d(n^d)$ distinct
+midpoints. Thus explicitly listing every midpoint of the pair cannot take
+time $f(d)n^c$ for a universal exponent $c$ even when there are only two
+equal-length input words. This is an output-size obstruction. It gives no
+hardness result for deciding whether there is a center without explicit enumeration.
+
+\section*{Credits}
+Jens Gramm posed the fixed-alphabet radius question. OpenAI Codex developed the
+arguments and drafted the manuscript, example checks and Lean statements at the
+direction of The-Anh Vu-Le. Lean compilation and independent mathematical review
+are pending.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} Jens Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis
+of Genomic Data}. Dissertation, Universit\"at T\"ubingen, 2003.
+\href{https://d-nb.info/973911271/34}{German National Library}.
+\bibitem{nr} Fran\c{c}ois Nicolas and Eric Rivals. Hardness results for the center and
+median string problems under the weighted and unweighted edit distances.
+\emph{Journal of Discrete Algorithms} 3, 390--415, 2005.
+\href{https://doi.org/10.1016/j.jda.2004.08.015}{DOI}.
+\bibitem{mi} Hiromitsu Maji and Taisuke Izumi. Listing Center Strings Under the Edit
+Distance Metric. \emph{COCOA 2015}, 771--782.
+\href{https://doi.org/10.1007/978-3-319-26626-8_57}{DOI}.
+\bibitem{bjnt} Laurent Bulteau, Mark Jones, Rolf Niedermeier and Till Tantau.
+An FPT-Algorithm for Longest Common Subsequence Parameterized by the Maximum
+Number of Deletions. \emph{CPM 2022}, 6:1--6:11.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2022.6}{DOI}.
+\bibitem{hbgt} Gary Hoppenworth, Jason W. Bentley, Daniel Gibney and Sharma V. Thankachan.
+The Fine-Grained Complexity of Median and Center String Problems Under Edit Distance.
+\emph{ESA 2020}, 61:1--61:19.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2020.61}{DOI}.
+\end{thebibliography}
+\end{document}

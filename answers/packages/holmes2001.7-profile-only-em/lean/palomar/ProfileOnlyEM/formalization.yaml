@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: Learning only equilibrium profiles in unaligned TKF91 models
+  description: Frequency-only raw-word EM with counted visible equilibrium draws and
+    a finite hidden-class recovery guarantee.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: Learning only equilibrium profiles in unaligned TKF91 models
+  type: original-proof
+  location: docs/paper.pdf, Theorems 1–3 and Eq. (4)
+  relationship: other
+- title: 'Evolutionary HMMs: a Bayesian approach to multiple alignment'
+  authors:
+  - Ian Holmes
+  - William J. Bruno
+  id: doi:10.1093/bioinformatics/17.9.803
+  type: article
+  location: Discussion, p. 818
+  relationship: background
+  author_endorsement: not-contacted
+- title: Modeling Residue Usage in Aligned Protein Sequences via Maximum Likelihood
+  authors:
+  - William J. Bruno
+  id: doi:10.1093/oxfordjournals.molbev.a025583
+  type: article
+  location: pp. 1369–1371
+  relationship: background
+  author_endorsement: not-contacted
+- title: Recursions for statistical multiple alignment
+  authors:
+  - Jotun Hein
+  - Jens Ledet Jensen
+  - Christian N. S. Pedersen
+  id: doi:10.1073/pnas.2036252100
+  type: article
+  location: Eqs. (15)–(22)
+  relationship: background
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - q-bio.QM
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean 4, Mathlib, exact arithmetic checks and Comparator.
+status:
+  scope: Finite residue-tree pruning, coordinate derivatives, the positive pseudocount
+    EM step and invertible one-site linear recovery.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+fidelity:
+  divergences: The finite polynomial derivative and EM theorem take aggregated
+    nonnegative coefficients as inputs. The one-site inverse acts on the linear
+    summaries. The model-to-polynomial, raw-word summary and concentration
+    arguments are in the manuscript.
+review:
+  status: agent-reviewed
+  notes: The registered targets use kernel-checked proofs and the extracted archive
+    is checked against the standalone Challenge.
+alignment:
+  namespace: ProfileOnlyEMChallenge
+  statements:
+  - source: Equation (4), reduced pruning value, nonnegativity and degree bound
+    lean: ProfileOnlyEMChallenge.sitePruning
+    module: ProfileOnlyEM.Solution
+    status: verified
+  - source: Theorem 1, visible draw count from the derivative of the finite polynomial
+    lean: ProfileOnlyEMChallenge.visibleCountDerivative
+    module: ProfileOnlyEM.Solution
+    status: verified
+  - source: Theorem 2, positive pseudocount update, unique surrogate optimum and strict penalized improvement
+    lean: ProfileOnlyEMChallenge.penalizedUpdate
+    module: ProfileOnlyEM.Solution
+    status: verified
+  - source: Theorem 3, invertibility of the one-site geometric design
+    lean: ProfileOnlyEMChallenge.oneSiteDesignInvertible
+    module: ProfileOnlyEM.Solution
+    status: verified
+  - source: Theorem 3, injective recovery from the one-site linear summaries
+    lean: ProfileOnlyEMChallenge.oneSiteFromSummaries
+    module: ProfileOnlyEM.Solution
+    status: verified

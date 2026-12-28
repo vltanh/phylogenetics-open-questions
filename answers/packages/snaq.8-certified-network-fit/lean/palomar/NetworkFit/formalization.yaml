@@ -1,0 +1,311 @@
+version: v0.4
+project:
+  name: Certified goodness of fit for network concordance-factor models
+  description: Finite-sample goodness of fit under dependence across quartets. A grid of shared coalescent
+    parameters on a finite network family brackets the full evidence infimum and converges pointwise.
+    Tree rays and specified four-cycle orders have explicit envelopes.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - stat.ME
+  - q-bio.PE
+  msc2020:
+  - 62G10
+  - 62F03
+  - 92D15
+sources:
+- title: Certified goodness of fit for network concordance-factor models
+  authors:
+  - The-Anh Vu-Le
+  type: manuscript
+  location: docs/paper.tex
+  relationship: formalizes
+  note: The manuscript in the source archive specifies the marginal laws, network model, proof and scope.
+- title: Inferring Phylogenetic Networks with Maximum Pseudolikelihood under Incomplete Lineage Sorting
+  authors:
+  - Claudia Solis-Lemus
+  - Cecile Ane
+  id: doi:10.1371/journal.pgen.1005896
+  type: article
+  relationship: background
+  location: 'Discussion: network goodness-of-fit question'
+  author_endorsement: not-contacted
+- title: Assessing the fit of the multi-species network coalescent to multi-locus data
+  authors:
+  - Ruoyi Cai
+  - Cecile Ane
+  id: doi:10.1093/bioinformatics/btaa863
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+- title: Universal Inference
+  authors:
+  - Larry Wasserman
+  - Aaditya Ramdas
+  - Sivaraman Balakrishnan
+  id: arXiv:1912.11436
+  type: article
+  relationship: adapts
+  author_endorsement: not-contacted
+- title: Universal Inference with Composite Likelihoods
+  authors:
+  - Hien Duy Nguyen
+  id: arXiv:2009.00848
+  type: preprint
+  relationship: background
+  author_endorsement: not-contacted
+- title: Universal inference with composite likelihoods
+  authors:
+  - Hien D Nguyen
+  - Jessica Bagnall-Guerreiro
+  - Andrew T Jones
+  id: arXiv:2106.14399
+  type: preprint
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'E-values: Calibration, combination, and applications'
+  authors:
+  - Vladimir Vovk
+  - Ruodu Wang
+  id: doi:10.1214/20-AOS2020
+  type: article
+  relationship: adapts
+  author_endorsement: not-contacted
+- title: Exact sequential quartet tests under within-locus dependence
+  authors:
+  - The-Anh Vu-Le
+  type: repository-draft
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/18e911ed61f080e9a5c7076a983106d99ea195f0/answers/packages/nanuq.3-dependent-quartet-evidence
+  relationship: background
+  note: Sequential tests for individual cut quartets.
+- title: Identifying species network features from gene tree quartets under the coalescent model
+  authors:
+  - Hector Banos
+  id: doi:10.1007/s11538-018-0485-4
+  type: article
+  relationship: adapts
+  note: Stochastic image of the ordered four-cycle and its tree mixture.
+  author_endorsement: not-contacted
+- title: Testing for and against an order restriction on multinomial parameters
+  authors:
+  - Tim Robertson
+  id: doi:10.1080/01621459.1978.10480028
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+- title: Fitting whole gene trees on species networks with positive likelihood circuits
+  authors:
+  - The-Anh Vu-Le
+  type: repository-draft
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/18e911ed61f080e9a5c7076a983106d99ea195f0/answers/packages/yu2014.1-whole-gene-likelihood
+  relationship: adapts
+  note: The WholeGeneML modules in this archive give the first-event integration, draw budget and rounding
+    results used in NetworkFit.Shared.
+related_formalizations: []
+status:
+  scope: Finite marginal laws, lower certificates, nested sizes, independent training, word projections,
+    predictive normalization, local tree and cycle profiles, joint grid approximation, adaptive precision
+    and pointwise convergence.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Mathlib
+    tool_setup: Pinned Lake build, declaration audit and Comparator against the shared definitions.
+fidelity:
+  divergences: The shared grid uses network coalescent first-event equations and a supplied family of
+    locus designs. Positive word masses and the true marginal identity are explicit assumptions. The mapping
+    from unrooted quartets to rooted alternatives, sampling consistency, coverage of the binary topology
+    enumeration, Python implementation and numerical examples lie outside Lean. The local calculations
+    take the tree and four-cycle CF formulas as population inputs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Mathematical self-review
+  notes: The scope separates the published candidate test from the shared-parameter extension. The comparison
+    covers finite-sample error, closure suprema and convergence. The fixed horizon permits data-dependent
+    grid precision.
+alignment:
+  namespace: NetworkFitChallenge
+  statements:
+  - source: 'Proposition 2.1: nonnegative marginal evidence'
+    lean: NetworkFitChallenge.evidence_nonneg
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 2.1: exact mean under arbitrary quartet dependence'
+    lean: NetworkFitChallenge.evidence_mean
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 2.1: finite type-I bound'
+    lean: NetworkFitChallenge.finite_markov
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 2.2: exact profile is a lower certificate'
+    lean: NetworkFitChallenge.profile_lower
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 2.2: composite-null type-I control'
+    lean: NetworkFitChallenge.profile_valid
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 2.2: certified lower bounds suffice'
+    lean: NetworkFitChallenge.certificate_valid
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorems 2.2 and Proposition 4.1: nested nulls'
+    lean: NetworkFitChallenge.profile_antitone
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 2.2: fitted-point inequality has the wrong direction for rejection'
+    lean: NetworkFitChallenge.fitted_point_upper
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 2.3: independent-training averaging'
+    lean: NetworkFitChallenge.training_valid
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: positive predictive probabilities'
+    lean: NetworkFitChallenge.predictive_positive
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: normalized predictive probabilities'
+    lean: NetworkFitChallenge.predictive_normalized
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: positive word mass'
+    lean: NetworkFitChallenge.polya_positive
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: normalized word mass'
+    lean: NetworkFitChallenge.polya_normalized
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: factorial count identity'
+    lean: NetworkFitChallenge.polya_closed
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: uniform-Dirichlet word mass from zero counts'
+    lean: NetworkFitChallenge.universal_mass
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: iid likelihood from counts'
+    lean: NetworkFitChallenge.iid_count_likelihood
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.1: projection of independent whole loci'
+    lean: NetworkFitChallenge.iid_projection
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.2: maximizing parameter is feasible'
+    lean: NetworkFitChallenge.rayFit_bounds
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.2: exact tree-ray likelihood maximum'
+    lean: NetworkFitChallenge.ray_maximum
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.2: positive likelihood envelope'
+    lean: NetworkFitChallenge.rayEnvelope_positive
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.2: all three quartet rays'
+    lean: NetworkFitChallenge.tree_ray_envelope
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.3: rowwise envelopes give valid lower evidence'
+    lean: NetworkFitChallenge.envelope_certificate
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.3: certificate lies below exact profile'
+    lean: NetworkFitChallenge.lower_le_profile
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.4: published two-tree mixture equals the contrast chart'
+    lean: NetworkFitChallenge.cycle_formula
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.4: complete positive four-cycle stochastic image'
+    lean: NetworkFitChallenge.cycle_image
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.4: complete inheritance fibre and finite parameter recovery'
+    lean: NetworkFitChallenge.cycle_fibre
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.5: each pooling branch is feasible in the closed wedge'
+    lean: NetworkFitChallenge.cycle_fit_feasible
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.5: global likelihood maximum for every count triple'
+    lean: NetworkFitChallenge.cycle_fit_maximum
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.5: positive continuous-model likelihood envelope'
+    lean: NetworkFitChallenge.cycleEnvelope_positive
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Theorem 3.5: exact supremum over all finite positive cycle parameters'
+    lean: NetworkFitChallenge.cycle_supremum
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 3.6: freely varying cycle order saturates the quartet simplex'
+    lean: NetworkFitChallenge.cycle_order_union
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 4.1: model-size lower confidence bound'
+    lean: NetworkFitChallenge.nested_size_valid
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 4.2: dependent product counterexample'
+    lean: NetworkFitChallenge.product_invalid
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 4.2: unbounded row-relaxation gap'
+    lean: NetworkFitChallenge.relaxation_gap
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 4.2: exact no-power certificate'
+    lean: NetworkFitChallenge.saturated_no_power
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: 'Proposition 4.2: finite-mixture envelope bound'
+    lean: NetworkFitChallenge.mixture_dominated
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: Lemma 5.1, One grid point per topology retains the quantitative lower bound on all word probabilities.
+    lean: NetworkFitChallenge.grid_rows
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: Theorem 5.2, For a finite network family and finite coordinates the grid minimum is attained.
+    lean: NetworkFitChallenge.grid_minimum
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: Theorem 5.2, Discounting the fitted grid score gives a lower certificate against the entire
+      continuous family.
+    lean: NetworkFitChallenge.grid_certificate
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: Theorem 5.2, The discounted and ordinary grid minima bracket the continuous profile.
+    lean: NetworkFitChallenge.grid_bracket
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: Theorem 5.2, The lower bound controls type I error for any choice of precision based on the
+      fixed data.
+    lean: NetworkFitChallenge.grid_validity
+    module: NetworkFit.Solution
+    status: Lean verified
+  - source: Theorem 5.3, Both grid endpoints tend to the full profile for each fixed observation.
+    lean: NetworkFitChallenge.grid_convergence
+    module: NetworkFit.Solution
+    status: Lean verified
+acknowledgements: Lean 4, Mathlib, universal inference, composite likelihood, quartet concordance factors
+  and positive likelihood circuits.
