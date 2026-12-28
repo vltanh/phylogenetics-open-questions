@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Center strings from pairs of edit alignments"
+  description: >-
+    This Lean statement draft describes the intersection of two unit-cost edit
+    balls whose radii add to the distance between their centers. A common word
+    is obtained by choosing endpoints of the columns of an optimal alignment.
+    With nonzero triangle slack, a bounded-cost alignment has a columnwise
+    choice within that slack of the common word. Explicit binary and ternary
+    families give many distinct midpoints. The manuscript uses these statements
+    to analyze a restricted exact Center String algorithm.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68R15", "68Q25"]
+
+sources:
+  - title: "Center strings from pairs of edit alignments"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Theorems 1–2 and 4–5 and Corollary 3"
+    relationship: other
+    note: "The manuscript supplies mathematical proof arguments for this uncompiled statement draft."
+  - title: "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data"
+    authors: ["Jens Gramm"]
+    id: "https://d-nb.info/973911271/34"
+    type: dissertation
+    location: "§5.3, Question 2, p. 84"
+    relationship: background
+    note: "Poses the fixed-alphabet, radius-only edit Center String question."
+    author_endorsement: not-contacted
+  - title: "Hardness results for the center and median string problems under the weighted and unweighted edit distances"
+    authors: ["François Nicolas", "Eric Rivals"]
+    id: "doi:10.1016/j.jda.2004.08.015"
+    type: article
+    location: "Definition 2 and two-word discussion, pp. 393–394"
+    relationship: background
+    note: "Gives the Levenshtein radius formulation and uses shortest edit paths for pairs."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Unit edit distance, alignment choices, semantic correctness of the tight-pair
+    filter, and the distinct midpoint constructions. The time bounds and
+    executable Python search are outside Lean. The Lean files are uncompiled.
+  sorry_count: 6
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Primary source comparison, original argument, TeX, finite Python check and draft Lean statements."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "OpenAI Codex developed the arguments and prepared the files at The-Anh Vu-Le's direction."
+
+fidelity:
+  divergences: >-
+    The statements use lists and encode a gap with Option.none. The constructions
+    state injectivity from finite sets of marked block indices. Cardinality and
+    arithmetic-operation bounds are deduced in the paper.
+
+review:
+  status: unchecked
+  notes: >-
+    Finite Python outcomes were checked against an independent full-grid edit
+    distance implementation. Lean elaboration, kernel checks, and independent
+    mathematical review remain pending.
+
+alignment:
+  namespace: "EditMidpointsChallenge"
+  statements:
+    - {source: "Unit edit distance", lean: "EditMidpointsChallenge.editDistance_le_iff", status: draft-uncompiled}
+    - {source: "Theorem 1", lean: "EditMidpointsChallenge.tight_blend", status: draft-uncompiled}
+    - {source: "Theorem 2", lean: "EditMidpointsChallenge.slack_blend", status: draft-uncompiled}
+    - {source: "Corollary 3 (correctness)", lean: "EditMidpointsChallenge.tight_search_complete", status: draft-uncompiled}
+    - {source: "Theorem 4 (injective family)", lean: "EditMidpointsChallenge.binary_midpoints", status: draft-uncompiled}
+    - {source: "Theorem 5 (injective family)", lean: "EditMidpointsChallenge.equal_length_midpoints", status: draft-uncompiled}

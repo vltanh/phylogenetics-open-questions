@@ -1,0 +1,71 @@
+# Correspondence between the paper and Lean
+
+The [paper](paper.tex) and the [formalization manifest](../lean/palomar/RootBlobImage/formalization.yaml) identify results by theorem label. The [Challenge](../lean/palomar/RootBlobImage/Challenge.lean) imports definitions and the [Solution](../lean/palomar/RootBlobImage/Solution.lean) applies the declarations below. The [reference check](../checks/check_routes.py) uses the direct dependencies of these proofs.
+
+| Paper result | Proof source | Declaration |
+| --- | --- | --- |
+| `lem:graph` | [Graph](../lean/RootBlobImage/Graph.lean) | `root_reachability_iff` |
+| `lem:graph` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `center_is_arbitrary` |
+| `lem:graph` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `network_depends_only_on_center` |
+| `lem:graph` | [Quartet](../lean/RootBlobImage/Quartet.lean) | `network_reduction` |
+| `lem:positive` | [Channels](../lean/RootBlobImage/Channels.lean) | `kernel_sum` |
+| `lem:positive` | [Channels](../lean/RootBlobImage/Channels.lean) | `mul_strict` |
+| `lem:positive` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_effective_strict` |
+| `lem:lift` | [Lift](../lean/RootBlobImage/Lift.lean) | `lift_valid` |
+| `lem:lift` | [Lift](../lean/RootBlobImage/Lift.lean) | `lift_effective` |
+| `lem:recover` | [Quartet](../lean/RootBlobImage/Quartet.lean) | `scalar_ratio` |
+| `lem:recover` | [Quartet](../lean/RootBlobImage/Quartet.lean) | `internal_unique` |
+| `thm:stochastic` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_effective_image_iff` |
+| `thm:stochastic` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_quartet_image_iff` |
+| `thm:stochastic` | [Quartet](../lean/RootBlobImage/Quartet.lean) | `jc_all_realized` |
+| `lem:variance` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_effective_rate_strict` |
+| `lem:ratelift` | [ContinuousLift](../lean/RootBlobImage/ContinuousLift.lean) | `rateLift_valid` |
+| `lem:ratelift` | [ContinuousLift](../lean/RootBlobImage/ContinuousLift.lean) | `rateLift_compatible` |
+| `lem:ratelift` | [ContinuousLift](../lean/RootBlobImage/ContinuousLift.lean) | `rateLift_effective` |
+| `thm:ctmc` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_continuous_image_iff` |
+| `thm:ctmc` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_continuous_quartet_image_iff` |
+| `cor:examples` | [Quartet](../lean/RootBlobImage/Quartet.lean) | `boundary_admissible` |
+| `cor:examples` | [Quartet](../lean/RootBlobImage/Quartet.lean) | `boundary_not_product` |
+| `cor:examples` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_boundary_not_network` |
+| `cor:examples` | [Continuous](../lean/RootBlobImage/Continuous.lean) | `continuous_boundary_strict` |
+| `cor:examples` | [Continuous](../lean/RootBlobImage/Continuous.lean) | `continuous_boundary_valid` |
+| `cor:examples` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `semi_continuous_boundary_not_network` |
+| `lem:paths` | [Paths](../lean/RootBlobImage/Paths.lean) | `path_coefficient_gap` |
+| `lem:paths` | [Paths](../lean/RootBlobImage/Paths.lean) | `path_mixture_factor` |
+| `lem:paths` | [Paths](../lean/RootBlobImage/Paths.lean) | `path_lift` |
+| `lem:paths` | [Paths](../lean/RootBlobImage/Paths.lean) | `jc_path_lift` |
+| `lem:paths` | [Paths](../lean/RootBlobImage/Paths.lean) | `jc_marginal` |
+| `lem:paths` | [Paths](../lean/RootBlobImage/Paths.lean) | `jc_glue` |
+| `lem:ports` | [Ports](../lean/RootBlobImage/Ports.lean) | `port_orientation` |
+| `lem:ports` | [Ports](../lean/RootBlobImage/Ports.lean) | `switching_tree` |
+| `lem:tree` | [CutGraph](../lean/RootBlobImage/CutGraph.lean) | `graph_tree` |
+| `lem:tree` | [CutGraph](../lean/RootBlobImage/CutGraph.lean) | `graph_paths` |
+| `lem:series` | [Series](../lean/RootBlobImage/Series.lean) | `transition_product` |
+| `lem:series` | [Series](../lean/RootBlobImage/Series.lean) | `serial_product` |
+| `lem:series` | [Series](../lean/RootBlobImage/Series.lean) | `collapse` |
+| `lem:series` | [Series](../lean/RootBlobImage/Series.lean) | `mean_strict` |
+| `thm:routes` | [RouteImage](../lean/RootBlobImage/RouteImage.lean) | `combined_strict` |
+| `thm:routes` | [RouteImage](../lean/RootBlobImage/RouteImage.lean) | `serial_uniform` |
+| `thm:routes` | [RouteImage](../lean/RootBlobImage/RouteImage.lean) | `route_image` |
+| `thm:routes` | [RouteImage](../lean/RootBlobImage/RouteImage.lean) | `response_image` |
+| `thm:routes` | [RouteImage](../lean/RootBlobImage/RouteImage.lean) | `jc_suppression` |
+| `thm:graph` | [CutGraph](../lean/RootBlobImage/CutGraph.lean) | `graph_image` |
+| `thm:graph` | [CutGraph](../lean/RootBlobImage/CutGraph.lean) | `graph_jc` |
+| `lem:gap` | [RouteRate](../lean/RootBlobImage/RouteRate.lean) | `gap_identity` |
+| `lem:gap` | [RouteRate](../lean/RootBlobImage/RouteRate.lean) | `gap_condition` |
+| `thm:k2paths` | [RouteLift](../lean/RootBlobImage/RouteLift.lean) | `k2_face_lift` |
+| `thm:k2paths` | [RouteLift](../lean/RootBlobImage/RouteLift.lean) | `k2_open_lift` |
+| `thm:k2paths` | [RouteLift](../lean/RootBlobImage/RouteLift.lean) | `k2_route_image` |
+| `thm:k3` | [Semidirected](../lean/RootBlobImage/Semidirected.lean) | `k3_rate_image_iff` |
+| `thm:binary` | [BranchImage](../lean/RootBlobImage/BranchImage.lean) | `k3_binary_image` |
+| `thm:open` | [OpenLift](../lean/RootBlobImage/OpenLift.lean) | `joint_factor` |
+| `thm:open` | [OpenLift](../lean/RootBlobImage/OpenLift.lean) | `refresh_open` |
+| `thm:open` | [OpenLift](../lean/RootBlobImage/OpenLift.lean) | `refresh_balance` |
+| `thm:open` | [OpenLift](../lean/RootBlobImage/OpenLift.lean) | `refresh_product` |
+| `thm:open` | [OpenLift](../lean/RootBlobImage/OpenLift.lean) | `equivariant_lift` |
+| `thm:open` | [OpenLift](../lean/RootBlobImage/OpenLift.lean) | `fork_joint` |
+| `lem:alternate` | [StepImage](../lean/RootBlobImage/StepImage.lean) | `step_obstruction` |
+| `lem:alternate` | [StepImage](../lean/RootBlobImage/StepImage.lean) | `step_factor` |
+| `lem:alternate` | [StepImage](../lean/RootBlobImage/StepImage.lean) | `step_quartet_exclusion` |
+
+Lean proves the switching tree, path and exterior response images, quartet exclusions, rate criteria and invariant joint-law constructions. The paper identifies network pruning with the response, handles root subdivision, graph simplification and the rate-generator dictionary, and interprets the two-sink factorization. The positive root law may vary within the invariant simplex.

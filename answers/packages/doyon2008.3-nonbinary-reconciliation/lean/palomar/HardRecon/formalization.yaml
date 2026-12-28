@@ -1,0 +1,162 @@
+version: "v0.4"
+
+project:
+  name: "Exact profiles and order structure of reconciliations with hard species polytomies"
+  description: >-
+    Lean proofs for a hard-speciation extension of the
+    finite gene/species cell-map model. Duplications remain binary. The
+    statements cover forced daughter occupancy, canonical missing-daughter
+    loss counts, exact joint generating functions and concrete rank-order
+    closure. This is partial progress on doyon2008.3 and doyon2009.3, not a
+    solution of soft-polytomy refinement or conditional-duplication losses.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.CO"]
+  msc2020: ["05C05", "68R10", "92D15"]
+
+sources:
+  - title: "Exact profiles and order structure of reconciliations with hard species polytomies"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../../../docs/paper.tex"
+    relationship: other
+    note: "Research draft; the proof boundary is recorded in docs/ALIGNMENT.md."
+  - title: "Algorithms for exploring the space of gene tree/species tree reconciliations"
+    authors: ["Jean-Philippe Doyon", "Cedric Chauve", "Sylvie Hamel"]
+    id: "doi:10.1007/978-3-540-87989-3_1"
+    type: article
+    location: "LNCS 5267 (2008), 1-13"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Binary event/cell model and the nonbinary question; its existing algorithms are credited."
+  - title: "Space of gene/species trees reconciliations and parsimonious models"
+    authors: ["Jean-Philippe Doyon", "Cedric Chauve", "Sylvie Hamel"]
+    id: "doi:10.1089/cmb.2009.0095"
+    type: article
+    location: "Journal of Computational Biology 16 (2009), 1399-1418"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "Reconciliation with Non-Binary Species Trees"
+    authors: ["B. Vernot", "M. Stolzer", "A. Goldman", "D. Durand"]
+    id: "doi:10.1089/cmb.2008.0092"
+    type: article
+    location: "Journal of Computational Biology 15 (2008), 981-1006"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "The conditional-duplication and combined-loss model is expressly outside this package."
+  - title: "Resolution and reconciliation of non-binary gene trees with transfers, duplications and losses"
+    authors: ["Edwin Jacox", "Mathias Weller", "Eric Tannier", "Celine Scornavacca"]
+    id: "doi:10.1093/bioinformatics/btw778"
+    type: article
+    location: "Bioinformatics 33 (2017), 980-987"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Existing soft-resolution subset grammar is credited, not reannounced."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Concrete prefix-cell definitions, local/global ancestry, forced daughters,
+    local loss accounting, generic weighted counting, exact joint coefficients,
+    and min/max closure have kernel-checked Lean proofs.
+    The finite rank-domain median theorem is included. The optimized Python
+    species-aggregate traversal, its operation bound, program extraction and
+    probabilistic sampling semantics remain manuscript-level arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research worker read primary sources, developed the hard-event
+        extension, implemented the exact algorithm and independent whole-map
+        checks, and wrote paper-corresponding Lean source drafts. A parent
+        agent reviewed model boundaries and source issues. The integration
+        audit repaired and built the proofs with the pinned toolchain.
+      prompting_notes: "Select theoretical GDL questions, strengthen results, provide Lean drafts and a Palomar package."
+  notes: "All proofs and text are AI-prepared drafts; specialist novelty and model review remains necessary."
+
+fidelity:
+  divergences: >-
+    The original question is broader: this package treats fixed hard species
+    splits and hard retained gene events with binary duplications. Soft gene
+    and species refinements, ILS, hidden extinct duplications and combined
+    losses are not represented. Paper Section 6 identifies the exact Lean
+    correspondence and text-only optimized algorithm arguments.
+
+review:
+  status: "agent-reviewed and kernel-verified"
+  reviewers: ["OpenAI Codex research worker", "OpenAI Codex integration reviewer"]
+  notes: >-
+    Exact Python checks passed and statement generation is synchronized.
+    The pinned Lake build and audit of 299 declarations passed. Lean and
+    NanoDa accepted all 11 submission targets in Comparator replay.
+
+alignment:
+  namespace: "HardReconChallenge"
+  statements:
+    - source: "Proposition 2: ancestor constraints"
+      lean: "HardReconChallenge.global_iff_local"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Proposition 2: binary duplication semantics"
+      lean: "HardReconChallenge.nonbinary_not_duplication"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Proposition 2: unique daughter witness"
+      lean: "HardReconChallenge.daughter_witness_unique"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Proposition 2: actual child-cell daughter occupancy"
+      lean: "HardReconChallenge.child_image_in_daughter"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Proposition 3: unused daughter count"
+      lean: "HardReconChallenge.missing_daughters"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Proposition 3: first-daughter route identity"
+      lean: "HardReconChallenge.edgeLoss_first_daughter"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 4: canonical product decomposition"
+      lean: "HardReconChallenge.child_decomposition"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 4: weighted recurrence"
+      lean: "HardReconChallenge.dp_eq_specification"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 4: joint coefficients"
+      lean: "HardReconChallenge.joint_coefficient"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 5: concrete lattice closure"
+      lean: "HardReconChallenge.hard_min_max_closed"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Corollary 6: median rank consensus"
+      lean: "HardReconChallenge.median_consensus"
+      module: "HardRecon.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+
+acknowledgements: "Lean 4 and Mathlib; all cited authors for the source models and algorithms."

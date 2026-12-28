@@ -1,0 +1,539 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Comp}{\mathrel{\Vert}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{Minimum common soft clusters\\and longest reduction sequences}
+\author{Research draft for the Formal Phylogenetics project\\\small Prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Li's 2014 thesis asks for an efficient method to find a smallest common cluster
+that can be formed by grouping sibling subtrees of multifurcating input trees.
+We give an explicit polynomial algorithm without a degree bound, and extend it
+to any number of input trees. Starting with two taxa, repeatedly absorb an input
+node cluster that crosses the current set. The terminal set is the unique least
+input-compatible superset of that pair, independent of absorption order.
+Every inclusion-minimal nontrivial common soft cluster is a pair closure;
+therefore inspecting all pairs finds a globally smallest such cluster and all
+inclusion-minimal ones. A worklist implementation uses $O(mn)$ indexed
+operations per pair, hence $O(mn^3)$ for all pairs, where $m$ is the number of
+input node clusters and $n$ the number of taxa. For two rooted trees this is
+$O(n^4)$. We also prove an exchange theorem: any chosen inclusion-minimal
+nontrivial soft cluster belongs to a maximum compatible hierarchy. Literal
+quotient transport then shows that every completed greedy sequence of minimal
+cluster contractions has globally maximum length, independently of all tie
+choices. Recomputing pair closures gives a polynomial algorithm for a longest
+sequence. The proof includes the exact bridge between cluster compatibility and
+unions of sibling subtrees in the hierarchy's Hasse diagram. The accompanying
+Lean source is a reviewed proof draft; compilation and independent kernel
+replay have not been run.
+\end{abstract}
+
+\section{The question and its precise scope}
+
+Li's thesis~\cite{Li} distinguishes common node clusters from clusters obtained
+by grouping a subset of the children of a multifurcation. Its Section~7.1,
+printed pages~83--84, considers a smallest common grouping and describes an
+exponential search over subsets of children. Chapter~8, page~96, asks for an
+efficient algorithm for such minimum clusters and a longest cluster-reduction
+sequence. We address both questions for the sibling-grouping contraction
+operation described there. No bound on the
+number of children, taxa or input trees is imposed.
+
+Let $X$ be a finite taxon set. A cluster is a subset of $X$. Two clusters are
+\emph{compatible}, written $A\Comp B$, when
+\[
+ A\subseteq B\quad\text{or}\quad B\subseteq A\quad\text{or}\quad A\cap B=\varnothing.
+\]
+Otherwise they \emph{cross}. Thus crossing means that all three sets
+$A\cap B$, $A\setminus B$ and $B\setminus A$ are nonempty.
+A hierarchy is a pairwise-compatible cluster family. A full hierarchy contains
+$X$ and every singleton. Removing the empty set, if present, gives the standard
+node-cluster representation of a rooted phylogenetic tree; its parent--child
+relation is the cover relation under inclusion. All graph interpretation in
+our core theorem is made through this explicit Hasse relation.
+
+Let $\mathcal C$ be the union of the node-cluster hierarchies of the input trees,
+and define
+\[
+ \mathcal C^*=\{A\subseteq X:A\Comp C\text{ for every }C\in\mathcal C\}.
+\]
+This is the \emph{adjoint} cluster system studied by
+Dress, Moulton, Steel and Wu~\cite{DMSW}. Their framework, and its closure
+properties, are prior art. Our contribution is the explicit pair-seed
+algorithm for Li's soft-cluster question, its finite proof interface and
+implementation. We do not claim that the compatibility relation, the adjoint
+construction or basic hierarchy theory is new. In particular, the adjoint's
+intersection and crossing-difference properties below are instances of its
+established saturation~\cite[Proposition 4.2]{DMSW}. The later cluster-partitioning
+algorithm of Li and Zeh~\cite{LZ} concerns common node clusters; grouping sibling
+subtrees requires the additional soft-cluster search considered here.
+
+A \emph{nontrivial} cluster has at least two taxa. The all-taxa cluster is
+allowed, which ensures that a minimum exists when $|X|\ge2$. If only proper
+clusters are wanted, discard $X$ from the candidate list. A proper nontrivial
+solution exists exactly when a proper pair closure exists.
+
+\section{From sibling subtrees to compatibility}
+
+For a hierarchy $\mathcal H$, call $C$ a \emph{child} of $P$ when $C\in\mathcal H$,
+$C\subsetneq P$, and no $D\in\mathcal H$ satisfies
+$C\subsetneq D\subsetneq P$. A soft cluster is an existing node cluster or a
+union of some children of one node. This permits singleton selections and
+whole-node selections; the minimum-cluster question separately requires at
+least two taxa.
+
+\begin{theorem}[Exact sibling-union bridge]\label{thm:bridge}
+Let $\mathcal H$ be a full finite hierarchy on $X$, and let $|A|\ge2$.
+Then $A\in\mathcal H^*$ if and only if $A$ is a soft cluster of $\mathcal H$.
+Consequently, for any finite collection of full hierarchies, the common soft
+clusters with at least two taxa are precisely the sets in the adjoint of
+the union of their node clusters.
+\end{theorem}
+\begin{proof}
+A node cluster is compatible with every node cluster. For a union $A$ of
+children of $P$, a node cluster $D$ either contains $P$, is disjoint from $P$,
+or lies inside $P$. In the last case, if $D$ meets a selected child $C$,
+laminarity and the maximality of $C$ among proper subclusters of $P$ imply
+$D\subseteq C$ or $D=C$, unless $D=P$. Thus $D$ is contained in $A$ or
+contains it. If it meets no selected child, it is disjoint from $A$.
+
+Conversely, assume that $A$ is compatible with the hierarchy and is not
+already a node cluster. Choose a node cluster $P$ of minimum cardinality
+containing $A$. Every $a\in A$ belongs to a child $C$ of $P$: start with
+$\{a\}$ and choose a maximal node cluster properly below $P$. Since $A$
+and $C$ meet, compatibility says $C\subseteq A$ or $A\subseteq C$.
+The latter contradicts the choice of $P$. Hence the children of $P$ contained
+in $A$ cover $A$ exactly. Apply this argument separately to every input
+hierarchy for the final assertion.
+\end{proof}
+
+\section{A forced inflation and its unique completion}
+
+The following elementary rule is the basis of the algorithm. It applies to
+an arbitrary finite cluster family, including one that is not the union of
+hierarchies.
+
+\begin{lemma}[Forced absorption and strict growth]\label{lem:force}
+If $A$ crosses $C$, $A\subseteq B$ and $B\Comp C$, then $C\subseteq B$.
+Moreover $|A|<|A\cup C|$.
+\end{lemma}
+\begin{proof}
+The possibility $B\subseteq C$ would imply $A\subseteq C$, and disjointness
+of $B$ and $C$ would imply disjointness of $A$ and $C$. Both contradict
+crossing. The remaining possibility is $C\subseteq B$. Since crossing also
+implies $C\nsubseteq A$, absorption adds at least one taxon.
+\end{proof}
+
+For a seed $S\subseteq X$, begin with $A=S$. Whenever some input cluster
+$C\in\mathcal C$ crosses $A$, replace $A$ by $A\cup C$. Stop when no such
+cluster remains. The choice of $C$ is unrestricted.
+
+\begin{theorem}[Least closure and independence of the schedule]\label{thm:closure}
+The procedure terminates and its terminal set $\cl_{\mathcal C}(S)$ is
+characterized by
+\[
+ S\subseteq\cl_{\mathcal C}(S),\qquad
+ \cl_{\mathcal C}(S)\in\mathcal C^*,\qquad
+ \cl_{\mathcal C}(S)\subseteq B
+ \quad\text{for every }B\in\mathcal C^*\text{ containing }S.
+\]
+Every completed sequence of legal absorptions has this same terminal set.
+The closure is monotone and idempotent.
+\end{theorem}
+\begin{proof}
+Each productive step increases cardinality, so at most $|X|-|S|$ such
+steps are possible. Every set in $\mathcal C^*$ that contains $S$ also
+contains every intermediate set, by Lemma~\ref{lem:force}. At termination,
+the current set belongs to $\mathcal C^*$ and therefore has the stated
+leastness property. Two terminal sets must contain one another.
+For monotonicity, the closure of a larger seed is a compatible superset of
+the smaller seed; apply leastness. An already compatible seed makes no
+productive step, which gives idempotence.
+
+The Lean definition uses $|X|$ rounds with an idle round when no crossing
+exists. Its termination proof actually uses the stronger fuel invariant
+$|X|\le k+|A|$: $k$ remaining rounds suffice at current set $A$.
+\end{proof}
+
+\section{All minimal clusters from pairs}
+
+Call $A\in\mathcal C^*$ \emph{inclusion-minimal nontrivial} if $|A|\ge2$ and
+there is no proper subset of $A$ with these two properties. This differs
+from minimum cardinality; both notions are handled below.
+Define the pair-candidate family
+\[
+ \mathcal P(\mathcal C)=
+ \{\cl_{\mathcal C}(\{a,b\}):a,b\in X,\ a\ne b\}.
+\]
+
+\begin{theorem}[Pair characterization and global minimum]\label{thm:pairs}
+Every inclusion-minimal nontrivial member $A$ of $\mathcal C^*$ is the closure
+of \emph{every} pair of distinct taxa it contains. More precisely,
+\[
+\begin{aligned}
+ &A\text{ is inclusion-minimal nontrivial in }\mathcal C^*\\
+ &\quad\Longleftrightarrow\quad A\in\mathcal P(\mathcal C)\ \land\
+   \bigl(\forall B\in\mathcal P(\mathcal C),\ B\subseteq A\Rightarrow B=A\bigr).
+\end{aligned}
+\]
+Every candidate is compatible with all input clusters and contains at least
+two taxa. Any candidate of minimum cardinality has minimum cardinality
+among all nontrivial members of $\mathcal C^*$.
+\end{theorem}
+\begin{proof}
+If $a,b\in A$ are distinct, the leastness property gives
+$\{a,b\}\subseteq\cl_{\mathcal C}(\{a,b\})\subseteq A$.
+The middle set is compatible and nontrivial. Minimality forces equality.
+
+For the reverse implication, suppose a compatible nontrivial $B\subseteq A$
+exists. Choose distinct $a,b\in B$. Their closure is a candidate contained in
+$B$, and hence in $A$. Candidate-minimality makes this closure equal to $A$,
+so $A=B$. For the minimum-cardinality assertion, the same pair from an
+arbitrary nontrivial compatible $B$ gives a candidate of size at most $|B|$.
+A smallest candidate is therefore no larger than $B$.
+\end{proof}
+
+This yields a complete search over at most $\binom n2$ seeds. It enumerates
+all inclusion-minimal common soft clusters, not only a witness or a case of
+bounded multifurcation. For proper clusters, a proper compatible set contains
+a pair whose closure is proper; filtering out $X$ is therefore complete.
+
+\section{An exchange theorem for every minimal choice}
+
+Call a full hierarchy \emph{admissible} for $\mathcal C$ when it contains no
+empty set and all its members belong to $\mathcal C^*$. A maximum admissible
+hierarchy has largest cardinality among all admissible hierarchies on $X$.
+The objective counts all clusters, including the $n$ singleton leaves and
+the root cluster. The following elementary adjoint properties are proved
+directly in the formal development.
+
+\begin{theorem}[Intersection, differences and strong minimal clusters]\label{thm:strong}
+If $A,B\in\mathcal C^*$, then $A\cap B\in\mathcal C^*$.
+If $A$ and $B$ cross, then also $A\setminus B\in\mathcal C^*$.
+If $A$ is inclusion-minimal nontrivial in $\mathcal C^*$ and $|A|\ge3$,
+then $A$ is compatible with every member of $\mathcal C^*$.
+\end{theorem}
+\begin{proof}
+For an input cluster $C$, check the three possibilities in its compatibility
+with each of $A$ and $B$. If $C$ contains either set, it contains the required
+intersection; if it is contained in both, it is contained in the intersection;
+and the remaining cases give disjointness. For the difference, the only
+additional case requiring exclusion would have $B\subseteq C\subseteq A$,
+which contradicts crossing. This proves the first two assertions, also
+contained in the saturation result cited above.
+
+Suppose a minimal $A$ crosses a compatible $B$. The sets $A\cap B$ and
+$A\setminus B$ are nonempty proper subsets of $A$, and both are in
+$\mathcal C^*$. Minimality forces each to have at most one taxon, so
+$|A|\le2$, contrary to the hypothesis.
+\end{proof}
+
+The remaining case is a pair. For distinct taxa $a,b$, let $f:X\to X$ map
+$b$ to $a$ and fix every other taxon, and define
+\[
+ M_{a,b}(\mathcal H)=
+ \bigl\{f^{-1}(B):B\in\mathcal H,\ f^{-1}(B)\ne\varnothing\bigr\}
+ \cup\{\{a\},\{b\}\}.
+\]
+This is the hierarchy obtained by moving $b$ next to $a$ and restoring the
+two leaf singletons.
+
+\begin{theorem}[Pair exchange]\label{thm:pair-exchange}
+If $\mathcal H$ is admissible, $a\ne b$, and $\{a,b\}\in\mathcal C^*$,
+then $M_{a,b}(\mathcal H)$ is admissible, contains $\{a,b\}$, and has
+cardinality at least $|\mathcal H|$.
+\end{theorem}
+\begin{proof}
+For each input cluster $C$, compatibility with $\{a,b\}$ implies that
+$a\in C$ exactly when $b\in C$, except when $C$ is one of the two
+singletons. In the first case $f^{-1}(C)=C$; in the singleton cases every
+cluster is compatible with $C$. Inverse images preserve containment and
+disjointness. Thus all moved clusters remain in $\mathcal C^*$ and remain
+laminar. The root survives, ordinary leaf singletons are unchanged, and
+$f^{-1}(\{a\})=\{a,b\}$. Restoring the two singletons gives a full
+nonempty hierarchy containing the pair.
+
+For the cardinality bound, two different sets with the same deletion of
+$b$ must be $D$ and $D\cup\{b\}$. At most one such pair with nonempty
+$D$ occurs in a hierarchy: if two upper sets $P\subsetneq Q$ both contain
+$b$ and both deletions are present, then $Q\setminus\{b\}$ crosses $P$.
+The inverse-image map has no more collisions than deletion of $b$, so its
+image loses at most one member. Deleting the empty image loses at most one
+more. Neither $\{a\}$ nor $\{b\}$ can be an inverse image, because $a$
+and $b$ always occur together in such an image. Adding these two distinct
+singletons therefore restores both potential losses.
+\end{proof}
+
+\begin{theorem}[Minimal-cluster exchange]\label{thm:exchange}
+Let $A$ be any inclusion-minimal nontrivial member of $\mathcal C^*$ and
+let $\mathcal H$ be any admissible hierarchy. There exists an admissible
+$\mathcal K$ containing $A$ with $|\mathcal H|\le|\mathcal K|$.
+If $\mathcal H$ is maximum, $\mathcal K$ can be chosen maximum with
+$|\mathcal K|=|\mathcal H|$.
+\end{theorem}
+\begin{proof}
+If $|A|\ge3$, Theorem~\ref{thm:strong} permits adding $A$ to $\mathcal H$.
+If $|A|=2$, apply Theorem~\ref{thm:pair-exchange}. When $\mathcal H$ is
+maximum, its defining upper bound forces equality of cardinalities, and
+the new hierarchy is maximum too.
+\end{proof}
+
+\section{Literal contraction and globally longest sequences}
+
+For $A\subseteq X$, use the literal contracted taxon type
+\[
+ X/A=\{\star\}\mathbin{\dot\cup}(X\setminus A).
+\]
+Let $q_A$ send every element of $A$ to $\star$ and retain each outside
+taxon. Write $q_A\mathcal C=\{q_A(C):C\in\mathcal C\}$ for the image
+cluster family. A set is $A$-saturated when it contains $A$ or is disjoint
+from $A$; the inverse images under $q_A$ are exactly these sets.
+Define
+\[
+ L_A(\mathcal J)=\{q_A^{-1}(B):B\in\mathcal J\}
+     \cup\{\{a\}:a\in A\}.
+\]
+The Lean quotient is an \code{Option} of the subtype of taxa outside $A$:
+the new taxon is \code{none}, and outside taxa are tagged by \code{some}.
+
+\begin{theorem}[Exact quotient transport]\label{thm:quotient}
+Let $A\subseteq X$. If $A$ is nonempty and belongs to $\mathcal C^*$,
+then for every $B\subseteq X/A$,
+\[
+ B\in(q_A\mathcal C)^* \quad\Longleftrightarrow\quad
+ q_A^{-1}(B)\in\mathcal C^*.
+\]
+For any full input hierarchy containing no empty cluster, if $A$ is nonempty
+and compatible with every input node cluster, its image under $q_A$ is
+again a full hierarchy containing no empty cluster.
+If $A$ is inclusion-minimal nontrivial in $\mathcal C^*$ and an admissible
+hierarchy $\mathcal H$ contains $A$, then
+$q_A\mathcal H$ is admissible for $q_A\mathcal C$ and
+\[
+ |\mathcal H|=|q_A\mathcal H|+|A|.
+\]
+For such an inclusion-minimal nontrivial $A$, every admissible
+$\mathcal J$ for $q_A\mathcal C$ lifts to
+an admissible $L_A(\mathcal J)$ containing $A$, with
+\[
+ |L_A(\mathcal J)|=|\mathcal J|+|A|.
+\]
+For arbitrary $A$, the taxon identity is $|X/A|+|A|=|X|+1$.
+In particular, $|X/A|<|X|$ whenever $|A|\ge2$.
+\end{theorem}
+\begin{proof}
+When $A$ is nonempty, surjectivity of $q_A$ makes inverse image injective on quotient subsets
+and makes compatibility of two quotient subsets equivalent to compatibility
+of their inverse images. Every input cluster $C$ is compatible with $A$.
+If $C\subseteq A$, its image is empty or $\{\star\}$ and hence is
+compatible with every quotient subset; every saturated set is compatible
+with $C$. Otherwise $C$ is saturated and
+$q_A^{-1}(q_A(C))=C$, so the compatibility equivalence applies directly.
+This proves the adjoint equivalence, including the small-cluster exception.
+
+For an input hierarchy, adjoining a compatible $A$ preserves laminarity;
+Theorem~\ref{thm:bridge} identifies this condition with the source's soft-cluster
+condition for nontrivial $A$. Taking images gives a full
+nonempty hierarchy. The image of the added $A$ is $\{\star\}$, already
+supplied by any original singleton inside $A$, so this is also the image
+of the original hierarchy.
+
+For an admissible hierarchy containing $A$, any member strictly inside
+$A$ is a singleton, by minimality. Every other member is saturated.
+Consequently lifting its image recovers the original hierarchy exactly:
+\[
+ L_A(q_A\mathcal H)=\mathcal H.
+\]
+In any lift, distinct quotient sets have distinct inverse images. None
+of those inverse images is a singleton inside $A$, since it would have
+to contain all of $A$ and $|A|\ge2$. The lift therefore adds exactly
+$|A|$ distinct singleton clusters. Compatibility and stability of the
+lift follow from inverse images and singleton compatibility. These facts
+prove both hierarchy-cardinality identities. Finally $X/A$ has one
+new taxon and precisely the $|X|-|A|$ outside taxa.
+\end{proof}
+
+A \emph{completed greedy run} stops at one taxon. Otherwise it chooses any
+inclusion-minimal nontrivial member of the current adjoint, contracts it
+using the literal quotient above, and continues. Its length includes the
+final contraction of the entire remaining taxon set. The finite inductive
+predicate \code{GreedyRun} records exactly these choices and no tie rule.
+
+\begin{theorem}[All greedy runs are globally optimal]\label{thm:greedy}
+On every nonempty finite $X$, a completed greedy run exists.
+For any completed run of length $k$, there is a maximum admissible
+hierarchy $\mathcal H$ with
+\[
+ |\mathcal H|=|X|+k.
+\]
+Thus all completed greedy runs have the same length, equal to the largest
+possible number of nontrivial clusters in an admissible hierarchy.
+\end{theorem}
+\begin{proof}
+Induct on a completed run. With one taxon, the single root/leaf cluster
+is the unique nonempty full hierarchy and has cardinality one.
+For a first choice $A$, the induction hypothesis gives a maximum quotient
+hierarchy. Lift it using Theorem~\ref{thm:quotient}. Given any competing
+original hierarchy, Theorem~\ref{thm:exchange} replaces it by one containing
+$A$ with no smaller cardinality. Contract that competitor and compare it
+to the maximum quotient hierarchy. Both lift and contraction have the
+same offset $|A|$, so the lifted greedy hierarchy is maximum. Since the
+taxon count falls by $|A|-1$, its nontrivial-cluster count increases by
+exactly one at this step, yielding the displayed formula.
+
+Existence follows by strong induction on the positive taxon count. When
+at least two taxa remain, a minimum nontrivial stable set exists (for
+example choose a smallest pair closure); it is inclusion-minimal, and
+its quotient has fewer taxa but is nonempty. Two completed runs attain
+the same maximum hierarchy cardinality, so their lengths are equal.
+\end{proof}
+
+The algorithm that always chooses a minimum-cardinality pair closure is
+a particular run covered by Theorem~\ref{thm:greedy}. The theorem also permits
+any other inclusion-minimal choice. It solves the longest minimal-cluster
+sequence question under the source's sibling-union contraction convention.
+If the final root contraction is omitted, subtract one from every completed
+length when the original input has at least two taxa. This convention change
+does not affect any choice or optimality assertion. The objective is the
+number of cluster reductions; no assertion is made that a longest sequence
+minimizes the hybridization number or any downstream solver's running time.
+
+\section{Implementation and operation counts}
+
+The reference implementation stores the cardinality $s=|A|$ of the current
+set and, for each input cluster $C$, its size and the counter $k_C=|A\cap C|$.
+The crossing test is
+\[
+ 0<k_C<|C|\quad\text{and}\quad k_C<s.
+\]
+Whenever a taxon enters $A$, update these counters and queue newly crossed
+clusters. An input cluster is queued at most once: once processed, it is
+either already contained or is absorbed, and stays contained thereafter.
+At most $n$ taxa enter, so there are at most $mn$ membership updates,
+$m(n+1)$ crossing tests and $m$ queue removals. Initializing the counters
+also takes $O(mn)$ elementary membership operations. This gives $O(mn)$
+operations per seed and $O(mn^3)$ for all seeds. The bounds are for indexed
+taxon/cluster operations, not unit-cost arithmetic on arbitrarily long
+machine integers; the Python interface uses integer masks for convenience.
+
+A rooted tree without unary vertices has at most $2n-1$ node clusters.
+For $q$ such trees, $m=O(qn)$, giving $O(qn^4)$ for a minimum cluster.
+Enumerating all inclusion-minimal candidates additionally permits direct
+subset filtering, still polynomial. No claim is made that these bounds are
+optimal. Repeated quotient reduction can recompute candidates at each
+iteration; it terminates after at most $n-1$ reductions.
+Keeping the original $m$ as an upper bound on the number of quotient input
+clusters gives the conservative bound $O(mn^4)$ for an entire longest run,
+or $O(qn^5)$ for $q$ input trees. These running-time statements concern the
+reference worklist implementation and are not extracted Lean cost theorems.
+
+For example, consider the two multifurcating trees
+\[
+ ((a,b,c),(d,e,f)),\qquad ((a,b,d),(c,e,f)).
+\]
+The clusters $\{a,b\}$ and $\{e,f\}$ are common soft clusters although
+neither is a node cluster in either input tree. The algorithm reports both
+as inclusion-minimal. In contrast, the seed $\{a,c\}$ successively crosses
+input clusters until its closure is all six taxa. This example demonstrates
+why the common-node-cluster search alone is insufficient.
+
+\section{Formal correspondence and verification boundary}
+
+The Lean development represents clusters by literal finite taxon sets.
+Compatibility, the hierarchy cover relation and sibling unions are defined
+independently of the target theorems. No arbitrary-network result is reduced
+to a fixed taxon count. The source-reviewed proof drafts include the complete
+finite hierarchy bridge, arbitrary-family closure and pair characterization,
+the exchange argument, literal quotient transport, and global greedy optimality.
+The Python reference implementation is separately checked and is not an
+extraction of Lean code.
+
+\small
+\begin{longtable}{@{}p{0.23\linewidth}p{0.72\linewidth}@{}}
+\toprule
+Paper statement & Lean declarations in namespace \code{SoftCluster}\\
+\midrule
+\endhead
+Theorem~\ref{thm:bridge} & \code{soft_cluster_iff}, \code{common_soft_cluster_iff}\\
+Lemma~\ref{lem:force} & \code{crossing_forces}, \code{crossing_grows}\\
+Theorem~\ref{thm:closure} & \code{closure_spec}, \code{terminal_run_unique},
+\code{closure_monotone}, \code{closure_idempotent}; fuel termination is proved
+by \code{closureFuel_terminates}\\
+Theorem~\ref{thm:pairs} & \code{pair_candidate_spec}, \code{minimal_is_pair_closure},
+\code{minimal_candidates_exact}, \code{minimum_candidates_exact}\\
+Theorem~\ref{thm:strong} & \code{stable_inter}, \code{stable_sdiff_of_crossing},
+\code{minimal_large_is_strong}\\
+Theorem~\ref{thm:pair-exchange} & \code{pair_exchange}\\
+Theorem~\ref{thm:exchange} & \code{minimal_exchange},
+\code{maximum_contains_minimal}\\
+Theorem~\ref{thm:quotient} & \code{stable_quotient_iff},
+\code{contracted_input_hierarchy}, \code{quotient_admissible},
+\code{lift_admissible}, \code{quotient_card}, \code{quotient_card_lt};
+inverse reconstruction is \code{lift_project_eq}\\
+Theorem~\ref{thm:greedy} & \code{greedy_run_exists}, \code{greedy_run_optimal},
+\code{greedy_lengths_equal}\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+Independent checks exhaust all essential input families through four taxa,
+all rooted multifurcating tree hierarchies through five taxa, complete pairs
+of input trees through four taxa, and additional arbitrary families through
+seven taxa. They compare the worklist result against direct enumeration of
+all compatible supersets, sibling unions against compatibility, and all
+candidate minima against exhaustive set enumeration. Productive traces,
+order independence and the explicit operation budgets are checked too.
+For 1,927 instances, the reference greedy length is also compared with an
+independent exhaustive search over all rooted multifurcating hierarchies.
+These finite checks supplement the proofs for arbitrary finite inputs.
+
+No Lean compilation, kernel axiom extraction, Comparator execution or NanoDa
+replay has been performed. The independent Challenge imports only Mathlib
+and copies the canonical definitions; Solution repeats the same theorem
+headers. Only the Challenge contains intentional proof holes. The package
+is prepared for later Palomar replay, with no external submission or
+acceptance claimed. Complexity accounting is for the independently reviewed
+reference implementation; no extracted running-time theorem is claimed.
+
+\paragraph{Prior-art boundary.}
+The adjoint/patchwork theory is cited background~\cite{DMSW} and the exact
+problem is Li's~\cite{Li}. A targeted source search has not located an explicit
+later resolution of the sibling-union minimum-cluster and longest-reduction
+questions. This draft
+makes no publication-priority claim and does not present the elementary
+compatibility rules as a new general theory. The result supplies an exact
+search procedure in the unrestricted degree regime requested by the source.
+
+\begin{thebibliography}{9}
+\bibitem{Li}
+Z.~Li. \emph{Fixed-Parameter Algorithm for Hybridization Number of Two
+Multifurcating Trees}. Master's thesis, Dalhousie University, 2014.
+Sections~7.1 and~8, printed pages~83--84 and~96.
+\url{https://hdl.handle.net/10222/53976}.
+University source:
+\url{https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content}.
+Source passages inspected through the university PDF's indexed text,
+November 29, 2026; full PDF retrieval was unavailable in this session.
+
+\bibitem{DMSW}
+A.~Dress, V.~Moulton, M.~Steel and T.~Wu.
+\emph{On Patchworks and Hierarchies}. arXiv:1202.2460, 2012.
+\url{https://arxiv.org/abs/1202.2460}.
+
+\bibitem{LZ}
+Z.~Li and N.~Zeh. Computing maximum agreement forests without cluster
+partitioning is folly. \emph{ESA 2017}, LIPIcs 87, 56:1--56:14.
+\url{https://doi.org/10.4230/LIPIcs.ESA.2017.56}.
+\end{thebibliography}
+\end{document}

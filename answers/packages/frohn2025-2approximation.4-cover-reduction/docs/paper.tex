@@ -1,0 +1,1561 @@
+\documentclass[11pt]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\sps}{\mathrm{SPS}}
+\newcommand{\pps}{\mathrm{PPS}}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\miss}{\mathrm{miss}}
+\newcommand{\uncut}{\mathrm{uncut}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\clause}{\mathrm{viol}}
+\newcommand{\energy}{\mathcal E}
+\newcommand{\base}{\mathrm{base}}
+\setlength{\emergencystretch}{2em}
+\title{Softwired and parental parsimony on phylogenetic networks\\[3pt]
+\large Approximation barriers and algorithms parameterized by the score}
+\author{The-Anh Vu-Le\\[2pt]\small Research direction}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For one binary character on a temporal normal network, choosing a
+most parsimonious displayed tree is NP-hard to approximate within any
+fixed factor below $8\sqrt5-15$. Each reticulation can have a leaf as
+its child. This contradicts published factor-two claims unless
+$\mathrm P=\mathrm{NP}$. A repeated sequence of alternating states
+explains why the local comparison in the approximation proof fails.
+A reduction in the other direction, to deleting clauses from a
+2-CNF formula, gives a deterministic single-exponential algorithm
+in the score and a randomized $O(\sqrt{\log n})$ approximation on
+binary tree-child networks of size $n$. Both algorithms allow
+unbounded alphabets. They extend to parental parsimony at
+reticulation depth one. A separate rounding argument gives a
+deterministic factor two for nested terminal preferences.
+On binary orchards even a single nonleaf without a tree child per
+path suffices for a linear approximation gap.
+\end{abstract}
+
+\section{Models and results}
+
+A rooted binary network is a finite directed acyclic graph with a
+root of outdegree two, tree vertices of degrees $(1,2)$, reticulations
+of degrees $(2,1)$ and distinctly named leaves of degrees $(1,0)$.
+There are $n$ vertices and $L$ leaves. An optional initial stem can
+be ignored. Call an arc \emph{ordinary} if it does not enter a
+reticulation. A nonleaf with no ordinary child is an \emph{omnian},
+including a reticulation or the root if applicable. Write $b$ for
+their total number. A tree-child network has $b=0$. It is normal
+if it also has no shortcut, an arc whose endpoints are joined by a
+longer directed path. A temporal labelling strictly increases on
+ordinary arcs and is constant on arcs entering reticulations.
+Reticulation depth is the maximum number of reticulations on a
+root-to-leaf path.
+
+A character fixes a state at each leaf. Use the observed alphabet
+$S$, of size $p\ge1$. Mapping every unobserved state to any one
+observed state cannot create a change. A switching retains precisely
+one incoming arc at each reticulation. For an extension $x$, count
+one per retained arc whose endpoint states differ. The softwired
+parsimony score $\sps$ minimizes this cost over extensions and
+switchings. This agrees with minimizing over displayed trees
+\cite[Lemma 4.5 and Corollary 4.6]{fischer}. Pruning unlabelled
+ends and suppressing unary vertices cannot raise cost. In reverse,
+copy the attachment state onto discarded branches, and interpolate
+each suppressed path with at most one change. An embedding of a
+binary displayed tree specifies the needed choices and can be
+completed arbitrarily at unused reticulations. These observations
+also let algorithms use full switchings, including branches lost
+during pruning.
+
+Fischer et al.\ \cite[Theorems 4.3 and 5.7, Section 7]{fischer}
+establish exact hardness on binary tree-child networks, give an
+algorithm parameterized by network level and ask about approximation
+and parameterization by the score. Frohn and Kelk
+\cite[Proposition 4, Section 5]{fk} assert a factor two and ask
+about improving and extending it. The results below separate the
+following regimes.
+\begin{itemize}
+\item Even for a binary character on a temporal normal network of
+depth one, minimum 2-CNF deletion transfers to $\sps$ with arbitrarily
+small loss in the approximation factor. The threshold in the abstract
+uses the published theorem of Chleb\'ik and Chleb\'ikov\'a
+\cite[Theorem 9]{cc}. An independent reduction from Min-UnCut
+transfers an arbitrary constant gap if the corresponding recent
+preprint theorem is taken as a premise.
+\item Let $u$ count reticulations from which no leaf is reachable
+by ordinary arcs alone. Then $u\le b$. Testing $\sps\le k$ takes
+$2^{O(k+u)}\poly(n)$ deterministic time. A randomized
+$O(\sqrt{\log n})$ approximation takes $2^u\poly(n)$ time. Both
+bounds apply in particular to tree-child networks with $u=0$.
+\item At depth one on tree-child networks, parental parsimony
+allows a separate parental choice for each descendant taxon. It
+has the same lower bound, a $2^{O(k)}\poly(n)$ decision algorithm
+and a randomized $O(\sqrt{\log n})$ approximation. Joint and
+marginal likelihood also exhibit approximation barriers
+for a binary symmetric process.
+\item A common order of preferred states for the remaining terminal
+subtrees after fixing $h$ exceptional switches permits a deterministic
+factor two in $2^h\poly(n)$ time. The subclass with a common state
+on all reticulation children, each a leaf, is APX-complete even
+under temporality and normality. The full tree-child problem is
+APX-hard.
+\item On temporal, stack-free, tree-sibling orchards there is an
+NP-hard gap between one and $1+\Omega(L)$, with at most one
+omnian and at most three reticulations per path.
+\end{itemize}
+Hardness statements about polynomial algorithms refer to
+deterministic algorithms unless specified. All scores refer to one
+character. No step optimizes the network topology or adds transfers
+to a prescribed species tree.
+
+\section{Incidence tests on a normal network}
+
+\subsection{Rails and requests}
+
+A \emph{rail} begins at a gate which is a tip of a common binary
+scaffold. The gate has one private zero leaf and a continuing path
+of tree vertices, called ports, ending in another private zero
+leaf. A request on two distinct rails for bit $d$ uses a fresh
+port on each rail. These ports are the parents of a reticulation
+with a single child, a public leaf of state $d$. All taxon names
+are distinct. Order the requests globally and place their ports
+on each rail in that order. Each individual request, including
+a repeated one, uses its own ports and reticulation.
+
+The resulting binary network is temporal. Place the scaffold and
+gates first, the ports of each request at the time of their common
+reticulation in successive time slots, and leaves last. All
+nonleaves have ordinary children. A shortcut would have to enter a
+reticulation, yet a path leaving a rail through a reticulation can
+only continue to a leaf. Thus the network is normal and has
+reticulation depth one. It is orchard in the sense of
+\cite[Definition 4]{orchard}. In reverse request order, the
+continuation of each port is a private leaf. Cut one incoming arc
+using that leaf and the public leaf as a reticulated cherry, then
+remove the public leaf of the exposed ordinary cherry. Suppression
+returns the construction on the remaining requests.
+
+Even an unembedded displayed tree determines every switch. In that
+tree the lowest common ancestor of the two private leaves of each
+rail is its gate. The resulting clusters are disjoint. Each public
+leaf lies in the cluster of its supplying rail. Reconstruct those
+choices. The public leaves along each rail are in the prescribed
+order, so suppression recovers the given tree. A minimum extension
+by tree dynamic programming lifts to the switching. This polynomial
+decoder avoids a general tree containment oracle.
+
+\begin{lemma}\label{lem:paths}
+Zero changes on a word force every bit to equal the initial bit.
+Different endpoints cost at least one change, and an occurrence of
+one between two zero endpoints costs at least two. A selected path
+costs at most the sum over all charged routes containing it as a
+summand. With constant vertex words, selecting incident suppliers
+matching the demands gives legal routes of zero cost.
+\end{lemma}
+\begin{proof}
+Induct down the word, removing its first bit. A first mismatch
+already costs one. Split at the occurrence of one for the
+two-endpoint bound. The sum bound follows from nonnegativity.
+For a matching supplier, copy its bit through the selected route.
+\end{proof}
+
+\subsection{One pass}
+
+Let $E$ index $m>0$ clauses. Clause $e$ has two incidences
+$(e,0),(e,1)$, with variable $g_i$ at incidence $i$. A bit $d_e$
+says which state satisfies a literal of the clause. Thus a positive
+clause demands one and a negative clause demands zero. Different
+clauses can have different signs. Write $\clause(c)$ for the number
+violated by assignment $c$. A second version regards $E$ as edges
+of a graph and counts edges with equal endpoint bits,
+$\uncut(c)$. Repeated variables and loops are harmless for these
+constructions.
+
+Give each incidence $i$ two rails $X_i,Y_i$. A pass consists of
+the following requests in any common order.
+\begin{enumerate}
+\item For each $e$, request $d_e$ on $X_{(e,0)},X_{(e,1)}$.
+For the uncut version request both zero and one separately.
+\item For every ordered pair $(i,j)$ with $g_i=g_j$, including
+$i=j$, request zero and one separately on $X_i,Y_j$.
+\end{enumerate}
+There are $4m$ rails. With $d_v$ the incidence count of variable
+$v$, a pass has size $O(m+\sum_v d_v^2)$. One can enumerate all
+enabled requests with the demanded bit included in their keys,
+then restrict this list to each rail. Both terminals of a request
+are distinct even for a loop. The formal score allows both
+positions on the original pair of $X$ rails for either version.
+In the single-demand version the unused position is just a unary
+subdivision. Suppress it in the binary output. Interpolating its
+bit recovers a word of the same cost.
+
+For a switching and extension, let $t(W)$ count changes between
+consecutive ports of rail $W$ \emph{within this pass}. Define
+$F_i$ as the sum of the costs of the requests of type 2 with first
+index $i$. Each request costs the changes on its retained incoming
+arc and its outgoing leaf arc. Write $R_e$ for the total on the
+type 1 requests at $e$, and
+\[
+              B_i=t(X_i)+t(Y_i)+F_i.
+\]
+
+\begin{lemma}\label{lem:ports}
+A pass yields an assignment $c$ in polynomial time with
+$\clause(c)\le\sum_i B_i+\sum_e R_e$, or the same bound on
+$\uncut(c)$ in the graph version. Conversely each assignment
+gives constant rail states attaining its violation count as the
+sum of the request costs, with every $B_i=0$.
+\end{lemma}
+\begin{proof}
+Call a rail stable if its within-pass count is zero. For each $v$
+choose a stable $Y_j$ with $g_j=v$ if one exists. Let $c(v)$ be
+the complement of its first bit, or zero if there is no such rail.
+
+If $B_i=0$, both rails at $i$ are stable. In particular the choice
+of $Y_j$ at $g_i$ exists. The two tests on $X_i,Y_j$ are free.
+By Lemma~\ref{lem:paths} the stable bits therefore differ, so
+$X_i$ carries $c(g_i)$ throughout the pass. For each $e$ with
+incidences $i,i'$, the condition $B_i+B_{i'}+R_e=0$ implies
+the clause is satisfied. In the graph version it implies that
+the endpoints differ. The violation indicator is thus at most
+$B_i+B_{i'}+R_e$. Summing counts every incidence once. If all
+$Y$ rails at an owner are unstable, each incidence pays from its
+own $Y$ rail. Otherwise the comparisons with a shared stable $Y_j$
+have distinct first indices, hence distinct ports and costs.
+
+In reverse, put $c(g_i)$ on $X_i$ and its complement on $Y_i$.
+For each request choose a matching parent when possible and put
+the demand on the reticulation. Every comparison succeeds. The
+original tests cost one precisely for a violation.
+\end{proof}
+
+\subsection{Boundary costs and approximation transfer}
+
+Before the first pass and after the last pass, make a guard
+request for one on $X_i,Y_i$ for each incidence $i$. Repeat the
+ordered pass $t$ times. Together with the scaffold this gives a
+network of size $O(m+t(m+\sum_v d_v^2))$.
+
+\begin{lemma}\label{lem:guards}
+The switching cost is at least $4m$ plus the sum of the within-pass
+bills $\sum_i B_i+\sum_e R_e$. In particular it is at least $4m$
+plus the sum of the violation counts decoded in the clause version.
+A static assignment $c$ realizes $4m+t\clause(c)$ or
+$4m+t\uncut(c)$, respectively.
+\end{lemma}
+\begin{proof}
+At the front guard follow the path from the private zero at the
+selected gate through its guard port to the public one. At the
+back guard use the private zero at the lower end instead. Each
+path costs at least one. The paths are edge-disjoint, even if
+both guards choose the same rail. There are $2m$ incidences and
+two guards per incidence. The remaining rail edges include every
+within-pass change. Edges between passes and edges between a guard
+and a pass need no charge. Apply Lemma~\ref{lem:ports} to each
+pass. For its static construction put the scaffold and gates at
+zero and route both guards from the rail at one. Each incidence
+pays two for entry and exit on that rail and nothing on its mate.
+\end{proof}
+
+\begin{theorem}\label{thm:clause}
+With $t\ge1$ the clause network has
+\[
+                  \sps=4m+t\min_c\clause(c).
+\]
+From a displayed tree of cost $s$ one obtains $c$ with
+$4m+t\clause(c)\le s$. For any fixed $1\le\alpha<\beta$, a
+polynomial $\alpha$-approximation on this class gives a polynomial
+$\beta$-approximation for minimum 2-CNF deletion.
+\end{theorem}
+\begin{proof}
+Lift the displayed tree as above and choose the best decoded pass.
+Lemma~\ref{lem:guards} gives the claimed inequality and the
+matching construction. The minimum number of clauses to delete
+equals the minimum violation count, since a satisfying assignment
+of the remaining formula can violate only deleted clauses.
+A mixed clause $a\vee\neg b$ can be replaced by
+$(a\vee z)\land(\neg z\vee\neg b)$ with a fresh variable $z$.
+For fixed $a,b$, the minimum violations over $z$ are exactly the
+original violation, and projection never increases cost. A unit
+clause repeats its literal.
+
+Use ordinary 2-SAT to recognize and solve zero-cost instances,
+including the empty formula. Otherwise let $u\ge1$ be the minimum
+violation count. Fix an integer $h>\alpha/(\beta-\alpha)$ and
+take $t=4mh$. If the returned tree costs at most $\alpha(4m+tu)$
+and the decoded assignment has $v$ violations, then
+\[
+                v\le\alpha u+4m(\alpha-1)/t\le\beta u.
+\]
+All sizes are polynomial, independently of the unknown $u$.
+\end{proof}
+
+By Chleb\'ik and Chleb\'ikov\'a \cite[Theorem 9, p.~177]{cc},
+minimum 2-CNF deletion is NP-hard to approximate within any fixed
+factor less than $8\sqrt5-15$, even without mixed clauses.
+Choosing $\beta$ strictly between a proposed factor $\alpha$ and
+this threshold proves the same hardness here. In particular even
+a factor tending to two is excluded unless $\mathrm P=\mathrm{NP}$.
+A bound eventually below any fixed intermediate factor would
+suffice, since bounded-size instances can be solved exhaustively.
+The theorem works without any recent preprint or conjecture.
+
+\begin{theorem}\label{thm:uncut}
+In the graph version,
+$\sps=4m+t\min_c\uncut(c)$, and a tree of cost $s$ gives
+$4m+t\uncut(c)\le s$ for some recovered $c$ when $t>0$.
+For $t\ge4m$, $k\ge1$ and $K\ge2$, the alternatives
+$\min_c\uncut(c)\le k$ and $\min_c\uncut(c)>Kk$ give respectively
+$\sps\le2tk$ and $\sps>Ktk$.
+\end{theorem}
+\begin{proof}
+Use the common order in Lemma~\ref{lem:ports}. Its uncut decoder
+together with the disjoint paths in Lemma~\ref{lem:guards} bounds
+the best pass by the average. The static construction attains the
+minimum. Under the first alternative $4m+tk\le2tk$. Under the
+second every decoded pass costs more than $Kk$.
+\end{proof}
+
+Theorem~1.1 of \cite{uncutgap}, in the October 30 revision, states
+a deterministic polynomial-time reduction from 3-SAT for each fixed
+integer $K\ge2$, with a simple undirected unweighted graph and a
+binary integer $k\ge1$ satisfying these alternatives. Taking that
+theorem as an external premise excludes every constant factor $C$
+unless $\mathrm P=\mathrm{NP}$. Use an integer $K\ge2C$ and
+$t=4m+1$, which does not depend on the magnitude of $k$. Compare
+the returned score to $Ktk$. An edgeless source instance is
+automatically in the first case. Independently, under Unique Games,
+a constant approximation here would give a constant for minimum
+2-CNF deletion and hence, by \cite[Theorem 10]{cc}, a factor
+strictly below two for vertex cover, contrary to \cite{kr}.
+
+\section{A local obstruction to the factor-two proof}
+
+The following checks distinguish feasibility of a proposed
+certificate, behaviour of explicit propagation choices, and
+existence of an approximation algorithm. Only the last issue
+needs a complexity assumption.
+
+\begin{lemma}\label{lem:dual}
+The Case 1 assignments in the proof of \cite[Proposition 4]{fk}
+violate dual row (36). The LP relaxation of Formulation 3 has
+unbounded integrality gap on binary temporal normal networks with
+a binary character.
+\end{lemma}
+\begin{proof}
+Take a reticulation $r$ whose child and both siblings are zero
+leaves, for instance a single zero request on two rails. Add
+an extra one leaf above this gadget as the sibling of its root
+to obtain both states. The neighbouring state sets are all $\{0\}$. On p.~140 the construction
+puts $\delta_r=1$ and $y_{v_2r}=0$. The general zero rules there
+set both directions of $\beta$ to zero on the discarded arc.
+Row (36) on p.~139 demands
+\[
+ \delta_r-\sum_s(\beta^s_{v_2,r}+\beta^s_{r,v_2})\le0.
+\]
+Its left side is one. Checking complementary products on a zero
+variable does not establish dual feasibility.
+
+For the LP use a graph with one loop. Its incidences are distinct.
+Lemma~\ref{lem:ports} puts their ports on distinct rails, so the
+network itself is simple. Every colouring leaves the loop uncut.
+Theorem~\ref{thm:uncut} gives integral cost $4+t$. In Formulation 3
+give every port vector $(1/2,1/2)$, the scaffold and gates the
+zero-state vector $(1,0)$, and each reticulation the unit vector
+of its leaf. Keep all prescribed leaf vectors. Put $y=1/2$ on
+each incoming reticulation arc, so the two choices sum to one.
+Its relaxed rows are
+$c\ge |x_{us}-x_{vs}|+y-1$ and hold at $c=0$. Ordinary arcs
+require $c\ge |x_{us}-x_{vs}|$. Only rail entry and exit need
+$c=1/2$. Thus the total is four, independently of $t$.
+\end{proof}
+
+\begin{lemma}\label{lem:alt}
+On two rails use the demand sequence $(0,1)^k$ from top to bottom,
+without guards, where $k\ge2$. The optimum is two. The
+equal-continuation union and restriction steps of
+\cite[pp.~140--141]{fk} permit a fixed first-parent resolution
+whose displayed tree costs $k$ even after optimal relabelling.
+\end{lemma}
+\begin{proof}
+Put zero on the gates, choose constant port values zero on the
+left and one on the right, and use the matching rail at each
+request. The right rail pays two. Any port at one forces at least
+two changes on its private path by Lemma~\ref{lem:paths}. With
+all ports at zero there are $k$ missed one demands.
+
+Read from the bottom. With continuations both $\{0\}$ and child
+$\{1\}$, the equal-continuation branch of Case 3.3 uses the union
+$\{0,1\}$ at both parents. With the next child $\{0\}$, Case 3.1
+allows the Case 1 restriction to $\{0\}$ at both. The same pair
+of steps repeats. In each symmetric choice order the left parent
+first and keep its arc, as in the Case 1 choice $y_{v_1r}=1$.
+This describes a specified replay of the state sets and switches.
+For each consecutive pair the path between its zero and one leaves
+uses the corresponding consecutive left ports. These $k$ paths
+are edge-disjoint. Conversely all left ports at zero attain $k$.
+\end{proof}
+
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=.62cm,
+  every node/.style={font=\small},
+  port/.style={circle,fill=black,inner sep=1.2pt},
+  gate/.style={circle,draw=black,fill=white,inner sep=1.1pt,font=\scriptsize},
+  leaf/.style={inner sep=.3pt,font=\scriptsize},
+  paid/.style={line width=1.3pt,color=red!70!black},
+  omit/.style={gray!65,densely dashed},
+  held/.style={line width=.55pt}]
+\foreach \shift/\optbit in {0/1,6.2/0}{
+\begin{scope}[xshift=\shift cm]
+  \draw[held] (-1.45,0) -- (0,1) -- (1.45,0);
+  \node[port] at (0,1) {};
+  \draw[held] (-2.1,-.58) node[leaf,below] {$0$} -- (-1.45,0)
+    -- (-1.45,-10.65) node[leaf,below] {$0$};
+  \draw[held] (2.1,-.58) node[leaf,below] {$0$} -- (1.45,0)
+    -- (1.45,-10.65) node[leaf,below] {$0$};
+  \ifnum\optbit=1
+    \draw[paid] (1.45,0) -- (1.45,-1);
+    \draw[paid] (1.45,-10) -- (1.45,-10.65);
+    \node at (0,1.74) {Matching parents, cost $2$};
+  \else
+    \node at (0,1.74) {Left parents, cost $5$};
+  \fi
+  \node[gate] at (-1.45,0) {$0$};
+  \node[gate] at (1.45,0) {$0$};
+  \foreach \row/\bit in {1/0,2/1,3/0,4/1,5/0,6/1,7/0,8/1,9/0,10/1}{
+    \ifnum\bit=0
+      \draw[held] (-1.45,-\row) -- (0,-\row);
+      \draw[omit] (1.45,-\row) -- (0,-\row);
+    \else
+      \ifnum\optbit=1
+        \draw[held] (1.45,-\row) -- (0,-\row);
+        \draw[omit] (-1.45,-\row) -- (0,-\row);
+      \else
+        \draw[paid] (-1.45,-\row) -- (0,-\row);
+        \draw[omit] (1.45,-\row) -- (0,-\row);
+      \fi
+    \fi
+    \node[port] at (-1.45,-\row) {};
+    \node[port] at (1.45,-\row) {};
+    \draw[held] (0,-\row) -- (0,-\row-.28) node[leaf,below] {$\bit$};
+    \node[draw,fill=white,inner sep=1.2pt] at (0,-\row) {};
+  }
+  \node[rotate=90] at (-1.76,-5.5) {state $0$};
+  \node[rotate=90] at (1.76,-5.5) {state $\optbit$};
+\end{scope}
+}
+\end{tikzpicture}
+\caption{Alternating requests with $k=5$. Arcs run down the rails
+and inward to the square reticulations, each labelled as its leaf.
+Dashed arcs are discarded. Thick arcs change state. The labels next
+to each rail describe its ports.}
+\label{fig:replay}
+\end{figure}
+
+Figure~\ref{fig:replay} gives an instance exceeding factor two.
+The final local comparison on p.~141 of \cite{fk} treats a
+disagreement in the propagated subproblems of Case 3.3 as forcing
+a positive contribution in the optimal solution. For an interior
+one demand in the displayed optimum above, both parents agree
+with their continuations and the selected parent agrees with the
+reticulation and leaf. The local contribution is zero. The
+propagated sets constrain the algorithm. They need not constrain a globally optimal
+labelling. A fixed first-parent rule has unbounded ratio. A rule
+that coordinates ties across requests can do better here.
+
+A related specification appears in \cite[Algorithms 1--3, pp.~8--10]{fp}
+in the November revision. Algorithm 2, lines 10--12, uses unions
+on ties, including when a strict subset is involved. The following
+calculation treats ordinary tree updates as ready when their
+children are available and processes the requests from the tips
+up. At the lowest one both parents get $\{0,1\}$. Every later
+request has equal continuation sets, so both unions stay
+$\{0,1\}$ and no switch is forced by a strict inequality. Each
+gate intersects its child's set with its private zero and forces
+zero. Preorder resolution copies zero along both rails. Each
+one demand then costs at least one whatever the reticulation's
+own state. In Algorithm 3 line 21 both incoming arcs tie, so
+consistently retaining the left one gives the tree just analysed.
+This calculation uses only the stated tie and resolution rules.
+It does not depend on how an unresolved reticulation state is
+completed. It is distinct from the restriction replay above.
+The complexity obstruction of Theorem~\ref{thm:clause} applies
+to any proposed polynomial method.
+
+\section{Softwired scoring by deleting 2-CNF clauses}
+
+For a vertex assignment $x$ let
+\[
+ A(x)=\sum_{a\to v\ \text{ordinary}}\ind{x_a\ne x_v},
+ \qquad
+ B_r(x)=\ind{x_r\notin\{x_{a_r},x_{b_r}\}},
+ \qquad
+ F(x)=A(x)+\sum_r B_r(x),
+\]
+where $a_r,b_r$ are the ordered parents of reticulation $r$.
+All assignments respect the character unless otherwise stated.
+
+\subsection{Ordinary paths}
+
+For each $r$ choose a path of ordinary arcs starting at $r$,
+ending at a leaf if possible and otherwise at a vertex with no
+ordinary child. Call this its track. The latter case permits the
+empty path. If a leaf is reached, $r$ is \emph{anchored} with
+default $d_r$ given by that leaf. Exactly $u$ reticulations are
+unanchored.
+
+\begin{lemma}\label{lem:tracks}
+The tracks are vertex-disjoint, $u\le b$, and the minimum switching
+cost at $x$ is $F(x)$. Mark every unanchored reticulation and each
+anchored $r$ with $x_r\ne d_r$. The number marked is at most
+$u+A(x)$. Any partial assignment can be completed by copying
+a designated parent at each missing nonroot and choosing any state
+at a missing root.
+\end{lemma}
+\begin{proof}
+Every ordinary head has a unique parent. Tracing an intersection
+backward would identify the starting reticulations, since neither
+has an incoming ordinary arc. The final vertices of unanchored
+tracks are distinct omnians. Each anchored discrepancy uses a
+change on its own track. The fee $B_r$ is attained by retaining a
+matching parent whenever one exists, independently of the other
+choices. Topological order ensures that copying a parent is
+well-defined, including in stacks. To find the tracks, compute
+ordinary reachability of a taxon in reverse topological order and
+follow a witnessing child whenever available.
+\end{proof}
+
+\subsection{Flags, choices and reversals}
+
+For every state $s$ introduce a Boolean variable $X_{v,s}$. Hard
+clauses must hold. Soft clauses cost one per violated occurrence.
+Impose hard pairwise exclusions at each vertex and the prescribed
+positive units at leaves. Thus a row of flags can specify a state
+or leave a vertex unset. Write $X_{v,s}$ also for its indicator.
+
+\begin{lemma}\label{lem:rows}
+The exclusions encode exactly partial assignments. The respective
+costs of $X\Rightarrow Y$ and $X\vee Y$ are $(X-Y)_+$ and
+$(1-X)(1-Y)$. Each occurrence of a clause $a\vee b$, including
+$a=b$, can be replaced by $a\vee z,\neg z\vee b$ using its own
+fresh $z$. Minimum violations over $z$ equal the original cost.
+\end{lemma}
+\begin{proof}
+There is either a unique true flag or none. For the two costs,
+test the four possibilities. If $a$ and $b$ are false the new
+clauses demand opposite values. Otherwise $z=\neg a$ works.
+\end{proof}
+
+A \emph{tag} for $r$ consists of a chosen parent $h_r$ and a
+reversal bit. Build a formula for each tag assignment considered.
+\begin{enumerate}
+\item On every ordinary arc $a\to v$ put soft clauses
+$X_{v,s}\Rightarrow X_{a,s}$ for all $s$. An instruction below
+can reverse the implication for one state on a track.
+\item For unanchored $r$ use the same backwards clauses from $r$
+to $h_r$, ignoring its reversal bit.
+\item For anchored $r$ write $d=d_r$. Include the soft base clause
+$X_{a_r,d}\vee X_{b_r,d}$ and the soft support clauses
+$X_{r,s}\Rightarrow X_{h_r,s}$ for all $s\ne d$.
+\item If an anchored $r$ has its reversal bit on, add hard clauses
+$X_{a_r,d}\Rightarrow X_{r,d}$ and
+$X_{b_r,d}\Rightarrow X_{r,d}$. Reverse just the ordinary
+$d$-implications on its track, making them point toward the leaf.
+\end{enumerate}
+Here $h_r$ specifies which support clauses to use. The final
+switching can choose either parent when given a completed labelling.
+
+\begin{lemma}\label{lem:reversal}
+The ordinary backwards clauses cost one exactly when their child
+is set and the parent lacks that state. Their cost on a full
+labelling is the change count on the arc. Reversing the default
+implications on a track decreases the bill by $1-X_{r,d}$, even
+on partial assignments satisfying the leaf pins.
+\end{lemma}
+\begin{proof}
+Only the child's true state can contribute a violation. On arc
+$a\to v$ put $P=X_{a,d}$ and $Q=X_{v,d}$. The new cost minus
+the old cost is $(P-Q)_+-(Q-P)_+=P-Q$. Summing along the
+track gives $X_{r,d}-1$.
+\end{proof}
+
+\begin{lemma}\label{lem:decode}
+For arbitrary tags, every hard-feasible flag assignment of soft
+bill $s$ yields a legal switching and extension of cost at most $s$.
+\end{lemma}
+\begin{proof}
+Complete by Lemma~\ref{lem:tracks}, copying $h_r$ at missing
+reticulations. Each ordinary change is covered by the original
+backwards bill, since an unset child copies its parent and a set
+child differing from its completed parent lacked support. An
+unanchored reticulation is covered in the same way.
+
+For each anchored $r$ subtract the saving of
+Lemma~\ref{lem:reversal} from its base and support bill. When
+$X_{r,d}=1$, a mismatch with both completed parents requires
+a base violation and there is no saving. Otherwise a nonzero
+saving requires that the hard implications forbid $d$ at both
+parents. Then the base violation funds it in full. The remaining
+support pays any mismatch if $r$ is set to a different state.
+An unset $r$ matches its chosen parent. The tracks have no common
+arc, so this accounting covers $F(x)$ for the completion.
+\end{proof}
+
+\begin{lemma}\label{lem:encodeTag}
+For a full assignment $x$, tags prescribed only on the marked
+reticulations suffice to make the full flags hard-feasible with
+soft bill exactly $F(x)$. The other tags may be arbitrary.
+\end{lemma}
+\begin{proof}
+Choose a matching parent when possible on each marked reticulation.
+For an unanchored one the bill is then $B_r(x)$. For an anchored
+one with $x_r\ne d$, the support costs $B_r(x)$. Turn reversal on
+exactly when neither parent carries $d$. In that case its hard
+implications hold and Lemma~\ref{lem:reversal} offsets exactly
+the base violation. Otherwise the base is free.
+
+An unmarked reticulation has $x_r=d$. Its support is free for
+either parent, both hard implications hold even when inserted,
+and reversal gives zero saving. The base costs $B_r(x)$. By
+Lemma~\ref{lem:tracks} the track sums and the unused ordinary
+arcs account for $A(x)$ without overlap.
+\end{proof}
+
+\subsection{A deterministic family of tags}
+
+A family has strength $j$ if every prescription on at most $j$
+reticulations is realized by a member. There is an elementary
+deterministic construction of size $2^{O(j)}\poly(n)$. Let $M$
+be twice the number of reticulations, one position for each tag
+bit, and $q=\min(M,2j)$. For $q=0$ use one constant string.
+Otherwise take the smallest power $Q=2^d>M2^q$. Construct
+$\mathbb F_Q$ over $\mathbb F_2$ by testing monic polynomials
+of degree $d$ for irreducibility via trial division, in
+$2^{O(d)}$ time. Fix a nonzero binary linear functional $L_0$,
+for example one coordinate. For all $x,y\in\mathbb F_Q$ output
+\[
+             \bigl(L_0(yx^i)\bigr)_{0\le i<M}.
+\]
+For any nonempty subset of positions the parity has absolute bias
+$|\mathbb E(-1)^{\rm parity}|\le M/Q$. Indeed the sum of the
+corresponding monomials is a nonzero polynomial of degree below
+$M$, and for each nonroot $x$ multiplication by its value permutes
+the uniform $y$. The indicator of a prescribed pattern on $a\le q$
+bits is the product of factors
+$(1+(-1)^{\text{bit}+\text{prescription}})/2$.
+Its mean is at least $2^{-a}-M/Q>0$ by expansion. Thus the family
+has the required strength. Collisions outside the prescribed set
+impose no conditions.
+
+\begin{theorem}\label{thm:budget}
+With a family of strength $k+u$, $\sps\le k$ if and only if one
+tagged formula admits hard-feasible flags with at most $k$ soft
+violations. Feasibility and a witnessing switching can be found
+in deterministic time $2^{O(k+u)}\poly(n)$. The same conclusion
+holds using $b$ as an upper bound on $u$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:tracks} a solution of cost at most $k$ has at
+most $k+u$ marked reticulations. Apply Lemma~\ref{lem:encodeTag}
+and choose a family member realizing those tags. The reverse
+implication is Lemma~\ref{lem:decode}.
+
+Take $k$ nonnegative. For $k\ge n-1$ any switching and extension
+suffices. Otherwise make $k+1$ copies of each hard clause. A
+budget of $k$ leaves every hard clause true. Apply the
+fresh-variable replacement above to give distinct unweighted
+occurrences. The input size per formula is polynomial, with
+$np$ flags, $O(np^2)$ hard rows and $O(np)$ soft rows before
+expansion. Almost 2-SAT with budget $k$ takes $O^*(4^k)$
+by \cite[Theorem 3.2]{cygan}. A satisfying assignment up to
+budget follows by self-reduction, fixing successive flags using
+hard units and querying feasibility. All queries use the same
+budget. Enumerating the family gives the asserted running time.
+\end{proof}
+
+Trying budgets in ascending order yields the exact optimum in
+$2^{O(\sps+u)}\poly(n)$ time. If the budget is supplied in binary,
+the initial comparison includes reading its encoding. In a tree-child
+network every ordinary path can be continued to a taxon, hence $u=0$.
+The bound may be strict even outside this class. For example a tree
+vertex can have two reticulation children both of which lead to
+ordinary leaves.
+
+\begin{theorem}\label{thm:approx}
+There is a randomized $O(\sqrt{\log n})$ approximation to $\sps$
+running in $2^u\poly(n)$ time. In particular the algorithm is
+polynomial for $u=O(\log n)$, for arbitrary observed alphabet.
+\end{theorem}
+\begin{proof}
+Turn off every reversal. Enumerate the $2^u$ choices of parents
+for unanchored reticulations. For anchored ones use just two
+global choices, all first parents and all second parents.
+Consider an optimal labelling $x$ and a guess using the matching
+rule of Lemma~\ref{lem:encodeTag} on the unanchored part.
+
+Across the two formulas the ordinary bill is $2A(x)$ by
+Lemma~\ref{lem:reversal}. At unanchored reticulations and those
+equal to their default the sum is $2B_r(x)$. On every other
+reticulation the two base violations cost at most two. The
+support costs sum to at most $1+B_r(x)$, since if either parent
+matches, at most one support fails. Thus the sum of the two bills
+is at most
+\[
+           2F(x)+3|\{r\text{ anchored}:x_r\ne d_r\}|
+              \le 5F(x)
+\]
+by Lemma~\ref{lem:tracks}. A formula of optimum at most
+$5\sps/2$ occurs among the trials.
+
+Repeat hard clauses $n$ times and give each occurrence its own
+fresh variable as above. Resolve any zero-cost formula directly by 2-SAT. Otherwise
+apply the randomized minimum 2-CNF deletion approximation of \cite[Theorem 3.1]{acmm}. If an
+original hard row fails, the returned bill is at least $n$, so
+an arbitrary switching and extension of cost at most $n-1$
+suffices. Otherwise complete the flags as above, paying at most
+the returned bill. Take the least-cost projection. Only the
+guarantee on the good formula is needed. Its number of variables
+is polynomial in $n$, so the logarithmic factor has the stated
+order. Exact zero is recognized by a constant character.
+\end{proof}
+
+\section{Parental choice and likelihood}
+
+\subsection{Independent descendant choices}
+
+In the parental model \cite{ijs}, unfold the network into the
+tree of directed root paths and select one occurrence of each
+taxon. Minimize changes on the induced tree, with the usual
+pruning and suppression. Work on a binary tree-child network of
+depth at most one, called semi-simplex in \cite{fp}. Above the
+reticulations lies an ordinary tree, the \emph{upper tree},
+including its fixed leaves. Each reticulation $j$ has parents
+$a_j,b_j$ there and its child roots an ordinary tree $T_j$,
+possibly a single leaf. The unfolding has two copies of this
+reticulation and of $T_j$, attached to $a_j$ and $b_j$.
+Each descendant taxon can be selected in either copy independently.
+A discarded branch can inherit its attachment label at zero cost.
+
+Let $D(T)$ be the set of observed states in a tree $T$, and put
+$\Delta(a,b)=\ind{a\ne b}$. For given parent states $a,b$ let
+$H(T,a,b)$ be the minimum cost below the parents in two copies
+of $T$. At a leaf of state $d$ this is $\ind{d\notin\{a,b\}}$.
+At a fork with subtrees $T_1,T_2$ it is
+\[
+ \min_{x,y\in S}
+ \bigl(\Delta(a,x)+\Delta(b,y)+H(T_1,x,y)+H(T_2,x,y)\bigr).
+\]
+Indeed $x,y$ label the two roots, after which the children are
+independent. The reticulation copies give the additional row
+\[
+ P_T(a,b)=\min_{x,y\in S}
+    \bigl(\Delta(a,x)+\Delta(b,y)+H(T,x,y)\bigr).
+\]
+Thus, for $A(x)$ the ordinary cost on the upper tree,
+\[
+ P(x)=A(x)+\sum_j P_{T_j}(x_{a_j},x_{b_j}),\qquad
+ \pps=\min_x P(x).
+\]
+The tables and witnesses are computable by direct recursion in
+$O(np^4)$ arithmetic operations. In particular this description
+does not need to list all leaf bipartitions.
+
+\begin{lemma}\label{lem:lineage}
+The local prices attain their minima and satisfy
+\[
+ |D(T)\setminus\{a,b\}|\le P_T(a,b),
+ \qquad P_T(c,d)\le P_T(a,b)+2.
+\]
+The first bound is equality when $|D(T)|\le2$.
+\end{lemma}
+\begin{proof}
+The finite choices are nonempty. In the two copies every demanded
+state absent from the initial pair must first arise at a change,
+and distinct new states need distinct changes. Equivalently,
+at each fork take the union of the two missing-state sets and
+charge any entry gained in the parent pair to one of the two
+incoming transitions. Changing both external parent labels alters
+only those transitions into the reticulation copies, by at most
+two.
+
+If the demands are contained in the incoming pair, propagate
+that pair unchanged to every fork and select matching copies.
+For at most two demanded states, form a pair containing them
+at the reticulation copies. Keep one occurrence of each demanded
+state already supplied and replace spare entries by the missing
+ones. This costs exactly the missing-state count, even if the
+two incoming states coincide.
+\end{proof}
+
+\begin{theorem}\label{thm:simplex}
+If every reticulation has a leaf as its child, parental and
+softwired parsimony agree for every character, even at each
+fixed upper-tree assignment. In particular both obey the
+$8\sqrt5-15$ hardness threshold on this class.
+\end{theorem}
+\begin{proof}
+For a leaf of state $d$, Lemma~\ref{lem:lineage} gives local
+price $\ind{d\notin\{a,b\}}$. This is exactly the least cost
+of choosing a single parent and a reticulation state, attained
+by choosing a matching parent when possible and state $d$ on
+the reticulation. Equivalently the one occurrence chosen for
+that leaf identifies a switching, independently for every
+reticulation. This proves equality at fixed upper labels.
+The incidence construction above has precisely this form, so
+its displayed-tree decoder applies to parental outputs as well.
+\end{proof}
+
+This bears directly on \cite[Theorem 1, Lemma 1, Proposition 5
+and Theorem 2]{fp}. The proof of the parental guarantee uses
+the asserted local softwired comparison. Even independently of
+that proof, a polynomial factor two for either objective on the
+stated classes would imply $\mathrm P=\mathrm{NP}$. A binary
+character suffices. The following algorithms for semi-simplex
+parental parsimony use the two-copy tables.
+
+\begin{lemma}\label{lem:observed}
+If $c=a$ whenever $a\in D(T)$ and $d=b$ whenever $b\in D(T)$,
+then $P_T(c,d)\le P_T(a,b)$.
+\end{lemma}
+\begin{proof}
+Take a minimizing realization from Lemma~\ref{lem:lineage}.
+In the first copy replace every occurrence of $a$ by $c$ and
+in the second replace every occurrence of $b$ by $d$, including
+the respective parents for this local computation. Both maps
+fix the observed states. Each map preserves equality so creates
+no change. The same selected leaf occurrences work, even when
+the parent states were equal before replacement.
+\end{proof}
+
+\subsection{Solving the upper tree}
+
+Call $T_j$ large if $|D(T_j)|>2$ and write $J$ for the set of
+large indices. Define $Q(x)$ by omitting the large prices from
+$P(x)$, retaining all upper arcs. Use partial flags on the upper
+tree, exclusions, leaf pins, and backwards ordinary clauses.
+For each $j\notin J$ and $s\in D(T_j)$ include one soft clause
+$X_{a_j,s}\vee X_{b_j,s}$.
+
+\begin{lemma}\label{lem:large}
+On full labels the soft bill equals $Q$. On partial labels
+satisfying the hard clauses a completion respecting all positive
+pins has $Q$ at most the soft bill. For any upper assignments
+$x,y$,
+\[
+ Q(x)+|J|\le P(x),\qquad
+ P(y)+Q(x)\le P(x)+Q(y)+2|J|.
+\]
+If the labels of every parent of a large tree are fixed, $P-Q$
+is constant on the branch.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:lineage} identifies each retained price with the
+number of missing states. On a full assignment the positive
+clauses charge precisely these states, as in the base calculation
+of Lemma~\ref{lem:encodeTag}. Completion by Lemma~\ref{lem:tracks}
+cannot destroy a true positive clause. The ordinary bill bounds
+the completed cost by Lemma~\ref{lem:reversal}. Each omitted
+price is at least one and can increase by at most two upon
+changing parents. Summing gives the inequalities. The omitted
+terms depend only on the indicated parents.
+\end{proof}
+
+\begin{theorem}\label{thm:parental}
+For a binary semi-simplex tree-child network, deciding $\pps\le k$
+and producing a witness takes deterministic time
+$2^{O(k)}\poly(n)$. There is a randomized polynomial
+$O(\sqrt{\log n})$ approximation. Neither requires a fixed
+alphabet.
+\end{theorem}
+\begin{proof}
+For every $j\in J$ and each of its two parent positions, choose
+either a state of $D(T_j)$ to pin or no pin. The number of
+branches is
+\[
+         M=\prod_{j\in J}(1+|D(T_j)|)^2.
+\]
+For $r\ge3$ one has $r+1\le4^{r-2}$ by induction. A tree with
+$r$ states costs at least $r-2$ by Lemma~\ref{lem:lineage}.
+Consequently $M\le16^{P(x)}$ for every full assignment. Reject
+if $M>16^k$, computing the product with saturation if desired.
+The comparison has polynomial bit cost after handling $k\ge n-1$
+by any switching.
+
+On each branch, discard contradictory pins. Minimize the upper
+formula up to budget $k$ using Almost 2-SAT as above, treating
+pins as hard units. Skip branches exceeding budget, complete
+the chosen flags, and evaluate the full $P$ by the tables.
+Accept only an actual score at most $k$. For completeness
+consider a witness $x$ with $P(x)\le k$. Pin each parent at
+each large tree precisely when its label is observed in that
+tree. The full flags of $x$ have bill $Q(x)\le k$ by
+Lemma~\ref{lem:large}, so this branch yields a completion $y$
+with $Q(y)\le Q(x)$. By Lemma~\ref{lem:observed} no omitted
+price increases. A parent shared by several trees retains every
+required label. No negative condition is imposed on an unpinned
+position. Hence $P(y)\le P(x)$. This proves the decision bound.
+
+For approximation omit the large prices and use
+\cite[Theorem 3.1]{acmm} on the upper formula, repeating hard
+clauses $n$ times. If any hard row fails, use a switching costing
+at most $n-1$. Otherwise, for an optimum $x$ of $P$, the returned
+completion $y$ has $Q(y)\le C Q(x)$ under the approximation
+guarantee, where $C=O(\sqrt{\log n})$ may be taken at least
+three. The inequalities of Lemma~\ref{lem:large} give
+\[
+ P(y)\le C Q(x)+3(P(x)-Q(x))\le C P(x).
+\]
+The tables recover an actual choice of occurrences and extension.
+\end{proof}
+
+\subsection{A binary symmetric process}
+
+Consider a displayed binary tree after suppression, with
+$m=2L-2$ arcs. At a uniform binary root, independently down each
+arc, keep the state with probability $W/(W+1)$ and change with
+probability $1/(W+1)$, for an integer $W\ge2$. The objective
+is to maximize the probability of the data on a chosen tree.
+Joint likelihood optimizes over hidden states as well. Marginal
+likelihood sums over them. This model fixes equal probabilities
+on the displayed arcs and makes no mixture over switchings.
+Multiplying by the common denominator $2(W+1)^m$, a joint
+extension of cost $a$ has weight $W^{m-a}$.
+
+\begin{theorem}\label{thm:likelihood}
+On the temporal normal networks above, a polynomial constant-factor
+maximization algorithm for joint probability at fixed $W$, or for
+marginal probability with $W$ part of the input, would imply
+$\mathrm P=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+A cost difference of at least $t$ gives a joint weight ratio of
+at least $W^t$. For a proposed constant factor $C\ge1$ choose
+a fixed $t$ with $W^t>C$ and use the clause construction with
+$t$ passes. Any returned tree with best extension cost less
+than $\sps+t$ decodes to a minimum violation count by integrality
+and the best-pass inequality. A joint $C$-approximation must
+return such a tree, contradicting exact hardness.
+
+For a tree of minimum cost $a$ its scaled marginal weight $Z$
+satisfies
+\[
+           W^{m-a}\le Z\le 2^{L-1}W^{m-a},
+\]
+by retaining one optimal term and bounding all terms by that
+term. Take an integer $W>C2^{L-1}$, requiring $O(L)$ bits for
+fixed $C$. Every tree of strictly larger cost has marginal weight
+less than $Z/C$. An approximation would therefore yield a
+minimum-cost displayed tree. It is enough to use one pass.
+The sum over extensions on a proposed tree can be scored in polynomial time by the ordinary two-state
+pruning recursion, with integer bit sizes $O(L\log W)$.
+\end{proof}
+
+The score-parameter algorithm for softwired parsimony directly
+optimizes joint likelihood parameterized by the optimal number
+of changes and $u$. Probability ratios do not translate to the
+same approximation ratio for the negative log likelihood.
+
+\section{A deterministic factor two for nested terminal choices}
+
+Return to the softwired score. A \emph{terminal} reticulation has
+no reticulation descendant. With its own state fixed at $s$, the
+ordinary tree below reticulation $j$ has minimum cost $g_j(s)$
+including the arc to its child. Put
+\[
+        m_j=\min_s g_j(s),\qquad D_j=\{s:g_j(s)=m_j\}.
+\]
+These integer tables come from tree dynamic programming. A terminal
+with a leaf child in state $s$ has $m_j=0$, $D_j=\{s\}$.
+
+Choose a set of $h$ exceptions containing all nonterminal
+reticulations and enough terminals that the remaining $D_j$ are
+nested by inclusion. This can be done with minimum $h$ by retaining
+a maximum chain of sets, counting duplicates. Sort by cardinality
+and compute the longest chain ending at each set by testing
+containment with earlier sets. Order the states so every retained
+$D_j$ is an initial segment, listing new elements of successive
+sets and then the unused states.
+
+Fix incoming arcs of all exceptions. Remove the still undecided
+terminal reticulations and their descendant trees. The remaining
+arcs form an ordinary tree with possible unlabelled ends and
+subdivisions. Each fixed leaf may be eliminated by adding its
+mismatch as a unary cost at its parent. Both possible attachment
+vertices of each removed terminal remain available. Write the
+resulting ordinary structure as an oriented forest $F$ with
+nonnegative unary costs $u_v$. The argument works on any finite
+forest oriented away from roots.
+
+\subsection{Truncating a probability vector}
+
+Write $\mu(D)=\sum_{i\in D}\mu_i$ and
+$\tv(\mu,\nu)=\sum_i(\mu_i-\nu_i)_+$ for probability vectors.
+For $\mu$ double its coordinates and fill mass one in the common
+order, cutting the last retained coordinate to fit and discarding
+the rest. Call the result $q(\mu)$.
+
+\begin{lemma}\label{lem:truncate}
+The vector $q(\mu)$ is a distribution with $q_i(\mu)\le2\mu_i$.
+For every initial segment $D$,
+\[
+ q(\mu)(D)=\min(1,2\mu(D)),\qquad
+ \tv(q(\mu),q(\nu))\le2\tv(\mu,\nu).
+\]
+\end{lemma}
+\begin{proof}
+The first mass threshold exists because the doubled masses sum
+to two. Every coordinate strictly before the last positive one
+is saturated at its doubled value. This gives the prefix formula.
+
+Put $a=q(\mu),b=q(\nu)$. If
+$a_i-b_i\le2(\mu_i-\nu_i)_+$ for every $i$, sum. Otherwise
+pick $i$ violating this bound. Then $a_i>0$. For $j<i$ one
+has $a_j=2\mu_j$, so $b_j-a_j\le2(\nu_j-\mu_j)_+$. This
+reverse bound also holds at $i$. For $j>i$, a positive $b_j$
+would give $b_i=2\nu_i$, contradicting the violation because
+$a_i\le2\mu_i$. Thus $b_j=0$. Sum the reverse bounds and use
+symmetry of total variation, since both vectors in each pair
+have equal mass.
+\end{proof}
+
+\begin{lemma}\label{lem:tree}
+For arbitrary distributions $q_v$ and unary costs $u_v$ on a
+rooted forest, some labelling $x$ has
+\[
+ \sum_v u_v(x_v)+\sum_{ab\in F}\Delta(x_a,x_b)
+ \le\sum_v\mathbb E_{q_v}u_v+\sum_{ab\in F}\tv(q_a,q_b).
+\]
+It can be found by tree dynamic programming.
+\end{lemma}
+\begin{proof}
+At a leaf $b$ with parent $a$ send the message
+$M(s)=\min_t(u_b(t)+\Delta(s,t))$. With $d=\min u_b$,
+$d\le M\le d+1$ and $M\le u_b$ pointwise. Consequently
+\[
+ \mathbb E_{q_a}M-\mathbb E_{q_b}M
+     =\sum_s(q_a(s)-q_b(s))(M(s)-d)\le\tv(q_a,q_b).
+\]
+Add $M$ to $u_a$, delete the leaf and its arc, and repeat.
+The upper bound cannot increase. Minimize separately at the
+remaining roots and restore the minimizing child states in
+reverse order.
+\end{proof}
+
+\subsection{Choosing attachments}
+
+For a terminal $j$ with retained candidates $a_j,b_j$, charge
+one if neither endpoint has state in $D_j$. Let $H(x)$ be the
+sum of these charges and the forest cost. Relax to distributions
+$\mu_v$ with objective
+\[
+ \mathcal L(\mu)=\sum_v\mathbb E_{\mu_v}u_v+
+ \sum_{ab\in F}\tv(\mu_a,\mu_b)
+ +\sum_j (1-\mu_{a_j}(D_j)-\mu_{b_j}(D_j))_+.
+\]
+This is a polynomial-size rational linear program by adding
+nonnegative variables bounding the corresponding differences.
+A minimum exists by compactness of the distribution domain and
+can be found in polynomial time.
+
+\begin{lemma}\label{lem:orientation}
+For each demand, choose the endpoint of greater $\mu$-mass on
+$D_j$, breaking ties toward $b_j$. With an optimal $\mu$, the
+minimum cost with these choices is at most $2\min_x H(x)$.
+\end{lemma}
+\begin{proof}
+Point masses reproduce $H$ exactly, hence $\min\mathcal L\le
+\min H$. At the chosen endpoint $v$ the probability of missing
+$D_j$ under $q(\mu_v)$ is
+$(1-2\mu_v(D_j))_+$ by Lemma~\ref{lem:truncate}. This is at
+most the original LP charge. The other unary contributions
+are at most doubled by nonnegativity. The ordinary total
+variations at most double as well. Add the chosen demands as
+unary costs. Lemma~\ref{lem:tree} yields a labelling costing
+at most $2\mathcal L(\mu)$.
+\end{proof}
+
+\begin{theorem}\label{thm:nested}
+With $h$ exceptions as above there is a deterministic
+$2^h\poly(n)$ algorithm returning a switching of cost at most
+$2\sps-\sum_j m_j$, where the sum is over the undecided terminals.
+In particular the factor two holds in polynomial time for
+$h=O(\log n)$.
+\end{theorem}
+\begin{proof}
+For a parent assigned $a$ the exact contribution of its attached
+terminal is
+\[
+             \min_s(g_j(s)+\Delta(a,s))
+                         =m_j+\ind{a\notin D_j}.
+\]
+A preferred state realizes this upper bound. If $a\notin D_j$,
+using $a$ costs at least $m_j+1$ by integrality, and any other
+state incurs a mismatch. Thus, with $M=\sum_j m_j$, the optimum
+for a fixed exceptional switching is $M+\min H$. The chosen
+endpoints add precisely the unary costs used in
+Lemma~\ref{lem:orientation}, so the cost is at most $M+2\min H$.
+Try every exceptional switching and take the best result. The
+trial agreeing with a global optimum gives the stated bound.
+\end{proof}
+
+\section{Cover reductions}
+
+For an explicitly listed unweighted hypergraph $H$ with at least
+two vertices, put a rail at each vertex. Use two copies of each
+edge, both demanding one. For edge size $r\ge2$, the first two
+ports feed a reticulation $h_1$. For $j=2,\ldots,r-1$ combine
+$h_{j-1}$ and the next port as parents of $h_j$. Only the last
+reticulation has a public leaf. Choosing a route from any one
+of the $r$ ports is possible. A stack can have a single time
+for the entire selector.
+
+To avoid stacks, subdivide each link between reticulations by a
+tree vertex $z$. Attach a side reticulation with parents $z$
+and a new scaffold tip $d$, giving both that reticulation and
+$d$ a private zero leaf. Use a separate $d$ for every side.
+The size is linear in the vertex and incidence lists. Assign the
+successive reticulations of each selector increasing times, in
+disjoint slots for successive requests. Synchronize each port
+with its selector child and each $z$, side reticulation and $d$
+with the next selector reticulation. The remaining scaffold
+vertices and gates precede these slots. The decorated network is
+temporal and stack-free. Every reticulation has a parent with
+an ordinary child, the tree-sibling property.
+
+Both versions are orchard. In the decorated one first cut the
+side arcs from the scaffold tips by reticulated cherries. The
+side leaves are then attached to the intermediate vertices.
+Process copies in reverse order. Cut the last port arc and
+reduce the cherry exposed at the preceding intermediate vertex,
+keeping the public leaf. Iterate until the initial selector,
+then remove the public leaf at the remaining first port. The
+stack version skips the side steps. Ordinary cherry reductions
+finish the scaffold.
+
+\begin{lemma}\label{lem:cover}
+The cover network has $\sps=2\tau(H)$, where $\tau$ is the
+minimum cover size. From any displayed tree of cost $s$ one
+can recover a cover of size at most $s/2$.
+\end{lemma}
+\begin{proof}
+A cover gives state one to all ports on its chosen rails. Use
+zero at gates, on the scaffold and on unchosen rails. For each
+request, choose an incident covered vertex and route from that
+port. By Lemma~\ref{lem:paths} its route is free. Choose the
+scaffold tip for every side reticulation and label unused pieces
+by their attachment state. Each chosen nonempty rail pays two.
+
+Conversely let $D$ contain every vertex with a one on its rail.
+Its private path pays at least two. Each edge missed by $D$
+pays at least one on each retained copy route to a one leaf.
+The charged edges are disjoint. With $z$ missed edges,
+$2|D|+2z\le s$. Adding one endpoint of each missed edge gives
+a cover of size at most $s/2$. Even a trace model allowing a
+selected supplier to report a bit anywhere on its rail obeys
+these inequalities.
+
+If only the topology is given, restrict to the original private
+and public leaves, removing the side taxa. This cannot increase
+cost. Unused selector parts disappear and the restricted topology
+is displayed by the stack construction. The gate clusters identify
+the supplying vertices as before. Complete unused switches
+arbitrarily and lift a minimum tree labelling. This supplies the
+data used by the decoder.
+\end{proof}
+
+\begin{lemma}\label{lem:graph}
+For a graph, given the set $D$ of active rails and a bound
+$2|D|+2z\le s$ with $z$ uncovered edges, one can transfer every
+factor for the doubled cover optimum without loss. In particular
+for each $\alpha<2$ there is an integer $m\ge4$ with
+$\alpha(m/2+1)<m-1$.
+\end{lemma}
+\begin{proof}
+Represent each edge as an ordered pair. Add to $D$ the image of
+its missed edges under first projection. Every edge is covered
+and the size is at most $|D|+z\le s/2$. Thus $s\le2\tau$ forces
+equality and $s\le2\alpha\tau$ gives a cover of size at most
+$\alpha\tau$. For the last inequality take $m$ large enough
+that $m(1-\alpha/2)>1+\alpha$.
+\end{proof}
+
+For a graph the network is normal, temporal, and every
+reticulation has a one leaf as child. The recovered error is
+at most half the displayed tree's additive error, giving an
+L-reduction with constants $2$ and $1/2$. The bounded-degree
+vertex cover result of \cite[Theorem 3.1]{ak} gives APX-hardness
+even with at most six ports per rail. Polynomial scoring of a
+switching and Theorem~\ref{thm:nested} give APX membership on
+the common-state terminal subclass. Therefore that subclass
+is APX-complete. This conclusion does not assert APX membership
+of arbitrary binary tree-child networks.
+
+The fixed-gap calculation in Lemma~\ref{lem:graph} transfers
+the vertex cover promise of \cite[Theorem 1.1]{vcgap}, if taken
+as an external premise. Its two cover-size fractions are
+$1/2+1/m$ and $1-1/m$. For fixed $r\ge3$, the unweighted
+$r$-uniform vertex cover obstruction $r-1-\varepsilon$ of
+\cite[Theorem 1.1 and Section 2]{dgkr} transfers to the
+decorated orchard construction. Varying the fixed rank already
+excludes any universal constant there unless
+$\mathrm P=\mathrm{NP}$. The next construction gives a larger
+gap at bounded reticulation depth.
+
+\section{A linear gap on orchards}
+
+Let a hypergraph have $v$ vertices, $m$ indexed edges of size
+two or three, and $m_3$ triples. A proper colouring by bits
+uses both bits on every edge. For each edge make a public
+test for bit zero and a second test for bit one, with distinct
+ports and selectors. Use $k\ge1$ consecutive passes of this
+ordered list.
+
+\paragraph{Sources.}
+Take two balanced binary trees, one for each bit. Each has $v$
+tips, one per vertex. At each tip add a private leaf of that
+bit and an arc into the source reticulation of its vertex, whose
+other parent is the opposite tip for that vertex. Below the
+reticulation place a chain of tree vertices, one port per test
+involving the vertex in global order. End the chain at a tree
+vertex $q$, even for an empty chain.
+
+\paragraph{Sides and terminals.}
+A side branch at a vertex $z$ consists of a new reticulation
+with parents $z$ and a fresh scaffold tip $d$, giving both the
+reticulation and $d$ their own zero leaves. Use two side branches
+at each $q$. Join all fresh tips and the two source-tree roots
+under a balanced binary scaffold.
+
+\paragraph{Selectors.}
+A reticulation $h$ takes the first two ports of each test as
+parents. For a pair, make the public leaf the child of $h$.
+For a triple, give $h$ a tree child $z$ with a side branch as
+above. A final reticulation has parents $z$ and the third port,
+and child the public leaf.
+
+\paragraph{Shape.}
+The source tips give $2v$ leaves and the terminal branches $4v$.
+Each test gives its public leaf and each triple test gives two
+side leaves. Thus
+\[
+ L=6v+2km+4km_3,\qquad b=v+2km_3.
+\]
+The omnians are the terminal vertices $q$ and the intermediate
+vertices $z$. Their descendants are reticulations with leaf
+children or leaves. Every directed path therefore has at most
+one omnian. It visits at most one source reticulation and two
+others. Every reticulation has an ordinary child and a parent
+with a different ordinary child, including the final selector
+whose third port continues down the chain. The network is
+binary, stack-free and tree-sibling.
+
+Use increasing times within the scaffold and source trees before
+their source tips. Place source tips and source reticulations
+at a common time. In successive test slots the first ports and
+$h$ share a time. In a triple, $z$, its side reticulation and
+the corresponding tip $d$, the third port and the final
+reticulation share a later time. Put each $q$ and its side
+reticulations and scaffold tips at a common time after the
+tests. Leaves come last. This gives temporality and acyclicity.
+
+To see orchard membership, cut each side arc from its scaffold
+tip, using the tip's leaf and the leaf below the side
+reticulation. Reduce the ordinary cherry at each $q$. In
+reverse order, each test has ports with leaf continuations.
+In a triple cut the third port arc into the last reticulation.
+The public leaf and the exposed side leaf at $z$ form a cherry.
+Reduce to the public leaf under $h$. For both arities cut the
+second port arc into $h$, then reduce the ordinary cherry at
+the first port, keeping its continuation. Finally cut one
+incoming arc at each source using the corresponding private
+leaf and the exposed leaf under that source. Ordinary cherries
+reduce the remaining tree.
+
+\subsection{Cost of ordered words}
+
+Give each port a bit. At hypergraph vertex $i$ let $c_i$ count
+adjacent changes in the resulting chronological word, with zero
+for an empty word. Write $U$ for the number of tests with no
+matching incident port.
+
+\begin{lemma}\label{lem:word}
+The score is $1+\min(\sum_i c_i+U)$ over port bits. It is one
+exactly for properly two-colourable input.
+\end{lemma}
+\begin{proof}
+The undirected path between a private zero and a private one at
+the source tips survives and pays at least one. The chains
+survive. Each public leaf has a retained path back to a port
+of its test. By Lemma~\ref{lem:paths} a miss costs at least
+one on that path. The paths for different tests share no edges
+with one another or with the source path or chain edges.
+
+Conversely, put zero on the scaffold and the bit of each source
+tree throughout that tree. The one change is on the arc entering
+the one tree. At each source select the parent agreeing with
+the first port bit, or either for an empty word. Extend the
+last bit to $q$, using the source bit if necessary. Retain
+side arcs from scaffold tips, in state zero. Route each public
+leaf from a matching port if possible, otherwise from any port
+of its test. Copy the port state until the last leaf arc. Unused
+selector pieces inherit their attachment state. These choices
+attain the bound. Zero excess means all used words are constant
+and witness a proper colouring. A proper colouring gives such
+words.
+\end{proof}
+
+For small instances one can keep a cost table on bit vectors
+indexed by the hypergraph vertices, initially zero. At each
+test minimize the previous table plus Hamming distance to each
+new vector, then add the miss indicator. Minimize distance by
+one pass per coordinate, replacing paired entries $x,y$
+simultaneously by $\min(x,y+1),\min(y,x+1)$. Each pass allows
+that coordinate to change at most once. Extend words constantly
+across gaps between tests, moving any change to just before
+the next use. Conversely projecting onto used positions cannot
+increase changes. Hence the minimum final entry plus one
+gives the score.
+
+\begin{theorem}\label{lem:round}
+For some absolute $\eta>0$ it is NP-hard to distinguish
+$\sps=1$ from $\sps\ge1+\eta L$ under all the shape
+restrictions above and with logarithmic height.
+\end{theorem}
+\begin{proof}
+For one pass, colour each vertex by its first bit, or zero for
+an empty word. A monochromatic edge has a missed test or touches
+a changing chain. Indeed a chain with no change has the same bit
+at every incident position by Lemma~\ref{lem:paths}. Thus, if
+all incidence degrees are bounded by $B\ge1$, the monochromatic
+count satisfies
+\[
+ M\le U+\sum_e\sum_{i\in e} c_i
+    =U+\sum_i\deg(i)c_i\le B(U+\sum_i c_i).
+\]
+Use the bounded-degree 3-uniform two-colourability gap stated
+in the proof of Theorem 11 of \cite{cgw} and before Theorem 11's
+proof in \cite[p.~25]{sphere}. For constants $B,\gamma>0$ it
+is NP-hard to distinguish proper two-colourability from every
+colouring leaving at least $\gamma m$ monochromatic edges,
+at incidence degree at most $B$. Delete isolated vertices,
+so $v\le3m$. Take $k=1$. By Lemma~\ref{lem:word} the yes
+score is one. The no score is at least
+$1+\gamma m/B\ge1+\gamma L/(24B)$ since $L=6(v+m)$.
+All chains have bounded length and the scaffolds are balanced,
+giving height $O(\log L)$.
+\end{proof}
+
+No polynomial $o(L)$ approximation is possible on this class
+unless $\mathrm P=\mathrm{NP}$. A majority state on all internal
+vertices gives cost at most $L/2$ on a binary character. A
+nonconstant character costs at least one. These instances also
+rule out $2\opt+o(b)$ on binary orchards since $b=\Theta(L)$.
+
+\subsection{Repetition and padding}
+
+\begin{lemma}\label{lem:repeat}
+An uncolourable hypergraph gives score at least $1+k$ on
+$k$ passes. A colourable one gives one.
+\end{lemma}
+\begin{proof}
+If a pass had no internal changes and no miss, the argument
+of Lemma~\ref{lem:word} restricted to that pass would recover
+a colouring. Different passes charge disjoint internal
+transitions and requests. Conversely constant words from a
+proper colouring have free routes by Lemma~\ref{lem:paths}.
+\end{proof}
+
+\begin{lemma}\label{lem:encode}
+An ordinary 3-CNF formula has a linear-size encoding by pairs
+and triples with score one precisely for satisfiable formulas.
+\end{lemma}
+\begin{proof}
+Give each variable and each private clause variable two vertices
+joined by a pair, representing opposite literals. Include a common
+anchor. Complementing every bit if necessary makes the anchor
+zero. For clause literals $x,y,z$ use
+\[
+          \{x,y,t\},\qquad \{\neg t,z,\text{anchor}\},
+\]
+where $t$ is its private variable. Repeated literal vertices occur
+only once in a set. If $x=y=0$, the first test forces $t=1$ and
+the second requires $z=1$. Otherwise $t=0$ works. Padding shorter
+nonempty clauses by repetitions preserves satisfiability.
+Handle an empty clause directly. Apply Lemma~\ref{lem:word}.
+\end{proof}
+
+For a proposed constant factor $C$ take fixed $k$ with $1+k>C$.
+On $s$ variables and $O(s)$ clauses this gives size $O(s)$
+and $b=O(s)$. Add a root above the network with a second child
+a balanced tree of $P$ zero leaves. A yes labelling has the
+original root zero. Restriction preserves the no lower bound.
+The padding adds no omnian and preserves temporality, the path
+bounds and orchard membership. Consequently for every fixed
+$\delta>0$, an allowance $b\le L^\delta$ already precludes a
+constant factor unless $\mathrm P=\mathrm{NP}$, by polynomial
+padding in the formula length, using the same construction
+without a sparsity restriction.
+
+More generally, if $F(L)/\log L\to\infty$, an algorithm polynomial
+on $b\le F(L)$ with constant factor $C$ would decide sparse 3-SAT
+in time $2^{O(\lambda s)}\poly(s)$ for each fixed positive rational
+$\lambda$. Use $P=\lceil2^{\lambda s}\rceil$ and apply the
+algorithm for sufficiently large $s$, since the allowance then
+exceeds $b$. The exponential coefficient is proportional to
+$\lambda$ for a fixed polynomial running time. This is a runtime
+implication. The polynomial-padding obstruction above uses only
+ordinary NP-hardness.
+
+\section{Conditional transfer by repairing omnians}
+
+A separate calculation gives a way to use approximation algorithms
+on tree-child networks when they apply to the repaired instances.
+For each omnian $a$ choose one arc $a\to r$, subdivide it at a tree
+vertex $z$ and give $z$ a fresh leaf. Distinct chosen arcs may have
+the same head. Each original nonleaf has an ordinary child in the
+resulting network, and each new vertex $z$ has its fresh leaf.
+Switches correspond by using the same parent positions.
+
+\begin{lemma}\label{lem:repair}
+With freely chosen labels at the fresh leaves, the minimum
+augmented optimum is the original optimum. With arbitrary
+prescribed states, the optimum increases by at most $b$.
+For $p\ge2$, replacing every fresh leaf by a binary pendant
+tree with one taxon of each state raises the optimum by exactly
+$b(p-1)$.
+\end{lemma}
+\begin{proof}
+Set $z$ to the state at $a$. This preserves the cost of the old
+arc when retained. If the arc into $r$ is discarded, $a\to z$
+remains and is free. The new leaf costs zero when freely chosen
+and at most one otherwise. Projection deletes these leaves and
+suppresses subdivisions. The triangle inequality on a retained
+arc and nonnegativity on discarded branches give the reverse
+bound.
+
+For the pendant version, deleting all change edges separates
+the labelled tree into monochromatic components. All $p$
+states occur, so at least $p-1$ changes are necessary including
+the attachment. Give all new internal vertices the state at
+$a$. Exactly $p-1$ leaf edges differ. The pendant contributions
+are disjoint.
+\end{proof}
+
+\begin{lemma}\label{lem:conditional}
+Suppose a subroutine produces factor-two switchings for all
+repaired instances used in a trial. Enumeration of the $p^b$
+leaf assignments gives a factor two after projection. A single
+trial, choosing the smaller additive guarantee in advance, gives
+$2\opt+b\min(2,p-1)$.
+\end{lemma}
+\begin{proof}
+For enumeration one choice lifts an optimum for free, and
+projection never increases cost. For arbitrary labels a lift
+costs at most $\opt+b$, giving at most $2\opt+2b$. For a
+pendant increment $c=b(p-1)$ the augmented optimum is
+$\opt+c$ and projection saves at least $c$, giving
+$2(\opt+c)-c=2\opt+c$. A constant character costs zero.
+\end{proof}
+
+The hypothesis of Lemma~\ref{lem:conditional} matters even at
+$b=0$. Theorem~\ref{thm:clause} precludes the required general
+factor two unless $\mathrm P=\mathrm{NP}$. The unconditional
+algorithmic bounds above use the tag construction or the
+nested preference property.
+
+\section{Scope of the formal proofs}
+
+The comparison statements use finite paths and incidence tables
+for the reductions. The paired tests record the actual parent
+choice, reticulation bit, port bits, rail order, scaffold arcs and
+guards. The alternating example checks the stated restriction
+replay and the optimal cost of every relabelling with those
+choices. The LP calculations include the individual feasibility
+rows and the integral optimum. For the clause algorithms, the
+formal model is an acyclic parent map, with tracks, partial flags,
+switches, hard compatibility and soft bill. The transfer uses a
+family satisfying the stated strength condition. The parental
+model uses recursive costs on two copies of each descendant tree.
+The nesting proofs work on a forest with unary costs, terminal
+tables and an optimal fractional solution.
+
+Constructing the networks and their cherry sequences, recovering
+embeddings from topology, identifying the tables with biological
+models, interpreting the cited pseudocode, building the bit
+family, solving linear and clause programs, and deriving the
+running times and complexity consequences are manuscript arguments.
+External hardness and algorithmic theorems are inputs to those
+arguments. The finite experiments are independent implementation
+checks.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{acmm} A. Agarwal, M. Charikar, K. Makarychev and Y. Makarychev.
+\href{https://konstantin.makarychev.net/pdf/minuncut.pdf}{$O(\sqrt{\log n})$
+approximation algorithms for Min UnCut, Min 2CNF deletion, and
+directed cut problems}. STOC (2005).
+\bibitem{ak} P. Alimonti and V. Kann.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Some APX-completeness
+results for cubic graphs}. Theoretical Computer Science (2000).
+\bibitem{cgw} M. Charikar, V. Guruswami and A. Wirth.
+\href{https://i11www.iti.kit.edu/_media/teaching/winter2006/graphclustering/cgw-cqi-05.pdf}{Clustering with qualitative information}.
+FOCS (2003), proof of Theorem 11.
+\bibitem{cc} M. Chleb\'ik and J. Chleb\'ikov\'a.
+\href{https://doi.org/10.1016/j.dam.2006.04.039}{Minimum 2SAT-DELETION.
+Inapproximability results and relations to Minimum Vertex Cover}.
+Discrete Applied Mathematics 155 (2007), 172--179.
+\bibitem{cygan} M. Cygan, M. Pilipczuk, M. Pilipczuk and J. O. Wojtaszczyk.
+\href{https://arxiv.org/abs/1107.1585}{On Multiway Cut parameterized
+above lower bounds} (2011), Theorem 3.2.
+\bibitem{dgkr} I. Dinur, V. Guruswami, S. Khot and O. Regev.
+\href{https://cims.nyu.edu/~regev/papers/hyper_vc.pdf}{A new multilayered
+PCP and the hardness of hypergraph vertex cover}. Manuscript (2004).
+\bibitem{fischer} M. Fischer, L. van Iersel, S. Kelk and C. Scornavacca.
+\href{https://doi.org/10.1137/140959948}{On computing the maximum
+parsimony score of a phylogenetic network}. SIAM Journal on
+Discrete Mathematics (2015).
+\bibitem{fp} M. Frohn.
+\href{https://arxiv.org/abs/2606.26919v3}{The parental parsimony
+problem on binary, tree-child phylogenetic networks}. November 10, 2026
+revision, Theorems 1 and 2, Lemma 1 and Proposition 5.
+\href{https://doi.org/10.2139/ssrn.7070483}{SSRN 7070483},
+Propositions 2, 3 and 5.
+\bibitem{fk} M. Frohn and S. Kelk.
+\href{https://doi.org/10.1007/s10479-024-06452-0}{A 2-approximation
+algorithm for the softwired parsimony problem on binary, tree-child
+phylogenetic networks}. Annals of Operations Research 345 (2025),
+125--145.
+\bibitem{orchard} L. van Iersel, R. Janssen, M. Jones and Y. Murakami.
+\href{https://doi.org/10.1007/s11538-022-01037-z}{Orchard networks
+are trees with additional horizontal arcs}.
+Bulletin of Mathematical Biology (2022).
+\bibitem{ijs} L. van Iersel, M. Jones and C. Scornavacca.
+\href{https://doi.org/10.1093/sysbio/syx094}{Improved maximum
+parsimony models for phylogenetic networks}.
+Systematic Biology 67 (2018), 518--542.
+\bibitem{sphere} C. Jones and M. McPartlon.
+\href{https://arxiv.org/abs/1907.05515}{Spherical discrepancy
+minimization and algorithmic lower bounds for covering the sphere}
+(2019), p.~25.
+\bibitem{kr} S. Khot and O. Regev.
+\href{https://doi.org/10.1016/j.jcss.2007.06.019}{Vertex cover might
+be hard to approximate to within $2-\varepsilon$}.
+Journal of Computer and System Sciences (2008).
+\bibitem{uncutgap}
+\href{https://mathcommunity.github.io/oai-math-revised/papers/Constant-factor-hardness-of-Min-UnCut-September-23-2026/paper.pdf}{Constant-factor hardness of Min-UnCut}.
+October 30, 2026 revision, Theorem 1.1.
+\bibitem{vcgap}
+\href{https://mathcommunity.github.io/oai-math-revised/papers/The-Factor-Two-Hardness-Threshold-for-Vertex-Cover-September-23-2026/paper.pdf}{The factor-two hardness threshold for vertex cover}.
+October 30, 2026 revision, Theorem 1.1.
+\end{thebibliography}
+\end{document}

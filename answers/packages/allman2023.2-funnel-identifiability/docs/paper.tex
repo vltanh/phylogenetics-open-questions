@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tri}{\mathcal T}
+\title{What quartet concordance factors and coalescence times identify in a reticulation funnel}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A lineage from a hybrid taxon reaches a fixed tree through one of several
+entrances on either of two pendant branches. Under the network multispecies
+coalescent, the total probability of reaching one arm and the survival mass
+on each arm determine the entire unranked rooted gene-tree distribution.
+We recover this summary from quartet concordance factors, construct binary
+networks of every positive level with the same law, and quantify the
+resulting limit on level estimation. In a calibrated clock model, the
+pairwise coalescence times with the donor taxa determine the individual
+entrances and their masses. A local second difference gives both the
+inverse and a bound on its sensitivity to error.
+\end{abstract}
+
+\section{Which features of a blob survive sampling?}
+
+Inferring a tree of blobs leaves the structure inside each blob unresolved
+\cite{allman}. Even exact population concordance factors (CFs) can agree
+for networks of different levels. Rhodes et al.\ \cite[Proposition~7.5]{rhodes}
+show this by equating weighted exponential terms in a family of networks.
+We ask whether there is any further information in the joint topology of
+a complete rooted gene tree, and what changes if coalescence times are
+observable. We work on a fixed backbone throughout the comparison of full
+laws. The quartet calculation allows the internal length to vary.
+
+\paragraph{Model.}
+One gene lineage is sampled at each leaf. The backbone is a finite rooted
+species tree containing leaves $a,b,c,d$. The pendant branches of $a,b$
+are the \emph{arms}. The upper endpoints are the respective forks with the
+lineages of $d,c$ in the restricted tree, with no intervening backbone
+branch on either arm. The restricted tree has cherries $ad,bc$ and a
+positive internal length after suppressing the root. Its internal survival
+is $x=e^{-\ell}$, where $\ell$ is the sum of the coalescent lengths from
+the forks to their common ancestor. Other leaves may grow, for instance,
+from points on this internal path. This permits arbitrarily many incident
+subtrees in the blob.
+
+The extra taxon $h$ has a subnetwork of ancestors with no other sampled
+descendants until the backbone is reached. We call this region the
+\emph{funnel}. Backwards in time its lineage exits at a single attachment
+on $b$ or $a$. Choose parents according to the inheritance probabilities.
+Only one lineage can visit any reticulation here, so common and independent
+inheritance give the same law. A route's probability is the product of
+its parent-choice probabilities. Sum over routes ending at the same
+attachment. Each arm has positive probability and all attachments are
+strictly inside the arm.
+
+In coalescent units lineages in a population merge at rate one per
+unordered pair, independently of the past once the current lineages
+are given. For an attachment a distance $t$ below the fork the probability
+of no merger with the arm lineage before the fork is $s=e^{-t}$.
+An arm $A$ is represented by its finite nonempty set of distinct
+$s\in(0,1)$ and positive masses $w_s$. Write
+\[
+ M_A=\sum_s w_s,\qquad H_A=\sum_s w_s s,\qquad
+ P=(B,A),\qquad S(P)=(g,u,v)=(M_B,H_B,H_A),
+\]
+where capitals $B,A$ refer to $b,a$ and $M_B+M_A=1$.
+Call such a pair valid. In a clock realization the attachments must
+fit inside the respective pendant intervals.
+
+\section{The law above the arms}
+
+Consider any unranked rooted gene-tree topology $o$, including leaf labels
+and discarding all merger times and relative ranks. On the chosen arm
+either $h$ has merged with its donor before the fork or both lineages
+reach the fork separately. Conditional on this state and the arm, the
+law of the continuing process is independent of the entrance. Indeed,
+no third lineage can enter that population below its fork. Disjoint
+populations evolve independently. Even if they have already had mergers,
+there is no cross-population rank to retain. At the fork the Markov
+property gives a common continuation from the indicated labelled
+lineages. Denote the conditional probabilities of $o$ by
+$K_{Bm}(o),K_{Bs}(o),K_{Am}(o),K_{As}(o)$ for merger and survival on
+each arm. These functions are common to all routings on this backbone.
+
+For arbitrary real continuation functions on any outcome set define
+\[
+ F_A(m,p)=\sum_s w_s((1-s)m+sp),\qquad
+ \Law_P^K(o)=F_B(K_{Bm}(o),K_{Bs}(o))+F_A(K_{Am}(o),K_{As}(o)).
+\]
+The preceding conditioning gives the gene-tree law as an instance.
+
+\begin{lemma}\label{lem:reduce}
+For each arm, $F_A(m,p)=(M_A-H_A)m+H_Ap$.
+\end{lemma}
+\begin{proof}
+Distribute $w_s$ and collect the coefficients of $m$ and $p$ in the finite sum.
+\end{proof}
+
+\begin{lemma}\label{lem:compress}
+A valid arm has $0<H_A<M_A$. Replacing it by one atom at $H_A/M_A$
+of mass $M_A$ gives a valid arm with the same mass and survival mass.
+\end{lemma}
+\begin{proof}
+Sum $0<w_s s<w_s$ over the nonempty set. The quotient lies strictly
+between zero and one, and multiplying by $M_A$ returns $H_A$.
+\end{proof}
+
+\begin{theorem}\label{thm:law}
+Valid routings with equal summaries have equal laws for every common
+continuation $K$. Collapsing both arms to their weighted mean survivals
+preserves validity, summary and law.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:reduce} the coefficients of the continuation functions
+in order are $g-u,u,1-g-v,v$. Lemma~\ref{lem:compress} preserves the
+entries of the summary and the mass constraint, so the same formula
+applies to the collapse.
+\end{proof}
+
+A weighted mean of survivals stays between the extreme survivals on the
+arm. It can be realized on the same pendant interval. Averaging the
+distances themselves need not preserve this law.
+
+\section{Quartets give the converse}
+
+For leaves in the order $1234$ use resolutions $12|34,13|24,14|23$.
+Write
+\[
+ \tri(p,q)=(1-p-q)(1,1,1)/3+(p,0,q).
+\]
+Let $D_x(P)$ be the array obtained by applying $\tri$ to the last column
+of Table~\ref{tab:quartets}. The other columns specify the conditional
+array $C_x$ by the same convention. In the table $r=1-x$ and $f=1-g$.
+We use the split $ad|bc$ of the statement of Proposition~7.5
+in \cite{rhodes} and the quartet ordering of its proof.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Order & $Bm$ & $Bs$ & $Am$ & $As$ & $D_x(P)$\\
+\midrule
+$bcda$ & $(r,0)$ & $(r,0)$ & $(r,0)$ & $(r,0)$ & $(r,0)$\\
+$hcda$ & $(r,0)$ & $(r,0)$ & $(0,1)$ & $(0,0)$ & $(gr,f-v)$\\
+$hbda$ & $(1,0)$ & $(r,0)$ & $(0,1)$ & $(0,0)$ & $(g-xu,f-v)$\\
+$hbca$ & $(1,0)$ & $(0,0)$ & $(0,1)$ & $(0,r)$ & $(g-u,f-xv)$\\
+$hbcd$ & $(1,0)$ & $(0,0)$ & $(0,r)$ & $(0,r)$ & $(g-u,fr)$\\
+\bottomrule
+\end{tabular}
+\caption{Resolution coefficients conditional on the entrance arm and merger state,
+and their population mixture.}\label{tab:quartets}
+\end{table}
+
+\begin{theorem}\label{thm:inverse}
+For valid $P,Q$ and $x<1$, $D_x(P)=D_z(Q)$ if and only if
+$x=z$ and $S(P)=S(Q)$.
+\end{theorem}
+\begin{proof}
+Subtract the middle coordinate of $\tri$ from its first and third
+coordinates to read $p,q$. Row $bcda$ gives $r$ and hence $x$.
+The first contrast of $hcda$ divided by $r>0$ gives $g$.
+Subtract the first contrast of $hbcd$ from $g$ to get $u$ and the
+third contrast of $hcda$ from $1-g$ to get $v$. Substitution gives
+the converse.
+\end{proof}
+
+For a finite outcome space and a resolution map on each quartet, take
+margins by summing entries with the indicated resolution. For the rooted
+gene-tree continuations the margins are exactly $C_x$. To see this,
+retain only the sampled labels of interest. Mergers with an unretained
+lineage leave each marked ancestral block unchanged, and every pair of
+marked blocks in the same population still has rate one. Below the
+chosen fork, conditioning specifies the entire relevant merger state.
+If either member of a merged pair is omitted, the other is a single
+lineage at that fork in either state.
+
+A retained merged pair fixes the split. If the lineages enter the
+opposite sides in pairs, at least one pair merges before the common
+ancestor with probability $1-x$. Otherwise exchangeability gives a
+uniform split. With three distinct lineages entering one fork and
+only one opposite, permutation symmetry of the three gives a uniform
+split whether or not any pair merges before the common ancestor.
+These rules exhaust the table. For example, in $hbda$, survival on $b$
+gives pairs $hb,da$ on opposite sides, while survival on $a$ gives
+three lineages $h,d,a$ on one side.
+
+\begin{lemma}\label{lem:push}
+Taking margins of $\Law_P^K$ commutes with applying the routing mixture
+to the margins of $K$. For valid $P$ the mixture of $C_x$ is $D_x(P)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:reduce}, each coefficient can be taken outside any
+sum restricted to one resolution. Apply the coefficients to the table.
+They sum to one, so the affine map $\tri$ commutes with the mixture.
+For example row $hbca$ gives $(g-u,1-g-v+v(1-x))$.
+\end{proof}
+
+\begin{theorem}\label{thm:full}
+Fix $x<1$, a finite outcome space, quartet readouts and a common
+continuation $K$ whose margins are $C_x$. For valid routings,
+$\Law_P^K=\Law_Q^K$ if and only if $S(P)=S(Q)$.
+\end{theorem}
+\begin{proof}
+Equal laws give equal margins and hence equal arrays by
+Lemma~\ref{lem:push}. Theorem~\ref{thm:inverse} gives equality of summaries.
+The converse is Theorem~\ref{thm:law}.
+\end{proof}
+
+Thus the indicated quartet CFs and the entire unranked rooted law
+induce exactly the same equivalence classes in this model. Under the
+displayed-tree model only the choice of arm affects topology. Each
+choice gives a different tree, so only $g$ is needed and recovered.
+
+\section{Arbitrary level within a single law}
+
+\begin{theorem}\label{thm:levels}
+For any valid $P$, continuation $K$ and $n\geq0$ integral, there is a
+valid $Q$ with $n+1$ distinct survivals on $b$, one on $a$, and the same
+summary and law. Let a finite family $(Q_i)_{i\in I}$ have the same
+summary as $P$ and let $\sum_o\Law_P^K(o)=1$ on a finite outcome set.
+For any rule with $\sum_i d_i(o)=1$ at each outcome,
+\[
+ \sum_{i\in I}\sum_o\Law_{Q_i}^K(o)d_i(o)=1.
+\]
+\end{theorem}
+\begin{proof}
+Start with the collapse in Theorem~\ref{thm:law}. Let $s$ be the
+smallest survival on $b$, with mass $w$, and $t$ the next larger
+survival or $1$ if absent. Set $\delta=\min(s,t-s)/2$. Replace the
+atom by two of mass $w/2$ at $s-\delta,s+\delta$. Both lie strictly
+between zero and $t$. They are distinct and preserve both sums.
+Induction gives every desired size, and Theorem~\ref{thm:law} gives
+equality of laws. In the displayed sum use this equality for each $i$,
+exchange summations, and use the two normalizations.
+\end{proof}
+
+\paragraph{A binary realization.}
+For a fixed calibrated arm of length $C$ use $\min(s-e^{-C},t-s)/2$
+in the split, so the same calculation stays within the arm.
+Take $k=n+1$ entrances $B_1,\ldots,B_k$ on $b$ in order from the
+fork to the tip and the entrance $A$ on $a$. Insert a chain of
+reticulations $R_1,\ldots,R_k$ leading to $h$. The parents of $R_i$
+are $B_i$ and $R_{i-1}$, with $R_0=A$. Assign decreasing positive
+ages to the chain below all entrances. Each entrance has a continuing
+tree child and a reticulation child. All new internal vertices have
+binary degrees. Write $w_0$ for the mass at $A$ and $w_i$ for that at
+$B_i$. Use inheritance from $B_i$ of $w_i/\sum_{j=0}^i w_j$. The
+remaining probability of reaching $R_i$ from $h$ is $\sum_{j=0}^i w_j$
+by downward induction in $i$, giving the prescribed exits.
+The undirected path from $A$ through the chain to $B_k$ closes along
+the backbone through all $B_i$ to $A$. This simple cycle places all
+$k$ reticulations in the same biconnected component. As there are no
+others, the level is $k$. Stacked reticulations are allowed here.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.85cm,>=Stealth,
+  node/.style={circle,fill=black,inner sep=1.6pt},
+  ret/.style={circle,draw=teal!80!black,fill=teal!15,inner sep=1pt,font=\small}]
+\node[node] (O) at (0,5) {};
+\node[node] (L) at (-2,4) {};
+\node[node] (R) at (2,4) {};
+\node[node,label=left:$A$] (A) at (-1.65,2.6) {};
+\node[node,label=right:$B_1$] (B) at (1.65,3.35) {};
+\node[node,label=right:$B_2$] (C) at (1.65,2.25) {};
+\node[ret] (J) at (-.25,1.95) {$R_1$};
+\node[ret] (K) at (.28,1.05) {$R_2$};
+\foreach \v/\x in {a/-1.65,b/1.65,c/3,d/-3,h/.28}
+  \node (\v) at (\x,0) {$\v$};
+\foreach \i/\j in {O/L,O/R,L/d,L/A,A/a,R/c,R/B,B/C,C/b,K/h}
+  \draw[->] (\i) to (\j);
+\foreach \i/\j in {A/J,B/J,J/K,C/K}
+  \draw[->,thick,teal!80!black] (\i) to (\j);
+\end{tikzpicture}
+\caption{Level two. Choosing $B_2$ at $R_2$ ends the backwards traversal
+of the funnel. Otherwise the lineage reaches $R_1$ and chooses $A$ or $B_1$.}
+\end{figure}
+
+Choose $m$ distinct positive levels with equal summaries, one network
+per level. For a uniform prior the average probability of correct
+classification is exactly $1/m$ for any randomized rule taking values
+in this list. The same conclusion holds for any fixed sample of
+independent loci, since identical single-locus laws give identical
+product laws. In particular, larger samples alone cannot give
+consistent level recovery on this class.
+
+\section{What a calibrated clock adds}
+
+Let time run backwards from zero at the tips, with rate one per
+co-resident pair in the same time units on both arms. Assume the
+fork ages are known. For an arm with fork age $C$ and entrance ages
+$\tau\in(0,C)$ write $S$ for the finite set of $\sigma=e^\tau$ and
+$w_\sigma$ for their masses. Here $s=\sigma/e^C$. Let $T$ be the
+time to the common ancestor of $h$ and this arm's donor taxon. Until
+$C$, the other arm cannot contribute. On the chosen arm conditional
+on an entrance, the elapsed waiting time has exponential rate one
+up to the fork. Hence at $z=e^t$, $0\le t\le C$, the cumulative
+probability is $\sum_{\sigma\in S}w_\sigma(1-\sigma/z)_+$, where
+$y_+=\max(0,y)$.
+
+\begin{lemma}\label{lem:ramp}
+For $z>0$ multiply this sum by $z$ to obtain
+$F_w(z)=\sum_{\sigma\in S}w_\sigma(z-\sigma)_+$.
+\end{lemma}
+\begin{proof}
+A positive multiplier commutes with the positive part and
+$z(1-\sigma/z)=z-\sigma$.
+\end{proof}
+
+\begin{theorem}\label{thm:times}
+Let $\sigma\in S$ and $h_0>0$ be at most the distance to every other
+point of $S$. Then
+\[
+ F_w(\sigma+h_0)-2F_w(\sigma)+F_w(\sigma-h_0)=h_0w_\sigma.
+\]
+If $S\subset(l,r)$ and $F_v=F_w$ on $[l,r]$, then $v=w$ on $S$.
+If the functions differ by at most $\epsilon$ at the indicated
+arguments, $h_0|v_\sigma-w_\sigma|\le 4\epsilon$.
+\end{theorem}
+\begin{proof}
+Each summand with knot below $\sigma$ is affine throughout the test
+interval. Each summand with knot above is zero there. The summand at
+$\sigma$ contributes only at the right endpoint, by $h_0 w_\sigma$.
+For equality on the interval, take the minimum of the distances to
+the other knots and to $l,r$. This is a positive step even for a
+singleton support and keeps all test points in the interval. Apply
+the identity to both functions and cancel the step. In the presence
+of error, the absolute coefficients sum to four, giving the bound
+by the triangle inequality.
+\end{proof}
+
+Apply Lemma~\ref{lem:ramp} and Theorem~\ref{thm:times} to the union of
+two candidate supports on each arm, filling absent weights with zeros.
+The interval is $[1,e^C]$. Positive weights reveal which knots belong
+to each support. Thus the pairwise time laws identify every weighted
+entrance, even without a prescribed grid at the population level.
+The error bound concerns the \emph{transformed} ordinates at separated
+knots. It does not locate arbitrary unknown knots in noisy data.
+
+For example, take mass $2/5$ at survival $2/3$ on $b$ and mass $3/5$
+at survival $1/2$ on $a$. Replacing the $b$ atom by masses $1/5$
+at $1/2$ and $5/6$ preserves $(g,u,v)=(2/5,4/15,3/10)$. When
+$e^{C_b}=4$, the first $b$ entrance of the split mixture in increasing
+time has knot $2$. At $z=5/2$ the transformed cumulative value is
+$1/10$, while the unsplit arm gives zero.
+
+Conversely, equal entrance times and masses on each arm suffice for
+equal metric gene-tree laws in this clock model. Couple the exit
+and time, then the whole coalescent on the common backbone. The lone
+lineage in the funnel cannot coalesce before exiting. Thus time data
+still leave internal wiring ambiguous, as in the single-entrance
+examples of \cite[Section~7.3]{rhodes}. Multiple lineages from $h$,
+unknown time scales and dependence across loci require separate
+arguments.
+
+\paragraph{Formal scope.}
+The Lean statements concern finite routing mixtures, the conditional
+quartet table, support sizes, the decision identity and the transformed
+time curves. The coalescent interpretation of the kernels, the graph
+and clock realizations, and the independent sampling interpretation
+are mathematical arguments in the text.
+
+\begin{thebibliography}{9}
+\bibitem{allman}
+E.~S. Allman, H.~Baños, J.~D. Mitchell and J.~A. Rhodes.
+\href{https://doi.org/10.1007/s00285-022-01838-9}{The tree of blobs of a
+species network: identifiability under the coalescent}.
+\emph{Journal of Mathematical Biology} 86, 10 (2023).
+\bibitem{rhodes}
+J.~A. Rhodes, H.~Baños, J.~Xu and C.~Ané.
+\href{https://doi.org/10.1016/j.aam.2024.102804}{Identifying circular
+orders for blobs in phylogenetic networks}.
+\emph{Advances in Applied Mathematics} 163, 102804 (2025).
+\end{thebibliography}
+\end{document}
