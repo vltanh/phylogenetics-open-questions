@@ -1,4 +1,8 @@
-import AnomalyScore.Defs
+module
+
+public import AnomalyScore.Defs
+
+@[expose] public section
 
 namespace AnomalyScore
 
@@ -16,8 +20,7 @@ lemma resolved_of_translate {s t u S T U : ℝ} (h : Resolved s t u) (k : ℝ)
 lemma choose_add (s t k : ℝ) : choose (s + k) (t + k) = choose s t := by
   simp [choose]
 
-/-- The literal graft remains a tree metric.  The proof checks the eight
-triangle configurations and sixteen quartet configurations of a bipartition. -/
+/-- `lem:graft` The distance graft preserves a resolved tree metric. -/
 theorem graft_isTreeMetric {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric d)
     (a : A) (b : B) : IsTreeMetric (graftDist d a b) := by
   constructor
@@ -78,7 +81,7 @@ theorem graft_isTreeMetric {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric 
     · rename_i w x y z
       have hp := hd.resolved (.inl w) (.inl x) (.inl y) (.inr b) (by simpa [Distinct4] using h)
       refine resolved_of_translate hp (1 + d (.inl a) (.inr z)) ?_ ?_ ?_ <;>
-        simp only [graftDist, hd.symm] <;> ring
+        simp only [graftDist] <;> ring
     · rename_i w x y z
       have hp := hd.resolved (.inl w) (.inl x) (.inr b) (.inl z) (by simpa [Distinct4] using h)
       refine resolved_of_translate hp (1 + d (.inl a) (.inr y)) ?_ ?_ ?_ <;>
@@ -120,7 +123,7 @@ theorem graft_isTreeMetric {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric 
     · rename_i w x y z
       have hp := hd.resolved (.inl a) (.inr x) (.inr y) (.inr z) (by simpa [Distinct4] using h)
       refine resolved_of_translate hp (d (.inl w) (.inr b) + 1) ?_ ?_ ?_ <;>
-        simp only [graftDist, hd.symm] <;> ring
+        simp only [graftDist] <;> ring
     · rename_i w x y z
       have hp := hd.resolved (.inr b) (.inl x) (.inl y) (.inl z) (by simpa [Distinct4] using h)
       refine resolved_of_translate hp (1 + d (.inl a) (.inr w)) ?_ ?_ ?_ <;>
@@ -227,6 +230,6 @@ lemma topology_two_two {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric d)
       graftDist d a b (.inl x) (.inr z) := by
     dsimp [graftDist]
     linarith
-  simp only [topology, choose, if_pos hlt]
+  simp only [topology, choose, ite_eq_left hlt]
 
 end AnomalyScore
