@@ -25,7 +25,7 @@ theorem embed_character {L k : ℕ} (h : k ≤ L) (i : Fin (L - k + 1))
     character (embed h i a) x = character a (window h i x) := by
   classical
   let e : Fin k ↪ Fin L := ⟨fun j => ⟨i.val + j.val, by omega⟩,
-    by intro u v huv; apply Fin.ext; have := congrArg Fin.val huv; omega⟩
+    by intro u v huv; apply Fin.ext; exact Nat.add_left_cancel (show i.val + u.val = i.val + v.val from congrArg Fin.val huv)⟩
   let s : Finset (Fin L) := Finset.univ.map e
   have outside (j : Fin L) (hj : j ∉ s) : embed h i a j = 0 := by
     unfold embed
@@ -35,7 +35,7 @@ theorem embed_character {L k : ℕ} (h : k ≤ L) (i : Fin (L - k + 1))
       apply Finset.mem_map.mpr
       exact ⟨⟨j.val - i.val, by omega⟩, Finset.mem_univ _, by
         apply Fin.ext
-        simp only [e]
+        change i.val + (j.val - i.val) = j.val
         omega⟩
     · rfl
   calc
@@ -46,13 +46,17 @@ theorem embed_character {L k : ℕ} (h : k ≤ L) (i : Fin (L - k + 1))
       intro j _ hj
       simp [outside j hj]
     _ = character a (window h i x) := by
-      simp [s, Finset.prod_map, e, character, window, embed_at]
+      rw [show s = Finset.univ.map e from rfl, Finset.prod_map]
+      unfold character
+      apply Finset.prod_congr rfl
+      intro j _
+      exact congrArg (fun z => baseSign z (x (e j))) (embed_at h i a j)
 
 theorem embed_degree {L k : ℕ} (h : k ≤ L) (i : Fin (L - k + 1))
     (a : Word k) : degree (embed h i a) = degree a := by
   classical
   let e : Fin k ↪ Fin L := ⟨fun j => ⟨i.val + j.val, by omega⟩,
-    by intro u v huv; apply Fin.ext; have := congrArg Fin.val huv; omega⟩
+    by intro u v huv; apply Fin.ext; exact Nat.add_left_cancel (show i.val + u.val = i.val + v.val from congrArg Fin.val huv)⟩
   have hs : (Finset.univ.filter fun j => embed h i a j ≠ 0) =
       (Finset.univ.filter fun j => a j ≠ 0).map e := by
     ext j
@@ -66,11 +70,12 @@ theorem embed_degree {L k : ℕ} (h : k ≤ L) (i : Fin (L - k + 1))
       refine ⟨⟨j.val - i.val, by omega⟩, ?_, ?_⟩
       · simpa [embed, hr] using hn
       · apply Fin.ext
-        simp only [e]
+        change i.val + (j.val - i.val) = j.val
         omega
     · intro hj
       obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hj
-      simpa [e, embed_at] using hu
+      change (⟨i.val + u.val, by omega⟩ : Fin L) ∈ _
+      simpa [embed_at] using hu
   unfold degree
   rw [hs, Finset.card_map]
 
@@ -84,7 +89,7 @@ theorem shifted_patterns_distinct {L k : ℕ} (h : k ≤ L) (a : Word k)
     apply ha
     funext j
     have hh : j ∉ s := by simpa [Finset.not_nonempty_iff_eq_empty.mp he]
-    simpa [s] using hh
+    simpa [s, zeroWord] using hh
   let t := s.min' hs
   have ht : a t ≠ 0 := (Finset.mem_filter.mp (Finset.min'_mem s hs)).2
   have earlier (u : Fin k) (hu : u < t) : a u = 0 := by
@@ -101,7 +106,8 @@ theorem shifted_patterns_distinct {L k : ℕ} (h : k ≤ L) (a : Word k)
       split_ifs with hr
       · apply earlier
         change p.val - j.val < t.val
-        simp only [p]
+        change i.val + t.val - j.val < t.val
+        have hp : j.val ≤ i.val + t.val := hr.1
         omega
       · rfl
     have := congrFun heq p
@@ -185,11 +191,27 @@ theorem character_difference_covariance {n : ℕ} (ρ : ℝ) (a b : Word n) :
         2 * average (fun x => character a x * character b x) -
         average (fun x => character a x * noise ρ (character b) x) -
         average (fun x => character b x * noise ρ (character a) x) := by
-    unfold average noise
-    simp_rw [sub_mul, mul_sub, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      ← Finset.sum_mul, word_transition_sum]
-    rw [Finset.sum_comm (s := (Finset.univ : Finset (Word n)))]
-    simp_rw [word_transition_symmetric ρ, ← Finset.sum_mul, word_transition_sum]
+    have point (x : Word n) : (∑ y : Word n, wordTransition ρ x y *
+        ((character a x - character a y) * (character b x - character b y))) =
+        character a x * character b x - character a x * noise ρ (character b) x -
+          character b x * noise ρ (character a) x +
+            noise ρ (fun z => character a z * character b z) x := by
+      calc
+        _ = ∑ y, (character a x * character b x * wordTransition ρ x y -
+            character a x * (wordTransition ρ x y * character b y) -
+            character b x * (wordTransition ρ x y * character a y) +
+            wordTransition ρ x y * (character a y * character b y)) := by
+              apply Finset.sum_congr rfl
+              intro y _
+              ring
+        _ = _ := by
+          rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
+            ← Finset.mul_sum, word_transition_sum, mul_one, ← Finset.mul_sum, ← Finset.mul_sum]
+          rfl
+    have hav := average_noise ρ (fun z : Word n => character a z * character b z)
+    unfold average at hav
+    simp only [average, point, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      add_div, sub_div, hav]
     ring
   rw [expand, p, c, c]
   by_cases hab : a = b
@@ -214,8 +236,11 @@ theorem shifted_character_moment {L k : ℕ} (h : k ≤ L) (a : Word k) (ρ : �
       unfold scalarMoment
       simp_rw [← embed_character, ← Finset.sum_sub_distrib, pow_two,
         Finset.sum_mul, Finset.mul_sum]
-      simp_rw [Finset.sum_comm]
-      simp only [average_sum]
+      have exch (f : Word L → Fin (L-k+1) → Fin (L-k+1) → ℝ) :
+          (∑ y, ∑ i, ∑ j, f y i j) = ∑ i, ∑ j, ∑ y, f y i j := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl (fun i _ => Finset.sum_comm)
+      simp only [exch, average_sum]
     rw [expand]
     simp_rw [character_difference_covariance, inj.eq_iff, embed_degree]
     simp

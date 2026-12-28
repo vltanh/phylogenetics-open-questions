@@ -133,7 +133,7 @@ theorem frontier_labels_disjoint {t : BTree Net} (hn : t.expand.labels.Nodup)
     List.Disjoint x.labels y.labels := by
   rw [expand_labels] at hn
   have hp := (List.nodup_flatMap.mp hn).2
-  letI : Std.Symm (fun x y : Net => List.Disjoint x.labels y.labels) :=
+  let : Std.Symm (fun x y : Net => List.Disjoint x.labels y.labels) :=
     ⟨fun _ _ h => h.symm⟩
   exact hp.forall hx hy hne
 
@@ -146,7 +146,7 @@ theorem frontier_owner_unique {t : BTree Net} (hn : t.expand.labels.Nodup)
     (by simpa [Net.taxa] using hb)
 
 mutual
-  /-- Relation endpoints are actual leaves; this is derived from the root grammar. -/
+  /-- Relation endpoints are actual leaves. -/
   theorem rel_mem_labels (n : Net) {a b : ℕ} (h : n.rel a b) :
       a ∈ n.labels ∧ b ∈ n.labels := by
     cases n with
@@ -248,7 +248,7 @@ termination_by sizeOf n
 theorem gall_taxa (h : Net) (lt rt : List Net) (low : Net) :
     (Net.gall h lt rt low).taxa = (Side.mk h lt rt).taxa ∪ low.taxa := by
   ext a
-  simp [Net.taxa, Side.taxa, Net.labels, List.mem_append, or_assoc]
+  simp [Net.taxa, Side.taxa, Net.labels]
 
 /-- Every leaf or gall root is connected in the undirected reticulate-binet graph.
 In a gall, the high--bottom complete bipartite relation gives paths of length at most two. -/
@@ -392,7 +392,7 @@ theorem series_atom_no_serial_cut (n : Net) (hatom : n.SeriesAtom) (hn : n.label
   | fork l r => exact fork_no_serial_cut l r hn L R hL hR hcover
   | gall h lt rt low => exact False.elim hatom
 
-/-- The root-side analogue. Nonempty side lists give a genuine parallel separation;
+/-- The root-side analogue. Nonempty side lists give a genuine parallel separation.
 a singleton side is atomic exactly when its head network is series-atomic. -/
 theorem side_atom_no_serial_cut (s : Side) (hatom : s.SeriesAtom)
     (hn : (s.head.labels ++ labelsList s.leftTail ++ labelsList s.right).Nodup)
@@ -413,7 +413,7 @@ theorem side_atom_no_serial_cut (s : Side) (hatom : s.SeriesAtom)
         | nil => exact False.elim (hrt hs)
         | cons n ns =>
           obtain ⟨a, ha⟩ := labels_nonempty n
-          exact ⟨a, by simp [hs, labelsList, ha]⟩
+          exact ⟨a, by simp [labelsList, ha]⟩
       have hhead : s.head.taxa.Nonempty := by
         obtain ⟨a, ha⟩ := labels_nonempty s.head
         exact ⟨a, by simpa [Net.taxa] using ha⟩
@@ -440,7 +440,7 @@ theorem side_atom_no_serial_cut (s : Side) (hatom : s.SeriesAtom)
       | nil => exact False.elim (hlt hs)
       | cons n ns =>
         obtain ⟨a, ha⟩ := labels_nonempty n
-        exact ⟨a, by simp [hs, labelsList, ha]⟩
+        exact ⟨a, by simp [labelsList, ha]⟩
     have hhead : s.head.taxa.Nonempty := by
       obtain ⟨a, ha⟩ := labels_nonempty s.head
       exact ⟨a, by simpa [Net.taxa] using ha⟩

@@ -1,4 +1,8 @@
-import NetworkFit.Defs
+module
+
+public import NetworkFit.Defs
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -17,7 +21,7 @@ theorem event_mono {Ω : Type} [Fintype Ω] (μ : Law Ω)
   intro x _
   by_cases ha : A x
   · simp [ha, h x ha]
-  · simp only [ha, if_false]
+  · simp only [ha, ite_false]
     split_ifs
     · exact μ.nonneg x
     · rfl
@@ -39,7 +43,7 @@ theorem ratio_mean {Ω Y : Type} [Fintype Ω] [Fintype Y] [DecidableEq Y]
     (ha : ∑ y, a y = 1) :
     mean μ (fun x => a (g x) / p (g x)) = 1 := by
   unfold mean
-  rw [marginal_sum μ g]
+  rw [marginal_sum μ g (fun y => a y / p y)]
   simp_rw [hm]
   convert ha using 1
   apply Finset.sum_congr rfl
@@ -135,10 +139,10 @@ theorem product_invalid {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
     1 < productFailure r := by
   unfold productFailure
   constructor
-  · field_simp
+  · field_simp; ring
   constructor
   · field_simp
-    <;> ring
+    ring
   · exact (lt_div_iff₀ hr).2 (by nlinarith)
 
 end NetworkFit

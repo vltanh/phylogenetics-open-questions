@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Integrating categorical annotations into a statistical homology test}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A statistical homology test can include a probability model
+for externally observed categorical annotations. Conditional on divergence, the
+sequence and annotation models are independent and share a common
+ancestor under the homology hypothesis. For a finite reversible
+annotation chain, the joint annotation score reduces to spectral
+moments of the sequence-only divergence posterior. Missing annotation
+has a simple exact marginalization, and the expected gain over the
+sequence-only log Bayes factor is conditional mutual information.
+\end{abstract}
+
+\section{Question and antecedent}
+Hein et al.\ \cite[pp.~274 and 276]{hein} compare sequences drawn
+independently from equilibrium with sequences related through a
+finite common ancestor. Their homology test uses a fitted likelihood and
+a parametric bootstrap. The sequence likelihood sums over alignments.
+They suggest modeling functional transitions explicitly,
+because function is often the scientific reason for testing homology.
+Engelhardt et al.\ \cite[Materials and Methods, SIFTER model,
+Eq.~(2) and Fig.~6]{sifter} give a model of changes to functional
+annotations along a reconciled phylogeny. In that setting the protein
+family and tree are obtained in a preceding step. A test between
+homology and independence requires a probability for the observed
+annotation under both hypotheses. The Bayes factor below uses separately observed categorical annotations
+and integrates the sequence likelihood with a prior on divergence.
+
+\section{Two hypotheses}
+Let \(X\) denote the two observed sequences and \(Y=(Y_1,Y_2)\)
+their annotation observations. An annotation is a reported category
+in a finite set, possibly noisy. Under \(H_0\), use the product of
+the equilibrium sequence distributions, with joint probability
+\(p_0(X)\). The hidden categories are two independent draws
+from a fixed distribution \(\pi\). Conditional on the category at
+each tip, independently draw its recorded annotation. Assume
+the annotations are independent of \(X\) under \(H_0\).
+
+Under \(H_1\), draw a common-ancestry total distance \(t\) from a
+proper prior \(\xi\) on the positive real numbers. Let \(L_t(X)\)
+be the sequence likelihood, summed over alignments. For the
+annotation component, draw the hidden ancestor category from \(\pi\).
+The two tip categories evolve along branches of lengths \(s_1,s_2\)
+with \(s_1+s_2=t\), using \(P(s_i)=\exp(s_i Q)\) for a fixed irreducible,
+reversible rate matrix \(Q\) stationary for \(\pi>0\).
+Conditional on \(t\), the annotation component is independent of
+the sequence observations. The report law describes externally supplied
+labels through separate emission probabilities.
+
+For a specified recorded pair, write \(u(f)=\Pr(Y_1\mid f)\),
+\(v(f)=\Pr(Y_2\mid f)\), and
+\(\mu_u=\langle u,\mathbf 1\rangle_\pi\),
+\(\mu_v=\langle v,\mathbf 1\rangle_\pi\).
+We use \(\langle x,y\rangle_\pi=\sum_f\pi_f x(f)y(f)\).
+If a report is absent according to a mask fixed by design, sum
+over that report's entire emission law, which has probability one.
+Assume \(p_0(X)>0\), \(\mu_u\mu_v>0\), and
+\(L(X)=\int L_t(X)\,d\xi(t)>0\) for the score to be used.
+
+\begin{theorem}[Joint score and missing annotations]\label{thm:score}
+The ratio of the joint Bayes factor to the sequence-only Bayes
+factor \(L(X)/p_0(X)\) is
+\[
+ R(X,Y)=
+ \frac{\mathbb E_{\xi(\cdot\mid X,H_1)}
+                 \langle u,P(t)v\rangle_\pi}{\mu_u\mu_v}.
+\]
+If either annotation is absent, \(R(X,Y)=1\).
+If \(Y_1\) is observed, the predictive probability under \(H_1\)
+for a possible report \(Y_2=y\) is the numerator with that report,
+divided by \(\mu_u\).
+\end{theorem}
+\begin{proof}
+Reversibility and the semigroup law give
+\[
+ \sum_f\pi_f P(s_1)_{fg}P(s_2)_{fh}=\pi_g P(t)_{gh}.
+\]
+Summing over the two hidden categories with their observation weights
+gives the conditional annotation likelihood \(\langle u,P(t)v\rangle_\pi\).
+Under \(H_0\) it is \(\mu_u\mu_v\). Divide the integrated joint
+likelihood by \(L(X)\) and by the null annotation likelihood.
+The posterior measure has density \(L_t(X)/L(X)\) relative to
+\(\xi\). The stationary marginals are independent of \(t\), hence of \(X\).
+Setting \(u\) or \(v\) to \(\mathbf 1\) gives exact cancellation.
+Dividing by the marginal \(\mu_u\) gives the predictive law.
+\end{proof}
+
+\section{Spectral calculation and expected evidence}
+Let \(\lambda_1=0<\lambda_2\le\cdots\le\lambda_K\) be the eigenvalues
+of \(-Q\) in the weighted inner product, with eigenvectors
+\(\phi_1=\mathbf 1,\phi_2,\ldots,\phi_K\) orthonormal in that
+inner product. The following statement assumes \(K\ge2\).
+\begin{theorem}\label{thm:spectral}
+With \(m_j(X)=\mathbb E_{\xi(\cdot\mid X,H_1)}e^{-\lambda_jt}\),
+\[
+ R(X,Y)=1+
+ \frac{\sum_{j=2}^K
+          m_j(X)\langle u,\phi_j\rangle_\pi\langle v,\phi_j\rangle_\pi}
+      {\mu_u\mu_v}.
+\]
+Consequently
+\[
+ |R(X,Y)-1|\le
+ \frac{m_2(X)\sqrt{\operatorname{Var}_{\pi}(u)
+                   \operatorname{Var}_{\pi}(v)}}{\mu_u\mu_v}.
+\]
+For a prior supported at \(J\) fixed distances, the quantities
+\(m_j\) cost \(O(JK)\) arithmetic after calculating the sequence
+likelihoods and the eigenbasis.
+\end{theorem}
+\begin{proof}
+Detailed balance makes \(Q\) self-adjoint in this inner product. Its
+quadratic form satisfies
+\[
+ -\langle f,Qf\rangle_\pi
+ =\tfrac12\sum_{g,h}\pi_g Q_{gh}\bigl(f(g)-f(h)\bigr)^2.
+\]
+Irreducibility makes the kernel consist of constant functions, and
+the spectral theorem gives the stated orthonormal basis. Expanding \(u,v\) gives the exponential factors at each distance.
+The constant component gives \(\mu_u\mu_v\). Since each \(m_j\le m_2\)
+for \(j\ge2\), Cauchy--Schwarz and orthonormality give the bound.
+\end{proof}
+
+For a fixed \(X\) with positive sequence likelihood, the annotation
+marginals under \(H_1\) are the same as the independent marginals
+under \(H_0\). Thus \(\log R(X,Y)\) is the log ratio of the
+conditional joint annotation probability to the product of those
+marginals. Its expectation under \(H_1\) at that \(X\) is the mutual
+information of the two recorded labels at that \(X\). Averaging over
+\(X\) gives conditional mutual information. Both quantities are
+nonnegative. For a positive joint mass \(r\) and a positive
+product marginal \(s\), \(r\log(r/s)\ge r-s\) follows from
+\(\log(s/r)\le s/r-1\). The convention that a zero joint mass
+contributes zero preserves this inequality. Summing the lower bounds
+gives zero by normalization. A
+particular label pair may still lower the score. For a
+prior over the two hypotheses, one obtains posterior
+odds by multiplying the joint Bayes factor by the prior odds.
+Under \(H_0\) the expectation of the exact joint Bayes factor is
+one if the joint alternative is absolutely continuous with respect
+to the null. This calibration pertains to the stated probability
+models with fixed parameters.
+
+The model applies to fixed parameters, separate categorical observations
+and a product annotation null. Sequence-derived reports and a shared
+functional environment require conditional report laws for the
+corresponding joint observations.
+
+\section*{Credits}
+Jotun Hein and coauthors proposed the function-modeling direction.
+The-Anh Vu-Le directs the catalogue research.
+
+\begin{thebibliography}{9}
+\bibitem{hein} J. Hein et al. Statistical alignment: computational
+properties, homology testing and goodness-of-fit.
+\emph{J. Mol. Biol.} 302:265--279, 2000.
+\href{https://doi.org/10.1006/jmbi.2000.4061}{DOI}.
+\bibitem{sifter} B. E. Engelhardt, M. I. Jordan, K. E. Muratore and
+S. E. Brenner. Protein molecular function prediction by Bayesian
+phylogenomics. \emph{PLoS Comput. Biol.} 1:e45, 2005.
+\href{https://doi.org/10.1371/journal.pcbi.0010045}{DOI}.
+\end{thebibliography}
+\end{document}

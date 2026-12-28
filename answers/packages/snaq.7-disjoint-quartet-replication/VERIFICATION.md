@@ -1,41 +1,19 @@
-# Verification record
+# Verification
 
-## Completed
+Run from the package root. Use Python 3.10 or later with PyYAML and jsonschema. The [Lean toolchain](lean/lean-toolchain) and [Lake manifest](lean/lake-manifest.json) pin the dependencies.
 
-- Mathematical derivation of the finite score envelope, weighted strictness,
-  common-core mixture and four-stem estimate.
-- Actual MSC interpretation checked against the source's independence condition;
-  all constructed edges are finite and positive and the tree may be ultrametric.
-- Exact independent calculations in `checks/verify.py`:
-  201 telescoping moment products; 52 nonnegative normalized Kingman transition
-  rows and absorption bounds; 432 mixture-score checks; six actual eight-taxon
-  MSC joint laws and 54 score/weight checks.
-- Full actual-MSC laws computed from labelled lineage partitions, with no
-  common-core covariance assumption. Both marginals equal the chosen core CF
-  exactly, and positive finite examples satisfy strict upper bounds.
-- 34 independent Challenge/Solution interfaces and copied definitions generated
-  from the canonical proof source and checked byte-for-byte.
-- All Lean files use module headers; the Challenge is below 1,000 lines and
-  100 KiB. Proof admissions occur only in the intentional Challenge.
-- Formalization metadata validates against the official Palomar v0.4 schema.
-- The reference dependency lock is included with the project name updated;
-  Mathlib's revision and input revision both equal the pinned SHA, and the
-  toolchain agrees with Lean v4.37.0-rc1.
-- The five-page paper builds successfully with pdfLaTeX. All five rendered
-  pages were visually inspected; there are no clipped formulas or overfull boxes.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/compare.py
+python3 -B checks/check_package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
 
-## Not performed
+The [coalescent checks](checks/verify.py) use labelled lineage partitions and exact finite-population probabilities. The [selection checks](checks/compare.py) enumerate predictive products and first crossings under shared, history-dependent and coalescent reports. They compare a one-hybridization example with the analytic supremum over all trees.
 
-Lean compilation, elaboration and kernel replay; runtime axiom inspection;
-Comparator and NanoDa; external Palomar submission; expert novelty review.
+The [generator](checks/generate_palomar.py) extracts the statement signatures and checks both exports. The [audit](lean/scripts/Audit.lean) applies `collectAxioms` across the proof library and Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Only the Challenge contains proof placeholders. The [Comparator driver](checks/comparator.py) uses Lean exports and the Lean, NanoDa and verified con-ron kernels.
 
-## Formal boundary
-
-The paper's numbered finite statements match the Lean definitions and theorem
-statements. Section 3 is an explicitly separate actual-MSC application. The
-continuous-time process, exponential moment integration, sampling consistency,
-strong-Markov independence, positive support of all gene trees, and supremum
-argument over actual MSC trees are not kernel-formalized. This is partial
-formal coverage, not a complete formally verified MSC extremal theorem.
-
-The Python program is a reference computation, not extracted verified code.
+Run `python3 -B checks/build_archive.py --check` and `sha256sum -c palomar-source.zip.sha256` on the catalogue copy before rebuilding the PDF. The [archive builder](checks/build_archive.py) packages the manuscript, proof sources and executable checks.

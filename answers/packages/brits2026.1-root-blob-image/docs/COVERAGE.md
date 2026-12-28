@@ -1,13 +1,12 @@
 # Paper–Lean correspondence
 
 The proof language is the paper's explicit finite Fourier-polynomial model.
-`Main.lean` imports every module below. The pinned build and local axiom audit pass for all 30 library theorems and
-matching Solution targets.
+`Main.lean` imports every module below.
 
 ## Definitions and model correspondence
 
 | Canonical module | Mathematical object |
-| --- | --- |
+|---|---|
 | `Defs.lean` | Channels, their four stochastic entries, strict eigenvalue bounds, JC/K2P/K3P equalities, the four literal retained-parent paths, mixture and quartet maps, rational lift |
 | `GraphDefs.lean` | The concrete semi-directed diamond, permitted walks, undirected candidate root edges and reachability |
 | `ContinuousDefs.lean` | The K2P rate inequality, its strict version, the second witness and rational rate-preserving lift |
@@ -35,7 +34,7 @@ statements themselves; it does not formalize matrix logarithms or exponentials.
 ## Results
 
 | Paper statement | Exact Lean counterpart |
-| --- | --- |
+|---|---|
 | Lemma 1: root location and four-switching reduction | `root_reachability_iff`, `network_reduction`, `network_depends_only_on_center` |
 | Lemma 2: two-step strict positivity | `mul_strict`, `kernel_sum`; `semi_effective_strict` applies it to the full network |
 | Lemma 3: explicit stochastic lift | `lift_valid`, `lift_effective`, `lift_has_family` |
@@ -46,42 +45,18 @@ statements themselves; it does not formalize matrix logarithms or exponentials.
 | Theorem 8: full continuous-time K2P image | `semi_continuous_image_iff`, `semi_continuous_quartet_image_iff` |
 | Corollary 9: both witnesses and nonfactorization | `boundary_admissible`, `boundary_not_product`, `semi_boundary_not_network`, `continuous_boundary_strict`, `continuous_boundary_valid`, `semi_continuous_boundary_not_network` |
 | Lemma 10: general finite-path rational lift | `path_coefficient_gap`, `path_mixture_factor`, `path_lift` |
-| Corollary 11: algebraic finite-path realization (graph application below) | `jc_path_lift` |
+| Corollary 11: algebraic finite-path realization (graph application below) | `jc_path_lift`, `jc_marginal`, `jc_glue` |
+| Theorem 12. K3P generators | `k3_rate_image_iff`, `k3_mixture`, `k3_lift_formula` |
 
 The quartet theorems allow arbitrary real competing pendant triples in the
 necessity direction. Sufficiency preserves the target pendant channels. Thus
 requiring physical family/rate constraints on both sets of pendants follows
 whenever the target pendants satisfy them; no pendant-compensation gap remains.
 
-## The general root-two-blob application
+## Scope
 
-The formal generic result accepts actual finite weights and path lengths, with
-positive weights summing to one and a natural upper bound on lengths. It computes
-the mixture by finite sums. It does not assume an injectivity or reconstruction
-conclusion, or an unspecified “effective map” as a hypothesis.
+Lean proves the diamond image criteria in Fourier coordinates, internal-edge recovery, the finite JC path lift and its effect on any exterior response. The generator dictionary, graph reduction for arbitrary regions and interpretation of exterior probabilities are manuscript arguments.
 
-For an actual root two-blob with exactly two boundary edges, conditioning on its
-finitely many reticulation choices gives the two-terminal path interface.
-Sullivant's Proposition 5.6 supplies the standard attachment-marginal gluing
-interpretation; the paper explains how keeping the exterior conditional law
-unchanged transfers the exact local construction to the whole network.
-This graph-to-path/gluing interpretation is a paper-level application of the
-formal finite-sum result, not a formal theorem about arbitrary Lean graph objects.
+The stochastic diamond refutes universal equality for K2P and K3P. The JC argument allows connected exteriors under explicit rooting and single-edge suppression hypotheses. Counting boundary vertices alone permits a contraction of degree four. The paper gives an example and leaves more general suppression conventions open.
 
-The source's broader two-sub-blob terminology uses boundary vertices and can
-include subgraphs of larger blobs. This package does not silently identify that
-class with the two-boundary-edge class. General JC equality for the broader
-class remains outside the result.
-
-## Palomar integrity
-
-There are **30** independent targets. `sync_targets.py` copies the five canonical
-definition modules and exact theorem headers into the Challenge, which imports
-only Mathlib. The Solution imports `RootBlobImage.Main` and supplies matching
-proofs. The script checks byte equality with regenerated files.
-
-Only the Challenge contains intentional target holes. The proof library and
-Solution contain no `sorry`, `admit`, custom `axiom`, `unsafe`, or `native_decide`.
-The supplied future audit checks the transitive dependencies of the 30 library
-and 30 Solution declarations against `propext`, `Classical.choice`, `Quot.sound`.
-That transitive audit, Comparator and NanoDa have not been executed.
+The independent statement modules copy the canonical definitions. The synchronizer regenerates these copies, the declarations and the wrappers.

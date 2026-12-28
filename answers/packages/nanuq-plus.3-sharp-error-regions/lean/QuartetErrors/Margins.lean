@@ -1,4 +1,8 @@
-import QuartetErrors.Interval
+module
+
+public import QuartetErrors.Interval
+
+@[expose] public section
 
 namespace QuartetErrors
 
@@ -109,7 +113,7 @@ theorem positive_survives {e : ℝ} {p q : Vec}
 
 /-- Paper Proposition 6b: the sorted sharp threshold is attained by a finite positive tree. -/
 theorem positive_tree_attainer {q : Vec} (hq : Prob q)
-    (h01 : q 1 ≤ q 0) (h12 : q 2 ≤ q 1)
+    (_h01 : q 1 ≤ q 0) (h12 : q 2 ≤ q 1)
     (hmin : 0 < q 2) (hspread : q 2 < q 0) :
     let e := q 1 - q 2
     let t := q 2 / (1 - e)

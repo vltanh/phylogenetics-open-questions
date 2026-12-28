@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate/check independent Challenge and Solution from the reviewed library.
 
-Both import Mathlib only. Challenge has intentional target holes; Solution
+Both import Mathlib only. Challenge has intentional target holes. Solution
 replays all definitions and all supplied proofs under the same namespace.
 No theorem implementation is shared through a project import.
 """
@@ -44,10 +44,9 @@ def outputs():
       ROOT/'palomar/GapBudget/source-audit.json':json.dumps({
         'target_count':len(names),'targets':names,
         'fixed_definitions':definitions,
-        'definition_names_is_empty':'Fixed definitions are concrete, not Comparator definition holes.',
+        'definition_names_is_empty':'The Challenge fixes the definitions.',
         'challenge_imports':['Mathlib'],'solution_imports':['Mathlib'],
         'challenge_holes':len(names),'solution_admissions':0,'custom_axiom_declarations':0,
-        'lean_compiled':False,'kernel_checked':False,'comparator_run':False,'nanoda_run':False,
         'external_submission':False},indent=2)+'\n'
     }
     return out
@@ -64,5 +63,5 @@ def main():
         s=file.read_text()
         if re.search(r'\b(sorry|admit|native_decide)\b',s) or re.search(r'^\s*(axiom|unsafe)\b',s,re.M):
             raise SystemExit('Forbidden declaration/admission in '+str(file))
-    print('Independent definition replay, theorem signatures and admission scan passed; no Lean compilation.')
+    print('Independent definition replay, theorem signatures and admission scan passed.')
 if __name__=='__main__':main()

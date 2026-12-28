@@ -8,8 +8,8 @@ namespace BinetCounts
 
 variable {α β : Type}
 
-/-- Standard root-component presentation. The first gall side is nonempty;
-for leaf-labelled networks it is chosen to contain the least side taxon.
+/-- Standard root-component presentation. The first gall side is nonempty.
+For leaf-labelled networks it is chosen to contain the least side taxon.
 The canonical orientation and distinct-leaf conditions are in `Valid` below. -/
 inductive Net where
   | leaf (label : ℕ)
@@ -22,26 +22,24 @@ structure Side where
   leftTail : List Net
   right : List Net
 
-/-- An ordered rooted binary tree; the leaf-label minimum convention removes
+/-- An ordered rooted binary tree. The leaf-label minimum convention removes
 local left/right symmetry for phylogenetic-tree assemblies. -/
 inductive BTree (α : Type) where
   | leaf (label : α)
   | fork (left right : BTree α)
   deriving DecidableEq, Repr
 
-/-- Binary series bracketing. A terminal left child has a side-forest decoration;
-a terminal right child has an ordinary-network decoration. -/
+/-- Binary series bracketing. A terminal left child has a side-forest decoration.
+A terminal right child has an ordinary-network decoration. -/
 inductive SerialTree (α β : Type) where
   | node (left : α ⊕ SerialTree α β) (right : β ⊕ SerialTree α β)
 
-/-- Syntactic connected-top atom: a single leaf or gall. Its relation
-connectivity is established in ParallelBridge. -/
+/-- Syntactic connected-top atom: a single leaf or gall. -/
 def Net.ConnectedTop : Net → Prop
   | .fork _ _ => False
   | _ => True
 
-/-- Syntactic ordinary series atom: its root is not a gall. The no-cut
-property under distinct labels is established in ParallelBridge. -/
+/-- Syntactic ordinary series atom: its root is not a gall. -/
 def Net.SeriesAtom : Net → Prop
   | .gall _ _ _ _ => False
   | _ => True

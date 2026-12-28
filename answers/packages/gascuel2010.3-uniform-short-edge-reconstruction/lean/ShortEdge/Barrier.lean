@@ -138,14 +138,14 @@ theorem poissonChange_le_length {r : ℕ} (hr : 2 ≤ r) (ℓ : ℝ) :
   have hrR : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have hr0 : (r : ℝ) ≠ 0 := by linarith
   have hr1 : (r : ℝ) - 1 ≠ 0 := by linarith
-  have hb : 0 ≤ ((r : ℝ) - 1) / r := by positivity
+  have hb : 0 ≤ ((r : ℝ) - 1) / r := div_nonneg (by linarith) (by positivity)
   have he := Real.add_one_le_exp (-((r : ℝ) / ((r : ℝ) - 1)) * ℓ)
   have hstep : 1 - Real.exp (-((r : ℝ) / ((r : ℝ) - 1)) * ℓ) ≤
       ((r : ℝ) / ((r : ℝ) - 1)) * ℓ := by linarith
   calc
     poissonChange r ℓ ≤ (((r : ℝ) - 1) / r) * (((r : ℝ) / ((r : ℝ) - 1)) * ℓ) :=
       mul_le_mul_of_nonneg_left hstep hb
-    _ = ℓ := by field_simp [hr0, hr1]; ring
+    _ = ℓ := by field_simp [hr0, hr1]
 
 theorem poisson_small_edges (T : Tree A) {ℓplus : ℝ}
     (hr : 2 ≤ Fintype.card A) (hT : PoissonEdges ℓplus T) : SmallEdges ℓplus T := by
@@ -158,13 +158,13 @@ theorem poisson_small_edges (T : Tree A) {ℓplus : ℝ}
       refine ⟨?_, ?_, ihT hT, ihU hU⟩
       · intro s
         have heq := hK s s
-        simp only [if_pos rfl] at heq
+        simp at heq
         rw [heq]
         have h := (poissonChange_le_length hr ℓK).trans hℓK
         linarith
       · intro s
         have heq := hL s s
-        simp only [if_pos rfl] at heq
+        simp at heq
         rw [heq]
         have h := (poissonChange_le_length hr ℓL).trans hℓL
         linarith

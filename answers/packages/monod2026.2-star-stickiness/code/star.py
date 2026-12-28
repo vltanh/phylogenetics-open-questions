@@ -1,4 +1,4 @@
-"""Exact star Fréchet tests for finite rational ultrametric data."""
+"""Rational ultrametric input, directional scores, balanced flow, and star tests."""
 from collections import defaultdict, deque
 from dataclasses import dataclass
 from fractions import Fraction
@@ -13,20 +13,36 @@ class Observation:
     mass: Fraction
 
 
-def summarize(n, coordinates, weight=1):
+def exact(value):
+    if isinstance(value, bool) or not isinstance(value, (int, Fraction, str)):
+        raise ValueError("use integers or rational strings for coordinates and weights")
+    return Fraction(value)
+
+
+def vector(n, coordinates):
+    if type(n) is not int or n < 3:
+        raise ValueError("at least three leaves required")
     pairs = tuple(combinations(range(n), 2))
-    d = {p: Fraction(value) for p, value in zip(pairs, coordinates, strict=True)}
-    weight = Fraction(weight)
-    if n < 3 or weight < 0:
-        raise ValueError("at least three leaves and a nonnegative weight required")
+    d = {p: exact(value) for p, value in zip(pairs, coordinates, strict=True)}
     for i, j, k in combinations(range(n), 3):
         times = sorted([d[i, j], d[i, k], d[j, k]])
         if times[-1] != times[-2]:
-            raise ValueError("each observation must be an ultrametric")
+            raise ValueError("observations and candidates must be ultrametric")
+    return d
+
+
+def extrema(d, weight):
+    weight = exact(weight)
+    if weight < 0:
+        raise ValueError("nonnegative weights required")
     lo, hi = min(d.values()), max(d.values())
     return Observation(frozenset(p for p in d if d[p] == lo),
                        frozenset(p for p in d if d[p] == hi),
                        weight * (hi - lo), weight)
+
+
+def summarize(n, coordinates, weight=1):
+    return extrema(vector(n, coordinates), weight)
 
 
 def half_slope(observations, within):
@@ -59,24 +75,26 @@ def within_pairs(partition):
 
 
 def max_flow_cut(capacities, start, goal):
-    """Edmonds–Karp maximum flow and final source-side residual cut."""
+    """Edmonds–Karp flow on an acyclic graph, with its final residual cut."""
     residual = defaultdict(Fraction, capacities)
     adjacent = defaultdict(set)
     for a, b in capacities:
         adjacent[a].add(b)
         adjacent[b].add(a)
+    adjacent = {key: sorted(values) for key, values in adjacent.items()}
     total = Fraction(0)
     while True:
         parents = {start: start}
         queue = deque([start])
         while queue and goal not in parents:
             a = queue.popleft()
-            for b in adjacent[a]:
+            for b in adjacent.get(a, ()):
                 if b not in parents and residual[a, b] > 0:
                     parents[b] = a
                     queue.append(b)
         if goal not in parents:
-            return total, frozenset(parents)
+            flow = {edge: cap - residual[edge] for edge, cap in capacities.items()}
+            return total, frozenset(parents), flow
         path = []
         current = goal
         while current != start:
@@ -90,8 +108,8 @@ def max_flow_cut(capacities, start, goal):
         total += amount
 
 
-def star_test(n, observations):
-    """Determine star optimality by one max flow and return a negative partition if any."""
+def balanced_flow(observations):
+    """Return the minimum half-slope, a minimizing mask and the arc flows."""
     start, goal = ("s",), ("t",)
     weight = sum((obs.weighted_radius for obs in observations), Fraction(0))
     if sum(obs.mass for obs in observations) <= 0:
@@ -107,10 +125,16 @@ def star_test(n, observations):
             capacities[lo, ("pair", a)] = weight + 1
         for b in obs.maximum:
             capacities[("pair", b), hi] = weight + 1
-    value, cut = max_flow_cut(capacities, start, goal)
-    if weight == value:
+    value, cut, flow = max_flow_cut(capacities, start, goal)
+    selected = frozenset(v[1] for v in cut if v[0] == "pair")
+    return value - weight, selected, flow
+
+
+def star_test(n, observations):
+    """Determine star optimality by one max flow and return a negative partition if any."""
+    slope, selected, _ = balanced_flow(observations)
+    if slope == 0:
         return True, None, Fraction(0)
-    selected = {v[1] for v in cut if v[0] == "pair"}
     partition = component_partition(n, selected)
     return False, partition, half_slope(observations, within_pairs(partition))
 

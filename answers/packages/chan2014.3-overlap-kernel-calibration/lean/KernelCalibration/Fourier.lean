@@ -16,7 +16,7 @@ theorem base_symmetric (a b : Base) : baseSign a b = baseSign b a := by
 
 theorem base_orthogonal (a b : Base) :
     (∑ x : Base, baseSign a x * baseSign b x) = if a = b then 4 else 0 := by
-  fin_cases a <;> fin_cases b <;> norm_num [baseSign, Fin.sum_univ_succ]
+  fin_cases a <;> fin_cases b <;> norm_num [baseSign, Fin.sum_univ_succ, Polynomial.C_ofNat]
 
 theorem base_noise (ρ : ℝ) (a x : Base) :
     (∑ y : Base, transition ρ x y * baseSign a y) =
@@ -50,7 +50,7 @@ theorem character_symmetric {n : ℕ} (a x : Word n) : character a x = character
 theorem character_orthogonal {n : ℕ} (a b : Word n) :
     (∑ x : Word n, character a x * character b x) = if a = b then mass n else 0 := by
   simp only [character, ← Finset.prod_mul_distrib]
-  rw [tensor_sum]
+  rw [tensor_sum (fun i t => baseSign (a i) t * baseSign (b i) t)]
   simp only [base_orthogonal]
   by_cases hab : a = b
   · subst b
@@ -91,7 +91,7 @@ theorem fourier_inversion {n : ℕ} (f : Word n → ℝ) (x : Word n) :
   calc
     (∑ a : Word n, ((∑ y : Word n, f y * character a y) / mass n) * character a x)
         = (∑ y : Word n, f y * ∑ a : Word n, character a y * character a x) / mass n := by
-          simp only [div_eq_mul, Finset.sum_mul, Finset.mul_sum]
+          simp only [div_eq_mul_inv, Finset.sum_mul, Finset.mul_sum]
           rw [Finset.sum_comm]
           apply Finset.sum_congr rfl
           intro y _
@@ -121,7 +121,12 @@ theorem parseval {n : ℕ} (f g : Word n → ℝ) :
           apply Finset.sum_congr rfl
           intro a _
           ring
-    _ = _ := by simp [average_sum, average_mul, coefficient, mul_comm]
+    _ = _ := by
+      rw [average_sum]
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [average_mul, mul_comm]
+      rfl
 
 theorem degree_le {n : ℕ} (a : Word n) : degree a ≤ n := by
   simpa [degree] using Finset.card_filter_le (Finset.univ : Finset (Fin n)) (fun i => a i ≠ 0)
@@ -133,7 +138,7 @@ theorem degree_zero_iff {n : ℕ} (a : Word n) : degree a = 0 ↔ a = zeroWord n
 theorem noise_character {n : ℕ} (ρ : ℝ) (a x : Word n) :
     noise ρ (character a) x = ρ ^ degree a * character a x := by
   simp only [noise, wordTransition, character, ← Finset.prod_mul_distrib]
-  rw [tensor_sum]
+  rw [tensor_sum (fun i t => transition ρ (x i) t * baseSign (a i) t)]
   simp only [base_noise, Finset.prod_mul_distrib]
   congr 1
   rw [Finset.prod_ite]
@@ -171,7 +176,6 @@ theorem noise_expansion {n : ℕ} (ρ : ℝ) (f : Word n → ℝ) (x : Word n) :
           rw [Finset.sum_comm]
           apply Finset.sum_congr rfl
           intro a _
-          simp only [Finset.mul_sum]
           apply Finset.sum_congr rfl
           intro y _
           ring
@@ -200,16 +204,28 @@ theorem scalar_moment_formula {n : ℕ} (ρ : ℝ) (f : Word n → ℝ) :
   have expand : scalarMoment ρ f =
       average (fun x => f x ^ 2) - 2 * average (fun x => f x * noise ρ f x) +
         average (noise ρ (fun x => f x ^ 2)) := by
-    unfold scalarMoment average noise
-    simp_rw [sub_sq, mul_add, mul_sub, Finset.sum_add_distrib,
-      Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
-      word_transition_sum]
+    have point (x : Word n) : (∑ y, wordTransition ρ x y * (f x - f y)^2) =
+        f x ^ 2 - 2 * (f x * noise ρ f x) + noise ρ (fun y => f y ^ 2) x := by
+      calc
+        _ = ∑ y, (f x ^ 2 * wordTransition ρ x y -
+              2 * (f x * (wordTransition ρ x y * f y)) + wordTransition ρ x y * f y ^ 2) := by
+            apply Finset.sum_congr rfl
+            intro y _
+            ring
+        _ = _ := by
+            rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+              word_transition_sum, mul_one, ← Finset.mul_sum, ← Finset.mul_sum]
+            rfl
+    simp only [scalarMoment, average, point, Finset.sum_add_distrib,
+      Finset.sum_sub_distrib, ← Finset.mul_sum]
     ring
   rw [expand, average_noise, noise_correlation]
   have hp : average (fun x => f x ^ 2) = ∑ a : Word n, (coefficient f a)^2 := by
     simpa only [pow_two] using parseval f f
   rw [hp]
-  simp only [Finset.mul_sum, Finset.sum_sub_distrib, mul_sub]
+  have he (a : Word n) : coefficient f a ^ 2 * (1 - ρ ^ degree a) =
+      coefficient f a ^ 2 - ρ ^ degree a * coefficient f a ^ 2 := by ring
+  simp only [he, Finset.sum_sub_distrib]
   ring
 
 theorem energy_nonnegative {n d : ℕ} (f : Word n → Fin d → ℝ) (a : Word n) :

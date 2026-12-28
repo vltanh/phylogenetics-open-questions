@@ -9,10 +9,12 @@ open Finset
 variable {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι]
 variable {P : ι → System α} {w : ι → ℚ}
 
+omit [Fintype α] in
 theorem complete_contains (F : System α) : F ⊆ complete F := by
   intro a ha
   exact Finset.mem_union_left _ ha
 
+omit [Fintype α] in
 theorem complete_closed (F : System α) (a : SP α)
     (ha : a ∈ complete F) (hne : a.2 ≠ ∅) : stem a ∈ complete F := by
   rcases Finset.mem_union.mp ha with ha | ha
@@ -33,7 +35,7 @@ theorem complete_minimal (F G : System α) (hG : Compatible G) (hFG : F ⊆ G) :
 
 theorem completion_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
     {p q : ℚ} (hp : (1 : ℚ) / 2 ≤ p) (hq : (2 : ℚ) / 3 ≤ q)
-    (hp1 : p < 1) (hq1 : q < 1) :
+    (hp1 : p < 1) (_hq1 : q < 1) :
     Compatible (complete (consensus P w p q)) := by
   let F := consensus P w p q
   have hhalf : ∀ a ∈ F, (1 : ℚ) / 2 < support P w a := by
@@ -43,7 +45,7 @@ theorem completion_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
   have hthird : ∀ a ∈ F, a.2 ≠ ∅ → (2 : ℚ) / 3 < support P w a := by
     intro a ha hne
     have hx := (mem_consensus p q a).mp ha
-    simp only [quota, hne, if_false] at hx
+    simp only [quota, hne, ite_false] at hx
     linarith
   apply compatible_of_margins hw hP
   · apply complete_contains F
@@ -68,10 +70,12 @@ theorem completion_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
       have hzero : a.2 = ∅ := by rw [← hba]; rfl
       exact (hne hzero).elim
 
+omit [Fintype α] in
 theorem prune_subset (F : System α) : prune F ⊆ F := by
   intro a ha
   exact (Finset.mem_filter.mp ha).1
 
+omit [Fintype α] in
 theorem prune_closed (F : System α) (a : SP α)
     (ha : a ∈ prune F) (hne : a.2 ≠ ∅) : stem a ∈ prune F := by
   have ha' := Finset.mem_filter.mp ha
@@ -89,7 +93,7 @@ theorem prune_maximal (F G : System α) (hG : Compatible G) (hGF : G ⊆ F) :
 
 theorem pruning_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
     {p q : ℚ} (hp : (1 : ℚ) / 2 ≤ p) (hq : (2 : ℚ) / 3 ≤ q)
-    (hp1 : p < 1) (hq1 : q < 1) :
+    (hp1 : p < 1) (_hq1 : q < 1) :
     Compatible (prune (consensus P w p q)) := by
   let F := consensus P w p q
   apply compatible_of_margins hw hP
@@ -108,10 +112,9 @@ theorem pruning_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
     linarith [quota_half hp hq a]
   · intro a ha hne
     have hx := (mem_consensus p q a).mp (prune_subset F ha)
-    simp only [quota, hne, if_false] at hx
+    simp only [quota, hne, ite_false] at hx
     linarith
 
-/-- The two repairs are canonical in the inclusion order, not only locally minimal. -/
 theorem canonical_repairs (hw : Weights w) (hP : ∀ i, Compatible (P i))
     {p q : ℚ} (hp : (1 : ℚ) / 2 ≤ p) (hq : (2 : ℚ) / 3 ≤ q)
     (hp1 : p < 1) (hq1 : q < 1) :

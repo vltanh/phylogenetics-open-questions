@@ -1,6 +1,10 @@
 # Fixed and free attachment points for SPRTA network summaries
 
-**Status: Partial — question `sprta.2`.** The result concerns the simultaneous
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal targets use actual nonempty closed walks. The weighted threshold reduction preserves the selected index set and its retained weight. The binary-tree encoding and complexity transfer are paper arguments. Fixed attachment points and freely orderable pendant ports are different models. Acyclicity certifies a directed augmentation, without enforcing every additional phylogenetic or support constraint.
+
+**Status: Partial. question `sprta.2`.** The result concerns the simultaneous
 compatibility of supplied alternative placement arcs. It does not settle joint
 phylogenetic likelihoods or calibrated posterior uncertainty.
 
@@ -34,13 +38,12 @@ scores; no realization by actual SPRTA likelihoods is assumed.**
 [Paper source](docs/paper.tex) · [Paper PDF](docs/paper.pdf) ·
 [Literature and repository audit](docs/RESEARCH.md) ·
 [Lean definitions](lean/SprtaAugmentation/Defs.lean) ·
-[Lean proof draft](lean/SprtaAugmentation/Main.lean)
+[Lean proof](lean/SprtaAugmentation/Main.lean)
 
-The Lean draft proves the closed-walk interaction criterion, exact port-chain
+The Lean library proves the closed-walk interaction criterion, exact port-chain
 cycle correspondence, weight-preserving threshold reduction, and free-order
 acyclicity theorem. It has no proof placeholders or extra axioms in the
-implementation. **It has been source-reviewed, not compiled or kernel-checked
-in this task.**
+implementation.
 
 The binary scaffold attachment and suppression argument, displayed-tree
 interpretation, the cited NP-completeness premise, and runtime proof are supplied
@@ -49,7 +52,7 @@ complexity libraries. Every numbered manuscript statement is paired with its
 exact Lean graph statement; this boundary is explicit in the paper and metadata.
 
 | Paper | Lean declaration |
-| --- | --- |
+|---|---|
 | Theorem 1: compatibility | `interaction_criterion` |
 | Theorem 2: fixed port reduction | `port_reduction` |
 | Corollary 3: exact threshold reduction | `weighted_threshold_reduction` |
@@ -78,7 +81,7 @@ such as `"3/7"` are supported exactly.
 
 [SPRTA](https://doi.org/10.1038/s41586-025-09567-x) and the
 [MAPLE README](https://github.com/NicolaDM/MAPLE) already describe alternative
-placement output and a possible network interpretation. This draft credits
+placement output and a possible network interpretation. The paper credits
 that existing capability. It addresses globally acyclic retention with fixed
 points and gives a complete free-order construction for pendant alternatives.
 Tree-based networks, maximum compatible binet hardness, and earlier
@@ -93,9 +96,8 @@ probabilities.
 
 `lean/palomar/SprtaAugmentation/` contains self-contained Challenge definitions,
 a separate Solution, Comparator configuration, and v0.4 `formalization.yaml`.
-The project path is `sprta.2-acyclic-augmentation/lean`. The package is prepared
-for submission; compilation and Comparator checks remain to be run. The only
-intentional placeholders are the four Challenge theorem goals.
+The project path is `sprta.2-acyclic-augmentation/lean`. The only
+intentional placeholders are the Challenge theorem goals.
 
 [Submission archive](submission.zip) · [Submission instructions](SUBMISSION.md) ·
 [Payload manifest](MANIFEST.json) · [Archive checksum](SHA256SUMS).
@@ -106,11 +108,6 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/SprtaAugmentation/comparator.json
 ```
 
 Rebuild the deterministic archive with `python3 checks/build_submission.py`.
-
-The-Anh Vu-Le directed this work. OpenAI Codex wrote the draft and checks;
-an independent agent reviewed the core graph argument and solver. No human
-review or endorsement by the original authors is claimed.

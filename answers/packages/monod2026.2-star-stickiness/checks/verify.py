@@ -5,11 +5,14 @@ from itertools import combinations, permutations
 import json
 from pathlib import Path
 import random
+import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
-from star import (component_partition, half_slope, nonunique_at_star, star_test,
-                  summarize, within_pairs)
+from star import (component_partition, extrema, half_slope, nonunique_at_star, star_test,
+                  summarize, vector, within_pairs)
+from candidate import distance, loss, test
+from compute import find_mean, project
 
 
 def subsets(values):
@@ -104,21 +107,111 @@ def exchangeable_check(n, sample, rng, stats):
               [frozenset(rng.sample(edges, rng.randint(1, len(edges) - 1)))
                for _ in range(40)])
     for within in proper:
-        assert half_slope(observations, within) >= Fraction(total, 2 * len(edges))
+        assert half_slope(observations, within) >= Fraction(total, len(edges))
         assert half_slope(observations, within_pairs(component_partition(n, within))) <= (
             half_slope(observations, within))
         stats["exchangeable_margin_checks"] += 1
+    for blocks in partitions(tuple(range(n))):
+        if 1 < len(blocks) < n:
+            assert half_slope(observations, within_pairs(blocks)) >= Fraction(total, n)
+            stats["rooted_exchangeability_checks"] += 1
+
+
+def extremal(n, stats):
+    pairs = tuple(combinations(range(n), 2))
+    y = {e: 2 if 0 in e else int(e != (1, 2)) for e in pairs}
+    orbit = [summarize(n, (y[tuple(sorted((p[i], p[j])))] for i, j in pairs))
+             for p in permutations(range(n))]
+    total = sum(o.weighted_radius for o in orbit)
+    assert half_slope(orbit, frozenset(pairs) - {(1, 2)}) == Fraction(total, len(pairs))
+    rooted = frozenset(e for e in pairs if 0 not in e)
+    assert half_slope(orbit, rooted) == Fraction(total, n)
+    stats["extremal_orbits"] += 1
+
+
+def allocation(records, flows):
+    net = Counter()
+    for rec, row in zip(records, flows, strict=True):
+        for key, mask, sign in (("low", rec.minimum, 1), ("high", rec.maximum, -1)):
+            assert sum(Fraction(t) for a, b, t in row[key]) == rec.weighted_radius
+            for a, b, t in row[key]:
+                assert (a, b) in mask and Fraction(t) > 0
+                net[a, b] += sign * Fraction(t)
+    assert not any(net.values())
+
+
+def rooted(n, sample, z, stats):
+    """Compute all feasible cut slopes by direct rational perturbation."""
+    result = test(n, sample, z, include_flow=True)
+    records = [extrema({e: y[e] - z[e] for e in z}, w) for w, y in sample]
+    levels = [set(z.values()), *({y[e] - z[e] for e in z} for _, y in sample)]
+    step = min([Fraction(1)] + [a - b for row in levels for a in row for b in row if a > b]) / 4
+    margins = []
+    initial = loss(sample, z)
+    stable = True
+    flat = False
+    for w in subsets(tuple(z)):
+        if not w or len(w) == len(z):
+            continue
+        try:
+            u = vector(n, [z[e] - step * int(e in w) for e in z])
+        except ValueError:
+            continue
+        v = vector(n, [z[e] - 2 * step * int(e in w) for e in z])
+        slope = half_slope(records, w)
+        assert 4 * loss(sample, u) - loss(sample, v) - 3 * initial == 4 * step * slope
+        margins.append(slope)
+        if not slope:
+            stable &= all(not half_slope([row], w) for row in records)
+            flat |= initial == loss(sample, u)
+        stats["rooted_feasible_cut_checks"] += 1
+    assert result["is_mean"] == (min(margins) >= 0)
+    if result["is_mean"]:
+        allocation(records, result["allocation"])
+        assert result["unique_rooted_mean"] == (not flat)
+        assert result["strict_growth"] == (min(margins) > 0)
+        assert result["iid_eventually_mean"] == stable
+        assert result["iid_eventually_unique"] == (stable and not flat)
+    for key in ("flat", "descent"):
+        if key in result:
+            out = result[key]
+            u = vector(n, out["coordinates"])
+            assert distance(z, u) == Fraction(out["step"]) > 0
+            assert loss(sample, u) == Fraction(out["loss"])
+            assert (loss(sample, u) < initial if key == "descent" else loss(sample, u) == initial)
+    stats["rooted_candidate_checks"] += 1
+
+
+def rooted_trials(rng, counts):
+    for n in (3, 4):
+        for _ in range(24):
+            sample = [(Fraction(rng.randint(1, 5), rng.randint(1, 6)),
+                       vector(n, random_ultrametric(n, rng))) for _ in range(rng.randint(1, 5))]
+            point = {e: Fraction(rng.randint(-5, 5)) for e in sample[0][1]}
+            z = vector(n, project(sample, point).values())
+            assert all(distance(z, y) <= distance(point, y) for _, y in sample)
+            sample.append((Fraction(0), vector(n, random_ultrametric(n, rng))))
+            optimum = find_mean(n, sample)
+            rooted(n, sample, optimum, counts)
+            rooted(n, sample, z, counts)
+            rooted(n, sample, sample[0][1], counts)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     counts = Counter()
     rng = random.Random(202602)
     folder = Path(__file__).resolve().parents[1] / "examples"
     for name in sorted(folder.glob("*.json")):
         spec = json.loads(name.read_text())
+        if spec.get("space") == "palm":
+            continue
         deterministic(spec["leaves"], [tuple(item["coordinates"]) for item in spec["observations"]],
                       [item.get("weight", 1) for item in spec["observations"]], counts)
     for n in range(3, 6):
+        extremal(n, counts)
         for i in range(75):
             count = rng.randint(1, 9)
             sample = [random_ultrametric(n, rng) for _ in range(count)]
@@ -126,4 +219,7 @@ if __name__ == "__main__":
             deterministic(n, sample, weights, counts)
         for _ in range(8):
             exchangeable_check(n, random_ultrametric(n, rng), rng, counts)
+    rooted_trials(rng, counts)
+    if args.check:
+        assert dict(counts) == json.loads(Path(__file__).with_name("results.json").read_text())
     print(json.dumps(dict(counts), indent=2, sort_keys=True))

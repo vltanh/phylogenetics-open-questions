@@ -9,10 +9,6 @@ namespace TemporalRefinement
 
 open scoped BigOperators
 
-def allSwitchings (N : Graph) : Finset (Finset Arc) := by
-  classical
-  exact N.arcs.powerset.filter (switching N)
-
 private theorem mem_pre_arc {A : Finset Arc} {u v : V} :
     u ∈ pre A v ↔ (u,v) ∈ A := by
   classical
@@ -118,9 +114,6 @@ theorem switching_count_valid {binary : Bool} {N : Graph} {X : Finset ℕ}
       rcases ht with htree | hretic
       · exact le_of_eq (congrArg Prod.fst htree).symm
       · exact (by decide : 1 ≤ 2).trans hretic.2.1
-
-def switchingRows (N : Graph) (X : Finset ℕ) : Row → Prop :=
-  fun row => row ∈ (allSwitchings N).image (fun A => clades N A X)
 
 theorem switching_cover_bound {binary : Bool} {P : Profile} {k : ℕ} {N : Graph}
     (hv : valid binary N P.taxa) (hk : rank N ≤ k)

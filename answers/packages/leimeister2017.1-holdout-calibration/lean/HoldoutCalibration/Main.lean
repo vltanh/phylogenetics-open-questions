@@ -96,7 +96,7 @@ theorem joint_event_formula {α : Type*} (E A : Finset α)
         unfold eventMass
         rw [← Finset.mul_sum]
   unfold joint cross
-  simp_rw [Finset.sum_div, Finset.sum_add_distrib]
+  simp only [← Finset.sum_div, Finset.sum_add_distrib]
   rw [hp, hq]
 
 theorem marginal_event_formula {α : Type*} [Fintype α]
@@ -112,7 +112,7 @@ theorem joint_row_formula {α : Type*} [Fintype α]
     (hP : (∑ y, P y) = 1) (hQ : (∑ y, Q y) = 1) :
     (∑ y, joint h b P Q x y) = marginal h b (P x) (Q x) := by
   unfold joint marginal
-  simp_rw [Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum, hP, hQ, mul_one]
+  simp only [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum, hP, hQ, mul_one]
 
 theorem joint_total {α : Type*} [Fintype α]
     (h b : ℝ) (P Q : α → ℝ) (ht : h + b ≠ 0)
@@ -141,8 +141,7 @@ theorem joint_symmetric {α : Type*} (h b : ℝ) (P Q : α → ℝ) (x y : α) :
 theorem marginal_contrast (h b p q : ℝ) (ht : h + b ≠ 0) :
     marginal h b p q - q = h * (p - q) / (h + b) := by
   unfold marginal
-  field_simp [ht]
-  ring
+  field_simp [ht] <;> ring
 
 theorem observable_contrast_iff (h b p q : ℝ) (ht : h + b ≠ 0) (hh : h ≠ 0) :
     marginal h b p q - q = 0 ↔ p - q = 0 := by
@@ -160,8 +159,7 @@ theorem cross_contrast (h b p r q s : ℝ) (ht : h + b ≠ 0) :
     cross h b p r q s - s * marginal h b p q =
       p * (marginal h b r s - s) := by
   unfold cross marginal
-  field_simp [ht]
-  ring
+  field_simp [ht] <;> ring
 
 theorem recover_event (h b p r q s : ℝ) (ht : h + b ≠ 0)
     (hh : h ≠ 0) (hr : r - s ≠ 0) :
@@ -178,16 +176,14 @@ theorem centered_cross (h b p q : ℝ) (ht : h + b ≠ 0) :
     cross h b p p q q - 2 * q * marginal h b p q + q^2 =
       h * (p - q)^2 / (h + b) := by
   unfold cross marginal
-  field_simp [ht]
-  ring
+  field_simp [ht] <;> ring
 
 theorem recover_selected_weight (h b p q : ℝ) (ht : h + b ≠ 0)
     (hh : h ≠ 0) (hpq : p - q ≠ 0) :
     recoverWeight (marginal h b p q) (cross h b p p q q) q = h / (h + b) := by
   unfold recoverWeight
   rw [marginal_contrast h b p q ht, centered_cross h b p q ht]
-  field_simp [ht, hh, hpq]
-  ring
+  field_simp [ht, hh, hpq] <;> ring
 
 theorem informative_symbol {α : Type*} (P Q : α → ℝ) (hPQ : P ≠ Q) :
     ∃ x, P x - Q x ≠ 0 := by
@@ -244,24 +240,23 @@ theorem joint_identifies_law_and_weight {α : Type*} [Fintype α]
 theorem sum_marginal {α : Type*} [Fintype α] (h b : ℝ) (P Q : α → ℝ) :
     (∑ x, marginal h b (P x) (Q x)) = marginal h b (∑ x, P x) (∑ x, Q x) := by
   unfold marginal
-  simp_rw [Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp only [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
 
 theorem marginal_common (h b p : ℝ) (ht : h + b ≠ 0) :
     marginal h b p p = p := by
   unfold marginal
-  field_simp [ht]
-  ring
+  field_simp [ht] <;> ring
 
 theorem product_background_row {α β : Type*} [Fintype β]
     (μ : α → ℝ) (ν : β → ℝ) (hν : (∑ b, ν b) = 1) (a : α) :
     tableRow (productBackground μ ν) a = μ a := by
-  unfold tableRow productBackground
+  simp only [tableRow, productBackground]
   rw [← Finset.mul_sum, hν, mul_one]
 
 theorem product_background_col {α β : Type*} [Fintype α]
     (μ : α → ℝ) (ν : β → ℝ) (hμ : (∑ a, μ a) = 1) (b : β) :
     tableCol (productBackground μ ν) b = ν b := by
-  unfold tableCol productBackground
+  simp only [tableCol, productBackground]
   rw [← Finset.sum_mul, hμ, one_mul]
 
 theorem observed_common_row {α β : Type*} [Fintype β]
@@ -290,11 +285,12 @@ theorem infer_product_background {α β : Type*} [Fintype α] [Fintype β]
     (hrow : ∀ a, tableRow P a = μ a) (hcol : ∀ b, tableCol P b = ν b)
     (x : α × β) :
     inferredProduct (observedTable h b P (productBackground μ ν)) x = productBackground μ ν x := by
-  unfold inferredProduct productBackground
+  unfold inferredProduct
   rw [observed_common_row h b P (productBackground μ ν) μ ht hrow
         (product_background_row μ ν hν),
       observed_common_col h b P (productBackground μ ν) ν ht hcol
         (product_background_col μ ν hμ)]
+  rfl
 
 theorem recover_inferred_product_background {α β : Type*} [Fintype α] [Fintype β]
     (h b : ℝ) (P : α × β → ℝ) (μ : α → ℝ) (ν : β → ℝ)
@@ -328,11 +324,10 @@ theorem perturbation_bound (mx ma c qa p hx ha hc ex ea ec : ℝ)
       ec + |qa| * ex + |p| * ea := by
     calc
       _ = |((hc - c) + -(qa * (hx - mx))) + -(p * (ha - ma))| := by
-        congr 1
-        ring
-      _ ≤ |(hc - c) + -(qa * (hx - mx))| + |-(p * (ha - ma))| := abs_add _ _
+        congr 1 <;> ring
+      _ ≤ |(hc - c) + -(qa * (hx - mx))| + |-(p * (ha - ma))| := abs_add_le _ _
       _ ≤ (|hc - c| + |-(qa * (hx - mx))|) + |-(p * (ha - ma))| :=
-        add_le_add_right (abs_add _ _) _
+        add_le_add_left (abs_add_le _ _) _
       _ = |hc - c| + |qa| * |hx - mx| + |p| * |ha - ma| := by
         rw [abs_neg, abs_neg, abs_mul, abs_mul]
       _ ≤ ec + |qa| * ex + |p| * ea :=
@@ -373,11 +368,10 @@ theorem background_perturbation_bound (mx ma c qa p hx ha hc hq ε η : ℝ)
   have hbase : |(hc - c) - qa * (hx - mx) - p * (ha - ma)| ≤ 3 * ε := by
     calc
       _ = |((hc - c) + -(qa * (hx - mx))) + -(p * (ha - ma))| := by
-        congr 1
-        ring
-      _ ≤ |(hc - c) + -(qa * (hx - mx))| + |-(p * (ha - ma))| := abs_add _ _
+        congr 1 <;> ring
+      _ ≤ |(hc - c) + -(qa * (hx - mx))| + |-(p * (ha - ma))| := abs_add_le _ _
       _ ≤ (|hc - c| + |-(qa * (hx - mx))|) + |-(p * (ha - ma))| :=
-        add_le_add_right (abs_add _ _) _
+        add_le_add_left (abs_add_le _ _) _
       _ = |hc - c| + qa * |hx - mx| + p * |ha - ma| := by
         rw [abs_neg, abs_neg, abs_mul, abs_mul, abs_of_nonneg hq0, abs_of_nonneg hp0]
       _ ≤ ε + qa * ε + p * ε :=
@@ -388,7 +382,7 @@ theorem background_perturbation_bound (mx ma c qa p hx ha hc hq ε η : ℝ)
     rw [abs_mul]
     exact (mul_le_mul hqe hgap (abs_nonneg _) hη).trans_eq (mul_one η)
   apply (div_le_div_iff_of_pos_right (abs_pos.mpr hd)).2
-  exact (abs_add _ _).trans (add_le_add hbase hextra)
+  exact (abs_add_le _ _).trans (add_le_add hbase hextra)
 
 theorem product_cell_error_bound (u v hu hv ε : ℝ)
     (hue : |hu - u| ≤ ε) (hve : |hv - v| ≤ ε) (he : 0 ≤ ε)
@@ -396,7 +390,7 @@ theorem product_cell_error_bound (u v hu hv ε : ℝ)
     |hu * hv - u * v| ≤ 2 * ε := by
   calc
     _ = |hu * (hv - v) + v * (hu - u)| := by congr 1; ring
-    _ ≤ |hu * (hv - v)| + |v * (hu - u)| := abs_add _ _
+    _ ≤ |hu * (hv - v)| + |v * (hu - u)| := abs_add_le _ _
     _ = hu * |hv - v| + v * |hu - u| := by
       rw [abs_mul, abs_mul, abs_of_nonneg hhu0, abs_of_nonneg hv0]
     _ ≤ hu * ε + v * ε := add_le_add
@@ -465,8 +459,7 @@ theorem no_signal_joint {α : Type*} (b : ℝ) (P Q : α → ℝ)
 theorem identical_laws_joint {α : Type*} (h b : ℝ) (Q : α → ℝ)
     (ht : h + b ≠ 0) (x y : α) : joint h b Q Q x y = Q x * Q y := by
   unfold joint
-  field_simp [ht]
-  ring
+  field_simp [ht] <;> ring
 
 theorem leaked_selector_counterexample :
     recover (1/2) (1/2) (1/2) (1/4) = (3/2 : ℝ) ∧ (1 : ℝ) < 3/2 := by

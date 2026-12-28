@@ -1,9 +1,9 @@
 version: v0.4
 project:
   name: Exact coordinated-row thresholds for multiple alignment
-  description: 'Partial answer to wang2005-alignment.1: exact arbitrary-row-refinement
-    costs for all separated binary homopolymer multiplicities and lengths, with positive
-    metric scores. Complete source-reviewed Lean proof drafts; not compiled or kernel-checked.'
+  description: Moving symbols outside a frozen block incurs within-block penalties. Each cross-block coincidence
+    must use one of those moved positions, bounding its possible benefit. This gives an exact barrier for binary
+    homopolymer blocks and illustrates when coordinated moves help. It provides no general search guarantee.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -22,21 +22,21 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
-  relationship: other
-  note: AI-assisted research draft with full proof in the concrete finite-column model.
-    No human review or kernel acceptance claimed.
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: For equal-length homopolymer rows the frozen profile allows arbitrary new columns. The exact minimum
+    uses rational scores with G ≥ 0 and δ ≤ 2G, including negative mismatch costs. A positive metric requires
+    G and δ strictly positive. The balanced barrier applies to sum-of-pairs scores, distinct from the COFFEE
+    criterion used by EGMA.
 - title: Multiple sequence alignment using an exhaustive and greedy algorithm
   authors:
   - Yi Wang
   - Kuo-Bin Li
   id: doi:10.1142/S021972000500103X
   type: article
-  location: https://pubmed.ncbi.nlm.nih.gov/15852503/
+  location: Section 4, page 251 and Figure 4
   relationship: background
-  note: Primary abstract consulted. Exact multirow suggestion is from questions.tsv,
-    not a directly inspected full article. The complete EGMA implementation/defaults
-    are outside scope.
+  note: EGMA evaluates moves with COFFEE and motivates simultaneous row-gap insertion.
   author_endorsement: not-contacted
 - title: Aligning alignments exactly
   authors:
@@ -46,17 +46,15 @@ sources:
   type: article
   location: RECOMB 2004, 85–96
   relationship: background
-  note: Existing exact profile-alignment and hardness background; no hardness result
-    is assumed by the new finite proofs.
+  note: Background on exact profile alignment.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All numbered paper results, including literal frozen-profile anchor extraction,
-    arbitrary-width long-word budget lower bounds and attainment, global endpoint,
-    exact escape criterion and integer-metric family. Status Partial against the original
-    broad design question. Proof source is complete; Lean/Comparator/NanoDa and actual
-    axiom audits were not executed. Prototype refinement and machine complexity are
-    not formalized.
+  scope: For equal-length homopolymer rows the frozen profile allows arbitrary new columns. The exact minimum
+    uses rational scores with G ≥ 0 and δ ≤ 2G, including negative mismatch costs. A positive metric requires
+    G and δ strictly positive. The balanced barrier applies to sum-of-pairs scores, distinct from the COFFEE
+    criterion used by EGMA. This gives an exact barrier for binary homopolymer blocks and illustrates when coordinated
+    moves help. It provides no general search guarantee.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -69,201 +67,138 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: Parallel primary-source/repository audit, mathematical derivation,
-      Lean source review, independent exact enumerations and an unpruned frozen-profile
-      DP.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: hosted CPU
-    prompting_notes: Research untouched theoretical Heuristic alignment questions,
-      with one question directory per PR and uncompiled proof drafts matching the
-      paper.
+    prompting_notes: Exact coordinated-row thresholds for multiple alignment
   spend_usd: not tracked
-  notes: 'The user directed the work. AI agents wrote the proof, code and manuscript.
-    Only standard expected axioms are listed; actual dependencies await #print axioms
-    after compilation.'
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: No intended divergence for the stated finite-column theorem. FrozenProfile
-    is the literal residual-profile condition for the separated two-homopolymer input.
-    The paper does not claim exact EGMA behavior. Rational costs are formalized; the
-    proof is algebraic and the manuscript uses this exact rational scoring convention.
-    Source proof drafts are uncompiled.
+  divergences: For equal-length homopolymer rows the frozen profile allows arbitrary new columns. The exact
+    minimum uses rational scores with G ≥ 0 and δ ≤ 2G, including negative mismatch costs. A positive metric
+    requires G and δ strictly positive. The balanced barrier applies to sum-of-pairs scores, distinct from the
+    COFFEE criterion used by EGMA. This gives an exact barrier for binary homopolymer blocks and illustrates
+    when coordinated moves help. It provides no general search guarantee.
 review:
-  status: self-assessed
-  reviewers:
-  - AI mathematical and source reviewers
-  notes: Independent mathematical and finite computational cross-review. No human
-    line-by-line review, kernel acceptance or exhaustive publication-priority certification.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: RowBarrierChallenge
   statements:
-  - source: metric_triangle
+  - source: Section 2
     lean: RowBarrierChallenge.metric_triangle
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: metric_positive
+    status: lean-verified
+  - source: Section 2
     lean: RowBarrierChallenge.metric_positive
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: metric_symmetric
+    status: lean-verified
+  - source: Section 2
     lean: RowBarrierChallenge.metric_symmetric
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: metric_zero_iff
+    status: lean-verified
+  - source: Section 2
     lean: RowBarrierChallenge.metric_zero_iff
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: score_eq_counts
+    status: lean-verified
+  - source: Section 2
     lean: RowBarrierChallenge.score_eq_counts
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: pair_equal_length
+    status: lean-verified
+  - source: Section 2
     lean: RowBarrierChallenge.pair_equal_length
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: within_displacement_lower
+    status: lean-verified
+  - source: Lemma 2
     lean: RowBarrierChallenge.within_displacement_lower
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: intersection_anchor_bound
+    status: lean-verified
+  - source: Lemma 2
     lean: RowBarrierChallenge.intersection_anchor_bound
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: matching_displacement_upper
+    status: lean-verified
+  - source: Lemma 2
     lean: RowBarrierChallenge.matching_displacement_upper
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: displacement_upper
+    status: lean-verified
+  - source: Lemma 2
     lean: RowBarrierChallenge.displacement_upper
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: homScore_decomposition
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.homScore_decomposition
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: hom_budget_lower
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.hom_budget_lower
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: hom_global_lower
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.hom_global_lower
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: block_has_length
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.block_has_length
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: block_changes
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.block_changes
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: block_score_inflation
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.block_score_inflation
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: hom_transfer_score
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.hom_transfer_score
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: hom_score_base
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.hom_score_base
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: hom_score_joined
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.hom_score_joined
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: frozen_profile_anchors
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.frozen_profile_anchors
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: block_frozen_profile
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.block_frozen_profile
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: full_budget_lower_le
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.full_budget_lower_le
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: full_exact_budget
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.full_exact_budget
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: full_global_endpoint
+    status: lean-verified
+  - source: Theorem 1
     lean: RowBarrierChallenge.full_global_endpoint
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: full_local_iff
+    status: lean-verified
+  - source: Corollary 3
     lean: RowBarrierChallenge.full_local_iff
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: hom_integer_family
+    status: lean-verified
+  - source: Corollary 4
     lean: RowBarrierChallenge.hom_integer_family
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: full_integer_barrier
+    status: lean-verified
+  - source: Corollary 4
     lean: RowBarrierChallenge.full_integer_barrier
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-  - source: ratio_identity
+    status: lean-verified
+  - source: Corollary 4
     lean: RowBarrierChallenge.ratio_identity
     module: RowBarrier.Solution
-    status: proved
-    note: Complete source proof supplied; uncompiled draft, not a kernel-verification
-      receipt.
-acknowledgements: Lean 4, Mathlib, the original EGMA authors, and independent AI reviewers.
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib.

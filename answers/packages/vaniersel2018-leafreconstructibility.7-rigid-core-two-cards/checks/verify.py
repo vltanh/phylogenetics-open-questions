@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact finite checks; no third-party modules or Lean invocation.
-
-These checks enumerate actual graph completions and actual stub pairings.
-They are diagnostics, not proofs of an asymptotic assertion or kernel checks.
-"""
+"""Exhaustive checks of leaf-card inverses, placements and stub pairings."""
 from collections import Counter
 from itertools import combinations
 from math import prod
@@ -58,7 +54,7 @@ def attach(g, parent, leaf):
 
 
 def delete_leaf(g, leaf):
-    """Raw suppression: retain parallel-edge multiplicity, never simplify."""
+    """Raw suppression retains parallel-edge multiplicity."""
     ns = g.neighbours(leaf)
     assert sum(ns.values()) == 1
     parent = next(iter(ns))
@@ -187,7 +183,7 @@ def graph_checks():
         assert delete_leaf(alternative, x) == card
         assert not isomorphic(host, alternative, labels)
 
-    # Same-edge collision: enumerate every inverse of the first card,
+    # For a collision, enumerate every inverse of the first card,
     # including direct attachments, and quotient compatible completions.
     base = core
     for i, label in enumerate(labels[:3]):
@@ -325,6 +321,54 @@ def pairing_checks(q, ell):
             "round_trips": regular, "marked_fibres_uniform": True}
 
 
+def list_checks():
+    from fractions import Fraction
+    from itertools import combinations_with_replacement
+    from math import comb, factorial
+
+    core = frucht()
+    e, f = sorted(core.edges)[:2]
+    labels = (101, 102, 103, 104, 105)
+    def make(order):
+        g = core
+        for (a, b), seq in [(e, order[:3]), (f, order[3:])]:
+            for x in seq:
+                g = insert(g, edge(a, b), x + 100, x)
+                a = x + 100
+        return g
+
+    g = make(labels)
+    for x, y in combinations(labels, 2):
+        a, b = delete_leaf(g, x), delete_leaf(g, y)
+        if g.edges[edge(x + 100, y + 100)]:
+            order = [y if z == x else x if z == y else z for z in labels]
+            h = make(order)
+            assert g.vertices == h.vertices and not isomorphic(g, h, labels)
+            assert a == delete_leaf(h, x) and b == delete_leaf(h, y)
+        else:
+            compatible = [h for _, h in completions(a, x)
+                          if isomorphic(delete_leaf(h, y), b, set(labels) - {y})]
+            assert compatible and all(isomorphic(g, h, labels) for h in compatible)
+
+    for n in range(1, 12):
+        m, M = 2*n, 3*n
+        for ell in range(1, M+1):
+            q = m + ell
+            ratio = Fraction(pairing_count(3*m) * descending(M, ell) * factorial(q) * 6**ell,
+                             pairing_count(3*q + ell) * factorial(m))
+            assert ratio == prod(Fraction(6*(2*n+i+1)*(3*n-i), (6*n+4*i+1)*(6*n+4*i+3))
+                                 for i in range(ell))
+    for M in range(2, 9):
+        for ell in range(3, 10):
+            lists = list(combinations_with_replacement(range(M), ell))
+            assert len(lists) * factorial(ell) == descending(M+ell-1, ell)
+            assert sum(0 in t for t in lists) * (M+ell-1) == ell * len(lists)
+            assert sum(bool(set(t) & {0, 1}) for t in lists) * (M+ell-1) <= 2*ell*len(lists)
+            assert (M+ell-1 + comb(ell, 2))**2 >= M * ell**2
+    return {"separated_completions": True, "adjacent_ambiguity": True,
+            "correction_identity": True, "occupancy_bound": True}
+
+
 if __name__ == "__main__":
-    result = {"graphs": graph_checks(), "pairings": [pairing_checks(3, 1), pairing_checks(4, 2)]}
+    result = {"lists": list_checks(), "graphs": graph_checks(), "pairings": [pairing_checks(3, 1), pairing_checks(4, 2)]}
     print(json.dumps(result, indent=2, sort_keys=True))

@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
 namespace SplitHexagon
@@ -26,7 +30,7 @@ def coreCode (v : Node) : Nat :=
   if v.val < 8 then v.val else outerNat (v.val - 8)
 
 def splitBit (bit state : Nat) : Bool := ((state / 2^bit) % 2) == 1
-/-- The first three colors are the incompatible 3|3 splits; the others are the six trivial splits. -/
+/-- The first three colors are the incompatible 3|3 splits. The others are the six trivial splits. -/
 def side (c : Color) (v : Node) : Bool :=
   if c.val < 3 then splitBit c.val (coreCode v)
   else v.val == c.val + 5

@@ -6,7 +6,7 @@ namespace MarkedSplits
 
 open scoped BigOperators
 
-private theorem predecessor_count (A : Finset Arc) (v : V) :
+theorem predecessor_count (A : Finset Arc) (v : V) :
     (pre A v).card = (A.filter fun e => e.2 = v).card := by
   unfold pre
   apply Finset.card_image_of_injOn
@@ -33,8 +33,7 @@ theorem rank_indegree_excess (G : Graph) (hr : G.root ∈ G.vertices)
     calc
       _ = ∑ v ∈ G.vertices.erase G.root, (((pre G.arcs v).card - 1) + 1) := h.trans hsplit
       _ = _ := by
-        simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
-        rfl
+        simp [Finset.sum_add_distrib]
   have hc := Finset.card_erase_add_one hr
   unfold rank
   omega

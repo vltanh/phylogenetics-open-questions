@@ -1,350 +1,1424 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\dist}{d_{\mathrm{tr}}}
+\newcommand{\R}{\mathbb R}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
-\title{An exact star Fr\'echet test and stickiness in tropical tree space}
-\author{The-Anh Vu-Le, research direction \\ OpenAI Codex, research assistance}
-\date{4 December 2026}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{d_{\rm tr}}
+\newcommand{\U}{\mathcal U}
+\newcommand{\T}{\mathcal T}
+\newcommand{\G}{\mathcal G}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}[1]{\one\{#1\}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Tropical Fr\'echet means on phylogenetic trees\\
+\large Exact computation, sampling and stickiness}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-We derive exact star-tree tests for the squared tropical
-Fr\'echet loss on rooted equidistant tree space. One
-maximum flow decides whether the star is a mean.
-When it is optimal, a polynomial implication closure
-decides whether it is the unique rooted mean.
-For every nontrivial label-exchangeable ultrametric law
-with finite second moment, the star is a strict
-population mean and is eventually the unique empirical
-mean almost surely. The result allows tied merge
-levels and multifurcations. These theorems apply
-directional and polyhedral methods to the statistical
-question raised by Monod et al.
+A tropical Fr\'echet mean can lie in several tree cones, or compete with
+another minimizer on a different cone. For the four-point space we give a
+finite calculation of the entire mean set and characterize when a specified
+tree is eventually an empirical mean, or the unique empirical mean, almost
+surely. A test for each cone handles global competition. Positive parts of
+directional derivatives of distance yield a variance inequality and finite
+sample bounds. We characterize persistence under contamination and give an
+exact budget for signed replacements. On the full four-point space,
+no fixed tree persists as the sole mean on a Wasserstein or total
+variation neighborhood. For equidistant trees a flow and
+implication closures decide optimality, uniqueness and resampling behavior
+at any fixed tree in polynomial time. For label-exchangeable clock laws the
+star has sharp linear growth constants in the ambient and rooted spaces.
 \end{abstract}
 
-\section{Source convention and domain}
-Monod et al., Section 6, ask how to adapt statistical
-techniques for spaces with non-unique geodesics to palm
-tree space. They specifically identify computation
-and stickiness of tropical Fr\'echet means as future
-work. We use the ordinary squared tropical metric
-from their Equation (8) \cite{monod}. Ferry et al.
-develop exact polyhedral optimization for the finite
-sample problem in the ambient tropical projective
-torus \cite{ferry}. Hotz et al. prove sticky limit
-theorems on open books, which motivate the
-directional viewpoint \cite{hotz}. Our results concern
-the star in the equidistant subspace, a specific
-singularity shared by all its tree cones.
+\section{Statistical problem}
 
-Fix a labeled leaf set \(X\) of size \(n\ge 3\).
-Let \(E=\binom X2\) and \(M=|E|\). In the quotient
-\(\mathbb R^{E}/\mathbb R\mathbf1\), write
-\(\|u\|_{\rm tr}=\max_e u_e-\min_e u_e\). The
-tropical distance is \(\dist(u,v)=\|u-v\|_{\rm tr}\).
-Let \(\mathcal U\) consist of the ultrametric classes,
-that is, the pair vectors satisfying the three-point
-condition. The star is \(0\) in this quotient.
-The tropical loss is
+For a finite nonempty coordinate set \(E\) write
 \[
-   F(u)=\E_\nu\|u-Y\|_{\rm tr}^2,
+ R(x)=\max_{e\in E}x_e-\min_{e\in E}x_e,\qquad
+ \dd(x,y)=R(x-y).
 \]
-for a law \(\nu\) on \(\mathcal U\) such that
-\(\E\|Y\|_{\rm tr}^2<\infty\). We also use an
-unnormalized finite positive weighted sum, which has
-the same minimizers. For one observation \(y\), write
+Vectors differing by a constant represent the same point of
+\(\R^E/\R\one\). In tree applications \(X\) has \(n\ge3\) labeled leaves,
+\(E=\binom X2\), and \(M=|E|=\binom n2\). The palm tree space \(\T\)
+consists of classes for which the maximum of
 \[
-    r(y)=\|y\|_{\rm tr},\quad
-    A(y)=\{e:y_e=\min_f y_f\},\quad
-    B(y)=\{e:y_e=\max_f y_f\}.
+ x_{ij}+x_{kl},\qquad x_{ik}+x_{jl},\qquad x_{il}+x_{jk}
 \]
+is attained at least twice on each quartet of distinct leaves. This is the
+tree metric model of Monod et al.~\cite[Proposition~1]{monod}. A sufficiently
+large common offset on off-diagonal entries makes every such vector positive
+and enforces the triangle inequalities. The equidistant or clock subspace
+\(\U\) satisfies \(x_{ik}\le\max(x_{ij},x_{jk})\) for all ordered distinct
+triples. The equidistant star is \(0\). A star with unequal pendant lengths
+need not represent \(0\) in \(\T\).
 
-\section{Directional criteria and a flow algorithm}
-For \(W\subseteq E\), let \(u_W=-\mathbf1_W\).
-If \(\pi\) is a set partition of \(X\), let
-\(W_\pi\) consist of all within-block pairs.
-The direction \(u_{W_\pi}\) is ultrametric. The
-all-singleton and one-block cases represent zero
-in the quotient. For any \(W\), set
+Use a Borel probability law \(P\) with \(\E R(Y)^2<\infty\) and write
 \[
-    L(W)=\E\bigl[r(Y)\{\mathbf1(B(Y)\cap W\ne\varnothing)
-                            -\mathbf1(A(Y)\subseteq W)\}\bigr].
+ F_P(v)=\E \dd(v,Y)^2,\quad F_w(v)=\sum_{i\in I} w_i\dd(v,y_i)^2,\quad
+ \mathcal M_S(P)=\argmin_{v\in S} F_P(v).
 \]
-In a finite sample the expectation is replaced by
-the sum with observation weights.
+The analogous set for \(F_w\) uses nonnegative weights on a finite sample.
+When computing with the sample law, discard zero weights and divide by
+the positive total. Multiplying a loss by a positive constant leaves the
+means unchanged. Random projective points can be represented by subtracting
+the minimum coordinate. This is a continuous section and commutes with
+relabeling. Every assertion about uniqueness refers to projective classes.
 
-\begin{lemma}[The finite directional test]
-\label{lem:directional}
-The star minimizes \(F\) on \(\mathcal U\) exactly when
-\(L(W_\pi)\ge0\) for every partition. It minimizes
-\(F\) on the full quotient exactly when
-\(L(W)\ge0\) for every \(W\subseteq E\).
-If the tested half-slopes for nonzero directions
-have a positive minimum \(\delta\), the corresponding
-loss satisfies \(F(u)\ge F(0)+2\delta\|u\|_{\rm tr}\).
+This is the squared tropical loss in \cite[Definition~6, equations (8)
+and (9)]{monod}. Section~6 of that paper asks about computing its means,
+their stickiness, and statistical methods for spaces with nonunique
+geodesics. We adapt the following arguments.
+\begin{itemize}
+\item Lammers, Do Tran Van and Huckemann \cite[Definitions~2.6 and 4.19,
+Theorem~4.21]{sticky} use directional pulls to compare sample and
+perturbation stickiness in a curvature-bounded setting. We replace the
+angular pull by the negative one-sided derivative of half the squared
+distance along straight incident directions. The construction gives a
+finite family and permits vanishing pulls. A separate loss-difference
+test handles competitors beyond the incident cones.
+\item Le Gouic et al.~\cite[Section~3, Theorems~8 and 10]{wasserstein}
+relate comparison with a tangent model to quadratic growth and sampling
+error on Alexandrov spaces, including applications to positively curved
+Wasserstein geometry. Here the tangent model is a maximum of linear
+forms. The positive part of its slope provides a lower bound on the
+quadratic remainder. We turn it into simultaneous one-sided tests for all
+sample means. No curvature bound or choice of a geodesic from a candidate
+to an observation enters these tests.
+\end{itemize}
+
+Directional methods for stickiness on open books appear in
+Hotz et al.~\cite{hotz}. Ferry et al.~\cite{ferry} give exact optimization and the
+polytope of ambient means. Com\u{a}neci \cite[Theorem~20]{comaneci}
+establishes a tropical hull principle for location problems.
+Talbut, McCormack and Monod \cite[Section~8]{talbut} discuss uniqueness
+on stratified tree spaces. In the full four-point space different cones
+can have different optimal radius vectors. Section~\ref{sec:examples}
+gives explicit data. In the clock subspace, closure of tight triangle
+rules yields a reduction to the ambient problem.
+
+\section{Directional scores}
+
+For a residual \(x=y-z\) let \(L(x)\) and \(H(x)\) be its sets of
+minimum and maximum coordinates. Put
+\[
+ D(x,d)=\max_{e\in L(x)}d_e-\min_{f\in H(x)}d_f,
+ \qquad g_z(d,y)=R(x)D(x,d).
+\]
+We call \(g_z\) the score, with positive sign for increasing loss.
+Write \(G_z(d)\) for its integral under \(P\) or weighted sum under a
+specified sample, as appropriate. For a cut \(W\subseteq E\) set
+\[
+ J(x,W)=\ind{H(x)\cap W\ne\varnothing}-\ind{L(x)\subseteq W},
+ \qquad A_z(W)=G_z(-\one_W).
+\]
+Thus \(D(x,-\one_W)=J(x,W)\). A proper cut below means
+\(\varnothing\ne W\ne E\).
+
+\begin{lemma}[Cut rays]\label{lem:ray}
+For each \(y\), along \(z-t\one_W\) with sufficiently small \(t>0\)
+the distance is \(R(x)+tJ(x,W)\). Hence, writing \(x_i=y_i-z\),
+\[
+ F_w(z-t\one_W)-F_w(z)
+   =2t A_z(W)+t^2\sum_i w_i J(x_i,W)^2.
+\]
+The right derivative of \(F_P\) along the same ray is \(2A_z(W)\).
 \end{lemma}
 \begin{proof}
-The right derivative at the star of one sample's
-distance along \(tu\) is
-\[
-  \max_{e\in A(y)}u_e-\min_{e\in B(y)}u_e.
-\]
-This follows by differentiating the maximum and
-minimum of finitely many affine functions at zero.
-The derivative of the squared distance multiplies
-this by \(2r(y)\), including zero when \(y=0\).
-The triangle inequality bounds the difference
-quotient for the square by
-\((2r(y)+t\|u\|_{\rm tr})\|u\|_{\rm tr}\).
-Dominated convergence therefore gives the derivative
-of \(F\).
-
-Order the coordinates of \(u\), and write the vector
-modulo constants as a nonnegative combination of
-negative indicators of successive lower-level
-coordinate sets. The sum of the coefficients is
-\(\|u\|_{\rm tr}\). For an ultrametric these lower
-level sets are within-block pair sets of nested
-partitions. On such an ordering cone the sample
-derivative is linear in the gap coefficients: the
-largest coordinate of \(A(y)\) and smallest of
-\(B(y)\) are specified by the same ordering.
-The half-derivative for a two-level vector
-\(u_W\) is \(L(W)\). Finally, \(F(tu)\) is convex in
-\(t\) because a norm is convex and squaring is convex
-and increasing on its nonnegative range. The sign of
-the derivative at zero is necessary and sufficient for
-minimality at zero along the ray. The supporting line
-inequality gives the margin bound.
+The residual becomes \(x+t\one_W\). Before any distinct levels cross,
+its maximum rises by \(t\) exactly when \(H(x)\) meets \(W\), and its
+minimum rises by \(t\) exactly when \(L(x)\subseteq W\). Take the minimum
+of the admissible intervals for a finite sample and expand the squares.
+Extremal membership is measurable by finite comparisons. For \(0<t<1\)
+the absolute difference quotient of squared distance is at most
+\(2R(x)+1\) by the reverse triangle inequality. Dominated convergence
+gives the law statement, without a common interval for the support.
 \end{proof}
 
-\begin{lemma}[Completing a pair set to a partition]
-\label{lem:complete}
-Let \(\overline W\) be the within-block pairs of
-the connected components of the graph with edges
-\(W\). Then \(L(\overline W)\le L(W)\).
+\begin{lemma}[Supporting inequality and level sets]\label{lem:support}
+For \(d=v-z\), let \(s=R(d)\). One has
+\[
+ \dd(v,y)-\dd(z,y)\ge D(x,d).
+\]
+If the distinct values of \(d\) are \(a_1<\cdots<a_k\) and
+\(W_j=\{e:d_e\le a_j\}\), then
+\[
+ D(x,d)=\sum_{j<k}(a_{j+1}-a_j)J(x,W_j).
+\]
+In particular a lower bound \(b\) on the cut scores of these levels
+gives \(G_z(d)\ge bs\). If \(G_z(d)\ge0\), equality of losses at \(z,v\)
+forces equality of distances to every positive-weight observation, or
+almost surely for a law.
 \end{lemma}
 \begin{proof}
-For every nonstar ultrametric, \(B(y)\) consists of
-the pairs going between distinct root-child blocks.
-If no edge of \(W\) crosses these blocks, no edge of
-\(\overline W\) crosses them either. The positive
-indicator in \(L\) therefore stays the same.
-Since \(W\subseteq\overline W\), the negative
-indicator can only become larger. A star observation
-has radius zero and makes no contribution.
+Evaluate the range of \(x-d\) on a maximum of \(x\) minimizing \(d\) and
+a minimum of \(x\) maximizing \(d\). For the level formula, raise the
+lowest level of \(d\) to the next. The minimum on \(H(x)\) rises by the
+gap exactly on a hit, and the maximum on \(L(x)\) rises by the gap
+exactly on containment. Iterate until constant. The gaps sum to \(s\).
+Finally, with \(q=\dd(v,y)-\dd(z,y)\), the difference of squares is
+\(2R(x)q+q^2\ge 2g_z(d,y)+q^2\). Summation or integration proves the
+equality assertion.
 \end{proof}
 
-\begin{theorem}[Exact finite-sample optimality by maximum flow]
-\label{thm:flow}
-For finite weighted ultrametric samples, the star is a
-rooted-tree mean exactly when it is an ambient mean,
-and both are equivalent to saturating a single
-maximum-flow instance as follows. Write
-\(\lambda_i=w_i r(y_i)\), \(T=\sum_i\lambda_i\).
-Connect the source to a node \(a_i\) for each sample
-with capacity \(\lambda_i\), that node to all
-coordinate nodes in \(A(y_i)\) with large capacity,
-all coordinate nodes in \(B(y_i)\) to a node \(b_i\)
-with large capacity, and \(b_i\) to the sink with
-capacity \(\lambda_i\). The saturation value is \(T\).
+\begin{lemma}[Ambient test]\label{lem:ambient}
+A point \(z\) minimizes the loss in the full projective space exactly
+when every cut score is nonnegative. If every proper cut score is at
+least \(b\), then \(F(v)-F(z)\ge2b\dd(v,z)\) for every \(v\).
+Tied ambient minimizers have equal individual distances on the support
+of a finite positive sample, or almost surely under \(P\).
+\end{lemma}
+\begin{proof}
+Translate by \(z\). Necessity follows by Lemma~\ref{lem:ray}.
+Lemma~\ref{lem:support} gives the lower bound by the level expansion and
+the nonnegative squared remainder. The empty and full cuts have score zero.
+The same remainder gives the tie assertion.
+\end{proof}
+
+\begin{lemma}[Loss contrasts]\label{lem:delta}
+Put \(\Delta_z(v,y)=\dd(v,y)^2-\dd(z,y)^2\) and \(s=\dd(v,z)\).
+Then
+\[
+ s(s-2\dd(z,y))\le\Delta_z(v,y),\qquad
+ |\Delta_z(v,y)|\le s(s+2\dd(z,y)).
+\]
+\end{lemma}
+\begin{proof}
+Square \(|s-\dd(z,y)|\le\dd(v,y)\). For the absolute bound use the
+difference of squares, the reverse triangle inequality, and
+\(\dd(v,y)\le s+\dd(z,y)\).
+\end{proof}
+
+\begin{lemma}[Sign of empirical sums]\label{lem:sign}
+For iid observations and real measurable \(f\) with finite second
+moment, \(\sum_{i=1}^m f(Y_i)\ge0\) eventually almost surely if and only if
+\(\E f>0\) or \(f=0\) almost surely. A strictly positive expectation of
+an integrable function gives eventual strict positivity. A set of
+positive probability is eventually hit by every prefix.
+\end{lemma}
+\begin{proof}
+Use the strong law, including for the indicator of the set. It remains
+to treat a centered \(f\). Its sums divided by \(\sqrt m\) converge
+in distribution to a centered normal with variance \(\Var(f)\). Under
+eventual nonnegativity the minimum of each normalized sum with zero
+converges almost surely to zero. By continuity, the limiting normal must
+be nonnegative almost surely, hence zero by symmetry. Thus \(\Var(f)=0\)
+and all terms vanish simultaneously almost surely.
+\end{proof}
+
+\section{Finite directions on the four-point space}
+
+For indices \(a,b,c,d\) of \(E\) allow repetitions and form
+\(q(x)=x_a+x_b-x_c-x_d\). A cone \(C\) is specified by a finite set
+of inequalities \(q(x)\ge0\). Write \(\G\) for a finite collection
+of cones and \(S=\bigcup_{C\in\G}C\). The description can be redundant.
+A direction \(d\) is tangent to \(C\) at \(z\in C\) if \(q(d)\ge0\)
+for every defining form tight at \(z\). It is incident to \(S\) at \(z\)
+if tangent to some such cone.
+
+Call \(d\) normalized if \(\min d=0,\max d=1\). Write \(d\preceq u\)
+if \(q(d)\ge0\) implies \(q(u)\ge0\) for every allowed form.
+Thus \(u\) respects all ties and weak inequalities of \(d\).
+A normalized \(d\) is \emph{elementary} if it is the only normalized
+\(u\) with \(d\preceq u\). Let \(T_C(z)\) denote the elementary
+tangent directions, and \(T(z)\) their union over cones containing \(z\).
+
+\begin{lemma}[Finite reduction of the geometry]\label{lem:fan}
+The four-point space is a finite union as above. Tangency is exactly
+feasibility of all sufficiently short forward segments. If \(z,v\in C\)
+and \(s=\dd(v,z)>0\), then
+\(d=(v-z-\min(v-z)\one)/s\) is normalized and tangent.
+Tangency passes from \(d\) to \(u\) when \(d\preceq u\).
+The elementary directions are finite.
+\end{lemma}
+\begin{proof}
+For each ordered quartet, require one of its other sums to dominate
+the designated sum. Every collection of comparisons covering these
+requirements defines a cone contained in \(\T\). For a tree vector,
+the collection of all its true comparisons covers the requirements.
+Equivalently choose one possibly smaller sum per unordered quartet
+and set the other two equal and no smaller.
+
+A tight form has value \(tq(d)\) on \(z+td\), and a slack form stays
+positive for small \(t\). From \(q(v)\ge0=q(z)\) one obtains
+\(q(v-z)\ge0\). Translation and positive rescaling preserve weak
+comparisons. Repetition includes all coordinate comparisons and
+negation includes the reverse comparison. Two elementary directions
+with the same weak signs are equal. There are only finitely many
+sign patterns. A positive quantity on a finite test family has a common
+positive lower bound, with any positive bound available for an empty family.
+\end{proof}
+
+\begin{lemma}[Reducing scores to elementary directions]\label{lem:elementary}
+Suppose a function \(B\) of directions satisfies
+\[
+ B(d+t(u-d))=B(d)+t(B(u)-B(d))
+\]
+whenever both \(u\) and \(d+t(u-d)\) respect the weak signs of \(d\).
+Every normalized \(d\) has an elementary \(v\) with \(d\preceq v\)
+and \(B(v)\le B(d)\). The hypothesis holds for \(g_z(\,\cdot\,,y)\)
+and for weighted sums of scores.
+\end{lemma}
+\begin{proof}
+The indices realizing the extrema in \(D(x,d)\) continue to do
+so under \(d\preceq u\) by the coordinate comparisons of
+Lemma~\ref{lem:fan}. This proves the claim about scores. If \(d\)
+is not elementary, choose a different normalized \(u\) respecting its
+signs. Take \(h=\pm(u-d)\) with sign chosen so the change of \(B\)
+is nonpositive. A tied form stays tied. Both extrema of \(d\) are fixed
+since \(u\) has the same extreme values there.
+
+Some strictly positive form decreases. Indeed a coordinate of nonzero
+motion approaches a fixed minimum or a fixed maximum. Move by
+\(\min\{q(d)/(-q(h)):q(d)>0,\ q(h)<0\}\). All weak signs persist,
+the vector stays normalized, and a strict sign becomes an equality.
+The stated affinity applies also for negative parameters. Iteration
+terminates since the number of strict positive forms drops.
+\end{proof}
+
+\begin{lemma}[Forward expansion]\label{lem:fanray}
+For normalized \(d\) and sufficiently small \(t>0\) one has
+\[
+ \dd(z+td,y)=R(y-z)+tD(y-z,d).
+\]
+For finite data the loss increment is
+\(2tG_z(d)+t^2\sum_i w_i D(y_i-z,d)^2\) on a common interval.
+\end{lemma}
+\begin{proof}
+By normalization as in Lemma~\ref{lem:fan}, each coordinate of
+\(x-td\) decreases at speed between zero and one. No distinct levels
+can exchange order before the least positive level gap. If all levels
+coincide there is no restriction. The maximum decreases at the least
+speed on \(H(x)\), the minimum at the greatest speed on \(L(x)\).
+Expand after intersecting the intervals.
+\end{proof}
+
+\begin{theorem}[Optimization on a cone]\label{thm:cone}
+For \(z\in C\), the finite loss is minimized on \(C\) at \(z\)
+exactly when \(G_z(d)\ge0\) for every \(d\in T_C(z)\).
+For every displacement in the cone with \(s=\dd(v,z)>0\)
+some \(d\in T_C(z)\) satisfies
+\[
+ F_w(v)-F_w(z)\ \ge\ 2sG_z(d)+
+ \sum_i w_i\big(\dd(v,y_i)-\dd(z,y_i)\big)^2.
+\]
 \end{theorem}
 \begin{proof}
-The equivalence of rooted and ambient optimality
-follows from Lemmas~\ref{lem:directional}
-and~\ref{lem:complete}. Take a capacity greater
-than \(T\) on each of the large arcs.
-For a cut whose source-side coordinates form \(W\),
-the cheapest choices put \(a_i\) on the source side
-exactly when \(A(y_i)\subseteq W\), and put \(b_i\)
-on that side exactly when \(B(y_i)\cap W\ne\varnothing\).
-The minimum capacity for that \(W\) equals
-\(T+L(W)\). The maximum flow saturates \(T\) exactly
-when there is no negative half-slope. If there is
-a negative min-cut set, completing it by
-Lemma~\ref{lem:complete} yields a descending
-partition direction. The completion cannot
-be zero because its slope is negative.
+Apply Lemmas~\ref{lem:fan} and~\ref{lem:fanray} to a feasible ray for
+necessity. For sufficiency, normalize the displacement using
+Lemma~\ref{lem:fan}. Its score is \(G_z(v-z)/s\), since additive
+constants cancel from \(D\). Apply Lemma~\ref{lem:elementary} to this
+normalized vector and then use Lemma~\ref{lem:support}. If \(s=0\),
+all distances are unchanged.
 \end{proof}
 
-\section{A finite-sample uniqueness test}
-\begin{theorem}
-\label{thm:unique}
-Suppose the star is a finite-sample rooted mean.
-A positive-weight star observation makes it unique.
-Otherwise it fails to be unique exactly when there is
-a nontrivial partition with
-\[
- B(y_i)\cap W_\pi\ne\varnothing\quad\Longleftrightarrow\quad
- A(y_i)\subseteq W_\pi\qquad\text{for every }i\text{ with }w_i>0.
-\]
-Such a partition can be found by polynomial closure.
+\begin{theorem}[Finite ties]\label{thm:conetie}
+Let \(z\) be a cone minimum with positive sample weights.
+Another projectively distinct minimum exists on this cone exactly
+when there is no observation at \(z\) and some \(d\in T_C(z)\) satisfies
+\(g_z(d,y_i)=0\) for every \(i\). An atom or strictly positive scores
+on \(T_C(z)\) ensure uniqueness.
 \end{theorem}
 \begin{proof}
-For a fixed direction \(u\), each sample distance
-is affine for sufficiently small \(t\ge0\),
-with initial value \(r_i\) and derivative
-\(b_i=\max_{A_i}u-\min_{B_i}u\).
-Thus the squared loss on a sufficiently short
-interval has quadratic coefficient \(\sum_i w_i b_i^2\).
-If some nonzero ultrametric \(u\) is also a mean, the
-loss is constant between zero and \(u\), by convexity
-on that ray. All positive-weight sample derivatives
-must then be zero. A star observation has derivative
-\(\|u\|_{\rm tr}>0\), precluding this.
-
-Write the direction using a nested chain of
-partition sets as in Lemma~\ref{lem:directional}.
-For one sample, along a nested chain the two
-predicates \(B_i\cap W\ne\varnothing\) and
-\(A_i\subseteq W\) are monotone. Their indicator
-difference cannot take both positive and negative
-values along the chain. Therefore zero derivative
-for this sample requires zero on each ray of
-positive coefficient in the decomposition. A single
-such ray must work for every sample, yielding the
-stated partition. Conversely, on a partition ray
-with zero individual derivatives, all sample
-distances are locally constant, so the star has
-other nearby minimizers.
-
-For the algorithm, impose only the implications
-\(b\in W\Rightarrow a\in W\) for
-\(b\in B_i,a\in A_i\) and each positive-weight
-sample. They imply that every sample's individual
-ray derivative is nonpositive. At an optimal star
-and for a partition set, their weighted sum is
-nonnegative by Lemma~\ref{lem:directional}.
-All radii and weights in the test are positive,
-so every individual derivative is zero. These
-implications and completion under connected
-components are monotone pair-addition rules.
-Starting from each single pair in turn, compute
-the least set closed under these rules. A proper
-result gives a nontrivial flat partition. If a
-nontrivial flat partition exists, starting with
-one of its pairs cannot produce anything outside
-it and must return a proper result. There are
-\(M\) starting sets, and each closure adds at
-most \(M\) pairs.
+A tie makes every squared remainder in Theorem~\ref{thm:cone} vanish.
+Thus no observation is at \(z\). Before reduction to an elementary
+direction each directional score of the normalized displacement is
+nonpositive by the distance inequality used in that theorem. Their sum
+is nonnegative, hence all vanish. Lemmas~\ref{lem:fan}
+and~\ref{lem:elementary} supply an elementary direction respecting
+all weak comparisons. Equality between the selected maximum and minimum
+coordinates is preserved, so the individual zeros persist. Conversely,
+away from atoms the zeros force all \(D\)'s to vanish.
+Lemma~\ref{lem:fanray} gives a nonconstant feasible flat segment.
 \end{proof}
 
-As a simple example of nonuniqueness, on four leaves
-take the equally weighted three single-cherry trees
-of radius one whose cherries lie within one
-three-leaf set. Every single-cherry direction
-has positive combined slope. For a direction
-with at least two within-block pairs, every
-sample maximum set is hit, so its individual
-slope is nonnegative. The partition that puts
-precisely those three leaves together has all
-individual slopes zero, giving a flat ray.
-
-\section{Exchangeability and empirical stickiness}
-\begin{theorem}[A uniform strict margin]
-\label{thm:exchange}
-Let \(\nu\) be invariant under all leaf
-permutations, assume \(\E r(Y)^2<\infty\),
-and let \(\mu=\E r(Y)>0\). For every
-nonempty proper \(W\subset E\),
+\begin{theorem}[All tangent directions]\label{thm:tangent}
+Each requirement below on elementary tangents is equivalent
+to the same requirement on all nonconstant tangents.
 \[
-     L(W)\ge \frac{\mu}{2M}.
+ G_z(d)>0,\qquad
+ G_z(d)>0\ \text{or}\ (\forall i,\ g_z(d,y_i)=0).
 \]
-Thus the star is the unique ambient and rooted
-population mean, with
-\(F(u)-F(0)\ge(\mu/M)\|u\|_{\rm tr}\).
-For independent observations of law \(\nu\), almost
-surely the star is eventually the unique empirical
-rooted mean.
+The requirements are tested separately.
 \end{theorem}
 \begin{proof}
-Use the radius-biased probability measure
-\(r(y)\,d\nu(y)/\mu\). It is exchangeable and supported
-on nonstar ultrametrics. A pair chosen uniformly from
-\(A(y)\), or independently chosen uniformly from
-\(B(y)\), has a uniform marginal on \(E\), by
-transitivity of leaf permutations on pairs. Hence
-\(\Prob(A\subseteq W)\le |W|/M\) and
-\(\E[|B\cap W|/|B|]=|W|/M\), under the biased law.
-It follows that
-\[
- \frac{L(W)}{\mu}\ge
- \E\!\left[\mathbf1(B\cap W\ne\varnothing)
-                      \frac{|B\setminus W|}{|B|}\right].
-\]
-Choose two incident pairs \(e\in W\), \(f\notin W\).
-They exist because the line graph of the complete
-graph is connected. On \(\{e,f\in B\}\) the
-integrand is at least \(1/|B|\).
-
-Condition on the unordered sizes of the root-child
-blocks. Exchangeability makes the assignment of leaf
-labels to blocks uniform at those sizes, and \(|B|\)
-is fixed. Conditional on \(e\in B\), each orientation
-of its two endpoints relative to their respective
-blocks is equally likely. Given their unordered
-block sizes \(s,t\), the probability that the other
-endpoint of \(f\) lies outside the shared endpoint's
-block is
-\[
- \frac{(n-s-1)+(n-t-1)}{2(n-2)}\ge\frac12,
-\]
-since \(s+t\le n\). Therefore
-\(\Prob(e,f\in B\mid\text{sizes})\ge |B|/(2M)\).
-Substitution in the preceding expectation proves the
-margin, with no assumption of a unique minimum pair
-or binary root. The loss bound follows from
-Lemma~\ref{lem:directional}.
-
-For every partition, the sample half-slopes are
-averages of independent variables dominated by
-\(r(Y)\) in absolute value. By the strong law
-and the finite number of partitions, eventually all
-nontrivial empirical partition slopes are strictly
-positive almost surely. Lemma~\ref{lem:directional}
-then gives the claimed exact empirical mean.
+Normalize using Lemma~\ref{lem:fan}. For strict positivity apply
+Lemma~\ref{lem:elementary}. For the second assertion fix \(i\) and a
+sign \(\sigma\in\{-1,1\}\). On the finite elementary family,
+\(G_z+\eps\sigma g_z(\,\cdot\,,y_i)\) is nonnegative for some
+\(\eps>0\), since the perturbation vanishes at every zero. The same
+affinity argument extends this inequality to all normalized tangents.
+Where \(G_z(d)\le0\), the two signs force \(g_z(d,y_i)=0\).
+Homogeneity gives the claim.
 \end{proof}
 
-When \(r(Y)\le R\) almost surely, Hoeffding's inequality
-also bounds the probability of failure of this
-sufficient strict-slope condition at sample size
-\(m\) by
-\[
- (\operatorname{Bell}(n)-2)
-    \exp\!\left(-\frac{m\mu^2}{8M^2 R^2}\right).
-\]
-The term \(\operatorname{Bell}(n)-2\) counts the
-nontrivial leaf partitions. This result treats the
-equidistant star and the ordinary squared metric.
-Other strata and the larger program of transferring
-statistical techniques remain to be analyzed.
+\section{Finite computation}
 
-\paragraph{Attribution.}
-Anthea Monod, Bo Lin, Ruriko Yoshida and Qiwen Kang posed
-the source question. The-Anh Vu-Le directed the work.
-OpenAI Codex assisted with the proof, implementation,
-checks and draft formalization.
+\begin{theorem}[Cone programs]\label{thm:qp}
+For a sample with nonnegative weights, each cone and each nonempty
+finite union of cones has a minimum. On \(C\), the minimum equals
+that of
+\[
+ \min_{u\in C,\,r\in\R^I}\sum_i w_i r_i^2,\qquad
+ (u_e-y_{ie})-(u_f-y_{if})\le r_i\quad(i\in I,\ e,f\in E).
+\]
+\end{theorem}
+\begin{proof}
+The least feasible \(r_i\) at fixed \(u\) is \(\dd(u,y_i)\), including
+nonnegativity. All forms are continuous and cones contain zero. If
+\(R(u)>2\sum_i R(y_i)\), then the loss is at least that at zero by
+Lemma~\ref{lem:delta}. Normalize the minimum coordinate to zero. In
+the remaining range the feasible \(u\)'s form a closed subset of a
+compact box, so continuity gives a minimum. Empty samples have
+constant loss. Compare the cone minima.
+\end{proof}
+
+Take a nonempty positive sample and fix \(a\in E\).
+Use the gauge \(u_a=0\). A \emph{contact} is a cone or radius
+inequality in the program. For each subset \(J\) of contacts impose
+the gauge and equality on \(J\). For all homogeneous variations
+\((d,p)\) preserving these equalities and \(d_a=0\), impose
+\[
+                 \sum_i w_i r_i p_i=0 .
+\]
+It suffices to impose these linear equations on a basis of the
+variation space. Whenever this system has a unique solution \((u,r)\)
+satisfying all inequalities, include \(u\) in \(B_C\). The cost used
+for a candidate is \(F_w(u)\).
+
+\begin{theorem}[Finite search]\label{thm:enumerate}
+The set \(B_C\) is finite and contains a minimum of \(C\).
+For any \(v\), \(F_w(v)\le F_w(u)\) for every \(u\in S\) if and only
+if these comparisons hold for every candidate on every cone.
+\end{theorem}
+\begin{proof}
+Each subset contributes at most one point. Among the gauged optima
+from Theorem~\ref{thm:qp}, using exact radii, choose one with a
+maximal number of tight contacts and take \(J\) to be all of them.
+Both signs of each homogeneous variation are feasible for sufficiently
+short steps by finiteness of the slack constraints. The linear term
+in the quadratic objective must vanish. Thus the selected optimum
+solves the system.
+
+If \((u',r')\) is another solution, subtract the stationarity equations
+on the variation \((u'-u,r'-r)\). This gives
+\(\sum_i w_i(r'_i-r_i)^2=0\), hence \(r'=r\). A nonzero remaining
+variation \(d=u'-u\) is nonconstant by the gauge. Take \(e,f\)
+with \(d_e>d_f\). A radius inequality for this ordered pair loses
+slack. Move along \((d,0)\) to the first new contact, the minimum
+ratio of slack to rate of decrease over all decreasing slacks. The
+old contacts stay tight and the point is feasible with the same
+objective. Optimality and positive weights force its radii to be
+exact. This contradicts maximality. The cone minimum therefore
+belongs to \(B_C\), which proves the comparison statement.
+\end{proof}
+
+\begin{theorem}[Mean set]\label{thm:polyhedra}
+For each cone with a globally least-cost candidate \(z\), keep the
+polyhedron
+\[
+ \{v\in C:\ (v_e-y_{ie})-(v_f-y_{if})\le \dd(z,y_i)
+       \quad\text{for all } i,e,f\}.
+\]
+The union of these polyhedra, modulo constants, is exactly the set of
+means. One candidate per winning cone suffices.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:enumerate} gives the global value. The squared
+remainder in Theorem~\ref{thm:cone}, used in Theorem~\ref{thm:conetie},
+shows that all optima of a fixed cone have the same distances.
+This proves inclusion in the displayed cells. Every point in such a
+cell has loss at most the global value and hence attains it.
+\end{proof}
+
+For rational data the search uses rational linear algebra and comparisons.
+It is finite but can be large. The number of quartet choices grows as
+\(3^{\binom n4}\), even before considering contacts. A certificate
+for a cone solution consists of a feasible point, nonnegative multipliers
+on tight inequalities and gradient balance in the gauge. Indeed the
+inner product of the gradient with any feasible displacement is then
+nonnegative, and the remaining quadratic term is nonnegative.
+
+\section{Arbitrary laws on a cone}
+
+\begin{lemma}[Moments and existence]\label{lem:fanmoment}
+For any fixed \(z,v,d\), the score \(g_z(d,Y)\) and contrast
+\(\Delta_z(v,Y)\) are measurable and square integrable.
+The population loss is continuous and for normalized \(d\)
+\[
+ \lim_{t\downarrow0}\frac{F_P(z+td)-F_P(z)}t=2G_z(d).
+\]
+A minimum exists on each cone and on each nonempty finite union.
+\end{lemma}
+\begin{proof}
+The finite order comparisons in Lemma~\ref{lem:fan} select the
+extrema measurably. The score has magnitude at most \(R(Y-z)R(d)\),
+and the contrast satisfies Lemma~\ref{lem:delta}. Since
+\(R(Y-z)\le R(Y)+R(z)\), both have finite second moments. The same
+contrast bound after integration gives continuity. For \(0<t\le1\)
+the absolute difference quotient is bounded by \(1+2\dd(z,Y)\).
+Use Lemma~\ref{lem:fanray} and dominated convergence. The lower
+contrast bound at zero excludes \(R(v)>2\E R(Y)\) from improving on
+zero. Apply the compact box argument of Theorem~\ref{thm:qp}.
+\end{proof}
+
+\begin{theorem}[Cone margin]\label{thm:conelaw}
+For \(z\in C\) and \(b\in\R\),
+\[
+ \forall v\in C,\ F_P(v)-F_P(z)\ge 2b\dd(v,z)
+ \quad\Longleftrightarrow\quad
+ \forall d\in T_C(z),\ G_z(d)\ge b .
+\]
+In particular \(b=0\) tests cone optimality.
+\end{theorem}
+\begin{proof}
+Take the right derivative on feasible unit rays using
+Lemmas~\ref{lem:fan} and~\ref{lem:fanmoment}. Conversely, the
+affinity in Lemma~\ref{lem:elementary} survives integration by score
+integrability. Apply that lemma to the normalized displacement. The
+pointwise squared-loss bound in the proof of Theorem~\ref{thm:cone}
+integrates to the desired inequality.
+\end{proof}
+
+For the residual law of \(x=Y-z\), draw an \emph{essential arc}
+\(e\to f\) if
+\[
+             \operatorname*{ess\,inf}\big(R(x)-x_e+x_f\big)=0 .
+\]
+Thus a pair can give an arc even if it never attains exact equality
+with positive probability. For finite positive support the arcs are
+exactly \(H(x_i)\times L(x_i)\) pooled over the sample, including all
+pairs when there is an atom at \(z\).
+
+\begin{theorem}[Population ties]\label{thm:lawtie}
+Suppose \(z\) minimizes \(F_P\) on \(C\). A distinct cone minimum
+exists exactly when some \(d\in T_C(z)\) satisfies \(d_f\le d_e\)
+on every essential arc \(e\to f\).
+\end{theorem}
+\begin{proof}
+If \(v\) ties, the integrated nonnegative remainder from
+Theorem~\ref{thm:cone} vanishes by Theorem~\ref{thm:conelaw}.
+More explicitly, the normalized displacement has nonnegative expected
+score by Lemmas~\ref{lem:fan} and~\ref{lem:elementary}, and
+Lemma~\ref{lem:fanmoment} supplies integrability. Thus
+\(\dd(v,Y)=\dd(z,Y)\) almost surely. Writing \(h=v-z\), this gives
+\[
+              h_f-h_e\le R(x)-x_e+x_f \quad\text{almost surely}.
+\]
+Normalize \(h\) and reduce to an elementary direction respecting its
+weak signs. The required inequalities persist. Conversely, choose a
+short feasible ray in direction \(d\). For any pair with \(d_f>d_e\),
+there is a positive almost sure lower bound on the right side. There
+are finitely many pairs, and \(d_f-d_e\le1\). Hence a common positive
+step makes the displayed inequalities hold almost surely with
+\(h=td\). All distances weakly decrease, so the ray contains a
+distinct minimum.
+\end{proof}
+
+\section{What persists under repeated sampling?}
+
+Let \(F_m\) denote the sum of losses for the first \(m\) iid observations
+from \(P\). Fix \(z\in S\). Point sample stickiness means that the entire
+empirical mean set equals \(\{z\}\) for all sufficiently large \(m\),
+almost surely. We distinguish eventual membership of \(z\) in this set.
+Write \(\mathsf{Sign}(z)\) for the requirement
+\[
+   \forall d\in T(z),\quad
+       G_z(d)>0\quad\text{or}\quad g_z(d,Y)=0\ \text{almost surely}.
+\]
+Write \(\mathsf{Sharp}(z)\) if the strict alternative holds throughout.
+Use a subscript \(C\) to restrict the tests to \(T_C(z)\).
+These conditions use the population law.
+
+Call a real test \(f\) valid if it is measurable and square integrable
+under \(P\), with positive expectation. A family \(\HH\) separates
+\(z\) from a subset of competitors if, for every finite sample, strict
+positivity of all the test sums implies \(F_m(z)<F_m(v)\) throughout
+that subset.
+
+\begin{lemma}[Uniform exclusion]\label{lem:exclusion}
+If \(F_P(z)<F_P(v)\) for every \(v\in C\), a finite family of valid
+tests separates \(z\) from \(C\). Almost surely the empirical inequality
+is eventually strict simultaneously over \(C\).
+\end{lemma}
+\begin{proof}
+Take a cone minimizer \(u\) from Lemma~\ref{lem:fanmoment}.
+Let \(a=1+2\E\dd(z,Y)\), \(b=a+\dd(u,z)\). Use
+\[
+ a-2\dd(z,y),\qquad \Delta_z(u,y),\qquad
+ \Delta_z(u,y)+2b g_u(d,y)\quad(d\in T_C(u)).
+\]
+The first has expectation one and the second has positive expectation.
+Theorem~\ref{thm:conelaw} implies nonnegativity of the added expected
+scores. The moment lemma applies to all terms, and Lemma~\ref{lem:fan}
+gives finiteness.
+
+If \(\dd(v,z)\ge a\), the first test suffices by Lemma~\ref{lem:delta}.
+Otherwise \(s=\dd(v,u)\le b\). For \(s>0\), Theorem~\ref{thm:cone}
+gives a direction \(d\in T_C(u)\) such that
+\[
+ F_m(v)-F_m(z)\ge\sum_i\big(\Delta_z(u,y_i)+2s g_u(d,y_i)\big).
+\]
+The proof of the inequality in that theorem uses only feasibility of
+\(u\), so \(u\) need not minimize the sample loss. The right hand side
+is positive by interpolation between \(s=0\) and \(s=b\). When \(s=0\)
+use the second test alone. Apply Lemma~\ref{lem:sign} to the finite
+family.
+\end{proof}
+
+\begin{theorem}[Eventual membership]\label{thm:fanmean}
+The event that \(z\) is eventually an empirical mean has probability one
+if and only if, for
+each \(u\in S\), either \(F_P(z)<F_P(u)\) or both
+\[
+ \Delta_z(u,Y)=0\ \text{almost surely},\qquad \mathsf{Sign}(u)
+\]
+hold.
+\end{theorem}
+\begin{proof}
+For necessity fix \(u\). Apply Lemmas~\ref{lem:fanmoment}
+and~\ref{lem:sign} to its loss contrast. If the strict expectation
+alternative fails, the individual losses agree almost surely. They
+therefore agree along every prefix almost surely. Thus \(u\) is
+eventually an empirical mean too. Its incident scores are eventually
+nonnegative by Theorem~\ref{thm:cone}. Applying the same sign lemma to
+each gives \(\mathsf{Sign}(u)\).
+
+For sufficiency consider each cone. Lemma~\ref{lem:exclusion} treats
+strictly worse cones. In each remaining cone choose one point \(u\)
+with \(F_P(u)\le F_P(z)\). The hypotheses give equality of the sample
+losses and eventual nonnegativity of every elementary empirical score at
+\(u\). By Lemma~\ref{lem:fan} only finitely many such tests are needed,
+so they hold simultaneously. The cone test proves the result on that
+cone. Intersect over the finite collection. In particular there is no
+intersection of null-set complements indexed by all population ties.
+\end{proof}
+
+\begin{theorem}[One witness per cone]\label{thm:witness}
+The eventual membership criterion is equivalent to requiring for each
+\(C\in\G\) either strict population inferiority everywhere on \(C\), or
+one \(u\in C\) with \(\Delta_z(u,Y)=0\) almost surely and
+\(\mathsf{Sign}_C(u)\).
+\end{theorem}
+\begin{proof}
+For necessity use Theorem~\ref{thm:fanmean} on any point of the cone
+whose loss is no larger than \(F_P(z)\). For sufficiency repeat its
+finite comparison with the given witnesses. Lemma~\ref{lem:exclusion}
+handles the strict case, and by Lemma~\ref{lem:fan} the simultaneous
+sign test of Theorem~\ref{thm:cone} on a witness involves only
+finitely many directions of its own cone.
+\end{proof}
+
+\begin{theorem}[Point sample stickiness]\label{thm:fanunique}
+The event that \(z\) is eventually the unique empirical mean has
+probability one if and only if
+\[
+ \mathcal M_S(P)=\{z\},\qquad
+ \mathsf{Sign}(z),\qquad
+ \mathsf{Sharp}(z)\ \text{or}\ \Prob\{\dd(Y,z)=0\}>0 .
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:fanmean} gives the sign condition and rules out a
+better competitor. A distinct tied population mean would have identical
+individual losses almost surely, contradicting empirical uniqueness.
+If sharpness fails, some incident score vanishes almost surely. Without
+an atom, every prefix then has a flat feasible segment by
+Theorem~\ref{thm:conetie} whenever \(z\) is a minimum. This proves
+necessity.
+
+Conversely every cone missing \(z\) is strictly worse in population
+and eventually in the sample by Lemma~\ref{lem:exclusion}. On incident
+cones use Lemmas~\ref{lem:fan}, \ref{lem:fanmoment} and~\ref{lem:sign}.
+There are finitely many integrable scores. They are eventually all
+strictly positive in the sharp case. In the atom case they are
+eventually nonnegative and every sufficiently long prefix contains the
+atom. In both cases the finite cone tie criterion gives uniqueness.
+\end{proof}
+
+For finite positive support these criteria can be evaluated exactly.
+Compare the radii at \(z\) to those at a chosen minimum of every winning
+cone. For each such cone check the signs at its representative. For
+uniqueness, every winning cone must have a single projective minimum,
+and these must agree. This includes candidates in lower-dimensional
+faces.
+
+\section{Stability under changes of the law}
+
+For \(z\in S\), define point perturbation stickiness by requiring for
+each \(y\in S\) that \(z\) uniquely minimize
+\(F_P+t\dd(\,\cdot\,,y)^2\) for all sufficiently small \(t\ge0\).
+This is the mixture with mass \(t/(1+t)\) at \(y\) and includes
+uniqueness at \(t=0\).
+
+\begin{theorem}[Perturbation criterion]\label{thm:perturb}
+The following statements are equivalent.
+\begin{enumerate}
+\item \(z\) is perturbation sticky. Equivalently, it suffices to
+require the property for sufficiently small \(t>0\).
+\item \(z\) is the unique population mean and \(\mathsf{Sharp}(z)\) holds.
+\item Some \(c>0\) satisfies \(F_P(v)-F_P(z)\ge c\dd(v,z)\) for all \(v\in S\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+To see why positive \(t\) suffices, contaminate at a distinct
+competitor \(v\). The comparison at \(v\) implies
+\(F_P(v)-F_P(z)>t\dd(v,z)^2>0\). Thus the positive-\(t\) condition
+implies uniqueness at zero.
+
+For perturbation stickiness, take an elementary incident direction \(d\).
+Choose \(s>0\) small so that \(y=z+sd\) and the intervening segment
+are feasible by Lemma~\ref{lem:fan}. For \(0<h<s\),
+\(\dd(z+hd,y)=s-h\). A fixed small positive contamination \(t\) thus
+requires \(2G_z(d)-2ts\ge0\) by Lemma~\ref{lem:fanmoment}. This proves
+sharpness, and uniqueness is part of the definition.
+
+Under the second assertion, take a common positive lower bound for the
+incident scores and apply Theorem~\ref{thm:conelaw}. On a cone missing
+\(z\) the minimum has a positive gap \(\delta\), by existence. Put
+\(a=1+2\E\dd(z,Y)\). At \(s=\dd(v,z)\le a\) the gap is at least
+\((\delta/a)s\), while for \(s\ge a\) Lemma~\ref{lem:delta} gives a
+bound of \(s\). Take a positive common constant over the finite family.
+Finally under the linear bound a perturbation has contrast at least
+\(s(c-2t\dd(z,y))\) by the same lemma. This is positive for \(s>0\)
+and \(t\) sufficiently small.
+\end{proof}
+
+\begin{theorem}[Contamination and replacement budgets]\label{thm:budget}
+Let \(D_Q(v)=F_Q(v)-F_Q(z)\) and \(a_Q=\E_Q\dd(z,Y)\) for an
+arbitrary ambient probability law of finite second moment.
+Perturbation stickiness is equivalent to existence of \(b>0\) such
+that for every such \(Q\), \(t\ge0\) and \(ta_Q<b\), one has
+\(D_P(v)+tD_Q(v)>0\) at every distinct \(v\in S\).
+
+For each fixed \(b>0\), the bound \(D_P(v)\ge2b\dd(v,z)\) on \(S\)
+is equivalent to
+\[
+ D_P(v)+t\big(D_Q(v)-D_{Q'}(v)\big)>0
+ \quad\text{whenever}\quad t(a_Q+a_{Q'})<b
+\]
+for every distinct \(v\in S\), \(t\ge0\), and every such pair of laws.
+The latter criterion permits signed changes. It gives a sufficient
+budget for actual replacements, where the resulting measure must be
+nonnegative.
+\end{theorem}
+\begin{proof}
+With \(s=\dd(v,z)\), Lemmas~\ref{lem:delta} and~\ref{lem:fanmoment}
+give \(s(s-2a_Q)\le D_Q(v)\le s(s+2a_Q)\).
+Apply Theorem~\ref{thm:perturb} with \(b=c/2\) for the contamination
+bound. The converse follows by testing point masses. For replacements
+the quadratic terms cancel in the lower bound, yielding
+\(2s(b-t(a_Q+a_{Q'}))\). Conversely take \(Q=\delta_v\),
+\(Q'=\delta_z\). The required inequality gives \(D_P(v)>2ts^2\)
+for all \(0\le t<b/s\), hence \(D_P(v)\ge2bs\).
+\end{proof}
+
+\begin{theorem}[Pull condition]\label{thm:pull}
+If no elementary incident score vanishes almost surely, point sample
+stickiness and perturbation stickiness at \(z\) are equivalent.
+\end{theorem}
+\begin{proof}
+The sign condition becomes sharpness. Apply
+Theorems~\ref{thm:fanunique} and~\ref{thm:perturb}.
+\end{proof}
+
+Point contamination permits its threshold to depend on the outlier.
+For neighborhoods of laws as in \cite[Definitions~2.6 and 2.11]{sticky},
+the answer is different. Take the full space \(\T\) and the class of
+all laws on it with finite second moment.
+
+\begin{theorem}[Neighborhoods of laws]\label{thm:neighbourhood}
+Let \(z\) be a mean of \(P\). For each \(s>0\) there is a measurable
+translation \(T\) of \(\T\) with \(\dd(y,Ty)=s\) for every \(y\)
+such that \(Tz\) is a mean of the pushforward law. Consequently no
+Wasserstein neighborhood of order \(1\le q\le2\) forces \(z\) to be
+the sole mean.
+
+For every \(r\ge0\) and \(t>0\) there exist \(y,v\in\T\) with
+\[
+ F_P(v)+t\dd(v,y)^2 < F_P(u)+t\dd(u,y)^2
+ \qquad\text{whenever }\dd(u,z)\le r.
+\]
+Thus arbitrarily small total variation neighborhoods admit laws
+whose entire mean set lies outside the prescribed ball.
+\end{theorem}
+\begin{proof}
+Fix a leaf and let \(d\) be the indicator of pairs containing it.
+Since \(n\ge3\), \(d\) is normalized and \(R(d)=1\), as in
+Lemma~\ref{lem:fan}. Changing a vector by a multiple of \(d\)
+changes all sums in a given quartet by the same amount. Translation
+\(Ty=y-sd\) is a continuous bijection of \(\T\), preserves pairwise
+distances and moves every tree by \(s\). The pushforward law \(Q\)
+has finite second moment since \(R(Ty)\le R(y)+s\). A change of
+variables gives \(F_Q(Tv)=F_P(v)\). Pairing each observation with
+its translate gives \(W_q(P,Q)\le(\E\dd(Y,TY)^q)^{1/q}=s\).
+
+Take \(v=z+(r+1)d\), put \(a=F_P(v)/t\) and set
+\(y=z+(r+1+a)d\). Then \(\dd(v,y)=a\) and
+\(\dd(u,y)\ge1+a\) throughout the ball. The difference of the
+contaminated losses at \(u\) and \(v\) is at least
+\(t((1+a)^2-a^2)-F_P(v)=t(1+a)>0\). The normalized mixture
+\((P+t\delta_y)/(1+t)\) has finite second moment and a mean.
+Its total variation distance from \(P\), taking the supremum over
+events, is at most \(t/(1+t)\).
+\end{proof}
+
+\section{Variance inequalities and sampling bounds}
+
+For \(d\) normalized set
+\[
+ P_z(d,y)=\max(0,D(y-z,d)),\qquad
+ B_{r,b}(d,y)=2g_z(d,y)+r(2b P_z(d,y)-b^2).
+\]
+Here \(r\ge0\) is a distance threshold. The role of \(P_z\) is to
+control the squared remainder of the tangent approximation even if a
+score has both signs. This implements the variance comparison strategy
+of \cite{wasserstein} with a piecewise linear tangent model.
+
+\begin{lemma}[Radial comparison]\label{lem:radial}
+The variables \(P_z,B_{r,b}\) are measurable, square integrable, and
+affine on weak sign regions in the sense of
+Lemma~\ref{lem:elementary}. For \(s=\dd(v,z)>0\), \(s\ge r\), and
+\(d\) the normalized displacement from \(z\) to \(v\),
+\[
+                 \Delta_z(v,y)\ge s B_{r,b}(d,y).
+\]
+If \(z\) minimizes \(F_P\) on \(C\), \(b\ge0\) and
+\(\E P_z(d,Y)\ge b\) throughout \(T_C(z)\), then
+\(\E B_{r,b}(d,Y)\ge rb^2\) on this family.
+\end{lemma}
+\begin{proof}
+The comparisons from Lemma~\ref{lem:fan} retain the selected pair
+of extrema and the weak sign of their difference. Thus taking a
+positive part preserves the affinity of Lemma~\ref{lem:elementary}.
+Measurability and integrability follow from Lemma~\ref{lem:fanmoment}
+and \(0\le P_z\le1\) on normalized directions. The supporting
+inequality of Lemma~\ref{lem:support} gives
+\[
+ |\dd(v,y)-\dd(z,y)|\ge sP_z(d,y).
+\]
+In the squared remainder used in Theorem~\ref{thm:cone}, this gives
+\(s^2P_z^2\ge sr P_z^2\ge sr(2bP_z-b^2)\), proving the comparison.
+Finally \(G_z(d)\ge0\) by Theorem~\ref{thm:conelaw}, so taking
+expectations gives the stated lower bound.
+\end{proof}
+
+\begin{theorem}[Variance inequality]\label{thm:variance}
+Under the cone hypotheses of the radial comparison,
+\[
+         F_P(v)-F_P(z)\ge b^2\dd(v,z)^2\qquad(v\in C).
+\]
+At a cone minimum of a finite positive sample, uniqueness is equivalent
+to \(\sum_i w_i P_z(d,y_i)>0\) for all \(d\in T_C(z)\).
+
+If \(z\) is the unique global mean and \(\E P_z(d,Y)>0\) throughout
+\(T(z)\), some \(k>0\) satisfies
+\(F_P(v)-F_P(z)\ge k\dd(v,z)^2\) on all of \(S\).
+\end{theorem}
+\begin{proof}
+Take \(r=s=\dd(v,z)>0\). Apply Lemma~\ref{lem:elementary} to the
+expected radial score, using Lemma~\ref{lem:radial} for its affinity
+and integrability. Lemma~\ref{lem:fan} preserves tangency. The radial
+comparison then gives the cone inequality.
+
+If the positive part vanishes on every sample row in one elementary
+direction, each score is nonpositive and the total is nonnegative by
+Theorem~\ref{thm:cone}. Thus all scores vanish. At an atom \(D=1\),
+so no atom occurs. Theorem~\ref{thm:conetie} gives a tie. Conversely
+that theorem gives a direction with zero scores and no atoms if
+uniqueness fails, forcing zero positive parts.
+
+Take a common positive \(b\) on the finite incident family for the
+global claim. On a cone missing \(z\), the proof of
+Theorem~\ref{thm:perturb} gives a linear bound \(cs\), \(c>0\).
+Lemma~\ref{lem:fanmoment} ensures \(a=2\E\dd(z,Y)<\infty\).
+The integrated lower contrast bound gives \(s(s-a)\). Multiply
+the linear inequality by \(a\), the latter inequality by \(c\), and
+add to obtain the quadratic coefficient \(c/(c+a)\). Take a common
+positive coefficient over all cones.
+\end{proof}
+
+\begin{theorem}[Finite families at a prescribed radius]\label{thm:sampling}
+Let \(z\) be the unique population mean and \(r\ge0\).
+Suppose either \(\mathsf{Sharp}(z)\), or \(r>0\) and
+\(\E P_z(d,Y)>0\) for all \(d\in T(z)\).
+A finite family of valid tests separates \(z\) from all distinct
+\(v\in S\) with \(\dd(v,z)\ge r\).
+\end{theorem}
+\begin{proof}
+For each cone missing \(z\) use the tests of Lemma~\ref{lem:exclusion}.
+For every other cone take \(B_{r,b}(d,\cdot)\) on its elementary
+tangents. In the sharp case set \(b=0\). Otherwise use a common
+positive lower bound on \(\E P_z\) from finiteness in Lemma~\ref{lem:fan}.
+These tests have positive expectation by sharpness or
+Lemma~\ref{lem:radial}. If the sums are positive, then by
+Lemma~\ref{lem:elementary} they are positive on every normalized
+tangent of the cone. Sum the radial comparison to exclude all the
+specified competitors. Take the union of the cone families.
+\end{proof}
+
+\begin{theorem}[Sampling error]\label{thm:risk}
+For any finite family \(\HH\) of valid tests separating the competitors
+in the preceding statement, and \(m\ge1\) identically distributed,
+pairwise independent observations,
+\[
+ \Prob^*\!\left\{
+ \begin{array}{c}
+ \exists v\in S,\quad \dd(v,z)>0,\quad \dd(v,z)\ge r,\\
+ F_m(v)\le F_m(z)
+ \end{array}\right\}
+ \ \le\ \frac1m\sum_{f\in\HH}\frac{\Var(f(Y))}{(\E f(Y))^2}.
+\]
+Here \(\Prob^*\) denotes outer probability.
+\end{theorem}
+\begin{proof}
+The event is contained in the union of the events that a test sum is
+nonpositive. For each sum, the expectation is \(m\E f\) and pairwise
+independence gives variance \(m\Var(f)\). A nonpositive sum is at
+least \(m\E f\) away from its expectation. Apply Chebyshev's inequality
+and the finite union bound.
+\end{proof}
+
+This bound simultaneously controls all empirical means. At \(r=0\)
+it bounds failure of exact recovery in the sharp case. For a fixed
+positive radius it gives an explicit sample size once the expectations
+and variances of the specified tests are available.
+
+\section{Equidistant trees at an arbitrary candidate}
+
+In this section all observations are ultrametric, almost surely in the
+law setting, and \(z\in\U\). Residuals \(y_i-z\) need not be ultrametric.
+The next arguments use the original observations in the triangle
+inequalities.
+
+\begin{lemma}[Projection]\label{lem:projection}
+For a nonempty finite sample set
+\[
+ p(u)_e=\max_i\{y_{ie}+\min_f(u_f-y_{if})\},
+ \qquad \pi(u)=p(u)-\min p(u)\one .
+\]
+Then \(\pi(u)\in\U\), every distance to the sample weakly decreases,
+and \(0\le\pi(u)_e\le\max_i R(y_i)\). A rooted mean exists and may be
+computed by projecting an ambient optimum of the radius program.
+\end{lemma}
+\begin{proof}
+Each translated observation is ultrametric. Taking the maximum
+coordinatewise preserves every ultrametric inequality. For each \(i\),
+\[
+ y_i+\min(u-y_i)\one\ \le p(u)\le u .
+\]
+Thus the range of \(p(u)-y_i\) is at most that of \(u-y_i\).
+The difference between any two coordinates of \(p(u)\) is at most
+\(\max_i R(y_i)\), by taking a maximizing row for the first.
+The loss is continuous as a sum of squares of finite ranges. Minimizing
+over the resulting compact box and projecting supplies a rooted ambient
+optimum. For the program, every feasible radius dominates the actual
+distance and every point admits its actual radii. Projection of an
+optimal feasible point consequently minimizes the rooted loss.
+\end{proof}
+
+For an ordered triangle write \(e\) for its left edge and \(f,g\)
+for the others. At every equality \(z_e=\max(z_f,z_g)\), impose
+the rule
+\[
+        \{h\in\{f,g\}:z_h=z_e\}\subseteq W\quad\Longrightarrow\quad e\in W.
+\]
+Call cuts satisfying all rules \emph{active at \(z\)}.
+
+\begin{lemma}[Active cuts]\label{lem:active}
+A cut is active at \(z\) exactly when \(z-t\one_W\in\U\) for every
+sufficiently small \(t>0\). For any ultrametric \(y\),
+\(E\setminus H(y-z)\) is active. At zero the active cuts are the
+sets of within-block pairs of partitions of \(X\). The pairs of
+minimum value of an ultrametric form such a cut.
+\end{lemma}
+\begin{proof}
+A strict triangle inequality persists at small steps. In a tight
+inequality, if \(e\) is lowered the inequality persists, and otherwise
+one of the tied right edges must remain at its height. Finiteness gives
+the ray assertion. If \(e\in H(y-z)\) in such an equality, choose a
+right edge \(h\) with \(y_h\ge y_e\). Since \(z_h\le z_e\), maximality
+forces \(z_h=z_e\) and \(h\in H(y-z)\). This proves the complement
+assertion. At zero the rule closes every two-edge path into a triangle.
+Transitivity makes every component complete. The ultrametric inequality
+gives the same transitivity for the minimum pairs.
+\end{proof}
+
+For additional directed arcs \(A\) on \(E\) write \(\C_A(W)\) for
+the closure under the active rules and the implications
+\(e\in W,\ e\to f\in A\Rightarrow f\in W\).
+Use \(\C(W)\) for no additional arcs.
+
+\begin{lemma}[Closure from seeds]\label{lem:closure}
+At most \(M\) rounds of adjoining all forced conclusions give the
+least closed active superset. A proper closed active cut exists
+exactly when \(\C_A(\{e\})\ne E\) for some \(e\).
+\end{lemma}
+\begin{proof}
+Each round either fixes the cut or adds an element. Any closed active
+superset contains each successive cut by induction. A proper closed
+active cut contains the closure of any one of its elements. Conversely,
+such a singleton closure contains its seed.
+\end{proof}
+
+\begin{lemma}[Completion]\label{lem:completion}
+For any cut \(W\) and any ultrametric observation,
+\(J(y-z,\C(W))\le J(y-z,W)\).
+For a finite sample or law \(A_z(\C(W))\le A_z(W)\).
+At the star this completes all pairs in each connected component
+of the graph \((X,W)\).
+\end{lemma}
+\begin{proof}
+If \(W\) misses a residual maximum set, its complement is an active
+superset by Lemma~\ref{lem:active}. Lemma~\ref{lem:closure} places the
+closure inside that complement. Thus a hit on \(H(y-z)\) is unchanged,
+while containment of \(L(y-z)\) can only increase. Multiply by the
+nonnegative range and sum or integrate. For a finite sample one may
+also enlarge \(W\) to the intersection of all these active complements
+for missed observations. The same reasoning applies. At zero the least
+partition containing the given pairs is the component partition.
+\end{proof}
+
+\begin{theorem}[Rooted optimality]\label{thm:criterion}
+For a sample or a population law \(z\) is a rooted mean exactly when
+\(A_z(W)\ge0\) on all active cuts. Equivalently, \(z\) is an ambient mean. At the star it suffices to test partitions.
+\end{theorem}
+\begin{proof}
+The short rays of Lemma~\ref{lem:active} and derivatives in
+Lemma~\ref{lem:ray} prove necessity. Lemma~\ref{lem:completion}
+transfers nonnegativity to every cut. Apply the level expansion of
+Lemma~\ref{lem:support} and the ambient criterion in
+Lemma~\ref{lem:ambient}. Ambient optimality immediately gives
+rooted optimality. The description at zero follows from the active rules.
+\end{proof}
+
+\begin{theorem}[Exact rooted margin]\label{thm:modulus}
+For finite samples and for laws, and for any \(b\in\R\),
+\[
+ \forall v\in\U,\quad F(v)-F(z)\ge 2b\dd(v,z)
+ \quad\Longleftrightarrow\quad
+ \forall W\text{ proper and active},\quad A_z(W)\ge b .
+\]
+\end{theorem}
+\begin{proof}
+Necessity follows from Lemmas~\ref{lem:active} and~\ref{lem:ray},
+since a proper cut has unit range. Conversely let \(v\in\U\) and
+\(d=v-z\). Every proper lower level set of \(d\) lies in the active
+proper cut \(E\setminus H(d)\). By Lemma~\ref{lem:closure} its
+closure is therefore still proper. Lemma~\ref{lem:completion}
+bounds the score of the original level set below by that of the
+closure. Apply Lemma~\ref{lem:support}. This argument requires no
+feasibility of the intermediate lower level sets themselves.
+\end{proof}
+
+\subsection{Flows, ties and persistent cuts}
+
+Put \(x_i=y_i-z\), \(L_i=L(x_i)\), \(H_i=H(x_i)\),
+\(p_i=w_iR(x_i)\). A balanced allocation consists of nonnegative
+rows \(a_i,b_i\) supported on \(L_i,H_i\), respectively, each of
+mass \(p_i\), satisfying \(\sum_i a_{ie}=\sum_i b_{ie}\) at every edge.
+
+\begin{theorem}[Flow certificate]\label{thm:allocation}
+A finite rooted sample has \(z\) as a mean exactly when a balanced
+allocation exists. This applies in particular to the star.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:criterion} one can work in the ambient space.
+The set of possible imbalances \(\sum_i(a_i-b_i)\), before imposing
+balance, is convex. It contains the convex hull of the finitely many
+vectors \(\sum_i p_i(\mathbf e_{\ell_i}-\mathbf e_{h_i})\) obtained
+by choosing one \(\ell_i\in L_i\) and \(h_i\in H_i\) in each row.
+If zero were outside that hull, strict separation would give a
+direction \(d\) on which all the vectors have negative pairing.
+Maximizing independently in each row gives \(G_z(d)<0\), impossible
+by Lemmas~\ref{lem:ambient} and~\ref{lem:support}. Conversely a balanced
+allocation implies
+\[
+       G_z(d)\ge \sum_{i,e}(a_{ie}-b_{ie})d_e=0.
+\]
+The same supporting inequality gives optimality.
+\end{proof}
+
+To find the allocation, send capacity \(p_i\) from a source to row
+\(i\)'s low node and from its high node to the sink. Connect the low
+node to each edge of \(L_i\) and each edge of \(H_i\) to the high
+node, with capacity \(1+\sum_i p_i\). Full flow is precisely balance.
+With edge nodes \(W\) on the source side, the cheapest cut avoiding
+these large arcs has cost \(\sum_i p_i+A_z(W)\). Indeed the low node
+can remain on the source side exactly when \(L_i\subseteq W\), and a
+hit on \(H_i\) forces its high node there. A deficient maximum flow
+therefore yields a negative cut, which can be closed to give a
+descending feasible ray.
+
+\begin{theorem}[Rooted sample ties]\label{thm:ties}
+Let \(z\) be optimal. If \(y_i\) is at \(z\), then for every ambient \(v\)
+\[
+                F_w(v)-F_w(z)\ge w_i\dd(v,z)^2.
+\]
+Without a positive-weight atom, another rooted mean exists exactly
+when there is a proper active cut closed under
+\(H_i\times L_i\) for each \(p_i>0\), or equivalently when a singleton
+has proper closure under these rules. At the star these cuts are
+within-block pairs.
+\end{theorem}
+\begin{proof}
+Theorems~\ref{thm:criterion} and~\ref{thm:allocation} give ambient
+optimality and \(G_z(d)\ge0\) in every direction. In
+Lemma~\ref{lem:support}, the squared remainder of the indicated atom
+gives the first assertion. For a tied rooted competitor \(v\), set
+\(d=v-z\). Every positive-weight distance agrees. Thus for
+\(e\in H_i\), \(f\in L_i\), we have \(d_f\le d_e\) by expanding
+the range constraint at \(v\). The proper cut \(E\setminus H(d)\)
+is closed under the arcs and active by Lemma~\ref{lem:active}.
+
+Conversely, on such a cut a hit on \(H_i\) entails \(L_i\subseteq W\).
+Without atoms each positive-weight distance weakly decreases along
+a short feasible ray by Lemma~\ref{lem:ray}. Optimality gives a tie.
+Lemma~\ref{lem:closure} proves the seed test.
+\end{proof}
+
+\begin{theorem}[Rooted population ties]\label{thm:essential}
+At an optimal \(z\), another rooted population mean exists exactly
+when some singleton has proper closure under the active rules and
+the essential arcs of \(Y-z\).
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:criterion} and Lemma~\ref{lem:ambient} give equality
+of individual distances almost surely for a tied competitor \(v\).
+With \(d=v-z\) this implies \(d_f-d_e\le R(x)-x_e+x_f\) almost surely,
+so \(d_f\le d_e\) on every essential arc. As in
+Lemma~\ref{lem:active}, \(E\setminus H(d)\) is active, and it is
+closed under the arcs. Conversely for such a proper cut the only
+potential increases of pair differences along \(z-t\one_W\) come
+from \(e\in W,f\notin W\). None are essential arcs. Take a positive
+step below all their almost sure slack bounds and inside the feasible
+interval. Distances weakly decrease almost surely, giving a tie.
+Apply Lemma~\ref{lem:closure}.
+\end{proof}
+
+For a balanced allocation let \(A^\circ\) consist of the arcs
+\[
+ e\longrightarrow f\quad\text{if, for some }i,\qquad
+ (a_{ie}>0,\ f\in L_i)\quad\text{or}\quad (e\in H_i,\ b_{if}>0).
+\]
+
+\begin{theorem}[Testing strictness and individual zeros]\label{thm:tight}
+Given a balanced allocation, \(A_z(W)=0\) exactly for cuts closed
+under \(A^\circ\). Every proper active cut has positive score exactly
+when all singleton closures under \(A^\circ\) and the active rules
+are full. On all zero-score active cuts, every individual weighted
+score is zero exactly when
+\[
+        H_i\cap\C_{A^\circ}(L_i)\ne\varnothing
+               \qquad\text{for every }p_i>0 .
+\]
+\end{theorem}
+\begin{proof}
+Write \(a_i(W)=\sum_{e\in W}a_{ie}\) and similarly for \(b_i\).
+Balance expresses the score as the sum of the nonnegative terms
+\[
+ a_i(W)-p_i\ind{L_i\subseteq W},\qquad
+ p_i\ind{H_i\cap W\ne\varnothing}-b_i(W).
+\]
+Equality in both for every row is precisely closure under the arcs.
+Use Lemma~\ref{lem:closure} for strictness. A zero total with a
+nonzero row requires a negative row. This means \(p_i>0\),
+\(L_i\subseteq W\), \(H_i\cap W=\varnothing\).
+The least closed active superset of \(L_i\) therefore misses \(H_i\).
+Conversely such a miss exhibits a zero-total cut with a negative row.
+\end{proof}
+
+\begin{theorem}[Rooted resampling]\label{thm:iid}
+With iid observations, eventual empirical membership of \(z\) has
+probability one exactly when every active \(W\) satisfies
+\[
+ A_z(W)>0\qquad\text{or}\qquad R(Y-z)J(Y-z,W)=0\text{ almost surely}.
+\]
+For eventual unique membership with probability one, require in
+addition that every proper active cut have strictly positive score
+or that the law have an atom at \(z\).
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:active} and~\ref{lem:ray} the feasible cut scores
+are measurable with square bounded by \(R(Y-z)^2\).
+Theorem~\ref{thm:criterion} and Lemma~\ref{lem:sign} give the
+membership equivalence, using finiteness of the cuts. An atom
+eventually appears, giving uniqueness by Theorem~\ref{thm:ties}.
+Strict positivity on proper active cuts eventually holds in the
+sample whenever it holds in the population. A tied competitor would
+then yield a proper closed cut of nonpositive score, a contradiction.
+Conversely, in the absence of an atom a proper active cut of
+vanishing individual scores gives a feasible flat ray in every prefix
+almost surely, by the cut expansion.
+\end{proof}
+
+Thus one maximum flow and polynomially many closure operations
+decide optimality, uniqueness, strict growth and both resampling tests
+at a prescribed rational clock tree for a finite law. The network has
+polynomial size. A closure round scans the triangle rules and the
+specified arcs, and only polynomially many seeds and rounds are used.
+This cost concerns checking a candidate.
+
+\section{Sharp constants for exchangeable clock laws}
+
+Let \(P\) be invariant under every permutation of the leaves and
+supported on \(\U\). Put \(\rho=\E R(Y)\), assumed finite.
+For a fixed ultrametric \(y\) let \(\E_\pi\) average over all
+permutations, with \(y^\pi_{ij}=y_{\pi i,\pi j}\).
+For a proper cut \(W\) set \(L=L(y^\pi)\), \(H=H(y^\pi)\).
+
+\begin{lemma}[Orbit count]\label{lem:orbit}
+One has \(\E_\pi J(y^\pi,W)\ge 1/M\).
+\end{lemma}
+\begin{proof}
+For any fixed edge \(e\), \(\pi e\) is uniform over the \(M\)
+edges by transitivity. Thus \(\E_\pi|L\cap W|=|L||W|/M\), where
+\(|L|\) is deterministic, and likewise for \(H\). In particular
+\(\Prob_\pi(L\subseteq W)\le |W|/M\).
+
+Choose a triangle containing edges both inside and outside \(W\).
+It exists since incident edges connect the complete graph's edge
+set. Write \(t\) for the unique edge of its minority color. If
+\(t\in H\), at least one other triangle edge is also in \(H\) by
+ultrametricity. Hence
+\[
+ |H|\ind{H\cap W\ne\varnothing}\ge |H\cap W|+\ind{t\in H}.
+\]
+Taking expectations and using \(\Prob_\pi(t\in H)=|H|/M\) gives
+the result after subtraction.
+\end{proof}
+
+\begin{lemma}[Partition boundary]\label{lem:boundary}
+For a proper partition cut \(W\) one has
+\(\E_\pi J(y^\pi,W)\ge1/n\).
+\end{lemma}
+\begin{proof}
+Let \(\partial W\) consist of outside edges incident to an inside
+edge. Choose \(ab\in W\), \(ac\notin W\). For each \(x\ne a\)
+take \(ax\) if outside \(W\), otherwise \(xc\). In the latter case
+\(xc\) is outside by transitivity. These are distinct boundary edges,
+so \(|\partial W|\ge n-1\).
+
+For any \(f=ac\in\partial W\) choose \(ab\in W\) by orienting \(f\)
+appropriately. Whenever \(ab\in H\), at least one of \(ac,bc\) belongs
+to \(H\). Interchanging \(a,b\) preserves the event that \(ab\) is
+maximal. Averaging the original and interchanged observations yields
+\[
+ \Prob_\pi(f\in H,\ H\cap W\ne\varnothing)\ge |H|/(2M).
+\]
+On a hit, count the maximum edges inside \(W\) and those on the
+boundary. Together they number at most \(|H|\). By
+Lemma~\ref{lem:orbit}'s counting argument, the expected first count
+is \(|H||W|/M\) and the containment probability is at most \(|W|/M\).
+Subtraction leaves at least \(|\partial W|/(2M)\ge1/n\).
+\end{proof}
+
+\begin{theorem}[Exchangeable star margins]\label{thm:exchange}
+Every proper cut has \(A_0(W)\ge\rho/M\), and every proper partition
+cut has \(A_0(W)\ge\rho/n\). If the second moment is finite, then
+\[
+ F_P(v)-F_P(0)\ \ge\
+ \begin{cases}
+  (2\rho/M)R(v)&\text{for every ambient }v,\\
+  (2\rho/n)R(v)&\text{for }v\in\U.
+ \end{cases}
+\]
+The star is the unique ambient mean, including when \(\rho=0\).
+\end{theorem}
+\begin{proof}
+Multiply Lemmas~\ref{lem:orbit} and~\ref{lem:boundary} by
+\(R(y)\), which relabeling preserves. Integrate the finite averages
+using invariance. For the ambient loss apply Lemma~\ref{lem:ambient}
+to the orbit and integrate, or apply it to the cut bounds. For rooted
+\(v\), the proper lower level sets in Lemma~\ref{lem:support}
+lie in the active proper cut \(E\setminus H(v)\) by
+Lemma~\ref{lem:active}. Their closures remain proper by
+Lemma~\ref{lem:closure}, and are partition cuts. By
+Lemma~\ref{lem:completion}, each original score is at least the
+closed score. This proves the rooted bound. If \(\rho=0\), the law
+is concentrated at the star and the loss is \(R(v)^2\). Otherwise
+the ambient inequality is strict off the star.
+\end{proof}
+
+\begin{theorem}[Attainment]\label{thm:sharp}
+For every \(n\ge3\) a common orbit of radius-one observations attains
+both score constants on appropriate cuts.
+\end{theorem}
+\begin{proof}
+Choose distinct leaves \(a,b,c\). Give edges incident to \(a\)
+height \(1\), edge \(bc\) height \(0\), and all others height \(1/2\).
+In a triangle meeting \(a\) two incident edges are maximal. Every
+remaining triangle has at most one low edge. This gives an ultrametric
+of range one. Use the uniform orbit.
+
+For \(W=E\setminus\{bc\}\) the maximum set always meets \(W\).
+The minimum misses \(W\) exactly when the minimum edge is \(bc\),
+with probability \(1/M\) by Lemma~\ref{lem:orbit}. For \(V\) the
+within-block pairs of \(X\setminus\{a\}\) and \(\{a\}\), the score
+is the indicator that \(a\) belongs to the minimum edge minus the
+indicator that it is the exceptional high leaf. By transitivity on
+leaves the expectation is \(2/n-1/n=1/n\).
+\end{proof}
+
+The cut derivatives therefore prevent any larger universal linear
+coefficients in the loss bounds. The companion star study
+\cite{companion} treats a binary-tree neighborhood and gives an
+ambient exchangeable bound with coefficient
+\(\rho/(3n(n-1)(n-2))\).
+
+\begin{theorem}[Empirical star]\label{thm:strong}
+Assume only a first moment for the exchangeable clock law. For pairwise
+independent observations of this common law and each fixed \(b<\rho/M\),
+almost surely for all sufficiently large \(m\),
+\[
+       F_m(v)/m\ge F_m(0)/m+2bR(v)
+                 \qquad\text{for all ambient }v.
+\]
+For \(v\in\U\) the same holds for each \(b<\rho/n\).
+More generally, along a deterministic ultrametric sequence, convergence
+of every proper partition cut average to a positive limit suffices
+for eventual uniqueness of the rooted empirical star.
+\end{theorem}
+\begin{proof}
+Apply the strong law for pairwise independent identically distributed
+integrable variables to each cut score, whose absolute value is bounded
+by \(R(Y)\). Theorem~\ref{thm:exchange} and finiteness give all the
+desired lower bounds simultaneously. Use Lemma~\ref{lem:ambient}
+for the ambient case. For \(v\in\U\) each successive minimum cut
+obtained by raising the lowest level is a partition cut by
+Lemma~\ref{lem:active}, since clipping an ultrametric from below
+preserves ultrametricity. This is the rooted margin argument of
+Theorem~\ref{thm:criterion}. Positive limiting partition scores give
+a common positive bound eventually in the deterministic case too.
+\end{proof}
+
+When \(\rho>0\) one may take \(b>0\), so the star eventually
+minimizes uniquely, even among all four-point trees. When \(\rho=0\)
+each nonempty prefix consists of stars almost surely.
+
+\section{Exact examples and computational checks}\label{sec:examples}
+
+For four leaves order the coordinates as \(01,02,03,12,13,23\).
+Number the cones by choosing sums \(01+23,02+13,03+12\), respectively,
+as the possibly smaller quartet sum. All following sample losses are
+unweighted sums.
+
+\paragraph{Competition across cones.}
+The rows
+\[
+ \begin{pmatrix}
+ 3&3&4&4&3&5\\1&1&3&2&2&4\\4&2&5&2&1&3\\
+ 3&4&3&3&4&5\\1&3&1&2&2&4\\4&5&2&1&2&3
+ \end{pmatrix}
+\]
+give cone minima \(124/3,38,38\). The winning cones have unique
+points \(z=(0,1,1,1,0,2)\) and \(u=(0,1,1,0,1,2)\).
+Both have strictly positive scores on their elementary tangents.
+Their radii are \((1,2,3,2,2,4)\) and \((2,2,4,1,2,3)\).
+Under uniform resampling the loss contrast has mean zero and is
+nonconstant. Thus even eventual membership with probability one fails
+at each point. A local score check alone would miss this competition.
+
+\paragraph{A resolved mean.}
+For the rows
+\[
+ (5,2,4,3,1,2),\ (2,1,2,3,2,3),\
+ (2,4,3,2,3,5),\ (4,5,5,5,5,4)
+\]
+the cone values are \(89/3,23,89/3\). The sole mean is
+\((0,-1,0,0,-1,0)\), with radii \((3,1,3,2)\) and strictly positive
+elementary scores. This is a nonstar mean with sample and perturbation
+stickiness, without an atom. The data need not be clock trees.
+
+\paragraph{A flat face and an atom.}
+Take vectors equal to \(-1\) on one pair and zero elsewhere, for the
+pairs \(01,02,12\). The star has loss three. The within-block cut on
+\(\{0,1,2\}\) is flat, even though every single-pair cut has positive
+score. The star is eventually a mean almost surely under uniform
+resampling, but it is not unique. Adding a star row preserves the zero
+scores on that cut and gives point sample stickiness. Perturbation
+stickiness fails. These conclusions hold in both tree spaces.
+
+\paragraph{Reproduction.}
+The rational implementation supplies cone optima with multipliers and
+checks zero-score directions by linear feasibility. In the gauge
+\(d_a=0\), impose the tangent inequalities and, for positive radii, add
+variables \(h_i\) with
+\[
+ h_i\ge d_e-d_f\quad(e\in L_i,\ f\in H_i),\qquad
+             \sum_i p_i h_i\le0.
+\]
+At a cone optimum the true weighted score is nonnegative. Thus each
+\(h_i\) equals its least feasible value and the total vanishes.
+A nonconstant solution witnesses lack of strict growth. A negative
+\(h_i\) witnesses fluctuation, since at least one term must be
+negative in a nontrivial zero sum. Setting all \(h_i\le0\) tests
+flatness when there is no atom. Homogeneity allows any strict sign
+constraint to be rescaled to unit magnitude. Theorem~\ref{thm:tangent}
+justifies using these all-direction tests. The scripts check the
+examples using independent enumeration of ordered tangent rays and
+gradient balance on every quartet cone.
+
+The point criteria above allow any prescribed tree, including partially
+resolved trees. They concern exact equality to that point. Persistence
+somewhere on a stratum while the mean moves within it is a separate
+question. The finite algorithm computes sample means and tests finite
+laws. For arbitrary Borel laws the population and sampling criteria are
+stated in terms of expectations and cone optima.
 
 \begin{thebibliography}{9}
 \bibitem{monod}
 A. Monod, B. Lin, R. Yoshida and Q. Kang.
-Tropical Geometry of Phylogenetic Tree Space: A statistical
-Perspective. \textit{Vietnam Journal of Mathematics} (2026).
+Tropical Geometry of Phylogenetic Tree Space: A statistical Perspective.
+\emph{Vietnam Journal of Mathematics} (2026).
 \href{https://doi.org/10.1007/s10013-026-00795-w}{doi:10.1007/s10013-026-00795-w}.
+
+\bibitem{sticky}
+L. Lammers, D. Tran Van and S. F. Huckemann.
+Sticky Flavors.
+\href{https://arxiv.org/abs/2311.08846v1}{arXiv:2311.08846v1} (2023).
+
+\bibitem{wasserstein}
+T. Le Gouic, Q. Paris, P. Rigollet and A. J. Stromme.
+Fast convergence of empirical barycenters in Alexandrov spaces and the
+Wasserstein space.
+\href{https://arxiv.org/abs/1908.00828v4}{arXiv:1908.00828v4} (2021).
+
 \bibitem{ferry}
 K. Ferry, B. Lin, C. Am\'endola, A. Monod and R. Yoshida.
 Tropical Fr\'echet means: a polyhedral approach to exact optimization.
-\textit{Journal of Symbolic Computation} 137 (2026), 102572.
+\emph{Journal of Symbolic Computation} 137 (2026), 102572.
 \href{https://doi.org/10.1016/j.jsc.2026.102572}{doi:10.1016/j.jsc.2026.102572}.
+
+\bibitem{comaneci}
+A. Com\u{a}neci. Tropical convexity in location problems.
+\href{https://arxiv.org/abs/2307.04465v1}{arXiv:2307.04465v1} (2023).
+
+\bibitem{talbut}
+R. Talbut, A. McCormack and A. Monod.
+On the uniqueness of Fr\'echet means for polytope norms.
+\href{https://arxiv.org/abs/2603.15785v2}{arXiv:2603.15785v2} (2026).
+
+\bibitem{companion}
+T.-A. Vu-Le.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/523441009d69e6462d8b5a98d3584a51c9732a5a/answers/packages/monod2026.5-sticky-star-means/docs/paper.pdf}{Global star means for exchangeable ultrametric laws}.
+Research draft (2026).
+
 \bibitem{hotz}
 T. Hotz et al. Sticky central limit theorems on open books.
-\textit{Annals of Applied Probability} 23 (2013), 2238--2258.
+\emph{Annals of Applied Probability} 23 (2013), 2238--2258.
 \href{https://doi.org/10.1214/12-AAP899}{doi:10.1214/12-AAP899}.
 \end{thebibliography}
 \end{document}

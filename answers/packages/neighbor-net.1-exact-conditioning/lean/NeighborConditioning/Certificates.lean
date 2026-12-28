@@ -1,10 +1,7 @@
-import NeighborConditioning.Spectral
+module
+public import NeighborConditioning.Spectral
 
-/-! Finite-dimensional NNLS certificates used by the rational checker.
-These results concern the actual sum-of-squares objective, not a surrogate.
-All hypotheses (feasibility, KKT, inverse, or lower curvature) are explicit.
--/
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators Matrix.Norms.L2Operator
 open Matrix
 
@@ -162,7 +159,7 @@ theorem fitted_nonexpansive (M : Matrix J I ℝ) (d e : J → ℝ)
   · simpa only [hzero] using hD
   · have hpos : 0 < sqNorm (M.mulVec (w-z)) :=
       lt_of_le_of_ne hX (Ne.symm hzero)
-    exact (mul_le_mul_right hpos).mp hprod
+    exact (mul_le_mul_iff_left₀ hpos).mp hprod
 
 theorem coefficient_stability (M : Matrix J I ℝ) (d e : J → ℝ)
     {w z : I → ℝ} {mu : ℝ} (hw : kkt M d w) (hz : kkt M e z)
@@ -185,7 +182,7 @@ theorem dual_error_certificate (M : Matrix J I ℝ) (d : J → ℝ)
 theorem safe_screen (M : Matrix J I ℝ) (d : J → ℝ)
     {w z : I → ℝ} {y : J → ℝ} (hw : feasible w) (hz : kkt M d z)
     (hy : feasible (M.transpose.mulVec y)) (i : I)
-    (hs : 0 < M.transpose.mulVec y i)
+    (_hs : 0 < M.transpose.mulVec y i)
     (hstrict : 2 * dualGap M d w y * columnSq M i < (M.transpose.mulVec y i)^2) :
     z i = 0 := by
   by_contra hne
@@ -218,10 +215,6 @@ theorem circular_dual_feasible {n : ℕ} (hn : 0 < n)
     (realA n).transpose.mulVec ((realB n).transpose.mulVec s) = s ∧
       feasible ((realA n).transpose.mulVec ((realB n).transpose.mulVec s)) :=
   inverse_dual_feasible (realA n) (realB n) (realB_mul_realA hn) s hs
-
-/-! The real NNLS vectors are explicitly embedded in complex Euclidean
-space.  This supplies the analytic bridge from the concrete spectrum;
-no lower-curvature assumption is required in the circular corollaries. -/
 
 def complexVec (x : I → ℝ) : EuclideanSpace ℂ I :=
   WithLp.toLp 2 (fun i => (x i : ℂ))

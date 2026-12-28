@@ -1,4 +1,8 @@
-import TripletHardness.Score
+module
+
+public import TripletHardness.Score
+
+@[expose] public section
 
 namespace TripletHardness
 open Taxon
