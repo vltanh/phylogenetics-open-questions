@@ -1,7 +1,10 @@
-import Mathlib
+module
 
-/-! Exact circular split/quartet coordinates. No combinatorial bridge is assumed. -/
--- BEGIN SHARED DEFINITIONS
+public import Mathlib
+
+@[expose] public section
+
+/-! Exact circular split/quartet coordinates. -/
 open scoped NNReal
 
 namespace QuartetCalibration
@@ -88,4 +91,3 @@ def loss {n : ℕ} (β : Quartet n → ℝ) (y : Quartet n → ℝ≥0)
   ∑ q : Quartet n, β q * ((profile w q : ℝ) - y q) ^ 2
 
 end QuartetCalibration
--- END SHARED DEFINITIONS

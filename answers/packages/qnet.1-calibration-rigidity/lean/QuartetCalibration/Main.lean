@@ -1,4 +1,8 @@
-import QuartetCalibration.Geometry
+module
+
+public import QuartetCalibration.Geometry
+
+@[expose] public section
 
 open scoped NNReal
 
@@ -79,7 +83,7 @@ theorem calibration_on_split {n : ℕ} (F : Quartet n → ℝ≥0 → ℝ≥0)
     by_cases ht : t = s
     · subst t; simp [spike]
     · simp [spike, ht, h0 (corner t)]
-  rw [he, profile_spike, profile_spike, if_pos hd, if_pos hd] at h
+  rw [he, profile_spike, profile_spike, ite_eq_left hd, ite_eq_left hd] at h
   exact h
 
 theorem common_corner {n : ℕ} (hn : 5 ≤ n) (F : Quartet n → ℝ≥0 → ℝ≥0)
@@ -119,10 +123,10 @@ theorem common_additive {n : ℕ} (hn : 5 ≤ n) (F : Quartet n → ℝ≥0 → 
     by_cases hrs : r = s
     · subst r; simp [w, spike, hne]
     · by_cases hrt : r = t
-      · subst r; simp [w, spike, hne, Ne.symm hne]
+      · subst r; simp [w, spike, Ne.symm hne]
       · simp [w, spike, hrs, hrt, h0 (corner r)]
   have hi := preservation_identity F hF w q
-  rw [hw, he, profile_add, profile_spike, profile_spike, if_pos hs, if_pos ht] at hi
+  rw [hw, he, profile_add, profile_spike, profile_spike, ite_eq_left hs, ite_eq_left ht] at hi
   rw [common_active hn F h0 hF q ⟨s, hs⟩ (x + y),
     common_corner hn F h0 hF t y] at hi
   exact hi
@@ -153,7 +157,7 @@ theorem uniform_preserves_four (f : ℝ≥0 → ℝ≥0) (h0 : f 0 = 0) :
   intro q
   by_cases he : support q = ∅
   · simp [profile, he, h0]
-  · obtain ⟨s, hs⟩ := Finset.nonempty_iff_ne_empty.mpr he
+  · obtain ⟨s, hs⟩ := Finset.ne_empty_iff_nonempty.mp he
     have hsingle : support q = {s} := by
       ext t
       constructor

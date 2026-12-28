@@ -1,4 +1,8 @@
-import QuartetCalibration.Defs
+module
+
+public import QuartetCalibration.Defs
+
+@[expose] public section
 
 open scoped NNReal
 
@@ -19,14 +23,14 @@ theorem displays_corner_iff {n : ℕ} (s t : Split n) :
       apply Subtype.ext
       apply Prod.ext <;> apply Fin.ext <;> omega
     · rintro rfl
-      simp [corner, mkQuartet, displays, inside, h] <;> omega
+      simp [corner, mkQuartet, displays, inside, h] ; omega
   · constructor
     · intro hd
       simp [corner, mkQuartet, displays, inside, h] at hd
       apply Subtype.ext
       apply Prod.ext <;> apply Fin.ext <;> omega
     · rintro rfl
-      simp [corner, mkQuartet, displays, inside, h] <;> omega
+      simp [corner, mkQuartet, displays, inside, h] ; omega
 
 theorem support_corner {n : ℕ} (s : Split n) : support (corner s) = {s} := by
   ext t
@@ -98,7 +102,7 @@ theorem overlap_to_base {n : ℕ} (hn : 5 ≤ n) (s : Split n) :
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
       obtain ⟨r, hr, hbase⟩ := overlap_base hn (farSplit hn) (by simp [farSplit, mkSplit])
       refine Or.inr ⟨farSplit hn, q, r, ?_, ?_, hr, hbase⟩ <;>
-        simp [q, mkQuartet, displays, inside, farSplit, mkSplit] <;> omega
+        simp [q, mkQuartet, displays, inside, farSplit, mkSplit] ; omega
   · exact Or.inl (overlap_base hn s ha2)
 
 theorem base_ne_wrap {n : ℕ} (hn : 5 ≤ n) : baseSplit hn ≠ wrapSplit hn := by
@@ -110,7 +114,7 @@ theorem base_ne_wrap {n : ℕ} (hn : 5 ≤ n) : baseSplit hn ≠ wrapSplit hn :=
 theorem shared_displays {n : ℕ} (hn : 5 ≤ n) :
     displays (baseSplit hn) (sharedQuartet hn) ∧
     displays (wrapSplit hn) (sharedQuartet hn) := by
-  simp [baseSplit, wrapSplit, sharedQuartet, mkSplit, mkQuartet, displays, inside] <;> omega
+  simp [baseSplit, wrapSplit, sharedQuartet, mkSplit, mkQuartet, displays, inside] ; omega
 
 theorem four_support_sparse : ∀ q : Quartet 4, (support q).card ≤ 1 := by decide
 
