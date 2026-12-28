@@ -1,0 +1,27 @@
+# Proof map
+
+The [paper](paper.pdf) concerns isomorphism classes with the same arc observations. The [Lean model](../lean/TripartitionFibres/Model.lean) uses a finite vertex type, Boolean adjacency and paths represented by vertex lists. Each arc contributes the key of its head. The sum of indegrees at the vertices of a key is its multiplicity. Its positive support is the unweighted set. The root has indegree zero.
+
+`ArcIso` preserves labelled leaves, root and adjacency. `ReachIso` preserves the same markings and reachability. A family indexed by `Fin m` gives the lower bound when distinct indices are pairwise nonisomorphic. An upper bound applies to any such family. `IsGreatest` joins attainment with the uniform bound without selecting an ambient type for all finite graphs.
+
+## Results and construction lemmas
+
+| Paper | Lean declarations in `TripartitionFibresChallenge` | Content |
+| --- | --- | --- |
+| `thm:order` | `Network.top_degree`, `align`, `multiset_reach`, `Aligned.assign` | [Key chains](../lean/TripartitionFibres/Keys.lean) recover the first indegree. [Alignment](../lean/TripartitionFibres/Alignment.lean) matches their ranks. [Donors](../lean/TripartitionFibres/Donors.lean) identifies the shortcut permutation. |
+| `thm:permanent` | `permanent_formula` | [Acceptable permutations](../lean/TripartitionFibres/MatchingDefs.lean) index the permanent of the zero-one matrix. [Rewiring](../lean/TripartitionFibres/Rewire.lean) preserves covers, degrees and validity. [The formula](../lean/TripartitionFibres/Permanent.lean) uses induction on ancestors for domination and rigidity for distinctness. |
+| `lem:factorial` | `common_multiset_upper_bound` | [The uniform bound](../lean/TripartitionFibres/Multisets.lean) fixes the shortcut at an earliest hybrid in the saturated case. |
+| `lem:spine` | `Spine.arbitrary`, `Spine.binary`, `Spine.assignments_equal` | [Spine roles](../lean/TripartitionFibres/Anatomy.lean) enforce the degrees and identify the donor positions by their order above a labelled leaf. |
+| `lem:fixed` | `completions_distinct`, `all_completions`, `Spine.common_profile`, `Spine.mass_eq` | [Completions](../lean/TripartitionFibres/Fixed.lean) use `none` for the root sender and the gate receiver. [The projection](../lean/TripartitionFibres/Colours.lean) identifies repeated donor keys across lengths. |
+| `thm:exact` | `completion_fibre`, `factorial_common_multiset`, `exact_multiset` | [The sharp family](../lean/TripartitionFibres/Fibres.lean) distinguishes the nonanchored assignments by strict leaves and includes attainment for $n=2$. |
+| `lem:skeleton` | `make_skeleton` | [Vertex roles](../lean/TripartitionFibres/Skeleton.lean) correspond via anchors, marked hybrid clusters and the heads of shortcuts. |
+| `thm:slots` | `Schedule.records_iso`, `common_support_odd_bound`, `common_support_upper_bound` | [Eligible positions](../lean/TripartitionFibres/Schedule.lean) limit [the insertion code](../lean/TripartitionFibres/Insertion.lean). [The product](../lean/TripartitionFibres/Sets.lean) bounds all common-support families and implies the coarser exponential bound. |
+| `lem:pivots` | `Layers.layouts_share`, `Layers.layer_bound` | [Domination intervals](../lean/TripartitionFibres/Intervals.lean) give a [common support](../lean/TripartitionFibres/SameSet.lean). [Recovering the positions](../lean/TripartitionFibres/LayerIso.lean) proves distinctness. |
+| `thm:layers` | `Layers.expand_hidden`, `layer_product`, `common_support_lower` | [Gap insertions](../lean/TripartitionFibres/LayerCount.lean) give the [volume and square-root loss bound](../lean/TripartitionFibres/LayerSize.lean). Block lists start with the last increment. |
+| `lem:weight` | `Network.weight_max`, `path_weight_max` | [The longest hybrid chain](../lean/TripartitionFibres/ChainWeight.lean) has the maximum hybrid count over all directed paths with the given endpoints. |
+| `thm:weight` | `weighted_multisets`, `weighted_sets` | [Matching the hybrid chains](../lean/TripartitionFibres/Decorations.lean) gives both directions of each equivalence. `false` selects B and `true` selects AB. |
+| `thm:words` | `support_on_two`, `infinite_common_support`, `multiset_on_three`, `unbounded_multiset_fibres`, `weighted_infinite`, `weighted_unbounded`, `arbitrary_growth` | [Words](../lean/TripartitionFibres/Words.lean) encode donor assignments. [Weighted words](../lean/TripartitionFibres/WeightedWords.lean) preserve hybrid intervals and apply a pigeonhole bound to the head counts. |
+
+The order comparison uses visibility as in the related [topology manuscript](https://github.com/vltanh/phylogenetics-open-questions/tree/aba511c4aeb0b19dd46de0c28865d04d02d07d16/answers/packages/cardona2008-tripartitions.3-visible-topology). [Paths](../lean/TripartitionFibres/Paths.lean) supplies the comparison directly in this representation. The stated lower and upper bounds use integer arithmetic. The asymptotic estimates by integration, finiteness of an individual multiset fibre from its arc count and the independent Python enumeration are outside Lean.
+
+The [target manifest](../lean/scripts/targets.json) lists the statements compared between the interfaces. The [auxiliary route manifest](../lean/scripts/routes.json) identifies results used by other statements. The [manuscript references](paper_routes.tsv) are checked against dependencies computed from the proof terms as described in [Verification](VERIFICATION.md).
