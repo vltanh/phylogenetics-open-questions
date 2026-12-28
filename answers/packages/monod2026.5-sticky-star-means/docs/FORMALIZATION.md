@@ -1,0 +1,70 @@
+# Correspondence between the paper and Lean
+
+The [paper](paper.tex) and the [formalization manifest](../lean/palomar/StickyStar/formalization.yaml) identify results by theorem label. The [Challenge](../lean/palomar/StickyStar/Challenge.lean) imports definitions and the [Solution](../lean/palomar/StickyStar/Solution.lean) applies the declarations below. The [reference check](../checks/check_routes.py) uses the direct dependencies of these proofs.
+
+| Paper result | Proof source | Declaration |
+| --- | --- | --- |
+| `lem:triangle` | [Finite](../lean/StickyStar/Finite.lean) | `oscillation_zero_iff` |
+| `lem:triangle` | [Triangles](../lean/StickyStar/Triangles.lean) | `triangles_le_support` |
+| `lem:triangle` | [Triangles](../lean/StickyStar/Triangles.lean) | `oscillation_le_triangles` |
+| `lem:triangle` | [Triangles](../lean/StickyStar/Triangles.lean) | `support_coercive` |
+| `lem:triangle` | [Sharp](../lean/StickyStar/Sharp.lean) | `sharp_triangle` |
+| `lem:support` | [Gap](../lean/StickyStar/Gap.lean) | `baseline_distance` |
+| `lem:support` | [Gap](../lean/StickyStar/Gap.lean) | `distance_support` |
+| `lem:support` | [Gap](../lean/StickyStar/Gap.lean) | `individual_gap` |
+| `thm:robust` | [Gap](../lean/StickyStar/Gap.lean) | `robust_gap` |
+| `thm:robust` | [Gap](../lean/StickyStar/Gap.lean) | `unique_star` |
+| `thm:robust` | [Gap](../lean/StickyStar/Gap.lean) | `approximate_mean_error` |
+| `thm:robust` | [Margin](../lean/StickyStar/Margin.lean) | `strong_gap` |
+| `thm:robust` | [Margin](../lean/StickyStar/Margin.lean) | `star_error` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `comb_height_root` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `comb_height_cherry` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `comb_height_interior` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `comb_height_injective` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `comb_ultrametric` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `comb_extremes` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `explicit_gap` |
+| `thm:construction` | [Construction](../lean/StickyStar/Construction.lean) | `explicit_unique_star` |
+| `lem:orbit` | [Orbit](../lean/StickyStar/Orbit.lean) | `frame_card` |
+| `lem:orbit` | [Orbit](../lean/StickyStar/Orbit.lean) | `frame_action_transitive` |
+| `lem:orbit` | [Orbit](../lean/StickyStar/Orbit.lean) | `frame_orbit_count` |
+| `lem:orbit` | [Orbit](../lean/StickyStar/Orbit.lean) | `local_support_sum` |
+| `lem:orbit` | [Orbit](../lean/StickyStar/Orbit.lean) | `frame_orbit_support` |
+| `lem:extreme` | [Orbit](../lean/StickyStar/Orbit.lean) | `ultrametric_max_neighbor` |
+| `lem:extreme` | [Orbit](../lean/StickyStar/Orbit.lean) | `ultrametric_extreme_frame` |
+| `lem:extreme` | [Orbit](../lean/StickyStar/Orbit.lean) | `extreme_frame_distance` |
+| `lem:extreme` | [Orbit](../lean/StickyStar/Orbit.lean) | `relabeled_extreme_square` |
+| `thm:orbit` | [Orbit](../lean/StickyStar/Orbit.lean) | `orbit_gap` |
+| `thm:orbit` | [Margin](../lean/StickyStar/Margin.lean) | `strong_orbit` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `distance_from_star` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `range_integrable` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `squared_distance_integrable` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `population_orbit_average` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `population_baseline` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `population_gap` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `meanRange_positive_iff` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `population_star_law` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `population_unique_star` |
+| `thm:population` | [Population](../lean/StickyStar/Population.lean) | `population_approximate_bound` |
+| `thm:population` | [Margin](../lean/StickyStar/Margin.lean) | `strong_population` |
+| `thm:population` | [Margin](../lean/StickyStar/Margin.lean) | `mean_error` |
+| `thm:sharp` | [Spike](../lean/StickyStar/Spike.lean) | `spike_symm` |
+| `thm:sharp` | [Spike](../lean/StickyStar/Spike.lean) | `spike_clock` |
+| `thm:sharp` | [Spike](../lean/StickyStar/Spike.lean) | `spike_size` |
+| `thm:sharp` | [Spike](../lean/StickyStar/Spike.lean) | `spike_loss` |
+| `thm:sharp` | [Exact](../lean/StickyStar/Exact.lean) | `exact_spike` |
+| `lem:levels` | [Levels](../lean/StickyStar/Levels.lean) | `cut_suffices` |
+| `lem:boundary` | [Boundary](../lean/StickyStar/Boundary.lean) | `boundary` |
+| `lem:boundary` | [Boundary](../lean/StickyStar/Boundary.lean) | `mixed_fraction` |
+| `lem:decay` | [Decay](../lean/StickyStar/Decay.lean) | `decay` |
+| `lem:decay` | [Product](../lean/StickyStar/Product.lean) | `single_cut` |
+| `lem:all` | [AllCuts](../lean/StickyStar/AllCuts.lean) | `pack_cuts` |
+| `lem:all` | [AllCuts](../lean/StickyStar/AllCuts.lean) | `all_cuts` |
+| `thm:risk` | [Sample](../lean/StickyStar/Sample.lean) | `relabeling_bound` |
+| `thm:risk` | [Thresholds](../lean/StickyStar/Thresholds.lean) | `relabeling_confidence` |
+| `lem:vacancy` | [Missing](../lean/StickyStar/Missing.lean) | `vacancy` |
+| `thm:coupons` | [Coupons](../lean/StickyStar/Coupons.lean) | `spike_obstruction` |
+| `thm:coupons` | [Coupons](../lean/StickyStar/Coupons.lean) | `spike_failure` |
+| `thm:coupons` | [Thresholds](../lean/StickyStar/Thresholds.lean) | `spike_confidence` |
+
+Lean verifies the triangle inequalities, weighted margins, population integrals, exact orbit formula, ordered cut tests, finite relabeling bound, missing-pair estimate and confidence thresholds. The manuscript explains the graph realization, relative openness, operation cost, choice of unordered pair labels, and the consequences for independent samples from invariant laws and their worst-case order.

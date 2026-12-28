@@ -1,0 +1,185 @@
+version: v0.4
+project:
+  name: Quadratic routes and polynomial-delay enumeration of temporal phylogenetic networks
+  description: The ranked nearest-neighbour interchange graph of binary tree-child networks has diameter
+    Θ(n²) in every feasible reticulation tier. A polynomial-time parent rule of quadratic depth gives
+    duplicate-free enumeration with polynomial space and delay and at most three moves between outputs.
+    Between tiers the count can vary monotonically. A greedy order gives polynomial-delay enumeration
+    without repetitions of unranked binary temporal topologies, even allowing stacks when every branching
+    vertex retains an ordinary child.
+  authors:
+  - Formal Phylogenetics
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 92D15
+sources:
+- title: Quadratic routes and polynomial-delay enumeration of temporal phylogenetic networks
+  authors:
+  - Formal Phylogenetics
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+  note: The ranked nearest-neighbour interchange graph of binary tree-child networks has diameter Θ(n²)
+    in every feasible reticulation tier. A polynomial-time parent rule of quadratic depth gives duplicate-free
+    enumeration with polynomial space and delay and at most three moves between outputs. Between tiers
+    the count can vary monotonically. A greedy order gives polynomial-delay enumeration without repetitions
+    of unranked binary temporal topologies, even allowing stacks when every branching vertex retains an
+    ordinary child.
+- title: 'Phylogenetic Networks: Properties and Relationship to Trees and Clusters'
+  authors:
+  - Luay Nakhleh
+  - Li-San Wang
+  id: doi:10.1007/11567752_6
+  type: article
+  relationship: background
+  location: Sections 3.2 and 7
+- title: Spaces of ranked tree-child networks
+  authors:
+  - Vincent Moulton
+  - Andreas Spillner
+  id: doi:10.1007/s00285-025-02265-2
+  type: article
+  relationship: background
+  location: Theorems 3.2 and 4.2
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: The traversal uses the ranked moves of Moulton and Spillner and a separate unranked event generator.
+    Lean verifies the cluster-chain bounds, parent existence, profile obstruction and greedy extension
+    criterion for decorated events. The network correspondence, polynomial evaluation, delay and space
+    bounds are manuscript arguments. No shortest-path or sampling guarantee is asserted.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Lake with pinned dependencies, declaration audit, local Comparator, proof dependency comparison,
+      exact enumeration and route checks.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical self-review
+  notes: Private supports, exchange costs, endpoint counts, tier projection, profile obstruction, decorated
+    prefix extension and interpretation of temporal networks. Lean, NanoDa and verified con-ron accepted
+    the Solution.
+alignment:
+  namespace: TemporalTraversalChallenge
+  statements:
+  - lean: TemporalTraversalChallenge.step_private
+    source: lem:private. Private witnesses persist and the width drops by one.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.quadratic_route
+    source: thm:diameter. At most 22m(m+1) replacements within any fixed tier, for a private initial family
+      of width m.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.fixed_tier_connected
+    source: cor:connected. Reachability by fixed-tier moves.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.first_step_connected
+    source: lem:first. Connectivity of the first successors by diamonds with an admissible common completion.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.monotone_route
+    source: thm:monotone. At most 22m(m+1)+j−k moves to a higher tier j from k, each preserving the count
+      or adding one.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.block_lower
+    source: thm:lower. Two spines in the chosen tier force at least |w||z|/3 moves even when arbitrary
+      tiers are allowed.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.bounded_parent
+    source: thm:parent. A parent reaches the target from every valid chain in at most 22m(m+1) steps.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.convergent_route
+    source: cor:parent. The parent induces eventual convergence on each tier.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.tree_reticulation_boundary
+    source: thm:profile. The endpoints determine the first successor for a tree event followed by a reticulation.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.profile_components
+    source: cor:component. Components of the tree, reticulation, tree profile on arbitrary private inputs
+      coincide with first-successor classes.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.four_label_indexed
+    source: cor:four. Component equivalence by list index on four labelled singleton inputs.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.four_label_profile_components
+    source: cor:four. Component equivalence by the head of the tail on four labelled singleton inputs.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.block_progress
+    source: lem:block. Decorated blocks preserve private witnesses and containment of historical clusters,
+      drop width by one and create a fresh output.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.unique_schedule
+    source: lem:order. Uniqueness of a greedy schedule among permutations of the same decorated events.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+  - lean: TemporalTraversalChallenge.schedule_extension
+    source: thm:extend. Exact residual budgets for greedy schedules with a uniform cap and a decoration
+      on every feasible support.
+    module: TemporalTraversal.Solution
+    status: lean-verified
+theorems:
+- id: step_private
+  lean: TemporalTraversalChallenge.step_private
+- id: quadratic_route
+  lean: TemporalTraversalChallenge.quadratic_route
+- id: fixed_tier_connected
+  lean: TemporalTraversalChallenge.fixed_tier_connected
+- id: first_step_connected
+  lean: TemporalTraversalChallenge.first_step_connected
+- id: monotone_route
+  lean: TemporalTraversalChallenge.monotone_route
+- id: block_lower
+  lean: TemporalTraversalChallenge.block_lower
+- id: bounded_parent
+  lean: TemporalTraversalChallenge.bounded_parent
+- id: convergent_route
+  lean: TemporalTraversalChallenge.convergent_route
+- id: tree_reticulation_boundary
+  lean: TemporalTraversalChallenge.tree_reticulation_boundary
+- id: profile_components
+  lean: TemporalTraversalChallenge.profile_components
+- id: four_label_indexed
+  lean: TemporalTraversalChallenge.four_label_indexed
+- id: four_label_profile_components
+  lean: TemporalTraversalChallenge.four_label_profile_components
+- id: block_progress
+  lean: TemporalTraversalChallenge.block_progress
+- id: unique_schedule
+  lean: TemporalTraversalChallenge.unique_schedule
+- id: schedule_extension
+  lean: TemporalTraversalChallenge.schedule_extension
+fidelity:
+  divergences: The traversal uses the ranked moves of Moulton and Spillner and a separate unranked event
+    generator. Lean verifies the cluster-chain bounds, parent existence, profile obstruction and greedy
+    extension criterion for decorated events. The network correspondence, polynomial evaluation, delay
+    and space bounds are manuscript arguments. No shortest-path or sampling guarantee is asserted. The
+    parent existence theorem uses least distances. Computation by prefix paths and the inverse of decorated
+    contraction are in the manuscript. The comparator covers both ways of reading the first successor
+    of the chain.

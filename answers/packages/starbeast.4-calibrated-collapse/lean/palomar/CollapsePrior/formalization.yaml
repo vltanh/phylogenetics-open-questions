@@ -1,0 +1,100 @@
+version: v0.4
+project:
+  name: Pairwise species evidence in a collapse-tree coalescent analysis
+  description: Independent-gap partition probabilities and calibration of a prescribed partition prior.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, math.ST]
+  msc2020: [92D15, 62F15]
+sources:
+  - title: Pairwise species evidence in a collapse-tree coalescent analysis
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    location: ../../../docs/paper.tex
+    relationship: other
+    author_endorsement: n/a
+  - title: Bayesian inference of species trees from multilocus data
+    authors: [Joseph Heled, Alexei J. Drummond]
+    id: doi:10.1093/molbev/msp274
+    type: article
+    location: Conclusions, p. 579
+    relationship: background
+    author_endorsement: not-contacted
+  - title: DISSECT
+    authors: [Graham Jones, Zeynep Aydin, Bengt Oxelman]
+    id: doi:10.1093/bioinformatics/btu770
+    type: article
+    location: Section 2.1, Equations (1) and (2), Figure 2 and Supplementary Information Section 9
+    relationship: background
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Compatible orders, unique cuts, exact mass and uniform conditioning expressed
+    by compatible-order cardinality, positive partition mass, conditional height
+    rectangles, measurable finite-fibre calibration and posterior normalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  compilation: Complete Lake build with the pinned toolchain.
+  axiom_audit: Solution targets use Classical.choice, propext and Quot.sound.
+automation:
+  methods:
+    - method: agent
+      tool_setup: Lean 4 with Mathlib and Comparator.
+fidelity:
+  divergences: >-
+    The factorial enumeration, its blockwise sampler, the tree construction and
+    specific continuous coalescent model are manuscript claims. Lean expresses
+    order probabilities using the finite set of compatible orders and takes the
+    tree and coalescent state as an abstract measurable probability kernel.
+    Measurable likelihood, positive finite evidence and positive baseline mass
+    on every partition fibre are explicit hypotheses.
+review:
+  status: not-reviewed
+alignment:
+  namespace: CollapsePrior
+  statements:
+    - source: Lemma 1, existence of a compatible order
+      lean: CollapsePrior.exists_compatible_order
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Lemma 1, unique adjacent cut
+      lean: CollapsePrior.unique_cut_pattern
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Lemma 1, mass for a given order
+      lean: CollapsePrior.compatible_order_mass
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Lemma 1, mass using compatible-order cardinality
+      lean: CollapsePrior.induced_partition_mass_by_count
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Lemma 1, positive mass
+      lean: CollapsePrior.induced_partition_mass_pos
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Lemma 1, conditional uniform distribution
+      lean: CollapsePrior.uniform_conditional_order_by_count
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Lemma 1, conditional product of truncated heights
+      lean: CollapsePrior.conditional_height_rectangles
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Theorem 2, finite marginal and conditional state law
+      lean: CollapsePrior.calibrated_fibre
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Theorem 2, hyperprior and partition independence
+      lean: CollapsePrior.calibrated_hyperprior
+      module: CollapsePrior.Solution
+      status: verified
+    - source: Theorem 2, positive finite evidence
+      lean: CollapsePrior.normalized_posterior
+      module: CollapsePrior.Solution
+      status: verified

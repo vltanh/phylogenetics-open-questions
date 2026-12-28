@@ -118,7 +118,7 @@ theorem simultaneous_relaxation_iff_lp {ι : Type*} [Fintype ι]
       ∃ S : Finset (Finset α), Laminar S ∧ ∅ ∉ S ∧
         (∀ s, 0 ≤ x s) ∧ (∀ s, s ∉ S → x s = 0) ∧
         ∀ i t, let r :=
-          (if t.Nonempty then ∑ s ∈ fiber S (L i) t, x s else 0) - target i t
+          (if t.Nonempty then ∑ s ∈ fiber S (L i) t, x s else 0) - target i t;
           -ε ≤ r ∧ r ≤ ε := by
   exact GlobalPruning.simultaneous_relaxation_iff_lp L target x ε
 

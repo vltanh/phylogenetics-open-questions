@@ -9,7 +9,6 @@ The decoded sites are an injection into the actual row; consecutive positions
 inside a block stay consecutive, and block order is preserved.  Positive block
 lengths make distinct gap allocations distinct actual placements.
 
-Source-reviewed draft; no compilation or kernel-check claim.
 -/
 
 namespace ConsistentScan
@@ -20,17 +19,17 @@ open scoped BigOperators
 
 noncomputable section
 
-def prefix {n : ℕ} (f : Fin n → ℕ) (t : ℕ) : ℕ :=
+def prefixSum {n : ℕ} (f : Fin n → ℕ) (t : ℕ) : ℕ :=
   ∑ i, if i.val < t then f i else 0
 
-theorem prefix_zero {n : ℕ} (f : Fin n → ℕ) : prefix f 0 = 0 := by
-  simp [prefix]
+theorem prefix_zero {n : ℕ} (f : Fin n → ℕ) : prefixSum f 0 = 0 := by
+  simp [prefixSum]
 
-theorem prefix_full {n : ℕ} (f : Fin n → ℕ) : prefix f n = ∑ i, f i := by
-  simp [prefix]
+theorem prefix_full {n : ℕ} (f : Fin n → ℕ) : prefixSum f n = ∑ i, f i := by
+  simp [prefixSum]
 
 theorem prefix_mono {n : ℕ} (f : Fin n → ℕ) {t u : ℕ} (htu : t ≤ u) :
-    prefix f t ≤ prefix f u := by
+    prefixSum f t ≤ prefixSum f u := by
   apply Finset.sum_le_sum
   intro i _
   by_cases ht : i.val < t
@@ -40,14 +39,14 @@ theorem prefix_mono {n : ℕ} (f : Fin n → ℕ) {t u : ℕ} (htu : t ≤ u) :
     exact Nat.zero_le _
 
 theorem prefix_le_total {n : ℕ} (f : Fin n → ℕ) (t : ℕ) :
-    prefix f t ≤ ∑ i, f i := by
+    prefixSum f t ≤ ∑ i, f i := by
   apply Finset.sum_le_sum
   intro i _
   split_ifs <;> omega
 
 theorem prefix_step {n : ℕ} (f : Fin n → ℕ) (j : Fin n) :
-    prefix f (j.val + 1) = prefix f j.val + f j := by
-  unfold prefix
+    prefixSum f (j.val + 1) = prefixSum f j.val + f j := by
+  unfold prefixSum
   calc
     _ = ∑ i : Fin n,
         ((if i.val < j.val then f i else 0) + (if i = j then f i else 0)) := by
@@ -98,7 +97,7 @@ theorem rowPlacement_card (b slack : ℕ) :
 def occupied {b : ℕ} (ℓ : Fin b → ℕ) : ℕ := ∑ j, ℓ j
 
 def blockStart {b slack : ℕ} (ℓ : Fin b → ℕ) (g : RowPlacement b slack)
-    (j : Fin b) : ℕ := prefix ℓ j.val + prefix (gapCount g) (j.val + 1)
+    (j : Fin b) : ℕ := prefixSum ℓ j.val + prefixSum (gapCount g) (j.val + 1)
 
 def sitePosition {b slack : ℕ} (ℓ : Fin b → ℕ) (g : RowPlacement b slack)
     (s : Σ j : Fin b, Fin (ℓ j)) : ℕ := blockStart ℓ g s.1 + s.2.val
@@ -175,7 +174,7 @@ theorem rowEmbedding_injective {b slack : ℕ} (ℓ : Fin b → ℕ)
         (e ⟨j, ⟨0, hℓ j⟩⟩).val) he
     simpa only [rowEmbedding_offset, Nat.add_zero] using hh
   have hp (t : ℕ) (ht : t ≤ b + 1) :
-      prefix (gapCount g) t = prefix (gapCount h) t := by
+      prefixSum (gapCount g) t = prefixSum (gapCount h) t := by
     by_cases htb : t ≤ b
     · cases t with
       | zero => simp only [prefix_zero]

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact finite-locus D law under supplied diploid viability-selection parameters.
 
-Standard independent categorical convolution: O(n^3) rational operations and
+Independent categorical convolution uses O(n^3) rational operations and
 O(n^2) stored states. The separate mean calculation uses O(n^2) operations.
-No asymptotic approximation, fitted-parameter uncertainty, or linkage correction.
+The parameters are fixed and sites are independent.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ Trial = tuple[F, F]
 
 
 def rational(value: object) -> F:
-    if isinstance(value, bool) or not isinstance(value, (str, int, float, F)):
+    if isinstance(value, bool) or not isinstance(value, (str, int, F)):
         raise ValueError(f"Expected an integer or rational string, got {value!r}")
     return value if isinstance(value, F) else F(str(value))
 
@@ -92,7 +92,7 @@ def report(trials: Iterable[Trial], threshold: F | None = None,
         "conditional_mean": None,
         "conditional_variance": None,
         "conditioning": "M = N_ABBA + N_BABA > 0",
-        "assumptions": "Independent loci; supplied frequencies and fitnesses are fixed and known.",
+        "assumptions": "Independent loci. Supplied frequencies and fitnesses are fixed and known.",
     }
     if not informative:
         out["status"] = "undefined: M=0 with probability one"
@@ -125,7 +125,7 @@ def report(trials: Iterable[Trial], threshold: F | None = None,
 def parse_model(data: dict) -> list[Trial]:
     """Input is either biological loci or an explicitly supplied categorical law."""
     if "loci" in data and "trials" in data:
-        raise ValueError("Specify loci or trials, not both")
+        raise ValueError("Supply either loci or trials")
     if "trials" in data:
         return validate_trials([(rational(row["abba"]), rational(row["baba"]))
                                 for row in data["trials"]])
@@ -144,11 +144,11 @@ def parse_model(data: dict) -> list[Trial]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path, help="JSON with fitness/loci or supplied trial probabilities")
-    parser.add_argument("--threshold", type=rational, help="Exact D threshold; reports both inclusive conditional tails")
+    parser.add_argument("--threshold", type=rational, help="Exact D threshold for both inclusive conditional tails")
     parser.add_argument("--distribution", action="store_true", help="Include the complete count and conditional ratio laws")
     args = parser.parse_args()
     try:
-        data = json.loads(args.model.read_text())
+        data = json.loads(args.model.read_text(), parse_float=F)
         result = report(parse_model(data), args.threshold, args.distribution)
     except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
         parser.error(str(exc))

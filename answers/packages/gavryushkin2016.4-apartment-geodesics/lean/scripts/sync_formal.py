@@ -1,6 +1,6 @@
 """Generate or verify an independent literal Palomar replay.
 
-This is a source-alignment check, not Lean elaboration or a kernel check.
+The generator checks definition and theorem alignment.
 Each canonical theorem is independently restated in Challenge and replayed
 in Solution; no implementation module is imported by either file.
 """
@@ -46,7 +46,7 @@ def prepare():
         challenges.append(challenge)
     if len(targets)!=len(set(targets)):
         raise ValueError("Duplicate theorem targets")
-    prefix="import Mathlib\n\n/- Generated independent source replay. Lean has not been compiled. -/\n"
+    prefix="import Mathlib\n\n/- Finite spectral calibration and partition flats. -/\n"
     out={
       ROOT/"palomar/ApartmentGeodesics/Solution.lean":prefix+"\n".join(texts),
       ROOT/"palomar/ApartmentGeodesics/Challenge.lean":prefix+"\n".join(challenges),
@@ -82,7 +82,7 @@ def main():
         code=re.sub(r"--[^\n]*","",code)
         assert not re.search(r"\b(sorry|admit|axiom|unsafe)\b",code), str(path)
     print(json.dumps({"status":"source alignment PASS","targets":len(targets),
-                      "lean_compiled":False,"kernel_checked":False}))
+                      "source_alignment":True}))
 
 
 if __name__=="__main__":main()

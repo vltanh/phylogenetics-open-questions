@@ -1,41 +1,13 @@
-# Verification record
+# Verification
 
-Research and source review on 29 November 2026. Local Lean verification on 30 November 2026.
+## Mathematics
 
-## Executed and passed
+Avni, Cohen and Snir's Eq. (1) reduces on additive quartets to the normalization used in the paper. The product of the two quartet weights follows from the formula below Eq. (4) and the TREE-QMC implementation. See [the source comparison](SOURCES.md).
 
-| Check | Result |
-|---|---|
-| `python checks/verify.py` | PASS; exact standard-library rational arithmetic |
-| Graph-derived quartet tables | All 130 internal-length/pendant-sum rows in the six-caterpillar, balanced-six, and seven-caterpillar tables agree with independent adjacency-graph edge cuts |
-| Whole affine fibre | All 15 identities verified by their constant and linear coefficients, so the check is not restricted to sampled parameters |
-| Fibre witnesses | Five exact rational interior parameters; both positivity endpoints; all 15 scores; nonproportionality through the fixed x and varying y coordinates |
-| Fibre constraint matrix | Exact rank 7 on 9 edge coordinates; base length vector and stated perturbation vector lie in the kernel |
-| Rigidity diagnostics | 64 rational positive instances each for balanced-six, seven-caterpillar, and matched-six configurations, plus equal-edge balanced-six/seven instances; observed ranks 8 and 10 as appropriate |
-| `python checks/verify_geometry.py` | PASS; independent SymPy polynomial arithmetic from adjacency-graph distances |
-| Seven-caterpillar geometry | All 70 I/P formulas, 90 restriction identities, 3 support maps, 3 kernel coefficient identities, and 2 attachment subtraction identities |
-| `python lean/scripts/sync_challenge_defs.py --check` | PASS; 15 target signatures synchronized; Challenge definitions independent; Solution never imports Challenge |
-| `python checks/check_submission.py` | PASS; formalization.yaml v0.4 schema, pinned manifest, license, target alignment, module headers and package limits |
-| PDF production and inspection | Updated manuscript rendered with Tectonic and all seven pages visually checked |
-| `python checks/source_audit.py` | PASS; 12 proof modules; zero proof-library/Solution holes or custom axiom declarations;15 intentional Challenge target holes; every Lean module has the required module header |
+The exact checks derive the quartet tables from literal edge cuts, verify both coefficients of each affine profile identity, and verify the three leaf-deletion maps and suppressed-edge inversions by graph distances. The rigidity proofs use positive odd-cycle equations on balanced trees and an exhaustive case split on the seven-leaf caterpillar. The two attachment proofs use the stated raw normalized observations and fixed path sums.
 
-The random positive instances are diagnostic checks. Universal rigidity is established by the mathematical derivations and represented by complete Lean proof source, not inferred from those tests.
+## Lean
 
-## Source review
+The Lean library and Solution build. Comparator matches the theorem statements and replays the proofs with Lean, NanoDa and verified Con-Ron. The project audit permits `propext`, `Classical.choice` and `Quot.sound`. The library also checks the algebraic specialization of the original quartet weight.
 
-The originating research agent reviewed all derivations. A separate agent derived the seven-caterpillar deletion tables and suppressed-edge inversions independently, checked all 90 symmetry/restriction identities symbolically, and reviewed the balanced odd-cycle, matched-caterpillar, symmetry, and score arguments. The coordinating agent reviewed the principal finite-coordinate statements, mathematical scope, source provenance, and manuscript/Lean matching.
-
-The second review made local proof-script robustness fixes by retaining an unrevised copy of equations used in more than one deduction and spelling out zero-product deductions. The coordinating review requested full attachment theorems with raw normalized-weight hypotheses; these are now in `Attachment.lean` and exposed as Palomar targets.
-
-## Lean build and axiom audit
-
-The pinned build, the bundled audit of the fifteen public theorems, and
-checks of all fifteen Solution targets passed. A separate audit checked 188
-library and Solution declarations. The permitted dependency set is `propext`,
-`Quot.sound`, and `Classical.choice`. Comparator and NanoDa validation are pending.
-
-## Formal and provenance boundaries
-
-Every numbered paper statement is represented at the same finite-coordinate scope. No arbitrary-tree coverage theorem is assumed. The proposed arbitrary-n extension is outside the manuscript's theorem claims and outside Lean scope, and its missing geometric steps are listed in `RESEARCH.md`.
-
-The actual score formula is verified from primary TREE-QMC study code. That code's weights are empirical. The explicit metric normalization `2I/(P+2I)` is the mathematical subject of this draft; attribution of that normalization to the original Avni full text remains to be confirmed. See `SOURCES.md`.
+The formalization uses fixed labeled coordinate models. The manuscript and graph-derived checkers connect those coordinates to tree-edge lengths. The arbitrary-tree classification and noisy reconstruction are outside the theorem scope.

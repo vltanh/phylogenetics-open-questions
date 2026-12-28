@@ -40,7 +40,7 @@ theorem cherry_exception_classification (p : GenericEdges) (hp : ValidGenericEdg
   · rw [right_identifiable_iff p hp hr]
     simp [hr]
 
-/-- Reflected complete fiber, still against all seven-edge positive competitors. -/
+/-- Reflected fiber against all positive competitors. -/
 theorem right_exact_fiber (p : GenericEdges) (hp : ValidGenericEdges p)
     (hr : p.d=p.e) (q : GenericEdges) (hq : ValidGenericEdges q) :
     genericObservation q=genericObservation p ↔

@@ -6,6 +6,14 @@ open GaussianSupport
 
 namespace GaussianSupportChallenge
 
+theorem star_weight_reversal (r u v : ℝ) (hr : 0 < r)
+    (hvol : 9 < r ^ 2 ∧ r ^ 2 < 16) (hu : 1/2 < u) (huv : u < v) (hv : v < 1) :
+    1 < Real.exp (3/2) ∧ r * u < Real.exp (3/2) * v ∧
+    u < Real.exp (3/2) * v ∧
+    Real.exp (3/2) * v / (r * u + Real.exp (3/2) * v + u) <
+      Real.exp (3/2) / (1 + Real.exp (3/2) + 1) := by
+  exact GaussianSupport.star_weight_reversal r u v hr hvol hu huv hv
+
 theorem pendant_exists : ∃ a : ℝ, 0 < a ∧ a < 1 ∧ a ^ 2 = 1 / 5 := by
   exact GaussianSupport.pendant_exists
 

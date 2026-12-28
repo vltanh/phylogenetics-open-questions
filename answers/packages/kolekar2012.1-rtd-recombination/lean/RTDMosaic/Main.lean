@@ -70,7 +70,7 @@ theorem equal_histograms_equal_moments (s t w : DNA)
   exact ⟨hp.length_eq, hp.sum_eq, (hp.map fun x => x*x).sum_eq⟩
 
 theorem prefix_summary_extend (k p q : ℕ) (ps : List ℕ)
-    (hq : lastPos (p::ps)+k≤q) :
+    (hq : lastPos (p::ps)+k ≤ q) :
     moments (returnGaps k ((p::ps) ++ [q])) =
       addGap (q-(lastPos (p::ps)+k)) (moments (returnGaps k (p::ps))) := by
   rw [returnGaps_bridge]

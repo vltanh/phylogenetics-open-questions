@@ -43,7 +43,7 @@ def main():
             assert text.count(l) == text.count(r), (path, l)
     print(f"PASS: {len(sync.TARGETS)} copied definitions/signature obligations match; pins and metadata match.")
     print("PASS: implementation/Solution have no proof holes or custom axioms; Challenge imports only Mathlib.")
-    print("Static checks only: Lean, kernel, axiom audit, and Comparator were not run.")
+    print("See docs/verification.md for kernel checks.")
 
 if __name__ == "__main__":
     main()

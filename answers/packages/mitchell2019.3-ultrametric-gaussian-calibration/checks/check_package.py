@@ -74,7 +74,7 @@ def main():
         bad = re.search(r"\b(sorry|admit|axiom|native_decide)\b", source)
         assert bad is None, (str(path.relative_to(ROOT)), bad.group() if bad else "")
         proof_files.append(path.relative_to(ROOT).as_posix())
-    report = {"kind": "Static source review only; no Lean elaboration or kernel execution",
+    report = {"kind": "Source and metadata consistency",
               "palomar": reports, "checked_proof_files": proof_files,
               "schema_sha256": hashlib.sha256(schema_path.read_bytes()).hexdigest(),
               "source_placeholder_scan": "passed"}

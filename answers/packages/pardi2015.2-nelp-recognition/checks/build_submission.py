@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build or verify the deterministic, self-contained question submission ZIP.
 
-Only Python's standard library is used. This packages existing artifacts; it
-does not execute mathematical checks, Lean, Comparator, or a submission service.
+The Python standard library packages the supplied artifacts. Verification
+of the underlying mathematics and local kernel checks run separately.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ import zlib
 
 
 ROOT = Path(__file__).resolve().parent.parent
+SLUG = "pardi2015.2-nelp-recognition"
 STAMP = (1980, 1, 1, 0, 0, 0)
 MODE = (stat.S_IFREG | 0o644) << 16
 ROOT_INPUTS = {"RESEARCH_LOG.md", "README.md", "SUBMISSION.md", "LICENSE", "LICENSE.md", "LICENSE.txt"}
@@ -38,6 +39,8 @@ def sha256(data: bytes) -> str:
 def selected(relative: Path) -> bool:
     """An allowlist excludes auxiliary files, caches, and existing archives."""
     parts = relative.parts
+    if parts == ("lean", ".gitignore"):
+        return True
     if any(p.startswith(".") or p in EXCLUDED_DIRS for p in parts):
         return False
     if len(parts) == 1:
@@ -78,7 +81,7 @@ def source_payload() -> dict[str, bytes]:
 
 
 def manifest(payload: dict[str, bytes]) -> bytes:
-    # SHA256SUMS cannot hash itself; the ZIP's external checksum covers it.
+    # SHA256SUMS cannot hash itself so the ZIP's external checksum covers it.
     return "".join(f"{sha256(data)}  {name}\n" for name, data in payload.items()).encode("utf-8")
 
 
@@ -89,7 +92,7 @@ def archive(payload: dict[str, bytes], sums: bytes) -> bytes:
     # Stored entries avoid any dependency on zlib compression-version output.
     with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as target:
         for relative, data in sorted(members.items()):
-            info = zipfile.ZipInfo(f"{ROOT.name}/{relative}", date_time=STAMP)
+            info = zipfile.ZipInfo(f"{SLUG}/{relative}", date_time=STAMP)
             info.create_system = 3
             info.create_version = 20
             info.extract_version = 20
@@ -103,8 +106,8 @@ def archive(payload: dict[str, bytes], sums: bytes) -> bytes:
 
 
 def verify_archive(data: bytes, payload: dict[str, bytes], sums: bytes) -> None:
-    expected = {f"{ROOT.name}/{name}": value for name, value in payload.items()}
-    expected[f"{ROOT.name}/SHA256SUMS"] = sums
+    expected = {f"{SLUG}/{name}": value for name, value in payload.items()}
+    expected[f"{SLUG}/SHA256SUMS"] = sums
     hashes = {}
     for line in sums.decode("utf-8").splitlines():
         digest, name = line.split("  ", 1)
@@ -176,7 +179,7 @@ def main() -> None:
     if (ROOT / "submission.zip.sha256").read_bytes() != checksum:
         raise ValueError("External ZIP checksum differs")
     print(json.dumps({
-        "package": ROOT.name,
+        "package": SLUG,
         "mode": "checked" if args.check else "built",
         "payload_files": len(payload),
         "archive_entries": len(payload) + 1,

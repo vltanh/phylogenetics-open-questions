@@ -137,16 +137,27 @@ theorem sample_marginal_expectation (π : β → α) {u : β → ℝ} {p : α �
         ∑ v, sampleLaw p m v * f v := by
   intro m
   induction m with
-  | zero => intro f; simp [Sample, sampleLaw, sampleMap]
+  | zero =>
+    intro f
+    change PUnit → ℝ at f
+    change (∑ _ : PUnit, (1 : ℝ) * f PUnit.unit) = ∑ v : PUnit, (1 : ℝ) * f v
+    simp
   | succ m ih =>
     intro f
+    change α × Sample α m → ℝ at f
     change (∑ w : β × Sample β m,
       (u w.1 * sampleLaw u m w.2) * f (π w.1, sampleMap π m w.2)) =
       ∑ v : α × Sample α m, (p v.1 * sampleLaw p m v.2) * f v
     rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-    simp_rw [mul_assoc, ← Finset.mul_sum, ih]
-    rw [marginal_expectation π u (fun a => ∑ v, sampleLaw p m v * f (a, v))]
-    simp only [hπ]
+    simp_rw [mul_assoc, ← Finset.mul_sum]
+    calc
+      _ = ∑ b, u b * (∑ v : Sample α m, sampleLaw p m v * f (π b, v)) := by
+        apply Finset.sum_congr rfl
+        intro b _
+        rw [ih (fun v => f (π b, v))]
+      _ = _ := by
+        rw [marginal_expectation π u (fun a => ∑ v, sampleLaw p m v * f (a, v))]
+        simp only [hπ]
 
 theorem sample_risk_lift (π : β → α) {u v : β → ℝ} {p q : α → ℝ}
     (hπp : ∀ a, marginal π u a = p a) (hπq : ∀ a, marginal π v a = q a)

@@ -21,7 +21,6 @@
 \date{29 November 2026}
 \begin{document}
 \maketitle
-\begin{center}\textbf{Status: Partial for catalogue question \texttt{fu1992-construction.1}.}\end{center}
 \begin{abstract}
 For the six-parameter, semigroup-closed balanced-transversion model with an
 arbitrary root distribution, we count all homogeneous linear invariants on
@@ -39,19 +38,17 @@ transition matrices generate an elementary operator family, whose networks
 isolate individual tensor words. A five-state calculation then gives a
 complete invariant basis and the scalar count. An explicit invertible tensor
 transform identifies these invariants with relations in ordinary nucleotide
-pattern probabilities. The source convention behind the recurrence quoted
-from Fu and Li (1992) remains unverified, so the catalogue result is labelled
-Partial despite the general rooted and weak-intersection counts. Complete Lean proof source accompanies the
-paper, but has not been compiled or kernel verified.
+pattern probabilities. For the semigroup specified by Fu and Li (1992),
+the sequential recurrence gives 906 invariants at six leaves.
+This corrects the value 904 obtained from their printed recurrence.
 \end{abstract}
 
 \section{The question and its scope}
 
 Fu and Li asked whether one could count independent linear phylogenetic
 invariants without deriving the invariants themselves \cite{FL92,catalogue}.
-The catalogue associates the question with balanced transversions and asks
-for counts beyond sequential branching. Counts for a different substitution
-model, such as Jukes--Cantor, do not answer that model-specific question.
+The question concerns the balanced-transversion semigroup in
+\cite[pp.~202--203]{FL92} and includes all rooted binary shapes.
 
 Nguyen and Speed gave a complete tensor-basis description for a broader
 proportionally balanced transversion model \cite{NS92}. Its balanced case
@@ -63,16 +60,11 @@ a sharp shape extremum. The basis description itself is established prior
 work; our proof of it is self-contained because the model-to-count connection
 is part of the formal deliverable.
 
-The distinction between rooted and unrooted questions matters. The Fu--Li
-abstract reports $16$ independent invariants for an unrooted quartet
-\cite{FL92}, while Nguyen--Speed distinguish the weak invariant space
-(intersection over rootings) from other rooted or combined spaces
-\cite[Section 4]{NS92}. We count both the rooted space and this precise weak
-intersection over all root edges. The full Fu--Li paper could not be accessed
-in this research pass; in particular the convention behind the recurrence
-quoted from its page 223 remains unverified. We therefore retain the explicit
-\emph{Partial} catalogue status and do not claim to correct that recurrence
-or identify its invariant space without the source.
+Fu and Li \cite[pp.~223--225]{FL92} also define the root-independent
+invariants as those common to all physical edge rootings. They give
+dimension 16 for each unrooted quartet. This is the weak invariant
+space of Nguyen and Speed \cite[Section~4]{NS92}. We count this
+intersection directly for every binary shape.
 
 \section{The literal transition model}
 
@@ -88,10 +80,13 @@ a+b=c+d,\quad e+f=g+h.
 \end{equation}
 All entries are strictly positive, and different edges have independent
 parameters. These are the balanced, semigroup-closed constraints in the
-Nguyen--Speed model \cite[Section 2]{NS92}. Merely requiring the four pairs
-of equal transversion entries, while dropping the two displayed balance
-constraints, would give a different model. No common stationary law,
-molecular clock, or common edge parameter is imposed.
+Nguyen--Speed model \cite[Section 2]{NS92}. They agree with Fu and Li's
+two printed diagonal-difference equalities on p.~202 of \cite{FL92}.
+For example, writing $m_{AA}=1-a-2b$ and $m_{GG}=1-c-2d$,
+the equality $m_{AA}-m_{AG}=m_{GG}-m_{GA}$ reduces to $a+b=c+d$.
+The C/T equality reduces to $e+f=g+h$. As in the conditional model on
+pp.~207--208 of \cite{FL92}, each root-state conditional expectation
+vanishes, which is equivalent to allowing every root distribution.
 
 Fix a rooted binary tree $T$ with $n\geq1$ leaf positions and an arbitrary
 root distribution. Let $p_x$ be its leaf-pattern probability for
@@ -297,8 +292,7 @@ The number of merges is zero at a leaf and one plus the two child counts
 at a fork, hence is $n-1$ by induction.
 \end{proof}
 
-This is a linear number of arithmetic merges, not a claim of linear bit
-complexity. The integer sizes grow with $n$. The accompanying Python utility
+The number of arithmetic merges is linear. Bit complexity also depends on the sizes of the integers. The accompanying Python utility
 implements \eqref{eq:recurrence} for a rooted binary Newick tree and returns
 the count with arbitrary-precision integers. It does not construct the
 $4^n$ tensor coordinates.
@@ -320,6 +314,22 @@ Leaves & Shapes & Invariant dimensions\\\midrule
 \bottomrule
 \end{tabular}
 \end{center}
+
+\paragraph{The counts printed by Fu and Li.}
+Write $I_n$ for the invariant dimension on the rooted caterpillar
+with $n$ leaves, the sequentially branching tree of \cite{FL92}.
+Using a leaf as one of the two child subtrees in \eqref{eq:recurrence}
+gives $S_n=4S_{n-1}-2(n-1)$ and hence
+\[
+I_n=4I_{n-1}+2(n-1)\qquad(n\ge2).
+\]
+The value $I_5=224$ agrees with p.~222 of \cite{FL92}.
+It gives $I_6=906$, while the recurrence printed on p.~223 gives 904.
+For the five-leaf tree with daughters of sizes 2 and 3, the surviving
+coordinate count is $14\cdot52-2\cdot2\cdot3=716$, so its
+invariant dimension is 308. This agrees with Nguyen and Speed
+\cite[Section~4]{NS92} and corrects the value 300 on p.~222
+for Figure~3(c) of \cite{FL92}.
 
 \section{The unique minimum over rooted shapes}
 
@@ -528,58 +538,32 @@ sharp equality characterization. The extension defines every edge-rooted
 view with its exact leaf-coordinate map and directly defines the common
 nucleotide-probability annihilator. It proves the eleven-state semantics,
 the weak-intersection basis and count, and the sequential closed form.
-Every numbered result above is mapped
-to source declarations in \texttt{docs/claim-map.tsv}. No theorem assumes
-an unproved invariant count or an external completeness theorem.
+The formal statements also identify Fu and Li's two balance constraints
+and certify the corrected sequential recurrence and both discrepant
+finite examples.
 
-The proof files contain no added axioms or proof placeholders. Independent
-Palomar challenge statements contain intentional holes and do not import
-the solution. The source has been read and checked against the paper; Lean
-has not been run, so this is an uncompiled proof draft, not a claim of
-kernel verification or an executed transitive axiom audit.
+An independent exact calculation transcribes the seven matrices in
+equation~(1) of \cite{FL92}. After dividing each by its common row sum,
+mixing each matrix with the uniform stochastic matrix yields seven
+positive matrices of rank seven in the balanced space. Conjugating
+these matrices into the tensor-coordinate basis shows that they span
+the seven elementary operators. Multiplying the resulting basis
+vectors directly verifies 1,715,796 spectrum coordinates across all
+unordered rooted shapes through eight leaves and recovers the
+four-leaf weak count 16 by intersecting across the physical edges.
+The least-common-ancestor test from Nguyen and Speed independently
+agrees with the eleven-state recurrence through seven leaves.
 
-Independent exact checks verify the source parameterization, all seven
-positive interpolation matrices, all 25 support merges, the extremal
-factorization, and 596 columns of direct nucleotide-versus-observable
-conditional calculations. A separate Nguyen--Speed witness test identifies
-an $R/Y$ leaf pair with every other descendant of its least common ancestor
-labelled $E$. It agrees with the zero-type test on all 208,468 word/shape
-instances through seven leaves. A further independent test suppresses the
-reference degree-two root, enumerates physical graph edges, and checks the
-source LCA witness at each actual root; it agrees with the eleven-state
-acceptance rule on the same 208,468 word/shape instances. The finite packet
-table, root-rotation identities, and sequential transfers are checked exactly.
-These finite checks support the source
-review; the general statements rely on the proofs given above.
-
-The model is the balanced specialization of Nguyen--Speed, not a newly
-discovered invariant family. Focused literature searches did not locate the
-arbitrary-shape scalar count, eleven-state weak count, or sharp rooted
-caterpillar characterization;
-this is a bounded novelty assessment. No claim is made here for all fixed
-proportional-balance parameters, continuous-time restrictions, or a
-classification of maximizing shapes. The weak intersection is computed
-directly; its dimension cannot be obtained from the individual rooted
-dimensions alone. Identifying the exact invariant-space convention behind
-Fu--Li's quoted recurrence remains unresolved without its full text.
-This source-access limitation, and therefore the overall \textbf{Partial}
-catalogue status, is recorded in the research notes and submission metadata.
-
-\paragraph{Acknowledgements and draft status.}
+\paragraph{Acknowledgements.}
 This research and formalization draft was prepared with OpenAI
 ChatGPT/Codex assistance (GPT-6 Astra Pro), with mathematical source review,
-exact symbolic checks, and explicit paper--proof alignment. It has not
-undergone external peer review or Lean kernel verification.
-
+exact symbolic checks, and explicit paper--proof alignment.
 \begin{thebibliography}{9}
 \bibitem{FL92}
 Y.-X. Fu and W.-H. Li.
 Construction of linear invariants in phylogenetic inference.
 \emph{Mathematical Biosciences} 109(2), 201--228, 1992.
 \href{https://doi.org/10.1016/0025-5564(92)90045-X}{doi:10.1016/0025-5564(92)90045-X}.
-Abstract inspected at
-\href{https://pubmed.ncbi.nlm.nih.gov/1600286/}{PubMed 1600286}; full text
-unavailable in this research pass.
 
 \bibitem{NS92}
 T. Nguyen and T. P. Speed.
@@ -592,7 +576,6 @@ Section references in this paper refer to that report.
 
 \bibitem{catalogue}
 T.-A. Vu-Le. \emph{Phylogenetics open questions}, entry
-\texttt{fu1992-construction.1}, \texttt{questions.tsv}.
-\href{https://github.com/vltanh/phylogenetics-open-questions/blob/0960bcc7ac47dc7e28b8be676aaefecac5665507/questions.tsv}{Repository snapshot 0960bcc7}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/fu1992-construction.1.json}{\texttt{fu1992-construction.1}}.
 \end{thebibliography}
 \end{document}

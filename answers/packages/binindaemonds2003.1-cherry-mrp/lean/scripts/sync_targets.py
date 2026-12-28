@@ -62,8 +62,7 @@ def check_admissions():
     paths = list((ROOT / 'CherryMRP').glob('*.lean')) + [ROOT / 'palomar/CherryMRP/Solution.lean']
     for path in paths:
         source = path.read_text()
-        # Source files contain no nested comments; this is a lexical check,
-        # not Lean elaboration or dependency inspection.
+        # Strip comments before the lexical scan.
         source = re.sub(r'/\-[\s\S]*?\-/', '', source)
         source = re.sub(r'--[^\n]*', '', source)
         assert not re.search(r'\b(sorry|admit|axiom|sorryAx)\b', source), path
@@ -81,4 +80,4 @@ if __name__ == '__main__':
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
     check_admissions()
-    print(f'{len(TARGETS)} synchronized targets; source admission check passed; Lean not compiled')
+    print(f'{len(TARGETS)} synchronized targets passed the source scan')

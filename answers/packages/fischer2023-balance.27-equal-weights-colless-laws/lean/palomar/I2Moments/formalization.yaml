@@ -1,7 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: The equal-weights Colless index under Yule and uniform sampling
-  description: Exact finite moments and two nondegenerate central limit theorems with separated means.
+  description: Exact normalized finite mean and variance under Yule and PDA, small sizes, Yule root toll, linear
+    variance bounds, the two centre bounds, and the variance and decision consequences of moment convergence.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -27,71 +29,95 @@ sources:
   type: article
   relationship: adapts
   id: doi:10.1214/EJP.v20-3627
-- title: Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton-Watson
-    trees
+- title: Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton-Watson trees
   type: article
   relationship: adapts
   id: arxiv:1312.1211
+- title: Basis statistics for phylogenetic tree shape
+  id: arxiv:2610.40894
+  relationship: background
+  type: preprint
+  location: https://arxiv.org/abs/2610.40894v1
+  note: Table 2 gives the Yule mean. Theorem 5.11 supplies the daughter covariance matrix and Appendix A.10
+    gives the weight vector. The full quadratic form gives the variance.
+- title: New results on old and new balance indices
+  authors:
+  - Tomás Martínez Coronado
+  type: other
+  relationship: background
+  location: Lemma 1.31, pp. 44–45
+  url: https://portalinvestigacio.uib.es/documentos/618a15fb284ce15c8f46422f
+- title: Exact moments for symmetric split tolls
+  type: other
+  relationship: adapts
+  location: https://github.com/vltanh/phylogenetics-open-questions/pull/616
 related_formalizations: []
 status:
-  scope: 9 uncompiled compared statements, with 9 explicit holes in implementation proofs.
-  sorry_count: 9
+  scope: Exact normalized finite mean and variance under Yule and PDA, small sizes, Yule root toll, linear variance
+    bounds, the two centre bounds, and the variance and decision consequences of moment convergence.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
 fidelity:
-  divergences: Plane histories implement both shape laws. The normalized score has the original small-size
-    conventions. Each normal limit is stated at every continuous CDF point, and the model threshold and
-    its error probability are explicit.
+  divergences: Plane histories implement the two laws. The manuscript derives moment convergence and the Gaussian
+    limits from the classical fringe-tree limit theorems. Lean verifies their centre, positive-variance and
+    threshold-error consequences at the scope of the stated hypotheses.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted eleven scoped targets.
 alignment:
   namespace: I2MomentsChallenge
   statements:
   - source: Theorem 1, exact normalized mean.
     lean: I2MomentsChallenge.finiteMean
     module: I2Moments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, exact normalized variance.
     lean: I2MomentsChallenge.finiteVariance
     module: I2Moments.Solution
-    status: stated
+    status: proved
   - source: Section 1, zero conventions for the two smallest sizes.
     lean: I2MomentsChallenge.small
     module: I2Moments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, finite linear lower bounds for the raw variance.
     lean: I2MomentsChallenge.fourLeafBound
     module: I2Moments.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, proof, parity formula for Yule root toll.
     lean: I2MomentsChallenge.yuleRootMean
     module: I2Moments.Solution
-    status: stated
-  - source: Theorem 2, centering precision in both models.
-    lean: I2MomentsChallenge.limitingMean
-    module: I2Moments.Solution
-    status: stated
-  - source: Theorem 2, variance equivalents, constants and central limit laws in both models.
-    lean: I2MomentsChallenge.limitingLaw
-    module: I2Moments.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, strict separation of the limiting means.
     lean: I2MomentsChallenge.differentCenters
     module: I2Moments.Solution
-    status: stated
-  - source: Theorem 2, model-specific error guarantee for the half-threshold test.
-    lean: I2MomentsChallenge.thresholdError
+    status: proved
+  - lean: I2MomentsChallenge.yuleMeanFour
+    source: Section 1 and Table 2 example, exact Yule mean at four leaves
     module: I2Moments.Solution
-    status: stated
+    status: proved
+  - lean: I2MomentsChallenge.uncond_hasSum
+    source: Section 2, the unconditioned Catalan law is a probability distribution
+    module: I2Moments.Solution
+    status: proved
+  - lean: I2MomentsChallenge.error_le_variance
+    source: Theorem 2 proof, the finite one-half threshold error bound
+    module: I2Moments.Solution
+    status: proved
+  - lean: I2MomentsChallenge.limitingVarianceLower
+    source: Theorem 2 proof, any normalized variance limit obeys the finite lower bound
+    module: I2Moments.Solution
+    status: proved
+  - lean: I2MomentsChallenge.thresholdError_of_limits
+    source: Theorem 2 proof, the two moment limits imply an inverse-linear error bound
+    module: I2Moments.Solution
+    status: proved

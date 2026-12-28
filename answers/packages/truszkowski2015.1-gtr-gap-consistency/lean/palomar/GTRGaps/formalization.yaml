@@ -2,9 +2,11 @@
 version: v0.4
 project:
   name: 'Joint reversible-model consistency from gapped alignments: a finite-sample likelihood certificate'
-  description: A simultaneous gap-coverage likelihood certificate, an actual finite iid sampling-to-risk
-    bound, convergence in probability under diverging pair coverage, and identification of a normalized
-    common reversible generator from pair laws.
+  description: Pair laws identify the common normalized reversible generator and tree metric. Diverging minimum
+    pair coverage yields consistency in probability for optimization error negligible relative to that coverage.
+    In nested iid mask streams, coverage growing faster than $\log\log m$ suffices almost surely. At that order
+    a branch- and position-dependent deletion schedule can force a wrong split infinitely often, even under
+    joint GTR optimization.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -22,11 +24,12 @@ sources:
   - The-Anh Vu-Le
   type: original-proof
   relationship: formalizes
-  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/truszkowski2015-1-gtr-gap-consistency/truszkowski2015.1-gtr-gap-consistency
-  note: The accompanying docs/paper.pdf is a proposed research draft; all source-verified claims remain
-    uncompiled and require independent specialist review.
-- title: Maximum Likelihood Phylogenetic Inference Is Consistent on Multiple Sequence Alignments, with
-    or without Gaps
+  location: ../../../docs/paper.pdf
+  note: Lean covers the finite categorical likelihood bound, the numerical probability limit, spectral uniqueness,
+    quartet perturbation, contrast separation, the score comparison and the finite change of measure. The determinant
+    argument, mask process and almost-sure results are manuscript proofs.
+- title: Maximum Likelihood Phylogenetic Inference Is Consistent on Multiple Sequence Alignments, with or without
+    Gaps
   authors:
   - Jakub Truszkowski
   - Nick Goldman
@@ -46,10 +49,9 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Partial for the original question. Almost-sure consistency under only minimal pair coverage is
-    not established. The formal scope is the finite conditional sampling experiment and spectral uniqueness;
-    indel-process construction, integration over random histories, the spectral representation and additive-tree
-    uniqueness are cited background.
+  scope: Lean covers the finite categorical likelihood bound, the numerical probability limit, spectral uniqueness,
+    quartet perturbation, contrast separation, the score comparison and the finite change of measure. The determinant
+    argument, mask process and almost-sure results are manuscript proofs.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -125,93 +127,113 @@ status:
     file: lean/palomar/GTRGaps/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/GTRGaps/comparator.json
+  - declaration: GTRGapsChallenge.quartet_perturbation
+    file: lean/palomar/GTRGaps/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GTRGaps/comparator.json
+  - declaration: GTRGapsChallenge.quartet_contrast
+    file: lean/palomar/GTRGaps/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GTRGaps/comparator.json
+  - declaration: GTRGapsChallenge.separated_score
+    file: lean/palomar/GTRGaps/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GTRGaps/comparator.json
+  - declaration: GTRGapsChallenge.tilted_event
+    file: lean/palomar/GTRGaps/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GTRGaps/comparator.json
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: One coordinating agent and parallel research agents; primary-literature and repository
-      searches, source-level Lean/Mathlib review, independent Python checks, exact target synchronization
-      and PDF rendering.
-    prompting_notes: Investigate untouched theoretical indel identifiability and consistency questions,
-      strengthen feasible results, and prepare one question directory and draft PR per question.
+    tool_setup: Exact enumeration, spectral reconstruction, Lean, Lake, Comparator, NanoDa and verified Con-Ron.
+    prompting_notes: Determine the role of minimum pair coverage in joint GTR estimation.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
-  notes: The maintainer directed the work. AI agents drafted the argument, paper, proof scripts and checks.
-    No independent human review or original-author endorsement is claimed. Lean elaboration, kernel verification,
-    Comparator and NanoDa have not been run. No external Palomar submission has been made.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Partial for the original question. Almost-sure consistency under only minimal pair coverage
-    is not established. The formal scope is the finite conditional sampling experiment and spectral uniqueness;
-    indel-process construction, integration over random histories, the spectral representation and additive-tree
-    uniqueness are cited background. See COVERAGE.md for the statement-by-statement map and exact model
-    boundaries.
+  divergences: Lean covers the finite categorical likelihood bound, the numerical probability limit, spectral
+    uniqueness, quartet perturbation, contrast separation, the score comparison and the finite change of measure.
+    The determinant argument, mask process and almost-sure results are manuscript proofs. The result uses the
+    true homology alignment and a common stationary reversible model. The almost-sure obstruction concerns
+    coverage assumptions with position-dependent deletions. It does not address a homogeneous indel process
+    or estimated alignments.
 review:
-  status: agent-reviewed-source-only
-  reviewers:
-  - OpenAI Codex research agent
-  - OpenAI Codex coordinating agent
-  notes: Mathematical and source/API review, not machine verification. No proof-development admissions
-    or custom axioms were found by static scan. Intentional Challenge holes are excluded from sorry_count.
-    No runtime axiom audit was performed.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts
+    the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: GTRGapsChallenge
   correspondence: COVERAGE.md
   statements:
   - lean: GTRGapsChallenge.divergence_eq_score_difference
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.hellinger_le_divergence
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.l1_sq_le_four_divergence
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.divergence_le_chisquare
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.l1_pushforward_le
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.covered_marginal_likelihood_bound
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.product_expectation
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.product_mass
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.histogram_variance
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.histogram_probability
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.histogram_score
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.expected_saturated_regret
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.expected_category_regret
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.simultaneous_marginal_risk
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.risk_tends_to_zero
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.spectral_exp_injective
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.normalized_spectral_scale_identifiable
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: GTRGapsChallenge.joint_pair_identifiable
     module: GTRGaps.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
+  - lean: GTRGapsChallenge.quartet_perturbation
+    module: GTRGaps.Solution
+    status: lean-verified
+  - lean: GTRGapsChallenge.quartet_contrast
+    module: GTRGaps.Solution
+    status: lean-verified
+  - lean: GTRGapsChallenge.separated_score
+    module: GTRGaps.Solution
+    status: lean-verified
+  - lean: GTRGapsChallenge.tilted_event
+    module: GTRGaps.Solution
+    status: lean-verified
 acknowledgements: Lean 4, Mathlib, and the cited original authors.

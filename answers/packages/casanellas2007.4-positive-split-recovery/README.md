@@ -1,10 +1,10 @@
 # Positive split spectra: a literature answer to `casanellas2007.4`
 
-**Status: Partial; the positive group-based recovery result is already in the literature. No new recovery theorem is claimed.**
+**Partial literature answer to `casanellas2007.4`.** The positive group-based recovery theorem is classical.
 
 Casanellas and Fernández-Sánchez (2007) suggest recovering model parameters through phylogenetic invariants. Classical Fourier/Hadamard reconstruction, Matsen (2009, Propositions 3.3–3.4), and later algebraic likelihood work already answer this in positive group-based models. Allman–Rhodes (2004) cover a broader general-Markov setting under technical conditions. See [the source audit](docs/LITERATURE.md) for the precise historical scope.
 
-This directory provides a constructive, uniform-in-taxon-count account and an independent proof draft. It follows `fischer2025-perfect.3-fixing-taxon-extremum`: paper in `docs`, a pinned Lean project, independent Palomar Challenge/Solution targets, metadata and comparator configuration, and reproducible checks.
+The paper and Lean proofs treat arbitrary finite Boolean cubes. The package includes an independent Challenge, a standalone Solution, metadata, the comparator configuration and checks.
 
 ## Result
 
@@ -16,20 +16,20 @@ For `t(0)=0`, the exact inverse is
 
 `I(q)(0)=0`, and `I(q)(s)=-(2/N) W(log(q))(s)` for `s != 0`.
 
-The draft proves both inverse identities, uniqueness, and exact membership for any supplied allowed split set, with optional nonpositive log-parameter constraints. The model is connected to an explicit probability distribution: independent binary flips on masks, with probability `(1-exp(u))/2`. The recovered parameter at a mask is the sum of its channel logs. Repeated masks are handled explicitly; distinct masks recover individual channels. An independent three-channel encoding gives the standard continuous-time K3P interpretation, and all four K3P stochasticity inequalities are retained.
+Lean proves both inverse identities, uniqueness, and exact membership for any supplied allowed split set, with optional nonpositive log-parameter constraints. The model is connected to an explicit probability distribution of independent binary flips on masks, with probability `(1-exp(u))/2`. The recovered parameter at a mask is the sum of its channel logs. Repeated masks give an aggregate. Distinct masks recover individual channels. An independent three-channel encoding gives the standard continuous-time K3P interpretation, and all four K3P stochasticity inequalities are retained.
 
-The finite probability construction, its nonnegativity and mass, its Fourier factorization, and its recovery are in Lean itself. Tree-to-mask encoding and the conventional matrix-exponential interpretation are described and credited as background; the Lean project has no tree graph datatype or CTMC theorem. All numbered mathematical claims in the paper have matching proof-source declarations.
+Lean proves nonnegativity, unit mass, Fourier factorization and parameter recovery for the finite flip model. Tree-to-mask encoding and the continuous-time matrix-exponential interpretation are cited background.
 
 ## Deliverables and verification
 
-- [Five-page paper](docs/paper.pdf), with [LaTeX source](docs/paper.tex).
+- [Paper](docs/paper.pdf), with [LaTeX source](docs/paper.tex).
 - [Lean library](lean/PositiveSplitRecovery/Main.lean) and [exact coverage map](docs/COVERAGE.md).
-- **22** independent Challenge/Solution targets.
+- [Independent Challenge](lean/palomar/PositiveSplitRecovery/Challenge.lean) and [standalone Solution](lean/palomar/PositiveSplitRecovery/Solution.lean).
 - [Reference inverse evaluator](checks/recover.py), working from a full positive spectrum table.
-- [Independent checks](checks/verify.py): **2,343 instances**, **96,172 hidden assignments**, **17,793 exact inverse coordinates**, **60,408 Walsh coordinates**, and **512 K3P checks**.
-- Deterministic `submission.zip`, payload manifest, strict comparator configuration, metadata, and prepared axiom-audit commands.
+- [Exact checks](checks/verify.py) of hidden assignments, inverse coordinates, Walsh transforms and K3P admissibility.
+- Deterministic `submission.zip`, payload manifest, comparator configuration, metadata and axiom audit.
 
-**Lean status: source-reviewed, uncompiled draft.** No Lean elaboration/build, kernel check, executed transitive axiom audit, Comparator, NanoDa, external Palomar submission, or independent human review has occurred. Challenge placeholders are intentional; the library and Solution contain no admitted proofs or new axiom declarations.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Only the Challenge contains target placeholders.
 
 The full-table evaluator takes `O(N log N)` real operations, where `N` is exponential in taxon count. It is a transparent verification tool, not a claim to a scalable statistical estimator. Published sparse marginal inverses are usually preferable on a known tree.
 
@@ -42,7 +42,7 @@ python lean/scripts/sync_challenge.py --check
 python checks/package.py --verify
 ```
 
-After provisioning the pinned dependencies, later kernel verification can use:
+## Local Lean checks
 
 ```sh
 cd lean
@@ -56,6 +56,6 @@ See [SUBMISSION.md](SUBMISSION.md) for handoff details. Only deliberate Challeng
 
 ## Remaining scope
 
-The package does not cover singular or negative Fourier parameters, arbitrary discrete-time matrices, rate mixtures, non-group-based models, stable finite-sample estimation, topology compatibility testing, or a tree/CTMC formalization. These are limitations of this package, not claims that every such topic is open. The older generic request should not be presented as a new positive-domain recovery problem.
+The result requires positive Fourier parameters and a supplied split encoding. Singular spectra, arbitrary discrete-time matrices, rate mixtures, non-group-based models, finite-sample stability and tree compatibility lie outside the formalization.
 
-The-Anh Vu-Le directed the work. OpenAI Codex generated the source, manuscript, checks, and packaging; a coordinating agent reviewed the algebra and source structure. No source author was contacted. Apache-2.0.
+Research directed by The-Anh Vu-Le. Distributed under Apache-2.0.

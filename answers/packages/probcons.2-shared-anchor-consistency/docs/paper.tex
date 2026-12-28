@@ -28,7 +28,7 @@ kernel, including the identity reset, without further posterior queries or
 all-pairs materialization. Aggregated features also supply profile-column
 scores. These guarantees are distinguished from support masks, guide-tree
 construction and global alignment optimization. An exact-rational prototype
-and source-reviewed, uncompiled Lean drafts accompany the paper.
+and a Lean formalization of the main mathematical results accompany the paper.
 \end{abstract}
 
 \section{Question, target and previous work}
@@ -44,9 +44,10 @@ probabilistic consistency transform is
 The initial self-blocks are also identities. Endpoint anchors $z=x,y$ contribute
 two copies of $P_{xy}$.
 
-We target (1) before numerical pruning. The inspected ProbCons 1.12
-\texttt{DoRelaxation} source~\cite{Source} resets self-blocks each round,
-restricts the result to the current sparse support, and thresholds it.
+We target (1) before numerical pruning. The ProbCons 1.12
+\texttt{DoRelaxation} source~\cite{Source} uses implicit identity self-blocks
+on every round, restricts the result to the current sparse support, and stores
+its thresholded entries.
 Arbitrary entry masks need not preserve our factorization, so this is not a
 reproduction of the masked binary. Consistency itself is a heuristic
 transformation, not an exact joint multiple-alignment posterior.
@@ -249,8 +250,7 @@ This applies to exact pairwise MEA search or a merge of already fixed
 profiles, among other explicitly specified candidate families. Progressive
 alignment does not generally maximize the global MSA score. The prototype
 uses a supplied guide tree, or a balanced tree from input order, and performs
-exact profile merges for its approximate scores. The theorem gives neither
-a global MSA approximation ratio nor the original ProbCons guide tree.
+exact profile merges for its approximate scores. The theorem applies to the specified family and its fixed guide tree.
 
 A column's total unweighted SP score can also be evaluated as
 $\tfrac12(v_AHv_A^T-\sum_{a\in A}u_aHu_a^T)$ for symmetric $H$.
@@ -288,13 +288,15 @@ by $d$ has error at least $d/2$.
 \end{proof}
 
 Consequently exact reconstruction in this unrestricted oracle model cannot
-omit an arbitrary pair in the worst case. A fixed collection of anchor-incident
+omit an arbitrary pair in the worst case. On the identity input, any pair an
+adaptive algorithm leaves unqueried can be changed to the single-edge
+completion without altering its query transcript. A fixed collection of anchor-incident
 queries can also leave a constant-size error when many sequences are outside
 the anchors. These statements explain the roles of approximation and random
 sampling, without claiming a lower bound for one specific biological HMM.
 
 \section{Prototype, formalization and remaining scope}
-The executable \texttt{checks/anchor\_consistency.py} uses exact rational
+The executable \texttt{algorithm/anchor\_consistency.py} uses exact rational
 arithmetic. Its demonstration model is a specified symmetric three-state
 pair-HMM on two letters with explicit termination probabilities.
 It computes forward--backward match marginals, caches only anchor-incident
@@ -303,10 +305,14 @@ It is not a parameter-matched port of the original binary.
 In its default six-sequence example, two prescribed anchors require nine
 distinct pair calculations instead of fifteen. The second round and profile
 merges request none. The output attaches no random-sampling confidence claim
-to those prescribed demonstration anchors.
+to those prescribed demonstration anchors or to a fixed pseudorandom seed.
+Without an explicit schedule or fixed seed it draws anchors using the operating
+system random source.
 
 Computational checks compare literal path posteriors, dense transformations,
-compact rounds and score calculations. They check finite implementation
+compact rounds and score calculations. An independent enumeration from finite
+increasing partial matching distributions checked 266 shared-anchor schedules,
+798 exact dense rounds and 240 profile optima. They check finite implementation
 behavior and proof arithmetic. They do not replace the general proofs,
 establish biological benchmark accuracy, or demonstrate an empirical speedup.
 
@@ -319,7 +325,7 @@ of every observable on the finite sequence population; it does not assume
 a concentration conclusion. The bound is derived through Mathlib's bounded
 sub-Gaussian API. The Python HMM, progressive heuristic, random generator,
 operation counts and cited literature facts are not formally verified
-by these Lean drafts.
+in this formalization.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{.18\linewidth}
@@ -329,7 +335,7 @@ Paper & Lean declarations in namespace \texttt{AnchorConsistency}\\\midrule
 Lemma~\ref{lem:closure} &
 \texttt{marginal\_nonnegative}, \texttt{marginal\_row},
 \texttt{marginal\_column}, \texttt{consistency\_valid},
-\texttt{sampled\_valid}, \texttt{anchor\_le\_one}\\
+\texttt{sampled\_valid}, \texttt{anchor\_nonnegative}, \texttt{anchor\_le\_one}\\
 Theorem~\ref{thm:stability} &
 \texttt{consistency\_lipschitz}, \texttt{iterate\_lipschitz},
 \texttt{sampled\_rounds\_error}\\
@@ -337,14 +343,14 @@ Theorem~\ref{thm:sampling} &
 \texttt{shared\_anchor\_concentration},
 \texttt{posterior\_anchor\_concentration}\\
 Theorem~\ref{thm:compact} &
-\texttt{anchor\_gram}, \texttt{anchor\_width},
+\texttt{anchor\_gram}, \texttt{anchor\_width}, \texttt{anchor\_width\_bound},
 \texttt{initial\_representation}, \texttt{compact\_consistency},
 \texttt{next\_core\_symmetric}, \texttt{corrected\_symmetric},
 \texttt{doubled\_width}\\
 Theorem~\ref{thm:scores} &
 \texttt{profile\_bilinear}, \texttt{alignment\_score\_error},
 \texttt{alignment\_optimizer\_regret}, \texttt{unique\_optimizer\_recovery},
-\texttt{true\_optimizer\_is\_safe}, \texttt{safe\_set\_exact}\\
+\texttt{true\_optimizer\_is\_safe}, \texttt{safe\_candidate\_regret}, \texttt{safe\_set\_exact}\\
 Theorem~\ref{thm:oracle} &
 \texttt{one\_letter\_realization}, \texttt{edge\_valid},
 \texttt{exact\_oracle\_obstruction}, \texttt{clique\_valid},
@@ -358,9 +364,8 @@ numerical and structural statements, not complexity classes or the Python
 program itself.
 
 \paragraph{Verification status.}
-Lean source and statements have been reviewed without compilation.
-Elaboration, kernel checking, Comparator/NanoDa validation and external
-Palomar submission have not been performed.
+Lean, NanoDa and verified Con-Ron accept all 34 targets. The standalone
+archive builds with the pinned dependencies.
 
 Useful next questions are tighter repeated-round stability, practical
 variance reduction, controlled compression of growing factors, and a

@@ -1,9 +1,12 @@
-import SparseSeptet.Main
+module
 
-set_option autoImplicit false
-open SparseSeptet
+public import SparseSeptet.Main
+public import SparseSeptet.Reconstruct
+public import SparseSeptet.Levels
 
+@[expose] public section
 namespace SparseSeptetChallenge
+open SparseSeptet
 
 theorem all_sextet_supports_six :
     ∀ k ∈ allSextets, (keySupport k).card = 6 := by
@@ -87,6 +90,10 @@ theorem total_probe_budget {α : Type*} [DecidableEq α]
       35287 * (S.card * (U.card - 6)) := by
   exact SparseSeptet.total_probe_budget U S hS
 
+theorem owner_probes_per_support {α : Type*} [DecidableEq α]
+    (Q : Finset α) (hQ : Q.card = 7) : (Q.powersetCard 6).card = 7 := by
+  exact SparseSeptet.owner_probes_per_support Q hQ
+
 theorem constant_table (c : ℚ) (hc : 0 ≤ c) : septetTwice (fun _ => c) = c := by
   exact SparseSeptet.constant_table c hc
 
@@ -94,13 +101,16 @@ theorem septets_per_support {α : Type*} [DecidableEq α]
     (Q : Finset α) (hQ : Q.card = 7) : (Q.powersetCard 3).card = 35 := by
   exact SparseSeptet.septets_per_support Q hQ
 
-theorem owner_probes_per_support {α : Type*} [DecidableEq α]
-    (Q : Finset α) (hQ : Q.card = 7) : (Q.powersetCard 6).card = 7 := by
-  exact SparseSeptet.owner_probes_per_support Q hQ
-
 theorem dense_output_count {α : Type*} [DecidableEq α] (U : Finset α) :
     (U.powersetCard 7).card * (Nat.choose 7 3) = 35 * U.card.choose 7 := by
   exact SparseSeptet.dense_output_count U
+
+theorem dense_alignment {α : Type*} [DecidableEq α] (U A B : Finset α)
+    (ha : A ⊆ U) (hb : B ⊆ U) (hA : A.card = 3) (hB : B.card = 3)
+    (hd : Disjoint A B) :
+    (U.powersetCard 3).filter (binarySupport A B) = {A, B} ∧
+    ((U.powersetCard 3).filter (binarySupport A B)).card = 2 := by
+  exact SparseSeptet.dense_alignment U A B ha hb hA hB hd
 
 theorem cycle_star (q : Fin 4 → ℚ) (i : CycleIndex) :
     cycleValue (starWeight q) (rowLab i) =
@@ -235,5 +245,104 @@ theorem full_verification_probe_budget {α : Type*} [DecidableEq α]
       48 * (U.card.choose 4) ^ 2 *
         ((U.card - 1).choose 2 * (U.card - 3).choose 4) := by
   exact SparseSeptet.full_verification_probe_budget f U r hr
+
+theorem seed_coverage {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D)
+    (U H : Finset α) (r : α) (hh : H ⊆ U) (h5 : H.card = 5) :
+    positiveBalancedSides f U r ⊆ seedOutput f U H r := by
+  exact SparseSeptet.seed_coverage f hf U H r hh h5
+
+theorem seed_count {α : Type*} [DecidableEq α] (U H : Finset α)
+    (hh : H ⊆ U) (h5 : H.card = 5) :
+    (seedPool U H).card ≤ 10 * (U.card - 3).choose 4 := by
+  exact SparseSeptet.seed_count U H hh h5
+
+theorem improved_count {α : Type*} [DecidableEq α] (f : SeptetTable α)
+    (hf : ∀ T D, 0 ≤ f T D) (U H : Finset α) (r : α) (hh : H ⊆ U) (h5 : H.card = 5) :
+    (positiveBalancedSides f U r).card ≤ 10 * (U.card - 3).choose 4 := by
+  exact SparseSeptet.improved_count f hf U H r hh h5
+
+theorem children_cover {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
+    (c : α → β) (d : α → γ) (U : Finset α) :
+    CoversEight (children c d U) U := by
+  exact SparseSeptet.children_cover c d U
+
+theorem drop_card {α β : Type*} [DecidableEq α] [DecidableEq β] (c : α → β)
+    (U : Finset α) (j : β) (hj : j ∈ U.image c) (h : (U.image c).card ≤ 8) :
+    ((U.filter fun x => c x ≠ j).image c).card < 8 := by
+  exact SparseSeptet.drop_card c U j hj h
+
+theorem unique_parent {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
+    (c : α → β) (d : α → γ) (U U' : Finset α) (I J : Finset γ)
+    (h : (window d U I).image c = U.image c)
+    (h' : (window d U' J).image c = U'.image c)
+    (he : window d U I = window d U' J) : U.image c = U'.image c := by
+  exact SparseSeptet.unique_parent c d U U' I J h h' he
+
+theorem restricted_gaps {α : Type*} [DecidableEq α] (f : SeptetTable α)
+    (U A B : Finset α) (ha : A ⊆ U) (hb : B ⊆ U)
+    (G : Finset (Finset α)) (hg : CoversEight G U) :
+    fullGaps f A B =
+      (usable G A B).biUnion (fun V => fullGaps f (A ∩ V) (B ∩ V)) := by
+  exact SparseSeptet.restricted_gaps f U A B ha hb G hg
+
+theorem combine_exact {α : Type*} [DecidableEq α] (f : SeptetTable α)
+    (U A B : Finset α) (ha : A ⊆ U) (hb : B ⊆ U) (ha4 : 4 ≤ A.card) (hb4 : 4 ≤ B.card)
+    (G : Finset (Finset α)) (hg : CoversEight G U)
+    (table : Finset α → Finset α → Finset α → ℚ)
+    (ht : ∀ V ∈ usable G A B, table V (A ∩ V) (B ∩ V) =
+      balancedWeight f (A ∩ V) (B ∩ V)) :
+    combine G A B table = balancedWeight f A B := by
+  exact SparseSeptet.combine_exact f U A B ha hb ha4 hb4 G hg table ht
+
+theorem nonnegative_gaps {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (A B : Finset α) (ha : 4 ≤ A.card) (hb : 4 ≤ B.card) :
+    0 ≤ balancedWeight f A B := by
+  exact SparseSeptet.nonnegative_gaps f A B ha hb
+
+theorem local_query {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D)
+    (U H A : Finset α) (r : α) (hh : H ⊆ U) (h5 : H.card = 5)
+    (ha : A ⊆ U) (hr : r ∈ A) (ha4 : 4 ≤ A.card) (hb4 : 4 ≤ (U \ A).card)
+    (G : Finset (Finset α)) (hg : CoversEight G U)
+    (table : Finset α → Finset α → Finset α → ℚ)
+    (ht : ∀ V ∈ usable G A (U \ A), table V (A ∩ V) ((U \ A) ∩ V) =
+      balancedWeight f (A ∩ V) ((U \ A) ∩ V)) :
+    (if A ∈ seedOutput f U H r then combine G A (U \ A) table else 0) =
+      balancedWeight f A (U \ A) := by
+  exact SparseSeptet.local_query f hf U H A r hh h5 ha hr ha4 hb4 G hg table ht
+
+theorem reconstruction {α ι : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D)
+    (taxa seed : ι → Finset α) (anchor : ι → α)
+    (rank : ι → ℕ) (childrenOf : ι → Finset (Finset α)) (next : ι → Finset α → ι)
+    (ans : ι → Finset α → Finset α → ℚ)
+    (symm : ∀ i A B, ans i A B = ans i B A)
+    (leaf : ∀ i, (taxa i).card ≤ 8 → ∀ A ⊆ taxa i, 4 ≤ A.card →
+      4 ≤ (taxa i \ A).card → ans i A (taxa i \ A) = balancedWeight f A (taxa i \ A))
+    (node : ∀ i, 8 < (taxa i).card → seed i ⊆ taxa i ∧ (seed i).card = 5 ∧
+      anchor i ∈ taxa i ∧ CoversEight (childrenOf i) (taxa i) ∧
+      (∀ V ∈ childrenOf i, V ⊆ taxa i ∧ taxa (next i V) = V ∧ rank (next i V) < rank i) ∧
+      ∀ A ⊆ taxa i, anchor i ∈ A → 4 ≤ A.card → 4 ≤ (taxa i \ A).card →
+        ans i A (taxa i \ A) = if A ∈ seedOutput f (taxa i) (seed i) (anchor i)
+          then combine (childrenOf i) A (taxa i \ A) (fun V => ans (next i V)) else 0)
+    (j : ι) (A : Finset α) (ha : A ⊆ taxa j) (h4 : 4 ≤ A.card)
+    (hb : 4 ≤ (taxa j \ A).card) :
+    ans j A (taxa j \ A) = balancedWeight f A (taxa j \ A) := by
+  exact SparseSeptet.reconstruction f hf taxa seed anchor rank childrenOf next ans symm leaf node j A ha h4 hb
+
+theorem block_count {α : Type*} [DecidableEq α] (S : Finset α) (p : ℕ)
+    (hs : 1 ≤ S.card) :
+    (S.powerset.filter (fun J => J.card ≤ p)).card ≤ (p + 1) * S.card ^ p := by
+  exact SparseSeptet.block_count S p hs
+
+theorem level_bound (h p q : ℕ) (hp : q < p) :
+    (∑ j ∈ Finset.range (h+1), levelCost h j p q) ≤ 2 * (2 ^ h) ^ p := by
+  exact SparseSeptet.level_bound h p q hp
+
+theorem work_space (h : ℕ) :
+    (∑ j ∈ Finset.range (h+1), levelCost h j 8 5) ≤ 2 * (2 ^ h) ^ 8 ∧
+    (∑ j ∈ Finset.range (h+1), levelCost h j 7 5) ≤ 2 * (2 ^ h) ^ 7 := by
+  exact SparseSeptet.work_space h
 
 end SparseSeptetChallenge

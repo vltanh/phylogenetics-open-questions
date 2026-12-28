@@ -41,13 +41,9 @@ transition probabilities and normalized child states. The cardinality theorem
 counts distinct normalized continuation rows, with vertex tags retained for the
 stated refinement class; it makes no claim about arbitrary hidden-state models.
 
-## Formal and submission status
+## Verification
 
-This is a mathematical/source review, not Lean compilation or kernel checking.
-No executed axiom audit, Comparator, NanoDa, or external submission is claimed.
-The final package records source synchronization, metadata, rendering, and
-archive validation separately. Publication priority and human expert review
-remain unverified.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Independent cross-reviews
 
@@ -78,4 +74,3 @@ Metadata passed the official formalization.yaml v0.4 schema at
 `351a8fde2398f75215fc3e4ada37061d0ef4f151`. The standalone archive includes
 the license and was rebuilt after these notes. Its exact file payload and
 checksums were checked against the final source. These are source and packaging
-checks; no Lean, kernel, Comparator, NanoDa, or external submission run occurred.

@@ -114,7 +114,7 @@ end PrivateForkFamily
 /-- Joint recovery of all inheritance probabilities and arc lengths for
 arbitrary-degree normal networks with an exclusive positive private fork
 on every incoming hybrid branch. No numerical rank assumption occurs. -/
-theorem unknown_inheritance_from_private_forks (G : NormalNetwork n)
+theorem unknown_inheritance_from_private_forks {n : ℕ} (G : NormalNetwork n)
     (A A' : ParentLaw G.toNetwork) {w w' : Vertex n → ℝ}
     (hw : AdmissibleWeight G.toNetwork w) (hw' : AdmissibleWeight G.toNetwork w')
     (F : ∀ h, 2 ≤ (G.parents h).card → PrivateForkFamily G h)

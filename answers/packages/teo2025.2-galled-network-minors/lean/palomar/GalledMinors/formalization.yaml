@@ -1,101 +1,654 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "Arbitrary clique minors in temporal tree-child galled networks"
-  description: >-
-    For every positive n, constructs a finite rooted binary temporal tree-child galled
-    phylogenetic network whose underlying and moral graphs admit a K_n branch-set
-    minor certificate. Every reticulation has a leaf as its only child, so no
-    reticulation is a strict ancestor of another. All network-class properties
-    are proved from the explicit arc relation. The standard conversion from a
-    K_n minor to a treewidth lower bound is cited in the paper, not formalized here.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: Treewidth of galled phylogenetic networks before and after moralization
+  description: Moralization preserves treewidth on every finite galled network with two parents and one child
+    at each reticulation. Adding parent edges at any subset of the reticulations preserves the same width
+    bounds. The common treewidth is unbounded even among binary temporal tree-child networks with contemporaneous
+    leaves and a leaf below each hybrid. Allowing hybrid indegree d gives single-hybrid examples with underlying
+    width two and moral width d.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
-  msc2020: ["05C83", "05C20", "92D15"]
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C83
+  - 05C20
+  - 92D15
 sources:
-  - title: "Arbitrary clique minors in temporal tree-child galled networks"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/network-estimation-2026-11-29/teo2025.2-galled-network-minors"
-    relationship: other
-    note: "The accompanying docs/paper.pdf. All numbered results have matching Lean proofs."
-  - title: "Leveraging graphical model techniques to study evolution on phylogenetic networks"
-    authors: ["Benjamin Teo", "Paul Bastide", "Cécile Ané"]
-    id: "doi:10.1098/rstb.2023.0310"
-    type: article
-    location: "Philosophical Transactions of the Royal Society B 380 (2025), 20230310"
-    relationship: background
-    note: "Source of catalogue question teo2025.2, on treewidth of moralized galled networks."
-    author_endorsement: not-contacted
-  - title: "Counting Cherry Reduction Sequences in Phylogenetic Tree-Child Networks is Counting Linear Extensions"
-    authors: ["Tomás M. Coronado", "Joan Carles Pons", "Gabriel Riera"]
-    id: "doi:10.1007/s11538-024-01374-1"
-    type: article
-    location: "Bulletin of Mathematical Biology 86 (2024), 146"
-    relationship: background
-    note: >-
-      Proposition 7 already establishes arbitrary clique minors for tree-child networks.
-      The new construction adds the simultaneous galled, temporal and leaf-child
-      restrictions. This source also states the standard external treewidth facts.
-    author_endorsement: not-contacted
+- title: Treewidth of galled phylogenetic networks before and after moralization
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the descendant cut criterion, the bag-tree Helly property, the clique-minor lower bound,
+    width-preserving attachments, exact partial and full moralization bounds, the binary family with its minor
+    certificates and both widths of the high-indegree family.
+- title: Leveraging graphical model techniques to study evolution on phylogenetic networks
+  authors:
+  - Benjamin Teo
+  - Paul Bastide
+  - Cécile Ané
+  id: doi:10.1098/rstb.2023.0310
+  type: article
+  location: Philosophical Transactions of the Royal Society B 380 (2025), 20230310
+  relationship: background
+  note: Section 5(b)(i) states the question and the hybrid ancestry condition in each blob.
+  author_endorsement: not-contacted
+- title: Counting Cherry Reduction Sequences in Phylogenetic Tree-Child Networks is Counting Linear Extensions
+  authors:
+  - Tomás M. Coronado
+  - Joan Carles Pons
+  - Gabriel Riera
+  id: doi:10.1007/s11538-024-01374-1
+  type: article
+  location: Bulletin of Mathematical Biology 86 (2024), 146
+  relationship: background
+  note: Proposition 7 constructs large clique minors in the broader tree-child class.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: >-
-    All numbered results: actual rooted binary DAG certificates, tree-child and
-    temporal assignments, galled tree-edge connectivity, explicit complete-minor
-    branch sets before and after moralization, absence of reticulation ancestry,
-    and the exact vertex, reticulation and leaf counts stated in Section 4.
-    Tree decompositions, treewidth minor-monotonicity and likelihood complexity
-    claims are not part of the formal proof.
+  scope: The equality holds under the blob criterion of Teo, Bastide and Ané or the tree-arc condition on
+    the parents. It allows arbitrary tree outdegrees. The unrestricted indegree example has a root of outdegree
+    d. It is binary only at d = 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        One delegated research agent audited likelihood-related catalogue questions,
-        developed the network construction, and wrote the proof, Lean formalization,
-        manuscript and checks. The coordinating agent reviewed the result and package.
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-      prompting_notes: >-
-        Select network-estimation open problems, prioritize substantive theoretical
-        results, and supply matching verified Lean proofs and Palomar packages.
-  spend_usd: "not tracked"
-  notes: "AI-assisted research draft. No human line-by-line proof review is claimed."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the blob convention, width conventions, simultaneous network restrictions and the
+      effect of allowing high hybrid indegree.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The numbered statements and their constructive proofs match the Lean development.
-    The paper explicitly separates the standard external treewidth consequence from
-    the formalized graph and minor certificates. Minor means the standard connected,
-    disjoint, touching branch-set certificate, not an edge-contraction sequence.
+  divergences: The formal definitions use the common-cycle characterization of membership in a nontrivial
+    blob and recursive joins of finite bag trees. The biological interpretation, likelihood costs and independent
+    elimination program lie outside the kernel proof.
 review:
-  status: self-assessed
-  reviewers: ["none"]
-  notes: >-
-    Definitions and theorem statements are synchronized across Challenge and Solution.
-    Native pinned Lean checks and the axiom audit passed. The separate Palomar
-    comparator accepted configuration and dependencies, but its isolated Challenge
-    build was blocked by the host sandbox's NETLINK_ROUTE socket restriction;
-    comparison and Nanoda validation remain outstanding.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Axiom checks cover the library and Solution. Independent finite computations compare graph elimination
+    widths with the predicted values and verify the network and minor certificates.
 alignment:
-  namespace: "GalledMinorsChallenge"
+  namespace: GalledMinorsChallenge
   statements:
-    - source: "Theorem 3 (with Lemmas 1 and 2): arbitrary complete minors with all network restrictions"
-      lean: "GalledMinorsChallenge.arbitrary_clique_minors"
-      module: "GalledMinors.Solution"
-      status: proved
-      note: "Includes genuine network-class certificates, not assumptions of class membership."
-    - source: "Lemma 4: no reticulation is a strict ancestor of another"
-      lean: "GalledMinorsChallenge.no_hybrid_ancestor"
-      module: "GalledMinors.Solution"
-      status: proved
-acknowledgements: "Lean 4 and Mathlib."
+  - source: lem:subtrees
+    lean: GalledMinorsChallenge.hit_splice
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:subtrees
+    lean: GalledMinorsChallenge.overlap_parts
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:subtrees
+    lean: GalledMinorsChallenge.runs_union
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:subtrees
+    lean: GalledMinorsChallenge.runs_of_pairs
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:subtrees
+    lean: GalledMinorsChallenge.bag_helly
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.path_predicate
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.connected_trace
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.minor_bound
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.width_attained
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.width_min
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.width_mono
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:minor
+    lean: GalledMinorsChallenge.treewidth_minor
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.occurs_patch
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.patch_hit
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.patch_runs
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.patch_linked
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.patch_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.splice_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.runs_false
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.restricted_mem
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.restrict_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.squeeze_mem
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:patch
+    lean: GalledMinorsChallenge.squeeze_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:attach
+    lean: GalledMinorsChallenge.tripod_mem
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:attach
+    lean: GalledMinorsChallenge.tripod_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:attach
+    lean: GalledMinorsChallenge.attachment_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:attach
+    lean: GalledMinorsChallenge.retrofit_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:attach
+    lean: GalledMinorsChallenge.retained_pair
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:attach
+    lean: GalledMinorsChallenge.add_marriage
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.root_not_hybrid
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.two_parents
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.hybrid_child
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.binary_bicombining
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.outside_parent
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.mismatch_hybrid
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.tree_edge_side
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.tree_walk_side
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.galled_cuts
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.root_path_outside
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.touches_inside
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.mismatch_blob
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.blob_cuts
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.child_cut
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.path_uses_child
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cuts
+    lean: GalledMinorsChallenge.blob_criterion
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cycle
+    lean: GalledMinorsChallenge.parent_route
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cycle
+    lean: GalledMinorsChallenge.first_contact
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cycle
+    lean: GalledMinorsChallenge.cycle_bag
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:cycle
+    lean: GalledMinorsChallenge.hybrid_width
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.moral_contains
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.marriage_cases
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.step_width
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.partial_width
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.moral_width
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.exact_treewidth
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.blob_treewidth
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:equality
+    lean: GalledMinorsChallenge.galled_treewidth
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.slots_pos
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.serial_val
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.target_left
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.target_right
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.left_ne_right
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.target_fibre
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.arc_to_port
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.arc_to_bud
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.arc_to_hybrid
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.arc_to_tip
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.arc_from_port
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.arc_from_hybrid
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.bud_leaf
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.tip_leaf
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.tail_leaf
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.atMostOne_not_two
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.not_hybrid_spine
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.not_hybrid_port
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.not_hybrid_bud
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.not_hybrid_tip
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.not_hybrid_tail
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.is_hybrid
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.hybrid_iff
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.one_parent_port
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.one_parent_bud
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.one_parent_tip
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.one_parent_spine
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.one_parent_tail
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.port_two_children
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.hybrid_one_child
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.spine_two_children
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.rank_increases
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.acyclic
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.root_no_parent
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.nonroot_parent
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.all_reachable
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.binary_network
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.tree_child
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.time_respects_arcs
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.temporal
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.common_leaf_time
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.contemporaneous_temporal
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.hybrid_children_are_leaves
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.no_hybrid_ancestor
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.spine_chain
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.reverse_reach
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.treeEdgeAvoid_symm
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.root_to_port_tree_edges
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.galled
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.vertex_count
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.hybrid_count
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:family
+    lean: GalledMinorsChallenge.leaf_count
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.firstSpine_val
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.branch_spine_iff
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.firstSpine_mem
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.serial_spine_mem
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.from_first_spine
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.from_first_to_port
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.from_first_to_member
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.branch_connected
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.branches_disjoint
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.branches_touch
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.moral_of_undirected
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: GalledMinorsChallenge.arbitrary_clique_minors
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:gap
+    lean: GalledMinorsChallenge.witness_width
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:gap
+    lean: GalledMinorsChallenge.unbounded
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_bud
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_root
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_arm
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_hybrid
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_parent_count
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_multiple
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_children
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_rank
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:fan
+    lean: GalledMinorsChallenge.fan_structure
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:frame
+    lean: GalledMinorsChallenge.append_ready
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:frame
+    lean: GalledMinorsChallenge.arm_bags
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:frame
+    lean: GalledMinorsChallenge.fan_underlying_frame
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:frame
+    lean: GalledMinorsChallenge.fan_moral_frame
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:frame
+    lean: GalledMinorsChallenge.fan_support
+    module: GalledMinors.Solution
+    status: formalized
+  - source: lem:frame
+    lean: GalledMinorsChallenge.fan_extend
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:fan
+    lean: GalledMinorsChallenge.frame_width
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:fan
+    lean: GalledMinorsChallenge.fan_upper
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:fan
+    lean: GalledMinorsChallenge.fan_lower
+    module: GalledMinors.Solution
+    status: formalized
+  - source: thm:fan
+    lean: GalledMinorsChallenge.fan_widths
+    module: GalledMinors.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib.

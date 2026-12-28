@@ -2,7 +2,7 @@
 
 The oracle returns a quarnet split as a frozenset of two frozensets, or None.
 The implementation uses only this oracle, never the underlying network.
-Node labels are integers; taxa are nonnegative and internal nodes negative.
+Node labels are integers. Taxa are nonnegative and internal nodes negative.
 """
 
 def split(a, b):

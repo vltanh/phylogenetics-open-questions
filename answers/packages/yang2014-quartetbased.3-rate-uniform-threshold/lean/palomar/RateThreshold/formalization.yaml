@@ -1,11 +1,13 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: A sharp rate-uniform threshold for QuartetSuite
-  description: 'Source-reviewed uncompiled Lean drafts: the actual four-taxon QuartetSuite threshold succeeds
-    at every positive JC rate for paired-cherry pendant lengths (a,a,b,b) exactly when the percentage is 100/3
-    and s≥(a+b)/6. Literal source-rule minima, a positive polynomial certificate, finite mixtures with post-mixture
-    minima, robustness and an arbitrary-pendant obstruction are included. Overall catalogue question: Partial.'
+  name: Mutation rates, branch lengths and split filtering in QuartetSuite
+  description: For a specified target the successful percentages are determined by the active rows and the
+    signed mean trivial weight. Finite exponential computations give finitely many output changes over the
+    positive rate axis, with an exact test for commensurable exponents and rational coefficients. Under stationary
+    Jukes–Cantor substitution with pendant lengths at least $t>0$, no percentage recovers a target missing
+    a pair and containing a split with at least three taxa on each side when $2\rho t>\log 1920$. This includes
+    all binary trees on at least seven taxa. For quartet pendants $(a,a,b,b)$ and internal length $s$, a single
+    percentage succeeds at all positive rates exactly when $s\ge(a+b)/6$, and then $c=100/3$.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -19,13 +21,17 @@ classification:
   - 92D15
   - 62F12
 sources:
-- title: A sharp rate-uniform threshold for QuartetSuite
+- title: Mutation rates, branch lengths and split filtering in QuartetSuite
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex in this directory
+  location: docs/paper.tex
   relationship: other
-  note: AI-developed draft manuscript, not independently human-reviewed.
+  note: Lean verifies the active-row test, the zero-extension witness, the phase theorem for finite computations,
+    the conditional saturation estimates, the binary subtree lemma, the quartet sign criterion, the paired-cherry
+    formulas, the sharp rate bound and finite mixture inequalities. The paper derives the model inputs, incidence
+    counts and decision procedures. The Python implementations and numerical examples of the general sign
+    test are checked separately.
 - title: Quartet-based methods to reconstruct phylogenetic networks
   authors:
   - Jialiang Yang
@@ -36,106 +42,477 @@ sources:
   type: article
   location: BMC Systems Biology 8:21 (2014)
   relationship: background
-  note: Algorithm QuartetA p.9 defines the exact percentage rule; p.10 poses the rate/length calibration question.
+  note: QuartetA, QuartetS and QuartetM on p. 9, the question on p. 10 and prefix pruning on pp. 10 and 11.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 'All nine numbered manuscript results have explicit statement targets (36 targets total). The finite
-    four-state law and all actual trivial candidates are modeled. The sharp paired-cherry all-rate iff uses
-    real exponential limits, derivatives, and a common-right-slope lemma for the minimum. The switched-candidate
-    inequality has an explicit 299 positive-coefficient polynomial certificate. Mixtures are finite; their normalizer
-    takes minima after component candidates are summed. The broad source question remains Partial: arbitrary
-    pendant lengths beyond equal pairs, larger networks and non-JC models remain open. Robustness assumes summary-error
-    bounds; the Python calculator and runtime are outside formal targets. Lean compilation and kernel verification
-    have not run.'
+  scope: Population recovery of a prescribed split family under the printed QuartetSuite formulas or their
+    stated prefix restriction. The rate absorbs the JC factor $4/3$. The phase theorem applies to finite mixtures
+    of reversible finite-state processes. The universal high-rate obstruction requires uniform parent marginals
+    and independent JC pendant transitions conditional on parents and mixture component. An empirical alignment
+    distinguishes prefix pruning from full evaluation.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: Parallel question research with coordinating-agent independent algebraic and source review.
-      Exact finite-state rational checks and static statement synchronization. No Lean build.
-    prompting_notes: Find untouched theoretical quartet/quintet network inference questions; prioritize older
-      useful results; package one question per PR.
-  notes: Proof scripts are reviewed drafts. Standard axioms are permitted, not established by a runtime audit.
-    No Palomar submission or acceptance.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check strict versus weak inequalities, residual minima after mixing, the extension order
+      and the exponential phase argument.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The numbered mathematical statements match their targets. The mixture normalizer is defined
-    by the actual two distinct candidate sums at each cherry, followed by the minima; it is not replaced by
-    the sum of component minima. Literal candidate formulas supply the model bridge; event linearity under
-    mixing and the input-to-summary triangle inequality are explanatory mathematical steps. Finite mixtures
-    only. Python execution and runtime are not formalized. All declarations remain source-reviewed uncompiled
-    drafts.
+  divergences: Lean verifies the active-row test, the zero-extension witness, the phase theorem for finite
+    computations, the conditional saturation estimates, the binary subtree lemma, the quartet sign criterion,
+    the paired-cherry formulas, the sharp rate bound and finite mixture inequalities. The paper derives the
+    model inputs, incidence counts and decision procedures. The Python implementations and numerical examples
+    of the general sign test are checked separately.
 review:
-  status: self-assessed
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: No human expert review or original-author endorsement. Independent literal JC sums confirmed P, F,
-    D; the false-gap sign-changing derivative was checked and the proof uses two endpoint interpolation. The
-    extension derives both trivial candidate types, handles candidate switching with exact integer coefficients,
-    and tests the literal law in cross, same and tie regimes. Exact mixtures include noncommuting minima. The
-    overall question is Partial.
+  - Automated mathematical review
+  notes: The proof dependencies match the paper. The independent calculations compare root signs to exact
+    site laws, test the zero-extension witness and verify the saturated residual counts.
 alignment:
   namespace: RateThresholdChallenge
-  verification_status: uncompiled draft
   statements:
-  - source: 'Lemma 1: literal quartet and actual trivial weights'
-    lean:
-    - raw_true_formula
-    - raw_false_formula
-    - raw_other_false_formula
-    - actual_pendant_formula
-    - actual_mean_pendant_formula
-    - quartet_gap
-    - pendant_positive
-  - source: 'Proposition 2: exact successful interval'
-    lean:
-    - exact_threshold_interval
-  - source: 'Theorem 3: sharp all-rate classification'
-    lean:
-    - separation
-    - rate_uniform_iff
-    - no_other_percentage
-    - saturation_limits
-    - true_derivative
-    - pendant_derivative
-  - source: 'Lemma 4: literal paired-cherry weights and actual normalizer'
-    lean:
-    - balanced_true_formula
-    - balanced_false_formulas
-    - balanced_actual_pendant_formula
-    - balanced_actual_mean_formula
-    - balanced_cross_mean_formula
-  - source: 'Theorem 5: complete paired-cherry all-rate iff'
-    lean:
-    - balanced_separation
-    - balanced_rate_strict
-    - balanced_rate_uniform_iff
-    - balanced_percentage_iff
-    - balanced_saturation_limits
-    - balanced_true_derivative
-    - balanced_cross_derivative
-    - balanced_same_derivative
-    - balanced_mean_right_slope
-  - source: 'Theorem 6: finite equal-pendant mixtures'
-    lean:
-    - finite_mixture_separation
-    - finite_mixture_pendant
-  - source: 'Theorem 7: finite paired-cherry mixtures with actual post-mixture minima'
-    lean:
-    - balanced_mixture_bounds
-    - balanced_finite_mixture_separation
-  - source: 'Proposition 8: deterministic robustness'
-    lean:
-    - robust_threshold
-  - source: 'Proposition 9: arbitrary unequal-pendant boundary'
-    lean:
-    - unequal_pendant_obstruction
-    - unequal_geometry_certificate
-    - unequal_length_certificate
-acknowledgements: Lean 4, Mathlib and the authors of QuartetSuite.
+  - source: prop:criterion
+    lean: RateThresholdChallenge.threshold_exact
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:criterion
+    lean: RateThresholdChallenge.active_gap
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:prefix
+    lean: RateThresholdChallenge.zero_column
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:prefix
+    lean: RateThresholdChallenge.zero_extension
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:zeros
+    lean: RateThresholdChallenge.row_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:zeros
+    lean: RateThresholdChallenge.row_shift
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:zeros
+    lean: RateThresholdChallenge.finite_by_rolle
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:zeros
+    lean: RateThresholdChallenge.row_zeros
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.row_add
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.row_mul
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.row_sign
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.piece_sign
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.gate_pieces
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.finite_phases
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:phases
+    lean: RateThresholdChallenge.filter_phases
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RateThresholdChallenge.mean_attained
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RateThresholdChallenge.sign_test
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:quartet
+    lean: RateThresholdChallenge.quartet_unique
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:reset
+    lean: RateThresholdChallenge.total_pairs
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:reset
+    lean: RateThresholdChallenge.reset_bound
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:reset
+    lean: RateThresholdChallenge.cutoff
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.mean_internal
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.selector_internal
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.internal_near
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.five_near
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.pair_near
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.six_near
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:high
+    lean: RateThresholdChallenge.separation_fails
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:fork
+    lean: RateThresholdChallenge.leaf_pos
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:fork
+    lean: RateThresholdChallenge.large_split
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:failure
+    lean: RateThresholdChallenge.high_failure
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:mean
+    lean: RateThresholdChallenge.sum_near
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:mean
+    lean: RateThresholdChallenge.residual_near
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:mean
+    lean: RateThresholdChallenge.only_fraction
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:mean
+    lean: RateThresholdChallenge.large_obstruction
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:mean
+    lean: RateThresholdChallenge.ten_percent
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.kernel_nonneg
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.kernel_row
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.joint_swap_left
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.joint_swap_right
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.kernel_symmetric
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.joint_swap_sides
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.relabeled_joint_eq
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.marginal_missing_left
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.marginal_missing_right
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.raw_true_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.raw_false_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.raw_other_false_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.triplet_cross_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.triplet_same_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.raw_pendant_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.actual_pendant_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.actual_mean_pendant_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.quartet_gap
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:weights
+    lean: RateThresholdChallenge.pendant_positive
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:interval
+    lean: RateThresholdChallenge.exact_threshold_interval
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.positive_quartic
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.true_endpoint_gap
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.false_endpoint_gap
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.separation_correct
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.fidelity_pos
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.fidelity_lt_one
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.fidelity_cube
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.rate_sufficiency
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.fidelity_tendsto_zero
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.saturation_limits
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.uniform_threshold_unique
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.fidelity_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.true_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.pendant_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.uniform_geometry_necessary
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.rate_uniform_iff
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: RateThresholdChallenge.no_other_percentage
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_true_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_false_formulas
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_actual_pendant_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_actual_mean_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_cross_mean_formula
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_symmetries
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_mean_le_cross
+    module: RateThreshold.Solution
+    status: formalized
+  - source: lem:balanced-weights
+    lean: RateThresholdChallenge.balanced_ordered_pendant
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_switched_endpoint_gap
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_cross_separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_switched_separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_ordered_separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.fidelity_sixth_power
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_rate_strict
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_rate_sufficiency
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_saturation_limits
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_threshold_unique
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_true_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_cross_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_same_derivative
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.common_min_right_slope
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_mean_right_slope
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_geometry_necessary
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_rate_uniform_iff
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: RateThresholdChallenge.balanced_percentage_iff
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: RateThresholdChallenge.finite_mixture_separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: RateThresholdChallenge.finite_mixture_pendant
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced-mixture
+    lean: RateThresholdChallenge.balanced_mixture_bounds
+    module: RateThreshold.Solution
+    status: formalized
+  - source: thm:balanced-mixture
+    lean: RateThresholdChallenge.balanced_finite_mixture_separation
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:robust
+    lean: RateThresholdChallenge.robust_threshold
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:asymmetric
+    lean: RateThresholdChallenge.unequal_pendant_obstruction
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:asymmetric
+    lean: RateThresholdChallenge.unequal_geometry_certificate
+    module: RateThreshold.Solution
+    status: formalized
+  - source: prop:asymmetric
+    lean: RateThresholdChallenge.unequal_length_certificate
+    module: RateThreshold.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

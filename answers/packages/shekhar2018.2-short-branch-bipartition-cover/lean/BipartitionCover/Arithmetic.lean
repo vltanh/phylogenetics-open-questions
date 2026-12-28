@@ -111,7 +111,7 @@ theorem universal_floor_odd (m : ℕ) (hm : 2 ≤ m) :
 /-- Sharper central-split bound needed for the confidence constant in Section 4. -/
 theorem central_split_upper (m : ℕ) (hm : 2 ≤ m) :
     2*starSplit (2*m) m ≤ windowUpper m := by
-  have hmR : (0:ℝ) < m := by exact_mod_cast (show 0<m by omega)
+  have hmR : (0:ℝ) < m := by exact_mod_cast (show 0 < m by omega)
   have hmne : (m:ℝ) ≠ 0 := ne_of_gt hmR
   have hC : (0:ℝ) < (2*m).choose m := by
     exact_mod_cast Nat.choose_pos (show m ≤ 2*m by omega)
@@ -138,8 +138,10 @@ theorem central_split_upper (m : ℕ) (hm : 2 ≤ m) :
         8/(((m:ℝ)+1)*((2*m).choose m:ℝ)) := by ring
     rw [hadd]
     exact le_trans (sub_le_self _ hsub) hmono
-  unfold windowUpper
-  nlinarith
+  calc
+    2 * starSplit (2*m) m ≤ 2 * (8 / centralScale m) :=
+      mul_le_mul_of_nonneg_left hupper (by norm_num)
+    _ = windowUpper m := by unfold windowUpper; ring
 
 /-- A polynomial certificate for the induction on central binomial coefficients. -/
 theorem window_step_polynomial (m s : ℝ) :
@@ -177,7 +179,7 @@ theorem central_binomial_window (m s : ℕ) (hm : 0 < m) (hs : s ≤ m) :
       have hidx : m+(s+1)=m+s+1 := by omega
       rw [hidx]
       push_cast
-      apply (mul_le_mul_left hden).mp
+      apply (mul_le_mul_iff_of_pos_left hden).mp
       nlinarith [hr, hmult, hbound]
 
 /-- The window width used in the paper keeps at least seven eighths of the central coefficient. -/

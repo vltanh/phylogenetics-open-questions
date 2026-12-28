@@ -14,13 +14,13 @@ def main():
     (ROOT/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.relative_to(ROOT).as_posix()}\n' for p in src))
     with zipfile.ZipFile(ROOT/'submission.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for p in sorted(src+[ROOT/'SHA256SUMS']):
-            info=zipfile.ZipInfo(ROOT.name+'/'+p.relative_to(ROOT).as_posix(),date_time=(2000,1,1,0,0,0))
+            info=zipfile.ZipInfo('fastmulrfs.1-adversarial-margin'+'/'+p.relative_to(ROOT).as_posix(),date_time=(2000,1,1,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o644<<16
             z.writestr(info,p.read_bytes())
     digest=sha(ROOT/'submission.zip')
     (ROOT/'submission.zip.sha256').write_text(f'{digest}  submission.zip\n')
     with zipfile.ZipFile(ROOT/'submission.zip') as z:
         for p in src+[ROOT/'SHA256SUMS']:
-            assert z.read(ROOT.name+'/'+p.relative_to(ROOT).as_posix())==p.read_bytes()
+            assert z.read('fastmulrfs.1-adversarial-margin'+'/'+p.relative_to(ROOT).as_posix())==p.read_bytes()
     print(f'package PASS: {len(src)} source files; archive sha256 {digest}')
 if __name__=='__main__':main()

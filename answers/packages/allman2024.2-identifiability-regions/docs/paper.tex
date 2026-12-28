@@ -1,0 +1,1318 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=25mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\im}{\mathcal I}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\dd}{\mathbf d}
+\newcommand{\id}{\Omega}
+\newcommand{\mcal}{\mathcal M}
+\newcommand{\tht}{\theta}
+\newcommand{\sg}{\sigma}
+\newcommand{\od}{\mathcal O}
+\newcommand{\cf}{\mathrm{CF}}
+\newcommand{\hyb}{\mathrm H}
+\newcommand{\detB}{\mathcal B}
+\title{Identifiability boundaries for the hybrid node of a phylogenetic triangle}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A change in branch lengths can determine whether quartet concordance factors locate
+the hybrid node of a three-cycle. For the local multispecies coalescent map we
+give exact tests for identifiability and its relative boundary. When every block
+has a pair, a parameter point is on the boundary precisely when no rival placement
+fits but a limiting rival fits. A univariate sign test of degree at most three
+decides both assertions. The limiting rival must have simultaneous edge
+equalities. A stationary stem constraint can bound an individual image but cannot
+cause a transition between placements. For singleton blocks we give polynomial
+tests and describe exactly which parts of the equality sets bound the regions.
+For varying external factors we transfer the boundary from the joint
+space of exterior parameters and observations.
+\end{abstract}
+
+\section{The local comparison}
+
+For a phylogenetic network under the network multispecies coalescent, a quartet
+concordance factor is the probability of a specified unrooted gene quartet split.
+Allman, Ba\~nos, Garrote-Lopez and Rhodes~\cite{ABGR} exhibit regions of positive
+measure with different conclusions about a three-cycle's hybrid node
+(Theorems 10, 11 and 19). Section 6 of their paper asks where the transitions
+occur. This paper studies the placement comparison on a given block partition.
+It takes the polynomial probabilities of Proposition 36(a) there as the
+starting point. Proposition 12 and the decomposition in Proposition 14
+describe the role of the local map in a larger network.
+
+Write $X,Y,Z$ for the blocks and take the hybrid node above $X$.
+Use the edge parameter $e^{-\text{length}}$. The cycle has inheritance
+probabilities $g,1-g$, tree edge $x$ and hybrid edges $h,k$. Its incident
+stems have parameters $p_X,p_Y,p_Z$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.92,thick,>=stealth]
+\coordinate (y) at (0,0);
+\coordinate (z) at (4,0);
+\coordinate (x) at (2,-1.55);
+\draw[ink] (y) -- node[above] {$x$} (z);
+\draw[->,rust] (y) -- node[below left] {$g,h$} (x);
+\draw[->,rust] (z) -- node[below right] {$1-g,k$} (x);
+\draw[ink] (y) -- node[above] {$p_Y$} (-1.65,0) node[left] {$Y$};
+\draw[ink] (z) -- node[above] {$p_Z$} (5.65,0) node[right] {$Z$};
+\draw[ink] (x) -- node[right] {$p_X$} (2,-2.7) node[below] {$X$};
+\fill[ink] (y) circle (2pt) (z) circle (2pt);
+\fill[rust] (x) circle (2.4pt);
+\node[align=left,text width=5.6cm,anchor=west] at (7,-1.2)
+{\small Inheritance labels are read from the hybrid node back towards its
+parents. In the placement comparison the same physical block labels index
+the observations throughout.};
+\end{tikzpicture}
+\caption{The semidirected cycle. Singleton blocks have no observable pair stem.}
+\end{figure}
+
+In the \emph{allowed} parameter domain $\Theta$, $g,x,p_X,p_Y,p_Z$ belong
+to $(0,1)$ and $h,k$ to $(0,1]$. The \emph{strict} domain requires $h,k<1$
+as well. The \emph{limiting} test allows $h,k\in[0,1]$ and $p_i\in(0,1]$,
+with $g,x$ still in $(0,1)$. A limiting test represents the relevant closure
+only under the hypotheses stated below.
+
+Suppose first that every block has at least two taxa. Use the coordinates
+\[
+ \dd=(X,Y,Z,m_{XY},m_{XZ},m_{YZ})
+\]
+where a single block letter denotes its scaled repeated quartet entry on the
+pattern doubling that block, and $m_{XY}$ denotes the scaled entry on the
+pattern with pairs from $X$ and $Y$, with analogous conventions for
+$m_{XZ}$ and $m_{YZ}$. Each is three times either of the two equal CFs on the respective
+pattern. Those equal CFs can exceed the remaining one. In particular,
+choosing the numerically smaller CF can give the wrong data.
+Put
+\[
+\begin{aligned}
+ U&=g^2h, & V&=(1-g)^2k, & c&=g(1-g),\\
+ K&=U+V+c(3-x), & P&=g+(1-g)x, & Q&=1-g+gx,\\
+ M&=U+xV+2c, & N&=xU+V+2c .
+\end{aligned}
+\]
+The observation map $\Phi$ has the form
+\[
+ \Phi(\tht)=(p_XK,p_YP,p_ZQ,p_Xp_YM,p_Xp_ZN,p_Yp_Zx).
+\]
+These are local coordinates. For ordinary hanging trees one can use a
+pair straddling the attachment in each block. More generally the analysis
+of external factors below specifies when a rescaling is required.
+
+Let $\im$ denote the allowed image, and $\im_c$ the limiting image.
+Write $T_Y,T_Z$ for the involutions exchanging the label $X$ with $Y$ or
+$Z$ on all entries. A true parameter belongs to $\id$ if neither
+$T_Y\Phi(\tht)$ nor $T_Z\Phi(\tht)$ belongs to $\im$.
+Our boundary convention for a subset $H$ of a domain $D$ is
+$\partial_D H=D\cap\cl(H)\cap\cl(D\setminus H)$.
+In particular, a zero hybrid-edge length is a possible true parameter.
+The main criterion is Theorem~\ref{thm:frontier}. Theorems~\ref{thm:short}
+and~\ref{thm:pair} give the lower-dimensional versions. Theorem~\ref{thm:context} treats
+exterior comparisons for all these block patterns.
+
+For positive data set
+\[
+ \alpha=\frac{m_{XY}}{XY},\qquad \beta=\frac{m_{XZ}}{XZ},\qquad
+ \tau=\frac{m_{YZ}}{YZ},\qquad
+ (a,b,u)=(\alpha-1,\beta-1,1-\tau).
+\]
+The products in the denominators are products of single-block entries.
+
+\begin{lemma}[Symmetry and scale]\label{lem:symmetry}
+Exchanging $g$ with $1-g$, $h$ with $k$ and $p_Y$ with $p_Z$
+exchanges the nonhybrid blocks. In every mode the data are positive,
+$\alpha=M/(KP)$, $\beta=N/(KQ)$ and $\tau=x/(PQ)$, with $0<u<1$.
+\end{lemma}
+\begin{proof}
+The exchange fixes $K$, interchanges $P,Q$ and $M,N$, and preserves the
+parameter inequalities. All denominators are positive by $0<g,x<1$.
+Cancel the stems and use $PQ-x=c(1-x)^2>0$.
+\end{proof}
+
+\section{Coordinates on a stochastic fibre}
+
+Write $r=P/(1-P)$ and define the following polynomials in $r$.
+\[
+\begin{aligned}
+ A&=1+ur,& B&=1+r,& F&=1+2ur+ur^2,\\
+ D&=arA+bB,& E_1&=D+b-ur,& E_2&=D+aur^2-ur,\\
+ N_1&=F(ur-b)-AD,& N_2&=F(1-ar)-BD,\\
+ J&=ur-XD,& Y_0&=r-YB,& Z_0&=1-ZA .
+\end{aligned}
+\]
+The chart always requires $\dd>0$, $0<u<1$, $r>0$ and $D>0$.
+Use the sign conventions in the table for the other tests.
+\[
+\begin{array}{lcc}
+\toprule
+&N_1,N_2,J,Y_0,Z_0&E_1,E_2\\
+\midrule
+\text{strict}& >0 & >0\\
+\text{allowed}& >0 & \ge 0\\
+\text{limiting}& \ge 0 & \ge 0\\
+\bottomrule
+\end{array}
+\]
+For ratios alone omit the data and stem tests $J,Y_0,Z_0$.
+
+\begin{theorem}[Fibre chart]\label{thm:chart}
+In each mode the accepting $r$ are in bijection with the parameter fibre.
+The lifted cycle and stems are
+\[
+\begin{aligned}
+ (g,x,h,k)&=\left(\frac{urB}{F},\frac{(1-u)r}{AB},
+           \frac{N_1}{urBD},\frac{urN_2}{AD}\right),\\
+ (p_X,p_Y,p_Z)&=\left(\frac{XD}{ur},\frac{YB}{r},ZA\right).
+\end{aligned}
+\]
+The cycle formula likewise parametrizes the fibre of the ratios.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:symmetry}, $PB=r$, $QA=1$ and $xAB=(1-u)r$.
+For the second identity use $P+Q=1+x$ and $x=(1-u)PQ$.
+It follows that $F=(1-x)AB$, $gF=urB$ and $(1-g)F=A$.
+Conversely the proposed $g,x$ satisfy these equations and lie strictly
+between zero and one because $F-urB=A>0$ and $AB-(1-u)r=F>0$.
+
+For fixed $g,x$ use $M+N-K(P+Q)=PQ-x$ to get $KD=ur$.
+The differences $K-N=(1-x)(U+c)$ and $K-M=(1-x)(V+c)$ give
+\[
+ KF(ur-b)=ur(A+urBh),\qquad KF(1-ar)=Ak+urB .
+\]
+Hence $N_1=urBDh$, $urN_2=ADk$. Direct expansion gives
+\[
+ N_1+FE_1=urBD,\qquad urN_2+FE_2=AD.
+\]
+This proves the sign rules, including the endpoint conventions.
+
+For the reverse direction, substitution of the proposed $h,k$ into $F^2 K$
+uses
+\[
+ BN_1+AN_2+D\bigl(3AB-(1-u)r\bigr)=F^2
+\]
+and gives $KD=ur$. The recovered ratios have the specified $u$ and $D$,
+then the specified $N_1$ by the forward identity. Thus $F>0$ determines
+$b$ from $N_1$, and $rA>0$ determines $a$ from $D$. The stems recover
+$X,Y,Z$, so the ratios recover all pair entries. The inverse returns the
+same $r$ since $PB=r$.
+\end{proof}
+
+\begin{theorem}[Finite sign test]\label{thm:samples}
+The nonzero members of $D,N_1,E_1,N_2,E_2,J,Y_0,Z_0$ have at most
+$16$ distinct real roots in total. Insert $0$ and $1/(Zu)$ as extra cuts
+when the chart prerequisites hold. Testing every cut and the midpoint
+between consecutive cuts decides membership in each image.
+\end{theorem}
+\begin{proof}
+The respective degree bounds are $2,3,2,3,2,2,1,1$. Sum the root bounds
+over nonzero polynomials. Every witness from Theorem~\ref{thm:chart}
+lies strictly between the extra cuts since $Z_0\ge0$ implies $Zur\le1-Z<1$.
+If it is not a cut, take the greatest lower cut and least upper cut.
+By the intermediate value theorem each nonzero polynomial has constant
+sign between them. An identically zero polynomial always has sign zero.
+Thus the midpoint is an equivalent witness.
+\end{proof}
+
+For rational input one can isolate the roots jointly with rational endpoints.
+The implementation uses the bounded coordinate $P=r/(1+r)$. The chart
+polynomials of degree bound $j$ are divided by $(1+r)^j$ before
+substitution. The linear stem bounds place $P$ between $Y$ and
+$(1-Z)/(1-\tau Z)$, including endpoints only in the limiting test.
+The implementation tests root points separately since a cut can be
+the entire allowed fibre (Proposition~\ref{prop:singlecut}).
+
+\begin{proposition}[Orientation and the sign tests]\label{prop:tests}
+The cycle satisfies
+\[
+ K(a+b+2u)=u\bigl(gh+(1-g)k+2\bigr),\qquad \max(a,b)>0 .
+\]
+At most one rival can fit even in the limiting test. For the true parameters
+\[
+ \left(\tfrac12,\tfrac7{10},\tfrac9{10},\tfrac15,
+        \tfrac35,\tfrac3{10},\tfrac3{10}\right)
+\]
+the node is identifiable although placement $Y$ passes the ratio signs of
+Propositions 8 and 9 and the $2/3$ inequalities in the proof of
+Theorem 11 of~\cite{ABGR}, as well as the nonhybrid stem bounds $X,Z<1$.
+\end{proposition}
+\begin{proof}
+Substitute Lemma~\ref{lem:symmetry}, clear $PQ$ and expand for the
+identity. By Theorem~\ref{thm:chart}, $D>0$ forces a positive shift.
+If both rivals were possible, their nonhybrid pair ratios $\beta,\alpha$
+would both be below one. At the displayed point
+$(\alpha,\beta,\tau)=(304,283,280)/289$, excluding $Z$. For $Y$ the
+shifted triple is $(15,-9,6)/289$ and the listed signs hold. Its polynomials
+satisfy
+\[
+ 83521 E_1=18(5r^2-289),\qquad
+ 83521 N_2=2(43061-90r^3-135r^2).
+\]
+The first requires $r>15/2$, making the second negative since $5r^2\ge289$.
+\end{proof}
+
+
+\section{When ratios alone are available}
+
+Call $(a,b,u)$ \emph{mixed} if $a<0$ or $b<0$. Call a vanishing test
+among $N_1,N_2,E_1,E_2$ an active face, counting $J,Y_0,Z_0$ as
+possible faces as well when using full data. A \emph{collision} means
+that distinct faces are active at the same odds.
+
+\begin{lemma}[Perturbation of the odds]\label{lem:perturb}
+Any witness without a collision admits arbitrarily close strict
+witnesses, with the input held fixed, except possibly at
+\[
+ J=0,\qquad aur^2=b.
+\]
+This exception, called a fold, applies only to full data. For mixed
+ratios an allowed witness for full data always admits this perturbation.
+\end{lemma}
+\begin{proof}
+Only the active polynomial $f$ needs attention. A nonzero derivative
+gives positive values on one side. At a stationary zero, solving
+$f(r)=f'(r)=0$ in $a,b$ gives the following values for $f''(r)/2$.
+\[
+\begin{array}{c|c}
+ f& f''(r)/2\\
+ \hline
+ N_1&3ru^2(1-u)(1+ru)/(r^3u^2+3r^2u^2+3ru+1)\\
+ N_2&3u(1+r)(1-u)/(r^3u+3r^2u+3ru+1)\\
+ E_1&2u^2/(r^2u+4ru+2)\\
+ E_2&2u^2/(2r^2u+4ru+1)
+\end{array}
+\]
+All are positive, so the polynomial is positive on a punctured
+neighborhood. Neither linear stem constraint can have a stationary zero.
+For $J$ the stationary zero condition is the displayed exception by
+subtracting $rJ'$ from $J$. In allowed mode only $E_1,E_2$ can vanish.
+Their simultaneous vanishing gives $aur^2=b$, forcing $a,b>0$ by
+$D>0$. This excludes both a collision and a fold for mixed allowed data.
+\end{proof}
+
+\begin{lemma}[Openness in ratio space]\label{lem:open}
+The allowed and strict ratio images coincide and are open.
+\end{lemma}
+\begin{proof}
+Use Theorem~\ref{thm:chart} and Lemma~\ref{lem:perturb}. It suffices to
+treat $E_1(r)=E_2(r)=0$. Write $T=1+3ur+ur^2$. Then
+$aT=u,\ bT=u^2r^2$, so $D$ is positive at all positive odds. For new
+odds $s$,
+\[
+ E_1(s)T=u^2(s-r)(s-2r),\qquad E_2(s)T=u^2(s-r)(2s-r).
+\]
+For $ur^2\le1$ take $s=2r$. Here $E_1=0$, $E_2>0$, hence $N_1>0$
+by the first upper-edge identity, and
+\[
+ N_2(2r)T=(1-ur)+ur^2(1-u)+4ur(1-ur^2)>0
+\]
+since $2ur\le ur^2+u<2$. For $ur^2\ge1$ take $s=r/2$. Here
+$E_2=0$, $E_1>0$, hence $N_2>0$ by the second identity, and
+\[
+ N_1(r/2)T=\frac{r^2u^2}{8}
+   \bigl((r+3)(ur^2-1)+r(1-u)+(r-1)\bigr)>0
+\]
+since $r>1$. Each choice leaves a single active face. A strict witness
+persists at fixed odds under small changes of the ratios, proving openness.
+\end{proof}
+
+\begin{theorem}[Ratio boundary]\label{thm:ratio}
+In $0<u<1$, the closure of the ratio image is the limiting ratio image
+together with
+\[
+ (b=0,\ a\ge u)\qquad\text{or}\qquad(a=0,\ b\ge u).
+\]
+A point here is on the boundary exactly when it has no allowed witness
+and either lies on these rays or has a limiting witness at
+$(h,k)\in\{(0,0),(1,0),(0,1)\}$.
+\end{theorem}
+\begin{proof}
+Compactify the odds from Theorem~\ref{thm:chart} by $p=r/(1+r)$,
+$s=1-p$. Homogenize $D,E_1,E_2$ to degree two and $N_1,N_2$ to
+degree three by multiplying by the corresponding power of $s$ after
+setting $r=p/s$. Include the degree-three homogenizations of
+\[
+ \frac{BN_1+(F+AB)E_2}{r},\qquad AN_2+(F+AB)E_1.
+\]
+After expansion the first numerator is divisible by $r$ and the
+quartic terms in the second cancel. All these forms are nonnegative
+on allowed witnesses. The projection of their closed sign set along
+$p\in[0,1]$ is closed. At $p=0$ the forms for $D,N_1$ and the first
+additional cubic have values $b,-2b,a-u$. At $p=1$ those for
+$D,N_2$ and the second cubic have values $au,-2au,u(b-u)$.
+In the interior $D=0$ would force $b\ge ur$ and $aur^2\ge ur$
+from the upper-edge tests, contradicting $D=0$. The remaining signs
+there give exactly the limiting chart.
+
+The limiting chart is approached by moving $h,k$ into $(0,1)$, since
+the denominators in Lemma~\ref{lem:symmetry} stay positive. For the
+first ray take
+\[
+ g=ut,\qquad x=(1-u)t,\qquad h=1,\qquad k=2u/(u+a)
+\]
+as $t\downarrow0$. Then $P/t\to1$, $Q\to1$, $K,N\to k$ and
+$M/t\to(1-u)k+2u$, giving the required ratios. Exchange the
+nonhybrid labels for the other ray.
+
+By Lemma~\ref{lem:open}, boundary points are precisely the closure
+points outside the image. A limiting chart witness there must have
+a collision by Lemma~\ref{lem:perturb}. The two faces of a single
+edge cannot be active together, and $(1,1)$ is allowed. This leaves
+exactly the stated corners as possibilities.
+\end{proof}
+
+
+\section{Transitions with observed stems}
+
+\begin{lemma}[Closure of positive observations]\label{lem:limit}
+For $\dd>0$ and $(a,b,u)\ne(0,0,0)$,
+$\dd\in\cl\im$ if and only if $\dd\in\im_c$.
+At positive data with zero triple, closure is equivalent to
+$\max(X,Y,Z)\le1$.
+\end{lemma}
+\begin{proof}
+The closure is the image of the closed unit cube by compactness,
+continuity and density. Positivity forces the stems and $x$ to be
+positive, using $m_{YZ}$ for $x$. If $g=0$, $g=1$ or $x=1$, every
+pair entry is the product of its single entries. This contradicts
+the nonzero triple, leaving exactly the limiting domain in that case.
+
+For the zero triple, $m_{YZ}=YZ$ forces $PQ=x$. By the product
+identity of Lemma~\ref{lem:symmetry}, $c(1-x)=0$. Thus
+$K\le 1+c(1-x)=1$ and $P,Q\le1$. Conversely take $g=0$,
+$x=h=k=1$ and the single entries as stems in the closed cube.
+\end{proof}
+
+\begin{theorem}[Exact interior and boundary of one image]\label{thm:image}
+The interior of $\im$ equals the strict image. At positive data
+the boundary consists exactly of the following points.
+\begin{itemize}
+\item The triple is zero and $\max(X,Y,Z)\le1$.
+\item There is a limiting witness and there is no strict witness.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+A strict witness gives an interior point by Theorem~\ref{thm:chart}
+and continuity. Conversely take an interior point and any allowed
+witness. Exchange the nonhybrid blocks if necessary by
+Lemma~\ref{lem:symmetry} to have $g\le1-g$, equivalently $ur^2\le1$.
+If at most one upper-edge test vanishes, Lemma~\ref{lem:perturb}
+gives a strict witness. Consider therefore the simultaneous corner.
+Use $T=1+3ur+ur^2$, $aT=u$, $bT=u^2r^2$ and the factorizations
+\[
+ E_1(t)T=u^2(t-r)(t-2r),\qquad E_2(t)T=u^2(t-r)(2t-r).
+\]
+
+The difficulty is that the given odds can be isolated in the fibre.
+Set $w=r/2$ and for small $\epsilon>0$ put $\lambda=1-(1+w)\epsilon$.
+Change the coordinates to
+\[
+ X'=X/\lambda,\quad a'=\lambda a,\quad b'=b+a\epsilon wA(w),
+\]
+keeping $Y,Z,u$ fixed. These data have an allowed witness $t$ by
+interiority. Use primes for the changed tests. With
+$L=1+u(t+w+wt)$,
+\[
+ D'(t)=D(t)-a\epsilon(t-w)L,\qquad
+ D'(t)-\lambda D(t)=\epsilon\bigl(awA(w)+(1+w)b\bigr)(1+t)>0 .
+\]
+It follows that $J(t)>J'(t)>0$ and all original stems pass.
+If $t\ge w$ then $E'_2(t)<E_2(t)$, so $t>r$ by the second
+factorization. But then $(t-w)L>wA(w)$ and $E'_1(t)<E_1(t)$,
+forcing $t>2r$.
+
+If $t<w$, both original upper tests are strict and
+$N_1(t)>N'_1(t)>0$ because $D'(t)>D(t)$ and $b'>b$.
+The other lower test is strict by expansion,
+\[
+ N_2(t)T=1+r^2u(1-u)+3ru+
+ tu^2\bigl((3r-2t)t+6r-3t\bigr)>0.
+\]
+Thus $t$ itself works. If $t>2r$ use $2r$ instead. At $2r$ the
+original cycle tests pass with only $E_1=0$, by the displayed
+calculation of $N_2(2r)T$ in the ratio openness proof.
+The affine tests $Y_0,Z_0$ and the concave quadratic $J$ are positive
+at $r$ and $t$, hence at $2r$. Perturb this single active face to
+get a strict witness.
+
+The boundary description follows by subtracting the interior from
+the closure in Lemma~\ref{lem:limit}. A zero triple cannot have a
+strict witness.
+\end{proof}
+
+\begin{theorem}[Boundary of one placement]\label{thm:envelope}
+At a positive boundary point of $\im$, either $(a,b,u)=(0,0,0)$ or
+a limiting witness has a collision or a fold. At a limiting fold,
+\[
+ (u-X(a+b))^2=4X^2aub,\qquad
+ J(t)=-Xau(t-r)^2<0\quad(t\ne r).
+\]
+\end{theorem}
+\begin{proof}
+Outside the zero triple, Lemma~\ref{lem:limit} and
+Theorem~\ref{thm:chart} give a limiting witness. Without either
+exception, Lemma~\ref{lem:perturb} gives a strict witness, still
+strict for nearby data at fixed odds. This contradicts the boundary
+hypothesis. At a fold, $aur^2=b$ implies $a,b>0$ by $D>0$. Substitution
+in $J(r)=0$ gives $u-X(a+b)=2Xaur$ and the displayed identities.
+\end{proof}
+
+\begin{proposition}[Boundary points with a unique cut]\label{prop:singlecut}
+A limiting fold is the only limiting witness in odds. Its data lie
+on the boundary of $\im$ and outside $\im$. The data
+\[
+ (7/8,3/8,3/8,11/32,11/32,1/8)
+\]
+give such a fold with no collision. The data
+\[
+ (9/16,27/40,27/40,63/160,63/160,81/200)
+\]
+give a boundary point in $\im$ with a single allowed cut $r=3$.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:envelope}, $J$ vanishes at the fold and is
+strictly negative everywhere else. Theorem~\ref{thm:chart} excludes
+every allowed witness, so Theorem~\ref{thm:image} gives the boundary.
+At the first point $(a,b,u)=(1/21,1/21,1/9)$.
+At $r=3$ all the face tests are strict except $J=0$, and $aur^2=b$.
+
+At the second point $(a,b,u)=(1/27,1/27,1/9)$. The stem tests
+$Y_0,Z_0$ require $27/13<r<13/3$, and
+\[
+ 243 E_1=(r-3)(r-6),\qquad 243 E_2=(r-3)(2r-3).
+\]
+Thus $r=3$ is necessary. It passes all remaining tests strictly,
+giving the allowed parameter
+$(1/2,1/2,1,1,1/2,9/10,9/10)$.
+There is no strict witness, so this point too lies on the boundary.
+\end{proof}
+
+\begin{lemma}[Lifting nearby observations]\label{lem:pullback}
+At $\tht\in\Theta$ with mixed ratios, the image of every relative
+neighborhood of $\tht$ contains a neighborhood of $\Phi(\tht)$.
+\end{lemma}
+\begin{proof}
+Recover the odds using Theorem~\ref{thm:chart}. At fixed data,
+Lemma~\ref{lem:perturb} gives strict odds as close as desired.
+By continuity of the lift choose such odds giving parameters in the
+prescribed neighborhood. At these fixed odds a small change in data
+preserves strictness and keeps the lift in the neighborhood.
+\end{proof}
+
+\begin{theorem}[Identifiability boundary]\label{thm:frontier}
+For $\tht\in\Theta$ and $\dd=\Phi(\tht)$,
+\[
+ \tht\in\partial_\Theta\id
+ \quad\Longleftrightarrow\quad
+ \tht\in\id\ \text{ and }\ (T_Y\dd\in\im_c\ \text{ or }\ T_Z\dd\in\im_c).
+\]
+In this case a limiting rival has a collision. No limiting rival has
+a fold.
+\end{theorem}
+\begin{proof}
+In the rival order the shifted ratios are $(a,-u,-b)$ and
+$(-u,b,-a)$ respectively. Thus both are mixed by
+Theorem~\ref{thm:chart}. An allowed rival has a strict witness by
+Lemma~\ref{lem:perturb}, so confusion is relatively open. A boundary
+point is identifiable and belongs to the closure of confusion.
+There are finitely many placements, so continuity and
+Lemma~\ref{lem:limit} give a limiting rival.
+
+Conversely a limiting rival has a strictly positive third shifted
+coordinate. This forces mixed ratios in the true order. The limiting
+rival data are approached by allowed rival data. Undoing the exchange
+and applying Lemma~\ref{lem:pullback} produces confused parameters
+arbitrarily close to $\tht$. If $\tht$ itself is identifiable this
+proves the boundary assertion. A fold requires $aur^2=b$ in rival
+coordinates, impossible for mixed ratios with $D>0$. A witness
+without a collision would perturb to a strict rival.
+\end{proof}
+
+\begin{proposition}[A strict true point on the boundary]\label{prop:witness}
+A strict parameter with
+\[
+ \dd=(1/2,1/2,1/2,24/91,12/49,22/91)
+\]
+is identifiable and lies on $\partial_\Theta\id$.
+\end{proposition}
+\begin{proof}
+Take $r=5$ in Theorem~\ref{thm:chart} for a strict witness.
+In the $Y$ order the shifted ratios become $(5/91,-3/91,1/49)$.
+The odds $r=7$ give a limiting witness. In this order
+\[
+ 4459 E_1=(r-7)(5r+42),\qquad
+ 4459 N_2=-2(r-7)(5r^2+46r+329).
+\]
+An allowed witness would need both $r\ge7$ and $r<7$. The $Z$
+order has $\tau>1$. Apply Theorem~\ref{thm:frontier}.
+\end{proof}
+
+\begin{corollary}[Regions]\label{cor:regions}
+Identifiability is constant on any connected subset of $\Theta$
+avoiding collisions at limiting rival witnesses.
+\end{corollary}
+\begin{proof}
+Intersect the subset with the closures of $\id$ and
+$\Theta\setminus\id$. By Theorem~\ref{thm:frontier} these relatively
+closed sets are disjoint, and they cover the subset. One must be empty.
+\end{proof}
+
+For explicit polynomial equations take distinct face polynomials
+$c(r),d(r)$ and put $n$ equal to the larger of their degree bounds,
+using $3$ for $N_i$, $2$ for $E_i,J$ and $1$ for $Y_0,Z_0$.
+Pad the ascending coefficient lists through degree three with zeros.
+Set $m_{ij}=c_i d_j-c_j d_i$. Let $\detB(c,d)$ be the determinant of
+the leading $n$ by $n$ block of
+\[
+ \begin{pmatrix}
+ m_{01}&m_{02}&m_{03}\\
+ m_{02}&m_{03}+m_{12}&m_{13}\\
+ m_{03}&m_{13}&m_{23}
+ \end{pmatrix}.
+\]
+
+\begin{theorem}[Algebraic loci]\label{thm:surface}
+Outside the zero triple a positive image boundary lies on the fold
+discriminant or some $\detB(c,d)=0$. The identifiability boundary
+lies on the union of the equations $\detB(c,d)=0$ evaluated in the
+rival orders. This latter union is proper even in the strict parameter
+domain.
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{thm:envelope} and~\ref{thm:frontier}, it suffices
+for the inclusions to eliminate a common positive root. Multiply
+the matrix by $(1,r,r^2)^\mathsf T$. The first component times $r$
+is $c_0d(r)-d_0c(r)$, the last component is
+$L=d_3c(r)-c_3d(r)$, and the middle is
+$d_2c(r)-c_2d(r)+rL$. Thus all vanish. The rows and columns beyond
+$n$ are zero, so the leading block is singular.
+
+For properness take all parameters equal to $1/2$. The single
+entries in the $Y$ order are $(3/8,7/16,3/8)$ and the shifted
+ratios are $(1/21,-1/9,-1/21)$. In the $Z$ order exchange the
+nonhybrid entries and the first two shifts. Direct substitution in
+the displayed determinants gives nonzero values for every pair in
+both orders. Clearing the positive denominators on $\Theta$
+gives polynomial equations.
+\end{proof}
+
+These equations give a finite collection of candidate surfaces.
+Their real zero sets can include infeasible roots or points where
+another witness is allowed. The sign test and the boundary equivalence
+determine which parts to use.
+
+\section{External block factors}
+
+Remain in the setting where each block has a pair. For a positive
+triple $w$ write
+\[
+ S_w\dd=(w_X X,w_Y Y,w_Z Z,w_Xw_Ym_{XY},
+                  w_Xw_Zm_{XZ},w_Yw_Zm_{YZ}).
+\]
+For each choice of a pair in each block, let the observed entries be
+$S_v\dd$, where each component of $v$ is a positive function of
+its own pair. Call these functions a panel. This form occurs in the
+decomposition in the proof of Proposition 14 of~\cite{ABGR}. For a
+hanging block the factor is the probability of no coalescence of
+the pair before its incident stem. In the block containing the root,
+the corresponding factor in that decomposition is three times the
+conditional quartet probability denoted there by
+$P(C_C\to ac\mid bc)$, where the bar indicates a split.
+
+Use the same physical pairs for both placements, ordering all entries
+as for the rival. Thus $\dd$ here is the exchanged true vector.
+Let $\mathcal T$ be the possible rival panels after enforcing exterior
+restrictions and matching any remaining quartet observations. Assume
+that their choice is independent of the rival cycle and stems. An
+excluded placement has $\mathcal T=\varnothing$.
+
+\begin{lemma}[Reduction to weights]\label{lem:panel}
+For a positive true panel $v$ and positive $\dd$, a panel in
+$\mathcal T$ and allowed rival parameters can match all the panel
+observations if and only if
+\[
+ \exists\, w>0,\quad vw\in\mathcal T,\qquad
+ \dd=S_w\mathbf e\quad\text{for some }\mathbf e\in\im .
+\]
+Here $vw$ means pointwise multiplication by the block constants.
+\end{lemma}
+\begin{proof}
+If the rival reads $S_t\mathbf e$ at each choice of pairs,
+equality of the single entries requires $t_i=v_i d_i/e_i$ for
+every pair of block $i$. Set $w_i=d_i/e_i$. Comparing pair entries
+then gives the remaining equations of $\dd=S_w\mathbf e$. Conversely
+$S_{vw}\mathbf e=S_v(S_w\mathbf e)$ at every choice.
+\end{proof}
+
+When all exterior parameters and factors are fixed across placements,
+the only possible weight is $(1,1,1)$. In particular, for hanging
+trees a pair straddling the attachment vertex gives factor one,
+forcing $w_i=1$ if the rival uses the same straddling pair. Thus
+there is no need to recover every edge inside a block. If exterior
+compatibility varies, one must specify the admissible weights.
+The following result describes the boundary given those sets.
+
+Let $E$ be a topological space of exterior parameters. A family
+$\mathcal W(e)$ of positive weights is assumed to have relatively
+compact union. A weight $w$ \emph{supports} $\dd$ if
+$S_{w^{-1}}\dd\in\im$, with componentwise inverse. Write
+$R_{\mathcal W}(e,\dd)$ for acceptance by some $w\in\mathcal W(e)$.
+Define $L_{\mathcal W}(e,\dd)$ by
+\[
+ \exists\, w>0,\quad
+ (e,w)\in\cl\{(y,v):v\in\mathcal W(y)\},\qquad
+ S_{w^{-1}}\dd\in\im_c .
+\]
+A bound on the union in a neighborhood of the exterior parameter
+suffices by restriction. For instance, true factors bounded away
+from zero and bounded rival factors give such a bound.
+
+\begin{lemma}[Closure with varying factors]\label{lem:profiles}
+If $\dd$ is positive with mixed ratios, then
+$(e,\dd)\in\cl R_{\mathcal W}$ if and only if $L_{\mathcal W}(e,\dd)$.
+\end{lemma}
+\begin{proof}
+At a limit of accepted points take a convergent subnet of their
+weights and local parameters in the compact product of the weight
+closure and the closed parameter cube. Its limits $w,\tht$ satisfy
+the graph closure condition and $\dd=S_w\Phi(\tht)$. Every $w_i$
+is nonnegative and must be nonzero by positivity of $\dd$.
+Rescaling preserves the ratios. Positivity rules out zero stems
+and $x=0$, while mixed ratios rule out $g=0,1$ and $x=1$, since
+each gives products of single entries for every pair. This proves
+the limiting conditions. Conversely approach the graph point by
+admissible weights and independently approach the limiting parameter
+by allowed parameters. Continuity gives the required closure.
+\end{proof}
+
+Write $H_t=S_{(t,t,t)}$. This multiplies single entries by $t$ and
+pair entries by $t^2$.
+
+\begin{lemma}[Uniform acceptance after shrinking]\label{lem:robust}
+Fix positive $\dd$ with mixed ratios and $t>1$. For all $\mathbf b$
+sufficiently near $\dd$, simultaneously for all $y\in E$,
+\[
+ R_{\mathcal W}(y,H_t\dd)\ \Longrightarrow\
+ R_{\mathcal W}(y,\mathbf b).
+\]
+\end{lemma}
+\begin{proof}
+Otherwise take $\mathbf b_j\to\dd$ with exteriors $y_j$, weights
+$w_j\in\mathcal W(y_j)$ and allowed $\tht_j$ witnessing acceptance
+of $H_t\dd$ and rejection of $\mathbf b_j$. By compactness take
+a subsequence with $w_j\to w$ and $\tht_j$ converging in the
+closed cube. The equality $S_{w_j}\Phi(\tht_j)=H_t\dd$ in the limit
+forces $w>0$. Choose one late index with $w_{ji}<t w_i$ for every
+block. Multiplying that witness's stems by $w_{ji}/(t w_i)$ gives
+allowed support for $\dd$ by $w$. The rescaled ratios are mixed, so
+Theorem~\ref{thm:chart} and Lemma~\ref{lem:perturb} give a strict
+witness. Support therefore persists for nearby data and weights
+jointly, contradicting rejection of $\mathbf b_j$ by $w_j$ for
+all late indices.
+\end{proof}
+
+Take families $\mathcal W_Y,\mathcal W_Z$ for the rival orders.
+Write $R(e,\dd)$ for the disjunction of
+$R_{\mathcal W_i}(e,T_i\dd)$ over $i=Y,Z$ and $L(e,\dd)$ for the
+analogous disjunction of limiting conditions. Identifiability at
+$(e,\tht)$ means $\neg R(e,\Phi(\tht))$.
+
+\begin{theorem}[Boundary in an exterior family]\label{thm:profiles}
+In $E\times\Theta$, with $\dd=\Phi(\tht)$, the relative boundary of
+identifiability is characterized by
+\[
+ L(e,\dd)
+ \quad\text{and}\quad
+ \forall t>1,\quad e\in\cl\{y:\neg R(y,H_t\dd)\}.
+\]
+For fixed sets of weights, the boundary in $\Theta$ consists of the
+identifiable points satisfying $L$, using positive weights in the
+closures of the respective sets.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:chart} gives mixed ratios in each rival order.
+Lemma~\ref{lem:profiles}, the involutions $T_i$ and finiteness of
+the union show that $L$ is precisely closure of rival acceptance
+in exterior and data space. In particular it is necessary for
+closure of confusion in exterior and parameter space.
+It is sufficient as well. Any limiting rival forces mixed true
+ratios because positive rescaling preserves ratios. Given a product
+neighborhood, its parameter part covers a data neighborhood by
+Lemma~\ref{lem:pullback}. An accepted pair of exterior and data
+therefore lifts into the product neighborhood.
+
+For closure of identification, take nearby identifiable pairs.
+For any fixed $t>1$, Lemma~\ref{lem:robust} applied to both rivals
+implies that their exteriors must reject $H_t\dd$ once the true
+parameters are close enough. Conversely for any product neighborhood
+choose $t>1$ so close to one that multiplying the true stems by $t$
+keeps them allowed and the parameter in that neighborhood. The second
+condition supplies a nearby exterior rejecting the resulting data.
+
+With constant weight sets a supporting weight can be held fixed.
+By Lemma~\ref{lem:perturb}, an allowed fit has a strict witness,
+so confusion is relatively open. Closure of identification is then
+identification itself, and the graph closure reduces to the ordinary
+weight closure.
+\end{proof}
+
+This criterion concerns placement comparison with the stated panel
+factorization. Determining the exterior weight families from a given
+network class is a separate inference problem. In particular, varying
+exterior graphs need not have the same closure as each individual
+weight set at a fixed exterior.
+
+\section{One singleton block}
+
+Let $S$ be the singleton and $A,B$ the other blocks. Here and below
+use local coordinates or equivalently coordinates divided by fixed
+common exterior factors. Denote the single entries of the large blocks
+again by $A,B$ and their pair entry by $m$. Replace $m$ by
+$\rho=m/(AB)$. This change is a homeomorphism of the positive orthant.
+Write $\im_S,\im_A,\im_B$ for the placement images in $(\rho,A,B)$
+coordinates. The stems $p,q$ of $A,B$ are independent in $(0,1)$.
+The cycle has the same allowed domain as before. For a fixed $\rho$
+use the polynomials below.
+\[
+\begin{aligned}
+ F(A,B)&=1-A-B+\rho AB, & I(A)&=\rho^2 A-3\rho+2,\\
+ n(t)&=2-\rho t(3-t), & C(A)&=\rho^2 A^2-(3\rho-1)A+1,\\
+ V(A,t)&=(1-t)n(t)-A(1-\rho t)^2 .
+\end{aligned}
+\]
+
+\begin{theorem}[Images with one singleton]\label{thm:single}
+In raw order $(m,A,B)$ the $S$ and $A$ observations are respectively
+\[
+ (pqx,pP,qQ),\qquad(pqM,pK,qP).
+\]
+The placement $B$ is obtained by exchanging the large blocks. For
+positive data,
+\[
+\begin{aligned}
+ \dd\in\im_S&\iff \rho<1,\quad A<1,\quad B<1,\quad F(A,B)>0,\\
+ \dd\in\im_A&\iff \exists\text{ allowed cycle with }\
+                 M=\rho P K,\quad K>A,\quad P>B .
+\end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Keep just the patterns with observable pairs. The nonhybrid
+exchange in Lemma~\ref{lem:symmetry} permits these orders. For $S$,
+$\rho=x/(PQ)<1$ and
+\[
+ F(A,B)=(1-p)(1-q)+p(1-q)(1-P)+(1-p)q(1-Q)>0 .
+\]
+Conversely take $P$ slightly above $A$ with $P<1$ and $F(P,B)>0$.
+Set $Q=(1-P)/(1-\rho P)$, so $B<Q<1$ and $P+Q-1=\rho PQ>0$.
+Then $x=P+Q-1,\ g=(1-Q)/(2-P-Q)$ realize $P,Q$. Use $h=k=1$
+and stems $A/P,B/Q$. For $A$ the ratio condition cancels the stems,
+whose required values are $A/K,B/P$.
+\end{proof}
+
+\begin{theorem}[Polynomial test for the large placement]\label{thm:large}
+For positive data, $\dd\in\im_A$ exactly when $B<1$ and the
+applicable row below holds.
+\[
+ \begin{array}{c|l}
+ \rho\le1 & I(A)<0,\quad F(A,B)>0\\
+ \rho>1 & \rho A<2-B,\quad V(A,B)>0,\quad (A\le1\ \text{or}\ C(A)<0)
+ \end{array}
+\]
+\end{theorem}
+\begin{proof}
+Use the cycle condition of Theorem~\ref{thm:single}.
+Put $l=P$, so $0<g<l<1$ and $x=(l-g)/(1-g)$. With
+$G=M-\rho lK$ put
+\[
+\begin{aligned}
+ w&=1-\rho l,& D&=gw+(\rho-1)l,& H&=g^2w,\\
+ q_0(g)&=wg(g-1+l)+(\rho-1)l,& T&=g(n(l)-gw),& J&=(1-g)D .
+\end{aligned}
+\]
+Expansion gives the identities
+\begin{equation}\label{eq:edge}
+\begin{aligned}
+ G&=H(h-1)-Jk+T=Hh-q_0(g)+J(1-k),\\
+ Kw&=(1-l)(g+(1-g)k)+G,\\
+ KD&=g(1-l)(2-l-g(1-h))-(1-g)G .
+\end{aligned}
+\end{equation}
+A cycle with $G=0$, $K>A$ and $l>B$ requires
+\begin{equation}\label{eq:rect}
+ w>0,\quad q_0(g)>0,\quad T>0,\quad
+ Aw<1-l,\quad AD<g(1-l)(2-l).
+\end{equation}
+Indeed $w,D$ are positive by the last two identities of
+\eqref{eq:edge}, so $H,J>0$, giving the strict corner inequalities
+by $h,k>0$. Conversely \eqref{eq:rect} implies
+$D=q_0(g)+wg(2-g-l)>0$. If $T\le J$ take $h=1$, $k=T/J$.
+Otherwise take $k=1$, $h=q_0(g)/H$ using $T+q_0(g)=H+J$.
+Either choice gives $G=0$ and $K>A$ by \eqref{eq:edge}.
+
+For elimination write $L_0=(2-\rho)/(2\rho)$,
+$W=(1-l)(2-l)-Aw$. The last inequality of \eqref{eq:rect}
+is $A(\rho-1)l<gW$. The endpoint identities are
+\begin{equation}\label{eq:ends}
+\begin{aligned}
+ q_0(l)&=l(1-l)\bigl(\rho(1+2l)-2\bigr),\\
+ lW-A(\rho-1)l&=l(1-l)(2-l-\rho A),\\
+ n(l)W-A(\rho-1)lw&=(2-l)V(A,l).
+\end{aligned}
+\end{equation}
+
+\emph{Case $\rho\le1$.} If $q_0(g)>0$ then $g-1+l>0$, so
+$q_0(l)>q_0(g)>0$ and $l>L_0$. Also $Aw<1-l$ gives $A<1$.
+The function $F(A,t)$ is strictly decreasing in $t$ and positive
+at $l$, so it is positive at $B$ and $L_0$. Since
+$2\rho F(A,L_0)=-I(A)$, the first row follows. Conversely $I(A)<0$
+implies $3\rho>2$ and $L_0<1$. Take $l$ slightly above
+$\max(B,L_0)$ with $l<1$ and $F(A,l)>0$. At $g=l$ the endpoint
+identities give $q_0(l)>0$ and $A(\rho-1)l<lW$ since $A<1$.
+Also $n(l)-lw=2(1-l)^2+(1-\rho)l(3-2l)>0$. Thus \eqref{eq:rect}
+holds for $g$ slightly below $l$.
+
+\emph{Case $\rho>1$, necessity.} We have $W>0$ and
+$g<\min(l,n(l)/w)$. Substitute both upper bounds into $A(\rho-1)l<gW$
+and apply \eqref{eq:ends} to get $\rho A<2-l$, $V(A,l)>0$. Then
+\[
+\begin{aligned}
+ V(A,B)-V(A,l)=(l-B)\bigl[&\rho(1-B)^2+2(\rho-1)(1-l)\\
+                         &+(2-l-\rho A)(2-\rho l-\rho B)\bigr]>0 .
+\end{aligned}
+\]
+If $A>1$, the inequality $Aw<1-l$ gives
+$l>\lambda=(A-1)/(\rho A-1)$. Thus $\lambda<2-\rho A$,
+equivalently $C(A)<0$.
+
+\emph{Case $\rho>1$, sufficiency.} Choose a starting point $t\ge B$
+with
+\begin{equation}\label{eq:start}
+ t<1,\quad \rho t<1,\quad \rho A<2-t,\quad V(A,t)>0,\quad
+ A(1-\rho t)\le1-t
+\end{equation}
+where equality in the last comparison is permitted only if $\rho A>1$.
+Since $V(A,B)>0$ implies $n(B)>0$ and $\rho B<1$, take $t=B$ if
+$A(1-\rho B)<1-B$. Otherwise $A>1$ and $t=\lambda$ works.
+Indeed $B\le\lambda<1/\rho$, $C(A)<0$ gives $\rho A<2-\lambda$,
+and $A(1-\rho\lambda)=1-\lambda$. For the sign of $V$ use
+\[
+ \Delta(t)=(2-t)(1-\rho t)-\rho(1-t),\qquad
+ n(t)-(1-\rho t)=\Delta(t)+(\rho-1)(1-t).
+\]
+At $\lambda$, $\Delta(\lambda)>0$ by $\rho A<2-\lambda$.
+The last comparison in \eqref{eq:start} therefore implies $V(A,\lambda)>0$.
+
+If $t<L_0$, raise it to $L_0$. Then $0<L_0<1/\rho$ and the
+last comparison persists since the slack has slope $\rho A-1$ if
+$\rho A\ge1$, while $A<1$ suffices for strict slack if $\rho A<1$.
+As $\Delta(L_0)=\rho L_0/2>0$, the last comparison gives
+both $\rho A<2-L_0$ and $V(A,L_0)>0$. Thus \eqref{eq:start}
+holds with $t\ge L_0$.
+
+Choose $l$ slightly above $t$. All comparisons in \eqref{eq:start}
+become strict or stay strict. At $\mu=\min(l,n(l)/w)>0$ the endpoint
+identities give $A(\rho-1)l<\mu W$. If $\mu=l$ then $q_0(\mu)>0$
+because $l>L_0$. Otherwise $T=0$ there and
+$q_0(\mu)=H+J>0$ because $D>0$ for positive $g$ in this case.
+Taking $g$ slightly below $\mu$ gives \eqref{eq:rect}.
+\end{proof}
+
+\begin{theorem}[Sharp gain bound]\label{thm:threshold}
+Fix $\rho,B>0$. The fibre of values $K$ obtained with $P>B$ and
+$M=\rho P K$ is nonempty precisely when
+\[
+ 3\rho>2,\qquad B<1,\qquad n(B)>0 .
+\]
+On this domain its supremum is
+\[
+ K^*(\rho,B)=
+ \begin{cases}
+  \min\bigl(\kappa,(1-B)/(1-\rho B)\bigr)&\rho\le1,\\
+  \min\bigl(c_3,(2-B)/\rho,K_U(B)\bigr)&\rho>1,
+ \end{cases}
+\]
+where
+\[
+ \kappa=\frac{3\rho-2}{\rho^2},\qquad
+ c_3=\frac{3\rho-1+\sqrt{(5\rho-1)(\rho-1)}}{2\rho^2},\qquad
+ K_U(t)=\frac{(1-t)n(t)}{(1-\rho t)^2}.
+\]
+Here $c_3,K_U$ are used only for $\rho>1$. For $A>0$ the fibre has a member $K>A$ precisely when the domain
+conditions hold and $A<K^*(\rho,B)$. The supremum is attained exactly for
+$\rho=1$.
+\end{theorem}
+\begin{proof}
+Use the elimination of \eqref{eq:rect} for the condition $K>A$.
+It implies the domain conditions. For $\rho\le1$, use $I(A)<0$
+and $n(B)\ge(1-B)(2-B)>0$. For $\rho>1$ use $V(A,B)>0$.
+Conversely these domain conditions imply $\rho B<1$, so the
+inequalities involving $F,I,V$ are exactly the corresponding
+upper bounds on $A$. In the high case with $\rho A<2$, the
+remaining alternative $A\le1$ or $C(A)<0$ is equivalent to $A<c_3$.
+Indeed
+\[
+ (2\rho^2A-3\rho+1)^2-(5\rho-1)(\rho-1)=4\rho^2 C(A).
+\]
+For $A>1$ the squared base is positive. For $\rho A\le1$ it
+is negative, while $1<\rho A<2$ and $A\le1$ imply
+$-C(A)=(2-\rho A)(\rho A-1)-(A-1)>0$.
+The displayed minimum is positive, so the strict cut description
+proves nonemptiness and the least upper bound. Conversely any
+member of the fibre exceeds some positive $A$.
+
+For $\rho=1$, $g=1/2,\ x=h=B,\ k=1$ gives $K=1$ and $P>B$.
+For $\rho\ne1$ consider a member and set $A=K$. In
+\eqref{eq:rect} the last two comparisons then hold weakly by
+\eqref{eq:edge}. If $\rho<1$ we still have $A<1$, and
+$F(A,B),F(A,L_0)>0$ by strict decrease and $B,L_0<l$.
+If $\rho>1$, substituting the strict upper bounds on $g$ into
+$A(\rho-1)l\le gW$ still gives $\rho A<2-l$ and $V(A,l)>0$.
+For $A>1$ one has $\lambda\le l<2-\rho A$. The strict cut test
+therefore holds in both cases, giving a larger member.
+\end{proof}
+
+\section{Regions with singleton blocks}
+
+\begin{theorem}[Which placement is identifiable]\label{thm:identify}
+On $\im_S$ the placement is identifiable exactly when
+$I(A),I(B)\ge0$. On $\im_A$ it is identifiable exactly when
+\[
+ \rho>1\qquad\text{and}\qquad (A\ge1\ \text{or}\ V(B,A)\le0).
+\]
+Exchange $A,B$ for the other large placement.
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{thm:single} and~\ref{thm:large}, on $\im_S$ a
+rival above $A$ fits if and only if $I(A)<0$, and likewise for $B$.
+On $\im_A$ with $\rho\le1$ we have $A,B<1$ and $F(A,B)>0$.
+Thus $S$ fits for $\rho<1$ and $B$ fits at $\rho=1$.
+For $\rho>1$, $S$ is impossible and $V(A,B)>0$ forces $\rho B<1$.
+Then $B$ fits precisely if $A<1$ and $V(B,A)>0$, since $B<1$
+and $\rho B<1<2-A$ dispose of the remaining comparisons.
+\end{proof}
+
+\begin{theorem}[Relative boundaries with one singleton]\label{thm:short}
+The relative boundary of identifiability, both in the true image
+and in the true allowed parameter domain, is given by the applicable
+condition below.
+\[
+ \begin{array}{c|l}
+ \text{true }S & I(A),I(B)\ge0,\quad I(A)I(B)=0\\
+ \text{true }A & \rho>1,\quad A<1,\quad V(B,A)=0
+ \end{array}
+\]
+In particular an equality by itself can give a false positive.
+Examples in $(\rho,A,B)$ coordinates are $(4/5,5/8,1/10)$ in
+$\im_S$ and $(6/5,11/10,127/256)$ in $\im_A$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:identify}. For $S$, a strictly negative
+comparison keeps a rival possible nearby, while both strictly
+positive keep rivals excluded. At an indicated equality shrink
+both stems by a common factor arbitrarily close to one. The ratio
+is unchanged and a rival becomes possible. The boundary point
+itself is identifiable.
+
+For $A$, no point with $\rho<1$ can be on the boundary.
+At $\rho=1$ the inequalities of Theorem~\ref{thm:large}
+give $A,B<1$ and $V(B,A)=(1-A)^2(2-A-B)>0$, hence nearby
+points are confused as well. For $\rho>1$, the only possibilities
+by continuity have $A\le1$ and $V(B,A)=0$. At $A=1$ the latter
+polynomial equals $-B(1-\rho)^2<0$. At an indicated equality,
+$\rho A\ne1$, since $n(1/\rho)=1/\rho-1<0$. Shrink only the
+stem for $B$ to make $V(B,A)$ strictly positive. This produces
+nearby confusion at every preimage of the identifiable point.
+These perturbations work in both domains, and continuity of the
+data maps transfers every exclusion of a boundary to parameter space.
+
+Substitution into Theorems~\ref{thm:single} and~\ref{thm:large}
+verifies the examples. The first has $I(A)=0$ but $I(B)<0$,
+and the second has $V(B,A)=0$ but $A>1$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}
+\node[ink] at (3,5.22) {Hybrid above $S$, $\rho=4/5$};
+\fill[ink!8] (0,0) -- (0,4.8) -- plot[smooth] coordinates {
+ (0.2813,4.8000) (0.6387,4.6490) (0.9961,4.4882) (1.3535,4.3166) (1.7109,4.1330) (2.0684,3.9363) (2.4258,3.7248) (2.7832,3.4970) (3.1406,3.2508) (3.4980,2.9839) (3.8555,2.6935) (4.2129,2.3765) (4.5703,2.0290) (4.9277,1.6464) (5.2852,1.2230) (5.6426,0.7521) (6.0000,0.2250)} -- (6,0) -- cycle;
+\fill[teal!24] (2.6250,2.1000) -- plot[smooth] coordinates {
+ (2.6250,3.6000) (2.7422,3.5241) (2.8594,3.4462) (2.9766,3.3662) (3.0938,3.2842) (3.2109,3.2000) (3.3281,3.1135) (3.4453,3.0247) (3.5625,2.9333) (3.6797,2.8394) (3.7969,2.7429) (3.9141,2.6435) (4.0313,2.5412) (4.1484,2.4358) (4.2656,2.3273) (4.3828,2.2154) (4.5000,2.1000)} -- cycle;
+\draw[ink,thick,dashed] plot[smooth] coordinates {
+ (0.2813,4.8000) (0.6387,4.6490) (0.9961,4.4882) (1.3535,4.3166) (1.7109,4.1330) (2.0684,3.9363) (2.4258,3.7248) (2.7832,3.4970) (3.1406,3.2508) (3.4980,2.9839) (3.8555,2.6935) (4.2129,2.3765) (4.5703,2.0290) (4.9277,1.6464) (5.2852,1.2230) (5.6426,0.7521) (6.0000,0.2250)};
+\draw[teal,very thick] (2.6250,3.6000) -- (2.6250,2.1000) -- (4.5000,2.1000);
+\draw[rust,densely dotted,thick] (2.625,0) -- (2.625,2.1) -- (0,2.1);
+\node[teal] at (3.17,2.53) {$+$};
+\node[ink] at (1.3,3.55) {confused};
+\node[rust] at (4.78,3.68) {outside};
+\draw[->] (0,0) -- (6.3,0) node[right] {$A$};
+\draw[->] (0,0) -- (0,5) node[above] {$B$};
+\foreach \x/\j in {0.75/0.5,2.625/0.625,4.5/0.75}
+ \draw (\x,0) -- ++(0,-.08) node[below] {$\j$};
+\foreach \y/\j in {0.6/0.5,2.1/0.625,3.6/0.75}
+ \draw (0,\y) -- ++(-.08,0) node[left] {$\j$};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\node[ink] at (3,5.22) {Hybrid above $A$, $\rho=6/5$};
+\fill[ink!8] (0,0) -- plot[smooth] coordinates {
+ (0.0000,4.2444) (0.3750,4.2430) (0.7500,4.2415) (1.1250,4.2401) (1.5000,4.2386) (1.8750,4.2372) (2.2500,4.2357) (2.6250,4.2342) (3.0000,4.2327) (3.3750,4.2312) (3.7500,4.2297) (4.1250,4.2282) (4.5000,4.2267) (4.8750,4.2251) (5.2500,4.2236) (5.6250,4.2220) (6.0000,4.2205)} -- (6,0) -- cycle;
+\fill[teal!24] plot[smooth] coordinates {
+ (1.6353,4.2381) (1.9081,4.2370) (2.1809,4.2360) (2.4537,4.2349) (2.7265,4.2338) (2.9992,4.2327) (3.2720,4.2316) (3.5448,4.2305) (3.8176,4.2294) (4.0904,4.2283) (4.3632,4.2272) (4.6360,4.2261) (4.9088,4.2250) (5.1816,4.2239) (5.4544,4.2227) (5.7272,4.2216) (6.0000,4.2205)} -- (6,0) -- plot[smooth] coordinates {
+ (4.6237,0.0000) (4.4370,0.3874) (4.2502,0.7525) (4.0634,1.0970) (3.8766,1.4224) (3.6898,1.7301) (3.5031,2.0212) (3.3163,2.2971) (3.1295,2.5587) (2.9427,2.8070) (2.7559,3.0428) (2.5692,3.2670) (2.3824,3.4804) (2.1956,3.6835) (2.0088,3.8772) (1.8220,4.0618) (1.6353,4.2381)} -- cycle;
+\draw[ink,thick,dashed] plot[smooth] coordinates {
+ (0.0000,4.2444) (0.3750,4.2430) (0.7500,4.2415) (1.1250,4.2401) (1.5000,4.2386) (1.8750,4.2372) (2.2500,4.2357) (2.6250,4.2342) (3.0000,4.2327) (3.3750,4.2312) (3.7500,4.2297) (4.1250,4.2282) (4.5000,4.2267) (4.8750,4.2251) (5.2500,4.2236) (5.6250,4.2220) (6.0000,4.2205)};
+\draw[teal,very thick] plot[smooth] coordinates {
+ (1.6353,4.2381) (1.8220,4.0618) (2.0088,3.8772) (2.1956,3.6835) (2.3824,3.4804) (2.5692,3.2670) (2.7559,3.0428) (2.9427,2.8070) (3.1295,2.5587) (3.3163,2.2971) (3.5031,2.0212) (3.6898,1.7301) (3.8766,1.4224) (4.0634,1.0970) (4.2502,0.7525) (4.4370,0.3874) (4.6237,0.0000)};
+\draw[rust,densely dotted,thick] plot[smooth] coordinates {
+ (0.9763,4.8000) (1.0175,4.7674) (1.0586,4.7345) (1.0998,4.7012) (1.1410,4.6677) (1.1822,4.6338) (1.2234,4.5996) (1.2646,4.5650) (1.3058,4.5301) (1.3470,4.4949) (1.3881,4.4593) (1.4293,4.4233) (1.4705,4.3870) (1.5117,4.3504) (1.5529,4.3133) (1.5941,4.2759) (1.6353,4.2381)};
+\fill[white,draw=ink] (1.6353,4.2381) circle (1.6pt);
+\fill[white,draw=ink] (4.6237,0.0000) circle (1.6pt);
+\fill[rust] (3.0000,2.7322) circle (2pt);
+\node[ink] at (1.3,1.05) {confused};
+\node[teal] at (4.84,3.12) {$+$};
+\draw[->] (0,0) -- (6.3,0) node[right] {$A$};
+\draw[->] (0,0) -- (0,5) node[above] {$B$};
+\foreach \x/\j in {1/0.70,3/0.72,5/0.74}
+ \draw (\x,0) -- ++(0,-.08) node[below] {$\j$};
+\foreach \y/\j in {1.2/0.2,2.4/0.4,3.6/0.6}
+ \draw (0,\y) -- ++(-.08,0) node[left] {$\j$};
+\end{scope}
+\end{tikzpicture}
+\caption{Slices of the true placement images. The shaded regions
+marked $+$ are identifiable, including their solid boundaries.
+The dashed curves are excluded image edges. The dotted lines
+continue the equations beyond the relative boundaries.
+The marked point on the right has $(A,B)=(18/25,658/1445)$.}
+\end{figure}
+
+\begin{corollary}[Ratio slices]\label{cor:slices}
+For $0<\rho<1$, identifiable points in $\im_S$ exist exactly if
+$\rho^2+4\rho<4$. For $\rho>1$ the polynomial
+\[
+ d(t)=\rho(\rho+1)t^3-6\rho t^2+3(\rho+1)t-2
+\]
+is strictly increasing with unique root in $(0,1/\rho)$.
+Every identifiable $A$ placement has $B<A$ and $d(A)>0$.
+In the positive orthant its relative boundary is exactly the arc
+\[
+ \rho>1,\qquad \rho A<1,\qquad d(A)>0,\qquad B=K_U(A).
+\]
+\end{corollary}
+\begin{proof}
+By Theorems~\ref{thm:identify} and~\ref{thm:single}, for $S$ we
+need $A,B\ge\kappa$ in the image. If $3\rho\le2$ take
+$A=B=1/4$. Otherwise $0<\kappa<1$ and $F$ decreases in each
+variable on the unit square. Hence use
+\[
+ \rho^3F(\kappa,\kappa)=(1-\rho)(4-4\rho-\rho^2).
+\]
+
+For $\rho>1$, $d(t)=-V(t,t)$. The difference
+$4(\rho+1)(d(t)-d(s))$ factors as
+\[
+ (t-s)\bigl[3\rho((\rho+1)(s+t)-4)^2+
+            \rho(\rho+1)^2(t-s)^2+12(\rho-1)^2\bigr].
+\]
+Use $d(0)=-2$ and $d(1/\rho)=(\rho-1)^2/\rho^2$.
+For an identifiable $A$ placement, $A\ge1$ gives $B<A$ and
+$d(A)>0$ immediately. When $A<1$, Theorem~\ref{thm:large}
+gives $V(A,B)>0$ and $\rho B<1$. Since $V(B,A)\le0$, the identity
+\[
+ A V(A,B)-B V(B,A)=(A-B)(1-\rho AB)(2-A-B)
+\]
+forces $B<A$. Thus $V(A,A)=V(B,A)-(A-B)(1-\rho A)^2<0$,
+using $\rho A\ne1$ if $V(B,A)=0$.
+On the boundary, Theorem~\ref{thm:short} gives $A<1$ and
+$V(B,A)=0$, whence $n(A)>0$ and $\rho A<1$. Solve for $B$.
+Conversely the stated arc gives $A<1$, $V(B,A)=0$ and
+$B<A$ by $d(A)>0$. The same identity gives $V(A,B)>0$,
+so the true placement passes the high-ratio row and is on the boundary.
+\end{proof}
+
+\section{Two singleton blocks}
+
+Let $B$ be the only block with a pair. Its scaled repeated entry
+$s$ equals $pK$ when $B$ is hybrid and $pP$ for either singleton
+placement, after choosing the nonhybrid order appropriately.
+Here $0<p<1$. The attainable interval for the anomalous quartet
+is the scaled form of Proposition 7 of Ba\~nos~\cite{Banos}.
+
+\begin{theorem}[Threshold with two singletons]\label{thm:pair}
+The range of $K$ and the image of the large placement are both
+$(0,5/4)$. Each singleton image is $(0,1)$, so neither singleton
+is identifiable. The large placement is identifiable exactly for
+$s\ge1$. Its relative boundary is $s=1$, both in the true image
+and in parameter space.
+\end{theorem}
+\begin{proof}
+Positivity follows directly from the formula for $K$, and
+\[
+ 5/4-K=(g-1/2)^2+g^2(1-h)+(1-g)^2(1-k)+cx>0 .
+\]
+Along $(g,x,h,k)=(t/2,1-t,t,t)$ for $0<t<1$, the endpoint
+limits of $K$ are $0$ and $5/4$. Continuity gives every
+intermediate value. Choose $K>s$ and $p=s/K$ to realize the
+same interval after scaling. For a singleton $P<1$, and for any
+$0<s<1$ take $g=s,x=1/2,h=k=1$, so $P>s$ and $p=s/P$ works.
+Comparing the intervals proves the test. The strict comparisons
+persist by continuity, and shrinking $p$ at equality gives confusion.
+\end{proof}
+
+The CF for the split pairing the two taxa of $B$ is $1-2s/3$.
+Its value at most $1/3$ therefore certifies the large placement,
+including equality, in the local comparison.
+
+For comparison, contract the triangle to a trivalent tree node on
+the same partition and allow arbitrary positive finite tree stems.
+In local coordinates a single entry is the corresponding stem
+parameter and a pair entry is the product of the stem parameters.
+Indeed, to contribute to a repeated CF, the doubled lineages must
+survive their stem without coalescing. In the pattern with two
+pairs both must survive independently. The remaining repeated
+probability is $1/3$ by exchangeability, which the scaling cancels.
+
+\begin{corollary}[Tree contraction]\label{cor:contraction}
+Admitting this local tree as an additional rival gives the same
+identifiability regions and relative boundaries. With every block
+large, tree data admit no placement even in the limiting test.
+With one singleton, tree data admit both large placements and
+exclude the singleton placement. With two singletons, the tree
+image is precisely the common part of the placement images.
+\end{corollary}
+\begin{proof}
+For all blocks large $m_{YZ}=YZ$ gives $u=0$, violating the
+prerequisite of Theorem~\ref{thm:chart} in each proposed order.
+With one singleton, tree data have $0<A,B<1$ and $\rho=1$.
+Here $F(A,B)=(1-A)(1-B)>0$ and $I(A)=A-1$, $I(B)=B-1$.
+Apply Theorems~\ref{thm:single} and~\ref{thm:large}.
+With two singletons, the tree range is $(0,1)$, the intersection
+in Theorem~\ref{thm:pair}. Thus wherever the tree can match a
+triangle, some other placement matches it too.
+\end{proof}
+
+\section{Transferring boundaries from data to parameters}
+
+Exterior comparison sets can be specified directly in data space.
+To use such sets one needs to know when nearby observations admit
+a realization near each chosen preimage.
+
+\begin{lemma}[Local sections for a singleton]\label{lem:sections}
+With one singleton, at each allowed parameter in placement $S$ or
+$A$ there is a right inverse on a neighborhood of the observed
+point. It returns the given parameter there and is continuous at
+that point.
+\end{lemma}
+\begin{proof}
+For a proposed nearby ratio $t$, first recover a nearby cycle.
+In placement $S$ keep $P,h,k$ fixed and put
+\[
+ Q'=\frac{1-P}{1-tP},\qquad x'=P+Q'-1,\qquad
+ g'=\frac{1-Q'}{2-P-Q'} .
+\]
+The denominator $1-tP$ is positive near the true ratio by
+Lemma~\ref{lem:symmetry}. The identities $P+Q=1+x$ and
+$x=\rho P Q$ show that the inverse returns the original cycle
+at $t=\rho$. The new cycle has $x'=tP Q'$ and stays allowed.
+
+In placement $A$ keep $l=P,g,x$ fixed. Evaluate the coefficients
+of \eqref{eq:edge} at $t$ in place of $\rho$ and put
+$G_t=M-tlK$ using the original $h,k$. Both $H_t,J_t$ are positive
+at the true ratio by the last two identities of \eqref{eq:edge},
+so remain positive near it. Set
+\[
+ h'=h-\frac{\max(G_t,0)}{H_t},\qquad
+ k'=k+\frac{\min(G_t,0)}{J_t}.
+\]
+These corrections only decrease the edge parameters and vanish
+at the true point. Positivity persists nearby, and the affine
+identity for $G_t$ gives $M'=tlK'$.
+For either placement, divide the new single entries by the
+corresponding recovered factors to get the new stems. Positivity
+of the factors and strictness of the original stem bounds give
+the asserted local section.
+\end{proof}
+
+Let $E$ be any topological space of exterior parameters, and $D$
+the ambient real space of local data for the given block sizes.
+Use a set $T\subseteq E\times D$ of exterior and data pairs
+admitting a rival placement. The comparison is given by membership
+of $(e,f(\tht))$ in $T$, where $f$ is the true observation map.
+
+\begin{theorem}[Exterior comparison in data space]\label{thm:context}
+At an allowed $(e,\tht)$, the boundary of identifiability relative
+to the product of $E$ and the true parameter domain is given by
+\[
+ (e,f(\tht))\in\partial_{E\times D}T
+\]
+under the following hypotheses.
+\begin{itemize}
+\item With all blocks large, every pair in $T$ has mixed ratios
+in the true order. This includes arbitrary positive rival weights
+as above, without a boundedness assumption.
+\item With one singleton, $f$ is the true normalized map in either
+placement type and $T$ is arbitrary.
+\item With two singletons, $f=pG$ for a continuous cycle factor
+$G$ positive at the true cycle, and $T$ is arbitrary.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+Continuity sends any relative boundary point to the displayed
+boundary. Conversely, it suffices for every parameter neighborhood
+to cover a data neighborhood at a point in the closure of $T$.
+Indeed, take a product neighborhood of the parameter and exterior.
+The product of its exterior part with such a data neighborhood
+meets both $T$ and its complement. Lift each point of intersection.
+
+For one singleton use Lemma~\ref{lem:sections}. For two singletons
+keep the cycle fixed and divide a nearby entry by $G$. In the
+all-large case the ratios are continuous near the true positive
+data. At a point in the closure of $T$ the shifts $a,b$ cannot
+both be positive. Simultaneous upper-edge equality would give
+$aur^2=b$ and $D>0$, forcing both positive. Thus at the original
+odds at most one face is active, and it is an upper edge if present.
+Theorem~\ref{thm:chart} and Lemma~\ref{lem:perturb} give a nearby
+strict witness for the same data, as close as desired to the chosen
+parameter. Holding its odds fixed gives the required neighborhood
+by continuity of the lift. Finally, positive scaling preserves
+ratios, and a rival has third ratio strictly below one in its own
+order. Thus it supplies a negative shift in the true order.
+\end{proof}
+
+For example, in the one-singleton comparison with exterior factors,
+test each admissible relative pair of weights $w_A,w_B$ at
+$(\rho,A/w_A,B/w_B)$ using the polynomial rows for the rival.
+The ratio is unchanged because the factor on $m$ is $w_Aw_B$.
+The theorem uses the boundary of this joint acceptance set.
+Holding the exterior fixed instead uses a slice, whose boundary
+can be different.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{ABGR}
+E. S. Allman, H. Ba\~nos, M. Garrote-Lopez and J. A. Rhodes.
+Identifiability of level-1 species networks from gene tree quartets.
+\emph{Bulletin of Mathematical Biology} 86, 110 (2024).
+\href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+
+\bibitem{Banos}
+H. Ba\~nos. Identifying species network features from gene tree quartets
+under the coalescent model.
+\emph{Bulletin of Mathematical Biology} 81, 494--534 (2019).
+\href{https://doi.org/10.1007/s11538-018-0485-4}{doi:10.1007/s11538-018-0485-4}.
+\end{thebibliography}
+\end{document}

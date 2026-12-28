@@ -28,17 +28,10 @@ Lean theorem about arbitrary graph datatypes. The unrestricted problem above six
   tree enumeration (15 on five taxa, 105 on six taxa).
 - `python -B lean/scripts/sync_interfaces.py --check`: 14 exact statement interfaces, literal
   independent definitions, and no source admissions in library/Solution.
-- Validated metadata against the official formalization.yaml v0.4 JSON schema. Actual axiom
-  extraction is unrun and the optional actual-axiom list is omitted.
+- The metadata satisfies the v0.4 schema. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 - Compiled the LaTeX paper and rendered every page for visual inspection.
 - The archive builder verifies every archived byte and records SHA-256 hashes.
 
-## Pending validation
+## Verification
 
-Lean elaboration/compilation, kernel validation, executable axiom inspection, Comparator and
-NanoDa were not run, as requested. The complete finite `decide` proof drafts are intended for
-kernel evaluation but have not been executed. Exact Python checks do not replace Lean validation.
-The prepared audit accepts only `propext`, `Quot.sound` and `Classical.choice`.
-
-Original sources and nearby prior work are recorded in RESEARCH.md. Historical novelty remains
-provisional pending specialist literature review. No external submission is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The denominator is the shortest internal edge and the norm uses one coordinate per unordered pair. Safety concerns every allowed tie choice in the strict ball for the specified tree shapes.

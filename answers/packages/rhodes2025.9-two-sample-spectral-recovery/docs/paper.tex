@@ -1,261 +1,747 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=1.03in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor,tikz}
+\definecolor{ink}{HTML}{174475}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\R}{\mathbb R}
 \newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
 \newcommand{\ind}{\mathbf 1}
-\title{Two-sample spectral recovery of ancestral phylogenetic networks}
-\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. The construction, arguments, proof drafts and manuscript were developed with OpenAI ChatGPT agents. No human line-by-line review is claimed.}}
-\date{Draft, November 29, 2026}
+\newcommand{\JC}{Jukes--Cantor}
+\newcommand{\Ah}{A_h}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\setlength{\emergencystretch}{1.4em}
+\newcommand{\switchpicture}[3]{%
+\begin{tikzpicture}[font=\scriptsize, pop/.style={circle,draw=ink,inner sep=1pt,minimum size=4.5mm,fill=white},
+  ret/.style={pop,fill=ink!13}, tip/.style={inner sep=1.2pt},
+  branch/.style={->,draw=ink!75!black,line width=.48pt},
+  switched/.style={->,draw=red!65!black,line width=.86pt}]
+  \node[pop] (R) at (4.4,6.5) {$R$};
+  \node[pop] (T) at (5.6,6) {$T$};
+  \node[pop] (P) at (1.2,5) {$P$};
+  \node[pop] (Q) at (4.8,5.5) {$Q$};
+  \node[pop] (D) at (2.1,4) {$D$};
+  \node[pop] (K) at (4.1,4.5) {$K$};
+  \node[pop] (M) at (2.6,3) {$M$};
+  \node[pop] (N) at (1.3,3.5) {$N$};
+  \node[ret] (U) at (3.9,2.5) {$U$};
+  \node[ret] (B) at (3.1,2) {$B$};
+  \node[ret] (X) at (2.2,1.5) {$X$};
+  \node[ret] (A) at (1.3,1) {$A$};
+  \node[ret] (H) at (2.1,0.5) {$H$};
+  \node[tip] (h) at (2.1,0) {$h$};
+  \node[tip] (a) at (0,0) {$a$};
+  \node[tip] (b) at (5.6,0) {$b$};
+  \node[tip] (c) at (6.5,0) {$c$};
+  \foreach \from/\dest in {R/P,R/T,T/c,T/Q,P/a,Q/b,P/D,Q/K,D/M,D/N,K/X,K/U,M/U,N/B,X/A,U/B,A/H,B/H,H/h}
+    \draw[branch] (\from) -- (\dest);
+  \draw[switched] (M) -- (#1);
+  \draw[switched] (N) -- (#2);
+  \node[font=\normalsize] at (3.25,-.6) {$G_{#3}$};
+\end{tikzpicture}}
+\title{What repeated sampling reveals inside a phylogenetic blob}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Sampling one individual from a hybrid taxon can leave an arbitrarily complicated ancestral funnel indistinguishable from a single hybridization. We give an exact reconstruction theorem for two individuals under a separated constant-population model. All internal vertex ages are distinct, every population edge has positive duration, and its positive coalescent rate is constant and different from every other edge rate. The distribution of the pair's coalescence time identifies the entire ancestral population DAG of the sampled taxon, its event times and rates, and both inheritance parameters at every hybrid. The proof recovers the lifetime of every positive exponential component in the pair-time density. Complexity and level are unrestricted. We then pass to sequence data: under a known Jukes--Cantor clock and conditional independence of sites sharing one locus genealogy, the exact distribution of a linked block of $8B^2-1$ sites suffices when each candidate ancestral graph has at most $B$ edges, including the root stem. The finite bound follows by clearing the edgewise Laplace denominators and deriving a finite forward recurrence. This is population-law identifiability within the stated class, not a finite-locus accuracy guarantee or uniqueness against arbitrary time-varying population sizes.
+A single chromosome from a hybrid taxon can hide an ancestral network of arbitrary level. We characterize what repeated sampling reveals in the four-taxon example of Rhodes, Ba\~nos, Xu and An\'e. With independent inheritance, the observable structure consists of the populations in each open time interval, their rates, the transition probabilities between intervals and the locations of exterior contacts. This recovers the entire dated blob when durations are positive, even with equal population sizes or simultaneous events. Zero-duration hybrid edges can hide internal branching. With common inheritance the invariant is a distribution of rate curves marked by the exit from the funnel. The proofs use explicit finite sample bounds and transfer to finite linked blocks under a homogeneous \JC{} clock. A sharper pair analysis gives generic reconstruction, detection of reticulation ages with tied rates and finite ambiguity. A pair of positive-duration networks agrees on all metric genealogies with two hybrid copies but separates at a single nucleotide site with three.
 \end{abstract}
 
-\section{Question, scope and prior work}
+\section{What has to be distinguished}
 
-Rhodes, Ba\~nos, Xu and An\'e construct networks with funnels ancestral only to a hybrid taxon $h$ that have identical metric gene-tree laws when one individual is sampled per taxon \cite{rhodes}. Their Section~7.3 asks what the extra samples from $h$ can identify; catalogue entry \texttt{rhodes2025.9} records that question. Two-sample improvements themselves are established: Yu, Degnan and Nakhleh use mixtures of coalescence-time distributions to distinguish particular models \cite{yu}; Zhu and Degnan distinguish specific networks with repeated sampling \cite{zhu}; Yang and Flouri discuss parameter recovery in particular introgression models \cite{yang}. The contribution proposed here is a uniform reconstruction argument for arbitrary finite ancestral DAGs under explicit separation assumptions.
+\paragraph{The source question.}
+In Section 7.3 of \cite{rhodes}, the restriction to $a,b,c$ has topology $a\mid bc$. Its root has age $r$, and the common ancestor of $b,c$ has age $t<r$. Paths to $h$ leave the pendant branches to $a,b$ at vertices of ages $s_A<r$ and $s_B<t$, respectively. These vertices are the \emph{ports}. The network below them and ancestral only to $h$ is the \emph{funnel}. We follow the topology in the text. A lineage sampled at $h$ exits at $A$ with probability $\alpha\in(0,1)$ and at $B$ with probability $1-\alpha$. With just one lineage from $h$ no coalescence can occur in the funnel. Under a common clock a single hybridization with the same exit probabilities gives the same law. Catalogue question \texttt{rhodes2025.9} asks what multiple samples from $h$ can recover.
 
-\paragraph{Status.} Catalogue question \texttt{rhodes2025.9}: \textbf{Partial}. The separated-rate reconstruction results below: \textbf{Claimed}, with complete mathematical arguments and source-reviewed, uncompiled Lean drafts. The unrestricted question is not declared solved.
+\paragraph{Model and observation.}
+The source networks are finite, binary, rooted and ultrametric. Ages increase into the past from zero. Tree edges have positive duration. Hybrid edges can have zero duration. Each parental probability at a hybrid is positive. Each population has a fixed positive pairwise coalescent rate $\kappa_e$, including the ancestral stem extending to infinity. For each gene the network multispecies coalescent chooses parents independently for distinct lineages under independent inheritance, or once per hybrid for the whole locus under common inheritance. Draws at distinct hybrids are independent. Every unordered pair in one population merges at rate $\kappa_e$. There is no merger at a boundary itself. We take labelled, contemporaneous copies from $h$ and one each from $a,b,c$. Marginals on fewer copies are available. Indeed the rate at which any pair of retained ancestral blocks merges and the routing law of retained blocks are unchanged by discarding labels. In particular an unretained block joining a retained one changes neither its population nor these future rates.
 
-The initial observation is the exact distribution of the time $T_h$ to the common ancestor of two contemporaneous sampled gene copies from $h$. It is a marginal of metric genealogies. Under a common known mutation clock, a two-leaf genealogy has distance $2\mu T_h$. Section~\ref{sec:sequence} replaces this input by the exact distribution of a fixed finite linked sequence block in a bounded-complexity class. Arbitrary gene-specific clock mixtures, unknown lineage-specific rates and a guarantee from finitely many realised loci are outside the result.
+The observation is the exact distribution of rooted metric genealogies, or of linked sequence blocks as specified below. At a locus, sites evolve independently given one genealogy, with a fixed homogeneous \JC{} rate $\mu>0$ and stationary root. Time may be calibrated in clock units. No recombination within a block, random gene clock or arbitrary time-varying population size enters the model. Identifiability concerns population laws. Some events used in the proof may be very rare.
 
-The restrictions on population histories matter. The IICR construction shows that a structured model's two-copy coalescence-time distribution can be reproduced by a panmictic model with a suitably time-varying population size \cite{mazet,rodriguez}. Our comparison class requires a finite network and a constant rate on each edge. We also require different rates on different edges. Thus the theorem neither contradicts IICR equivalence nor establishes uniqueness among all possible demographic models. On each fixed finite dated topology with freely varying positive edge rates and vertex ages, the strict separation conditions form an open dense subset of its positive parameter domain. Models with forced simultaneous events or fixed equal population sizes are not covered by that statement.
+\paragraph{Answer.}
+Split time at the union of the finite positive boundary ages of the networks being compared. In each intervening open interval record the populations ancestral to $h$ and their rates. At a boundary record the stochastic matrix for the next population of a single lineage, integrating out instantaneous routing. Mark the populations entered by $a,b,c$ at their first contacts with the ancestry of $h$. The following criteria include the exterior times $s_A,s_B,t,r$.
+\begin{itemize}
+\item Under independent inheritance the marked population systems agree up to permutations within epochs exactly when the networks have the same repeated-sample laws. Theorem~\ref{thm:layers} and its application give a finite test. Positive durations make the system a description of the whole directed blob. No separation of rates or of unrelated events is required.
+\item Under common inheritance the exact invariant is the law of the single route's piecewise constant population rate together with its exit port (Theorem~\ref{thm:commonpath}). In the displayed-tree model only the port mixture and exterior geometry matter for these samples.
+\item With a prescribed number of copies, a finite array of moments tests equality even when events coincide (Theorem~\ref{thm:joint}). For two copies, Theorems~\ref{thm:invariant}, \ref{thm:detection} and \ref{thm:minimal} give sharper structural conclusions. Theorems~\ref{thm:collapse} and \ref{thm:site} delimit these conclusions by explicit networks.
+\end{itemize}
+For each fixed bound on the number of populations, a finite number of hybrid copies and a finite block length suffice for the full criteria. For any given pair of finite networks one may use the larger size as the bound. No assertion about the best uniform bound is needed.
 
-\section{The model and its finite event representation}
+\paragraph{Related results.}
+The source paper studies circular orders and gives the single-copy obstruction \cite{rhodes}. Zhu and Degnan exhibit particular networks distinguished by sampling a hybrid taxon twice \cite{zhu}. The pair kernel below uses the correlated-inheritance marginal of Fogg, Allman and An\'e \cite{fogg}. Conditioning on lists of coalescences and using transforms follows the genealogy calculations of \cite{lohse}. For population-size inference see \cite{bhaskar}. A time-varying panmictic population can reproduce structured pair laws \cite{mazet}, which makes the comparison class important. Our general reconstruction uses variation in the ordered merger times within epochs to separate hidden populations.
 
-Time increases into the past. Take a finite rooted binary population network and restrict it to vertices and edges ancestral to $h$. Retain all population boundaries, including vertices of degree two created by this restriction. Call the resulting graph $A_h$. Attach the ancestral population above its root as a stem with infinite upper endpoint. A finite edge $e$ runs from age $b_e$ at its younger endpoint to age $d_e>b_e$ at its older endpoint; the root stem has $d_e=\infty$. Assume:
-\begin{enumerate}
-\item all nonleaf vertex ages are distinct;
-\item every finite edge has strictly positive duration;
-\item its coalescent rate $\kappa_e>0$ is constant, and the rates of all edges, including the root stem, are pairwise distinct;
-\item every binary inheritance probability satisfies $0<\gamma_v<1$.
-\end{enumerate}
-No bound is imposed on the number of vertices, reticulations, or the level. Unsampled exterior branches and their labels do not belong to $A_h$ and are not recovered from $T_h$ alone.
+\section{The pair process}
 
-At a hybrid vertex, allow a local pair-inheritance correlation $0\leq\rho_v\leq1$. If both uncoalesced lineages arrive together, their ordered parent choices have probabilities
-\begin{align}
-q_{LL}&=\gamma^2+\rho\gamma(1-\gamma),&
-q_{RR}&=(1-\gamma)^2+\rho\gamma(1-\gamma),\label{eq:joint}\\
-q_{LR}&=q_{RL}=(1-\rho)\gamma(1-\gamma).\nonumber
-\end{align}
-If just one lineage arrives, its parent marginal is $(\gamma,1-\gamma)$. Local inheritance draws are independent across vertices conditional on the incoming lineage states, as in the usual model. This is the two-copy marginal of the correlated-inheritance model of Fogg, Allman and An\'e \cite{fogg}. Independent inheritance is $\rho=0$ and common inheritance is $\rho=1$. Allowing vertex-specific $\rho_v$ only strengthens the inverse problem treated below.
+We start with the pair at $h$. Restrict the graph to the part ancestral to $h$, retaining boundaries created by the restriction, and call it $\Ah$. In the pair reconstruction sections, finite durations in $\Ah$ are positive and positive vertex ages are distinct. Later sections remove both assumptions. A population $e$ has a birth age $b_e$ and a death age $d_e>b_e$, in the backward direction. Exactly the pendant population starts at zero and exactly the root stem has infinite death age. A positive event consumes exactly the edges dying there and produces exactly the edges born there. It is either a split $c\to l,r'$ at a hybrid or a join $C\to p$ at a tree vertex, for a nonempty set $C$. This representation permits unary joins and higher tree degree. Conversely these data define the directed population graph by gluing endpoints of equal age. Acyclicity follows from positive durations.
 
-For two labelled uncoalesced lineages let $P_{ij}$ be their unnormalised probability of occupying ordered population edges $(i,j)$. At the present, both occupy the pendant edge at $h$ with probability one. On an event-free interval of length $s$ the exact update is
-\begin{equation}
-P_{ij}\longmapsto
-\begin{cases}
-P_{ii}e^{-\kappa_i s},&i=j,\\
-P_{ij},&i\ne j.
-\end{cases}\label{eq:flow}
-\end{equation}
-Only colocated lineages can coalesce, and their rate is $\kappa_i$. At a tree vertex, each lineage in a child edge moves deterministically into the parent edge. At a hybrid, apply \eqref{eq:joint} if both lineages are in its child edge, and the parent marginal separately for a single arriving lineage. In either case the update has the explicit finite form
-\begin{equation}
-P'_{uv}=\sum_{i,j}P_{ij}K_{ij,uv}.\label{eq:push}
-\end{equation}
-The kernel $K$ is precisely the deterministic or inheritance rule just described. All other active edges are unchanged. Sorting vertices by age gives this finite event representation of every $A_h$ in the class; conversely its starts and ends record the graph's actual edges and vertices.
+Let $P_{ij}$ be the unnormalized probability that the labelled copies have not yet merged and lie on $(i,j)$. Start with unit mass on the pendant diagonal. A wait of length $s$ multiplies $P_{ii}$ by $e^{-\kappa_i s}$ and leaves off-diagonal entries unchanged. Apply an event kernel $K$ by
+\[
+ P'_{uv}=\sum_{i,j}P_{ij} K_{ij,uv}.
+\]
+At a join, a copy in $C$ moves to $p$. At a split, a single arriving copy takes the left parent with probability $\gamma\in(0,1)$. For two arrivals use the ordered probabilities
+\begin{align*}
+ q_{LL}&=\gamma^2+\rho\gamma(1-\gamma),&
+ q_{RR}&=(1-\gamma)^2+\rho\gamma(1-\gamma),\\
+ q_{LR}&=q_{RL}=(1-\rho)\gamma(1-\gamma),&&0\le\rho\le1.
+\end{align*}
+A copy outside the event stays in place. The pair analysis allows $\rho$ to vary by vertex. The endpoints $0$ and $1$ give independent and common inheritance, respectively.
 
-\begin{lemma}[Positive visibility and edge amplitudes]\label{lem:visibility}
-At every finite time in the interior of an active edge $e$ of $A_h$, the unnormalised diagonal probability $P_{ee}$ is positive. There is a constant $A_e>0$ for each edge such that the density of $T_h$, away from vertex ages, is
-\begin{equation}
-f_h(t)=\sum_e A_e e^{-\kappa_e t}\ind_{\{b_e<t<d_e\}},
-\qquad A_e=\kappa_e p_e e^{\kappa_e b_e},\label{eq:density}
-\end{equation}
-where $p_e$ is the diagonal probability immediately after the birth of edge $e$ in backward time. For the pendant edge $p_e=1$.
+\begin{lemma}[Routing kernels]\label{lem:kernels}
+Each row of either event kernel sums to one. If the input is supported on the live populations and outputs are fresh, restricting the result to the new live populations leaves it unchanged.
 \end{lemma}
 \begin{proof}
-Start with the positive diagonal at $h$. Equation~\eqref{eq:flow} multiplies positive diagonal masses by a strictly positive exponential and preserves nonnegativity. At a tree vertex, the new parent diagonal is the sum of $P_{ij}$ over its child edges. It includes a positive child diagonal. At a hybrid, its two fresh parent diagonals are exactly $p\,q_{LL}$ and $p\,q_{RR}$, where $p>0$ is the child diagonal just before the event. Both factors are positive since $\gamma^2>0$ and $(1-\gamma)^2>0$. An untouched edge retains its old diagonal. Induction proves positivity on every active edge; in particular no ancestral edge is absent from the density because of a zero coefficient.
-
-While $e$ persists, no later vertex inserts a lineage into its interior. Its diagonal mass therefore equals $p_e e^{-\kappa_e(t-b_e)}$. Its instantaneous contribution to the coalescence density is $\kappa_e$ times this mass. Summing over the only states in which a coalescence can occur proves \eqref{eq:density}. Untouched-event invariance and the identity $e^{-\kappa s}e^{\kappa(b+s)}=e^{\kappa b}$ show that $A_e$ is constant even across events elsewhere in the network.
+The deterministic row has one entry equal to one. A single arrival at a hybrid uses probabilities summing to one. For two arrivals the sum is $\gamma^2+(1-\gamma)^2+2\gamma(1-\gamma)=1$. A positive term from a live pair has both outputs either untouched or among the new populations. Summing such terms gives zero outside the new live set.
 \end{proof}
 
-\section{Recovering the edges and their incidence}
-
-We state the elementary spectral step explicitly. Its Vandermonde argument is classical; it is not claimed as a new mixture-identifiability theorem.
-
-\begin{lemma}[Local spectral uniqueness]\label{lem:spectrum}
-Let $\lambda_1,\ldots,\lambda_m$ be distinct real numbers. If
-$\sum_{i=1}^m c_i e^{\lambda_i t}=0$ throughout a nonempty open interval, then every $c_i=0$. Consequently two finite positive exponential sums that agree on an open interval have the same exponents and coefficients.
+\begin{lemma}[Visibility]\label{lem:visibility}
+In every history obtained from the initial pair by waits and event updates, the masked state is nonnegative, supported on live populations and strictly positive on their diagonals. A newly split diagonal $p$ produces diagonals $p q_{LL}$ and $p q_{RR}$. Write $p_e$ for the diagonal mass at the birth of $e$. During its lifetime its mass is $p_e e^{-\kappa_e(u-b_e)}$. Thus the coalescence density from such histories, wherever live populations are precisely the interior intervals, is
+\begin{equation}\label{eq:profile}
+ f(u)=\sum_e A_e e^{-\kappa_e u}\ind_{\{b_e<u<d_e\}},\qquad
+ A_e=\kappa_e p_e e^{\kappa_e b_e}>0 .
+\end{equation}
 \end{lemma}
 \begin{proof}
-Choose $m$ equally spaced points $t_j=a+(j+1)\delta$ inside the interval, with $\delta>0$. Put $x_i=e^{\lambda_i\delta}$ and $w_i=c_i e^{\lambda_i(a+\delta)}$. The equations become $\sum_i w_i x_i^j=0$ for $0\leq j<m$. The $x_i$ are distinct; the Vandermonde determinant is nonzero. Hence $w_i=0$ and $c_i=0$. To compare two sums, collect coefficients on the finite union of their exponent sets and apply the first statement.
+Induct on the history. The live-set mask enforces support. All updates preserve nonnegativity. The wait factors are positive. A join diagonal includes a positive child diagonal. Only the split child can contribute to either fresh diagonal, and $q_{LL},q_{RR}>0$. No other event inserts mass into a persisting population. Multiplication of its wait factors gives the stated exponential. The merger flux is $\sum_i\kappa_i P_{ii}$, which gives \eqref{eq:profile}.
 \end{proof}
 
-\begin{theorem}[Spectral interval recovery]\label{thm:interval}
-Consider any two finite families of records $(\kappa_e,A_e,b_e,d_e)$ with positive rates and amplitudes, nonempty edge intervals, and pairwise-distinct rates within each family. If their densities \eqref{eq:density} agree away from their endpoint sets, then the two families have the same records, up to permutation.
+\begin{lemma}[Chronological realization]\label{lem:run}
+For a dated graph, recursion from the preceding boundary gives a reachable pair state at every nonnegative age. Each live edge persists from its birth. The resulting flux agrees with \eqref{eq:profile} off the boundary set, is nonnegative and integrates to one.
+\end{lemma}
+\begin{proof}
+At $u>0$ take the largest birth age strictly below $u$, wait from there to $u$, then apply the event if $u$ is a birth age. Each recursive call decreases the number of earlier ages. No edge starts or ends strictly between these times. The endpoint conditions identify the live inputs, fresh outputs and persisting edges, so Lemma~\ref{lem:kernels} removes the masks. Induction gives reachability and persistence, and Lemma~\ref{lem:visibility} gives the flux. Across a wait of length $s$ the loss in total mass is $\sum_i P_{ii}(1-e^{-\kappa_i s})$, exactly its integrated flux. Events preserve total mass. On the final stem the entire remaining mass decays to zero. The losses telescope from one, proving integrability and normalization.
+\end{proof}
+
+\section{What the pair law determines}
+
+A \emph{profile} is a finite family of records $(\kappa_e,A_e,b_e,d_e)$ with positive rates and amplitudes and $0\le b_e<d_e\le\infty$. The density means the sum in \eqref{eq:profile}. Results comparing profiles need no normalization.
+
+\begin{lemma}[Local uniqueness]\label{lem:spectrum}
+For distinct $x_i$, $1\le i\le m$, the powers $\sum_i c_i x_i^j$, $0\le j<m$, determine the $c_i$. For distinct real $\lambda_i$, knowledge of $\sum_i c_i e^{\lambda_i u}$ on any open interval determines all coefficients.
+\end{lemma}
+\begin{proof}
+The power matrix has nonzero Vandermonde determinant. For exponentials choose equally spaced arguments $a+j\delta$ in the interval with $\delta>0$. The nodes $e^{\lambda_i\delta}$ are distinct and the weights $c_i e^{\lambda_i a}$ differ from $c_i$ by known nonzero factors.
+\end{proof}
+
+\begin{lemma}[Linked contrasts]\label{lem:linked}
+Write $T$ for a pair's coalescence age, $\nu=8\mu/3$ and $z=e^{-\nu T}$. The match indicator $I$ at a site has conditional probability $(1+3z)/4$ of being one. The score $Y=(4I-1)/3$ has absolute value at most one. The conditional expected product of $k$ such scores is $z^k$. The law of the length-$L$ binary match word determines all moments through order $L$.
+\end{lemma}
+\begin{proof}
+The stationary pair probabilities for specified nucleotides are $(1+3z)/16$ on the diagonal and $(1-z)/16$ off it. These follow by multiplying the \JC{} transitions along a path of length $2T$. Summing by match status gives the formula and $\E[Y\mid T]=z$. Independence given the genealogy gives the product identity, including the empty product. Sum over unused sites of a word and take the score expectation on its first $k$ entries. The argument is linear and applies to the difference of integrable densities on the nonnegative half-line.
+\end{proof}
+
+\begin{lemma}[Edge integral]\label{lem:integral}
+For $\nu>0$ and $k\ge0$ integral, a record contributes
+\begin{equation}\label{eq:integral}
+ \frac{A_e}{\kappa_e+\nu k}
+ \left(e^{-(\kappa_e+\nu k)b_e}-e^{-(\kappa_e+\nu k)d_e}\right)
+\end{equation}
+to $\int f(u)e^{-\nu ku}\,du$. The upper term is zero at infinity. Summing gives the moment of the profile.
+\end{lemma}
+\begin{proof}
+Integrate the exponential of rate $\kappa_e+\nu k>0$ on its interval and use its zero limit at infinity. Finite additivity of integrals of integrable functions gives the sum. Dividing numerator and denominator by $\nu$ puts the denominator in the form $k+\kappa_e/\nu$.
+\end{proof}
+
+\begin{lemma}[From moments to densities]\label{lem:moments}
+If an integrable difference $g$ supported in $[0,\infty)$ has zero integrals against $e^{-\nu ku}$ for all integers $k\ge0$, then it integrates to zero against every continuous function of $e^{-\nu u}$, and vanishes at each continuity point. Equal sequences of profile moments thus give equal densities off the combined finite endpoints.
+\end{lemma}
+\begin{proof}
+Approximate any continuous test uniformly on $[0,1]$ by polynomials. The resulting integral error is bounded by the uniform error times $\int|g|$. At a continuity point with nonzero value, a nonnegative triangular test supported near the corresponding clock value has integral of strict sign, a contradiction. The exponential map is strictly monotone there. Negative times give zero directly. Lemma~\ref{lem:integral} gives integrability and the moment interpretation for each record. The profile difference is continuous away from endpoints.
+\end{proof}
+
+For each rate $q$ and finite age $u$ form the \emph{signed spectrum}
+\[
+ J(q,u)=\sum_{\kappa_e=q} A_e
+     \left(\ind_{\{b_e=u\}}-\ind_{\{d_e=u\}}\right).
+\]
+The sum groups equal rates before taking a jump.
+
+\begin{theorem}[Exact pair invariant]\label{thm:invariant}
+Two profiles give the same time law if and only if their signed spectra agree. The spectrum determines the set of distinct rates.
 \end{theorem}
 \begin{proof}
-Partition the real line using the finite union of both families' finite endpoints. On every open cell, each summand is either active throughout or absent throughout. Lemma~\ref{lem:spectrum} identifies the active rate set and its amplitude on that cell. Every edge is active on at least one cell, so its rate and amplitude occur in both families. Global rate separation means the same rate cannot label two different edges in either family. The union of cells on which that rate is active has the same lower and upper endpoint in both families. These endpoints are exactly $b_e$ and $d_e$, with an unbounded upper endpoint identifying $d_e=\infty$. Thus its complete record agrees.
+Equal laws give equal clock moments, for instance by the bounded tests of Lemma~\ref{lem:linked}. Lemmas~\ref{lem:integral} and \ref{lem:moments} identify the densities away from the endpoints. In each open cell, group terms of equal rate. Lemma~\ref{lem:spectrum} on the union of rate sets gives every active coefficient total. Its right value minus its left value at each boundary equals $J(q,u)$. Conversely summing all earlier jumps recovers the coefficient at every nonboundary time. An endpoint set of measure zero does not affect the law. Every rate first appears in a positive birth sum without a death of that rate, so the rate set is visible.
 \end{proof}
 
-\begin{theorem}[Two-sample ancestral-network recovery]\label{thm:main}
-Within the separated constant-rate class of Section~2, the distribution of $T_h$ identifies $A_h$ up to an isomorphism fixing $h$, with its vertex ages, edge rates, and all binary inheritance probabilities and local pair-inheritance correlations. Its nontrivial blobs may have arbitrary level and size.
+Call a profile \emph{trackable} if it meets both of the following conditions. At each age the incident edges, including births and deaths, have distinct rates. When an edge dies, no other edge with the same rate and amplitude contains that age in its interior. Global separation of rates suffices. Repetitions across the graph are permitted.
+
+\begin{theorem}[Tracking]\label{thm:tracking}
+Trackable profiles with the same signed spectrum agree record by record under a unique bijection. In particular, equality of densities off endpoints suffices for globally distinct rates, including densities given through reachable histories.
 \end{theorem}
 \begin{proof}
-The distribution determines the density on every event-free open interval. If two distributions agree, their continuously differentiable distribution functions have equal derivatives on all such intervals; equivalently their continuous densities agree there. Lemma~\ref{lem:visibility} and Theorem~\ref{thm:interval} recover every edge record.
-
-Create a vertex for each distinct finite endpoint age, together with the terminal vertex $h$ at time zero. A finite edge runs from its recovered older endpoint $d_e$ to its younger endpoint $b_e$ in the forward network. The root stem is the unique edge with an infinite upper endpoint. Distinct vertex ages make this gluing unambiguous. Retained unary population boundaries are kept. Therefore the recovered endpoint records reconstruct precisely $A_h$, rather than a collection of disconnected local models.
-
-For an edge with record $(\kappa,A,b,d)$, its uncoalesced diagonal mass at an endpoint time $t$ is the appropriate one-sided value
-\begin{equation}
-m_e(t)=\frac{A}{\kappa}e^{-\kappa t}.\label{eq:mass}
-\end{equation}
-At a hybrid vertex of age $t$, let $c$ be its younger child edge and $L,R$ its older parent edges. The child mass is positive. Define $u=m_L(t)/m_c(t)$ and $v=m_R(t)/m_c(t)$. The literal transition gives $u=q_{LL}$ and $v=q_{RR}$. Consequently
-\begin{equation}
-\boxed{\quad
-\gamma=\frac{1+u-v}{2},\qquad
-\rho=1-\frac{1-u-v}{2\gamma(1-\gamma)}.
-\quad}\label{eq:inverse}
-\end{equation}
-The denominator is nonzero. These formulas recover both parameters, including the independent and common inheritance endpoints. Interchanging the two parent labels replaces $\gamma$ with $1-\gamma$, as required by graph isomorphism.
+Each positive jump gives one birth with its rate and amplitude. The next negative jump at the same rate and of the same magnitude is its death, if such a jump exists. An earlier loss would be the death of an equal-amplitude edge while this one was active, which is excluded. The same reasoning applies to an unbounded lifetime. Thus every record is unique and matched. Alternatively, for globally separated rates Lemma~\ref{lem:spectrum} gives the common active coefficients on all open cells, and the span of those cells gives each lifetime. Lemma~\ref{lem:visibility} verifies the profile representation and positivity for histories with reachable births and persistent diagonals.
 \end{proof}
 
-\paragraph{What the single-pair theorem does not label.}
-The theorem recovers all edges ancestral to $h$ and their internal incidence. It cannot name the exterior taxon attached at a unary boundary, infer branches not ancestral to $h$, or decide whether a unary population boundary is an unsampled speciation or an independently allowed demographic change. Those distinctions require extra observations or model restrictions. In the funnel examples of \cite{rhodes}, the whole funnel is ancestral to $h$, so its internal topology lies inside the reconstructed graph; matching its boundary to named exterior taxa is a separate issue.
-
-\begin{corollary}[All-leaf assembly]\label{cor:all}
-Suppose a full binary network satisfies the same age and global-rate separation assumptions. The collection of within-taxon pair-time laws $(T_h)_{h\in X}$ identifies its full leaf-labelled population network and its numerical parameters, within that class.
-\end{corollary}
-\begin{proof}
-Recover each $A_h$ by Theorem~\ref{thm:main}. Every original edge is ancestral to at least one leaf, so it occurs in at least one recovered graph. Equal rate labels identify exactly the copies of the same original edge across different $A_h$. Take their union, gluing common nonleaf endpoint ages and retaining the known leaf labels at age zero. Every original edge, vertex and hybrid parameter is then present. No assertion about the number of independent loci follows from this assembly.
-\end{proof}
-
-\section{An exact reconstruction procedure}
-
-The preceding proof gives a population-law reconstruction procedure. It uses the complete density, not estimated moments with an unstated precision guarantee.
-
-\begin{corollary}[Detection by the first three one-sided jets]\label{cor:jets}
-For a binary $A_h$, every positive vertex age is a failure of at least one of the matching conditions for the one-sided values of $f_h,f_h',f_h''$. Conversely, all three match away from vertex ages.
-\end{corollary}
-\begin{proof}
-Across a vertex all untouched edges have identical analytic contributions. The difference of the two analytic continuations therefore contains only its incident edges: at most three distinct exponents, each with a nonzero coefficient by Lemma~\ref{lem:visibility}. If all three jets matched, their coefficients would obey three homogeneous power-moment equations. The corresponding Vandermonde matrix is nonsingular. With one or two incident terms, its initial square submatrix suffices. Hence all coefficients would vanish, a contradiction. Between vertices the finite exponential sum is analytic.
-\end{proof}
-
-After locating event ages, recover the exponential spectrum separately on each open epoch. If an upper bound $W$ on the number of active edges is known, $2W+1$ exact equally spaced density values inside an epoch suffice for the classical finite moment/Prony step \cite{potts}. Indeed, write the values as $y_j=\sum_i w_i x_i^j$ with $w_i>0$ and $x_i=e^{-\kappa_i\delta}\in(0,1)$. The rank of the Hankel moment matrix gives the number of components; its annihilating polynomial has roots $x_i$, and a Vandermonde solve gives $w_i$. This is the standard constructive finite-moment argument. The accompanying \texttt{checks/spectral\_decoder.py} implements the exact algebraic stage using SymPy, and its checks use exact rational samples. It does not implement exact arithmetic for arbitrary real inputs.
-
-Convert each component to its rate and absolute amplitude, track its first and last epoch, glue the resulting endpoints, and apply \eqref{eq:inverse}. The comparison proof does not require a known bound $W$: two competing finite networks always have a finite union of rates. The finite-value description assumes the epoch locations and a component bound; it is not a claim that a predetermined finite set of time queries detects arbitrarily short unknown epochs.
-
-\section{Identification from finite linked sequence blocks}\label{sec:sequence}
-
-At each locus sample two gene copies from $h$, evolving under a common known Jukes--Cantor mutation rate $\mu>0$ per lineage. All sites in that locus share the same genealogy, with no within-locus recombination, and evolve conditionally independently given it. For the full pair-state kernel take a stationary uniform ancestral base distribution. The match probability used below is independent of the ancestral base even without that stationarity assumption. Different loci are independent for the statistical interpretation; the identifiability statement concerns their exact population distribution. Put $\nu=8\mu/3$.
-
-\begin{lemma}[Linked match moments]\label{lem:linked}
-For site $\ell$ let $I_\ell$ indicate that the two copies match and let
-$Y_\ell=(4I_\ell-1)/3$. For every $k\geq0$,
-\begin{equation}
-\E\!\left[\prod_{\ell=1}^kY_\ell\,\middle|\,T_h\right]
-=e^{-\nu kT_h},\qquad
-m_k:=\E\!\left[\prod_{\ell=1}^kY_\ell\right]
-=\E[e^{-\nu kT_h}].\label{eq:linked}
-\end{equation}
-Consequently a block law of length $L$ determines $m_0,\ldots,m_L$.
+\begin{lemma}[Decoding]\label{lem:decode}
+Equality of records preserves the incidence relation $d_e=b_f$. A pair of distinct births $l,r'$ at age $u$ and a death $c$ there in a dated graph identify a split. Put
+\[
+ M_e(u)=\frac{A_e}{\kappa_e} e^{-\kappa_e u}, \quad
+ x=M_l(u)/M_c(u),\quad y=M_{r'}(u)/M_c(u).
+\]
+The split in this orientation has exactly the parameters
+\[
+ \gamma=\frac{1+x-y}{2},\qquad
+ \rho=1-\frac{1-x-y}{2\gamma(1-\gamma)} .
+\]
 \end{lemma}
 \begin{proof}
-For $z=e^{-\nu T_h}$, the stationary pair-state probabilities are $(1+3z)/16$ for each of the four equal-base pairs and $(1-z)/16$ for each of the twelve unequal pairs. Summing gives
-$\Pr(I_\ell=1\mid T_h)=(1+3z)/4$ and hence
-$\E[Y_\ell\mid T_h]=z$. Conditional independence gives the product identity, including the empty product for $k=0$. Integrating over $T_h$ gives the second equality. Taking a block marginal supplies any $k\leq L$.
+Incidence uses only the two endpoints. A join has a single output, so the indicated geometry forces a split. By Lemmas~\ref{lem:run} and \ref{lem:visibility} the extrapolated value $M_e(u)=p_e e^{-\kappa_e(u-b_e)}$ is the appropriate boundary diagonal. Positivity makes the ratios well-defined. They equal $q_{LL},q_{RR}$, giving $x-y=2\gamma-1$ and $1-x-y=2(1-\rho)\gamma(1-\gamma)$. Both formulas are unique. Interchanging the parents complements $\gamma$ and preserves $\rho$.
 \end{proof}
 
-The relation between linked-site likelihoods and coalescent Laplace transforms is established background \cite{lohse}; it is not claimed as new. Compact-interval moment uniqueness is also classical \cite{hausdorff}. Finite-complexity identifiability through finitely many Laplace samples has precedents in demographic inference \cite{bhaskar}. The following bound is obtained from the actual endpoint structure of the network profiles in \eqref{eq:density}.
-
-\begin{lemma}[Finite determination of profile Laplace samples]\label{lem:finite}
-Let two finite positive edge profiles have at most $B$ edges each, including their infinite root stems, and positive rates. Their rate sets need not be known or disjoint. For a fixed $\nu>0$, agreement of their Laplace samples $m_k$ for $0\leq k<8B^2$ implies agreement for every integer $k\geq0$.
-\end{lemma}
-\begin{proof}
-An edge with record $(\kappa,A,b,d)$ contributes
-\begin{equation}
-\frac{A}{\kappa+\nu k}
-\left(e^{-(\kappa+\nu k)b}-e^{-(\kappa+\nu k)d}\right)\label{eq:laplace}
-\end{equation}
-to the sample; the term at $d=\infty$ is omitted. This follows by integrating its density component against $e^{-\nu kt}$. Write $\lambda=\kappa/\nu$, $x=e^{-\nu b}$, $a=(A/\nu)e^{-\kappa b}$, and, for finite $d$, $y=e^{-\nu d}$ and $c=(A/\nu)e^{-\kappa d}$. Thus the contribution is $(ax^k-cy^k)/(k+\lambda)$. For an infinite endpoint set $c=0$ and take an arbitrary node, say $y=1$.
-
-Let $M\leq2B$ be the total number of edges in the two compared profiles, counting edges separately even if they have the same rate. Absorb the sign of the second profile into its coefficients. The common denominator
-$D(k)=\prod_{j=1}^M(k+\lambda_j)$ is strictly positive for all $k\geq0$. Multiplying the sample difference by $D(k)$ gives $2M$ endpoint terms, each of the form
-\[
-c_i x_i^k\prod_{j\ne e(i)}(k+\lambda_j).
-\]
-Repeated nodes and rates, and zero endpoint coefficients, cause no difficulty. Each polynomial factor has degree $M-1$.
-
-Let $E$ be the forward shift, $(Eu)_k=u_{k+1}$. The filter $E-x$ maps $x^kp(k)$ to $x^{k+1}(p(k+1)-p(k))$ and lowers its polynomial degree. Thus $(E-x_i)^M$ annihilates the $i$th endpoint term. These filters commute. Their product annihilates the whole cleared sequence and is monic of order $R=2M^2\leq8B^2$. A sequence satisfying a monic forward recurrence of order $R$ is determined by its first $R$ values, by induction. The assumed zeros therefore force every cleared value to be zero. Division by $D(k)>0$ proves the claim. The empty-family case has zero sequence directly. The Lean draft derives the same filter identity for literal products of affine factors and constructs the cleared terms recursively; no recurrence is taken as an extra hypothesis.
-\end{proof}
-
-\begin{theorem}[Fixed-block sequence identifiability]\label{thm:sequence}
-Fix $B\geq1$ and a known mutation rate $\mu>0$. Within the separated constant-rate model of Section~2, restricted to ancestral graphs $A_h$ with at most $B$ population edges including the root stem, the exact two-copy sequence distribution for one linked block length
-\[
-L=8B^2-1
-\]
-identifies $A_h$, its event ages and rates, and both inheritance parameters at each hybrid, up to the same isomorphisms as Theorem~\ref{thm:main}. The corresponding collection of block laws over all labelled taxa identifies the full network as in Corollary~\ref{cor:all}, provided each ancestral graph obeys the bound.
+\begin{theorem}[Pair reconstruction]\label{thm:time}
+Among dated graphs with trackable records, the pair-time law identifies the entire ancestral graph, all dates and rates and all local inheritance parameters up to an isomorphism fixing $h$.
 \end{theorem}
 \begin{proof}
-Equal block laws give $m_k=m_k'$ for $0\leq k\leq L$ by Lemma~\ref{lem:linked}. Lemma~\ref{lem:finite} extends equality to every $k\geq0$. These are the ordinary moments of $Z=e^{-\nu T_h}$ and $Z'=e^{-\nu T_h'}$ on $[0,1]$. The classical Hausdorff uniqueness argument applies: equal moments give equal integrals of polynomials; uniform polynomial approximation gives equal integrals of every continuous function on $[0,1]$; uniqueness of finite Borel measures gives equality of the two laws. The positive root-stem rate makes $T_h$ and $T_h'$ finite almost surely. Their transformed laws therefore have no atom at zero, and applying $z\mapsto-\log(z)/\nu$ recovers equal coalescence-time laws. Theorem~\ref{thm:main} and Corollary~\ref{cor:all} now give the asserted network recovery.
+Lemmas~\ref{lem:run} and \ref{lem:visibility} give valid records realizing the measured laws. Theorems~\ref{thm:invariant} and \ref{thm:tracking} identify these records. Birth at zero and death at infinity identify the ends. Lemma~\ref{lem:decode} identifies incidence and the parameterized splits. The remaining events are determined joins.
 \end{proof}
 
-Without a known bound on the number of edges, the collection of all finite linked-block laws still determines all the moments and hence the network. The fixed-block theorem makes the stronger finite observation statement when a bound is supplied. It does not provide an efficient numerical decoder from block probabilities, and the bound $8B^2-1$ is not asserted to be sharp. In particular, it is a bound on sites sharing one genealogy, not on the number of independent loci needed in practice.
-
-\begin{corollary}[One unknown global clock]\label{cor:clock}
-If the positive Jukes--Cantor rate is unknown but is a single common constant across all edges, sites and loci, the same fixed-block law identifies topology, inheritance probabilities and pair correlations. It identifies event ages and coalescent rates in mutation-time units: with $\nu=8\mu/3$, these are $\nu b_e$, $\nu d_e$ and $\kappa_e/\nu$. Only the common absolute time scale remains undetermined.
+\begin{corollary}[Assembly]\label{cor:assembly}
+If pairs from every leaf supply the correct ancestral edge geometries $(\kappa,b,d)$ and rates are globally injective, the leafwise data identify the global geometries and the ancestral membership of every edge for every leaf.
 \end{corollary}
 \begin{proof}
-Set $U=\nu T_h$. Multiplication of every event age by $\nu$ and division of every coalescent rate by $\nu$ preserve all survival factors and inheritance kernels, and preserve the separation assumptions. The density profile becomes $\sum_e(A_e/\nu)e^{-(\kappa_e/\nu)u}\ind_{\{\nu b_e<u<\nu d_e\}}$. Its clock contrast is $e^{-U}$, so Theorem~\ref{thm:sequence} applies with normalized $\nu=1$. The accompanying edge-rescaling identity proves directly that the endpoint samples agree. Conversely, multiplying all times by a common $c>0$ and dividing both mutation and coalescent rates by $c$ preserves the sequence law. Thus no absolute time unit is recovered. This statement permits one global unknown constant, not site-, locus- or lineage-specific clock variation.
+Take the union by rate. Every edge lies above a leaf. A rate occurs on at most one edge, so the local matches must agree wherever they overlap. Membership is exactly occurrence in the corresponding list. Birth amplitudes can depend on the sampled leaf and need not be matched across leaves.
 \end{proof}
 
-For estimation from $m$ independent loci, maintain the successive products of $Y_1,\ldots,Y_L$ within each locus and average each prefix across loci. This computes all $L$ empirical moments in $O(mL)$ arithmetic operations and $O(L)$ memory, without a table of all nucleotide patterns. Each product has absolute value at most one, so the estimates are unbiased. The standard Hoeffding inequality and a union bound \cite{hoeffding} give
+\begin{corollary}[Local discontinuities]\label{cor:jets}
+A nonzero jump in the coefficient vector at an event involving at most three distinct rates appears in at least one of the one-sided limits of the density or its first two derivatives, as a difference between the two sides.
+\end{corollary}
+\begin{proof}
+The differences of order $j$ are $\sum_q c_q(-q)^j$ with $c_q=J(q,u)e^{-qu}$. Lemma~\ref{lem:spectrum} precludes their simultaneous vanishing.
+\end{proof}
+
+For known epochs there is a direct numerical algebra interpretation. With at most $W$ active rates, exact equally spaced density values have form $y_j=\sum_i w_i x_i^j$, where $x_i=e^{-\kappa_i\delta}$ and $w_i>0$. Use $2W+1$ values and the least order of a monic linear recurrence passing all windows. The Hankel matrix at the true order factors as a Vandermonde matrix times a positive diagonal times its transpose. Its nonsingularity excludes lower order. The recurrence polynomial has the nodes as roots, and the first powers give the weights. This is Prony reconstruction \cite{potts}. It presupposes exact data inside a known cell.
+
+\section{Repeated rates and finite ambiguity}
+
+Call a graph \emph{mixing} if every split has $\rho<1$. A graph is \emph{reduced} if a unary join always changes the rate. Subdivision by an unchanged population is invisible in a pair law.
+
+\begin{lemma}[Full support]\label{lem:mixing}
+In a mixing graph every ordered pair of live populations has positive uncoalesced mass at every finite nonnegative age.
+\end{lemma}
+\begin{proof}
+Use the chronological induction of Lemma~\ref{lem:run}, starting from the unique live diagonal of Lemma~\ref{lem:visibility}. Waiting preserves strict positivity. At a join every pair of outputs has a pair of live preimages. At a split both marginal choices are positive, and the cross choices of a double arrival have positive probability because $\rho<1$. Thus every pair gets a positive summand.
+\end{proof}
+
+Define the observable diagonal-mass change at $u>0$ by
 \[
-\Pr\!\left(\max_{1\leq k\leq L}|\widehat m_k-m_k|>\varepsilon\right)
-\leq 2L\exp(-m\varepsilon^2/2).
+ D(u)=\sum_q J(q,u)e^{-qu}/q
 \]
-This is a standard bounded-moment estimation guarantee, not a new concentration theorem or a network-reconstruction guarantee. Nearly equal rates, short edges and tiny component weights can make distinguishing laws arbitrarily difficult. Unlinked sites with a fresh genealogy at every site do not provide the higher moments through this product argument.
+over the distinct positive rates.
 
-\section{Verification, formal scope and remaining problems}
+\begin{lemma}[Boundary change]\label{lem:jump}
+A split with incoming diagonal $p$ gives $D(u)=-2p(1-\rho)\gamma(1-\gamma)$. A join of populations in $C$ gives $D(u)=\sum_{i,j\in C,\ i\ne j}P_{ij}$ using the pre-event state. All other positive ages have zero change.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:run}, \ref{lem:visibility} and \ref{lem:decode}, the weighted jump is the outgoing diagonal total minus the incoming total on just the incident edges. A split replaces $p$ by $p(q_{LL}+q_{RR})$. A join replaces $\sum_{i\in C}P_{ii}$ by the sum over all child pairs. At a nonboundary the spectrum vanishes.
+\end{proof}
 
-The proof draft explicitly encodes uncoalesced ordered-pair states, exponential killing, actual tree and hybrid routing kernels, finite transport, positivity at every active edge, unchanged-edge diagonals, absolute edge amplitudes, spectral uniqueness, interval recovery and the inheritance inverse. Its integrated recovery statement takes chronological edge-history certificates built from those literal operations and derives the spectral density; it does not assume a free spectral representation. Translating an external graph representation into these histories is the chronological construction in Section~2, not an implemented graph parser. The sequence extension formalizes the sixteen-cell Jukes--Cantor pair kernel, its match marginal, finite linked-product expectation, score bound, literal endpoint fractions, denominator clearing, filter annihilation, zero propagation and finite-to-all-sample determination for the actual edge records. The main statements and their exact scope are mapped to declarations in \texttt{COVERAGE.md}.
+\begin{theorem}[Event detection]\label{thm:detection}
+A negative $D$ detects exactly a split with $\rho<1$. In a mixing graph a positive $D$ detects exactly a join of at least two children. Reduced mixing graphs with the same spectrum have the same birth ages and population count.
+\end{theorem}
+\begin{proof}
+Combine Lemma~\ref{lem:jump} with the positive diagonal at the end of a finite wait (Lemmas~\ref{lem:visibility} and \ref{lem:run}). Every off-diagonal in a mixing join is positive by Lemma~\ref{lem:mixing}. A unary join has zero $D$, but when the rate changes there are distinct nonzero jumps at its old and new rates. Thus every positive event age in the reduced mixing class is visible in $J$. Adding zero gives all birth ages. There is one birth per such age with one additional birth at each split.
+\end{proof}
 
-Continuous probability-space construction and the interpretation of the finite event recurrence as the NMSC use the standard coalescent model; no complete measure-theoretic NMSC implementation is claimed. Equality of exact genealogy laws gives equality of continuous epoch densities by standard differentiation. For the sequence theorem, integration of the finite conditional identity, elementary exponential integration in \eqref{eq:laplace}, and Hausdorff measure uniqueness are the standard handwritten interfaces proved or cited above; they are not presented as compiled Lean measure-theory statements. The finite recurrence and the actual edge-to-endpoint normalization are fully supplied as source proofs.
+\begin{theorem}[Finite ambiguity]\label{thm:fiber}
+Fix a common value $q<1$ of all the correlations. A reduced mixing graph has only finitely many alternative record families up to relabelling in this class with the same spectrum. This includes independent inheritance.
+\end{theorem}
+\begin{proof}
+Theorems~\ref{thm:detection} and \ref{thm:invariant} supply finite sets of ages and rates and fix the edge count. On a fixed label set choose the leaf, endpoints, rates and at each split the ordered incident edges and the side of $1/2$ containing $\gamma$ (with equality on the lower side). There are finitely many choices. With this discrete information process the ages in order. The state before an event follows from the earlier choices and parameters by Lemma~\ref{lem:run}. At a split its incoming diagonal $p$ is positive by Lemma~\ref{lem:visibility}. Lemma~\ref{lem:jump} fixes
+$\gamma(1-\gamma)=-D(u)/(2p(1-q))$. There is at most one root on the chosen side. The joins are deterministic. The complete run and hence every amplitude are forced. Testing each resulting spectrum removes spurious choices.
+\end{proof}
 
-Independent exact checks construct event DAGs and enumerate the labelled-pair transitions, then recover each local spectrum by a separate Prony calculation. Across 12 networks these checks cover 72 epochs, 370 pair-state transitions, 30 hybrid inversions and 102 reconstructed edge intervals. A further 180 rational parameter cases check \eqref{eq:inverse}, including $\rho=0,1$. They support, but do not replace, the arguments for arbitrary finite networks.
+\section{Finite linked blocks and the exterior}
 
-The sequence checks enumerate 1,275 linked match patterns, verify 40 conditional and eight mixed moments, and construct six actual piecewise-constant population-chain profiles. Independent flat endpoint expansion verifies 288 denominator-clearing samples and six complete forward annihilators, of order up to 72, including shared rates and nodes. These checks use exact rational arithmetic and include a zero-coefficient root endpoint.
+\begin{lemma}[Clearing denominators]\label{lem:clearing}
+For a list of $M$ fractions $(a_i x_i^k-b_i y_i^k)/(k+r_i)$ with $r_i>0$, multiplying its sum by $\prod_i(k+r_i)$ gives a sum of endpoint powers, each times its signed coefficient and the product of all other denominators.
+\end{lemma}
+\begin{proof}
+Every denominator is positive for nonnegative integral $k$. Distribute the product across the sum and cancel exactly the factor indexed by the summand, retaining repeated factors at other indices.
+\end{proof}
 
-All Lean files are source-reviewed drafts. Lean compilation, kernel replay, executable axiom auditing, Comparator/NanoDa and external Palomar submission have not been run. The Challenge has independent model definitions and matching target statements. Its intentional holes do not occur in the implementation or Solution.
+\begin{lemma}[Finite determination]\label{lem:filter}
+Two lists of total size $M$ agree in their sums at all $k\ge0$ if they agree for $0\le k< NM$, where $N$ is the size of a list containing all their endpoint nodes. For at most $B$ records in each list the first $8B^2$ values always suffice.
+\end{lemma}
+\begin{proof}
+Subtract the lists using signed coefficients. By Lemma~\ref{lem:clearing} the cleared difference is a sum of terms $x^k p(k)$ with $\deg p<M$. The filter $\Delta_x u(k)=u(k+1)-xu(k)$ replaces a term at $x$ by $x^{k+1}(p(k+1)-p(k))$. Its $M$th power annihilates every such term. The filters commute, so one power per node annihilates the entire sequence. A product of $NM$ filters gives a monic forward recurrence of that order. A zero prefix of that length forces zero everywhere by induction. Cancellation of the positive denominator completes the argument. One may use all $2M$ endpoints with repetitions, giving $2M^2\le8B^2$. The empty difference is immediate.
+\end{proof}
 
-The main unresolved directions are equal or time-varying population rates, simultaneous events and zero-duration hybrid edges; recovery from finite sequences with unknown mutation-rate variation; and stable inference when rates nearly coincide or some visible amplitudes are tiny. The latter issue is substantial: a positive spectral component can have arbitrarily small weight. The theorem proves exact identifiability within the stated class, not a uniform practical sample bound or unrestricted network identifiability.
+Call a profile \emph{linked at the endpoints} if zero is a birth and every finite death is a birth. The edge records of a dated graph have this property. The terminology here concerns edge endpoints only.
+
+\begin{theorem}[Finite pair test]\label{thm:masks}
+For profiles linked at the endpoints with at most $B$ edges each, equality of the match-word laws of length
+\[
+ L_B=(2B-1)(2B)-1
+\]
+is equivalent to equality of their signed spectra at fixed clock $\nu>0$. More precisely, a length $L$ suffices when $L+1$ is at least the number of distinct joint birth ages times the total number of records.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:linked} yields the first $L+1$ moments. By Lemma~\ref{lem:integral} their nodes are $e^{-\nu b}$ at birth and finite death ages. The absent upper term at infinity can have node $1$ with zero coefficient. The union has at most $2B-1$ births because zero is shared. Lemma~\ref{lem:filter} extends equality to every order. Lemmas~\ref{lem:moments} and \ref{lem:spectrum} give equal densities on the open cells and equal jumps. Conversely Theorem~\ref{thm:invariant} gives equal time laws, which give equal word probabilities by integrating the conditional pattern probabilities.
+\end{proof}
+
+\begin{corollary}[Recovery from a block]\label{cor:block}
+In the dated class with at most $B$ edges including the stem, the exact law of a length-$L_B$ linked block identifies the graph and parameters among trackable candidates. In the mixing class it identifies all split and genuine join ages even with repeated rates.
+\end{corollary}
+\begin{proof}
+Lemmas~\ref{lem:run} and \ref{lem:visibility} supply the profiles. Marginalizing to match words and applying Theorem~\ref{thm:masks} gives the spectrum. Use Theorem~\ref{thm:tracking} and Lemma~\ref{lem:decode} in the trackable case and Theorem~\ref{thm:detection} for mixing graphs.
+\end{proof}
+
+\begin{corollary}[Clock units]\label{cor:clock}
+When the shared clock is unknown, the trackable block conclusion identifies ages $\nu u$, rates $\kappa_e/\nu$ and the same inheritance parameters.
+\end{corollary}
+\begin{proof}
+Multiply each finite age by $\nu$ and divide rates by $\nu$. The ordering, kernels and wait factors are preserved. Amplitudes divide by $\nu$. Direct substitution in \eqref{eq:integral} or the change of variables in each word probability gives the law at clock one. Trackability is unchanged. Apply Corollary~\ref{cor:block} to the rescaled graphs. Reciprocal changes in the time scale and clock show the ambiguity is real.
+\end{proof}
+
+\begin{corollary}[First contacts]\label{cor:exterior}
+In the source network the onsets of the pair-time laws for $(h,a),(h,b),(b,c),(a,b)$ are $s_A,s_B,t,r$, respectively. They are identified by the corresponding pair marginals of a linked block of $71$ sites in the fixed clock model. These assertions about the exterior permit simultaneous events and zero-duration hybrid edges.
+\end{corollary}
+\begin{proof}
+For $h$ and the leaf at a port, with probability $p\in(0,1)$ the lineages first meet at the port's age $s$. Otherwise they first meet at $r$. For the $B$ port let $m=t$ and for the $A$ port take an artificial boundary $s<m<r$ with unchanged rate. Write $k,a',b'$ for the successive rates on $(s,m),(m,r),(r,\infty)$. The starting diagonal masses are
+\[
+ p,\quad p e^{-k(m-s)},\quad 1-p+p e^{-k(m-s)-a'(r-m)}.
+\]
+Use the boundary exponential relation of Lemma~\ref{lem:decode} on each interval. The masses give a positive profile integrating to one by telescoping. Exterior pairs meet at their fixed divergence times and have at most two pieces. Thus all onsets are as claimed. A port profile need not start at zero. Lemmas~\ref{lem:linked}, \ref{lem:integral} and \ref{lem:filter} with $B=3$ give all moments from the first $72$. Lemmas~\ref{lem:moments} and \ref{lem:spectrum} identify the open cells of positive density, hence the earliest birth. A single $h$ lineage has no opportunity to merge in the funnel before contact, irrespective of internal ties.
+\end{proof}
+
+In the dated class the port ages and $t$ label the exterior attachments on $\Ah$. Thus the pair result identifies the directed blob with its exterior labels, using the longer of the pair and contact blocks. Rates on exterior pendant branches with just one lineage are unobservable. A general method for simultaneous attachments is given at the end.
+
+For a finite-data comparison, let $\widehat m_k$ average the score product on the first $k$ sites of each of $n$ independent loci. Successive prefix products use $O(nL)$ operations and $O(L)$ storage. Since each product lies in $[-1,1]$, Hoeffding's inequality \cite{hoeffding} and a union bound give
+\[
+ \Prb\!\left(\max_{1\le k\le L}|\widehat m_k-m_k|\ge\epsilon\right)
+ \le 2L e^{-n\epsilon^2/2},\qquad \epsilon>0,
+\]
+where $m_k$ denotes its expectation. This controls the moments. Nearby rates, short durations or small amplitudes can still make the inverse problem ill-conditioned.
+
+\section{One-sided reconstruction}
+
+\begin{lemma}[Birth tags]\label{lem:tags}
+Let a dated source $G$ have trackable records. Every dated candidate $H$ with the same spectrum admits an injection from the source edges preserving rates and birth ages.
+\end{lemma}
+\begin{proof}
+Lemmas~\ref{lem:run} and \ref{lem:visibility} give positive amplitudes on both graphs. Each source edge has a distinct tag $(\kappa,b)$ and contributes a strictly positive jump there without cancellation. Positivity of the corresponding jump in $H$ requires a birth there. Choose one for each tag. Different tags require different edges.
+\end{proof}
+
+\begin{theorem}[Unique minimal realization]\label{thm:minimal}
+A trackable dated source is the unique smallest dated realization of its signed spectrum. A competitor with no more edges needs no tracking assumption.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:tags} makes the birth matching a bijection. By Lemmas~\ref{lem:run} and \ref{lem:visibility} the same sign argument at negative jumps gives an injection on finite deaths, also a bijection since each graph has one infinite stem. Every candidate birth or finite death is used. A positive and a negative tag cannot coincide, so the jumps give the individual amplitudes on both sides.
+
+Let $f$ be the birth bijection. If $f(e)$ died earlier than $e$, its finite death would match a source death of the same rate and amplitude strictly inside $e$. This contradicts trackability. Thus $d_{f(e)}\ge d_e$. The death bijection preserves the multiset of death ages. Summing $e^{-d}$ with $e^{-\infty}=0$ forces equality term by term. The records therefore match, and Lemma~\ref{lem:decode} recovers the graph and its parameters.
+\end{proof}
+
+\begin{corollary}[Unrestricted competitor rates]\label{cor:onesided}
+A trackable mixing source is identified by its spectrum against every reduced mixing dated competitor of any size. With a common size bound $B$, the length-$L_B$ match law suffices.
+\end{corollary}
+\begin{proof}
+The source is reduced since trackability forbids equal rates across a unary event. Its records and those of the competitor are valid by Lemmas~\ref{lem:run} and \ref{lem:visibility}. Theorem~\ref{thm:detection} forces equal size and Theorem~\ref{thm:minimal} applies. Use Theorem~\ref{thm:masks} for the block version.
+\end{proof}
+
+In particular, for independent inheritance the pair theorem applies on the open dense set of distinct positive rates and distinct vertex ages on any fixed positive-duration topology with freely variable parameters. Equality constraints on rates or dates can change this conclusion. The competitor in the corollary may have repeated rates.
+
+\section{Ambiguity and the value of a third copy}
+
+\subsection{Networks that agree at every sample size}
+
+Use ages $(r,t,s_A,s_B)=(10,9,8,7)$ and a bottom hybrid $H$ of age one above $h$. In the simple network $A,B$ are its parents, with choice probabilities $\gamma,1-\gamma$. In the wider network replace the two edges into $H$ by
+\[
+ A\to X,\quad B\to Y,\quad X,Y\to L,R',\quad L,R'\to H .
+\]
+Here $X,Y\to L,R'$ denotes all four edges. Backwards, $H$ chooses $L,R'$ with probabilities $p,1-p$, and each chooses $X,Y$ with probabilities $\gamma,1-\gamma$. Take $p,\gamma\in(0,1)$. In the instantaneous version $X,Y,L,R'$ all have age one. In the positive version $L,R',X,Y$ have ages $2,3,4,5$.
+
+\begin{lemma}[Funnel witnesses]\label{lem:witness}
+These are binary source networks of levels one and three. Only hybrid edges can have zero length in the instantaneous version.
+\end{lemma}
+\begin{proof}
+The internal undirected cycle in the simple case runs from the root through $A,H,B$, the $bc$ vertex and back. In the wider case replace the part from $A$ to $B$ by $A,X,L,H,R',Y,B$. These cycles span all internal vertices. The degree pairs at internal nonroot vertices are $(1,2)$ or $(2,1)$, and precisely $H$, or $H,L,R'$, have two parents. The positive age assignment is a topological ordering in both versions. In the instantaneous version equal-age edges end only at $L,R',H$.
+\end{proof}
+
+\begin{theorem}[Collapse]\label{thm:collapse}
+With a shared positive pair rate throughout the funnel, the simple and instantaneous networks have identical metric genealogy laws for any number of hybrid copies under independent inheritance. Under common inheritance the positive version agrees as well. The displayed-tree mixture agrees in both versions.
+\end{theorem}
+\begin{proof}
+Condition on the history up to age one. An instantaneous choice has no waiting time. Each surviving lineage independently chooses its side with marginal $\gamma$ in either network, since $p\gamma+(1-p)\gamma=\gamma$. Thus for any continuation test $F$ of the ordered side word $w$ the expectation is
+$\sum_w\gamma^{\#A(w)}(1-\gamma)^{\#B(w)}F(w)$.
+This includes coalescences in the positive-duration stretches up to the ports. Their lengths and population rates match.
+
+For common inheritance, condition on the path shared by the locus. Let $K_s$ be the homogeneous continuation operator along a stretch of duration $s$, on a state recording the clock and merger history as needed. Waiting over successive stretches gives $K_u\circ K_s=K_{u+s}$ for nonnegative times. Induction on the route choices yields, for any evaluation and port continuations $F_A,F_B$,
+\[
+ \gamma\,\mathrm{eval}(K_7 F_A)+(1-\gamma)\,\mathrm{eval}(K_6 F_B).
+\]
+This uses only the total durations from age one and the exit probabilities, so the positive version agrees too. A displayed tree simply follows the chosen path. After suppression its branch lengths in a constant clock depend only on the exit. Repeated contemporaneous copies in that model share their taxon's displayed path.
+\end{proof}
+
+\subsection{A switch with positive durations}
+
+All edges, including the stem, have the same pair rate $k>0$. Use independent inheritance. Denote the two networks by $G_0,G_1$. Assign ages $1$ through $13$ in order to
+\[
+ H,\ A,\ X,\ B,\ U,\ M,\ N,\ D,\ K,\ P,\ Q,\ T,\ R .
+\]
+The leaves have age zero. In this example the ports are $P,Q$, with $T$ the $bc$ ancestor and $R$ the root. In an arc $ij$ the parent is $i$. The common arcs are
+\[
+ RP,\ RT,\ Tc,\ TQ,\ Pa,\ Qb,\ PD,\ QK,\ DM,\ DN,\ KX,\ KU,\ MU,\ NB,\ XA,\ UB,\ AH,\ BH,\ Hh.
+\]
+Add $MX,NA$ in $G_0$ and $MA,NX$ in $G_1$. At $A,B$ give $XA,UB$ probability $2/3$ and the other parent $1/3$. All remaining hybrid choices are fair. Put $J=M,J'=N$ in $G_0$ and $J=N,J'=M$ in $G_1$. The backward routes up to the ports are
+\[
+\begin{array}{ccl@{\qquad}ccl}
+ x&& hHAXJDP & u&&hHBUMDP\\
+ y&& hHAJ'DP & v&&hHBNDP\\
+ z&& hHAXKQ & w&&hHBUKQ .
+\end{array}
+\]
+
+\begin{figure}[htbp]
+\centering
+\switchpicture{X}{A}{0}\hspace{.7cm}\switchpicture{A}{X}{1}
+\caption{Swapping the illustrated red edges changes which parents have the same children. Blue shading indicates hybrids. Heights are proportional to ages.}
+\end{figure}
+
+\begin{lemma}[Switched networks]\label{lem:switchgraph}
+Both networks are binary source networks with positive durations and a single internal biconnected component. They are topologically distinct. Each listed route has probability $1/6$.
+\end{lemma}
+\begin{proof}
+The arcs decrease in age and the parent and child counts give binary degrees. The undirected cycle $RPDMUKQTR$ and ears $DNBU$, $BHAXK$ cover the internal vertices. Each ear attaches by distinct ends, preserving biconnectivity. In $G_0$, $K,M$ have identical sets of two children. In $G_1$ the arc list has no such pair. The routes exhaust the choices, with weight either $(1/2)(1/3)$ or $(1/2)(2/3)(1/2)$.
+\end{proof}
+
+A convenient coupling preassigns independent potential routes to the sampled copies. After a merger retain one route by a fixed rule or an independent fair choice. The unexposed choices above the shared population are independent with the correct law whichever representative is retained. This constructs the same process as drawing parents when needed.
+
+\begin{theorem}[Indistinguishable pair]\label{thm:switchedpair}
+For two hybrid copies the joint law of ordered ports and their complete population coincidence history is the same for $G_0,G_1$. Consequently their entire metric genealogy laws agree with the exterior samples included.
+\end{theorem}
+\begin{proof}
+For an ordered route pair, interchange $x,y$ in a coordinate exactly when the other coordinate belongs to $\{u,v\}$. This is a weight-preserving involution preserving ports. Before age six the common population time is six for identical routes, three for $x,z$, five for $u,w$, two for other distinct pairs in $\{x,y,z\}$, four for other distinct pairs in $\{u,v,w\}$ and one otherwise. In each case this is an initial interval. Between ages six and seven the extra distinct pair in a shared population is $x,u$ in $G_0$ and $y,u$ in $G_1$. Between seven and eight the new shared group is the complementary pair through $N$ (the pair $y,v$ or $x,v$), and the group through $M$ persists. From eight on, the route list determines coincidences from the ports alone. This verifies the correspondence at every time. A common exponential clock therefore couples the first merger, if present. Retaining the same label upon merger preserves its port. Exterior interactions can start only at the ports, where the joint histories can be continued identically.
+\end{proof}
+
+\begin{theorem}[Different triple survival]\label{thm:switchedtriple}
+With three hybrid copies, the probability of no merger by age seven is strictly greater for $G_0$ than for $G_1$.
+\end{theorem}
+\begin{proof}
+Put $r_0=e^{-k}$. For a route triple $p$ let $D_g(p)$ be the sum over its pairs of their common population durations through age seven. Survival is the mean of $r_0^{D_g(p)}$ over the ordered triples, since the available hazards add. Pair each triple with $\bar p$ interchanging $x$ and $y$ throughout. The initial durations in the route list and the extra unit for identical routes or the pair via $M$ give identical unordered exponent pairs for the two networks, except for permutations of $xzu$ and $yzu$. For these the pairs are $\{6,4\}$ and $\{5,5\}$. Indeed the switch changes a coincidence at age six only if a triple contains $u$ and $x$ or $y$. The initial total under the interchange can differ only in the presence of $z$. The difference in the exceptional paired sums is $r_0^4(1-r_0)^2>0$.
+\end{proof}
+
+\begin{lemma}[Triple contrasts]\label{lem:triplecontrast}
+For three pair contrasts in $[0,1]$, all expected products of scores on disjoint groups of sites determine the probability that all three contrasts are below any common threshold.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:linked} gives every mixed moment by conditional independence on the disjoint groups. Replace powers in one coordinate by a continuous function using polynomial approximation on $[0,1]$. Approximate $\ind_{\{z<q\}}$ by the continuous functions $\min(1,\max(0,n(q-z)))$ and use dominated convergence. Repeat in the remaining coordinates. This works even with mass at the threshold.
+\end{proof}
+
+\begin{corollary}[A linked distinction]\label{cor:linkedtriple}
+A finite linked block distinguishes the switched networks on three hybrid copies.
+\end{corollary}
+\begin{proof}
+At threshold $e^{-7\nu}$ the event of Lemma~\ref{lem:triplecontrast} says that every pair has coalescence age greater than seven. Theorem~\ref{thm:switchedtriple} gives different probabilities. Some finite score product must differ.
+\end{proof}
+
+\section{A finite criterion for any fixed sample}
+
+Allow simultaneous events and zero-duration hybrid edges. For each fixed sample write $m$ for its number of labels, $\mathcal I$ for its $\binom m2$ unordered pairs and $B$ for a bound on all population edges including the ancestral stem. Use time units $\nu u$, rescaling the hazards accordingly. Let $T_i$ be the coalescence age of the pair $i$ in these units. Write
+\[
+ X_i=e^{-T_i},\qquad M(\vect k)=\E\prod_{i\in\mathcal I} X_i^{k_i}.
+\]
+The array can be read from disjoint groups of sites. The vector of pair ages determines the labelled rooted metric genealogy: at height $u$ the partition has $i,j$ in the same block exactly when their pair age is at most $u$. Each change gives the next merger. Coalescence ages are finite almost surely since the stem has positive rate.
+
+\paragraph{Finite histories.}
+Fix one coordinate and vary its index $k$, leaving all other indices fixed. Call this the marked pair. In each open epoch the state consists of the current partition into ancestral blocks and the population of each block. Simultaneous biological events can be ordered backwards along the DAG. Integrate out the instantaneous choices to obtain the boundary transition law. Within an epoch, fix the ordered list of merging blocks and their populations. There are finitely many such discrete histories, since every merger reduces the number of blocks. At a state with population counts $n_e$, a wait of length $w$ before a specified merger contributes $e^{-cw}$ times the specified merger rate, where
+\[
+ c=\sum_e\kappa_e\binom{n_e}{2}
+   +\sum_{\substack{i\text{ unmerged}\\i\text{ unmarked}}} k_i .
+\]
+The second sum accounts for all fixed powers of the contrasts, since each such pair accrues time precisely while unmerged. A wait to a boundary has the same exponential without a merger factor. The varying power contributes just $e^{-k u}$, with $u$ the age of the merger first joining the marked pair. This construction applies to either inheritance model.
+
+\begin{lemma}[Waiting paths]\label{lem:path}
+The holding value $c$ drops strictly at every within-epoch merger. Integrating the ordered waits on a path of total length $w$ gives a linear combination of $e^{-cw}$ using the successive holding values.
+\end{lemma}
+\begin{proof}
+In a population containing $n\ge2$ blocks, the hazard decreases by $\kappa_e(n-1)>0$. The sum over unmerged pairs cannot increase. A single stage is a single exponential. Appending a stage of value $v$ convolves each previous term of value $u>v$ with $e^{-vw}$, using
+\[
+ \int_0^w e^{-us}e^{-v(w-s)}\,ds=\frac{e^{-uw}-e^{-vw}}{v-u}.
+\]
+Induct over stages. The merger factors are independent of the waiting variables.
+\end{proof}
+
+For an epoch $(a,b)$ containing the marked merger, integrate all waits within it on each side of age $u$. This gives a term of the form
+\begin{equation}\label{eq:axis}
+ C\int_a^b f(u-a)g(b-u)e^{-ku}\,du .
+\end{equation}
+Here $f,g$ are the ordered waiting paths before and after the merger. The coefficient $C$ includes merger factors, routing probabilities and integrals in other epochs. It is independent of $k$. If $b=\infty$, time homogeneity makes the integrated future independent of $u$, so absorb it into $C$ and take $g=1$ with holding value zero. The ordered wait coordinates have unit Jacobian in this decomposition. Conditional densities and nonnegative integration justify summation over all histories.
+
+For a general array, call this the \emph{history condition} with bounds $A,H$ if every axis with other indices fixed is a finite linear combination of terms \eqref{eq:axis}. The endpoint nodes $e^{-a},e^{-b}$ for finite endpoints must lie in a set of size $\le A$. Each before value $p$ and after value $q$ on the same term must have positive difference $p-q$ in a set of size $\le H$. The sets can depend on the fixed indices. In the network model one can take
+\[
+ A=B+1,\qquad S=(mB)^m,\qquad H=S^2 .
+\]
+An endpoint is zero or the age of a vertex starting a population. Each state can be encoded by telling each label its block's least label and population, hence there are at most $S$ encodings across all epochs. The final one-block state has value zero. The drop across the marked merger and monotonicity within the epoch give the required positive differences, drawn from at most $S^2$ choices.
+
+\begin{theorem}[Axis determination]\label{thm:axis}
+On each axis the sequence is a finite linear combination of $x^k/(k+r)$, with $x$ among the endpoint nodes and $r$ among the positive differences. For two such sequences let $N$ and $D$ be the sizes of the unions of their node and difference sets. Agreement for $0\le k<ND$ implies agreement everywhere.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:path} on both sides of $u$ in \eqref{eq:axis}. A product of exponentials is a fixed multiple of $e^{-(p-q)u}$. Integrating as in Lemma~\ref{lem:integral} gives the stated fractions, with no contribution from an infinite upper endpoint. Multiply the difference by one factor $k+r$ per distinct difference. Each cleared term has polynomial degree at most $D-1$. The commuting filters of Lemma~\ref{lem:filter} give a recurrence of order $ND$. If either union is empty the sequences are zero.
+\end{proof}
+
+\begin{theorem}[Finite grid]\label{thm:grid}
+For arrays satisfying the history condition with common bounds $A,H$, agreement throughout $0\le k_i<4AH$ for every $i$ forces equality of the full arrays.
+\end{theorem}
+\begin{proof}
+Fix all coordinates except one. In Theorem~\ref{thm:axis} the union sizes are at most $2A$ and $2H$. Extend the free coordinate from its prefix to every nonnegative integer. Successively free each remaining coordinate, allowing arbitrary values on the coordinates already treated.
+\end{proof}
+
+\begin{theorem}[Joint-law criterion]\label{thm:joint}
+For measurable $[0,1]$-valued contrasts on finite measure spaces the full mixed score array determines, and is determined by, their joint distribution. Under the history condition it suffices to compare the grid above. For the network model a linked block of
+\[
+ \binom m2(4AH-1)
+\]
+sites suffices to test equality of metric genealogy laws. Equality of these laws implies equality of the linked sequence distributions at every length.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:linked} disjoint site groups give the mixed powers. The grid fits in the displayed block length, and Theorem~\ref{thm:grid} supplies all powers. Replace powers successively by continuous tests using polynomial approximation, and by strict lower-threshold indicators using bounded pointwise limits. The resulting probabilities of lower boxes determine a finite measure on the product by uniqueness on a generating intersection-stable family. The converse follows by integrating the products. The map $T_i\mapsto X_i$ is invertible on finite ages. A metric genealogy supplies the conditional substitution law for any block, proving the final assertion.
+\end{proof}
+
+This gives a finite equality test at any prescribed sample size. A structural feature is identified at an array exactly when it is constant on the networks realizing that grid. The following calculations give a short test for the switch and a structural description when sufficiently many copies are available.
+
+\section{One nucleotide site detects the switch}
+
+Use the pair of positive-duration networks above. Put $m_0=4\mu/3>0$ in the original age units. On the ordered nucleotide alphabet take the signs
+\[
+ \chi_1=(1,1,-1,-1),\quad
+ \chi_2=(1,-1,1,-1),\quad
+ \chi_3=(1,-1,-1,1).
+\]
+Apply one distinct sign to each hybrid copy at the same site and multiply.
+
+\begin{lemma}[Site score]\label{lem:signs}
+For a genealogy with first and last merger ages $u,v$, the conditional expectation of the sign product is $e^{-m_0(u+2v)}$.
+\end{lemma}
+\begin{proof}
+A transition of attenuation $a$ has entries $(1-a)/4+a\ind_{\{i=j\}}$. Each sign has mean zero on the alphabet, so is multiplied by $a$ under transition. The product of any two distinct signs is the third, whose square is one. Thus conditional on any root state the product expectation is $a^2 b c$ with $a=e^{-m_0u}$, $b=e^{-m_0(v-u)}$ and $c=e^{-m_0v}$.
+\end{proof}
+
+Until age one all copies share the same population. If a merger occurs there, the remaining pair has the same subsequent pair law on both networks by the route coupling. This contribution cancels. On survival subtract age one from the clock, giving a common prefactor $e^{-3(k+m_0)}$ in the unconditional difference. Given an ordered route triple, record on each shifted unit interval until the root at $12$ which labelled pairs share a population. Call this list the calendar. Conditional expected scores depend only on this calendar: before the first merger it specifies the hazards, and afterwards one of the merging routes, chosen fairly, supplies the surviving representative. Beyond the root all pairs share the same population.
+
+\begin{lemma}[Route grouping]\label{lem:sitegroups}
+Except for permutations of the triples in the table, the two calendar distributions agree as multisets. Each exceptional calendar has one pair together from $0$ to $e$, all separate until $l$, and a different pair together from $l$ to $12$.
+\[
+\begin{array}{c|cccc}
+  & xzu & xzv & yzu & yzv\\ \hline
+ e&2&2&1&1\\
+ l\text{ in }G_0&5&7&7&6\\
+ l\text{ in }G_1&7&6&5&7
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+If $u$ or $v$ occurs as a route and $z$ is absent, interchange $x,y$ throughout. Otherwise leave the triple fixed. This is an involution on ordered triples. The route list shows that the early coincidence distinction between $x$ and $y$ requires $z$. The later change under the switch involves one of $u,v$ together with one of $x,y$. Hence precisely the displayed combinations require a separate calculation. Reading the early and late common edges gives the table. Each column has six permutations.
+\end{proof}
+
+Set $a=e^{-k}$, $b=e^{-m_0}$, $B_2=k/(k+2m_0)$ and $B_3=kB_2/(k+m_0)$. The latter constants are the score factors from a single unrestricted population with two or three remaining blocks, respectively. Indeed the first wait with three blocks has rate $3k$ and score discount $3m_0$, and the final wait has rate $k$ and discount $2m_0$.
+
+\begin{lemma}[Exceptional score]\label{lem:score}
+The shifted conditional expectation for an exceptional calendar is
+\[
+ Q(e,l)=B_3\left[(1-(ab)^e)\frac{b^{2l}+b^{24}}2+
+                          a^e b^l b^{24}\right].
+\]
+\end{lemma}
+\begin{proof}
+Write $W_n=\int_0^n k e^{-(k+m_0)s}\,ds=k(1-(ab)^n)/(k+m_0)$. After an early merger the surviving representative belongs to the late pair with probability $1/2$. The final wait starts at $l$ in that case and at the root otherwise. This gives $B_2W_e(b^{2l}+b^{24})/2$. Survival of the early interval has probability $a^e$. A late merger leaves a pair separated until the root. A triple surviving to the root contributes $B_3$ from then on. Combining these last cases gives
+\[
+ a^e b^l b^{24}\big[B_2W_{12-l}+B_3(ab)^{12-l}\big]=a^e b^l b^{24} B_3 .
+\]
+Adding gives the formula.
+\end{proof}
+
+\begin{theorem}[Single-site separation]\label{thm:site}
+For every common pair rate $k>0$ and clock $\mu>0$ the sign product has strictly greater expectation under $G_0$ than under $G_1$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:sitegroups} cancels the ordinary calendars for any common evaluation of them. The shifted difference equals
+\[
+ \frac{Q(2,5)-Q(2,6)-Q(1,5)+Q(1,6)}{36}.
+\]
+By Lemma~\ref{lem:score} this is
+\[
+ \frac{B_3 a b^5(1-b)}{72}
+ \left[(1-ab)(b^6+b^7)-2(1-a)b^{24}\right].
+\]
+It is positive since $0<a,b<1$, $1-ab>1-a$ and $b^6+b^7>2b^{24}$. The omitted common initial factor is positive.
+\end{proof}
+
+\section{Recovering the population structure from many copies}
+
+We return to the source network without date or rate separation. The key observation is that an ordered sequence of mergers inside an epoch leaves a sequence of exponential slopes in the joint density. A pair of consecutive slopes tells us how many lineages occupy the merging population, even when several populations have exactly the same rate.
+
+\subsection{Local mixture tests}
+
+Take the common age grid of the two candidate networks, including the union of all positive event ages and starting at zero. Include the final stem interval and truncate it at any finite age past the last boundary for observations of a prefix of a genealogy. Let $d$ be the number of resulting epochs. A prefix specifies the labelled mergers in each epoch, their order and their times, with no other merger before the cutoff. Later events are unrestricted. Its law on a small open box of allowed merger times is observable by marginalizing the metric genealogy law. Boxes may be chosen with disjoint time windows in the prescribed order. This use of the combined grid compares any two candidates and presupposes no knowledge of the true dates from a single observed tree.
+
+\begin{lemma}[Tensor coefficients]\label{lem:tensor}
+Let a finite mixture with indices $j$, real weights $w_j$ and real vectors $v_j$ have density
+\[
+ F(\vect u)=\sum_j w_j \prod_i e^{-v_{ji}u_i}.
+\]
+Its integrals over measurable subsets of a nonempty open box determine the total weight at each distinct vector. For mixtures of products of powers $\sum_j w_j\prod_i v_{ji}^{k_i}$ the same conclusion follows from equality on $0\le k_i<K$ if each coordinate has at most $K$ distinct values across the mixtures.
+\end{lemma}
+\begin{proof}
+Shrink to a bounded box if necessary. Equality of integrals gives equality almost everywhere there, and continuity gives equality throughout because a nonempty open subset has positive volume. Fix all but one coordinate and group by the distinct values in that coordinate. Lemma~\ref{lem:spectrum} identifies the grouped coefficients as functions of the remaining coordinates, for either the exponential or the power test. Repeating with each coordinate isolates the weight at any prescribed vector, adding all coincidences.
+\end{proof}
+
+\begin{lemma}[Waiting factors]\label{lem:telescope}
+Let the total hazard on an epoch $(a,b)$ be $h_0,h_1,\ldots,h_\ell$ successively, changing at ages $u_1,\ldots,u_\ell$. Put $u_0=a$ and $u_{\ell+1}=b$. The waiting product is
+\[
+ \prod_{j=0}^{\ell}e^{-h_j(u_{j+1}-u_j)}
+   =e^{h_0a-h_\ell b}\prod_{j=1}^{\ell}e^{-(h_{j-1}-h_j)u_j}.
+\]
+\end{lemma}
+\begin{proof}
+For no merger this is the ordinary waiting factor. Otherwise take the factor up to the first merger, apply the formula to the remaining interval and combine exponents at the first merger. Induction gives the identity.
+\end{proof}
+
+\subsection{Common inheritance}
+
+With common inheritance all surviving copies from $h$ follow the same path. Its rate curve is the list $\kappa=(\kappa_1,\ldots,\kappa_d)$ of population rates along the open epochs. Splitting an epoch into equal-rate subintervals just refines the description. Mark the curve by its exit at $A$ or $B$.
+
+\begin{theorem}[Common path test]\label{thm:commonpath}
+Prescribe one specified merger per epoch. Suppose $n_j\ge2$ blocks share the route at the start of epoch $(a_j,b_j)$, including any joining exterior probe. The prefix law determines the mass on each distinct positive rate curve among the routes eligible for these mergers.
+\end{theorem}
+\begin{proof}
+For the specified pair merging at $u_j$, the population factor is
+\[
+ \kappa_j\exp\left[-\kappa_j\binom{n_j}{2}(u_j-a_j)
+                   -\kappa_j\binom{n_j-1}{2}(b_j-u_j)\right].
+\]
+Its slope in $u_j$ is $(n_j-1)\kappa_j$. The remaining factor is positive and depends only on the entry counts, endpoints and rates. Apply Lemma~\ref{lem:tensor} to the product across epochs. The slopes determine each rate, so division by the common factor gives the total probability on the curve.
+\end{proof}
+
+Use $d+1$ copies from $h$ with a merger in each epoch to obtain the full curve distribution. Repeat including a single lineage from $a$ and require it to merge with a specified hybrid descendant in the first epoch after $s_A$. It is alone up to that time. This merger is possible precisely for paths exiting at $A$, since a path through $B$ cannot meet $a$ before $r>s_A$. For the eligible paths increase the entry count by one from the test epoch onward. This recovers the mass marked $A$ on every curve. Subtraction gives the mass marked $B$.
+
+Conversely the curve and exit specify the full coalescent seen along the route. The two exit types have positive probability. Reading the curves above the respective ports gives the exterior rates on $A$ to the root, $B$ to the $bc$ vertex, that vertex to the root, and the stem. The remaining exterior pendant edges carry single lineages. Thus, together with the exterior times from Corollary~\ref{cor:exterior}, the marked curve distribution determines the whole law for any number of hybrid copies. For the displayed-tree model the corresponding argument has immediate mergers at divergence times. Repeated copies at $h$ add no further route information. The two displayed metrics record which exit was chosen and the appropriate contact times, and their frequencies give the exit probabilities.
+
+\subsection{Independent inheritance and packets}
+
+Make one vertex for each active $h$-ancestral population in each open epoch. An edge lasting across several epochs has a separate copy in each. A vertex $e$ carries its epoch, rate $\kappa_e$, and, if applicable, a mark recording where $a$, $b$ or $c$ first joins the $h$ ancestry. These marks occur immediately above $s_A,s_B,t$ respectively. Even at equal ages the marked populations are distinct. For consecutive epochs let $W_{ef}$ be the probability that a single lineage in $e$ enters $f$. Sum over instantaneous choices at the intervening boundary and put $W_{ef}=0$ for nonconsecutive epochs. An unchanged edge has deterministic continuation. Call this the \emph{layered graph}. It contains only populations reachable from $h$, so each positive entry lies on some complete path. Under independent inheritance distinct surviving blocks make these transitions independently.
+
+The experiment specifies a partition of the incoming labelled blocks of each epoch into \emph{packets}. In a packet of size $s_i\ge3$, prescribe $s_i-1$ successive labelled mergers reducing it to one block. Perform the packets in a specified order within the epoch, with no other merger. Each surviving block has a prescribed packet in the next epoch. This is an observation of labelled mergers, without observing their population assignments. A successful packet must start entirely within one population, since no lineage changes population during an open epoch. A packet can include the appropriate exterior lineage at its contact, forcing the population bearing that mark. Each probe is alone until its test and its merged block thereafter travels as a hybrid descendant.
+
+\begin{lemma}[Packet design]\label{lem:packing}
+Given incoming and outgoing numbers $n,m$ of hybrid blocks with $m\ge1$ and $n\ge3m$, packets of size at least three can realize the reduction. For integral $K>0$ and $j\ge1$, every count in $[4^{j+1}K,4^{j+1}K+K)$ is at least three times every count in $[4^j K,4^j K+K)$. Given a target population assignment with each population used, packets can be ordered by groups of nondecreasing total population load with any prescribed first packet in each group.
+\end{lemma}
+\begin{proof}
+Put $3$ incoming labels in every packet and all $n-3m$ surplus labels into one of them. This gives a partition by a bijection of finite label sets. The count inequality follows from $4^jK\ge4K$ and every upper count is at most $(4^{j+1}+1)K$. For the order, sort the populations by total starting load with arbitrary tie breaking. Sort packets by this rank, prioritizing the prescribed first packet at each rank. The load there is the entire starting load. Populations from different epochs can be included in this auxiliary order since they never share a lineage at a common time. Its restriction to each epoch is the required chronological order.
+\end{proof}
+
+For a packet assignment $x$ let
+\[
+ L_i(x)=\sum_{\{j:x_j=x_i\}}\begin{cases}1&j<i,\\ s_j&j\ge i.\end{cases}
+\]
+This is the number of blocks in its population just before packet $i$ begins. Write $\lambda_i=\kappa_{x_i}$.
+
+\begin{lemma}[Occupancy from slopes]\label{lem:occupancy}
+In the prefix density the successive slopes of packet $i$ are
+\[
+ \lambda_i(L_i(x)-1),\ \lambda_i(L_i(x)-2),\ \ldots,\
+ \lambda_i(L_i(x)-s_i+1).
+\]
+They identify its rate and current load. If the target assignment is in the group order above, every assignment with the same slope vector realizes exactly the target partition of packets into populations and their rates.
+\end{lemma}
+\begin{proof}
+A specified merger has density equal to its own pair rate times the exponential waiting factor for the total hazard. The coefficient of its age in the negative exponent is the drop in total hazard. In a population of size $l$ this is $\lambda_i(l-1)$. The first two slopes differ by $\lambda_i>0$, giving both quantities.
+
+Number the target groups $b=0,\ldots,q-1$, with first packets $a_b$. The comparison populations of the $a_b$ must be distinct. A second packet in the same population has strictly lower load, whereas these first loads are nondecreasing. To see that all other packets must follow their groups, weight the first loads by $w_b=q+1+b$. In the target, packet $i$ in group $b$ contributes $w_b s_i$ to this weighted sum. In the comparison its contribution is zero if it belongs to none of the first populations. If in the first population of group $c$, it contributes $w_c s_i$ when $a_c\le i$, hence $c\le b$, and only $w_c$ when $a_c>i$. The latter is strictly smaller than $w_b s_i$ since $w_c<2(q+1)$ and $s_i\ge3$. Equality of total weighted loads forces every packet to make its full contribution and therefore to join its designated group.
+\end{proof}
+
+For instance, prescribe packets of sizes $5,3,4$ in order, with the first alone and the others sharing a population. The first loads of the two groups are $5,7$. The load before the last packet is $5$, because the preceding packet left one survivor. Even when all rates tie, the two distinct first populations account for all $12$ initial blocks. The last packet cannot belong to a third population.
+
+\paragraph{The observed density.}
+For each population $e$ in epoch $(a_e,b_e)$ let $N_e$ count its assigned incoming blocks and $M_e$ its assigned packets, i.e. the surviving blocks. Include any exterior probe at its marked entry. The survival factors before, between and after the specified mergers telescope by Lemma~\ref{lem:telescope}. The term for an assignment $x$ is its product of slope exponentials times
+\begin{equation}\label{eq:packet}
+ \underbrace{\left(\prod_i \kappa_{x_i}^{s_i-1}\right)
+   \exp\left(\sum_e \kappa_e\left[a_e\binom{N_e}{2}
+                          - b_e\binom{M_e}{2}\right]\right)}_{C(x)}
+ \prod_{i\text{ continuing}} W_{x_i,x_{\mathrm{next}(i)}} .
+\end{equation}
+Here $\mathrm{next}(i)$ is the next epoch's packet containing the survivor of $i$. The product follows from independent choices. The initial epoch has a unique hybrid pendant population. Ineligible assignments, those violating epochs or the forced contact at a probe, have zero weight. Summing over assignments counts each discrete population history once after marginalizing all instantaneous choices. The expression on an open box is a finite continuous density. In particular equality of laws yields equality of its integrals there.
+
+\paragraph{Choosing paths and multiplicities.}
+Fix a source layered graph $G$ on vertices $E$. Select a complete path through each nonzero transition, repeating a path if convenient, to get a list covering every positive arc and vertex. If there is a single epoch take a single path. Let $I$ index all consecutive steps on the chosen paths, distinguishing occurrences, with source and destination $e_i,f_i$. Use a separate labelled cohort per path. In epoch $j$, numbered $1$ through $d$, its incoming count is $4^{d-j+1}K$ plus an offset from $0$ through $K-1$, zero in the first epoch. Its outgoing count is its next incoming count, or one in the last epoch. Thus the number $n_i$ of transitions at occurrence $i$ ranges independently over $L_i,\ldots,L_i+K-1$, with $L_i$ the base count of its destination epoch.
+
+Lemma~\ref{lem:packing} realizes every choice. At each marked contact attach the exterior probe as an extra block to one packet intended for that population. Designate it as the first packet there. All other first packets are arbitrary. The target assignments of all packets follow their cohorts' chosen paths. Sort by the resulting initial population loads. This sorting may depend on the offsets. Each test prescribes an actual history on the sampled labels, and has positive probability on every sufficiently small ordered open box under the source. In particular, a cohort can send all of its surviving lineages across any selected positive transition.
+
+A \emph{placement} of $G$ into a candidate $H$ is an injection $\phi$ of layer vertices preserving epochs and rates, taking every marked vertex to a vertex with the same mark. It need not preserve transitions. Define
+\[
+ v_i(\phi)=W^H_{\phi(e_i),\phi(f_i)},\qquad
+ Z_H(\vect n)=\sum_{\phi:G\to H}\prod_{i\in I} v_i(\phi)^{n_i}.
+\]
+The sum uses all placements of the fixed source, including for $H=G$.
+
+\begin{lemma}[Selecting a partition]\label{lem:select}
+The coefficient of the target slope vector in the candidate prefix density is $C(x) Z_H(\vect n)$, with $x$ the target assignment. Prefix-law equality on an open box forces $Z_G(\vect n)=Z_H(\vect n)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:occupancy}, a matching assignment on eligible packets is constant on exactly the target classes and preserves the rates. Each class is occupied, so the assignment defines a unique placement. Conversely any placement yields just that slope vector. A forbidden transition contributes zero. The factor $C(x)$ in \eqref{eq:packet} depends only on the matched data, and grouping the remaining factors by step gives the powers $n_i$. Lemma~\ref{lem:tensor} identifies this coefficient. Divide by the strictly positive common factor.
+\end{proof}
+
+\begin{theorem}[Recovering transition entries]\label{thm:transitions}
+If $G,H$ have layer vertex sets $E,F$ and $K\ge |E|^2+|F|^2$, $K>0$, equality of the packet tests covering $G$ forces a placement preserving every nonzero transition of $G$ with its value.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:select} gives equality of power sums at every $\vect n=\vect L+\vect k$, $0\le k_i<K$. Absorb $\prod_i v_i^{L_i}$ into the weight. Each coordinate has at most $|E|^2+|F|^2$ possible values across both sums. Lemma~\ref{lem:tensor} identifies the weight at each vector. For the identity placement of $G$ this vector has all entries positive. Its total weight is positive, since all coincident vectors contribute the same strictly positive product. A matching placement in $H$ is therefore required. The selected steps include every positive transition.
+\end{proof}
+
+\begin{theorem}[Layer recovery]\label{thm:layers}
+If the prefix tests covering each of $G,H$ agree for both networks, the layered graphs are isomorphic, preserving epochs, rates, all marks and the full transition matrices.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:transitions} supplies injections in both directions. The finite vertex sets therefore have the same size and each injection is bijective. For any fixed mark the same argument applies to its support, and for the nonzero entries to the ordered pairs supporting them. Thus the forward placement reflects marks and nonzero entries as well as preserving them. All remaining entries are zero on both sides.
+\end{proof}
+
+A \emph{reading} specifies, for each measurable subset of an allowed time box, the event in the pair-contrast space that a prescribed prefix occurs there. These events are measurable because the pair ages are obtained by taking negative logarithms. The merger order, block identities and cutoff are specified by finitely many equalities and inequalities between these ages and constants, and the merger times themselves are selected coordinates. Unused labels are ignored. For the packet tests the same reading describes the labelled prefix in both models, and its probability in each model is the integral of that model's prefix density over the requested subset.
+
+\begin{theorem}[From linked scores to structural data]\label{thm:readout}
+Suppose both score arrays satisfy the history condition with common bounds $A,H$. If they agree on $0\le k_i<4AH$, every shared reading with the common-path densities recovers equal masses on each positive rate curve. With shared packet readings realizing the covering experiments in both directions, the layered graphs are isomorphic with all marks and transition values.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:joint} gives equality of the measures on contrast vectors. Evaluating both measures on the same event gives equal prefix integrals on every measurable subset of the relevant open box. For common routes apply Theorem~\ref{thm:commonpath}. For packets the tests in the two directions give the hypotheses of Theorem~\ref{thm:layers}.
+\end{proof}
+
+\subsection{Application to the blob}
+
+Let $B$ bound the number of population edges including the stem in each full network. The following sufficient bounds are deliberately generous:
+\[
+ D=2B+1,\qquad K=2(BD)^2,\qquad
+ N=DB^2(4^D+1)K .
+\]
+There are at most $D$ epochs on the common grid, at most $B$ populations in one epoch and at most $BD$ layer vertices per graph. A list of at most $DB^2$ paths covers all adjacent transitions. Each takes at most $(4^D+1)K$ copies initially. Thus $N$ labelled copies of $h$ suffice for every experiment in both directions, with one copy each from $a,b,c$. The common-inheritance test uses at most $D+1$ hybrid copies. For sequence data use Theorem~\ref{thm:readout} and the length in Theorem~\ref{thm:joint} with sample size $N+3$. Unused labels and sites can be marginalized. This is a finite sufficiency bound, and its magnitude makes it unsuitable as an experimental recommendation.
+
+The exterior pair laws fix the comparison marks and dates by Corollary~\ref{cor:exterior}. Under independent inheritance, equality of the full genealogy laws gives the packet tests, hence the marked layered isomorphism of Theorem~\ref{thm:layers}. Conversely, given that isomorphism, run the coalescent in matched populations by identical clocks and match each lineage's next population by the transition matrices. Each exterior lineage enters at its mark and was alone beforehand. This couples the full genealogies for every sample size. Extra boundaries in the common grid merely split an unchanged population by an identity transition. This proves necessity and sufficiency on that grid.
+
+For positive durations no two events at the same age can share an intervening edge. Each boundary therefore consists of disjoint changes and untouched populations. A one-to-two transition displays a hybrid and its parental probabilities. A two-to-one transition displays a tree join. A one-to-one transition with a mark attaches the indicated exterior branch. In the binary source graph all other one-to-one transitions just continue an edge. Reading these incidences, with the root at age $r$ and the stem above it, gives the entire directed, dated blob and its ancestral rates. In particular simultaneous events and equal population sizes cause no residual ambiguity when enough copies are available under independent inheritance. With zero-duration hybrid edges, the effective matrices retain precisely the routing information across the instantaneous parts. Theorem~\ref{thm:collapse} shows why reconstructing every vertex inside such a part would be impossible.
+
+\paragraph{Scope of the formal argument.}
+The Lean definitions take the dated event recursion, the conditional \JC{} probabilities, the ordered waiting paths, and the explicit prefix densities as mathematical inputs. The proofs cover their inversion, the finite tests, the route and calendar calculations and the extraction of the marked transition system. The passage from the biological sampling process to those inputs uses the conditioning arguments in this paper. In particular the history condition for the mixed moments and the representation of the prefix readings by the explicit densities are hypotheses in the respective Lean theorems. The construction from complete paths, the application of sampling consistency, the interpretation of the graph certificates and the conversion from layers to source networks are given here. The declaration map in the accompanying formalization records these boundaries.
 
 \begin{thebibliography}{99}
+\raggedright
 \bibitem{rhodes} J.~A.~Rhodes, H.~Ba\~nos, J.~Xu and C.~An\'e.
 Identifying circular orders for blobs in phylogenetic networks.
 \emph{Advances in Applied Mathematics} (2025).
 \href{https://doi.org/10.1016/j.aam.2024.102804}{doi:10.1016/j.aam.2024.102804}.
-\bibitem{yu} Y.~Yu, J.~H.~Degnan and L.~Nakhleh.
-The probability of a gene tree topology within a phylogenetic network with applications to hybridization detection.
-\emph{PLoS Genetics} 8, e1002660 (2012).
-\href{https://doi.org/10.1371/journal.pgen.1002660}{doi:10.1371/journal.pgen.1002660}.
 \bibitem{zhu} S.~Zhu and J.~H.~Degnan.
 Displayed trees do not determine distinguishability under the network multispecies coalescent.
 \emph{Systematic Biology} 66, 283--298 (2017).
 \href{https://doi.org/10.1093/sysbio/syw097}{doi:10.1093/sysbio/syw097}.
-\bibitem{yang} Z.~Yang and T.~Flouri.
-Estimation of cross-species introgression rates using genomic data despite model unidentifiability.
-\emph{Molecular Biology and Evolution} 39, msac083 (2022).
-\href{https://doi.org/10.1093/molbev/msac083}{doi:10.1093/molbev/msac083}.
 \bibitem{fogg} J.~Fogg, E.~S.~Allman and C.~An\'e.
 PhyloCoalSimulations: a simulator for network multispecies coalescent models, including a new extension for the inheritance of gene flow.
 \emph{Systematic Biology} 72, 1171--1179 (2023).
 \href{https://doi.org/10.1093/sysbio/syad030}{doi:10.1093/sysbio/syad030}.
 \bibitem{mazet} O.~Mazet, W.~Rodr\'iguez, S.~Grusea, S.~Boitard and L.~Chikhi.
-On the importance of being structured: instantaneous coalescence rates and human evolution---lessons for ancestral population size inference?
+On the importance of being structured: instantaneous coalescence rates and human evolution. Lessons for ancestral population size inference?
 \emph{Heredity} 116, 362--371 (2016).
 \href{https://doi.org/10.1038/hdy.2015.104}{doi:10.1038/hdy.2015.104}.
-\bibitem{rodriguez} W.~Rodr\'iguez et al.
-The IICR and the non-stationary structured coalescent: towards demographic inference with arbitrary changes in population structure.
-\emph{Heredity} 121, 663--678 (2018).
-\href{https://doi.org/10.1038/s41437-018-0148-0}{doi:10.1038/s41437-018-0148-0}.
 \bibitem{potts} D.~Potts and M.~Tasche.
 Parameter estimation for nonincreasing exponential sums by Prony-like methods.
 \emph{Linear Algebra and its Applications} 439, 1024--1039 (2013).
@@ -268,10 +754,6 @@ A general method for calculating likelihoods under the coalescent process.
 Descartes' rule of signs and the identifiability of population demographic models from genomic variation data.
 \emph{Annals of Statistics} 42, 2469--2493 (2014).
 \href{https://doi.org/10.1214/14-AOS1264}{doi:10.1214/14-AOS1264}.
-\bibitem{hausdorff} F.~Hausdorff.
-Summationsmethoden und Momentfolgen. I.
-\emph{Mathematische Zeitschrift} 9, 74--109 (1921).
-\href{https://doi.org/10.1007/BF01378337}{doi:10.1007/BF01378337}.
 \bibitem{hoeffding} W.~Hoeffding.
 Probability inequalities for sums of bounded random variables.
 \emph{Journal of the American Statistical Association} 58, 13--30 (1963).

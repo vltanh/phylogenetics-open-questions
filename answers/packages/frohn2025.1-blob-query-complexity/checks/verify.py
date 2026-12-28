@@ -1,6 +1,5 @@
 """Independent exact-oracle checks of the concrete implementation.
 
-These are implementation checks, not the proof of the asymptotic theorem.
 Each oracle is the quartet unanimity oracle of an explicit finite tree family.
 No floating-point decisions are used.
 """
@@ -81,7 +80,7 @@ def main():
             rng.shuffle(order)
             maximum = max(maximum, check_family(family, n, order))
             cases += 1
-    print(f"Verified {cases} exact-oracle families; largest query count {maximum}.")
+    print(f"Verified {cases} exact-oracle families. Largest query count {maximum}.")
 
 
 if __name__ == "__main__":

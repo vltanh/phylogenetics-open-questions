@@ -23,20 +23,20 @@ theorem secant_bound_iff {κ c x y s t : ℝ} (hκ : 0 < κ)
   constructor
   · rintro (h | h)
     · left
-      apply (mul_le_mul_right (mul_pos hs ht)).mp
+      apply (mul_le_mul_iff_left₀ (mul_pos hs ht)).mp
       rw [e₁]
       nlinarith
     · right
-      apply (mul_le_mul_right (mul_pos hs ht)).mp
+      apply (mul_le_mul_iff_left₀ (mul_pos hs ht)).mp
       rw [e₂]
       nlinarith
   · rintro (h | h)
     · left
-      have := (mul_le_mul_right (mul_pos hs ht)).mpr h
+      have := (mul_le_mul_iff_left₀ (mul_pos hs ht)).mpr h
       rw [e₁] at this
       nlinarith
     · right
-      have := (mul_le_mul_right (mul_pos hs ht)).mpr h
+      have := (mul_le_mul_iff_left₀ (mul_pos hs ht)).mpr h
       rw [e₂] at this
       nlinarith
 
@@ -90,7 +90,7 @@ theorem scaled_implies_bent {ι : Type*} [DecidableEq ι]
     · have hsum : a + b ≤ 0 := by
         have hp : 0 < κ := by linarith
         have hh : κ * (a + b) ≤ 0 := by simpa [hir, hjr, mul_add] using h'
-        exact (mul_le_mul_left hp).mp (by simpa using hh)
+        exact (mul_le_mul_iff_right₀ hp).mp (by simpa using hh)
       exact bend_pair_of_sum_nonpos hκ hsum
 
 theorem bent_implies_scaled {ι : Type*} [Nonempty ι] [DecidableEq ι]

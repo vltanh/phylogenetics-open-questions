@@ -1,5 +1,8 @@
-import TriangleCoordinates.Inverse
+module
 
+public import TriangleCoordinates.Inverse
+
+@[expose] public section
 namespace TriangleCoordinates
 
 /-- Exact six-coordinate stochastic image membership. -/
@@ -12,7 +15,7 @@ theorem stochastic_image (o : Coordinates) :
   · rintro ⟨ho,r,hr⟩
     exact ⟨recover o r, recover_stochastic o r ho hr, observe_recover o r ho hr⟩
 
-/-- All admissible parameters in a fibre, rather than a selected branch. -/
+/-- All admissible parameters in a fibre. -/
 theorem fibre_characterization (o : Coordinates) (ho : Basic o) (p : Parameters) :
     (Stochastic p ∧ observe p = o) ↔
       ∃ r : ℝ, Feasible o r ∧ recover o r = p := by

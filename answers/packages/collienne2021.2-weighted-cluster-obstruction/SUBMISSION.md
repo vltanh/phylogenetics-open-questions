@@ -1,16 +1,9 @@
-# Palomar submission handoff
+# Local verification
 
-**Question status: Partial. Formal status: source-reviewed, uncompiled draft.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The manuscript is `docs/paper.pdf`; its source is `docs/paper.tex`.
-The standalone Lean project is `lean/`, with 16 independent Challenge/Solution
-targets, comparator configuration, pinned dependencies and v0.4 metadata.
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-See [the detailed submission instructions](lean/palomar/WeightedCluster/SUBMISSION.md)
-for the remaining formal execution gates. No Lean compilation, kernel verification,
-Comparator/NanoDa run or external Palomar submission has been performed.
+- `lean/palomar/WeightedCluster/comparator.json`
 
-The reproducible handoff archive is `submission/palomar-package.zip`.
-`submission/SHA256SUMS` records the SHA-256 of every archived source file;
-`submission/palomar-package.zip.sha256` records the archive digest.
-Run `python3 checks/package.py` from this directory to regenerate the archive.
+The construction uses ranked clade sequences and a walk predicate retaining the cherry. The preserving optimum is exact. The unrestricted cost 2k+2 is a witnessed upper bound.

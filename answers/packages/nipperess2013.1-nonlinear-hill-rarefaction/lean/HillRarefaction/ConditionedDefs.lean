@@ -15,7 +15,7 @@ noncomputable def massMarkedTable (f : ℕ → ℕ → ℝ) (t : Tree ℕ) (m : 
 
 /-- Order one normalized by the actual sample mean root distance mass/m. -/
 noncomputable def hillOneGeneral (t : Tree ℕ) (m : ℕ) (s : Finset (Obs t)) : ℝ :=
-  Real.exp (energy (fun l k => (l : ℝ) * m / mass t s * entropyTerm m k) t s)
+  Real.exp (energy (fun (l : ℕ) k => (l : ℝ) * m / mass t s * entropyTerm m k) t s)
 
 /-- Condition on each attainable integer total path length, then sum its coefficient. -/
 noncomputable def hillOneGeneralMoment (t : Tree ℕ) (m : ℕ) (r : ℝ) : ℝ :=

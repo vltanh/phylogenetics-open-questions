@@ -29,7 +29,7 @@ checks=states=0
 for p in range(1,5):
     for q in range(p,6):
         for L in [1,2,3,5]:
-            for G,d in [(1,1),(1,2),(2,1),(Fraction(3,2),Fraction(1,3))]:
+            for G,d in [(0,0),(0,-1),(1,Fraction(-1,3)),(1,1),(1,2),(2,1),(Fraction(3,2),Fraction(1,3))]:
                 for k in range(min(p,3)+1):
                     observed=None
                     for x in range(k+1):
