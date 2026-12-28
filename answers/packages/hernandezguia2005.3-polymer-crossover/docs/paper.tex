@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\title{A local annealing barrier in two-sequence alignment}
+\author{Draft for Formal Phylogenetics \and OpenAI Codex, AI research assistance}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hern\'andez-Gu\'ia, Mulet and Rodr\'iguez-P\'erez observed a crossover between local annealing and CLUSTALW as the number of simulated sequences increased. We give an explicit PAM250 family with two sequences in which the published gap moves already meet a barrier linear in sequence length. The barrier from ungapped initialization is exact, and the deepest nonglobal minimum gives an exact logarithmic cooling threshold. A finite-time bound applies to monotone cooling with symmetric proposals. The same obstruction gives a linear lower bound on distance from a planted evolutionary alignment. Adding deterministic copies changes the dimension without changing the observations available for inference, and a progressive merge under the same score gives the optimum for this family. We also compute the covariance of the sum-of-pairs polymer medium under iid letters. Its correlations persist at large lattice separation.
+\end{abstract}
+
+\section{Source question and scope}
+
+Hern\'andez-Gu\'ia, Mulet and Rodr\'iguez-P\'erez~\cite[Section IV C, pp.~031915-6--031915-8]{hgm} compare the best simulated-annealing output to the recorded history of synthetic data generated from kinase sequences. They measure distance by the rowwise edit calculation in their Eq.~(4). Figures~12--15 compare CLUSTALW and their finite annealing schedule, starting at inverse temperature \(0.1\), multiplying it by \(1.01\), and allowing 100 Monte Carlo steps per level. The reported advantage of CLUSTALW at nine or more rows motivates their question about critical dimension or improvement from correlated sequences. Section IV A has a separate relaxation experiment that starts at inverse temperature 1 and measures energy. The finite comparison involves the objective, the initialization and cooling budget, the statistical dependence among sequences, and the actual progressive merge heuristic.
+
+Godzik and Skolnick~\cite{gs} used a direct multidimensional lattice Monte Carlo method for protein alignments. The present calculation distinguishes the width of such a lattice from the barrier of the specific local moves. We analyze a precise subcase of Eqs.~(1)--(2) and the Fig.~3 moves. A two-row alignment is a path from \((0,0)\) to \((L,L)\) with column steps \(\mathsf X=(1,0)\), \(\mathsf Y=(0,1)\), or \(\mathsf P=(1,1)\). The split and merge moves replace a paired step by two singleton steps in either order or reverse that operation. A gap move interchanges a singleton and a paired step in adjacent columns. These rules are the two-dimensional operations depicted in Fig.~3. They act on one or two consecutive columns and preserve the ordered letters on each row. We allow both orientations. When considering stochastic dynamics we state the proposal hypothesis explicitly. The source gives move-type probabilities, and our bounds apply to symmetric proposals on this move graph.
+
+The aligned-pair cost is \(d(a,b)=-S_{\rm PAM250}(a,b)\). A residue paired to a gap costs \(\gamma>0\). Initially the isolated-gap surcharge \(\delta\) is zero. This fixes the sign and gap convention for our construction. We use unordered row pairs in sum-of-pairs scoring. Taking the sum over both pair orders multiplies all energies and barriers by 2. The source reports PAM250 and describes both gap costs in Eq.~(1). The gap parameters in this draft are explicit choices.
+
+\section{A barrier at two rows}
+
+For an alignment of \(L\) residues per row, taking all residues unmatched has cost \(2L\gamma\). Pairing \(a\) with \(b\) instead gives reward \(w(a,b)=2\gamma-d(a,b)\) relative to that baseline. With \(\gamma=3\), the published PAM250 entries~\cite{pam} for alanine \(\mathrm A\) and tryptophan \(\mathrm W\) give
+\[
+ \begin{array}{c|rr}
+   w &\mathrm A&\mathrm W\\\hline
+   \mathrm A&8&0\\
+   \mathrm W&0&23
+ \end{array}.
+\]
+Our words have length \(L=3n\), with \(n\ge1\):
+\[
+   x=\mathrm W^n\mathrm A^{2n},\qquad
+   y=\mathrm A^{2n}\mathrm W^n.
+\]
+A planted history takes a common ancestral \(\mathrm W^n\) and independent terminal insertions of \(\mathrm A^{2n}\) at opposite ends. In particular the planted alignment \(A_*\) pairs the two full \(\mathrm W\) runs.
+
+Let \(a(A)\) and \(w(A)\) be the counts of \(\mathrm{AA}\) and \(\mathrm{WW}\) columns of an alignment \(A\). Its energy is
+\begin{equation}\label{eq:energy}
+  E(A)=18n-8a(A)-23w(A).
+\end{equation}
+An \(\mathrm{AA}\) and a \(\mathrm{WW}\) correspondence would cross, since the two runs are in opposite orders. Consequently \(a(A)w(A)=0\). The all-\(\mathrm{WW}\) alignment uniquely minimizes energy with value \(-5n\). All \(n\) pairs use both full tryptophan runs in order and force the two terminal overhangs. The all-\(\mathrm{AA}\) alignment is also unique in its register and has energy \(2n\), the smallest energy possible without a \(\mathrm{WW}\) match. The source initialization inserts gaps into shorter rows until the row lengths agree. Here the equal-length initialization \(A_0\) is ungapped and matches exactly \(n\) alanine pairs, giving \(E(A_0)=10n\).
+
+\begin{theorem}[Exact height and depth]\label{thm:barrier}
+Every Fig.~3 move path from an alignment with an \(\mathrm{AA}\) match to an alignment with a \(\mathrm{WW}\) match visits a state of energy \(18n\). Between any two alignments there is a move path of height at most \(18n\). Thus the height from \(A_0\) to the first \(\mathrm{WW}\) match, or to \(A_*\), is exactly \(18n\), giving a barrier of \(8n\) from the initializer. The maximum depth of a nonglobal minimum is exactly \(16n\).
+\end{theorem}
+\begin{proof}
+A split removes one pair and a merge creates one pair. A gap move changes at most one coordinate of the affected residue pair. Such a move cannot change an \(\mathrm{AA}\) match directly to a \(\mathrm{WW}\) match. Together with \(a(A)w(A)=0\) this forces a state with neither match type on every crossing. Its energy is \(18n\) by~\eqref{eq:energy}.
+
+Split all paired columns to obtain a word of singleton steps. Any two such words with the same endpoints are connected by adjacent interchanges of different singleton steps. Each interchange is a merge followed by the other split. Every intermediate energy is at most \(18n\), because all three entries of the reward table are nonnegative. Undo the splits of the desired final alignment.
+
+For depth, first consider an alignment with at least one \(\mathrm{WW}\) match. All its other pair columns are mixed and can be split at zero cost. We can transform its \(\mathrm{WW}\) matches to the full order-preserving matching without raising energy above the starting value. Suppose the first \(\ell-1\) positions of both tryptophan runs are already paired in order. If both next positions are free, commute their singleton steps within the region before the next matched pair until they are adjacent, then merge them. Such commutations are implemented by a merge followed by a split and never raise energy above the level before the commutation. If one next position is already matched, its partner is at position \(j\ge\ell\) of the other run. For \(j>\ell\), the preceding singleton positions \(\ell,\ldots,j-1\) of that run can be collected immediately before this pair by commuting singleton steps. Repeated gap moves slide the partner back to position \(\ell\), preserving the number of \(\mathrm{WW}\) matches throughout the slides. The two next positions cannot be matched to different pairs, since those pairs would cross. This extends the fixed prefix, and induction reaches \(A_*\).
+
+Every nonglobal state with a \(\mathrm{WW}\) match therefore reaches lower energy at its own height. Every state with no \(\mathrm{WW}\) match has energy at least \(2n\), and it reaches the global minimum at height at most \(18n\). The all-\(\mathrm{AA}\) state is a nonglobal minimum of depth \(18n-2n=16n\), since reaching lower energy requires a \(\mathrm{WW}\) match.
+\end{proof}
+
+The barrier does not require tuning the mixed reward to zero. For \(\gamma\in(5/3,25/6)\) and any \(\delta\ge0\), the same unique global optimum \(A_*\) persists. The three rewards become \(2\gamma+2\), \(2\gamma+17\), and \(2\gamma-6\). Write \(w_+=\max(0,2\gamma-6)\). In the \(\mathrm{WW}\) register, \(k\) such matches leave at most \(2(n-k)\) mixed matches. Since \(w(\mathrm W,\mathrm W)>2w_+\), maximizing reward requires \(k=n\). Without a \(\mathrm{WW}\) match, the total reward is at most \(2n(2\gamma+2)+2nw_+\), strictly below \(n(2\gamma+17)\) on the stated interval. The optimal overhangs each have length \(2n\), so a surcharge for an isolated gap in a row does not penalize \(A_*\). A crossing must still visit a state with neither identical pair type, whose energy is at least \(6\gamma n-2nw_+\). As \(E(A_0)=10n\) without gaps, this gives a positive linear barrier from the same initializer throughout this interval.
+
+\section{Cooling and distance from the planted alignment}
+
+Hajek's theorem~\cite[Theorem 1(c) and Remark 1, p.~314]{hajek} gives the convergence criterion for fixed irreducible move support satisfying weak reversibility. For a fixed symmetric proposal positive on the Fig.~3 edges, irreducibility follows from the split and merge construction, and reversing paths gives weak reversibility at every height. With \(\gamma=3\) and \(\delta=0\), Theorem~\ref{thm:barrier} therefore gives the exact condition
+\[
+   T(t)=\frac{c}{\log(1+t)},\quad c>0
+   \qquad \Longrightarrow \qquad
+   \text{convergence in probability to } A_* \text{ iff } c\ge16n.
+\]
+This is the convergence criterion from arbitrary starts. The temperature schedule in the experiments is finite and geometric. We also give a finite-budget conclusion with its own hypotheses.
+
+\begin{lemma}[Hitting a higher energy during cooling]\label{lem:hit}
+On a finite state space take a Metropolis chain with symmetric, possibly time-dependent proposals, energy \(E\), and nondecreasing inverse temperatures \(\beta_i\ge\beta_1\ge0\). For initial state \(x_0\) with \(E(x_0)<u\), the first visit to \(G=\{x:E(x)\ge u\}\) by step \(t\) has probability at most
+\[
+     \min\{1,t|G|\,e^{-\beta_1(u-E(x_0))}\}.
+\]
+\end{lemma}
+\begin{proof}
+The ratio of forward to reversed path products for a permitted path \(x_0,\ldots,x_k\) equals
+\(\exp[-\sum_{i=1}^k\beta_i(E(x_i)-E(x_{i-1}))]\).
+Here the factors in the reversed product use the same step-indexed kernels in reverse order. On a first-entry path at step \(k\), summation by parts gives
+\[
+ \begin{aligned}
+ \sum_{i=1}^k\beta_i(E(x_i)-E(x_{i-1}))
+ &=\beta_k(E(x_k)-u)+\beta_1(u-E(x_0))\\
+ &\quad +\sum_{i=1}^{k-1}(\beta_{i+1}-\beta_i)(u-E(x_i))\\
+ &\ge \beta_1(u-E(x_0)).
+ \end{aligned}
+\]
+For a fixed \(x_k\), the sum of reversed probabilities of these paths is at most 1 by the row sums of the kernels. Sum over endpoints and over first-entry steps \(k\le t\).
+\end{proof}
+
+\begin{theorem}[Finite time and comparison loss]\label{thm:finite}
+Start from \(A_0\) at \(\gamma=3,\delta=0\), and use the proposals and schedule in Lemma~\ref{lem:hit}. The probability of seeing any \(\mathrm{WW}\) homology in \(t\) elementary proposals is at most
+\[
+ \min\{1,\ t\exp[(6\log(1+\sqrt 2)-8\beta_1)n]\}.
+\]
+Independently of acceptance probabilities, at least \(n\) elementary moves are necessary to find the full planted alignment. For the row-normalized edit distance in the source's Eq.~(4), with a mismatch of cost 1 and artificial insertion or deletion of cost \(r\ge1\), every alignment with no \(\mathrm{WW}\) match has distance from \(A_*\) at least
+\[
+       \frac{n}{2+4/r}.
+\]
+\end{theorem}
+\begin{proof}
+Every success path hits the level \(18n\). There are at most \((1+\sqrt2)^{6n}\) possible states. To see this, the count to \((i,j)\) satisfies the Delannoy recurrence for the three step types. It is at most \((1+\sqrt2)^{i+j}\) by induction, since \(2/(1+\sqrt2)+1/(1+\sqrt2)^2=1\) and the axes have one path each. Apply Lemma~\ref{lem:hit} with \(E(A_0)=10n\). An elementary move adds at most one \(\mathrm{WW}\) correspondence, and none are present initially, proving the deterministic move count.
+
+To prove the edit-distance bound, let \(I=\{2n+1,\ldots,3n\}\) be the column interval containing the full tryptophan run in both rows of \(A_*\). In an optimal edit comparison of row \(i\) with a candidate alignment, let \(k_i\) count the inserted and deleted symbols and \(d_i\) be its cost. A compared position can be displaced by at most \(k_i\) columns. There are at least \(n-2k_i\) positions in the interior of \(I\) that remain in \(I\) under such displacement. At most \(d_i\) of their tryptophans are deleted or counted as mismatches. Thus the candidate row has at least \(n-(1+2/r)d_i\) tryptophans inside \(I\), using \(k_i\le d_i/r\). If the two candidate rows have no \(\mathrm{WW}\) match, their tryptophan positions in \(I\) are disjoint. Their sum is at most \(n\), so \((d_1+d_2)/2\ge n/(2+4/r)\).
+\end{proof}
+
+For \(\beta_1>6\log(1+\sqrt2)/8\), the probability bound decays exponentially for a subexponential number of elementary proposals. In particular it applies from inverse temperature 1, the start of the source's relaxation experiment. The initial inverse temperature \(0.1\) in the crossover figures lies outside this bound. The proof uses elementary proposals, whereas the source labels its horizon in Monte Carlo steps. This distinction matters if a step is implemented as a sweep.
+
+\section{Changing dimension while keeping the observations fixed}
+
+Consider a progressive procedure that first merges identical \(x\) rows, then identical \(y\) rows, and finally aligns the two resulting profiles by minimizing the same sum-of-pairs energy. Within either group, exact matching minimizes every identical-row pair score. In fact, any identical-letter paired reward uses the corresponding two residues' full combined allowance, and a mixed pair's zero reward cannot exceed their allowance. This gives a lower bound attained by the gapless self-alignment. If there are \(a\) copies of \(x\) and \(b\) copies of \(y\), then every intergroup pair has the same pair optimum \(A_*\). Aligning the two profiles according to \(A_*\) attains the individual minimum of every pair simultaneously. Therefore the progressive procedure obtains the global minimum in this family, for all \(a,b\ge1\). The final merge in this construction can be found by ordinary two-sequence dynamic programming in \(O(L^2)\), with \(O((a+b)L)\) time to read and expand the replicated rows. Pairwise lower bounds of this kind are standard in simultaneous alignment~\cite{cl}. The grouping conclusion here uses simultaneous attainment of those lower bounds.
+
+The barrier can also occur from ungapped initialization at three rows. For even \(n\), replace the alanine runs by length \(k=5n/2\), and include two copies of \(x\) and one of \(y\). Keep \(\gamma=3,\delta=0\). The two intergroup pairs begin with \(k-n\) alanine matches each. To create the first intergroup \(\mathrm{WW}\) match, its pair projection must visit a state with neither identical pair type. This holds for any move replacing at most two consecutive columns by at most two columns of the same row increments. A direct replacement of an \(\mathrm{AA}\) match by a \(\mathrm{WW}\) match would need both residues in both rows, so both projected columns would have to be paired in both states and their pairing could not change. At the first crossing, the other intergroup pair still has reward at most \(8k\), and the within-group pair cannot improve on its initial self-alignment. The two intergroup pairs had total reward \(16(k-n)\) initially, giving a barrier at least \(8(k-2n)=4n\). Their pairwise optimal reward \(23n\) exceeds \(8k\), so the same two-profile merge attains the optimum. This uses a precise bounded-column extension of the two-row moves.
+
+For fixed known counts \(a,b\), adding deterministic copies of the two observations is an invertible relabeling of the observed data. Consequently the conditional law of any latent history given the two rows equals its conditional law given their copies. The number of polymer coordinates becomes \(a+b\), although the experiment supplies the same information. If every row is the same, the equal-length ungapped initializer already attains the optimum at every dimension under the same score. These controls show why dimension and additional independent information can be varied separately. The two-profile computation uses constant gap scores and the specified merge order. CLUSTALW has sequence weighting, matrix selection and position-dependent gap penalties~\cite{clustal}, so its output on the simulation data is a different algorithmic question.
+
+\section{Covariance of the alignment disorder}
+
+The polymer representation uses random energies derived from shared sequence letters. An iid site-environment theorem such as Comets and Yoshida~\cite[Section 1, p.~1746]{cy} has different hypotheses. Drasdo, Hwa and L\"assig~\cite[Section 3 and Appendix D]{dhl} already discuss correlated pairwise alignment scores. The following exact calculation applies to the multiple-alignment sum of pairs and includes gaps and position-dependent overlap of two fixed paths.
+
+Suppose all residues \(X_e\) on the lattice coordinates \(e=(i,j)\) are independent with common finite-alphabet law \(P\). For any symmetric substitution cost \(d\), put
+\[
+  \mu=\E d(X,Y),\quad f(a)=\E d(a,Y)-\mu,\quad
+  h(a,b)=d(a,b)-\mu-f(a)-f(b),
+\]
+for independent \(X,Y\sim P\). Write \(v_1=\E f(X)^2\) and \(v_2=\E h(X,Y)^2\). For a fixed alignment \(A\), let \(H(A)\) consist of the unordered pairs of distinct-row residues placed in the same column. Let \(m_A(e)\) be the number of partners of residue \(e\).
+
+\begin{theorem}[Pair-disorder covariance]\label{thm:cov}
+With fixed gap charges as in Eqs.~(1)--(2) and fixed alignments \(A,B\),
+\[
+ \Cov(E(A),E(B))=
+     v_1\sum_e m_A(e)m_B(e) + v_2\,|H(A)\cap H(B)|.
+\]
+For two local bonds with advancing rows \(S,T\), let \(k\) be the number of active residues appearing in both bonds. Their score covariance is
+\[
+      (|S|-1)(|T|-1)k\,v_1 + \binom{k}{2}v_2 .
+\]
+\end{theorem}
+\begin{proof}
+For a fixed alignment, its gap energy and the \(\mu\) contribution from each paired column are deterministic. Its random part splits into one-body terms \(\sum_e m_A(e)f(X_e)\) and two-body terms \(\sum_{\{e,g\}\in H(A)} h(X_e,X_g)\). The one-body variables are centered independent. Conditional expectation of a two-body term given either of its residues is zero, so mixed terms vanish. The covariance of two different two-body terms is zero, including when they share one residue, by conditioning on that residue. The covariance for an identical unordered pair is \(v_2\). The bond formula follows because advancing residues form a clique.
+\end{proof}
+
+This correlation can persist for bonds separated by arbitrarily many lattice units, even at a fixed sum of coordinates. With \(D\ge4\), hold \(D-2\) coordinates fixed and move the other two by equal and opposite amounts. For full diagonal bonds, the normalized correlation is
+\[
+ \frac{(D-1)^2(D-2)v_1+\binom{D-2}{2}v_2}
+      {(D-1)^2D v_1+\binom D2 v_2}.
+\]
+It stays positive at large separation whenever either variance is nonzero. Under row centering \(v_1=0\), it equals \((D-2)(D-3)/(D(D-1))\) when \(v_2>0\). The alignment field therefore fails the iid environment hypothesis of the dimension-dependent theorem.
+
+\section{Outcome}
+
+The score and local moves already have a size-dependent search barrier with two rows. Conversely, arbitrarily many replicated or identical rows admit easy exact solutions. The source's hypotheses about polymer dimension and information gained from new sequences need distinguishable experiments. The two-sequence obstacle, finite cooling bound, covariance computation and replication control give precise mechanisms for such a comparison. They leave open which mechanism dominates the reported kinase-history crossover under the authors' exact finite implementation and CLUSTALW settings.
+
+\paragraph{Credits.}
+M. Hern\'andez-Gu\'ia, R. Mulet and S. Rodr\'iguez-P\'erez posed the question and defined the score, move set and comparison metric. The-Anh Vu-Le directed the research. OpenAI Codex derived the calculations and drafted the paper, exact finite checks and Lean statements with AI assistance. Independent mathematical review and Lean proofs are pending.
+
+\begin{thebibliography}{9}
+\bibitem{hgm}
+M.~Hern\'andez-Gu\'ia, R.~Mulet and S.~Rodr\'iguez-P\'erez.
+Simulated annealing algorithm for the multiple sequence alignment problem: The approach of polymers in a random medium.
+\emph{Physical Review E} 72:031915, 2005.
+\href{https://doi.org/10.1103/PhysRevE.72.031915}{doi:10.1103/PhysRevE.72.031915}.
+
+\bibitem{gs}
+A.~Godzik and J.~Skolnick.
+Flexible algorithm for direct multiple alignment of protein structures and sequences.
+\emph{Computer Applications in the Biosciences} 10(6):587--596, 1994.
+\href{https://doi.org/10.1093/bioinformatics/10.6.587}{doi:10.1093/bioinformatics/10.6.587}.
+
+\bibitem{pam}
+National Center for Biotechnology Information.
+\emph{PAM250 substitution matrix}, generated by \texttt{pam} 1.0.6.
+\href{https://ftp.ncbi.nlm.nih.gov/blast/matrices/PAM250}{NCBI matrix table}.
+
+\bibitem{hajek}
+B.~Hajek.
+Cooling schedules for optimal annealing.
+\emph{Mathematics of Operations Research} 13(2):311--329, 1988.
+\href{https://doi.org/10.1287/moor.13.2.311}{doi:10.1287/moor.13.2.311}.
+
+\bibitem{cl}
+H.~Carrillo and D.~Lipman.
+The multiple sequence alignment problem in biology.
+\emph{SIAM Journal on Applied Mathematics} 48(5):1073--1082, 1988.
+\href{https://doi.org/10.1137/0148063}{doi:10.1137/0148063}.
+
+\bibitem{clustal}
+J.~D. Thompson, D.~G. Higgins and T.~J. Gibson.
+CLUSTAL W: Improving the sensitivity of progressive multiple sequence alignment through sequence weighting, position-specific gap penalties and weight matrix choice.
+\emph{Nucleic Acids Research} 22(22):4673--4680, 1994.
+\href{https://doi.org/10.1093/nar/22.22.4673}{doi:10.1093/nar/22.22.4673}.
+
+\bibitem{cy}
+F.~Comets and N.~Yoshida.
+Directed polymers in random environment are diffusive at weak disorder.
+\emph{Annals of Probability} 34(5):1746--1770, 2006.
+\href{https://doi.org/10.1214/009117905000000828}{doi:10.1214/009117905000000828}.
+
+\bibitem{dhl}
+D.~Drasdo, T.~Hwa and M.~L\"assig.
+Scaling laws and similarity detection in sequence alignment with gaps.
+\emph{Journal of Computational Biology} 7(1--2):115--141, 2000.
+\href{https://doi.org/10.1089/10665270050081414}{doi:10.1089/10665270050081414}.
+\end{thebibliography}
+\end{document}

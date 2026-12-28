@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Counting the rooted tree shapes of maximum B₂ entropy
+  description: Closed finite enumeration of binary B2 maxima; identification of the arbitrary-degree count
+    with A289079 and refinement by height.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05A15
+  - 05C05
+sources:
+- title: Counting the rooted tree shapes of maximum B₂ entropy
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Theorems 1, 2 and 4 and Corollary 3.
+- title: Tree Balance Indices, Chapter 11
+  type: book
+  authors:
+  - Mareike Fischer
+  - Lina Herbst
+  - Sophie J. Kersting
+  - Annemarie Luise Kühn
+  - Kristina Wicke
+  note: Fact sheet p. 121; Proposition 11.5 gives the known binary recurrence.
+  relationship: background
+  author_endorsement: not-contacted
+  id: doi:10.1007/978-3-031-39800-1_11
+- title: Revisiting Shao and Sokal’s B2 index of phylogenetic balance
+  type: article
+  authors:
+  - François Bienvenu
+  - Gabriel Cardona
+  - Céline Scornavacca
+  note: Proposition 1.7 and Theorem 2.3(ii).
+  relationship: background
+  author_endorsement: not-contacted
+  id: doi:10.1007/s00285-021-01662-7
+- title: OEIS A289079, number of orderless same-trees of weight n with unit leaves
+  type: webpage
+  authors:
+  - Gus Wiseman
+  note: Previously published divisor formula, under an equivalent combinatorial interpretation.
+  relationship: background
+  author_endorsement: not-contacted
+  location: https://oeis.org/A289079
+- title: Counting Sackin-minimal binary tree shapes near powers of two
+  type: webpage
+  authors:
+  - Formal Phylogenetics research project
+  note: Companion draft, fixed-column orbit sum for the equivalent binary extremizers.
+  relationship: background
+  author_endorsement: not-contacted
+  location: https://github.com/vltanh/phylogenetics-open-questions/pull/602
+related_formalizations: []
+status:
+  scope: Normalization and entropy ceiling, characterization as unit-leaf orderless same-trees, exact height
+    support, levelwise witnesses, uniqueness and the zero- and one-height boundary counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted the 14 listed targets.
+fidelity:
+  divergences: The general entropy equality, unrestricted maximizing family, exact height support and uniqueness
+    are proved on the tree model. The unrestricted and height-bounded counting recurrences, the binary matrix-orbit
+    formula and the evaluator complexity are proved in the manuscript.
+review:
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted the 14 listed targets.
+alignment:
+  namespace: B2MaxChallenge
+  statements:
+  - source: Positive leaf count for each valid tree
+    lean: B2MaxChallenge.valid_leaves_pos
+    module: B2Max.Solution
+    status: proved
+  - source: There is one degree-product denominator per leaf
+    lean: B2MaxChallenge.denom_length
+    module: B2Max.Solution
+    status: proved
+  - source: Positive degree products on valid trees
+    lean: B2MaxChallenge.valid_denoms_pos
+    module: B2Max.Solution
+    status: proved
+  - source: Normalization of the actual leaf probability law
+    lean: B2MaxChallenge.probability_total
+    module: B2Max.Solution
+    status: proved
+  - source: Sharp upper bound with equality exactly at uniform terminal probabilities
+    lean: B2MaxChallenge.entropy_ceiling
+    module: B2Max.Solution
+    status: proved
+  - source: Equal daughter leaf counts imply uniform leaf probability
+    lean: B2MaxChallenge.uniform_of_same
+    module: B2Max.Solution
+    status: proved
+  - source: Uniform leaf probability implies equal daughter leaf counts
+    lean: B2MaxChallenge.same_of_uniform
+    module: B2Max.Solution
+    status: proved
+  - source: Theorem 1, equivalence with the orderless same-tree condition
+    lean: B2MaxChallenge.maximum_iff_same
+    module: B2Max.Solution
+    status: proved
+  - source: The single-leaf count for both branching classes
+    lean: B2MaxChallenge.count_one
+    module: B2Max.Solution
+    status: proved
+  - source: The one-leaf height-bounded count for any height cutoff
+    lean: B2MaxChallenge.height_one
+    module: B2Max.Solution
+    status: proved
+  - source: The zero-height count vanishes for two or more leaves
+    lean: B2MaxChallenge.height_zero
+    module: B2Max.Solution
+    status: proved
+  - source: Theorem 2, explicit levelwise witnesses
+    lean: B2MaxChallenge.level_tree_spec
+    module: B2Max.Solution
+    status: proved
+  - source: Theorem 2, exact attainable heights
+    lean: B2MaxChallenge.height_support
+    module: B2Max.Solution
+    status: proved
+  - source: Corollary 3, uniqueness at one and prime leaf counts
+    lean: B2MaxChallenge.unique_iff
+    module: B2Max.Solution
+    status: proved
+acknowledgements: Lean 4 and Mathlib.

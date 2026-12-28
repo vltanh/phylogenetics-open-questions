@@ -1,0 +1,28 @@
+import SplitConsensus.Solution
+
+#print axioms SplitConsensusChallenge.small_compatible_laminar
+#print axioms SplitConsensusChallenge.consensus_is_tree
+#print axioms SplitConsensusChallenge.exact_splits
+#print axioms SplitConsensusChallenge.consensus_unanimity
+#print axioms SplitConsensusChallenge.consensus_reindex
+#print axioms SplitConsensusChallenge.consensus_neutrality
+#print axioms SplitConsensusChallenge.consensus_monotone
+#print axioms SplitConsensusChallenge.no_invented_cluster
+#print axioms SplitConsensusChallenge.consensus_batching
+#print axioms SplitConsensusChallenge.pair_associative
+#print axioms SplitConsensusChallenge.pair_is_glb
+#print axioms SplitConsensusChallenge.consensus_append
+#print axioms SplitConsensusChallenge.main_guarantee
+#print axioms SplitConsensusChallenge.opposite_rootings_example
+#print axioms SplitConsensusChallenge.rooted_triple_boundary
+#print axioms SplitConsensusChallenge.extension_boundary
+
+#print axioms SplitConsensusChallenge.addOutgroup_is_tree
+#print axioms SplitConsensusChallenge.rootAtOutgroup_is_tree
+#print axioms SplitConsensusChallenge.rootAtOutgroup_addOutgroup
+#print axioms SplitConsensusChallenge.addOutgroup_restrict
+#print axioms SplitConsensusChallenge.rootAtOutgroup_restrict
+#print axioms SplitConsensusChallenge.rootAtOutgroup_cluster_iff_split
+#print axioms SplitConsensusChallenge.outgroupMethod_regular
+#print axioms SplitConsensusChallenge.outgroupMethod_extension
+#print axioms SplitConsensusChallenge.extension_obstruction_transfer

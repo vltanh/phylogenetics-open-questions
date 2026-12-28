@@ -1,0 +1,1 @@
+The standalone archive includes the pinned Lean project, Comparator configuration, manuscript and exact checks. Run `sha256sum -c SHA256SUMS` here to check its bytes. The extracted README links the executable checks and Lean coverage.
