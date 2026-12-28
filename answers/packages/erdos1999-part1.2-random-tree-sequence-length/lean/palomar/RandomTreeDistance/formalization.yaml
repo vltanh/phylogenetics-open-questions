@@ -1,0 +1,266 @@
+version: v0.4
+project:
+  name: Sequence-length bounds for two full-distance methods on random phylogenetic trees
+  description: Neighbor joining and the single-pivot fit of Agarwala et al. require a full matrix of corrected
+    distances in the procedure analyzed here. Let $k$ denote sequence length. For i.i.d. lengths $X=-\log(1-2p_e)$
+    in a fixed interval $[a,B]\subset(0,\infty)$, independent of topology, the uniform law gives limiting recovery
+    probability $\mathbb P(\Delta_e<c/(4\sqrt 2\,\mathbb E X))$ when $\log k/\sqrt n\to c$, where $\Delta_e$ is
+    the standard Brownian excursion tree diameter. For root-suppressed Yule–Harding let $\theta$ minimize $(2\mathbb
+    E e^{tX}-1)/t$ over $t>0$ and let $v$ be the minimum. Joint success tends to one exactly when $k(\log n)^{6/\theta}/n^{4v}\to\infty$,
+    and tends to zero if this ratio tends to zero. The worst assignment over fixed positive bounds has the same
+    thresholds with $X=B$.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60C05
+  - 92D15
+  - 05C05
+sources:
+- title: Sequence-length bounds for two full-distance methods on random phylogenetic trees
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the finite majority estimates, conditional sign and path bounds, the implications of diameter
+    limits and the Yule consistency equivalence under the stated height conditions. Algorithm correctness on accurate
+    matrices, the generation of the random topologies, Brownian and branching walk estimates and the selection
+    of a worst assignment belong to the manuscript. The formal experiment brackets success between the pathwise
+    bound and the probability of finite correction on a reference tree.
+- title: 'A Few Logs Suffice to Build (Almost) All Trees: Part II'
+  authors:
+  - Péter L. Erdős
+  - Michael A. Steel
+  - László A. Székely
+  - Tandy J. Warnow
+  id: doi:10.1016/S0304-3975(99)00028-6
+  type: article
+  location: §6.3, Eq. (37) and Theorem 13
+  relationship: background
+  note: Published upper bounds and random-topology diameter estimates.
+- title: Sub-Gaussian tail bounds for the width and height of conditioned Galton–Watson trees
+  authors:
+  - Louigi Addario-Berry
+  - Luc Devroye
+  - Svante Janson
+  id: doi:10.1214/12-AOP758
+  type: article
+  location: Eq. (3) and Theorem 1.2
+  relationship: background
+  note: Height tightness and limit law used for the uniform topology model.
+- title: Random trees and applications
+  authors:
+  - Jean-François Le Gall
+  id: doi:10.1214/154957805100000140
+  type: article
+  location: Theorem 1.15, pp. 267 and 269
+  relationship: background
+- title: Height and diameter of Brownian tree
+  authors:
+  - Minmin Wang
+  id: doi:10.1214/ECP.v20-4193
+  type: article
+  location: Eq. (2), Remark 1 and Theorem 1
+  relationship: background
+- title: Asymptotic of the maximal displacement in a branching random walk
+  type: article
+  relationship: background
+  location: https://arxiv.org/pdf/1605.08292
+related_formalizations: []
+status:
+  scope: Lean proves the finite majority estimates, conditional sign and path bounds, the implications of diameter
+    limits and the Yule consistency equivalence under the stated height conditions. Algorithm correctness on accurate
+    matrices, the generation of the random topologies, Brownian and branching walk estimates and the selection
+    of a worst assignment belong to the manuscript. The formal experiment brackets success between the pathwise
+    bound and the probability of finite correction on a reference tree.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check shared signs, tail estimates and measurable transfer at the critical scale.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the finite majority estimates, conditional sign and path bounds, the implications of
+    diameter limits and the Yule consistency equivalence under the stated height conditions. Algorithm correctness
+    on accurate matrices, the generation of the random topologies, Brownian and branching walk estimates and the
+    selection of a worst assignment belong to the manuscript. The formal experiment brackets success between the
+    pathwise bound and the probability of finite correction on a reference tree.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: RandomTreeDistanceChallenge.distance_defined_iff
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 1, finite correction
+  - lean: RandomTreeDistanceChallenge.likelihood_moments
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 1 and Corollary 2, majority and joint probability
+  - lean: RandomTreeDistanceChallenge.pair_probability_upper
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 1 and Corollary 2, majority and joint probability
+  - lean: RandomTreeDistanceChallenge.conditional_upper
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 1 and Corollary 2, majority and joint probability
+  - lean: RandomTreeDistanceChallenge.joint_probability_upper
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 1 and Corollary 2, majority and joint probability
+  - lean: RandomTreeDistanceChallenge.joint_sample_lower
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 1 and Corollary 2, majority and joint probability
+  - lean: RandomTreeDistanceChallenge.uniform_fixed_confidence
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Corollary 3 and Section 3, diameter quantiles
+  - lean: RandomTreeDistanceChallenge.uniform_consistency_iff
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Corollary 3 and Section 3, diameter quantiles
+  - lean: RandomTreeDistanceChallenge.yule_polynomial_bounds
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Corollary 3 and Section 3, diameter quantiles
+  - lean: RandomTreeDistanceChallenge.variable_rate_bounds
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Corollary 3 and Section 3, diameter quantiles
+  - lean: RandomTreeDistanceChallenge.spacedLeaves
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Lemma 4, spacing along the diameter
+  - lean: RandomTreeDistanceChallenge.site_law
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.pair_unit
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.pair_mean
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.pair_mult
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.dist_nonneg
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.dist_self
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.dist_le
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.diam_attained
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, split distances and sign laws
+  - lean: RandomTreeDistanceChallenge.simultaneousPositive
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, simultaneous positivity
+  - lean: RandomTreeDistanceChallenge.diameterObstruction
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, diameter obstruction
+  - lean: RandomTreeDistanceChallenge.signed_deviation
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, signed tail and logarithmic accuracy
+  - lean: RandomTreeDistanceChallenge.log_accuracy
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, signed tail and logarithmic accuracy
+  - lean: RandomTreeDistanceChallenge.pathAccuracy
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, matrix accuracy and reference paths
+  - lean: RandomTreeDistanceChallenge.dominatedAccuracy
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, matrix accuracy and reference paths
+  - lean: RandomTreeDistanceChallenge.diameterFloor
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, matrix accuracy and reference paths
+  - lean: RandomTreeDistanceChallenge.weightedAccuracy
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, matrix accuracy and reference paths
+  - lean: RandomTreeDistanceChallenge.finiteSaturation
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, complete correction and transfer bounds
+  - lean: RandomTreeDistanceChallenge.farDiameterSaturation
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 5, complete correction and transfer bounds
+  - lean: RandomTreeDistanceChallenge.treeBounds
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Section 4, reference-tree bounds for Corollary 6
+  - lean: RandomTreeDistanceChallenge.weightedLimit
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Corollary 6, transfer through the model law
+  - lean: RandomTreeDistanceChallenge.uniformSharpCurve
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 7, uniform diameter law
+  - lean: RandomTreeDistanceChallenge.yuleSharpExponent
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, leading exponent
+  - lean: RandomTreeDistanceChallenge.windowFloor
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, finite conditional estimates
+  - lean: RandomTreeDistanceChallenge.windowRecovery
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, finite conditional estimates
+  - lean: RandomTreeDistanceChallenge.windowObstruction
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, finite conditional estimates
+  - lean: RandomTreeDistanceChallenge.windowConfidence
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, fixed confidence and consistency
+  - lean: RandomTreeDistanceChallenge.criticalConsistency
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, fixed confidence and consistency
+  - lean: RandomTreeDistanceChallenge.heightWindow
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, height criterion and logarithmic correction
+  - lean: RandomTreeDistanceChallenge.yuleWindow
+    module: RandomTreeDistance.Solution
+    status: lean-verified
+    source: Theorem 8, height criterion and logarithmic correction

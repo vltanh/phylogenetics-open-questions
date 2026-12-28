@@ -1,0 +1,36 @@
+# Finite-sample parsimony confidence sets for nucleotide trees
+
+Cavender formulates quartet confidence sets for independent binary characters. Felsenstein asks how to extend the procedure to nucleotide data and to more than four species. He gives the symmetric four-state quartet calibration with all-site parameter \(3/16\) and tabulates finite cutoffs. Steel constructs many-taxon confidence collections by simultaneously testing induced quartets in the binary model. The result below gives the sharp all-site calibration for arbitrary equilibrium frequencies and applies it to the simultaneous construction. [Cavender (1978), pp. 272 and 275 to 277](https://doi.org/10.1016/0025-5564(78)90089-5) · [Felsenstein (1981), Eq. (7) and p. 375](https://doi.org/10.1007/BF01734359) · [Felsenstein (1988), pp. 538 and 539 and Table 1](https://doi.org/10.1146/annurev.ge.22.120188.002513) · [Steel (1989), Theorem 8.15](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf)
+
+## A sharp quartet bound
+
+Take \(N\) independent sites on a common unrooted binary quartet. Each site has a stationary equal-input law on a finite unordered alphabet with the same frequency vector \(\pi\). On edge \(e\) the child copies the parent with probability \(1-p_e\) and otherwise draws independently from \(\pi\). The replacement probabilities may differ by site. Frequencies and replacement probabilities can take boundary values. Use all columns, including constants.
+
+Ordinary unit-cost parsimony distinguishes the three topologies only on patterns with two distinct symbols occurring twice each. Such a column favors the split grouping equal states by one step over each rival. Assigning the two symbols to opposite interior vertices gives score one on the matching topology. No single change can give the required partition on a crossing topology, and assigning one symbol to both interior vertices gives score two there. A constant scores zero, a singleton scores one, and a three-state or four-state column scores two or three, respectively, on every topology. For a three-state column, assigning the repeated symbol to both interior vertices realizes the lower bound of two changes. For a four-state column, the two interior vertices can be given the states of the same-side leaves, realizing three changes.
+
+Let \(X_j\) count the columns supporting split \(j\), and let \(j_0\) be the true split. For every integer \(h\geq 1\), the supremum probability that the true split scores at least \(h\) steps worse than its best rival is
+\[
+\Pr\{\operatorname{Binomial}(N,b)\geq h\},
+\qquad b=\sum_s\pi_s^2(1-\pi_s).
+\]
+The same sharp bound holds for selecting a wrong unique winner by a gap of at least \(h\) to its runner-up.
+
+Cut the edges at which a replacement draw is made. Conditional on the cuts, the components receive independent colors from \(\pi\). A pattern supporting a split requires every component's marked leaves to lie within one of its two equal pairs. If a component contains a pair, the support can only be for the split containing that pair. Both pairs of a wrong split cannot be components because their connecting paths intersect in the true quartet. Its other two components must therefore be singletons that both draw the same color \(s\), while the paired component draws another color, giving probability \(b\). Cut configurations incompatible with either wrong split contribute zero. [Casanellas and Steel, Proposition 2 and equations (1) and (3)](https://doi.org/10.1007/s00285-016-1055-8)
+
+When the four marked leaves lie in separate components, the probability of either wrong split is \(2\sum_{s\ne t}\pi_s^2\pi_t^2\). For an unordered pair of frequencies \(p,q\), its contribution is \(4p^2q^2\leq pq(p+q)\), since \(4pq\leq(p+q)^2\leq p+q\). The sum of these upper bounds is \(b\). Thus the wrong-support indicator at each site has probability at most \(b\). The indicators are independent. Their sum is stochastically bounded by \(\operatorname{Binomial}(N,b)\), by coupling each indicator with a success of probability \(b\) using a shared uniform draw. Each error event requires at least \(h\) wrong-support columns.
+
+For sharpness, keep the path joining a pair of leaves on opposite sides of the true split uncut and cut the pendant edges of the other two leaves. The paired component and two singleton components make only one wrong split possible as a support pattern. Its count is binomial with parameter \(b\), and each of those columns contributes one step to both error gaps. This realizes equality in the closed model, with strictly positive finite edge lengths approaching it by continuity. At the boundary, every informative column favors the wrong split, so ascertainment on informative columns changes the calibration.
+
+For uniform frequencies on \(q\) states, \(b=(q-1)/q^2\), giving \(1/4\) in the binary case and \(3/16\) for four states when all columns are used. For unknown \(\pi\), the distribution-free \(b=1/4\) follows because \(b\) is a \(\pi\)-weighted average of the values \(\pi_s(1-\pi_s)\leq 1/4\). Equal mass on two states attains this bound and can be approached with strictly positive frequencies on a larger alphabet. The smaller frequency-specific tail requires the frequencies to be supplied.
+
+## A simultaneous confidence set
+
+Choose a nonempty collection of quartets before observing the data. Let \(Q\) be its size, for example \(\binom n4\) if every quartet is tested. For a desired error level \(0<\alpha<1\), use the smallest positive integer \(h\) with binomial upper tail at most \(\alpha/Q\). This includes \(h=N+1\) when there is no smaller such cutoff. For each tested quartet, retain every split \(j\) with \(\max_k X_k-X_j<h\). The confidence set comprises all binary topologies whose restriction to each tested quartet is retained.
+
+Restricting the stationary equal-input law to the quartet composes adjacent transitions along a path. The copy probability of the composite transition is the product of its copy probabilities, because after any fresh draw the marginal remains \(\pi\). Independence across the original columns is preserved. Hence any true quartet restriction is excluded with probability at most \(\alpha/Q\), and a union bound gives whole-tree coverage at least \(1-\alpha\). The bound permits arbitrary dependence between overlapping quartet events. It applies to each fixed generating binary topology, including a designated zero-edge refinement.
+
+The local lists are a representation of the confidence set. They can be computed with \(O(NQ)\) site comparisons and checked against the restrictions of any candidate tree without enumerating tree space. For five taxa with \(N=20\), \(\alpha=0.05\) and uniform four-state frequencies, \(h=9\) when all quartets are tested. A local table with support counts \((10,2,1)\) retains its first two splits.
+
+## Reproducibility
+
+Run `python check.py` for exact enumeration over cut configurations and state assignments. Run `python check_markov.py` for exact likelihoods from the Markov transition matrices, direct minimization of the parsimony costs over interior states, boundary attainments, and a joint coverage calculation on overlapping quartets. [Lean scope and standalone archive](LEAN.md)

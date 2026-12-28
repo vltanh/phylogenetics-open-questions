@@ -1,0 +1,14 @@
+import DepthCuts.Proofs
+
+#print axioms DepthCuts.binary_child_outer_product
+#print axioms DepthCuts.signed_child_outer_products_are_psd
+#print axioms DepthCuts.child_cut_row_zero
+#print axioms DepthCuts.weighted_child_cuts_telescope
+#print axioms DepthCuts.deepest_matching_degree
+#print axioms DepthCuts.augmented_odd_cut_identity
+#print axioms DepthCuts.blossom_violation_iff
+#print axioms DepthCuts.balanced_occupancy_bound
+#print axioms DepthCuts.consecutive_occupancy_attains
+#print axioms DepthCuts.independent_binary_child_witness
+#print axioms DepthCuts.independent_matching_witness
+#print axioms DepthCuts.eight_taxon_split_objective

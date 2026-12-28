@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathcal E}
+\newcommand{\R}{\mathcal R}
+\newcommand{\one}{\mathbf1}
+\title{Exact circular-order optimization for Noisy:\\
+doubleton columns, traveling-salesman equivalence, and hardness}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Dress et al. proposed choosing a circular taxon order that minimizes the
+fraction of alignment sites classified as noisy, before reconstructing a tree.
+We identify the exact objective on binary columns with two occurrences of one
+state. A column receives population shuffle score $\frac{n-3}{n-1}$ precisely when
+those two taxa are adjacent, and zero otherwise. Consequently, at every
+nontrivial fixed cutoff, optimal retained-site ordering contains Hamiltonian
+cycle as an exact special case. The restricted decision problem is NP-complete
+even for a fixed two-letter alphabet, no gaps, three occurrences of the rare
+state in every sequence, and a planar cubic column-incidence graph. For
+arbitrary site multiplicities and rational weights, both retained weight and
+total shuffle score are exactly weighted traveling-salesman objectives.
+The equivalence supplies an exact subset-DP implementation for the whole
+doubleton class. The contribution is the calibrated Noisy reduction and its
+scope; Hamiltonian-cycle hardness and subset dynamic programming are established
+results. All numbered finite statements have matching Lean proofs accepted
+by the pinned build and sandboxed default-kernel Comparator.
+\end{abstract}
+
+\section{The question and the objective}
+
+Dress et al.~\cite{dress} define a site score from the number of changes in
+character state around a circular order. Their final discussion proposes
+first minimizing the fraction of randomized sites over circular orders, then
+inferring a tree from the retained alignment. This is question
+\texttt{dress2008.4} in the accompanying catalogue. We give a complexity
+boundary and an exact algorithmic reduction for its first stage. The second
+stage, statistical consistency, and empirical improvements to inferred trees
+are outside the result.
+
+Let $V$ be $n\ge4$ taxa. Represent a circular order by the set $C$ of its
+unordered consecutive pairs. Equivalently, $C$ is a connected, simple,
+spanning graph in which every vertex has degree two; rotation and reversal
+do not change $C$. For a binary column with ones on $S\subseteq V$, put
+\[
+ \nu_C(S)=|\{e\in C:|e\cap S|=1\}|.
+\]
+This is the literal number of adjacent pairs with different symbols. For
+a doubleton column, $|S|=2$, uniform shuffling places its two ones uniformly
+on the $\binom n2$ pairs. Its exact population score is
+\begin{equation}\label{eq:score}
+ q_C(S)=\frac{|\{T\in\tbinom V2:\nu_C(T)>\nu_C(S)\}|}{\binom n2}.
+\end{equation}
+Every placement has the same number $2!(n-2)!$ of underlying permutations.
+Thus this is the exact probability estimated by the original shuffling step;
+we do not replace its statistic by a distance surrogate.
+
+For a collection $A\subseteq\binom V2$, the retained columns are
+\[
+ \R_\tau(C,A)=\{S\in A:q_C(S)\ge\tau\}.
+\]
+The program description removes scores strictly below the cutoff, hence
+retains equality. The source's Figure~1 instead uses a strict plotting
+criterion. We give the corresponding boundary explicitly. The principal
+results concern exact probabilities, not a fresh Monte Carlo estimate at
+each candidate order. No coupling convention for such random estimates is
+assumed.
+
+\section{Exact calibration and the graph reduction}
+
+\begin{lemma}[Literal changes and incidence counts]\label{lem:bridge}
+The cut count $\nu_C(S)$ equals the number of edges whose endpoint symbols
+in the binary column differ. If $G\subseteq\binom V2$ is $d$-regular, then
+$2|G|=dn$. In particular, every circular order has $|C|=n$.
+In the alignment with one column for every $S\in G$, the number of ones in
+row $v$ is exactly $\deg_G(v)$.
+\end{lemma}
+\begin{proof}
+A two-element edge has different endpoint states precisely when it meets
+$S$ in exactly one point. Counting incidences between vertices and edges
+once from each side gives $\sum_v\deg_G(v)=\sum_{e\in G}|e|=2|G|$.
+The row statement is the same incidence count at one vertex.
+\end{proof}
+
+\begin{theorem}[The complete doubleton score]\label{thm:score}
+For every circular order $C$ and every $S\in\binom V2$,
+\begin{equation}\label{eq:doubleton}
+ \nu_C(S)=\begin{cases}2&S\in C,\\4&S\notin C,\end{cases}
+ \qquad
+ q_C(S)=\begin{cases}\alpha_n&S\in C,\\0&S\notin C,\end{cases}
+ \quad \alpha_n=\frac{n-3}{n-1}\in(0,1).
+\end{equation}
+If $0<\tau\le\alpha_n$, retention under $q\ge\tau$ is exactly adjacency.
+For strict retention $q>\tau$, the corresponding range is
+$0\le\tau<\alpha_n$. In particular, $\alpha_n>4/5$ for every $n\ge12$.
+\end{theorem}
+\begin{proof}
+Write $S=\{a,b\}$ and let $I_a,I_b$ be the two incident-edge sets in $C$.
+The cut consists of $(I_a\setminus I_b)\cup(I_b\setminus I_a)$, a disjoint
+union. Both incident sets have size two. Their intersection is the singleton
+$\{\{a,b\}\}$ when $\{a,b\}\in C$, and is empty otherwise. This proves
+the breakpoint formula. Exactly $n$ of the $\binom n2$ shuffled placements
+are edges of $C$. If the observed breakpoint count is two, the strict upper
+tail therefore has size $\binom n2-n$; if it is four, the upper tail is empty.
+Consequently
+\[
+ \frac{\binom n2-n}{\binom n2}=\frac{n-3}{n-1}.
+\]
+The cutoff statements follow from the two score values. The final strict
+inequality is equivalent to $n>11$.
+\end{proof}
+
+The formula also records the degenerate cutoff regimes without ambiguity:
+under $q\ge\tau$, every doubleton is retained when $\tau\le0$, and none
+is retained when $\tau>\alpha_n$. At $n=11$, $\alpha_n=4/5$ exactly, so
+the weak and strict conventions disagree.
+
+\begin{theorem}[Exact Hamiltonian-cycle reduction]\label{thm:reduction}
+Let $A\subseteq\binom V2$ and $0<\tau\le\alpha_n$. Then, for every
+circular order $C$,
+\begin{equation}\label{eq:retained}
+ \R_\tau(C,A)=A\cap C,\qquad
+ |\R_\tau(C,A)|\le n,\qquad
+ |\R_\tau(C,A)|=n\ \Longleftrightarrow\ C\subseteq A.
+\end{equation}
+Thus a circular order retaining $n$ columns exists if and only if the graph
+$(V,A)$ is Hamiltonian. If $A$ is cubic, the encoding has $3n/2$ columns
+and exactly three ones in every sequence.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:score} identifies the retained set with $A\cap C$.
+Lemma~\ref{lem:bridge} gives $|C|=n$. An intersection with $C$ has size
+$n$ precisely when it equals $C$. Existence of such a connected spanning
+degree-two subgraph is the usual Hamiltonian-cycle condition. The cubic
+counts follow from the incidence identities of Lemma~\ref{lem:bridge}.
+\end{proof}
+
+\paragraph{Complexity consequence, using established Hamiltonicity hardness.}
+Fix any rational cutoff $0<\tau<1$. For all sufficiently large $n$,
+$\tau\le\alpha_n$. Encode a graph by the two-letter column
+$x^e_v=\mathtt A$ if $v\in e$, and $\mathtt C$ otherwise, for each edge $e$.
+Theorem~\ref{thm:reduction} is an exact many-one reduction. Garey, Johnson
+and Tarjan~\cite{gjt} proved Hamiltonian cycle NP-complete for planar cubic
+three-connected graphs. Restricting that source problem to orders above
+any fixed constant removes only finitely many instances and preserves
+NP-hardness. Its alignment encoding has $n\cdot3n/2$ symbols, and a proposed
+circular order can be checked in polynomial time using
+Theorem~\ref{thm:score}. Therefore the \emph{restricted doubleton decision
+problem} ``retain at least $n$ columns'' is NP-complete, even with the stated
+planarity, regularity, fixed alphabet and equal row-composition restrictions.
+The cutoff $4/5$ works for every $n\ge12$, for either retention convention.
+The unrestricted exact-score optimization is consequently NP-hard; we make
+no general NP-membership assertion for arbitrary site multiplicities and
+state alphabets. The complexity framework and the source NP-completeness
+theorem are cited background, not re-formalized in this package.
+
+\section{Traveling-salesman equivalence, including repeated sites}
+
+\begin{theorem}[The unweighted metric identity]\label{thm:metric}
+Give each unordered pair distance one when it lies in $A$, and distance
+two otherwise. Let $L_A(C)$ be the resulting tour cost. Under the cutoff
+hypotheses of Theorem~\ref{thm:reduction},
+\begin{equation}\label{eq:tsp}
+ |\R_\tau(C,A)|+L_A(C)=2n.
+\end{equation}
+In particular, two circular orders have the reverse weak ordering by
+retained count and by tour cost, and the sets of optima coincide.
+\end{theorem}
+\begin{proof}
+The cost is $|C|+|C\setminus A|$. The disjoint union of $C\cap A$ and
+$C\setminus A$ has size $n$; now use Theorem~\ref{thm:reduction}.
+\end{proof}
+
+The distance assignment, with zero diagonal, is a metric: every nonzero
+distance is at least one and at most two. This connects the exact objective
+to the classical $(1,2)$ traveling-salesman problem~\cite{py}. We do not
+claim that an approximation ratio for tour cost transfers unchanged to a
+ratio for retained or discarded columns, since the identity has an additive
+term $2n$.
+
+\begin{theorem}[Weights, multiplicities and soft scores]\label{thm:weighted}
+Let a finite site index set $J$ have doubleton supports $P_j\in\binom V2$
+and rational weights $w_j$. Repeated supports are allowed. Put
+\[
+ W_e=\sum_{j:P_j=e}w_j,\qquad W(C)=\sum_{e\in C}W_e.
+\]
+Then
+\begin{align*}
+ \sum_j w_j\one\{q_C(P_j)\ge\tau\}&=W(C)
+       &&(0<\tau\le\alpha_n),\\
+ \sum_j w_j q_C(P_j)&=\alpha_n W(C).
+\end{align*}
+The usual nonnegative site-weight case is included. Hence the entire
+doubleton class, with arbitrary lengths and repeated columns, reduces
+exactly to maximum-weight Hamiltonian cycle.
+\end{theorem}
+\begin{proof}
+Insert the two score values from Theorem~\ref{thm:score}, then interchange
+the finite sum over sites with the sum over their common support. This
+gives $W(C)$ for thresholded scores and $\alpha_nW(C)$ for soft scores.
+\end{proof}
+
+\section{An exact implementation and its limits}
+
+The supplied program compresses sites into edge weights and applies the
+classical Held--Karp subset dynamic program~\cite{hk}. Fix a taxon $r$.
+For $r\in B$ and $v\in B\setminus\{r\}$, store the maximum weight
+$D(B,v)$ of a path from $r$ through exactly $B$, ending at $v$. The recurrence
+is
+\[
+ D(\{r\},r)=0,\qquad
+ D(B,v)=\max_{u\in B\setminus\{v\}}
+       \{D(B\setminus\{v\},u)+W_{\{u,v\}}\}.
+\]
+An absent state is infeasible, rather than assigned zero. Closing the path
+gives $\max_{v\ne r}(D(V,v)+W_{\{v,r\}})$. The predecessor table supplies
+the circular order. The standard subset count gives $O(n^2 2^n)$ arithmetic
+operations and $O(n2^n)$ space, after $O(nm)$ reading of an $n$-by-$m$
+alignment. This is a useful exact baseline for modest taxon counts, not a
+polynomial-time method for large general alignments. Rational input weights
+are handled exactly. The recurrence, implementation refinement and bit-cost
+accounting are established algorithmic background and executable work,
+outside the finite Lean reduction targets.
+
+For a 12-taxon prism graph, the example alignment has 18 columns and three
+\texttt A symbols per sequence. The exact solver retains 12 columns, each
+with score $9/11>4/5$, and supplies the filtered alignment and taxon order.
+Small exhaustive checks independently evaluate literal symbol changes;
+weighted DP outputs are compared with a separate permutation optimizer.
+These computations test the implementation and boundary conventions, not
+the asymptotic proof or publication priority.
+
+\section{Formal correspondence, attribution and remaining work}
+
+The Lean model represents a circle as a connected spanning simple
+degree-two graph, an edge as a two-element finite set, and a column as its
+actual Boolean incidence function. Uniform shuffling is the uniform finite
+space of all two-element supports in \eqref{eq:score}. The cut identity,
+degree sum, breakpoint counts and shuffle histogram are proved; they are
+not assumptions of the reduction. The following map covers every numbered
+statement above and the graph-to-column bridge.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Principal Lean declarations\\
+\midrule
+Lemma~\ref{lem:bridge} & \texttt{literal\_breaks\_eq}, \texttt{regular\_handshake},\\
+ & \texttt{circle\_card}, \texttt{row\_ones\_eq\_degree}\\
+Theorem~\ref{thm:score} & \texttt{doubleton\_breaks}, \texttt{shuffle\_winners},\\
+ & \texttt{exact\_score}, \texttt{retention\_iff}, \texttt{strict\_retention\_iff}\\
+Theorem~\ref{thm:reduction} & \texttt{retained\_eq\_inter}, \texttt{retains\_n\_iff},\\
+ & \texttt{hamiltonian\_reduction}, \texttt{cubic\_encoding}\\
+Theorem~\ref{thm:metric} & \texttt{tsp\_identity}, \texttt{same\_optimum\_orders}\\
+Theorem~\ref{thm:weighted} & \texttt{weighted\_tsp\_identity}, \texttt{score\_tsp\_identity}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pinned Lean build and sandboxed Comparator with Lean's default kernel
+accepted all 20 targets. The enforcing axiom audit covered 98 library and
+Solution declarations. NanoDa was disabled in the local Comparator run.
+
+The source question predates this draft by 18 years. Targeted primary-source
+and repository searches found no earlier attempt at this exact calibrated
+reduction. This is not an exhaustive novelty certification. Circular-order
+methods, consecutive-ones problems, Hamiltonicity reductions and the
+traveling-salesman algorithms are well established. The contribution for
+review is their exact connection to the original Noisy shuffle cutoff,
+including its strictness boundary, balanced binary encoding and weighted
+identity. The result leaves general-column optimization, approximation
+guarantees for biologically appropriate losses, and the statistical behavior
+of the complete two-stage reconstruction procedure open. We do not infer
+that retaining more high-scoring columns always gives a better tree.
+
+\begin{thebibliography}{9}
+\bibitem{dress} A. W. M. Dress, C. Flamm, G. Fritzsch, S. Gr\"unewald,
+M. Kruspe, S. J. Prohaska and P. F. Stadler.
+Noisy: Identification of problematic columns in multiple sequence alignments.
+\emph{Algorithms for Molecular Biology} 3 (2008), 7.
+\href{https://doi.org/10.1186/1748-7188-3-7}{doi:10.1186/1748-7188-3-7}.
+\bibitem{gjt} M. R. Garey, D. S. Johnson and R. E. Tarjan.
+The planar Hamiltonian circuit problem is NP-complete.
+\emph{SIAM Journal on Computing} 5 (1976), 704--714.
+\href{https://doi.org/10.1137/0205049}{doi:10.1137/0205049}.
+\bibitem{py} C. H. Papadimitriou and M. Yannakakis.
+The traveling salesman problem with distances one and two.
+\emph{Mathematics of Operations Research} 18 (1993), 1--11.
+\href{https://doi.org/10.1287/moor.18.1.1}{doi:10.1287/moor.18.1.1}.
+\bibitem{hk} M. Held and R. M. Karp.
+A dynamic programming approach to sequencing problems.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+10 (1962), 196--210.
+\href{https://doi.org/10.1137/0110015}{doi:10.1137/0110015}.
+\end{thebibliography}
+\end{document}
