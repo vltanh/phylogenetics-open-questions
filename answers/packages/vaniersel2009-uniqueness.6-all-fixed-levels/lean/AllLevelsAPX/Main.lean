@@ -1,5 +1,5 @@
 module
-public import AllLevelsAPX.Defs
+public import AllLevelsAPX.SourceDefs
 
 public section
 namespace AllLevelsAPX

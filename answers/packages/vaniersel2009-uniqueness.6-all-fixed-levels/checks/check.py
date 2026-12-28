@@ -1,223 +1,261 @@
-"""Construct and test the unweighted fixed-level reduction using actual DAG switchings."""
-from collections import defaultdict
+"""Finite checks on actual labelled networks and the graph reductions."""
+
+from collections import Counter, defaultdict
+from fractions import Fraction
 from itertools import combinations, permutations, product
-from math import isqrt
+from pathlib import Path
 from random import Random
+import sys
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "algorithms"))
+from transfer import (Instance, Network, decode, encode, fallback_order, frame, links,
+                      network, private, subcubic, trip)
+
 
 rng = Random(4111)
 
 
-def generator(k):
-    r = ("root",)
-    if k == 1:
-        return [(r, ("sink", 1))]*2, [("sink", 1)], 1
-    edges = [(r, (lane, 1)) for lane in ("L", "R")]
-    for j in range(1, k):
-        for lane in ("L", "R"):
-            edges.append(((lane, j), ("sink", j)))
-            edges.append(((lane, j), (lane, j+1) if j+1 < k else ("sink", k)))
-    target = edges.index((("L", k-1), ("sink", k)))
-    return edges, [("sink", j) for j in range(1, k+1)], target
+def blobs(N, k):
+    """Find maximal nontrivial blocks by an undirected depth first search."""
+    seen, low, stack, blocks = {}, {}, [], []
 
-
-def trip(a, b, c):
-    return min(a, b), max(a, b), c
-
-
-class Switchings:
-    def __init__(self, edges, leaves):
-        parents = defaultdict(list)
-        for u, v in edges:
-            parents[v].append(u)
-        nodes = {t for edge in edges for t in edge}
-        ids = {u: i for i, u in enumerate(nodes)}
-        hybrid = [v for v in nodes if len(parents[v]) == 2]
-        self.masks = []
-        for bits in product((0, 1), repeat=len(hybrid)):
-            pick = dict(zip(hybrid, bits))
-            memo = {}
-            def anc(v):
-                if v not in memo:
-                    memo[v] = (1 << ids[v]) | (anc(parents[v][pick.get(v, 0)]) if parents[v] else 0)
-                return memo[v]
-            self.masks.append({lab: anc(u) for lab, u in leaves.items()})
-
-    def has(self, t):
-        a, b, c = t
-        return any(M[a] & M[b] & ~M[c] for M in self.masks)
-
-
-def network(k, regions):
-    """An edge side has an ordered list of exits, each exit carrying a group of labels."""
-    arcs, sinks, _ = generator(k)
-    edges, leaves = [], {}
-    def attach(u, group):
-        assert group
-        for a in group[:-1]:
-            node = ("branch", len(edges))
-            v = ("taxon", a)
-            edges.extend([(u, node), (node, v)])
-            leaves[a] = v
-            u = node
-        a = group[-1]
-        v = ("taxon", a)
-        edges.append((u, v))
-        leaves[a] = v
-    for i, (u, v) in enumerate(arcs):
-        for j, group in enumerate(regions.get(i, [])):
-            port = ("port", i, j)
-            edges.append((u, port))
-            attach(port, group)
-            u = port
-        edges.append((u, v))
-    for j, u in enumerate(sinks, len(arcs)):
-        groups = regions[j]
-        attach(u, [a for group in groups for a in group])
-    return Switchings(edges, leaves)
-
-
-def frame(k):
-    arcs, sinks, target = generator(k)
-    nside = len(arcs)+len(sinks)
-    marks = [(s, 0) for s in range(nside)]
-    if k == 1:
-        marks.insert(1, (0, 1))
-    z = marks.index((target, 0))
-    x = len(marks)-1
-    regs = defaultdict(list)
-    for a, (s, _) in enumerate(marks):
-        regs[s].append([a])
-    N = network(k, regs)
-    Q = {trip(a, b, c) for a, b, c in permutations(range(len(marks)), 3) if a < b and N.has((a,b,c))}
-    return marks, x, z, Q
-
-
-def links(m):
-    l = isqrt(m-1)+1
-    graph = []
-    for a, b in product(range(l), repeat=2):
-        u = a*l+b
-        for i, j in ((a+2*b,b), (a+2*b+1,b), (a,b+2*a), (a,b+2*a+1)):
-            v = (i%l)*l+j%l
-            if u != v:
-                graph.append((u, v))
-    return l*l, graph
-
-
-def construct(k, arcs, use_links):
-    marks, x, z, Q = frame(k)
-    private = defaultdict(list)
-    guards, data = set(), set()
-    size, edges = links(len(arcs)) if use_links else (1, [])
-    next_tag = max(max(e) for e in arcs)+1
-    anchors = [(next_tag+2*i, next_tag+2*i+1) for i in range(size)]
-    next_tag += 2*size
-    counts = defaultdict(set)
-    def add(placements, kind):
-        nonlocal next_tag
-        p = {}
-        for j in range(len(marks)):
-            if j in (x, z):
+    def search(u, prev):
+        low[u] = seen[u] = len(seen)
+        for v in N.children[u] + N.parents[u]:
+            if v == prev:
                 continue
-            p[j] = next_tag
-            private[j].append(next_tag)
-            next_tag += 1
-        group = set()
-        for xx, zz in placements:
-            rename = dict(p)
-            rename[x], rename[z] = xx, zz
-            group.update(trip(rename[a], rename[b], rename[c]) for a, b, c in Q)
-        assert guards.isdisjoint(group)
-        guards.update(group)
-        counts[kind].add(len(group))
-    for i, (u,v) in enumerate(arcs):
-        xx, zz = anchors[i if use_links else 0]
-        add([(xx,zz),(xx,u),(xx,v)], "local")
-        data.add(trip(xx,v,u))
-    for i,j in edges:
-        a,b = anchors[i]
-        c,d = anchors[j]
-        for _ in range(5):
-            add([(a,b),(a,d),(c,d)], "link")
-    assert len(data) == len(arcs) and guards.isdisjoint(data)
-    for values in counts.values():
-        assert len(values) == 1
-    def witness(order):
-        regs = defaultdict(list)
-        for a, (s, _) in enumerate(marks):
-            if a == z:
-                regs[s].extend([[v] for _,v in anchors]+[[v] for v in order])
-            elif a == x:
-                regs[s].append([a for a,_ in anchors])
+            if v in seen:
+                if seen[v] < seen[u]:
+                    low[u] = min(low[u], seen[v])
+                    stack.append((u, v))
             else:
-                regs[s].append(private[a])
-        return network(k, regs)
-    return guards, data, counts, witness
+                stack.append((u, v))
+                search(v, u)
+                low[u] = min(low[u], low[v])
+                if low[v] >= seen[u]:
+                    B = set()
+                    while True:
+                        e = stack.pop()
+                        B.update(e)
+                        if e == (u, v):
+                            break
+                    if len(B) >= 3:
+                        blocks.append(B)
+    search(N.root, None)
+    assert not stack and len(seen) == len(N.nodes)
+    for B in blocks:
+        retics = sum(len(N.parents[t]) == 2 for t in B)
+        assert retics <= k
+        assert sum(a in B and b in B for a, b in N.edges) == len(B) - 1 + retics
+        assert sum(a in B and b not in B for a, b in N.edges) >= 3
+    return blocks
 
 
-def local_tests():
-    alternatives = 0
+def partitions(leaves):
+    if not leaves:
+        yield []
+        return
+    x, *rest = leaves
+    for groups in partitions(rest):
+        yield [(x,)] + groups
+        for i, group in enumerate(groups):
+            yield groups[:i] + [(x,) + group] + groups[i+1:]
+
+
+def shapes(labels):
+    """Root split or a gall with nonempty pieces on its exits."""
+    if len(labels) == 1:
+        yield ("tip", labels[0])
+        return
+    for groups in partitions(labels):
+        if len(groups) < 2:
+            continue
+        for pieces in product(*(list(shapes(U)) for U in groups)):
+            if len(groups) == 2:
+                yield ("split",) + pieces
+            else:
+                for s in permutations(pieces):
+                    for cut in range(len(s)):
+                        left, right = s[1:1+cut], s[1+cut:]
+                        if left < right:
+                            yield ("gall", s[0], left, right)
+
+
+def realize(shape):
+    edges, leaves = [], {}
+
+    def descend(u, item):
+        tag = item[0]
+        if tag == "tip":
+            leaves[item[1]] = u
+        elif tag == "split":
+            for subtree in item[1:]:
+                v = ("branch", len(edges))
+                edges.append((u, v))
+                descend(v, subtree)
+        else:
+            sink = ("sink", len(edges))
+            for side in item[2:]:
+                v = u
+                for subtree in side:
+                    w, tip = ("port", len(edges)), ("tip", len(edges))
+                    edges.extend([(v, w), (w, tip)])
+                    descend(tip, subtree)
+                    v = w
+                edges.append((v, sink))
+            v = ("branch", len(edges))
+            edges.append((sink, v))
+            descend(v, item[1])
+    descend("root", shape)
+    return Network(edges, leaves)
+
+
+def rigidity():
+    Q = frame(1)[3]
+    fits = []
+    for shape in shapes(tuple(range(4))):
+        N = realize(shape)
+        blobs(N, 1)
+        if all(map(N.oracle(), Q)):
+            fits.append(shape)
+    assert fits == [("gall", ("tip", 3), (("tip", 0), ("tip", 1)), (("tip", 2),))]
+    Q = frame(2)[3]
+    symmetric = {p for p in permutations(range(8))
+                 if all(trip(p[a], p[b], p[c]) in Q for a, b, c in Q)}
+    flip = (1, 0, 4, 5, 2, 3, 6, 7)
+    swap = (0, 1, 3, 2, 5, 4, 7, 6)
+    assert symmetric == {tuple(range(8)), flip, swap, tuple(flip[i] for i in swap)}
     for k in range(1, 5):
-        marks, x, z, Q = frame(k)
-        n = len(marks)
-        for a in [x,z]:
-            expected = marks[a][0]
-            for side in range(max(s for s,_ in marks)+1):
-                base = defaultdict(list)
-                for j,(s,_) in enumerate(marks):
-                    base[s].append([j])
-                for pos in range(len(base[side])+1):
-                    regs = {s:[t[:] for t in v] for s,v in base.items()}
-                    regs[side].insert(pos,[n])
-                    N = network(k, regs)
-                    renamed = (trip(*(n if t==a else t for t in r)) for r in Q)
-                    valid = all(N.has(t) for t in renamed)
-                    assert valid == (expected == side), (k,a,side,pos)
-                    alternatives += 1
-        # Within one exit a and b must stay together against x.
+        slots, x, z, Q = frame(k)
+        n = len(slots)
         base = defaultdict(list)
-        for j,(s,_) in enumerate(marks):
-            base[s].append([j])
-        base[marks[z][0]].insert(0,[n,n+1])
-        N = network(k, base)
-        assert N.has((n,n+1,x)) and not N.has((n,x,n+1)) and not N.has((n+1,x,n))
-    return alternatives
+        for i, side in enumerate(slots):
+            base[side].append([i])
+        for a in [x, z]:
+            for side in range(max(slots) + 1):
+                for pos in range(len(base[side]) + 1):
+                    regions = {s: groups.copy() for s, groups in base.items()}
+                    regions[side].insert(pos, [n])
+                    N = network(k, regions)
+                    has = N.oracle()
+                    assert len(blobs(N, k)) == 1
+                    good = all(has(trip(*(n if u == a else u for u in t))) for t in Q)
+                    assert good == (side == slots[a]), (k, a, side, pos)
+        base[slots[z]].insert(0, [n, n+1])
+        has = network(k, base).oracle()
+        assert has((n, n+1, x)) and not has((n, x, n+1)) and not has((n+1, x, n))
+    print("PASS exhaustive reduced level-one frames, level-two label symmetries and marker moves")
 
 
-def run_canonical():
-    arcs = [(0,1),(1,2),(2,0)]
-    checked = 0
-    for k in range(1, 5):
-        small = construct(k,arcs,False)
-        large = construct(k,arcs,True)
-        for guards,data,counts,make in (small,large):
+def recovered(T, N, one=False):
+    assert set(N.leaves) == set(range(len(T.labels)))
+    blocks = blobs(N, T.k)
+    if one:
+        assert len(blocks) == 1
+    has = N.oracle()
+    value = sum(map(has, T.dense))
+    r = T.recover(N)
+    assert len(set(r)) == len(r)
+    assert value <= len(T.guards) + T.forward(r)
+    for i, packet in enumerate(T.local):
+        tests = [trip(T.labels[a], T.labels[b], T.labels[c]) for a, b, c in packet | {T.data[i]}]
+        if all(map(has, tests)):
+            u, v = T.arcs[i]
+            assert r[u] < r[v]
+    return value
+
+
+def canonical():
+    arcs = [(0, 1), (1, 2), (2, 0)]
+    known = {1: (7, 12, 17, 18, 18), 2: (98, 131, 164, 179, 102),
+             3: (477, 574, 671, 727, 307), 4: (1330, 1524, 1718, 1841, 635)}
+    for k, expected in known.items():
+        slots, x, z, Q = frame(k)
+        direct, shared, linked = [Instance(k, arcs, mode) for mode in ("direct", "shared", "linked")]
+        B, H, C = len(direct.local[0]), len(shared.local[0]), len(linked.extra[0])
+        occ = Counter(a for t in Q for a in t)
+        assert set(occ) == set(range(len(slots)))
+        cap = max(3*(occ[z]+1), min(B+1, 2*max(occ.values())+1))
+        assert (len(Q), B, H, C, cap) == expected
+        row = (k, len(slots), len(Q), B, occ[z], max(occ.values()), cap, B+1)
+        manuscript = Path(__file__).resolve().parents[1] / "docs/paper.tex"
+        assert " & ".join(map(str, row)) + r"\\" in manuscript.read_text().splitlines()
+        gap = Fraction(2, 252 + 375*B)
+        assert 2*(1-gap)/(2 + 3*gap*B) == Fraction(125, 126)
+        if k == 1:
+            assert 1-gap == Fraction(2375, 2376)
+        assert B == len(Q) + occ[z] and H == len(Q) + 2*occ[z]
+        print(f"PASS level {k}, profile {len(Q)}, direct {B}, anchored {H}, link {C}, degree cap {cap}")
+        for T in (direct, shared, linked):
+            assert len(T.observations) == len(T.dense) == sum(map(len, T.local + T.extra)) + len(arcs)
+            counts = Counter(a for t in T.dense for a in t)
+            assert set(counts) == set(range(len(T.labels)))
+            if T is direct:
+                assert max(counts.values()) <= cap
+                assert all(counts[T.labels[3*v]] == 2*(occ[z]+1) for v in range(3))
+            if T is linked:
+                assert max(counts.values()) <= max(2*(H+1), H+1+40*C)
             for order in permutations(range(3)):
-                N = make(order)
-                assert all(N.has(t) for t in guards)
-                assert sum(N.has(t) for t in data) == sum(order.index(u)<order.index(v) for u,v in arcs)
-                checked += len(guards)+len(data)
-        print("level", k, "guards per local/link group", small[2]["local"], large[2]["link"])
-    return checked
+                N = T.synthesize(order)
+                value = recovered(T, N, one=True)
+                assert value == len(T.guards) + T.forward(order)
+    anti = Instance(2, [(0, 2), (2, 0)])
+    assert recovered(anti, anti.synthesize([0, 1, 2])) == len(anti.guards) + 1
+
+
+def nested():
+    """A chain of comparisons whose consecutive guarded frames occupy different blobs."""
+    for k, m in [(1, 4), (2, 3), (3, 2)]:
+        arcs = [(i, i+1) for i in range(m)]
+        T = Instance(k, arcs)
+        slots, x, z, Q = frame(k)
+        edges, leaves = [], {}
+        for i, (u, v) in enumerate(arcs):
+            regions = defaultdict(list)
+            for a, side in enumerate(slots):
+                labels = [3*u, 3*v] if a == z else [6*i+1 if a == x else private(i, a)]
+                regions[side].extend([[T.labels[t]] for t in labels])
+            N = network(k, regions)
+            root = leaves.pop(T.labels[3*u]) if i else "root"
+
+            def embed(p):
+                return root if p == N.root else (i, p)
+            edges.extend((embed(a), embed(b)) for a, b in N.edges)
+            leaves.update((a, embed(p)) for a, p in N.leaves.items())
+        combined = Network(edges, leaves)
+        assert len(blobs(combined, k)) == m
+        assert recovered(T, combined) == len(T.observations)
+        for _ in range(40):
+            trial = leaves.copy()
+            for _ in range(rng.randrange(1, 6)):
+                u, v = rng.sample(list(trial), 2)
+                trial[u], trial[v] = trial[v], trial[u]
+            recovered(T, Network(edges, trial))
+    print("PASS rank recovery on nested frames, shared vertices and relabelled competitors")
 
 
 def expander_tests():
-    checked = 0
-    for m in (1,2,5,10):
-        n, edges = links(m)
+    for m in range(1, 300):
+        assert len(links(m)) <= 16*m
+        assert max(Counter(u for e in links(m) for u in e).values(), default=0) <= 8
+    for m in (1, 2, 5, 10, 17, 101):
+        edges = links(m)
+        n = (1 + int((m - 1)**0.5))**2
         if n <= 9:
-            for mask in range(1, 1<<n):
-                U = {u for u in range(n) if mask & (1<<u)}
+            for mask in range(1, 1 << n):
+                U = {u for u in range(n) if mask & (1 << u)}
                 if 2*len(U) <= n:
-                    boundary = sum((u in U) != (v in U) for u,v in edges)
-                    diff = 8*len(U)-2*boundary
+                    boundary = sum((u in U) != (v in U) for u, v in edges)
+                    diff = 8*len(U) - 2*boundary
                     assert diff <= 0 or diff*diff <= 50*len(U)**2
         for trial in range(250):
-            kept, g = set(), defaultdict(set)
-            for i,(u,v) in enumerate(edges):
-                if rng.random() > (trial%10)/10:
+            kept, graph = set(), defaultdict(set)
+            for i, (u, v) in enumerate(edges):
+                if rng.random() > (trial % 10)/10:
                     kept.add(i)
-                    g[u].add(v)
-                    g[v].add(u)
+                    graph[u].add(v)
+                    graph[v].add(u)
             rest = set(range(n))
             largest = 0
             while rest:
@@ -226,36 +264,64 @@ def expander_tests():
                 while queue:
                     w = queue.pop()
                     count += 1
-                    for v in g[w] & rest:
+                    for v in graph[w] & rest:
                         queue.append(v)
                         rest.remove(v)
                 largest = max(largest, count)
-            assert n-largest <= 5*(len(edges)-len(kept))
-            checked += 1
-    return checked
+            assert n - largest <= 5*(len(edges) - len(kept))
+    print("PASS shear incidences, small cuts and damaged multigraph components")
+
+
+def orders():
+    pairs = list(combinations(range(4), 2))
+    for selections in product((-1, 0, 1), repeat=len(pairs)):
+        arcs = [e[::d] for d, e in zip(selections, pairs) if d]
+        ranks = fallback_order(4, arcs)
+        assert sorted(ranks) == list(range(4))
+        assert 3*sum(ranks[u] < ranks[v] for u, v in arcs) >= 2*len(arcs)
+    print("PASS subcubic orientation fallback and degree-three ratio arithmetic")
 
 
 def cover_tests():
-    checked = 0
-    for mask in range(1,8):
-        und = [e for j,e in enumerate(combinations(range(3),2)) if mask & (1<<j)]
-        vertices = {v for e in und for v in e}
-        dig = [(2*v,2*v+1) for v in vertices] + [(2*u+1,2*v) for e in und for u,v in (e,e[::-1])]
-        minimum = min(len(S) for a in range(4) for S in combinations(range(3),a)
-                      if all(u in S or v in S for u,v in und))
-        best = 0
-        for perm in permutations(sorted({v for e in dig for v in e})):
-            backward = [(u,v) for u,v in dig if perm.index(u)>perm.index(v)]
-            cover = {u//2 for u,_ in backward}
-            assert all(u in cover or v in cover for u,v in und)
-            best = max(best,len(dig)-len(backward))
-            checked += 1
-        assert best == len(dig)-minimum
-    return checked
+    for n in range(2, 5):
+        possible = list(combinations(range(n), 2))
+        for choices in product((False, True), repeat=len(possible)):
+            E = [e for use, e in zip(choices, possible) if use]
+            if {v for e in E for v in e} != set(range(n)):
+                continue
+            D = subcubic(n, E)
+            assert max(Counter(u for e in D for u in e).values()) <= 3
+            assert len(set(D)) == len(D) == 5*n + 2*len(E)
+            assert not any((v, u) in D for u, v in D)
+            r = fallback_order(6*n, D)
+            assert 3*sum(r[i] < r[j] for i, j in D) >= 2*len(D)
+            covers = [{v for v in range(n) if mask & (1 << v)} for mask in range(1 << n)]
+            covers = [C for C in covers if all(u in C or v in C for u, v in E)]
+            best = min(map(len, covers))
+            assert len(D) <= 26*best
+            for C in covers:
+                ranks = encode(n, C)
+                assert len(set(ranks)) == 6*n
+                assert decode(D, ranks) == C
+                assert sum(ranks[u] >= ranks[v] for u, v in D) == len(C)
+            for _ in range(120):
+                order = rng.sample(range(6*n), 6*n)
+                C = decode(D, order)
+                assert C in covers
+                assert len(C) <= sum(order[u] >= order[v] for u, v in D)
+    D = subcubic(4, [(0, 1), (0, 2), (0, 3)])
+    T = Instance(1, D)
+    N = T.synthesize(encode(4, {0}))
+    assert recovered(T, N, one=True) == len(T.dense) - 1
+    assert decode(D, T.recover(N)) == {0}
+    assert max(Counter(u for e in T.dense for u in e).values()) <= 18
+    print("PASS subcubic cover transfer, tight star bound and one-blob synthesis")
 
 
 if __name__ == "__main__":
-    print("alternative labelled frame placements", local_tests())
-    print("canonical DAG triplet evaluations", run_canonical())
-    print("damaged expander component bounds", expander_tests())
-    print("cover decodings", cover_tests())
+    rigidity()
+    canonical()
+    nested()
+    expander_tests()
+    orders()
+    cover_tests()

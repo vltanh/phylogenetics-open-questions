@@ -1,7 +1,6 @@
 module
 public import Mathlib
 @[expose] public section
--- BEGIN SHARED DEFINITIONS
 namespace AllLevelsAPX
 open Finset
 open scoped Classical BigOperators
@@ -80,8 +79,7 @@ def generator (k : ℕ) : Generator :=
        ((rightNode j),sinkNode j), (rightNode j,if j+2 < k then rightNode (j+1) else sinkNode (k-1))]
     ⟨A,(List.range k).map sinkNode,2+4*(k-2)+1⟩
 
--- Publish the marked scaffold as an actual expanded directed graph. Markers on
--- edge sides are numbered first in path order, and then each sink has one.
+/-- Edge markers occur first in path order, followed by one marker per sink. -/
 def markerSides (k : ℕ) : List ℕ :=
   let g := generator k
   (if k = 1 then [0] else []) ++ List.range (g.arcs.length+g.sinks.length)
@@ -173,7 +171,6 @@ def occurrence (T : Finset Triple) (v : ℕ) :=
 def oneBlob (N : Network) : Prop :=
   ∃ B, block N.toGraph B ∧ ∀ C, block N.toGraph C → C ⊆ B
 
--- Positional meaning of a saturated blob, for the frame placement statement.
 def maximalBlob (N : Network) (B : Finset ℕ) :=
   block N.toGraph B ∧ ∀ C, block N.toGraph C → B ⊆ C → C = B
 def internalEdges (N : Network) (B : Finset ℕ) :=
@@ -205,4 +202,3 @@ def restrictedInjection (k n : ℕ) (f : ℕ → ℕ) :=
     ∀ i < (markerSides k).length, f i < n
 
 end AllLevelsAPX
--- END SHARED DEFINITIONS

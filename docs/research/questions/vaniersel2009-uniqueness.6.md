@@ -1,7 +1,7 @@
-# APX-completeness of level-one triplet consistency
+# Bounded-occurrence APX-completeness for maximum triplet consistency at every positive network level
 
-Distinct unweighted MaxCL-1 is APX-complete. Each arc of a loopless digraph gives nine triplets, with optimum 8m plus the maximum acyclic subgraph size for m arcs. The image can be recognized under arbitrary relabelling. Its sharp approximation threshold under Unique Games is 17/18. On images of oriented graphs of maximum total degree three, a 107/108 approximation exists and exceeding 1625/1626 by a fixed amount is NP-hard.
+For every fixed k ≥ 1, MaxCL-k on distinct unweighted rooted triplets is APX-complete even with O(k²) appearances of every taxon and a one-blob optimum. An arc of a degree-three source gives Bₖ guards and one comparison. The optimum is Bₖ times the arc count plus the maximum number of forward arcs. A reachability order recovers a solution with no greater additive loss, including when the comparisons occur in nested blobs. At level one, a fixed improvement over 2375/2376 with at most 18 occurrences per taxon would imply P = NP.
 
-This reduction covers binary level-one networks with arbitrarily many galls. On the restricted images an optimum uses one gall and each taxon except the global anchors occurs at most nine times. The threshold for unrestricted inputs and the dense case are separate questions.
+Fixed positive levels, arbitrary distinct requests, and reduced rooted binary networks. The sparse reduction permits pendant trees. Simple networks cannot attain the optimum when the best forward-arc score exceeds k. The result does not require a dense profile.
 
-[Paper](../../../answers/packages/vaniersel2009-uniqueness.6-weighted-level-one-hardness/docs/paper.pdf) · [Proof map](../../../answers/packages/vaniersel2009-uniqueness.6-weighted-level-one-hardness/docs/FORMALIZATION.md) · [Every fixed level](../../../answers/packages/vaniersel2009-uniqueness.6-all-fixed-levels/docs/paper.pdf)
+[Paper](../../../answers/packages/vaniersel2009-uniqueness.6-all-fixed-levels/docs/paper.pdf) · [Proof map](../../../answers/packages/vaniersel2009-uniqueness.6-all-fixed-levels/docs/FORMALIZATION.md)
