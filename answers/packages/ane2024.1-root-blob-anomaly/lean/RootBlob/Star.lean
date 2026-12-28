@@ -1,4 +1,9 @@
-import RootBlob.Defs
+module
+
+public import RootBlob.StarDefs
+public import RootBlob.QuartetAverage
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -49,6 +54,7 @@ theorem row_sum (g d : ι → ℝ) (hg : ∑ i, g i = 1) (hd : ∑ i, d i = 1)
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hg, hd]
   ring
 
+/-- `lem:allocation` The wedge allocation sum equals the star formula. -/
 theorem allocationCF_eq_starCF (r g d : ι → ℝ)
     (hg : ∑ i, g i = 1) (hd : ∑ i, d i = 1) :
     allocationCF r g d = starCF r g d := by
@@ -58,7 +64,7 @@ theorem allocationCF_eq_starCF (r g d : ι → ℝ)
   unfold starCF energy
   ring
 
-/-- The sum-of-squares certificate is an unconditional algebraic identity. -/
+/-- `thm:certificate` The excess splits into a weighted energy and a square. -/
 theorem certificate_identity (r g d : ι → ℝ) :
     starCF r g d - 1 / 3 = (2 / 3) *
       ((1 - selfMoment r g) * energy r g d +
@@ -87,6 +93,7 @@ theorem selfMoment_le_one (r g : ι → ℝ) (hr : ∀ i, r i ≤ 1)
       nlinarith
     _ = 1 := hg.2
 
+/-- `thm:certificate` Dropping the square gives a moment lower bound. -/
 theorem starCF_lower_bound (r g d : ι → ℝ) :
     1 / 3 + (2 / 3) * (1 - selfMoment r g) * energy r g d ≤ starCF r g d := by
   have h := certificate_identity r g d
@@ -104,12 +111,14 @@ theorem starCF_nonanomalous (r g d : ι → ℝ) (hr0 : ∀ i, 0 ≤ r i)
   have h := certificate_identity r g d
   nlinarith
 
+/-- `thm:certificate` The allocation probability is at least one third. -/
 theorem allocationCF_nonanomalous (r g d : ι → ℝ) (hr0 : ∀ i, 0 ≤ r i)
     (hr1 : ∀ i, r i ≤ 1) (hg : probabilityVector g) (hd : probabilityVector d) :
     1 / 3 ≤ allocationCF r g d := by
   rw [allocationCF_eq_starCF r g d hg.2 hd.2]
   exact starCF_nonanomalous r g d hr0 hr1 hg
 
+/-- `thm:certificate` Positive energy and self-moment below one imply strictness. -/
 theorem starCF_strict (r g d : ι → ℝ)
     (hA : selfMoment r g < 1) (hL : 0 < energy r g d) :
     1 / 3 < starCF r g d := by
@@ -118,6 +127,7 @@ theorem starCF_strict (r g d : ι → ℝ)
   have h := certificate_identity r g d
   nlinarith
 
+/-- `thm:certificate` Identical exit laws give equality. -/
 theorem identical_exits (r g : ι → ℝ) : starCF r g g = 1 / 3 := by
   have hC : crossMoment r g g = selfMoment r g := by
     unfold crossMoment selfMoment
@@ -126,7 +136,7 @@ theorem identical_exits (r g : ι → ℝ) : starCF r g g = 1 / 3 := by
     ring
   simp [starCF, energy, hC, pow_two]
 
-/-- Finite mixtures of the conditional iid exit laws preserve the bound. -/
+/-- `cor:mix` Finite averaging preserves the one-third bound. -/
 theorem mixture_nonanomalous {κ : Type*} [Fintype κ] (w q : κ → ℝ)
     (hw : probabilityVector w) (hq : ∀ k, 1 / 3 ≤ q k) :
     1 / 3 ≤ ∑ k, w k * q k := by
@@ -136,8 +146,7 @@ theorem mixture_nonanomalous {κ : Type*} [Fintype κ] (w q : κ → ℝ)
     _ ≤ ∑ k, w k * q k :=
       Finset.sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left (hq k) (hw.1 k))
 
-/-- The finite expectation step used by the funnel-coalescence coupling.
-This is not a definition or formalization of the network multispecies coalescent. -/
+/-- `cor:mix` Finite averaging preserves a pointwise comparison. -/
 theorem coupling_monotone {κ : Type*} [Fintype κ] (w base target : κ → ℝ)
     (hw : ∀ k, 0 ≤ w k) (h : ∀ k, base k ≤ target k) :
     (∑ k, w k * base k) ≤ ∑ k, w k * target k := by
