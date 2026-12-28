@@ -1,0 +1,102 @@
+version: "v0.4"
+
+project:
+  name: "Exact local realignment for expected core-column recovery"
+  description: "Exact normalized reference-column rewards, local prefix moves and conservative gain certification."
+  authors: ["OpenAI Codex"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "92B05"]
+
+sources:
+  - title: "Exact local realignment for expected core-column recovery"
+    type: original-proof
+    authors: ["OpenAI Codex"]
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Count-indexed objective, masked window optimization and secondary-structure evidence."
+  - title: "A New Dynamic Programming Algorithm for Multiple Sequence Alignment"
+    type: article
+    authors: ["Jean-Michel Richer", "Vincent Derrien", "Jin-Kao Hao"]
+    id: "doi:10.1007/978-3-540-73556-4_8"
+    location: "Section 4.1 p. 59 and Section 5 p. 60"
+    relationship: background
+    note: "Defines the complete-column objective and proposes post-merge refinement."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Ten draft targets on interval certificates, conditional score, count-indexed rewards and exact window candidates."
+  sorry_count: 10
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean and TeX, exhaustive synthetic checks and pinned Palomar source archive."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The draft specifies the forward and backward table equations and their
+    path-sum identity. Executable dynamic programming and complexity analysis
+    are in the Python reference and the manuscript. The stage-gain theorem
+    assumes an optimal path. The model concerns indexed cores supplied by
+    the reference distribution, rather than implementing bali_score.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Source and synthetic checks reviewed. Lean elaboration and Comparator compilation are deferred."
+
+alignment:
+  namespace: "CoreColumnsChallenge"
+  statements:
+    - source: "Lemma 1 (expected core-column rewards)"
+      lean: "CoreColumnsChallenge.score_additivity"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Theorem 2 (normalized forward/backward reward)"
+      lean: "CoreColumnsChallenge.count_indexed_reward"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Theorem 3 (feasible window paths)"
+      lean: "CoreColumnsChallenge.masked_paths_iff"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Theorem 3 (original window remains feasible)"
+      lean: "CoreColumnsChallenge.baseline_feasible"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Theorem 3 (prefix state count)"
+      lean: "CoreColumnsChallenge.prefix_count"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Theorem 3 (stage-wise expected nondecrease)"
+      lean: "CoreColumnsChallenge.expected_stage_gain"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Section 3 (secondary-structure evidence likelihood)"
+      lean: "CoreColumnsChallenge.shared_type_likelihood"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Section 3 (reward-interval lower bound)"
+      lean: "CoreColumnsChallenge.rectangular_gain"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Section 3 (additive scoring rule for the interval guarantee)"
+      lean: "CoreColumnsChallenge.rectangular_gain_as_path_weight"
+      module: "CoreColumns.Solution"
+      status: stated
+    - source: "Section 2 (denominator changes the preference)"
+      lean: "CoreColumnsChallenge.normalization_reversal"
+      module: "CoreColumns.Solution"
+      status: stated

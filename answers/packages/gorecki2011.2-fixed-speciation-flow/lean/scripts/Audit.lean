@@ -1,0 +1,11 @@
+import DrMLFlow.Solution
+
+#print axioms DrMLFlowChallenge.source_interval_equivalence
+#print axioms DrMLFlowChallenge.count_preserving_uncrossing
+#print axioms DrMLFlowChallenge.exact_count_feasibility
+#print axioms DrMLFlowChallenge.objective_value_transfer
+#print axioms DrMLFlowChallenge.fixed_event_optimum
+#print axioms DrMLFlowChallenge.inversion_potential_decrease
+#print axioms DrMLFlowChallenge.prefix_slots_dominate
+#print axioms DrMLFlowChallenge.poisson_weights
+#print axioms DrMLFlowChallenge.residual_cycle_certificate

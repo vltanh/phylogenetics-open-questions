@@ -1,0 +1,7 @@
+import TripletWidth.Main
+
+#print axioms TripletWidth.edge_count
+#print axioms TripletWidth.edge_card_bound_forces_tree
+#print axioms TripletWidth.moral_bags_cover_raw
+#print axioms TripletWidth.edge_requires_positive_width
+#print axioms TripletWidth.nontrivial_network_requires_positive_width

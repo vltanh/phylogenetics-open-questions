@@ -1,0 +1,588 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array,xcolor,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{104F5B}
+\definecolor{side}{HTML}{B84726}
+\hypersetup{colorlinks=true,citecolor=ink,linkcolor=ink,urlcolor=ink}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{Q}
+\newcommand{\tri}{\tau}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\splitq}{a_1a_2\mid b_1b_2}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Quartet concordance at a trapped root\\and the topology of anomalous networks}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Four lineages enter an ancestral network, two at each of two boundary populations. Under the network multispecies coalescent the probability of their matching unrooted split is at least one third. A lower bound on the excess uses only the occupation probabilities of single lineages. It characterizes equality, including under locus-specific parental probabilities. With these probabilities fixed, positive semidefinite slices of the quartet response survive both parental routing and coalescent waiting. This argument allows arbitrary network level and gives a nonnegative replacement length for a two-blob trapping the root. Together with the lowest-hybrid reduction of An\'e and colleagues it implies that a hard anomaly on a binary four-taxon network requires a displayed $3_2$-cycle. We also give a star-core formula, an alternative genealogy proof using finite samples and a capacity-independent pruning identity for Poisson merger clocks.
+\end{abstract}
+
+\section{A root that cannot be moved outside its blob}
+
+A species network can display a quartet that is less probable as a gene tree than a quartet it does not display. Such a reversal is a \emph{hard anomaly} \cite[Definition~4]{Ane2024}. The probability of a gene quartet is its concordance factor (CF). On four leaves the three binary unrooted topologies have CFs summing to one. A displayed tree selects one parent at each hybrid and discards branches outside the paths between leaves.
+
+A blob is a maximal two-edge-connected component of the underlying undirected graph. Its degree is the number of incident cut edges. Consider a four-taxon rooted metric network with a single nontrivial blob $G$, of degree two, which traps the root. The boundary vertices are $u,v$. Outside $G$ the taxa $a_1,a_2$ descend from $u$ and $b_1,b_2$ from $v$. Conjecture~6 of An\'e, Fogg, Allman, Ba\~nos and Rhodes \cite{Ane2024} asks whether
+\[
+ \Prob(\splitq)\ \geq\ 1/3.
+\]
+This is the unique displayed quartet. The other two are equally likely by symmetry. The question is therefore equivalent to absence of a hard anomaly. Appendix~B of \cite{Ane2024} treats a restricted ancestral core with at most two attachments.
+
+Theorem~\ref{thm:entrance} gives a quantitative answer for any pair of entrance populations in a finite acyclic network. Its input is the law of parental choices at a locus. Theorem~\ref{thm:root} adds the two descendant stems and determines the length of the equivalent tree edge. For Conjecture~7 the application of Theorem~\ref{thm:cycle} uses the graph reduction in \cite[Section~3.3]{Ane2024}. A $3_2$-cycle means a \emph{displayed subnetwork} with one nontrivial blob, a triangle with two taxa descending from its hybrid. This convention need not require a literal triangle among the original edges.
+
+\paragraph{Inheritance and coalescence.}
+Time is measured in coalescent units. Within a population, each unordered pair of active lineages merges at rate one \cite{Kingman1982}. Population intervals have finite nonnegative lengths and the ancestral population lasts indefinitely. At a tree node a lineage passes to the unique parent. At a hybrid it chooses a parent according to a locus-specific probability vector. Conditional on all vectors, the lineages choose independently and their choices are independent of the coalescent clocks.
+
+In the model $\mathrm{NMSC}(\rho)$ of \cite{Fogg2023,Ane2024}, write $\gamma$ for the vector of inheritance probabilities at one hybrid. For $\rho=0$ the vector used is $\gamma$ itself. For $0<\rho<1$ it is Dirichlet with parameter $(1-\rho)\gamma/\rho$. For $\rho=1$ it is a point mass at a single parent drawn with weights $\gamma$. The model uses independent draws at distinct hybrids. The entrance theorem allows \emph{any} joint law of measurable parental vectors. The hybrid deletion argument for Conjecture~7 uses independence at distinct hybrids.
+
+\section{Quartet operators}
+
+Let $E$ be a finite set of positions. For a response $K(a,b,c,d)$, the labels at positions $a,b$ are the first pair and those at $c,d$ the second. Positions can coincide without identifying the lineages. Write
+\begin{align*}
+ F_K(f,g,h,k)&=\sum_{a,b,c,d}f(a)g(b)h(c)k(d)K(a,b,c,d),\\
+ B_K^{a,b}(w)&=\sum_{c,d}w(c)w(d)K(a,b,c,d),\qquad W=\sum_c w(c).
+\end{align*}
+All weights may be signed unless specified. The \emph{quartet laws} are invariance under swaps within each pair and interchange of the pairs, together with
+\[
+ K(a,b,c,d)+K(a,c,b,d)+K(a,d,b,c)=1.
+\]
+For $0<S\leq1$ write $\mathcal G(S)$ for these laws and the bounds
+\begin{equation}\label{eq:good}
+ K(a,b,c,d)\geq S/3,\qquad
+ B_K^{a,b}(w)\geq (S/3) W^2 .
+\end{equation}
+In particular $K\leq1-2S/3$. A position can be a population or an entrance of zero duration. Operators act on the response of the older part of a history.
+
+\begin{lemma}[Independent transitions]\label{lem:move}
+If $M$ is a stochastic matrix and $K\in\mathcal G(S)$, then
+\[
+ (M K)(a,b,c,d)=F_K(M_a,M_b,M_c,M_d)
+\]
+belongs to $\mathcal G(S)$. For arbitrary weights,
+$F_{MK}(f,g,h,k)=F_K(fM,gM,hM,kM)$.
+\end{lemma}
+\begin{proof}
+Expand the finite sums and interchange the initial and final position indices. Each label contributes its own matrix row, proving the transport formula. The symmetries and resolution identity follow by permuting the corresponding indices. The entry bound follows by averaging. The slice is the average over $i,j$ drawn from rows $M_a,M_b$ of $B_K^{i,j}(wM)$. The total mass of $wM$ equals $W$.
+\end{proof}
+
+For a population $z$ define $R_zK$ by the following table, according to the labels currently at $z$.
+\[
+\begin{array}{ll}
+\toprule
+\text{Occupants of }z & R_zK\\
+\midrule
+\text{At most one} & K\\
+\text{Exactly the first or exactly the second pair} & 1\\
+\text{Exactly two from different pairs} & 0\\
+\text{At least three} & 1/3\\
+\bottomrule
+\end{array}
+\]
+With $s=e^{-t}$ for a time interval of length $t\geq0$, let
+$L_{z,s}K=sK+(1-s)R_zK$.
+
+\begin{lemma}[A population interval]\label{lem:wait}
+For $K\in\mathcal G(S)$, all slices of $R_zK$ are positive semidefinite. If $W=0$, then
+\begin{align}
+ B_{R_zK}^{a,b}(w)&\geq \tfrac23 S w(z)^2,\label{eq:component}\\
+ B_{R_zK}^{a,b}(w)&\leq B_K^{a,b}(w) \quad\text{if } w(z)=0.\nonumber
+\end{align}
+For every $0<s\leq1$, $L_{z,s}K\in\mathcal G(sS)$.
+\end{lemma}
+\begin{proof}
+Both operators preserve the quartet laws. In the table the three resolutions either retain the old values, give a permutation of $(1,0,0)$, or are all uniform. The entry bound for $L_{z,s}K$ follows from nonnegativity of $R_zK$.
+
+Set $w_0(z)=0$ and $w_0(i)=w(i)$ elsewhere. Suppress the fixed pair $a,b$ in the slice notation. The table gives
+\[
+ B_{R_zK}(w)=
+ \begin{cases}
+ B_K(w)+(1-K(a,b,z,z))w(z)^2 & a,b\ne z,\\
+ B_K(w_0)+w(z)^2/3 & \text{exactly one of }a,b\text{ at }z,\\
+ W^2/3+2(W-w(z))^2/3 & a=b=z.
+ \end{cases}
+\]
+In the first case only the $(z,z)$ entry changes. In the second, the $z$ row and column vanish except at their intersection. In the third the block away from $z$ is all ones and the other entries are $1/3$. All expressions are nonnegative, giving the slice bound for $L_{z,s}K$. When $W=0$, the first line uses $1-K(a,b,z,z)\geq2S/3$. In the second the bound is $(S+1)w(z)^2/3\geq2Sw(z)^2/3$. The third has coefficient $2/3$. If also $w(z)=0$, the first two lines are unchanged from $B_K(w)$, and the last is zero.
+\end{proof}
+
+A \emph{history} is a finite list of transitions and intervals in backwards chronological order, ending in a common ancestral population. Define $K_P$ recursively by applying the first operator of $P$ to its tail response. The empty history has constant response $1/3$. Let $T(P)$ be the sum of the finite lengths.
+
+\begin{lemma}[Invariant]\label{lem:plan}
+For every history $P$, $K_P\in\mathcal G(e^{-T(P)})$.
+\end{lemma}
+\begin{proof}
+The constant response belongs to $\mathcal G(1)$ with equality in both bounds. Induct using Lemmas~\ref{lem:move} and~\ref{lem:wait}. Transition steps preserve the parameter and interval steps multiply it by $e^{-t}$.
+\end{proof}
+
+\begin{lemma}[Paired energy]\label{lem:energy}
+For any response satisfying the quartet laws and weights $g,d$ of total mass one, put $w=d-g$. Then
+\[
+ F_K(g,g,d,d)-1/3=F_K(g,g,w,w).
+\]
+\end{lemma}
+\begin{proof}
+The three resolution terms have the same average if three weights agree, by permuting these indices. Their sum is one. Thus the averages with weights $(g,g,g,d)$, $(g,g,d,g)$ and $(g,g,g,g)$ are all $1/3$. Expand the right side by multilinearity.
+\end{proof}
+
+Start single lineages with distributions $g,d$ and propagate only their transition rows. Denote the masses at the position of interval $e$ just before it by $g_e,d_e$. With $t_e$ its length let
+\[
+ C_P(g,d)=\sum_{e}(e^{t_e}-1)(g_e-d_e)^2.
+\]
+Call the flows balanced if $g_e=d_e$ for every $t_e>0$. These are single-lineage probabilities computed without conditioning on survival of the quartet.
+
+\begin{theorem}[Quantitative separation]\label{thm:separation}
+For probability weights $g,d$,
+\[
+ F_{K_P}(g,g,d,d)-\frac13\ \geq\ \frac23 e^{-T(P)} C_P(g,d).
+\]
+The matching probability is $1/3$ exactly for balanced flows.
+\end{theorem}
+\begin{proof}
+Use induction on $P$. The empty case is uniform. At a transition push all four distributions through the matrix by finite summation. At an interval of length $t$ in $z$ let $K$ be the tail response and $S$ its parameter from Lemma~\ref{lem:plan}. Put $s=e^{-t}$ and $w=d-g$. By Lemma~\ref{lem:energy} the excess for this step equals
+\[
+ s\left(F_K(g,g,d,d)-1/3\right)
+ +(1-s)\sum_{a,b}g(a)g(b)B_{R_zK}^{a,b}(w).
+\]
+By Lemma~\ref{lem:wait} the last sum is at least $2S w(z)^2/3$. Use $1-s=s(e^t-1)$ and apply induction to the tail. If the probability is $1/3$, the bound forces balance. Conversely, in a balanced history the tail excess vanishes by induction. Either $s=1$ or $w(z)=0$. In the latter case the second comparison of the interval lemma bounds the last sum by the tail excess. This proves both directions.
+\end{proof}
+
+
+\section{Execution on a population network}
+
+A population network has a finite list of positions $E$, each listed exactly once in an order from tips to ancestors, with root $o$. Each $z$ has a fixed length $t_z\geq0$. At locus $\omega$ the row $M_z(\omega)$ is a probability vector, measurable coordinate by coordinate. Every positive entry leads to a later position, except that $o$ leads to itself. The locus space carries a probability measure. For each position $z$ perform its interval then move lineages there according to $M_z(\omega)$, keeping all other rows the identity. Write $P_\omega$ for this history.
+
+To represent a rooted species network, give each population edge its own position. At its older endpoint a tree lineage moves into the unique parent edge. At a hybrid use its parental vector. If several younger edges meet the same hybrid, they can first move deterministically into a common zero-length position for that vertex. This makes each hybrid choice a single row. Introduce zero-length entrances at the boundary vertices and an ancestral position $o$ of finite length zero followed by infinite root coalescence. A topological ordering exists by acyclicity. Every incoming lineage is present before its population is processed. No ordering of contemporaneous events on different branches is needed. A merger in either of two disjoint occupied pairs specifies the same unrooted split.
+
+\paragraph{First coalescence.}
+Fix a locus. While all four labels remain separate, write $m_z$ for the number of unordered pairs in $z$ and $n_z$ for the number of these pairs matching the split. In the following recursion, a successful pair is either the first pair of labels or its complement. With $H$ the expected response from routing into the remaining populations, the response at $z$ is
+\begin{equation}\label{eq:first}
+ e^{-m_z t_z}H+(1-e^{-m_z t_z})n_z/m_z.
+\end{equation}
+Use zero for the ratio at $m_z=0$. The terminal response is $n_o/m_o$. Indeed the first clock to ring decides the topology, with rate one for each available pair. Until a merger the four labels route independently using the fixed rows. After any merger the topology is determined, so no genealogy above it is required.
+
+\begin{lemma}[Root completion and reduction]\label{lem:raw}
+The first-coalescence recursion equals $K_{P_\omega}$ at every initial quartet.
+\end{lemma}
+\begin{proof}
+At a suffix of the population order, supported labels are in that suffix or at $o$. A redirect sends any such label to the next suffix or to $o$. This follows from strict advancement of every nonterminal row and the root self-loop. At the end all four positions equal $o$, so the terminal ratio is $2/6$. Induct backwards over suffixes, using only supported states in the routing average.
+
+The reduced continuation after routing satisfies the quartet laws by Lemma~\ref{lem:plan}. With at most one label at $z$, \eqref{eq:first} returns that continuation. With two it uses survival $e^{-t_z}$ and the indicated pair. With three or four, the ratio is $1/3$ and the continuation is itself $1/3$ by symmetry and normalization. Hence \eqref{eq:first} agrees with $L_{z,e^{-t_z}}$ in every case, even though the total clock rate with three or four occupants exceeds one.
+\end{proof}
+
+Let $q$ denote the locus average of the first-coalescence response at $u,u,v,v$, and let $T=\sum_z t_z$ and $C(\omega)=C_{P_\omega}(\delta_u,\delta_v)$.
+
+\begin{theorem}[Two entrances]\label{thm:entrance}
+For any such network and any entrances,
+\[
+ \frac13+\frac23 e^{-T}\E C\ \leq\ q\ \leq\ 1-\frac23e^{-T}<1.
+\]
+Both discordant CFs equal $(1-q)/2$. Equality $q=1/3$ holds if and only if the two flows balance almost surely.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:raw} at each locus. Theorem~\ref{thm:separation} gives the lower bound and the pointwise equality condition. Lemma~\ref{lem:plan} gives the upper bound by resolution, and the two discordant responses are equal by the pair symmetries. The response and the contrast are measurable by induction using finite sums and products. The response lies in $[0,1]$. The nonnegative contrast is bounded by the pointwise lower inequality since $e^{-T}>0$. Integrate both bounds. The nonnegative excess has zero integral exactly when it vanishes almost surely.
+\end{proof}
+
+A switching $\sigma$ chooses a single permitted parent at each position, including $o$ at the root. Regard $\sigma$ as the matrix of point masses $\delta_{\sigma(z)}$. Its presence in the support of the row law means that every open neighborhood of that matrix has positive probability.
+
+\begin{theorem}[Testing equality by switchings]\label{thm:switch}
+Suppose each position has a nonempty set of permitted parents, all rows are supported there, and each permitted switching lies in the support of the joint row law. Then $q=1/3$ if and only if in every switching the routes from $u$ and $v$ traverse exactly the same positive-length populations.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:entrance}, $q=1/3$ is equivalent to almost sure vanishing of the contrast. That contrast is continuous in the entire row matrix, being obtained by finite linear transports and squaring. It therefore vanishes at every switching in the support. For deterministic rows each occupancy is zero or one, giving necessity.
+
+For the converse propagate the signed difference of the initial masses. For any fixed suffix of rows the inputs with zero contrast form a linear space, since zero contrast means vanishing of a list of linear coordinates. Induct on the remaining positions. If all deterministic continuations have zero contrast, the current coordinate is zero whenever its length is positive. For each permitted parent of the current position, fix that choice. Every switching of the suffix still gives zero contrast for the transported input, since the current row is never read again. By induction the same holds with the stochastic suffix. The actual transported input is the average of these inputs under the current row. Linearity of the zero set proves sufficiency.
+\end{proof}
+
+For $\rho>0$ with positive inheritance weights, the support hypothesis holds when there is a single row per hybrid. For common inheritance each switching has positive mass. For $0<\rho<1$ the Dirichlet density is positive throughout the relative interior of the parental simplex, and each vertex neighborhood meets that interior. Independence between hybrids gives the joint assertion. At $\rho=0$ distinct deterministic routes can average to identical flows, as illustrated in Corollary~\ref{cor:single}.
+
+\begin{theorem}[Stems and replacement length]\label{thm:root}
+For distinct entrances give the two separate pairs lengths $a,b\geq0$ before the common history. Their matching probability satisfies
+\[
+ q_* = 1-e^{-(a+b)}(1-q)
+ \ \geq\ 1-\frac23e^{-(a+b)},\qquad q_*<1.
+\]
+It equals $1/3$ precisely when $a=b=0$ and the entrance flows balance almost surely. There is a unique real $\ell$ with $1-\tfrac23 e^{-\ell}=q$. It satisfies
+\[
+ \ell=-\log\!\bigl(\tfrac32(1-q)\bigr),\qquad 0\leq\ell\leq T.
+\]
+The corresponding length for $q_*$ is $a+b+\ell$.
+\end{theorem}
+\begin{proof}
+Apply the first-pair recursion of Lemma~\ref{lem:raw} successively on the separate stems. A merger on either resolves the matching topology. The remaining response has the uniform integrable bound from Lemma~\ref{lem:plan}, so averaging gives the formula. Substitute Theorem~\ref{thm:entrance}. Equality at one third requires $e^{-(a+b)}=1$ and $q=1/3$. Also $e^{-T}\leq\tfrac32(1-q)\leq1$. Taking logarithms gives existence, uniqueness and the bounds. The survival factor on the stems multiplies the logarithm's argument by $e^{-(a+b)}$.
+\end{proof}
+
+\paragraph{Application to Conjecture 6.}
+On each side outside $G$ the two pendant paths carry a single label until they meet. The path from that meeting to the entrance supplies its stem, of length zero if they meet at the boundary. Theorem~\ref{thm:root} therefore gives the conjectured inequality. No condition on the number of attachments or reticulations is needed.
+
+In the two-sub-blob replacement of \cite[Theorem~4]{Ane2024}, the only unresolved sign occurs at a trapped root with two unmerged labels entering on each side. Earlier coalescence already decides the quartet, and a side with at least three unmerged labels gives uniform CFs. The replacement equation in the remaining case is precisely $e^{-\ell}=\tfrac32(1-q)$. Theorem~\ref{thm:root} gives a nonnegative length, independent of the choice of external taxa. Here the hybrid parameters inside and outside the sub-blob are independent as in $\mathrm{NMSC}(\rho)$.
+
+
+\section{A cycle required by hard anomalies}
+
+Separate the algebra of the reduction from the graph facts used to apply it. Index the unrooted quartet topologies by $i\in\{1,2,3\}$. The following rules concern a family of objects, each with a natural-number rank, a set of displayed topologies, a CF vector $Q$ and a cycle predicate. Each object admits at least one of these alternatives.
+\begin{enumerate}
+\item The cycle predicate holds.
+\item A single topology $j$ is displayed. Its internal path has length $L$ given by a finite sum of ordinary nonnegative lengths and trapped-root replacement lengths. The CFs are
+\[
+ Q_i=s/3+(1-s)\ind_{\{i=j\}},\qquad s=e^{-L}.
+\]
+\item Two objects of smaller rank have displayed sets whose union is the original set. The parent CF vector is $pQ^{(1)}+(1-p)Q^{(2)}$ for $0<p<1$. A cycle in either child implies one in the parent.
+\end{enumerate}
+Applying these rules recursively gives a finite reduction tree. An occurrence of $i$ is a terminal of the second kind displaying $i$. It is positive if $L>0$.
+
+\begin{lemma}[Resolved and uniform mass]\label{lem:peel}
+If a reduction tree has no cycle terminal, its scores have the form
+\[
+ Q_i=s/3+w_i,\qquad s>0,\quad w_i\geq0,\quad s+\sum_i w_i=1 .
+\]
+Here $w_i>0$ exactly when $i$ has a positive occurrence. In particular, any missing topology has minimum CF. A topology has strictly larger CF than a missing one precisely when it has a positive occurrence.
+\end{lemma}
+\begin{proof}
+At a tree terminal use $s=e^{-L}$ and assign $1-s$ to the displayed topology. Theorem~\ref{thm:root} makes every summand of $L$ nonnegative. Combine $s$ and each $w_i$ using the same convex weights as the CFs. Normalization is preserved. A nonnegative component in a strict mixture is positive just when it is positive in at least one child. Each occurrence displays its topology in the parent by the union rule. Thus a missing topology has weight zero.
+\end{proof}
+
+\begin{theorem}[Cycle implication under the reduction rules]\label{thm:cycle}
+In any family satisfying these rules, a displayed topology with smaller CF than a missing topology implies the cycle predicate.
+\end{theorem}
+\begin{proof}
+Induct on rank to realize a reduction tree with the prescribed scores and displayed set. A terminal needs no recursion. At a split combine its two lower-rank trees. Every cycle terminal propagates its predicate to the parent. If the predicate fails at the original object, the tree therefore has no cycle terminal. Lemma~\ref{lem:peel} contradicts the strict reversal.
+\end{proof}
+
+\paragraph{Conjecture 7.}
+Rank binary semidirected networks on four taxa by their hybrid count. Use the cycle predicate of \cite[Definition~3]{Ane2024}. The graph steps below follow the proof of Theorem~8 there under $\mathrm{NMSC}(\rho)$.
+
+If every nontrivial blob has degree at most two, replace each by a tree edge as in \cite[Theorem~4 and Corollary~5]{Ane2024}. The preceding sign argument applies even with a trapped root. Degree-two blobs cannot change the displayed split. The resulting species tree has the same quartet CFs, with internal length the sum along its internal path. Survival along that path has probability $e^{-L}$, giving the second rule. This includes zero lengths.
+
+Otherwise take a nontrivial blob of degree three or four and a lowest hybrid within it, using a compatible rooted representative. Incident cut edges partition the taxa into nonempty sets, and a lowest hybrid has its single outgoing edge outside the blob. For degree four it has one descendant taxon. For degree three the parts have sizes $2,1,1$. A lowest hybrid with two descendants gives a displayed $3_2$-cycle by \cite[Lemma~11]{Ane2024}. This gives the first rule. The use of Lemma~11 does not impose an external root.
+
+In the remaining case only one taxon descends from that hybrid. A single lineage reaches it. Condition on its choice of parent and delete the unchosen incoming edge. Discard branches without sampled descendants and suppress serial degree-two vertices, adding lengths. One can restrict to the lowest stable ancestor of the taxa. The resulting networks have fewer hybrids. Other hybrid draws retain their laws, so the parental probabilities give the convex weights. This is the single-descendant reduction of \cite[proof of Theorem~8]{Ane2024}. A displayed tree chooses one of these parents, and every child display lifts by retaining that choice. The same subnetwork argument lifts a cycle witness, by expanding its paths through suppressed vertices in the retained rooted subgraph and using the induced semidirected display. The deleted edge is unused. These facts give the third rule. They do not require that either child keep the same blob degrees or root placement.
+
+Consequently Theorem~\ref{thm:cycle} gives Conjecture~7. The minimum comparison applies even in a child that loses the particular displayed topology being compared. The implication concerns hard anomalies. A reversal of two displayed topologies ordered by their inheritance weights is a different question.
+
+\section{Disjoint funnels and a star core}
+
+Two single-lineage distributions pass through an initial history of intervals and transitions before a common ancestral history. Call the initial history \emph{exclusive} if at every interval at least one distribution assigns zero mass to the active position. Disjoint descendant funnels have this property. Let $g,d$ be the exit laws calculated ignoring all coalescences.
+
+\begin{lemma}[Funnel comparison]\label{lem:funnel}
+The matching probability for the full history is at least the probability obtained by sampling independently with laws $g,g,d,d$ at the entrance to the common history.
+\end{lemma}
+\begin{proof}
+Induct on the initial history. At a transition push each law forward. At an exclusive interval a configuration of positive product weight either has at most one occupant or has exactly a matching pair. In the latter case forced resolution has value one, at least the continuation response by Lemma~\ref{lem:plan}. The interval thus weakly increases the average over the continuation without that interval. Apply induction to the tail. No conditioning on survival through a funnel is involved.
+\end{proof}
+
+For the star core let each attachment $i$ have length $t_i\geq0$ before the common root. Put
+\begin{align*}
+ r_i&=1-e^{-t_i}, & A&=\sum_i r_i g_i^2, & B&=\sum_i r_i d_i^2,\\
+ C&=\sum_i r_i g_i d_i, & L&=\sum_i r_i(g_i-d_i)^2, & D_{ij}&=g_id_j-g_jd_i .
+\end{align*}
+
+\begin{lemma}[Star allocation formula]\label{lem:allocation}
+The matching probability for independent attachment draws is
+\begin{align*}
+ q_{\rm star}
+ &=\frac13+\frac23\left(\sum_i r_i\left(\sum_jD_{ij}\right)^2
+ -\frac12\sum_{i,j}r_ir_jD_{ij}^2\right)\\
+ &=\frac13+\frac23\bigl(L-AB+C^2\bigr).
+\end{align*}
+For exclusive initial histories this bounds the full matching probability from below.
+\end{lemma}
+\begin{proof}
+Write $s_{ij}=1-\ind_{\{i=j\}}r_i$ for pair survival. Conditional on attachments $a,b,c,d$ the kernel equals
+\[
+ \tfrac13-\tfrac23s_{ab}s_{cd}+\tfrac13s_{ac}s_{bd}+\tfrac13s_{ad}s_{bc}.
+\]
+With no repeated attachment or at least three repeats, the products agree. For exactly one pair the chance of its early merger is $r_i$. For two pairs at distinct positions $i,j$ the chance of at least one merger is $1-s_{ii}s_{jj}$, and both give the same resolution. These cases give the displayed kernel. Equivalently one can process the attachments in any order. At each step the survival update inserts that attachment's $r_i$ into the formula, starting from all zeros.
+
+Independence gives expected products $(1-A)(1-B),(1-C)^2,(1-C)^2$. Expand and use $L=A+B-2C$. Finally $\sum_jD_{ij}=g_i-d_i$ and expansion gives $\sum_{i,j}r_ir_jD_{ij}^2=2(AB-C^2)$, proving both formulas. Apply Lemma~\ref{lem:funnel} to obtain the comparison.
+\end{proof}
+
+\begin{theorem}[Square certificate]\label{thm:certificate}
+For the moment expression in Lemma~\ref{lem:allocation}, the identity
+\[
+ q_{\rm star}-1/3=\tfrac23\bigl((1-A)L+(C-A)^2\bigr)
+\]
+holds for arbitrary real weights. If $0\le r_i\le1$, $g$ is a probability vector and $d$ is arbitrary, then
+$q_{\rm star}\geq 1/3+\tfrac23(1-A)L\geq1/3$.
+This is strict above one third for $A<1$ and $L>0$, with equality at $d=g$.
+\end{theorem}
+\begin{proof}
+Use the moment expression of Lemma~\ref{lem:allocation} and substitute $L=A+B-2C$. Expansion gives the identity. For the bounds use $L\geq0$ and $A\leq\sum_i g_i^2\leq\sum_i g_i=1$. Dropping the square gives the claimed lower bound. At $d=g$, $L=0$ and $C=A$.
+\end{proof}
+
+\begin{corollary}[Finite mixtures]\label{cor:mix}
+A finite probability mixture of conditional scores at least one third is at least one third. More generally a sum with nonnegative weights preserves any termwise comparison.
+\end{corollary}
+\begin{proof}
+Multiply each inequality by its weight and sum. In the probability case the weights sum to one.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=0.94,thick,>=stealth]
+\node (o) at (0,2.7) {$o$};
+\node (x) at (-1.65,1.5) {$x$};
+\node (y) at (1.65,1.5) {$y$};
+\node[ink] (u) at (-1.65,0) {$u$};
+\node[side] (v) at (1.65,0) {$v$};
+\draw[ink,very thick] (o)--node[left] {$t$}(x);
+\draw (o)--node[right] {$0$}(y);
+\draw[->,ink] (x)--(u);
+\draw[->,ink] (y)--(u);
+\draw[->,side] (x)--(v);
+\draw[->,side] (y)--(v);
+\draw[ink] (u)--(-1.65,-0.4)--(-2.35,-0.9) node[below] {$a_1$};
+\draw[ink] (-1.65,-0.4)--(-0.95,-0.9) node[below] {$a_2$};
+\draw[side] (v)--(1.65,-0.4)--(0.95,-0.9) node[below] {$b_1$};
+\draw[side] (1.65,-0.4)--(2.35,-0.9) node[below] {$b_2$};
+\begin{scope}[xshift=4.2cm,yshift=-0.25cm]
+\draw[->] (0,0)--(3.55,0) node[right] {$\rho$};
+\draw[->] (0,0)--(0,2.7) node[above] {$q-1/3$};
+\draw[very thick,ink] (0,0)--(3,2);
+\draw[dotted] (0,2)node[left] {$r/3$}--(3,2)--(3,0)node[below] {$1$};
+\node[below] at (0,0) {$0$};
+\end{scope}
+\end{tikzpicture}
+\caption{Both hybrids have parents $x,y$. The crossing is not a vertex. Each hybrid uses mean parental weights $(1/2,1/2)$. Only the edge to $x$ has positive internal length. Here $r=1-e^{-t}$.}
+\label{fig:single}
+\end{figure}
+
+\begin{corollary}[A single active attachment]\label{cor:single}
+Suppose $r_z=r$ and all other $r_i=0$. Let $X=g_z$ and $Y=d_z$ be random exit probabilities with
+$\E X^2=\E Y^2=(1+\rho)/4$ and $\E(XY)=1/4$.
+Then the locus average is $1/3+r\rho/3$.
+\end{corollary}
+\begin{proof}
+In Lemma~\ref{lem:allocation}, $AB=C^2$ and $L=r(X-Y)^2$. Average and substitute the moments.
+\end{proof}
+
+In Figure~\ref{fig:single}, $X,Y$ are the parental probabilities of choosing $x$ at independent hybrids. The within-hybrid probability that two copies both choose $x$ is $(1-\rho)/4+\rho/2$ by the inheritance rule of \cite[Section~2.2]{Ane2024}. Thus the indicated moments hold. At positive $t$ independence gives exact equality whereas any positive correlation gives a strict bound.
+
+\section{A finite-genealogy proof}
+
+There is another way to obtain a one-third bound. It applies whenever larger samples are available with consistent mixed-pair marginals. In this section positions are leaf slots of a realized genealogy. Repeating a slot means sampling the same leaf twice. In the population operators two lineages at the same position were distinct.
+
+\subsection{Scores on a binary tree}
+
+A finite rooted binary tree is either a leaf or a root with two rooted binary children. Let $L(T)$ be its leaf set. Define the rooted-triple score $\tri_T(a,b\mid c)$ recursively. If all three arguments lie in one child, use that child's score. If $a,b$ lie in one child and $c$ in the other, the score is $1$. If $a,b$ lie in different children, it is $0$. On a one-leaf tree it is $1/3$.
+
+Define the unrooted-quartet score $\Q_T(a,b\mid c,d)$ by the usual induced quartet when the arguments are distinct, with the following precise extension to repetitions. A repeated pair is a cherry. Three or four equal arguments give score $1/3$. Equivalently, the score is obtained by the following recursive tables, which also give a definition requiring no graph conventions. If $a,b$ are in the left child $T_L$, then
+\[
+\begin{array}{c|cc}
+ &d\in L(T_L)&d\in L(T_R)\\\hline
+ c\in L(T_L)&\Q_{T_L}(a,b\mid c,d)&\tri_{T_L}(a,b\mid c)\\
+ c\in L(T_R)&\tri_{T_L}(a,b\mid d)&1
+\end{array}
+\]
+and the reflected table applies if both are in the right child. If $a\in L(T_L)$ and $b\in L(T_R)$, then
+\[
+\begin{array}{c|cc}
+ &d\in L(T_L)&d\in L(T_R)\\\hline
+ c\in L(T_L)&\tri_{T_L}(c,d\mid a)&0\\
+ c\in L(T_R)&0&\tri_{T_R}(c,d\mid b).
+\end{array}
+\]
+Interchanging $a,b$ gives the remaining case. On a one-leaf tree the score is $1/3$.
+
+
+\begin{lemma}[Quartet laws]\label{lem:laws}
+The kernel is invariant under interchanging the leaves within either pair and under interchanging the pairs. It takes values in $[0,1]$, and
+\[
+ \Q_T(a,b\mid c,d)+\Q_T(a,c\mid b,d)+\Q_T(a,d\mid b,c)=1.
+\]
+If $a\ne c,d$, then $\Q_T(a,a\mid c,d)=1$.
+\end{lemma}
+\begin{proof}
+Induct on the two-child representation of the tree and sort the arguments by their root children. The tables above either reduce the identity to a child, give a permutation of $(1,0,0)$, or reduce it to the corresponding three rooted-triple scores. On the one-leaf tree the sum is $3(1/3)=1$. The same cases prove the stated bounds and clone identity.
+\end{proof}
+
+\begin{theorem}[Positive quartet slices]\label{thm:psd}
+For every finite rooted binary tree $T$, every $a,b\in L(T)$ and every real weight function $w$ on its leaves,
+\begin{equation}\label{eq:psd}
+ \sum_{c,d}w(c)w(d)\Q_T(a,b\mid c,d)\geq0.
+\end{equation}
+In fact, putting $v_{a,b}(c)=\tri_T(a,b\mid c)$, the matrix
+\[
+ [\Q_T(a,b\mid c,d)-v_{a,b}(c)v_{a,b}(d)]_{c,d\in L(T)}
+\]
+is positive semidefinite.
+\end{theorem}
+\begin{proof}
+First, $R_a(c,d)=\tri_T(c,d\mid a)$ is positive semidefinite. On a one-leaf tree its entry is $1/3$. When $a$ is in the left child, $R_a$ is block diagonal, with the child's $R_a$ as one block and an all-ones matrix as the other. The reflected statement holds when $a$ is in the right child. Induction proves the claim.
+
+Consider $S_{a,b}=\Q_{a,b}-v_{a,b}v_{a,b}^{\mathsf T}$. On the one-leaf tree its entry is $1/3-(1/3)^2=2/9$. If $a,b$ lie in the same root child, the first quartet table shows that $S_{a,b}$ is block diagonal, with the child's residual kernel and a zero block. The cross blocks cancel exactly. If $a,b$ lie in different children, then $v_{a,b}=0$, and the second table gives two rooted-triple blocks, both positive semidefinite by the first part. Induction proves positivity of $S_{a,b}$. Adding the rank-one matrix $v_{a,b}v_{a,b}^{\mathsf T}$ proves \eqref{eq:psd}.
+\end{proof}
+
+
+\subsection{Paired sampling}
+
+For real functions $f,g,h,k$ on $L(T)$, write
+\[
+ F_T(f,g,h,k)=\sum_{a,b,c,d}f(a)g(b)h(c)k(d)\Q_T(a,b\mid c,d).
+\]
+Let $\mu,\nu$ be probability weights on the leaves and put $\sigma=\nu-\mu$.
+
+\begin{theorem}[Paired-sampling inequality]\label{thm:paired}
+For every finite binary tree and every two probability weights,
+\begin{align}
+ F_T(\mu,\mu,\nu,\nu)-\frac13
+ &=F_T(\mu,\mu,\sigma,\sigma)\label{eq:energy}\\
+ &=\sum_{a,b}\mu(a)\mu(b)\sum_{c,d}\sigma(c)\sigma(d)
+       \Q_T(a,b\mid c,d)\geq0.\nonumber
+\end{align}
+Thus independent draws $A_1,A_2\sim\mu$ and $B_1,B_2\sim\nu$, interpreted with the clone convention, have expected matching-quartet score at least $1/3$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:energy} to the quartet laws from Lemma~\ref{lem:laws}. The inner sum is nonnegative by Theorem~\ref{thm:psd} and its multiplier is nonnegative.
+\end{proof}
+
+\subsection{Population extension}
+
+For each integer $m\geq2$, sample lineages $A_1,\ldots,A_m$ from one source and $B_1,\ldots,B_m$ from another. Their genealogy is a random finite binary tree. We require only the following pair-marginal consistency. For all $i\ne j$ and $k\ne l$,
+\begin{equation}\label{eq:consistent}
+ \E\Q(A_i,A_j\mid B_k,B_l)=q,
+\end{equation}
+where $q$ is independent of $m,i,j,k,l$. Full sampling consistency together with separate exchangeability implies \eqref{eq:consistent}. No coupling of the genealogies for different $m$ is needed.
+
+\begin{theorem}[Finite correction and extension]\label{thm:extension}
+Every such population genealogy law satisfies $q\geq1/3$. More precisely, for each $m\geq2$,
+\begin{equation}\label{eq:finite}
+ \frac13\leq \left(\frac2m-\frac1{m^2}\right)
+             +\left(1-\frac1m\right)^2q.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:laws} and Theorem~\ref{thm:psd} every realization has the quartet laws, clone identity and positive semidefinite slices. These properties survive relabelling and probability averaging. Give weight $1/m$ to each $A_i$ for $\mu$ and to each $B_i$ for $\nu$. Theorem~\ref{thm:paired} gives expected score at least $1/3$ for that averaged kernel.
+
+In the four independent index draws, a repeat within at least one pair occurs with probability
+\[
+ r_m=1-(1-1/m)^2=2/m-1/m^2.
+\]
+The two colour classes are disjoint, so the clone identity gives matching score $1$ on every such repeat. Otherwise \eqref{eq:consistent} gives score $q$. Thus the averaged score is exactly $r_m+(1-r_m)q$, proving \eqref{eq:finite}. If $\varepsilon=1/3-q>0$, choose an integer $m>\max(2,2/\varepsilon)$. As $q\geq0$ and $(1-1/m)^2\leq1$, the right-hand side of \eqref{eq:finite} is at most $q+2/m<1/3$, a contradiction.
+\end{proof}
+
+\begin{corollary}[Residual stem survival]\label{cor:genealogy}
+Under the same assumptions, for $s\geq0$,
+$(1-s)+sq\geq1-2s/3$. The left side exceeds $1/3$ if $s<1$. Whenever $p\geq1/3$ and $p+r+r=1$, one has $r\leq p$.
+\end{corollary}
+\begin{proof}
+Multiply the bound of Theorem~\ref{thm:extension} by $s$ and add $1-s$. Strictness and the comparison with $r=(1-p)/2$ follow by subtraction.
+\end{proof}
+
+\section{Concrete sample-restriction identities}\label{sec:process}
+
+An active forest $F$ is a finite list of labelled binary lineage trees. For a selected set of labels $A$, let $R_AF$ delete labels outside $A$, suppress unary vertices and discard empty lineages. Child orientation is retained in this representation. A test is \emph{order invariant} if permuting the active list does not change its value. No invariance under interchanging a tree's children is required below.
+
+\begin{theorem}[Concrete pair-clock restriction]\label{thm:generator}
+Pruning is idempotent. For every forest, its unordered pairs of distinct positions have cardinality $n(n-1)/2$, where $n=|F|$. Pruning retains exactly the clocks whose two lineage trees remain nonempty, with their multiplicities. Write
+\[
+ (Lf)(F)=\sum_{i<j}\bigl(f(M_{ij}F)-f(F)\bigr),
+\]
+where $M_{ij}$ joins the selected trees in their list order and places the joined tree before the remaining forest. For every order-invariant real test $f$,
+\[
+ L(f\circ R_A)(F)=(Lf)(R_AF).
+\]
+\end{theorem}
+\begin{proof}
+Deleting labels commutes with joining two nonempty retained trees. If at most one endpoint survives, the pruned merger is a permutation of the original pruned forest, so its contribution is zero. Filtering the explicit pair list therefore leaves exactly the pair list of $R_AF$. Summing proves the generator identity. The same recursive deletion proves idempotence. Counting pair positions proves the clock cardinality.
+\end{proof}
+
+\begin{theorem}[Conditional parental routing]\label{thm:routing}
+Let $P$ be a finite set of parents and let $(p_j)_{j\in P}$ be arbitrary real probabilities. Let $\mathcal R_p h(F)$ be the expectation of a real test $h$ after each lineage independently chooses a parent with probabilities $p$. If $\widetilde R_A$ prunes lineage trees while keeping each surviving lineage's parent label, then
+\[
+ \mathcal R_p(h\circ\widetilde R_A)(F)=\mathcal R_p h(R_AF).
+\]
+The identity also holds after any finite mixture over a shared latent parental-probability vector.
+\end{theorem}
+\begin{proof}
+Induct on the forest. A deleted lineage contributes the factor $\sum_jp_j=1$. A retained lineage keeps its parent and its pruned tree. This proves the conditional identity for every probability vector, including vectors with zero coordinates. A finite nonnegative weighted sum proves the mixture statement. No order-invariance assumption on $h$ is needed.
+\end{proof}
+
+
+To iterate merger steps, use both orientations of every pair. On integer-valued tests define
+\[
+ (Gf)(F)=\sum_{i\ne j}\bigl(f(M_{ij}F)-f(F)\bigr).
+\]
+This operator preserves order invariance. Each ordered choice is summed once, independently of the enumeration of the remaining forest. Pruning retains exactly the ordered pairs surviving at both endpoints. An ordered merger with at most one surviving endpoint leaves the pruned forest unchanged up to order, so $G$ commutes with pruning. Symmetrization is relevant because joining the earlier list entry to the later entry in $L$ need not preserve the class of order-invariant tests on these oriented trees.
+
+\begin{theorem}[Finite clock histories]\label{thm:clocks}
+Let $N,k\in\mathbb N$, $|F|\leq N$, and $C=N(N-1)$. At a forest of size $n$, form a list of successors containing every ordered merger and $C-n(n-1)$ copies of the current forest. Let $H_{N,k}(F)$ enumerate all final forests after $k$ choices from these lists, with multiplicity. Every resulting forest has at most $N$ lineages, and
+\[
+ |H_{N,k}(F)|=C^k.
+\]
+For every order-invariant Boolean event $E$,
+\begin{equation}\label{eq:clock-count}
+ \#\{H\in H_{N,k}(F):E(R_AH)\}
+ =\#\{H\in H_{N,k}(R_AF):E(H)\}.
+\end{equation}
+For $N\geq2$, dividing these counts by $C^k$ defines equal event probabilities, denoted $p_{N,k}(F,E\circ R_A)=p_{N,k}(R_AF,E)$.
+\end{theorem}
+\begin{proof}
+A merger decreases the forest size by one, and a padded slot preserves it. Each successor list therefore has exactly $C$ entries, proving the history count by induction. Its sum operator on integer tests is $T_C=C\,\mathrm{Id}+G$. The operator preserves order invariance and commutes with pruning. Induction gives the same identities for every power $T_C^k$. Applying this to the indicator of $E$ proves \eqref{eq:clock-count}. Positivity of $C$ when $N\geq2$ justifies normalization. Both processes use the same fixed $N$.
+\end{proof}
+
+\begin{theorem}[Common-capacity Poisson restriction]\label{thm:poisson}
+Let $N\geq2$, $|F|\leq N$, $t\geq0$, and $C=N(N-1)$. Define
+\begin{align*}
+ w_{N,t}(k)&=e^{-Ct/2}\frac{(Ct/2)^k}{k!},\\
+ P_{N,t}(F,E)&=\sum_{k=0}^{\infty}w_{N,t}(k)\,p_{N,k}(F,E).
+\end{align*}
+The weights are nonnegative and sum to one. The event series converges and takes values in $[0,1]$. For every order-invariant Boolean event,
+\begin{equation}\label{eq:poisson-restriction}
+ P_{N,t}(F,E\circ R_A)=P_{N,t}(R_AF,E).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Poisson normalization gives $\sum_k w_{N,t}(k)=1$. Each event frequency lies in $[0,1]$, so comparison proves convergence and the bounds. Theorem~\ref{thm:clocks} identifies corresponding summands in \eqref{eq:poisson-restriction}, with the same $N$ and $t$ on both sides.
+\end{proof}
+
+
+
+\begin{theorem}[Independence of the clock capacity]\label{thm:capacity}
+For $t\geq0$, any event $E$ and any $M,N\geq\max(2,|F|)$,
+\[
+ P_{N,t}(F,E)=P_{M,t}(F,E).
+\]
+In particular for order-invariant $E$,
+$P_{N,t}(F,E\circ R_A)=P_{M,t}(R_AF,E)$
+whenever $N\geq\max(2,|F|)$ and $M\geq\max(2,|R_AF|)$.
+\end{theorem}
+\begin{proof}
+By symmetry suppose $M\geq N$. Write $C=N(N-1)$, $D=M(M-1)=C+d$ and $x=t/2$. On integer tests the unnormalized operator is $T_C=C\,\mathrm{Id}+G$. Thus $T_D=T_C+d\,\mathrm{Id}$ and the summands commute. Write $a_C(j)$ for the number of successful histories of length $j$ starting at $F$. Evaluating the binomial expansion on the indicator of $E$ gives
+\[
+ a_D(k)=\sum_{j=0}^k {k\choose j}a_C(j)d^{k-j}.
+\]
+Indeed $T_C^j$ computes the unnormalized count by iterating the successor lists. The normalization cancels the factor $C^j$ in the Poisson numerator. Consequently
+\[
+ e^{-Dx}\frac{x^k}{k!}a_D(k)=
+ \sum_{j=0}^k e^{-Cx}\frac{x^j}{j!}a_C(j)
+                e^{-dx}\frac{(dx)^{k-j}}{(k-j)!}.
+\]
+The right side is the Cauchy product with a Poisson law of mass one. The terms are nonnegative and the event series is summable by Theorem~\ref{thm:poisson}. Sum over $k$ for the first claim. For the second apply common-capacity pruning and then the first claim on the reduced forest.
+\end{proof}
+
+\paragraph{Interpretation.}
+The clock rate $C/2$ makes each ordered slot ring at rate $1/2$, so each unordered pair has rate one. Unused slots leave the state unchanged. The two orientations give equal probability to each ordering of the children. These calculations concern finite populations with the stated pruning and routing operations. The genealogy extension takes \eqref{eq:consistent} as a hypothesis. The population-network proof of Theorem~\ref{thm:entrance} computes the quartet directly.
+
+\section{Formal statements and scope}
+
+The Lean library defines a finite network by its population rows, lengths, root and an order with a strict advancement property. Its first-coalescence score is \eqref{eq:first} with a terminal pair ratio. The proof treats measurable rows over an arbitrary probability space, including continuous distributions. Membership of specific Dirichlet models in the support test follows from their density as described above. The assignment of species-network edges to populations and the interpretation of the rate-one recursion are mathematical model identifications.
+
+For the cycle implication the formal premise \texttt{TreeHybridRules} states the tree, cycle and hybrid alternatives explicitly. The Lean proof verifies the reduction and its CF inequalities. The application to semidirected graphs uses the cited topology and replacement arguments from \cite{Ane2024}. The star formula and the finite-genealogy and clock identities have separate statements. A full process on labelled genealogy-valued networks is unnecessary for the entrance result.
+
+The accompanying proof map specifies the declarations for the numbered claims. The separate Challenge imports the shared definition modules. The Solution imports the proof modules. Exact rational checks use independent tree distances, allocation counts, coalescence clocks and deterministic routes.
+
+\begin{thebibliography}{9}
+\bibitem{Kingman1982} J. F. C. Kingman. On the genealogy of large populations. \emph{Journal of Applied Probability} 19(A) (1982), 27\textendash{}43. \href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
+\bibitem{Fogg2023} J. Fogg, E. S. Allman and C. An\'e. PhyloCoalSimulations: A simulator for network multispecies coalescent models, including a new extension for the inheritance of gene flow. \emph{Systematic Biology} 72 (2023), 1171\textendash{}1179. \href{https://doi.org/10.1093/sysbio/syad030}{doi:10.1093/sysbio/syad030}.
+\bibitem{Ane2024} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A. Rhodes. Anomalous networks under the multispecies coalescent: theory and prevalence. \emph{Journal of Mathematical Biology} 88 (2024), article 29. \href{https://doi.org/10.1007/s00285-024-02050-7}{doi:10.1007/s00285-024-02050-7}.
+\end{thebibliography}
+\end{document}
