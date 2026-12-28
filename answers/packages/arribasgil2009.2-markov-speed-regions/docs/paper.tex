@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.91in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\title{Several evolutionary speeds in a regional fragment model\thanks{Ana Arribas-Gil, Dirk Metzler and Jean-Louis Plouhinec posed the question and developed the original model. The-Anh Vu-Le directed the research.}}
+\author{Formal Phylogenetics project contributors}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a Markov sequence of regions with regime-specific fragment births, deaths, lengths and substitution rates. Within each region the original slow-anchor and TKF92 fast-fragment history is retained. The column-stationary law is obtained from per-region occupation counts, and the pair-alignment likelihood is linear in the number of regimes and allowed regime switches per grid cell. A restricted aligned model has an exact lower bound on the number of distinguishable speeds. Its speed and frequency parameters can be recovered from finitely many observed moments when the switching parameter is known.
+\end{abstract}
+
+\section{Regional model}
+
+Arribas-Gil, Metzler and Plouhinec \cite{original} consider slowly evolving matched stretches and faster TKF92 fragments, and ask in Section 5, pp.~292--293, for more than two evolutionary behaviours. In their model the slow fragment of each stretch serves as an immortal link and cannot be deleted. Births and deaths occur among the fast fragments of that stretch. The author's thesis supplies the unit-mean boundary transition matrix in Equation (2.2) and the stationary prefix likelihood in Equations (2.3)--(2.5) \cite{thesis}. We retain these dynamics inside each region.
+
+Let $i=1,\ldots,k$ be the successive region regimes, evolving as a finite Markov chain with transition matrix $P$ and a stationary probability row $\rho$. A region in regime $i$ has a mandatory matched anchor of positive geometric length, followed by its own fast-fragment process. The anchor is the slow fragment treated as an immortal link in the original model. Each regime uses a common geometric length law for all its fast fragments, a separate geometric anchor length law, and separate substitution laws for the two match kinds. Within a region the insertion and deletion rates are $0<\lambda_i<\mu_i$, and fast fragments can be present on both strands, only the first strand, or only the second strand. At a regional boundary the next regime is sampled from $P$. The region labels and anchor boundaries are latent, and the fast process depends on the regime without acting across those boundaries. A class with positive $\lambda_i$ can be combined with a zero-indel class, defined by a stretch that always consists of its anchor alone.
+
+L\"oytynoja and Goldman \cite{prank}, Section 2 and Figures 1--2, already use an outer structural HMM to allow several substitution and gap parameter regimes in PRANK. Their inner pair HMM uses an affine gap transition model. Here the inner state dynamics instead come from the original TKF92 fragment history. Ezawa \cite{ezawa} discusses related regional factorization when indels are confined within regions. The occupation formula and the distinguishable-speed result below use the specified regional model directly.
+
+Write $a\in\{S,M,D,I\}$ for an anchor match, a fast match, a deletion and an insertion. Given regime $i$, let $B_i$ be the four-state boundary matrix of the original model with unit mean anchor and fast-fragment lengths. The first visit is to $S$. A further boundary transition to $S$ represents the next region; the other destinations stay within the current region. For an ordinary positive-indel regime the entries can be written, with branch time $t>0$, as
+\begin{align*}
+ v_i&=\lambda_i/\mu_i,\qquad z_i=e^{-\mu_i t},\qquad
+ \beta_i=\frac{1-e^{-(\mu_i-\lambda_i)t}}{\mu_i-\lambda_i e^{-(\mu_i-\lambda_i)t}},\\
+ G_i&=(1-v_i,v_i z_i,v_i(1-z_i),0),\
+ B_i(a,\cdot)&=(1-\lambda_i\beta_i)G_i+\lambda_i\beta_i e_I\quad(a\ne D),\\
+ d_i&=\frac{\mu_i\beta_i}{1-z_i},\qquad B_i(D,\cdot)=d_iG_i+(1-d_i)e_I.
+\end{align*}
+Rows are normalized and have strictly positive $S$ entries. In particular, writing $v=\lambda_i/\mu_i$ and $z=e^{-\mu_i t}$, weighted AM--GM gives $1-v+vz>z^v$. Using $e^{-(\mu_i-\lambda_i)t}=z^{1-v}$ yields $d_i<1$. The anchor-only class uses boundary $S\to S$ with probability one and never enters the other kinds. This agrees on reachable kinds with the $\lambda_i=0$ limit. Let $r_{ia}\in[0,1)$ be continuation within the current fragment. The TKF92 length law ties $r_{iM}=r_{iD}=r_{iI}$. The finite-state recurrence and stationary law also apply to boundary chains with arbitrary subtype continuation parameters. Each column emits a pair or singleton according to its kind and regime.
+
+\section{Stationary law and exact alignment}
+
+\begin{theorem}[Regional fragment lift]\label{thm:regional}
+The column chain on states $(i,a)$ has transitions
+\[
+ r_{ia}\mathbf 1\{(i,a)=(j,b)\}+(1-r_{ia})
+ \begin{cases}
+ B_i(a,S)P_{ij},& b=S,\\
+ \mathbf 1\{i=j\}B_i(a,b),& b\ne S.
+ \end{cases}
+\]
+Its column kernel and stationary-prefix likelihood specialize to the original two-speed model when $k=1$ and each regime's local length and substitution parameters are the original ones. To obtain a stationary start, let $Q_i$ be $B_i$ restricted to the fast kinds $F=\{M,D,I\}$, and put
+\[
+ v_{i,S}=1,\qquad v_{i,F}=B_i(S,F)(I-Q_i)^{-1},\qquad
+ Z=\sum_{i,a}\frac{\rho_i v_{i,a}}{1-r_{ia}}.
+\]
+Then $\pi_{ia}=\rho_i v_{i,a}/((1-r_{ia})Z)$ is stationary.
+\end{theorem}
+\begin{proof}
+Each emitted column either continues its current fragment, ends it and starts a fast fragment in its regime, or ends the region and moves to the next regime's anchor. These alternatives give the stated probabilities. For one regime they give the original slow and fast transition matrix once the probability of continuing each fragment is restored on its diagonal.
+
+Each row of $Q_i$ sums to less than one. The Neumann series for its inverse gives the expected numbers of visits to fast boundary kinds after the anchor. In the anchor-only class the fast visit row is zero. Thus the total expected flow out of region $i$ into the next region is $\sum_a v_{i,a}B_i(a,S)=1$. This follows also by multiplying $v_{i,F}=B_i(S,F)+v_{i,F}Q_i$ by the all-ones vector. At column stationarity the flow leaving subtype $(i,a)$ at a boundary is $\rho_i v_{i,a}/Z$. Fast arrivals are exactly those leaving within regime $i$ weighted by $B_i$, giving $\rho_i v_{i,F}/Z$. Anchor arrivals in regime $j$ total $\sum_i\rho_iP_{ij}/Z=\rho_j/Z$. Continuations contribute the remaining $r_{ia}\pi_{ia}$. Normalization follows from $Z$.
+\end{proof}
+
+For a grid cell $x$, let $F_{ia}(x)$ be its forward weight, and use local exits $E_i(x,a)=(1-r_{ia})F_{ia}(x)$. Each fast destination $b$ in regime $i$ needs only $\sum_a E_i(x,a)B_i(a,b)$. The incoming mass to anchor $S$ in regime $j$ is
+\[
+ \sum_i P_{ij}\sum_a E_i(x,a)B_i(a,S).
+\]
+Add the corresponding state continuation, multiply by the destination emission, and use the predecessor cell determined by the destination's consumption shape. From $(0,0)$ start with $\pi$. As in the source, sum the last cell weights without a forced terminal transition. The same factorization applies to backward weights. For each cell, first sum the four local outgoing contributions in each regime and then multiply the anchor-exit row by $P$. With $e$ nonzero outer transitions this costs $O(k+e)$ arithmetic operations per grid cell, compared with treating the transition matrix as dense. All transitions relevant to each occupied grid cell are enumerated without imposing a band. Posterior event counts separate within-fragment continuation, fragment resets and region switches. They can be collected with the same factorization, using separate bookkeeping when a transition continues the same visible state or instead restarts it. The initial stationary weights enter the complete-data objective for generalized EM.
+
+\section{An observable class requiring many distinct speeds}
+
+The construction allows arbitrary distinct region rates. The following identifiable submodel shows that additional regimes need not merely be redundant labels. Take anchor-only regions, each of one column, and consider binary match indicators on the resulting aligned column stream. The match probability in regime $i$ is $p_i\in(0,1)$, distinct across regimes. Binary symmetric substitution at a fixed time realizes every $p_i\in(1/2,1)$. The stationary outer matrix is a persistent redraw chain
+\[
+ P_{ij}=(1-\eta)\mathbf 1\{i=j\}+\eta\rho_j,\qquad 0<\eta<1,\quad \rho_i>0.
+\]
+Put $s_\ell=\Prob(\ell\text{ consecutive alignment columns emit equal pairs})$ from stationarity. A gap breaks the success run.
+
+\begin{theorem}[State lower bound and moment recovery]\label{thm:rank}
+The $k\times k$ Hankel matrix $(s_{u+v+1})_{0\leq u,v<k}$ has rank $k$. Any stationary finite-state HMM with identical matched-column probabilities must have at least $k$ states capable of emitting an equal pair. With known $\eta$, the first $2k$ consecutive-match probabilities determine all $p_i$ and $\rho_i$ up to a permutation. The rank-$k$ minor stays nonzero for sufficiently small positive regional birth rates with positive death rates and all other parameters fixed.
+\end{theorem}
+\begin{proof}
+Let $D=\mathrm{diag}(p)$ and $g_i=\sqrt{\rho_i p_i}$. Diagonal similarity using detailed balance of $P$ gives the symmetric representation
+\[
+ s_\ell=g^\top M^{\ell-1}g,\qquad M=(1-\eta)D+\eta gg^\top.
+\]
+The vectors $g,Mg,\ldots,M^{k-1}g$ are independent. Indeed $M^j g$ is a linear combination of $D^a g$ for $a\leq j$ with leading coefficient $(1-\eta)^j$, and the vectors $D^a g$ form a weighted Vandermonde basis. The Hankel matrix is their Gram matrix and is positive definite. Any HMM with $d$ states capable of emitting success has $s_\ell$ represented by a row, a fixed $d\times d$ transition-times-emission matrix to the $(\ell-1)$st power and a column. States unable to emit success are excluded at every observed column. Its Hankel rank is at most $d$. This is the finite observable-operator rank principle used in general spectral HMM methods such as \cite{hsu}. Our positive-definite minor uses only consecutive-success probabilities in the specified redraw model.
+
+For recovery put $f(z)=\sum_{j\geq0}s_{j+1}z^j$ and $h(z)=\sum_i \rho_i p_i/(1-(1-\eta)p_i z)$. The rank-one resolvent, or expansion in complete returns to the vector $g$, gives $f=h/(1-\eta z h)$. Hence $h=f/(1+\eta zf)$, with its first $2k$ coefficients determined by those of $f$. They are the moments of $k$ distinct points $(1-\eta)p_i$ with positive weights $\rho_i p_i$. The monic degree-$k$ annihilating polynomial is found by solving the $k$ Hankel equations from these moments. Its coefficient matrix is positive definite by the same Vandermonde argument. Its roots recover the points. The Vandermonde equations then recover the weights from the first $k$ moments. Since $1-\eta>0$ and each $p_i>0$, this determines $p_i$ and $\rho_i$.
+
+In the regional model with all four kinds, the stationary occupation formula and the finite success-run probabilities are continuous as the birth rates tend to zero, with death rates fixed and positive and unit anchor lengths. The fast visit blocks remain transient near this limit because their boundary exit probabilities approach one. The determinant of the fixed $k\times k$ observable minor is strictly positive at zero, so it remains nonzero for all sufficiently small positive birth rates. The moment parameter recovery claim is confined to the stated anchor-only redraw submodel.
+\end{proof}
+
+The class labels here may affect both the local indel process and the substitution law. Fragment boundaries persist as in the original construction. The finite-state rank witness is for an aligned success process, where equal matched columns are observable, and does not assert identifiability of an alignment from unaligned pairs. The unaligned likelihood itself is still exact under the stated model.
+
+\begin{thebibliography}{9}
+\bibitem{original} A. Arribas-Gil, D. Metzler and J.-L. Plouhinec. Statistical alignment with a sequence evolution model allowing rate heterogeneity along the sequence. \emph{IEEE/ACM TCBB} 6(2), 281--295, 2009. \href{https://doi.org/10.1109/TCBB.2007.70246}{doi:10.1109/TCBB.2007.70246}.
+\bibitem{thesis} A. Arribas-Gil. \emph{Estimation dans des mod\`eles \`a variables cach\'ees: alignement de s\'equences biologiques et mod\`eles d'\'evolution}. Universit\'e Paris-Sud, 2007, Chapter 2. \href{https://halweb.uc3m.es/esp/personal/personas/aarribas/eng/docs/these_arribas_gil.pdf}{Author copy}.
+\bibitem{prank} A. L\"oytynoja and N. Goldman. A model of evolution and structure for multiple sequence alignment. \emph{Philosophical Transactions of the Royal Society B} 363, 3913--3919, 2008. \href{https://doi.org/10.1098/rstb.2008.0170}{doi:10.1098/rstb.2008.0170}.
+\bibitem{hsu} D. Hsu, S. M. Kakade and T. Zhang. A spectral algorithm for learning hidden Markov models. \emph{Journal of Computer and System Sciences} 78, 1460--1480, 2012. \href{https://doi.org/10.1016/j.jcss.2011.12.025}{doi:10.1016/j.jcss.2011.12.025}.
+\bibitem{ezawa} K. Ezawa. General continuous-time Markov model of sequence evolution via insertions/deletions: are alignment probabilities factorable? \emph{BMC Bioinformatics}, 2016. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5026781/}{Full article}.
+\end{thebibliography}
+\end{document}

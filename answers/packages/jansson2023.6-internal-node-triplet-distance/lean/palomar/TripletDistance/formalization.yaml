@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Rooted triplet distance in O(n + q1 q2)
+  description: Parent-pair compression and singleton-child elimination reduce the published rooted-triplet
+    counting formulas to an internal-vertex grid. This draft supplies complete source proofs of the new
+    weighted finite-set transformations, the compression identity, and the exact work bound. The accompanying
+    paper derives the requested algorithm using the published LCA counting interpretation as background.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 68R10
+  - 92D15
+sources:
+- title: Rooted triplet distance in time proportional to the product of the internal-node counts
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: Accompanying draft. The formalization covers the new finite-set evaluation and work-count proof,
+    not a verified parser or a re-formalization of the published tree/LCA count interpretation.
+- title: Building a small and informative phylogenetic supertree
+  authors:
+  - Jesper Jansson
+  - Konstantinos Mampentzidis
+  - Sandhya T.P.
+  id: doi:10.1016/j.ic.2023.105082
+  type: article
+  location: Information and Computation 294 (2023), 105082, Section 6
+  relationship: background
+  note: Asks for the O(n + q1 q2) rooted triplet distance bound. The same question occurs in the 2019
+    conference version.
+  author_endorsement: not-contacted
+- title: Comparing and aggregating partially resolved trees
+  authors:
+  - Mukul S. Bansal
+  - Jianrong Dong
+  - David Fernández-Baca
+  id: doi:10.1016/j.tcs.2011.08.027
+  type: article
+  location: Theoretical Computer Science 412 (2011), Section 7
+  relationship: background
+  note: The dense LCA counting identities, explicitly credited and recalled in the manuscript, are published
+    background. No new-algorithm correctness premise or custom axiom is introduced.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'All new dense-to-sparse finite-set identities, weighted pair semantics, parent-cell aggregation
+    and exact finite loop counts have complete Lean proof scripts. Published rooted-tree/LCA counting
+    interpretation, standard postorder traversal and the RAM model are explicit mathematical background.
+    The pinned build passed and all 19 original targets were accepted by both Lean and NanoDa.
+    The audit checked 188 library and Solution declarations.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research and independent agent source review; Python exact oracle checks; Mathlib
+      API inspection, PDF layout checks, source/interface checks and package audits. Integration
+      passed the pinned Lean build, target and library axiom checks, and both Comparator kernels.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared execution container
+    prompting_notes: Choose unattempted supertree theory questions, strengthen results and prepare one
+      independent paper/proof/submission package per question.
+  spend_usd: not tracked
+  notes: AI drafted the mathematical proof, implementation, manuscript and Lean sources. No human line-by-line
+    review or external acceptance is claimed.
+fidelity:
+  divergences: The paper and source use the same finite leaf sets, weighted moment formulas, parent fibres
+    and work sums. Published tree/LCA interpretation and postorder realization are explicit background
+    in both descriptions. All original theorem signatures and model definitions were preserved during
+    the integration repairs.
+review:
+  status: agent-reviewed
+  reviewers:
+  - independent research agent
+  notes: Independent mathematical/source review found no blocker and checked relevant APIs in the pinned
+    Mathlib source. Definitions, signatures and full canonical proof copies are mechanically synchronized.
+    The pinned build and both Comparator kernel replays passed.
+alignment:
+  namespace: TripletDistanceChallenge
+  statements:
+  - source: 'Lemma 4: pair moment of a set of size at most one'
+    lean: TripletDistanceChallenge.pair2_subset_singleton
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: disjoint singleton cross term'
+    lean: TripletDistanceChallenge.singleton_cross_zero
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: gamma inner child sums'
+    lean: TripletDistanceChallenge.gamma2_sparse
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: outer singleton-child elimination'
+    lean: TripletDistanceChallenge.gamma2_subset_singleton
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: shared count local summand'
+    lean: TripletDistanceChallenge.pair2_sparse
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: mixed count local summand'
+    lean: TripletDistanceChallenge.mixed2_sparse
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: simultaneous three-count transformation'
+    lean: TripletDistanceChallenge.sparse_counting_transformation
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 3: parent-cell compression identity'
+    lean: TripletDistanceChallenge.double_zeta_atoms
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 3: ancestor-indicator specialization'
+    lean: TripletDistanceChallenge.subtree_intersection_from_parents
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 5: internal-edge count'
+    lean: TripletDistanceChallenge.internal_child_sum
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 5: separation of the double loop charge'
+    lean: TripletDistanceChallenge.loop_charge_product
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 5: exact finite loop count'
+    lean: TripletDistanceChallenge.internal_loop_charge
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 5: product upper bound'
+    lean: TripletDistanceChallenge.internal_loop_bound
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Section 1: ordered distinct-pair product weights'
+    lean: TripletDistanceChallenge.pair2_ordered
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 4: weighted singleton cancellation'
+    lean: TripletDistanceChallenge.weighted_singleton_elision
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Theorems 1 and 2: total shared-count transformation'
+    lean: TripletDistanceChallenge.shared_total_sparse
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Theorems 1 and 2: total mixed-count transformation'
+    lean: TripletDistanceChallenge.mixed_total_sparse
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Theorems 1 and 2: preservation of every parametric expression'
+    lean: TripletDistanceChallenge.parametric_sparse
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+  - source: 'Lemma 5: all three counting passes'
+    lean: TripletDistanceChallenge.all_three_passes_bound
+    module: TripletDistance.Solution
+    status: proved
+    note: Checked by Lean and NanoDa.
+acknowledgements: Lean 4 and Mathlib; the reference Fischer package for layout; the original algorithm
+  authors for the dense counting formulas.

@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{The cost of decisive taxon coverage with single-taxon acquisitions}
+\author{Formal Phylogenetics Catalogue Project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A phylogenomic coverage pattern specifies which taxa have sequences at each locus. We study the minimum cost of adding specified sequences until the loci determine every unrooted binary tree on the full taxon set. For any weighted Set Cover instance with $u$ elements and $m$ sets, we construct a matrix with $u+3$ taxa and $m+3$ loci. Every action adds the same taxon to a different locus, and every pair of taxa already shares a locus. A plan is decisive exactly when its chosen sets cover the universe. The correspondence preserves every feasible plan, its cost, and its approximation ratio. For an arbitrary starting matrix with one available sequence per locus, we give the converse Set Cover formulation on the partitions missed by the initial loci. This universe can be exponentially large. A second reduction proves NP-hardness when every missing entry at every locus can be bought at unit cost.
+\end{abstract}
+
+\section{Acquiring sequences for an unknown tree}
+Sequencing one more species at a locus can resolve ambiguities that persist when every pair of taxa has already been sampled together. Sanderson, McMahon and Steel asked which additional sequences should be obtained to achieve decisiveness at minimum cost, and also asked about raising the probability of decisiveness \cite{sms}. We study their deterministic target. A matrix has taxon set $X$, locus set $L$, and observed taxa $M_i\subseteq X$ at locus $i$. A collection is \emph{decisive} when the restrictions of any unrooted binary phylogenetic $X$-tree to those loci determine the entire labelled topology. A proposed acquisition specifies a missing matrix entry and its nonnegative price. We first allow at most one proposed entry per locus. Other entries can be unavailable, for example because a particular taxon cannot be assayed at that locus.
+
+Steel and Sanderson proved that a collection is decisive exactly when every partition of $X$ into four nonempty parts has a common-locus transversal \cite[Thm.~2]{ss}. Equivalently, for every surjective colouring $q:X\to\{0,1,2,3\}$ some locus contains all four colours. This criterion quantifies over all possible trees. Parvini, Braught and Fern\'andez-Baca analysed algorithms for checking a given coverage pattern \cite{check}. Parvini and Fern\'andez-Baca related that check to no-rainbow hypergraph colouring and gave exact algorithms \cite{color}. In particular, the general recognition problem is coNP-complete. Empirical acquisition methods also predate this work. Freyman's SUMAC assigns missing-sequence decisiveness scores to prioritize individual sequences using partial decisiveness \cite{sumac}. Our objective specifies a guaranteed all-tree endpoint and charges the total cost of attaining it.
+
+\section{A coverage matrix for every set system}
+Let $U$ be a finite universe, $S_i\subseteq U$ for $i\in I$ a finite indexed family, and $w_i$ its prices. Form $X=U\mathbin{\dot\cup}\{a,b,c\}$. There are three fixed loci
+\[
+X\setminus\{a\},\qquad X\setminus\{b\},\qquad \{a,b,c\}.
+\]
+The third locus records pairwise co-occurrence of $a,b$ even before any acquisition. For every $i$ add one locus initially containing $\{b,c\}\cup S_i$. Its one available purchase adds $a$ at price $w_i$. Distinct candidate loci retain their indices even if they initially have the same taxa. A plan $P\subseteq I$ costs $\sum_{i\in P}w_i$.
+
+\begin{theorem}\label{thm:cover}
+All taxon pairs share a locus initially. For every $P\subseteq I$, the completed matrix is decisive if and only if $\bigcup_{i\in P}S_i=U$. Consequently for every budget the same indexed subsets are feasible on both sides, and both optimization problems have the same minimum whenever a feasible solution exists.
+\end{theorem}
+\begin{proof}
+Every pair except $\{a,b\}$ is contained in at least one large fixed locus. The remaining pair occurs at the third fixed locus. Suppose an element $x$ is uncovered. Consider the partition
+\[
+\{a\}\mid\{b\}\mid\{x\}\mid X\setminus\{a,b,x\}.
+\]
+The last block contains $c$. Every transversal contains $a,b,x$. The fixed loci miss one of them, and a candidate contains all three only if $i\in P$ and $x\in S_i$. The partition therefore has no transversal.
+
+Conversely, suppose $P$ covers $U$. In any four-partition, the fixed locus omitting $a$ meets all parts unless $\{a\}$ is a part, and the fixed locus omitting $b$ behaves identically for $b$. It remains to consider a partition having both singleton parts. Of the two remaining parts, one contains $c$. Choose $x$ in the other. This is an ordinary taxon, so $x\in S_i$ for some $i\in P$. The completed row then contains $a,b,c,x$, a transversal. Apply the four-way theorem. The cost comparison is termwise.
+\end{proof}
+For example, take $U=\{1,2,3\}$ and the two sets $\{1,2\},\{2,3\}$. Both acquisitions are required. Buying only the first leaves the singleton obstruction for $3$ despite full coverage of taxon pairs.
+
+\section{Complexity and approximation}
+\begin{corollary}\label{cor:hard}
+On the family of Theorem~\ref{thm:cover}, the budget problem is NP-complete even with unit prices. For every fixed $0<\varepsilon<1$, polynomial-time approximation within $(1-\varepsilon)\ln (|X|-3)$ on coverable instances is NP-hard. On the same family, weighted greedy achieves $H_d\le 1+\ln d$, where $d=\max_i|S_i|\ge1$.
+\end{corollary}
+\begin{proof}
+The sparse output has size $O(1+|U|+|I|+\sum_i|S_i|)$ plus the unchanged price encodings. Given a proposed plan on this family, testing its cost and union is polynomial. Set Cover is NP-complete \cite{karp}, and Dinur and Steurer's logarithmic hardness applies to unit costs \cite{ds}. Theorem~\ref{thm:cover} transports every approximation in either direction by retaining the indices. In particular its logarithm uses $|U|=|X|-3$.
+
+Choose a locus minimizing price divided by the number of newly covered ordinary taxa. Each newly covered taxon is charged this ratio. For an arbitrary optimum set $S_i$, if $r$ of its elements remain uncovered when one is charged, the available row $i$ has ratio at most $w_i/r$. Ordering simultaneous new elements arbitrarily shows the total charged to $S_i$ is at most $w_iH_{|S_i|}$. Charges are nonnegative and each lies in some optimum set. Summing gives the stated bound, which is Chv\'atal's weighted greedy analysis \cite{chvatal}. An empty universe has optimum zero, and an uncovered element outside the union of all candidates certifies infeasibility.
+\end{proof}
+Allowing arbitrary positive integer cell prices even when every missing cell may be purchased also yields NP-hardness. For the decision reduction use unit prices on the proposed purchases and price $B+1$ on all other missing cells. No plan of cost at most $B$ buys an additional kind of entry. This observation concerns hardness. Membership in NP in Corollary~\ref{cor:hard} uses the stated structured family.
+
+\section{The converse representation}
+\begin{theorem}\label{thm:general}
+Consider an arbitrary starting matrix and at most one eligible missing entry $x_i$ per locus. Let $\mathcal D$ consist of the four-way partitions without a transversal in any original locus. For each eligible $i$ let $D_i\subseteq\mathcal D$ be the partitions hit by $M_i\cup\{x_i\}$. A plan $P$ achieves decisiveness exactly when $\bigcup_{i\in P}D_i=\mathcal D$.
+\end{theorem}
+\begin{proof}
+Initially hit partitions stay hit. Each remaining partition must acquire a transversal in a modified row. Every modified row is exactly its individually augmented row, so the partitions it repairs are precisely its designated set. This proves both implications.
+\end{proof}
+Enumerating the partition universe can take exponential time. For example, with only a single three-taxon starting locus and arbitrarily many taxa in $X$, all four-partitions are missed; one may include further loci of size at most three to ensure every taxon occurs initially. Thus the usual greedy guarantee on the explicit partition universe does not supply a polynomial-time general algorithm through enumeration. If several entries can be bought at the same locus, a transversal can require two purchases together, and the individual repair sets need not describe a joint purchase. For example, for four taxa an initial row $\{a,b\}$ can acquire $c$ and $d$; only their combination hits the unique four-partition.
+
+
+\section{Unrestricted unit-price acquisitions}
+A matrix in the first construction contains an almost-complete locus, which can be completed with one purchase if all missing entries are available. To permit every missing entry to be bought at identical cost, we replace each large baseline locus by small rows and replicate each ordinary taxon.
+
+\begin{theorem}\label{thm:unit}
+For every coverable Set Cover instance with $u$ elements, there is a polynomial-size matrix on $N=5u^2+u+3$ taxa such that every missing cell may be bought at unit cost. Every cover yields a decisive completion of the same size, and every decisive completion yields a cover of no greater size, both in polynomial time. The initial matrix covers every taxon pair. In particular, minimum unit-cost acquisition is NP-hard, and for fixed $0<\varepsilon<1/2$ approximation within $(1/2-\varepsilon)\ln N$ is NP-hard.
+\end{theorem}
+\begin{proof}
+Use $M=5u+1$ copies of each element, together with the three anchors. Include all four-taxon rows omitting $a$ or $b$, the row $\{a,b,c\}$, and a candidate row $\{b,c\}\cup(S_i\times[M])$ for each $i$. For $u\ge1$ each pair omitting at least one of $a,b$ extends to a quartet omitting that anchor. The remaining pair appears at the three-anchor row. If $u=0$, this last row contains every pair. The number of baseline quartet rows is at most $\binom N4$, and the construction lists them explicitly in polynomial time.
+
+From a cover buy just $a$ at each selected candidate. The transversal argument in Theorem~\ref{thm:cover} applies to the copies. Any transversal in one of the two large baseline loci of that argument is itself one of our four-taxon rows. Conversely, suppose a plan buys $k$ cells. If $k>u$, choose one input set per element, giving a cover of size at most $u$. Otherwise let $A$ index the candidates where the plan bought $a$. If an element $x$ is outside $\bigcup_{i\in A}S_i$, every copy $z$ of $x$ must still co-occur with $a,b$ by the four-partition isolating $a,b,z$. In a candidate row that contains all three after acquisition, $a$ was bought and $z$ was absent initially, so $z$ was bought as well. In the three-anchor row, $z$ also had to be bought. A baseline quartet containing all three after acquisition must have been edited. Thus $z$ occurs either among the purchased taxa or among the original taxa of an edited baseline quartet. The former set contains at most $k$ taxa, and at most $k$ edited quartet rows contribute at most $4k$ further taxa. All $5u+1$ copies cannot lie in these sets. Hence $A$ covers and $|A|\le k$.
+
+The feasible optima coincide and a completion can be decoded without increasing cost. For $u\to\infty$, $\ln N=2\ln u+O(1)$, so the asserted approximation would contradict the Set Cover lower bound. Coverability of the input is decidable by a union test and holds on the usual hard approximation instances. On the constructed family a proposed plan can also be verified in polynomial time. Form a graph on $X\setminus\{a,b\}$ by joining every pair $v,w$ for which a final row contains $a,b,v,w$. The baseline already meets every four-partition except those isolating both $a$ and $b$. A remaining partition is missed exactly when no edge crosses its two other blocks. Thus decisiveness is equivalent to connectivity of this graph, and the promised budget problem is NP-complete. For general acquisition, a budgeted plan can be guessed and the four-way condition checked by universal quantification over polynomial-size colourings, giving membership in $\Sigma_2^{\rm P}$. Our argument leaves its exact complexity within that upper bound open.
+\end{proof}
+
+\section{Verification}
+The Lean challenge formalizes the four-way criterion as a surjective four-colouring. Its theorems prove the partition equivalence, pairwise coverage, and equal-budget result for the construction, as well as the arbitrary-matrix partition formulation. A fifth compared theorem proves unrestricted budget equivalence, requiring every purchased entry to be initially missing. Its proof constructs the cover and the converse plan. The tree interpretation uses the published four-way theorem. The NP-hardness and approximation consequences use the cited complexity theorems and the explicit polynomial encoding. Independently, our checker constructs labelled unrooted binary trees by inserting terminals at edges, computes their quartets from graph distances, and tests whether distinct trees have distinct restriction profiles. Through six taxa it checks all 6,654 combinations of absent, available, and purchased candidate sets, comprising 139 distinct profiles of rows containing $a$ and $b$. A separate connectivity checker exercises arbitrary cell edits on the unrestricted construction, including exhaustive one-cell edits for a one-element universe.
+
+\begin{thebibliography}{9}\small
+\bibitem{sms} M.~J. Sanderson, M.~M. McMahon and M.~Steel. Phylogenomics with incomplete taxon coverage: the limits to inference. \emph{BMC Evol. Biol.} 10 (2010), 155. \href{https://doi.org/10.1186/1471-2148-10-155}{DOI}.
+\bibitem{ss} M.~Steel and M.~J. Sanderson. Characterizing phylogenetically decisive taxon coverage. \emph{Appl. Math. Lett.} 23 (2010), 82--86. \href{https://arxiv.org/abs/0906.4875}{Author preprint}.
+\bibitem{check} G.~Parvini, K.~Braught and D.~Fern\'andez-Baca. Checking phylogenetic decisiveness in theory and in practice (2020). \href{https://arxiv.org/abs/2002.09722}{Author preprint}.
+\bibitem{color} G.~Parvini and D.~Fern\'andez-Baca. Exact algorithms for no-rainbow coloring and phylogenetic decisiveness (2021). \href{https://arxiv.org/abs/2104.02103}{Author preprint}.
+\bibitem{sumac} W.~A. Freyman. SUMAC: constructing phylogenetic supermatrices and assessing partially decisive taxon coverage. \emph{Evol. Bioinform.} 11 (2015), 263--266. \href{https://doi.org/10.4137/EBO.S35384}{DOI}.
+\bibitem{karp} R.~M. Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer Computations}, 1972, 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+\bibitem{chvatal} V.~Chv\'atal. A greedy heuristic for the set-covering problem. \emph{Math. Oper. Res.} 4 (1979), 233--235. \href{https://doi.org/10.1287/moor.4.3.233}{DOI}.
+\bibitem{ds} I.~Dinur and D.~Steurer. Analytical approach to parallel repetition. In \emph{STOC} (2014), 624--633. \href{https://www.dsteurer.org/paper/productgames.pdf}{Author manuscript, Appendix~E}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype,array}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\title{When a sample of clock trees has the star as its tropical Fr\'echet mean}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many randomly labelled tree observations force their mean to be exactly
+the star? For $M=\binom n2$ pair coordinates and trees of a fixed positive
+range, the worst-case sample size has order
+$M\log(M/\delta)$ for failure probability at most $\delta$.
+The upper bound allows different tree shapes and uses the sum of the
+normalized ranges. The lower bound comes from unresolved trees with
+a single short pair. These bounds concern squared tropical distance
+and minimization over all symmetric arrays modulo translation.
+Summing the ranges of triangles gives a sharp population growth
+constant and an explicit open family of fully resolved samples
+whose mean stays at the star.
+\end{abstract}
+
+\section{The point and the loss}
+The question of Monod, Lin, Yoshida and Kang~\cite[Section~6]{monod}
+concerns computation and stickiness of tropical Fr\'echet means.
+Ferry et al.~\cite{lin} study exact polyhedral optimization.
+Talbut, McCormack and Monod~\cite{talbut} analyze uniqueness under polytope
+norms. Here the event of interest specifies the point itself. The empirical
+mean must be the star, uniquely, even if all projective arrays are candidates.
+The companion study~\cite{companion} treats general candidates, optimization
+on tree space and the different sharp constant for rooted competitors.
+We derive the ambient bound by summing row differences and use a finer
+estimate on binary arrays to control random samples.
+
+Let $X$ have $n\ge3$ labels. Write
+\[
+ M=\binom n2,\quad L=2M,\quad T=L(n-2),\quad
+ \osc(v)=\max_{i\ne j} v_{ij}-\min_{i\ne j}v_{ij},\quad
+ d(v,u)=\osc(v-u).
+\]
+A symmetric off-diagonal array represents the same point after addition
+of any constant. The star is $0$ in this quotient. Diagonal entries play
+no role. A clock tree has an ultrametric array, meaning
+$u_{ab}\le\max(u_{ar},u_{br})$ for distinct labels, with the usual
+equidistant realization after a constant shift~\cite{ardila,monod}.
+For a family $u_i$ with weights $w_i\ge0$ its Fr\'echet
+means minimize $\sum_i w_i d(v,u_i)^2$. With positive total weight one
+can divide through by that weight. Restricting the candidate space to
+any subset containing $0$ preserves unique star optimality.
+
+\section{An open family of resolved samples}
+Run $t=(r,a,b)$ over ordered distinct triples. Set $m_r=\min_{x\ne r}v_{rx}$,
+let $S(v)$ sum the ranges of $(v_{ra},v_{rb},v_{ab})$ over these triples,
+and put $D(v)=\sum_t(v_{ab}-m_r)$.
+
+\begin{lemma}[Triangle ranges]\label{lem:triangle}
+A symmetric array has $\osc(v)=0$ exactly when it is constant.
+It satisfies
+\[
+ 6(n-2)\osc(v)\le S(v)\le 3D(v).
+\]
+\end{lemma}
+\begin{proof}
+The criterion follows by comparing the largest and smallest entries.
+For a triangle with values $x,y,z$, its range is
+$x+y+z-\min(x,y)-\min(y,z)-\min(z,x)$. Replacing each minimum by
+the minimum of the corresponding row can only increase this expression.
+Summing and rotating the ordered triples gives $3D(v)$.
+
+For the other direction let $C_r=\sum_{a,b}(v_{ra}-v_{rb})_+$ with
+the sum restricted to distinct $r,a,b$. The positive increments around
+a cyclic list of three real numbers add to its range. Thus
+$S(v)=3\sum_r C_r$. For $a,b\ne r$,
+\[
+ C_r\ge(n-2)(v_{ra}-v_{rb}).
+\]
+Indeed, for each $x\notin\{r,a\}$ add the positive parts of
+$v_{ra}-v_{rx}$ and $v_{rx}-v_{rb}$. The nonzero summands have
+distinct ordered indices.
+
+Choose $ab$ maximal and $cd$ minimal. Orient the pairs so that
+$\{a,c\}$ and $\{b,d\}$ are disjoint, matching any common endpoint
+to itself. If $a=c$, its row gives $(n-2)\osc(v)$. Otherwise
+the two rows give at least this much via the intermediate entry
+$v_{ac}=v_{ca}$. The rows indexed by $\{b,d\}$ give the same bound.
+Nonnegativity of every other row completes the proof.
+\end{proof}
+
+
+Index the observations $u^t$ by the $T$ ordered triples. Require
+\begin{equation}\label{eq:extrema}
+ \ell_t\le u^t_{ij}\le h_t\quad(i\ne j),\qquad
+ u^t_{ab}=\ell_t,\qquad u^t_{rx}=h_t\quad(x\ne r).
+\end{equation}
+Write $R_t=h_t-\ell_t$, $E=\sum_t|2w_tR_t-2|$, and
+$F(v)=\sum_t w_t d(v,u^t)^2$.
+
+\begin{lemma}[One-observation supporting inequality]\label{lem:support}
+For each $t=(r,a,b)$ satisfying~\eqref{eq:extrema},
+\[
+ d(0,u^t)=R_t,\qquad
+ d(v,u^t)\ge R_t+v_{ab}-m_r.
+\]
+Consequently, if $w_t\ge0$,
+\[
+ w_t\{d(v,u^t)^2-R_t^2\}
+ \ge 2w_tR_t(v_{ab}-m_r).
+\]
+\end{lemma}
+\begin{proof}
+The first identity follows from the attained extrema. Choose $x\ne r$
+with $v_{rx}=m_r$. The difference between the $ab$ and $rx$ residual
+coordinates is $R_t+v_{ab}-m_r$, proving the second assertion.
+For $d,R\ge0$ and $d\ge R+s$,
+\[
+ d^2-R^2-2Rs=(d-R)^2+2R(d-R-s)\ge0.
+\]
+Apply this identity and multiply by $w_t$.
+\end{proof}
+
+\begin{theorem}[Robust star certificate]\label{thm:robust}
+Under~\eqref{eq:extrema}, for $w_t\ge0$ and symmetric $v$,
+\[
+ F(v)-F(0)\ge (4(n-2)-E)\osc(v).
+\]
+If $E<4(n-2)$, the unique minimizer is the star. Any candidate
+within $\varepsilon$ of the optimum has distance at most
+$\varepsilon/(4(n-2)-E)$ from it.
+\end{theorem}
+\begin{proof}
+Set $s_t=v_{ab}-m_r$. Since $m_r$ is attained,
+$|s_t|\le\osc(v)$. Lemma~\ref{lem:support} bounds the difference
+below by $\sum_t 2w_tR_t s_t\ge 2D(v)-E\osc(v)$.
+Apply Lemma~\ref{lem:triangle} and divide by the margin when positive.
+\end{proof}
+
+Label the taxa $0,\ldots,n-1$. For each ordered distinct $t=(r,a,b)$ set
+\begin{equation}\label{eq:height}
+ q_t(x)=\begin{cases}
+ 2,&x=r,\\
+ 1,&x\in\{a,b\},\\
+ 1+\dfrac{x+1}{n+1},&\text{otherwise},
+ \end{cases}
+ \qquad u^t_{xy}=\max(q_t(x),q_t(y))\quad(x\ne y).
+\end{equation}
+
+\begin{theorem}[Binary realizations]\label{thm:construction}
+The samples in~\eqref{eq:height} are fully resolved clock trees.
+With unit weights $F(v)\ge T+4(n-2)\osc(v)$ for every symmetric $v$.
+Their unique star mean persists on an open neighborhood in the product
+of their strict topology cells and positive weights.
+\end{theorem}
+\begin{proof}
+For a maximum of label heights the ultrametric inequality holds
+directly. Start with the cherry $a,b$ at age $1/2$. Attach each
+remaining interior label $x$ in increasing order of $q_t(x)/2$ at
+that age. Attach $r$ last at age $1$. The leaves have age zero and
+the distinct interior heights lie strictly between $1/2$ and $1$,
+so all edges are positive. Each pair has the displayed distance.
+The cherry is uniquely minimal and all pairs through $r$ attain the
+maximum. Here $R_t=1$ and $E=0$, giving $F(0)=T$ and the bound by
+Theorem~\ref{thm:robust}. Small independent changes of internal
+heights preserve the extrema pattern. Continuity of $E$ preserves
+its strict inequality under small weight and height changes.
+\end{proof}
+
+This certificate can be checked in $O(Tn^2)$ time by scanning each
+observation for its extrema and accumulating $E$. The two orders of
+the cherry allow separate perturbations.
+
+\section{Population growth}
+For any array put $\phi_t(v)=v_{ab}-\min(v_{ra},v_{rb})$.
+Write $\sigma u$ for the relabeling with coordinates
+$u_{\sigma^{-1}i,\sigma^{-1}j}$.
+
+\begin{lemma}[Averaging a triple]\label{lem:orbit}
+For fixed $t$ and a uniform permutation $\sigma$, $\sigma t$ is uniform on
+the $T$ triples. For symmetric $v$, $\E_\sigma\phi_{\sigma t}(v)=S(v)/(3T)$.
+\end{lemma}
+\begin{proof}
+The ordered images can be chosen in $n(n-1)(n-2)$ ways. Each prescription
+extends to a permutation. Composition gives bijections between the
+corresponding sets of permutations. In a triangle the three cyclic
+terms in $\phi$ sum to its range by the identity for three minima.
+Summing over the ordered triples gives the expectation.
+\end{proof}
+
+Write $R=\osc(u)$, $\ell=\min u_{ij}$ and $h=\max u_{ij}$ over $i\ne j$.
+\begin{lemma}[Extreme triple]\label{lem:extreme}
+If $u$ is an ultrametric with $R>0$, there is an ordered distinct triple
+$(r,a,b)$ with
+\[
+ u_{ab}=\ell,\qquad u_{ra}=u_{rb}=h.
+\]
+For this triple and every array $v$,
+\[
+ d(v,u)\ge R+\phi_{(r,a,b)}(v),\qquad
+ d(v,u)^2\ge R^2+2R\phi_{(r,a,b)}(v).
+\]
+\end{lemma}
+\begin{proof}
+Every label $a$ has a neighbor at global maximum distance $h$. Indeed,
+take a pair $c,d$ attaining $h$. If $a$ is neither endpoint, the
+ultrametric inequality gives $h\le\max(u_{ca},u_{da})$, so one incident
+pair attains $h$. For either endpoint the other suffices. Choose $a,b$
+attaining $\ell$ and a maximum neighbor $r$ of $a$. Since $h>\ell$,
+$r\ne b$. The ultrametric inequality
+$h=u_{ra}\le\max(u_{rb},u_{ab})$ forces $u_{rb}=h$.
+
+The differences of the $ab$ residual coordinate from the $ra$ and $rb$
+residual coordinates bound the distance below by
+$R+v_{ab}-v_{ra}$ and $R+v_{ab}-v_{rb}$. Their maximum is the displayed
+support. The square bound follows by writing
+$d^2-R^2-2R\phi=(d-R)^2+2R(d-R-\phi)$.
+The same comparison holds after relabeling both the tree and the triple.
+\end{proof}
+
+
+\begin{theorem}[Orbit gap]\label{thm:orbit}
+Every ultrametric $u$ and symmetric $v$ satisfy
+\[
+ \E_\sigma d(v,\sigma u)^2\ge R^2+\frac{2R}{M}\osc(v).
+\]
+\end{theorem}
+\begin{proof}
+The case $R=0$ follows from nonnegativity. Otherwise average
+Lemma~\ref{lem:extreme} over permutations. Lemma~\ref{lem:orbit}
+gives the lower bound $R^2+2RS(v)/(3T)$. Lemma~\ref{lem:triangle}
+and $T=2M(n-2)$ give the result.
+\end{proof}
+
+\begin{theorem}[Exchangeable population]\label{thm:population}
+Let $\mu$ be a probability law supported on ultrametrics, invariant
+under all permutations, with $\E_\mu R^2<\infty$. Write
+$F_\mu(v)=\E_\mu d(v,u)^2$ and $\overline R=\E_\mu R$. Then
+\[
+ F_\mu(v)\ge F_\mu(0)+\frac{2\overline R}{M}\osc(v),
+ \qquad F_\mu(0)=\E_\mu R^2.
+\]
+The star is the unique mean. If nonstar mass is positive then
+$\overline R>0$ and excess loss at most $\varepsilon$ implies
+$d(v,0)\le M\varepsilon/(2\overline R)$. For an all-star law
+$F_\mu(v)=\osc(v)^2$.
+\end{theorem}
+\begin{proof}
+The identity $d(0,u)=R$ holds for every input. Finite extrema of
+coordinates are measurable. The bounds $R\le1+R^2$ and
+$d(v,u)^2\le 2\osc(v)^2+2R^2$ give integrability. Invariance
+under each relabeling and linearity yield
+$F_\mu(v)=\E_\mu\E_\sigma d(v,\sigma u)^2$.
+Integrate Theorem~\ref{thm:orbit}. The integral of a nonnegative
+function is zero exactly when the function vanishes almost surely.
+By Lemma~\ref{lem:triangle}, zero range means an array is constant.
+Thus in the zero-expectation case each squared loss equals
+$\osc(v)^2$ almost surely. Otherwise division by the positive
+coefficient proves both conclusions.
+\end{proof}
+
+\begin{theorem}[A sharp example]\label{thm:sharp}
+For an unordered pair $e$ write $u_e=-\one_e$, with the indicator
+on both orders. Each $u_e$ is an ultrametric of range one. For
+$0\le s\le1$, $v=s\one_e$ and a uniform unordered pair $f$,
+\[
+ d(v,u_f)^2=1+(2s+s^2)\one_{\{e=f\}},
+ \qquad \E_f d(v,u_f)^2=1+(2s+s^2)/M .
+\]
+\end{theorem}
+\begin{proof}
+Every triangle has a repeated maximum in $u_f$. The residual
+$s\one_e+\one_f$ has a zero entry since $M\ge3$, and a largest
+entry equal to $1+s$ if the pairs coincide and $1$ otherwise.
+Relabeling a fixed pair gives each ordered image with probability
+$(n-2)/T$ by Lemma~\ref{lem:orbit}. Adding the two orientations
+gives $1/M$.
+\end{proof}
+
+Dividing the excess by $s$ and letting $s$ decrease to zero proves
+optimality of $2/M$ for ambient competitors. The positive spike
+in this calculation is generally outside the ultrametric space.
+
+\section{The empirical mean under random labels}
+Fix a sample of $m$ ultrametrics $u_i$ of ranges $R_i\le B$ with
+$B>0$. Give each tree an independent uniform permutation $\sigma_i$
+of its labels. Choose an extreme triple $t_i$ before relabeling and
+an arbitrary triple if $R_i=0$. Use $w_i=R_i/B$ and define
+\[
+ H(v)=\sum_i w_i\phi_{\sigma_i t_i}(v),\quad W=\sum_i w_i.
+\]
+Let $\mathcal D$ denote the $L$ ordered off-diagonal coordinates.
+A cut $A$ is a nonempty proper subset of $\mathcal D$ closed under
+reversal. Write $k=|A|$ and $q=\min(k,L-k)$.
+
+\begin{lemma}[Reduction to cuts]\label{lem:levels}
+If $H(\one_A)>0$ for every cut, $H$ is positive on every symmetric
+array of positive range.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:triangle} a zero-range array is constant and its
+score vanishes. Otherwise take the largest and next largest distinct
+entries $x>y$. The positions of $x$ form a cut $A$. Truncate all
+entries at $y$ to form $v'$. For any two coordinates their minimum
+drops by $x-y$ exactly when both belong to $A$. Hence
+$H(v)=H(v')+(x-y)H(\one_A)$. Induction on the number of distinct
+entries gives the claim.
+\end{proof}
+
+\begin{lemma}[Mixed triangles]\label{lem:boundary}
+For $v=\one_A$ a uniform ordered triple is nonconstant on its
+three pair coordinates with probability $S(v)/T\ge 3q/(4L)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:orbit} it suffices to count the mixed ordered triples.
+Write $P(a,b,c)=(v_{ab}-v_{ac})_+$ for distinct indices and zero
+otherwise. The cyclic identity gives $\sum P=S(v)/3$. For
+$ab\in A$ and $cd\in\mathcal D\setminus A$, move via $ac$ when
+$a\ne c$, and directly otherwise. Thus
+\[
+ 1\le P(a,b,c)+P(c,a,d)+\one_{\{a=c\}}P(a,b,d).
+\]
+Summing and extending the right side to all $a,b,c,d$ gives
+$3k(L-k)\le(2n+1)S(v)$. Use
+$qL\le 2k(L-k)$, $(2n+1)(n-2)\le2L$ and $T=L(n-2)$.
+\end{proof}
+
+
+\begin{lemma}[One cut]\label{lem:decay}
+For a fixed cut $A$,
+\[
+ \Prob\{H(\one_A)\le0\}\le\exp\bigl(-Wq/(32L)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For a uniform triple let $Y=\phi_t(\one_A)$ and let $J$ indicate
+a mixed triangle. Then $Y^2\le J$. By Lemma~\ref{lem:orbit},
+$\E Y=\E J/3$. For $|x|\le1/4$, Taylor's formula gives
+$e^x\le1+x+2x^2/3$. Indeed the absolute tail from degree three is
+at most $|x|^3/(6(1-|x|))$. Therefore, for $0\le w\le1$,
+\[
+ \E e^{-wY/4}\le 1-w\E Y/4+w\E J/24
+ =1-w\E J/24\le e^{-wq/(32L)},
+\]
+using Lemma~\ref{lem:boundary}. Independence multiplies these
+bounds. On the indicated event $e^{-H(\one_A)/4}\ge1$.
+\end{proof}
+
+\begin{lemma}[All cuts]\label{lem:all}
+Writing $z=e^{-W/(32L)}$, the probability of a nonpositive cut score
+is at most $2((1+z)^L-1)$.
+\end{lemma}
+\begin{proof}
+Sum Lemma~\ref{lem:decay} over cuts. Bound $z^q$ by
+$z^k+z^{L-k}$. The sets in the first sum are distinct nonempty
+subsets of $\mathcal D$, as are their complements in the second.
+Summing over all nonempty subsets in each case proves the bound.
+\end{proof}
+
+\begin{theorem}[Relabeled samples]\label{thm:risk}
+The chance that $0$ fails to be the unique global mean of
+the relabeled sample is at most $2((1+e^{-W/(32L)})^L-1)$.
+For $0<\delta\le1$, it is at most $\delta$ if
+\[
+ W\ge32L\log(4L/\delta).
+\]
+\end{theorem}
+\begin{proof}
+The sample loss at the star is $\sum_i R_i^2$ by the pointwise
+identity in Theorem~\ref{thm:population}. Lemma~\ref{lem:extreme}
+bounds the excess at $v$ below by $2BH(v)$, with the zero-range terms
+contributing nonnegative excess. Lemmas~\ref{lem:levels} and
+\ref{lem:all} prove the first assertion. Under the displayed
+condition $Lz\le\delta/4$. Thus $(1+z)^L\le e^{Lz}\le1+\delta/2$,
+using $e^x\le1+2x$ for $0\le x\le1/4$.
+\end{proof}
+
+\section{Why a logarithm is necessary}
+\begin{lemma}[Missing labels]\label{lem:vacancy}
+In $m$ independent uniform draws from $K\ge1$ labels, any event
+containing all outcomes with a missing label has probability at least
+$U/(1+U)$ for $U=K(1-1/K)^m$.
+\end{lemma}
+\begin{proof}
+Let $Z$ count absent labels. With $p=(1-1/K)^m$ one has $\E Z=Kp$.
+Distinct labels are jointly absent with probability
+$(1-2/K)^m\le p^2$, so $\E Z^2\le U+U^2$. If $J$ indicates the event,
+$2(1+U)Z\le (1+U)^2J+Z^2$ by a square on the event and $Z=0$ off it.
+Taking expectations proves the inequality.
+\end{proof}
+
+\begin{theorem}[A missing pair]\label{thm:coupons}
+For independent uniform draws from $u_e=-\one_e$ over all $M$ pairs,
+the probability of failure of unique star optimality is at least
+$U/(1+U)$ with $U=M(1-1/M)^m$. For $0<\delta\le1/2$ it is at least $\delta$ if
+\[
+ m\le(M-1)\log(M/(2\delta)).
+\]
+\end{theorem}
+\begin{proof}
+For a missing $e$, the array $\one_e$ has the same loss as the star
+on each observation by the formula in Theorem~\ref{thm:sharp} and
+the star loss identity of Theorem~\ref{thm:population}.
+Apply Lemma~\ref{lem:vacancy}. Since
+$-\log(1-1/M)=\log(1+1/(M-1))\le1/(M-1)$,
+the sample bound implies $U\ge2\delta$, giving at least $\delta$.
+\end{proof}
+
+
+For a common range $B>0$, the effective sample size $W$ equals $m$.
+In the class of independent uniform relabelings of arbitrary fixed
+ultrametrics of that range, Theorems~\ref{thm:risk} and
+\ref{thm:coupons} give the worst-case order $M\log(M/\delta)$ for
+failure probability below $\delta$, $0<\delta\le1/2$.
+For the upper bound use tolerance $\delta/2$. For the lower bound
+use a fixed spike repeatedly, scaling both sample and competitor by
+$B$. Restriction to tree candidates preserves the upper bound. The
+competing positive spike in the lower bound requires the ambient space.
+
+The same order holds for independent samples from exchangeable
+ultrametric laws of that fixed range. Indeed, applying independent
+uniform permutations to the samples preserves their joint law.
+Conditioning on the original arrays gives the same upper bound
+for every realization. Measurability follows by fixing one pair
+coordinate to zero and taking the minimum excess loss on each compact
+annulus $1/j\le\osc(v)\le j$, $j\ge1$. A continuous function has the
+same infimum on a fixed countable dense subset of each annulus.
+Failure is a countable union of events that such an infimum is
+nonpositive. The uniform spike distribution supplies the lower bound.
+For fixed $n$, the upper probabilities for successive sample sizes
+are summable, so the star is eventually the unique mean almost surely.
+
+\section{Scope and verification}
+The population theorem requires full label exchangeability.
+A point mass at a nonstar tree has its unique mean at that tree.
+A specified labeled species tree need not yield an exchangeable
+distribution on gene trees. The open neighborhoods for resolved
+observations are relative to their ultrametric topology cells.
+For arrays with distinct entries on the unordered pairs, small changes
+preserve the extrema of each relabeling. Averaging the squared distances
+over the permutation orbit then cancels the linear term, because the
+maximizing and minimizing pair each have uniform image. Thus one cannot
+extend a positive uniform linear gap to arbitrary nonclock inputs.
+
+The Lean statements use symmetric arrays, the finite permutation
+model, and the population law with finite second moment. They prove
+the inequalities, cut and occupancy bounds, and finite confidence
+thresholds. Choosing all unordered pairs in the lower bound amounts
+to taking one orientation of each pair. The tree realization, the
+open-neighborhood interpretation and the passage from the finite
+bounds to the worst-case order and almost-sure conclusion use the
+arguments above. The accompanying exact checks enumerate small
+arrays, threshold decompositions and missing-pair events.
+
+\begin{thebibliography}{9}
+\bibitem{monod} A. Monod, B. Lin, R. Yoshida and Q. Kang,
+Tropical Geometry of Phylogenetic Tree Space: A statistical Perspective,
+\emph{Vietnam Journal of Mathematics} (2026).
+\href{https://doi.org/10.1007/s10013-026-00795-w}{doi:10.1007/s10013-026-00795-w}.
+\bibitem{lin} K. Ferry, B. Lin, C. Am\'endola, A. Monod and R. Yoshida,
+Tropical Fr\'echet means: a polyhedral approach to exact optimization,
+\emph{Journal of Symbolic Computation} (2026), 102572.
+\href{https://doi.org/10.1016/j.jsc.2026.102572}{doi:10.1016/j.jsc.2026.102572}.
+\href{https://arxiv.org/abs/2502.05322}{arXiv:2502.05322}.
+\bibitem{talbut} R. Talbut, A. McCormack and A. Monod,
+On the Uniqueness of Fr\'echet Means for Polytope Norms,
+\href{https://arxiv.org/abs/2603.15785v2}{arXiv:2603.15785v2},
+November 12, 2026, especially Section~8.
+\bibitem{ardila} F. Ardila and C. J. Klivans,
+The Bergman complex of a matroid and phylogenetic trees,
+\emph{Journal of Combinatorial Theory, Series B} 96 (2006), 38–49.
+\href{https://doi.org/10.1016/j.jctb.2005.06.004}{doi:10.1016/j.jctb.2005.06.004}.
+\bibitem{companion} T.-A. Vu-Le,
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/0ddd058bb2fcaba1455811d64185787f8f94aeef/answers/packages/monod2026.2-star-stickiness/docs/paper.pdf}{Tropical Fr\'echet means on phylogenetic trees},
+research draft, 2026.
+\end{thebibliography}
+\end{document}

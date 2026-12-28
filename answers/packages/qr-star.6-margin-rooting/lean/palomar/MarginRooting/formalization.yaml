@@ -1,0 +1,228 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: A maximum of positive-margin residuals for consistent species-tree rooting
+  description: A locally verified Lean formalization of a nonlinear maximum-residual rooting cost
+    with a positive margin. A finite certificate separates all 105 rooted quintet signatures. Deterministic
+    stability and actual IID product-measure Hoeffding bounds give explicit sample guarantees for every
+    root-identifying quintet family. Vanishing confidence and radius schedules give statistical consistency;
+    the concrete default delta/(m+1)^2 schedule and its radius limits are also proved in Lean. The implementation
+    uses a vanishing schedule by default; fixed confidence is a finite-sample option. The MSC and graph
+    instantiations are explicitly separated hand-proved applications.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F12
+  - 68W05
+sources:
+- title: A maximum of positive-margin residuals for consistent species-tree rooting
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf; Theorems 1, 2, 4, 5, 6, Lemma 3 and Corollary 7
+  relationship: formalizes
+  note: Numbered statements expose the exact finite signature, population-gap, root-identification and
+    scalar-schedule hypotheses of Lean. No compilation, kernel verification or external submission is
+    claimed.
+- title: 'QR-STAR: A polynomial-time statistically consistent method for rooting species trees under the
+    coalescent'
+  authors:
+  - Yasamin Tabatabaee
+  - Sebastien Roch
+  - Tandy Warnow
+  id: doi:10.1089/cmb.2023.0185
+  type: article
+  location: Journal of Computational Biology 30 (2023), 1146-1181; question qr-star.6
+  relationship: background
+  author_endorsement: not-contacted
+  note: The source asks for statistically consistent costs outside weighted invariant/inequality/shape
+    penalties. Its published linear encoding and MSC signature theory supply background; the present maximum-margin
+    cost is a separate construction.
+- title: Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent
+  authors:
+  - Elizabeth S. Allman
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1007/s00285-010-0355-7
+  type: article
+  location: Journal of Mathematical Biology 62 (2011), 833-862; quintet invariants and strict inequalities
+  relationship: background
+  author_endorsement: not-contacted
+  note: Supplies the MSC interpretation of the explicit signature table. The finite table and all contradiction
+    witnesses are proved from their definitions in the Lean source. A tree-valued coalescent construction
+    is not formalized.
+- title: 'Quintet Rooting: Rooting species trees under the multi-species coalescent model'
+  authors:
+  - Yasamin Tabatabaee
+  - Kowshika Sarker
+  - Tandy Warnow
+  id: doi:10.1093/bioinformatics/btac224
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Original QR framework; no claim to invent quintet restriction or root-edge scoring.
+- title: Novel computational methods for discordance-aware phylogenomic analysis
+  authors:
+  - Seyedeh Yasamin Tabatabaee
+  type: thesis
+  location: University of Illinois Urbana-Champaign (2025), Chapter 4, Section 4.6, pp.112-113; https://www.ideals.illinois.edu/items/139482
+  relationship: background
+  author_endorsement: not-contacted
+  note: The author follow-up repeats the nonlinear-cost open direction; the bounded novelty search found
+    no margin-cost closure.
+related_formalizations: []
+status:
+  scope: The pinned Lean build and local axiom audit passed. The library proves the complete 105-signature separation certificate, exact
+    deterministic residual inequalities, global uniqueness and argmin correctness for an injective restriction
+    map, actual product-measure Hoeffding concentration for bounded measurable coordinates, explicit confidence
+    calibration, consistency under two vanishing scalar sequences, and the exact limits and consistency
+    for the concrete delta/(m+1)^2 schedule. Coordinates within a locus may be arbitrarily dependent.
+    The unnumbered tree/MSC application is supplied on paper. Graph construction, Newick parsing, numerical
+    implementation and program refinement are outside Lean. Intentional Challenge holes are not proof-source
+    admissions. The local audit confirmed that the 22 Solution targets use only the listed axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: MarginRooting.all_signatures_separated
+    file: MarginRooting/Tables.lean
+    sorry_count: 0
+    comparator_config: palomar/MarginRooting/comparator.json
+  - declaration: MarginRooting.global_argmin_correct
+    file: MarginRooting/Deterministic.lean
+    sorry_count: 0
+    comparator_config: palomar/MarginRooting/comparator.json
+  - declaration: MarginRooting.iid_root_confidence_five
+    file: MarginRooting/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/MarginRooting/comparator.json
+  - declaration: MarginRooting.iid_root_consistent
+    file: MarginRooting/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/MarginRooting/comparator.json
+  - declaration: MarginRooting.iid_root_consistent_polynomial
+    file: MarginRooting/Schedule.lean
+    sorry_count: 0
+    comparator_config: palomar/MarginRooting/comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents. One agent developed the signature certificate, deterministic
+      and probability proofs and paper. The parent reviewed mathematics and pinned Mathlib API signatures,
+      implemented the Newick reference algorithm, independently checked graph characterization and score
+      behavior, and prepared the independent Palomar interfaces. The parent also proved the concrete calibration
+      limits and consistency from pinned Mathlib logarithmic asymptotics; the writing agent independently
+      reviewed that source.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Choose reachable theoretical rooting questions, avoid duplicate work, strengthen
+      toward the original authors' direction, and provide one directory/PR with paper, matching uncompiled
+      Lean draft and Palomar package in the Fischer reference layout.
+  spend_usd: not tracked
+  notes: The-Anh Vu-Le directed the work. AI agents wrote and source-reviewed the proofs and paper. No
+    person has checked the proof line by line. Comparator, NanoDa and external
+    submission are pending.
+fidelity:
+  divergences: Numbered paper statements and the independent Challenge/Solution use identical hypotheses
+    and conclusions. Published MSC-to-signature facts and the tree-graph root-identification construction
+    are explicitly separated from Lean as unnumbered applications. Both the generic vanishing-schedule
+    result and the concrete delta/(m+1)^2 calibration, its radius limits and the resulting consistency
+    are formalized. The finite Newick implementation and its complexity are independently tested explanatory
+    consequences. A program-refinement theorem remains outside the formal scope.
+review:
+  status: agent-reviewed and locally Lean-audited
+  reviewers:
+  - writing agent
+  - independent parent agent
+  notes: Exact signature enumeration, independent Kingman-history calculations, exhaustive small-tree
+    graph and extraction checks, rational stability checks, interface synchronization, metadata validation,
+    archive integrity and the passing local Lean build and axiom audit are documented in VERIFICATION.md.
+alignment:
+  namespace: MarginRootingChallenge
+  status: All 22 aligned targets passed the local Lean axiom audit.
+  statements:
+  - source: 'Theorem 1: all distinct rooted-quintet signatures have a contradiction witness'
+    lean: MarginRootingChallenge.all_signatures_separated
+    module: MarginRooting.Solution
+  - source: 'Theorem 2 proof: upper residual bound for the true local signature'
+    lean: MarginRootingChallenge.true_score_le
+    module: MarginRooting.Solution
+  - source: 'Theorem 2 proof: lower residual bound for every false local signature'
+    lean: MarginRootingChallenge.false_score_ge
+    module: MarginRooting.Solution
+  - source: 'Theorem 2 proof: local unique minimum'
+    lean: MarginRootingChallenge.local_unique_minimum
+    module: MarginRooting.Solution
+  - source: 'Theorem 2: upper bound for the true global score'
+    lean: MarginRootingChallenge.true_global_score_le
+    module: MarginRooting.Solution
+  - source: 'Theorem 2: lower bound for every false global score'
+    lean: MarginRootingChallenge.false_global_score_ge
+    module: MarginRooting.Solution
+  - source: 'Theorem 2: unique global minimum'
+    lean: MarginRootingChallenge.global_unique_minimum
+    module: MarginRooting.Solution
+  - source: 'Theorem 2: every minimizing candidate equals the truth'
+    lean: MarginRootingChallenge.global_argmin_correct
+    module: MarginRooting.Solution
+  - source: 'Theorem 2: margin five gives score separation by one error radius'
+    lean: MarginRootingChallenge.five_error_bounds
+    module: MarginRooting.Solution
+  - source: 'Theorem 2: any multiplier strictly above four suffices'
+    lean: MarginRootingChallenge.kappa_argmin_correct
+    module: MarginRooting.Solution
+  - source: 'Lemma 3: one bounded coordinate under the actual product measure'
+    lean: MarginRootingChallenge.iid_coordinate_deviation
+    module: MarginRooting.Solution
+  - source: 'Lemma 3: simultaneous coordinates without between-coordinate independence'
+    lean: MarginRootingChallenge.iid_uniform_deviation
+    module: MarginRooting.Solution
+  - source: 'Theorem 4: actual product-measure failure bound'
+    lean: MarginRootingChallenge.iid_root_failure_bound
+    module: MarginRooting.Solution
+  - source: 'Theorem 5 proof: exact confidence radius calibration'
+    lean: MarginRootingChallenge.confidence_radius_facts
+    module: MarginRooting.Solution
+  - source: 'Theorem 5 proof: explicit sample budget enforces the gap condition'
+    lean: MarginRootingChallenge.confidence_margin_le_gap
+    module: MarginRooting.Solution
+  - source: 'Theorem 5: confidence bound for any multiplier greater than four'
+    lean: MarginRootingChallenge.iid_root_confidence
+    module: MarginRooting.Solution
+  - source: 'Theorem 5: confidence bound with constant twenty-five'
+    lean: MarginRootingChallenge.iid_root_confidence_five
+    module: MarginRooting.Solution
+  - source: 'Theorem 6: consistency for vanishing confidence and radius sequences'
+    lean: MarginRootingChallenge.iid_root_consistent
+    module: MarginRooting.Solution
+  - source: 'Corollary 7 proof: concrete confidence schedule lies in (0,1)'
+    lean: MarginRootingChallenge.polynomial_confidence_valid
+    module: MarginRooting.Solution
+  - source: 'Corollary 7 proof: concrete confidence schedule vanishes'
+    lean: MarginRootingChallenge.polynomial_confidence_vanishes
+    module: MarginRooting.Solution
+  - source: 'Corollary 7 proof: concrete confidence radius vanishes'
+    lean: MarginRootingChallenge.polynomial_confidence_radius_vanishes
+    module: MarginRooting.Solution
+  - source: 'Corollary 7: consistency of the concrete default schedule'
+    lean: MarginRootingChallenge.iid_root_consistent_polynomial
+    module: MarginRooting.Solution
+acknowledgements: Lean 4 and Mathlib; the published ADR and QR/QR-STAR theory.

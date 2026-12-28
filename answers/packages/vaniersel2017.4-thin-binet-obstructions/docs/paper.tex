@@ -1,0 +1,1342 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,urlcolor=MidnightBlue,citecolor=MidnightBlue,linkcolor=MidnightBlue]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\B}{\mathcal B}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ind}[1]{\mathbf 1\{#1\}}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\SC}{\mathrm{sc}}
+\newcommand{\beg}{\mathrm{pre}}
+\newcommand{\aft}{\mathrm{post}}
+\newcommand{\grid}{\mathcal G}
+\newcommand{\pair}{\mathcal P}
+\newcommand{\bt}{\mathsf{T}}
+\newcommand{\br}{\mathsf{R}}
+\newcommand{\term}{\mathsf{tips}}
+\newcommand{\rk}{\mathrm{rk}}
+\newcommand{\parl}{\mathsf{P}}
+\newcommand{\ser}{\mathsf{S}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\setlength{\emergencystretch}{1.5em}
+\title{Sharp guarantees and approximation algorithms\\for maximum binet compatibility}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary level-1 binet describes the relation between a pair of taxa. How
+many such requests can one network display simultaneously?
+For $n$ taxa, even with exactly one request per pair, the least possible
+optimum fraction is $1/3+\Theta(n^{-1/2})$. A rank approximation at
+successive scales gives the upper bound. A deterministic ordering algorithm
+gives the lower bound and achieves ratio $(8\sqrt n+1)/(24\sqrt n+1)$
+relative to the optimum on arbitrary sets of requests. On inputs of
+positive fixed density a deterministic efficient polynomial-time
+approximation scheme achieves ratio $1-\eps$. For general thin inputs a
+fixed improvement over $1/3$ is NP-hard under the Unique Games Conjecture.
+The reduction uses resistance of ordered phylogenetic constraint problems
+and replaces weighted pair tests by unweighted requests between copies of
+taxa. The finite inequalities, algorithms' guarantees and gap conversion
+are formalized in Lean. The network characterization and the source of
+the conditional hardness are cited results.
+\end{abstract}
+
+\section{Question and results}
+
+An input $\B$ is a set of binary level-1 binets. On a pair $\{x,y\}$ it can
+ask for a tree $\bt(x,y)$, a reticulate binet $\br(x;y)$ with $y$ below
+the reticulation, or its reverse $\br(y;x)$. Several requests on the
+same pair are allowed. A \emph{thin} input has at most one per pair.
+Write $X$ for the taxon set, $n=|X|$, $N=\binom n2$, $m=|\B|$.
+Call the input \emph{complete thin} if every pair has exactly one request.
+A binary network displays a binet by inducing that two-leaf restriction.
+The largest number of requests that one binary network displays is $\opt$.
+The network may have arbitrary level.
+
+Van Iersel, Moulton, de Swart and Wu~\cite{binets} prove that
+$\opt\ge m/3$. The example giving equality uses conflicting requests on
+one pair. Section~8 of their paper asks about the effect of thinness
+and about improved approximation algorithms. We distinguish the
+input fraction $\opt/m$ from the algorithmic ratio to $\opt$.
+All guarantees below are inequalities of scores, so zero scores need
+no division.
+
+\begin{itemize}
+\item On complete thin inputs the minimum of $\opt/N$, for $n\ge2$,
+lies between $1/3+2/(75\sqrt n)$ and $1/3+80/\sqrt n$
+(Theorem~\ref{thm:window}). Thus thinness cannot give a larger
+uniform constant. A separate moment bound gives useful finite
+certificates even where the rate bound is numerically weak.
+\item A polynomial-time algorithm on arbitrary sets achieves
+$\alpha_n=(8\sqrt n+1)/(24\sqrt n+1)$ times $\opt$ for $n\ge1$.
+On thin sets it achieves at least $\alpha_n m$
+(Theorems~\ref{thm:sparse} and~\ref{thm:input}).
+\item For $m\ge\rho N$, with fixed $\rho>0$, the loss can be reduced
+to $\eps\opt$ in time $f(\rho,\eps)n^{O(1)}$ for any fixed $\eps>0$
+(Theorem~\ref{thm:relative}). This includes complete thin inputs.
+\item Theorem~\ref{thm:gap} is a finite reduction. Combined with the
+ordered-tree hardness result of Chatziafratis and
+Makarychev~\cite{resistance}, it gives conditional NP-hardness of
+any constant ratio $1/3+\gamma$, $\gamma>0$, on unrestricted thin
+inputs. These instances can be sparse.
+\end{itemize}
+
+\paragraph{Scope of verification.}
+Each numbered result has a Lean proof for the finite structures
+or numerical limits defined here. The links to the graph model and
+to complexity theory, including the running time analysis, use the
+arguments and literature indicated in the text. The library proves the combinatorial implications for expressions,
+plans, probability tables and numerical bounds.
+
+\section{Expressions and rank approximations}
+
+\paragraph{Transfer from networks.}
+Identify the three requests in the displayed order above with $0,1,2$
+when the arguments are $(x,y)$. Reversal interchanges $1$ and $2$.
+An expression has leaves labelled by taxa and two binary operations.
+The parallel operation $\parl(A,B)$ predicts $0$ across the split.
+The series operation $\ser(A,B)$ predicts $1$ from left to right.
+Within either side the child gives the prediction. A proper expression
+uses each taxon once.
+
+These operations correspond to joining by a tree root or by an oriented
+triangle. The crossing rules are the composition identities in the
+proof of Theorem~2 of~\cite{binets}. Every proper expression therefore
+has a binary level-1 realization. Conversely the requests satisfied
+by any binary network form a thin family, since a restriction to a fixed
+pair is unique. By Theorem~3 of~\cite{binets} this family has a binary
+level-1 realization. Its Lemma~4 permits replacement of each nontrivial
+cycle by triangles while preserving the binets. At the root of such a
+network there are either two cut arcs or a triangle with two outgoing
+subnetworks. Recursing gives a proper expression. Equivalently one can
+use the typed splits and the recursive construction of their Theorem~2.
+If some taxa occur in no satisfied request, attach them by parallel
+operations. This proves equality of the optima over networks and proper
+expressions. It suffices to preserve all satisfied requests.
+
+\paragraph{Split plans.}
+A plan on an ambient set $X$ is either $\term$, predicting $0$
+throughout, or a parallel or series node with a predicate $L$ on $X$
+and two child plans. At a node each argument goes left if $L$ holds,
+right otherwise. Arguments separated there get the crossing label.
+Write $t(x,y)$ for the resulting prediction, with $t(x,x)=0$.
+An empty side is allowed. For $a:Y\to X$, the pullback $a^*t$ uses
+the predicates $L\circ a$. An expression even with repeated or missing
+labels has a total prediction rule by testing membership in the left
+child's label set, with a single leaf predicting $0$.
+
+\begin{lemma}\label{lem:pull}
+For any map $a:Y\to X$ and plan $t$ on $X$,
+$(a^*t)(x,y)=t(a(x),a(y))$.
+\end{lemma}
+\begin{proof}
+At a terminal the labels agree. Otherwise the composed predicates
+route both arguments in the same way as their images. A crossing
+has the same label and a shared child gives the equality by induction.
+\end{proof}
+
+\begin{lemma}\label{lem:forward}
+Every expression on the alphabet $X=\{0,\ldots,n-1\}$ induces a plan
+with the same predictions on $X^2$.
+\end{lemma}
+\begin{proof}
+Use $\term$ for a leaf. At a join test membership in the left label
+set and use the inductively constructed child plans. This is exactly
+the total prediction rule.
+\end{proof}
+
+\begin{lemma}\label{lem:realize}
+Given a plan on $\{0,\ldots,n-1\}$ and a nonempty subset $S$, there
+is an expression with label set $S$ and $|S|$ leaves agreeing on $S^2$.
+\end{lemma}
+\begin{proof}
+At a terminal combine the members of $S$ by parallel joins, inserting
+one at a time. At an internal node partition $S$ by the predicate,
+recurse on the nonempty parts, and join the results with the indicated
+operation if both exist. When only one exists return it. The disjoint
+union gives the stated label set and count. The crossing rule and the
+induction hypothesis give agreement.
+\end{proof}
+
+\paragraph{Two orders.}
+For numbers $a,b,c,d$, let $Q(a,b,c,d)$ equal $1$ when $a<b$ and
+$c<d$, $2$ when $a>b$ and $c>d$, and $0$ otherwise. We represent a
+linear order by an injective function to $\N$. For any numerical map
+$f$ on a finite set let $\rk_f(x)=|\{y:f(y)<f(x)\}|$.
+
+\begin{lemma}\label{lem:twin}
+For every plan $t$ on finite $X$ there are injective $f,g:X\to\N$
+with $t(x,y)=Q(f(x),f(y),g(x),g(y))$.
+\end{lemma}
+\begin{proof}
+Use an arbitrary order and its reverse at a terminal. For a split,
+concatenate the two left and right child orders. In the first order
+place the left group first. In the second do the same for a series
+split and reverse the groups for a parallel split. Numerically one
+can use child ranks and add $|X|$ in the later group. Comparisons within
+groups are preserved, and comparisons across groups agree precisely
+at a series split.
+\end{proof}
+
+\paragraph{Rank blocks.}
+For $k>0$ define the block
+\[
+ b_f(x)=\floor{\rk_f(x)/(\floor{n/k}+1)}.
+\]
+This is in $\{0,\ldots,k-1\}$ since $k(\floor{n/k}+1)>n$.
+A collision is $C_f(x,y)=\ind{x\ne y,\ b_f(x)=b_f(y)}$,
+with $k$ understood. Ranks preserve strict comparisons, as do blocks
+whenever the blocks differ.
+
+\begin{lemma}\label{lem:ties}
+For injective $f$ and fixed $x$, $\sum_y C_f(x,y)\le\floor{n/k}$.
+\end{lemma}
+\begin{proof}
+Distinct ranks in the same block have distinct remainders modulo the
+block width. At most $\floor{n/k}+1$ ranks fit, including $x$'s own.
+For the formal convention of natural division by zero, $k=0$ gives
+width one and zero collisions as well.
+\end{proof}
+
+\begin{lemma}\label{lem:mass}
+If $k>0$ and $f$ is injective, then
+$\sum_{x,y}C_f(x,y)\le n^2/k$.
+\end{lemma}
+\begin{proof}
+Sum Lemma~\ref{lem:ties} over $x$ and use $\floor{n/k}\le n/k$.
+\end{proof}
+
+A reward table $w:X^2\times\{0,1,2\}\to[0,1]$ gives
+$\SC_w(t)=\sum_{x,y}w(x,y,t(x,y))$. This counts ordered pairs,
+so a single request may be stored in a single orientation.
+The board $\grid_k=\{0,\ldots,k-1\}^2$ has $k^2$ cells.
+For cells $u,v$ write $Q(u,v)=Q(u_1,v_1,u_2,v_2)$.
+With $a(x)=(b_f(x),b_g(x))$, write $F_k(x,y)=Q(a(x),a(y))$.
+This auxiliary prediction agrees with $t$ away from collisions in
+the representing orders, and on the diagonal.
+
+\begin{theorem}\label{thm:grid}
+For a nonempty finite $X$, a bounded reward table, $k>0$ and any plan
+$t$, some plan $P$ on $\grid_k$ and assignment $a:X\to\grid_k$ satisfy
+$\SC_w(t)\le\SC_w(a^*P)+2n^2/k$.
+\end{theorem}
+\begin{proof}
+Take orders from Lemma~\ref{lem:twin} and the indicated cell assignment.
+Choose one representative per occupied cell, extending to a map
+$r:\grid_k\to X$ arbitrarily. Set $P=r^*t$.
+By Lemma~\ref{lem:pull}, the prediction on $x,y$ uses the representatives
+of their cells. When neither coordinate collides and $x\ne y$, both
+comparisons are preserved, and the diagonal is unchanged. Each lost
+entry costs at most one. Lemma~\ref{lem:mass} bounds the losses for
+the two orders.
+\end{proof}
+
+\section{A finite obstruction by exponential counting}
+
+For a finite set $I$ let $W_I=\{0,1,2\}^I$ and
+$A(x,y)=\sum_{i\in I}\ind{x_i=y_i}$. Put $s=|I|$.
+
+\begin{theorem}\label{thm:moment}
+For real $a$ and $y\in W_I$,
+$\sum_{x\in W_I}a^{A(x,y)}=(a+2)^s$.
+\end{theorem}
+\begin{proof}
+Write the summand as a product, giving a factor $a$ for a match
+and $1$ otherwise. Distributing the sum over all functions gives the
+product of the coordinate sums, each $a+2$.
+\end{proof}
+
+\begin{lemma}\label{lem:bad}
+Let $u:C\to W_I$ with $C$ finite, $a\ge1$, and $j\in\N$.
+The set $B=\{x:\exists c,\ A(x,u(c))\ge j\}$ satisfies
+$|B|a^j\le |C|(a+2)^s$.
+\end{lemma}
+\begin{proof}
+Each member of $B$ contributes at least $a^j$ to
+$\sum_x\sum_c a^{A(x,u(c))}$. All summands are nonnegative. Reverse the
+sums and apply Theorem~\ref{thm:moment}.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+If $a\ge1$ and $|C|(a+2)^s<3^s a^j$, there is a word $x$
+with $A(x,u(c))<j$ for every $c$.
+\end{theorem}
+\begin{proof}
+If every word were bad, Lemma~\ref{lem:bad} with $|B|=3^s$ would
+give the reverse weak inequality.
+\end{proof}
+
+\paragraph{Encoding.}
+Use $X=\{0,\ldots,n-1\}$ and $I=\pair_n=\{(x,y):x<y\}$.
+Complete thin inputs are words in $W_{\pair_n}$. The profile of a
+plan or expression is its prediction word on these pairs. Encode
+a leaf by its label and a join by the operation token followed by
+the left and right encodings. A decoder reads tokens from right to
+left, pushing leaves. A join replaces the top two expressions by
+their join in top-first order. On underflow the stack is set to empty.
+Take the profile of the final top, or the zero word for an empty stack.
+This defines a total map from all token strings.
+
+\begin{lemma}\label{lem:read}
+For an expression $t$ and a token string $s$, decoding the concatenation
+of the encoding of $t$ and $s$ gives the stack for $s$ with $t$ on top.
+\end{lemma}
+\begin{proof}
+A leaf is pushed directly. At a join, induction first pushes the
+right expression, then the left, so the join token constructs $t$.
+\end{proof}
+
+\begin{lemma}\label{lem:length}
+Encoding length plus one is twice the leaf count.
+\end{lemma}
+\begin{proof}
+A leaf uses one token. At a join, length plus one is the sum of the
+two children's lengths plus two, and the leaf counts add.
+\end{proof}
+
+\begin{lemma}\label{lem:cover}
+The profiles decoded from strings of length $2n-1$ include every
+$n$-leaf expression profile, allowing repeated labels.
+\end{lemma}
+\begin{proof}
+Use the expression's encoding. Lemma~\ref{lem:length} gives its length
+and Lemma~\ref{lem:read} with empty suffix gives the decoded profile.
+\end{proof}
+
+\begin{lemma}\label{lem:codes}
+There are $M=(n+2)^{2n-1}$ strings of this length.
+\end{lemma}
+\begin{proof}
+The alphabet consists of $n$ labels and two join tokens. Each position
+can be chosen independently. For $n=0$ the length uses truncated
+subtraction and is zero.
+\end{proof}
+
+\begin{theorem}\label{thm:binet}
+If $a\ge1$ and $M(a+2)^N<3^N a^j$, there exists a complete thin
+input with fewer than $j$ agreements with every $n$-leaf expression.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:finite} to the decoder with the code count of
+Lemma~\ref{lem:codes}. Lemma~\ref{lem:cover} puts each expression
+profile in its image.
+\end{proof}
+
+For a uniform random word the probability of at least $j$ agreements
+with any expression is at most $M(a+2)^N/(3^Na^j)$ by
+Lemma~\ref{lem:bad}. Exact examples follow. For $a=u/v$ with positive
+integers $u,v$ compare $M(u+2v)^N$ and $3^N u^jv^{N-j}$. The bounds
+on failure use the difference of the integer bit lengths. These are
+existence certificates, with no search for a particular large word.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & $N$ & $a$ & $j-1$ & Failure below\\
+\midrule
+500 & 124750 & $98/51$ & 61127 & $2^{-425}$\\
+1000 & 499500 & $18/11$ & 224774 & $2^{-1145}$\\
+2000 & 1999000 & $42/29$ & 839579 & $2^{-3135}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Asymptotic form.}
+For $\eps>0$ let
+\[
+ G(\eps)=(1/3+\eps)\log(1+\eps)-\log((3+\eps)/3).
+\]
+
+\begin{lemma}\label{lem:margin}
+$G(\eps)>0$ for every $\eps>0$.
+\end{lemma}
+\begin{proof}
+Use $\log(1+\eps)>2\eps/(2+\eps)$, which follows by differentiating
+the difference, and $\log(1+\eps/3)\le\eps/3$. Multiplying the first
+lower bound by $1/3+\eps$ gives more than $\eps/3$.
+\end{proof}
+
+\begin{lemma}\label{lem:entropy}
+For every $\delta>0$, eventually
+$(2n-1)\log(n+2)<\delta n(n-1)/2$.
+\end{lemma}
+\begin{proof}
+Eventually $n\ge2$ and $\log(n+2)/(n+2)<\delta/16$ by the logarithmic
+limit. Use $2n-1\le2n$ and $n+2\le2n$ to bound the left side by
+less than $\delta n^2/4$, at most the desired right side.
+\end{proof}
+
+\begin{lemma}\label{lem:pairs}
+$|\pair_n|=n(n-1)/2$.
+\end{lemma}
+\begin{proof}
+Every unordered pair has one increasing enumeration. There are
+$\binom n2$ such pairs, which gives the formula also for $n=0,1$.
+\end{proof}
+
+\begin{lemma}\label{lem:power}
+For $n\ge1$, $s,j\in\N$ and $\eps>0$, assume
+$j\ge(1/3+\eps)s$ and $(2n-1)\log(n+2)<sG(\eps)$. Then
+$M(3+\eps)^s<3^s(1+\eps)^j$.
+\end{lemma}
+\begin{proof}
+Take logarithms of the positive sides. The second hypothesis bounds
+$\log M$ by less than
+$s(1/3+\eps)\log(1+\eps)-s\log(3+\eps)+s\log3$.
+Use the first hypothesis and $\log(1+\eps)\ge0$ and rearrange.
+\end{proof}
+
+\begin{lemma}\label{lem:eventual}
+For fixed $\eps>0$ and $j=\ceil{(1/3+\eps)N}$,
+eventually $M(3+\eps)^N<3^N(1+\eps)^j$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:margin}, take $\delta=G(\eps)$ in
+Lemma~\ref{lem:entropy}. Using Lemma~\ref{lem:pairs}, we obtain
+the second hypothesis of Lemma~\ref{lem:power} with $s=N$. The ceiling
+gives the first.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+For each $\eps>0$ and every sufficiently large $n$, some complete thin
+word has fewer than $(1/3+\eps)N$ agreements with every $n$-leaf
+expression.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:binet} with $a=1+\eps$ using
+Lemma~\ref{lem:eventual}. An integer below the ceiling of a real
+number is strictly below that number.
+\end{proof}
+
+\section{A deterministic gain on arbitrary sets}
+
+Store requests for $\br(x;y)$ as a loopless $0,1$ matrix $D_{xy}$.
+Store tree requests in a matrix $T_{xy}$ using one orientation per
+request. We allow arbitrary nonnegative entries of $T$ in the
+inequalities. Write
+\[
+ t_0=\sum_{x,y}T_{xy},\qquad d_0=\sum_{x,y}D_{xy},\qquad
+ S=\sum_{x,y}(D_{xy}-D_{yx})^2 .
+\]
+Thus $m=t_0+d_0$ for a request set, and $S$ is twice the number of
+unordered pairs with a single directed request. For a plan $t$ put
+\[
+ V(t)=\sum_{x,y}D_{xy}\ind{t(x,y)=1}
+      +\sum_{x,y}T_{xy}\ind{t(x,y)=0}.
+\]
+This counts both directions correctly because reversing the arguments
+reverses the prediction. For an order $f$ put
+$L(f)=\sum_{x,y}D_{xy}\ind{f(x)<f(y)}$.
+
+\subsection{Finding a cut}
+
+Choose a subset $A\subseteq X$ by independent fair bits, with
+$\sigma_i=1$ on $A$ and $-1$ outside. The score used to choose $A$ is
+\[
+ b_x(A)=\sum_{y\in A}(D_{xy}-D_{yx}),\qquad
+ H(A)=\sum_{x\notin A}|b_x(A)|.
+\]
+Use a parameter $r>0$ with $n\le r^2$.
+
+\begin{lemma}\label{lem:signs}
+For any real coefficients $d_i$ and $U\subseteq X$ set
+$Z=\sum_{i\in U}\sigma_i d_i$ and $v=\sum_{i\in U}d_i^2$.
+Then $\E Z^2=v$ and $\E Z^4\le3v^2$.
+\end{lemma}
+\begin{proof}
+Start with the empty sum. On inserting a new index with coefficient
+$d$, pair sign vectors differing only there. The second moment gains
+$d^2$ and the fourth gains $6d^2v+d^4$, where $v$ is the previous
+second moment. Adding the latter to $3v^2$ gives at most
+$3(v+d^2)^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:l1}
+For $U=X$ and $|d_i|\le1$ we have $2r\,\E|Z|\ge v$.
+\end{lemma}
+\begin{proof}
+Expanding $|z|(|z|-2r)^2(|z|+4r)\ge0$ gives
+$12r^2z^2\le16r^3|z|+z^4$.
+Average and apply Lemma~\ref{lem:signs}.
+Since $v\le n\le r^2$, we get
+$16r^3\E|Z|\ge12r^2v-3v^2\ge8r^2v$.
+\end{proof}
+
+\begin{lemma}\label{lem:cut}
+For a loopless $0,1$ matrix $D$, $8r\,\E H(A)\ge S$.
+\end{lemma}
+\begin{proof}
+For row $x$ take $d_y=D_{xy}-D_{yx}$. Its sign sum equals
+$b_x(A)-b_x(X\setminus A)$. Complement symmetry gives
+$\E|Z|\le2\E|b_x(A)|$. Flipping membership of $x$ preserves $b_x(A)$,
+so $\E|b_x(A)|=2\E[\ind{x\notin A}|b_x(A)|]$.
+Use Lemma~\ref{lem:l1} and sum over the rows.
+\end{proof}
+
+Call a partial assignment an \emph{exposure} for an objective if it
+can be obtained by fixing bits one at a time without decreasing
+the conditional mean. Unfixed bits are still independent and fair.
+
+\begin{lemma}\label{lem:expose}
+Any real objective on subsets has a full exposure attaining at least
+its uniform mean.
+\end{lemma}
+\begin{proof}
+For any next bit the two conditional means average to the current
+mean, by pairing assignments differing in that bit. Choose a branch
+with at least the current mean. Induction on the exposed set proves
+the assertion.
+\end{proof}
+
+For $H$ this rule runs in polynomial time. In row $x$, take the
+already fixed contribution $b$. If $q$ nonzero coefficients are still
+unfixed and $q_-$ of them are negative, the remaining contribution
+has the distribution of $\operatorname{Bin}(q,1/2)-q_-$. Indeed each
+negative bit can be complemented and one subtracted. The row's expected
+absolute value is therefore
+\[
+ 2^{-q}\sum_{j=0}^q\binom qj |b+j-q_-|.
+\]
+Multiply by the conditional probability that $x$ is outside, namely
+$0,1/2$ or $1$. Independence holds because the coefficient at $x$
+is zero. Summing these values for both choices at each step takes
+$O(n^3)$ arithmetic operations even with a fresh scan of each row.
+The common denominator can be taken to be $2^n$. This also gives
+polynomial bit complexity.
+
+\subsection{Ordering the cut}
+
+Give a taxon tier $1$ on $A$, tier $0$ outside with $b_x(A)\ge0$,
+and tier $2$ otherwise. Fix a base order and its reverse. For
+$o\in\{0,1,2\}$ sort by tier plus $o$ modulo three, resolving ties
+by one of these orders. A numerical key multiplies the rotated tier
+by $n$ and adds the within-order rank. Let $U_o$ be the sum of the two
+forward scores with this rotation.
+
+\begin{lemma}\label{lem:sweep}
+For every $A$ and any opposite pair of orders,
+$2U_0+U_1+U_2=4d_0+2H(A)$.
+\end{lemma}
+\begin{proof}
+Equal tiers split their contribution evenly between the two tie
+orders. For each arc its coefficient on the left, with rows for the
+tail tier and columns for the head tier, is
+\[
+ \begin{pmatrix}4&6&4\\2&4&6\\4&2&4\end{pmatrix}.
+\]
+Indeed each distinct-tier arc contributes twice for each rotation
+placing its tail first, with rotation zero counted twice. Subtract
+four from each entry. An outside vertex in tier zero contributes
+$2b_x(A)$ from its interactions with $A$, while one in tier two
+contributes $-2b_x(A)$. Their sum is $2H(A)$.
+\end{proof}
+
+\begin{theorem}\label{thm:ordered}
+There is a full exposure of $H$ and a rotated order $f$ for that
+exposure satisfying
+$32r L(f)\ge16r d_0+S$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:expose} and Lemma~\ref{lem:cut} to get
+$H(A)\ge S/(8r)$. Choose the best rotation and tie order.
+The weighted average in Lemma~\ref{lem:sweep}, divided by eight,
+is $d_0/2+H(A)/4$, giving the assertion. Any enumeration and its
+reverse work as base orders.
+\end{proof}
+
+\begin{lemma}\label{lem:linear}
+For any numerical $f:X\to\N$ and nonnegative $T$, there is a series
+plan $s_f$ with $V(s_f)\ge L(f)$.
+\end{lemma}
+\begin{proof}
+Join the rank classes in increasing order, using a parallel terminal
+within each class. Formally the series plan on the first $j+1$ ranks
+joins the plan on the first $j$ to a terminal by the predicate
+$\rk_f(x)<j$. Induction shows its prediction is $1$ exactly on strict
+forward pairs of included ranks. Use $n$ ranks and the nonnegativity
+of the tree term.
+\end{proof}
+
+\begin{lemma}\label{lem:upper}
+Every plan $t$ satisfies $4V(t)\le4t_0+2d_0+S$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:twin} excludes a prediction of $1$ in both directions.
+If $A_{xy}=D_{xy}\ind{t(x,y)=1}$, then
+\[
+ 2(A_{xy}+A_{yx})\le D_{xy}+D_{yx}+(D_{xy}-D_{yx})^2
+\]
+by checking the possible arc sets. Sum over ordered pairs. The tree
+term is at most $t_0$.
+\end{proof}
+
+For $r\ge1$ write $\alpha(r)=(8r+1)/(24r+1)$.
+The algorithm returns the better of $\term$ and $s_f$ for the
+chosen rotated order, with score $M_*$.
+
+\begin{theorem}\label{thm:sparse}
+For $r\ge1$, $n\le r^2$, a full exposure and a rotated order can be
+chosen so $M_*\ge\alpha(r)V(t)$ for every plan $t$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:ordered} and Lemma~\ref{lem:linear},
+$M_*\ge d_0/2+S/(32r)$, and $M_*\ge t_0$ by the parallel terminal.
+Thus $3M_*\ge t_0+d_0+S/(16r)$.
+Write $b=(2d_0-S)/4\ge0$ for the number of pairs having both arcs.
+Lemma~\ref{lem:upper} bounds $V(t)$ by $t_0+d_0-b$.
+Since $b+S/(16r)\ge d_0/(8r)$ and $d_0\ge V(t)-M_*$,
+\[
+ 3M_*\ge V(t)+(V(t)-M_*)/(8r).
+\]
+Rearranging gives the result.
+\end{proof}
+
+\begin{theorem}\label{thm:input}
+Under the same parameter conditions the construction gives
+$3M_*\ge t_0+d_0$. If no pair has both arcs,
+$M_*\ge\alpha(r)(t_0+d_0)$.
+\end{theorem}
+\begin{proof}
+Use the order of Theorem~\ref{thm:ordered} and Lemma~\ref{lem:linear}.
+Adding $M_*\ge t_0$ to $2M_*\ge d_0+S/(16r)$ proves the first claim.
+With no opposite arcs $S=2d_0$. Multiply the tree bound by $8r+1$
+and the second bound by $8r$ and add.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+If $n\ge1$, every complete thin word has at least
+$\alpha(\sqrt n)N$ agreements with some plan.
+\end{theorem}
+\begin{proof}
+For an increasing pair $(x,y)$ put a unit in $T_{xy},D_{xy}$ or
+$D_{yx}$ according as its letter is $0,1$ or $2$. Each pair contributes
+one unit, there are no opposite arcs, and reversing arguments exchanges
+letters $1,2$. Thus $V$ counts the agreements exactly. Apply
+Theorem~\ref{thm:input} with $r=\sqrt n$.
+\end{proof}
+
+\section{Matching the order of the surplus}
+
+A single count over all expression words loses a logarithmic factor in
+the rate. Instead we bound the change in agreement on successive
+rank grids. In the following averages the input word $w$ is uniform
+on $W_I$. Write $\dist(a,b)$ for Hamming distance and
+$\Delta(a,b,w)=A(w,a)-A(w,b)$.
+
+\begin{lemma}\label{lem:jump}
+For any fixed words $a,b$ and real $\lambda$,
+$\E_w e^{\lambda\Delta(a,b,w)}\le
+ e^{\lambda^2\dist(a,b)/2}$.
+\end{lemma}
+\begin{proof}
+On equal coordinates the exponential factor is one. On a differing
+coordinate it has mean $(1+2\cosh\lambda)/3\le e^{\lambda^2/2}$.
+The inequality follows termwise from $(2j)!\ge2^j j!$ in the
+power series. Multiply the bounds using independence.
+\end{proof}
+
+\begin{lemma}\label{lem:select}
+Suppose $a(w),b(w)$ are determined by a code $c(w)$ in a finite set
+$C$, and $\dist(a(w),b(w))\le h$ for all $w$.
+If $\lambda>0$ and $|C|e^{\lambda^2h/2}\le e^{\lambda u}$, then
+$\E_w\Delta(a(w),b(w),w)\le u$.
+\end{lemma}
+\begin{proof}
+For each code choose a representative input, arbitrary for an unused
+code. The exponential of the selected difference is bounded by the
+sum of the exponentials of the differences for these fixed pairs of
+predictions evaluated on $w$. Lemma~\ref{lem:jump} bounds the mean
+of this sum by $e^{\lambda u}$. The tangent inequality
+$e^{\lambda z}\ge e^{\lambda u}(1+\lambda(z-u))$
+gives the conclusion.
+\end{proof}
+
+\begin{lemma}\label{lem:adjacent}
+For representing orders $f,g$ of a plan and $k>0$,
+$\dist(F_{4k},F_k)\le4n^2/k$ on increasing pairs.
+\end{lemma}
+\begin{proof}
+A grid and the plan agree when both rank comparisons survive. By
+Lemma~\ref{lem:mass}, charging the two collision indicators on all
+ordered pairs costs at most $2n^2/k$ for the coarse grid and
+$2n^2/(4k)$ for the finer one. Use the triangle inequality.
+\end{proof}
+
+\begin{lemma}\label{lem:increment}
+Choose any plan and representing orders as functions of a complete
+thin word $w$ on $n\ge1$ taxa. For $i\ge0$, the expected change in
+agreement from $F_{4^i}$ to $F_{4^{i+1}}$ is at most
+$(4i+6)n\sqrt n/2^i$.
+\end{lemma}
+\begin{proof}
+Put $k=4^i$. Encode both block assignments by one pair of cells
+per taxon. The number of codes is at most
+$((4k)^2 k^2)^n=2^{(8i+4)n}\le e^{(8i+4)n}$.
+Lemma~\ref{lem:adjacent} gives $h=4n^2/k$. Use
+$\lambda=2\cdot2^i/\sqrt n$ in Lemma~\ref{lem:select}.
+Then $\lambda^2 h/2=8n$ and the logarithmic bound required there is
+$(8i+12)n$, exactly $\lambda$ times the asserted increment bound.
+\end{proof}
+
+\begin{theorem}\label{thm:rate}
+For $n\ge1$ some complete thin word has at most $N/3+20n\sqrt n$
+agreements with every plan.
+\end{theorem}
+\begin{proof}
+If every input had a better plan, choose one for each input and
+represent it by Lemma~\ref{lem:twin}. The grid $F_1$ is the zero
+word with mean agreement $N/3$. Sum Lemma~\ref{lem:increment}
+for $0\le i<j$, using
+\[
+ \sum_{i=0}^{j-1}\frac{4i+6}{2^i}
+ =20-\frac{8j+20}{2^j}.
+\]
+This identity follows by subtraction of consecutive right sides.
+At $j=n$ we have $4^n>n$, so blocks have width one and the predictions
+are exactly those of the chosen plan. Their mean cannot exceed
+$N/3+20n\sqrt n$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:window}
+For $n\ge2$ every complete thin input has a plan attaining at least
+$(1/3+2/(75\sqrt n))N$ agreements. Some such input gives every plan
+at most $(1/3+80/\sqrt n)N$ agreements.
+\end{theorem}
+\begin{proof}
+In Theorem~\ref{thm:lower} use
+$\alpha(r)-1/3=2/(3(24r+1))\ge2/(75r)$ for $r\ge1$.
+In Theorem~\ref{thm:rate}, divide the surplus by $N$.
+By Lemma~\ref{lem:pairs} this gives
+$40\sqrt n/(n-1)\le80/\sqrt n$.
+\end{proof}
+
+\section{Dense approximation by affine samples}
+
+The board approximation reduces the search to a finite label problem.
+Sampling to guess interactions is a common approach to dense
+optimization~\cite{dense}. Here a single affine sample can be reused
+at every step. The number of taxon samples to try is quadratic in the
+padded input size, independently of the accuracy.
+
+\subsection{A finite sampling estimate}
+
+Let $\F$ be a finite field of cardinality $p$, and
+$\ell_u(i)=ai+b$ for $u=(a,b)\in\F^2$. The choice of $u$ is uniform,
+including zero slopes. Write $I\subseteq\F$, $s=|I|$, and
+\[
+ E_u h=\frac{p}{s}\sum_{i\in I}h(\ell_u(i))
+\]
+for the estimate of $\sum_{y\in\F} h(y)$. Set the estimate to zero
+for an empty sample.
+
+\begin{lemma}\label{lem:orth}
+For $i\ne j$ and $f,g:\F\to\R$ with $\sum_z f(z)=0$,
+$\E_u f(\ell_u(i))g(\ell_u(j))=0$.
+\end{lemma}
+\begin{proof}
+The map $u\mapsto(\ell_u(i),\ell_u(j))$ is bijective by solving
+the two linear equations. The sum factors with a zero first factor.
+\end{proof}
+
+\begin{lemma}\label{lem:variance}
+If each $f_i:\F\to\R$ has sum zero and $|f_i(z)|\le b$, then
+$\E_u(\sum_{i\in I}f_i(\ell_u(i)))^2\le s b^2$.
+\end{lemma}
+\begin{proof}
+Expand the square. Lemma~\ref{lem:orth} kills each mixed term, and
+each diagonal term is at most $b^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:mae}
+Under these hypotheses, if $\delta>0$ and $b^2\le s\delta^2$,
+then $\E_u|\sum_{i\in I} f_i(\ell_u(i))|\le s\delta$.
+\end{lemma}
+\begin{proof}
+For the sum $Z$ inside the absolute value, Lemma~\ref{lem:variance}
+gives $\E Z^2\le(s\delta)^2$. The square of the mean absolute value
+is at most the mean square.
+\end{proof}
+
+\begin{lemma}\label{lem:sample}
+If $s\delta^2\ge4$, $\delta>0$ and
+$h_z:\F\to[0,2]$ for $z$ in a finite set $Z$, some $u$ satisfies
+\[
+ \sum_{z\in Z}\left| E_u h_z-\sum_y h_z(y)\right|\le |Z|p\delta .
+\]
+\end{lemma}
+\begin{proof}
+For fixed $z$ subtract the uniform mean from $h_z$ and use this same
+function for each $i$. Its absolute value is at most two. Apply
+Lemma~\ref{lem:mae} and multiply by $p/s$, which is defined since
+$s\delta^2\ge4$. Sum the expectations over $z$ and choose an outcome
+no larger than the average.
+\end{proof}
+
+\subsection{Greedy completion of a sample}
+
+Fix a nonempty finite label set $C$ of size $q$, a plan $P$ on $C$
+and a bounded reward table $w$ on $\F$. Let $j:\F\to\N$ give the
+processing indices and put
+\[
+ L_{xy}(c,d)=w(x,y,P(c,d))+w(y,x,P(d,c)).
+\]
+For assignments $a,b:\F\to C$ define
+\[
+ \beg_x^a(c)=\sum_{j(y)<j(x)} L_{xy}(c,a(y)),\qquad
+ \aft_x^b(c,y)=\ind{j(x)<j(y)}L_{xy}(c,b(y)).
+\]
+For fixed $u$ and guessed labels $g:\F\to C$, call $a$ greedy if
+each $a(x)$ maximizes
+$\beg_x^a(c)+E_u(\aft_x^g(c,\cdot))$ over $c$.
+Only the labels at sampled positions are needed. Call a plan $t$
+a winner for $C$ if for every $P,u,g$ there is such a greedy $a$
+with $\SC_w(a^*P)\le\SC_w(t)$.
+
+\begin{lemma}\label{lem:greedy}
+For every fixed $P,u,g$ a greedy assignment exists.
+\end{lemma}
+\begin{proof}
+Process the points by increasing index and maximize over the finite
+nonempty label set. The first sum uses only strictly earlier indices,
+so ties in the processing order can be handled arbitrarily.
+\end{proof}
+
+\begin{lemma}\label{lem:telescoping}
+For injective $j$ and any assignments $a,b$, set
+$R_x(c)=\beg_x^a(c)+\sum_y \aft_x^b(c,y)$. Then
+\[
+ \SC_w(b^*P)-\SC_w(a^*P)
+   =\sum_x\bigl(R_x(b(x))-R_x(a(x))\bigr).
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:pull} each ordered prediction depends only on
+the labels at its endpoints. Replace $b$ by $a$ one point at a time.
+For $x$ the earlier endpoints use $a$ and the later ones $b$.
+The two orientations give $L$, and diagonal rewards are unchanged
+since the plan predicts zero there. Sum the changes.
+\end{proof}
+
+\begin{theorem}\label{thm:menu}
+Let $j$ be injective, $\delta>0$, $s\delta^2\ge4$ and $t$ a winner
+for $C$. For every $P,b$,
+$\SC_w(b^*P)\le\SC_w(t)+2q p^2\delta$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:sample} to
+$h_{x,c}(y)=\aft_x^b(c,y)$, a family of $pq$ functions in $[0,2]$.
+For the resulting $u$ take the guess $g=b$ and a greedy assignment
+$a$ covered by the winner. At $x$, the true difference
+$R_x(b(x))-R_x(a(x))$ is at most the sum of the absolute estimation
+errors for these labels, since the estimated difference is nonpositive.
+Each row of errors is thus charged at most twice. Apply
+Lemma~\ref{lem:telescoping} to bound the total difference by
+$2pq\cdot p\delta$. The estimate uses only the reference suffix,
+which is why the same sample works throughout the run.
+\end{proof}
+
+\begin{theorem}\label{thm:dense}
+For $k>0$, injective $j$, $\delta>0$ and $s\delta^2\ge4$, a winner
+$t$ for $\grid_k$ satisfies, for every plan $r$ on $\F$,
+\[
+ \SC_w(r)\le\SC_w(t)+(2/k+2k^2\delta)p^2 .
+\]
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:grid} to compare $r$ with a board plan and its
+assignment. Theorem~\ref{thm:menu} bounds the remaining loss with
+$q=k^2$.
+\end{proof}
+
+\paragraph{Finite search.}
+A trial consists of a realizable prediction table on $C^2$,
+a seed $u\in\F^2$ and labels indexed by $I$. At a sampled point with
+multiple occurrences take the guess from any one occurrence and fill
+unsampled labels arbitrarily. Choose a plan realizing the table, obtain
+a greedy assignment, and record the plan pulled back along the assignment.
+
+\begin{lemma}\label{lem:trials}
+The number of trials is at most $3^{q^2}p^2q^s$.
+\end{lemma}
+\begin{proof}
+There are at most $3^{q^2}$ tables. Multiply by the field-pair
+and label counts.
+\end{proof}
+
+\begin{theorem}\label{thm:search}
+A run recording a candidate as specified for every trial exists.
+A maximum-score candidate in this run is a winner.
+\end{theorem}
+\begin{proof}
+Choose a realizing plan for each table and read the sample guesses as
+specified. Lemma~\ref{lem:greedy} supplies the assignments. Maximize
+over the finite nonempty family, which includes the terminal table.
+For arbitrary $P,u,g$ consider the trial listing $g(\ell_u(i))$ at each
+$i$. All repeats agree. Hence its assignment is greedy for the given
+$P,u,g$ since all estimated and earlier contributions are the same.
+By Lemma~\ref{lem:pull} its pulled-back predictions coincide with
+those for $P$ and the same assignment. This proves the winner property.
+\end{proof}
+
+\begin{theorem}\label{thm:relative}
+On $\F$, let $D$ be loopless with entries in $\{0,1\}$, $T$ have
+entries in $[0,1]$, and put $w(x,y,\cdot)=(T_{xy},D_{xy},0)$.
+Suppose $j$ is injective, $k>0$, $\eps>0$ and
+\[
+ 192\le\eps\rho k,\qquad
+ \rho p^2\le16(t_0+d_0),\qquad 4k^6\le s .
+\]
+Every winner $t$ for $\grid_k$ satisfies
+$V(t)\ge(1-\eps)V(r)$ for every plan $r$.
+\end{theorem}
+\begin{proof}
+The table gives exactly $V$. Take $\delta=1/k^3$ in
+Theorem~\ref{thm:dense}. The additive error is $4p^2/k$, at most
+$\eps(t_0+d_0)/3$ by the displayed inequalities.
+Theorem~\ref{thm:input} supplies a plan worth at least $(t_0+d_0)/3$.
+Compare to the better of it and $r$, giving the desired ratio
+when $\eps\le1$. For $\eps>1$ use nonnegativity.
+\end{proof}
+
+\paragraph{Running time and padding.}
+For $m\ge\rho N$ take $k=\ceil{192/(\eps\rho)}$ and $s=4k^6$.
+If $n<\max(2,s)$, solve exactly by enumerating proper expressions,
+using the empty solution when appropriate. Otherwise choose by
+trial division a prime $n\le p\le2n$, which exists by Bertrand's
+postulate~\cite{bertrand}, and pad with isolated taxa to the prime field.
+Then $16m\ge8\rho n(n-1)\ge\rho p^2$. Restricting a plan discards
+only zero contributions, and extending by isolated taxa is harmless.
+
+The realizable tables can be enumerated by proper expressions on the
+$q=k^2$ labels, keeping one representative per distinct table by
+Lemmas~\ref{lem:forward} and~\ref{lem:realize}. This preprocessing
+depends only on $k$. Each trial takes $O(pq(p+s))$ arithmetic
+operations including true-score evaluation. Lemma~\ref{lem:trials}
+and Theorem~\ref{thm:search} give a deterministic search in
+$f(\rho,\eps)n^4$ arithmetic operations. For binet sets all comparisons
+can use integers by clearing the common denominator $s$.
+The bit cost is polynomial with exponent independent of the accuracy.
+
+\section{From ordered trees to pair tests}
+
+The lower bound on approximability uses an auxiliary constraint
+problem on ordered rooted trees of arity at most three. We first give
+the finite reduction, separating the assumptions on its source.
+
+\paragraph{A probe.}
+Let $M$ be a finite index set, $i_*\in M$, and let $\mu$ be a
+probability distribution on ordered triples $(x,y,z)\in M^3$ supported
+on triples of distinct indices. We call this data a probe. For any
+pair prediction rule $l$ define
+\[
+ H_l(x,y,z)=
+ \frac{\ind{l(x,y)=0}+\ind{l(x,z)=1}+\ind{l(y,z)=1}}{3}.
+\]
+A batch consists of a finite probability space of constraints $j$
+and an injection $a_j:M\to X$ for each $j$. For a plan $t$ put
+\[
+ B_j(t)=\E_\mu H_t(a_j(x),a_j(y),a_j(z)),\qquad
+ B(t)=\E_j B_j(t).
+\]
+Thus $B$ is an average score on weighted pair requests.
+
+For an index map $g:M\to\N$, let $C_g$ use rank blocks on $M$
+with parameter $k$. Put
+\[
+ G(g)=\E_\mu\frac{C_g(x,y)+C_g(x,z)+C_g(y,z)}{3}.
+\]
+This depends on the ranks \emph{within the tuple}. We say $i_*$
+leads if $g(i_*)\le g(i)$ for all $i\in M$.
+
+\paragraph{Ternary payoff.}
+Use a rooted ordered tree $U$, with a triple called ordered cousins
+if the three variables enter children $0,1,2$, respectively, at their
+lowest common ancestor. In the finite model a node routes each
+variable by a map to $\{0,1,2\}$, and a terminal admits no ordered
+cousins. Any ordered tree of arity at most three has this representation,
+inserting empty branches as needed. Say a tuple $a_j$ has the pattern
+in $U$ when every triple of positive $\mu$-mass maps to ordered cousins.
+Write $f:X\to\N$ for the leaf order. Define
+\[
+ P_j(f,U)=
+ \begin{cases}
+ 1 &\text{if the tuple has the pattern and $i_*$ leads in $f\circ a_j$,}\\
+ G(f\circ a_j)/2 &\text{otherwise},
+ \end{cases}
+\]
+Take $P(f,U)=\E_j P_j(f,U)$. In the finite implications below $f$ and $U$ may even be specified
+independently. The complexity application always uses the tree's own
+injective leaf order. The payoff only uses the relative order and the
+induced ordered tree on the selected leaves. Indeed the cousin condition
+uses all three child branches at its branching point and so survives
+deletion of other leaves and suppression of unary nodes.
+
+\begin{lemma}\label{lem:cousins}
+Replace each ternary branch $(A,B,C)$ recursively by
+$\ser(\parl(A,B),C)$ and terminals by $\term$, giving a plan $t_U$.
+Every ordered cousin triple in $U$ has $H_{t_U}=1$.
+\end{lemma}
+\begin{proof}
+Above the separating node all the arguments route to the same child.
+At that node the first two are separated by a parallel join and
+both precede the third in the series join. This gives the three
+required predictions.
+\end{proof}
+
+\begin{lemma}\label{lem:complete}
+For every batch, $2P(f,U)-1\le B(t_U)$.
+\end{lemma}
+\begin{proof}
+On a tuple receiving the first case of the payoff,
+Lemma~\ref{lem:cousins} gives $B_j(t_U)=1$. In the other case
+$2P_j-1=G-1\le0\le B_j(t_U)$. Average over the batch.
+\end{proof}
+
+\paragraph{Mixing.}
+For $k>0$ say the probe mixes if every function
+$h:\grid_k^3\to[0,1]$ and assignment $b:M\to\grid_k$ satisfy
+\[
+ \E_\mu h(b(x),b(y),b(z))
+ \le \sup_\nu \E_{u,v,w\ {\rm iid}\ \nu} h(u,v,w)+1/k,
+\]
+where $\nu$ ranges over laws on the board. Equivalently any common
+upper bound on the independent means can replace the supremum.
+
+\begin{lemma}\label{lem:iid}
+For independent board labels $u,v,w$ of any common law,
+$\E H_Q(u,v,w)=1/3$.
+\end{lemma}
+\begin{proof}
+For all $u,v$,
+$\ind{Q(u,v)=0}+\ind{Q(u,v)=1}+\ind{Q(v,u)=1}=1$,
+including ties in either coordinate. The three ordered pairs used
+in $H_Q$ have the same distribution as $(u,v)$, as does $(v,u)$.
+Take expectations and divide by three.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+For a mixing probe and any plan $t$ with representing orders $f,g$,
+\[
+ B_j(t)\le1/3+1/k+G(f\circ a_j)+G(g\circ a_j).
+\]
+\end{lemma}
+\begin{proof}
+Pull the plan back along $a_j$ by Lemma~\ref{lem:pull}. Block both
+restricted orders on $M$ and apply mixing to the resulting label map
+and $H_Q$. Lemma~\ref{lem:iid} gives a bound of $1/3+1/k$.
+On each tested pair the grid answers correctly relative to the original
+prediction unless a coordinate collides. The mean possible increase
+in the true score is at most the indicated sum of collision masses.
+\end{proof}
+
+\begin{theorem}\label{thm:sound}
+Suppose the probe mixes, and for every injective $f:X\to\N$ some
+$U$ has $P(f,U)\le3/k$. Then every plan $t$ on finite $X$ satisfies
+$B(t)\le1/3+13/k$.
+\end{theorem}
+\begin{proof}
+Choose $f,g$ by Lemma~\ref{lem:twin}. As $P_j(f,U)$ is always
+at least $G(f\circ a_j)/2$, the hypothesis implies
+$\E_jG(f\circ a_j)\le6/k$. Likewise the mean for $g$ is at most
+$6/k$, independently of which trees were used. Average
+Lemma~\ref{lem:local} over $j$ and add.
+\end{proof}
+
+\subsection{The random order bound}
+
+\begin{lemma}\label{lem:randompair}
+Write $m_0=|M|\ge2$. For injective $g:M\to\N$, a uniform permutation
+$\pi$ of $M$ and $x\ne y$, the mean of $C_{g\circ\pi}(x,y)$
+is at most $2/k$.
+\end{lemma}
+\begin{proof}
+For fixed $x$ the expectation is the same for all $y\ne x$ by
+permuting the other indices. Sum over them, apply Lemma~\ref{lem:ties},
+and divide by $m_0-1$. The result is at most
+$m_0/(k(m_0-1))\le2/k$.
+\end{proof}
+
+\begin{theorem}\label{thm:envelope}
+If $m_0\ge\max(2,k)$ and $g$ is injective, any function of $\pi$
+bounded above by
+\[
+ \ind{i_*\text{ leads in }g\circ\pi}+G(g\circ\pi)/2
+\]
+has uniform mean at most $2/k$.
+\end{theorem}
+\begin{proof}
+By symmetry the designated index leads with probability $1/m_0$.
+Lemma~\ref{lem:randompair} bounds the expected collision mass by
+$2/k$ since all positive-mass triples use distinct indices.
+The sum of the two bounds, with the second halved, is at most $2/k$.
+\end{proof}
+
+\section{A thin unweighted instance}
+
+Fix an injective indexing $r:X\to\N$. A triangular table has
+nonnegative entries, with sum over the three labels at each ordered
+pair at most one, and zero entries unless $r(x)<r(y)$.
+Store a unit request on $x,y$ in this orientation, reversing its
+label when the arguments are exchanged. For the compiled table $w$,
+average such unit requests over constraints, triples and the uniform
+choice among the three comparisons in $H$.
+
+\begin{lemma}\label{lem:compile}
+The compiled table is triangular and $\SC_w(t)=B(t)$ for every plan $t$.
+\end{lemma}
+\begin{proof}
+A unit request on distinct variables satisfies the triangular conditions.
+Each positive-mass request is of this form by distinctness and
+injectivity. Reversing arguments preserves its contribution because
+a plan exchanges labels $1,2$ on reversal, as follows by induction
+over its splits. Thus the three terms give exactly $H$ on taking their
+mean. Finite averaging preserves triangularity and commutes with the
+sum of the score.
+\end{proof}
+
+\paragraph{Copies and palettes.}
+For a finite set of $p>0$ residues and weights $w_c\ge0$ with
+$\sum_c w_c\le1$, a palette assigns each residue a label or no request.
+Write $e_c(z)$ for the indicator of label $c$ at $z$ and
+$d_c=p^{-1}\sum_z e_c(z)$. The palette is rounded if
+$|d_c-w_c|\le1/p$ and zero weights have empty label classes.
+
+\begin{lemma}\label{lem:palette}
+Every such weight vector has a rounded palette.
+\end{lemma}
+\begin{proof}
+Take disjoint classes of sizes $\floor{p w_c}$. They fit since the
+sum of the sizes is at most $p$. Leave the remaining residues unused.
+The floor inequalities give the error and preserve zeros.
+\end{proof}
+
+Take the residues in a finite field $\F$ of size $p$. Each $x\in X$
+is copied to a class indexed by $Y=\F^2$ with $L=|Y|=p^2$.
+Use a rounded palette for every ordered pair $x,y$.
+For $u=(a,b)$, $v=(i,j)$, give $((x,u),(y,v))$ the request selected
+by that palette at
+\[
+ z(u,v)=ai+b+j.
+\]
+Write $w'$ for the resulting indicator table and $\widetilde w$ for
+the fractional copy table $\widetilde w((x,u),(y,v),c)=w(x,y,c)$.
+
+\begin{lemma}\label{lem:thin}
+If $w$ is triangular then $w'$ is a thin unweighted request set with
+zero diagonal.
+\end{lemma}
+\begin{proof}
+At each ordered pair at most one label has indicator one. If
+$r(x)\ge r(y)$, every fractional weight there is zero, so the
+palette gives no label. This rules out loops and simultaneous requests
+in opposite stored orientations.
+\end{proof}
+
+\begin{lemma}\label{lem:rectangle}
+Fix a rounded palette, one label $c$, and any $A,B\subseteq Y$.
+If $\delta>0$ and $p\delta^2\ge4$, then
+\[
+ \left|\sum_{u\in A,v\in B} (e_c(z(u,v))-w_c)\right|
+ \le L^2(\delta+1/p).
+\]
+\end{lemma}
+\begin{proof}
+Replacing $w_c$ by $d_c$ costs at most $L^2/p$. For the centered
+sum put
+\[
+ f_i(z)=\frac1p\sum_{j:(i,j)\in B}(e_c(z+j)-d_c).
+\]
+Translation in the field gives zero sum in $z$ for each $i$, and
+$|f_i(z)|\le1\le2$. For fixed $u$ the centered sum over $B$ is
+$p\sum_i f_i(\ell_u(i))$. Bound the absolute sum over $A$ by the
+sum of absolute values over all $u$. Lemma~\ref{lem:mae} with
+$I=\F$ bounds it by $pL\cdot p\delta=L^2\delta$.
+\end{proof}
+
+\begin{theorem}\label{thm:distort}
+Let $w$ be bounded with rounded palettes as above. For $K>0$,
+$\delta>0$, $p\delta^2\ge4$ and any plan $t$ on $X\times Y$,
+\[
+ |\SC_{w'}(t)-\SC_{\widetilde w}(t)|
+ \le L^2 n^2\left(K^4(\delta+1/p)+4/K\right).
+\]
+\end{theorem}
+\begin{proof}
+Choose orders for $t$ by Lemma~\ref{lem:twin} and block them on the
+whole set of $nL$ copies using $K$ blocks per coordinate. Replacing
+$t$ by the grid comparison changes each score by at most
+$2(nL)^2/K$ by Lemma~\ref{lem:mass}, since the predictions agree on
+the diagonal and away from collisions. For fixed $x,y$, partition
+the copies of each by their board cells. On each of at most $K^4$
+rectangles the grid label is fixed. Apply Lemma~\ref{lem:rectangle}
+with that label, then sum over rectangles and the $n^2$ ordered pairs.
+Add back the two score errors.
+\end{proof}
+
+\begin{lemma}\label{lem:up}
+For any finite copy set $Y$ of size $L$ and any table $w$,
+the pullback of $s$ along projection to $X$ has fractional score
+$L^2\SC_w(s)$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:pull} gives the original prediction on every pair
+of copies. Each ordered contribution is repeated $L^2$ times.
+\end{proof}
+
+\begin{lemma}\label{lem:down}
+If $Y$ is nonempty and $w$ vanishes on the diagonal, then for any
+copy plan $t$ some plan $s$ on $X$ satisfies
+$\SC_{\widetilde w}(t)\le L^2\SC_w(s)$.
+\end{lemma}
+\begin{proof}
+Independently choose a uniform copy $u_x$ of each $x$ and pull $t$
+back along $x\mapsto(x,u_x)$. For $x\ne y$, Lemma~\ref{lem:pull}
+gives the mean contribution of a uniform pair of copies. Equivalently,
+in the sum over choices and an extra pair $u,v$, exchange $u,v$ with
+the selected copies of $x,y$. This is an involution and proves the
+averaging identity. The diagonal contributes zero. Some choice
+achieves at least the mean fractional score divided by $L^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:gap}
+Fix a probe mixing at $k>0$, a batch on $n$ variables, and an
+injective indexing. Use integers $K>0$ with $K\ge6kn^2$ and a field
+of size $p\ge4K^{10}$. Rounded palettes for the compiled table exist,
+and every such choice gives a thin unweighted instance satisfying
+the following implications.
+\begin{itemize}
+\item If some $f,U$ give $P(f,U)\ge1-1/k$, some plan on the copies
+scores at least $L^2(1-3/k)$.
+\item If every injective $f$ has a tree $U$ with $P(f,U)\le3/k$,
+every plan on the copies scores at most $L^2(1/3+14/k)$.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+Compile by Lemma~\ref{lem:compile}, round by Lemma~\ref{lem:palette}
+and use Lemma~\ref{lem:thin}. Set $\delta=1/K^5$. Then
+$p\delta^2\ge4$ and $1/p\le1/K^5$. Theorem~\ref{thm:distort}
+bounds the absolute score error by $L^2\cdot6n^2/K\le L^2/k$.
+In the first case Lemma~\ref{lem:complete} supplies a weighted score
+of at least $1-2/k$. Use Lemma~\ref{lem:up} and subtract the error.
+In the second case Theorem~\ref{thm:sound} bounds the weighted score
+of every plan by $1/3+13/k$. The compiled diagonal is zero, so
+Lemma~\ref{lem:down} applies. Add the error.
+\end{proof}
+
+\section{Conditional hardness and scope}
+
+We give the complexity consequence of Theorem~\ref{thm:gap},
+making explicit where the source theorem enters. Fix $\gamma>0$
+and choose an integer $k>3+15/\gamma$. All tuple sizes below are
+constants for this choice.
+
+\paragraph{Obtaining mixing.}
+Let $M$ be the leaves of the perfect ordered ternary tree of depth $d$,
+with $i_*$ its leftmost leaf. Choose a level uniformly from
+$0,\ldots,d-1$, then a uniform vertex at that level. Independently
+choose one uniform leaf below each of its children, in child order.
+This is the arity-three template of Section~5 of~\cite{resistance}.
+Its Lemma~5.1, applied with alphabet size $k^2$ and error $1/k$,
+gives the stated mixing property for all sufficiently large $d$.
+Choose such a fixed $d$ with $3^d\ge\max(2,k)$. The law is rational
+and has distinct indices in every supported triple.
+
+\paragraph{A single satisfiable payoff.}
+Use the function defining $P_j$ as a payoff of arity $3^d$ on ordered
+rooted ternary trees. It takes values in $[0,1]$ and is invariant
+under the homeomorphisms of Definition~3.2 of~\cite{resistance} by
+the induced-tree observation above. It attains one on the perfect
+ordered ternary tree itself with indices in their designated positions.
+The rank blocks are computed only among the $3^d$ tuple entries, so
+the function has a fixed finite pattern table. On distinct variables
+a biased random assignment as in Section~4 of~\cite{resistance}
+gives an exchangeable ordering, since its leaf choices are identically
+distributed and independent before ordering. The induced relative
+permutation is uniform. Conditional on that permutation the expected
+payoff is bounded by the envelope in Theorem~\ref{thm:envelope},
+since even the first case of $P_j$ requires $i_*$ to lead. Thus the
+best biased random value is at most $2/k$, with no independence
+assumption about the induced tree shape and order. This also bounds
+the random approximation factor by evaluating it on a single satisfiable
+constraint.
+
+\paragraph{Source gap.}
+Use the approximation resistance result of~\cite{resistance} in the
+sense of its Definition~4.2, specifically its Section~9.2 extension
+to arbitrary fixed tree arity with arity three here. This extension is
+essential to this use of ordered cousins. Under the Unique Games
+Conjecture, for error $1/k$ it is NP-hard to distinguish a weighted
+instance admitting payoff greater than $1-1/k$ from one where every
+ordered tree gives payoff at most the best biased random value plus
+$1/k$. Normalizing the constraint weights by their positive sum gives
+our batch on tuples of distinct variables. The first case yields the
+first hypothesis of Theorem~\ref{thm:gap} by taking the witness tree
+and its order. In the second case every injective ranking of the
+variables is realized as a leaf order by assigning them in that order
+to an ordered tree. Its payoff is at most $3/k$. This supplies the
+second hypothesis, since only comparisons within the tuples matter.
+
+\paragraph{Reduction size and separation.}
+The probe is fixed. For a batch with $n$ variables take $K=6kn^2$
+and a prime $4K^{10}\le p\le8K^{10}$ by~\cite{bertrand}.
+Finding it by trial division takes polynomial time in $n$.
+Compute the normalized rational table, use disjoint intervals of
+residues for the palette classes, and generate the requests on $np^2$
+taxa. Exact additions, comparisons and floors have polynomial bit
+cost for rational input weights. Although the degree is large, the
+output and running time are polynomial. Isolated taxa may be dropped
+and reattached without affecting the optimum.
+
+The score thresholds in Theorem~\ref{thm:gap} are both scaled by
+$L^2$. They need no estimate of the number of requests. Since
+\[
+ (1/3+\gamma)(1-3/k)>1/3+14/k,
+\]
+a polynomial-time algorithm achieving ratio $1/3+\gamma$ would
+distinguish the two cases by its output score. The network transfer
+at the start identifies these optima with the binet optima. Hence,
+under the source hardness assumption and $\mathrm P\ne\mathrm{NP}$,
+no such deterministic algorithm exists on general thin inputs. This
+argument does not give an unconditional hardness threshold. It is
+consistent with the finite surplus, which tends to zero, and with
+dense approximation, which assumes a fixed positive density.
+
+\paragraph{Questions left by these bounds.}
+The finite worst-case constants and the existence of efficiently
+specified near-extremal complete words deserve further study. The
+conditional obstruction is silent about the best possible rate of a
+vanishing algorithmic improvement on sparse inputs.
+
+\begin{thebibliography}{9}
+\bibitem{binets}
+L. van Iersel, V. Moulton, E. de Swart and T. Wu.
+\emph{Binets: Fundamental Building Blocks for Phylogenetic Networks}.
+Bulletin of Mathematical Biology 79 (2017), 1135--1154.
+\href{https://doi.org/10.1007/s11538-017-0275-4}{doi:10.1007/s11538-017-0275-4}.
+For theorem numbering see \href{https://arxiv.org/abs/1701.08995}{arXiv:1701.08995}.
+\bibitem{dense}
+S. Arora, D. Karger and M. Karpinski.
+\emph{Polynomial Time Approximation Schemes for Dense Instances of
+NP-Hard Problems}. Journal of Computer and System Sciences 58 (1999).
+\href{https://doi.org/10.1006/jcss.1998.1605}{doi:10.1006/jcss.1998.1605}.
+\bibitem{resistance}
+V. Chatziafratis and K. Makarychev.
+\emph{Triplet Reconstruction and all other Phylogenetic CSPs are
+Approximation Resistant}.
+\href{https://arxiv.org/abs/2212.12765v2}{arXiv:2212.12765v2} (2023).
+\bibitem{bertrand}
+\emph{Bertrand's Postulate}. Stanford University, Math 152,
+\href{https://math.stanford.edu/~ksound/Math152A10/Bertrand.pdf}{lecture notes}.
+\end{thebibliography}
+\end{document}
