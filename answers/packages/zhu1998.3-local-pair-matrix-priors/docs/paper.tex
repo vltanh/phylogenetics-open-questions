@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\state}{\mathcal{S}}
+\title{Coordinate-specific substitution matrices in Zhu's block-prior aligner}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Zhu, Liu and Lawrence proposed assigning a different substitution matrix to each matched position pair in their Bayesian block aligner. We retain their prior on alignments and their global matrix uncertainty while adding latent conservation labels with priors indexed by both residue coordinates. Independent labels reduce exactly to local mixture emissions and preserve the original alignment recurrence. Markov-dependent labels can be integrated by carrying the last label across unpaired steps. Both variants give exact posterior probabilities for aligned pairs and their matrix labels. With fixed numbers of labels and alignment blocks, neither variant adds a sequence-length exponent.
+\end{abstract}
+
+\section{The original model and related aligners}
+Zhu et al.\ use a monotone partial matching to represent two aligned sequences. Maximal consecutive diagonal runs are called matching blocks. A gap can contain unmatched residues from either sequence or both. Their joint likelihood multiplies the background probability of the residues by exponentiated substitution scores for matched pairs. A single matrix parameter $\psi$ is drawn for the whole alignment and specifies both its score matrix and the associated residue background probabilities \cite[§§2.1--2.3 and Eq.~(1)]{zhu}. The prior on the count $K$ of matching blocks is followed by a uniform draw from the $N_K$ alignments with that count. Their default is a uniform block-count prior with an upper limit given by the smaller of $20$ and one tenth of the shorter length. The sum over the finite matrix set is external to the recurrence \cite[§§2.2 and 3.1--3.2]{zhu}.
+
+The GTPase example compares posterior alignments conditional on PAM 80 or 140. Their differences reveal variation in conservation, even though each conditional alignment uses a single matrix. The proposal on p.~37 asks for an actual matrix choice at each matched coordinate pair and suggests increasing the order of computational complexity \cite[§4.2.2, Fig.~5 and §5, p.~37]{zhu}. Our model retains a finite global parameter to account for matrix or PAM distance uncertainty and also assigns local labels to matches.
+
+Several earlier and later models treat heterogeneous matching. Thorne et al.\ allow two substitution rates in latent evolutionary fragments and infer likelihood by summing over possible histories \cite[§3 and Appendix]{tkf}. Sammut and Huttley's regional pair HMM gives each of two regions its own match emissions and indel parameters, with region changes at alignment symbols including indels \cite[Materials and Methods, Figs.~1--5]{sh}. SSALN combines amino-acid substitution scores with both template structural labels and target structural predictions \cite[Methods II and Eq.~(3)]{ssaln}. Profile--profile comparison scores both profile columns, and HHsearch applies a column score derived from competing probabilistic models \cite[Methods, column score]{soding}. Zhu, L\"uthy and Lawrence's own database follow-up retains the block prior but compares a query profile indexed by one sequence position against a target residue \cite[pp.~298--299]{zhu99}. The construction below assigns probabilities to local matrix labels for pairs of raw sequence positions, under the original explicit prior on block counts.
+
+\section{A normalized model for local matrix choices}
+Fix lengths $I,J$ and a finite alphabet. Let $x_{1:I}$ and $y_{1:J}$ be the observations and let $A$ denote a monotone partial matching. Let $b_k$ be the prior on its block count $k\le K_{\max}$. Require $b_k=0$ for infeasible counts and use $b_k/N_k$ for each allowed matching. Independently draw a global index $g$ from a finite prior $\pi_g$ over $G$ models. Model $g$ has positive background probability vectors $p_g,q_g$ on the two alphabets and $R_g\geq 1$ normalized joint residue probability tables $\Phi_{gr}$ for local labels $r$. Requiring marginals $p_g,q_g$ is an optional consistency condition with the unmatched distributions. Define the observed odds and background factors
+\[
+ W_{gijr}=\frac{\Phi_{gr}(x_i,y_j)}{p_g(x_i)q_g(y_j)},\qquad
+ C_g(x,y)=\prod_i p_g(x_i)\prod_j q_g(y_j).
+\]
+Given $A$, draw labels only at its ordered matches. At the first match $(i,j)$ use prior $T_{gij}(\bot,r)$, and at each later match use stochastic transition probabilities $T_{gij}(r_{\mathrm{old}},r)$. The previous label persists across unmatched residues. This construction permits variation in priors with both coordinates and preserves a normalized conditional label law for each matching. Its coordinate tables can depend on externally supplied conservation annotations or on position alone. We treat them as fixed covariates in the sequence likelihood. When scores or predictors are estimated from the same two sequences, the generative interpretation requires a model for that dependence.
+
+Conditioned on $g,A$ and the labels, emit each matched pair from its joint probability table, and unmatched residues independently from their background vectors. Every observed variable occurs exactly once in this product, so the emission law is normalized. Its expression is
+\[
+ P(x,y\mid A,g,\mathbf r)=
+ C_g(x,y)\prod_{(i,j)\in A} W_{gij,r_{ij}}.
+\]
+If desired the tables can depend additionally on $(i,j)$ provided each table is normalized. Their logarithmic odds can then be different at every matched pair even conditional on its local label.
+
+A simple example gives both coordinates local conservation effects even with shared emission tables. With $p_g=q_g=p$ choose
+\[
+ \Phi_{gr}(a,b)=(1-\eta_{gr})p(a)p(b)+\eta_{gr}\,p(a)\mathbf 1\{a=b\},
+ \qquad 0\le\eta_{gr}\le1.
+\]
+The identity probability is $\eta_{gr}+(1-\eta_{gr})\sum_a p(a)^2$. A large $\eta_{gr}$ favors more conserved pairs. Taking $\eta_{gr}=e^{-t_{gr}}$ gives the equal-input continuous-time model: its transition matrix is $\Pi+e^{-t_{gr}}(I-\Pi)$, where every row of the projection $\Pi$ is $p$. This follows from $\Pi^2=\Pi$ with generator $\Pi-I$. Coordinate-dependent priors can use both residues' annotation classes when assigning weight to such regimes.
+
+\section{Canonical path sum and match posteriors}
+Represent a matching by a path from $(0,0)$ to $(I,J)$ with moves $C=(1,1)$, $D=(1,0)$ and $R=(0,1)$. Forbid $D$ immediately after $R$. The unmatched moves between each pair of consecutive matches, before the first match, and after the last match then have the unique form $D^*R^*$. This gives a bijection with monotone matchings, including the empty matching. Count a block when a $C$ move follows a non-$C$ move or is first. The origin has block count zero and a dummy last move $D$.
+
+For each $g$, augment the path state by the current count, last move, and last label, using $\bot$ before any match. Nonmatch moves retain the label and multiply the weight by one. A $C$ move to $(i,j)$ with previous label $r$ and new label $s$ multiplies it by $T_{gij}(r,s)W_{gijs}$. The count $N_k$ comes from the unlabelled recurrence with every edge assigned weight one. Let $F$ be the forward sum from the origin for a given global model. Let $B$ be the backward sum from a state with terminal weight $\beta_k=b_k/N_k$ at any terminal state of count $k$. At infeasible counts take $\beta_k=0$.
+
+\begin{theorem}[Exact finite Bayesian inference]\label{thm:dp}
+The weighted forward terminal sum, or $B$ at the origin, gives the likelihood for a global model after multiplication by $C_g$. Multiplying also by $\pi_g$ and summing over global models gives $P(x,y)$. For a matched coordinate pair $(i,j)$ and label $r$ under model $g$, its joint posterior numerator is
+\[
+ \pi_g C_g \sum_{k\le K_{\max}} F(i,j,k,C,r)\,B(i,j,k,C,r).
+\]
+The evidence is the posterior normalizer when $P(x,y)>0$. Positive prior mass at block count zero suffices because the unmatched likelihood is strictly positive. If the evidence vanishes, every unnormalized event mass vanishes and the posterior is undefined. The sums and block-count posteriors take
+$O\big((I+1)(J+1)(K_{\max}+1)\sum_g R_g^2\big)$ arithmetic operations with dense transitions.
+\end{theorem}
+\begin{proof}
+The path is unique for each matching, while distinct state labels enumerate exactly the permitted conditional label vectors. Edge products give the label probabilities times the observed likelihood ratios. Terminal weights multiply that product by the original alignment prior. Induction in the topological grid order gives all forward sums. The backward sums obey the same argument in reverse. An event of a match with label $r$ at $(i,j)$ visits precisely one state with those coordinates, move and label. Its paths split there uniquely into prefixes and suffixes, with the emission applied in the prefix only. The formula follows by multiplying those sums and summing over counts. The underlying grid has a bounded number of moves per coordinate and count. A match update needs at most $R_g^2+R_g$ transitions, while unmatched updates carry the label without a change.
+\end{proof}
+Storing both passes uses $O((I+1)(J+1)(K_{\max}+1)\sum_g R_g)$ scalars, or work through global models one at a time. The table can be used for exact path and label draws by choosing successive outgoing transitions proportional to their transition multiplier times the next backward sum, conditional on the current state. The sums give evidence and posterior marginals after mixing the global settings.
+
+\section{Independent labels and original-model recovery}
+For independent labels write $T_{gij}(r,s)=\lambda_{gij}(s)$ for all previous labels including $\bot$. Define
+\[
+ \overline\Phi_{gij}(a,b)=\sum_r\lambda_{gij}(r)\Phi_{gr}(a,b),\qquad
+ \overline W_{gij}=\sum_r\lambda_{gij}(r)W_{gijr}.
+\]
+
+\begin{theorem}[Exact collapse]\label{thm:collapse}
+With independent labels the likelihood conditional on $g,A$ is
+\[C_g\prod_{(i,j)\in A}\overline W_{gij}.\]
+The original three-move block-count recurrence with those observed odds therefore gives exactly the marginal evidence, global index posterior, and match posteriors. If the event of global model $g$ and a match at $(i,j)$ has positive joint mass with the observations, the conditional local label posterior is
+\[
+ \Pr(r\mid g,(i,j)\in A,x,y)
+ =\frac{\lambda_{gij}(r) W_{gijr}}{\overline W_{gij}}.
+\]
+The total arithmetic cost for all match and local label marginals is
+$O\big(G(I+1)(J+1)(K_{\max}+1)+IJ\sum_g R_g\big)$.
+\end{theorem}
+\begin{proof}
+For each fixed matching the sum over label vectors is a product of independent sums. This gives the observed odds in each cell and leaves the alignment prior unchanged. Conditioning on one matched pair and fixing its label replaces precisely one mixture by its selected term. Dividing the two masses gives the stated posterior, independent of the remaining matching. A cell with $\overline W_{gij}=0$ has zero joint match mass. The cross-multiplied relation between the original label mass and the collapsed match mass holds for all cells, including those excluded by the alignment prior. Precomputing the observed mixture odds and reporting local label probabilities each need at most $IJ\sum_g R_g$ scalar operations. The unlabelled alignment calculation keeps only the original block and move states.
+\end{proof}
+
+If each global model has a single local label with $\Phi_g(a,b)=p_g(a)q_g(b)\exp(Y_g(a,b))$, the construction recovers the source likelihood and block prior exactly whenever the original score and background tables describe a normalized joint matrix. This includes arbitrary mixing over the original finite global index, with its background terms retained through the mixture. For a Markov chain at one fixed global background, an identity transition matrix also makes the local label constant along its path. Two independent coordinate priors in the equal-input example can give different identity probabilities at two matched sites in a fixed complete alignment. Under any mixture of shared single matrices for that fixed alignment, the identity probability has the same marginal at both sites. Thus varying the coordinate weights strictly enlarges that original model class.
+
+The order depends on which quantities grow. For fixed matrix and label counts and the original bounded block cap, both variants have quadratic complexity for comparably long sequences. If the number of local regimes grows, it contributes linear preprocessing in the independent model or a dense quadratic factor in the dependent model. The per-cell probabilities come from the supplied finite regime family and priors. Estimating shared hyperparameters and biological calibration are separate statistical tasks.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{zhu} J. Zhu, J.~S. Liu and C.~E. Lawrence. Bayesian adaptive sequence alignment algorithms. \emph{Bioinformatics} 14(1):25--39, 1998. \href{https://doi.org/10.1093/bioinformatics/14.1.25}{doi:10.1093/bioinformatics/14.1.25}.
+\bibitem{tkf} J.~L. Thorne, H. Kishino and J. Felsenstein. Inching toward reality. \emph{Journal of Molecular Evolution} 34:3--16, 1992. \href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+\bibitem{sh} R. Sammut and G. Huttley. Regional context in the alignment of biological sequence pairs. \emph{Journal of Molecular Evolution} 72:147--159, 2011. \href{https://doi.org/10.1007/s00239-010-9409-0}{doi:10.1007/s00239-010-9409-0}.
+\bibitem{ssaln} J. Qiu and R. Elber. SSALN. \emph{Proteins} 62:881--891, 2006. \href{https://doi.org/10.1002/prot.20854}{doi:10.1002/prot.20854}.
+\bibitem{soding} J. S\"oding. Protein homology detection by HMM--HMM comparison. \emph{Bioinformatics} 21(7):951--960, 2005. \href{https://doi.org/10.1093/bioinformatics/bti125}{doi:10.1093/bioinformatics/bti125}.
+\bibitem{zhu99} J. Zhu, R. L\"uthy and C.~E. Lawrence. Database search based on Bayesian alignment. \emph{ISMB}, 297--305, 1999. \href{https://cdn.aaai.org/ISMB/1999/ISMB99-034.pdf}{Proceedings PDF}.
+\end{thebibliography}
+\end{document}

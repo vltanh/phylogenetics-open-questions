@@ -1,0 +1,37 @@
+import MarkovGeoPIP.Main
+
+#print axioms MarkovGeoPIP.iterate_word_sum
+#print axioms MarkovGeoPIP.wordList_injective
+#print axioms MarkovGeoPIP.wordList_surjective
+#print axioms MarkovGeoPIP.traceBlocks_sum
+#print axioms MarkovGeoPIP.traceBlocks_injective
+#print axioms MarkovGeoPIP.raw_history_has_trace
+#print axioms MarkovGeoPIP.rawWeight_trace
+#print axioms MarkovGeoPIP.invalid_trace_weight_zero
+#print axioms MarkovGeoPIP.Model.kernel_contracts
+#print axioms MarkovGeoPIP.Model.history_series_summable
+#print axioms MarkovGeoPIP.Model.suffix_is_history_sum
+#print axioms MarkovGeoPIP.close_equation
+#print axioms MarkovGeoPIP.fixed_point_unique
+#print axioms MarkovGeoPIP.resolvent_identity
+#print axioms MarkovGeoPIP.resolvent_apply
+#print axioms MarkovGeoPIP.Model.suffix_recurrence
+#print axioms MarkovGeoPIP.Model.recurrence_unique
+#print axioms MarkovGeoPIP.Model.finite_matrix_recurrence
+#print axioms MarkovGeoPIP.Model.final_position
+#print axioms MarkovGeoPIP.Model.rho_one
+#print axioms MarkovGeoPIP.countMoment_summable
+#print axioms MarkovGeoPIP.Model.count_is_history_sum
+#print axioms MarkovGeoPIP.Model.count_recurrence
+#print axioms MarkovGeoPIP.Model.posterior_mean_path_formula
+#print axioms MarkovGeoPIP.simple_path_dominates
+#print axioms MarkovGeoPIP.max_closure_exact
+#print axioms MarkovGeoPIP.max_closure_matrix_apply
+#print axioms MarkovGeoPIP.finiteMaximum_mul_nonneg
+#print axioms MarkovGeoPIP.Model.map_recurrence
+#print axioms MarkovGeoPIP.Model.map_recurrence_unique
+#print axioms MarkovGeoPIP.Model.map_history_attained
+#print axioms MarkovGeoPIP.Model.raw_history_le_map
+#print axioms MarkovGeoPIP.bridge_one_identity
+#print axioms MarkovGeoPIP.bridge_two_identity
+#print axioms MarkovGeoPIP.empty_bridge_beats_all_emptyfree

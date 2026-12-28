@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact DCJ parsimony with shared adjacencies and ancestral separators}
+\author{OpenAI Codex\\Prepared under the direction of The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For double-cut-and-join parsimony with fixed, single-copy markers and unrestricted linear and circular chromosomes, we give a distance-nonincreasing projection that preserves any prescribed disjoint set of adjacencies and telomeres. Consequently an optimal history may preserve all common extant adjacencies and telomeres. An instance of optimum at most \(K\) reduces to at most \(4K\) active extremities and \(K+1\) distinct terminal genomes, and can be solved exactly on all topologies in \(2^{O(K\log(K+2))}\) times a polynomial in input size. Exact regional scores compose across a tree of pieces when the pieces agree on shared ancestral genomes. This supplies a restricted integration of exact rearrangement optimization into a disk-covering-style decomposition.
+\end{abstract}
+
+\section{Source and prior results}
+Question \texttt{moret2005-content.13} concerns the final bullet of Moret et al.~\cite[\S12.5, author manuscript p.~24]{moret}. The chapter asks for integration of the preceding advances in rearrangement distances, medians and ancestral states, multichromosomal inference, and tighter optimization bounds into a DCM-like method at substantially larger scale. Its \S12.3.3 already reports DCM-GRAPPA, which recursively decomposes difficult datasets into overlaps of at most fourteen genomes for the local solver, and merges estimated trees. Tang and Moret~\cite[Methods and Results]{dcm} report simulations at a thousand taxa. Kang et al.~\cite[Results and Discussion, Fig.~7 and Tables~1--4]{kang} later use iterative GRAPPA and compare with COGNAC and the spectral recursive decomposition. Their results supply implementation and simulation evidence under stated settings. They do not establish an exact optimization guarantee for independently merged disk trees.
+
+Bergeron, Mixtacki and Stoye~\cite[\S2 and Theorem~1]{dcj} define unrestricted double-cut-and-join (DCJ) and give its distance formula. Zhang, Arndt and Tang~\cite[Lemmas~4.2--4.3 and \S4.2]{zat} use adjacency and telomere fixing to bound constrained medians of three genomes. Xu and Sankoff~\cite{xs} decompose exact circular DCJ median instances using adequate subgraphs. Kov\'a\v{c}, Brejov\'a and Vina\v{r}~\cite{vinar} use candidate ancestral genomes and dynamic programming on a fixed phylogeny. Our projection applies jointly to every vertex of any phylogeny. We use it to compress the exact all-topology problem and to make conditional regional optimization compatible at shared ancestral states. The optimization problem below is unweighted DCJ with a common set of distinct markers. We do not assume that all extant or ancestral chromosomes are linear.
+
+\section{Projecting away common adjacencies and telomeres}
+
+Let \(E\) be the set of marker extremities. The adjacency data are a partial matching \(M\) on \(E\); matched pairs are adjacencies and unmatched vertices are telomeres. Fixed head--tail marker pairs, together with \(M\), give a disjoint union of paths and cycles, so every partial matching on \(E\) specifies a permissible multichromosomal genome when \(E\) is the full set of marker ends. For the reductions we also use the same matching calculus on an abstract subset of extremities, which need not be paired into whole markers.
+
+A DCJ on these matchings exchanges two pairs for two pairs on the same ends, exchanges an endpoint of a pair with a telomere, joins two telomeres, or cuts one pair into two telomeres. Thus its affected region consists of at most two current blocks, each of size one or two, and repartitioning that region changes at most four ends. The edit distance \(d_E\) is the shortest path length in the graph of matchings joined by one DCJ.
+
+\begin{lemma}\label{lem:retract}
+For any disjoint set \(\mathcal F\) of pairs and singletons on \(E\), let \(E'\) be the ends outside its blocks. There is a map \(P_{\mathcal F}\) from matchings on \(E\) to matchings on \(E'\) that deletes the specified blocks from any matching containing them and satisfies
+\[
+d_{E'}(P_{\mathcal F}M,P_{\mathcal F}N)\le d_E(M,N).
+\]
+Adjoining \(\mathcal F\) to a reduced matching gives an isometric embedding and a right inverse of \(P_{\mathcal F}\).
+\end{lemma}
+\begin{proof}
+For a prescribed singleton \(a\), delete \(a\), leaving its former mate unmatched if it had one. If a DCJ avoids the block containing \(a\), the projected edit is unchanged. Otherwise its affected region has at most three remaining ends. Any two partial matchings on at most three ends differ by at most one DCJ, since each has at most one pair and distinct pairs share an end.
+
+For a prescribed pair \(\{a,b\}\), delete \(a,b\). If they were paired together, keep every other block. Otherwise join their two mates to each other if both are present; when just one is present it becomes a telomere. Let \(S\) be the union of affected blocks of a DCJ. If neither \(a,b\) lies in \(S\), the move is unchanged on projection. If both lie in \(S\), at most two ends of the affected region remain. If exactly \(a\) lies in \(S\) and \(b\) is unmatched, projection deletes \(a\) within \(S\), leaving at most three affected ends. Finally, if exactly \(a\) lies in \(S\) and \(b\) has a mate \(y\), that mate is outside \(S\). Projection in the affected region is precisely renaming \(a\) to \(y\) in both matchings. In every case at most one DCJ remains. Composing such deletions for disjoint prescribed blocks preserves this property and agrees with ordinary deletion on matchings containing the blocks.
+
+A shortest path therefore projects to a path of no greater length, after omitting repeated vertices. Conversely any reduced path lifts by adjoining the same fixed blocks to every matching. Both inequalities prove the isometric embedding.
+\end{proof}
+
+\begin{theorem}\label{thm:common}
+For any fixed tree topology with some matching states prescribed at its vertices, let \(\mathcal F\) be all the blocks shared by the prescribed states. The optimal DCJ score with those prescriptions equals the optimal score on \(E'\) with the reduced prescriptions. A reduced optimum lifts to an optimum preserving all of \(\mathcal F\) at every vertex. The same equality holds when the topology can vary.
+\end{theorem}
+\begin{proof}
+The score is the sum over edges of the distances between endpoint states. Projecting any feasible labelling leaves each prescribed state correct on \(E'\) under the same topology constraints. Every edge length is nonincreased by Lemma~\ref{lem:retract}. Lifting an optimum preserves the prescribed states and all edge lengths by the isometric embedding. This argument holds separately for every allowed topology.
+\end{proof}
+
+\section{An exact algorithm parameterized by the total score}
+For a set of observed genomes, retain one representative of each distinct observed matching. The minimum subtree connecting the resulting terminals in the DCJ matching graph is the Steiner tree problem for those terminals. This is exactly the all-topology parsimony objective. From any labelled phylogeny, replace its edges by shortest matching paths and take a connected subgraph of their union. Its number of edges is at most the score of the phylogeny. In the other direction, use the states of a Steiner tree as ancestral genomes. Attach observed taxa to their matching vertices by zero-cost edges, restore all duplicates, remove unlabelled degree-one vertices, suppress unlabelled degree-two vertices, and resolve higher degrees with zero-cost edges. This produces a phylogeny with score at most the number of Steiner edges. For at least three observed taxa it can be made binary. Both constructions preserve the objective minimum.
+
+\begin{theorem}\label{thm:kernel}
+To decide whether all-topology DCJ parsimony is at most \(K\), delete the blocks common to all observations and reject if more than \(4K\) extremities remain or there are more than \(K+1\) distinct terminal states. Otherwise the problem reduces to a Steiner tree on a graph of \(2^{O(K\log(K+2))}\) vertices. The resulting algorithm has time \(2^{O(K\log(K+2))}\) times a polynomial in the input size, and reconstructs an optimum when it is at most \(K\). The two size bounds can hold with equality simultaneously.
+\end{theorem}
+\begin{proof}
+Root a hypothetical history of score at most \(K\) at one observed genome. Expand its edges into shortest paths. Every initial block that fails to occur at some observed leaf must first be destroyed somewhere in this directed history. One operation destroys at most two current blocks. Thus at most \(2K\) blocks of the chosen root matching can be absent from the intersection of the observed block sets. The initial blocks partition all extremities and each contains at most two. Deleting the common blocks therefore leaves at most \(4K\) extremities. The expanded history contains at most \(K+1\) matching states, because it is a connected walk system with at most \(K\) changing edges. This justifies both rejections.
+
+By Theorem~\ref{thm:common} the optimum is preserved in the residual graph. For \(r\le4K\) its number of vertices is
+\[
+V_r=\sum_{j=0}^{\lfloor r/2\rfloor}\frac{r!}{2^j j!(r-2j)!}
+ \ \le\ (r+1)^r .
+\]
+Generate all its edges by the local DCJ cases, then apply the subset dynamic program for graph Steiner tree of Dreyfus and Wagner~\cite{dw}. For completeness, a table for subset \(S\) and vertex \(v\) has value equal to the minimum connecting cost for \(S\cup\{v\}\). The singleton entry is a shortest-path length. A larger entry is the minimum over a vertex \(u\) and a nontrivial split of \(S\) into \(A,S\setminus A\) of
+\[
+d(v,u)+\operatorname{DP}(A,u)+\operatorname{DP}(S\setminus A,u).
+\]
+In an optimum tree rooted at \(v\), take the first branching point or terminal at which such a split is possible. The two pieces and the path establish one inequality. Conversely the concatenation of candidate subtrees and the path gives a connected solution of at most their total cost. With at most \(K+1\) terminals and \(V_r\) vertices, all table entries and BFS distances fit the stated time bound, and backtracking gives the tree. Reinsert observations and common blocks as above.
+
+For sharpness, take \(K\) disjoint groups of four ends, initially each carrying two pairs. Make one two-pair switch in each group and observe all \(K+1\) prefix states. The initial and final matchings differ on all \(2K\) initial pairs, requiring at least \(K\) moves between them. The prefix path is a history of cost \(K\), all \(4K\) ends remain active, and every prefix state is distinct.
+\end{proof}
+
+This result allows an arbitrary number of taxa for bounded rearrangement score, including many repeated observations. The score parameter can grow with the number of taxa or markers, and the running time can then grow substantially. This regime does not cover arbitrary divergent genomic datasets.
+
+\section{Composition with shared ancestral-state interfaces}
+
+Consider local tree problems indexed by the vertices of a tree \(J\). For each edge \(ij\) of \(J\), give the two local problems one shared named boundary vertex; there are no other identifications between their interiors. A name can occur in more than two pieces if its occurrences are connected in \(J\) and each intervening junction identifies that same name. Gluing each edge joins two trees at a single vertex, so every allowed choice of local trees glues to a global tree. This setup models a compatible decomposition of a candidate tree. It also allows independent topology searches over local trees satisfying the specified interfaces.
+
+For piece \(i\), let \(F_i(x)\) be its exact minimum local DCJ score conditional on a tuple \(x\) of genomes on its boundary. The unspecified interior states and any permitted local topology may vary. The table may be evaluated with Theorem~\ref{thm:common}, including the fixed boundary genomes in the intersection for each evaluated tuple. A given budget for a local all-topology problem with a prescribed set of states also permits the reduction in Theorem~\ref{thm:kernel}, when no other local topology restrictions are imposed.
+
+\begin{theorem}\label{thm:separator}
+For the stated gluing, with finite allowed genome sets at the interfaces, the restricted global optimum equals the minimum of \(\sum_i F_i(x_i)\) over tuples that agree on every shared boundary genome. Rooting \(J\) gives an exact bottom-up algorithm. Each message conditions on the genome shared with the parent, and minimizes its own row cost plus the child messages over the other boundary values.
+\end{theorem}
+\begin{proof}
+Every global solution restricts to compatible tuples, and its edge scores are counted once across pieces. This gives the lower bound by the sum of exact local row scores. Conversely select an optimal local solution in each chosen row of a compatible tuple. The shared vertices have the same genome under both sides. The gluing is a tree, and since the edges are disjoint across pieces its score is the row sum. This proves equality. Conditional on the current row, the portions of \(J\) below distinct children have no further constraints on each other. Substitution of their conditional minima proves the message recursion by induction.
+\end{proof}
+
+State compatibility changes the objective. For example, take two distinct genomes \(A,B\) at DCJ distance one. In one region attach two observed copies of \(A\) to a local internal vertex and join it to the unknown boundary; use two copies of \(B\) in the other region. The regional optima without a shared boundary constraint are both zero. Conditional row minima at boundary genome \(x\) are \(d_E(A,x)\) and \(d_E(B,x)\) by the triangle inequality along a path to a leaf, with equality by assigning both local internal vertices to their observed states. After gluing, the minimum row sum is one. This example concerns exact DCJ scoring. The published merging of inferred tree topologies in DCM-GRAPPA does not address this conditional ancestral-state objective.
+
+The composition theorem concerns a supplied compatible region structure. Finding that structure and keeping the boundary tables small in diverse data remain separate tasks. The results do not cover gene-content changes, duplicated markers, or constrained DCJ variants forbidding some intermediate chromosomes. They establish one setting where common-block reduction, exact local scoring, and a divide-and-conquer combination can operate together.
+
+\begin{thebibliography}{10}
+\bibitem{moret} B. M. E. Moret, J. Tang and T. Warnow. Reconstructing phylogenies from gene-content and gene-order data. In O. Gascuel, ed., \emph{Mathematics of Evolution and Phylogeny}, Oxford University Press, 2005, chapter 12. \href{https://doi.org/10.1093/oso/9780198566106.003.0012}{DOI}.
+\bibitem{dcm} J. Tang and B. M. E. Moret. Scaling up accurate phylogenetic reconstruction from gene-order data. \emph{Bioinformatics} 19 Suppl.~1 (2003), i305--i312. \href{https://doi.org/10.1093/bioinformatics/btg1042}{DOI}.
+\bibitem{kang} S. Kang, J. Tang, S. W. Schaeffer and D. A. Bader. Rec-DCM-Eigen: Reconstructing a less parsimonious but more accurate tree in shorter time. \emph{PLOS ONE} 6 (2011), e22483. \href{https://doi.org/10.1371/journal.pone.0022483}{DOI}.
+\bibitem{dcj} A. Bergeron, J. Mixtacki and J. Stoye. A unifying view of genome rearrangements. \emph{WABI 2006}, LNBI 4175, 163--173. \href{https://gi.cebitec.uni-bielefeld.de/_media/teaching/2017summer/bergeron_dcj.pdf}{Author copy}.
+\bibitem{zat} Y. Zhang, W. Arndt and J. Tang. An exact solver for the DCJ median problem. \emph{Pacific Symposium on Biocomputing} 14 (2009), 138--149. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2792274/}{Full text}.
+\bibitem{xs} A. W. Xu and D. Sankoff. Decompositions of multiple breakpoint graphs and rapid exact solutions to the median problem. \emph{WABI 2008}, LNBI 5251, 25--37.
+\bibitem{vinar} J. Kov\'a\v{c}, B. Brejov\'a and T. Vina\v{r}. A new approach to the small phylogeny problem. \href{https://arxiv.org/abs/1012.0935}{arXiv:1012.0935}, 2010.
+\bibitem{dw} S. E. Dreyfus and R. A. Wagner. The Steiner problem in graphs. \emph{Networks} 1, 195--207. \href{https://doi.org/10.1002/net.3230010302}{DOI}.
+\end{thebibliography}
+\end{document}

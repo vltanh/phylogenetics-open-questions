@@ -1,0 +1,193 @@
+version: v0.4
+project:
+  name: Rooted triplet distance via sparse clade intersections and common leaf orders
+  description: For rooted trees of arbitrary degree on n common leaves, the weighted triplet profile takes O(n+K)
+    arithmetic operations and space, where K counts overlapping nonnested clade pairs. A common leaf order gives
+    linear time and space even for quadratic K. Strict inversion counting reduces to exact binary caterpillar
+    distance in linear additional time.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - math.CO
+  msc2020:
+  - 05C85
+  - 68W40
+  - 92D15
+sources:
+- title: Rooted triplet distance via sparse clade intersections and common leaf orders
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the weighted strip and moment identities, path incidence bound, stable caterpillar construction
+    and inversion formula, cut recurrences, weighted merge formula, stack bound and forward and reverse sweep
+    identities. The paper supplies the data structure costs, planar embedding reduction, extremal examples and
+    dictionary matching implication.
+- title: Building a small and informative phylogenetic supertree
+  type: article
+  relationship: background
+  id: doi:10.1016/j.ic.2023.105082
+- title: Building a small and informative phylogenetic supertree, WABI version
+  type: article
+  relationship: background
+  id: doi:10.4230/LIPIcs.WABI.2019.1
+- title: Constructing incompatibility graphs of pairs of trees in optimal output-sensitive time
+  type: article
+  relationship: background
+  id: doi:10.4230/LIPIcs.WABI.2026.25
+- title: Comparing and aggregating partially resolved trees
+  type: article
+  relationship: background
+  id: doi:10.1016/j.tcs.2011.08.027
+- title: Fast algorithms for the rooted triplet distance between caterpillars
+  type: article
+  relationship: background
+  id: doi:10.1007/978-3-030-86593-1_23
+- title: Efficient algorithms for computing the triplet and quartet distance between trees of arbitrary degree
+  type: article
+  relationship: background
+  id: doi:10.1137/1.9781611973105.130
+- title: On the cutting edge. Simplified O(n) planarity by edge addition
+  type: article
+  relationship: background
+  id: doi:10.7155/jgaa.00091
+- title: On the hardness hierarchy for the O(n√log n) complexity in the word RAM
+  type: article
+  relationship: background
+  id: arxiv:2503.21049
+related_formalizations: []
+status:
+  scope: Lean proves the weighted strip and moment identities, path incidence bound, stable caterpillar construction
+    and inversion formula, cut recurrences, weighted merge formula, stack bound and forward and reverse sweep
+    identities. The paper supplies the data structure costs, planar embedding reduction, extremal examples and
+    dictionary matching implication. The metric charges one for distinct resolutions and for a fan opposite
+    a resolution. Unit weights give linear time when K is linear or the trees admit a common leaf order. The
+    unrestricted rooted linear-time problem remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local workspace
+    prompting_notes: Rooted triplet distance via sparse clade intersections and common leaf orders
+  spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the weighted strip and moment identities, path incidence bound, stable caterpillar
+    construction and inversion formula, cut recurrences, weighted merge formula, stack bound and forward and
+    reverse sweep identities. The paper supplies the data structure costs, planar embedding reduction, extremal
+    examples and dictionary matching implication. The metric charges one for distinct resolutions and for a
+    fan opposite a resolution. Unit weights give linear time when K is linear or the trees admit a common leaf
+    order. The unrestricted rooted linear-time problem remains open.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: CladeTripletsChallenge
+  statements:
+  - source: Lemma 1, dense edge-strip expression for equal resolved triples
+    lean: CladeTripletsChallenge.same_dense
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Lemma 1, differently resolved triples use only crossing edges
+    lean: CladeTripletsChallenge.opposite_sparse
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Theorem 2, telescoping intersection chains and equal-clade subtraction
+    lean: CladeTripletsChallenge.same_sparse
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Lemma 3, additive moment decomposition at a retained incidence
+    lean: CladeTripletsChallenge.child_moments
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Lemma 3, Lafond child/path characterization with complete clade families
+    lean: CladeTripletsChallenge.carried_or_path
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Lemma 3, total path-vertex incidence bound for marked path unions
+    lean: CladeTripletsChallenge.path_work
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Theorem 4, exact sparse evaluation of all unequal shapes
+    lean: CladeTripletsChallenge.sparse_distance
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - source: Proposition 5, appended deepest taxon gives the inversion difference
+    lean: CladeTripletsChallenge.inversion_reduction
+    module: CladeTriplets.Solution
+    status: lean-verified
+  - lean: CladeTripletsChallenge.path_work_sharp
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 3, unique row for a noncrossing path visit
+  - lean: CladeTripletsChallenge.comb_exists
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Proposition 5, stable suffix hierarchy
+  - lean: CladeTripletsChallenge.comb_distance
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Proposition 5, distance of actual caterpillar hierarchies
+  - lean: CladeTripletsChallenge.inversion_stable
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Proposition 5, strict inversions with ties
+  - lean: CladeTripletsChallenge.sweep_step
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 6, cut transition
+  - lean: CladeTripletsChallenge.append_cut
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 7, singleton extension
+  - lean: CladeTripletsChallenge.erase_gain
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 7, mass increment at a deleted cut
+  - lean: CladeTripletsChallenge.scan_exists
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 6, existence of the cut sequence
+  - lean: CladeTripletsChallenge.scan_work
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 7, amortized bound on cut removals
+  - lean: CladeTripletsChallenge.sweep_agree
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Theorem 8, equal resolutions
+  - lean: CladeTripletsChallenge.sweep_opp
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Theorem 8, conflicts
+  - lean: CladeTripletsChallenge.sweep_distance
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Theorem 8, weighted distance
+  - lean: CladeTripletsChallenge.strip_arithmetic
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Lemma 1, evaluation by intersection masses
+  - lean: CladeTripletsChallenge.reverse_scan_exists
+    module: CladeTriplets.Solution
+    status: lean-verified
+    source: Theorem 8, cut sequence for the reverse order
+  status: lean-verified

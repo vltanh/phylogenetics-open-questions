@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,placeins}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\FW}{\operatorname{FW}}
+\newcommand{\tconv}{\operatorname{tconv}_{\max}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\C}{\mathcal C}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\title{Regular consensus from the symmetric tropical\newline Fermat--Weber problem}
+\author{The-Anh Vu-Le}
+\date{Draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The symmetric tropical Fermat--Weber problem can have many optimal points,
+including points that are not ultrametrics. Choosing a single optimum while
+respecting the labels and ordering of a tree sample is therefore a separate
+problem. We give an explicit consensus rule for every finite nonempty sample
+of equidistant trees on every finite taxon set with at least two elements.
+The rule returns a global Fermat--Weber optimum in the sample's tropical
+convex hull. It is unanimous, anonymous, and neutral, and is both Pareto and
+co-Pareto on rooted triplets. The selected vector is characterized as the
+greatest normalized optimum in that hull. Two linear programs followed by a
+max--min calculation compute the rule, without enumerating vertices of the
+Fermat--Weber polytope or searching tree topologies. The proof uses the
+lattice submodularity of the range function and the nonexpansivity of
+tropical projection. The accompanying Lean development proves the statements
+and the exact linear-program specification; a separate implementation checks
+rational primal and dual certificates for its LP solutions.
+\end{abstract}
+
+\section{Problem, motivation, and prior work}
+
+A collection of estimated gene trees often contains incompatible rooted
+relationships. A consensus procedure turns this collection into one tree.
+For a distance-based procedure, minimizing the sum of distances is a natural
+way to specify which summaries are optimal, but an optimization problem
+with multiple optima does not by itself specify a consensus rule. A selection
+rule should preserve a repeated input, ignore the ordering of the sample,
+and commute with taxon relabeling.
+
+Com\u{a}neci and Joswig \cite{CJ} constructed a consensus rule from the
+\emph{asymmetric} tropical Fermat--Weber problem and proved these three
+regularity properties. Their Sections 5.2--5.3 and conclusion ask whether
+the symmetric tropical distance also gives a regular consensus method.
+They additionally establish Pareto and co-Pareto properties on rooted
+triplets for tropically convex consensus rules. This is the question
+\texttt{comaneci2024.1} in the accompanying catalogue.
+
+Lin and Yoshida \cite{LY} studied the symmetric tropical Fermat--Weber
+problem, including the ordinary convex polytope of its minimizers and
+questions about uniqueness and computation. Their work makes the
+nonuniqueness issue explicit. Sabol, Barnhill, Yoshida, and Miura
+\cite{SBYM} subsequently proved that the entire symmetric minimizer set
+is a polytrope and connected it to minimum-cost flow. Thus finding the
+minimum objective value is already a tractable convex optimization problem.
+Our additional task is to select a biologically admissible optimum with
+the required symmetries.
+
+Tropical convexity provides the appropriate admissible domain.
+Com\u{a}neci \cite{C} studies how tropical convexity locates optima of
+general location problems. Cox, Sabol, Talbut, and Yoshida \cite{CSTY}
+prove that projecting Fermat--Weber points of a sample of matroid
+ultrametrics back to the corresponding Bergman fan preserves optimality.
+Their argument uses a nonexpansive projection fixing the sample points.
+We use the same principle for the sample's tropical convex hull, together
+with a coordinatewise greatest selection rule. The hull restriction
+supplies the rooted-triplet guarantees as well as an explicit inexpensive
+projection formula.
+
+The contribution is a concrete regular selector and its greatest-element
+characterization, with a two-LP implementation and a formal proof. The
+existence and polyhedral geometry of Fermat--Weber sets, and the general
+projection principle, are established prior ingredients. The argument below
+reproves the elementary ingredients it needs rather than importing a
+polytrope classification into the formalization.
+
+\section{Definitions and result}
+
+Let $I$ and $S$ be finite nonempty sets, of cardinalities $q$ and $m$.
+Vectors are indexed by $I$, and the sample is $(v_s)_{s\in S}$.
+Write $x\leq y$ for coordinatewise order and set
+\[
+ p(x)=\max_{i\in I}x_i,\qquad
+ d_{\tr}(x,y)=p(x-y)+p(y-x),\qquad
+ F_v(x)=\sum_{s\in S}d_{\tr}(x,v_s).
+\]
+Adding a constant vector to either argument leaves $d_{\tr}$ unchanged.
+It is a metric on $\R^I/\R\one$. We represent a projective vector by its
+unique normalization $p(x)=0$. Repeated sample points are permitted and
+retain their multiplicities. Let $\FW(v)=\argmin_x F_v(x)$.
+
+The max-tropical convex hull is
+\[
+ T(v)=\left\{x:\ x_i=\max_{s\in S}(v_{si}+a_s)
+                    \text{ for some }a\in\R^S\right\}.
+\]
+Its order projection has the explicit formula
+\begin{equation}\label{eq:projection}
+ H_v(x)_i=\max_{s\in S}\left(v_{si}+\min_{j\in I}(x_j-v_{sj})\right).
+\end{equation}
+Define $g(v)$ to be the greatest element of
+$\{x\in\FW(v):x\leq0\}$; its existence is proved below. Our rule is
+\begin{equation}\label{eq:consensus}
+ \C(v)=H_v(g(v)).
+\end{equation}
+
+For phylogenetic data, let $A$ be a finite taxon set with $|A|\geq2$ and
+use the ordered off-diagonal coordinate set
+$I=\{(a,b)\in A^2:a\ne b\}$. An ultrametric vector satisfies symmetry
+$x_{ab}=x_{ba}$ and
+\[
+ x_{ab}\leq\max(x_{ac},x_{bc})
+ \quad\text{for pairwise distinct }a,b,c.
+\]
+Real coordinates are appropriate because the common additive coordinate
+has been quotiented out. Symmetric ordered coordinates repeat each
+unordered pair, which does not alter a maximum, minimum, or tropical
+distance. This convention agrees exactly with the formal definitions. Although the LP permits
+asymmetric candidate coordinates, the theorem below supplies a symmetric global
+optimum, so its optimum value also equals the usual unordered-coordinate formulation.
+
+\begin{theorem}[Canonical regular symmetric consensus]\label{thm:main}
+For every finite nonempty sample $(v_s)$ the vector $\C(v)$ is the unique
+greatest element of
+\[
+ \{x\in T(v)\cap\FW(v):x\leq0\},
+\]
+and $p(\C(v))=0$. It is independent of the choice of representative of each projective input.
+It satisfies the following properties.
+\begin{enumerate}
+\item If all sample vectors are ultrametrics, then $\C(v)$ is an
+ultrametric and a global symmetric tropical Fermat--Weber optimum.
+\item The rule is unanimous on normalized inputs, anonymous under sample
+permutations, and neutral under coordinate permutations. In particular it
+is neutral under taxon permutations.
+\item For any coordinates $i,j$, if $v_{si}<v_{sj}$ for every $s$, then
+$\C(v)_i<\C(v)_j$. If $v_{si}\geq v_{sj}$ for every $s$, then
+$\C(v)_i\geq\C(v)_j$.
+\end{enumerate}
+For ultrametric samples, part (3) implies both Pareto and co-Pareto on
+rooted triplets.
+\end{theorem}
+
+Here $ab|c$ is displayed precisely when $x_{ab}<x_{ac}$; the ultrametric
+inequality then forces $x_{ac}=x_{bc}$. Pareto means every triplet displayed
+by every input is displayed by the output. Co-Pareto means an output
+triplet is displayed by at least one input. The theorem answers the
+regular-consensus question for the symmetric tropical objective for
+arbitrary sample and taxon counts.
+
+\section{Proof}
+
+\begin{lemma}[Lattice submodularity]\label{lem:lattice}
+For all $x,y,v$,
+\[
+ d_{\tr}(x\vee y,v)+d_{\tr}(x\wedge y,v)
+ \leq d_{\tr}(x,v)+d_{\tr}(y,v).
+\]
+Consequently, the Fermat--Weber set is closed under coordinatewise maximum.
+\end{lemma}
+\begin{proof}
+For arbitrary vectors $a,b$,
+$p(a\vee b)=\max(p(a),p(b))$ and
+$p(a\wedge b)\leq\min(p(a),p(b))$. Their sum is therefore at most
+$p(a)+p(b)$. Apply this inequality first to $x-v,y-v$, then to
+$v-x,v-y$; in the second application, maximum and minimum exchange
+places. Adding gives the stated inequality. Summing over the sample gives
+the same inequality for $F_v$. If $x,y$ minimize $F_v$ at value $\gamma$,
+both terms on the left are at least $\gamma$, while their sum is at most
+$2\gamma$. Thus $x\vee y$ is also a minimizer.
+\end{proof}
+
+\begin{lemma}[Attainment]\label{lem:attainment}
+The set $\FW(v)$ is nonempty, closed, and invariant under adding constants.
+\end{lemma}
+\begin{proof}
+Continuity and shift invariance follow from the finite max and sum
+formulas. Put $B=F_v(0)\geq0$. If $F_v(y)\leq B$, normalize $y$ by
+subtracting $p(y)$. For any fixed sample point $v_t$, the triangle
+inequality gives
+\[
+ d_{\tr}(y,0)\leq d_{\tr}(y,v_t)+d_{\tr}(v_t,0)
+               \leq F_v(y)+B\leq2B.
+\]
+For a vector with maximum zero, this says every coordinate lies in
+$[-2B,0]$. Minimize the continuous loss on that compact box, which contains
+zero. A candidate outside the box with loss at most $B$ can be shifted
+into it; a candidate with loss larger than $B$ cannot improve its minimum.
+Thus the minimum on the box is global. The minimizer set is closed by
+continuity, and shift invariance follows from that of the loss.
+\end{proof}
+
+\begin{lemma}[Greatest element below a ceiling]\label{lem:greatest}
+Let $U\subseteq\R^I$ be nonempty, closed, closed under coordinatewise
+maximum, and invariant under adding constants. For every $b$, the set
+$\{x\in U:x\leq b\}$ has a greatest element. In particular $g(v)$ exists.
+It is the unique maximizer of $\sum_i x_i$ over
+$\{x\in\FW(v):x\leq0\}$.
+\end{lemma}
+\begin{proof}
+Shift any member of $U$ far enough down to obtain $a\in U$ with $a\leq b$.
+The set $K=U\cap[a,b]$ is nonempty and compact. Choose a maximizer $g$
+of $\sum_i x_i$ on $K$. For any $y\in U$ with $y\leq b$, the vector
+$g\vee y$ lies in $K$. It dominates $g$, so if any coordinate of $y$
+exceeded that of $g$, its coordinate sum would be strictly larger. Hence
+$y\leq g$. This proves greatestness. A different feasible vector strictly
+below $g$ in at least one coordinate has a strictly smaller sum. Apply
+the lemma to $U=\FW(v)$, using Lemmas~\ref{lem:lattice} and
+\ref{lem:attainment}.
+\end{proof}
+
+\begin{lemma}[Tropical hull projection]\label{lem:projection}
+The vector $H_v(x)$ is the greatest member of $T(v)$ dominated by $x$.
+The map $H_v$ is monotone, commutes with adding constants, fixes every
+sample vector and every member of $T(v)$, and is nonexpansive for
+$d_{\tr}$. It sends every member of $\FW(v)$ into $T(v)\cap\FW(v)$.
+\end{lemma}
+\begin{proof}
+Formula~\eqref{eq:projection} expresses a tropical combination of the
+sample, and each term is at most $x_i$. If
+$y_i=\max_s(v_{si}+a_s)\leq x_i$, then
+$a_s\leq\min_i(x_i-v_{si})$ for every $s$. Hence $y\leq H_v(x)$.
+Greatestness gives monotonicity and the fixed-point statement. Formula
+\eqref{eq:projection} gives shift equivariance. For a sample point $v_t$,
+its own coefficient in the formula is zero and all other terms are at
+most $v_t$, so it is fixed as well.
+
+Write $A=p(x-y)$ and $B=p(y-x)$. The coordinate inequalities
+$x\leq y+A\one$ and $y\leq x+B\one$ imply
+$H_v(x)\leq H_v(y)+A\one$ and the analogous reverse inequality.
+Therefore $d_{\tr}(H_v(x),H_v(y))\leq A+B=d_{\tr}(x,y)$.
+Since every $v_s$ is fixed, each individual distance to the sample weakly
+decreases under $H_v$. A globally minimal sum cannot decrease, so an
+optimum remains an optimum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:projection}, $\C(v)$ belongs to $T(v)\cap\FW(v)$ and
+satisfies $\C(v)\leq g(v)\leq0$. If $y$ belongs to the same intersection
+and $y\leq0$, then $y\leq g(v)$ by greatestness of $g(v)$; the greatest
+property of $H_v(g(v))$ yields $y\leq\C(v)$. This also proves uniqueness.
+The hull and minimizer set are shift invariant. Consequently
+$\C(v)-p(\C(v))\one$ is another feasible vector below zero and must be
+dominated by $\C(v)$. Since $p(\C(v))\leq0$, this forces
+$p(\C(v))=0$.
+
+Every tropical combination of ultrametrics is an ultrametric. Indeed,
+symmetry is preserved, and for each coefficient $a_s$,
+\[
+ v_{s,ab}+a_s\leq\max(v_{s,ac}+a_s,v_{s,bc}+a_s)
+                 \leq\max(x_{ac},x_{bc});
+\]
+taking the maximum over $s$ proves the required inequality for $x_{ab}$.
+
+For a constant sample $u$, the minimum loss is zero. Its optimum vectors
+differ from $u$ only by a common additive constant; normalization selects
+$u$. Permuting the sample leaves the loss and hull unchanged. Permuting
+coordinates transports both sets and preserves the order and the ceiling
+zero. Greatestness therefore proves anonymity and neutrality. Independently shifting
+the input vectors leaves both the loss and the tropical hull unchanged, so
+the rule is well-defined on projective input classes.
+
+Finally write $x_i=\max_s(v_{si}+a_s)$ for any $x\in T(v)$.
+If $v_{si}<v_{sj}$ for every $s$, choose $t$ attaining the first maximum.
+Then $x_i=v_{ti}+a_t<v_{tj}+a_t\leq x_j$. If instead
+$v_{si}\geq v_{sj}$ for every $s$, taking maxima gives $x_i\geq x_j$.
+Apply these statements to $\C(v)$. For rooted triplets, the second case
+is precisely the contrapositive required by co-Pareto.
+\end{proof}
+
+\section{An explicit two-LP algorithm}
+
+Introduce free variables $x_i$, $h_s$, and $\ell_s$. Let
+\begin{equation}\label{eq:bounds}
+ \ell_s\leq x_i-v_{si}\leq h_s\qquad(s\in S,\ i\in I).
+\end{equation}
+First minimize $\sum_s(h_s-\ell_s)$ subject to
+\eqref{eq:bounds} and $x_i\leq0$. Let its optimum be $\gamma$.
+Next maximize $\sum_i x_i$ subject to the same constraints and
+$\sum_s(h_s-\ell_s)\leq\gamma$. Denote the selected $x$ by $g$ and
+return~\eqref{eq:projection} evaluated at $g$.
+
+\begin{proposition}[Exact LP specification]\label{prop:lp}
+For any $x$ and real $r$, there exist $h,\ell$ satisfying
+\eqref{eq:bounds} and $\sum_s(h_s-\ell_s)\leq r$ if and only if
+$F_v(x)\leq r$. The second LP has the unique $x$-coordinate optimizer
+$g(v)$. Thus the algorithm returns $\C(v)$.
+\end{proposition}
+\begin{proof}
+The inequalities imply
+$p(x-v_s)\leq h_s$ and $p(v_s-x)\leq-\ell_s$, so
+$F_v(x)\leq\sum_s(h_s-\ell_s)$. Equality is attained by
+$h_s=p(x-v_s)$ and $\ell_s=-p(v_s-x)$.
+Shift invariance allows a minimizer below zero, so the first LP value is
+the global minimum of $F_v$. Its optimal face projected to $x$ is exactly
+$\{x\in\FW(v):x\leq0\}$. Lemma~\ref{lem:greatest} identifies its unique
+coordinate-sum maximizer. Lemma~\ref{lem:projection} then gives the output.
+\end{proof}
+
+Each LP has $q+2m$ variables and $2mq+q$, respectively $2mq+q+1$,
+inequalities. The final max--min formula takes $O(mq)$ arithmetic
+operations. Rational inputs give rational LPs of polynomial encoding
+size; a polynomial-time rational LP solver yields a polynomial-time
+algorithm. The formalization proves the optimization specification, rather
+than a bit-complexity theorem about a particular LP implementation.
+
+The implementation in \texttt{algorithm/consensus.py} uses SciPy/HiGHS
+to propose primal and dual solutions. It reconstructs rational vectors
+and checks, with exact fraction arithmetic, primal feasibility, dual signs,
+stationarity, and equality of objective values. A failed reconstruction
+raises an error. The final projection uses exact rational maximum and
+minimum operations. These checks make its accepted output reviewable;
+the Python solver and certificate checker are separate from the Lean
+kernel and have not been extracted from it.
+
+\section{Formalization, scope, and reproducibility}
+
+The Lean project uses Lean~4.37.0-rc1 and Mathlib at the same release.
+Its real-vector definitions are exactly those in Section~2. Ordered pair
+coordinates make symmetry an explicit hypothesis. All statements apply
+to arbitrary finite types; there is no bound on taxa or sample size.
+The proof follows the sequence of the lemmas above. The matching
+declarations are listed in Table~\ref{tab:lean}. The Palomar challenge
+copies the definitions and states the target results independently of the
+solution modules. An axiom audit and a statement-alignment script are
+included.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\toprule
+Result & Lean declarations \\
+\midrule
+Lemma~\ref{lem:lattice} & \texttt{tropicalDist\_submodular}, \texttt{IsFW.sup} \\
+Lemma~\ref{lem:attainment} & \texttt{exists\_fw}, \texttt{isClosed\_fw}, \texttt{IsFW.shift} \\
+Lemma~\ref{lem:greatest} & \texttt{exists\_greatest\_below}, \texttt{greatestFW\_spec},
+\texttt{greatestFW\_unique\_sum\_maximizer} \\
+Lemma~\ref{lem:projection} & \texttt{hullProject\_le}, \texttt{le\_hullProject},
+\texttt{hullProject\_nonexpansive}, \texttt{hullProject\_fw} \\
+Theorem~\ref{thm:main}: selection & \texttt{hullConsensus\_spec}, \texttt{hullConsensus\_peak},
+\texttt{hullConsensus\_ultrametric} \\
+Theorem~\ref{thm:main}: regularity & \texttt{hullConsensus\_unanimity}, \texttt{hullConsensus\_anonymity},
+\texttt{hullConsensus\_neutrality}, \texttt{hullConsensus\_shift\_sample} \\
+Theorem~\ref{thm:main}: comparisons & \texttt{hullConsensus\_pareto}, \texttt{hullConsensus\_copareto} \\
+Proposition~\ref{prop:lp} & \texttt{lp\_sublevel\_exact}, \texttt{two\_lp\_attainment}, \texttt{two\_lp\_selector} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the paper and the Lean development.}\label{tab:lean}
+\end{table}
+
+This is an exact optimization and consensus result for equidistant input
+trees in the projective ultrametric model. Statistical consistency under
+a particular gene-tree sampling model, comparative empirical accuracy, and
+continuity across changes of the optimal face are separate questions.
+No claim about those properties is needed for regularity, and no new
+result about unique Fermat--Weber points, ordinary polytope vertex
+enumeration, or tropical principal components is claimed here.
+
+\FloatBarrier
+
+\paragraph{Provenance.}
+The maintainer requested a solution of a catalogue question, a matching
+Lean development, and a manuscript. OpenAI Codex produced the construction,
+proof, code, and draft. Human mathematical review remains pending.
+
+\begin{thebibliography}{9}
+\bibitem{CJ}
+A. Com\u{a}neci and M. Joswig,
+\emph{Tropical medians by transportation},
+Mathematical Programming \textbf{205} (2024), 813--839.
+\href{https://doi.org/10.1007/s10107-023-01996-8}{doi:10.1007/s10107-023-01996-8}.
+
+\bibitem{LY}
+B. Lin and R. Yoshida,
+\emph{Tropical Fermat--Weber points},
+SIAM Journal on Discrete Mathematics \textbf{32} (2018), 1229--1245.
+\href{https://doi.org/10.1137/16M1071122}{doi:10.1137/16M1071122}.
+
+\bibitem{SBYM}
+J. Sabol, D. Barnhill, R. Yoshida, and K. Miura,
+\emph{Tropical Fermat--Weber polytropes},
+Discrete \& Computational Geometry (2026).
+\href{https://doi.org/10.1007/s00454-026-00864-4}{doi:10.1007/s00454-026-00864-4}.
+
+\bibitem{C}
+A. Com\u{a}neci,
+\emph{Tropical convexity in location problems},
+Mathematical Methods of Operations Research \textbf{100} (2024), 509--534.
+\href{https://doi.org/10.1007/s00186-024-00869-w}{doi:10.1007/s00186-024-00869-w}.
+
+\bibitem{CSTY}
+S. Cox, J. Sabol, R. Talbut, and R. Yoshida,
+\emph{Tropical Fermat--Weber points over spaces of $M$-ultrametrics},
+Vietnam Journal of Mathematics (2026).
+\href{https://doi.org/10.1007/s10013-026-00799-6}{doi:10.1007/s10013-026-00799-6}.
+Preprint \href{https://arxiv.org/abs/2505.09584}{arXiv:2505.09584}.
+\end{thebibliography}
+\end{document}
