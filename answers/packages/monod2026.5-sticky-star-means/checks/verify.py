@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; no Lean invocation and no floating-point assertions."""
+"""Exact rational tests for the weighted objective and binary clock samples."""
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product
 import json
@@ -44,7 +44,7 @@ def support_checks(n,v,triples):
         assert 0<=ran<=bracket
         S+=ran
         cyclic+=bracket
-    assert cyclic==3*D and osc(v)<=2*S and osc(v)/6<=D
+    assert cyclic==3*D and 6*(n-2)*osc(v)<=S and 2*(n-2)*osc(v)<=D
     assert all(abs(s)<=osc(v) for s in terms.values())
     return terms
 
@@ -63,7 +63,7 @@ def actual_gap(n,v,triples,U,w):
         assert d>=R[t]+s[t]
         assert w[t]*(d*d-R[t]*R[t])>=2*w[t]*R[t]*s[t]
         F+=w[t]*d*d
-    margin=Q(1,3)-E
+    margin=4*(n-2)-E
     assert F>=F0+margin*osc(v)
     if margin>0:
         assert F>=F0 and (osc(v)==0 or F>F0)
@@ -107,12 +107,12 @@ def main():
                 Up[t]={e:scale*max(heights[e[0]],heights[e[1]])+shift for e in edges}
             v={e:Q(RNG.randint(-20,20),RNG.randint(1,7)) for e in edges}
             E=actual_gap(n,v,triples,Up,wp)
-            assert E<Q(1,3)
+            assert E<4*(n-2)
             report["perturbed_families"]+=1
             report["actual_objectives"]+=1
             if rep==0:
                 examples.append({"taxa":n,"observations":len(triples),"coefficient_error":str(E),
-                                 "certified_margin":str(Q(1,3)-E)})
+                                 "certified_margin":str(4*(n-2)-E)})
     # Only one supported observation cannot force the star, even with the same extrema.
     n=3; t=(0,1,2); u=comb(n,t); zero={e:Q() for e in u}
     assert distance(u,u)**2<distance(zero,u)**2
@@ -122,9 +122,9 @@ def main():
     w={t:Q(100) if t==(0,1,2) else Q(1) for t in triples}
     F=lambda v:sum(w[t]*distance(v,U[t])**2 for t in triples)
     assert F(U[(0,1,2)])<F(zero)
-    report["negative_controls"].append("A strongly overweighted sample moves the mean; E<1/3 is substantive.")
+    report["negative_controls"].append("A strongly overweighted observation moves the mean.")
     report["perturbation_examples"]=examples
-    report["scope"]="Finite checks of the stated inequalities; not a universal or novelty proof."
+    report["scope"]="Finite tests of the triangle and objective inequalities."
     print(json.dumps(report,indent=2))
 
 if __name__=='__main__': main()

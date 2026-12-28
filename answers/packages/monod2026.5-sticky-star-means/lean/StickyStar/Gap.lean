@@ -1,8 +1,13 @@
-import StickyStar.Triangles
+module
+
+public import StickyStar.Triangles
+
+@[expose] public section
 
 namespace StickyStar
 variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 
+omit [Fintype X] [DecidableEq X] [Nontrivial X] in
 theorem range_nonneg (U : Family X) (low high : ScalarFamily X)
     (hU : Extremes U low high) {r a b : X} (h : Active r a b) :
     0 ≤ high r a b-low r a b := by
@@ -49,7 +54,7 @@ theorem distance_support (U : Family X) (low high : ScalarFamily X)
   rw [heq]
   linarith
 
-theorem square_support (d R s : ℝ) (hd : 0 ≤ d) (hR : 0 ≤ R)
+theorem square_support (d R s : ℝ) (_hd : 0 ≤ d) (hR : 0 ≤ R)
     (h : R+s ≤ d) : R^2+2*R*s ≤ d^2 := by
   have hsquare : 0 ≤ (d-R)^2 := sq_nonneg (d-R)
   have hproduct := mul_nonneg hR (sub_nonneg.mpr h)
@@ -70,7 +75,7 @@ theorem individual_gap (U : Family X) (low high w : ScalarFamily X)
   rw [baseline_distance U low high hU h]
   nlinarith
 
-theorem perturbation_support (c s R : ℝ) (hR : 0 ≤ R) (hs : |s| ≤ R) :
+theorem perturbation_support (c s R : ℝ) (_hR : 0 ≤ R) (hs : |s| ≤ R) :
     2*s-|c-2| *R ≤ c*s := by
   have h₁ : -|(c-2)*s| ≤ (c-2)*s := neg_abs_le _
   have h₂ : |c-2| *|s| ≤ |c-2| *R := mul_le_mul_of_nonneg_left hs (abs_nonneg _)

@@ -1,147 +1,69 @@
-import Mathlib
+module
 
-/-! Finite-coordinate definitions; diagonal entries never enter the norm. -/
+public import StickyStar.Defs
+public import StickyStar.SpikeDefs
+public import StickyStar.CutDefs
+
+@[expose] public section
 namespace StickyStarChallenge
-
-abbrev Array (X : Type*) := X → X → ℝ
-abbrev Edge (X : Type*) := {p : X × X // p.1 ≠ p.2}
-
-instance edgeNonempty {X : Type*} [Nontrivial X] : Nonempty (Edge X) := by
-  obtain ⟨a, b, hab⟩ := exists_pair_ne X
-  exact ⟨⟨(a,b), hab⟩⟩
-
-def Symmetric {X : Type*} (v : Array X) : Prop := ∀ a b, v a b = v b a
-
-def Ultrametric {X : Type*} (v : Array X) : Prop :=
-  Symmetric v ∧ ∀ a b c, a ≠ b → a ≠ c → b ≠ c →
-    v a b ≤ max (v a c) (v b c)
-
-noncomputable def fmax {I : Type*} [Fintype I] [Nonempty I] (f : I → ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty f
-
-noncomputable def fmin {I : Type*} [Fintype I] [Nonempty I] (f : I → ℝ) : ℝ :=
-  Finset.univ.inf' Finset.univ_nonempty f
-
-noncomputable def oscillation {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (v : Array X) : ℝ :=
-  fmax (fun e : Edge X => v e.1.1 e.1.2) -
-    fmin (fun e : Edge X => v e.1.1 e.1.2)
-
-noncomputable def distance {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (v u : Array X) : ℝ := oscillation (fun a b => v a b - u a b)
-
-def Active {X : Type*} (r a b : X) : Prop := r ≠ a ∧ r ≠ b ∧ a ≠ b
-
-noncomputable def tripleSum {X : Type*} [Fintype X] (f : X → X → X → ℝ) : ℝ := by
-  classical
-  exact ∑ r, ∑ a, ∑ b, if Active r a b then f r a b else 0
-
-instance incidentNonempty {X : Type*} [Nontrivial X] (r : X) :
-    Nonempty {x : X // x ≠ r} := by
-  obtain ⟨x, hx⟩ := exists_ne r
-  exact ⟨⟨x, hx⟩⟩
-
-noncomputable def rootMin {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (v : Array X) (r : X) : ℝ := fmin (fun x : {x : X // x ≠ r} => v r x.1)
-
-def triOsc (x y z : ℝ) : ℝ := max x (max y z) - min x (min y z)
-
-noncomputable def triangleSum {X : Type*} [Fintype X] (v : Array X) : ℝ :=
-  tripleSum (fun r a b => triOsc (v r a) (v r b) (v a b))
-
-noncomputable def supportSum {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (v : Array X) : ℝ := tripleSum (fun r a b => v a b - rootMin v r)
-
-abbrev Family (X : Type*) := X → X → X → Array X
-abbrev ScalarFamily (X : Type*) := X → X → X → ℝ
-
-/-- Each active sample has its minimum on the designated cherry and its maximum
-on every pair incident to the designated outgroup. -/
-structure Extremes {X : Type*} (U : Family X) (low high : ScalarFamily X) : Prop where
-  lower : ∀ r a b, Active r a b → ∀ x y, x ≠ y → low r a b ≤ U r a b x y
-  upper : ∀ r a b, Active r a b → ∀ x y, x ≠ y → U r a b x y ≤ high r a b
-  cherry : ∀ r a b, Active r a b → U r a b a b = low r a b
-  root : ∀ r a b, Active r a b → ∀ x, x ≠ r → U r a b r x = high r a b
-
-noncomputable def objective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (U : Family X) (w : ScalarFamily X) (v : Array X) : ℝ :=
-  tripleSum (fun r a b => w r a b * (distance v (U r a b))^2)
-
-noncomputable def coefficientError {X : Type*} [Fintype X]
-    (w low high : ScalarFamily X) : ℝ :=
-  tripleSum (fun r a b => |2 * w r a b * (high r a b - low r a b) - 2|)
-
-/-- An ordered triple of distinct labels. -/
-abbrev Frame (X : Type*) := Fin 3 ↪ X
-
-def frameAction {X : Type*} (σ : Equiv.Perm X) (t : Frame X) : Frame X :=
-  t.trans σ.toEmbedding
-
-/-- Label permutations act on off-diagonal coordinates; diagonals remain
-irrelevant to every distance and objective in this development. -/
-def relabel {X : Type*} (σ : Equiv.Perm X) (u : Array X) : Array X :=
-  fun a b => u (σ.symm a) (σ.symm b)
-
-def localSupport {X : Type*} (v : Array X) (r a b : X) : ℝ :=
-  v a b - min (v r a) (v r b)
-
-noncomputable def orbitObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (u v : Array X) : ℝ :=
-  (∑ σ : Equiv.Perm X, (distance v (relabel σ u))^2) /
-    (Fintype.card (Equiv.Perm X) : ℝ)
-
-/-- Exchangeability is the actual measure-preservation of every coordinate
-relabeling, not an assumed identity of averaged objectives. -/
-def Exchangeable {X : Type*} (μ : MeasureTheory.Measure (Array X)) : Prop :=
-  ∀ σ : Equiv.Perm X, MeasureTheory.MeasurePreserving (relabel σ) μ μ
-
-noncomputable def populationObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (μ : MeasureTheory.Measure (Array X)) (v : Array X) : ℝ :=
-  ∫ u, (distance v u)^2 ∂μ
-
-noncomputable def meanRange {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-    (μ : MeasureTheory.Measure (Array X)) : ℝ := ∫ u, oscillation u ∂μ
-
-
-noncomputable def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
-  if x = r then 2 else if x = a ∨ x = b then 1
-  else 1 + ((x.val : ℝ)+1)/((n : ℝ)+1)
-
-noncomputable def combFamily (n : ℕ) : Family (Fin n) :=
-  fun r a b x y => max (combHeight r a b x) (combHeight r a b y)
-
-
+open StickyStar
 open MeasureTheory Finset
+export StickyStar (Array Symmetric oscillation)
 
-variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
-
+section
+variable {I X : Type*} [Fintype I] [Nonempty I] [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem oscillation_zero_iff (v : Array X) :
     oscillation v = 0 ↔ ∃ c : ℝ, ∀ a b, a ≠ b → v a b = c := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem triangles_le_support (v : Array X) (hs : Symmetric v) :
     triangleSum v ≤ 3 * supportSum v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem oscillation_le_triangles (v : Array X) (hs : Symmetric v) :
     oscillation v ≤ 2 * triangleSum v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem support_coercive (v : Array X) (hs : Symmetric v) :
     oscillation v / 6 ≤ supportSum v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X]
+theorem sharp_triangle [DecidableEq X] [Nontrivial X] (v : Array X) (hs : Symmetric v) :
+    6 * ((Fintype.card X - 2 : ℕ) : ℝ) * oscillation v ≤ triangleSum v := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem baseline_distance (U : Family X) (low high : ScalarFamily X)
     (hU : Extremes U low high) {r a b : X} (h : Active r a b) :
     distance (fun _ _ => 0) (U r a b) = high r a b-low r a b := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem distance_support (U : Family X) (low high : ScalarFamily X)
     (hU : Extremes U low high) (v : Array X)
     {r a b : X} (h : Active r a b) :
     high r a b-low r a b + (v a b-rootMin v r) ≤ distance v (U r a b) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem individual_gap (U : Family X) (low high w : ScalarFamily X)
     (hU : Extremes U low high) (v : Array X) {r a b : X}
     (h : Active r a b) (hw : 0 ≤ w r a b) :
@@ -149,14 +71,20 @@ theorem individual_gap (U : Family X) (low high w : ScalarFamily X)
       w r a b*(distance v (U r a b))^2-
       w r a b*(distance (fun _ _ => 0) (U r a b))^2 := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem robust_gap (U : Family X) (low high w : ScalarFamily X)
     (hU : Extremes U low high) (hw : ∀ r a b, Active r a b → 0 ≤ w r a b)
     (v : Array X) (hs : Symmetric v) :
     objective U w (fun _ _ => 0) +
       (1/3-coefficientError w low high)*oscillation v ≤ objective U w v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem unique_star (U : Family X) (low high w : ScalarFamily X)
     (hU : Extremes U low high) (hw : ∀ r a b, Active r a b → 0 ≤ w r a b)
     (herr : coefficientError w low high < 1/3)
@@ -164,7 +92,10 @@ theorem unique_star (U : Family X) (low high w : ScalarFamily X)
     (hbest : objective U w v ≤ objective U w (fun _ _ => 0)) :
     ∃ c : ℝ, ∀ a b, a ≠ b → v a b = c := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem approximate_mean_error (U : Family X) (low high w : ScalarFamily X)
     (hU : Extremes U low high) (hw : ∀ r a b, Active r a b → 0 ≤ w r a b)
     (herr : coefficientError w low high < 1/3)
@@ -172,64 +103,121 @@ theorem approximate_mean_error (U : Family X) (low high w : ScalarFamily X)
     (hnear : objective U w v ≤ objective U w (fun _ _ => 0)+ε) :
     oscillation v ≤ ε/(1/3-coefficientError w low high) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem strong_gap (U : Family X) (low high w : ScalarFamily X)
+    (hU : Extremes U low high) (hw : ∀ r a b, Active r a b → 0 ≤ w r a b)
+    (v : Array X) (hs : Symmetric v) :
+    objective U w (fun _ _ => 0) +
+      (4 * ((Fintype.card X - 2 : ℕ) : ℝ)-coefficientError w low high)*oscillation v ≤ objective U w v := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem star_error (U : Family X) (low high w : ScalarFamily X)
+    (hU : Extremes U low high) (hw : ∀ r a b, Active r a b → 0 ≤ w r a b)
+    (hc : coefficientError w low high < 4 * ((Fintype.card X - 2 : ℕ) : ℝ))
+    (v : Array X) (hv : Symmetric v) (ε : ℝ)
+    (h : objective U w v ≤ objective U w (fun _ _ => 0)+ε) :
+    oscillation v ≤ ε/(4*((Fintype.card X - 2 : ℕ) : ℝ)-coefficientError w low high) := by
+  sorry
+end
+
+section
 theorem comb_height_root {n : ℕ} (r a b : Fin n) : combHeight r a b r = 2 := by
   sorry
+end
 
+section
 theorem comb_height_cherry {n : ℕ} {r a b : Fin n} (h : Active r a b) :
     combHeight r a b a = 1 ∧ combHeight r a b b = 1 := by
   sorry
+end
 
+section
 theorem comb_height_interior {n : ℕ} (r a b x : Fin n)
     (hxr : x ≠ r) (hxa : x ≠ a) (hxb : x ≠ b) :
     1 < combHeight r a b x ∧ combHeight r a b x < 2 := by
   sorry
+end
 
+section
 theorem comb_height_injective {n : ℕ} (r a b x y : Fin n)
     (hxr : x ≠ r) (hxa : x ≠ a) (hxb : x ≠ b)
     (hyr : y ≠ r) (hya : y ≠ a) (hyb : y ≠ b)
     (heq : combHeight r a b x = combHeight r a b y) : x = y := by
   sorry
+end
 
+section
 theorem comb_ultrametric (n : ℕ) (r a b : Fin n) :
     Ultrametric (combFamily n r a b) := by
   sorry
+end
 
+section
 theorem comb_extremes (n : ℕ) :
     Extremes (combFamily n) (fun _ _ _ => 1) (fun _ _ _ => 2) := by
   sorry
+end
 
+section
 theorem explicit_gap (n : ℕ) [Nontrivial (Fin n)] (v : Array (Fin n))
     (hs : Symmetric v) :
     objective (combFamily n) (fun _ _ _ => 1) (fun _ _ => 0) + oscillation v/3 ≤
       objective (combFamily n) (fun _ _ _ => 1) v := by
   sorry
+end
 
+section
 theorem explicit_unique_star (n : ℕ) [Nontrivial (Fin n)] (v : Array (Fin n))
     (hs : Symmetric v)
     (hbest : objective (combFamily n) (fun _ _ _ => 1) v ≤
       objective (combFamily n) (fun _ _ _ => 1) (fun _ _ => 0)) :
     ∃ c : ℝ, ∀ a b, a ≠ b → v a b = c := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+omit [DecidableEq X] [Nontrivial X] in
 theorem frame_card : Fintype.card (Frame X) =
     Fintype.card X * (Fintype.card X - 1) * (Fintype.card X - 2) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+omit [Fintype X] [DecidableEq X] [Nontrivial X] in
 theorem frame_action_transitive (s t : Frame X) :
     ∃ σ : Equiv.Perm X, frameAction σ s = t := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+omit [Nontrivial X] in
 theorem frame_orbit_count (f : Frame X → ℝ) (t₀ : Frame X) :
     (Fintype.card (Frame X) : ℝ) *
         (∑ σ : Equiv.Perm X, f (frameAction σ t₀)) =
       (Fintype.card (Equiv.Perm X) : ℝ) * (∑ t : Frame X, f t) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+omit [DecidableEq X] [Nontrivial X] in
 theorem local_support_sum (v : Array X) (hs : Symmetric v) :
     3 * tripleSum (localSupport v) = triangleSum v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+omit [Nontrivial X] in
 theorem frame_orbit_support [Nonempty (Frame X)] (v : Array X) (hs : Symmetric v)
     (t₀ : Frame X) :
     (∑ σ : Equiv.Perm X,
@@ -237,11 +225,17 @@ theorem frame_orbit_support [Nonempty (Frame X)] (v : Array X) (hs : Symmetric v
           ((frameAction σ t₀) 2)) / (Fintype.card (Equiv.Perm X) : ℝ) =
       triangleSum v / (3 * (Fintype.card (Frame X) : ℝ)) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem ultrametric_max_neighbor (u : Array X) (hu : Ultrametric u) (a : X) :
     ∃ r, a ≠ r ∧ u a r = fmax (fun e : Edge X => u e.1.1 e.1.2) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem ultrametric_extreme_frame (u : Array X) (hu : Ultrametric u)
     (hR : 0 < oscillation u) :
     ∃ t : Frame X,
@@ -249,14 +243,20 @@ theorem ultrametric_extreme_frame (u : Array X) (hu : Ultrametric u)
       u (t 0) (t 1) = fmax (fun e : Edge X => u e.1.1 e.1.2) ∧
       u (t 0) (t 2) = fmax (fun e : Edge X => u e.1.1 e.1.2) := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem extreme_frame_distance (u v : Array X) (t : Frame X)
     (hlo : u (t 1) (t 2) = fmin (fun e : Edge X => u e.1.1 e.1.2))
     (hhi₁ : u (t 0) (t 1) = fmax (fun e : Edge X => u e.1.1 e.1.2))
     (hhi₂ : u (t 0) (t 2) = fmax (fun e : Edge X => u e.1.1 e.1.2)) :
     oscillation u + localSupport v (t 0) (t 1) (t 2) ≤ distance v u := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem relabeled_extreme_square (u v : Array X) (t : Frame X)
     (hlo : u (t 1) (t 2) = fmin (fun e : Edge X => u e.1.1 e.1.2))
     (hhi₁ : u (t 0) (t 1) = fmax (fun e : Edge X => u e.1.1 e.1.2))
@@ -266,36 +266,65 @@ theorem relabeled_extreme_square (u v : Array X) (t : Frame X)
       localSupport v ((frameAction σ t) 0) ((frameAction σ t) 1)
         ((frameAction σ t) 2) ≤ (distance v (relabel σ u))^2 := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem orbit_gap [Nonempty (Frame X)] (u v : Array X)
     (hu : Ultrametric u) (hv : Symmetric v) :
     (oscillation u)^2 + oscillation u /
       (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤ orbitObjective u v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem strong_orbit [Nonempty (Frame X)] (u v : Array X)
+    (hu : Ultrametric u) (hv : Symmetric v) :
+    (oscillation u)^2 + oscillation u * (4 * ((Fintype.card X - 2 : ℕ) : ℝ)) / (Fintype.card (Frame X) : ℝ) * oscillation v ≤ orbitObjective u v := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem distance_from_star (u : Array X) :
     distance (fun _ _ => 0) u = oscillation u := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem range_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ]
     (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ) :
     Integrable (fun u : Array X => oscillation u) μ := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem squared_distance_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ]
     (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
     (v : Array X) : Integrable (fun u : Array X => (distance v u)^2) μ := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem population_orbit_average (μ : Measure (Array X)) (hex : Exchangeable μ)
     (v : Array X) (hv : Integrable (fun u : Array X => (distance v u)^2) μ) :
     (∫ u, orbitObjective u v ∂μ) = populationObjective μ v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem population_baseline (μ : Measure (Array X)) :
     populationObjective μ (fun _ _ => 0) = ∫ u, (oscillation u)^2 ∂μ := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem population_gap [Nonempty (Frame X)]
     (μ : Measure (Array X)) [IsProbabilityMeasure μ]
     (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
@@ -305,17 +334,26 @@ theorem population_gap [Nonempty (Frame X)]
       meanRange μ / (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤
         populationObjective μ v := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem meanRange_positive_iff (μ : Measure (Array X)) [IsFiniteMeasure μ]
     (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ) :
     0 < meanRange μ ↔ 0 < μ {u : Array X | 0 < oscillation u} := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem population_star_law (μ : Measure (Array X)) [IsProbabilityMeasure μ]
     (hstar : ∀ᵐ u ∂μ, oscillation u = 0) (v : Array X) :
     populationObjective μ v = (oscillation v)^2 := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem population_unique_star [Nonempty (Frame X)]
     (μ : Measure (Array X)) [IsProbabilityMeasure μ]
     (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
@@ -324,7 +362,10 @@ theorem population_unique_star [Nonempty (Frame X)]
     (hmin : populationObjective μ v ≤ populationObjective μ (fun _ _ => 0)) :
     ∃ c : ℝ, ∀ a b, a ≠ b → v a b = c := by
   sorry
+end
 
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 theorem population_approximate_bound [Nonempty (Frame X)]
     (μ : Measure (Array X)) [IsProbabilityMeasure μ]
     (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
@@ -334,5 +375,206 @@ theorem population_approximate_bound [Nonempty (Frame X)]
       populationObjective μ (fun _ _ => 0) + ε) :
     oscillation v ≤ ε / (meanRange μ / (3 * (Fintype.card (Frame X) : ℝ))) := by
   sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem strong_population [Nonempty (Frame X)]
+    (μ : Measure (Array X)) [IsProbabilityMeasure μ]
+    (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
+    (v : Array X) (hv : Symmetric v) :
+    populationObjective μ (fun _ _ => 0) +
+      meanRange μ * (4 * ((Fintype.card X - 2 : ℕ) : ℝ)) / (Fintype.card (Frame X) : ℝ) * oscillation v ≤
+        populationObjective μ v := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem mean_error [Nonempty (Frame X)] (μ : Measure (Array X)) [IsProbabilityMeasure μ]
+    (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
+    (hpositive : 0 < meanRange μ) (v : Array X) (hv : Symmetric v)
+    (ε : ℝ) (h : populationObjective μ v ≤ populationObjective μ (fun _ _ => 0) + ε) :
+    oscillation v ≤ ε/(meanRange μ * (4 * ((Fintype.card X - 2 : ℕ) : ℝ)) /
+      (Fintype.card (Frame X) : ℝ)) := by
+  sorry
+end
+
+section
+variable {X : Type*} [DecidableEq X]
+theorem spike_symm (a b : X) (t : ℝ) : Symmetric (spike a b t) := by
+  sorry
+end
+
+section
+variable {X : Type*} [DecidableEq X]
+theorem spike_clock (a b : X) : Ultrametric (spike a b (-1)) := by
+  sorry
+end
+
+section
+variable {X : Type*} [DecidableEq X]
+variable [Fintype X] [Nontrivial X]
+theorem spike_size (u : Frame X) (a b : X) (ne : a ≠ b) (s : ℝ) (h : 0 ≤ s) :
+    oscillation (spike a b s) = s ∧ oscillation (spike a b (-1)) = 1 := by
+  sorry
+end
+
+section
+variable {X : Type*} [DecidableEq X]
+variable [Fintype X] [Nontrivial X]
+theorem spike_loss (u : Frame X) (a b c d : X) (ne : a ≠ b) (ne' : c ≠ d)
+    (s : ℝ) (h : 0 ≤ s) (g : s ≤ 1) :
+    (distance (spike a b s) (spike c d (-1)))^2 =
+      1 + (2*s+s^2) * ((if c=a ∧ d=b then (1:ℝ) else 0) + (if c=b ∧ d=a then 1 else 0)) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+theorem exact_spike [Nontrivial X] (t : Frame X) (s : ℝ) (hs : 0 ≤ s) (hs' : s ≤ 1) :
+    orbitObjective (spike (t 1) (t 2) (-1)) (spike (t 1) (t 2) s) =
+      1 + (2*s+s^2) * (2 * ((Fintype.card X - 2 : ℕ) : ℝ)) /
+      (Fintype.card (Frame X) : ℝ) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+variable {I : Type*} [Fintype I]
+theorem cut_suffices [Nontrivial X] (w : I → ℝ) (f : I → Frame X)
+    (h : ∀ A ∈ properCuts X, 0 < supportScore w f (cutArray A)) :
+    ∀ v : Array X, Symmetric v → 0 < oscillation v → 0 < supportScore w f v := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+theorem boundary (A : Finset (X × X)) (ha : A ⊆ coords X) (hs : Symmetric (cutArray A)) :
+    3 * A.card * (((coords X \ A).card) : ℝ) ≤
+      (2 * (Fintype.card X : ℝ)+1) * triangleSum (cutArray A) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+theorem mixed_fraction [Nonempty (Frame X)] (A : Finset (X × X))
+    (ha : A ⊆ coords X) (hs : Symmetric (cutArray A)) :
+    3 * (min A.card (coords X \ A).card : ℕ) * (Fintype.card (Frame X) : ℝ) ≤
+      4 * ((coords X).card : ℝ) * triangleSum (cutArray A) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+theorem decay [Nonempty (Frame X)] (A : Finset (X × X))
+    (ha : A ⊆ coords X) (hs : Symmetric (cutArray A))
+    (w : ℝ) (hw : 0 ≤ w) (h1 : w ≤ 1) (t : Frame X) :
+    average (fun σ : Equiv.Perm X => indicatorScore w (cutArray A)
+      (frameAction σ t 0) (frameAction σ t 1) (frameAction σ t 2)) ≤
+      Real.exp (-(w / (32 * ((coords X).card : ℝ))) * (min A.card (coords X \ A).card : ℕ)) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+variable {I Ω : Type*} [Fintype I] [Fintype Ω]
+theorem single_cut [Nonempty (Frame X)] [DecidableEq I] (A : Finset (X × X))
+    (ha : A ⊆ coords X) (hs : Symmetric (cutArray A))
+    (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (h1 : ∀ i, w i ≤ 1) (t : I → Frame X) :
+    risk (fun σ : I → Equiv.Perm X =>
+      supportScore w (fun i => frameAction (σ i) (t i)) (cutArray A) ≤ 0) ≤
+      Real.exp (-(∑ i, w i)/(32*((coords X).card : ℝ))) ^
+        min A.card (coords X \ A).card := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+theorem pack_cuts (z : ℝ) (hz : 0 ≤ z) :
+    ∑ A ∈ properCuts X, z ^ min A.card (coords X \ A).card ≤
+      2*((1+z)^(coords X).card - 1) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X]
+variable {I : Type*} [Fintype I] [DecidableEq I]
+theorem all_cuts [Nonempty (Frame X)] (w : I → ℝ)
+    (hw : ∀ i, 0 ≤ w i) (h1 : ∀ i, w i ≤ 1) (t : I → Frame X)
+    (bad : (I → Equiv.Perm X) → Prop)
+    (hbad : ∀ σ, bad σ → ∃ A ∈ properCuts X,
+      supportScore w (fun i => frameAction (σ i) (t i)) (cutArray A) ≤ 0) :
+    risk bad ≤
+      2*((1+Real.exp (-(∑ i, w i)/(32*((coords X).card : ℝ))))^(coords X).card - 1) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+variable [Nonempty (Frame X)] {I : Type*} [Fintype I]
+theorem relabeling_bound [DecidableEq I] (u : I → Array X) (hu : ∀ i, Ultrametric (u i))
+    (B : ℝ) (hb : 0 < B) (hr : ∀ i, oscillation (u i) ≤ B) :
+    risk (fun σ : I → Equiv.Perm X => ¬ isolatedStar (fun i => relabel (σ i) (u i))) ≤
+      2*((1+Real.exp (-(∑ i, oscillation (u i)/B) /
+        (32*((coords X).card : ℝ))))^(coords X).card - 1) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X] {m : ℕ}
+theorem relabeling_confidence [Nonempty (Frame X)] (u : Fin m → Array X) (hu : ∀ i, Ultrametric (u i))
+    (B : ℝ) (hb : 0 < B) (hr : ∀ i, oscillation (u i) ≤ B)
+    (δ : ℝ) (pos : 0 < δ) (small : δ ≤ 1)
+    (enough : 32 * ((coords X).card : ℝ) * Real.log (4*((coords X).card : ℝ)/δ) ≤
+      ∑ i, oscillation (u i) / B) :
+    risk (fun σ : Fin m → Equiv.Perm X => ¬ isolatedStar (fun i => relabel (σ i) (u i))) ≤ δ := by
+  sorry
+end
+
+section
+variable {C I : Type*} [Fintype C] [Nonempty C] [DecidableEq C] [Fintype I] [DecidableEq I]
+theorem vacancy (bad : (I → C) → Prop)
+    (failure : ∀ σ, ¬ Function.Surjective σ → bad σ) :
+    let L := (Fintype.card C : ℝ) * (1-1/(Fintype.card C : ℝ)) ^ Fintype.card I
+    L / (1 + L) ≤ risk bad := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem spike_obstruction (t : Frame X) {I C : Type*} [Fintype I]
+    (a b : C → X) (distinct : ∀ c, a c ≠ b c)
+    (separate : ∀ c d, (a c = a d ∧ b c = b d) ∨ (a c = b d ∧ b c = a d) → c = d)
+    (σ : I → C) (missed : ¬ Function.Surjective σ) :
+    ¬ isolatedStar (fun i => spike (a (σ i)) (b (σ i)) (-1)) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+theorem spike_failure (t : Frame X) {C : Type*} [Fintype C] [Nonempty C] [DecidableEq C]
+    (a b : C → X) (distinct : ∀ c, a c ≠ b c)
+    (separate : ∀ c d, (a c = a d ∧ b c = b d) ∨ (a c = b d ∧ b c = a d) → c = d)
+    (m : ℕ) :
+    let L := (Fintype.card C : ℝ)*(1-1/(Fintype.card C : ℝ))^m
+    L/(1+L) ≤ risk (fun σ : Fin m → C =>
+      ¬ isolatedStar (fun i => spike (a (σ i)) (b (σ i)) (-1))) := by
+  sorry
+end
+
+section
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X] {m : ℕ}
+theorem spike_confidence (t : Frame X) {C : Type*} [Fintype C] [Nontrivial C] [DecidableEq C]
+    (a b : C → X) (distinct : ∀ c, a c ≠ b c)
+    (separate : ∀ c d, (a c = a d ∧ b c = b d) ∨ (a c = b d ∧ b c = a d) → c = d)
+    (δ : ℝ) (pos : 0 < δ) (small : δ ≤ 1/2)
+    (few : (m : ℝ) ≤ ((Fintype.card C : ℝ)-1) * Real.log ((Fintype.card C : ℝ)/(2*δ))) :
+    δ ≤ risk (fun σ : Fin m → C =>
+      ¬ isolatedStar (fun i => spike (a (σ i)) (b (σ i)) (-1))) := by
+  sorry
+end
 
 end StickyStarChallenge
