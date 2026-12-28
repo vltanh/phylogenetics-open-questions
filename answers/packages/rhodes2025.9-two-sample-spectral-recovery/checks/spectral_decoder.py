@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
 """Exact Prony stage of the population-law reconstruction.
 
-Input consists of exact equally spaced density values within ONE known epoch.
-This is not an estimator from noisy gene trees or nucleotide sequences.
+Input consists of exact equally spaced density values within one known epoch.
+An observation is a rational density sample, represented as a fraction or decimal.
 SymPy is used for exact linear algebra and polynomial root extraction.
 """
 from __future__ import annotations
 
 import argparse
 import json
+from fractions import Fraction
 from typing import Sequence
 
 import sympy as sp
+
+
+def rational(value):
+    """Read exact numbers without evaluating input as Python expressions."""
+    if isinstance(value, sp.Rational):
+        return value
+    if not isinstance(value, (str, int, Fraction)) or isinstance(value, bool):
+        raise ValueError("Expected an exact rational value")
+    number = Fraction(value)
+    return sp.Rational(number.numerator, number.denominator)
 
 
 def recover_spectrum(values: Sequence, max_components: int | None = None):
@@ -21,7 +32,7 @@ def recover_spectrum(values: Sequence, max_components: int | None = None):
     supplied values are sufficient. The returned geometric node x encodes
     the rate as -log(x)/spacing. Coefficients refer to the first sample time.
     """
-    y = [sp.sympify(v) for v in values]
+    y = [rational(v) for v in values]
     W = max_components if max_components is not None else (len(y)-1)//2
     if W < 1 or len(y) < 2*W+1:
         raise ValueError("Need at least 2W+1 exact values for W >= 1")
@@ -51,7 +62,7 @@ def recover_spectrum(values: Sequence, max_components: int | None = None):
 
 
 def decode_pair_ratios(u, v):
-    u,v = sp.sympify(u),sp.sympify(v)
+    u, v = rational(u), rational(v)
     gamma = (1+u-v)/2
     if not 0 < gamma < 1:
         raise ValueError("The diagonal ratios imply degenerate inheritance")
@@ -69,7 +80,7 @@ def main():
     values=args.values or ["5", "11/6", "25/36", "59/216", "145/1296"]
     result=recover_spectrum(values,args.bound)
     print(json.dumps({"spectrum":[{"node":str(x),"coefficient":str(w)} for x,w in result],
-                      "scope":"exact density values in one known epoch; no finite-data guarantee"},indent=2))
+                      "scope":"Exact density values in one known epoch"},indent=2))
 
 
 if __name__ == "__main__":

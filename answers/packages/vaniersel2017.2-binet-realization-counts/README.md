@@ -1,28 +1,21 @@
-# Structural decompositions for binary level-1 binet realizations
+# Counting and sampling binary level-one networks from dense binet data
 
-The structural results give inverse parallel and serial decompositions of the root-component grammar, identify the parallel components of the binet relation, and preserve the full pair signature under serial decoding. They also give explicit insertion positions with deletion recovery and a finite recurrence for concrete decorated bracketings.
+For every dense binary binet profile on $n$ labelled taxa, the full number of simple binary level-one realizations up to label-preserving isomorphism is computable in $O(n^2)$ tests and integer arithmetic operations. The count is zero exactly for incompatible profiles. A reduced series-parallel decomposition gives a uniqueness criterion and a uniform sampler.
 
-The prescribed-profile network count remains open. It requires a bijection from the networks to independently chosen decorations in the profile decomposition, and surjective deletion on the canonical assemblies.
+[Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Formalization](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md) · [Source archive](palomar-source.zip)
 
-[Structural paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Proposed counting and sampling arguments](docs/research-notes.pdf)
+## Counting and sampling
 
-## Lean
-
-Lean verifies the structural results on the stated grammar and pair relation. The interpretation of that grammar as simple level-1 networks is from the cited graph literature.
+Use distinct string labels in `taxa`. Include every unordered pair once in `binets`. An entry `["a","b","T"]` is a tree binet. In `["a","b","R"]` the taxon `b` lies below the reticulation.
 
 ```sh
-cd lean
-lake build
+python3 -B solver.py examples/one-reticulation.json --samples 2 --seed 17
 ```
 
-[Lean results](lean/BinetCounts/Main.lean) · [Palomar metadata](lean/palomar/BinetCounts/formalization.yaml) · [Standalone archive](submission.zip)
+In the [example](examples/one-reticulation.json), the pairs among $a,b,c$ are tree binets and each of these taxa forms a reticulate binet with $d$ below the reticulation. The side assembly has $2^{3-1}3!=24$ choices and the bottom is forced. The output includes the count, uniqueness, reticulation count and sampled directed graphs. A seed reproduces the pseudorandom draws.
 
-## Experimental counter
+## Mathematical conventions
 
-```sh
-python3 solver.py examples/one-reticulation.json --samples 2 --seed 17
-```
+A prescribed pair gives a tree binet or a directed reticulate binet. Triangles are allowed and parallel arcs are excluded. The arithmetic bound uses an indexed pair table and unit-cost integer operations. Lean counts the full fibre of canonical root-component expressions under the recursive binet law. It proves the tree multiplicity, forest slot count, serial and parallel decomposition, word-fibre recurrence and continuation formula. The paper identifies expressions with networks and proves forest multiplicity, compression, recognition, cost and uniform generation.
 
-The program implements the proposed counting and sampling recurrences. For the example it returns 24 candidate realizations and two sample networks. Its general count and sampling guarantees depend on the unresolved bijection and deletion steps.
-
-The-Anh Vu-Le directed the work. OpenAI Codex contributed the arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)
+Van Iersel, Moulton, de Swart and Wu pose the dense binet question and give the local pair law. Bouvel, Gambette and Mansouri describe the root components of level-one networks. See the [references](docs/paper.tex) and [Lean metadata](lean/palomar/BinetCounts/formalization.yaml).

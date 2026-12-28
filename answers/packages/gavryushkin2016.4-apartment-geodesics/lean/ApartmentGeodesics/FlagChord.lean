@@ -87,8 +87,8 @@ theorem downset_span_intersections {ι V : Type*} [AddCommGroup V] [Module ℝ V
       ⨆ i, ⨆ (_ : i ∈ D),
         (basisSubsetSpan b {k | ρ k ≤ ρ i} ⊓
          basisSubsetSpan b {k | σ k ≤ σ i}) := by
-  simpa only [← basisSubsetSpan_inter] using
-    (downset_span_rectangles b ρ σ D hD)
+  simp only [← basisSubsetSpan_inter]
+  exact downset_span_rectangles b ρ σ D hD
 
 /-- Changing the simultaneous adapted basis leaves every chord threshold fixed. -/
 theorem common_flag_downset_independent {ι V : Type*}
@@ -125,7 +125,8 @@ theorem partitionDifferenceSpan_le_ker {X Y V W : Type*}
     partitionDifferenceSpan b p ≤ LinearMap.ker (partitionCollapse b c p) := by
   apply Submodule.span_le.mpr
   rintro v ⟨i, j, hij, rfl⟩
-  simp only [LinearMap.mem_ker, map_sub, partitionCollapse_basis, hij, sub_self]
+  change partitionCollapse b c p (b i - b j) = 0
+  simp only [map_sub, partitionCollapse_basis, hij, sub_self]
 
 theorem partitionCollapse_section {X Y V W : Type*}
     [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
@@ -159,7 +160,7 @@ theorem partitionDifferenceSpan_eq_ker {X Y V W : Type*} [Fintype X]
     Submodule.sum_mem _ (fun i _ => Submodule.smul_mem _ _ (hgen i))
   have hmap : (∑ i, b.repr x i • L (b i)) = L x := by
     calc
-      _ = L (∑ i, b.repr x i • b i) := by simp
+      _ = L (∑ i, b.repr x i • b i) := by rw [map_sum]; simp only [map_smul]
       _ = L x := by rw [b.sum_repr]
   have hdecomp : (∑ i, b.repr x i • (b i-L (b i))) = x-L x := by
     simp_rw [smul_sub]
@@ -187,7 +188,7 @@ theorem partitionDifferenceSpan_dimension {X Y V : Type*} [Fintype X] [Fintype Y
     have he := congrArg (fun f : (Y → ℝ) →ₗ[ℝ] (Y → ℝ) => f y) hsec
     simpa only [LinearMap.comp_apply, LinearMap.id_apply] using he
   have hd := (partitionCollapse b c p).finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hsurj, Submodule.finrank_top,
+  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top,
     ← partitionDifferenceSpan_eq_ker b c p s hs,
     Module.finrank_eq_card_basis c, Module.finrank_eq_card_basis b] at hd
   omega
@@ -224,7 +225,8 @@ theorem partition_flat_rank_test {X Y V : Type*} [Fintype X] [Fintype Y]
   have hd := partitionDifferenceSpan_dimension b p hp
   constructor
   · intro h
-    simpa only [h] using hd
+    rw [h]
+    exact hd
   · intro h
     have hr : Module.finrank ℝ (partitionDifferenceSpan b p) =
         Module.finrank ℝ U := by omega

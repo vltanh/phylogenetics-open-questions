@@ -1,5 +1,5 @@
-import SpectralRecovery.Assembly
-import SpectralRecovery.SequenceObservation
-import SpectralRecovery.SequenceLaplace
+module
 
-/-! Complete import surface for the source-reviewed, uncompiled draft. -/
+public import SpectralRecovery.JointLayers
+public import SpectralRecovery.Rigidity
+public import SpectralRecovery.Signal

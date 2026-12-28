@@ -1,0 +1,530 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\title{Balanced confidence networks from independent sites\\and Gaussian contrasts}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A confidence network should cover the full vector of split weights with
+a specified probability and give each split the same marginal coverage.
+For independent sites, a monotone randomized score with expectation
+one half gives an exact interval by inversion of a fair count. Disjoint
+blocks of sites give an exact balanced network. The construction covers
+bounded split scores and a class of logarithmic distances, with an
+exponential bound on inclusion of a false zero. For independent Gaussian
+replicates, disjoint groups of weighted contrasts yield exact simultaneous
+coverage and balance without estimating any covariance or knowing the
+marginal scales. Both methods retain zero and weak splits, avoid nested
+resampling and require a family that represents the target.
+\end{abstract}
+
+\section{The target}
+
+A split divides a taxon set into two nonempty parts. The weight vector
+of a tree puts zero on all absent splits. Write $S$ for a prescribed
+nonempty family of $p$ splits and $\theta_j\ge0$ for their true weights.
+An interval network represents the rectangle $\prod_{j\in S} I_j$.
+Represent a tree with zero-length internal branches contracted and include
+its pendant splits in $S$. When every positive split belongs to $S$,
+the tree containment event
+of Huson and Bryant \cite[pp.~257--258]{HB} is
+$\{\theta_j\in I_j\text{ for all }j\in S\}$, including all zero
+weights. Their Appendix \cite[p.~265]{HB} asks for
+\[
+ \pr(\forall j\in S,\ \theta_j\in I_j)=1-\alpha,\qquad
+ \pr(\theta_i\in I_i)=\pr(\theta_j\in I_j)\quad(i,j\in S)
+\]
+at $0<\alpha<1$. Probabilities here include the independent
+randomness used by the procedure. Empty and unbounded intervals
+are allowed.
+
+The bootstrap method of Beran \cite{Beran88,Beran90} uses resampled
+roots to approximate simultaneous confidence probabilities. Huson and
+Bryant report incorrect levels when sampling error hides true splits.
+An order chosen by NeighborNet can also change discontinuously. A
+double bootstrap takes a second level of samples. The constructions
+below require no bootstrap draws. They specify observation laws and
+the weights those laws identify. Their error probabilities apply to
+those targets even at zero weight. They do not assert the validity of
+the bootstrap on a reselected support.
+
+For a prescribed circular order on $t\ge3$ taxa, use all
+$\binom t2$ pairs of gaps, including adjacent pairs. Write $i^-$ for
+the cyclic predecessor of $i$. The split at $i<j$ separates the taxa
+in $[i,j)$ from the others. Its column $A_{ij}$ is one on pairs
+separated by that split and zero otherwise. For a matrix $D$, define
+\begin{equation}\label{eq:circular}
+ B_{ij}(D)=\tfrac12\bigl(D_{ij}+D_{i^-j^-}-D_{ij^-}-D_{i^-j}\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:circular}
+For $i<j$ and $a<b$, $B_{ij}(A_{ab})=\ind\{i=a,\ j=b\}$. Thus
+$B_{ij}(\sum_{a<b}r_{ab}A_{ab})=r_{ij}$ for arbitrary coefficients.
+\end{lemma}
+\begin{proof}
+For $x_u=\ind\{a\le u<b\}$ one has
+$A_{ab}(u,v)=x_u+x_v-2x_ux_v$. Substitution in \eqref{eq:circular}
+gives $-(x_i-x_{i^-})(x_j-x_{j^-})$. The only jumps are $+1$ at $a$
+and $-1$ at $b$, including the cyclic step. The assertion follows by
+linearity. This is the circular inverse of Bryant and Huson
+\cite[Section~4.1.1]{BH}.
+\end{proof}
+
+\section{Exact inversion on sites}
+
+Let a trial $X$ take values in a finite alphabet with law $\pi$.
+A trial can be a site pattern or a fixed block of independent site
+patterns. Give split $j$ a disjoint preassigned block of $m_j$ trials.
+Assume all trials independent with common law. No relation between
+distinct scores evaluated on the same site is required. For each split
+choose a known score
+\[
+ f_j(x,z)\in[0,1],\qquad z\mapsto f_j(x,z)\ \text{nondecreasing},
+ \qquad \sum_x\pi(x) f_j(x,\theta_j)=\tfrac12.
+\]
+These conditions concern all relevant candidate weights $z$ for the
+first two properties and the true weight for the last one. A
+constant extension at the boundary allows a restricted parameter
+range. Intersect the reported interval with that range.
+
+Suppress $j$, put $m=m_j$, and draw independent uniform variables
+$V_1,\ldots,V_m,U$ on $[0,1]$, separately for each split and
+independently of the observations. Hold the same draws fixed across
+all candidate values. Form
+\[
+ b_i(z)=\ind\{V_i\le f(X_i,z)\},\quad K(z)=\sum_i b_i(z),\qquad
+ p_k=2^{-m}\binom mk,\quad F_k=\sum_{\ell<k}p_\ell .
+\]
+Choose $0\le L\le H\le1$ with $(H-L)^p=1-\alpha$. For example take
+$L=(1-(1-\alpha)^{1/p})/2$ and $H=1-L$. Set
+\begin{equation}\label{eq:site}
+ I=\{z\ge0:L<F_{K(z)}+U p_{K(z)}\le H\}.
+\end{equation}
+This is a randomized distributional transform \cite{Rusch}.
+The half-open rule specifies membership at endpoints.
+
+\begin{lemma}\label{lem:site}
+The set in \eqref{eq:site} is an interval. For any candidate $z\ge0$
+its conditional probability of inclusion given $X_i=x_i$ is
+\[
+ \sum_{b\in\{0,1\}^m}
+ c_{|b|}\prod_i
+ \begin{cases}
+ f(x_i,z)& b_i=1,\\
+ 1-f(x_i,z)& b_i=0 ,
+ \end{cases}
+ \quad c_k=\pr(L<F_k+Up_k\le H),\quad |b|=\sum_i b_i .
+\]
+\end{lemma}
+\begin{proof}
+For any $u\in[0,1]$ one has $F_k+up_k\le F_{k+1}\le F_{k+1}+up_{k+1}$.
+Each bit is nondecreasing in $z$, so the accepted values form an
+interval. Conditional on the sites, the uniforms producing each
+word $b$ form a box of the displayed product volume. These boxes
+partition the cube. The independent last coordinate contributes $c_{|b|}$.
+\end{proof}
+
+\begin{lemma}\label{lem:tie}
+For a fair word, $\sum_b2^{-m}c_{|b|}=H-L$, also for $m=0$.
+\end{lemma}
+\begin{proof}
+There are $\binom mk$ words of count $k$. For $a\in[0,1]$ the length
+calculation
+\[
+ p_k\pr(F_k+Up_k\le a)=
+ \min(a,F_{k+1})-\min(a,F_k)
+\]
+includes the case of zero mass. Subtract the identities at $H$ and
+$L$ and sum in $k$. The intermediate terms cancel, $F_0=0$ and
+$F_{m+1}=1$.
+\end{proof}
+
+\begin{theorem}\label{thm:sites}
+The site intervals have marginal coverage $H-L$ for every split and
+joint coverage $1-\alpha$.
+\end{theorem}
+\begin{proof}
+At the true weight, averaging each bit factor of Lemma~\ref{lem:site}
+over its own trial gives $1/2$ for either outcome. The independent
+site law therefore assigns probability $2^{-m}$ to every word.
+Lemma~\ref{lem:tie} gives the marginal probability. The observation
+blocks and randomizers for different splits are independent, so
+the joint probability is the product of these marginal probabilities.
+\end{proof}
+
+If $m_j=0$ the interval is the full allowed range or empty, according
+to $L<U\le H$. This exact rule can be uninformative. With many splits,
+the cost of disjoint allocation is a smaller effective sample per
+split. The construction is most useful when the number of trials
+per tested coordinate is large enough to exclude plausible false
+values.
+
+\begin{proposition}\label{prop:mean}
+If $Y(X)\in[0,1]$ has mean $\theta$, then
+$f(X,z)=(1+z-Y(X))/2$ on $[0,1]$ satisfies the score conditions.
+For $Y(X)\in[-1,1]$ with nonnegative mean $\theta$ the corresponding
+score is $(2+z-Y(X))/4$.
+\end{proposition}
+\begin{proof}
+The first formula has range $[0,1]$ and is increasing in $z$.
+Taking expectation at $z=\theta$ gives $1/2$. For the second case apply
+the same construction to $(Y+1)/2$ and $(z+1)/2$.
+\end{proof}
+
+For example, take $Y$ to indicate realization of a particular binary
+character split. The target is that split's pattern frequency. Using
+all bipartitions avoids an order assumption in this example, at the
+cost of an exponential family. For example, suppose each site independently
+selects an edge with probability equal to its length divided by a known
+constant that bounds the total tree length. With the remaining probability
+there is no change. A selected edge changes the binary state on exactly
+one side. Scaling the frequency intervals by the constant then gives
+balanced branch length intervals without knowing the topology. Include
+all candidate splits even when their observed frequencies vanish.
+
+For another example let $D(X)$ be
+the site mismatch matrix and take $Y=B_{ij}(D(X))\in[-1,1]$.
+If $\E D(X)$ is a nonnegative circular split metric, its coefficient
+is the mean of $Y$ by linearity and Lemma~\ref{lem:circular}.
+These interpretations identify pattern frequencies and weights of
+uncorrected expected distances, respectively.
+
+\begin{proposition}\label{prop:pair}
+Suppose $A,B\in[0,1]$ and $\E A=e^{-\theta/d}\E B$ for $d>0$ and
+$\theta\ge0$. Then
+\[
+ f(X,z)=\tfrac12(1+A(X)-e^{-z/d}B(X))\qquad(z\ge0)
+\]
+satisfies the score conditions. In particular suppose
+$Y_{ab}(X)\in[0,1]$ with $\E Y_{ab}(X)=e^{-D_{ab}/c}$ for $c>0$.
+For $B_{ij}(D)\ge0$, let $\theta=B_{ij}(D)$ and $d=c/2$. A valid
+trial on independent sites $X,X'$ is given by
+\[
+ A=Y_{ij}(X)Y_{i^-j^-}(X'),\qquad B=Y_{ij^-}(X)Y_{i^-j}(X').
+\]
+\end{proposition}
+\begin{proof}
+For $z\ge0$, both $A$ and $e^{-z/d}B$ lie in $[0,1]$.
+The subtracted term is nonincreasing. The relation between expectations
+gives fairness. In the paired example independence gives
+$\E A=\exp(-(D_{ij}+D_{i^-j^-})/c)$ and
+$\E B=\exp(-(D_{ij^-}+D_{i^-j})/c)$. Taking the ratio gives
+$\exp(-2B_{ij}(D)/c)$.
+\end{proof}
+
+For agreement indicators, $D$ is the negative scaled logarithm of
+the agreement probability. As a tree example, suppose independent
+Poisson changes on each edge create fresh states that never recur.
+Two leaves agree precisely if the connecting path has no change.
+With mean number of changes per edge equal to length divided by $c$,
+the distance $D$ is path length. A finite tree has only finitely many
+possible leaf equality partitions, even with an unlimited supply of
+fresh states. A model in which substitutions can restore agreement
+requires a separate verification of the expectation identity.
+A similarity corrected by subtracting a baseline may become negative
+on individual sites and violate the score hypothesis.
+
+\begin{theorem}\label{thm:power}
+Let $z\ge0$ be a candidate with $q=\E f(X,z)<1/2$ and $L>0$.
+Then
+\[
+ \pr(z\in I)\le
+ \frac{\bigl(\sqrt{q/2}+\sqrt{(1-q)/2}\bigr)^m}{\sqrt L}.
+\]
+The base in the numerator is strictly below one.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:site}, averaging over the observations yields the
+sum of $c_{|b|}P(b)$ with
+$P(b)=q^{|b|}(1-q)^{m-|b|}$. This probability per word decreases
+as the count increases. Put $Q(b)=2^{-m}$. If $c_k>0$, the $Q$-mass
+of words of count at most $k$ is at least $L$. Every such word
+has $P$-mass at least $P(b)$ when $|b|=k$. Thus $P(b)L\le Q(b)$.
+For each word,
+$c_{|b|}P(b)\sqrt L\le\sqrt{P(b)Q(b)}$. The sum on the right factors
+into the stated power. Strictness follows by squaring and using
+$q(1-q)<1/4$.
+\end{proof}
+
+For the mean scores, a positive true weight gives $q<1/2$ at zero.
+The same holds for the log ratio if $\theta>0$ and $\E B>0$.
+In particular a procedure rejecting compatibility when two
+incompatible intervals both omit zero has power tending to one
+for fixed positive weights of an incompatible pair as their trial
+counts grow. A union bound on the two chances of retaining zero
+suffices. Under a compatible target, full coverage precludes such
+a rejection, so its size is at most $\alpha$.
+
+\paragraph{Evaluation.}
+In the bounded examples each bit is a threshold in $z$. For the
+paired example use $x=1-e^{-2z/c}$, making the score affine in
+$x\in[0,1)$. A zero slope gives a constant bit. Compute the count
+window by the recurrence
+$\binom m{k+1}=\binom mk(m-k)/(k+1)$ and sort the thresholds.
+This costs $O(m\log(m+1)+1)$ operations and comparisons per split.
+Each trial goes to just one split. For rational input and rational
+$\alpha$ the central window can be compared at any rational rank
+by raising a nonnegative rational to power $p$. The implementation
+uses dyadic prefixes of independent uniforms, refining only unresolved
+comparisons. At a fixed candidate, a boundary equality with a fresh
+uniform has probability zero, so these decisions terminate almost
+surely. Arbitrary precision integer costs and random bit costs
+are separate from the arithmetic count. Finite prefix bounds on the
+endpoints give inner and outer enclosures.
+
+\section{Using all rows in a Gaussian experiment}
+
+Consider independent vector measurements, with fixed known relative
+precisions and a common mean,
+\[
+ W_i\sim N_p(\theta,\Sigma/w_i),\qquad w_i>0,\qquad 0\le i<n,\quad n\ge2.
+\]
+The unknown covariance matrix $\Sigma$ can be singular. Require
+$\Sigma_{jj}>0$ for every measured coordinate. For example, independent
+Gaussian estimates of complete distance matrices with mean
+$\sum_{a<b}\theta_{ab}A_{ab}$ and covariance $\Sigma_D/w_i$ can be
+transformed by \eqref{eq:circular}. This gives the model with
+$\Sigma=B\Sigma_D B^\mathsf{T}$ when the resulting diagonal is positive.
+The means follow from Lemma~\ref{lem:circular}. In this experiment
+one may measure extra coordinates and calibrate on any fixed nonempty
+subset $S$.
+
+Write $P_b=\sum_{i<b}w_i$ and $\mu_b=P_b^{-1}\sum_{i<b}w_i W_i$.
+Form
+\[
+ Z_0=\sqrt{P_n}(\mu_n-\theta),\qquad
+ Z_b=\sqrt{\frac{P_b w_b}{P_{b+1}}}\,(\mu_b-W_b),\quad 0<b<n.
+\]
+Only the first row requires the unknown weight vector.
+
+\begin{lemma}\label{lem:helmert}
+The transformed rows are independent with common law $N_p(0,\Sigma)$.
+In particular $Z_{bj}/\sqrt{\Sigma_{jj}}$ is standard normal.
+\end{lemma}
+\begin{proof}
+Write $Z_b=\sum_i C_{bi}(W_i-\theta)$. The first coefficient row
+is $w_i/\sqrt{P_n}$. For $b>0$ it is
+\[
+ C_{bi}=\sqrt{\frac{P_b w_b}{P_{b+1}}}
+ \left(\ind\{i<b\}\frac{w_i}{P_b}-\ind\{i=b\}\right).
+\]
+Every contrast row sums to zero and vanishes after its own index.
+Its squared norm for the scalar product with weights $1/w_i$ is
+$(P_bw_b/P_{b+1})(1/P_b+1/w_b)=1$. The first row also has norm one.
+For a contrast against a later row or against the first row, the
+other coefficient divided by $w_i$ is constant over its support.
+Thus $\sum_i C_{bi} C_{di}/w_i=\ind\{b=d\}$.
+
+The joint characteristic function at vectors $h_b$ is consequently
+\[
+ \exp\left(-\tfrac12\sum_i
+ \frac{(\sum_b C_{bi}h_b)^\mathsf{T}\Sigma(\sum_d C_{di}h_d)}{w_i}\right)
+ =\prod_b\exp(-h_b^\mathsf{T}\Sigma h_b/2).
+\]
+This proves the law and independence by characteristic-function
+uniqueness. Testing a single standardized coordinate gives the
+last claim. No inverse of $\Sigma$ occurs.
+\end{proof}
+
+Use the following rank rule with $m$ rows. Put $v=m(1-\alpha)$ and
+draw $K\in\{0,\ldots,m\}$ independently with probabilities
+$\lambda_k=(1-|k-v|)_+$. Given scores $M_b\ge0$, let $Q$ be the
+$K$th smallest of $M_1,\ldots,M_{m-1}$. Take $Q=0$ at $K=0$ and
+$Q=+\infty$ at $K=m$.
+
+\begin{lemma}\label{lem:rank}
+The masses $\lambda_k$ sum to one and $\E K=m(1-\alpha)$. For
+$m\ge1$ and independent identically distributed atomless nonnegative
+scores, $\pr(M_0\le Q)=1-\alpha$.
+\end{lemma}
+\begin{proof}
+Only $\lfloor v\rfloor$ and its successor can have positive mass.
+The successor has probability $v-\lfloor v\rfloor$. For $0<k<m$
+and any $u$, the $k$th calibration order statistic is at least $u$
+exactly when fewer than $k$ calibration scores are strictly below
+$u$. Indeed if at least $k$ are strictly below $u$, their maximum
+is an admissible threshold strictly below $u$. Otherwise no such
+threshold is admissible. This also identifies the infimum convention
+for the order statistic and proves measurability by finite counts.
+
+Atomlessness and independence exclude ties and zero scores almost
+surely. Among all rows exactly $k$ have fewer than $k$ smaller
+scores. Exchangeability gives row zero probability $k/m$ of being
+among them. This agrees with both endpoint rules. Average over $K$.
+The argument is the finite rank principle of Monte Carlo tests
+\cite{Dwass,Dufour}.
+\end{proof}
+
+\subsection{Unknown split scales}
+
+Choose $m\ge1$ and $r\ge1$ with $m(r+1)\le n$. Partition a fixed
+subset of rows into $m$ disjoint ordered groups of size $r+1$.
+Put row zero first in group zero. For instance, take consecutive
+groups in row order. Denote the rows in group $b$ by $Z_{b,0},\ldots,Z_{b,r}$
+so $Z_{0,0}=Z_0$. Compute
+\[
+ D_{bj}=\left(\sum_{\ell=1}^r Z_{b,\ell,j}^2\right)^{1/2},
+ \qquad T_{bj}=\frac{|Z_{b,0,j}|}{D_{bj}},\qquad
+ M_b=\max_{j\in S}T_{bj}.
+\]
+Only the calibration $M_b$ for $b>0$ must be computed. Apply the
+rank rule with $m$ and report
+\begin{equation}\label{eq:groups}
+ I_j=[\mu_{n,j}-QD_{0j}/\sqrt{P_n},\,
+      \mu_{n,j}+QD_{0j}/\sqrt{P_n}]\cap[0,\infty).
+\end{equation}
+Use $T_{bj}=0$ if $D_{bj}=0$ and $I_j=[0,\infty)$ if $D_{0j}=0$
+or $Q=+\infty$. The rank uses no unobserved values. Contrasts left
+outside the groups are unused for calibration, while all original
+rows contribute to $\mu_n$.
+
+\begin{theorem}\label{thm:groups}
+The intervals in \eqref{eq:groups} have exact simultaneous coverage
+$1-\alpha$ and equal marginal coverage for every admissible $\Sigma$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:helmert}, the groups are independent and identically
+distributed. Their product laws follow by multiplying probabilities of
+rectangular events, also when some transformed rows are discarded.
+For a fixed coordinate divide every entry of a group by
+$\sqrt{\Sigma_{jj}}$. This leaves $T_{bj}$ unchanged and gives the
+common law of
+\[
+ |G_0|/\sqrt{G_1^2+\cdots+G_r^2}
+\]
+for independent standard normals $G_\ell$. The denominator is positive
+almost surely. Conditioning on it shows that the ratio has no atom.
+An atom of a finite maximum would force an atom in at least one
+coordinate. Thus the $M_b$ meet the hypotheses of Lemma~\ref{lem:rank}.
+
+For a nonnegative true weight, clipping leaves the membership event
+unchanged. Multiplying out the endpoints gives the event $T_{0j}\le Q$,
+also under the zero-denominator convention. Joint membership is
+$M_0\le Q$, so the rank rule gives the stated joint coverage. At
+fixed $K$ the threshold is independent of the whole first group.
+Each $T_{0j}$ has the same marginal law, hence the same chance of
+falling below the threshold. Averaging over $K$ preserves equality.
+\end{proof}
+
+Increasing $r$ uses more contrasts per denominator and leaves fewer
+calibration groups. If $m\alpha\ge1$ the randomized rank never forces
+an infinite interval. If $m(1-\alpha)\ge1$ it never forces the zero
+threshold. Otherwise an endpoint can have positive probability.
+
+\subsection{Fixed scales and the sharp balance criterion}
+
+When fixed scales $a_j>0$ are supplied, use all $m=n$ rows directly,
+with $M_b=\max_{j\in S}|Z_{bj}|/a_j$. The reported intervals are
+\begin{equation}\label{eq:fixed}
+ I_j=[\mu_{n,j}-Qa_j/\sqrt{P_n},\,
+      \mu_{n,j}+Qa_j/\sqrt{P_n}]\cap[0,\infty).
+\end{equation}
+
+\begin{theorem}\label{thm:rectangle}
+The intervals in \eqref{eq:fixed} have exact simultaneous coverage
+$1-\alpha$ for every choice of fixed positive scales.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:helmert}, the row maxima are independent and
+identically distributed. Every coordinate has a continuous normal
+law before taking its absolute value and dividing by a fixed positive
+scale. Each maximum is attained by a coordinate and has no atom.
+The simultaneous event is precisely $M_0\le Q$ because every true
+weight is nonnegative. Lemma~\ref{lem:rank} gives its probability.
+\end{proof}
+
+\begin{theorem}\label{thm:marginal}
+With $\rho_j=\sqrt{\Sigma_{jj}}/a_j$, the marginal probability in
+\eqref{eq:fixed} is
+$\E[2\Phi(Q/\rho_j)-1]$, where $\Phi$ is the standard normal
+distribution function and the response at infinity is one.
+\end{theorem}
+\begin{proof}
+For fixed $K$, $Q$ is measurable in the calibration rows alone.
+It is independent of $Z_0$ by Lemma~\ref{lem:helmert}. For finite
+$q\ge0$ the mass of $|Z_{0j}|/a_j\le q$ is $2\Phi(q/\rho_j)-1$
+by symmetry. Integrating this response against the law of $Q$ and
+averaging over the rank coin proves the formula.
+\end{proof}
+
+\begin{theorem}\label{thm:balance}
+If $\pr(0<Q<\infty)>0$ in the fixed-scale rule, coordinates $i,j$
+have equal marginal coverage if and only if $\rho_i=\rho_j$.
+\end{theorem}
+\begin{proof}
+The normal density is strictly positive on every nonempty open
+interval. Hence the response in Theorem~\ref{thm:marginal} is
+strictly decreasing in its positive scale ratio at finite $q>0$,
+and constant at both endpoints. A strict inequality on a set of
+positive probability remains strict after integration.
+\end{proof}
+
+\begin{corollary}\label{cor:selection}
+Projecting the fixed-scale rectangle onto any data-dependent subset
+of $S$ preserves at least $1-\alpha$ unconditional coverage for the
+retained coordinates. If a pilot event $A$ is independent of the full
+measurement array and the rank coin is drawn independently of both
+together, then the probability of $A$ and coverage of $S$ is $\pr(A)(1-\alpha)$.
+\end{corollary}
+\begin{proof}
+Full membership implies projected membership pointwise. Apply
+Theorem~\ref{thm:rectangle} and monotonicity. For an arbitrary
+selection rule this inequality also holds for outer probability.
+For each rank the full event is the preimage of a measurable subset
+of measurement arrays, by the finite maxima and order-statistic
+inequalities. Independence factors its intersection with $A$. Sum
+over the independent rank coin and use Theorem~\ref{thm:rectangle}.
+\end{proof}
+
+If an independent pilot chooses a family with positive probability,
+the resulting intervals have exact conditional coverage of that family.
+Containment of the entire tree requires the family to represent it.
+In particular a discarded positive coordinate cannot be set to zero. If a rule omits a true split with probability
+greater than $\alpha$, containment of the original tree cannot reach
+level $1-\alpha$. A display may hide intervals while retaining their
+constraints.
+
+Successive weighted means and contrasts take $O(np)$ arithmetic
+operations. Sorting the maxima takes $O(m\log(m+1))$ comparisons.
+For complete circular distances each inverse coefficient uses four
+entries per measurement, giving $O(nt^2+m\log(m+1))$ total cost.
+A lower endpoint exceeding the upper endpoint denotes an empty
+interval. The formal probabilities use real arithmetic. Very
+large inputs or ties due to rounding require care in floating-point
+evaluation.
+
+\section{Model boundaries}
+
+The Gaussian experiment uses independent replicates. For example,
+with three independent Bernoulli$(1/2)$ rows at unit precision and
+fixed $K=2$, the unscaled rank rule covers in all mixed samples and
+neither constant sample. Its coverage is $3/4$ instead of $2/3$.
+Identical copies of one nondegenerate Gaussian observation yield
+zero contrasts although the estimation error is nonzero almost
+surely. The site construction uses a different assumption, independent
+trials with a specified score identity. If that identity fails or the
+same trials are shared across coordinates, its product calculation
+need not hold. The arguments leave open the calibration of a circular order
+selected on the same alignment used for inference.
+
+\begin{thebibliography}{9}
+\bibitem{HB} D. Huson and D. Bryant. Application of phylogenetic networks in evolutionary studies. \emph{Mol. Biol. Evol.} 23, 254--267, 2006. \href{https://doi.org/10.1093/molbev/msj030}{doi:10.1093/molbev/msj030}.
+\bibitem{BH} D. Bryant and D. Huson. NeighborNet: improved algorithms and implementation. \emph{Front. Bioinform.} 3, 1178600, 2023. \href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\bibitem{Rusch} L. R\"uschendorf. On the distributional transform, Sklar's theorem, and the empirical copula process. \emph{J. Statist. Plann. Inference} 139, 3921--3927, 2009. \href{https://doi.org/10.1016/j.jspi.2009.05.030}{doi:10.1016/j.jspi.2009.05.030}.
+\bibitem{Dwass} M. Dwass. Modified randomization tests for nonparametric hypotheses. \emph{Ann. Math. Statist.} 28, 181--187, 1957. \href{https://doi.org/10.1214/aoms/1177707045}{doi:10.1214/aoms/1177707045}.
+\bibitem{Dufour} J.-M. Dufour. Monte Carlo tests with nuisance parameters. \emph{J. Econometrics} 133, 443--477, 2006. \href{https://doi.org/10.1016/j.jeconom.2005.06.007}{doi:10.1016/j.jeconom.2005.06.007}.
+\bibitem{Beran88} R. Beran. Balanced simultaneous confidence sets. \emph{J. Amer. Statist. Assoc.} 83, 679--686, 1988. \href{https://doi.org/10.1080/01621459.1988.10478648}{doi:10.1080/01621459.1988.10478648}.
+\bibitem{Beran90} R. Beran. Refining bootstrap simultaneous confidence sets. \emph{J. Amer. Statist. Assoc.} 85, 417--426, 1990. \href{https://doi.org/10.1080/01621459.1990.10476215}{doi:10.1080/01621459.1990.10476215}.
+\end{thebibliography}
+\end{document}

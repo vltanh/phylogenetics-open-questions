@@ -54,13 +54,13 @@ theorem product_budget_bounds {E : Type*} [Fintype E] (r : E → ℝ)
     Finset.prod_nonneg (fun e _ => by linarith [hr e])
   have hcross := mul_nonneg hprodnonneg (sub_nonneg.mpr hb)
   have hminus : (∏ e, (1 - r e)) ≤ ∏ e, signedFactor (r e) (signs e) := by
-    apply Finset.prod_le_prod
+    apply Finset.prod_le_prod₀
     · intro e _
       linarith [hsmall e]
     · intro e _
       cases signs e <;> simp [signedFactor] <;> linarith [hr e]
   have hplus : (∏ e, signedFactor (r e) (signs e)) ≤ ∏ e, (1 + r e) := by
-    apply Finset.prod_le_prod
+    apply Finset.prod_le_prod₀
     · intro e _
       cases signs e <;> simp [signedFactor] <;> linarith [hr e, hsmall e]
     · intro e _
@@ -168,7 +168,8 @@ theorem insertion_posterior_bound {R : Type*} [Fintype R] [Nonempty R]
   apply posterior_mass_bound m hm (Fintype.card R) _ _ hN
   · simpa [mul_comm] using hal
   · simpa [mul_comm] using hau
-  · simpa [hc, mul_comm, mul_left_comm, mul_assoc] using hbl
+  · rw [hc] at hbl
+    simpa [mul_comm, mul_left_comm, mul_assoc] using hbl
 
 /-- Any re-expansion supported on the duplicate-clade event has this event gap. -/
 theorem deletion_tv_event_bound (m : ℕ) (hm : 2 ≤ m) (posteriorEvent : ℝ)

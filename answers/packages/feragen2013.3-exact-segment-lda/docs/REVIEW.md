@@ -2,7 +2,6 @@
 
 ## Completed
 
-- Independent coordinating-agent review of the original Feragen equation (5), the generalized BHV/anatomical model, and the source's existing data-piling note.
 - Mathematical cross-review of the homogeneous convex-QP reduction, finite carrier coverage on real trees, degeneracy classification, sharp overlap bound, and interior endpoint witness.
 - Source review found and corrected noncomputable-real definitions, cardinal-cast steps, explicit nonzero field hypotheses, and missing links between scalar moment/KKT formulas and the actual clipped samples.
 - A final source pass made multiplication reassociation explicit before pulling constants from finite sums and expanded coordinate stationarity consistently in the goal and its three hypotheses.
@@ -22,6 +21,8 @@
 
 ## Not completed or claimed
 
-No Lean elaboration, compilation, kernel verification, executable axiom audit, Comparator or NanoDa execution. No external real-QE backend execution, practical global runtime benchmark, human mathematical review, exhaustive priority audit, Palomar submission or journal submission. The proof map identifies the finite-cell and product-geodesic geometry, effective QE/algebraic sampling, properness/continuity, carrier and sorted-cell coverage, QP existence/necessity, complexity and executable refinement boundaries.
+ No external real-QE backend execution, practical global runtime benchmark, human mathematical review, exhaustive priority audit, Palomar submission or journal submission. The proof map identifies the finite-cell and product-geodesic geometry, effective QE/algebraic sampling, properness/continuity, carrier and sorted-cell coverage, QP existence/necessity, complexity and executable refinement boundaries.
 
-The manuscript's final rendered pages are reviewed by the coordinating agent before delivery. The package is a Partial research result and an uncompiled formal draft.
+The manuscript's final rendered pages are reviewed by the coordinating agent before delivery.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

@@ -1,92 +1,991 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Temporal hybridization of nonbinary trees parameterized by rank},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\T}{\mathcal T}
-\title{Refinement search for temporal networks on multifurcating trees}
-\author{Formal Phylogenetics research project}\date{}
-\begin{document}\maketitle
+\newcommand{\sigs}{\sigma}
+\newcommand{\st}{\mathrel{\prec}}
+\newcommand{\wt}{\mathrel{\preceq}}
+\newcommand{\lev}{\ell}
+\newcommand{\nearset}{\operatorname{ends}}
+\title{Temporal hybridization of nonbinary trees parameterized by rank}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
 \begin{abstract}
-We construct a minimum-rank temporal tree-child network displaying a profile of rooted trees on a common leaf set in fixed-parameter time in rank $k$, maximum input outdegree $\Delta$, and maximum number $h$ of multifurcations on one root-to-leaf path. The profile size is unrestricted. After shared cherries are exhausted, every feasible input has at most $2k$ bottom internal vertices, hence at most $2kh$ multifurcations. A bounded search through binary refinements then suffices. We also give a bound on the size of a negative subprofile when each row has a bounded number of refinements. We treat both binary networks and networks allowing multi-parent reticulations, charging excess indegree. FPT in $k$ alone or in $(k,\Delta)$ remains open.
+Given a profile of rooted trees on a common leaf set and a budget $k$,
+one can construct a minimum-rank temporal tree-child network of rank at
+most $k$ displaying the profile, or report infeasibility, in
+$2^{O(k\log(k+2))}L^{O(1)}$ time for explicit input length $L$.
+The bound allows arbitrarily many trees of unrestricted outdegree.
+It holds for binary networks and for networks charging a reticulation
+of indegree $d$ its excess $d-1$. After shared siblings are removed,
+a partial order on the labels admits a polynomial-time partition into
+ordered sets with a nested-cluster condition. With at least two labels
+left, a partition returned with more than $5k+125k^2$ sets certifies
+infeasibility. In a feasible reduced instance a first paid deletion
+can be placed near an end of a set. A monotone sweep tests whether
+the donor cover can use a given choice of occupied pieces.
 \end{abstract}
-\section{Formulation and earlier results}
-Item 5 of Dagstuhl report 19443, \S5.1 p.~150, asks about reticulation count, optionally together with maximum input outdegree, for temporal networks displaying a set of nonbinary trees. Its equal-leaf-set convention is explicit in item 10 and the report defines temporal to include tree-child in \S4.5 \cite{dag}. All input trees here share a nonempty label set $X$. A nonbinary input $T$ is displayed when some binary tree displayed by the network refines $T$, i.e. contracts to $T$. Trees are rooted, with distinct leaf labels, unordered children and no unary vertices. Degree-two roots are genuine bifurcations; a planted stem may be suppressed. A proper nonsingleton cluster is the set of leaves below an internal nonroot vertex. Refinement is tested by cluster-family inclusion.
 
-Tree vertices have two children in our witness normal form. Each reticulation has indegree $d\ge2$ and one child. Every nonleaf has a tree child or leaf, and a temporal labelling is constant on incoming reticulation arcs and increases strictly along all other arcs. The rank $r=\sum_v(d^-(v)-1)$ sums over reticulations. In the binary-output version every reticulation has two parents, so rank counts reticulation vertices. In the other version indegree need not be two. We make no claim with the number of unbounded-indegree vertices alone as budget.
+\section{The parameter and the display relation}
 
-Borst, van Iersel, Jones and Kelk \cite{borst} give a constructive $O(5^k n m)$ algorithm for $m$ \emph{binary} input trees (journal Theorem~3.19 with \S2's sequence reconstruction). Journal Lemma~5.6 characterizes arbitrary nonbinary profiles by weighted cherry picking, while the $O(6^k k!\,k n^2)$ runtime in Lemma~5.14 assumes \emph{two} such trees. Neither statement gives an FPT algorithm for arbitrarily many unresolved rows. The kernels in \cite{vks} allow networks without the temporal or tree-child restriction. We use the published binary-input algorithm as an oracle for the unrestricted-indegree temporal model, and describe a separate binary-output oracle below.
+Item 5 of the Dagstuhl list \cite[\S5.1, p.~150]{dag} asks for fixed-parameter
+tractability of temporal network construction on nonbinary trees in the
+number of reticulations, optionally with the maximum input outdegree.
+Item 10 specifies equal leaf sets for this question, and \S4.5 includes the
+tree-child condition in temporality. Theorem~\ref{thm:rank} and
+Lemma~\ref{lem:cost} give a rank-only algorithm. In the binary case
+rank counts reticulation vertices. With arbitrary indegrees we use
+the hybridization number of \cite[\S2.2]{borst}. Charging one unit
+per reticulation of unbounded indegree would be a different parameter.
 
-\section{Shared cherries and the number of bottom vertices}
-Call $x,y$ shared siblings if they are leaf children of the same vertex in every input. The vertex may have additional children. Suppressing a leaf means restricting all rows to the other taxa, deleting unlabelled twigs and promoting a unary root if necessary.
-\begin{lemma}\label{free}
-Deleting $x$ from a shared sibling pair preserves the optimum in both output conventions. A network for the restricted instance lifts by splitting leaf $y$ into the cherry $\{x,y\}$.
+Borst, van Iersel, Jones and Kelk give an $O(5^k n m)$ algorithm for
+$m$ binary trees on $n$ leaves \cite[Theorem~3.19]{borst}. For
+nonbinary trees their sequence characterization applies to arbitrary
+profiles, and their $O(6^k k!\,k n^2)$ analysis assumes two inputs
+\cite[Lemmas~5.6 and 5.14]{borst}. Their conclusion asks about more
+than two nonbinary inputs. Kernelization results for general
+hybridization \cite{vks} allow witnesses outside the temporal
+tree-child class. Here every witness satisfies both constraints.
+
+\paragraph{Trees.}
+Let $P=(X,\T)$ consist of a nonempty finite label set $X$ of size $n$
+and a nonempty finite set $\T$ of rows. Each row $t$ consists of the
+proper nonsingleton clusters of a rooted tree. Equivalently $t$ is a
+laminar family of such sets, meaning any two are disjoint or nested.
+Adding $X$ and the singletons gives the hierarchy, with children the
+maximal strict subclusters. All child orders are immaterial. A binary
+tree refines a row if its cluster family contains that row.
+For $x\in X$, the profile $P-x$ erases $x$ in every cluster, drops
+trivial clusters and removes repetitions. Restrictions commute.
+
+\paragraph{Networks.}
+A network $G=(V,A)$ is a finite simple directed acyclic graph on $X$.
+For $n=1$ it is the labelled point. Otherwise the root has degrees
+$(0,2)$, the labelled leaves have $(1,0)$, other tree vertices have
+$(1,2)$ and reticulations have $(d,1)$ with $d\ge2$. The first degree
+is indegree. Each internal vertex has a child of indegree one.
+A time assignment is constant on arcs entering reticulations and
+strictly increasing along other arcs. Integers suffice by ordering
+the finitely many times. Put
+\[
+ r(G)=|A|+1-|V|=\sum_{v\ne\text{root}}(d^-(v)-1).
+\]
+In the binary model $d=2$ at every reticulation. The multiparent
+model permits all $d\ge2$. A switching retains one incoming arc at
+every nonroot vertex. It is a rooted tree since following predecessors
+must end at the unique root. Each internal vertex retains a child.
+The network displays $t$ if one switching has every cluster of $t$
+among its sets of descendant labels. This is display up to binary
+refinement \cite[\S5]{borst}, allowing unary vertices to be suppressed.
+Indeed every switching is binary after suppression, and an embedded
+binary refinement using all labels extends to a switching by keeping
+its incoming choices. Feasibility means that one network of rank at
+most $k$ displays each row, possibly by a different switching.
+
+The binary outdegree of tree vertices is a convenient normal form.
+If higher tree outdegrees are allowed, fix a total order of the
+reticulations at each old time. At each tree vertex replace the
+outgoing reticulation arcs by a path of binary vertices, one per such
+arc in that order. The second branch continues to the ordinary
+children, resolved by any binary tree or directly to the sole
+ordinary child. There is at least one ordinary child. Give each new
+donor the time slot of its reticulation in the common order, and
+use later slots for the ordinary branching within this old time.
+Different old times occupy disjoint ordered ranges. All arcs satisfy
+the required comparisons. Each old switching lifts with the same
+reticulation choices and each old clade persists at the entrance to
+its replacement. This preserves rank and both indegree conventions.
+The formal graph model starts in the binary-outdegree normal form.
+
+\section{Temporal events and deletion}
+
+Write $x\sim_t y$ for equal membership in all clusters of $t$.
+For distinct labels this means that the leaves share a parent.
+The parent may have other children. A \emph{move} $(x,D)$ deletes
+$x$ and chooses a nonempty set $D\subseteq X\setminus\{x\}$ of
+donors. For each $t$ some $y\in D$ must satisfy $x\sim_t y$. The
+charge is $|D|-1$. Binary output requires $|D|\le2$.
+A plan applies moves until one label remains.
+
+\begin{lemma}\label{lem:events}
+Feasibility at budget $k$ is equivalent to a plan of total charge
+at most $k$. Every such plan has a reverse assembly, and every
+assembly with fresh internal vertices displays the profile in the
+chosen model within budget.
 \end{lemma}
 \begin{proof}
-We recall the sequence description to justify the binary-output statement. At a step picking $z$, choose a set of remaining leaves that meets its sibling-leaf set in every current tree. A cover of size $d$ costs $d-1$. Stop with one leaf. Journal Lemma~5.6 of \cite{borst} proves the equivalence to temporal display, and its reverse construction yields binary tree vertices: subdivide the pendant edges of the $d$ chosen siblings at a common time later than all existing internal times, hang $z$ from these donors via one $d$-parent reticulation if $d>1$, and use an ordinary cherry if $d=1$. Reassign pendant leaf times as needed. One surviving leaf starts as a singleton or a planted tree. In each row its chosen donor is a sibling of $z$; insertion above that donor displays a refinement. Thus binary output follows whenever all covers have size at most two.
+This is the bounded-cost form of the weighted deletion description
+in \cite[Lemma~5.6]{borst}, with the donor cap imposed when required.
+We give the graph correspondence.
 
-For necessity in binary output, take a witnessing network with binary vertices. Remove one leaf of an ordinary network cherry when there is one; this preserves the other labelled embeddings on restriction, binarity, time and tree-child. Otherwise choose a reticulation at a latest reticulation time. Its tree child and the tree child of each donor parent lead to pure tree subtrees: arrival along a tree arc strictly increases time, excluding any further reticulation. Without an ordinary cherry each of these subtrees is a single leaf. The reticulate leaf is therefore pickable across all rows using its two donor siblings, at cost at most one. Remove this reticulation and leaf, suppress the unary donors, and keep the other times. A root donor cannot have a second contemporaneous parent reachable from it by a strict path; in any case promote a unary root. Each deletion preserves a displayed refinement on remaining labels, and proceeds to a smaller temporal network. This gives covers of size at most two and total cost at most the original rank.
+If more than one label remains, maximize time among internal
+vertices. If a reticulation $r$ occurs at this time, its child is
+a leaf $x$. Each parent of $r$ has one other child, an ordinary
+child at strictly later time, hence a leaf. These leaves form $D$
+with one distinct label per parent. If no reticulation occurs at
+this time, a latest internal vertex has two leaf children. Use one
+as $x$ and the other as the sole donor.
 
-Shared siblings remain interchangeable while both are present. Swap their names in an optimal sequence if needed so that $x$ is removed before $y$. Move $x$ to the first position at zero cost. In covers for intervening picks replace $x$ by $y$ if it occurred. Any row in which the picked leaf was a sibling of $x$ also had $y$ as a sibling. Thus no earlier cover enlarges, including under the binary cap. After the old position of $x$ the restriction is unchanged. The reverse insertion in the statement preserves temporality and tree-child and adds no reticulation. This also recovers the common-sibling reduction of journal Lemma~5.7 of \cite{borst}.
+Remove $x$, the reticulation if present and the current donor
+leaves, and make the parents of the donors the new tips carrying
+their respective labels. All other tips stay in place. In the
+ordinary case the parent of the cherry becomes the donor tip.
+This leaves all arcs between surviving vertices unchanged.
+Their incoming sets remain unchanged, and precisely the designated
+parents turn into tips. All remaining internal vertices retain an
+ordinary child. Acyclicity and the time constraints restrict
+directly. The rank falls by $|D|-1$, the excess removed at $r$,
+or by zero for the ordinary cherry. Tip locations may be carried
+by an injection into the vertices during this operation.
+
+In a switching let $y$ be the donor whose parent feeds $r$, or
+the sole donor when there is no reticulation at this event. Every surviving vertex has the same
+descendants among the remaining labels in the restricted switching,
+since a path ending at a donor loses just its pendant arc.
+In the large switching a surviving vertex sees $x$ exactly when
+it sees $y$. Removed vertices have at most one descendant label each.
+Consequently a displayed $t$ has $x\sim_t y$ and its restriction is
+displayed after the deletion.
+
+Conversely start with the point and undo the moves. At every donor
+tip place a binary parent and a new tip with that donor's label.
+Attach $x$ directly to a single parent, or through a new reticulation
+with the selected parents if there is more than one. Use fresh
+internal names. Set all new parents and the new reticulation to
+one time later than the old internal times, and set the new tips
+later still. Each parent retains an ordinary child. This construction
+is inverse to the deletion, including when the point becomes a root
+with two children.
+
+For each row extend a switching of its restriction by choosing
+a donor $y$ with $x\sim_t y$. Each required cluster reconstructs
+from the restricted cluster by adding $x$ exactly when it contains
+$y$. A cluster reduced to a singleton must have been $\{x,y\}$,
+realized at the donor parent. A proper cluster omitting $x$ cannot
+become the whole remaining set since it omits $y$ too. Thus the
+extended switching displays the row. Induction gives both claims.
 \end{proof}
 
-\begin{lemma}\label{bottom}
-Suppose at least two taxa remain and there are no shared siblings. In a feasible profile of budget $k$, each input has at most $2k$ internal vertices whose children are all leaves. If $h$ is the maximum number of vertices of outdegree at least three on a root-to-leaf path of any input, each input has at most $2kh$ such multifurcations.
+\begin{lemma}\label{lem:free}
+A shared pair $x,y$ with $x\sim_t y$ in every row permits deletion
+of $x$ at zero cost without changing feasibility at any budget.
 \end{lemma}
 \begin{proof}
-Use a temporal witness with binary tree vertices, as furnished by the sequence construction. It has no ordinary leaf cherry: two such leaves would remain siblings in every switching and in every coarsening of the switched trees. Fix the switching giving the refinement $U$ of a particular input. No vertex becomes an unlabelled dead end since a tree-child arc survives at every nonleaf. The switching deletes $r\le k$ arcs. At most $r$ former donors become unary, and the at most $r$ reticulations also become unary. These are all the suppressed vertices, including a unary root if present. For every cherry of $U$ the two pendant paths leading to its leaves in the switched digraph contain a suppressed internal vertex, since otherwise this was already an ordinary network cherry. The path interiors for different cherries are disjoint, proving that $U$ has at most $2k$ cherries.
-
-Each bottom internal vertex of the input subtends a distinct disjoint cluster of size at least two. Its corresponding subtree in $U$ contains a cherry. This gives the first bound. Assign each multifurcation to any bottom internal descendant, allowing the vertex itself. The ancestors assigned to one descendant lie on a root-to-leaf path, so there are at most $h$ of them. Deleting taxa and suppressing unary vertices never increases $h$ or maximum outdegree.
+Use Lemma~\ref{lem:events}. More generally suppose a surjection
+$f$ of label sets sends a profile to another in the following
+sense. For each target row some source row contains the preimages
+of all its clusters. Project a plan along $f$, omitting a deletion
+while another representative of that label survives, and otherwise
+deleting the image label with the image donor set. The preimage
+condition gives the donor test and image size cannot increase.
+The condition persists after each step since on surviving labels
+each target cluster comes from a cluster before restriction. Its
+preimage is still proper and nonsingleton by surjectivity.
+The final image is a singleton. Apply this with $f(x)=y$ and
+$f$ fixing all other labels. The converse prepends $(x,\{y\})$.
 \end{proof}
 
-\section{Searching lists of refinements}
-A row of maximum degree $\Delta$ with $p$ multifurcations has at most $((2\Delta-3)!!)^{p}$ binary refinements. Indeed a vertex of degree $d$ is resolved by a rooted unordered binary tree on its $d$ distinct child subtrees, giving $(2d-3)!!$ choices. To see the product, insert each new child into one of the pendant or internal edges or as sister of the old root. Removing that child is the inverse operation. Choices at distinct original vertices are independent, and the lists can be enumerated in time polynomial per output.
+Call a profile \emph{reduced} if there is no shared pair. Every
+move in a reduced profile costs at least one. Removing a leaf can
+create a new sibling relation between surviving labels only by
+eliminating a separating cluster of size two containing the
+deleted leaf. Indeed removing a label preserves every other proper
+cluster that separates them.
 
-\begin{lemma}\label{oracle}
-For either output convention, a finite selected set $A$ of binary trees on $X$ admits a constructive FPT temporal feasibility test with parameter $k$.
+\section{Ordered labels from the input}
+
+For a label $x$ let $\sigs(x)$ be the set of all distinct input
+clusters containing $x$ and let $\lev(x)=|\sigs(x)|$. Write
+$x\wt y$ when $\sigs(x)\subseteq\sigs(y)$, and $x\st y$ when the
+inclusion is strict. On a reduced profile this is a partial order,
+and $\lev$ increases strictly on its strict pairs.
+
+A \emph{link} $x\to y$ respects $x\st y$. Use sets $E$ of links
+with at most one incoming and one outgoing at each label. They
+partition $X$ into paths, including isolated labels. There are
+$|X|-|E|$ paths, one per sink. Membership in every cluster is a
+suffix along each path. A cluster $C$ \emph{cuts} a link if
+$x\notin C$ and $y\in C$. We require the following properties.
+\begin{enumerate}
+\item Each input cluster cuts at most one link in all of $E$.
+\item For $a$ preceding $b$ on a path and $C,D$ in the same row,
+\[
+   a\notin C,\quad b\in C\cap D
+   \quad\Longrightarrow\quad C\setminus D\subseteq [a,b]_E ,
+\]
+where $[a,b]_E$ contains the labels from $a$ to $b$ on that path.
+\end{enumerate}
+Call a violating interval in the second condition \emph{dirty}.
+A partition into ordered sides with the suffix property and these
+conditions will be called a \emph{chart}. The first condition
+equivalently says that a cluster is partial on at most one side.
+The order along a side can be represented by any strictly increasing
+function $f$ on it. Here $f=\lev$ unless a chart is inherited
+under restriction.
+
+\subsection{A hidden system of paths}
+
+\begin{lemma}\label{lem:skeleton}
+Suppose a reduced profile with $n\ge2$ has a witness of rank $r$.
+The witness determines paths with at most $5r$ sinks satisfying both
+conditions.
 \end{lemma}
 \begin{proof}
-If $|A|>2^k$ reject. Indeed the number of incoming choices in a rank-$r$ network is at most $\prod_v d^-(v)\le\prod_v 2^{d^-(v)-1}=2^r$. For $A$ empty return a tree. For multi-parent reticulations use the constructive journal Theorem~3.19 of \cite{borst} and its inverse sequence construction.
+Let $p_x$ be the parent of leaf $x$. These parents are distinct,
+since two leaves with the same parent would be siblings in all
+displayed rows. Call $x$ ordinary if $p_x$ has indegree at most one.
+At most $r$ labels are nonordinary. Put a link $x\to y$ between
+ordinary labels when $p_x\to p_y$ is an arc.
 
-For strictly binary output we detail a bounded-treewidth test. Identify equally labelled leaves across private copies of the trees in $A$, giving each tree a separate directed edge relation. Any witnessing binary $N$ gives this display graph treewidth at most $|A|(k+2)-1$. Start with a spanning tree of $N$ and add each of its at most $k$ missing graph edges to a width-one decomposition by carrying one endpoint along a bag path to the other. Replace each vertex in every bag by one copy for each input, identifying labelled leaves. In this graph delete unused edges and contract the private subdivision paths of a displayed copy of each tree. The result is the display graph, and treewidth cannot increase. A bounded-width treewidth test \cite{bod} can reject violations or supply a decomposition.
+Every such arc survives every switching. For a nonsingleton
+switching clade witnessed at a vertex $v$, membership of $x$ is
+equivalent to $v$ reaching $p_x$. Hence $x\wt y$, strictly by
+reduction. There is at most one incoming link at $y$ by the
+indegree of $p_y$, and at most one outgoing at $x$ since $p_x$
+has only one child besides $x$.
 
-Fix one binary reference input. After relabelling its embedded branching vertices, any rank-$r$ binary witness has precisely $2r$ more vertices than the reference (for $|X|\ge2$), and at most $2r$ missing reference arcs. Each missing arc has a distinct extra internal vertex on its embedding path. This also permits the network root to lie above the reference root. Since it has $3r$ more arcs than the reference, at most $5r$ new arcs are needed. Introduce $2r$ isolated named vertices and existentially specify the lists of at most $2r$ deleted and $5r$ inserted endpoint pairs by first-order variables. The candidate relation on the reference vertices and the named vertices is now definable. For each $r\le k$ check a monadic second-order formula: binary network degrees, root reachability and acyclicity, tree-child, and temporal consistency. For the last test permit an additional reverse step along every reticulation arc. For each ordinary arc $u\to v$, forbid a return path from $v$ to $u$ using the augmented steps. This condition says the quotient by equal-time reticulation endpoints has no cycle containing a strict tree arc; a topological ordering supplies times. Reachability is given by closure under steps. For each of the boundedly many input trees existentially specify the incoming parent at each reticulation, and test equality of the resulting nontrivial clusters with those of the input using reachability to labelled leaves. MSO model checking \cite{courcelle} and self-reduction fixing the endpoint variables yield a witness. The one-taxon case is immediate. This proof avoids any assumption that splitting a multi-parent reticulation preserves temporal tree-child status.
+Write $I$ for the number of internal vertices. Each contributes at
+least two to the sum of outdegrees plus excess indegrees, counting
+the excess at the root as zero. Thus
+\[
+ 2I\le |A|+r=n+I-1+2r,\qquad I\le n+2r .
+\]
+After excluding the parents of ordinary labels at most $3r$
+internal vertices remain. For each ordinary sink $x$, the other
+child of $p_x$ is internal, by distinctness, and lies among these
+remaining vertices, by the definition of links. At most $3r+r$
+arcs enter them. Including the nonordinary sinks gives the bound.
+
+Fix a switching displaying the row containing $C$. If $C$ cuts
+$x\to y$, its witnessing vertex must be $p_y$, since going even
+one step up from $p_y$ would include $x$. Distinct parents and
+unique incoming links give the first condition. For the second,
+suppose $a\notin C$ and $b\in C\cap D$ as stated. Some $x\to y$
+between $a$ and $b$ enters $C$. Along the path of parents from
+$p_y$ down to $p_b$, each intermediate parent has only the
+corresponding pendant leaf and the continuation. Every descendant
+label at $p_y$ therefore lies in $[a,b]_E$ or below $p_b$.
+All labels below $p_b$ are in $D$ since $D$ is witnessed in
+the same switching. This proves the interval condition.
 \end{proof}
 
-\begin{theorem}\label{branch}
-If each of the undominated input rows has at most $R$ binary refinements, a minimum temporal network under budget $k$ can be constructed in $f(k,R)L^{O(1)}$ time, for both output conventions. Here $L$ denotes explicit input length. On such profiles, infeasibility already holds for a subprofile of at most $1+R+\cdots+R^{2^k}$ rows.
+\subsection{Recovering short descriptions without the witness}
+
+Compute the cover relation $H$ of the partial order. Its links
+$x\to y$ have $x\st y$ with no strict intermediate label. Retain
+in $F$ just the covers that are unique both among covers leaving
+$x$ and among covers entering $y$.
+
+\begin{lemma}\label{lem:cross}
+For any path system $T$ on a reduced profile, put $w=|X|-|T|$
+and $q=|H\setminus T|$. Then $|T|\le |F|+2q$. If every input cluster cuts at most one link of $T$, then
+$q\le w^2$.
+\end{lemma}
+\begin{proof}
+Every $T$-link missing from $F$ shares its source or its target
+with a cover outside $T$. For a noncover $x\to y$, take the first
+cover on a saturated chain from $x$ to $y$. For a discarded cover
+take a competing cover at the source or target. Each such outside
+cover can account for at most one missing link at each end.
+
+Every cover outside $T$ joins different $T$-paths, since a cover
+within one path joins consecutive labels. Suppose $x\to y$ and
+$a\to b$ join the same ordered pair of different paths. If their
+sources differ, say $x$ precedes $a$, then $a\not\wt y$ by the
+cover condition at $x\to y$. Some cluster contains $a$ and omits
+$y$. It contains $b$ and omits $x$ by the two order relations.
+It cuts both paths, a contradiction. For a common source, the
+targets are comparable and the cover condition forces equality.
+Thus ordered pairs of paths distinguish all outside covers.
+\end{proof}
+
+Starting from $F$, repeatedly delete both links of a pair cut by
+a common cluster. Then, while there is a dirty interval $[a,b]$,
+choose one minimizing $\lev(b)$ and remove the link entering $b$.
+The choices depend only on the input.
+
+\begin{lemma}\label{lem:cut}
+The first loop leaves a subset satisfying the first condition.
+From a starting set $E$ it deletes at most $2|E\setminus T|$
+links for any $T$ satisfying the first condition.
+The second loop leaves no dirty interval. For any path system
+$T$ satisfying the interval condition, it deletes at most
+$|E'\setminus T|$ links, where $E'$ is the set of links lying
+in dirty intervals at the start of that loop.
+\end{lemma}
+\begin{proof}
+Each pair removed in the first loop contains a link outside $T$.
+For the second loop, taking a subset of links can only remove
+intervals. Every interval still present follows the same path as
+before and has the same label set. In particular no new dirty
+interval is created.
+
+At a step of the second loop write $[a,b]$ for the chosen dirty
+interval. It contains a link $e$ outside $T$, since a path made
+entirely of $T$-links would obey the interval condition.
+Any dirty interval that could survive the cut and contain $e$
+was already dirty and hence ended at a label of level at least
+$\lev(b)$. Its endpoint lies on the same path. To reach it
+through $e$ requires the link entering $b$, which is removed.
+Thus the number of links outside $T$ still lying in dirty
+intervals strictly decreases. Both loops terminate.
+\end{proof}
+
+\begin{lemma}\label{lem:chart}
+On a reduced input the two loops give a chart in polynomial time.
+If $n\ge2$ and the input is feasible within $k$, the chart has
+at most
+\[
+              C_k=5k+5(5k)^2
+\]
+sides.
+\end{lemma}
+\begin{proof}
+The paths of $F$ have the suffix property and both loops only
+remove links. Lemma~\ref{lem:cut} gives both chart conditions.
+All tests are scans over labels, clusters, pairs of clusters in
+one row and subpaths, with at most $n$ deletions.
+
+For a witness use the paths $T$ from Lemma~\ref{lem:skeleton}.
+With $w,q$ as in Lemma~\ref{lem:cross}, at most $2q$ links are
+lost in the first loop and at most $q$ in the second since all
+starting links belong to $H$. For the final links $E$ this gives
+\[
+ |X|-|E|\le |X|-|F|+3q\le w+5q\le w+5w^2\le C_k
+\]
+by Lemmas~\ref{lem:cross} and~\ref{lem:cut}.
+\end{proof}
+
+\paragraph{Restriction.}
+A chart persists under deletion when the label is struck from its
+side, the surviving order is kept and empty sides are ignored.
+A retained cluster comes from an original cluster with unchanged
+membership on the surviving labels. Partial membership on a
+surviving side implies partial membership on the original side.
+For the interval test lift the two clusters from the same row and
+intersect the original interval with the surviving labels. This
+argument uses no condition on the deleted label. The search may
+compute its chart afresh at each node. In the next proof the
+induction uses the inherited chart.
+
+\section{Restricting a move}
+
+\begin{lemma}\label{lem:ends}
+Let $\nearset_k$ consist of the first and last $k+1$ labels of each
+side, using the whole side when it is shorter. For $s$ sides,
+$|\nearset_k|\le 2s(k+1)$. On a reduced profile with at least two
+labels, any chart and any feasible plan budget $k$ admit a plan
+within budget whose first label belongs to $\nearset_k$.
+\end{lemma}
+\begin{proof}
+The bound follows by counting positions. Induct on the moves of a
+plan, allowing any inherited chart. Suppose its first move $(x,D)$
+is outside the indicated ends. It costs at least one, so $k\ge1$,
+and leaves at least two labels and a budget $j<k$. Any cluster
+containing $x$ contains all its successors on its side and so has
+size at least $k+2$. Deleting $x$ creates no sibling relation.
+The smaller profile is reduced.
+
+Write $a,b$ for the immediate predecessor and successor of $x$.
+In any row admitting a sibling $z\ne x$ of $x$, at least one of
+$a,b$ is a sibling of $x$. Otherwise the suffix condition gives
+clusters $C$ containing $x$ but omitting $a$, and $D'$ containing
+$b$ but omitting $x$. Then $b\in C$ and $z\in C\setminus D'$.
+The interval condition puts $z$ between $a$ and $b$, excluding
+both endpoints by their memberships. Only $x$ occupies that
+position. This proves that $\{a,b\}$ covers the move and costs
+just one.
+
+Use induction in $P-x$ to start with some $(y,E)$ near an end
+for budget $j$. Reinserting $x$ increases the distance from an end
+by at most one, so $y\in\nearset_k$. Moreover $y$ is neither $a$ nor
+$b$. In the shortened side each of these has at least $k$
+labels strictly before it and at least $k$ strictly after it,
+whereas $y$ has at most $j<k$ on one side. The move $(y,E)$ is
+valid before deleting $x$ since no new siblings were created.
+Follow it by $(x,\{a,b\})$, still valid since neither donor has
+been deleted. Restrictions commute and the total charge has not
+increased.
+\end{proof}
+
+\subsection{Donor positions}
+
+Fix a proposed label $x$. Cut its side at $x$, omitting $x$,
+and keep the other sides. These nonempty \emph{pieces} partition
+$X\setminus\{x\}$. There are at most $2s$ of them.
+A position in a piece is acceptable in row $t$ if it is a sibling
+of $x$ in $t$.
+
+\begin{lemma}\label{lem:pieces}
+If a piece contains an acceptable position, at least one of
+its endpoints is acceptable. Suppose some pieces each carry a
+single variable position, possibly with additional fixed donors.
+For any row missed by the current donors, at most one variable
+can reach an acceptable position by moving forward in its piece.
+\end{lemma}
+\begin{proof}
+Suppose $a\le y\le b$ within a piece, $y$ acceptable and both
+$a,b$ unacceptable. The suffix property gives clusters $C$
+containing $y$ and omitting $a$, and $D$ containing $b$ and
+omitting $y$. Then $x\in C\setminus D$ and $b\in C$, putting
+$x$ between $a$ and $b$ by the interval condition. No piece
+straddles $x$. Taking $a,b$ to be the endpoints proves the first
+claim.
+
+For the second claim, a variable moving from an unacceptable
+$a$ to an acceptable $y$ must cross a cluster $C$ containing
+$x,y$ but omitting $a$. Such a cluster is partial on the side of
+the piece. Two possible moves yield nested clusters since both
+contain $x$ and belong to the same row. The smaller cluster
+contains both proposed acceptable positions and omits both
+current positions. It would be partial on both sides, forcing
+them to coincide. On the side of $x$ only the piece preceding
+$x$ can admit such a move, since every later label belongs to
+every cluster containing $x$. Thus the pieces coincide.
+\end{proof}
+
+\subsection{Finding a cover}
+
+A trial specifies two subsets $R,W$ of the pieces. Use one variable
+in each piece of $R$ and fix both endpoints of each piece of $W$.
+Start all variables at their first positions. While some row is
+missed, advance the unique variable that can reach an acceptable
+position in that row, choosing its first such later position.
+If there is no such variable the trial fails. Return the donor set
+when all rows are covered. This procedure is the \emph{sweep}.
+
+\begin{lemma}\label{lem:sweep}
+A sweep finds a cover whenever some simultaneous choice of positions
+weakly ahead of the current ones covers all rows with the fixed
+donors. Its fuel $1+\sum_{A\in R}|A|$ is at most $1+n$.
+For any valid move $(x,D)$ with $|D|\le k+1$, a trial with
+$|R|,|W|\le k+1$ returns a valid donor set of size at most $|D|$.
+When $s\le C_k$ at most
+\[
+                 T_k=\big((2C_k+1)^{k+1}\big)^2
+\]
+trials per label suffice.
+\end{lemma}
+\begin{proof}
+Fix a simultaneous covering choice ahead. A missed row has to
+be covered by one of its strictly later positions. By
+Lemma~\ref{lem:pieces} the piece is forced. The earliest
+acceptable advance does not pass that covering choice.
+The sum of the remaining suffix lengths, including the current
+positions, decreases strictly, giving the fuel bound including
+the final coverage test. Pieces are disjoint.
+
+For a given $D$ take $R$ to be the pieces meeting $D$ once and
+$W$ those meeting it at least twice. Using the unique donors on
+$R$ and the endpoints on $W$ still covers every row by
+Lemma~\ref{lem:pieces}. This uses at most $|D|$ donors since the
+pieces are disjoint. The sweep succeeds and uses no more, so
+any required binary cap is preserved.
+
+All subsets of size at most $i$ of a $p$-element set can be generated
+by $i$ successive insertions allowing an empty choice. There are
+at most $(p+1)^i$ such subsets. Equivalently start with the
+empty subset, and at each round take the empty subset and all
+sets obtained by inserting one element in an earlier set.
+Removing an element proves coverage by induction, and the size
+bound follows from $1+p(p+1)^j\le (p+1)^{j+1}$. Take $p\le 2C_k$
+and $i=k+1$ independently for $R$ and $W$.
+\end{proof}
+
+\paragraph{Example.}
+On $\{0,1,2,3\}$ let the rows have clusters
+$\{\{0,2\},\{0,1,2\}\}$ and $\{\{2,3\}\}$.
+The only retained link is $1\to 0$. For $x=2$ the pieces
+are $(1,0)$ and $(3)$. With a variable on each, the first row
+requires advancing from $1$ to $0$. The second row is covered
+by $3$. Thus the sweep returns $\{0,3\}$.
+
+\begin{lemma}\label{lem:branch}
+On a reduced input with a chart of $s\le C_k$ sides, try
+$x\in\nearset_k$ and retain for each $x$ just one minimum-size
+valid cover from the trials within budget. The branching factor
+is at most $B_k=2(k+1)C_k$. If a plan exists within budget
+and at least two labels remain, some retained move has a feasible
+continuation within the remaining budget.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:ends} gives the count and an admissible first label
+of a feasible plan. Its initial donor set has size at most $k+1$.
+By Lemma~\ref{lem:sweep} the trials give a valid set no larger.
+All valid sets at this label lead to the very same profile $P-x$,
+so the cheapest choice also allows a feasible continuation.
+\end{proof}
+
+\section{Construction and work bounds}
+
+For $B,j\ge0$ put $N(B,0)=1$ and $N(B,j+1)=1+BN(B,j)$.
+Use $W_k=(k+1)N(B_k,k)$.
+The search tries budgets $0,\ldots,k$ in order and returns the
+first successful plan. For each call on the current profile and
+budget $j$, perform the following steps.
+\begin{enumerate}
+\item If only one label remains, return the empty plan.
+\item If there is a shared pair $x,y$, use Lemma~\ref{lem:free}
+and prepend $(x,\{y\})$ to the result on $P-x$ at the same budget.
+\item Otherwise compute a chart. Reject this call if it has more
+than $C_j$ sides. Compute the retained moves with budget $j$.
+For each such move $(x,D)$ search on $P-x$ with budget $j+1-|D|$.
+Prepend the move to any successful result. If there is none,
+reject this call.
+\end{enumerate}
+For deterministic choices, order labels by their natural numbers,
+finite sets by their sorted lists, pairs lexicographically and donors
+by cardinality before the list order. Break ties among dirty intervals
+$[a,b]$ at equal end level by minimizing
+$b^2+a$ for $a<b$ and $a^2+a+b$ otherwise, a pairing function.
+In particular no unspecified choice of an optimum network is needed.
+
+\begin{theorem}\label{thm:rank}
+For each budget this search succeeds exactly when the input is
+feasible. The first successful budget yields a plan whose reverse
+assembly is a minimum-rank witness. Across all budgets there are
+at most $nW_k$ search nodes. Counting one unit per node plus the
+allocated sweep fuel of all its trials, the total is at most
+\[
+           nW_k\bigl(1+n T_k(1+n)\bigr).
+\]
+Both bounds hold on negative inputs as well.
 \end{theorem}
 \begin{proof}
-Discard duplicate inputs and those coarsened by a remaining input. Keep a set $A$ of selected binary trees, initially empty. Test $A$ with Lemma~\ref{oracle}. If it is infeasible, this branch fails. If every row has a refinement in $A$, return the oracle's witness. Otherwise take one unmet row $T$. If $|A|=2^k$, this branch fails; otherwise branch by adding each binary refinement of $T$ to $A$. All are new. Along a path consistent with a feasible witness for the entire profile at least one child always uses a tree of its switching set. Conversely a successful leaf covers every row within one temporal witness. Thus the depth is at most $2^k$, branching is at most $R$, and testing coverage is polynomial per selected tree and input. Increasing the budget from zero to $k$ yields the optimum. One can start by inserting distinct binary inputs and save their number in depth, or return the oracle's witness earlier if its switched trees already cover the entire profile.
+By Lemma~\ref{lem:events} the goal at a node is a plan within
+its budget. Each call deletes one label before descending.
+At a shared pair the projection of a plan along $x\mapsto y$
+allows the prescribed free first move. At a reduced node the
+chart test is safe by Lemma~\ref{lem:chart}, and
+Lemma~\ref{lem:branch} provides a successful continuation
+whenever one exists. Conversely all moves pass the donor and
+budget tests. Induction on label count proves exactness.
+A successful plan admits a reverse assembly and every such
+assembly is valid by Lemma~\ref{lem:events}. A witness of smaller
+rank would give success at a smaller tested budget.
 
-For the certificate use the empty initial selection without the optional shortcuts. At each unmet node retain its chosen row, including a node at capacity. A failed oracle test depends only on the choices above that node. If a witness displayed every retained row, follow it through the same failed search tree always adding a displayed refinement of the retained row. Its branch could terminate neither in oracle failure nor at an unmet row at capacity, a contradiction. The retained rows number at most the nodes of the $R$-ary search tree. This certificate concerns the input before cherry restriction; applying the branching directly gives the stated bound.
+With $i$ labels left, the complete search tree at budget $j$ has
+at most $iN(B_j,j)$ nodes. Indeed the point requires one node.
+A free move contributes one recursive call on $i-1$ labels.
+Every other child uses strictly less budget, and there are at most
+$B_j$ children, none when $j=0$. The recurrence for $N$ gives
+the induction, using monotonicity of $B_j$. In particular
+$N(B,j)=\sum_{u=0}^{j}B^u$, the counting identity in
+Lemma~\ref{lem:lists}. Summing over budgets gives $nW_k$.
+At each node there are at most $n$ candidate labels. By
+Lemma~\ref{lem:sweep}, each gets at most $T_k$ trials of fuel
+at most $1+n$. Adding this allocation at every node proves
+the total bound.
 \end{proof}
 
-\begin{corollary}\label{path}
-Temporal hybridization is constructively FPT in $(k,\Delta,h)$ for an arbitrary number of nonbinary inputs, in either output convention.
+\begin{lemma}\label{lem:cost}
+The total charge of Theorem~\ref{thm:rank} is bounded by
+\[
+                 (n+1)^3(k+2)^{22(k+1)} .
+\]
+The functions $W_k,T_k$ are primitive recursive. Let $w$ be the
+actual number of search nodes across budgets, counting all children
+even after success. Put
+\[
+ U=(w+1)(T_k+1)(L+1),\qquad
+ F_c(j)=\bigl((W_j+1)(T_j+1)\bigr)^c .
+\]
+For $j\ge k$ and $c\in\mathbb N$,
+\[
+ U^c\le F_c(j)(L+1)^{2c},\qquad
+ F_c(j)\le(j+2)^{24(j+1)c}.
+\]
+\end{lemma}
+\begin{proof}
+The formulas use sums, products, powers and the primitive recursion
+for $N$ of Lemma~\ref{lem:lists}. Let $a=k+2$. Direct expansion
+gives $2C_k+1\le a^7$ and $B_k+1\le a^8$.
+Since $N(B,k)\le(B+1)^k$ by induction,
+\[
+       W_k\le a^{8(k+1)},\qquad T_k\le a^{14(k+1)} .
+\]
+The node allocation $1+nT_k(1+n)$ is at most
+$(n+1)^2a^{14(k+1)}$. Apply Theorem~\ref{thm:rank}.
+As the explicit encoding includes all labels, $n\le L$.
+Thus $w+1\le(W_j+1)(L+1)$ and $T_k\le T_j$. Adding one to each
+power bound costs at most one extra power of its base, giving
+the claimed estimate for $F_c$.
+\end{proof}
+
+\subsection{Bit implementation}
+
+The algorithm takes $2^{O(k\log(k+2))}L^{O(1)}$ deterministic bit
+time. Here are details of the implementation underlying that
+conclusion. Write a natural number in binary preceded by its
+bit length in unary and a zero, taking a single digit for zero.
+Prefix lists by their lengths in this code. The input lists $k$,
+the labels and the rows of clusters of labels. Lists in the input
+can be read in their given order. The graph output lists a root,
+vertices and arcs, tagging each vertex as a label or an internal
+number. Sort vertices by twice their number plus the tag and arcs
+by pairing the endpoint codes. The time assignment can be
+reconstructed from the assembly.
+
+Each row restriction is obtained by erasure, size tests and
+duplicate elimination. Sibling, order and cover tests are scans
+on objects of length polynomial in $L$. There are at most $n$
+path edges at any stage of the chart loops. Testing all pairs
+of links, all endpoint pairs, and all pairs of clusters in one
+row takes polynomial time. Even recomputing every test after each
+deletion costs only a fixed polynomial in $L$. The tests against
+$C_j$ and the ends use arithmetic on integers of bit length
+$O(L)$. Subsets of at most $j+1$ pieces can be generated in
+increasing cardinality by increasing index tuples, stopping at
+the number of pieces. No loop of length $j$ is needed when it
+exceeds that number. The paired enumeration takes polynomial
+delay per trial. The sweep scans missed rows and later positions,
+and its fuel is at most $1+n$. Keep only the cheapest valid donor
+set per label.
+
+A depth-first search uses at most $n$ active levels. Each stores
+the current profile, iteration indices and moves, all of polynomial
+length in $L$. Reverse assembly uses at most $n-1$ steps with at
+most $n$ new vertices per step. Fresh consecutive internal numbers
+suffice. Each budget starts with a node, so the cost of budget
+iteration is included in the count. Consequently the implementation
+uses at most $U^{c}$ steps for some fixed integer $c$, allowing
+polynomial overhead for storage and output. In particular, finite
+lists and loop indices can be stored as delimited binary strings
+on a tape. Each comparison, copy, update or insertion can be
+performed with polynomially many scans and shifts of the used
+portion. A fixed finite set of marks and separators can be coded
+in constant-size bit blocks, with finite control handling the
+offsets, the input conversion and the final contiguous output.
+The machine can stop at the first output bit followed by the
+rest of the output and a blank, with acceptance in the control.
+This gives the bit bound with a fixed polynomial exponent by
+Lemma~\ref{lem:cost}.
+
+\begin{corollary}\label{cor:tape}
+Suppose a finite one-tape controller evaluates the search in
+at most $U^c$ steps on well-formed encodings, accepting exactly
+when there is a plan at the least successful budget and writing
+an assembly of such a plan on acceptance. It solves the optimal
+network problem in $F_c(j)(L+1)^{2c}$ steps for any parameter
+$j\ge k$. This includes $j=k$ on binary input trees,
+$j=k+R$ for maximum refinement-list size $R$ on inclusion-maximal
+rows, and $j=k+\Delta+h$ for maximum input outdegree $\Delta$ and
+maximum multifurcation depth $h$.
 \end{corollary}
 \begin{proof}
-Repeatedly apply Lemma~\ref{free} and store the pairs for reversing. If one taxon remains, return the lifted tree. If any remaining input has more than $2k$ bottom internal vertices, reject by Lemma~\ref{bottom}. Otherwise the counting argument of that lemma gives at most $2kh$ multifurcations per input even on a negative instance. Apply Theorem~\ref{branch} with $R=((2\Delta-3)!!)^{2kh}$ and restore the shared pairs in reverse order. All preprocessing uses polynomial time.
+Theorem~\ref{thm:rank} gives the acceptance condition and optimality
+of the written graph. Increasing the simulation fuel beyond a halt
+preserves the result, by induction on the halting run.
+Lemma~\ref{lem:cost} supplies a computable factor and enough fuel
+in every case.
 \end{proof}
 
-\section{Range of the bounds}
-The output convention changes the existence question even for one-cluster inputs.
-\begin{theorem}\label{star}
-On $X=\{x,a_1,\ldots,a_m\}$ require the $m$ cherries $\{x,a_i\}$ in separate trees, with all other leaves attached to the root. For $m\ge2$ the multi-parent temporal optimum is $m-1$. For $m\ge3$ there is no strictly binary temporal witness, at any rank.
+The formal search and its charge bounds are independent of any
+machine hypothesis. In the one-tape interface the premise of
+Corollary~\ref{cor:tape} is named \texttt{Compiles}. The
+implementation argument above is mathematical. The Lean proof
+of the corollary takes this premise explicitly and does not
+synthesize a finite transition table.
+
+\section{Switchings and small negative subprofiles}
+
+\begin{lemma}\label{lem:sw}
+A network of rank $r$ has at most $2^r$ switchings. In a feasible
+instance at most $2^k$ switching rows suffice to refine all input
+rows.
+\end{lemma}
+\begin{proof}
+A switching is determined by its parent function at nonroots.
+For any list of positive indegrees,
+$\prod d_i\le 2^{\sum(d_i-1)}$ since $d\le2^{d-1}$ by induction.
+Apply this to the nonroot indegrees and take the image of the
+switchings under the map to their clades.
+\end{proof}
+
+\begin{lemma}\label{lem:binary}
+The proper nonsingleton cluster family of any switching is laminar
+and has $\max(0,n-2)$ members. Whenever it contains an input row,
+it belongs to that row's list of binary refinements.
+\end{lemma}
+\begin{proof}
+Unique predecessors and acyclicity make the ancestors of a common
+leaf comparable. This gives laminarity. Any laminar row has at most
+$\max(0,n-2)$ members. For $n>2$ choose a sibling pair $x,y$ in a
+smallest nonsingleton hierarchy cluster. Erasing $x$ maps the row
+injectively to the restricted row together with the possible singleton
+$\{y\}$, since $y$ records whether $x$ was present. Induct on $n$.
+
+For the reverse inequality take a latest internal event and its
+chosen donor $y$ in the switching. Erasing the picked label $x$
+from the large switching clades recovers every smaller switching
+clade at the corresponding surviving vertex. For $n>2$ it also
+recovers $\{y\}$ from the proper cherry $\{x,y\}$. Thus there is
+at least one more clade than in the smaller switching. Induction
+gives equality, with no proper nonsingleton clusters for $n\le2$.
+In a hierarchy every internal vertex has at least two children,
+so equality gives precisely the binary refinements.
+\end{proof}
+
+\begin{lemma}\label{lem:lists}
+Give each row a list of at most $R$ choices and fix any predicate
+of validity on sets of choices with the empty set valid.
+If no valid set of at most $d$ choices meets all lists, the same
+holds for some nonempty subfamily of size at most
+$N(R,d)=\sum_{i=0}^d R^i$.
+
+In the network problem take $d=2^k$. Suppose a valid network of
+rank at most $k$ exists on $X$ without row constraints. Suppose
+each list consists of refinements of its row and contains an actual
+switching row of every such network displaying that row. Then
+infeasibility is witnessed by a nonempty subprofile of the stated
+size.
+\end{lemma}
+\begin{proof}
+Start with a set $A$ of selected choices, initially empty.
+If $A$ has no valid superset of size at most $d$, retain no row
+here. Otherwise some list misses $A$, since a valid extension
+would still meet every list met by $A$. Retain that row.
+If $|A|<d$ branch by adjoining each choice from that list.
+Each branch adds a fresh element. At capacity the retained row
+already excludes every extension. Inductively the union of all
+retained rows excludes every valid extension, since a covering
+extension must follow one of the branches. This includes an
+empty missed list, where there are no possible branches.
+The empty set is valid, so at least one row is retained from the
+initial call. The recursion $N(R,i+1)=1+RN(R,i)$ proves the
+geometric sum bound by induction.
+
+For networks a valid choice set is simultaneously displayable
+within budget. Covering the lists implies display of their rows
+by refinement. Conversely, from a witness take its switching
+rows. These choices are valid and meet the relevant lists by
+hypothesis, with size at most $2^k$ by Lemma~\ref{lem:sw}.
+\end{proof}
+
+\begin{theorem}\label{thm:negative}
+Suppose each inclusion-maximal input row has at most $R$ binary
+refinements. If the profile is infeasible at rank $k$, some
+nonempty subprofile on the same labels with at most
+$\sum_{i=0}^{2^k} R^i$ rows is infeasible at that rank.
 \end{theorem}
 \begin{proof}
-Picking $x$ first needs every $a_i$ as a donor and leaves a profile of stars. Its cost is $m-1$. For $m=2$ the two incompatible rooted triplets require positive rank. For $m\ge3$, picking $a_i$ first requires $x$ in row $i$ and at least two further distinct donors: a candidate $a_j$ fails as sibling in row $j$. Conversely any two other donors cover those rows. After deleting $a_i$ the same instance on $m-1$ donors remains, together with a redundant star. Induction gives cost at least $2+(m-2)$ for this first choice. This proves the optimum. Since no initial pick has a cover of size two when $m\ge3$, the binary necessity in Lemma~\ref{free} proves impossibility.
+Every row is contained in a maximal one by finiteness, so discard
+nonmaximal rows. A single row can always be resolved at rank zero
+by repeatedly deleting one of a pair of siblings in a smallest
+nonsingleton hierarchy cluster, using Lemma~\ref{lem:events}.
+In particular there is an unconstrained network.
+Use the full binary refinement lists. Lemma~\ref{lem:binary}
+supplies actual switching refinements, so Lemma~\ref{lem:lists}
+applies.
 \end{proof}
 
-The path parameter permits arbitrarily many initial multifurcations. As an example take a balanced binary subtree with $s$ disjoint four-leaf pendant subtrees at the same depth. In any chosen half of these subtrees, contract one designated edge above a cherry to give a ternary vertex. Use one input for each choice of half. Attach the balanced subtree at a new root alongside a three-leaf subtree whose two alternative rooted triplets both occur among the inputs. A rank-one temporal network realizes the two triplets by attaching a reticulate leaf to the pendant edges of its two possible siblings at equal time. All contractions are refinements of the original balanced subtree. Thus $k=1$, $\Delta=3$, $h=1$, and both the number of distinct undominated inputs and the total number of multifurcations per initial input can grow. The incompatible rooted triplets preclude a tree witness.
+\section{Structural bounds for bounded-degree profiles}
 
-Depth does not follow from $k$ and $\Delta$. Place a long binary caterpillar spine above the same conflicting triplet gadget, with one leaf on every successive spine vertex. In one input contract disjoint consecutive pairs of spine vertices in the first parity class, and in the other contract pairs in the opposite parity class, leaving the edge entering the gadget intact. Each resulting multifurcation has two pendant leaves and one internal child. No pair of spine leaves shares a parent in both rows, and the two triplets have different cherries, so the zero-cost rule stops. The same rank-one temporal gadget under the uncontracted spine displays both inputs, and $h$ is unbounded. The unrestricted algorithms for two inputs already handle this example. For arbitrary profiles with unbounded $h$, the optional degree parameter in the original question still leaves a gap.
+The following estimates give additional rejection tests and an
+alternative way to locate a first move. A \emph{bottom} is a
+nonsingleton hierarchy cluster all of whose children are leaves.
+
+\begin{lemma}\label{lem:mark}
+For a plan of charge at most $k$ there is a set of at most $3k$
+labels with a subset of at most $2k$ for each row such that every
+nonsingleton hierarchy cluster of that row either meets its
+subset or contains a shared pair. Hence every row of a reduced
+feasible profile has at most $2k$ bottoms.
+\end{lemma}
+\begin{proof}
+Lift the marks from the tail of the plan, initially using no
+marks on a singleton. For a free move $(x,\{y\})$ add nothing.
+Any cluster containing $x$ contains the shared pair, while
+one omitting $x$ omits $y$ too. For a paid move $(x,D)$ with
+$d=|D|$, add $x$ and all donors globally. In a row mark $x$
+and all donors except a chosen sibling of $x$ in that row.
+These additions are at most $d+1\le3(d-1)$ and $d\le2(d-1)$
+respectively.
+
+In either case an unmarked cluster still needing a pair omits
+$x$ and all donors and occurs in the restriction, possibly as
+the root. A shared pair there is shared before the deletion.
+Indeed a lost separator would have to consist of $x$ and one
+member of the pair. The donor covering that row must then
+be that member, a contradiction. This proves the induction.
+In a reduced profile all bottoms must meet the row's subset,
+and distinct bottoms are disjoint by laminarity and minimality.
+\end{proof}
+
+\begin{lemma}\label{lem:depth}
+Every internal vertex has a bottom at or below it. A row with
+$b$ bottoms and at most $h$ multifurcations along any path to
+a leaf has at most $bh$ multifurcations, hence at most $2kh$
+when $b\le 2k$.
+\end{lemma}
+\begin{proof}
+Inside a nonsingleton cluster choose a smallest nonsingleton
+subcluster from the hierarchy. It must have only singleton
+children. Assign each multifurcation to such a bottom. All those
+assigned to one bottom lie on a path to any of its leaves.
+\end{proof}
+
+This recovers the refinement-list estimate for a reduced feasible
+profile. A vertex with $d$ children admits $(2d-3)!!$ resolutions
+of the distinguishable child subtrees. Inserting the last child
+can subdivide an edge of the binary resolution of the others or
+create a root above it. Removing that child inverts the operation.
+Choices at different multifurcations are independent. By
+Lemmas~\ref{lem:mark} and~\ref{lem:depth}, the maximum list size is
+at most $((2\Delta-3)!!)^{2kh}$ when $n\ge2$.
+
+A \emph{fan} of a row $t$ is a set $A\subseteq X$ such that any
+cluster of $t$ containing two distinct members contains all of $A$.
+Write $d$ for a bound on all fan sizes. This property of a profile
+persists on deletion, since any distinguishing cluster on surviving
+fan members survives the deletion.
+
+\begin{lemma}\label{lem:width}
+For $n\ge2$ the maximum outdegree bounds fan sizes. Binary rows
+have fan size at most two. On inclusion-maximal rows one may take
+$d=\max(2,R+1)$ when each such row admits at most $R$ binary
+refinements.
+\end{lemma}
+\begin{proof}
+For $|A|\ge2$ take a smallest hierarchy cluster containing $A$.
+Its children containing fan labels are distinct, one per label.
+
+For $|A|\ge3$ fix $x\in A$ and for each $y\in A\setminus\{x\}$
+join the child containing $x$ with the one containing $y$.
+Their union is a proper cluster compatible with the row, since
+there is a third fan label. Each enlarged row has a binary
+refinement by a common-sibling deletion plan for that single
+row and Lemmas~\ref{lem:events} and~\ref{lem:binary}.
+Two different joins cross and cannot occur in the same refinement,
+giving at least $|A|-1$ distinct refinements. A binary row already
+has maximum possible size, so admits only itself.
+\end{proof}
+
+Join two distinct labels in a graph on $X$ if they are siblings
+in some row. Let $M(x)$ be its neighbor set and let $Y_k$ be the
+union of the proper input clusters of size at most $k+1$.
+
+\begin{lemma}\label{lem:local}
+For a reduced feasible profile with $n\ge2$, its rows are contained
+in at most $2^k$ laminar families, each with all its clusters and the
+root hit by a common set of at most $3k$ markers. Put
+\[
+    H=2^k\,3k(2d),\qquad J=2^k\,3k(k+1)(1+H)^k .
+\]
+Then $|M(x)|\le H$. Some plan within budget starts within
+distance $k$ of $Y_k$, with donors chosen among the neighbors
+of that label. There are at most $J\,2^H$ such candidate moves.
+\end{lemma}
+\begin{proof}
+Take the switching families from Lemma~\ref{lem:sw} and in each
+keep only clusters occurring in some input. Lemma~\ref{lem:mark}
+provides the common marker set. Within one family, clusters of
+size at most $k+1$ through a marker are nested and their union
+has size at most $k+1$. Thus $|Y_k|\le2^k\,3k(k+1)$.
+
+For a neighbor $y$ of $x$, choose a row witnessing the relation
+and a family $u$ containing the row. Choose a marker $a$ in the
+smallest cluster of $u$ containing $y$, allowing the root.
+Group neighbors by $(u,a)$. The signatures of neighbors within
+one group, taken in $u$, are nested, since every cluster
+through such a neighbor contains $a$ and these clusters form
+one chain.
+
+Consider first the neighbors $z$ having a cluster $B$ of $u$
+through $z$ that omits $x$. Choose $y$ of maximum signature in
+this part and take a row witnessing $x\sim y$ within $u$.
+Any cluster of this row through $z$ contains $y$, hence $x$.
+Conversely any cluster of this row through $x$ contains $y$ and
+$a$, so it intersects $B$ and must contain $B$ by laminarity.
+Thus all such neighbors are siblings of $x$ in this one row.
+For the remaining neighbors take a minimum signature $y$ among
+them and its witnessing row. Every cluster through $x$ in that
+row contains $y$ and hence all remaining neighbors. Every
+cluster of $u$ through a remaining neighbor contains $x$ by
+definition. Each nonempty part is therefore a fan of size at
+most $d$, giving the bound on $|M(x)|$.
+
+For locality induct on a plan. Discard donors that cover no row.
+Suppose its first label $x$ is outside $Y_k$. The move costs
+at least one. Deleting $x$ creates no new siblings and leaves
+a reduced profile with at least two labels. With remaining
+budget $j<k$ the smaller seed set lies in $Y_k$, since lifting
+a cluster adds at most one label. The next first label $y$
+supplied by induction is within original distance $j$ of $Y_k$.
+If $x,y$ are neighbors then $x$ satisfies the required bound.
+Otherwise $y$ is not a retained donor of $x$. Its move can go
+first, and $x$ can follow with its retained donors, at no
+increase in cost. Each expansion by one step multiplies the
+candidate count by at most $1+H$. For each resulting label
+there are at most $2^H$ donor subsets.
+\end{proof}
+
+\section{Why the donor cap matters}
+
+Take $X=\{x,a_1,\ldots,a_m\}$ with $m\ge2$ and let row $i$
+have the single proper nonsingleton cluster $\{x,a_i\}$.
+
+\begin{lemma}\label{lem:star}
+A cover for $x$ requires every $a_i$. A cover for $a_j$ requires
+$x$ and at least two of the other $a_i$. Any such pair together
+with $x$ suffices. In particular
+for $m\ge3$ every possible first move needs more than two donors.
+\end{lemma}
+\begin{proof}
+In row $i$ the only sibling of $x$ is $a_i$. Row $j$ forces $x$
+for the deletion of $a_j$. For $i\ne j$, the available donors
+in row $i$ are the labels $a_\ell$ with $\ell\ne i,j$.
+Any single proposed $a_\ell$ fails in its own row, whereas two
+distinct choices cover every such row.
+\end{proof}
+
+\begin{theorem}\label{thm:star}
+The multiparent optimum is $m-1$. For $m\ge3$ no binary witness
+exists at any rank.
+\end{theorem}
+\begin{proof}
+Use the plan characterization of Lemma~\ref{lem:events}.
+Picking $x$ first with all $m$ donors costs $m-1$ and leaves
+only stars, admitting free completion. For the lower bound
+it suffices that the profile contain the indicated rows, with
+additional rows allowed. If $x$ goes first it must pay the full
+cost. A donor going first needs the center in its own row and
+at least two other donors to handle the other rows. For $m=2$
+this is impossible. For $m\ge3$ the same family on $m-1$ donors
+survives, giving at least $2+(m-2)$ by induction. For binary
+output every first move when $m\ge3$ violates the donor cap.
+\end{proof}
+
+The center construction uses one high-indegree reticulation.
+This explains the parameter distinction even when each row
+contains just one required cluster.
+
 \begin{thebibliography}{9}
-\bibitem{dag} M. Bordewich et al., Algorithms and Complexity in Phylogenetics, Dagstuhl Reports 9(10), 134--154 (2020). \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
-\bibitem{borst} S. Borst, L. van Iersel, M. Jones and S. Kelk, New FPT algorithms for finding the temporal hybridization number for sets of phylogenetic trees, Algorithmica 84, 2050--2087 (2022). \href{https://doi.org/10.1007/s00453-022-00946-8}{doi:10.1007/s00453-022-00946-8}.
-\bibitem{vks} L. van Iersel, S. Kelk and C. Scornavacca, Kernelizations for the hybridization number problem on multiple nonbinary trees, JCSS 82, 1075--1089 (2016). \href{https://arxiv.org/abs/1311.4045}{arXiv:1311.4045}.
-\bibitem{bod} H. Bodlaender, A linear-time algorithm for finding tree-decompositions of small treewidth, SIAM J. Comput. 25, 1305--1317 (1996). \href{https://doi.org/10.1137/S0097539793251219}{doi:10.1137/S0097539793251219}.
-\bibitem{courcelle} B. Courcelle, The monadic second-order logic of graphs. I. Recognizable sets of finite graphs, Inf. Comput. 85, 12--75 (1990). \href{https://doi.org/10.1016/0890-5401(90)90043-H}{doi:10.1016/0890-5401(90)90043-H}.
+\bibitem{dag}
+M.~Bordewich, B.~Dorn, S.~Linz and R.~Niedermeier, editors.
+Algorithms and Complexity in Phylogenetics.
+\emph{Dagstuhl Reports} 9(10), 134--151 (2020).
+\href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
+
+\bibitem{borst}
+S.~Borst, L.~van Iersel, M.~Jones and S.~Kelk.
+New FPT Algorithms for Finding the Temporal Hybridization Number
+for Sets of Phylogenetic Trees.
+\emph{Algorithmica} 84, 2050--2087 (2022).
+\href{https://doi.org/10.1007/s00453-022-00946-8}{doi:10.1007/s00453-022-00946-8}.
+
+\bibitem{vks}
+L.~van Iersel, S.~Kelk and C.~Scornavacca.
+Kernelizations for the hybridization number problem on multiple
+nonbinary trees.
+\emph{Journal of Computer and System Sciences} 82, 1075--1089 (2016).
+\href{https://doi.org/10.1016/j.jcss.2016.03.006}{doi:10.1016/j.jcss.2016.03.006}.
 \end{thebibliography}
 \end{document}

@@ -6,6 +6,7 @@ public import BlobQueries.Defs
 
 namespace BlobQueries
 
+/-- `lem:ledger` Edge balance bounds the total length of contraction lists. -/
 theorem ledger_conservation {before after : Nat} {removed : List Nat}
     (h : Ledger before after removed) :
     after + removed.sum ≤ before + removed.length := by

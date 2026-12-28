@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Independent exact audit: backward equations, all25 split polynomials, root scores.
+"""Backward equations, split polynomials, root scores and empirical certificates.
 
 Requires SymPy. This calculation uses a backward Kolmogorov recursion and a
 closed root-split probability, independently of the Lean forward transition
-kernel and integer history counts. It is an audit, not a formal proof.
+kernel and integer history counts.
 """
 from pathlib import Path
 import sympy as s,json
@@ -46,7 +46,7 @@ P=json.loads(Path(__file__).with_name('split_polynomials.json').read_text())
 for key,val in P.items():
     A=sum(1<<(ord(c)-97) for c in key)
     assert s.expand(compute(A)-s.sympify(val))==0,key
-print('Independent backward-Kolmogorov calculation matches all 25 split polynomials.')
+print('Independent backward-Kolmogorov calculation matches the split polynomials.')
 q={k:s.sympify(v) for k,v in P.items()}
 scoreA=-q['ab']-2*q['acd']+2*q['ce'];scoreB=-q['cd']-2*q['abc']+2*q['ae'];scoreC=-q['ef']-2*q['abe']+2*q['ac']
 S=w**4+w**3+w**2+3*w+3
@@ -61,7 +61,7 @@ from fractions import Fraction
 from infer_root import infer, SPLITS
 substitution={x:s.Rational(1,2), y:s.Rational(2,3), z:s.Rational(3,4), w:s.Rational(1,2)}
 example={key:str(q[key].subs(substitution)) for key in SPLITS}
-Path(__file__).with_name('example.json').write_text(json.dumps(example,indent=2)+'\n')
+assert json.loads(Path(__file__).with_name('example.json').read_text()) == example
 for root,perm in enumerate(((2,0,1),(1,2,0),(0,1,2))):
     data={}
     for row in (SPLITS[:3],SPLITS[3:6],SPLITS[6:]):
@@ -79,4 +79,36 @@ for bad in ({}, {**example,'ab':'-1/10'}, {**example,'cd':'2'}):
 try: infer(example,Fraction(-1,10))
 except ValueError: pass
 else: raise AssertionError('Negative error bound was accepted')
-print('Exact classifier checks pass for all three roots, a central tie, and error certificates.')
+print('Exact classifier checks pass for each root, a central tie and error certificates.')
+
+from infer_pooled import TAXA, ACROSS, LOSSES, canonical, scores, infer_trees
+
+patterns = {canonical("".join(a)) for size in (2,3) for a in combinations(sorted(TAXA), size)}
+assert patterns == set(q)
+for i, (bad, across) in enumerate(zip(LOSSES, ACROSS)):
+    mean = sum(q[k] for k in across) / 2 - sum(q[k] for k in bad)
+    assert s.expand(mean - (scoreA, scoreB, scoreC)[i]) == 0
+    assert all(s.expand(q[k] - q[SPLITS[i+6]]) == 0 for k in across)
+    assert all(s.expand(q[k] - q[SPLITS[i+3]]) == 0 for k in bad if len(k)==3)
+trees = []
+for group in combinations(sorted(patterns),3):
+    try:
+        row = scores(list(group))
+    except ValueError:
+        continue
+    assert max(row)-min(row) <= Fraction(3,2)
+    assert scores(["".join(TAXA-set(k)) for k in group]) == row
+    trees.append(group)
+assert len(trees)==105
+assert scores(["de","ac","abc"]) == (Fraction(1,2),-1,Fraction(1,2))
+strong = ["ace","ce","df"]
+assert infer_trees([strong],Fraction(1,20))["certified_topology"] is None
+assert infer_trees([strong]*50,Fraction(1,20))["certified_topology"] == "(((c,d),(e,f)),(a,b))"
+assert infer_trees([["ab","cd","ef"]],Fraction(1,20))["winner"] is None
+for bad in (["ab","ac","ad"],["ab","ab","cd"],["ab","dc","abef"],["xx","ab","ce"]):
+    try:
+        scores(bad)
+    except ValueError:
+        continue
+    raise AssertionError("Invalid tree accepted")
+print("Verified pooled means, compatibility, sharpness, ties and the level rule.")

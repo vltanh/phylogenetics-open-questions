@@ -20,9 +20,9 @@ theorem at_branch_scores (a b : Gene) (t : Tag) (l r : Host) :
   constructor
   · rintro ⟨e, rfl⟩
     cases e <;>
-      simp only [Set.mem_union, convolution, Set.mem_setOf_eq, At.score, AtScores, DownScores] <;>
+      simp only [Set.mem_union, convolution, Set.mem_ofPred_eq, At.score, AtScores, DownScores] <;>
       aesop
-  · simp only [Set.mem_union, convolution, Set.mem_setOf_eq]
+  · simp only [Set.mem_union, convolution, Set.mem_ofPred_eq]
     intro hp
     rcases hp with ((((((hp | hp) | hp) | hp) | hp) | hp) | hp)
     · rcases hp with ⟨x, ⟨ex, rfl⟩, y, ⟨ey, rfl⟩, rfl⟩
@@ -68,7 +68,7 @@ theorem down_unary_scores (g : Gene) (h : Host) :
           intro hx
           obtain ⟨x⟩ := hx
           -- No exact-root LCA constructor can end at a unary occurrence.
-          have rec : ∀ g : Gene, ¬Nonempty (At g (.unary h)) := by
+          have noUnary : ∀ g : Gene, ¬Nonempty (At g (.unary h)) := by
             intro g
             induction g with
             | leaf x => rintro ⟨z⟩; cases z
@@ -76,7 +76,7 @@ theorem down_unary_scores (g : Gene) (h : Host) :
                 rintro ⟨z⟩
                 cases z with
                 | both x y => exact ia ⟨x⟩
-          exact rec g ⟨x⟩
+          exact noUnary g ⟨x⟩
         exact (hn ⟨e⟩).elim
   · rintro ⟨e, rfl⟩
     exact ⟨Down.unary e, rfl⟩
@@ -91,7 +91,9 @@ theorem profile_covers {A : Set Score} {p : Score} (hp : p ∈ A) :
   refine ⟨(p.1, Nat.find hex), ⟨Nat.find_spec hex, ?_⟩, rfl, ?_⟩
   · intro q hq hd
     apply Nat.find_min' hex
-    simpa only [← hd, Prod.eta] using hq
+    change q.1 = p.1 at hd
+    rw [← hd]
+    exact hq
   · exact Nat.find_min' hex (by simpa using hp)
 
 theorem profile_unique {A : Set Score} {p q : Score}
@@ -217,7 +219,7 @@ theorem branching_call_count (r : ℕ) : calls r + 1 = 2 ^ (r + 1) := by
 
 theorem event_loss_identity (e : Event) : e.loss = e.dc + 2 * e.dup := by
   cases e with
-  | mk a b d => cases d <;> simp [Event.loss, Event.dc, Event.dup] <;> ring
+  | mk a b d => cases d <;> simp [Event.loss, Event.dc, Event.dup]
 
 theorem event_sum_loss_identity (es : List Event) :
     (es.map Event.loss).sum = (es.map Event.dc).sum + 2 * (es.map Event.dup).sum := by

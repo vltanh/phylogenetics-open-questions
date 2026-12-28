@@ -20,11 +20,12 @@ theorem prefixEndpoint_succ (intervals : Finset (ℕ × ℕ)) (i : ℕ) :
   have hf : intervals.filter (fun p => p.1 ≤ i + 1) =
       intervals.filter (fun p => p.1 ≤ i) ∪ intervals.filter (fun p => p.1 = i + 1) := by
     ext p
-    simp only [Finset.mem_filter, Finset.mem_union]
-    omega
+    by_cases hp : p ∈ intervals
+    · simp only [Finset.mem_filter, Finset.mem_union, hp, true_and]
+      omega
+    · simp [hp]
   unfold prefixEndpoint endpointBucket
   rw [hf, Finset.sup_union]
-  rfl
 
 /-- Taking a prefix maximum of right endpoints gives the exact profile;
 natural subtraction automatically discards already-ended intervals. -/
@@ -51,7 +52,7 @@ theorem compressed_sweep {α : Type*} [DecidableEq α] {x y : List α}
     (a : Anchor x y) (k i : ℕ) :
     compressedProfile a k i = prefixEndpoint (compressedIntervals a k) i - i := by
   have h := interval_sweep (compressedIntervals a k) i
-  simpa [compressedIntervals, compressedProfile, Finset.sup_image] using h
+  simpa [compressedIntervals, compressedProfile, Finset.sup_image, Function.comp_def] using h
 
 /-- At most 2e+1 diagonals exist at budget e; this is the classical
 bounded-edit frontier count, independently of extension lengths. -/

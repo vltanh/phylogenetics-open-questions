@@ -8,7 +8,7 @@ IGNORE={'.git','.lake','__pycache__','submission'}
 FILES=sorted(p for p in ROOT.rglob('*') if p.is_file()
              and not any(s in IGNORE for s in p.relative_to(ROOT).parts)
              and p.suffix not in {'.aux','.log','.out','.toc','.pyc'})
-manifest={'question':'yang2011.1','status':'Partial','Lean_compiled':False,
+manifest={'question':'yang2011.1','status':'Partial','verification_record':'docs/verification.md',
           'files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,
                     'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in FILES]}
 text=json.dumps(manifest,indent=2)+'\n'

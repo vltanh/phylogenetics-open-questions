@@ -14,11 +14,12 @@ theorem small_recurrenceQ : ∀ F : Finset (Finset (Fin 3)), Valid F →
     ∀ C ∈ F, ∀ x, smallRowQ F C x =
       ((if x ∈ clean F C then (1 : ℚ) else 0) +
         ∑ D ∈ (children F C).attach, smallRowQ F D.1 x) / arity F C := by
-  decide
+  unfold Valid
+  decide +kernel
 
 theorem small_row_cast (F : Finset (Finset (Fin 3))) (C : Finset (Fin 3)) (x : Fin 3) :
     (smallRowQ F C x : ℝ) = uniformCoeff C x + rankThreeDefect F C x := by
-  simp [smallRowQ, uniformCoeff, rankThreeDefect, indicator]
+  simp [smallRowQ, uniformCoeff, rankThreeDefect, indicator, apply_ite ((↑) : ℚ → ℝ)]
 
 theorem small_coefficients (F : Finset (Finset (Fin 3))) (hF : Valid F)
     (C : Finset (Fin 3)) (hC : C ∈ F) (x : Fin 3) :
@@ -28,7 +29,8 @@ theorem small_coefficients (F : Finset (Finset (Fin 3))) (hF : Valid F)
         ∑ E ∈ (children F D).attach, (smallRowQ F E.1 y : ℝ)) / arity F D := by
     intro D hD y
     simp only [indicator]
-    exact_mod_cast small_recurrenceQ F hF D hD y
+    simpa [apply_ite ((↑) : ℚ → ℝ), Rat.cast_sum] using!
+      congrArg ((↑) : ℚ → ℝ) (small_recurrenceQ F hF D hD y)
   rw [← small_row_cast]
   exact esCoeff_unique F (fun D y => (smallRowQ F D y : ℝ)) hrec C hC x
 
@@ -36,12 +38,14 @@ theorem small_sign_pattern : ∀ F : Finset (Finset (Fin 3)), Valid F → ∀ C 
     (∀ x, smallRowQ F C x - (if x ∈ C then (1 : ℚ) else 0) / C.card = 0) ∨
     ∃ s ∈ C, 0 < smallRowQ F C s - (if s ∈ C then (1 : ℚ) else 0) / C.card ∧
       ∀ x, x ≠ s → smallRowQ F C x - (if x ∈ C then (1 : ℚ) else 0) / C.card ≤ 0 := by
-  decide
+  unfold Valid
+  decide +kernel
 
 theorem small_center_exists : ∀ F : Finset (Finset (Fin 3)), Valid F → ∀ C ∈ F,
     C.card = 3 → ((triplePairs F C).card = 1 ∨ (triplePairs F C).card = 2) →
     ∃ x, TripleCenter F C x := by
-  decide
+  unfold Valid
+  decide +kernel
 
 variable {α : Type*} [DecidableEq α]
 
@@ -85,7 +89,7 @@ theorem three_taxon_model (F : Finset (Finset α)) (hF : Valid F)
     have hAF := (Finset.mem_filter.mp hA).2
     have hne := hF (A.map f) hAF
     simpa using hne
-  have htopH : (Finset.univ : Finset C) ∈ H := by simp [H, htop, hC]
+  have htopH : (Finset.univ : Finset C) ∈ H := Finset.mem_filter.mpr ⟨Finset.mem_univ _, htop.symm ▸ hC⟩
   let g : C ↪ Fin 3 := (Fintype.equivFin C).toEmbedding.trans
     (Fin.castLEEmb (by simpa using hc))
   let G := mapFamily g H
@@ -101,8 +105,8 @@ theorem three_taxon_model (F : Finset (Finset α)) (hF : Valid F)
       (triplePairs F C).card =
           (triplePairs (mapFamily f H) ((Finset.univ : Finset C).map f)).card := by
         rw [hmap, htop, triplePairs_restrict]
-      _ = (triplePairs H Finset.univ).card := by simp [triplePairs_map, mapFamily]
-      _ = (triplePairs G D).card := by simp [G, D, triplePairs_map, mapFamily]
+      _ = (triplePairs H Finset.univ).card := by rw [triplePairs_map]; simp [mapFamily]
+      _ = (triplePairs G D).card := by unfold G D; rw [triplePairs_map]; simp [mapFamily]
   refine ⟨g, G, D, hG, hD, rfl, hcards, hpairs, ?_⟩
   intro x
   have hleft : esCoeff F C x = esCoeff H Finset.univ x := by
@@ -166,7 +170,19 @@ theorem rank_three_one_source [Nonempty α] (F : Finset (Finset α)) (hF : Valid
       intro x
       rw [small_coefficients G hG D hD x, ← small_row_cast]
     simp only [heq, uniformCoeff, indicator]
-    exact_mod_cast hs
+    rcases hs with hs | ⟨s, hD, hs, ht⟩
+    · left
+      intro x
+      simpa [apply_ite ((↑) : ℚ → ℝ)] using! congrArg ((↑) : ℚ → ℝ) (hs x)
+    · right
+      refine ⟨s, hD, ?_, ?_⟩
+      · simpa [apply_ite ((↑) : ℚ → ℝ)] using!
+          (show (0 : ℝ) < ((smallRowQ G D s - (if s ∈ D then (1 : ℚ) else 0) / D.card : ℚ) : ℝ) by
+            exact_mod_cast hs)
+      · intro x hx
+        simpa [apply_ite ((↑) : ℚ → ℝ)] using!
+          (show ((smallRowQ G D x - (if x ∈ D then (1 : ℚ) else 0) / D.card : ℚ) : ℝ) ≤ 0 by
+            exact_mod_cast ht x hx)
   rcases hsmall with hz | ⟨s, hsD, hspos, hsother⟩
   · have hzall : ∀ x, esCoeff F C x - uniformCoeff C x = 0 := by
       intro x

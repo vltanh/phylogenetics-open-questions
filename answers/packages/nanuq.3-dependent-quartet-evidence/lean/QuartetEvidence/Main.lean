@@ -1,4 +1,8 @@
-import QuartetEvidence.Defs
+module
+
+public import QuartetEvidence.Defs
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -117,13 +121,13 @@ theorem beta_wealth_counts {Ω : Type*} (label : Ω → Fin 3) (axis : Fin 3)
       simp only [wealth, factor, betaStrategy, pairCounts]
       rw [ih]
       by_cases hu : use h = true
-      · simp only [hu, if_true]
+      · simp only [hu, ite_true]
         by_cases hi : label x = first axis
-        · simp only [hi, first_ne_second axis, if_true, if_false, multiplier,
+        · simp only [hi, first_ne_second axis, ite_true, ite_false, multiplier,
             sub_zero, mul_one]
           exact (pair_capital_left _ _).symm
         · by_cases hj : label x = second axis
-          · simp only [hj, (first_ne_second axis).symm, if_false, if_true,
+          · simp only [hj, (first_ne_second axis).symm, ite_false, ite_true,
               multiplier, zero_sub, mul_neg, mul_one]
             simpa only [sub_eq_add_neg] using (pair_capital_right _ _).symm
           · simp [hi, hj, multiplier]
@@ -316,7 +320,7 @@ theorem familywise_crossing_bound {Ω Q : Type*} [Fintype Ω] [DecidableEq Q]
   let axes : Q → Fin 3 := fun q =>
     if hq : q ∈ nulls then Classical.choose (hn q hq) else 0
   have haxes (q : Q) (hq : q ∈ nulls) : AxisNull p (label q) (axes q) := by
-    simpa only [axes, dif_pos hq] using Classical.choose_spec (hn q hq)
+    simpa only [axes, dite_eq_left hq] using Classical.choose_spec (hn q hq)
   let u : Q → List Ω → ℝ := fun q => wealth (factor (label q) (axes q) (bet q (axes q)))
   let w : List Ω → ℝ := fun h => ∑ q ∈ nulls, δ q * u q h
   have hu (q : Q) (h : List Ω) : 0 ≤ u q h := by
@@ -363,7 +367,7 @@ theorem fdp_bound {Q : Type*} [DecidableEq Q] (nulls rejected : Finset Q)
   · subst rejected
     simp only [fdp, Finset.empty_inter, Finset.card_empty, Nat.cast_zero, zero_div]
     exact mul_nonneg (div_nonneg hα hmR.le) (Finset.sum_nonneg he)
-  · have hrc : 0 < rejected.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hr)
+  · have hrc : 0 < rejected.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hr)
     have hrcR : (0 : ℝ) < rejected.card := Nat.cast_pos.mpr hrc
     have hone : (1 : ℝ) ≤ rejected.card := by exact_mod_cast hrc
     have each (q : Q) (hq : q ∈ rejected ∩ nulls) :
@@ -372,7 +376,7 @@ theorem fdp_bound {Q : Type*} [DecidableEq Q] (nulls rejected : Finset Q)
       apply (div_le_iff₀ hrcR).2
       have hquot : (1 : ℝ) ≤ (α * (rejected.card : ℝ) * e q) / (m : ℝ) :=
         (le_div_iff₀ hmR).2 (by simpa only [one_mul] using hq')
-      convert hquot using 1 <;> ring
+      convert hquot using 1; ring
     calc
       fdp nulls rejected = ∑ q ∈ rejected ∩ nulls, (1 / (rejected.card : ℝ)) := by
         simp [fdp, max_eq_right hone, div_eq_mul_inv]

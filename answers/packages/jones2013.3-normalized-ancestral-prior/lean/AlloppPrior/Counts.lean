@@ -1,4 +1,7 @@
-import AlloppPrior.Basic
+module
+public import AlloppPrior.Basic
+
+@[expose] public section
 
 namespace AlloppPrior
 open scoped BigOperators
@@ -39,30 +42,32 @@ theorem all_histories_pgf {a theta : ℝ} (ha : 0 < a) (htheta : 0 < theta)
         by_cases ht : t = 0
         · simp [ht]
         · rw [ih (d + 2) (t - 1) (by omega) (by omega)]
-      simp only [stepPGF, if_neg hs, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      simp only [stepPGF, ite_eq_right hs, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       rw [hD, hT, hH]
       cases t with
       | zero =>
-          simp only [Nat.choose_zero_succ, Nat.cast_zero, mul_zero, zero_mul,
+          simp only [Nat.choose_zero_succ, Nat.cast_zero, zero_mul,
             add_zero, countPGF, mul_one]
           have heq : totalRate a theta d 0 = a * (d.choose 2 : ℝ) := by
             simp [totalRate]
           rw [heq] at hq ⊢
-          field_simp [hq]
+          have hchoose := (mul_ne_zero_iff.mp hq).2
+          field_simp [hchoose, ha.ne']
       | succ n =>
           have hn : (n : ℝ) + theta ≠ 0 := by positivity
-          simp only [Nat.succ_sub_one, countPGF, Nat.cast_choose_two,
-            Nat.cast_add, Nat.cast_one] at *
-          unfold totalRate at hq ⊢
-          simp only [Nat.cast_choose_two, Nat.cast_add, Nat.cast_one] at *
+          simp only [Nat.succ_sub_one, countPGF]
+          generalize hrate : totalRate a theta d (n + 1) = q at hq ⊢
           field_simp [hq, hn]
-          <;> ring
+          rw [← hrate]
+          simp only [totalRate, Nat.cast_choose_two, Nat.cast_add, Nat.cast_one]
+          ring
 
 /-- The prior over all indexed histories is normalized, with no dimension-dependent unknown. -/
 theorem history_normalized {a theta : ℝ} (ha : 0 < a) (htheta : 0 < theta)
     (fuel d t : ℕ) (hd : 1 ≤ d) (hf : d + 3 * t ≤ fuel + 1) :
     stepPGF a theta 1 fuel d t = 1 := by
   rw [all_histories_pgf ha htheta 1 fuel d t hd hf]
+  clear hf
   induction t with
   | zero => rfl
   | succ n ih =>
@@ -100,7 +105,6 @@ theorem countMass_stirling {theta : ℝ} (htheta : 0 < theta) (n h : ℕ) :
           push_cast
           rw [pow_succ]
           field_simp [hn, hr]
-          <;> ring
 
 /-- The exact origin-count coefficients are independent of the diploid rate and count. -/
 theorem all_histories_count {a theta : ℝ} (ha : 0 < a) (htheta : 0 < theta)
@@ -139,26 +143,27 @@ theorem all_histories_count {a theta : ℝ} (ha : 0 < a) (htheta : 0 < theta)
         · by_cases hh : h = 0
           · simp [hh]
           · rw [ih (d + 2) (t - 1) (h - 1) (by omega) (by omega)]
-      simp only [stepMass, if_neg hs, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      simp only [stepMass, ite_eq_right hs, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       rw [hD, hT, hH]
       cases t with
       | zero =>
-          simp only [Nat.choose_zero_succ, Nat.cast_zero, mul_zero, zero_mul, add_zero]
+          simp only [Nat.choose_zero_succ, Nat.cast_zero, zero_mul, add_zero]
           have heq : totalRate a theta d 0 = a * (d.choose 2 : ℝ) := by simp [totalRate]
           rw [heq] at hq ⊢
-          field_simp [hq]
-          <;> ring
+          have hchoose := (mul_ne_zero_iff.mp hq).2
+          field_simp [hchoose, ha.ne']
       | succ n =>
           have hn : (n : ℝ) + theta ≠ 0 := by positivity
           cases h with
           | zero =>
-              simp only [countMass, Nat.succ_sub_one, if_true, mul_zero, zero_mul, add_zero]
+              cases n <;> simp [countMass]
           | succ h =>
-              simp only [Nat.succ_ne_zero, if_false, Nat.succ_sub_one, countMass]
-              unfold totalRate at hq ⊢
-              simp only [Nat.cast_choose_two, Nat.cast_add, Nat.cast_one] at *
+              simp only [Nat.succ_ne_zero, ite_false, Nat.succ_sub_one, countMass]
+              generalize hrate : totalRate a theta d (n + 1) = q at hq ⊢
               field_simp [hq, hn]
-              <;> ring
+              rw [← hrate]
+              simp only [totalRate, Nat.cast_choose_two, Nat.cast_add, Nat.cast_one]
+              ring
 
 theorem countMass_nonneg {theta : ℝ} (htheta : 0 < theta) (n h : ℕ) :
     0 ≤ countMass theta n h := by

@@ -7,45 +7,6 @@ The index k means k+1 cycles with k ordinary connecting edges. -/
 
 @[expose] public section
 
--- BEGIN ARBITRARY DEFINITIONS
-namespace TwoCycleChains
-noncomputable section
-open scoped BigOperators
-
-abbrev ManyInput (k : ℕ) := (Fin (k+1) → Fin 3 → ℝ) × (Fin k → ℝ)
-
-def positiveMany {k : ℕ} (p : ManyInput k) : Prop :=
-  (∀ i j, 0 < p.1 i j ∧ p.1 i j < 1) ∧
-  (∀ i, 0 < p.2 i ∧ p.2 i < 1)
-
-def manyA {k : ℕ} (p : ManyInput k) : ℝ :=
-  (∏ i, survive2 (p.1 i 0) (p.1 i 1) (p.1 i 2)) * ∏ i, p.2 i
-
-def manyB {k : ℕ} (p : ManyInput k) : ℝ :=
-  (∏ i, survive3 (p.1 i 0) (p.1 i 1) (p.1 i 2)) * (∏ i, p.2 i)^3
-
-/-- Commutation permits listing the cycle factors before their spacers. -/
-def manyPairs {k : ℕ} (p : ManyInput k) : List (ℝ × ℝ) :=
-  List.ofFn (fun i => (survive2 (p.1 i 0) (p.1 i 1) (p.1 i 2),
-    survive3 (p.1 i 0) (p.1 i 1) (p.1 i 2))) ++
-  List.ofFn (fun i => (p.2 i, (p.2 i)^3))
-
-def manyKernel {k : ℕ} (p : ManyInput k) : Kernel 7 := chain3 (manyPairs p)
-
-def manyRegion (k : ℕ) : Set (ManyInput k) :=
-  {p | positiveMany p ∧ HalfInterior (manyA p) (manyB p)}
-
-/-- At epsilon=0 the first cycle is an asymmetric positive tree mimic;
-the other cycles and all spacers are identity transitions. Positive epsilon
-moves every padded factor into the positive finite parameter domain. -/
-def paddedMany (k : ℕ) (epsilon : ℝ) : ManyInput k :=
-  (Fin.cases ![1/2, 131/155, 119/155]
-    (fun _ => ![1/2, 1-epsilon, 1-epsilon]), fun _ => 1-epsilon)
-
-end
-end TwoCycleChains
--- END ARBITRARY DEFINITIONS
-
 namespace TwoCycleChains
 open scoped BigOperators
 
@@ -78,10 +39,10 @@ theorem many_interior_open (k : ℕ) :
           (isOpen_lt hD ((continuous_const.mul hS).mul
             ((continuous_const.sub hS).pow 2))))))
 
-/-- Theorem 13: the region is open in all 4k+3 unrestricted real parameters. -/
+/-- Theorem 13. The region is open in all 4k+3 unrestricted real parameters. -/
 theorem many_region_open (k : ℕ) : IsOpen (manyRegion k) := by
   have hc : IsOpen {p : ManyInput k | ∀ i j, 0 < p.1 i j ∧ p.1 i j < 1} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     apply isOpen_iInter_of_finite
     intro i
     apply isOpen_iInter_of_finite
@@ -89,7 +50,7 @@ theorem many_region_open (k : ℕ) : IsOpen (manyRegion k) := by
     have he : Continuous (fun p : ManyInput k => p.1 i j) := by fun_prop
     exact (isOpen_lt continuous_const he).inter (isOpen_lt he continuous_const)
   have he : IsOpen {p : ManyInput k | ∀ i, 0 < p.2 i ∧ p.2 i < 1} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     apply isOpen_iInter_of_finite
     intro i
     have he : Continuous (fun p : ManyInput k => p.2 i) := by fun_prop

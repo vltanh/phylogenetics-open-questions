@@ -169,7 +169,7 @@ def main():
     # beyond Python 3.11+'s default limit on integer-to-decimal conversion.
     if hasattr(sys, "set_int_max_str_digits"):
         sys.set_int_max_str_digits(0)
-    print(json.dumps({"status": "Partial for fu1992-construction.1; exact stated model count",
+    print(json.dumps({"status": "Exact balanced-transversion invariant count",
                       "scope": ("rooted" if args.scope == "rooted" else "all-edge-rootings weak intersection")+
                                " balanced-transversion homogeneous linear invariants",
                       "leaves": result.leaves,

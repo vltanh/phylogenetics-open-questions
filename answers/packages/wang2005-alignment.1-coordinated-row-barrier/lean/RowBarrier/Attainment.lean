@@ -16,6 +16,7 @@ lemma separated_transfer (S : Finset α) (c e : ℕ) (hce : c ≠ e) :
     separated (transfer S c e) =
       S ×ˢ (Finset.univ \ S) ∪ (Finset.univ \ S) ×ˢ S := by
   ext z
+  rw [separated, Finset.mem_filter]
   by_cases h1 : z.1 ∈ S <;> by_cases h2 : z.2 ∈ S <;>
     simp [separated, pairs, transfer, h1, h2, hce, Ne.symm hce]
 
@@ -33,7 +34,8 @@ lemma disjoint_transfer_blocks (S : Finset α) :
 
 theorem transfer_changes (S : Finset α) (c e : ℕ) (hce : c ≠ e) :
     changes (transfer S c e) (fun _ : β => e) c e = S.card := by
-  simp [changes, moved_transfer S c e hce, moved]
+  rw [changes, moved_transfer S c e hce]
+  simp [moved]
 
 theorem transfer_score (g d : ℚ) (S : Finset α) (c e : ℕ) (hce : c ≠ e) :
     score g d (transfer S c e) (fun _ : β => e) =

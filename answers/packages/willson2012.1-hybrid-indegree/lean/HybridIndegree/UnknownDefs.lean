@@ -5,7 +5,6 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 noncomputable section
 
 namespace HybridIndegree
@@ -72,4 +71,3 @@ structure PrivateForkFamily {n : ℕ} (G : NormalNetwork n) (h : Vertex n) where
   exclusive : ∀ i j, i ≠ j → ¬G.toNetwork.Ancestor (fork i) j.val
 
 end HybridIndegree
--- END SHARED DEFINITIONS

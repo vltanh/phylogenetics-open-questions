@@ -30,14 +30,14 @@ theorem h_relation (q : Coordinates) (hq : Admissible q) :
   dsimp [h,s,r,X,Y,base,leftWeight,rightWeight,leftMiddleWeight,
     rightMinusWeight,rightPlusWeight]
   field_simp [hx,hy]
-  <;> ring
+  ring
 
 theorem fiberY_at_X (q : Coordinates) (hq : Admissible q) : fiberY q (X q)=Y q := by
   have hs : s q ≠ 0 := ne_of_gt (data_positive q hq).2.2
   dsimp [fiberY]
   rw [h_relation q hq]
   field_simp [hs]
-  <;> ring
+  ring
 
 theorem chart_at (q : Coordinates) (hq : Admissible q) :
     chart (r q) (s q) (t q) (delta q) (k q) (X q) (Y q)=q := by
@@ -76,7 +76,7 @@ theorem base_chart_ne_zero (R S T D K z w : ℝ) (hz : 1 < z) (hw : 1 < w) :
   have heq : base (chart R S T D K z w)=4/((z+1)*(w+1)) := by
     dsimp [base,chart]
     field_simp [hz0,hw0]
-    <;> ring
+    ring
   rw [heq]
   exact div_ne_zero (by norm_num) (mul_ne_zero hz0 hw0)
 
@@ -89,7 +89,7 @@ theorem observation_fiber (q : Coordinates) (hq : Admissible q) (z : ℝ)
   have hr : s q*fiberY q z-r q*z=h q := by
     dsimp [fiberY]
     field_simp [hs]
-    <;> ring
+    ring
   have hwts (i : Fin 10) : weight (fiber q z) i =
       base (fiber q z)*(weight q i/base q) := by
     rw [original_weights q hq i]
@@ -115,7 +115,6 @@ theorem observable_ratio (q : Coordinates) (hq : Admissible q) (i : Fin 10) :
   simp only [coordinateObservation]
   rw [← add_div,cross_sum]
   field_simp [hn,hd]
-  <;> ring
 
 theorem data_eq_of_observation_eq (q q' : Coordinates) (hq : Admissible q)
     (hq' : Admissible q') (heq : coordinateObservation q'=coordinateObservation q) :
@@ -176,7 +175,7 @@ theorem compatible_chart_iff (R S T D K z w : ℝ) (hz : z+1 ≠ 0) (hw : w+1 �
       2*(K*R+D*T-D*R*z-K*w)/((z+1)*(w+1)^2) := by
     dsimp [chart]
     field_simp [hz,hw]
-    <;> ring
+    ring
   have hd0 : (z+1)*(w+1)^2 ≠ 0 := mul_ne_zero hz (pow_ne_zero _ hw)
   unfold Compatible
   rw [← sub_eq_zero,hdiff]
@@ -253,7 +252,7 @@ theorem determinant_factor (p : GenericEdges) (hp : ValidGenericEdges p) :
   dsimp [determinant,k,delta,s,base,coordinates,crossPlusWeight,
     crossMinusWeight,rightMinusWeight,rightPlusWeight]
   field_simp [hx,hy]
-  <;> ring
+  ring
 
 theorem determinant_ne_zero_iff (p : GenericEdges) (hp : ValidGenericEdges p) :
     determinant (coordinates p) ≠ 0 ↔

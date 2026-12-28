@@ -1,21 +1,5 @@
-# Result and verification status
+# gu1995.1-invariant-information
 
-- Catalogue question: **Partial**.
-- Scoped mathematical theorems: **Claimed**, with complete paper arguments and source-reviewed Lean proof drafts.
-- Exact finite algebra: independently checked symbolically.
-- Gamma asymptotics: derived with cancellation-safe remainders; cross-product cancellation independently reviewed.
-- Full-data bridge: explicit JC root polynomial, class multiplicities, Laplace substitution, likelihood factorization, and Fisher equality.
-- Sharp coefficient bound: agent-reviewed Jensen/sum-of-squares proof; equality exactly at equal pendant lengths.
-- Lean compilation / elaboration: **not run**.
-- Kernel axiom audit: **prepared, not run**.
-- Palomar comparator / Nanoda: **configured, not run**.
-- Human review: **none claimed**.
-- Palomar upload: **not performed**; a deterministic package is provided.
+As α tends to zero the nuisance shape and active-fraction scores share a leading direction. Removing that direction exposes a lower-order cross term, explaining the α/log³(1/α) efficient rate versus α log(1/α) with shape known. The calculation is per site on a fixed positive-length JC tripod at fixed active fraction. It is neither a uniform moving-parameter bound nor an estimator risk theorem.
 
-## Remaining mathematical work
-
-A uniform finite-sample estimator or matching minimax theorem; joint estimation with unknown lengths; general reversible generators; larger trees; discrete-gamma approximation error; limits where invariant fraction and gamma shape move together. These are outside this PR and are not advertised as consequences of the Fisher calculation.
-
-## Prior-work boundary
-
-The original estimation objective has partial published answers and related repository contributions. The precise result proposed here is the continuous-small-shape profiled Fisher limit and its sharp JC4 coefficient. The documented search found no earlier instance of that result; it cannot certify universal novelty.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The spectral law requires positive frequencies, eventual positive class masses and explicit derivative remainders. The tripod specialization supplies these and the positive coefficient.

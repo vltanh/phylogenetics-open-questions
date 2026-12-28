@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Definitions shared verbatim with the independent Palomar challenge. -/
 noncomputable section
