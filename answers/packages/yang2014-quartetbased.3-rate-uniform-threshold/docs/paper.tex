@@ -1,30 +1,168 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{hidelinks}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
-\title{A sharp rate-uniform threshold for QuartetSuite}
+\title{Mutation rates, branch lengths and split filtering in QuartetSuite}
 \author{The-Anh Vu-Le}
-\date{29 November 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Yang et al. (2014) proposed filtering nontrivial split weights below a chosen percentage of the mean trivial full-split weight, and asked how that percentage depends on mutation rate and branch lengths. We answer the rate-uniform question completely for Jukes--Cantor quartets whose two pendants within each true cherry agree. For pendant lengths $(a,a,b,b)$ and internal length $s$, with $a,b,s>0$, a single percentage succeeds at every positive mutation rate if and only if $s\ge(a+b)/6$; the percentage is necessarily $100/3$. The equal-pendant case is $s\ge t/3$. The sufficiency includes finite mixtures of rates and, more generally, mixtures of admissible paired-cherry laws, even when their trivial-weight minimizing candidates differ. We derive the actual quartet and trivial weights from the four-state site law, give the exact feasible percentage interval at every parameter point, and provide a rational calculator. An asymmetric positive-edge example shows that the analogous mean-pendant inequality does not suffice without equal pendants. This is a partial answer to catalogue question \texttt{yang2014-quartetbased.3}; larger networks, arbitrary unequal-pendant classification and other substitution models remain open.
+The threshold in QuartetSuite compares a split weight to a percentage of a mean residual. This mean can have either sign. We characterize the successful percentages at each rate for a prescribed split family. For fixed lengths and finite mixtures of finite-state reversible processes, a fixed percentage gives only finitely many changes of output as the common rate varies. Commensurable exponents and rational coefficients give an exact decision procedure. At sufficiently high Jukes–Cantor rates, a false pair split outweighs every split with at least three taxa on each side. For every binary tree with at least seven leaves, even a rate-dependent cutoff then fails. On a quartet with pendant lengths $(a,a,b,b)$ and internal length $s$, a single percentage succeeds at every positive rate exactly when $s\ge(a+b)/6$. The percentage is $100/3$. We give an exact test for arbitrary commensurable quartet lengths and exhibit a zero-pruning obstruction on five taxa.
 \end{abstract}
 
-\section{The source question and the precise experiment}
-Yang et al.\ \cite{yang} define $w(ab\mid cd)$ as the frequency of sites with the first pair equal, the second pair equal, and their two states different. A triplet weight $w(a\mid bc)$ is the frequency of $X_a\ne X_b=X_c$. Their last filtering step removes a nontrivial full split when its weight is smaller than $c/100$ times the average weight of the trivial full splits. Equality is retained. The parameter is a percentage, not an absolute site frequency. Their discussion on p.~10 asks for theory relating $c$ to mutation rate and branch length.
+\section{What the percentage measures}
+Yang et al.\ \cite{yang} ask on p.~10 how the percentage $c$ depends on mutation rate and branch length. We study recovery of a specified family $T$ of nontrivial full splits on a finite set $X$ of $n\ge4$ taxa. For a tree, take its edge splits. For a network, one can prescribe, for example, the union of the splits of its displayed trees. A choice of target is essential when the same site law admits different interpretations. We use probabilities of fully observed site patterns. The formulas apply to empirical frequencies as well.
 
-We study the literal four-taxon instance of that rule. No split-extension step or zero-pruning step occurs on four taxa, and QuartetS, QuartetA and QuartetM have the same nontrivial input weights. The three candidates are $01\mid23$, $02\mid13$ and $03\mid12$. The source's trivial rule specializes to
+Write $Q(ij\mid kl)$ for the probability of $X_i=X_j\ne X_k=X_l$, and $U(i\mid jk)$ for that of $X_i\ne X_j=X_k$. We spell out our reading of the formulas on p.~9 of \cite{yang}. The weight of a quartet is $Q$. For a pair against a block $B$ with $|B|\ge3$, set
+\begin{align*}
+ W(ij\mid B)&=\max\{0,\mathcal A_{xyz}\,H_{ij}(x,y,z)\},\\
+ 2H_{ij}(x,y,z)&=Q(ij\mid xy)-Q(xy\mid zi)+Q(zi\mid jx)\\
+ &\qquad -Q(jx\mid yz)+Q(yz\mid ij).
+\end{align*}
+Here $x,y,z$ run over ordered distinct members of $B$. The aggregate $\mathcal A$ is the average for QuartetA, the second smallest entry with multiplicities for QuartetS and the maximum for QuartetM. Swapping $i,j$ and reversing the tuple preserves the expression. For disjoint triples $A,B$, write
+\[
+ L(A,B)=\mathcal A_{i\in A}\{W(A-i\mid B)-W(A-i\mid B+i)\},
+ \qquad W(A\mid B)=\min\{L(A,B),L(B,A)\}.
+\]
+Use the least induced triple-against-triple weight for larger sides of size at least three. We call these splits \emph{large}, including the triple-against-triple case. A split with a two-element side is a \emph{pair split}.
+
+Let $I$ be the set of active nontrivial full splits before percentage filtering. For the full formulas all rows are active. In the prefix implementation (Algorithm~1 on p.~11 of \cite{yang}), a row is generated when both sides first have at least two taxa, extended in taxon order, and dropped at a zero. We evaluate each generated row by the displayed formulas on its current taxa. We use each contributing split weight once in the trivial residual, interpreting the sum in the source as a sum over the nontrivial full splits with the indicated incidence. With $a\in A$ fixing the orientation,
+\[
+ d_a=\min_{\{b,c\}\subset X-\{a\}}\left(U(a\mid bc)-
+ \sum_{\substack{A\mid B\in I\\a\in A,\ b,c\in B}} W(A\mid B)\right),
+ \qquad D=\frac1n\sum_a d_a .
+\]
+In particular, we do not clip the residual. The rule keeps an active row $i$ precisely when $W_i\ge\theta D$ with $\theta=c/100$.
+
+\begin{proposition}\label{prop:criterion}
+Exact recovery is equivalent to
+\[
+ T\subseteq I,\qquad
+ \max_{i\in I\setminus T} W_i < \theta D \le \min_{j\in T}W_j ,
+\]
+with empty extrema omitted. In particular every active false row must have smaller weight than every true row.
+\end{proposition}
+\begin{proof}
+Every true row must be present and meet the weak cutoff. Every other present row must fall strictly below the cutoff. Conversely these conditions specify exactly the retained rows. For $D>0$ divide through by $D$. For $D<0$ reverse the inequalities on division. For $D=0$ test the cutoff zero directly. Intersect with any imposed range of percentages.
+\end{proof}
+
+\begin{proposition}\label{prop:prefix}
+A zero quartet can have a positive extension for each of QuartetA, QuartetS and QuartetM.
+\end{proposition}
+\begin{proof}
+In order $0,1,2,3,4$, use the equally weighted DNA columns
+$00121$ and $00122$, where the digits are distinct bases. Then $Q(01\mid23)=0$.
+For $01\mid234$, in lexicographic order of permutations of $(2,3,4)$, the values of $H_{01}$ are
+\[
+ (1/4,1/2,1/4,1/2,1/4,1/4).
+\]
+Substitution gives $1/3$, $1/4$ and $1/2$ for the three respective methods. Any aggregate lying between its smallest and largest input gives a positive value. An implementation pruning the prefix $01\mid23$ loses this row. The full mean residual for QuartetA is $-7/30$, obtained by enumerating the pair rows as in \texttt{checks/extend.py}. Thus the display inequality used to justify pruning on p.~10 of \cite{yang} cannot be applied to arbitrary empirical weights from these formulas.
+\end{proof}
+
+\section{Variation over the whole rate axis}
+An exponential sum is a finite sum of $a\exp(b\rho)$ with real constants $a,b$. A finite computation may use such terms, addition, multiplication and the choice of one of two values according as a computed value is negative or nonnegative. This includes arbitrary real constants and exact equality tests.
+
+\begin{lemma}\label{lem:zeros}
+A real exponential sum either vanishes identically or has finitely many real zeros.
+\end{lemma}
+\begin{proof}
+Induct on the number of terms, with the empty sum identically zero. Divide by the exponential in the first term. The derivative of the resulting function is an exponential sum with one fewer term. If it vanishes identically, the function is constant by the mean value theorem. Otherwise its zeros form a finite set. By Rolle's theorem the zeros of the function are distinguished by the subsets of derivative zeros strictly to their left. This proves finiteness, and the divisor is everywhere positive.
+\end{proof}
+
+\begin{theorem}\label{thm:phases}
+Suppose the site probabilities are given by finite computations of the stated kind. For fixed $c$ there is a finite partition of the positive rate axis into open intervals and singleton breakpoints on which the retained family is constant. The same holds for a percentage computed by these operations. A finite partition independent of $c$ suffices to specify the feasible percentage interval at every rate by formulas for its endpoints.
+\end{theorem}
+\begin{proof}
+Each computed signal agrees on each cell of a finite partition with an exponential sum. For addition and multiplication refine the partitions and use concatenation or convolution of the lists of terms. Before a choice, refine by all zeros of the possible nonzero test sums, finite by Lemma~\ref{lem:zeros}. Continuity fixes signs between roots, and an identically zero test takes the nonnegative branch. Each root itself gets a separate cell. This also proves the assertion for all signs of any finite list of signals.
+
+Each site event is a finite sum. Averages, clipping, finite order statistics, incidence sums and prefix tests are finite computations, as are the tests of $W_i-\theta D$. Use an activity signal negative exactly when a row is present. To leave $c$ free, refine instead by activity, the sign of $D$ and the comparisons between all pairs of weights. The extremizing rows on each cell can then be fixed. The extrema and $D$ in the percentage inequalities are exponential sums there, and the zero case needs the signs of the weights, which can be included in the same refinement.
+\end{proof}
+
+For example, take a finite mixture with fixed probabilities over trees displayed by a network. Each edge has a fixed length and a reversible continuous-time finite-state generator with positive stationary masses. Conjugating by the square root of the stationary diagonal matrix gives a real symmetric matrix. Spectral decomposition expresses each transition entry at time $\rho t$ as a finite sum of exponentials. Products along edges, summation over internal states and mixing over displays give the required representation. Neither identical edge generators nor a molecular clock is required. Changing a length with the rate fixed admits the same argument if edge times are affine in that length on the domain of interest.
+
+For arbitrary real data the partition assertion is structural. If all exponents are integer multiples of a common $\delta>0$ and all coefficients are rational, use $z=e^{-\delta\rho}\in(0,1)$. Each possible sum is a Laurent polynomial. Clear negative powers by a positive power of $z$, discard identically zero tests after recording their outcome, and isolate the real roots using Sturm's theorem. Common roots can be matched by polynomial gcds. On the resulting intervals rational samples determine the signs. At algebraic endpoints use the isolating intervals and gcd tests to evaluate signs, including equality. This decides recovery at all rates for rational fixed $c$. For a single percentage valid at every rate, intersect the pointwise constraints. One can compute the extrema of each rational endpoint function by its derivative numerator and the one-sided limits. A strict bound excludes its limiting value precisely when it is attained. Constant functions and singleton cells require direct tests. These procedures can have high degree and exponentially many split rows.
+
+\section{When high rates preclude recovery}
+Use a four-state Jukes–Cantor (JC) edge kernel with fidelity $x=e^{-\rho t}$ for length $t$, absorbing the usual factor $4/3$ into $\rho$. It keeps the parent base with probability $x$ and otherwise draws a fresh uniform base. Suppose each pendant length is at least $t>0$ and, conditional on the component, pendant transitions are independent given their parents, with each parent marginal uniform. The internal parent states may be dependent. This includes mixtures of stationary JC trees with the stated lower bound, including mixtures over displays. Put
+\[
+ K=3/64,\qquad \varepsilon=6e^{-2\rho t}.
+\]
+
+\begin{lemma}\label{lem:reset}
+Every $Q$ is within $\varepsilon$ of $K$, and every $U$ within $\varepsilon$ of $4K$. If $2\rho t>\log 1920$, then $15\varepsilon<K$.
+\end{lemma}
+\begin{proof}
+Mark the pendant edges on which the parent base is used. For a given quartet the expected number of marked unordered pairs is at most $6e^{-2\rho t}$, by summing their probabilities. Conditional on any mark pattern with at most one marked edge, the observed bases are independent uniform. The unmarked draws are independent of all parents, and the one possible inherited base is uniform. Thus the probability of each tested event differs from its independent-uniform value by at most the probability of a marked pair, bounded by the expectation. The independent probabilities are $4\cdot3/4^4=K$ and $4\cdot3/4^3=4K$. For a triplet ignore a fourth taxon. The bound survives averaging over components. Finally $90/(3/64)=1920$.
+\end{proof}
+
+\begin{lemma}\label{lem:high}
+If $|Q-K|\le\varepsilon$ for every quartet, every pair weight on at least five taxa is within $5\varepsilon/2$ of $K/2$, and every large weight is within $5\varepsilon$ of zero. Whenever $15\varepsilon<K$, an active false pair precludes recovery of any target containing a large split.
+\end{lemma}
+\begin{proof}
+The alternating sum defining $H$ has three positive terms and two negative terms, with divisor two. Its deviations therefore sum in absolute value to at most $5\varepsilon/2$ after division. An average or any selector of an input preserves a common interval. Taking the maximum with zero preserves the deviation bound about $K/2$. In each triple-against-triple calculation both pair terms have the same center $K/2$, so their difference is bounded in absolute value by $5\varepsilon$. Aggregation and taking minima preserve this bound. Omitted large rows may be assigned zero for estimates. Finally $K/2-5\varepsilon/2>5\varepsilon$. If the true large row is present and retained, the false pair is retained too. If it is absent, recovery already fails.
+\end{proof}
+
+\begin{lemma}\label{lem:fork}
+An unrooted binary tree on $n\ge7$ taxa has a large edge split.
+\end{lemma}
+\begin{proof}
+Delete a leaf and root at its neighbor. In this rooted binary tree with $n-1$ leaves, descend into a child with at least three leaves as long as possible. The last subtree has three or four leaves since each child has at most two. It cannot be the root subtree. Its incoming edge leaves at least three taxa on the other side in the original tree.
+\end{proof}
+
+\begin{theorem}\label{thm:failure}
+Under the pendant hypotheses, if $2\rho t>\log 1920$, no percentage, even one chosen from the population law, recovers a target containing a large split and missing some pair split. In particular this holds for the edge splits of every binary tree on at least seven taxa. It holds for both full evaluation and prefix pruning.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:reset} gives the strict error bound of Lemma~\ref{lem:high}. A pair row survives every prefix at which it is nontrivial. It starts either as a positive quartet or as a positive pair weight when the later member of the pair arrives. Each subsequent prefix still gives a positive pair weight by the same estimate. Hence the missing pair is active. The weight comparison proves the impossibility. For a binary tree the preceding descent provides the large split and any two leaves that do not form a cherry supply a missing pair. At most one other leaf can form a cherry with a fixed leaf in such a tree.
+\end{proof}
+
+For instance, the same obstruction applies on six taxa to a tree with an edge separating two triples. A network target containing every pair does not satisfy the missing-pair hypothesis. The obstruction concerns a common scalar cutoff even if a different normalizer is used.
+
+\begin{proposition}\label{prop:mean}
+For $n\ge5$ and $15\varepsilon<K$, write $p=n-2$ and $m=2^{n-3}-n+1$. Then
+\[
+ \left|D-(10-n)K/2\right|\le(1+5p/2+5m)\varepsilon .
+\]
+If the target includes and excludes pair splits, a fixed successful fraction at every positive rate must satisfy $\theta(10-n)=1$. At sufficiently high rates, any false pair rules out $c=10$ for all $n\ge5$ and rules out the whole range $0\le c\le100$ for $n\ge10$.
+\end{proposition}
+\begin{proof}
+All pair rows are present in this regime because the errors in quartet and extended pair weights are smaller than their respective positive centers. Fix $a,b,c$ in the formula for $d_a$. The remaining $n-3$ taxa can be placed freely except for leaving $a$ alone, so the number of contributing nontrivial full rows before pruning is $2^{n-3}-1$. The pair rows are $\{a,x\}$ for $x\notin\{a,b,c\}$ and the pair $\{b,c\}$. The other $m$ rows have absolute weight at most $5\varepsilon$, including zeros for any omitted terms. Subtracting gives center $4K-pK/2$ with error bounded by the sum of the individual errors. Minima and the final average preserve this bound.
+
+As the rate tends to infinity, the true and false pair weights both approach $K/2$. Their inequalities squeeze the limiting cutoff to $K/2$, which gives the necessary equation. For the final claims take the errors in both $D$ and the false pair weight at most $K/8$. The latter weight is at least $3K/8$, whereas $D/10\le(5K/2+K/8)/10<3K/8$. For $n\ge10$, $D\le K/8$, so every fraction in $[0,1]$ retains the false pair.
+\end{proof}
+
+\section{Arbitrary quartet lengths}
+Fix the true unrooted tree $01\mid23$ with positive pendant lengths $t_0,t_1,t_2,t_3$ and internal length $s>0$. The nontrivial quartet weights $P,U_1,U_2$ correspond to $01\mid23,02\mid13,03\mid12$, respectively. They are all positive at positive finite JC rates. The trivial weights reduce to
 \begin{equation}\label{eq:pendant}
  d_a=\min_{\{b,c\}\subseteq X\setminus\{a\}}
- \{w(a\mid bc)-w(ad\mid bc)\},\qquad \{d\}=X\setminus\{a,b,c\}.
+ \{w(a\mid bc)-w(ad\mid bc)\},\qquad \{d\}=X\setminus\{a,b,c\},
 \end{equation}
-There is exactly one nontrivial full split separating $a$ from both $b,c$, which explains the single subtraction. Put $D=(d_0+d_1+d_2+d_3)/4$ and $\theta=c/100$. Correct output means retaining the true nontrivial split and rejecting both false ones. We analyze population weights, and later give a deterministic stability condition for empirical weights.
+where $w$ denotes the corresponding triplet or quartet probability. Only one nontrivial split separates $a$ from both $b,c$. Each difference is the probability that $X_b=X_c\ne X_a$ and $X_d\ne X_a$. Let $R_{ij}$ be the candidates in row $i$ for the three choices of pair indexed by $j$, and put $R_f=\sum_iR_{i,f(i)}$ over all choices $f$ of one candidate per row.
 
-Fix the true unrooted tree $01\mid23$. Every pendant has length $t>0$, and the central edge has length $s>0$. Let $\rho>0$ be a common rate, absorbing the usual JC factor $4/3$, and set
+\begin{theorem}\label{thm:quartet}
+For arbitrary positive lengths, the only possible rate-uniform percentage is $100/3$. It succeeds exactly when at every positive rate
+\[
+ (\forall f,\ R_f>12U_1\ \text{and}\ R_f>12U_2)
+ \qquad\text{and}\qquad
+ (\exists f,\ R_f\le12P).
+\]
+This is a finite polynomial sign test for commensurable lengths.
+\end{theorem}
+\begin{proof}
+As the rate tends to infinity the pendant draws approach independent uniform bases. Consequently $P,U_1,U_2\to K$ and $D\to 3K$. Passing to the limit in $U_1<\theta D\le P$ forces $\theta=1/3$. Each finite row minimum is attained, so $D=\min_f R_f/4$. Substitution gives exactly the displayed quantifiers.
+
+Write each length as an integer multiple of $\delta>0$ and substitute $z=e^{-\rho\delta}$. Each transition entry is a polynomial with rational coefficients, hence so are all the comparisons by summing products over states. Test their signs on $(0,1)$, including the internal roots. The existential choice can depend on $z$.
+\end{proof}
+
+For example, lengths $(1,2,3,4)$ and $s=1$ pass the test, whereas $(1,3,4,2)$ and $s=1$ fail. At $z=1/2$ in the latter example, $65536(P,U_1,U_2,D/3)=(3423,2835,3267,2987)$. Even though the true quartet is heaviest, the uniform cutoff keeps a false quartet. The script \texttt{checks/phases.py} uses integer coefficients scaled by $4^6$ (the uniform root and five edges). It fixes the first observed state by symmetry, sums its four relabelings and tests strict positivity with one-sided endpoint signs and Sturm counts. For the weak existential test it subdivides until a row covers a subinterval or every row that has a root there has just one and they coincide, as checked by the gcd. In the latter case the two one-sided signs suffice and a vanishing row covers the root. Rows with no root and negative sign can be discarded on that subinterval. Subdivision terminates by separation of finitely many distinct roots. Failure of the weak test is open and cannot occur only at a subdivision point.
+
+\section{Equal pendant lengths}
+Set all four pendant lengths to $t>0$ and write
 \[
  x=e^{-\rho t},\qquad y=e^{-\rho s}.
 \]
@@ -36,9 +174,7 @@ With uniform root state at the left internal vertex, the literal site law is
 \begin{equation}\label{eq:law}
  L(a,b,c,d)=\frac14\sum_{u,v=0}^3 K_x(u,a)K_x(u,b)K_y(u,v)K_x(v,c)K_x(v,d).
 \end{equation}
-This fixes the probabilistic model completely. The length ratio is unaffected by absorbing $4/3$ into the rate.
 
-\section{Exact source-rule weights}
 \begin{lemma}\label{lem:weights}
 For $0<x<1$ and $0<y<1$, the true quartet weight is $P$, both false quartet weights are $F$, and all four trivial full-split weights in \eqref{eq:pendant} equal $D$, where
 \begin{align*}
@@ -50,9 +186,9 @@ In particular $D>0$ and
 \[P-F=\frac38x^2(1+x^2)(1-y)>0.\]
 \end{lemma}
 \begin{proof}
-Sum \eqref{eq:law} on the events $(a,a,b,b)$ and $(a,b,a,b)$ with $a\ne b$. This gives $P,F$; the event $(a,b,b,a)$ has the same sum as the latter. Marginalizing the unused leaf uses $\sum_bK_x(a,b)=1$. For leaf $0$, the two cross-pair candidates in \eqref{eq:pendant} both equal $D$. The same-cherry candidate equals
+Sum \eqref{eq:law} on the events $(a,a,b,b)$ and $(a,b,a,b)$ with $a\ne b$. This gives $P,F$. The event $(a,b,b,a)$ has the same sum as the latter. Marginalizing the unused leaf uses $\sum_bK_x(a,b)=1$. For leaf $0$, the two cross-pair candidates in \eqref{eq:pendant} both equal $D$. The same-cherry candidate equals
 \[D+\frac38x^2(1-x^2)(1-y),\]
-so the minimum is $D$. The law is unchanged by swapping either cherry or exchanging the two cherries, proving the same calculation for each of the four leaves. All identities are direct finite sums, and the final displayed identity follows by subtraction. The Lean formalization defines all three candidate sums for every leaf, not just an abstract normalizing constant.
+so the minimum is $D$. The law is unchanged by swapping either cherry or exchanging the two cherries, proving the same calculation for each of the four leaves. All identities are direct finite sums, and the final displayed identity follows by subtraction.
 \end{proof}
 
 \begin{proposition}\label{prop:interval}
@@ -66,7 +202,6 @@ The interval is nonempty for every $0<x,y<1$.
 The false weights must be strictly smaller than $\theta D$ and the true weight must be at least $\theta D$. Divide by $D>0$ and use $P>F$. This also specifies exactly what happens at a tie.
 \end{proof}
 
-\section{The sharp rate-uniform classification}
 \begin{theorem}\label{thm:uniform}
 For fixed $t,s>0$ and real percentage $c$, the source's four-taxon filter has correct population output for every $\rho>0$ if and only if
 \begin{equation}\label{eq:main}
@@ -82,7 +217,7 @@ The inequalities $F<\theta D\le P$ at every rate therefore imply $\theta=1/3$. A
  \left.\frac{dP}{d\rho}\right|_{0}=3s/4,
  \qquad \left.\frac{dD}{d\rho}\right|_{0}=3t/4.
 \]
-If $P-D/3\ge0$ for all positive rates, its right derivative at zero must be nonnegative. Hence $(3s-t)/4\ge0$. This argument uses actual differentiability of the exponential site-law formulas, not an assumed asymptotic expansion.
+If $P-D/3\ge0$ for all positive rates, its right derivative at zero must be nonnegative. Hence $(3s-t)/4\ge0$.
 
 For sufficiency, put $z=e^{-\rho t/3}$, so $x=z^3$, $0<z<1$, and $0<y\le z$ whenever $s\ge t/3$. We prove the stronger algebraic statement
 \begin{equation}\label{eq:cubic}
@@ -95,20 +230,19 @@ At the endpoint $y=z$,
 \end{align*}
 The first expression is positive. The last bracket is positive for $0<z\le1/2$, since $1-2z\ge0$ and $z^3>0$. For $z\ge1/2$, writing $h=z-1/2$ gives
 \[4z^4+z^3-2z+1=4h^4+9h^3+\tfrac{15}{2}h^2+\tfrac34h+\tfrac38>0.\]
-The true-split gap only increases when $y$ decreases:
+The true-split gap increases as $y$ decreases by the identity
 \[
  (P-D/3)(x,y)=(P-D/3)(x,z)+(z-y)x^2(x+1)(x+2)/8.
 \]
-For the false-split gap, a monotonicity assertion would be incorrect: its slope changes sign with $x$. Instead use its affine dependence on $y$ and its other endpoint
+For the false-split gap, the slope in $y$ changes sign with $x$. Use its affine dependence on $y$ and its other endpoint
 \[(D/3-F)(x,0)=x^2(1-x)(1+x)/16>0.\]
 Every value between $y=0$ and $y=z$ is a convex combination of positive endpoint values. This proves \eqref{eq:cubic} and the theorem.
 \end{proof}
 
-The fixed percentage is unique because both ends of the admissible interval approach $100/3$ at high rates. For shorter internal edges, low rates and high rates require incompatible percentages. Thus the source's empirical choice $c=10$ is not rate-uniform even on this symmetric tree family. This does not contradict its reported performance at particular simulation parameters.
+The fixed percentage is unique because both ends of the admissible interval approach $100/3$ at high rates. For shorter internal edges, low rates and high rates require incompatible percentages. Thus the source's empirical choice $c=10$ is not rate-uniform even on this symmetric tree family.
 
-
-\section{Complete extension to equal pendants within each cherry}
-The equal-pendant condition can be relaxed substantially: the two true cherries may have arbitrary different pendant lengths. The actual trivial normalizer now involves a genuine change of minimizing candidate.
+\section{Equal pendants within each cherry}
+When the pendant length varies between cherries, the minimizing candidate in the trivial normalizer can switch.
 
 \begin{lemma}\label{lem:balanced-weights}
 For pendant fidelities $(x,x,z,z)$ and internal fidelity $y$, the true quartet and the two equal false quartet weights are
@@ -121,7 +255,7 @@ The two distinct trivial-weight candidates at a leaf in the first cherry are
  C_x&=\frac3{64}(1-x)\{4xyz(z+1)+(x+1)(z^2+3)\},\\
  S_x&=C_x+\frac38z(1-x)\{z(x+1)-xy(z+1)\}.
 \end{align*}
-The two cross-pair choices both give $C_x$; the same-cherry choice gives $S_x$. Define $C_z,S_z$ by interchanging $x,z$. The actual mean trivial weight is
+The two cross-pair choices both give $C_x$. The same-cherry choice gives $S_x$. Define $C_z,S_z$ by interchanging $x,z$. The actual mean trivial weight is
 \[
  D_b=\frac{\min(C_x,S_x)+\min(C_z,S_z)}2.
 \]
@@ -132,7 +266,7 @@ In general it cannot be replaced by the mean cross candidate
 \]
 \end{lemma}
 \begin{proof}
-Replace the last two pendant kernels in \eqref{eq:law} by $K_z$. The two quartet event sums give $P_b,F_b$. For each prescribed leaf, marginalize each of the three possible unused leaves and subtract the corresponding quartet event. The twelve literal sums give the displayed candidates, with two equal cross choices per leaf. The definition \eqref{eq:pendant} then gives the stated minimum and average. These finite identities hold as polynomial identities, without a positivity assumption.
+As in Lemma~\ref{lem:weights}, sum the site law. Replace the last two pendant kernels in \eqref{eq:law} by $K_z$. The two quartet event sums give $P_b,F_b$. For each prescribed leaf, marginalize each of the three possible unused leaves and subtract the corresponding quartet event. The twelve literal sums give the displayed candidates, with two equal cross choices per leaf. The definition \eqref{eq:pendant} then gives the stated minimum and average. These finite identities hold as polynomial identities, without a positivity assumption.
 \end{proof}
 
 \begin{theorem}\label{thm:balanced}
@@ -148,7 +282,7 @@ For necessity, saturation again gives $P_b,F_b\to3/64$ and $D_b\to9/64$, so $c=1
  P_b'(0)=3s/4,\qquad C_x'(0)=S_x'(0)=3a/4,
  \qquad C_z'(0)=S_z'(0)=3b/4.
 \]
-The minimum of two functions that vanish and have the same right slope has that right slope: divide by the positive rate, take the minimum, and pass to the limit. Thus $D_b(\rho)/\rho\to3(a+b)/8$ as $\rho\downarrow0$. The nonnegative gap $P_b-D_b/3$ forces $s\ge(a+b)/6$.
+The minimum of two functions that vanish and have the same right slope has that right slope. Divide by the positive rate, take the minimum, and pass to the limit. Thus $D_b(\rho)/\rho\to3(a+b)/8$ as $\rho\downarrow0$. The nonnegative gap $P_b-D_b/3$ forces $s\ge(a+b)/6$.
 
 For sufficiency we prove the algebraic statement
 \begin{equation}\label{eq:balanced-separation}
@@ -163,7 +297,7 @@ The rate substitution is $u=e^{-\rho a/6}$, $v=e^{-\rho b/6}$ and $y=e^{-\rho s}
  D_c/3-F_b
  &=D(w,y)/3-F(w,y)+\frac d{32}\{4w+d+6w^2y\}.
 \end{align*}
-Both correction terms are nonnegative. The equal-pendant separation \eqref{eq:cubic}, applied with parameter $uv$, makes both cross-candidate comparisons strict. Since $D_b\le D_c$, the true-split comparison is settled.
+Both correction terms are nonnegative. The separation \eqref{eq:cubic} of Theorem~\ref{thm:uniform}, applied with parameter $uv$, makes both cross-candidate comparisons strict. Since $D_b\le D_c$, the true-split comparison is settled.
 
 For the false-split comparison, suppose first that $v\le u$, so $z=v^6\le x=u^6$. The formula for $S_z-C_z$ shows $S_z\ge C_z$, because
 \[x(z+1)-zy(x+1)=(x-z)+z(1-y)(x+1)\ge0.\]
@@ -181,7 +315,7 @@ At the other endpoint $y=uv$, direct expansion gives
  &=-6u^{13}v^{13}+8u^{13}v^7-4u^{12}v^{12}+u^{12}\\
  &\quad+4u^7v^{13}-6u^7v^7+3v^{12}.
 \end{align*}
-An exact homogeneous positive-coefficient certificate proves $H>0$ on $0<v\le u<1$. For completeness, the certificate is specified by the seven coefficient/exponent triples
+An exact homogeneous positive-coefficient certificate proves $H>0$ on $0<v\le u<1$. Use the coefficient and exponent triples
 \[
  \mathcal E=\{(-6,13,13),(8,13,7),(-4,12,12),(1,12,0),
  (4,7,13),(-6,7,7),(3,0,12)\}.
@@ -191,7 +325,7 @@ Expand
  \mathcal C(v,h,k)=\sum_{(q,A,B)\in\mathcal E}
  q(v+h)^A v^B(v+h+k)^{26-A-B}.
 \end{equation}
-Integer binomial expansion has exactly 299 nonzero coefficients; all are positive. In particular the coefficient of $v^{25}k$ is $48$. The complete expanded polynomial, with that term separated, is supplied in \texttt{BalancedCertificate.lean}; \texttt{checks/balanced\_certificate.py} independently reconstructs every coefficient using integer binomial arithmetic. Substituting $h=u-v$ and $k=1-u$ in \eqref{eq:certificate} gives $H(u,v)$, since $v+h+k=1$. All terms are nonnegative, and the distinguished term $48v^{25}(1-u)$ is strictly positive. This is an exact finite algebraic certificate, with a polynomial identity and positivity proof in the Lean formalization; no numerical sampling is needed for the inference.
+Integer binomial expansion gives only nonnegative coefficients. In particular the coefficient of $v^{25}k$ is $48$. The proof in \texttt{BalancedCertificate.lean} separates that term. The coefficient check uses integer binomial arithmetic. Substituting $h=u-v$ and $k=1-u$ in \eqref{eq:certificate} gives $H(u,v)$, since $v+h+k=1$. All terms are nonnegative, and the distinguished term $48v^{25}(1-u)$ is strictly positive.
 
 Affine interpolation between $G(0)>0$ and $G(uv)>0$ proves the required inequality for all $0\le y\le uv$, including either candidate-minimizing regime and its tie. Interchanging the cherries handles $u\le v$. This proves \eqref{eq:balanced-separation} and the theorem.
 \end{proof}
@@ -203,10 +337,8 @@ Take any nonzero finite nonnegative mixture of JC quartet laws on the same true 
 In particular, every finite mixture of positive rates on a fixed equal-pendant quartet with $s\ge t/3$ is correctly filtered at $c=100/3$.
 \end{theorem}
 \begin{proof}
-Quartet and triplet event probabilities are linear in the mixing weights. In every component, each cross-pair candidate for the trivial weight is minimizing; its same-cherry competitor is larger by the nonnegative quantity in Lemma~\ref{lem:weights}. Therefore the minimum defining each trivial weight also equals the mixture of the individual $D_i$. Apply \eqref{eq:cubic} componentwise and sum. At least one coefficient is positive, so both inequalities remain strict. Normalized coefficients give a probability law; normalization is not needed for the separating inequalities.
+Quartet and triplet event probabilities are linear in the mixing weights. In every component, each cross-pair candidate for the trivial weight is minimizing. Its same-cherry competitor is larger by the nonnegative quantity in Lemma~\ref{lem:weights}. Therefore the minimum defining each trivial weight also equals the mixture of the individual $D_i$. Apply \eqref{eq:cubic} of Theorem~\ref{thm:uniform} componentwise and sum. At least one coefficient is positive, so both inequalities remain strict. Normalized coefficients give a probability law. Normalization is unnecessary for the separating inequalities.
 \end{proof}
-This theorem is stated for finite mixtures, which is also the scope of the formal draft. The components may have different pendant lengths and different internal lengths, provided each component satisfies the displayed fidelity inequality.
-
 
 \begin{theorem}\label{thm:balanced-mixture}
 Take a nonzero finite nonnegative mixture of JC quartet laws on the same true split. In component $i$, let the pendant fidelities be $(u_i^6,u_i^6,v_i^6,v_i^6)$, where $0<u_i,v_i<1$, and let $0\le y_i\le u_iv_i$. At $c=100/3$, the actual source-rule weights after mixing satisfy
@@ -226,7 +358,7 @@ For any two families of real numbers and nonnegative coefficients, the minimum o
 \[
  \sum_i\lambda_i D_{b,i}\le D_{\rm mix}\le\sum_i\lambda_i D_{c,i}.
 \]
-The proof of Theorem~\ref{thm:balanced} established both $F_{b,i}<D_{b,i}/3$ and $D_{c,i}/3<P_{b,i}$. Summing and applying these bounds proves the strict comparisons. This proof allows candidate switches across components; commuting the minimum with mixing would in general be incorrect. Coefficients summing to one give a probability law, but normalization is unnecessary for the homogeneous inequalities.
+The proof of Theorem~\ref{thm:balanced} established both $F_{b,i}<D_{b,i}/3$ and $D_{c,i}/3<P_{b,i}$. Summing and applying these bounds proves the strict comparisons. This proof allows candidate switches across components. Commuting the minimum with mixing would in general be incorrect. Coefficients summing to one give a probability law, but normalization is unnecessary for the homogeneous inequalities.
 \end{proof}
 
 \begin{proposition}\label{prop:robust}
@@ -238,7 +370,7 @@ Let $\delta\le\min\{D/3-F,P-D/3\}$ and suppose empirical or approximate summarie
 Then $\widehat F<\widehat D/3<\widehat P$, so the one-third threshold still separates the true weight from the false weight. The same conclusion applies to both empirical false weights when both obey the bound.
 \end{proposition}
 \begin{proof}
-Each comparison changes by at most $\varepsilon+2\varepsilon/3$. Subtract this from the population margins. In the source rule, if every raw triplet and quartet input has error at most $\varepsilon$, each triplet-minus-quartet candidate has error at most $2\varepsilon$; a minimum and then an average preserve that bound. The formal target is the stated deterministic summary-error implication.
+Each comparison changes by at most $\varepsilon+2\varepsilon/3$. Subtract this from the population margins. In the source rule, if every raw triplet and quartet input has error at most $\varepsilon$, each triplet-minus-quartet candidate has error at most $2\varepsilon$. A minimum and then an average preserve that bound.
 \end{proof}
 
 \begin{proposition}\label{prop:asymmetric}
@@ -250,36 +382,15 @@ The mean-pendant analogue of $s\ge t/3$ does not suffice when the pendant length
 No common scalar threshold, with any normalizer, can retain the true split while rejecting the heavier false split. Nevertheless, its internal length exceeds one third of the mean pendant length.
 \end{proposition}
 \begin{proof}
-Use \eqref{eq:law} with the four different pendant kernels; the two finite event sums give the displayed rational values. If the true weight is retained, every larger weight is retained as well. At a common rate $\rho$, write $t_i=-\log(x_i)/\rho$ and $s=-\log(y)/\rho$. The asserted length inequality is equivalent, by strict monotonicity of the exponential, to
+Use \eqref{eq:law} with the specified pendant kernels. The two finite event sums give the displayed rational values. If the true weight is retained, every larger weight is retained as well. At a common rate $\rho$, write $t_i=-\log(x_i)/\rho$ and $s=-\log(y)/\rho$. The asserted length inequality is equivalent, by strict monotonicity of the exponential, to
 \[ y^{12}<x_0x_1x_2x_3,\]
-which here is $2^{-12}<81/10000$. This is the familiar possibility of parsimony signal reversal with unequal pendant lengths, used here only to locate the boundary of the new filtering criterion; no novelty is asserted for the general phenomenon.
+which here is $2^{-12}<81/10000$.
 \end{proof}
 
-\section{Implementation, scope, and formal correspondence}
-\texttt{checks/calculator.py} computes the actual quartet counts, all twelve trivial-weight candidates, their four minima, and the successful percentage interval for each quartet. It accepts four fully observed aligned DNA sequences, or exact rational JC fidelities. Reading an alignment takes linear time in its length; the probability-law evaluator is a fixed finite sum. These operational cost observations and the Python implementation are not Lean theorem targets.
+\section{Scope and reproducibility}
+The pointwise test uses a specified target, the active rows and the signed mean residual. It does not identify an unknown target from data. The phase result concerns finite computations in the rate and allows arbitrary branch lengths. The effective sign algorithm needs the stated arithmetic assumptions. A continuous mixture without a finite exponential representation is outside that argument. The saturation obstruction applies under the pendant hypotheses independently of the interior topology. A simulation choice such as $c=10$ can be useful on particular inputs without working uniformly.
 
-The result answers the source question for an infinite parameter family and all positive mutation rates. It does not establish a universal network-wide threshold. For arbitrary unequal pendants beyond equal pairs within the true cherries, the exact site-law evaluator still gives each pointwise interval, but a complete length-space classification remains open. Arbitrary reticulate mixtures, other substitution models, statistical calibration without a model margin, and the behavior of larger-taxon split-extension algorithms also remain open.
-
-
-\begin{center}\small
-\begin{tabular}{p{.23\linewidth}p{.67\linewidth}}
-\toprule
-Paper statement & Lean declarations in \texttt{RateThreshold}\\
-\midrule
-Lemma~\ref{lem:weights} & \texttt{raw\_true\_formula}, \texttt{raw\_false\_formula}, \texttt{raw\_other\_false\_formula}, \texttt{actual\_pendant\_formula}, \texttt{actual\_mean\_pendant\_formula}, \texttt{quartet\_gap}, \texttt{pendant\_positive}\\
-Proposition~\ref{prop:interval} & \texttt{exact\_threshold\_interval}; positivity and the strict gap are in Lemma~\ref{lem:weights}\\
-Theorem~\ref{thm:uniform} & \texttt{separation}, \texttt{rate\_uniform\_iff}, \texttt{no\_other\_percentage}; \texttt{saturation\_limits}, \texttt{true\_derivative}, \texttt{pendant\_derivative} supply its analytic steps\\
-Lemma~\ref{lem:balanced-weights} & \texttt{balanced\_true\_formula}, \texttt{balanced\_false\_formulas}, \texttt{balanced\_actual\_pendant\_formula}, \texttt{balanced\_actual\_mean\_formula}, \texttt{balanced\_cross\_mean\_formula}\\
-Theorem~\ref{thm:balanced} & \texttt{balanced\_separation}, \texttt{balanced\_rate\_uniform\_iff}; \texttt{balanced\_certificate\_identity} and \texttt{balanced\_certificate\_nonneg} supply the finite certificate\\
-Theorem~\ref{thm:mixture} & \texttt{finite\_mixture\_separation}, \texttt{finite\_mixture\_pendant}\\
-Theorem~\ref{thm:balanced-mixture} & \texttt{balanced\_mixture\_bounds}, \texttt{balanced\_finite\_mixture\_separation}; the definition takes minima after summing component candidates\\
-Proposition~\ref{prop:robust} & \texttt{robust\_threshold} (the three stated summary-error hypotheses)\\
-Proposition~\ref{prop:asymmetric} & \texttt{unequal\_pendant\_obstruction}, \texttt{unequal\_geometry\_certificate}, \texttt{unequal\_length\_certificate}\\
-\bottomrule
-\end{tabular}
-\end{center}
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
-
+The implementation in \texttt{checks/extend.py} evaluates the finite split and prefix formulas. The quartet calculator \texttt{checks/calculator.py} accepts an alignment or rational JC fidelities. The proof map in \texttt{docs/FORMALIZATION.md} specifies the Lean statements. These include the criterion on active rows, the zero-extension witness, the finite phase theorem for computations, the conditional event and weight bounds, the binary descent, the quartet sign criterion, and the exact symmetric and paired-cherry calculations. The manuscript connects the conditional hypotheses to site and network models, counts the contributing split rows, and derives the algorithms. The Python implementations and their numerical examples are checked separately.
 \begin{thebibliography}{9}
 \bibitem{yang} J.~Yang, S.~Gr\"unewald, Y.~Xu and X.-F.~Wan.
 Quartet-based methods to reconstruct phylogenetic networks.
