@@ -6878,10 +6878,178 @@
    "text": "What are the computational complexity and polynomial-time approximability of inferring a tree that is consistent with all rooted triplets of an input set and with as few additional rooted triplets as possible?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 6 (Concluding remarks), p. 290",
-   "answer": "The published paper proves that minimizing additional triplets is NP-hard and gives an exact $O^*(4^n)$ algorithm. A later draft improves this to $O^*(3^n)$. A separate common-outgroup draft solves that restricted case in linear time and proves that BUILD can have linear approximation loss. Polynomial-time approximability for general inputs remains open in the cited work.",
+   "answer": "The published paper gives NP-hardness and an exact exponential algorithm. The exact minimization draft uses O*(3ⁿ) time. BUILD achieves a sharp factor max(1,(n−3)/2) on additional triplets. For every fixed 0 < ε < 1 the draft rules out approximation within 2^((log n)^(1−ε)) unless P = NP, even on sparse compatible inputs. The best polynomial-time factor remains open.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The linear guarantee and the subpolynomial inapproximability threshold concern general compatible inputs. The sharp factors are for BUILD. The best factor across polynomial-time algorithms remains open. A common outgroup gives an exact special case.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Minimum-triplet supertrees, sharp BUILD guarantees and approximation hardness",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jansson2012-complexity.6-common-outgroup",
+       "shows": "The worst-case BUILD factors for additional and total rooted triplets are sharp at every size. A reduction from Minimum Label Cut gives approximation hardness on sparse compatible inputs and for local consensus.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "CommonOutgroup",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jansson2012-complexity.6-common-outgroup/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-28",
+          "note": "Lean treats laminar cluster systems, the BUILD recursion, oriented and unoriented counts, both sharp factors, the common-outgroup optimum, the label-cut conversions and the threshold and ratio transfers. Runtime, asymptotic rescaling and the published label-cut hardness input are paper dependencies.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/Ratio.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/Total.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/ConsensusCut.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "The shared outgroup and coverage of every ingroup vertex are essential to the lower bound. The objective counts all displayed oriented triplets, with an additional score obtained by subtracting the required inputs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Challenge.lean"],
+          "independent": true,
+          "earlier": true
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 24f5e4adba2ab2d6b9ef093cb54e0f322655a1a78b80452703477f7b9e4ff9d4.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-13",
+          "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Challenge.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-02",
+          "note": "The pinned Lean build, standard-axiom audit of 273 declarations including 22 Solution targets, and independent finite checks passed.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/7173bfbc9ce0ff613435d892b76dffff55b26e93/answers/packages/jansson2012-complexity.6-common-outgroup/lean"],
+          "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-28",
+          "note": "Feasibility uses the component split on every recursive call. Ordered counts divide by two. The gain bound and split comparison control separate objectives, and the extremal family saturates the inequalities. Label deletion and tree construction preserve the requisite cost bounds. The shared-triplet construction supplies the promised consensus instances.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/Charge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/Sharp.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/Deletion.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/CommonOutgroup/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "Injecting ingroup pairs into displayed triplets gives the minimum count. The unresolved ingroup hierarchy attains it. Explicit dense and sparse instances compare the BUILD output with that optimum, separating the total and additional score ratios.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "The charging argument compares the new triplets to witnesses missing from BUILD. Restriction to the partition at each node gives a distinct bound for total triplets. The extremal common-outgroup trees realize equality. The label-cut construction has separate extraction and lifting maps, a polynomial size bound and scale control for additive offsets. Small literal tree and label-cut enumerations agree.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://doi.org/10.1137/100811489", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the oriented-triplet injection, attaining star and dense and sparse BUILD families, including the two nonbinary consensus examples. General polynomial-time approximability remains open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/7173bfbc9ce0ff613435d892b76dffff55b26e93/answers/packages/jansson2012-complexity.6-common-outgroup", "https://github.com/vltanh/phylogenetics-open-questions/pull/43"],
+        "independent": true,
+        "earlier": true
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "The question asks for complexity and approximability. The bounds apply to compatible inputs without an outgroup hypothesis and account for zero extra triplets. Hardness is relative to P ≠ NP. The best achievable ratio remains open. The consensus hardness uses a variable number of input trees.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://doi.org/10.1137/100811489", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0413d2a083b5aaac6dbe139f7baa9f17e1234e0e/answers/packages/jansson2012-complexity.6-common-outgroup/docs/FORMALIZATION.md"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This gives a linear-time exact algorithm for the common-outgroup subclass. The lower bound applies to arbitrary feasible output trees. One bad BUILD family comes from the shared triplets of two nonbinary trees.",
+        "evidence": ["https://doi.org/10.1137/100811489", "https://github.com/vltanh/phylogenetics-open-questions/blob/e0a72a21465b8b40adc2f87bbd411d5d5862ce74/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://doi.org/10.3934/medsci.2018.2.181"],
+        "independent": true,
+        "earlier": true
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "This gives a linear-time exact algorithm for the common-outgroup subclass. The lower bound applies to arbitrary feasible output trees. One bad BUILD family comes from the shared triplets of two nonbinary trees.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/7173bfbc9ce0ff613435d892b76dffff55b26e93/answers/packages/jansson2012-complexity.6-common-outgroup", "https://github.com/vltanh/phylogenetics-open-questions/pull/43"],
+        "independent": true,
+        "earlier": true
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The algorithm covers arbitrary consistent sets under the unweighted minimum-additional-triplet objective. The result concerns exact exponential time and does not determine general polynomial-time approximability.",
@@ -7005,139 +7173,6 @@
         "note": "The algorithm covers arbitrary consistent sets under the unweighted minimum-additional-triplet objective. The result concerns exact exponential time and does not determine general polynomial-time approximability.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/34e894e7ec095e9dfbb87f4168819b5768a3935d/answers/packages/jansson2012-complexity.6-common-outgroup/variants/jansson2012-complexity.6-exact-triplet-minimization", "https://github.com/vltanh/phylogenetics-open-questions/pull/93"],
         "independent": true,
-        "earlier": false
-       }
-      ]
-     }
-    },
-    {
-     "relation": "partial_answer",
-     "scope": "This gives a linear-time exact algorithm for the common-outgroup subclass. The lower bound applies to arbitrary feasible output trees. One bad BUILD family comes from the shared triplets of two nonbinary trees.",
-     "publication": "draft",
-     "check": "checked",
-     "works": [
-      {
-       "title": "An exact common-outgroup algorithm for minimum-triplet supertrees and linear approximation losses for BUILD",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jansson2012-complexity.6-common-outgroup",
-       "shows": "If all required triplets share outgroup $z$ and every ingroup taxon occurs in an input triplet, the minimum total displayed count is $\\binom m2$ for $m$ ingroup taxa. An unresolved ingroup clade attains it. Explicit families yield linear ratios for BUILD on both total and additional displayed triplets.",
-       "draft": true
-      }
-     ],
-     "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "lean": [
-      {
-       "name": "CommonOutgroup",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jansson2012-complexity.6-common-outgroup/lean",
-       "credits": [
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ],
-       "stages": {
-        "statement": [
-         {
-          "outcome": "passed",
-          "by": "OpenAI Codex",
-          "type": "ai",
-          "date": "2026-12-13",
-          "note": "The shared outgroup and coverage of every ingroup vertex are essential to the lower bound. The objective counts all displayed oriented triplets, with an additional score obtained by subtracting the required inputs.",
-          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Challenge.lean"],
-          "independent": false,
-          "earlier": false
-         }
-        ],
-        "kernel": [
-         {
-          "outcome": "passed",
-          "by": "Lean CI",
-          "type": "machine",
-          "date": "2026-12-13",
-          "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
-          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Challenge.lean"],
-          "independent": true,
-          "earlier": false
-         },
-         {
-          "outcome": "passed",
-          "by": "Lean CI",
-          "type": "machine",
-          "date": "2026-12-02",
-          "note": "The pinned Lean build, standard-axiom audit of 273 declarations including 22 Solution targets, and independent finite checks passed.",
-          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/7173bfbc9ce0ff613435d892b76dffff55b26e93/answers/packages/jansson2012-complexity.6-common-outgroup/lean"],
-          "independent": true,
-          "earlier": false
-         }
-        ],
-        "proof": [
-         {
-          "outcome": "passed",
-          "by": "OpenAI Codex",
-          "type": "ai",
-          "date": "2026-12-13",
-          "note": "Injecting ingroup pairs into displayed triplets gives the minimum count. The unresolved ingroup hierarchy attains it. Explicit dense and sparse instances compare the BUILD output with that optimum, separating the total and additional score ratios.",
-          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/43", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/df4b4d86c5d9752d8cfbb99da3bf84bcf8df862d/answers/packages/jansson2012-complexity.6-common-outgroup/lean/palomar/CommonOutgroup/Solution.lean"],
-          "independent": false,
-          "earlier": false
-         }
-        ]
-       }
-      }
-     ],
-     "stages": {
-      "paper": [
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "Checked the oriented-triplet injection, attaining star and dense and sparse BUILD families, including the two nonbinary consensus examples. General polynomial-time approximability remains open.",
-        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/7173bfbc9ce0ff613435d892b76dffff55b26e93/answers/packages/jansson2012-complexity.6-common-outgroup", "https://github.com/vltanh/phylogenetics-open-questions/pull/43"],
-        "independent": false,
-        "earlier": false
-       }
-      ],
-      "fit": [
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "Compared the cited result with the source question. This gives a linear-time exact algorithm for the common-outgroup subclass. The lower bound applies to arbitrary feasible output trees. One bad BUILD family comes from the shared triplets of two nonbinary trees.",
-        "evidence": ["https://doi.org/10.1137/100811489", "https://github.com/vltanh/phylogenetics-open-questions/blob/e0a72a21465b8b40adc2f87bbd411d5d5862ce74/answers/packages/jansson2012-complexity.6-common-outgroup/docs/paper.tex", "https://doi.org/10.3934/medsci.2018.2.181"],
-        "independent": false,
-        "earlier": false
-       },
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "This gives a linear-time exact algorithm for the common-outgroup subclass. The lower bound applies to arbitrary feasible output trees. One bad BUILD family comes from the shared triplets of two nonbinary trees.",
-        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/7173bfbc9ce0ff613435d892b76dffff55b26e93/answers/packages/jansson2012-complexity.6-common-outgroup", "https://github.com/vltanh/phylogenetics-open-questions/pull/43"],
-        "independent": false,
         "earlier": false
        }
       ]
