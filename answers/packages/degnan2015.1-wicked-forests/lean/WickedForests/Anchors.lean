@@ -1,48 +1,19 @@
-import Std
+module
+
+public import WickedForests.Defs
+
+set_option autoImplicit false
+
+@[expose] public section
 
 /-! A single underlying binary shape, with a species label and a rival label
 at each leaf. A history records the same internal positions, ancestral
 populations and within-population orders on both labellings. -/
 namespace WickedForests.Anchors
 
-inductive Alignment where
-  | tip (species rival : Nat)
-  | fork (left right : Alignment)
-deriving DecidableEq
-
 open Alignment
 
-def leaves (rival : Bool) : Alignment → List Nat
-  | tip a b => [if rival then b else a]
-  | fork l r => leaves rival l ++ leaves rival r
-
-def nodes : Alignment → List Alignment
-  | tip a b => [tip a b]
-  | fork l r => fork l r :: (nodes l ++ nodes r)
-
-def internal : Alignment → Bool
-  | tip .. => false
-  | fork .. => true
-
-def cherry : Alignment → Bool
-  | fork (tip ..) (tip ..) => true
-  | _ => false
-
-def Overlap (l r : List Nat) := ∃ a, a ∈ l ∧ a ∈ r
-
-def Anchored (t : Alignment) :=
-  ∀ c ∈ nodes t, cherry c = true → Overlap (leaves false c) (leaves true c)
-
-/-- The label in the designated (left) leaf slot of a cherry. The default
-case is removed by the filter in 'signature'. -/
-def marked (side : Bool) : Alignment → Nat
-  | fork (tip a b) (tip ..) => if side then b else a
-  | _ => 0
-
-def signature (side : Bool) (t : Alignment) : List Nat :=
-  ((nodes t).filter cherry).map (marked side)
-
-theorem signature_anchors (t : Alignment) (eq : signature false t = signature true t) :
+theorem Proofs.signature_anchors (t : Alignment) (eq : signature false t = signature true t) :
     Anchored t := by
   intro c hc hh
   have same := List.map_inj_left.mp eq c (List.mem_filter.mpr ⟨hc,hh⟩)
@@ -58,7 +29,7 @@ theorem signature_anchors (t : Alignment) (eq : signature false t = signature tr
         change a = b at same
         exact ⟨a, by simp [leaves], by simp [leaves,same]⟩
 
-theorem same_size (u : Alignment) : (leaves false u).length = (leaves true u).length := by
+theorem Proofs.same_size (u : Alignment) : (leaves false u).length = (leaves true u).length := by
   induction u <;> simp_all [leaves]
 
 private theorem self_node (u : Alignment) : u ∈ nodes u := by cases u <;> simp [nodes]
@@ -100,7 +71,7 @@ private theorem has_cherry (t : Alignment) (hi : internal t = true) :
     refine ⟨fork l r, self_node _, ?_⟩
     cases l <;> cases r <;> simp_all [cherry,internal]
 
-theorem overlap_at_event (t u : Alignment) (h : Anchored t)
+theorem Proofs.overlap_at_event (t u : Alignment) (h : Anchored t)
     (hu : u ∈ nodes t) (hi : internal u = true) : Overlap (leaves false u) (leaves true u) := by
   obtain ⟨c,hc,isCherry⟩ := has_cherry u hi
   obtain ⟨a,ha,hb⟩ := h c (inside hu hc) isCherry
@@ -147,11 +118,11 @@ private theorem count_subset {α : Type} [DecidableEq α] (xs ys : List α) (dis
 
 /-- A rival merger legal in a population of the source tree is also legal
 there for the matching merger at the same position of the underlying shape. -/
-theorem matching_legal (t u pop : Alignment) (anchor : Anchored t)
+theorem Proofs.matching_legal (t u pop : Alignment) (anchor : Anchored t)
     (ownUnique : (leaves false t).Nodup) (rivalUnique : (leaves true t).Nodup)
     (event : u ∈ nodes t) (isFork : internal u = true) (population : pop ∈ nodes t)
     (legal : leaves true u ⊆ leaves false pop) : leaves false u ⊆ leaves false pop := by
-  obtain ⟨a,ha,hb⟩ := overlap_at_event t u anchor event isFork
+  obtain ⟨a,ha,hb⟩ := Proofs.overlap_at_event t u anchor event isFork
   rcases laminar t u pop ownUnique event population ⟨a,ha,legal hb⟩ with ok | sub
   · exact ok
   intro x hx
@@ -162,33 +133,19 @@ theorem matching_legal (t u pop : Alignment) (anchor : Anchored t)
   have bound := count_subset (x::leaves true u) (leaves false u)
     (List.nodup_cons.mpr ⟨fresh,distinct⟩) (List.cons_subset.mpr ⟨hx,List.Subset.trans legal sub⟩)
   simp only [List.length_cons] at bound
-  have := same_size u
+  have := Proofs.same_size u
   omega
 
-/-- The order and the population-count constraints can be checked on the
-unlabelled node schedule before applying either labelling. -/
-abbrev Schedule := List (Alignment × Alignment)
-
-def WellPlaced (t : Alignment) (s : Schedule) :=
-  ∀ z ∈ s, z.1 ∈ nodes t ∧ internal z.1 = true ∧ z.2 ∈ nodes t
-
-def Legal (side : Bool) (s : Schedule) :=
-  ∀ z ∈ s, leaves side z.1 ⊆ leaves false z.2
-
-instance (side : Bool) (s : Schedule) : Decidable (Legal side s) := by
-  unfold Legal
-  infer_instance
-
-theorem transfer (t : Alignment) (anchor : Anchored t)
+theorem Proofs.transfer (t : Alignment) (anchor : Anchored t)
     (ownUnique : (leaves false t).Nodup) (rivalUnique : (leaves true t).Nodup)
     (s : Schedule) (placed : WellPlaced t s) (fromRival : Legal true s) : Legal false s := by
   intro z hz
   obtain ⟨event,kind,pop⟩ := placed z hz
-  exact matching_legal t z.1 z.2 anchor ownUnique rivalUnique event kind pop (fromRival z hz)
+  exact Proofs.matching_legal t z.1 z.2 anchor ownUnique rivalUnique event kind pop (fromRival z hz)
 
 /-- Compare integer counts for any fixed population history. The candidate
 list may already enforce the local rankings, counts and ancestor constraints. -/
-theorem history_count_le (t : Alignment) (anchor : Anchored t)
+theorem Proofs.history_count_le (t : Alignment) (anchor : Anchored t)
     (ownUnique : (leaves false t).Nodup) (rivalUnique : (leaves true t).Nodup)
     (schedules : List Schedule) (placed : ∀ s ∈ schedules, WellPlaced t s) :
     (schedules.filter (fun s => decide (Legal true s))).length ≤
@@ -198,13 +155,13 @@ theorem history_count_le (t : Alignment) (anchor : Anchored t)
   | cons s ss ih =>
     have tail := ih (fun q h => placed q (by simp [h]))
     by_cases hr : Legal true s
-    · have hm := transfer t anchor ownUnique rivalUnique s (placed s (by simp)) hr
+    · have hm := Proofs.transfer t anchor ownUnique rivalUnique s (placed s (by simp)) hr
       simp [hr,hm,tail]
     · by_cases hm : Legal false s <;> simp [hr,hm] <;> omega
 
 /-- A gene clade containing labels in both original root sides must merge
 in the root population. This is the additional event type after rerooting. -/
-theorem spans_root {l r pop : Alignment} (uniqueLabels : (leaves false (fork l r)).Nodup)
+theorem Proofs.spans_root {l r pop : Alignment} (uniqueLabels : (leaves false (fork l r)).Nodup)
     (population : pop ∈ nodes (fork l r)) {rivalBlock : List Nat}
     (left : Overlap rivalBlock (leaves false l)) (right : Overlap rivalBlock (leaves false r))
     (legal : rivalBlock ⊆ leaves false pop) : pop = fork l r := by
@@ -219,7 +176,7 @@ theorem spans_root {l r pop : Alignment} (uniqueLabels : (leaves false (fork l r
 
 /-- Tuples produced by distinct trees may be packed into the finite signature
 space once the history-transfer obstruction has made their lists disjoint. -/
-theorem signature_packing (families : List (List (List Nat))) (room : List (List Nat))
+theorem Proofs.signature_packing (families : List (List (List Nat))) (room : List (List Nat))
     (each : Nat) (mass : ∀ f ∈ families, f.length = each)
     (separate : families.flatten.Nodup) (fits : families.flatten ⊆ room) :
     families.length * each ≤ room.length := by

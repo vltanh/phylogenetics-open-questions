@@ -1,14 +1,19 @@
-import Std
-import Std.Internal.Rat
+module
+
+public import Std
+
+set_option autoImplicit false
+
+@[expose] public section
 
 /-! Finite multispecies-coalescent certificates. One lineage per species,
 rooted unranked gene topologies, up to eight distinctly labelled leaves.
-There are no external data files or package dependencies. -/
+The internal nodes of each topology carry their descendant label sets. -/
 
-namespace WickedForests
+namespace WickedForests.Runtime
 
 open Std
-abbrev Q := Std.Internal.Rat
+abbrev Q := Rat
 
 /-- A species tree shape. Leaves are singleton bit masks on the taxon set. -/
 inductive Tree
@@ -227,22 +232,11 @@ def upperCertificate (n forbidden : Nat) (keep : Nat → Bool := fun _ => true) 
     missed := missed + m
   return (u.vertices.size, u.reps.size, found, missed)
 
-theorem six_upper_check : upperCertificate 6 4 = (945, 6, 0, 0) := by native_decide
+end WickedForests.Runtime
 
-theorem seven_upper_check : upperCertificate 7 8 = (10395, 11, 1072, 0) := by native_decide
-
-/-- Every leaf is in a cherry exactly when every internal clade has even size.
-The eight-taxon class ranges over all 105 perfect matchings of the labels. -/
-theorem eight_four_cherry_upper_check :
-    upperCertificate 8 13 (fun m => leafCount m % 2 == 0) = (1575, 2, 182, 0) := by
-  native_decide
-
-end WickedForests
-
-namespace WickedForests
+namespace WickedForests.Runtime
 
 open Std
-open Std.Internal (mkRat)
 
 abbrev EdgeList := List (Nat × Nat)
 
@@ -339,10 +333,17 @@ def familyCheck (n : Nat) (family : List EdgeList) (margin : Q)
       if i != j && !(masses[i]! + margin < masses[j]!) then return false
   return true
 
-theorem six_lower_check : familyCheck 6 sixFamily 0 = true := by native_decide
-theorem eight_lower_check : familyCheck 8 eightFamily (mkRat 6 1000000000) 10000 true = true := by
-  native_decide
+end WickedForests.Runtime
 
-theorem seven_lower_check : familyCheck 7 sevenFamily (mkRat 3 100000) = true := by native_decide
-
-end WickedForests
+open WickedForests.Runtime
+#guard_msgs in
+#eval (do
+  unless upperCertificate 6 4 == (945, 6, 0, 0) do throw (IO.userError "six upper")
+  unless upperCertificate 7 8 == (10395, 11, 1072, 0) do throw (IO.userError "seven upper")
+  unless upperCertificate 8 13 (fun m => leafCount m % 2 == 0) == (1575, 2, 182, 0) do
+    throw (IO.userError "eight upper")
+  unless familyCheck 6 sixFamily 0 do throw (IO.userError "six lower")
+  unless familyCheck 7 sevenFamily (mkRat 3 100000) do throw (IO.userError "seven lower")
+  unless familyCheck 8 eightFamily (mkRat 6 1000000000) 10000 true do
+    throw (IO.userError "eight lower")
+  : IO Unit)
