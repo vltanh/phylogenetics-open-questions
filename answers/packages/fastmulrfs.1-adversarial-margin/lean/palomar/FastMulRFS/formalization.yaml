@@ -1,0 +1,490 @@
+version: v0.4
+project:
+  name: FastMulRFS under adversarial duplication and loss
+  description: A low probability of adversarial duplication and loss alone does not ensure consistency. For each
+    ε > 0 there is an IID model on a fixed seven-taxon topology with adverse probability below ε in which the
+    probability of selecting the true tree tends to zero. This holds even with equal duplication and loss rates
+    on all edges of an ultrametric tree when only complete families are accepted. For gene-specific probabilities,
+    consistency can fail even without adverse families.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 62H12
+  - 05C05
+sources:
+- title: FastMulRFS under adversarial duplication and loss
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: formalizes
+  note: Lean proves finite-law bounds, the gene-specific obstruction and the estimator conclusions from explicit
+    marginal and event hypotheses. The manuscript derives these hypotheses from continuous-time branching, independent
+    sampling of ranked genealogies, clade probabilities and a coupling. The homogeneous acceptance bound conditions
+    on the survival of the ingroup stem and outgroup.
+- title: 'FastMulRFS: fast and accurate species tree estimation under generic gene duplication and loss models'
+  authors:
+  - Erin K. Molloy
+  - Tandy Warnow
+  id: doi:10.1093/bioinformatics/btaa444
+  type: article
+  location: Bioinformatics 36(Suppl.1), i57-i65 (2020)
+  relationship: background
+  note: Conjecture 7 asks for consistency at low adverse probability. Theorem 2 gives the score reduction. Section
+    3 specifies the generic process.
+  author_endorsement: not-contacted
+- title: 'FastRFS: fast and accurate Robinson-Foulds Supertrees using constrained exact optimization'
+  authors:
+  - Pranjal Vachaspati
+  - Tandy Warnow
+  id: doi:10.1093/bioinformatics/btw600
+  type: article
+  location: Bioinformatics 33(5), 631-639 (2017)
+  relationship: background
+  note: Exact RF optimization under split constraints.
+  author_endorsement: not-contacted
+- title: The gene evolution model and computing its associated probabilities
+  authors:
+  - Lars Arvestad
+  - Jens Lagergren
+  - Bengt Sennblad
+  id: doi:10.1145/1502793.1502796
+  type: article
+  location: Journal of the ACM 56(2), Article 7 (2009)
+  relationship: background
+  note: Linear birth and death rates on the species tree with independent branching.
+  author_endorsement: not-contacted
+- title: A Bayesian Approach for Fast and Accurate Gene Tree Reconstruction
+  authors:
+  - Matthew D. Rasmussen
+  - Manolis Kellis
+  id: doi:10.1093/molbev/msq189
+  type: article
+  location: Molecular Biology and Evolution 28(1), 273-290 (2011)
+  relationship: background
+  note: Endpoint transitions and the generating function recursion.
+  author_endorsement: not-contacted
+- title: Clades, clans, and reciprocal monophyly under neutral evolutionary models
+  authors:
+  - Sha Zhu
+  - James H. Degnan
+  - Mike Steel
+  id: doi:10.1016/j.tpb.2011.03.002
+  type: article
+  location: Theoretical Population Biology 79(4), 220-227 (2011)
+  relationship: background
+  note: YHK sampling consistency and probabilities of clades and unrooted splits.
+  author_endorsement: not-contacted
+- title: 'Birth-death models and coalescent point processes: The shape and probability of reconstructed phylogenies'
+  authors:
+  - Amaury Lambert
+  - Tanja Stadler
+  id: doi:10.1016/j.tpb.2013.10.002
+  type: article
+  location: Theoretical Population Biology 90 (2013), 113–128
+  relationship: background
+  note: Bernoulli sampling and ranked tree shapes under constant rates.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The counterexample rules out an absolute threshold. In the IID model a complete true witness more probable
+    than an adverse family suffices for consistency. The optimizer must be exact and admit all splits of complete
+    families. The sample size tends to infinity at fixed parameters.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  compilation: passed
+  kernel_verification: Lean, NanoDa and verified con-ron accepted the Comparator exports.
+  axiom_audit: The library and Solution use only permitted axioms.
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical analysis, Lean proofs, executable checks and local kernel replay.
+fidelity:
+  divergences: Lean proves finite-law bounds, the gene-specific obstruction and the estimator conclusions from
+    explicit marginal and event hypotheses. The manuscript derives these hypotheses from continuous-time branching,
+    independent sampling of ranked genealogies, clade probabilities and a coupling. The homogeneous acceptance
+    bound conditions on the survival of the ingroup stem and outgroup.
+review:
+  status: agent-reviewed
+  notes: The split calculations, finite laws and estimator guarantees agree with the manuscript. The counterexample
+    requires a positive complete rival witness. See AUDIT.md for the process assumptions.
+alignment:
+  namespace: FastMulRFSChallenge
+  statements:
+  - lean: FastMulRFSChallenge.image_sdiff_card_le
+    source: Lemma 1. restriction does not increase split differences
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.score_gain_le
+    source: Lemma 1. arbitrary-family score influence
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.full_profile_margin
+    source: Theorem 2. weighted full-family margin
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.full_profile_unique
+    source: Theorem 2. uniqueness under positive full-witness surplus
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.split_profile_margin
+    source: Theorem 3. splitwise margin
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.split_profile_unique
+    source: Theorem 3. splitwise uniqueness
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.truth_in_search_space
+    source: Theorem 3. true splits enter the constrained search space
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.fullMass_le_splitMass
+    source: Theorem 3. splitwise criterion strengthens full witnesses
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.estimator_correct
+    source: Theorem 2. actual selector returns the truth
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.tail_le_moment
+    source: Theorem 4. exact finite categorical product bound
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.category_pushforward
+    source: Theorem 4. actual family-law pushforward
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.estimator_error_bound
+    source: Theorem 4. estimator error under independent nonidentical families
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.tail_zeroq
+    source: Theorem 4. exact no-adversary certificate-failure product
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.optimal_factor
+    source: Theorem 5. optimal exponential factor
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.iid_optimal_bound
+    source: Theorem 5. optimized IID categorical bound
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.iid_geometric_bound
+    source: Theorem 5. square-root-free geometric bound
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.estimator_iid_consistent
+    source: Theorem 5. actual IID estimator consistency
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.species0_splits
+    source: Proposition 6. first literal species quartet
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.species1_splits
+    source: Proposition 6. second literal species quartet
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.hidden0_splits
+    source: Proposition 6 and Theorem 7. duplication-only star
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.hidden1_splits
+    source: Theorem 7. duplication-only star in the other world
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.complementary_losses_realize_alternative
+    source: Proposition 6. explicit copy losses realize the alternative quartet
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.tagged_duplication_erases
+    source: Proposition 6. copy tags describe the duplicated source genealogy
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.quartet_mixture_gap
+    source: Proposition 6. exact p-q score margin and sharpness
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.cleanProbability_bounds
+    source: Theorem 7. every gene has positive no-event probability
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.noWitness_exact
+    source: Theorem 7. telescoping common-star probability
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.noWitness_half
+    source: Theorem 7. persistent common-star probability
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.worldLaw_star_mass
+    source: Theorem 7. actual normalized product law has the stated common atom
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.common_atom_error_bound
+    source: Theorem 7. common input forces error for randomized decisions
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.selector_error_sum
+    source: Theorem 7. actual two-world selector risks
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.nonidentical_selector_obstruction
+    source: Theorem 7. no selector is consistent in both nonidentical worlds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_monochromatic_cuts
+    source: Lemma 8. terminal copy subtrees contribute no informative cuts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.boundary_compression_erasure
+    source: Lemma 8. literal capped-history compression equals a pruning
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.boundary_erasure_prunes
+    source: Lemma 8. the erased history is a loss-only species pruning
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.boundary_complete_compression
+    source: Lemma 8. complete capped histories are full witnesses
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_noLoss_ratio_bounds
+    source: Theorem 9. the no-loss geometric ratio is in the unit interval
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_noLoss_geometric
+    source: Theorem 9. no-loss PGF sums all endpoint copy counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_endpoint_recursion
+    source: Theorem 9. local recurrences derived from endpoint count sums
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_recursion_from_endpoints
+    source: Theorem 9. finite-tree assembly from classical edge identities and branching
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.familyExpectation_all
+    source: Theorem 9. independent lineage continuation probabilities multiply
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_event_probability_bounds
+    source: Theorem 9. explicit witness and adverse probability bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.bd_event_bounds_valid
+    source: Theorem 9. the parameter bounds form a valid categorical law
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.estimator_parameter_tilt
+    source: Theorem 9. parameter-only finite-sample estimator bound
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.birth_death_rate_consistency
+    source: Theorem 9. computable birth-death region implies estimator consistency
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.conditioned_event_mass
+    source: Theorem 10. exact normalized ascertainment law
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.conditioned_probability_bounds
+    source: Theorem 10. accepted-family witness and adverse bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.conditioned_parameter_consistency
+    source: Theorem 10. consistency survives witness-preserving ascertainment
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.candidate_split_sets
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.candidate_one_split
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.score_difference_bounds
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.partial_split_histograms
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.yule_six_counts
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.rival_complete_count
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.yule_six_probabilities
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.six_distinct_signal
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.partial_exchangeable_cancellation
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.full_six_score_difference
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.full_six_expectation
+    source: Lemma 11. concrete split geometry and six-tip YHK counts
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.multiple_species_bound
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.defect_bound
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.thinning_pgf_decomposition
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.thinning_tail
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.thinning_normalized
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.parameter_thinning_bounds
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coupling_parameter_identity
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.parameter_defect_bound
+    source: Lemma 12. exact geometric thinning and defect bounds
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.rival_witness_positive
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coupling_score_bound
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.ideal_score_assembly
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.counterexample_gap_bound
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.explicit_10000_gap
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.adverse_event_cover
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.estimator_true_probability_bound
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.estimator_iid_inconsistent
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.seven_taxon_positive_drift
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.seven_taxon_small_adverse
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.seven_taxon_inconsistent
+    source: Theorem 13. finite-law counterexample transfer under the explicit classical pushforward contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.retained_adverse_bound
+    source: Theorem 14. no absolute adverse-probability threshold under the explicit model-family contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.retained_adverse_vanishes
+    source: Theorem 14. no absolute adverse-probability threshold under the explicit model-family contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.conditioned_score_difference
+    source: Theorem 14. no absolute adverse-probability threshold under the explicit model-family contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.retained_seven_taxon_inconsistent
+    source: Theorem 14. no absolute adverse-probability threshold under the explicit model-family contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.no_absolute_adverse_threshold
+    source: Theorem 14. no absolute adverse-probability threshold under the explicit model-family contract
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.marked_clade_margin
+    source: Lemma 16. Sign of the filtered clade margin for every tip count
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coverage_restrictions
+    source: Lemma 16. Restricted candidate splits with the outgroup present
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coverage_ideal_margin
+    source: Theorem 15. Integrated margin in a thinned marked genealogy
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.dense_defect_and_absence
+    source: Theorem 15. Bounds for multi-species copies and missing species
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.dense_mass_bounds
+    source: Theorem 15. Bounds for the thinned geometric law
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.dense_visibility_bound
+    source: Theorem 15. Summation of the visible split probability bound
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coverage_acceptance
+    source: Theorem 15. Acceptance of complete families
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coverage_actual_margin
+    source: Theorem 15. Positive score difference under species filtering
+    module: FastMulRFS.Solution
+    status: lean-verified
+  - lean: FastMulRFSChallenge.coverage_filtered_failure
+    source: Theorem 15. Adverse probability and estimator exclusion under species filtering
+    module: FastMulRFS.Solution
+    status: lean-verified
+acknowledgements: Molloy and Warnow posed the question. The proofs use Lean and Mathlib.

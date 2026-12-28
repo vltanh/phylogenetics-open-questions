@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Exact symmetry-node moments without the symmetry-count distribution}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fischer et al.\ ask for a cheaper exact computation of the mean and variance
+of the symmetry nodes index of uniform phylogenetic trees. For every fixed
+moment order \(d\), we give an integer recurrence computing all moments
+through order \(d\) at every size up to \(N\) using \(O_d(N^2)\) arithmetic
+operations and \(O_d(N)\) integers of \(O_d(N)\) bits each. Evaluating the
+recurrence at 1,000 leaves gives a mean index of \(727.793766056743\) and
+variance of \(104.968486262113\), rounded from exact fractions.
+\end{abstract}
+
+\section{Model and earlier formulas}
+A phylogenetic tree is rooted, unordered, full binary, and bijectively
+labelled at its leaves by \(1,\ldots,n\); choose it uniformly. For an
+unlabelled shape \(T\), let \(s(T)\) count internal nodes having isomorphic
+child shapes. The symmetry nodes index is \(I=n-1-s(T)\).
+Write \(\mathcal U_n\) for the distinct unlabelled shapes of size \(n\).
+Fischer et al.\ \cite[Prop.~18.4, Cor.~18.2]{survey} compute all counts
+\(a_{n,j}=\#\{T\in\mathcal U_n:s(T)=j\}\) and then take moments. On
+pp.~212--213 and 221 they ask for a computationally cheaper exact formula,
+reporting significant numerical problems past 140 leaves in their
+implementation. The published recurrence itself is exact.
+
+Set \(P_n(u)=\sum_{T\in\mathcal U_n}u^{s(T)}\).
+A shape has \(n!/2^{s(T)}\) distinct labellings. Consequently, under
+uniform sampling on labelled trees,
+\(\E[v^s]=P_n(v/2)/P_n(1/2)\) \cite[eq.~(4) and Thm.~2(ii)]{bf}.
+Lemma 1 of B\'ona and Flajolet gives the polynomial identity
+\begin{equation}\label{eq:bf}
+ 2P_n(u)=\sum_{i=1}^{n-1}P_i(u)P_{n-i}(u)
+ +{\bf1}_{2\mid n}(2u-1)P_{n/2}(u^2)\qquad(n\ge2).
+\end{equation}
+The first sum forms the ordered pair of root subtrees. Its equal-child term
+has marked weight \(u^{2s}\), whereas two copies of the correctly marked
+parent have weight \(2u^{2s+1}\). Subtracting the first and adding the
+second gives the diagonal correction. Here \(P_1=1\).
+Equation~\eqref{eq:bf} and the labelling identity are published inputs.
+The asymptotic law from their paper is examined in the companion
+variance note \cite{companion}. Here the output consists of exact
+finite-size moments.
+
+\section{A triangular integer computation}
+For \(q\) a positive integer, \(n\ge1\), and \(k\ge0\), define
+\[
+ J(q,n,k)=\sum_{T\in\mathcal U_n}
+   s(T)^k 2^{q(n-1-s(T))},
+\]
+with \(0^0=1\). The exponent is nonnegative since every tree has \(n-1\)
+internal vertices. Write \(J_{n,k}=J(q,n,k)\) and
+\(K_{m,\ell}=J(2q,m,\ell)\).
+\begin{theorem}\label{thm:rec}
+At a leaf \(J_{1,0}=1\) and \(J_{1,k}=0\) for \(k>0\). For \(n\ge2\),
+\[
+ 2J_{n,k}=2^q\sum_{i=1}^{n-1}\sum_{\ell=0}^k
+ {k\choose\ell}J_{i,\ell}J_{n-i,k-\ell}
+ +{\bf1}_{n=2m}
+ \left[2\sum_{\ell=0}^k {k\choose\ell}2^\ell K_{m,\ell}
+             -2^{q+k}K_{m,k}\right].
+\]
+Here the entire bracket is omitted when \(n\) is odd; otherwise \(m=n/2\).
+If \(A=J(1,n,0), B=J(1,n,1), C=J(1,n,2)\), then
+\[
+ \E[I]=n-1-\frac BA,\qquad
+ \Var(I)=\frac{CA-B^2}{A^2}.
+\]
+For all \(k\), \(\E[s^k]=J(1,n,k)/A\), so all raw index moments
+follow by binomial expansion of \((n-1-s)^k\).
+\end{theorem}
+\begin{proof}
+With \(q\) fixed, the sum over two ordered children in
+\eqref{eq:bf} requires the moment of \((s_1+s_2)^k\).
+Expanding it yields the inner binomial sum. The exponent used in the
+weight of the parent exceeds the sum of the two child exponents by \(q\).
+When identical subtrees of size \(m\) and symmetry count \(s\) occur,
+the contribution already included in this doubled recurrence is
+\(2^q(2s)^k\) times \(2^{2q(m-1-s)}\). It must be replaced by
+\(2(2s+1)^k\) times that same weight. The difference expands into the
+stated bracket. All denominators divide exactly at the final division by
+two. The raw moments are ratios by the labelling identity; taking the
+deterministic complement gives the displayed formulas.
+\end{proof}
+
+\begin{theorem}\label{thm:cost}
+For fixed \(d\ge2\), all entries needed for the first \(d\) moments at every
+size \(1,\ldots,N\) require \(O_d(N^2)\) integer arithmetic operations and
+\(O_d(N)\) working integers. Each input or intermediate integer in this
+recurrence has \(O_d(N)\) bits. If \(M(L)\) bounds the cost of multiplying
+two \(L\)-bit numbers, the table costs \(O_d(N^2M(O_d(N)))\) bit operations.
+\end{theorem}
+\begin{proof}
+Use \(q=2^j\le N\), keeping exactly the sizes \(1\le n\le\lfloor N/q\rfloor\)
+at that level and \(0\le k\le d\). Visit levels in decreasing \(q\)
+and sizes in increasing \(n\). Products use strictly smaller sizes at
+the current level; a diagonal correction has \(2q(n/2)=qn\le N\), so
+the next higher level has already computed it. A single level examines
+\(O_d((N/q)^2)\) splits and holds \(O_d(N/q)\) entries. Summing geometric
+series proves both bounds. Only the immediately preceding level needs to
+be retained. The number of unordered shapes is at most the Catalan number
+of ordered shapes, hence at most \(4^{n-1}\). Thus
+\(J(q,n,k)\le n^d 2^{q(n-1)}4^{n-1}\) for \(k\le d\). Since \(qn\le N\),
+this is \(O_d(N)\) bits. Products of two such integers, factors \(2^q\)
+or \(2^{q+k}\), finite binomial factors and sums over at most
+\(O_d(N)\) terms obey the same bit-length bound. Integer pairs representing
+the output fractions can be read in constant arithmetic work per output.
+\end{proof}
+
+For comparison, tabulating the explicit summations of
+\cite[Prop.~18.4]{survey} for all \(n\le N\) and symmetry counts uses four
+indices: size, symmetry count, split size, and child symmetry count.
+The nested loops for unequal child sizes already have
+\(\Theta(N^4)\) summands when evaluated as displayed. For example, take
+\(N/2<n\le N\), \(n/3<j<n/2\), \(n/5<i<n/4\) and
+\(i/4<\ell<i/2\). For all sufficiently large \(n\) these ranges fit the
+displayed summation bounds, since the binary digit sum of \(i\) is
+\(O(\log i)\). Each interval supplies linearly many choices.
+Faster methods for multiplying complete distributions would be a
+different comparison. The moment method avoids an index ranging over the
+attainable symmetry counts; every summation over moment orders has fixed
+length.
+
+\section{Reproducible checks}
+The accompanying Python implementation uses shifts, products, and exact
+division by two. It checks integrality after each correction. At 4 and 5
+leaves, respectively, the exact \((\E[I],\Var(I))\) are
+\((8/5,16/25)\) and \((17/7,26/49)\). For every \(1\le n\le13\), a
+separate enumeration of labelled shapes conditions on the child
+containing label \(1\) and counts all label choices for its other leaves.
+Its moments of orders 0 through 5 match the integer table. Every top-level
+mass through \(n=1000\) agrees with
+\(\binom{2n-2}{n-1}/n\), as follows from
+\(A=2^{n-1}(2n-3)!!/n!\) with the usual singleton convention.
+The following decimals are rounded once from exact fractions:
+\[
+\begin{array}{r|rr}
+ n&\E[I]&\Var(I)\\\hline
+ 140&100.887457655467&14.717043799501\\
+ 250&181.073989515977&26.260664737010\\
+ 500&363.314266119837&52.496534949287\\
+ 1000&727.793766056743&104.968486262113
+\end{array}
+\]
+
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer, L.~Herbst, S.~Kersting, A.~L.~K\"uhn and K.~Wicke.
+\emph{Tree Balance Indices}, Springer, 2023,
+\href{https://doi.org/10.1007/978-3-031-39800-1_18}{Chapter 18}, pp.~212--213,
+219--222.
+\bibitem{bf} M.~B\'ona and P.~Flajolet. Isomorphism and symmetries in random phylogenetic
+trees. \emph{J.\ Appl.\ Probab.} 46 (2009), 1005--1019.
+\href{https://doi.org/10.1239/jap/1261670685}{Journal}.
+\bibitem{companion} T.-A.~Vu-Le. The variance of the symmetry nodes index on
+uniform phylogenetic trees, draft (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/601}{PR 601}.
+\end{thebibliography}
+\end{document}

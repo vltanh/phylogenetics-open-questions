@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A sharp envelope for the near-perfect phylogeny branching recurrence
+  description: Literature resolution of blelloch2006.2 by Sridhar et al. (2007), with an exact maximal
+    normalized recurrence and a sharp 324/17 diagonal exponential base. All new statements concern rational
+    recurrences; the published phylogeny algorithm and machine-cost bridge remain external.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68R10
+  - 68Q25
+  - 92D15
+sources:
+- title: A sharp envelope for the near-perfect phylogeny branching recurrence
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The accompanying draft paper. Numbered mathematical results match the eleven challenge targets.
+- title: Fixed Parameter Tractability of Binary Near-Perfect Phylogenetic Tree Reconstruction
+  authors:
+  - Guy E. Blelloch
+  - Kedar Dhamdhere
+  - Eran Halperin
+  - R. Ravi
+  - Russell Schwartz
+  - Srinath Sridhar
+  id: doi:10.1007/11786986_58
+  type: article
+  location: ICALP 2006, LNCS 4051, 667–678
+  relationship: background
+  note: Section 4 states the Step 2a trade-off question; the original question is not newly solved here.
+  author_endorsement: not-contacted
+- title: Algorithms for Efficient Near-Perfect Phylogenetic Tree Reconstruction in Theory and Practice
+  authors:
+  - Srinath Sridhar
+  - Kedar Dhamdhere
+  - Guy E. Blelloch
+  - Eran Halperin
+  - R. Ravi
+  - Russell Schwartz
+  id: doi:10.1109/TCBB.2007.1070
+  type: article
+  location: IEEE/ACM TCBB 4(4), 561–571, 2007
+  relationship: background
+  note: Section 4.4, Lemma 4.10 already answers the original question and supplies the recurrence refined
+    here. Algorithm correctness and machine-cost accounting are external.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Complete proof scripts for all eleven finite rational recurrence targets and every numbered new
+    paper result. All 11 Solution targets passed the pinned build and standard axiom audit. Original algorithm, worst-case-input realization, runtime bridge,
+    and asymptotic-limit machinery are not formalized. The two-sided finite rate certificate is formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6.2
+    framework: OpenAI Codex
+    tool_setup: Parallel source audit and proof development; coordinating-agent mathematical review. The integration ran the pinned build and standard axiom audit.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared container
+    prompting_notes: Investigate untouched theoretical perfect-phylogeny catalogue questions; attribute
+      published answers and prepare matching paper, Lean draft and Palomar package.
+  spend_usd: not tracked
+  notes: The original question was resolved in 2007. AI-generated recurrence refinement; no human review
+    recorded.
+fidelity:
+  divergences: 'None for numbered new results: all use rational-valued recurrences and explicit boundary
+    hypotheses. The conditional algorithmic application and published background are explicitly outside
+    the numbered new theorem scope.'
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex coordinating agent
+  notes: Mathematical/source review and exact independent computations. The pinned build and standard axiom audit passed for all 11 Solution targets. Comparator and NanoDa remain pending.
+alignment:
+  namespace: BranchingTradeoffChallenge
+  statements:
+  - source: 'Proposition 2.1: admissibility'
+    lean: BranchingTradeoffChallenge.cost_admissible
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: 'Proposition 2.1: maximality'
+    lean: BranchingTradeoffChallenge.admissible_le_cost
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: 'Theorem 2.2: exact envelope bound'
+    lean: BranchingTradeoffChallenge.shiftedCost_upper
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: 'Theorem 2.2: admissible recurrence bound'
+    lean: BranchingTradeoffChallenge.recurrence_upper
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: Corollary 2.3
+    lean: BranchingTradeoffChallenge.rectangle_bound
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: Lemma 2.4
+    lean: BranchingTradeoffChallenge.state_guess_tradeoff
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: Theorem 3.1
+    lean: BranchingTradeoffChallenge.exact_enclosure
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: Corollary 3.2
+    lean: BranchingTradeoffChallenge.diagonal_enclosure
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: Theorem 3.3
+    lean: BranchingTradeoffChallenge.diagonal_rate
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: 'Proposition 3.4: lower bound'
+    lean: BranchingTradeoffChallenge.product_base_optimal
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+  - source: 'Proposition 3.4: attainment'
+    lean: BranchingTradeoffChallenge.product_base_attained
+    module: BranchingTradeoff.Solution
+    status: proved
+    note: Compiled proof with standard axiom dependencies.
+acknowledgements: Original algorithm and historical resolution due to the cited 2006/2007 authors; Lean
+  and Mathlib.
