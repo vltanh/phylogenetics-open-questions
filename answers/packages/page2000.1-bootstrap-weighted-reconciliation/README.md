@@ -1,0 +1,15 @@
+# Bootstrap-weighted reconciliation for species-tree inference
+
+Page’s proposal in *Reconciled Trees and Vertebrate Phylogeny*, pp. 103–104, was to use gene-tree node support during the species-tree search. His example in pp. 94–95 and Fig. 6 diagnoses an inferred duplication after reconciliation using support for the gene-tree edges whose rearrangement can remove it. The proposed search would give less weight to duplications and associated losses inferred from weakly supported parts of the gene trees. [Page (2000)](https://doi.org/10.1006/mpev.1999.0676)
+
+V’yugin, Gelfand, and Lyubetsky put that principle into the candidate-species-tree cost in TIQMAX. They take rooted binary gene and species trees with the same leaf labels, one leaf per operational taxon in each tree. Their map $\alpha(g)$ takes the least common ancestor in the species tree of the taxa descended from gene node $g$. Give the incoming gene edge of a nonroot node $g$ the weight $w(g)$ equal to its bootstrap support. Let $I_g$ be the set of species vertices strictly between $\alpha(g)$ and $\alpha(p_g)$, where $p_g$ is the parent of $g$. For each such edge, the weighted loss score in p. 652 has a contribution of $w(g)$ for every vertex of $I_g$ and a further contribution of $w(g)$ when $g$ is a one-sided duplication. A one-sided duplication is an internal node whose mapped species vertex equals the map of exactly one child. The contribution can be grouped as
+
+$$
+w(g)\left(|I_g| + \mathbf{1}_{\{g\text{ is a one-sided duplication}\}}\right).
+$$
+
+This gives each weaker gene-tree cluster a smaller direct influence on both of these charges. The score counts the one-sided duplication as evidence of a loss. The indicator excludes two-sided duplications, and the formula indexes a weight by the incoming edge, which is defined only for nonroot nodes. The displayed formula gives no separate root weight. Equation (1) on p. 653 sums reconciliation costs across gene trees, and TIQMAX compares that sum over local rearrangements of the candidate species tree. The calculations in Figs. 3 and 5 use bootstrap weights and report unit-weight comparisons. The search is heuristic. [V’yugin, Gelfand, and Lyubetsky (2002)](https://doi.org/10.1023/A:1020667228952), [full text](https://www.researchgate.net/profile/Vassily-Lyubetsky/publication/227224540_Tree_Reconciliation_Reconstruction_of_Species_Phylogeny_by_Phylogenetic_Gene_Trees/links/0f31752ef796fe4cef000000/Tree-Reconciliation-Reconstruction-of-Species-Phylogeny-by-Phylogenetic-Gene-Trees.pdf)
+
+Durand, Halldórsson, and Vernot use bootstrap support as a cutoff for rearranging weak gene-tree edges against a supplied species tree, with fixed duplication and loss costs. Page’s separate proposal to score complete alternative gene trees in a confidence set is covered by the package for `page2000.2`. [Durand, Halldórsson, and Vernot (2006)](https://doi.org/10.1089/cmb.2006.13.320), [confidence-set scoring](https://github.com/vltanh/phylogenetics-open-questions/pull/986)
+
+Page posed the question. The credited authors developed the published methods. OpenAI Codex traced the source claims under The-Anh Vu-Le’s direction.

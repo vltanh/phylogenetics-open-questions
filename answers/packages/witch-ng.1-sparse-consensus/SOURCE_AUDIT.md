@@ -1,0 +1,7 @@
+# Sources and conventions
+
+The [WITCH-NG paper](https://doi.org/10.1093/bioadv/vbad024) describes the consensus dynamic program and asks for faster implementations. In the [pinned Rust source](https://github.com/RuneBlaze/WITCH-NG/tree/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src), `matching.rs` compresses both axes, then allocates a dense score grid and a traceback grid. Only strictly positive weights admit a diagonal. Ties prefer diagonal, up and left in that order.
+
+`score_calc.rs` computes the reciprocal of a sum of relative masses for each reported hit and selects up to ten models. `adder.rs` uses the selected probabilities with the original denominator. Each supported pair gets the hit probability times the number of nongap characters in the corresponding subset column. The support union can contain zero-weight keys. The caller uses the original column numbers and expects no all-gap backbone column.
+
+[Hunt and Szymanski](https://doi.org/10.1145/359581.359603) give a sparse longest common subsequence algorithm. [Eppstein and coauthors](https://doi.org/10.1145/146637.146650) develop sparse dynamic programming for sequence problems. [Fenwick](https://doi.org/10.1002/spe.4380240306) describes binary indexed trees. The [paper](docs/paper.pdf) applies these ideas with a boundary selector that preserves the reference traceback, including ties under deterministic rounded extensions.

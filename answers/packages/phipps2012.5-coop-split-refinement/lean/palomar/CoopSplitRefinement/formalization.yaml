@@ -1,0 +1,219 @@
+version: v0.4
+project:
+  name: When Algorithm A2 cannot be refined to a split network
+  description: One split isolates internal vertices from all leaves under every subdivision of a permitted A2 output.
+    Budgeted relabelling can fail too. A separate metric-realizing core satisfies the split cuts and admits a rational
+    drawing but forces label repetition on an interior walk.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C10
+  - 05C85
+  - 92D15
+sources:
+- title: When Algorithm A2 cannot be refined to a split network
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: One split isolates internal vertices from all leaves under every subdivision of a permitted A2 output. Budgeted
+    relabelling can fail too. A separate metric-realizing core satisfies the split cuts and admits a rational drawing
+    but forces label repetition on an interior walk.
+- title: Optimizing Phylogenetic Networks for Circular Split Systems
+  authors:
+  - Paul Phipps
+  - Sergey Bereg
+  type: published
+  id: doi:10.1109/TCBB.2011.109
+  location: Sections 1, 4, 5 and 6, pp. 536, 541–546
+  relationship: background
+  note: Definitions of COOP and split networks, recursive Algorithm A2, subdivision by contributing splits and the
+    question.
+  author_endorsement: not-contacted
+- title: Application of phylogenetic networks in evolutionary studies
+  authors:
+  - Daniel H. Huson
+  - David Bryant
+  id: doi:10.1093/molbev/msj030
+  location: Condition (N2)
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'NeighborNet: improved algorithms and implementation'
+  authors:
+  - David Bryant
+  - Daniel H. Huson
+  id: doi:10.3389/fbinf.2023.1178600
+  location: Section 5.1, condition (N3)
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: Constructing splits graphs
+  authors:
+  - Andreas W. M. Dress
+  - Daniel H. Huson
+  id: doi:10.1109/TCBB.2004.27
+  location: Construction from a split system
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Phipps and Bereg, Section 6. A permitted run disproves universal transformation by subdivision under their
+    split cut definition. If only metric realizations are allowed, the separate geodesic counterexample does not
+    rule out the weaker drawing requirement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake project, local Comparator with Lean, NanoDa and verified Con-Ron, all-module transitive
+      axiom audit, exact graph checks and manuscript route comparison.
+    prompting_notes: Check the endpoint orders, minimum partitions, recursive restrictions, face tests, edge necessity
+      and the differences between cuts and geodesics.
+  notes: The standalone Challenge uses statement placeholders. The proof modules and Solution contain the proofs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Review covers source conventions, recursive calls, cuts, shortest paths and drawing certificates. The local
+    build, axiom audit, Comparator, numbered proof comparison and executable checks passed.
+fidelity:
+  divergences: The negative result uses an explicit trace of the published choices. It makes no inference about
+    a Java implementation. The positive drawing uses a terminal-labelled core and rational coordinates. The exterior
+    walk, pendant extension of that drawing, algorithmic runtime and Python execution lie outside the kernel proofs.
+alignment:
+  namespace: CoopSplitRefinement
+  verification_status: Lean verified
+  statements:
+  - source: lem:bound
+    lean:
+    - path_lower_bound
+  - source: lem:distance
+    lean:
+    - subdivision_distance
+  - source: lem:cut
+    lean:
+    - subdivision_cut
+  - source: lem:attach
+    lean:
+    - subdivision_attach
+  - source: lem:extend
+    lean:
+    - extend_bits
+  - source: thm:minimal
+    lean:
+    - minimal_cuts
+  - source: cor:essential
+    lean:
+    - essential_minimal
+  - source: lem:cascade
+    lean:
+    - cascade
+  - source: lem:pruning
+    lean:
+    - pruning
+  - source: lem:perimeter
+    lean:
+    - perimeter
+  - source: lem:network
+    lean:
+    - leaf_network
+  - source: lem:orphans
+    lean:
+    - cut_failure
+  - source: thm:negative
+    lean:
+    - counterexample
+  - source: thm:budget
+    lean:
+    - arbitrary_labels
+  - source: lem:defect
+    lean:
+    - metric_defect
+  - source: lem:parts
+    lean:
+    - witness_partition
+  - source: lem:run
+    lean:
+    - witness_call
+  - source: thm:metric
+    lean:
+    - witness_distances
+  - source: lem:gap
+    lean:
+    - witness_no_geodesic_subdivision
+  - source: thm:repeat
+    lean:
+    - witness_repetition
+  - source: lem:goodcut
+    lean:
+    - witness_cut
+  - source: thm:drawing
+    lean:
+    - witness_cut_and_drawing
+  - source: thm:boolean
+    lean:
+    - boolean_drawing
+theorems:
+- id: path_lower_bound
+  lean: CoopSplitRefinement.path_lower_bound
+- id: subdivision_distance
+  lean: CoopSplitRefinement.subdivision_distance
+- id: subdivision_cut
+  lean: CoopSplitRefinement.subdivision_cut
+- id: subdivision_attach
+  lean: CoopSplitRefinement.subdivision_attach
+- id: extend_bits
+  lean: CoopSplitRefinement.extend_bits
+- id: minimal_cuts
+  lean: CoopSplitRefinement.minimal_cuts
+- id: essential_minimal
+  lean: CoopSplitRefinement.essential_minimal
+- id: cascade
+  lean: CoopSplitRefinement.cascade
+- id: pruning
+  lean: CoopSplitRefinement.pruning
+- id: perimeter
+  lean: CoopSplitRefinement.perimeter
+- id: leaf_network
+  lean: CoopSplitRefinement.leaf_network
+- id: cut_failure
+  lean: CoopSplitRefinement.cut_failure
+- id: counterexample
+  lean: CoopSplitRefinement.counterexample
+- id: arbitrary_labels
+  lean: CoopSplitRefinement.arbitrary_labels
+- id: metric_defect
+  lean: CoopSplitRefinement.metric_defect
+- id: witness_partition
+  lean: CoopSplitRefinement.witness_partition
+- id: witness_call
+  lean: CoopSplitRefinement.witness_call
+- id: witness_distances
+  lean: CoopSplitRefinement.witness_distances
+- id: witness_no_geodesic_subdivision
+  lean: CoopSplitRefinement.witness_no_geodesic_subdivision
+- id: witness_repetition
+  lean: CoopSplitRefinement.witness_repetition
+- id: witness_cut
+  lean: CoopSplitRefinement.witness_cut
+- id: witness_cut_and_drawing
+  lean: CoopSplitRefinement.witness_cut_and_drawing
+- id: boolean_drawing
+  lean: CoopSplitRefinement.boolean_drawing
