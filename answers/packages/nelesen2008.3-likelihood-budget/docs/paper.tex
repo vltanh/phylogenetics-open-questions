@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A likelihood diagnostic for errors in order-preserving alignments}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We measure alignment uncertainty by the fewest homology
+errors that can erase a chosen topology's likelihood
+advantage. An exact dynamic program searches valid
+realignments of the same raw sequences, preserving their
+order and optionally fixing trusted anchor columns.
+It returns the greatest rival likelihood ratio and a
+witness alignment at each budget of lost and spurious
+residue pairs. A JC69 extension certifies comparisons
+against continuously optimized rival branch lengths.
+In a four-taxon example, the uniquely preferred profiled
+topology is stable through five lost pairs and can tie
+after losing six.
+\end{abstract}
+
+\section{Question and prior work}
+
+Nelesen, Liu, Zhao, Linder and Warnow~\cite[Section~4,
+p.~35]{nelesen} ask for alignment error measures that
+predict the accuracy of subsequent phylogenetic inference.
+Their Section~3 defines SP error by the fraction of true
+aligned residue pairs lost. Across guide trees this quantity
+can vary little even when the downstream likelihood trees
+differ substantially. We use the actual phylogenetic
+decision to measure the impact of feasible homology errors.
+
+GUIDANCE~\cite[Methods]{guidance} varies guide trees,
+aligns the sequences with each guide and assigns local
+alignment confidence scores from agreement in the
+resulting ensemble. Levy Karin, Susko and Pupko
+\cite[Fig.~4, pp.~3060--3061]{levy} found that guide
+mismatch biases likelihood-based topology tests on
+estimated alignments. Prior drafts give examples showing
+why SP and TC can miss relevant changes, and provide
+distance and parsimony diagnostics~\cite{distance,parsimony}.
+The approach here certifies a likelihood comparison
+over all allowed order-preserving alternative homologies
+without drawing alignments from a particular aligner.
+
+\section{Exact likelihood ratios under pair-error budgets}
+
+Fix raw strings \(x_1,\ldots,x_s\), with lengths
+\(l_1,\ldots,l_s\), and an anchor alignment \(R\) of
+these strings. Each residue has an index within its
+raw string. Write \(H(A)\) for the pairs of residues
+sharing a column of \(A\) from distinct rows. Define
+\[
+  B_-(A)=|H(R)\setminus H(A)|,\qquad
+  B_+(A)=|H(A)\setminus H(R)|.
+\]
+In a benchmark with \(R\) the true homology alignment,
+\(B_-(A)/|H(R)|\) is the original SP-error rate when
+the denominator is nonzero. The counts can also be
+used around a candidate alignment if uncertainty in
+the direction of the two counts is calibrated.
+
+Consider a fixed model \(T\) and a fixed rival \(U\),
+each with independent sites and gaps treated as
+unobserved letters. Assume \(P_T(c)>0\) for every
+possible column of these strings. An alignment assigns
+a product likelihood to each model under this scoring
+convention. It is a score for an alignment supplied
+as input, without a generative probability of the
+alignment procedure. Put \(w(c)=P_U(c)/P_T(c)\) and
+define the rival ratio at budgets \(b,f\) by
+\[
+ W(b,f)=
+ \max_{\substack{A\text{ aligns the same ordered strings}\\
+                 B_-(A)\le b,\ B_+(A)\le f}}
+ \ \prod_{c\in A} w(c).
+\]
+The spurious-pair constraint may be omitted.
+The least \(b\) with \(W(b,f)\ge 1\) is the exact
+loss budget at which the competitor can tie or beat
+\(T\). For a strict reversal, use \(W(b,f)>1\).
+A positive score margin can also be read as
+\(-\log W(b,f)\). With several rivals take their
+maximum ratio. The comparisons use the same
+candidate alignment in numerator and denominator.
+
+\begin{theorem}\label{thm:dp}
+There is a prefix dynamic program that computes
+\(W(b,f)\) exactly and recovers a witnessing alignment.
+After computing the site scores, it takes
+\[
+ O\left((b+1)(f+1)2^s s^2
+                 \prod_{i=1}^s(l_i+1)\right)
+\]
+arithmetic operations. The factor \(f+1\) is omitted
+when spurious pairs are unconstrained. For rational
+site scores, the comparisons can use exact rational
+arithmetic. A prescribed list of trusted columns and
+their prefix cuts separates the problem into windows
+whose score tables can be combined by budget
+convolution.
+\end{theorem}
+
+\begin{proof}
+A vertex \(u=(u_1,\ldots,u_s)\) records the number
+of residues already consumed in each row. A valid
+nonempty set \(S\) of rows with remaining residues
+advances to \(u+\mathbf 1_S\), producing the next
+column. These paths are exactly the alignments of
+the ordered strings without all-gap columns.
+
+On a step, charge one loss for every reference pair
+whose two residues were both unused at \(u\) and
+whose endpoints include exactly one residue in the
+new column. A lost pair is charged at its first
+consumption, and is no longer eligible when its
+other endpoint is consumed. A preserved pair is
+never charged. Charge each newly formed pair absent
+from \(H(R)\) to its own column as a spurious pair.
+Thus both charges sum to the exact error budgets.
+The reference mate of a particular residue in any
+other row is unique when it exists. A table of these
+mates gives the two step costs in \(O(s^2)\) time.
+
+Store at each prefix and pair of spent budgets the
+largest ratio attainable at that state. Initialize
+the all-zero state with value \(1\). For each
+valid step, multiply by its column score and retain
+the largest product for the new state. Nonnegative
+ratios preserve the order needed to discard every
+smaller prefix value. Induction in prefix order
+proves exactness, and backtracking returns a
+witness. Each path uses at most \(\sum_i l_i\)
+columns, so the bit lengths of products of rational
+weights grow at most linearly in the number of
+consumed residues times the largest weight bit
+length. The stated count is in arithmetic
+operations.
+
+If an anchor fixes its column and the per-row
+prefix and suffix cuts around it, any reference
+pair belongs to one anchor or one intervening
+window. New homologies cannot cross the cuts.
+Multiply the fixed column factors and choose the
+best product of window scores over budget splits.
+Backtracking in this convolution recovers the
+individual windows and the concatenated witness.
+\end{proof}
+
+\section{Profiling every rival edge parameter}
+
+For a rival JC69 tree \(U\) with edges \(E\), write
+\(q_j=e^{-4t_j/3}\) for the probability of copying
+the ancestral state on edge \(j\). The complementary
+case draws a uniform state. Allow \(q\in[0,1]^E\)
+to compactify the positive-length fit. Keep one
+fixed feasible target model with strictly positive
+site masses \(P_T(c)\). The target can separately
+profile its parameters when actually scoring an
+alignment.
+
+\begin{theorem}\label{thm:boxes}
+For every rectangular parameter box \(D\), compute
+at each allowed site pattern \(c\)
+\[
+ w_D(c)=\max_{v\text{ corner of }D}
+             \frac{P_{U,v}(c)}{P_T(c)}.
+\]
+Running Theorem~\ref{thm:dp} with \(w_D\) bounds above
+the worst alignment ratio to any rival parameter
+\(q\in D\). Evaluating an interior point of \(D\)
+gives a lower bound and an alignment witness. Box
+bisection with mesh tending to zero makes the
+upper and lower bounds converge to the same
+global maximum over alignments and rival fits.
+If the resulting upper bound is strictly below
+one for every rival, \(T\)'s topology is the
+unique profiled likelihood winner for every
+alignment within the prescribed budgets.
+\end{theorem}
+
+\begin{proof}
+The copying mixture makes each likelihood a
+multilinear function of the edge parameters.
+Its value in a box is a convex combination of
+its values at the corners. Taking the product of
+the sitewise maxima may optimize different sites
+at different corners, which gives an upper bound
+for a single common fit. Point evaluations always
+correspond to one common fit. All patterns have
+positive fixed denominators. On the compact cube
+the finitely many ratio functions are uniformly
+continuous. On a box of mesh tending to zero,
+the pointwise differences between the sampled
+ratios and their corner maxima converge
+uniformly to zero. Each feasible alignment has
+bounded length and there are finitely many.
+This proves convergence of both maxima.
+Finally, every target profile is at least its
+fixed fit, so a strict uniform bound keeps
+every rival profile below it.
+\end{proof}
+
+These bounds can certify a preference under full
+branch-length profiling. A lower witness with ratio
+above one beats the particular target fit. A strict
+reversal of profiled topology additionally requires
+a bound on the target profile of that witness. The
+example below analyzes the profiles directly at
+both its tie and reversal witnesses.
+
+\section{A sharp quartet boundary}
+
+Take the rows \(\texttt{AC},\texttt{AC},\texttt{CA},
+\texttt{CA}\), with reference columns \(\texttt{AACC}\)
+and \(\texttt{CCAA}\). Let the target be \(ab\mid cd\).
+There are twelve true aligned pairs.
+
+\begin{theorem}\label{thm:witness}
+In the comparison with either rival, if both trees
+have every fixed JC69 copy parameter \(1/2\), the
+first tie needs seven lost pairs and the first
+strict reversal needs eight. With all branches
+profiled, the unique topology \(ab\mid cd\) persists
+through five lost pairs. At six there is an
+alignment on which all three profiled topologies
+tie. At eight there is an alignment with a unique
+rival maximum.
+\end{theorem}
+
+\begin{proof}
+For the fixed fits, the maximum ratios at loss
+budgets \(0,\ldots,8\), omitting the false-pair
+constraint, are
+\[
+ \frac{121}{961},\ \frac{121}{961},\ \frac{121}{961},\
+ \frac7{31},\ \frac{11}{31},\ \frac{11}{31},\
+ \frac7{11},\ 1,\ \frac{31}{11}.
+\]
+These are obtained by the first theorem. The
+check script also compares the entire two-budget
+table to exhaustive evaluation of the \(23917\)
+valid alignments of the four strings, including
+witnesses for each reachable budget. The rival
+symmetry follows by swapping \(c,d\).
+
+For the fully profiled comparison through five
+lost pairs, fix the target copy parameters
+\((7/8,7/8,7/8,7/8,1/4)\) in pendant order and
+then the middle edge. Apply Theorem~\ref{thm:boxes}
+to the rival cube, bisecting the coordinates
+cyclically through depth seven and stopping
+whenever the box upper bound is at most one.
+The exact upper bound returned is
+\(8388608/11057867<1\).
+All site probabilities at original corners are
+evaluated by contracting the copying edges,
+assigning independent uniform states to the
+resulting components and marginalizing gaps.
+New corner probabilities are midpoint
+averages. The checker reproduces the bound for
+both rivals.
+
+For the tie, take the columns
+\(\texttt{---C},\texttt{AACA},\texttt{CCA-}\).
+Their row orders agree with the raw strings and
+they lose six reference pairs. This can be
+verified by counting the three preserved pairs
+in each of the first and second reference columns.
+At any cube vertex, an observed site with \(j\)
+distinct letters forces at least \(j\) independent
+states, so its probability is at most \(4^{-j}\).
+Multilinearity gives this bound on the entire
+cube. Taking \(q_c=0\) and every other copy
+parameter \(1\) achieves all the individual
+upper bounds simultaneously on each topology,
+with joint likelihood \(1/1024\).
+
+For the reversal, take columns
+\(\texttt{-AC-},\texttt{ACAC},\texttt{C--A}\).
+They lose eight pairs. On \(ac\mid bd\), set the
+middle parameter to zero and every pendant
+parameter to one. This gives each column its
+largest possible probability \(1/16\).
+For a conflicting topology the complete column
+\(\texttt{ACAC}\) has probability at most \(1/64\):
+any compatible copy partition uses at least
+three observed components. Therefore the rival
+profile strictly wins, and by continuity an
+interior rival fit beats the full target profile.
+\end{proof}
+
+The two fixed-fit thresholds remain unchanged if
+any number of common constant columns are appended
+and fixed as anchors. Such columns have ratio
+one for these fixed fits. The total number of
+true pairs rises with the number of anchors, so
+the SP-error fraction at the first reversal can
+be arbitrarily small while the exact pair budget
+stays eight.
+
+\section{From homology coverage to an accuracy statement}
+
+Suppose \(A_0\) is the estimated alignment around which
+the diagnostic is run and \(R_{\rm true}\) is the
+unobserved true alignment. The pair-loss count is
+then oriented from \(A_0\) to the alternative, so its
+value at \(R_{\rm true}\) counts the estimated pairs
+absent from the truth. The reverse count measures
+the true pairs missing from the estimate. The choice
+of budgets and anchors may depend on the observations.
+
+\begin{corollary}\label{cor:coverage}
+If the resulting uncertainty set covers \(R_{\rm true}\)
+with probability at least \(1-\alpha\), and the
+profiled method on \(R_{\rm true}\) errs with
+probability at most \(\beta\), the probability
+that the diagnostic returns a wrong certified
+topology is at most \(\alpha+\beta\).
+\end{corollary}
+
+\begin{proof}
+On joint coverage and correct inference from
+\(R_{\rm true}\), a certificate of one common unique
+profiled topology across the uncertainty set
+also holds on \(R_{\rm true}\). A wrong
+certificate therefore lies in the union of the
+coverage failure and the reference inference
+error events.
+\end{proof}
+
+In a simulation benchmark one can measure the
+profile margin as the observed error budgets grow
+and check how the predicted susceptibility compares
+across replicates. Alternatively, trusted homology
+segments partition larger data into uncertain windows
+for localized comparisons. For unrestricted large
+taxon sets the prefix lattice and topology family
+are large. Validation on the original FTA
+simulation and calibration of uncertainty sets
+from sequence data remain open.
+
+\paragraph{Credits.}
+Serita Nelesen, Kevin Liu, D. Zhao, C.~Randal Linder and
+Tandy Warnow posed the question. The-Anh Vu-Le directed
+this work. OpenAI Codex developed the diagnostic,
+proofs, exact checker and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{nelesen} S.~Nelesen, K.~Liu, D.~Zhao, C.~R.~Linder,
+and T.~Warnow. The effect of the guide tree on multiple sequence
+alignments and subsequent phylogenetic analyses.
+\emph{Pacific Symposium on Biocomputing} 13, 25--36, 2008.
+\href{https://psb.stanford.edu/psb-online/proceedings/psb08/nelesen.pdf}{Paper}.
+\bibitem{guidance} O.~Penn, E.~Privman, G.~Landan, D.~Graur
+and T.~Pupko. An alignment confidence score capturing robustness
+to guide tree uncertainty. \emph{Molecular Biology and Evolution}
+27(8), 1759--1767, 2010.
+\href{https://doi.org/10.1093/molbev/msq066}{DOI}.
+\bibitem{levy} E.~Levy Karin, E.~Susko and T.~Pupko.
+Alignment errors strongly impact likelihood-based tests for
+comparing topologies. \emph{Molecular Biology and Evolution}
+31(11), 3057--3067, 2014.
+\href{https://doi.org/10.1093/molbev/msu231}{DOI}.
+\bibitem{distance} Formal Phylogenetics. Paired alignment
+counterexamples and split margins. Research draft, PR 1606.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1606}{Draft}.
+\bibitem{parsimony} Formal Phylogenetics. Explain alignment-score
+reversals and bound tree error. Research draft, PR 1479.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1479}{Draft}.
+\end{thebibliography}
+\end{document}
