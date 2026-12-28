@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-"""Independent exact checks. No Lean compilation and no floating point arithmetic.
-
-The ordinary-state checker uses the literal rooted graph and Markov pruning;
-it does not derive ordinary probabilities by substituting the effective edge.
-"""
+"""Exact rational checks using Markov pruning on the rooted network and Fourier inversion."""
 from fractions import Fraction as F
 from itertools import product
-from pathlib import Path
-import json
 import random
 
-ROOT = Path(__file__).resolve().parents[1]
 KEYS = ("rootU", "rootV", "uL", "vL", "uR", "vR", "outL", "outR")
 H = ((1, 1, 1, 1), (1, 1, -1, -1),
      (1, -1, 1, -1), (1, -1, -1, 1))
@@ -153,7 +146,7 @@ def ordinary_network(n, pendants):
 
 
 def ordinary_semidirected_network(n, pendants):
-    """Root at vertex U; UV is one actual channel, without a split assumption."""
+    """Root at vertex U. UV is one actual channel, without a split assumption."""
     p, q = n["p"], n["q"]
     scenarios = [("u", "u", p*q), ("u", "v", p*(1-q)),
                  ("v", "u", (1-p)*q), ("v", "v", (1-p)*(1-q))]
@@ -268,7 +261,7 @@ def k3_lift(e):
 
 def check_exits():
     # The attachment vertices L,R each have a private leaf and a child
-    # leading to a shared reticulation. The induced region has four crossing edges.
+    # leading to a shared reticulation. The contraction retains distinct exterior neighbors.
     inside={"u","v","hL","hR","L","R"}
     arcs=[("u","v"),("u","hL"),("u","hR"),("v","hL"),("v","hR"),
           ("hL","L"),("hR","R"),("L","a"),("R","b"),("L","x"),
@@ -452,6 +445,5 @@ def verify():
 
 if __name__ == "__main__":
     result = verify()
-    target = ROOT / "checks" / "results.json"
-    target.write_text(json.dumps(result, indent=2)+"\n")
-    print(json.dumps(result, indent=2))
+    assert result["nonfactorizable_central_channel_checked"]
+    print("Rational pruning, Fourier recovery and edge images passed.")

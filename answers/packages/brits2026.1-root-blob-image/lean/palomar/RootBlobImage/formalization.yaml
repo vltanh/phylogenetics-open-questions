@@ -1,11 +1,13 @@
 version: v0.4
 project:
-  name: Exact root-blob images and constructive JC suppression
-  description: On the root-trapping diamond, the stochastic K2P and K3P images require strictly positive transition
-    entries. Suppression strictly enlarges these models. The edgewise continuous-time K2P image requires v >
-    u². The edgewise continuous-time K3P image is the full strict stochastic K3P region and can exceed the single-edge
-    rate region. JC suppression preserves the model for internally rooted two-exit regions with ordinary single-edge
-    suppression.
+  name: Exact substitution channels for suppressing two-terminal regions in phylogenetic networks
+  description: For JC, contracting a root-trapping region and suppressing the resulting degree-two vertex
+    preserves the model. The effective edge for stochastic K2P and K3P ranges over exactly the entry-positive
+    channels under the open Fourier bounds. A binary diamond excludes a quartet with internal eigenvalues
+    (3/5, 1/5, 3/5), even allowing unit eigenvalues on nonidentity edges. Continuous-time K2P has a linear
+    feasibility test for the rate boundary. A binary choice on every path can fill the strict K3P region.
+    In open equivariant models with free invariant root laws, the two sinks of a root blob realize every positive
+    invariant joint law with fixed inheritance weights.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -20,15 +22,16 @@ classification:
   - 60J22
   - 92D15
 sources:
-- title: Exact root-blob images and constructive JC suppression
+- title: Exact substitution channels for suppressing two-terminal regions in phylogenetic networks
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: Lean proves the diamond image criteria in Fourier coordinates, internal-edge recovery, the finite JC
-    path lift and its effect on any exterior response. The generator dictionary, graph reduction for arbitrary
-    regions and interpretation of exterior probabilities are manuscript arguments.
+  note: Lean proves the switching tree, path and exterior response images, quartet exclusions, rate criteria
+    and invariant joint-law constructions. The paper identifies network pruning with the response, handles
+    root subdivision, graph simplification and the rate-generator dictionary, and interprets the two-sink
+    factorization. The positive root law may vary within the invariant simplex.
 - title: On Tree-Network Distinguishability and Full Identifiability of Phylogenetic Networks
   authors:
   - Jari Brits
@@ -39,8 +42,7 @@ sources:
   type: preprint
   location: https://arxiv.org/abs/2607.12919v3
   relationship: background
-  note: The stochastic parameter domain is on page 8. The boundary definition and equality question follow in
-    Section 5.1.
+  note: Section 5.1 asks for equality, and Section 2 gives the stochastic domain and rooting conventions.
   author_endorsement: not-contacted
 - title: Phylogenetic network models as graphical models
   authors:
@@ -49,8 +51,7 @@ sources:
   type: article
   location: Bulletin of Mathematical Biology 88 (2026), 136
   relationship: background
-  note: Open equivariant models and splittability require strictly positive entries; this source is not contradicted
-    by the stochastic-boundary witness.
+  note: Open equivariant models and the question following Proposition 5.7.
   author_endorsement: not-contacted
 - title: Embeddability and rate identifiability of Kimura 2-parameter matrices
   authors:
@@ -61,210 +62,295 @@ sources:
   type: article
   location: https://doi.org/10.1007/s00285-019-01446-0
   relationship: background
-  note: The positive-eigenvalue K2P rate criterion used as the continuous-time parameter dictionary. Matrix
-    exponentials are not formalized here.
+  note: The rate inequalities for K2P.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Lean proves the diamond image criteria in Fourier coordinates, internal-edge recovery, the finite JC
-    path lift and its effect on any exterior response. The generator dictionary, graph reduction for arbitrary
-    regions and interpretation of exterior probabilities are manuscript arguments. The stochastic diamond refutes
-    universal equality for K2P and K3P. The JC argument allows connected exteriors under explicit rooting and
-    single-edge suppression hypotheses. Counting boundary vertices alone permits a contraction of degree four.
-    The paper gives an example and leaves more general suppression conventions open.
+  scope: JC equality holds for every defined single-edge suppression, without a rooting or exterior separation
+    hypothesis. Counting boundary vertices can leave a vertex of degree four where suppression is undefined.
+    The paper treats ordinary suppression and the interpretation retaining boundary forks. The diamond refutes
+    universal equality for K2P and K3P under either reading of the Fourier bounds.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: container
-    prompting_notes: Exact root-blob images and constructive JC suppression
-  spend_usd: not tracked
-  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare the group Fourier image to ordinary pruning, keep the unsplit semi-directed edge
+      and check unit eigenvalues, crossing orientations and unused exits.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: Lean proves the diamond image criteria in Fourier coordinates, internal-edge recovery, the finite
-    JC path lift and its effect on any exterior response. The generator dictionary, graph reduction for arbitrary
-    regions and interpretation of exterior probabilities are manuscript arguments.
+  divergences: Lean proves the switching tree, path and exterior response images, quartet exclusions, rate
+    criteria and invariant joint-law constructions. The paper identifies network pruning with the response,
+    handles root subdivision, graph simplification and the rate-generator dictionary, and interprets the two-sink
+    factorization. The positive root law may vary within the invariant simplex.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof routes and exported constants are audited. Rational tests evaluate ordinary pattern laws
+    and state sums for invariant kernels and unequal branch lengths.
 alignment:
   namespace: RootBlobImageChallenge
   statements:
-  - source: Root-position lemma
+  - source: lem:graph
     lean: RootBlobImageChallenge.root_reachability_iff
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Stochastic kernel normalization
-    lean: RootBlobImageChallenge.kernel_sum
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Strictness of a two-edge product
-    lean: RootBlobImageChallenge.mul_strict
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Lemma 2 / Theorem 5: full semidirected stochastic image necessity'
-    lean: RootBlobImageChallenge.semi_effective_strict
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Explicit stochastic lift: validity'
-    lean: RootBlobImageChallenge.lift_valid
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Explicit stochastic lift: exact equality'
-    lean: RootBlobImageChallenge.lift_effective
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Theorem 5: exact semidirected stochastic effective-channel image'
-    lean: RootBlobImageChallenge.semi_effective_image_iff
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Literal four-switching reduction
-    lean: RootBlobImageChallenge.network_reduction
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Observable internal-channel ratio
-    lean: RootBlobImageChallenge.scalar_ratio
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Internal-channel uniqueness with changing pendants
-    lean: RootBlobImageChallenge.internal_unique
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Theorem 5: exact semidirected stochastic quartet criterion'
-    lean: RootBlobImageChallenge.semi_quartet_image_iff
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Stochastic boundary witness: admissibility'
-    lean: RootBlobImageChallenge.boundary_admissible
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Stochastic boundary witness: no factorization'
-    lean: RootBlobImageChallenge.boundary_not_product
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Corollary 9: semidirected K2P/K3P counterexample'
-    lean: RootBlobImageChallenge.semi_boundary_not_network
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: JC equality for the diamond
-    lean: RootBlobImageChallenge.jc_all_realized
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Lemma 6: semidirected continuous-time image necessity'
-    lean: RootBlobImageChallenge.semi_effective_rate_strict
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Continuous-time witness has positive entries
-    lean: RootBlobImageChallenge.continuous_boundary_strict
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Continuous-time witness is rate compatible
-    lean: RootBlobImageChallenge.continuous_boundary_valid
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Explicit continuous-time lift: validity'
-    lean: RootBlobImageChallenge.rateLift_valid
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Explicit continuous-time lift: nonnegative rates'
-    lean: RootBlobImageChallenge.rateLift_compatible
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Explicit continuous-time lift: exact equality'
-    lean: RootBlobImageChallenge.rateLift_effective
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Theorem 8: semidirected continuous-time K2P effective image'
-    lean: RootBlobImageChallenge.semi_continuous_image_iff
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Theorem 8: semidirected continuous-time K2P quartet criterion'
-    lean: RootBlobImageChallenge.semi_continuous_quartet_image_iff
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Corollary 9: semidirected continuous-time counterexample'
-    lean: RootBlobImageChallenge.semi_continuous_boundary_not_network
-    module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Arbitrary unsplit center-channel representation
+    status: formalized
+  - source: lem:graph
     lean: RootBlobImageChallenge.center_is_arbitrary
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Lemma 1: independence of the central-edge encoding'
+    status: formalized
+  - source: lem:graph
     lean: RootBlobImageChallenge.network_depends_only_on_center
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Finite-path lift: explicit contraction bound'
+    status: formalized
+  - source: lem:graph
+    lean: RootBlobImageChallenge.network_reduction
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:positive
+    lean: RootBlobImageChallenge.kernel_sum
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:positive
+    lean: RootBlobImageChallenge.mul_strict
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:positive
+    lean: RootBlobImageChallenge.semi_effective_strict
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:lift
+    lean: RootBlobImageChallenge.lift_valid
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:lift
+    lean: RootBlobImageChallenge.lift_effective
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:recover
+    lean: RootBlobImageChallenge.scalar_ratio
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:recover
+    lean: RootBlobImageChallenge.internal_unique
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:stochastic
+    lean: RootBlobImageChallenge.semi_effective_image_iff
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:stochastic
+    lean: RootBlobImageChallenge.semi_quartet_image_iff
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:stochastic
+    lean: RootBlobImageChallenge.jc_all_realized
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:variance
+    lean: RootBlobImageChallenge.semi_effective_rate_strict
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:ratelift
+    lean: RootBlobImageChallenge.rateLift_valid
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:ratelift
+    lean: RootBlobImageChallenge.rateLift_compatible
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:ratelift
+    lean: RootBlobImageChallenge.rateLift_effective
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:ctmc
+    lean: RootBlobImageChallenge.semi_continuous_image_iff
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:ctmc
+    lean: RootBlobImageChallenge.semi_continuous_quartet_image_iff
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: cor:examples
+    lean: RootBlobImageChallenge.boundary_admissible
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: cor:examples
+    lean: RootBlobImageChallenge.boundary_not_product
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: cor:examples
+    lean: RootBlobImageChallenge.semi_boundary_not_network
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: cor:examples
+    lean: RootBlobImageChallenge.continuous_boundary_strict
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: cor:examples
+    lean: RootBlobImageChallenge.continuous_boundary_valid
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: cor:examples
+    lean: RootBlobImageChallenge.semi_continuous_boundary_not_network
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:paths
     lean: RootBlobImageChallenge.path_coefficient_gap
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: 'Finite-path lift: literal finite-sum factorization'
+    status: formalized
+  - source: lem:paths
     lean: RootBlobImageChallenge.path_mixture_factor
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: General rational lift for finite path mixtures
+    status: formalized
+  - source: lem:paths
     lean: RootBlobImageChallenge.path_lift
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Universal JC lift for all finite two-terminal path mixtures
+    status: formalized
+  - source: lem:paths
     lean: RootBlobImageChallenge.jc_path_lift
     module: RootBlobImage.Solution
-    status: lean-verified
-    note: Passed the pinned build and local axiom audit.
-  - source: Theorem 12. Exact continuous-time K3P image
-    lean: RootBlobImageChallenge.k3_rate_image_iff
-    module: RootBlobImage.Solution
-    status: lean-verified
-  - source: Corollary 11. Conditioning on the exterior law
+    status: formalized
+  - source: lem:paths
     lean: RootBlobImageChallenge.jc_marginal
     module: RootBlobImage.Solution
-    status: lean-verified
-  - source: Corollary 11. Exact JC lift for every exterior response
+    status: formalized
+  - source: lem:paths
     lean: RootBlobImageChallenge.jc_glue
     module: RootBlobImage.Solution
-    status: lean-verified
-acknowledgements: Brits, Holtgrefe, van Iersel and Martin for the question; Sullivant and Casanellas, Fernández-Sánchez
-  and Roca-Lacostena for cited model background; Lean4 and Mathlib.
+    status: formalized
+  - source: lem:ports
+    lean: RootBlobImageChallenge.port_orientation
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:ports
+    lean: RootBlobImageChallenge.switching_tree
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:tree
+    lean: RootBlobImageChallenge.graph_tree
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:tree
+    lean: RootBlobImageChallenge.graph_paths
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:series
+    lean: RootBlobImageChallenge.transition_product
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:series
+    lean: RootBlobImageChallenge.serial_product
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:series
+    lean: RootBlobImageChallenge.collapse
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:series
+    lean: RootBlobImageChallenge.mean_strict
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:routes
+    lean: RootBlobImageChallenge.combined_strict
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:routes
+    lean: RootBlobImageChallenge.serial_uniform
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:routes
+    lean: RootBlobImageChallenge.route_image
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:routes
+    lean: RootBlobImageChallenge.response_image
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:routes
+    lean: RootBlobImageChallenge.jc_suppression
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:graph
+    lean: RootBlobImageChallenge.graph_image
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:graph
+    lean: RootBlobImageChallenge.graph_jc
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:gap
+    lean: RootBlobImageChallenge.gap_identity
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:gap
+    lean: RootBlobImageChallenge.gap_condition
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:k2paths
+    lean: RootBlobImageChallenge.k2_face_lift
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:k2paths
+    lean: RootBlobImageChallenge.k2_open_lift
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:k2paths
+    lean: RootBlobImageChallenge.k2_route_image
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:k3
+    lean: RootBlobImageChallenge.k3_rate_image_iff
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:binary
+    lean: RootBlobImageChallenge.k3_binary_image
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:open
+    lean: RootBlobImageChallenge.joint_factor
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:open
+    lean: RootBlobImageChallenge.refresh_open
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:open
+    lean: RootBlobImageChallenge.refresh_balance
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:open
+    lean: RootBlobImageChallenge.refresh_product
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:open
+    lean: RootBlobImageChallenge.equivariant_lift
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: thm:open
+    lean: RootBlobImageChallenge.fork_joint
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:alternate
+    lean: RootBlobImageChallenge.step_obstruction
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:alternate
+    lean: RootBlobImageChallenge.step_factor
+    module: RootBlobImage.Solution
+    status: formalized
+  - source: lem:alternate
+    lean: RootBlobImageChallenge.step_quartet_exclusion
+    module: RootBlobImage.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

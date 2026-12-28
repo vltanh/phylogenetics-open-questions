@@ -1,13 +1,19 @@
 # Verification
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+Run from the package root. Use Python 3.10 or later with PyYAML and jsonschema. The [Lean toolchain](lean/lean-toolchain) and [Lake manifest](lean/lake-manifest.json) pin the dependencies.
 
-Lean proves the diamond image criteria in Fourier coordinates, internal-edge recovery, the finite JC path lift and its effect on any exterior response. The generator dictionary, graph reduction for arbitrary regions and interpretation of exterior probabilities are manuscript arguments.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/outlets.py
+python3 -B checks/check_package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
 
-## Exact arithmetic
+The [quartet checks](checks/verify.py) use exact Markov pruning and Fourier inversion. The [outlet checks](checks/outlets.py) enumerate hidden states for a nontransitive permutation action and compare unequal path lengths on and off the rate boundary.
 
-`python checks/verify.py` tests stochastic multiplication, rational lifts, literal graph pruning, Fourier coordinates and internal-edge recovery. It verifies the K3P rate inequalities on each physical edge of the continuous-time lift and checks a target outside the single-edge rate region. The JC checks cover both the joint attachment law and the marginal seen by a switching that ignores an exit. The graph checks include the boundary-vertex example in the paper.
+The [generator](checks/generate_palomar.py) extracts the statement signatures and checks both exports. The [audit](lean/scripts/Audit.lean) applies `collectAxioms` across the proof library and Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Only the Challenge contains proof placeholders. The [Comparator driver](checks/comparator.py) uses Lean exports and the Lean, NanoDa and verified con-ron kernels.
 
-## Source integrity
-
-`python checks/package.py` validates synchronized theorem headers, definition modules, metadata and byte equality of the archive. The target extractor checks nested terms, record updates, comments and strings. See [formal coverage](docs/COVERAGE.md) for the model assumptions.
+Run `python3 -B checks/build_archive.py --check` and `sha256sum -c palomar-source.zip.sha256` on the catalogue copy before rebuilding the PDF. The [archive builder](checks/build_archive.py) packages the manuscript, proof sources and executable checks.

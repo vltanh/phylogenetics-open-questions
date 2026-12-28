@@ -1,5 +1,8 @@
-import RootBlobImage.Defs
+module
 
+public import RootBlobImage.Defs
+
+@[expose] public section
 noncomputable section
 
 namespace RootBlobImage

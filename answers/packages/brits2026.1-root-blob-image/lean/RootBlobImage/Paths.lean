@@ -1,6 +1,9 @@
-import RootBlobImage.Lift
-import RootBlobImage.PathDefs
+module
 
+public import RootBlobImage.Lift
+public import RootBlobImage.PathDefs
+
+@[expose] public section
 noncomputable section
 
 namespace RootBlobImage

@@ -1,6 +1,9 @@
-import RootBlobImage.SemidirectedDefs
-import RootBlobImage.ContinuousLift
+module
 
+public import RootBlobImage.SemidirectedDefs
+public import RootBlobImage.ContinuousLift
+
+@[expose] public section
 namespace RootBlobImage
 
 theorem center_is_arbitrary (e : Channel) : mul e ⟨1,1,1⟩ = e := by

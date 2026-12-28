@@ -1,9 +1,10 @@
-import Mathlib
+module
 
+public import Mathlib
+
+@[expose] public section
 noncomputable section
 
-/-! The literal finite Fourier parameterization of the rooted diamond in the paper.
-No identifiability or graph-reduction hypothesis is built into these definitions. -/
 namespace RootBlobImage
 
 @[ext] structure Channel where
