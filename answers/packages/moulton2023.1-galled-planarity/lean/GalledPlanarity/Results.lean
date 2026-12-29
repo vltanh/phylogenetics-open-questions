@@ -511,9 +511,9 @@ theorem treechild_support (N : Network) (root : rooted N)
     constructor
     · intro z
       by_contra h
-      have ne := Finset.nonempty_iff_ne_empty.mpr (mt (source v hv).mp h)
+      have ne := Finset.ne_empty_iff_nonempty.mp (mt (source v hv).mp h)
       rw [indegree ne] at z
-      exact singleton_ne_empty _ z
+      simp at z
     · intro h
       have hn := (source v hv).mpr h
       rw [eq_empty_iff_forall_notMem]
@@ -524,7 +524,7 @@ theorem treechild_support (N : Network) (root : rooted N)
     constructor
     · intro ht
       by_contra hn
-      obtain ⟨w,hw,degree⟩ := treeChild v hv (nonempty_iff_ne_empty.mpr hn)
+      obtain ⟨w,hw,degree⟩ := treeChild v hv (ne_empty_iff_nonempty.mp hn)
       have arc : (v,w) ∈ N.graph.arcs := mem_outs_iff.mp hw
       have present := mem_ins_iff.mpr arc
       obtain ⟨a,ha⟩ := card_eq_one.mp degree
@@ -552,7 +552,7 @@ theorem treechild_support (N : Network) (root : rooted N)
     simp only [mem_filter]
     exact ⟨fun h => ⟨h.1,(empty_sink v h.1).mp h.2⟩, fun h => ⟨h.1,(empty_sink v h.1).mpr h.2⟩⟩
   · intro v hv h
-    have ne := Finset.nonempty_iff_ne_empty.mpr (mt (source v hv).mp h)
+    have ne := Finset.ne_empty_iff_nonempty.mp (mt (source v hv).mp h)
     change (ins T v).card = 1
     simp [indegree ne]
 

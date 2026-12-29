@@ -1,23 +1,20 @@
-# Planarity of graph-indexed galled networks and tree-based expansions
+# Straight-line drawings for galled networks and tree-based expansions
 
-For the network associated with a finite simple graph $G$, ordinary and upward planarity are equivalent to outerplanarity of $G$. Planarity after returning leaves to the original root is equivalent to $G$ being a cactus. Terminal and outer planarity are equivalent to $G$ being a linear forest. The upward drawing places donors on a line and uses upper semicircles for parent arcs. [Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex)
+A donor represents each source vertex. An edge becomes a reticulation with those donors as parents. Private leaves make this a galled, normal, temporal tree-based network. For a source graph on $m$ vertices the criteria are as follows.
 
-The construction is galled, temporal, normal and tree-based, with binary refinements retaining the source cone as a minor. The separate private-leaf expansion preserves ordinary and upward planarity of a rooted input and is terminal or outerplanar precisely when its underlying source graph is a cactus. [Proof scope](docs/REPORT.md)
+| Network property | Source graph |
+| --- | --- |
+| Planar or upward planar | Outerplanar |
+| Planar after returning leaves to the root | Cactus |
+| Terminal planar or outerplanar | Linear forest |
 
-Liu, Wu and Yu characterize planar, upward planar, terminal planar and outerplanar binary galled networks under a unary-root convention. Miyaji and colleagues give the general forbidden-structure criterion for terminal planarity using a fresh terminal vertex. [Binary galled preprint v2](https://arxiv.org/abs/2609.28597v2) · [Terminal planarity preprint v1](https://arxiv.org/abs/2603.16657v1)
-
-## Reproduction
-
-Install the Python dependency in your environment, then run the published example and the verification scripts from the package directory.
+For the planar family, the [algorithm](algorithm/galled.py) reads a donor order around the apex of a plane cone embedding. The drawing uses straight arcs and integer coordinates in a box of side $4m$. The parent arcs meet at a reticulation above the midpoint. If a longer interval shares the right endpoint, the reticulation leaf tilts left. Otherwise it tilts right.
 
 ```sh
-python -m pip install -r requirements.txt
-python -B algorithm/galled.py algorithm/example.json --drawing --binary
-python -B checks/verify.py
-python -B checks/review.py
-cd lean
-lake build
-lake env lean scripts/Audit.lean
+python3 -m pip install -r requirements.txt
+python3 -B algorithm/galled.py algorithm/example.json --drawing --binary
 ```
 
-The extracted archive has the Lake project at its root. Lean verifies family membership, cone and padding minors, and preservation of acyclicity under padding. [Comparator](lean/palomar/GalledPlanarity/comparator.json)
+The `positions` map supplies coordinates for every vertex of `network`. Draw every listed arc by joining its endpoints with a segment. The binary refinement has its own temporal assignment. With `--pad`, the input instead supplies a rooted network as an arc list with root and leaves. Subdivision and private leaves preserve ordinary and upward planarity of this input inside the normal temporal tree-based class.
+
+[Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Mathematical scope](docs/REPORT.md) · [Lean correspondence](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md) · [Comparator](lean/palomar/GalledPlanarity/comparator.json)
