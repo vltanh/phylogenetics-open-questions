@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{Conditional neutrality tests for linked haplotypes under size change}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A sample of four copies with two haplotypes has the highest possible entropy when the counts are equal. Its probability under Ewens's conditional law is $3/11$. In a linked model with a neutral bottleneck, mutation, recombination and bottleneck size can each change this probability. We determine its sharp upper bound over a continuous range of rates and give a most powerful entropy test there. More generally we give finite conditional laws and a correction for using a parameter grid. The correction controls size even for rare conditioning events and bounds the loss in power. With unrestricted founding frequencies, a count test of exactly the same size throughout the neutral family must be constant, even with fixed positive mutation and recombination in the stated range. Upper bounds on size remain possible.
+\end{abstract}
+
+\section{From a count law to a test}
+
+Ewens \cite[pp.~102--105]{E} asks how to allow linkage and fluctuating population size in a neutrality test. In the stationary infinitely many alleles model, conditional on sample size $n$ and the number $K$ of observed alleles, randomly ordered positive counts $a$ have mass proportional to $\prod_i a_i^{-1}$. A common positive factor containing the mutation parameter cancels on normalization. With $n=4$ and $K=2$, the weights of $(1,3),(2,2),(3,1)$ are $1/3,1/4,1/3$, giving the middle outcome probability $3/11$.
+
+For a changing population at one nonrecombining locus one can sum the multiplicity probabilities of Griffiths and Lessard \cite[Eq.~(4)]{GL}. For linked loci with finite mutation states and piecewise constant sizes, Kamm et al.\ \cite[Theorem 1]{K} give a sampling formula under the coalescent. Hudson's recombination simulations \cite[Table I]{H} illustrate the parameter dependence of conditional homozygosity. Innan et al.\ \cite[Procedure 4 and Table 7]{I} treat haplotype configurations conditional on segregating sites, including a growth analysis with estimated mutation rate. We distinguish a specified joint law from an uncertain family of laws, and conditioning on haplotype count from conditioning on segregating sites.
+
+\paragraph{A finite linked experiment.}
+Fix phased haplotypes on a finite alphabet, an initial distribution over populations and a finite history of positive population sizes in gene copies. For two loci, given empirical frequencies $p$, produce each child by copying a uniformly drawn parent. With probability $r$, copy the second locus instead from an independent uniform parent. Then apply a stochastic mutation kernel $M$. Thus the child's law is
+\[
+ q=\big[(1-r)p+r(p_L\otimes p_R)\big]M ,
+\]
+where the subscripts denote marginals. Rates and kernels may vary by generation. The recombination parameter denotes a donor switch with replacement. There is no viability weighting. For next size $N$, independent children give word mass $\prod_{j=1}^N q(x_j)$. Grouping words by counts $a$ gives
+\[
+ T(p,a)=\frac{N!}{\prod_i a_i!}\prod_i q_i^{a_i},\qquad \sum_i a_i=N .
+\]
+Zero powers equal one. The coefficient counts the choices of positions with each label. Sum the product of the entering mass and $T$ over previous states, use $a/N$ for the next frequencies, and iterate. This finite recursion also permits a distinct final sampling kernel, including sampling without replacement. For more loci one can enumerate parental choices and breakpoints inside the child kernel. The model is discrete in time and does not require stationarity.
+
+Let $X$ denote the observed labelled haplotype count profiles. Take a prespecified event $D$, for example $K=k$, possibly with an observed segregating-site constraint. Let $w_i$ be the mass of latent state $i$ before the final observation and $T_i(x)$ its reporting law. For a function $f$,
+\begin{equation}\label{mix}
+ \E(f\mid D)=
+ \frac{\sum_i w_i\sum_{x\in D}T_i(x) f(x)}
+      {\sum_i w_i\sum_{x\in D}T_i(x)} .
+\end{equation}
+We condition only at positive mass. The word probabilities sum to one by distributing the product of the marginal sums. Grouping preserves mass, and summing first over states gives the same result as summing first over outcomes. Restriction before grouping is equivalent to restriction after grouping when membership depends only on the reported outcome. These identities prove the recursion and \eqref{mix}. Averaging already conditioned rows with weights $w_i$ could overlook the change in the distribution of the latent state.
+
+\paragraph{Calibration.}
+For $n>0$, sample entropy is
+\[
+ H(a)=\log n-\frac1n\log\left(\prod_{i:a_i>0} a_i^{a_i}\right).
+\]
+Use the integer product for exact comparisons. For a prespecified score $s$ (e.g.\ $H$ or $-H$), use the inclusive upper tail $U(x)=P(s(Y)\ge s(x)\mid D)$. For $\alpha\ge0$, the outcomes with $U(x)\le\alpha$ have total conditional probability at most $\alpha$. If the set is nonempty, it lies in the tail of its lowest scoring member.
+
+When a specified simulator is available, e.g.\ \cite{MS}, take independent replicates until a predetermined $b$ have met $D$. The probability of an accepted outcome is its original probability multiplied by the geometric sum $1/P(D)$. Restarting after acceptance gives independent draws. Under the same conditional null, including the observation gives exchangeable scores. Count the number $R$ at least as high as the observed one, including the observation, and use $R/(b+1)$ \cite[Section 4]{PS}. At most $k$ coordinates can have inclusive rank at most $k$, by considering a lowest score among them. Equal marginal rank probabilities therefore give $(b+1)P(R\le k)\le k$. This also covers ties. A rate estimated from the observed sample does not in general yield exchangeability.
+
+\section{Protection against uncertain parameters}
+
+Let $P_i(x)$ denote unnormalized nonnegative masses on a finite observation space after restriction to $D$. Write $Pf=\sum_x P(x)f(x)$ and $|P|=\sum_x P(x)$. A randomized test $0\le f\le1$ has level $\alpha\in[0,1]$ if $P_i f\le\alpha |P_i|$ for every $i$. A zero row causes no constraint. Nonnegative mixtures preserve the inequalities by addition. The supremum of the specified conditional tail probabilities over positive rows is a valid conservative p-value since it dominates the true one. A grid requires control between grid points.
+
+\begin{theorem}\label{grid}
+Let $G$ be a finite subfamily of the null rows. For every $P$ assume there is a grid row $g$ with
+\[
+ g(x)\le B P(x),\qquad P(x)\le B g(x),\qquad B\ge1 .
+\]
+Level $a\in[0,1]$ on the grid gives level $F_B(a)$ throughout the family, where
+\[
+ F_B(a)=\frac{B^2a}{B^2a+1-a},\qquad
+ F_B(a)-a\le\frac{B-1}{B+1}.
+\]
+Fix an alternative probability law $A$ conditional on the same event. Put $d=\alpha+B^2(1-\alpha)$. Maximize $Af$ on the grid at level $\alpha/d$. The resulting test has level $\alpha$ throughout the family and at least $1/d$ times the optimal power at that level for the whole family.
+\end{theorem}
+
+\begin{proof}
+The two comparisons for $f$ and $1-f$ give
+\[
+ (1-a)Pf\le B(1-a)gf\le Ba\,g(1-f)\le B^2a\,P(1-f).
+\]
+Rearranging gives the bound. Clearing the positive denominators in the additive inequality reduces it to $(B-1)((B+1)a-1)^2\ge0$. Both bounds are attained at $a=1/(B+1)$ by rejection on the first outcome for rows $(1,B)$ and $(B,1)$, using the first as the grid. Divide both by $B+1$ for probability rows. Substitution gives $F_B(\alpha/d)=\alpha$. The feasible region, even for an infinite family, is a closed intersection of linear inequalities in a compact cube and contains zero. The maximum exists. Dividing any full-family feasible test by $d\ge1$ gives a grid competitor at level $\alpha/d$. Linearity gives the power bound.
+\end{proof}
+
+To construct $B$, expand paths by all rate-dependent Bernoulli choices, including the switch and binary mutations. For a common finite bound $L$ across all histories let the weight of a path be $c\prod_{j=1}^L v_j$ with $c\ge0$ independent of the rates. Pad shorter paths with factors one. Include every allowed discrete history in the grid. Suppose each varying probability and complement lies in $[\eta,1]$ for $\eta>0$, and each true vector of Bernoulli probabilities has a grid vector within $\delta$ in every coordinate at the same discrete history. The same error bound applies to complements. Corresponding factors differ by at most $\delta$, so their ratio in either direction is bounded by $1+\delta/\eta$. Constant factors can be put into $c$. Multiplication, summation over reporting fibres and restriction give
+\[
+ B=(1+\delta/\eta)^L .
+\]
+No reciprocal of the conditioning probability enters this bound. For long histories it can be conservative. A zero rate can change support and needs a separate argument. At fixed $L,\eta$ the guaranteed power fraction tends to one with mesh tending to zero.
+
+\section{When exact similarity is impossible}
+
+By similarity we mean rejection probability exactly $\alpha$ for every null with positive event probability. Consider a nonempty finite alphabet and a nonempty set $X$ of distinct labelled count vectors $m(x)$ of degree $n$. This includes restriction by any fixed event on the counts. On such a set the unnormalized masses under independent sampling are
+\[
+ W_p(x)=c_x\prod_i p_i^{m_i(x)},\qquad c_x>0 .
+\]
+In the multinomial case $c_x$ counts the words.
+
+\begin{theorem}\label{complete}
+Suppose the family contains $p=z/\sum_i z_i$ for every $z$ in some open box $\prod_i(l_i,h_i)$ with $0\le l_i<h_i$. Then $W_p f=\alpha |W_p|$ for all these $p$ forces $f(x)=\alpha$ for every $x$. In particular the conclusion holds for a single linked generation from arbitrary strictly positive founding probabilities on two binary loci, with fixed donor rate $0\le r<1$ and independent symmetric mutation at fixed rate $0\le u<1/2$ per bit, followed by independent sampling from the resulting child law.
+\end{theorem}
+
+\begin{proof}
+Multiply the identity for $z$ by $(\sum_i z_i)^n$. The polynomial
+\[
+ \sum_x c_x(f(x)-\alpha)\prod_i z_i^{m_i(x)}
+\]
+vanishes on the box. It vanishes identically by applying the univariate root bound in each coordinate. Distinct monomials and positive $c_x$ give the conclusion.
+
+For the linked case let $s,t$ be the frequencies of zero at the respective loci, and $D=p_{00}-st$. The table is the product of the marginals plus $D$ on diagonal cells and minus $D$ off the diagonal. A donor switch preserves the marginals and multiplies $D$ by $1-r$. Independent flips give child parameters
+\[
+ s'=u+(1-2u)s,\qquad t'=u+(1-2u)t,\qquad D'=(1-r)(1-2u)^2D .
+\]
+Indeed, summing each original cell against the product of its two flip probabilities yields this table. Given a child table, subtract $u$ and divide by $1-2u$ in the marginal equations and divide $D'$ by the displayed multiplier. The resulting founder cells sum to one. At the uniform child law the inverse is uniform, and continuity makes every inverse cell positive in a neighborhood. Normalizing $z$ near the all-ones vector therefore supplies the required box.
+\end{proof}
+
+The conclusion applies to any statistic of the counts by composition, including sorted counts and entropy. The independent sample in the linked case consists of fresh children of the founders. A fixed finite list of possible founding counts need not contain a box. Neither the theorem nor dependence of a particular statistic rules out elimination in a narrower family.
+
+\section{A sharp upper tail conditional on two haplotypes}
+
+\begin{theorem}\label{pair}
+Suppose the final sample of size $n\ge2$ consists of independent draws given a possibly random frequency vector $p$ on finitely many haplotypes. Conditional on $K=2$ of positive probability, the expectation of every nondecreasing function of the smaller positive count $j$ is bounded above by its value for equiprobable draws from a pair, conditioned to see both. Equality is attainable.
+\end{theorem}
+
+\begin{proof}
+For a fixed unordered pair of distinct labels with probabilities $a,b$, the event that these are exactly the observed labels with smaller count $j$ has mass $c_j L_j$, where
+\[
+ 1\le j\le\lfloor n/2\rfloor,\qquad
+ c_j=\binom nj/(1+\ind_{2j=n}),\qquad
+ L_j=a^jb^{n-j}+b^ja^{n-j}.
+\]
+The divisor removes duplication at equality. With $a=b=1/2$, $L_j$ is constant. For $i\le j$ in range,
+\[
+ L_i-L_j=(ab)^i(a^{j-i}-b^{j-i})(a^{n-j-i}-b^{n-j-i})\ge0.
+\]
+For nondecreasing $f$, sum $c_i c_j(L_i-L_j)(f_j-f_i)\ge0$ over both indices. This gives
+\[
+ \left(\sum_j c_j L_j f_j\right)\sum_j c_j
+ \le\left(\sum_j c_j f_j\right)\sum_j c_j L_j .
+\]
+Sum over pairs and average over the distribution of $p$ before division. All sums over counts are finite. The fair pair gives equality.
+\end{proof}
+
+The binary entropy increases with the smaller count since the derivative with respect to its proportion $v$ is $\log((1-v)/v)$ for $0<v\le1/2$. Thus the result covers high entropy tails. At $n=4$, write
+\[
+ h(a,b)=6a^2b^2,\qquad l(a,b)=4ab(a^2+b^2)
+\]
+for the balanced and skew masses on a specified pair. The bound is $3/7$ since $3(h+l)-7h=12ab(a-b)^2$. A test rejecting only on balance with probability $7\alpha/3$ has worst size $\alpha$ for $\alpha\le3/7$. Against a law that is itself a mixture of independent draws, level control over that unrestricted family precludes power above level. A more specific neutral model gives a sharper test.
+
+\section{Bottleneck followed by recombination}
+
+Start with equal frequencies of $00$ and $11$. Make a generation of $m$ independent clonal copies without mutation. Given $i$ copies of $00$, put $f=i/m$. Draw four new children independently from this population by the donor and mutation procedure of Theorem~\ref{complete}. A donor is sampled independently with replacement. Write $v=u+f(1-2u)$. The probabilities in order $00,01,10,11$ are
+\[
+ p=(v-b,b,b,1-v-b),\qquad b=(1-r)u(1-u)+rv(1-v).
+\]
+Indeed a clonal copy gives either off-diagonal cell with probability $u(1-u)$, while a donor gives independent marginal bits. For example $p_{00}=(1-r)[f(1-u)^2+(1-f)u^2]+rv^2$. Each outcome has positive probability for the rates below.
+
+For $g=h$ or $l$ write
+\[
+ M_g=\sum_{i=0}^m 2^{-m}\binom mi \sum_{a<b}g(p_a,p_b),
+ \qquad T_m(u,r)=\frac{M_h}{M_h+M_l},
+\]
+where $a,b$ index distinct labels in the given order. This is the conditional probability of balance by \eqref{mix}. Direct evaluation gives
+\[
+\begin{array}{cccl}
+\toprule
+ m&u&r&T_m(u,r)\\\midrule
+ 2&1/8&1/8&1474546947/5510434391\\
+ 3&1/16&1/8&1308843850275/4750480812791\\
+ 3&1/8&1/8&765219/2669047\\
+ 3&1/8&1/2&180471/607483\\\bottomrule
+\end{array}
+\]
+The probabilities increase down the table, with $3/11$ strictly between the first and second. Comparing the first and third isolates size, the second and third isolate mutation, and the third and fourth isolate recombination. Even at fixed $m=3,r=1/8$, exact similarity at the two tabulated mutation rates forces a test using only entropy to be constant. Subtract the two equations for its rejection probabilities on balanced and skew outcomes.
+
+\begin{theorem}\label{sharp}
+Over $m\in\{2,3\}$, $1/16\le u\le1/8$ and $1/8\le r\le1/2$ the sharp upper bound for $T_m$ is $t=180471/607483$. For $0\le\alpha\le t$, reject with probability $\alpha/t$ on balance and zero otherwise. Among level $\alpha$ entropy tests this maximizes power simultaneously for all conditional alternatives having balance probability $s\ge t$.
+\end{theorem}
+
+\begin{proof}
+We give a polynomial certificate to avoid extrapolating from the table. Put
+\[
+ w=(1-2u)^2,\quad x=(64w-36)/13,\quad y=(4-8r)/3.
+\]
+Both $x,y$ lie in $[0,1]$. At a fixed $f$ let $V=(2f-1)^2w$, $Z=(1+w(1-4rf(1-f)))/2$ and $W=1-Z$. The sum of diagonal cells is $Z$, their squared difference is $V$, and each off-diagonal cell is $W/2$. Hence the power sums $S_j=\sum_a p_a^j$ satisfy
+\[
+ 2S_2=W^2+V+Z^2,\quad 4S_3=W^3+Z^3+3VZ,\quad
+ 8S_4=W^4+V^2+6VZ^2+Z^4 .
+\]
+The pair sums of $h,l$ are $3(S_2^2-S_4)$ and $4(S_3-S_4)$ respectively. Thus
+\[
+ G_m=180471(M_h+M_l)-607483 M_h
+\]
+is a polynomial of degree at most four in each of $x,y$.
+
+For reproducibility let $C_{ij}=[x^iy^j]G_m$ and form
+\[
+ b_{ab}=\sum_{i=0}^a\sum_{j=0}^b C_{ij}
+ \frac{\binom ai\binom bj}{\binom4i\binom4j},\qquad 0\le a,b\le4.
+\]
+Then $G_m=\sum_{a,b}b_{ab}B_a(x)B_b(y)$ for $B_a(x)=\binom4a x^a(1-x)^{4-a}$ by expanding the binomial identity for each monomial. The following are lower bounds for $\min_b b_{ab}$, rounded down to integers.
+\[
+\begin{array}{c|rrrrr}
+ &0&1&2&3&4\\\hline
+ m=2&8233&10632&11852&11431&8901\\
+ m=3&0&2427&4490&5956&6554
+\end{array}
+\]
+The supplement lists the rational coefficients and gives the expanded identities in \texttt{Envelope.lean}. Substitution and polynomial normalization certify each identity, whose terms are nonnegative on the unit square. Thus $G_m\ge0$. The event probability is strictly positive, and equality is attained in the last row of the probability table.
+
+For any competing entropy rule with rejection probabilities $a,b$ on balance and skew, $ta+(1-t)b\le\alpha$ at the maximizing null. For $s\ge t$,
+\[
+ s a+(1-s)b\le s\alpha/t-(s-t)b/t\le s\alpha/t.
+\]
+The proposed rule attains the last bound and has level $\alpha$ everywhere by the bound on $T_m$.
+\end{proof}
+
+For example at $\alpha=1/20$, the Ewens randomized high entropy test would use rejection probability $11\alpha/3$ on balance. Its worst size in this family is $661727/12149660$, about $0.05446$. The rule of Theorem~\ref{sharp} uses $607483/3609420$. Under a fair independent pair conditional on observing both, its power is $607483/8421980$, about $0.07213$. This alternative is outside the specified bottleneck family. It is compatible with a different neutral history. Detecting a departure from a given null does not identify selection as the cause.
+
+\paragraph{Verification scope.}
+The Lean library proves the finite summation and calibration identities, the grid and power bounds, polynomial completeness and its linked specialization, the pair inequality, the bottleneck probability calculations and the sharp bound. The sampling interpretations, word multiplicities, exchangeability of accepted simulations and entropy ordering are derived here. The script enumerates parents, children and ordered samples and independently computes the Bernstein coefficients by interpolation. The external sampling laws serve as inputs to conditional tests in their respective models.
+
+\begin{thebibliography}{9}
+\bibitem{E} W. J. Ewens (1972). \href{https://doi.org/10.1016/0040-5809(72)90035-4}{The sampling theory of selectively neutral alleles}. Theor. Popul. Biol. 3, 87--112.
+\bibitem{GL} R. C. Griffiths and S. Lessard (2005). \href{https://doi.org/10.1016/j.tpb.2005.02.004}{Ewens' sampling formula and related formulae}. Theor. Popul. Biol. 68, 167--177.
+\bibitem{H} R. R. Hudson (1983). \href{https://doi.org/10.1016/0040-5809(83)90013-8}{Properties of a neutral allele model with intragenic recombination}. Theor. Popul. Biol. 23, 183--201.
+\bibitem{MS} R. R. Hudson (2002). \href{https://doi.org/10.1093/bioinformatics/18.2.337}{Generating samples under a Wright--Fisher neutral model of genetic variation}. Bioinformatics 18, 337--338.
+\bibitem{I} H. Innan et al.\ (2005). \href{https://doi.org/10.1534/genetics.104.032219}{Statistical tests of the coalescent model based on the haplotype frequency distribution and the number of segregating sites}. Genetics 169, 1763--1777.
+\bibitem{K} J. A. Kamm et al.\ (2016). \href{https://doi.org/10.1534/genetics.115.184820}{Two-locus likelihoods under variable population size and fine-scale recombination rate estimation}. Genetics 203, 1381--1399.
+\bibitem{PS} B. Phipson and G. K. Smyth (2010). \href{https://doi.org/10.2202/1544-6115.1585}{Permutation p-values should never be zero}. Stat. Appl. Genet. Mol. Biol. 9, Article 39.
+\end{thebibliography}
+\end{document}

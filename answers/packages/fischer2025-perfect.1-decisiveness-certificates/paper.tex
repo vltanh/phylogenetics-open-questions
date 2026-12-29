@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\quads}[1]{\binom{#1}{4}}
+\newcommand{\cl}[2]{\operatorname{cl}_{#1}(#2)}
+\newcommand{\class}[1]{\mathcal C_{#1}}
+\title{Local quartet implications for certifying unrooted phylogenetic decisiveness}
+\author{Research note on catalogue question fischer2025-perfect.1}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A taxon coverage pattern is decisive if its locus restrictions determine every
+unrooted binary tree on the full taxon set. We give a hierarchy of polynomial-time
+sufficient tests indexed by the number of taxa considered together. On each set
+of at most \(w\) taxa we infer every quartet whose rainbow colorings already give a
+rainbow covered quartet, then repeat. Width five gives exactly fixing-taxon
+traceability. Widths six, seven and eight give successively larger classes, with
+strict separation on arbitrarily many taxa. On six labelled taxa width six
+recognizes all 3,424 decisive quartet families, including 492 missed at width
+five. At full width the test is exact. A surjective map duplicating taxa preserves
+the outcome of every width when the coverage on the larger set is chosen by an
+explicit rule.
+\end{abstract}
+
+\section{The coverage problem}
+Suppose the locus taxon sets are \(L_1,\ldots,L_s\subseteq X\), with \(n=|X|\ge4\).
+For an unrooted binary \(X\)-tree \(T\), let \(T|_{L_i}\) denote its restriction to
+the sampled taxa, suppressing vertices of degree two. The sampling pattern is
+\emph{decisive} if the map \(T\mapsto(T|_{L_1},\ldots,T|_{L_s})\) is injective
+on leaf-labelled unrooted binary trees. A sufficient test based on the taxon
+sets alone can therefore certify uniqueness before choosing the locus trees. The
+input to our test is
+\[
+ E=\{F\in\quads X:F\subseteq L_i \text{ for some }i\}.
+\]
+We use \emph{quartet} for a four-element taxon subset. Its three possible tree
+topologies play no role in the test.
+
+Steel and Sanderson proved that decisiveness is equivalent to the existence, for
+every partition of \(X\) into four nonempty blocks, of a member of \(E\) meeting
+all four blocks \cite{SS}. Equivalently, every surjective coloring
+\(c:X\to\{0,1,2,3\}\) has a \emph{rainbow} quartet in \(E\), one on which
+all four colors occur. Fischer and Pott gave a polynomial-time sufficient test,
+fixing-taxon traceability (FTT), and asked for further such classes and a
+comparison with the full decisive class \cite{FP}. Our test retains their
+saturation procedure and permits more taxa in the evidence for one inference.
+Increasing the width from five to six removes every false negative on six taxa.
+Seven- and eight-taxon examples show where the next two widths stop. The same
+separations persist on arbitrarily large ground sets.
+
+\paragraph{Prior work.}
+Steel and Sanderson used the four-way partition criterion to settle universal
+identifiability from coverage \cite{SS}. Sanderson, McMahon and Steel also
+studied coverage for a specified tree and stochastic sampling models
+\cite{SMS}. A specified tree can require substantially fewer quartet
+observations than universal decisiveness. Moan and Rusinko used linked systems
+of displayed quartet trees to give a density guarantee for the universal
+problem \cite{MR}. The positions of covered four-sets matter below such a
+guarantee. Our comparison holds the number of taxa fixed and explicitly
+distinguishes families according to their four-set positions.
+
+Parvini, Braught and Fern\'andez-Baca showed that unrooted decisiveness is
+coNP-complete, gave an exact algorithm, established parameterized tractability
+in the number of loci, and formulated integer-programming and satisfiability
+tests \cite{PBF}. Their reduction to no-rainbow coloring is our starting
+point. Zhuk studied hardness of the surjective no-rainbow constraint
+\cite{Zhuk}. Parvini and Fern\'andez-Baca gave improved exponential algorithms
+for the uniform no-rainbow problem \cite{PF}. Those methods seek a global
+coloring or decide that none exists. We repeatedly enumerate colorings of small
+taxon subsets, retaining only new consequences about individual four-sets.
+
+Fischer and Pott introduced FTT, proved it sufficient, gave a polynomial
+recognition algorithm and compared it with decisiveness by extremal analysis and
+simulation \cite{FP}. At width five our method takes exactly the same individual
+steps. Bounded local consistency has a long history in constraint satisfaction.
+For example, Atserias, Bulatov and Dalmau studied propagation by extending
+partial assignments, and characterized its structural power through the
+treewidth of cores \cite{ABD}. Our state consists solely of covered or inferred
+four-sets. Each window computes all implications \emph{of that form}; arbitrary
+tables of allowed assignments on intersections of windows are never stored.
+The conclusions about separation below follow directly for this specific
+procedure.
+
+\section{Bounded-width inference}
+For \(A\subseteq\quads X\), \(F\in\quads W\), and \(W\subseteq X\), say that \(W\)
+\emph{forces \(F\) from \(A\)} if every coloring of \(W\) that is rainbow on \(F\)
+has a rainbow member of \(A\cap\quads W\). Starting at \(A=E\), add all
+quartets forced by a window of size at most \(w\). Iterate until a full pass
+adds nothing, and denote the resulting family by \(\cl wE\).
+Write \(\class w=\{(X,E):\cl wE=\quads X\}\).
+Inferred quartets are constraints used in the coloring test. A locus need not
+contain an inferred quartet.
+
+\begin{theorem}\label{thm:general}
+Each pass preserves the set of global colorings with no rainbow member.
+The terminal family is independent of the order of successful inferences.
+For \(4\le w\le v\), \(\class w\subseteq\class v\), and every member of
+\(\class w\) is decisive. If \(w\ge n\), then \(\class w\) recognizes exactly the
+decisive patterns, with one pass sufficient.
+\end{theorem}
+\begin{proof}
+A coloring of \(X\) avoiding rainbows on \(A\) has this property on its
+restriction to any window. If that window forces \(F\), the coloring cannot be
+rainbow on \(F\). Conversely, every coloring avoiding the augmented family
+avoids its subfamily \(A\). An implication valid from \(A\) remains valid
+after enlarging \(A\) or the allowed width. Thus each step lies in every
+closed family containing \(E\). Any saturation continued to a fixed point
+therefore yields the same least closed family. There are at most
+\(\binom n4-|E|\) successful individual additions. Width monotonicity follows
+by simulating smaller-width inferences at larger width.
+
+A surjective coloring has a rainbow quartet obtained by selecting one member
+of each color. A completed closure therefore excludes every surjective coloring
+that avoids \(E\). The four-way partition criterion implies decisiveness.
+Conversely, if \(E\) is decisive, every coloring rainbow on a specified quartet
+is surjective and hence rainbow on some member of \(E\). The single window
+\(X\) then forces all quartets simultaneously.
+\end{proof}
+
+\begin{proposition}\label{prop:run}
+For each fixed \(w\), membership in \(\class w\) is polynomial-time decidable.
+A direct implementation on a word RAM with taxon labels of \(O(\log n)\) bits
+uses \(O((1+\binom n4)\binom nt 4^t t^4)\) operations after forming \(E\), where
+\(t=\min(w,n)\).
+\end{proposition}
+\begin{proof}
+A forcing window remains forcing after adding more taxa to it, because any
+coloring on the enlarged window restricts to the smaller one. It suffices to
+examine the \(\binom nt\) windows of exactly \(t\) taxa. For each of the \(4^t\)
+colorings, compute its rainbow four-sets. If their intersection with \(A\) is
+empty, mark them as possible. After the window is exhausted, every unmarked
+four-set of that window can be added. This costs \(O(4^t t^4)\) elementary
+operations on a Boolean array indexed by four taxon labels, with local marks
+on the at most \(\binom t4\) window quartets. A final unchanged pass suffices
+after the productive passes. The initial coverage array can be populated by
+enumerating the \(\sum_i\binom{|L_i|}{4}\) within-locus quartets, in addition
+to reading the input.
+\end{proof}
+
+\begin{proposition}\label{prop:ftt}
+\(\class5\) is exactly the fixing-taxon traceable class.
+\end{proposition}
+\begin{proof}
+Fix \(F\notin A\) and give its members distinct colors. The window \(F\) cannot
+force \(F\). In a window \(F\cup\{v\}\), the color of \(v\) repeats that of
+exactly one \(x\in F\). The only rainbow four-sets are \(F\) and
+\(F-\{x\}+\{v\}\). Assigning each possible color to \(v\) shows that this
+window forces \(F\) precisely when all four replacements belong to \(A\).
+This is the fixing-taxon criterion with fixing taxon \(v\) \cite{FP}. The
+agreement of individual steps proves agreement of the closures.
+\end{proof}
+
+\section{Separations and the full decisive class}
+\begin{theorem}\label{thm:strict}
+There are strict inclusions
+\(\class5\subsetneq\class6\subsetneq\class7\subsetneq\class8\).
+For each adjacent inclusion here and every \(n\) at least the larger width,
+there is a separating pattern on \(n\) taxa.
+\end{theorem}
+We first give the examples on the smallest ground sets. For six taxa we use the pentagon underlying the initialization of Fischer
+and Pott's Algorithm~3 \cite{FP}. With labels
+\(0,\ldots,5\), cover every quartet except the complements of the five cycle
+edges \(01,12,23,34,40\). Let \(F\) be the complement of the edge \(uv\).
+If an outside taxon, say \(u\), is used as fixer, replacing the other cycle
+neighbor of \(v\) in \(F\) by \(u\) leaves another missing quartet. Thus FTT
+does not add any member. A four-way partition of six labels has sizes
+\(3,1,1,1\) or \(2,2,1,1\). The complements of its transversals are,
+respectively, the edges of a triangle or of a \(K_{2,2}\). The five-cycle
+contains neither, so every partition has a covered transversal. Width six
+succeeds by Theorem~\ref{thm:general}.
+
+For seven and eight taxa take the following covered families, writing \(abcd\)
+for \(\{a,b,c,d\}\).
+\begin{small}
+\begin{align*}
+E_7=\{&0125,0136,0145,0156,0234,0246,0256,0345,0356,\\[-2pt]
+      &1234,1235,1256,1346,1456,2356,2456\},\\
+E_8=\{&0123,0127,0145,0146,0157,0234,0235,0236,0237,0256,0267,\\[-2pt]
+      &0345,0457,0467,1234,1246,1247,1257,1347,1356,1367,1456,\\[-2pt]
+      &1467,2357,2367,2456,3467,3567\}.
+\end{align*}
+\end{small}
+Here is a finite verification of the two claims. Enumerate unordered
+four-block partitions of a set \(W\) by adjoining its elements in increasing
+order, placing each once in each existing block or as the first element of a
+new last block. Discard states with more than four blocks or too few remaining
+elements to reach four. Every partition has one such history, with the blocks
+ordered by least element. For partition \(P\) form its set \(R(P)\) of
+transversals by picking one element per block. The number of partitions of the
+whole ground set with \(R(P)\cap E=\varnothing\) is zero in each case, out of
+350 and 1,701 partitions, respectively. Thus both families are decisive.
+
+At width \(n-1\) the terminal families are \(A_7=E_7\cup\{0126\}\) and
+\(A_8=E_8\cup\{0367,1346\}\). To check the additions, \(0126\) is
+fixed by \(5\), \(0367\) by \(2\), and \(1346\) by \(7\).
+For each window \(W_v=X-\{v\}\), form
+\[
+ B_v(A)=\bigcup_{\substack{P\text{ a four-block partition of }W_v\\R(P)\cap A=\varnothing}}R(P).
+\]
+The table gives \(|B_v(A)|\) for the terminal candidate. In each window,
+\(B_v(A)\) is a subset of \(\quads{W_v}\setminus A\); the size in the table is
+also \(|\quads{W_v}\setminus A|\). All unadded quartets are therefore protected
+in every window containing them.
+\begin{center}
+\begin{tabular}{cccccccccc}
+\toprule
+\(n\)& \(|A|\)& \(v=0\)&1&2&3&4&5&6&7\\
+\midrule
+7&17&8&8&8&6&6&9&9&--\\
+8&30&20&20&20&21&20&17&21&21\\
+\bottomrule
+\end{tabular}
+\end{center}
+The counts, as well as a second check using labelled colorings anchored on each
+missing quartet, are reproducible with the accompanying program. The two published families in Fischer and Pott's Example~3.23
+\cite{FP} give another comparison. For their seven-taxon family of 14
+quartets, widths five and six make no additions and width seven completes.
+For their eight-taxon family of 26 quartets, widths five and six again make
+no additions, while width seven already fills all 70 quartets. Thus two
+eight-taxon decisive families can require different widths even though the
+one needing width eight contains more observed quartets. The argument
+for arbitrary \(n\) follows from the next result.
+
+\begin{theorem}[Duplicating taxa]\label{thm:clones}
+Let \(p:Y\twoheadrightarrow X\) be a surjection. Lift a family \(A\) to
+\(A^\uparrow\) by covering \(G\in\quads Y\) whenever
+\(|p(G)|<4\) or \(p(G)\in A\). For every \(w\ge4\),
+\[
+ \cl w{A^\uparrow}=(\cl wA)^\uparrow.
+\]
+In particular \(A^\uparrow\) is certified at width \(w\) exactly when \(A\) is.
+\end{theorem}
+\begin{proof}
+Work with complements \(D=\quads X\setminus A\). A member \(F\in D\) survives
+a pass precisely when, for every allowed window \(W\supseteq F\), some coloring
+is rainbow on \(F\) and every rainbow quartet in \(W\) belongs to \(D\).
+A candidate \(F'\) missing upstairs projects bijectively to \(F=p(F')\).
+Suppose \(F\) survives downstairs. For each window \(W'\supseteq F'\), take
+a witnessing coloring on \(p(W')\) and pull it back along \(p\). A rainbow
+quartet upstairs has four distinct images and hence projects to a rainbow
+quartet of \(D\). This proves survival upstairs.
+
+Conversely, if \(F'\) survives, choose a section \(j:X\to Y\) using the
+specified four representatives in \(F'\). For each allowed \(W\supseteq F\),
+take a witness coloring on \(j(W)\) and pull it back along \(j\). Every
+rainbow quartet in \(W\) lifts to a missing rainbow quartet, hence is missing
+itself. The survival tests agree after a single pass, and induction gives the
+identity at every round. Every missing quartet downstairs has a lift obtained
+by choosing one representative of each taxon. This proves the assertion on
+completion and extends the three separating examples in Theorem~\ref{thm:strict}
+to each required number of taxa.
+\end{proof}
+
+\paragraph{Exact comparison on six taxa.}
+The 15 possible quartet sets give \(2^{15}=32{,}768\) labelled coverage
+patterns. Enumerating these and applying both FTT and the four-way criterion
+gives the following counts. Rows with fewer than nine observed quartets have
+zero decisive families.
+\begin{center}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+Observed quartets&9&10&11&12&13&14&15&Total\\
+\midrule
+FTT&0&1,296&1,080&435&105&15&1&2,932\\
+Decisive&420&1,368&1,080&435&105&15&1&3,424\\
+Difference&420&72&0&0&0&0&0&492\\
+\bottomrule
+\end{tabular}
+\end{center}
+Fischer and Pott also exhaustively tested the intermediate six-taxon densities
+when reporting their bounds \cite{FP}. The table gives counts before quotienting by relabelling.
+Every one is realized by taking its covered quartets themselves as loci.
+The fraction \(492/3424\) describes the uniform count over the labelled
+decisive families on six taxa. Biological sampling with a different input
+distribution need not give this fraction.
+
+\paragraph{Limits.}
+A failed test at fixed width leaves a specific set of unresolved quartets.
+Their local witnessing colorings can disagree on overlapping windows, as the
+separations demonstrate. Allowing the full ground set recovers the exact
+decision problem, and coNP-completeness precludes a fixed polynomial-time
+test for the entire decisive class unless \(\mathrm P=\mathrm{coNP}\)
+\cite{PBF}. The explicit strict inclusions proved here end at width eight.
+Whether every pair of successive widths separates is open in this analysis.
+
+\paragraph{Verification.}
+The Lean development proves preservation of global colorings, stabilization,
+width monotonicity, exactness at full width, equality of the width-five step
+with the fixing rule, commutation of closure with lifting, and the six-taxon strict separation. It
+uses complements of the current covered family so that each pass shrinks the
+state. The tree interpretation uses the published four-way partition theorem
+\cite{SS}. The program \texttt{verify.py} implements both finite enumerations
+used above and reproduces the six-taxon census.
+
+\begin{thebibliography}{9}
+\bibitem{SS} M. Steel and M. J. Sanderson. Characterizing phylogenetically
+decisive taxon coverage. \emph{Applied Mathematics Letters} 23 (2010), 82--86.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{SMS} M. J. Sanderson, M. M. McMahon and M. Steel. Phylogenomics with
+incomplete taxon coverage: the limits to inference. \emph{BMC Evolutionary
+Biology} 10 (2010), 155.
+\href{https://doi.org/10.1186/1471-2148-10-155}{doi:10.1186/1471-2148-10-155}.
+\bibitem{MR} E. Moan and J. Rusinko. Combinatorics of linked systems of
+quartet trees. \emph{Involve} 9 (2016), 171--180.
+\href{https://doi.org/10.2140/involve.2016.9.171}{doi:10.2140/involve.2016.9.171}.
+\bibitem{PBF} G. Parvini, K. Braught and D. Fern\'andez-Baca. Checking
+phylogenetics decisiveness in theory and in practice. \emph{IEEE/ACM Trans.
+Computational Biology and Bioinformatics} 19 (2022), 3307--3316.
+\href{https://doi.org/10.1109/TCBB.2021.3128381}{doi:10.1109/TCBB.2021.3128381}.
+\bibitem{Zhuk} D. Zhuk. No-Rainbow Problem and the Surjective Constraint
+Satisfaction Problem (2020).
+\href{https://arxiv.org/abs/2003.11764}{arXiv:2003.11764}.
+\bibitem{PF} G. Parvini and D. Fern\'andez-Baca. Exact algorithms for
+no-rainbow coloring and phylogenetic decisiveness (2021).
+\href{https://arxiv.org/abs/2104.02103}{arXiv:2104.02103}.
+\bibitem{FP} M. Fischer and J. Pott. Perfect taxon sampling and fixing taxon
+traceability: Introducing a class of phylogenetically decisive collections of
+taxon sets. \emph{Bulletin of Mathematical Biology} 87 (2025), 94.
+\href{https://doi.org/10.1007/s11538-025-01457-7}{doi:10.1007/s11538-025-01457-7}.
+\bibitem{ABD} A. Atserias, A. Bulatov and V. Dalmau. On the power of
+\(k\)-consistency. \emph{ICALP} (2007), 279--290.
+\href{https://www.cs.upc.edu/~atserias/papers/abd07-k-width/abd07-k-width.pdf}{Authors' paper}.
+\end{thebibliography}
+\end{document}

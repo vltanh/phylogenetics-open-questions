@@ -1,0 +1,67 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,microtype}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Fast rank-sensitive balance scores and a growing-tree limit law}
+\author{Research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The distances of a ranked tree to the ranked caterpillar already supply balance indices. We compute the Manhattan score in linear time and the Euclidean distance between any two ranked shapes in $O(n\log n)$ time without constructing their quadratic matrices. Under the Yule model the Manhattan score has mean $\binom{n-1}{3}/3$, an exact one-sum variance, and asymptotically Gaussian fluctuations with variance $n^5/1125$.
+\end{abstract}
+\section{Published metric, ordering and scope}
+Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Section 28.2, p.~374}, ask for balance indices incorporating the temporal order of internal nodes and permitting distributional comparisons. Use the isochronous, unlabelled, nonplane ranked binary shapes of \href{https://doi.org/10.1073/pnas.1922851117}{Kim, Rosenberg and Palacios}. In forward time, let event 1 split the root; for $t=2,\ldots,n-1$, event $t$ splits one of $t$ live branches. Let $r_t$ be the event that created the branch split at $t$. A branch alive throughout events $j+1,\ldots,i$ contributes one to $F_{ij}$ if alive just after $j$, for $1\le j\le i\le n-1$. Thus $F_{ii}=i+1$.
+
+\href{https://doi.org/10.1093/biomet/asad025}{Samyak and Palacios, Theorem 1 and Proposition 3, (5)}, give a bijective $F$-matrix encoding and the entrywise bounding matrices $D\le F\le C$. Here $C$ is the ranked caterpillar, with $C_{ij}=j$ off the diagonal, and the opposite pole has $D_{ij}=\max(0,2j-i+1)$ below the diagonal. Each is a unique ranked shape. The Manhattan and Euclidean distances to $C$ therefore have their unique extrema at the two poles. Splitting oldest extant branches first gives $D$: after the first $j$ splits, the $j+1$ live branches are depleted first, one per event. At $n=2^h$ this rule produces a perfect underlying binary tree. Samyak and Palacios give a total order for comparing ranked tree distributions and a fixed-$n$ multi-sample central limit theorem (Theorem 3). Their Theorem 2 gives Kingman/Yule matrix-entry means and covariance, which in particular determine the finite moments of any linear score. Here we obtain direct computations and a limit in which a single tree grows.
+
+\section{Distances without matrices}
+\begin{theorem}
+The Manhattan distance to the caterpillar is
+\[
+ B_n=\sum_{t=2}^{n-1}(n-t)(t-1-r_t).
+\]
+Its maximum is $\sum_{i=1}^{n-2}\lfloor i^2/4\rfloor$. For ranked trees given by their split events, $B_n$ takes $O(n)$ word operations; the squared Euclidean $F$-distance between any two such shapes takes $O(n\log(n+1))$ word operations and $O(n)$ words.
+\end{theorem}
+\begin{proof}
+At event $t$ the survival count in column $j<t$ drops by one precisely when $r_t\le j$. At the new subdiagonal $j=t-1$ the discrepancy from $C$ is always zero. In the earlier columns $r_t\le j\le t-2$ the discrepancy $C-F$ increases by one and the increment persists in every remaining row. This gives the weighted sum. Its maximum follows from the row sums of $C-D$, namely $\sum_{j=0}^{i-1}\min(j,i-1-j)=\lfloor(i-1)^2/4\rfloor$ for row $i$. For $n=5$, splitting branches with birth ranks $(r_2,r_3,r_4)=(1,1,2)$ and $(1,1,3)$ gives the same unranked shape, with root daughter sizes 2 and 3. Their scores 3 and 2 distinguish their rankings.
+
+For two arbitrary shapes, the signed discrepancy between their row entries changes by $+1$ or $-1$ on the interval between the two birth ranks, excluding the larger endpoint, and is unchanged elsewhere. Newly exposed columns have discrepancy zero. Keep the coordinates in a range-add/range-sum structure. If an update adds $s\in\{-1,1\}$ to an interval of length $l$ and old sum $A$, increase the row squared norm by $2sA+l$. Add this norm to the cumulative distance. Two Fenwick arrays suffice: maintain the difference sequence $d_j$ of the row and its sequence $jd_j$, using two point updates per interval. The sum of row entries at positions $1,\ldots,b$ is $(b+1)\sum_{j\le b}d_j-\sum_{j\le b}jd_j$. Each step takes logarithmic time. Integer magnitudes are polynomial in $n$. Split-event parent ranks are directly available from the ranked adjacency data in one traversal.
+\end{proof}
+\section{A null distribution for one growing tree}
+Under Yule growth choose the split branch uniformly among the $t$ live branches at each event $t$. Put $H_j=\sum_{i=1}^j1/i$.
+\begin{theorem}
+For $n\ge2$,
+\[
+ \E B_n=\tfrac13\binom{n-1}3,\qquad
+ \Var B_n=\sum_{u=3}^{n-1} u^2(H_{n-1}-H_{u-1})^2
+ \frac{(u+1)(5u^2-11u+3)}{90u}.
+\]
+As $n\to\infty$ the variance is asymptotic to $n^5/1125$ and
+$\sqrt{1125}(B_n-\E B_n)/n^{5/2}\Rightarrow N(0,1)$. In particular the score divided by its maximum tends to $2/3$ in mean square.
+\end{theorem}
+\begin{proof}
+Each of two branches born at $r$ survives until just before event $t>r$ with probability $r/(t-1)$ by the telescoping product of its survival probabilities. Thus $\Pr(r_t=r)=2r/[t(t-1)]$ for $1\le r<t$. It follows that $\E r_t=(2t-1)/3$ and $v_t=\Var(r_t)=(t+1)(t-2)/18$. Substitution yields the mean.
+
+Let $A_t$ be the sum of birth ranks of all branches alive after split $t$; $A_1=2$. With $\mathcal F_t$ the observed events through $t$, $A_t=A_{t-1}-r_t+2t$ and $\E[r_t\mid\mathcal F_{t-1}]=A_{t-1}/t$. Writing $V_t=\Var A_t$ gives $V_t=(1-2/t)V_{t-1}+v_t$. Starting from $V_2=0$, induction yields $V_t=(t+2)(t+1)(t-2)/90$ for $t\ge2$.
+Set $e_t=r_t-A_{t-1}/t$. These martingale differences have variance $v_t-V_{t-1}/t^2=(t+1)(5t^2-11t+3)/(90t)$ for $t\ge3$ and $e_2=0$. Solving the centered $A_t$ recursion gives $A_t-\E A_t=-\sum_{u=2}^t (u/t)e_u$. On substituting in the score,
+\[
+ B_n-\E B_n=-\sum_{u=2}^{n-1}w_{nu}e_u,\qquad
+ w_{nu}=n-u-u\sum_{t=u+1}^{n-1}\frac{n-t}{t(t-1)}
+       =u(H_{n-1}-H_{u-1}).
+\]
+Orthogonality gives the variance formula.
+
+For the conditional variances, let $A_{t,k}$ be the sum of the $k$th powers of extant birth ranks after event $t$, for $k=1,2$. The centered recursion just used applies with innovations $r_t^k-A_{t-1,k}/t$ bounded by $t^k$. Orthogonality gives $\Var A_{t,k}=O(t^{2k+1})$. Consequently $\E[(r_t/t)^k\mid\mathcal F_{t-1}]-\E[(r_t/t)^k]\to0$ in $L^2$. The conditional first and second normalized moments tend to $2/3$ and $1/2$ by the explicit marginal; as both variables are bounded, $\Var(e_t\mid\mathcal F_{t-1})/t^2\to1/18$ in $L^1$.
+
+For $u/n\to x\in(0,1]$, $w_{nu}/n\to x\log(1/x)$ and $0\le w_{nu}\le n$. Riemann summation and the bounded weights now give
+\[
+ n^{-5}\sum_{u=2}^{n-1}w_{nu}^2\Var(e_u\mid\mathcal F_{u-1})
+ \ \longrightarrow\ \tfrac1{18}\int_0^1 x^4\log^2(1/x)\,dx=1/1125
+\]
+in $L^1$. Indeed replacing the normalized conditional variance by $1/18$ costs $o(1)$ by splitting off finitely many small $u$. Expectations give the variance asymptotic. Each normalized martingale increment has magnitude at most $n^{-1/2}$. The conditional Lindeberg criterion in the martingale-array CLT (Hall and Heyde, \emph{Martingale Limit Theory and Its Application}, Corollary 3.1) proves the normal limit. Finally $\max B_n\sim n^3/12$; the mean and variance yield the stated normalization.
+\end{proof}
+\end{document}
