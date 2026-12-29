@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{Average quality of parental parsimony bounds under sparse random insertions}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On a tree with $n$ tips, insert $r$ random arcs subject to the binary tree-child condition and reticulation depth at most one. Under the all-tip birth and death law used in Frohn's simulation and independent uniform binary labels, the expected relative LP deficit and the expected excess approximation factor are $O((r/n)(1+\log(n/r)))$ for $1\le r\le n/8$. The LP bound holds uniformly in the alphabet size. For each fixed larger alphabet the excess factor tends to zero if $r=o(n)$. The proof controls the propagation of ambiguous state sets during early resolution. A separate deterministic result eliminates the binary native relaxation to a half-integral program and gives a sharp additive bound.
+\end{abstract}
+
+\section{The simulation and the bounds}
+
+Frohn asks for average performance of the Formulation~1 relaxation and ApproxPPS on simulated networks \cite[\S5, p.~17]{frohn}. Write $I$ for the parental parsimony optimum, $L$ for the LP value and $A$ for the score returned by ApproxPPS. We study
+\[
+  D=(I-L)/I,\qquad U=(A-I)/I,
+\]
+setting both to zero at $I=0$. Thus the approximation factor is $1+U$ with the convention of factor one at zero. The depth restriction is that of Table~1 in \cite{frohn}. A root has two children, a leaf has one parent and an ordinary internal vertex has one parent and two children. Each reticulation has two parents and one child. The network is a rooted directed acyclic graph. Every nonleaf has a child of indegree one, and every root-to-leaf path meets at most one reticulation.
+
+\paragraph{Initial tree.}
+Let $T$ be a rooted binary tree on $n$ leaves with maximum leaf depth $H$, measured in edges. In the simulation \cite{code}, the call to Ngesh~1.2.1 \cite{ngesh} uses rates $1$ and $1/2$ for birth and death. Starting with a living root, pick a uniform living tip at each step. With probability $2/3$ split it into two living tips, and otherwise mark it extinct. Keep extinct tips. Stop on extinction or when the number of tips, living and extinct together, reaches $n$. Accept exactly if the target is reached with at least three tips alive. This describes the embedded tree law conditional on acceptance. A finite number of independent restarts gives the same conditional law given success. Branch lengths do not enter the scores. We allow other initial laws by keeping $h=\E H$ explicit.
+
+\paragraph{Insertions.}
+In each of $r$ requests, draw an ordered pair $(u,v)$ of distinct current vertices uniformly. Both heads must have indegree one. On eligible vertices this samples incoming edges uniformly by their heads. Exclude $u\to v$ already present, a path from $v$ to $u$, either parent a reticulation, or the sibling of $v$ a reticulation. Subdivide the incoming edges by $x,y$, respectively, and add $x\to y$. Reject if any leaf below $y$ would exceed depth one in reticulations. Only such leaves could violate the cap. The accepted graph is binary and tree-child. Each request stops at its first acceptance or after $10{,}000$ failed proposals. In the latter case the graph is unchanged \cite{code}. The estimates hold for any fixed cap and for retrying to acceptance whenever a valid pair exists. They concern requests, without conditioning on all requests succeeding.
+
+\paragraph{Scores.}
+Draw an independent uniform state at each original leaf from an alphabet of size $q\ge2$. This includes the extinct leaves. We model independent random draws throughout, without finite-seed dependence. ApproxPPS means Algorithm~2 of \cite{frohn} for binary states and its modification in Proposition~5 for larger alphabets. We use the displayed-extension construction and the factor-two guarantee of Propositions~3 and~5 there. In a remaining root tie, use an allowed root state and complete the indicated preorder resolution. The analysis allows arbitrary tie choices subject to those rules and guarantees. It makes no claim about additional implementation heuristics.
+
+Put $p=1-1/q$, $c_q=1-2(q-1)/q^2$ and, for integers $t\ge0$, put
+\[
+ M_t(h)=4r(h+2)2^t+2n\binom q2 c_q^t,
+ \qquad a_t(h)=r(8h+28)+2M_t(h).
+\]
+\begin{theorem}[Mean errors]\label{thm:average}
+For $n\ge8$ and $0\le r\le n/8$, the binary bounds are
+\begin{align*}
+ \E D &\le (16r+80rh)/n,\\
+ \E U &\le \bigl(16r(8h+28)+80rh\bigr)/n .
+\end{align*}
+For all $q\ge2$,
+\begin{align*}
+ \E D &\le (2+8/p)\,40rh/n,\\
+ \E U &\le \bigl((16a_t(h)+8)/p+(2+32/p)\,40rh\bigr)/n
+       \qquad(t\ge0).
+\end{align*}
+For the accepted all-tip law and the Yule law, $h=O(\log n)$. Thus the LP deficit and the binary excess are $O(r\log n/n)$ in mean. For every fixed $q$, both errors tend to zero in mean when $r=o(n/\log n)$.
+\end{theorem}
+
+Both expected errors are at most one. They need not predict the table values at finite sizes. In particular the table includes $r=40$ for $n=100$, outside the sparse hypothesis. The result does not determine the limit for fixed positive $r/n$ or for networks of greater reticulation depth.
+
+\section{Eliminating the binary relaxation}
+
+Let $a_{vs}$ be the activation of state $s$ at vertex $v$, in $[0,1]$ for the LP and in $\{0,1\}$ for the integer program. Fix leaves to observed unit vectors. Write $P(v)$ for the parents. In Formulation~1 the root has total mass at most one. At each nonroot the total mass is at most the sum of the parental totals. Minimizing out the charge variables gives the objective
+\[
+ \sum_{v\ne\mathrm{root}}\sum_s
+     \left(a_{vs}-\sum_{u\in P(v)}a_{us}\right)_+,
+ \qquad z_+=\max(0,z).
+\]
+Indeed each charge has this lower bound and can attain it independently, even with the unit upper bound. At a leaf only the observed state contributes, and its mass constraint requires parental total at least one. These are the native leaf rows.
+
+The \emph{upper tree} consists of vertices with no reticulation on any path from the root to them, excluding reticulations themselves. Upper vertices other than the root have a unique upper parent. From each one, a path following children of indegree one ends at an upper leaf by finiteness and acyclicity. Thus upper totals equal one, bounded above by the root and below by a leaf. Off the upper tree there are disjoint components, each a reticulation with its pendant tree. Indeed comparable reticulations violate the depth cap, and a merger of two descending paths would itself require another reticulation. Write $F$ for the minimum number of changes on the upper tree, with free root and unary vertices allowed. Let $j$ be the reticulation count.
+
+\begin{theorem}[Binary elimination]\label{thm:elimination}
+For binary labels write $z_v=a_{v1}$ at upper vertices, with upper leaves pinned to their labels. For reticulation $w$ with parents $u_w,v_w$, let $B_w$ be its observed descendant states. Both native programs have the same feasible cost thresholds as minimizing
+\begin{equation}\label{eq:binary}
+ \sum_{u\to v\ {\rm upper}} |z_u-z_v|
+ +\sum_w\left(
+ \ind_{1\in B_w}(1-z_{u_w}-z_{v_w})_+
+ +\ind_{0\in B_w}(z_{u_w}+z_{v_w}-1)_+
+ \right)
+\end{equation}
+over $z_v\in[0,1]$ in the LP and $z_v\in\{0,1\}$ in the integer program. The minima exist, the LP has a half-integral minimizer, and
+\[
+ F\le L\le I\le F+j .
+\]
+The additive bound $I-L\le j$ is sharp already at $j=1$.
+\end{theorem}
+\begin{proof}
+The upper edge charges sum to the absolute differences. For each $s\in B_w$, telescope the charges for $s$ from $w$ to an observed leaf carrying $s$. This gives at least the positive part of one minus the combined parental mass of $s$ at $w$. Different states use distinct columns. To attain the sum, activate exactly the observed descendant states at each vertex of the component. Their number at $w$ is at most two, the sum of the parental totals. Below $w$ the sets can only shrink, and there are no further charges. This proves the threshold equivalence, including for integer inputs. The integer pair interactions are related to the signed reduction in \cite{signed}.
+
+To see half-integrality, take any rational upper vector and a common positive denominator $d$. For $0\le i<d$ use
+\[
+ b_i(x)=\ind_{i<dx},\qquad
+ Q_i(x)=\tfrac12\bigl(b_i(x)+1-b_i(1-x)\bigr).
+\]
+Both maps are increasing in the weak sense, preserve zero and one, and have mean $x$ over the thresholds on this grid. Also $Q_i(1-x)=1-Q_i(x)$. Apply the same $Q_i$ to all upper entries. Each absolute difference has the same mean as before since its sign is preserved before taking absolute values. For each hinge compare $z_u$ to $1-z_v$ and use the complement identity. Thus some rounded vector costs no more. The finite half-integral grid therefore attains the rational minimum. The real LP has the same value by density and continuity on the pinned cube. Lifting the grid solution gives a native minimizer.
+
+Applying the common $b_i$ to just the upper differences shows their minimum is $F$, also over fractional assignments. A binary upper minimizer pays at most one per reticulation in \eqref{eq:binary}. This gives the chain of inequalities.
+
+For sharpness, take a root with children $u,v$ both parenting the same reticulation. Each has an ordinary child rooting a cherry with states $0,1$. Place a third such cherry below the reticulation. Two changes are necessary in the upper cherries, and setting all free upper entries to $1/2$ attains $L=2$. Equal binary parental states cost one at the reticulation and unequal ones require a change on the path between them. Thus $I=3$. The example is normal and level one.
+\end{proof}
+
+\section{Finite alphabets and disjoint pairs}
+
+For a tree $T'$ let $C(T')$ be the Fitch set and $f(T')$ its score. Start with singleton observations and cost zero. At a unary vertex copy the child result. At a fork add the child scores, taking the intersection of the sets if possible, or the union and one extra change if disjoint. Pair leaves by passing one unmatched leaf upward when available and joining two such leaves at their first encounter. This makes $\lfloor m/2\rfloor$ disjoint pairs for $m$ leaves, independently of labels, with edge-disjoint paths.
+
+\begin{lemma}[Tree scores]\label{lem:fitch}
+Assign a probability vector to each vertex with the observed unit vectors at leaves. Charge an edge from $z$ to $y$ by $V(z,y)=\sum_s(y_s-z_s)_+$. Total charge is at least $f(T')$ and at least the number of unequal pairs. Choosing a root state in $C(T')$ and recursively choosing child states in their own sets, matching the parent whenever possible, attains $f(T')$.
+\end{lemma}
+\begin{proof}
+For any set $C$, $y(C)-z(C)\le V(z,y)$. Induct on the tree with the stronger lower bound $f(T')+1-z(C(T'))$ at root vector $z$. The shift inequality moves both child bounds to $z$. Inclusion-exclusion gives $2-z(C_1)-z(C_2)\ge1-z(C_1\cap C_2)$, and the left side equals $2-z(C_1\cup C_2)$ in the disjoint case. The leaf and unary cases follow directly. The same induction for pairs adds to the unequal-pair count a term $1-z_s$ for an unmatched state $s$. When two distinct states meet, $z_s+z_{s'}\le1$ covers the increment. Finally, backtracking incurs exactly one change at a disjoint fork, none at an intersecting fork, and none on unary edges.
+\end{proof}
+
+Let $m$ be the number of upper leaves and $\ell=n-m$ the loss. Applying the lemma on the upper tree gives
+\begin{equation}\label{eq:general}
+ X\le F\le L\le I\le F+\ell,
+\end{equation}
+where $X$ is the upper unequal-pair count. For the last inequality, copy one chosen parental state at each reticulation and through its pendant internal vertices. At most one change is needed per pendant leaf. Conditional on the graph, $X$ is binomial with parameters $k=\lfloor m/2\rfloor$ and $p$, by independence on the disjoint pairs. This gives a bound even on a fixed dense network. For $J=\ell$ (or $j$ for binary labels), $D\le J/(J+X)$ if $J>0$, since $L\ge F$ and $I\le F+J$. Its conditional mean is at most the binomial average of this expression. For $J=0$ the deficit vanishes.
+
+\section{A bound on leaf loss}
+
+\begin{lemma}[Proposals]\label{lem:proposal}
+Suppose $n\ge8$, $8r\le n$ and $\ell\le n/2$. The current graph has at least $n^2/16$ valid ordered pairs. Conditional on a successful request its pair is uniform among the valid pairs. Given the initial tree and the current graph, the mean increase in $\ell$ per request is at most $40H$.
+\end{lemma}
+\begin{proof}
+Two distinct upper leaves are eligible whenever the recipient has no reticulation sibling. They meet the indegree and acyclicity conditions, and only the recipient leaf acquires a reticulation on its path. At most $2r$ upper leaves have such a sibling. The count is at least $(m-1)(m-2r)\ge n^2/16$. With $a$ valid pairs among $b$ proposals, a given valid pair is selected at a cap $c$ with probability
+\[
+ \sum_{i=0}^{c-1}(1-a/b)^i/b
+ =\bigl(1-(1-a/b)^c\bigr)/a .
+\]
+The remaining probability of failure leaves the loss unchanged.
+
+A valid receiver is an original nonroot vertex. Each previous receiver subdivision is itself a reticulation. Each previous donor subdivision still has a reticulation descendant, so putting a reticulation above it would exceed the cap. For any original nonroot $v$ let $s_v$ count the original leaves below $v$ in $T$. A successful insertion at $v$ can remove at most $s_v$ upper leaves, because their upper paths follow original edges and subdivisions. The sum of the $s_v$ counts original leaf depths and is at most $nH$. There are at most $2n-1+2r\le5n/2$ donors. Hence the sum of the loss bounds over all valid pairs is at most $(5n/2)nH$. Dividing by the count proves the assertion.
+\end{proof}
+
+\section{Transferring local estimates}
+
+\begin{theorem}[Finite-law transfer]\label{thm:transfer}
+For fixed $n>0$ and $H\ge0$, consider a finite process with nonnegative loss $\ell$ starting at zero. A request stays put on failure and otherwise selects uniformly from the valid pairs. If there are none it fails. Assume that at every state with $2\ell\le n$ there are at least $n^2/16$ valid pairs, in a product of at most $5n/2$ donors with a set of receivers having nonnegative costs of sum at most $nH$. The increase in loss on each valid pair is at most its receiver cost.
+
+Given a terminal state draw labels with a finite law. Let $I$ be zero or at least one, $0\le e\le I$, and define $e/I=0$ at zero. In each state with $2\ell\le n$, assume $I\ge X$ for a binomial $X$ with parameters $k,p$ where $4(k+1)\ge n$ and $0<p\le1$. Let $a,b\ge0$. After $d$ requests,
+\begin{align}
+  \E(e/I)&\le\bigl(8a/p+(2+8b/p)40dH\bigr)/n
+       &&\text{if } e\le a+b\ell,\label{eq:point}\\
+  \E(e/I)&\le\bigl((16a+8)/p+(2+16b/p)40dH\bigr)/n
+       &&\text{if } \E(e\mid\text{state})\le a+b\ell.\label{eq:mean}
+\end{align}
+Each cap is required only at states with $2\ell\le n$. Here a state may include the entire insertion history.
+\end{theorem}
+\begin{proof}
+For a fixed such state put $x=X+1$ and $T_0=(k+1)p$. Shifting the binomial sum by one via $\binom{k}{i}/(i+1)=\binom{k+1}{i+1}/(k+1)$ gives
+\[
+ \E(1/x)=\frac{1-(1-p)^{k+1}}{T_0}.
+\]
+Under a pointwise cap $C$, $e/I\le 2C/x$, so the conditional relative mean is at most $8C/(pn)$. A cap on the mean requires care because $e$ may depend on $X$. Since $\E x=T_0+1-p$,
+\[
+ \E\bigl((T_0-x)^2/x\bigr)
+ =T_0^2\E(1/x)-2T_0+\E x\le1.
+\]
+Pointwise, $T_0e/I\le4e+2(T_0-x)^2/x$. Indeed $x\ge T_0/2$ implies $T_0\le4I$ if $I>0$, and otherwise $2(T_0-x)^2/x\ge T_0$ when $x<T_0/2$. Thus a mean cap $C$ gives the conditional bound $(16C+8)/(pn)$.
+
+The receiver sum yields a mean loss increase of at most $40H$ by averaging over valid pairs as in Lemma~\ref{lem:proposal}. In both cases the conditional bound for good states has the form $(u+v\ell)/n$ with $u,v\ge0$. From an arbitrary starting state and with $d$ requests remaining the relative mean is at most
+\[
+    \frac{u+(2+v)(\ell+40dH)}n .
+\]
+If $2\ell>n$, this is at least one. Otherwise use the terminal estimate for $d=0$ and then induct by averaging over one request. Setting the starting loss to zero gives the bounds.
+\end{proof}
+
+Equivalently, stop the loss at the first crossing of $n/2$. Its mean is at most $40rH$, so the crossing probability is at most $80rH/n$. For $p=1/2$ and $m\ge n/2$ the expected reciprocal of $\max(1,I)$ is at most $16/n$. Thus a binary additive cap $C(H)$ contributes at most $16C(H)/n$ on good states and the remaining contribution is at most $80rH/n$.
+
+\section{The all-tip height law}
+
+\begin{lemma}[Acceptance and height]\label{lem:height}
+For a single attempt at $n\ge4$, let $S$ denote acceptance and $H$ the largest depth reached, including extinct tips. With $\alpha=17/16$,
+\[
+ \PP(S)\ge2/9,\qquad \E[\ind_S\alpha^H]\le1+n^3.
+\]
+If $\alpha^B\ge1+n^3$ for an integer $B\ge0$, the conditional mean height is at most $B+72$.
+\end{lemma}
+\begin{proof}
+Track the living depths $x_1,\ldots,x_j$, the running maximum $H$ and the number $m$ of births still needed, starting with $(j,m)=(1,n-1)$. At a birth replace one $x_i$ by two copies of $x_i+1$ and update the maximum. At death remove that $x_i$ without decreasing the maximum. The integer $2m+j$ falls by one at every event. At $m=0$ accept if $j\ge3$, and at $j=0$ reject. The function $g(j)=1-4(1/2)^j$ lies below the acceptance indicator at these stopping states. As $g(j)=(2g(j+1)+g(j-1))/3$ for $j\ge1$, backward induction bounds the acceptance probability below by $g(j)$. Requiring births on the first three events yields $(2/3)^3g(4)=2/9$.
+
+Write $W=\sum_i\alpha^{x_i}$ and $Z=W/[j(j+3)]$ for $j>0$, and $Z=0$ at extinction. A birth increases $W$ by $(9/8)\alpha^{x_i}$ and a death decreases it by $\alpha^{x_i}$. Thus $Z$ does not increase in conditional expectation. For $j=1$ the expectation ratio is $17/30$. For $j\ge2$ the needed inequality is
+\[
+ \frac{2(j+9/8)}{(j+1)(j+4)}+\frac1{j+2}\le\frac3{j+3},
+\]
+which follows on clearing denominators from $3j^2-j-6\ge0$. The expected one-step increase of $\alpha^H$ is at most $(2/3)\alpha W/j\le W\le n(n+3)Z$. Consequently the expected terminal reward $\ind_S\alpha^{H_{\rm final}}$ from this state is bounded by $\alpha^H+(2m+j)n(n+3)Z$, by induction. At the initial state this is $1+(2n-1)n(n+3)/4\le1+n^3$. Finally $H\le B+16\alpha^{H-B}$ by Bernoulli's inequality, giving the conditional bound.
+\end{proof}
+
+In particular any nonnegative-slope affine upper bound $(u+vH)/n$ on the risk given a tree averages to at most $(u+v(B+72))/n$ under the accepted law. For the Yule law always split a uniform tip. Then $\sum_i 2^{x_i}$ grows in conditional expectation by the factor $1+3/j$ at $j$ tips. The product up to $n-1$ is $n(n+1)(n+2)/6$. Since $2^H$ is at most this random sum before taking expectations, Jensen's inequality gives $h=O(\log n)$ as well.
+
+\section{Resolution inside the upper tree}
+
+Let $K$ be the number of upper vertices on paths from the root to parents of reticulations. Set $K=0$ when $j=0$. Each path follows original edges and subdivisions. There are at most $2j$ paths and $2j$ inserted vertices, so
+\[
+ K\le 2j(H+1)+2j\le2r(H+2).
+\]
+When $K>0$ call each maximal upper subtree off these paths a \emph{fringe}. There are at most $2K$ of them. Each is an ordinary binary tree. Let $F_*$ be the sum of their free-root scores. Restriction gives $F_*\le F$.
+
+Algorithm~2 performs its reticulation edits at the path vertices, the reticulations, the auxiliary vertices of the extensions and their attachments. No fringe contains a reticulation parent or an auxiliary vertex. In particular no internal fringe edge is modified by lines 15 through 18 or 33 through 45. The bottom-up computation at each fringe is the ordinary Fitch computation by line 9 and Algorithm~1. Resolving a singleton early does not change the state set sent upward. A fringe root can be restricted at its attachment, but only to a subset of its computed set. Inside the fringe, preorder resolution copies the current parent set when it is contained in the child set and otherwise selects a singleton from the child set \cite[pp.~4, 8, 9]{frohn}. In particular every final state belongs to the original Fitch set at that vertex.
+
+Consider a fork where a child fails to match the final parental state $a$ even though $a$ was in that child's original set. At the first resolution dropping $a$ from this child the parent still contained $a$, since state sets only shrink. It must also have contained a different state $b$, since a singleton $\{a\}$ would have been copied. In an ordinary fringe a resolution begun strictly inside is initiated only at a singleton. So this ambiguous preorder entered at the fringe root, and at every step down to that parent the full nonsingleton set had to be copied. A single choice at any earlier step would have forced singleton sets for the rest of the path. Thus $a,b$ were together in every original Fitch set on that path. For binary labels the child containing $a$ must have been a singleton or the whole alphabet, neither allowing this loss. Consequently all binary fringes backtrack optimally by Lemma~\ref{lem:fitch}.
+
+For larger alphabets call a fork exposed if a common pair occurs in all the original sets from its fringe root to it. For a path of length zero test only the initial set. Outside exposed forks the final parental state is matched in each child where possible. Thus the sum of fringe costs is at most $F_*+2Z_*$, where $Z_*$ counts exposed forks. Each exposed fork can incur at most two changes.
+
+\begin{lemma}[Sibling tests]\label{lem:fringe}
+For a tree of fixed shape and independent uniform labels, the root Fitch set is the full alphabet with probability at most $1/q$. It separates a fixed pair of distinct states, containing exactly one of them, with probability at least $2(q-1)/q^2$. On a specified path of length $d$ in a binary fringe, the probability that a fixed pair is present throughout is at most $c_q^d$. In particular, conditional on the initial tree and the network,
+\[
+ \E Z_*\le M_t(H)
+ \quad\text{for every integer }t\ge0.
+\]
+\end{lemma}
+\begin{proof}
+Fitch sets are nonempty, and invariance under alphabet permutations makes them uniform conditional on their sizes. Child sets at a fork are independent. For sizes $i,j$ the full set results only from two full sets or from disjoint complementary sets. The latter case has conditional probability $1/\binom qi$ when $i+j=q$. If the left child is proper this is at most $1/q$ since $\binom qi\ge q$ for $1\le i<q$. If it is full the right child must be full, with probability at most $1/q$ by induction. The leaf case is immediate and unary vertices copy. At size $i$ the separation probability is $2i(q-i)/(q(q-1))$, at least $2/q$ for every proper size. This proves the first bounds.
+
+If both states occur in a path child's set and the set of its parent, the sibling contains either both (intersection) or neither (disjoint union). For a fixed path the sibling subtrees have disjoint leaf sets. Conditional only on the topology, the tests therefore have joint success probability at most the product $c_q^d$. This argument conditions only on the graph, so the choice of a pair by the algorithm need not be independent of any sibling test. Taking a union bound over pairs costs $\binom q2$. There are at most $2K\cdot 2^t$ fringe vertices of depth less than $t$ from their respective roots, and fewer than $2n$ fringe vertices in all. Summing gives the asserted estimate.
+\end{proof}
+
+\paragraph{Charging the rest of the displayed tree.}
+The final displayed extension has subdivisions suppressed, and the score of the returned lineage function is at most its extension score \cite[inequality (1) and Proposition~3]{frohn}. Contract each fringe to one boundary leaf. In the binary construction, each lower pendant tree is monochromatic or partitioned into two monochromatic restrictions by lines 3 through 5. Their internal edges have zero cost, so contract these as well. The resulting tree has at most $2K+2j$ leaves and at most $4K+4j$ edges, allowing a unary root. For the general construction in Proposition~5, the partition uses Algorithm~3 with parameters $(1,2)$. The restrictions together still have just $\ell$ leaves, and we charge all edges there. After upper fringe contraction the tree has at most $2K+\ell$ leaves and at most $4K+2\ell$ edges. When $K=0$ the algorithm reduces to ordinary Fitch. Thus with the factor bound from \cite[Propositions~3, 5]{frohn},
+\begin{align*}
+ 0\le A-I &\le\min\{I,r(8H+28)\} && (q=2),\\
+ 0\le A-I &\le\min\{I,r(8H+28)+2\ell+2Z_*\} && (q\ge2).
+\end{align*}
+Here we used $4K+4j\le r(8H+20)\le r(8H+28)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:average}]
+Condition on the initial tree. Lemma~\ref{lem:proposal} supplies the receiver and donor hypotheses in Theorem~\ref{thm:transfer}. It suffices to use states reachable within $r$ requests. One can make the kernel total by making states with $r$ insertions absorbing, using zero success probability and dummy self transitions with zero costs. Unused indices can duplicate the initial state. Whenever $2\ell\le n$, $4(k+1)\ge n$ and the binomial lower bound follows from Lemma~\ref{lem:fitch} and \eqref{eq:general}.
+
+For binary labels apply \eqref{eq:point} with $d=r$, $p=1/2$, $b=0$ and $a=r$ for the LP by Theorem~\ref{thm:elimination}, or $a=r(8H+28)$ for the algorithm. For a general alphabet the LP has $a=0$, $b=1$ by \eqref{eq:general}. For the algorithm, Lemma~\ref{lem:fringe} yields the conditional mean cap $a_t(H)+2\ell$. Apply \eqref{eq:mean} with $b=2$. All bounds are affine in $H$, so averaging replaces $H$ by $h$. Lemma~\ref{lem:height} gives the logarithmic estimate for the accepted law by taking $B=\lceil\log_\alpha(1+n^3)\rceil$.
+
+Finally, for fixed $q$ and $r=o(n/\log n)$ let $\delta=(1+r(h+2))/n$. It tends to zero for either stated initial law. Choose $t=\lfloor\log_2(1/\delta)/2\rfloor$ for sufficiently large $n$. Then $\delta 2^t$ and $c_q^t$ both tend to zero. Hence $M_t(h)=o(n)$ and the general excess bound vanishes.
+\end{proof}
+
+\section{Sublinear insertion counts}
+
+For $1\le r\le n/8$ a bound that counts a subtree only at its first hit avoids charging the full height on every request. Freeze the insertion process as soon as $2\ell>n$, keeping the crossing insertion. For the terminal relative error use its conditional mean on the stopped graph if $2\ell\le n$ and the upper bound one otherwise. This dominates the original mean since both relative errors are at most one.
+
+Call an original vertex $v$ touched if the head of either subdivided edge in a successful request was an original vertex in $T[v]$, possibly $v$ itself. Let $W$ be the number of distinct touched vertices. All original vertices on upper paths to parents of reticulations are touched. Indeed a donor or receiver edge with original head touches all the original ancestors of its head. An edge entering an inserted subdivision has its original ancestors covered by the earlier insertion that created the subdivision. Here an upper path follows original edges, possibly subdivided. It cannot enter a reticulation. Thus $K\le W+2r$.
+
+\begin{lemma}[First hits]\label{lem:hit}
+At each step of the stopped process, conditional on the history,
+\[
+ \E\Delta\ell\le7\E\Delta W,\qquad
+ \PP(v\text{ first touched at this step})\le160s_v/n ,
+\]
+where $s_v$ counts original leaves below $v$, including $s_{\rm root}=n$.
+\end{lemma}
+\begin{proof}
+Take an unfrozen state with $m\ge n/2$ upper leaves. A possible receiver $v$ is original by Lemma~\ref{lem:proposal}. It is untouched. In fact an earlier insertion at a proper descendant would leave a reticulation below $v$. An earlier reception at $v$ would leave a reticulation above it. A donation at $v$ would give it a reticulation sibling. That sibling's incoming edge cannot be subdivided, and each further donation at $v$ again gives it a reticulation sibling. All these situations exclude reception at $v$.
+
+Consequently the subtree at a possible receiver $v$ contains $s_v$ upper leaves. Each can receive from any other upper leaf. For an internal $v$ this follows because its subtree is unchanged, and for a leaf $v$ eligibility is part of the assumption. Write $a_v$ for the number of valid pairs receiving at $v$ and $u_v$ for the number first touching $v$. Then $a_v\le5n/2$ and $u_v\ge s_v(m-1)$ whenever $a_v>0$. Since $n\ge8$, $s_va_v\le7u_v$. Sum over receivers, using the loss bound $s_v$ and counting every first touch once per pair. Uniformity on success gives the first inequality. A failed request changes neither variable.
+
+For any untouched $v$, a first hit needs one of at most $2s_v-1$ original heads and some other head in either order. There are at most $10ns_v$ such pairs. Divide by the valid count from Lemma~\ref{lem:proposal}. In a frozen state both increments vanish.
+\end{proof}
+
+\begin{lemma}[Stopped transfer]\label{lem:stopped}
+Let $W,L_*,\ell$ start at zero in a finite process, with $W\le e_0+L_*$ and with conditional one-step estimates
+\[
+ \E\Delta\ell\le7\E\Delta W,\qquad \E\Delta L_*\le R.
+\]
+If a terminal risk $f$ is at most $(a+bW+c\ell)/n$ for $b,c\ge0$, then after $d$ requests
+\[
+ \E f\le \bigl(a+(b+7c)(e_0+dR)\bigr)/n .
+\]
+\end{lemma}
+\begin{proof}
+With $k$ future steps, bound the expected risk from a current state by
+\[
+ \bigl(a+c\ell-7cW+(b+7c)(e_0+L_*+kR)\bigr)/n.
+\]
+At $k=0$ this follows from the cap on $W$. In the induction step the expected change of $c\ell-7cW$ is nonpositive and the increase of $L_*$ is covered by reducing $k$ by one. Substitute the initial values.
+\end{proof}
+
+Index the births from $1$ to $n-1$. Denote by $M_i$ the sum of the final subtree sizes $s_v$ of the two children born at split $i$. The prior includes the growth history, not just the final shape.
+
+\begin{lemma}[Birth cohorts]\label{lem:cohort}
+For the accepted all-tip law and for Yule, $\E M_i\le118n/i$.
+\end{lemma}
+\begin{proof}
+Condition on the birth and death sequence, including success. Write $j$ for the living population just after birth $i$. The descendants of each living tip, counting extinct tips as well, have mean final size $1+(n-1-i)/j$. Indeed every later birth adds one tip to exactly one such family, deaths preserve family sizes and the $j$ tips are exchangeable. The event sequence and acceptance depend only on the population counts. Under Yule, $j=1+i$.
+
+For the all-tip law extend the independent event coins past any stopping time and count deaths $D_i$ before the $i$th birth in this infinite sequence. It is a sum of $i$ independent geometric failure counts, each of mean $1/2$ and variance $3/4$ by the geometric series. On success $j=1+i-D_i$. By Lemma~\ref{lem:height} the conditional expectation of $(j-1-i/2)^2$ is at most $27i/8$, since the unconditional centered second moment of $D_i$ is $3i/4$. For $j\ge1$,
+\[
+ i/j\le4+(16/i)(j-1-i/2)^2.
+\]
+For $j\ge i/4$ the constant suffices. Otherwise the quadratic term is at least $i$. Thus $\E(1/j)\le58/i$. Each child has expected final size at most $1+58n/i\le59n/i$.
+\end{proof}
+
+\begin{theorem}[Harmonic bound]\label{thm:harmonic}
+For either initial law let $1\le r\le n/8$ and put
+\[
+ B=2r+18880r\sum_{i=r}^{n-1}1/i .
+\]
+For the stopped process, a terminal risk bounded by $(a+bW+c\ell)/n$ with $b,c\ge0$ has expectation at most $(a+(b+7c)B)/n$. In particular,
+\[
+ \E D\le112B/n,\qquad \E U\le (192r+78B)/n\quad\text{for binary labels},
+\]
+where the deficit bound holds for all alphabets. For every fixed $q\ge2$ both errors converge to zero in mean whenever $r=o(n)$.
+\end{theorem}
+\begin{proof}
+Condition on the initial history. Let $L_*$ count touched vertices born at splits $i\ge r$. The root and earlier children contribute at most $2r$ to $W$. By Lemma~\ref{lem:hit} the mean increase of $L_*$ is at most $(160/n)\sum_{i=r}^{n-1} M_i$. Apply Lemma~\ref{lem:stopped} with $e_0=2r$ and $d=r$. Averaging by Lemma~\ref{lem:cohort} gives the bound since $160\cdot118=18880$.
+
+On good states the conditional estimates in the proof of Theorem~\ref{thm:transfer} apply with $p\ge1/2$. For the LP, \eqref{eq:general} gives additive cap $\ell$, so $16\ell/n$ suffices. For binary ApproxPPS the external edges cost at most $4K+4r\le4W+12r$. The conditional excess is therefore bounded by $(64W+192r+2\ell)/n$. The loss terms in both bounds cover the frozen bad states. Substitution gives the displayed estimates.
+
+For arbitrary $q$ put $C_t=4(1+2^t)$ and $J_t=4n\binom q2 c_q^t$. The proof of Lemma~\ref{lem:fringe} gives $\E Z_*\le2K\,2^t+J_t/2$ conditional on the graph. The mean additive error is at most
+\[
+ 4K+2\ell+2\E Z_*\le C_t(W+2r)+2\ell+J_t.
+\]
+The mean-cap argument of Theorem~\ref{thm:transfer} therefore permits
+\[
+ a=(16(2rC_t+J_t)+8)/p,\qquad b=16C_t/p,\qquad c=32/p .
+\]
+Again $c\ell/n$ covers crossing. Since $\sum_{i=r}^{n-1}1/i\le1+\log(n/r)$, $B/n\to0$ for $r=o(n)$. Taking $t=\lfloor\log_2(n/B)/2\rfloor$ for sufficiently large $n$ gives $C_t B/n\to0$ and $c_q^t\to0$. For $r=0$ ordinary Fitch gives zero errors directly.
+\end{proof}
+
+\section{Finite checks and scope}
+
+For one insertion retried to acceptance, exact enumeration of the accepted all-tip tree law, valid pairs and binary characters gives
+\[
+\begin{array}{c|cc}
+ n&\E D&\PP(D>0)\\ \hline
+ 3&1/16&1/8\\
+ 4&1/16&109/550\\
+ 5&283211/7551360&817687/6607440
+\end{array}
+\]
+At $n=5$ a Yule start gives $\E D=469/12160$. A capped failure leaves a tree of deficit zero. The computations use rational probabilities and half-unit scores from \eqref{eq:binary}. Independent numerical optimizations check the native integer and LP rows. Further tests check the event recurrence against tree enumeration, the accepted-pair filter after insertion, and the finite-alphabet sibling and pairing estimates. The history checks compare first touches with actual losses and enumerate accepted birth sequences with the sizes of the resulting subtrees. They do not simulate ApproxPPS.
+
+The Lean statements cover the binary native network argument, tree inequalities, proposal arithmetic, the conditional probability transfers including the stopped harmonic bound, the all-tip recurrence and the sibling estimates given the size recurrence. The proofs identifying the simulation and the approximation algorithm with the hypotheses of those statements are mathematical arguments in this paper. The proof map describes these interfaces.
+
+\begin{thebibliography}{9}
+\bibitem{frohn} M. Frohn. The parental parsimony problem on binary, tree-child phylogenetic networks. \href{https://doi.org/10.2139/ssrn.7070483}{SSRN 7070483}. Algorithms 1 to 3, Propositions 3 and 5, Formulation 1 and \S5.
+\bibitem{code} M. Frohn. ApproxPPS, the simulation and optimization code. \href{https://github.com/mfrohn/ApproxPPS/tree/46cc7421620648e0501fd599a7c6f9b7531d5b61}{Source revision \texttt{46cc74216206}}. See \texttt{genTreeChildNet.py} and \texttt{bpps\_model\_LP.mos}.
+\bibitem{ngesh} T. Tresoldi. Ngesh, a Python library for synthetic phylogenetic data. \emph{J. Open Source Software} 6 (2021), 3173. \href{https://doi.org/10.21105/joss.03173}{Article} and \href{https://pypi.org/project/ngesh/1.2.1/}{release 1.2.1}, \texttt{src/ngesh/random\_tree.py}.
+\bibitem{signed} Parental parsimony as signed metric labeling at reticulation depth one. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1961}{Catalogue draft \#1961}.
+\end{thebibliography}
+\end{document}

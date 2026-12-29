@@ -1,0 +1,240 @@
+version: v0.4
+project:
+  name: Arc addition and deletion for directed Fitch graphs
+  description: Tournament arc addition via feedback vertex sets and semicomplete arc deletion via linear arrangement.
+    Nonarc closure gives a polynomial algorithm on oriented inputs and binary budget branching on general digraphs.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+sources:
+- title: Arc addition and deletion for directed Fitch graphs
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks finite address realizations, graph and threshold reductions, approximation inequalities
+    and the deletion recursion. Trie suppression, source hardness premises, order and feedback set conventions,
+    complexity bounds and independent Python programs are outside the kernel proofs. Editing uses a separate
+    development.
+- title: Reconstructing gene trees from Fitch's xenology relation
+  authors:
+  - Manuela Geiß
+  - John Anders
+  - Peter F. Stadler
+  - Nicolas Wieseke
+  - Marc Hellmuth
+  id: doi:10.1007/s00285-018-1260-8
+  type: article
+  location: Journal of Mathematical Biology 77 (2018), 1459-1491
+  relationship: background
+  note: Section 6, Problem 1 asks about arc modification. Theorem 3 gives recognition.
+  author_endorsement: not-contacted
+- title: Fitch Graph Completion
+  authors:
+  - Marc Hellmuth
+  - Peter F. Stadler
+  - Sandhya Thekkumpadan Puthiyaveedu
+  id: arxiv:2306.06878
+  type: article
+  location: https://arxiv.org/abs/2306.06878
+  relationship: background
+  note: Partial relation satisfiability and confidence weights give related objectives.
+  author_endorsement: not-contacted
+- title: A 7/3-Approximation for Feedback Vertex Sets in Tournaments
+  authors:
+  - Matthias Mnich
+  - Virginia Vassilevska Williams
+  - Laszlo A. Vegh
+  type: article
+  location: https://theory.stanford.edu/~virgi/fvsapprox.pdf
+  relationship: background
+  note: Tournament feedback vertex set hardness and its approximation barriers.
+  author_endorsement: not-contacted
+- title: Some simplified NP-complete graph problems
+  authors:
+  - Michael R. Garey
+  - David S. Johnson
+  - Larry Stockmeyer
+  id: doi:10.1016/0304-3975(76)90059-1
+  type: article
+  location: https://doi.org/10.1016/0304-3975(76)90059-1
+  relationship: background
+  note: Theorem 1.5 supplies Simple Optimal Linear Arrangement hardness.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - cs.CC
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68Q17
+  - 05C85
+  - 92D15
+related_formalizations: []
+status:
+  scope: The fixed-vertex arc modification problems of gei2017.1. This manuscript treats insertion and deletion
+    separately. The companion FitchEditing manuscript treats editing.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent tree enumeration.
+    prompting_notes: Compare ordered arc budgets with the source and verify the tree witnesses and optimality
+      bounds.
+  notes: Challenge uses shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks finite address realizations, graph and threshold reductions, approximation inequalities
+    and the deletion recursion. Trie suppression, source hardness premises, order and feedback set conventions,
+    complexity bounds and independent Python programs are outside the kernel proofs. Editing uses a separate
+    development.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Source definitions, both hardness reductions and the search proof checked against the paper. Independent
+    tests enumerate marked binary trees, all small digraphs and layouts, compare thresholds and verify executable
+    Lean instances.
+alignment:
+  namespace: FitchCompletionChallenge
+  statements:
+  - source: lem:mark
+    lean: FitchCompletionChallenge.deepest_mark_characterization
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:mark
+    lean: FitchCompletionChallenge.anchor_chain
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:mark
+    lean: FitchCompletionChallenge.missing_trans
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:spine
+    lean: FitchCompletionChallenge.spine_prescribed
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:amplify
+    lean: FitchCompletionChallenge.tournament_input
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:amplify
+    lean: FitchCompletionChallenge.vertex_certificate
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:forward
+    lean: FitchCompletionChallenge.forward_realization
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:forward
+    lean: FitchCompletionChallenge.efficient_forward
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:extract
+    lean: FitchCompletionChallenge.completion_extract
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:add
+    lean: FitchCompletionChallenge.reduction_iff
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:add
+    lean: FitchCompletionChallenge.quadratic_reduction
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: cor:scale
+    lean: FitchCompletionChallenge.approximation_transfer
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: cor:scale
+    lean: FitchCompletionChallenge.approximation_ratio
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: cor:scale
+    lean: FitchCompletionChallenge.linear_transfer
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:closure
+    lean: FitchCompletionChallenge.largest_sub
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:closure
+    lean: FitchCompletionChallenge.closed_fitch
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:oriented
+    lean: FitchCompletionChallenge.oriented_comparable
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:oriented
+    lean: FitchCompletionChallenge.ordered_deletion
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:forest
+    lean: FitchCompletionChallenge.forest_iff
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:branch
+    lean: FitchCompletionChallenge.branch_rule
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:branch
+    lean: FitchCompletionChallenge.terminal_rule
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:branch
+    lean: FitchCompletionChallenge.search_progress
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:search
+    lean: FitchCompletionChallenge.deletion_search
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:input
+    lean: FitchCompletionChallenge.input_structure
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:input
+    lean: FitchCompletionChallenge.fit_sub
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:input
+    lean: FitchCompletionChallenge.fit_fitch
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:dominance
+    lean: FitchCompletionChallenge.original_order
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:dominance
+    lean: FitchCompletionChallenge.fit_dominates
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:sum
+    lean: FitchCompletionChallenge.fit_identity
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: lem:sum
+    lean: FitchCompletionChallenge.wire_cost
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:delete
+    lean: FitchCompletionChallenge.deletion_iff
+    module: FitchCompletion.Solution
+    status: formalized
+  - source: thm:delete
+    lean: FitchCompletionChallenge.linear_iff
+    module: FitchCompletion.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

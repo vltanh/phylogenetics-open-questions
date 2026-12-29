@@ -1,0 +1,1061 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz,needspace}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\R}{\mathcal R}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\bb}{\{0,1\}}
+\newcommand{\xor}{\mathbin{\mathrm{xor}}}
+\newcommand{\lca}{\operatorname{lca}}
+\title{A linear-space quartet oracle for unrooted phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a binary unrooted phylogenetic network with $N$ vertices and $n$
+taxa, one can preprocess the graph in $O(N)$ time and space and decide
+any quartet in $O(1)$ time. Listing all consistent quartets takes
+$O(N+n^4)$ time, uniformly in the level. The input term is necessary
+even at level two. The oracle separates two-edge cuts from three-edge
+cuts. Across two edges the possible permutations compose by parity and
+prefix counts. Inside a cubic three-edge-connected piece, an edge carrying
+a terminal has a path of occurrences in a tree of smaller pieces. A failure
+of two disjoint paths can be detected in a common region of these paths
+by looking at a face or a triple bond. The proof uses the two paths
+theorem and a bound on the size of terminal-free sets with small boundary.
+\end{abstract}
+
+\section{The question and the oracle}
+Gambette, Berry and Paul \cite[Definitions 2 to 4]{gbp} consider a finite
+connected simple graph of degrees one and three. The leaves correspond
+bijectively to taxa. A \emph{blob} is a maximal bridgeless component. The
+level $k$ is the largest cycle rank of any blob. The source requires at least
+four vertices in a nontrivial blob. Triangles cause no difficulty here.
+The quartet $ab\mid cd$ on distinct leaves is consistent if there are
+vertex-disjoint paths joining $a$ to $b$ and $c$ to $d$. A shortest
+connector between the paths supplies the middle edge of a subdivision
+of the quartet tree.
+
+The proof of \cite[Theorem 3]{gbp} runs a linkage test separately on each
+quartet. Section 8 asks whether preprocessing can bring the fifth power
+in the running time down to the optimal fourth power. The answer is
+affirmative, with the usual allowance for reading the graph. On a word
+RAM with dense vertex and taxon indices, the bounds are
+\[
+\begin{array}{@{}ll@{}}
+\text{construction time and space} & O(N),\\
+\text{time per query}              & O(1),\\
+\text{time for explicit enumeration} & O(N+n^4).
+\end{array}
+\]
+The constants are independent of $k$. This gives a fourth-power bound
+in the input size and, after preprocessing, in the taxon count. There
+is no total time bound depending only on $n$ on the literal source
+class. The input lower bound at the end of the paper makes the distinction
+precise.
+
+\paragraph{How the query works.}
+A bridge separating the leaves into pairs decides the answer immediately.
+Otherwise the four leaves meet one blob through distinct ports. Inside it
+a tree of polygons and cubic graphs records the two-edge cuts. A query
+either uses one piece or sends two paths along a chain of pieces. The
+internal turns of the chain compose using counters. Thus one only needs
+a constant number of local tests on four points marked on edges. In a
+cubic piece we divide further along three-edge cuts, grouping adjacent
+planar parts. If the marked edges have no common group, every pairing
+works. If there is a common group, only that group needs inspection.
+
+\paragraph{Proof conventions.}
+Write $\R_E(P;x,y)$ for existence of a finite walk along relation $E$
+from $x$ to $y$, all of whose vertices satisfy $P$. A walk of length zero
+requires $P(x)$. A relation is connected if every ordered pair admits
+a walk. Put
+\[
+ \Q_E(a,b;c,d)\ \Longleftrightarrow\
+ \exists P\subseteq V,\ \R_E(P;a,b)\land\R_E(V\setminus P;c,d).
+\]
+Deleting repeated portions of walks gives paths. Conversely, coloring
+one path positive and all other vertices negative gives the displayed
+predicate. Local statements for arbitrary relations allow coincident
+terminals, with symmetry or finiteness specified where needed.
+
+The numbered results are the mathematical statements in the Lean
+theorem map. The algorithm applies them using standard graph
+decompositions, planar topology and tree data structures. Those
+applications, the operational cost of construction and the reference
+implementation are paper arguments and executable checks.
+
+\section{Bridges and finite reductions}
+Let $E,F$ be relations on $V,W$. In $G=E\oplus_{pq}F$ take their
+disjoint union and add the undirected edge $pq$, $p\in V$, $q\in W$.
+Write $P_V,P_W$ for restrictions.
+
+\begin{lemma}[Bridge normal form]\label{lem:normal}
+For every color $P$, the right column gives $\R_G(P;x,y)$.
+\[
+\begin{array}{@{}ll@{}}
+\toprule
+ (x,y)&\text{Condition}\\\midrule
+ V\times V&\R_E(P_V;x,y)\\
+ W\times W&\R_F(P_W;x,y)\\
+ V\times W&\R_E(P_V;x,p)\land\R_F(P_W;q,y)\\
+ W\times V&\R_F(P_W;x,q)\land\R_E(P_V;p,y)\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+The conditions include every colored edge and colored walk of length
+zero. They compose by concatenation. When the intermediate vertex
+is across the bridge, discard the excursion and concatenate at the
+local bridge endpoint. Induction on walk length gives necessity.
+Embedding the listed local walks and joining them by the bridge when
+needed gives sufficiency.
+\end{proof}
+
+\begin{theorem}[Quartet bridge rules]\label{thm:bridge}
+In $E\oplus_{pq}F$ the following rules hold.
+\begin{itemize}
+\item For terminals all in $V$ the answer is the one in $E$.
+\item For $a,b,c\in V$, $d\in W$ and $F$ connected,
+$\Q_G(a,b;c,d)\iff\Q_E(a,b;c,p)$.
+\item For $a,b\in V$ and $c,d\in W$, $\Q_G(a,b;c,d)$ is equivalent
+to the two uncolored local walks. The crossing request $\Q_G(a,c;b,d)$
+is impossible.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:normal} separately to complementary colors.
+In the first case restrict a coloring to $V$ or extend it arbitrarily.
+In the second case restrict the walk to $p$ or color all of $W$ negative
+and extend to $d$. In the last case forget colors locally or give the
+sides opposite colors. A crossing request would give $p$ both colors.
+\end{proof}
+
+\begin{theorem}[Four attached components]\label{thm:star}
+Attach symmetric connected graphs $F_a,F_b,F_c,F_d$ by separate bridges
+to ports $p_a,p_b,p_c,p_d$ of a symmetric core $E$. The quartet on
+one selected vertex per attachment holds precisely when
+$\Q_E(p_a,p_b;p_c,p_d)$ holds. The ports may coincide.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:bridge} to detach the components in reverse
+order. Reversing a walk in a symmetric graph reverses one pair.
+Complementing the coloring exchanges pairs. These symmetries place
+each terminal in the last position for its detachment.
+\end{proof}
+
+\begin{theorem}[Suppression]\label{thm:suppress}
+Adjoin to $E$ a fresh vertex $v$ adjacent precisely to $p,q$ by
+undirected edges. For terminals in the original set, deleting $v$ and
+adding the undirected edge $pq$ preserves the answer. An existing
+edge or $p=q$ is allowed.
+\end{theorem}
+\begin{proof}
+Fix a color in the expanded graph. Between original vertices maintain
+reachability in the shortcut graph. If exactly one endpoint is $v$,
+maintain that condition with $v$ replaced by some vertex of $\{p,q\}$.
+For $v$ to itself take the true proposition. These conditions hold on
+colored edges and zero walks and compose, because two colored neighbors
+of $v$ coincide or are adjacent after suppression. Induction gives the
+reduction. Conversely color $v$ as $p$. Each monochromatic shortcut
+can be lifted through $v$ with that one extension of the coloring,
+for both complementary walks.
+\end{proof}
+
+A reduction suppresses a vacant degree-two vertex, prunes a bridge
+side containing no terminal, moves a sole terminal of a connected
+bridge side, renames by an adjacency-preserving bijection, reverses
+one pair in a symmetric graph, or exchanges pairs. A trace is a finite
+sequence of reductions.
+
+\begin{theorem}[Trace transport]\label{thm:trace}
+A reduction, and hence any trace, preserves quartet validity in both
+directions.
+\end{theorem}
+\begin{proof}
+Use Theorems~\ref{thm:bridge} and~\ref{thm:suppress} for the graph
+operations. Transport colors and walks along a bijection and its
+inverse. Reverse a walk or complement its coloring for the pair
+symmetries. Compose the equivalences by induction on the trace.
+\end{proof}
+
+\begin{theorem}[Subset test]\label{thm:subset}
+On a finite vertex type with decidable equality, $\Q_E(a,b;c,d)$
+holds exactly when a subset of the finite universe connects $a,b$
+and its complement connects $c,d$.
+\end{theorem}
+\begin{proof}
+Take membership as the positive predicate, or filter the universe by
+a witnessing predicate. This preserves both walks including endpoints.
+\end{proof}
+
+\begin{theorem}[Certified kernel]\label{thm:kernel}
+A query that reduces by a trace to a finite query is valid exactly
+when the final subset test accepts.
+\end{theorem}
+\begin{proof}
+Compose Theorems~\ref{thm:trace} and~\ref{thm:subset}.
+\end{proof}
+
+\paragraph{Outer tree.}
+Contract the blobs to obtain the bridge tree, keeping the original
+port at each end of a bridge. A cycle in the result would contradict
+the bridge property. If some edge separates two queried leaves from
+the other two, the pairing within the shores is forced. Otherwise
+the subtree spanning the leaves has a single branch node of degree
+four in that subtree. Its incident arms are disjoint connected
+attachments. Pruning unused branches and applying
+Theorem~\ref{thm:star} gives one query on the central blob. A singleton
+node has too few incident edges to be the center. Every bridge port
+of the central blob has internal degree two, so the selected ports
+are distinct. Leafless branches and chains of two-port blobs are
+harmless. One can prune or suppress them for indexing, retaining
+the port at each surviving end.
+
+\section{A direct table when the level is small}
+This gives an independent way to answer the central query. A blob has
+$n_i$ vertices of internal degree $i$, $v$ vertices, $e$ edges and cycle
+rank $\mu$. We use the counting data
+\[
+ v=n_2+n_3,\qquad 2e=2n_2+3n_3,\qquad e+1=v+\mu.
+\]
+
+\begin{lemma}[Size from degrees]\label{lem:count}
+The data imply $n_3+2=2\mu$. If $\mu\le k$, $m\le4$ and $h\le n_3+m$,
+then $h\le 2k+2$. A cycle reduced to at most four vertices satisfies
+the bound with $k=1$.
+\end{lemma}
+\begin{proof}
+Substitute $v$ and $e$ in the degree identity. Then
+$h\le n_3+4=2\mu+2\le 2k+2$. The cycle case is immediate.
+\end{proof}
+
+\begin{lemma}[Signatures]\label{lem:signatures}
+An assignment of four labels to $s$ sides together with a permutation of
+the labels ranges over $24s^4$ possibilities.
+\end{lemma}
+\begin{proof}
+Multiply the function count $s^4$ by $4!$.
+\end{proof}
+
+Suppressing all degree-two vertices in a noncycle blob yields a cubic
+multigraph with $2\mu-2$ junctions and $3\mu-3$ oriented sides, as in
+\cite[Section 8]{gbp}. Each port has a side and an integer rank.
+Reinsert the queried marks in their relative order on each side.
+Theorem~\ref{thm:suppress} justifies this kernel. A cycle retains only
+the cyclic order of the four marks. Precompute each signature's mask
+of feasible resolutions by the subset test. At most $2^{2\mu-2}$
+colorings of junctions remain after the terminals receive their
+prescribed colors. Each test costs $O(1+\mu)$ by graph search. A
+direct-address table allows $O(1)$ queries, using $O((1+k)^4)$
+space and $O((1+k)^5 4^k)$ time per retained blob. There are $O(n)$
+branching nodes in the pruned tree, by degree counting. A fixed-level
+enumeration result also follows abstractly from bounded-treewidth MSO
+enumeration \cite{bagan,amarilli}. Deleting one endpoint of each
+feedback edge leaves a forest, the deleted vertices can be added to
+every bag of its decomposition, and bridges can be handled in their
+own bags. Complementary connected sets with prescribed endpoints are
+MSO definable. The next construction removes dependence on the level.
+
+\section{Local rules for a small edge cut}
+For an index set $I$, let $p:I\to V$ and $q:I\to W$ specify the endpoints
+of the crossing edges of $G$, each $p_iq_i$ undirected. The two
+internal relations $E,F$ may be arbitrary. In the \emph{shortcut}
+relation on $V$, add all ordered incidences $p_ip_j$. A \emph{hub}
+replaces $W$ by a single vertex with all the indicated attachments.
+
+\begin{theorem}[Vacant side]\label{thm:empty}
+Suppose $\card I\le3$ and $F$ is connected. For queries wholly in $V$,
+the full graph, the shortcut relation and the graph with a hub give
+the same answer.
+\end{theorem}
+\begin{proof}
+Project a colored walk beginning in $V$ to the shortcut relation. While
+it is in $W$, retain a reachable last port in $V$. On reentry the
+shortcut joins ports of the same color. This invariant proves the
+forward implication by induction. For the converse, at most one color
+has two distinct available indices. Otherwise the two pairs of indices
+would be disjoint, requiring at least four. Give all of $W$ to a color
+with two available indices if one exists. A shortcut using distinct
+indices can then be lifted through $F$ by connectedness, and a
+same-index shortcut is redundant. Apply the equivalence to the
+one-vertex graph as well.
+\end{proof}
+
+For the next rule take $I=\bb$ and write $\bar i=1-i$. When the hub lies
+on the connection between $p_0,p_1$ it can serve as one mark. To make
+two ordered marks insert the path $p_0,m_0,m_1,p_1$ into $E$, with
+$m_0,m_1$ fresh. Call the result $D$.
+
+\begin{theorem}[Two crossing edges]\label{thm:seam}
+For $a,b,c\in V$, $d\in W$ and $F$ connected,
+$\Q_G(a,b;c,d)$ is equivalent to $\exists i\,\Q_E(a,b;c,p_i)$,
+and to the query with $d$ moved to the hub. With $a,b\in V$ and
+$c,d\in W$, the within-side pairing holds if both sides are connected.
+For the crossing pairing, without a connectivity assumption,
+\[
+\Q_G(a,c;b,d)\iff
+\exists i\in\bb,\ \Q_E(a,p_i;b,p_{\bar i})
+   \land\Q_F(q_i,c;q_{\bar i},d).
+\]
+In particular $\Q_D(a,m_i;b,m_{\bar i})\iff
+\Q_E(a,p_i;b,p_{\bar i})$.
+\end{theorem}
+\begin{proof}
+On a walk from $V$ to $W$ take the part up to the first departure and
+the part following the last entry. If $c$ must reach $d$, the first
+part ends at a negative $p_i$. A positive walk from $a$ to $b$ can
+therefore use at most one local port index. Erasing its excursions
+leaves a walk in $E$. Conversely color all of $W$ negative and extend
+from $p_i$. The same argument applies to the hub. With two terminals
+on each side, opposite colors on the shores give the within-side
+linkage by connectedness.
+
+For a crossing pairing, each color uses a port at departure, hence a
+unique index. Its last entry must have that same index. Take the
+indicated local parts of both walks. Conversely combine the two local
+colorings and join their walks by the matching edges. In $D$ take $F$
+to be the edge on the two marks. Its opposite terminal colors force
+index $i$ for the path ending at $m_i$, and zero walks at the marks
+suffice in reverse.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=0.94cm,y=0.85cm,line width=.85pt,
+ dot/.style={circle,fill=ink,inner sep=1.8pt},every node/.style={font=\small}]
+ \foreach \x in {0,4,8}{
+  \draw[fill=ink!4,draw=ink!65,rounded corners=4pt]
+    (\x,-.22) rectangle +(2.5,1.84);
+  \foreach \y in {0.16,1.24}{
+    \node[dot] at (\x,\y) {};
+    \node[dot] at (\x+2.5,\y) {};
+  }
+ }
+ \draw[teal] (0,1.24) to[out=0,in=180] (2.5,.16);
+ \draw[rust] (0,.16) to[out=0,in=180] (2.5,1.24);
+ \draw[teal] (2.5,.16) -- (4,.16) -- (6.5,.16) -- (8,.16)
+   to[out=0,in=180] (10.5,1.24);
+ \draw[rust] (2.5,1.24) -- (4,1.24) -- (6.5,1.24) -- (8,1.24)
+   to[out=0,in=180] (10.5,.16);
+ \node at (1.25,-.6) {swap};
+ \node at (5.25,-.6) {identity};
+ \node at (9.25,-.6) {swap};
+ \node[left] at (0,1.24) {$0$};
+ \node[left] at (0,.16) {$1$};
+ \node[right] at (10.5,1.24) {$0$};
+ \node[right] at (10.5,.16) {$1$};
+\end{tikzpicture}
+
+\small Port assignments along a chain. An intersection in the drawing
+denotes a permutation. Paths use disjoint vertices.
+\end{center}
+
+A segment is a relation with a left and right ordered pair of ports
+$\ell_i,r_i$. Its transfer $T_A(x,y)$ is
+$\Q_A(\ell_x,r_y;\ell_{\bar x},r_{\bar y})$. Join segments by adding
+the matching crossing edges between the right and left ports. The
+outermost pairs are the ports of the joined segment. Write $TU$ for
+Boolean matrix multiplication.
+
+\begin{theorem}[Path product]\label{thm:transfer}
+Joining segments multiplies their transfers. Any finite continuation
+of an initial segment has the left-folded product as its transfer.
+The product is associative.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:seam} gives $(TU)(x,y)=\exists i\,T(x,i)\land U(i,y)$
+for a join. Iterate by induction on the continuation. Both associations
+of three factors ask for the same two intermediate indices.
+\end{proof}
+
+A transfer is unchanged on complementing both indices. It is determined
+by the allowed values of $x\xor y$, so its possibilities are empty,
+identity only, swap only and both. Count the empty, both and swap-only
+factors in a list $L$ by $C(L)=(b,f,s)$. Decode a triple by
+\[
+ M(b,f,s)(x,y)\iff b=0\ \land\
+  \big(f>0\ \lor\ (x\xor y)= s\bmod 2\big).
+\]
+
+\begin{theorem}[Prefix counts]\label{thm:prefix}
+Each segment's transfer is the decoding of its counts.
+For arbitrary nonnegative triples $u,v$,
+$M(u)M(v)=M(u+v)=M(v)M(u)$. Counts add on concatenation,
+are unchanged by reversing list order and satisfy
+$C(PL)-C(P)=C(L)$. For nonempty $L$ the transfer of its literal
+joins is $M(C(PL)-C(P))$ for every prefix $P$.
+\end{theorem}
+\begin{proof}
+Complementing both indices exchanges the two paths. Check the four
+subsets of $\bb$ for a single transfer. In a product, any empty factor
+blocks, an unrestricted choice gives both outcomes if neither factor
+blocks, and otherwise the forced parities add modulo two. This proves
+the formula and commutation. Induct on lists for count addition, then
+use commutativity for reversal and componentwise cancellation for
+subtraction. Applying the product formula in the fold of
+Theorem~\ref{thm:transfer} gives the final assertion.
+\end{proof}
+
+\section{The tree of two-edge cuts}
+Let $B$ be a central blob. Contract its three-edge-connected classes,
+where two distinct vertices are in the same class if no two-edge cut
+separates them. Since $B$ is bridgeless and has degree-two ports,
+the quotient is a cactus. Its edges correspond to the edges participating
+in two-edge cuts. Each belongs to exactly one cycle, which may be a
+digon \cite[Lemmas 11 and 15]{mns}. Retain the endpoint in each class
+of each quotient edge.
+
+For a nonsingleton class $C$, keep its internal edges and replace each
+incident cycle by one \emph{virtual edge} between its two attachment
+vertices in $C$. Call this graph the torso. A cut in the torso lifts
+with the same size to $B$. In the cactus, the part reached around each
+incident cycle after deleting $C$ is separate from those of the other
+cycles. Assign that whole part to the side containing one chosen local
+endpoint. Its other boundary edge crosses precisely if the corresponding
+virtual edge crossed. Thus every nontrivial partition of the vertices
+of a torso has at least three crossing edges.
+
+Every degree-two vertex forms a singleton class. Conversely, a singleton
+has even degree in the cactus and so has degree two. The torsos are
+cubic. A loop would leave only one incidence out of its vertex. A
+parallel pair leaves at most two incidences out of the pair of endpoints,
+so the only nonsimple torso is the triple bond on two vertices.
+A simple cubic three-edge-connected graph is three-vertex-connected.
+Indeed, if deleting at most two vertices disconnects it, divide the
+remaining components into two nonempty sides. Assign each deleted
+vertex to a majority side among its remaining neighbors. For nonadjacent deleted
+vertices this costs at most one crossing each. For adjacent deleted
+vertices, each has two other neighbors. Break any ties to put the two
+vertices together, unless both have forced opposite sides, in which case
+only the edge between them crosses. Either outcome contradicts the cut
+bound.
+
+\paragraph{Polygons and slots.}
+Make a polygon for each quotient cycle. Follow its cyclic order. A
+singleton contributes its marked or unmarked point, a nonsingleton
+visit contributes an ordered edge between fresh proxies of the
+arrival and departure vertices. A \emph{slot} at a nonsingleton visit
+means this edge on the polygon and the corresponding virtual edge on
+the torso. Index both from arrival to departure. Delete both edges
+and join matching endpoints. Making all these joins gives a subdivision
+of $B$. Each proxy merely subdivides a crossing edge. The incidence
+graph $T_2$ of polygons and torsos is a tree since distinct cycles of
+the cactus meet in at most one vertex and have no cyclic sequence of
+distinct shared vertices. Represent each possible query port by a
+pendant index at its polygon. These indices are leaves of the indexing
+tree only.
+
+\paragraph{How a query uses $T_2$.}
+For the four selected indices, inspect their spanning subtree. Every
+join is a two-edge cut with connected shores. Indeed, deleting the two
+corresponding cactus edges separates the cycle, and subdividing
+crossing edges has the same effect. Equivalently each attached piece is
+connected after removal of its attachment edge, and side branches splice
+into the other edges by connected paths.
+
+By Theorem~\ref{thm:empty}, an unused direction becomes the slot edge,
+up to redundant loops and subdivisions. A direction carrying one selected
+index becomes one mark on the slot by Theorem~\ref{thm:seam}. A local
+selected point on a polygon already has this form. Thus if the spanning
+subtree has one four-way center, query the four marks there.
+
+Otherwise let the centers be $x,y$ with two leaves $a,b$ in separate
+directions at $x$ and two $c,d$ at $y$. The pairing $ab\mid cd$ works
+by connectedness on the shores of an intervening cut. For the other
+pairings put two ordered marks at each end of each through connection.
+At $x$ use the two single marks for $a,b$ and test which of the two
+outgoing indices can serve $a$ while the other serves $b$. Do the
+same at $y$ for $c,d$. At each strictly intermediate piece test the
+transfer between its two through slots by two marks on each. In each
+test the two marks on a single slot have opposite colors. The ordered
+mark rule therefore tests exactly the paths in the piece with the
+through edges deleted. For two doubled slots apply the rule consecutively,
+reversing or exchanging pairs as necessary. Theorem~\ref{thm:transfer}
+then gives the exact compatibility of the endpoint choices. If $a$ uses
+$i$ and $c$ uses $j$, a transfer allowing $i\xor j$ realizes $ac\mid bd$,
+and one allowing its complement realizes $ad\mid bc$.
+
+\paragraph{Retrieving all intermediate turns.}
+Root the tree. On the edge from a child $v$ to $p$, put the counts
+for the turn at $p$ from $v$ towards its parent. Give root-adjacent
+edges zero counts. Store cumulative sums on paths from the root.
+For $z=\lca(x,y)$ and each endpoint $u\ne z$, let $v$ be the child of
+$z$ towards $u$. Subtract the cumulative sum at $v$ from that at $u$.
+This includes turns strictly between $u$ and $z$. If $z$ is internal,
+evaluate the one turn at $z$ separately. Add the triples and decode by
+Theorem~\ref{thm:prefix}. Traversal in reverse transposes a transfer
+since paths can be reversed. The matrices are symmetric, and reversing
+the order of the turns preserves the counts. Empty interiors give
+the identity.
+
+\section{The local tests}
+All requests to a torso use four distinct points. Each edge has at
+most two ordered marks. A polygon uses cyclic positions with the rank
+within a slot as secondary key. Write $I(a,b;c)$ for
+$a<c<b$, $c<b<a$ or $b<a<c$. Say that $a,b$ \emph{alternate} with
+$c,d$ if exactly one of $I(a,b;c),I(a,b;d)$ holds.
+
+\begin{lemma}[Cycle test]\label{lem:circle}
+On cyclically consecutive positions $0,\ldots,h-1$, take $a,b,c,d<h$
+with the sets $\{a,b\},\{c,d\}$ disjoint. The pairing $ab\mid cd$ works
+exactly when the positions do not alternate.
+\end{lemma}
+\begin{proof}
+Along any walk avoiding $a,b$, membership in the open arc from $a$
+to $b$ cannot change, as is seen by inspecting each successive edge,
+including the wrapping edge. This proves necessity. For sufficiency
+let $J$ be the ordinary closed interval between $a,b$. If $c,d$ are
+inside it, use the wrapping arc for $a,b$ and the linear interval for
+$c,d$. Otherwise both are outside. Use $J$ for $a,b$ and connect $c,d$
+on their side of $J$, wrapping if they lie on opposite sides. Linear
+walks follow by incrementing one position at a time, and wrapping
+uses the last-to-first edge.
+\end{proof}
+
+\begin{lemma}[Triple bond]\label{lem:theta}
+Between poles $0,1$ put marks $2,3$ in that order on one edge. Put
+$4,5$ in that order on a second edge, or on separate other edges.
+The pairings $23\mid45$ and $24\mid35$ work. The pairing $25\mid34$
+works if and only if $4,5$ lie on separate edges.
+\end{lemma}
+\begin{proof}
+Use the direct segment between $2,3$ and either the segment between
+$4,5$ or a connection through $0$. For $24\mid35$ use $0$ and $1$,
+respectively. The same pole choices give $25\mid34$ when $4,5$ are
+on separate edges. Otherwise the walk starting at $2$ must leave by
+$0$ because $3$ has the other color. Likewise the walk starting at $4$
+must leave by $0$ because of $5$, a contradiction.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[scale=.95,line width=.86pt, every node/.style={font=\small}]
+\foreach \z in {0,7}{
+ \begin{scope}[shift={(\z,0)}]
+ \draw[ink] (0,0) to[out=55,in=125] (4,0);
+ \draw[ink] (0,0) -- (4,0);
+ \draw[ink] (0,0) to[out=-55,in=-125] (4,0);
+ \fill[ink] (0,0) circle(2.2pt) node[left]{0} (4,0) circle(2.2pt) node[right]{1};
+ \path (0,0) to[out=55,in=125] node[pos=.31,fill=white,text=teal]{2}
+   node[pos=.69,fill=white,text=rust]{3} (4,0);
+ \end{scope}
+}
+\node[fill=white,text=rust] at (1.24,0) {4};
+\node[fill=white,text=teal] at (2.76,0) {5};
+\node[fill=white,text=rust] at (9,0) {4};
+\path (7,0) to[out=-55,in=-125] node[pos=.5,fill=white,text=teal]{5} (11,0);
+\node at (2,-2.1) {$25\mid34$ blocked};
+\node at (9,-2.1) {$25\mid34$ feasible};
+\end{tikzpicture}
+\end{center}
+
+\section{Three-edge cuts in a cubic torso}
+Let $H$ be a simple cubic three-edge-connected torso. Orient a cut
+from a chosen shore $S$ to the other shore, write $\delta S$ for its
+crossing edges, and set $d(S)=\card{\delta S}$. Write $e(U,V)$ for
+the number of ordered incidences from $U$ to $V$. Call a cut
+nontrivial if both shores have size at least two.
+
+\begin{lemma}[Laminarity]\label{lem:laminar}
+Incidence counts satisfy $e(U,V)=e(V,U)$, $d(S)=d(S^c)$ and
+\[
+ d(S)+d(T)=d(S\cap T)+d(S\cup T)+2e(S\setminus T,T\setminus S).
+\]
+For $d(S)=d(T)=3$ and $S\cup T$ missing some vertex, either $S,T$
+are disjoint or one contains the other.
+\end{lemma}
+\begin{proof}
+Reverse ordered incidences for symmetry. For the identity count each
+ordered edge according to the two memberships of each endpoint, using
+both orientations for the last term. If all four membership cells are
+nonempty, $d(S\cap T)=3$ since the two cut sizes on the right are at
+least three. Applying the same argument to $S,T^c$ yields
+$d(S\setminus T)=3$. Apply the identity to the disjoint sets $S\cap T$
+and $S\setminus T$. Their union is $S$, so $6=3+2e(S\cap T,S\setminus
+T)$, which is impossible.
+\end{proof}
+
+\paragraph{Atoms.}
+Root at one vertex and take the shores of all nontrivial three-edge
+cuts away from the root. They are laminar. A three-edge cut has
+connected shores, since two separate components of a shore would
+each require at least three edges out. In a nontrivial cut no two
+crossing edges meet. Moving a common endpoint to the other side
+would give a smaller cut with nonempty shores. Thus we can split at
+such a cut, replacing the opposite shore on each side by one cubic
+vertex and preserving the labels of the crossing edges. Both
+contractions are simple by the matching property, and remain
+three-edge-connected. Cuts lift by
+expanding the contracted vertex, and each side retained at least
+three vertices.
+
+The rooted inclusion tree of the shores with the full vertex set at
+the root gives a tree $T_3$ of \emph{atoms}. A vertex belongs to the
+smallest containing node. Each node keeps its own vertices and
+contracts every neighboring branch to a distinct cubic vertex. This
+is equivalently the result of splitting until no nontrivial three-edge
+cut remains. Indeed, after a split every other listed cut survives on
+one side by laminarity. A surviving cut stays nontrivial. Its side containing the
+contracted vertex also contains a vertex outside the contracted shore,
+since the two cuts are distinct. Any new cut would lift to a listed cut. This
+description includes nodes with no original vertex.
+
+An original edge $e=uv$ has one copy in every atom on the path $Q_e$
+between its endpoints' nodes, including the endpoints, and no other
+copies. At a node of the path, an endpoint outside the node is
+represented by the contracted neighbor in its direction. Preserve the
+label $e$ and orient each copy from the representative of $u$ towards
+that of $v$.
+
+\paragraph{Retaining a subtree.}
+For a nonempty connected subtree $S$ of $T_3$, form $H[S]$ by contracting
+each omitted branch to a cubic vertex. This graph can equally be
+obtained by leaving the joins inside $S$ unsplit. The same contraction
+argument gives a simple cubic three-edge-connected graph. Its
+nontrivial three-edge cuts correspond exactly to internal tree edges
+of $S$. In detail, lift such a cut to the original graph. It is a
+listed cut, and cannot be inside a contracted branch since it does
+not split that branch. If it were at a boundary edge of $S$, a shore
+would be a singleton. Conversely an internal edge separates retained
+atoms, leaving nontrivial shores.
+
+Treat the four points as subdivisions of their edges. Suppose $S$
+meets $Q_e$ for every marked edge $e$. No marked edge is wholly inside
+an omitted branch. Put the ordered points on each surviving edge,
+including each crossing edge of a contracted branch. This is an exact
+projection of the quartet. To see it, put the cut immediately next to
+the omitted shore on each crossing edge, keeping any marks on the
+retained side. The omitted connected, terminal-free side can be replaced
+by a hub by Theorem~\ref{thm:empty}. Apply this argument successively.
+Even an edge with both endpoints in different omitted branches retains
+all its marks in order.
+
+The graph $H[S]$ is planar precisely when every atom in $S$ is planar.
+Each atom is a contraction of connected subgraphs. Conversely, at
+each join remove a small disk about the contracted vertex in each
+embedding and match the three incident half-edges in their prescribed
+pairs. A reflection if necessary makes any bijection of three positions
+possible. The same gluing preserves a face order of marks on the retained
+graph when a terminal-free planar branch is expanded. Each corner at the
+replaced vertex is extended by the facial walk between the corresponding
+two consecutive half-edges on the inserted side, with no new marks.
+
+\section{A boundary criterion for the two paths theorem}
+Let a finite simple cubic junction graph carry four distinct marks on
+edges, at most two per edge. In the subdivision let $\sigma(x,y)$ be
+the first neighbor on the edge from $x$ to $y$. It is either $y$, in
+which case $\sigma(y,x)=x$, or a mark identifying that undirected
+edge. Every mark occurs in some orientation. A mark need only be visible
+from one end of its edge. For a junction set $X$ define its outside
+neighborhood in the subdivision by
+\[
+ B(X)=\{\sigma(x,y):x\in X,\ y\sim x\}\setminus X.
+\]
+A mark is internal to $X$ when both endpoints of its underlying edge
+belong to $X$. The graph is \emph{guarded} if every proper $X$ with
+$\card X\ge2$ and $d(X)=3$ contains an internal mark. Call it
+\emph{thin} if $\card{B(X)}\le3$ implies $\card X\le1$ for every
+junction set. We reserve $d(X)$ for the edge boundary before
+subdivision.
+
+\begin{lemma}[Saturation]\label{lem:saturation}
+If $\card{B(X)}\le3$, one can enlarge $X$ to $Y$ with
+$\card{B(Y)}\le3$ such that $(x,y)\mapsto\sigma(x,y)$ is injective
+on the edges directed out of $Y$.
+\end{lemma}
+\begin{proof}
+Take a largest such superset subject only to the boundary bound.
+Two distinct crossing edges cannot give the same mark, as that would
+identify the underlying edge and its outward orientation. A shared
+unmarked neighbor $y$ has at least two neighbors in $Y$ along
+unmarked edges. Adding $y$ removes $y$ from the boundary and adds at
+most one other vertex by cubic degree, contradicting maximality.
+\end{proof}
+
+\begin{lemma}[Small neighborhoods]\label{lem:pockets}
+The full junction set has at least four outside neighbors.
+In a three-edge-connected graph thinness is equivalent to guardedness.
+Guardedness follows if both shores of every nontrivial three-edge cut
+contain an internal mark and there is no vertex common to all loaded
+edges.
+\end{lemma}
+\begin{proof}
+Every mark is seen from some endpoint, proving the first assertion.
+Suppose the graph is guarded and take $\card X\ge2$ with boundary
+size at most three. Lemma~\ref{lem:saturation} produces a proper $Y$.
+At least three edges leave $Y$. Their first neighbors are distinct
+and exhaust the boundary, so $d(Y)=3$. An internal marked edge would
+supply a further neighbor. Its mark cannot lie on any crossing edge.
+This contradicts guardedness. Conversely, an unguarded shore of size
+at least two has no internal marks, hence every outside neighbor is
+the first neighbor of a crossing edge. This violates thinness.
+For the final assertion the only additional case is a shore omitting
+just one vertex. If it has no internal mark, every marked edge touches
+that vertex.
+\end{proof}
+
+\begin{theorem}[Exact cut criterion]\label{thm:criterion}
+In a three-edge-connected cubic graph, thinness holds if and only if
+both shores of each nontrivial three-edge cut have internal marks and
+the marked edges have no common vertex.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:pockets} only necessity of the common-vertex
+exclusion needs further argument. If all marked edges touch $v$, then
+$V\setminus\{v\}$ contains the three neighbors of $v$ and no internal
+mark. Its boundary has size three by Lemma~\ref{lem:laminar} applied
+to the singleton and its complement. This violates guardedness.
+\end{proof}
+
+\paragraph{Projection data.}
+For a projected graph, a junction has a host atom, including a contracted
+vertex hosted at the retained end of its tree edge. Each mark has a
+trace of atoms containing the hosts of both its projected endpoints.
+For each nontrivial three-edge cut and chosen shore $X$, there is a
+proper connected subset of the retained atoms containing the hosts of
+every junction outside $X$. These are the projection hypotheses in
+the theorem below. They hold for $H[S]$ with trace $Q_e$ by the
+internal-edge description of its cuts. Call the projection minimal
+if no proper connected subset meets all traces.
+
+\begin{theorem}[Projection and fillers]\label{thm:projection}
+In a minimal projection both shores of every nontrivial three-edge cut
+have internal marks. A vertex common to every marked edge has a host
+in every trace. Therefore a three-edge-connected minimal projection
+with no common retained atom is thin. A three-edge-connected atom with
+no common vertex of its marked edges is thin as well.
+
+In any graph containing the junction incidences of a thin subdivision,
+a set $X$ of junctions with every external neighbor in a given set of
+at most three vertices has size at most one.
+\end{theorem}
+\begin{proof}
+If $X$ had no internal mark, each mark would have an endpoint outside
+$X$, so the smaller connected set in the projection hypotheses would
+meet every trace. This contradicts minimality. The host assertion
+follows by considering the endpoints of each mark. Apply
+Lemma~\ref{lem:pockets} in each case, using the absence of nontrivial
+three-edge cuts for an atom. In the extension all of $B(X)$ is among
+the prescribed external neighbors, so thinness gives the last assertion.
+\end{proof}
+
+For four specified vertices let a \emph{maximal failure} mean a simple
+undirected graph on the same vertex set where the pairing fails and
+every proper simple supergraph permits it. Write $E\subseteq F$ for
+inclusion of incidences.
+
+\begin{theorem}[Maximal obstructions]\label{thm:obstruction}
+Failure in a finite simple graph is equivalent to containment in a
+maximal failure. On the junctions and four marks of a thin subdivision,
+if $E$ is simple and contains its junction incidences, failure for the
+paired marks is equivalent to containment in a maximal failure $F$ with
+the following property. Every terminal-free set with at most three
+external neighbors in $F$ has size at most one.
+\end{theorem}
+\begin{proof}
+Among the finitely many simple extensions still failing, choose an
+inclusion-maximal one. A successful coloring with its walks would
+persist under edge addition, proving the reverse direction. For the
+marked case the extension still contains every junction incidence,
+so Theorem~\ref{thm:projection} applies to every such set.
+\end{proof}
+
+\paragraph{Application of the two paths theorem.}
+In a thin subdivision failure is equivalent to a plane embedding with
+the marks on one face in alternating order. Indeed take the maximal
+failure in Theorem~\ref{thm:obstruction}. The two paths theorem in the
+prescribed-frame form \cite[Theorem 1.2]{web} describes it as a web.
+Its rib is a plane graph with the four terminals in alternating order
+on the outer quadrangle. Inside each triangular face there may be
+a clique whose external neighbors are restricted to the three corners.
+Every such clique is terminal-free, hence has at most one vertex. A
+singleton fits inside the triangle. Thus the entire extension has a
+plane drawing with the required boundary order. Delete surplus edges
+to draw the original subdivision in the same disk. It is biconnected,
+being a subdivision of a three-vertex-connected graph, so its outer
+boundary is a cycle with the four points in the disk order. Conversely,
+two disjoint arcs in a disk cannot join alternating pairs on its
+boundary by the Jordan curve theorem.
+
+\section{The common region test}
+Group each maximal connected set of planar atoms in $T_3$ into one
+\emph{zone}. Each nonplanar atom forms a zone by itself. Contracting the
+groups gives a tree in which every marked edge still has a path of
+occurrences. The graph of a zone is obtained by keeping all its atoms
+and contracting outside branches as above.
+
+\paragraph{No common zone.}
+Choose an inclusion-minimal connected subtree meeting all the marked
+edge paths in $T_3$. This is a proof device and need not be found by
+the query algorithm. There is no common atom. The projected graph is
+thin by Theorem~\ref{thm:projection}. The subtree must contain a
+nonplanar atom, for otherwise all its nodes lie in a single planar
+zone meeting all paths. Its projection is consequently nonplanar.
+The web argument excludes failure. All pairings work, and exact
+projection carries them back to the torso.
+
+\paragraph{A common zone.}
+Project onto any such zone. Each queried edge is present with all its
+marks in order. If the zone is a nonplanar atom, every pairing works
+unless all marked edges meet one vertex $v$, by
+Theorem~\ref{thm:projection} and the web argument. In that exceptional
+case contract the connected graph away from $v$, keeping all marks
+on the three incident edges. Theorem~\ref{thm:empty} gives the triple
+bond, so use Lemma~\ref{lem:theta}.
+
+In a planar zone, failure is equivalent to alternation on some one
+face. To prove necessity, take a minimal connected subtree within
+that zone still meeting all marked paths. If the marked edges of this
+smaller projection have no common vertex, the projection is thin
+by the first assertion of Theorem~\ref{thm:projection} and
+Theorem~\ref{thm:criterion}. Hence failure gives a face as required.
+If they meet at $v$, the triple-bond argument gives failure only for
+two doubled edges in the crossed order. These edges share the face
+at their common corner, since $v$ is cubic. Traversing one edge
+towards $v$ and the other away from $v$ places the marks in exactly
+the alternating order. Expand the omitted planar branches within
+the zone. The disk gluing described above preserves that face order.
+Sufficiency follows from disk separation. By Whitney's uniqueness
+theorem \cite{whitney} the simple three-vertex-connected graph of the
+zone has the same faces up to reversal in any sphere embedding.
+Consequently a single stored embedding suffices.
+
+For an edge record its two incident faces and its position and direction
+on each. Only the two faces of the first marked edge need inspection.
+Test the common faces by cyclic positions, reversing within-edge ranks
+when a face traverses an edge backwards. This works as well when
+two different zones both meet every path, since projection onto
+either is exact.
+
+\section{Indexes and complexity}
+Root all the indexing trees. An occurrence of a label means a node
+belonging to its path. More generally suppose each label $i$ has a top
+node $t_i$ above all occurrences and every node from $t_i$ to an
+occurrence is an occurrence. Ancestors of a fixed node are ordered
+by depth. For a four-leaf span with pairing $ab\mid cd$, let the arm
+lengths be $a',b',c',d'$ and let the distance between centers be $r$,
+zero for a single center.
+
+\begin{lemma}[Lookup identities]\label{lem:lookup}
+Use a nonempty finite set of labels. A common occurrence exists
+exactly when a deepest chosen top is an occurrence of every label.
+For the four-leaf span the within-pair distance sum is
+$u=a'+b'+c'+d'$. The two other sums each equal $u+2r$, so the
+within-pair sum is uniquely least precisely when $r>0$.
+Finally, among $m$ edge labels and $s$ cuts of size three, the sum over
+labels of one plus the number of cuts containing the label is $m+3s$.
+\end{lemma}
+\begin{proof}
+If a common node exists, all tops are its ancestors, so the deepest
+lies between each top and that node. Apply the interval condition.
+Conversely a successful top is itself a witness. The distance identities
+follow by adding arms and counting traversals of the central path.
+For the last equality switch the order of summation and count three
+labels per cut.
+\end{proof}
+
+\paragraph{Tree operations.}
+Use linear construction and space for constant-time lowest common
+ancestor and level ancestor queries \cite{lca,la}. Depths and lowest
+common ancestors give distances. The median of three nodes is the
+deepest of their pairwise lowest common ancestors. Indeed two of the
+pairwise ancestors coincide at the lowest common ancestor of all three
+nodes, and the deepest is on all three
+pairwise paths. For the first step from $u$ towards $v\ne u$ take the
+parent of $u$ unless $u$ is an ancestor of $v$. In that case take the
+ancestor of $v$ at depth one more than that of $u$. Store the slot at
+both ends of each parent edge. These operations give the split and
+centers in constant time by Lemma~\ref{lem:lookup}. In the split case
+$ab\mid cd$ use the medians of $a,b,c$ and $c,d,a$.
+
+\paragraph{Building the cut trees in linear time.}
+The bridge search and ownership of port endpoints take linear time by
+depth-first search. Use the linear cactus construction of \cite{mns}
+on each relevant blob. Walking its cycles and the original incidence
+lists makes the polygons and cubic torsos in linear total time. Each
+crossing incidence contributes one proxy or slot endpoint, and each
+remaining edge belongs to one torso.
+
+For a simple torso obtain the list of all three-edge cuts in
+deterministic linear time \cite{nadara,georgiadis}. Keep the nontrivial
+ones, recognizable by the matching condition. For clarity the following
+is a linear conversion from the listed edge triples to projected graphs.
+\begin{enumerate}
+\item Root a spanning tree at the designated vertex. In its preorder
+each descendant set is an interval. Membership in the shore away
+from the root changes exactly at crossing tree edges on each root
+path. Thus the shore is the symmetric difference of at most three
+descendant intervals. Membership tests and the shore size take
+constant time from these intervals.
+\item Fix an orientation on every original edge. Among cuts crossing
+it, list exits from shores containing its tail in increasing order of
+shore size, then entries into shores containing its head in decreasing
+order. These are nested on each side by Lemma~\ref{lem:laminar}.
+The result is the ordered tree path. Sort all records by edge,
+entry or exit, and size by counting passes on linear-range integers.
+Each cut generates just three records. A laminar family has linear
+size, as seen by adjoining all singletons to its inclusion tree,
+where every internal node then has at least two children.
+\item Traverse the spanning tree from its root. Start in the atom
+of the full shore. Following each tree edge means following its list
+of exits and entries, reversed and inverted if traversed backwards.
+Maintain the current atom. On entering a shore its parent is the
+current atom. Record this relation on its first visit, and move back
+to the parent on exit. The nested membership description proves the
+invariant that a visited vertex is assigned to the smallest shore
+containing it. Even an atom with no original vertex is encountered
+when passing through its cut.
+\item Replay the lists for all graph edges to make the copies along
+each path. At the two ends of a path use an actual endpoint for
+the local end and otherwise the cubic vertex for the relevant
+neighbor. Test planarity of each atom and group adjacent planar atoms.
+Repeat the copy construction ignoring cuts internal to a zone.
+Lemma~\ref{lem:lookup} bounds total edge copies in each pass by the
+edge count plus three times the cut count. Use a linear planarity
+and embedding algorithm \cite{bm}, then walk the face boundaries to
+store dart positions.
+\end{enumerate}
+
+\paragraph{Constant-time access to an edge copy.}
+The highest zone containing an original edge is the lowest common
+ancestor of its endpoint zones. For a query use the deepest of the
+marked edges' tops, as in Lemma~\ref{lem:lookup}. To locate the copy of
+$uv$ at this candidate, find the representative of $u$. It is $u$
+if local and otherwise the cubic vertex at the first step towards the
+zone of $u$. Inspect its three incidences for the label of $uv$. A
+copy exists exactly if this succeeds. Thus no matrix indexed by pairs
+of zones and edge labels is needed.
+
+All local tests take constant time. Filling a counter record once
+per parent edge of $T_2$ therefore costs linear total work, and a
+query uses a bounded number of such records and local tests. Iterating
+over the $\binom n4$ four-element sets and emitting the successful bits
+of each mask gives the asserted upper bound. Every spanning tree
+contains a binary quartet on any selected four taxon leaves after
+restriction and suppression, since the degree bound is three. Its
+two disjoint paths are present in the original network. Thus at least
+one quartet per set must be emitted.
+
+\begin{proposition}[Enumeration cost]\label{prop:cost}
+For $n\ge6$ and nonnegative integer budgets $u,v$,
+\[
+ uN+v\binom n4\le (u+v)(N+n^4),
+ \qquad n^4\le384\binom n4.
+\]
+\end{proposition}
+\begin{proof}
+Use $\binom n4\le n^4$ and
+$n^4\le 16(n-3)^4\le16\,n(n-1)(n-2)(n-3)$.
+\end{proof}
+
+\paragraph{The input term.}
+A deterministic probe tree either stops with an answer or reads a row
+and branches on its value. Its read set records the rows along the
+actual branch, without multiplicity.
+
+\begin{theorem}[Disjoint changes]\label{thm:probes}
+Agreement on the rows read on a base input forces the same output.
+For a finite family of pairwise disjoint change regions, any read
+set meeting each region has cardinality at least that of the family.
+Thus if each alternative input changes the answer and their changed
+row sets are pairwise disjoint, the base computation reads at least
+as many rows as there are alternatives.
+\end{theorem}
+\begin{proof}
+Induct on the probe tree. Agreement at the first row gives the same
+branch, where agreement persists. Choose a read row in each region.
+They are distinct by disjointness. An alternative with a different
+answer must change some read row by the first assertion.
+\end{proof}
+
+Start with the tree $ab\mid cd$. Replace the pendant edges of $b,c$
+by chains of $s$ diamonds each, where a diamond is $K_4$ minus an
+edge with its degree-two vertices used as ports. The connections
+between consecutive diamonds are bridges. For each gap between
+successive diamonds, exchange the two chains' continuations there,
+preserving all vertex indices. This changes exactly four adjacency
+rows and changes the unique quartet to $ac\mid bd$. Different gaps
+touch disjoint rows since a diamond has distinct entrance and exit
+vertices. All graphs satisfy the source restrictions, with level two
+and $N=8s+6$. Theorem~\ref{thm:probes} gives $s-1$ probes even with
+known leaf labels and size. A fixed extra subtree at $a$ supplies more
+taxa without affecting the argument for a representative leaf. Together
+with explicit output size this proves worst-case optimality in the
+bounded-degree adjacency model.
+
+\section{Reproducibility}
+The independent subset solver and generator table use only the Python
+standard library. The uniform oracle uses NetworkX for planar embeddings.
+It finds two-edge classes by repeated bridge searches after single
+deletions and three-edge cuts by bridge searches after edge-pair
+deletions. These work because an edge becomes a bridge exactly when
+it completes the respective minimum cut. Rooted shores are built
+explicitly. Its navigation uses sparse tables and extended ladders.
+Consequently this reference construction trades preprocessing time
+and storage for simplicity. For bounded-degree inputs the cut work is
+$O(N^3)$, including the linear search for each deleted pair. The
+indexes spend $O(N\log(N+1))$ time and space, and explicit shores may
+occupy quadratic space. It retains constant-time queries with
+the usual dictionary cost convention. The linear RAM construction
+uses the indexes and cut algorithms cited above.
+
+The executable tests enumerate paths independently, inspect cuts
+and small neighborhoods, compare turn products with the counter
+formulas, and compare the oracles and reduction certificates. The
+Lean statements concern literal relations, finite sets, projection
+data, transfers and counting. The construction of those data from
+adjacency lists, the web and embedding theorems, the topological
+arguments and the runtime of the implementations are outside the
+kernel claims. The theorem map and replay instructions accompany the
+source.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\raggedright
+\bibitem{gbp} P. Gambette, V. Berry and C. Paul.
+\href{https://doi.org/10.1142/S0219720012500047}{Quartets and unrooted phylogenetic networks}.
+\emph{J. Bioinform. Comput. Biol.} 10 (2012), 1250004.
+\bibitem{bagan} G. Bagan.
+\href{https://doi.org/10.1007/11874683_11}{MSO queries on tree decomposable structures are computable with linear delay}.
+CSL 2006.
+\bibitem{amarilli} A. Amarilli, P. Bourhis, L. Jachiet and S. Mengel.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2017.111}{A circuit-based approach to efficient enumeration}.
+ICALP 2017.
+\bibitem{mns} K. Mehlhorn, A. Neumann and J. M. Schmidt.
+\href{https://doi.org/10.1007/s00453-015-0075-x}{Certifying 3-edge-connectivity}.
+Lemma numbers refer to \href{https://arxiv.org/abs/1211.6553v3}{arXiv:1211.6553v3}.
+\bibitem{web} S. Humeau and D. Pous.
+\href{https://arxiv.org/abs/2505.16431v2}{On the two paths theorem and the two disjoint paths problem}.
+arXiv:2505.16431v2 (2025).
+\bibitem{whitney} G. Brinkmann.
+\href{https://doi.org/10.26493/1855-3974.2334.331}{A simple and elementary proof of Whitney's unique embedding theorem}.
+\emph{Ars Math. Contemp.} 20 (2021).
+\bibitem{lca} M. A. Bender and M. Farach-Colton.
+\href{https://doi.org/10.1007/10719839_9}{The LCA problem revisited}.
+LATIN 2000.
+\bibitem{la} M. A. Bender and M. Farach-Colton.
+\href{https://doi.org/10.1016/j.tcs.2003.05.002}{The level ancestor problem simplified}.
+\emph{Theoret. Comput. Sci.} 321 (2004).
+\bibitem{nadara} W. Nadara, M. Radecki, M. Smulewicz and M. Soko{\l}owski.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2021.71}{Determining 4-edge-connected components in linear time}.
+ESA 2021.
+\bibitem{georgiadis} L. Georgiadis, G. F. Italiano and E. Kosinas.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2021.47}{Computing the 4-edge-connected components of a graph in linear time}.
+ESA 2021.
+\bibitem{bm} J. Boyer and W. Myrvold.
+\href{https://doi.org/10.7155/jgaa.00091}{Simplified $O(n)$ planarity by edge addition}.
+\emph{J. Graph Algorithms Appl.} 8 (2004).
+\end{thebibliography}
+\end{document}

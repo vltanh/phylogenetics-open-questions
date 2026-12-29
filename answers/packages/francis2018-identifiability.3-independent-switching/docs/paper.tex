@@ -1,0 +1,1543 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tikz,hyperref}
+\definecolor{deep}{RGB}{18,74,81}
+\definecolor{rust}{RGB}{139,62,34}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Prb}{\mathsf p}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spanof}{\operatorname{span}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\rv}{\mathrm{rev}}
+\newcommand{\meet}{\mathcal E}
+\newcommand{\kw}[1]{\textcolor{deep}{\textbf{#1}}}
+\title{Independent switching in tree-child networks\\
+\large Joint recovery of mutation, graph and reticulation rates}
+\author{The-Anh Vu-Le}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary tree-child network evolves by independent changes of parent at
+its reticulations. Each edge in a resolution carries a symmetric mutation
+channel of unknown fidelity. For the network class of Francis and Moulton
+on a fixed leaf set, a single site identifies the graph and the fidelity
+outside a finite set of algebraic fidelities. Adjacent sites then identify
+every named switching probability, including zero, one half and one.
+At every fidelity a fixed graph admits at most one parameter choice for
+an adjacent-site law. A finite block identifies a model without half
+rates against every competitor, even one with more reticulations
+and half rates. The proof compares the conditional site laws of
+persistent parent choices. A centered triple moment detects fresh
+choices on alphabets of size at least three. For binary letters a
+quartet identity and integer path constraints give the obstruction.
+For arbitrary switch rates,
+including half rates on both graphs, we give a finite collision test
+for each fixed leaf set and alphabet. Equal sets of conditional rows
+give a witness by freezing the persistent coordinates. Boolean
+characters then specify the entire rate locus by parity and
+homogeneous linear equations. An exact finite computation separates
+all graphs through six leaves by one-site pairs at every admissible
+fidelity.
+\end{abstract}
+
+\section{The independent switching question}
+
+Francis and Moulton~\cite[Corollary 6.3 and Section 7]{FM} study a common
+switch probability on networks with a fixed reticulation count and ask
+what happens if the probabilities vary independently by vertex.
+Let $X$ be a fixed set of $m\ge2$ labelled leaves. We use their rooted
+binary acyclic networks. The root has two children, leaves have indegree
+one, and other vertices have respective indegree and outdegree $(1,2)$
+or $(2,1)$. The latter are reticulations. Each nonleaf has a child of
+indegree one, and both root children have indegree one. Graphs are
+identified up to isomorphisms preserving leaf labels.
+
+A resolution keeps one incoming edge at each reticulation, retaining all
+vertices. A bit per reticulation records its chosen parent. Initially
+the bits are independent and uniform. At each boundary between sites
+bit $i$ flips with probability $p_i\in[0,1]$, independently of the
+others and of earlier flips. Conditional on the resolutions, sites are
+independent. At a site the root letter is uniform on an alphabet of
+size $k\ge2$. Along each edge, the probability of mutation to each
+specified alternative letter is $\mu\in(0,1/k)$. Write $z=1-k\mu$ for
+the edge fidelity.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+\kw{Parameter regime} & \kw{Population observation} & \kw{Conclusion}\\
+\midrule
+Arbitrary switches, $z$ outside a finite algebraic set
+& One site, then adjacent sites
+& Recover graph and $z$, then all named rates.\\[3pt]
+Any $z$, arbitrary switches
+& Adjacent sites
+& At most one candidate per graph, including $z$ and all rates.\\[3pt]
+Any $z$, no half rate
+& A block of length $2^r+2^{s'}-1$
+& Separate from every distinct fit.\\[3pt]
+Any model pair
+& A block of length $2^{r'}+2^{s'}-1$
+& Recover the persistent model up to relabelling and decide full-law equality.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $r,s$ are the respective reticulation counts and $r',s'$ count
+rates different from one half. Each comparison
+allows a different mutation parameter and different rates on the
+competing graph. One may use a common upper bound for both counts.
+The exceptional set concerns possible coincidences of pair marginals.
+For any fixed leaf set and alphabet the row and rate tests below
+decide all remaining comparisons, including two fits with half
+rates. A separate computation excludes collisions through six
+leaves. Whether collisions occur on larger networks remains open.
+The results concern exact laws.
+A frozen coordinate need never move in a realized alignment.
+
+The hidden Markov argument below treats symmetric stochastic matrices
+with a uniform initial law. Alexandrovich, Holzmann and Leister~\cite{AHL}
+prove identification for ergodic full-rank models with distinct
+emissions. Symmetry allows a direct linear argument that includes
+periodic and reducible chains. The companion work~\cite{Pair} gives
+pair tests for known mutation fidelity, including exact rational
+inversion, and a small-switch argument. We give the reduction and
+landmark arguments needed here and use them to compare fits with
+different unknown fidelities.
+
+\section{Finite observations of a symmetric chain}
+
+For a nonempty finite state set $S$ of size $K$, let $P$ be symmetric
+and stochastic. Let $E_i(a)$ be the probability of symbol $a$ in a
+finite observation alphabet $A$ given state $i$. Each emission row
+sums to one. Write $c_S=1/K$ and $D_a=\diag(E_i(a))$. For words
+$w\in A^*$ define
+\[
+ v_{\varnothing}=\one,\qquad v_{aw}=D_aPv_w,\qquad f_w=Pv_w,\qquad
+ \Prb(w)=c_S\one^Tv_w.
+\]
+Thus $v_w$ is the vector of word probabilities conditional on the
+initial state, $f_w$ uses one preliminary transition and $\Prb(w)$
+starts in the stationary uniform law. Call the emissions
+\emph{separated} if $i\mapsto E_i$ is injective.
+
+\begin{lemma}[Feature span]\label{lem:span}
+If $P$ is nonsingular and emissions are separated, the vectors $f_w$
+span $\R^S$.
+\end{lemma}
+\begin{proof}
+The span $V$ of the $v_w$ contains $\one$ and is invariant under
+every $D_aP$, hence under their sum $P$. The restriction $P|_V$ is
+injective and thus surjective, so $V$ is invariant under $D_a$ as well.
+Fix $i$. For each $j\ne i$ choose $a$ distinguishing their rows.
+The operator
+\[
+ (D_a-E_j(a)I)/(E_i(a)-E_j(a))
+\]
+preserves $V$, fixes the $i$th coordinate and kills the $j$th.
+Their product applied to $\one$ gives $\delta_i$. Hence $V=\R^S$
+and $PV=\R^S$.
+\end{proof}
+
+\begin{lemma}[Observable forms]\label{lem:moments}
+Equal word laws give equal values of the following forms on word
+features, even with different hidden state spaces. With $\rv$
+denoting reversal, the identities are
+\begin{align*}
+ \Prb(u^{\rv}av)&=c_S f_u^TD_af_v,\\
+ \sum_a\Prb(u^{\rv}av)&=c_S f_u^Tf_v,\\
+ \sum_{a,b}\Prb(u^{\rv}abv)&=c_S f_u^TPf_v .
+\end{align*}
+\end{lemma}
+\begin{proof}
+Put $L_\varnothing=I$ and $L_{au}=D_aPL_u$.
+The transpose of each factor $D_aP$ is $PD_a$. Hence
+$\one^TL_{u^{\rv}}=f_u^T$, using $P\one=\one$.
+Apply this row to $D_af_v$ or to $D_aPD_bf_v$ and use
+$\sum_aD_a=I$.
+\end{proof}
+
+\begin{theorem}[Identification]\label{thm:hmm}
+Suppose models $M=(S,P,E)$ and $N=(T,Q,F)$ have nonsingular
+transitions and separated emissions. Equality of all word probabilities
+implies a bijection $e:S\to T$ such that $E_i=F_{e(i)}$ and
+$P_{ij}=Q_{e(i)e(j)}$. In particular the state counts agree, and
+nonisomorphic models have a finite distinguishing word.
+\end{theorem}
+\begin{proof}
+Write $f_w,g_w$ for the respective features. By Lemma~\ref{lem:span}
+both feature families span. The identities in Lemma~\ref{lem:moments}
+extend by bilinearity to finite linear combinations. For a fixed $i$
+choose coefficients with $\sum_w\alpha_w f_w=\delta_i$, and put
+$h=\sum_w\alpha_w g_w$. The Gram identity gives $c_T h^Th=c_S>0$.
+Comparing the symbol and Gram forms against each $g_w$ yields
+\[
+ c_T\bigl(\diag(F_j(a))h-E_i(a)h\bigr)^Tg_w=0
+ \qquad(a\in A).
+\]
+The bracket vanishes by spanning. Every nonzero coordinate of $h$
+therefore indexes the emission row $E_i$. Each row of $M$ occurs in
+$N$ and the reverse inclusion follows by exchanging the models.
+Separation gives the required row bijection, so $c_S=c_T$. The vector
+$h$ is supported at $e(i)$. Pairing against the empty feature $\one$
+gives $c_T h_{e(i)}=c_S$, hence $h=\delta_{e(i)}$.
+Using these coefficient families at $i,j$ in the transition form
+proves $P_{ij}=Q_{e(i)e(j)}$. The last assertion follows by contraposition.
+\end{proof}
+
+\begin{theorem}[Block length]\label{thm:block}
+For symmetric models with $K,L$ states, equality of the probabilities
+of all words of a single length $n\ge K+L-1$ is equivalent to equality
+of all word laws. Under the separation and nonsingularity hypotheses it
+is equivalent to simultaneous relabelling of the states.
+\end{theorem}
+\begin{proof}
+Consider the paired vectors $(v_w^M,v_w^N)$ and their spans $U_d$
+over words of length at most $d$. The starting dimension is one.
+If $U_d=U_{d+1}$, each simultaneous prefix operator preserves $U_d$,
+so the span has stabilized. Otherwise the dimension increases.
+It cannot exceed $K+L$, so $U_{K+L-1}$ contains every paired vector.
+This is the finite-span argument for weighted automata
+\cite[Proposition 3.1]{Kiefer}.
+Uniform stationarity gives $\sum_a\Prb(aw)=\Prb(w)$, so equality at
+length $n$ descends to all shorter words. The difference of the
+initial averaging functionals therefore vanishes on the entire span.
+Apply Theorem~\ref{thm:hmm} for the identification assertion.
+Conversely a state relabelling preserves the recursion for every word.
+\end{proof}
+
+\begin{theorem}[Smallest order]\label{thm:minimal}
+Let $M$ have $K$ states, nonsingular transition and separated emissions.
+Every symmetric realization of its word law has at least $K$ states.
+For any symmetric competitor with at most $K$ states, equality at
+one length $n\ge2K-1$ is equivalent to a state relabelling.
+\end{theorem}
+\begin{proof}
+For equal laws the linear maps $\alpha\mapsto\sum_w\alpha_w f_w$
+and $\alpha\mapsto\sum_w\alpha_w g_w$ on finitely supported families
+have the same kernel, by the positive Gram forms of
+Lemma~\ref{lem:moments}. Their images have equal dimension. By
+Lemma~\ref{lem:span} it is $K$, forcing $L\ge K$.
+For $L=K$, the $g_w$ span and belong to the range of $Q$, so $Q$
+is nonsingular. The inclusion argument in the proof of
+Theorem~\ref{thm:hmm} needs only these spans. The $K$ distinct rows
+of $M$ therefore occur among the $K$ rows of $N$, which are separated.
+The same theorem gives the isomorphism. The finite-block formulation
+follows by Theorem~\ref{thm:block}.
+\end{proof}
+
+\paragraph{Reconstruction from word features.}
+Choose words whose features form the columns of an invertible
+matrix $B$. The prefix-span argument bounds the needed lengths by
+$K-1$ when $P$ is nonsingular and the emissions are separated.
+The Gram, symbol and transition matrices are
+$G=c_SB^TB$, $H_a=c_SB^TD_aB$ and $J=c_SB^TPB$.
+Their entries come from words of length at most $2K$.
+A positive definite Gram matrix detects the required basis.
+The commuting matrices $G^{-1}H_a=B^{-1}D_aB$ have one-dimensional
+common eigenspaces by separation. The empty feature fixes the scale
+through the Gram pairing, as above, and $J$ gives $P$.
+This reconstruction and the shorter block comparison have different
+length requirements.
+
+\section{Independent switches and the half-rate boundary}
+
+For a list of rates $p=(p_1,\ldots,p_r)$, the hidden states are
+$\bits^r$ and the transition matrix is
+\[
+ P_p=\bigotimes_i B(p_i),\qquad
+ B(t)=\begin{pmatrix}1-t&t\\ t&1-t\end{pmatrix}.
+\]
+The empty product acts on a singleton. At a half rate the next bit is
+a fresh uniform bit, independent of its previous value.
+
+\begin{theorem}[Rank boundary]\label{thm:kernel}
+The transition matrix is nonsingular exactly when every $p_i\ne1/2$.
+In that case its inverse is the tensor product of the matrices
+\[
+ C(t)=\frac{1}{1-2t}\begin{pmatrix}1-t&-t\\ -t&1-t\end{pmatrix}
+\]
+at the respective rates. For two such models with separated emissions,
+the word law determines the number of bits and the transition and
+emission tables up to a common permutation of states.
+\end{theorem}
+\begin{proof}
+Direct multiplication gives $C(t)B(t)=I$ whenever $1-2t\ne0$.
+Summing the product over the intermediate bits factors coordinate by
+coordinate, giving a left inverse, hence an inverse. At a half rate
+the contrast $(1,-1)^T$ is killed in that coordinate. Tensoring with
+ones elsewhere gives a nonzero null vector. Apply Theorem~\ref{thm:hmm}
+and use injectivity of $r\mapsto2^r$.
+\end{proof}
+
+Split the state into persistent bits $s$ with rates different from
+one half and a fresh uniform coordinate $f\in U$, which may itself
+collect many bits. If the full transition has entries
+$P(s,t)/|U|$ from $(s,f)$ to $(t,g)$, put
+$\overline E_s=|U|^{-1}\sum_f E_{s,f}$. A sufficient separation
+condition is that for each $s\ne t$ some real test $h$ of one symbol
+satisfies
+\[
+ \sum_a E_{s,f}(a)h(a)<\sum_a E_{t,f}(a)h(a)
+ \quad\text{for all } f\in U.
+\]
+
+\begin{theorem}[Lumping and comparison]\label{thm:lumping}
+Averaging the fresh coordinate leaves every word law unchanged.
+Suppose the remaining transitions are products of nonhalf switches
+and the test condition holds in each model. Let $u,v$ denote the
+numbers of persistent bits. Equality of the laws at one length
+$n\ge2^u+2^v-1$ is equivalent to $u=v$ and a state bijection matching
+both the remaining transition matrices and the averaged emission rows.
+\end{theorem}
+\begin{proof}
+For the empty word the averaged conditional probability is one.
+For a prefix $a$, summing over the next fresh coordinate gives an
+average of the suffix probabilities independent of the current fresh
+coordinate. Averaging over the latter replaces its emission factor
+by $\overline E_s(a)$. This proves the reduced recursion by induction.
+The reduced rows are probability laws and the reduced transition
+is symmetric stochastic, by summation of the full transition.
+Averaging the strict test inequalities separates the reduced rows.
+Theorems~\ref{thm:block} and~\ref{thm:kernel} give the comparison.
+A matching bijection preserves the reduced recursion and hence the
+full law.
+\end{proof}
+
+\begin{theorem}[Binary fair fibre]\label{thm:binary}
+For one fair switch and binary emissions with probabilities $a,b$
+of the symbol one, two models agree in law precisely when their
+sums $s=a+b$ agree. At a fixed sum the parameter interval is
+$\max(0,s-1)\le a\le\min(1,s)$ with $b=s-a$.
+\end{theorem}
+\begin{proof}
+The transition is uniform at each step. Thus each word probability
+is the product of its single-letter probabilities, with probability
+$s/2$ of one. The length-one word determines $s$. Intersecting
+$0\le a\le1$ with $0\le s-a\le1$ gives the interval.
+\end{proof}
+
+\begin{example}[Separated emissions]\label{ex:binary}
+The fair models with probabilities $(1/4,3/4)$ and $(1/3,2/3)$
+have the same word law and separated emissions, yet no permutation
+matches the rows.
+\end{example}
+\begin{proof}
+Both sums are one, so Theorem~\ref{thm:binary} applies. The two
+entries in each pair are distinct and the pairs are disjoint.
+\end{proof}
+These are unrestricted hidden Markov emissions. The phylogenetic
+emissions below have extra structure.
+
+\section{Reduction histories and observed distances}
+
+A \emph{tree path} follows children of indegree one. From both root
+children and from every reticulation follow tree paths to leaves.
+The paths stay disjoint by indegree one, and none can pass through
+another starting point. For $m$ leaves and $r$ reticulations this
+gives $r+2\le m$. More importantly, the path between the two leaves
+reached from the root has a deterministic length under every resolution.
+Call a history with such a distinct leaf pair \emph{anchored}.
+Which pair serves as the anchor can depend on the graph.
+
+\paragraph{Recording and undoing a move.}
+An ordinary cherry consists of sibling leaves $a,b$. Delete $b$ and
+suppress its parent, ending at $a$ if this was the root. A reticulated
+cherry has edges $u\to a$, $u\to v$, $v\to b$, with $v$ a reticulation.
+Delete $u\to v$ and suppress $u,v$. Reverse this operation by subdividing
+the pendant edges of $a,b$ and joining the subdivision vertices.
+Tree-child reduction gives an available move whenever at least two
+leaves remain~\cite[Theorem 3.2]{FM}. The root condition persists
+since the suppressed vertices are replaced along edges to leaves.
+A full history of moves has length $m-1+r$ and at each reticulated
+move at least one further leaf is available.
+
+Fix a rule selecting an ordered pair from the set of reducible pairs
+with both orders included. Use that order in an ordinary move.
+For a hybrid move, order the pair with the reticulation leaf last.
+A step records $a,b$ and its kind. Reading a history backwards starts
+from the final leaf and recovers a unique graph. The kind of a pair
+can be read recursively. A new step gives its own pair the recorded
+kind and preserves disjoint pairs. Pairs meeting just one of $a,b$
+cease to be reducible, with one exception. At a hybrid step,
+$\{b,c\}$ becomes a reticulated cherry if $\{b,c\}$ was ordinary
+before insertion. Indeed the new parent of $a$ has its other child
+specified, and the other parent of the new reticulation has a leaf
+child $c$ precisely in this exception.
+
+An abstract \emph{ordered history} obeys these rules for choosing the
+next pair from the current active leaves. An ordinary step removes
+$b$ from that set. A hybrid step preserves the set and requires a
+third active leaf. The recursion permits the empty history on any
+active set, so graph histories form a subclass.
+
+\paragraph{Distances under insertion.}
+Write $D_{xy}$ for the edge count between leaves $x,y$ in a
+resolution and $F_{xy}(t)=\E t^{D_{xy}}$ for the uniform average over
+choices. Write $G$ for the reduced history's polynomials. An ordinary
+insertion has
+\[
+ F_{ab}=t^2,\qquad F_{ac}=F_{bc}=tG_{ac}.
+\]
+At a hybrid insertion the near choice joins the two leaves at
+distance three. The far choice adds one edge to each of the previous
+pendant paths. For the path from $b$ to $c$ the near choice adds two
+edges to the reduced path from $a$ to $c$, and the far choice adds
+one to the path from $b$ to $c$. Thus
+\[
+ F_{ab}=\tfrac12(t^3+t^2G_{ab}),\qquad
+ F_{ac}=tG_{ac},\qquad F_{bc}=\tfrac12(t^2G_{ac}+tG_{bc}).
+\]
+Disjoint paths keep their lengths. These recursions define the
+abstract distance tables with dummy length four at the empty history.
+A choice bit is needed only for a hybrid step. Induction over the
+steps gives the uniform average over all such bits.
+
+\begin{lemma}[Mutation signal]\label{lem:signal}
+Let $P_d(e,f)$ denote the $d$-edge mutation probability and
+$J_{xy}(e,e)=\E P_{D_{xy}}(e,e)/k$ for a fixed letter $e$. Then
+\[
+ kP_d(e,f)-1=z^d(k\one_{e=f}-1),\qquad
+ k^2 J_{xy}(e,e)-1=(k-1)F_{xy}(z).
+\]
+\end{lemma}
+\begin{proof}
+At $d=0$ the transition is the identity. Row sums are one by
+induction. Multiplication by the next transition sends the entry
+$P_d(e,f)$ to $\mu+zP_d(e,f)$. This multiplies the centered quantity
+by $z$. Set $f=e$ and take the uniform resolution average.
+\end{proof}
+
+On a resolved tree, summing off-path subtrees gives factors one.
+The root distribution is uniform and the transition is symmetric,
+so changing the root to $x$ preserves each complete assignment
+probability. Consequently $J_{xy}(e,e)$ is exactly the observed
+probability of $e$ at both $x,y$ at one site. It is independent of
+all switching rates.
+
+\begin{lemma}[Reading a history]\label{lem:ordered}
+For a fixed active set and choice rule the tables of $F_{xy}$ at
+$1/2$ and $2$ determine an ordered history.
+\end{lemma}
+\begin{proof}
+At $1/2$ an ordinary pair gives $1/4$, a hybrid pair gives a value
+strictly between $1/16$ and $1/8$, and every other pair gives a
+positive value at most $1/16$ or exactly $1/8$. To see this, start
+with $1/16$ at the empty history. A halved tail entry satisfies the
+last condition. A hybrid head has value $1/16+G_{ab}/8$. Its entry
+for $b,c$ is $G_{ac}/8+G_{bc}/4$, at most $1/16$ when
+$G_{bc}\le1/8$, and strictly in the hybrid band when $G_{bc}=1/4$.
+This proves the bands by induction using the pair-kind rules.
+
+The first table therefore specifies eligibility and kind, distinguishing
+the empty history from every nonempty one. At a hybrid head $a,b$,
+for a third leaf $c$ we have $F_{bc}(2)-F_{ac}(2)=G_{bc}(2)>0$,
+so the orientation is forced. Inverting an ordinary step divides the
+relevant entries by $t$ and drops $b$. For a hybrid step use
+\[
+ G_{ab}=(2F_{ab}-t^3)/t^2,\qquad G_{ac}=F_{ac}/t,\qquad
+ G_{bc}=2F_{bc}/t-F_{ac}.
+\]
+These operations recover both smaller tables, so induction finishes.
+\end{proof}
+
+\begin{lemma}[Calibration]\label{lem:calibrate}
+For nonempty ordered histories the distributions of the conditional
+signals $z^{D_{xy}}$ under uniform resolutions, one distribution per
+active pair, determine $z\in(0,1)$ and the history.
+\end{lemma}
+\begin{proof}
+Suppose a competing fidelity $z'$ is smaller. All distances are at
+least two, and distance two has probability zero or one at each pair
+by the insertion rules. An ordinary head gives the constant
+$z^2>(z')^2$, impossible in the competing history. At a hybrid head
+the value $z^3$ occurs with probability $1/2$ since the far distance
+is at least four. At $z'$ every length of at least three gives a
+smaller value, and length two cannot account for this mass. Exchanging
+the histories proves equality of the fidelities. The function
+$d\mapsto z^d$ is then injective, so all distance distributions match.
+Their generating functions at $1/2$ and $2$ determine the history by
+Lemma~\ref{lem:ordered}.
+\end{proof}
+The distributions in this lemma contain more information than the
+one-site observations, which give only the corresponding means.
+The next argument recovers the parameters generically from those means.
+
+\section{A finite algebraic exceptional set}\label{sec:exceptional}
+
+The main difficulty with unknown mutation is that a rival can evaluate
+its own distance polynomials at a different point. We first isolate
+the algebra of two deterministic pairs. Let $d,e$ be nonnegative
+integer random variables on nonempty finite uniform spaces, and put
+\[
+ D(X)=\E X^d,\qquad H(Y)=\E Y^e .
+\]
+The spaces may differ. For $a\ge0$ and $b\ge1$ consider the equations
+\begin{equation}\label{eq:cross}
+ x^a=H(y),\qquad y^b=D(x),\qquad 0<x,y<1.
+\end{equation}
+They arise when a pair of constant length $a$ on the first graph has
+length $e$ on the second and a pair of constant length $b$ on the
+second has length $d$ on the first.
+
+\begin{lemma}[Eliminating the rival parameter]\label{lem:eliminate}
+Take $n\ge b+\max e$ and let $B(X)$ be the square matrix acting on
+$q_0,\ldots,q_{n-1}$ by
+\[
+ (B(X)q)_i=
+ \begin{cases}
+   X^a q_i-\E q_{i+e},&0\le i<b,\\
+   q_i-D(X)q_{i-b},& b\le i<n .
+ \end{cases}
+\]
+Every solution of \eqref{eq:cross} satisfies $\det B(x)=0$.
+If $e$ is nonconstant and a solution exists, $\det B(X)$ is a
+nonzero polynomial.
+\end{lemma}
+\begin{proof}
+At a solution take $q_i=y^i$. Every row vanishes, while $q_0=1$.
+
+For nonvanishing take $u=\sqrt{x}$, $v=\sqrt{y}$. The variance
+identity $\E (u^d-D(u))^2=D(u^2)-D(u)^2$ gives the first inequality in
+\[
+ D(u)\le v^b,\qquad H(v)<u^a .
+\]
+The second follows from the same identity for $e$, with strictness
+because $0<v<1$ and the exponents vary.
+
+Suppose $B(u)q=0$ with $q\ne0$, and let
+$M=\max_i |q_i|/v^i>0$. For $i<b$,
+\[
+ u^a |q_i|\le \E |q_{i+e}|\le Mv^i H(v)< Mv^i u^a.
+\]
+For $i\ge b$ the recurrence gives
+$|q_i|\le v^b |q_{i-b}|<Mv^i$ by induction.
+This contradicts attainment of the maximum. Thus $\det B(u)\ne0$.
+\end{proof}
+
+\paragraph{Comparing profiles.}
+Let $F_i(s),G_i(t)$ be arrays of nonnegative integer lengths indexed
+by a common pair set $I$, with $s,t$ uniform over the respective
+finite nonempty resolution spaces. A \emph{match} is a point
+$(x,y)\in(0,1)^2$ with
+$\E_s x^{F_i(s)}=\E_t y^{G_i(t)}$ for every $i$.
+Say that the profiles are separated by conditional distributions if
+there are no such fidelities giving equality of the distributions of
+$x^{F_i(s)}$ and $y^{G_i(t)}$ for every $i$. Equality in distribution
+here is equality of the averages of all real test functions.
+
+\begin{theorem}[Polynomial certificate]\label{thm:exceptions}
+Suppose the profiles are separated by conditional distributions,
+$F_i\equiv a$, $G_j\equiv b>0$, and $G_i$ is strictly positive.
+There is an integer $r>0$ and a nonzero rational polynomial $P$ such
+that every match has $x=t^r$ for some $t\in(0,1)$ with $P(t)=0$.
+In particular the set of first coordinates of matches is finite
+and consists of algebraic numbers.
+\end{theorem}
+\begin{proof}
+If no match exists take $r=1$ and $P=1$. Otherwise put
+$d=F_j$, $e=G_i$. When $e$ varies, take $r=1$ and
+$P=\det B$ from Lemma~\ref{lem:eliminate}. The matrix entries have
+rational coefficients because both averages are uniform over finite sets.
+
+It remains to consider $G_i\equiv c>0$. Every match has
+$x^a=y^c$, so with $t=x^{1/c}$ we have $x=t^c$ and $y=t^a$.
+Consider the rational polynomials
+\[
+ P_\ell(T)=\E_s T^{cF_\ell(s)}-\E_u T^{aG_\ell(u)}\qquad(\ell\in I).
+\]
+Each vanishes at $t$. If they all vanished identically, equality of
+coefficients would give identical distributions of $cF_\ell$ and
+$aG_\ell$ for every $\ell$. Applying $n\mapsto t^n$ at any match
+would contradict the assumed separation. Take any nonzero $P_\ell$
+and $r=c$. In either case a nonzero polynomial has only finitely
+many roots, and positive integral powers of algebraic numbers are
+algebraic.
+\end{proof}
+
+\begin{theorem}[One-site joint recovery]\label{thm:joint}
+Fix a finite set of leaves, a choice rule and a length bound for
+nonempty anchored ordered histories. There is a finite set
+$\meet\subset(0,1)$ of algebraic numbers such that, whenever
+$z=1-k\mu\notin\meet$, the diagonal pair observations $J_{xy}(e,e)$
+at a fixed letter determine the history and $\mu$ against every
+history and mutation parameter in this class.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:signal} equality of the diagonal observations
+gives a match for the length profiles. On a single history a fixed
+positive length $a$ gives $z^a$ and determines $z$ uniquely.
+For distinct histories the separation premise follows from
+Lemma~\ref{lem:calibrate}. Both have anchors and all lengths are
+positive. By Theorem~\ref{thm:exceptions}, for each ordered pair
+of different histories the first coordinates of matches form a
+finite algebraic set. Let $\meet$ be the union of these sets. There
+are finitely many lists of bounded length over a finite step alphabet.
+Thus $\meet$ is finite. The formula $\mu=(1-z)/k$ finishes the proof.
+\end{proof}
+
+\paragraph{Exact exceptional points.}
+The union defining $\meet$ uses actual matches of pair means.
+One can compute it from the certificates without knowing beforehand
+whether a match exists. In the nonconstant case an identically zero
+determinant rules out a match by the nonvanishing argument. In the
+constant case the same holds if every $P_\ell$ is zero. Otherwise
+enumerate the real roots in $(0,1)$ of a nonzero certificate, form
+$x=t^r$, take the unique positive $b$th root of $D(x)$ for $y$, and
+retain precisely the candidates satisfying the range conditions and
+all pair equalities. All tests are on real algebraic numbers. Extra
+roots introduced by the determinant do not by themselves indicate
+a collision. Even a match in $\meet$ is only a pairwise coincidence.
+
+For known common fidelity the companion method~\cite{Pair} gives a
+different explicit criterion. If $z=a/b$ is reduced and $a+b>2^R$
+for a reticulation bound $R$, exact integer inversion recovers the
+pair distance distributions at that common fidelity. Its premise that
+both graphs use the supplied value is essential for that inversion.
+
+\paragraph{Directed networks through six leaves.}
+For the source networks on $2\le m\le6$ leaves, the one-site pair
+observations separate distinct labelled graphs at \emph{all}
+$x,y\in(0,1)$, even allowing different fidelities. This finite
+computation in \texttt{checks/verify\_six.py} is independent of the
+Lean proofs. It concerns histories arising from the directed graphs.
+
+Reverse all cherry reductions from a root cherry, keeping $r\le m-2$.
+At a hybrid insertion the old parent of the receiving leaf must be a
+nonroot branching vertex whose other child is not a reticulation.
+This is exactly the condition for the recipient side to preserve the
+class. Cutting the incoming reticulation edges and recording the
+reticulation names at the cuts gives a root tree and the child trees
+of the reticulations. Sorting siblings and minimizing over renamings of
+the reticulations identifies isomorphic shapes, since joining the
+references reconstructs the graph. Every insertion transports across
+isomorphisms.
+
+For a shape, enumerate the resolutions to form the integer polynomials
+$A_i(X)=2^{m-2}\E X^{D_i}$ for all leaf pairs $i$. Sweep their weak
+orders over $(0,1)$, starting in coefficient order near zero. Isolate
+the interior roots of nonzero differences by Descartes' rule after
+substituting $X=(a+bt)/(1+t)$ on dyadic intervals $(a,b)$. The
+certificate checks signs, tests subdivision points exactly and requires
+simple roots. Roots assigned the same isolating cell must coincide,
+as checked by a gcd with a root in that cell. Include the tied order
+at each event and reverse each tied block upon crossing.
+
+A match preserves every pair rank. Sort the leaves by their incident
+multisets of ranks and retain all orders within equal groups. The
+corresponding orders on matching graphs can therefore be aligned.
+Compare all profiles with identical labelled rank vectors, including
+different labellings of the same shape. Identical polynomial vectors
+are combined only after checking graph isomorphism fixing the labels.
+
+For profiles $A,B$, a match requires $A_i(x)=B_i(y)$ and
+$A_i(x)A_j(x)=B_i(y)B_j(y)$ for every $i,j$. Concatenate the coefficient
+vectors of each equality as a row. Integer row elimination on the left
+produces rows with zero left part, whose right parts must vanish at
+$y$. In every comparison the certificate obtains, after discarding
+endpoint factors, a nonzero gcd with zero Descartes variations on
+$(0,1)$. Thus there is no match. On a common graph the anchor
+determines the fidelity.
+
+\section{Rates at named reticulations}
+
+A site is a leaf pattern. For a resolution $b\in\bits^I$ with
+$I$ the ordered set of reticulations, write $E_b$ for its conditional
+site law. Given an observed test $f$, let $g(b)=\E_{E_b} f$.
+For the two successive patterns $Y_1,Y_2$ the population moment is
+\[
+ 2^{|I|}\E[f(Y_1)f(Y_2)]=C_p(g),\qquad
+ C_p(g)=\sum_{b,c} P_p(b,c)g(b)g(c).
+\]
+This follows by conditioning on the pair of hidden states.
+
+\begin{lemma}[Landmark rates]\label{lem:rates}
+Suppose for each $i\in I$ there is a pair of leaves whose resolved
+length $d_i(b)$ equals a known $\ell_i$ when $b_i=0$, is strictly
+larger when $b_i=1$, and is unaffected by every bit $j>i$.
+Suppose its conditional probability of letter $e$ at both ends is
+$P_{d_i(b)}(e,e)/k$. For fixed emission laws and mutation parameter,
+the adjacent-site law determines every $p_i$.
+\end{lemma}
+\begin{proof}
+Take $f_i$ equal to $P_{\ell_i}(e,e)/k$ minus the indicator of
+$e$ at both leaves. The path transition formula gives
+\[
+ g_i(b)=\frac{k-1}{k^2}\bigl(z^{\ell_i}-z^{d_i(b)}\bigr).
+\]
+It vanishes for bit zero and is strictly positive for bit one.
+In the sum for $C_p(g_i)$, only $b_i=c_i=1$ contributes.
+Writing $p^{[i]}$ for the list with rate $i$ set to zero gives
+\[
+ C_p(g_i)=(1-p_i)C_{p^{[i]}}(g_i).
+\]
+The second factor is positive even at endpoint rates. From each
+state with bit one, the modified chain stays in that class with
+total probability one. The other summands are nonnegative.
+For $j>i$ the test is insensitive to bit $j$, so summing that bit
+of the next state contributes the row sum one. Hence the second
+factor depends only on rates at earlier indices. Proceed in order
+using $p_i=1-C_p(g_i)/C_{p^{[i]}}(g_i)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{.39\linewidth}
+\centering
+\begin{tikzpicture}[scale=.95, every node/.style={font=\small},
+ N/.style={circle,fill=deep,inner sep=2.1pt}]
+\node[N,label=above:$\rho$] (r) at (0,2.7) {};
+\node[N,label=left:$u$] (u) at (-1.5,1.6) {};
+\node[N,label=right:$w$] (w) at (1.5,1.6) {};
+\node[N,fill=rust,label=above:$v$] (v) at (0,.7) {};
+\node[N,label=below:$a$] (a) at (-1.5,-.3) {};
+\node[N,label=below:$b$] (b) at (0,-.3) {};
+\node[N,label=below:$c$] (c) at (1.5,-.3) {};
+\path[draw=deep,thick,->] (r) edge (u) (r) edge (w) (u) edge (a)
+ (v) edge (b) (w) edge (c);
+\path[draw=rust,thick,->] (u) edge (v) (w) edge (v);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.51\linewidth}
+The root paths give $F_{ac}(z)=z^4$. Choosing $u$ gives
+$d_{ab}=3$ and choosing $w$ gives $d_{ab}=5$. With
+$h=(k-1)(z^3-z^5)/k^2$ the conditional test means are $0,h$.
+Thus
+\[
+ \E[f(Y_1)f(Y_2)]=(1-p)h^2/2 .
+\]
+\end{minipage}
+\caption{An anchor for the unknown mutation and a landmark for the switch.
+Every edge in the selected resolution contributes a mutation step.}
+\end{figure}
+
+\paragraph{Finding landmarks.}
+Order the reticulations topologically. For reticulation $i$ choose
+parents $u,w$ with $u$ not an ancestor of $w$, possible by acyclicity.
+Follow tree paths from $u$ to $a$ and from $i$ to $b$, of lengths
+$l,m'$ respectively. These paths are disjoint by indegree one.
+With bit zero selecting $u$, the length is $\ell_i=l+1+m'$.
+For bit one it is $l+d(u,w)+1+m'>\ell_i$ in the selected resolution.
+Indeed the path to $w$ cannot start down the tree path from $u$.
+Only reticulations ancestral to $i$ affect the path between $u,w$,
+so later choices leave the distance unchanged. Each coordinate
+therefore has the required pair. This holds for any topological
+ordering, including when a parent lies above the other parent.
+
+\paragraph{Finite channel families.}
+The following statements use a finite description of a network's
+observable mechanism. A channel consists of an anchored history,
+a bijection between its resolutions and $r$ named bits, the emission
+laws for every allowed $\mu$, and landmarks as above.
+For each active pair the conditional diagonal probability at a fixed
+letter agrees with its path probability divided by $k$.
+The emission laws are fixed by the channel and $\mu$.
+A family is valid for a bound and a choice rule if its histories
+are distinct, nonempty, ordered by the rule and of bounded length.
+A parameter point $\theta$ selects a channel, $\mu$ and a vector of
+rates for that channel. Write $B_\theta$ for its adjacent-site law.
+
+\begin{theorem}[Adjacent-site fibres]\label{thm:fibre}
+An adjacent-site law has at most one fit per channel. Its fibre is
+finite in every finite channel family. In a valid family there is
+a finite algebraic exceptional set outside which
+$B_\theta=B_\phi$ implies $\theta=\phi$, with arbitrary rates and
+any competing fidelity in the allowed range.
+\end{theorem}
+\begin{proof}
+Marginalizing the first pattern gives the one-site law because the
+initial uniform distribution is stationary. On a specified channel,
+Lemma~\ref{lem:signal} gives $z^a$ at a fixed pair of positive length
+$a$, hence $z$ and $\mu$. The conditional laws are therefore known.
+Lemma~\ref{lem:rates} recovers every named rate. The projection of
+a fibre to the set of channel indices is consequently injective.
+For a valid family, Theorem~\ref{thm:joint} first identifies the
+history off its exceptional set, so injectivity of the history
+index identifies the channel.
+\end{proof}
+
+\begin{theorem}[Finite identification throughout the mutation range]\label{thm:family}
+For channel points $\theta,\phi$ on $r,s$ bits, respectively, equality
+of their full word laws is equivalent to equality at any one length
+$n\ge2^r+2^s-1$. In a valid family suppose $\theta$ has no rate
+equal to one half. If $s\le r$ or $\phi$ also has no half rate,
+equality at this length implies $\theta=\phi$.
+\end{theorem}
+\begin{proof}
+The switch matrices are symmetric stochastic by coordinatewise
+summation. The full model has the conditional emission rows of
+its channel, so Theorem~\ref{thm:block} gives the first assertion.
+Each emission family is separated. Indeed two different states differ
+at a bit whose landmark has unequal conditional probabilities by
+strict monotonicity of $d\mapsto z^d$. The product of the individual
+bit inverses gives an inverse for the first transition.
+
+If $s\le r$, the dimension argument of Theorem~\ref{thm:minimal}
+applies to the equal full laws. Explicitly, Lemmas~\ref{lem:span}
+and~\ref{lem:moments} force the competing features to span as well,
+so the second transition is nonsingular. In the other case it has
+the same coordinatewise inverse construction. By
+Theorem~\ref{thm:hmm} the conditional emission tables match with
+their uniform weights. In each matched row, centering the joint
+pair probability $J$ by $(k^2J-1)/(k-1)$ gives the conditional
+power $z^d$. Thus the distributions of these powers match at every
+pair. Lemma~\ref{lem:calibrate} gives equality of histories and
+fidelities. The indices agree by validity, and the adjacent laws
+agree by the full word comparison. Theorem~\ref{thm:fibre} gives
+equality of all parameters.
+\end{proof}
+
+\section{Conditional emissions at persistent coordinates}
+
+Call bit $i$ \emph{fresh} when $p_i=1/2$, and \emph{persistent} otherwise.
+Let $I$ and $J$ denote the persistent and fresh index sets, respectively.
+For $x\in\bits^I$ and $y\in\bits^J$, let $[x,y]$ be the assignment
+with those restrictions. Write $E_b$ for the conditional site law in
+resolution $b$. The row conditioned only on the persistent bits is
+\[
+ R_x=\frac{1}{2^{|J|}}\sum_{y\in\bits^J}E_{[x,y]} .
+\]
+When $J$ is empty each such row is a single resolution law, which
+we call a \emph{pure} row.
+
+\begin{theorem}[Persistent states]\label{thm:persistent}
+Every channel has a separated, nonsingular realization on $\bits^I$
+with emissions $R_x$ and transition given by the product of the
+switches in $I$. For two fits with $d,d'$ persistent coordinates,
+equality at any one length
+\[
+ n\ge 2^d+2^{d'}-1
+\]
+is equivalent to $d=d'$ and a simultaneous relabelling of the
+persistent rows and transitions. It implies equality of the full laws.
+In particular, if the first fit has no fresh bits, its pure rows
+match the second fit's conditional rows bijectively.
+\end{theorem}
+\begin{proof}
+The bijection $[x,y]\leftrightarrow(x,y)$ factors the transition
+as the persistent transition times $2^{-|J|}$. Averaging by
+Theorem~\ref{thm:lumping} preserves the word law.
+If $x,x'$ differ at bit $i$, the landmark pair for $i$ has strictly
+different diagonal probabilities in resolutions $[x,y]$ and $[x',y]$
+with a fixed order for every common $y$. Averaging preserves this
+strict order. The persistent product is invertible by multiplying
+the coordinate inverses. Theorems~\ref{thm:block} and~\ref{thm:hmm}
+therefore give the assertion, since a bijection between the two
+persistent cubes forces $2^d=2^{d'}$. When the first fit has no
+fresh bits, one can apply the same argument to its original chain.
+\end{proof}
+
+For a pattern law $P$, let $F_{ab}(P)$ be its pair score
+$(k^2 P(Y_a=Y_b=e)-1)/(k-1)$ at the fixed letter $e$. This is
+affine in $P$, with value $z^{D_{ab}}$ on a pure row.
+
+\section{An alphabet with at least three letters}
+
+A \emph{tripod law} requires that, in each resolution and for
+each triple $a,b,c$ of distinct leaves, the joint law is obtained
+by independent path channels from a uniform central letter. The arm
+lengths $l,m,n$ are nonnegative integers with
+$(D_{ab},D_{bc},D_{ac})=(l+m,m+n,l+n)$.
+Say a channel has \emph{opposite paths} if, for each bit $i$ and
+each fixed assignment of earlier bits, there are such leaves and
+integers $L,M,N\ge0$, $d>0$ for which the distance triples are
+\[
+ (L,M+d,N) \quad\text{and}\quad (L+d,M,N)
+\]
+at bit zero and bit one, independently of the later choices.
+
+\begin{lemma}[Triple test]\label{lem:tripod}
+For $k\ge3$ put $g(t)=k\one_{t=e}-1$ and
+\[
+ T_{abc}(P)=\frac{\E_P[g(Y_a)g(Y_b)g(Y_c)]}{(k-1)(k-2)} .
+\]
+In a channel with a tripod law, every pure row satisfies
+\[
+ T_{abc}(P)^2=F_{ab}(P)F_{bc}(P)F_{ac}(P).
+\]
+If the channel has opposite paths and at least one fresh bit, every
+$R_x$ satisfies a strict inequality $<$ for some triple.
+\end{lemma}
+\begin{proof}
+One mutation step multiplies the conditional mean of the centered
+letter test by $z$. The uniform central letter has third centered
+moment $((k-1)^3-(k-1))/k=(k-1)(k-2)$. Independence along the arms
+therefore gives $T_{abc}=z^{l+m+n}$ and the identity.
+
+Choose the earliest fresh bit. All earlier bits are fixed by $x$.
+For its opposite paths the sum of the three distances is constant
+at $L+M+N+d$, so the positive triple score is constant across all
+resolutions being averaged. Each of the two values of the chosen
+bit occurs equally often. The pair scores in $R_x$ are
+$z^L(1+z^d)/2$, $z^M(1+z^d)/2$, and $z^N$. Their product minus
+the squared triple score equals
+\[
+ z^{L+M+N}(1-z^d)^2/4>0 .
+\]
+\end{proof}
+
+\begin{theorem}[Identification for $k\ge3$]\label{thm:tripod}
+In a valid channel family let $\theta,\phi$ both have tripod laws.
+Suppose $\theta$ has no half rate and the channel of $\phi$ has
+opposite paths. If $r$ is the number of bits of $\theta$ and $s'$
+the number of persistent bits of $\phi$, equality at one length
+$n\ge2^r+2^{s'}-1$ implies $\theta=\phi$.
+\end{theorem}
+\begin{proof}
+Match the pure rows of $\theta$ to the conditional rows of $\phi$
+by Theorem~\ref{thm:persistent}. A fresh bit of $\phi$ contradicts
+Lemma~\ref{lem:tripod}. The full laws agree, so we can apply
+Theorem~\ref{thm:family} to the two fits without half rates.
+\end{proof}
+
+\paragraph{Locating the triple on a network.}
+The median of the three leaf paths gives the central vertex by
+reversibility and branch summation. For the opposite paths, take
+$u,w$ as in the landmark construction for reticulation $i$, and
+choose $a,b$ by tree paths from $u,i$. Fixing earlier decisions
+fixes the ascents from $u,w$. If neither parent is above the other
+in the selected tree, take $c$ by a tree path from $w$. If $w$ is
+above $u$, choose $c$ by a tree path from the root child whose subtree
+excludes $w$. This is possible because
+$w$ is not the root. In both cases the $a,c$ path contains $u,w$
+in that order. The path from $b$ joins it at $u$ or $w$, with the
+same length to its point of attachment. This gives the required
+opposite shifts by the distance between $u$ and $w$.
+
+\section{Integer paths in a binary comparison}
+
+For $k=2$ the third centered moment vanishes. We first give an
+obstruction using only integer lengths, valid in fact at every
+alphabet size. In this section the first fit has fidelity $z$ and
+pure rows, and the rival has fidelity $q$ and rows $R_x$ averaged
+over its fresh coordinates.
+
+A \emph{short swing} consists of a persistent setting $x$ and a
+leaf pair whose distance depends on a single fresh bit, taking
+values $N$ and $N+d$ at zero and one, with $d=1$ or $2$.
+A \emph{local peel} consists of a persistent setting, possibly a
+different one, with one of the following distance profiles over its
+fresh assignments.
+\begin{enumerate}
+\item A pair has constant distance two.
+\item For two pairs with distances $D,E$, one has $E\le D\le E+1$
+and $D>E$ on at least one assignment.
+\item One pair has constant distance $N+1$. Another has distance
+$N$ on one value of a single fresh bit and $N+2$ on the other.
+\end{enumerate}
+
+\begin{lemma}[Integer obstruction]\label{lem:local}
+If the first history is nonempty and ordered and the rival has both
+a short swing and a local peel, no bijection matches the pure rows
+of the first fit to the conditional rows of the rival.
+\end{lemma}
+\begin{proof}
+A matching would imply $z\le q$. Indeed all distances are at least
+two and a pair ever at distance two has this length throughout its
+history, by induction on insertion. An ordinary head of the first
+history therefore gives $z^2\le q^2$. At a hybrid head, some
+resolution has distance three and another has distance at least
+four. The rival's corresponding pair scores cannot be constant, so
+its distances are all at least three and $z^3\le q^3$.
+
+For $d\in\{1,2\}$,
+\[
+ q^{N+1}<q^N(1+q^d)/2<q^N
+\]
+by $(1-q)^2>0$ and $q^d\ge q^2$. Thus a short swing excludes
+$z=q$, since the middle score would have to be an integer power
+of $q$. We have $z<q$.
+
+The constant distance two in a local peel gives $q^2>z^2$, impossible
+for a matched pure row. In the second case the averaged scores
+$U=\E q^D,V=\E q^E$ satisfy $qV\le U<V$. In the third case set
+$U=q^{N+1}$ and $V=q^N(1+q^2)/2$ to obtain the same inequalities.
+Distinct positive integer powers of $z$ with $U<V$ would require
+$U\le zV$, a contradiction.
+\end{proof}
+
+\section{Binary quartets}
+
+Give the two letters signs $+1$ and $-1$, with $+1$ for $e$. For distinct
+leaves $a,b,c,d$ write $Q(P)$ for the expectation under $P$ of their
+sign product and
+\[
+ \Delta(P)=F_{ab}(P)F_{cd}(P)-F_{bc}(P)F_{ad}(P).
+\]
+A row has \emph{quartet path products} on these leaves if the pair
+scores are products along paths of a quartet tree with positive
+pendant factors $u,v,s,t$ and internal factor $h\in(0,1]$, and
+$Q=uvst$. Any split is allowed. For example, on $ab\mid cd$ the
+pair scores within the sides are $uv,st$, and a cross pair carries
+the extra factor $h$.
+
+We say $P$ admits a \emph{crossing} if, for some such quartet, it is
+the uniform average of rows $P_{j,i}$ over a nonempty finite set of
+indices $j$ and an independent bit $i$. Require quartet path products
+on each row and the following properties, writing $F$ for its scores.
+\begin{enumerate}
+\item $F_{ac}$ is constant and $F_{ab}=f_i,\ F_{bc}=g_i$ depend only
+on the bit.
+\item At each $j$, either $F_{ad},F_{cd}$ are independent of $i$,
+or $(F_{ad},F_{cd})=\lambda_j(f_i,g_i)$ for both bit values.
+\item $\Delta(P_{j,i})$ takes both strictly positive and strictly
+negative values.
+\end{enumerate}
+
+\begin{lemma}[Quartet test]\label{lem:quartet}
+Quartet path products imply
+\[
+ Q(P)=F_{ac}(P)F_{bd}(P)+|\Delta(P)|.
+\]
+For a crossing the left side is strictly larger.
+\end{lemma}
+\begin{proof}
+Of the three products of scores at disjoint pairs, the one
+corresponding to the split is $Q$ and both others equal $h^2 Q$.
+This gives the identity in every case.
+
+In a crossing, $F_{ac}$ passes through the average as a constant.
+Moreover $\Delta(P)=\E_{j,i}\Delta(P_{j,i})$. To see this, average
+over $i$ first. In the independent case the products factor. In the
+proportional case the difference is zero both before and after
+taking this average. The averages of $f_i,g_i$ are the same for
+every $j$, so the remaining averaging step is linear. Since both
+signs occur, $\E|\Delta(P_{j,i})|>|\E\Delta(P_{j,i})|$. Apply the
+identity on the individual rows and use linearity of $Q$.
+\end{proof}
+
+The next computation allows one to average certain earlier fresh
+bits before testing a quartet. For a binary tripod with a uniform
+central sign and arm fidelities $u,v,w$, its probability at signs
+$x,y,z$ is
+\[
+ B(u,v,w)=\frac{(1+ux)
+ (1+vy)(1+wz)+(1-ux)(1-vy)(1-wz)}{16}.
+\]
+
+\begin{lemma}[Binary attachment]\label{lem:collapse}
+Let $0<u,w\le1$, $0<r<1$ and $0<v\le r^2$. At each sign pattern,
+\[
+ \frac{B(u,v,wr^2)+B(ur^2,v,w)}2
+   = B\left(ur,\frac{v(1+r^2)}{2r},wr\right).
+\]
+All the displayed arm fidelities on the right belong to $(0,1)$.
+\end{lemma}
+\begin{proof}
+Expanding gives $B(u,v,w)=(1+uvxy+vwyz+uwxz)/8$. Substitution on
+both sides gives the same expression. The middle arm is positive and
+at most $r(1+r^2)/2<1$, and the other bounds follow from $0<r<1$.
+\end{proof}
+
+\begin{theorem}[Binary identification]\label{thm:binaryfamily}
+Let $k=2$ in a valid channel family. Suppose $\theta$ has no fresh
+bits and its pure rows have quartet path products on every quartet.
+For $\phi$ require that, if it has a fresh bit, either it has both a
+short swing and a local peel, or some conditional row admits a crossing.
+With $r$ bits in $\theta$ and $s'$ persistent bits in $\phi$, equality
+at a length $n\ge2^r+2^{s'}-1$ implies $\theta=\phi$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:persistent} matches the rows bijectively.
+If $\phi$ has a fresh bit, the integer alternative contradicts
+Lemma~\ref{lem:local}, and a crossing contradicts
+Lemma~\ref{lem:quartet} on the matched pure row.
+Theorem~\ref{thm:family} then identifies both fits by their full laws.
+\end{proof}
+
+\section{Binary witnesses on a directed network}
+
+On a binary tree each edge of fidelity $h$ transmits its parent's
+sign multiplied by an independent sign of mean $h$.
+All vertex signs are uniform. If $J$ is the probability of two
+positive signs then the pair sign moment is $4J-1$. Thus it equals
+the pair score and is the product of edge fidelities on the
+path. In the fourfold sign product an edge contributes its mean
+exactly when an odd number of the four leaves lies below it. The
+internal path of the quartet therefore contributes nothing to the
+exponent, and the four pendant paths give the required quartet
+products. This argument also applies to weighted trees with all edge
+fidelities in $(0,1)$.
+
+Call a fresh reticulation \emph{local} if its parents are adjacent,
+forming a triangle, or if both are children of the root, forming
+a diamond. In either case they are tree vertices with one other
+child each, and the reticulation has a single tree child. We verify
+the alternatives of Theorem~\ref{thm:binaryfamily} for any network
+in the source class with fresh bits, writing $q$ for its mutation fidelity.
+
+\paragraph{All fresh reticulations local.}
+For a fresh reticulation take the landmark pair. The detour
+between its parents has length one or two independently of all
+other decisions, so this is a short swing. To find a local peel take
+any reducible pair in the original network. An ordinary cherry has
+distance two. At a reticulated cherry write the arcs as
+$u\to a,\ u\to v,\ v\to b$, and let $w$ be the other parent of $v$.
+If $v$ is persistent, select $u$. For any other leaf $c$ the
+distances $D_{bc},D_{ac}$ then differ by one with $D_{bc}$ larger,
+for all fresh choices.
+
+If $v$ is fresh and in a triangle, $w$ is above $u$, since the
+other child of $u$ is the leaf $a$. For a third leaf $c$ the
+difference $D_{bc}-D_{ac}$ is one when selecting $u$ and zero when
+selecting $w$. In a root diamond take $c$ by a tree path of length
+$l$ from $w$. Then $D_{ac}=l+3$ and the two values of $D_{bc}$
+are $l+2,l+4$. These are the remaining local peel profiles.
+
+\paragraph{Averaging local choices.}
+Suppose there is a nonlocal fresh reticulation. Let $v_*$ be the
+first one in topological order. Average all preceding fresh choices in that
+order. We describe a replacement preserving the site distribution
+conditional on all choices still fixed. At a triangle the three
+boundary vertices are the parent of its upper vertex, the other
+child of its lower vertex and the child of the reticulation. At a
+root diamond they are the tree children of the two parents and
+the child of the reticulation. The two outer arms extend the path
+between the parents, and the middle arm runs through the
+reticulation. Write $u,w$ for the outer arm fidelities to the
+boundary vertices. The path between the parents has fidelity
+$r^2=q$ in a triangle and $r^2=q^2$ in a diamond. The middle
+arm has fidelity $q^2$ in either choice.
+
+For fixed choices elsewhere, reversibility gives a uniform sign at
+the attachment point, so the two boundary laws are exactly the
+tripods on the left of Lemma~\ref{lem:collapse} with $v=q^2$. Removing this part of the resolved tree leaves components
+whose conditional laws depend only on their respective boundary
+signs. Thus the replacement by the tripod on the right preserves
+the joint leaf law. Orient its edges away from the original root,
+using its center as the root of outdegree three in the diamond case.
+
+No parent of a reticulation can parent another reticulation, since
+it must have a child of indegree one. The local configurations
+therefore have disjoint interiors. At each replacement the incoming
+edges of remaining reticulations are unchanged, and the child edge
+of the reticulation being averaged still has its original fidelity
+because any reticulation reached through that edge is later in the
+order. An outer arm may carry an earlier replacement's weight. All
+edge fidelities stay strictly between zero and one. A new tripod
+center has tree children and cannot be a parent of a remaining
+reticulation. In particular the two parents of $v_*$ are still
+nonadjacent and they are not the two children of a binary root.
+
+\paragraph{Finding an interior branch.}
+Write $u,w$ for the parents of $v=v_*$ in this weighted graph. In every
+persistent setting their ascents to the root are determined, since
+all fresh ancestors of $v$ have been averaged. There is an interior
+vertex of the $u,w$ path with an incident direction off the path
+in the underlying graph. Indeed the path has length at least two,
+and the only possible vertex of degree two is a binary root.
+An interior reticulation is unary in the selected tree, but its
+selected parent is interior as well. That parent cannot be $u$ or
+$w$, each of which already parents $v$. Hence we may choose the
+interior vertex $t$ to be a tree vertex or a ternary root.
+
+If $t$ is the lowest common ancestor of $u,w$, a third direction
+leads either toward the root or down the remaining child of a
+ternary root. In the former case choose a tree path from an opposite
+root child. In the latter case follow that remaining child by a tree
+path. Either way this gives a leaf $d$ projecting to $t$. If $t$
+is on one arm, use the child direction off the path. A child of indegree one
+gives a tree path to $d$. A selected persistent reticulation child
+gives a tree path starting at that reticulation. For a remaining
+fresh reticulation child follow its tree path to $d$. Its choice
+of $t$ will project $d$ to $t$ with positive probability.
+
+The child direction could be a discarded edge to a persistent
+reticulation $s$. In that case change its setting to choose $t$.
+The subtree at $s$ is detached from its selected parent and
+reattached at $t$. It cannot contain $t$ by acyclicity, and it
+cannot contain both $u,w$ since $t$ was strictly on one arm.
+If it contains neither endpoint, it gives the off-path direction.
+If it contains the endpoint already below $t$, the other child
+of $t$ gives the off-path direction. If it contains the opposite
+endpoint, $t$ becomes the lowest common ancestor. In all cases $t$
+remains strictly between the endpoints and the preceding construction
+applies.
+
+\paragraph{The crossing.}
+Fix the resulting persistent setting. Extend the $u,w$ path to leaves
+$a,c$ using the construction for opposite paths, and take $b$ by a
+tree path from $v$. In the ancestor case
+use a tree path from another root child beyond the upper endpoint.
+For a suitable assignment the path from $d$ meets the $u,w$ path
+at its interior vertex $t$. Thus the four leaves are
+distinct. The path from $a$ to $c$ and its fidelities are fixed.
+The attachment of $b$ to it depends only on the bit of $v$.
+Condition on the remaining fresh choices $j$ as well, obtaining
+the weighted tree rows in the definition of a crossing.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.88, every node/.style={font=\small},
+  N/.style={circle,fill=deep,inner sep=1.9pt}]
+\foreach \offset/\position/\sgn in {0/1/+,6/3/-}{
+  \begin{scope}[xshift=\offset cm]
+    \node[N,label=left:$a$] (a) at (0,0) {};
+    \node[N,label=above:$u$] (u) at (1,0) {};
+    \node[N,label=above right:$t$] (t) at (2,0) {};
+    \node[N,label=above:$w$] (w) at (3,0) {};
+    \node[N,label=right:$c$] (c) at (4,0) {};
+    \node[N,label=above:$d$] (d) at (2,1.15) {};
+    \node[N,fill=rust,label=below:$b$] (b) at (\position,-1.15) {};
+    \path[draw=deep,thick] (a) edge (u) (u) edge (t) (t) edge (w)
+       (w) edge (c) (t) edge (d);
+    \path[draw=rust,very thick] (b) edge (\position,0);
+    \node at (2,-2.1) {$\operatorname{sign}\Delta=\sgn$};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{In an unrooted quartet, the path from $d$ meets the
+$a,c$ path between $u$ and $w$. Moving the attachment of $b$
+from $u$ to $w$ reverses the sign of $\Delta$. Each segment may
+represent several edges.}
+\end{figure}
+
+For each $j$ the ascent of $d$ either avoids $v$, so its scores
+with $a,c$ are independent of the bit at $v$, or goes through $v$.
+In the latter case both scores are the corresponding scores of $b$
+times the same ratio of path products from $v$ to $d$ and $b$.
+This dichotomy depends only on $j$.
+
+For some $j$, the undirected path from $d$ to the $a,c$ path first
+meets it at $t$, strictly between $u$ and $w$, for either choice at $v$. The two choices for $b$ then give opposite quartet splits,
+$ab\mid cd$ and $ad\mid bc$, each with a nonempty internal path.
+Their internal fidelities are strictly less than one, so the
+values of $\Delta$ have opposite strict signs. Uniform independent
+choices give the required crossing decomposition of the original
+conditional row.
+
+\section{Rate collisions without word comparisons}
+
+A collision means that distinct parameter points have identical
+word laws. We describe these coincidences directly in terms of
+conditional rows and switching rates. The test applies to all
+rate vectors, including repeated, frozen and deterministic switches.
+The two mutation fidelities may differ.
+
+\subsection{Transporting the independent switches}
+
+Let $I,J$ be finite index sets and write $H_I=\bits^I$. For a subset
+$A\subseteq I$ and a point $x\in H_I$ put
+\[
+ \chi_A(x)=(-1)^{\sum_{i\in A}x_i},\qquad
+ \lambda_A(p)=\prod_{i\in A}(1-2p_i).
+\]
+The empty character and its eigenvalue are both one. We identify
+subsets with their indicator vectors. Denote the product transition
+matrix by $P_p$.
+
+\begin{lemma}[Walsh characters]\label{lem:walsh}
+The characters satisfy
+\[
+ \sum_{x\in H_I}\chi_A(x)\chi_B(x)=2^{|I|}\one_{A=B},
+ \qquad P_p\chi_A=\lambda_A(p)\chi_A .
+\]
+\end{lemma}
+\begin{proof}
+The first sum factors over the coordinates. Each coordinate in
+$A\triangle B$ contributes zero and each other coordinate contributes
+two. The matrix action factors in the same way. A coordinate outside
+$A$ contributes the row sum one. At a coordinate in $A$, the
+conditional mean of the next sign is
+$(1-p_i)(-1)^{x_i}+p_i(-1)^{1-x_i}=(1-2p_i)(-1)^{x_i}$.
+\end{proof}
+
+For a bijection $e:H_I\to H_J$ define the integer overlap
+\[
+ O_{AB}(e)=\sum_{x\in H_I}\chi_A(x)\chi_B(e(x)).
+\]
+Here and below $A\subseteq I$ and $B\subseteq J$.
+
+\begin{theorem}[Overlap test]\label{thm:walsh}
+The equality $P_p(x,y)=P_q(e(x),e(y))$ for every $x,y$ holds
+if and only if
+\[
+ O_{AB}(e)\ne0\quad\Longrightarrow\quad
+ \lambda_A(p)=\lambda_B(q)
+ \qquad\text{for every } A,B.
+\]
+\end{theorem}
+\begin{proof}
+Let $W_{Ax}=\chi_A(x)$, $V_{xB}=\chi_B(e(x))$ and
+$R_{xy}=P_q(e(x),e(y))$. Thus $WV=O$. Writing $D_p,D_q$ for
+the respective diagonal eigenvalue matrices, Lemma~\ref{lem:walsh}
+and symmetry give $WP_p=D_pW$ and $RV=VD_q$. In the latter
+identity change variables through $e$ in the matrix product.
+The same lemma gives $W^2=2^{|I|}\mathrm{Id}$ and
+$VV^T=2^{|J|}\mathrm{Id}$. Consequently
+\[
+ P_p=R\iff WP_pV=WRV\iff D_p O=O D_q .
+\]
+The last equality is the entrywise test. This proof uses no
+simplicity assumption on either spectrum.
+\end{proof}
+
+\subsection{Signs and logarithms}
+
+For a persistent rate $p$ introduce
+\[
+ b(p)=\one_{p>1/2},\qquad t(p)=-\log |1-2p| .
+\]
+Write $b_A(p)=\sum_{i\in A} b(p_i)\bmod 2$ and
+$t_A(p)=\sum_{i\in A}t(p_i)$.
+
+\begin{lemma}[Rate coordinates]\label{lem:cost}
+The map $p\mapsto(b(p),t(p))$ is a bijection from
+$[0,1]\setminus\{1/2\}$ to $\bits\times[0,\infty)$ with inverse
+\[
+ p=\frac{1-(-1)^b\exp(-t)}2 .
+\]
+The cost is zero exactly at the endpoints, and positive exactly
+in the interior of the rate interval on this domain. For any
+persistent vector, $\lambda_A(p)=(-1)^{b_A(p)}\exp(-t_A(p))$.
+\end{lemma}
+\begin{proof}
+The absolute bias is in $(0,1]$ and equals one just when $p=0$ or
+$p=1$. Its logarithm determines its magnitude and $b$ determines
+its sign, giving the formula. Conversely $\exp(-t)\in(0,1]$ for
+$t\ge0$, so the displayed rate is admissible, with nonzero bias of
+the prescribed sign and cost. Multiply these signed biases over $A$.
+\end{proof}
+
+\begin{theorem}[Persistent transition equations]\label{thm:equations}
+For persistent rate vectors, transport by $e$ preserves the
+transition matrices precisely when
+\[
+ b_A(p)=b_B(q),\qquad t_A(p)=t_B(q)
+ \qquad\text{whenever }O_{AB}(e)\ne0 .
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:walsh}. By Lemma~\ref{lem:cost}, equality
+of the products implies equality of their positive magnitudes and
+hence their cost sums. Cancel the magnitudes to get equality of
+parities. The same factorization gives the converse.
+\end{proof}
+
+\paragraph{A nonlinear relabelling.}
+Take $e(x_1,x_2,x_3)=(x_1,x_2,x_3+x_1x_2)$ with bit arithmetic
+modulo two. The first two singleton characters are unchanged.
+For the third, $(-1)^{x_1x_2}$ has an expansion with coefficients
+$1/2,1/2,1/2,-1/2$ on the empty, first, second and joint characters.
+The transported third character therefore overlaps every character
+containing the third bit. For persistent rates these equations force
+$p_1=q_1=p_2=q_2=0$ and $p_3=q_3$. Conversely the relabelling
+preserves this transition since the first two bits stay fixed.
+This example concerns the transport calculation. A graph comparison
+must still match the emission rows.
+
+\section{The complete rate locus for fixed channels}
+
+Fix channels $C,D$ and mutation parameters $\mu,\nu$. For a
+prescribed fresh subset $U$ of $C$, write $I$ for the complementary
+coordinates and let $R^C_x$ be the conditional row for $x\in H_I$.
+Define the row set
+\[
+ \mathcal R(C,\mu,U)=\{R^C_x:x\in H_I\}.
+\]
+Equivalently, start at any complete assignment and overwrite the
+coordinates in $U$ by independent fair bits. The resulting site law
+depends only on the initial assignment on $I$. Use $V,J$ for
+the corresponding sets in $D$.
+
+\begin{lemma}[Unique row matching]\label{lem:match}
+For any rate vectors with fresh subsets $U,V$, the row sets
+$\mathcal R(C,\mu,U)$ and $\mathcal R(D,\nu,V)$ depend only on the
+indicated arguments. They coincide if and only if there is a unique
+bijection $e:H_I\to H_J$ with $R^C_x=R^D_{e(x)}$ for all $x$.
+\end{lemma}
+\begin{proof}
+Separate the sum over full replacement assignments into its $I$
+and $U$ parts. The $I$ average is constant and the $U$ average
+gives exactly the conditional row. Distinct assignments on $I$
+differ at some persistent coordinate. At its landmark the two
+conditional diagonal probabilities are strictly ordered for every
+common fresh assignment, so their averages differ. The same
+argument applies in $D$. Hence a common row set gives an invertible
+matching by equality of rows, with no choice at any row. Conversely
+a matching bijection gives the same set.
+\end{proof}
+
+\begin{theorem}[Law comparison]\label{thm:collision}
+For any fits with these channels, mutations and fresh subsets,
+the word laws agree if and only if there exists a matching
+bijection of the conditional rows satisfying the parity and cost
+equations on the persistent coordinates.
+\end{theorem}
+\begin{proof}
+The persistent realizations of Theorem~\ref{thm:persistent}
+preserve all word probabilities. They are separated and nonsingular.
+By Theorem~\ref{thm:hmm}, equality of laws yields a row matching
+that transports the transitions. Conversely such a matching
+preserves every term in the word recursion after relabelling.
+Apply Theorem~\ref{thm:equations} to the transported transitions.
+\end{proof}
+
+\begin{theorem}[Freezing the persistent coordinates]\label{thm:frozen}
+With $C,D,\mu,\nu,U,V$ fixed, the following are equivalent.
+\begin{enumerate}
+\item Some rate vectors with exactly these fresh subsets give
+identical word laws.
+\item $\mathcal R(C,\mu,U)=\mathcal R(D,\nu,V)$.
+\item The fits have identical word laws when every persistent
+rate is zero and the rates in $U,V$ remain one half.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The first condition gives the second by Theorem~\ref{thm:collision}
+and Lemma~\ref{lem:match}. Given the second, take its unique
+matching. With all persistent switches frozen, every persistent
+sign bit and every cost is zero, so the equations hold. The same
+law comparison proves the third condition. This choice realizes
+the first condition because zero differs from one half.
+\end{proof}
+
+\begin{theorem}[All rates at a matched pair]\label{thm:locus}
+For fixed channels, mutation parameters and prescribed fresh sets,
+equal row sets determine a unique bijection $e$ independent of the
+remaining rates. Form an integer matrix $L_e$ with one row
+\[
+ \bigl(\one_A^T,-\one_B^T\bigr)
+ \qquad\text{for each }O_{AB}(e)\ne0,
+\]
+where the indicators refer to coordinates in $I$ and $J$.
+The entire set of rate pairs giving identical laws is parametrized
+bijectively by
+\[
+ b\in\bits^{|I|+|J|},\quad t\in\R_{\ge0}^{|I|+|J|},
+ \qquad L_e b=0\pmod 2,\quad L_e t=0 .
+\]
+Use the inverse rate coordinates on the complement of the fresh
+subsets and rate $1/2$ inside them. Prescribing endpoint coordinates
+imposes $t_i=0$ there, and requiring random persistent switches
+imposes $t_i>0$ there. At cost zero the sign bit distinguishes
+freezing from deterministic flipping.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:match} with all persistent rates frozen to
+obtain $e$. The matching is unchanged when other rates outside
+$U,V$ are used, since these choices do not change the conditional
+rows. Lemma~\ref{lem:cost} recovers the unique rate vector for
+each choice of signs and costs, and gives data for every admissible
+rate vector with the prescribed fresh subset. In
+Theorem~\ref{thm:collision}, uniqueness forces the same $e$.
+Substitution gives precisely the two systems displayed here.
+\end{proof}
+
+For example, to require every persistent rate to lie in $(0,1)$
+it suffices to test $L_e t=0$ with all $t_i\ge1$, by common positive
+rescaling of any strictly positive solution. If only a prescribed
+subset must have positive cost the same argument applies on that
+subset. Sign restrictions can be solved separately over the field
+of two elements. The zero-dimensional case uses the empty vectors.
+
+\begin{theorem}[Finite mutation candidates]\label{thm:candidates}
+In a valid family there is a finite set $\meet$ of algebraic
+fidelities such that any distinct fits with equal word laws have
+different channels and both fidelities in $\meet$. In particular
+row sets can coincide across different channels only at such pairs
+of fidelities, for any prescribed fresh subsets.
+\end{theorem}
+\begin{proof}
+Equal word laws give equal adjacent laws. By Theorem~\ref{thm:fibre}
+distinct fits must then have different channels. Applying its
+generic identification assertion in both orders places both
+fidelities in the exceptional set. For a row-set coincidence use
+Theorem~\ref{thm:frozen} to produce equal laws on those different
+channels.
+\end{proof}
+
+\paragraph{A finite decision procedure for each leaf set and alphabet.}
+Enumerate the bounded ordered graph histories. For each pair of
+distinct graphs compute the finitely many pairs of mutation
+fidelities surviving the pair-mean tests of Section~\ref{sec:exceptional}. For each
+candidate pair, enumerate fresh subsets on both sides. Discard
+unequal persistent dimensions. For the source network class one can
+also discard comparisons with an empty fresh subset by
+Theorems~\ref{thm:tripod} and~\ref{thm:binaryfamily}. Compute each
+conditional row by summing products of edge probabilities and
+averaging over fresh choices. These entries are polynomials with
+rational coefficients in the corresponding fidelity. If their
+sets differ there is no collision. Otherwise report the two graphs,
+mutation parameters, fresh subsets, row permutation and $L_e$.
+Every output has a witness with all persistent rates frozen and
+describes every matching rate pair on those subsets. The procedure
+uses no word enumeration.
+
+One can do all row comparisons with rational polynomial arithmetic.
+Represent the two fidelities by powers of isolated real roots of
+their respective nonzero certificates. To compare two polynomial
+values at those roots, compute an annihilating polynomial for each
+value. For a polynomial $P$ evaluated at a root of $f$, find a
+rational linear dependence among $1,P,\ldots,P^{\deg f}$ modulo
+$f$. The product of the two resulting annihilators vanishes at
+both values. Refine rational enclosures until they are disjoint
+or until a common open interval containing their union contains
+just one distinct real root of that product. Sturm counts decide
+the latter test. Convergence of the enclosures and finiteness of
+the root set ensure termination. The procedure is finite for every
+fixed problem size and makes no efficiency claim.
+
+\section{Application and scope}
+
+For the source networks take one channel per labelled graph, choosing
+the same reduction rule for all graphs. The history bound is
+$2m-3$ and the reticulation bound is $m-2$. Reversibility gives the
+path marginals and the parent construction gives the landmarks.
+The graph arguments give the additional hypotheses of
+Theorems~\ref{thm:tripod} and~\ref{thm:binaryfamily}. For every alphabet size a
+fit without half rates is therefore identified against every rival,
+at any admissible mutation fidelity. For a specified
+observed law one can form a candidate per graph by taking the positive
+root at its anchor and using the successive landmark ratios. Discard
+candidates outside the parameter ranges or failing the adjacent-site
+test. Comparing each survivor with the observed law at the common
+block bound gives the full-law fibre. For two supplied fits one may
+instead compare conditional rows and use the rate equations of
+Theorem~\ref{thm:locus}. These are population calculations without
+a sample-size guarantee.
+
+The numbered results are formalized for the finite models, ordered
+histories and channels just defined. The graph reduction argument,
+construction of anchors and landmarks, and derivation of the tripod,
+quartet, integer and crossing hypotheses from directed networks are
+graph and model arguments of this paper. This includes pruning
+off-path subtrees and selecting the interior branch. The formal
+statements take these hypotheses as input and include the binary
+tripod calculation, reduction to persistent coordinates, Walsh
+overlap test, freezing criterion and parametrization of all rates.
+The finite certificate through six leaves in
+\texttt{checks/verify\_six.py} and the executable procedures for
+graph enumeration, polynomial root isolation and row comparison
+are outside the Lean proofs.
+
+\begin{thebibliography}{9}
+\bibitem{FM} A. Francis and V. Moulton,
+\emph{Identifiability of tree-child phylogenetic networks under a
+probabilistic recombination-mutation model of evolution},
+Journal of Theoretical Biology 446 (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+\bibitem{AHL} G. Alexandrovich, H. Holzmann and A. Leister,
+\emph{Nonparametric identification and maximum likelihood estimation
+for hidden Markov models}, Biometrika 103 (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+\bibitem{Kiefer} S. Kiefer, A. S. Murawski, J. Ouaknine, B. Wachter and
+J. Worrell, \emph{On the complexity of equivalence and minimisation for
+$\mathbb Q$-weighted automata}, Logical Methods in Computer Science
+9(1), article 8 (2013).
+\url{https://lmcs.episciences.org/908/pdf}.
+\bibitem{Pair} T.-A. Vu-Le, \emph{Independent switching in tree-child
+networks. Pairwise mutation signals and recovery of named rates}.
+Companion manuscript for question \texttt{francis2018-identifiability.3},
+variant \texttt{finite-block-switching}.
+\end{thebibliography}
+\end{document}

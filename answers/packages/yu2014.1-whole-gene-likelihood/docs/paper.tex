@@ -1,0 +1,763 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\M}{\mathcal M}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title{Fitting whole gene trees on species networks with positive likelihood circuits}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fitting a species network involves repeated likelihood evaluations at
+different times and inheritance probabilities. For complete gene-tree
+topologies a population with $r$ incoming lineages has a nonnegative
+Bernstein representation of degree $\binom r2$ in $e^{-t}$. This
+gives an arithmetic circuit independent of the parameter values.
+A reverse pass supplies simultaneous branch and inheritance updates with
+a strict ascent guarantee. A box bound allows safe rejection of candidates,
+and a finite grid controls the loss in log likelihood without a lower
+bound on individual probabilities. For dated trees with a common clock,
+each fixed ordering of gene and network events permits an age search
+over corners, with a controlled perturbation into the open cell.
+\end{abstract}
+
+\section{Search with the complete gene-tree objective}
+
+Yu et al.~\cite[pp.~16449--16450, 16453]{yu} identify joint fitting of
+topology and parameters as the obstacle to scaling their likelihood.
+For independent loci $\ell$ and a nonempty list $\mathcal T_\ell$
+of alternatives at each locus, their equations (2) and (3) give
+\[
+ L=\prod_\ell\left(\frac1{|\mathcal T_\ell|}
+          \sum_{T\in\mathcal T_\ell}p_\ell(T)\right).
+\]
+Here $p_\ell$ is a probability of a labelled topology or a density
+for dated mergers. Averaging over alternative resolutions happens before
+multiplication. A single estimated gene tree is a singleton list.
+
+Ancestral configurations already speed exact evaluation for given
+parameters~\cite{ac}. Implementations can vary parameters during search
+\cite{phylonet} or screen using rooted triples~\cite{mpl}.
+Benchmarks~\cite{hejase} distinguish the cost of fitting complete gene
+trees from the cost of fitting summaries. Here a fixed candidate
+produces a reusable computation of the complete objective. Parameters
+can be shared across loci or assigned separate names. Candidates being
+compared use the same observations. A finite search list can contain a
+neighbourhood, a list from a preliminary screen, or every rooted binary
+topology up to a specified reticulation cap. Bounds over a supplied list
+do not cover candidates omitted by the screen.
+
+The gains concern repeated fitting, multiplicities of observations,
+shared subcomputations and rejection by certified bounds. The method
+can require large ancestral-state spaces, large lists of event
+orders or many grid cells. It gives no general polynomial-time
+algorithm in the taxon count.
+
+\section{The population integral}
+Start with a singleton tree per sampled lineage and run the network
+backwards. A forest $F$ is a list of current rooted trees.
+A coalescence replaces an unordered pair by a binary fork with
+these children. Write $\M(F)$ for the list of possible results,
+retaining multiplicities, and $K_F=\binom{|F|}{2}$.
+The clades of a binary tree are the leaf sets of all its rooted
+subtrees, including its singleton and full clades. The indicator
+$J_T(F)$ equals one exactly when $F$ consists of a single tree with
+the required clades $T$. Thus the label set is retained and child
+order and relative merger ranks are ignored at the output.
+
+\begin{lemma}\label{lem:merger}
+$|\M(F)|=K_F$, and each $G\in\M(F)$ satisfies
+$|G|+1=|F|$ and $K_G<K_F$.
+\end{lemma}
+\begin{proof}
+The first entry pairs with each entry in the tail and the remaining
+pairs lie in the tail. Each replacement removes one entry and leaves
+a nonempty forest. The binomial coefficient decreases by $|G|$.
+\end{proof}
+
+Each pair has merger rate one in coalescent time. A specified pair
+therefore merges first with density $e^{-K_F u}$ at waiting time $u$.
+For a continuation $V$ evaluated on the forest leaving a finite
+population, put
+\begin{align*}
+ E_0(F,t)&=e^{-K_Ft}V(F),\\
+ E_{k+1}(F,t)&=e^{-K_Ft}V(F)
+     +\int_0^t e^{-K_Fu}\sum_{G\in\M(F)}E_k(G,t-u)\,du .
+\end{align*}
+In the ancestral population set $R_0(F)=J_T(F)$ and take
+$R_{k+1}(F)=J_T(F)$ if $K_F=0$. Otherwise put
+\[
+ R_{k+1}(F)=\int_0^\infty e^{-K_Fu}\sum_{G\in\M(F)}R_k(G)\,du.
+\]
+Finite times are nonnegative in the model. The algebraic identities
+use oriented finite integrals, allowing arbitrary real $t$.
+
+\begin{lemma}\label{lem:fuel}
+For $|F|\le k+1$, increasing $k$ by any nonnegative integer leaves
+both integrals unchanged.
+\end{lemma}
+\begin{proof}
+If $k=0$ the list of pairs is empty. For the induction step each
+first pair gives the same child in either expansion, of size at most
+$k$ by Lemma~\ref{lem:merger}. Use induction inside the sums.
+\end{proof}
+
+\section{Positive integration in Bernstein form}
+
+A circuit is built from natural constants, addition, multiplication,
+division by positive integers and draw gates
+\[
+ D_i(A,B)=x_i A+(1-x_i)B.
+\]
+All computational divisions below use positive denominators.
+The formal algebra uses zero for division by zero on arbitrary syntax.
+On the cube all values are nonnegative. Set
+\[
+ H_0(b;a,z)=b_0,\qquad H_{d+1}(b;a,z)
+    =aH_d(b;a,z)+zH_d(b^+;a,z),\quad b^+_j=b_{j+1}.
+\]
+This is the homogeneous Bernstein form with coefficients $b_0,\ldots,b_d$.
+For a control list of circuits $b$, write
+$B_d(b;z)=H_d(b;1-z,z)$ after evaluating the coefficients.
+Indices outside the used prefix can carry arbitrary entries.
+
+\begin{lemma}\label{lem:draw}
+Repeated draws of coordinate $i$ for $d$ steps, returning $b_j$
+on $j$ successes, evaluate $B_d(b;x_i)$.
+\end{lemma}
+\begin{proof}
+The zero-step return is $b_0$. On a success shift the remaining
+control list by one, and on a failure leave the list unchanged.
+The induction formula is exactly that for $H$.
+\end{proof}
+
+\begin{lemma}\label{lem:elevate}
+For degree $d$, let
+\[
+ \widetilde b_j=\frac{(d+1-j)b_j+j b_{j-1}}{d+1},
+ \quad 0\le j\le d+1,
+\]
+omitting terms with multiplier zero. Elevating by any number $k$ of
+these steps leaves $B_d$ unchanged as a function of $z$.
+\end{lemma}
+\begin{proof}
+The recursion is linear in $b$. Repeated use of that recursion gives
+\begin{align*}
+ H_{d+1}(((d+1-j)b_j)_j;a,z)&=(d+1)aH_d(b;a,z),\\
+ H_{d+1}((j b_{j-1})_j;a,z)&=(d+1)zH_d(b;a,z).
+\end{align*}
+For the first identity the unshifted multiplier at the next degree
+increases by one and the shifted multiplier is unchanged. For the
+second it is the shifted multiplier that contributes the extra copy.
+Both identities start at $d=0$ by substitution. Add them and use
+$a+z=1$. Iteration gives the result.
+\end{proof}
+
+\begin{theorem}\label{thm:bernstein}
+For $K=d+1$ and $z=e^{-t}$, every real control list $b$ satisfies
+\[
+ B_K(b;z)=e^{-Kt}b_K+
+  \int_0^t e^{-Ku} K B_{K-1}(b;e^{-(t-u)})\,du .
+\]
+\end{theorem}
+\begin{proof}
+Induction in the recursion gives
+$\partial_a H_K(b;a,z)=K H_{K-1}(b;a,z)$ by the product rule,
+and $H_d(b;wa,wz)=w^d H_d(b;a,z)$.
+Differentiate $-H_K(b;e^{-u}-z,z)$ in $u$ and factor $e^{-u}$
+from the two arguments of the lower-degree form. The derivative is
+the integrand. It is continuous. At $u=t$ the first argument vanishes,
+leaving $-z^K b_K$. At $u=0$ the value is $-B_K(b;z)$.
+Subtract and rearrange.
+\end{proof}
+
+\begin{theorem}\label{thm:root}
+The circuit for $R_k(F)$ returns $J_T(F)$ at termination.
+Otherwise it takes the average of the child circuits over $\M(F)$
+with divisor $K_F$.
+\end{theorem}
+\begin{proof}
+Here $K_F>0$, hence the integral of $e^{-K_Fu}$ on the positive
+half-line is $1/K_F$. The child sum is independent of $u$. Pull
+it out and apply induction to the children.
+\end{proof}
+
+For finite populations suppose $V(F)$ is represented at the current
+parameters by a circuit $C_F$. Build a control list $b_{k,F}$ of
+degree $K_F$ by these rules.
+\begin{itemize}
+\item The last entry is $C_F$. At depth zero all earlier entries are zero.
+\item At positive depth with $K_F>0$, take each child list $b_{k-1,G}$,
+elevate it to degree $K_F-1$, sum the lists entrywise and divide by
+$K_F$. These are the entries preceding $C_F$.
+\end{itemize}
+\begin{theorem}\label{thm:edge}
+$E_k(F,t)=B_{K_F}(b_{k,F};e^{-t})$.
+\end{theorem}
+\begin{proof}
+At depth zero only the all-success term contributes. When $K_F=0$
+there are no pairs by Lemma~\ref{lem:merger}. Otherwise the same
+lemma ensures all child degrees are at most $K_F-1$.
+By induction and Lemma~\ref{lem:elevate} the child sum at remaining
+time $t-u$ equals $K_F$ times the lower-degree form of the first
+$K_F$ entries. Theorem~\ref{thm:bernstein} appends the no-event
+contribution and integrates the child sum.
+\end{proof}
+
+\section{Compiling a network}
+
+Number the nonroot vertices $0,\ldots,v-1$, each with one parent
+or two distinct parents of larger index. The root has index $v$.
+A sample map assigns labelled lineages to vertices.
+A design assigns coordinates to transformed branch lengths and
+inheritance probabilities. An input $x$ encodes settings if it
+equals $e^{-t}$ at each length label and $\gamma$ at each probability
+label. Validity requires membership in the unit cube and positivity
+at every length label. The formal arrays also assign harmless labels
+to unused slots.
+
+\begin{lemma}\label{lem:physical}
+A valid input encodes times $t=-\log x_i\ge0$ on the respective
+edges and inheritance probabilities $\gamma=x_j\in[0,1]$.
+\end{lemma}
+\begin{proof}
+Each length coordinate lies in $(0,1]$, where the logarithm is
+nonpositive. Exponentiation recovers the coordinate. Probability
+bounds follow directly from validity.
+\end{proof}
+
+Maintain a forest at each vertex, initially singleton trees at the
+sample locations. Process vertices in increasing order.
+A continuation is a function of the state after the operation,
+represented at $x$ by a circuit for each such state.
+
+\begin{lemma}\label{lem:route}
+Routing a list $F$ independently to two parents with probabilities
+$x_i,1-x_i$ evaluates the same continuation as a draw gate per lineage.
+\end{lemma}
+\begin{proof}
+At an empty list return the continuation for the accumulated lists.
+Otherwise prepend the first lineage to the chosen list and recurse
+on the tail. The weighted average of the two continuations is $D_i$.
+\end{proof}
+
+\begin{lemma}\label{lem:send}
+At encoded settings, sending $F$ through a finite edge and appending
+its exit forest to the parent's list preserves representation.
+\end{lemma}
+\begin{proof}
+Each exit list gives a represented continuation by updating the
+parent's forest. Apply Theorem~\ref{thm:edge} with $k=|F|$ and
+Lemma~\ref{lem:draw} with the edge's coordinate.
+\end{proof}
+
+\begin{lemma}\label{lem:step}
+An entire vertex operation preserves representation.
+\end{lemma}
+\begin{proof}
+Take the list at the current vertex and clear that slot.
+For a single parent use Lemma~\ref{lem:send}. For a pair send both
+lists successively through their respective branches in one shared
+state, applying that lemma twice. Average over the possible lists
+by Lemma~\ref{lem:route}. Both branches contribute to the same
+subsequent computation, including any later reunion of lineages.
+\end{proof}
+
+The last continuation is the ancestral calculation on the root's
+forest $F$ with depth $|F|$. The network integral is the composition
+of the vertex operations with this terminal value. These first-event
+equations specify the network coalescent with independent parental
+choices. Lemma~\ref{lem:fuel} ensures that each depth allows all
+possible mergers. The terminal test counts exactly the required
+labelled topology without conditioning on its times or order of
+mergers.
+
+\begin{theorem}\label{thm:single}
+At encoded settings the circuit formed by these replacements evaluates
+the whole gene-tree probability.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:root} represents the final continuation.
+Use Lemma~\ref{lem:step} in reverse order of the vertex schedule.
+Evaluate the resulting circuit on the initial state.
+\end{proof}
+
+\begin{theorem}\label{thm:joint}
+For a candidate with valid inputs at every locus, the product
+of the within-locus circuit averages evaluates the joint likelihood.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:physical} each design supplies encoded settings.
+Use Theorem~\ref{thm:single} on each alternative. Addition and
+division implement the average, and the multiplication gates implement
+the independent product.
+\end{proof}
+
+\section{A relative guarantee over topology and parameters}
+
+Define the draw count $d(C)$ recursively. It is zero on constants,
+is unchanged by division, takes the maximum at addition and the sum
+at multiplication, and takes one plus the maximum at a draw.
+
+\begin{lemma}\label{lem:drawdepth}
+If every coefficient has count at most $r$, a degree-$d$ sequence
+of draws has count at most $d+r$.
+\end{lemma}
+\begin{proof}
+At degree zero use the coefficient bound. A further draw adds
+one to the maximum for its two shifted subproblems.
+\end{proof}
+
+\begin{theorem}\label{thm:depth}
+For $n$ sampled lineages and $v$ nonroot vertices the single-tree
+circuit has draw count at most $v(\binom n2+n)$.
+\end{theorem}
+\begin{proof}
+Across all waiting lists there are initially $n$ lineages, since
+each sample has one location. Extracting a list removes its length
+and appending an exit list adds its length. Lemma~\ref{lem:merger}
+shows that no exit list can be longer than the entering one.
+All continuations can therefore be bounded on states with at most
+$n$ lineages.
+
+Suppose a continuation has count at most $r$ on these states.
+Neither forming averages nor degree elevation increases the maximum
+of the coefficient counts. Induction over the child lists therefore
+bounds all control entries by $r$. Lemma~\ref{lem:drawdepth}
+charges at most $\binom m2$ additional draws to an edge carrying
+$m$ lineages. With a pair of parents the two lists have sizes
+$a,b$ with $a+b\le n$. The additional edge cost is at most
+$\binom a2+\binom b2\le\binom n2$.
+Routing contributes at most $n$ draws. The terminal root average
+has count zero, so induction over the $v$ steps gives the bound.
+\end{proof}
+
+\begin{lemma}\label{lem:budget}
+For a candidate $i$ put
+$D_i=\sum_\ell v_i(\binom{n_\ell}2+n_\ell)$.
+Its joint circuit has draw count at most $D_i$.
+\end{lemma}
+\begin{proof}
+Apply Theorem~\ref{thm:depth} to each alternative. A locus average
+takes at most the maximum and a product adds the counts.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+For $x$ in the unit cube let $0\le\rho\le1$. If
+$y_i\ge\rho x_i$ and $1-y_i\ge\rho(1-x_i)$ for every $i$, then
+$C(y)\ge\rho^{d(C)}C(x)$.
+\end{lemma}
+\begin{proof}
+All circuit values on the cube are nonnegative by induction.
+At addition weaken the two bounds to the larger exponent.
+At multiplication multiply the bounds. Division by a constant
+preserves the inequality. At a draw the common exponent for the
+children increases by one because each of the two weights retains
+at least the indicated fraction. Constants start the induction.
+\end{proof}
+
+For integer $k\ge0$, take grid values $(j+1)/(k+2)$ for
+$j=0,\ldots,k$, and set $\rho=(k+1)/(k+2)$.
+\begin{lemma}\label{lem:round}
+For every $x$ in the unit cube there is an interior grid point $y$
+with $y_i\ge\rho x_i$ and $1-y_i\ge\rho(1-x_i)$ simultaneously.
+\end{lemma}
+\begin{proof}
+Choose $j$ with $j\le(k+1)x_i\le j+1$, using $j=k$ at one.
+The right inequality gives the success bound and the left gives
+the failure bound after division by $k+2$.
+\end{proof}
+
+\begin{theorem}\label{thm:global}
+For a finite nonempty family of candidates and finitely many
+coordinates, the grid has a valid interior maximizing choice of
+network and parameters with likelihood $L_*$. For any candidate
+$i$ and valid $x$ in the cube,
+$L_*\ge\rho^{D_i}L_i(x)$.
+\end{theorem}
+\begin{proof}
+Pad unused coordinates to a common finite index set.
+Choose a maximizer on the finite grid. All its points are valid.
+For the particular $x$ apply Lemma~\ref{lem:round}.
+Theorem~\ref{thm:joint} converts both scores to circuit values.
+Lemmas~\ref{lem:positive} and~\ref{lem:budget} compare them with
+factor $\rho^{D_i}$, and the maximizing grid value dominates the
+chosen grid point.
+\end{proof}
+
+\begin{corollary}\label{cor:log}
+If $L_i(x)>0$, then $L_*>0$ and
+$\log L_i(x)-\log L_*\le D_i/(k+1)$.
+\end{corollary}
+\begin{proof}
+Take logarithms in Theorem~\ref{thm:global} and use
+$-\log\rho=\log(1+1/(k+1))\le1/(k+1)$.
+\end{proof}
+For a mean log likelihood this allowance uses the average draw
+budget per locus. It does not require an input lower bound on
+nonzero probabilities.
+
+\paragraph{Adaptive search.}
+On a box $[l,u]$ in the cube, define $U_C$ by ordinary evaluation
+on constants, sums, products and divisions. At a draw use
+\[
+ \max_{p\in\{l_i,u_i\}}\big\{pU_A+(1-p)U_B\big\}.
+\]
+\begin{lemma}\label{lem:envelope}
+For every point of the box, $C(x)\le U_C$.
+\end{lemma}
+\begin{proof}
+Use induction. The arithmetic gates are monotone for nonnegative
+inputs. At a draw replacing the children by their upper bounds
+increases the value weakly, then the remaining affine function
+has maximum at an endpoint.
+\end{proof}
+
+\begin{theorem}\label{thm:prune}
+If the joint bound of a candidate is strictly below a competing
+score, all its valid fits in the box have strictly lower likelihood.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:joint} the likelihood is its circuit value.
+Use Lemma~\ref{lem:envelope} and the strict comparison.
+\end{proof}
+
+\section{Simultaneous local fitting}
+
+The positive circuit allows an update related to expectation
+maximization~\cite{em}, with derivatives of shared computations
+as in circuit inference~\cite{darwiche}. Keep success and failure
+weights separate when differentiating. For log-weight directions
+$f,g$ define the signal $\mathcal S_C(f,g)$ at a fixed interior $x$.
+It vanishes on constants, is additive, obeys the product rule and
+passes through division by a constant. At a draw its value is
+\[
+ x_i(\mathcal S_A+A(x) f_i)
+ +(1-x_i)(\mathcal S_B+B(x)g_i).
+\]
+Let $a_i=\mathcal S_C(e_i,0)$ and $b_i=\mathcal S_C(0,e_i)$
+for coordinate indicators $e_i$. These are unnormalized counts.
+They are nonnegative by the recursion.
+\begin{lemma}\label{lem:counts}
+For finitely many coordinates,
+$\mathcal S_C(f,g)=\sum_i(a_i f_i+b_i g_i)$.
+\end{lemma}
+\begin{proof}
+Induct on the circuit. The arithmetic gates preserve the linear
+form by distributivity. In the draw case the additional contributions
+are supported at the draw's coordinate, as seen by substituting the
+indicator directions.
+\end{proof}
+
+For interior $x,y$, write $G_C$ for the signal with
+$f_i=\log(y_i/x_i)$ and
+$g_i=\log((1-y_i)/(1-x_i))$.
+
+\begin{theorem}\label{thm:tangent}
+$C(y)\ge C(x)+G_C$.
+\end{theorem}
+\begin{proof}
+For every real $z$ prove the stronger inequality
+\[
+ C(y)\ge e^z\big((1-z)C(x)+G_C\big).
+\]
+Constants use $e^z(1-z)\le1$. Addition and division follow directly.
+For a draw apply the induction hypothesis to a child with weights
+$p$ at $x$ and $q$ at $y$, replacing $z$ by $z-\log(q/p)$ and multiplying
+by $q$. The result contributes
+$e^z p((1-z)A(x)+G_A+A(x)\log(q/p))$ for that child. Add the
+contributions.
+
+For $C=AB$, if $A(x)=0$ then $G_A=0$. Indeed at an interior input
+a vanishing sum or draw requires both children to vanish, and a
+vanishing product has a vanishing factor, giving this assertion by
+induction. The right side then vanishes. Otherwise use
+$w=G_A/A(x)$ for $A$ and $z-w$ for $B$. The first inequality gives
+$A(y)\ge e^w A(x)$. Multiply by the nonnegative $B(y)$ and substitute
+its bound. The product rule gives the desired expression.
+Finally put $z=0$.
+\end{proof}
+
+For damping $w>0$, update all coordinates at once by
+\[
+ y_i=\frac{a_i+w x_i}{a_i+b_i+w}.
+\]
+\begin{theorem}\label{thm:ascent}
+If $x$ is interior, so is $y$, and
+\[
+ C(y)\ge C(x)+\sum_i\frac{w(y_i-x_i)^2}{y_i(1-y_i)} .
+\]
+\end{theorem}
+\begin{proof}
+The update and its complement have positive numerators.
+By Theorem~\ref{thm:tangent} and Lemma~\ref{lem:counts} it suffices
+to bound $a_i f_i+b_i g_i$. Use
+$\log(v/u)\ge(v-u)/v$ for positive $u,v$, once on the coordinate
+and once on its complement. The result is at least
+\[
+ (y_i-x_i)\left(\frac{a_i}{y_i}-\frac{b_i}{1-y_i}\right)
+   =\frac{w(y_i-x_i)^2}{y_i(1-y_i)}
+\]
+by the update equation.
+\end{proof}
+
+\begin{corollary}\label{cor:step}
+For a candidate's joint circuit, a changed update strictly increases
+the whole likelihood.
+\end{corollary}
+\begin{proof}
+A changed coordinate gives a strictly positive summand in
+Theorem~\ref{thm:ascent}. Both points are valid, so apply
+Theorem~\ref{thm:joint}.
+\end{proof}
+
+This local rule need not reach a global optimum. In particular the
+draws are auxiliary variables of the chosen circuit. Simplifications
+preserving the likelihood can affect step sizes.
+
+\subsection{One pass for all counts}
+
+A tape is a list of register assignments from the circuit operations.
+Each gate reads the current register values before writing. If the
+register expressions at a point of the tape are $\sigma_r$, pair
+register sensitivities $s_r$ and count accumulators $u_i,v_i$ with
+directions by
+\[
+ \sum_r s_r\mathcal S_{\sigma_r}(f,g)
+   +\sum_i(u_i f_i+v_i g_i).
+\]
+Run the following reverse rule using the forward values.
+At a write read its sensitivity $w$ and clear that register's
+sensitivity. For addition accumulate $w$ at both input registers.
+At multiplication use $w$ times the other input's value at each
+register. At division use $w$ divided by the divisor. Constants pass
+nothing back. For a draw add $w x_i,w(1-x_i)$ at the respective
+inputs and $w x_i A(x),w(1-x_i)B(x)$ at $u_i,v_i$.
+
+\begin{theorem}\label{thm:reverse}
+The pairing before a tape with the reverse sensitivities equals the
+pairing after the tape with the specified terminal sensitivities.
+\end{theorem}
+\begin{proof}
+On one write, clearing removes $w$ times the signal of the written
+expression from the pairing. The reverse additions restore exactly
+that term by the signal recursion. Repeated input registers receive
+both contributions. Forward values equal evaluations of the updated
+expressions by inspection of the gate types. Apply induction to the
+remaining tape and then the one-write identity.
+\end{proof}
+
+\begin{theorem}\label{thm:sweep}
+Starting with zero registers, one forward pass evaluates a selected
+output. A reverse pass seeded by one there and zero elsewhere returns
+all its counts $a_i,b_i$.
+\end{theorem}
+\begin{proof}
+Induction over assignments gives the forward claim.
+Theorem~\ref{thm:reverse} pairs the selected output's signal with
+the initial pairing after reversal. Initial register signals vanish.
+Use each of the indicator directions to read the corresponding count.
+\end{proof}
+
+With mutable arrays each gate needs a bounded number of scalar
+operations in either direction. Storage includes the values needed
+on reversal. This is an arithmetic cost description of the
+implementation. It excludes constructing the tape, allocation and
+rational bit costs. Shared registers can be used for repeated
+subexpressions across candidates and loci.
+
+\section{Dated inputs and continuous ages}
+
+In equation (5) of \cite{yu}, a compatible history records choices of
+parents and the populations of the observed mergers.
+Consider a common coalescent clock on a bounded calendar.
+Between consecutive distinct fixed event times there is an epoch
+$i$ of length $c_i>0$. Include sampling times and calendar endpoints
+among the cuts. Fix the order of all free network events relative to
+one another and these cuts. In epoch $i$ they divide time into a
+nonempty finite ordered set $S_i$ of slots. Write $t_{ij}$ for the
+duration of slot $j$, with $\sum_j t_{ij}=c_i$. In a strict cell the
+durations are positive. Use its closure $t_{ij}\ge0$ for bounding
+the density approached from that cell. A corner of this closure need
+not implement the same histories under an exact tie convention.
+
+For each locus and each alternative take its finite list of
+compatible histories in this order. Each history supplies the
+lineage counts in all contemporaneous populations of each slot,
+and all its Bernoulli choices of parents. The proofs take these
+lists as inputs. For one history let $q_{ij}$ be the sum over
+populations in slot $ij$ of the pair counts. Set
+$E(q,t)=\sum_{ij} q_{ij} t_{ij}$.
+
+\begin{lemma}\label{lem:history}
+The history density is $e^{-E(q,t)}C(x)$ where $C$ is the product
+of draw gates returning the weights of the chosen outcomes.
+\end{lemma}
+\begin{proof}
+The slot survival factors in the density multiply to
+$\prod_{ij}e^{-q_{ij}t_{ij}}=e^{-E(q,t)}$.
+The density factor for a specified merger pair is its unit rate.
+Each routing choice contributes its success or failure weight,
+equal to the stated gate with children one and zero in the
+corresponding order.
+\end{proof}
+
+\begin{theorem}\label{thm:dated}
+For fixed order the dated likelihood is a finite sum
+\[
+ L(x,t)=\sum_h e^{-E(q^h,t)} C_h(x)
+\]
+of terms with nonnegative coefficients on the probability cube.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:history} and sum over compatible histories.
+Divide each circuit by the size of the alternative list at its
+locus. Distribute the independent product, adding rate arrays and
+multiplying circuits. The empty product contributes one with
+rate zero.
+\end{proof}
+
+A corner $t^r$ puts each full epoch $c_i$ in the slot selected by
+$r_i\in S_i$. For an array $t$ in the closure put
+$\pi_r=\prod_i (t_{i,r_i}/c_i)$.
+
+\begin{lemma}\label{lem:boxes}
+The weights $\pi_r$ are nonnegative, sum to one and satisfy
+$\sum_r\pi_r t^r_{ij}=t_{ij}$.
+\end{lemma}
+\begin{proof}
+Each epoch gives a probability vector. Expand the product of the
+epoch sums to get total weight one. Fixing the slot in one epoch
+leaves the other sums unchanged at one. Multiply the resulting
+marginal probability $t_{ij}/c_i$ by $c_i$.
+\end{proof}
+
+\begin{theorem}\label{thm:corner}
+For any feasible array $t$ in the closure and fixed inheritance
+$x$, some corner of that cell has likelihood at least $L(x,t)$
+when evaluated by its cell formula.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:dated} and Lemma~\ref{lem:boxes}, the negative
+exposure of each term is the $\pi$-average of its corner values.
+Convexity of the exponential bounds its exponential by the
+corresponding average. Multiply by the nonnegative circuit values
+and sum. A maximizing corner dominates the resulting weighted average.
+\end{proof}
+
+Choose a strictly feasible reference $t^0$ and $0<\delta\le1$.
+Let $s^r=(1-\delta)t^r+\delta t^0$.
+Write $D=\max_h d(C_h)$ and $H=\max_h E(q^h,t^0)$, taking a
+maximum over an empty list as zero.
+
+\begin{theorem}\label{thm:datefit}
+With finitely many inheritance coordinates some interior grid
+point $y$ and perturbed corner $s^r$ have positive slot durations
+with the prescribed epoch sums and satisfy
+\[
+ L(y,s^r)\ge e^{-\delta H}\rho^D L(x,t)
+\]
+for every inheritance vector in the cube and every $t$ in the
+cell closure.
+\end{theorem}
+\begin{proof}
+Take a maximizing perturbed corner and grid point over the finite
+list. The epoch sums are preserved, and every slot gets at least
+its positive reference fraction.
+For an arbitrary competitor first choose a dominating corner by
+Theorem~\ref{thm:corner} and round its inheritance vector by
+Lemma~\ref{lem:round}. In the expansion of
+Theorem~\ref{thm:dated}, Lemma~\ref{lem:positive} retains at least
+$\rho^D$ in every circuit. The exposure at that corner increases
+under perturbation by at most $\delta H$ by linearity and
+nonnegativity. Multiply the bounds, sum over terms and use the
+choice of the maximizer.
+\end{proof}
+
+\begin{lemma}\label{lem:datedcost}
+Let $D',H'$ be the sums over loci of the respective within-locus
+maxima of draw count and reference exposure over all alternative
+histories, with the same empty convention. Then $D\le D'$ and
+$H\le H'$.
+\end{lemma}
+\begin{proof}
+The initial product term has both costs zero. At each step the
+new terms pair a locus term with a remaining product term.
+Draw counts and exposures both add upon multiplication, and
+the within-locus division contributes neither cost. Induction
+gives the bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:implementation}
+The guarantee $L(y,s^r)\ge e^{-\delta H'}\rho^{D'} L(x,t)$
+requires no enumeration of the joint cross product of histories.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:dated} gives nonnegativity.
+Theorem~\ref{thm:datefit} and Lemma~\ref{lem:datedcost}
+give the weaker bound since $0<\rho\le1$. Compute the allowances
+from the separate lists and evaluate the product of averages
+directly.
+\end{proof}
+
+Apply this result separately to each feasible order and candidate.
+A maximum over a finite family of their fits retains each competitor's
+own guarantee. Cell enumeration can itself be expensive. The
+dated calculation requires known rates in a common time unit and
+compatible histories for each cell. A boundary having its own
+tie rules must be treated with its own history list.
+
+\paragraph{Computational checks.}
+The accompanying implementation tests the positive representation
+against a separate signed expansion summing over all mergers.
+It compares reverse counts with independent forward sensitivities,
+checks the ascent inequality and evaluates complete topology families.
+The dated tests construct compatible histories and check an interior
+perturbation. The executable report distinguishes exact checks from
+floating point stress cases. The numbered results concern the
+mathematics, including the tape rules. Program execution and
+enumeration of compatible dated histories are outside the proof.
+
+\begin{thebibliography}{9}
+\bibitem{yu} Y. Yu, J. Dong, K. J. Liu and L. Nakhleh.
+Maximum likelihood inference of reticulate evolutionary histories.
+\emph{PNAS} 111 (2014), 16448--16453. \doi{10.1073/pnas.1407950111}.
+\bibitem{ac} Y. Yu, N. Ristic and L. Nakhleh.
+Fast algorithms and heuristics for phylogenomics under ILS and hybridization.
+\emph{BMC Bioinformatics} 14, Suppl. 15 (2013), S6.
+\doi{10.1186/1471-2105-14-S15-S6}.
+\bibitem{phylonet} D. Wen, Y. Yu, J. Zhu and L. Nakhleh.
+Inferring phylogenetic networks using PhyloNet.
+\emph{Systematic Biology} 67 (2018), 735--740.
+\doi{10.1093/sysbio/syy015}.
+\bibitem{mpl} Y. Yu and L. Nakhleh.
+A maximum pseudo-likelihood approach for phylogenetic networks.
+\emph{BMC Genomics} 16, Suppl. 10 (2015), S10.
+\doi{10.1186/1471-2164-16-S10-S10}.
+\bibitem{hejase} H. A. Hejase and K. J. Liu.
+A scalability study of phylogenetic network inference methods using
+empirical datasets and simulations involving a single reticulation.
+\emph{BMC Bioinformatics} 17 (2016), 422.
+\doi{10.1186/s12859-016-1277-1}.
+\bibitem{em} A. P. Dempster, N. M. Laird and D. B. Rubin.
+Maximum likelihood from incomplete data via the EM algorithm.
+\emph{Journal of the Royal Statistical Society B} 39 (1977), 1--38.
+\doi{10.1111/j.2517-6161.1977.tb01600.x}.
+\bibitem{darwiche} A. Darwiche.
+A differential approach to inference in Bayesian networks.
+\emph{Journal of the ACM} 50 (2003), 280--305.
+\doi{10.1145/765568.765570}.
+\end{thebibliography}
+\end{document}

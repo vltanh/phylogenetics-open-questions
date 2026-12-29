@@ -1,0 +1,273 @@
+version: v0.4
+project:
+  name: Quartet topology ambiguity from expected k-mer distances
+  description: For every fixed word length k ≥ 2 and sequence length m ≥ k, the expected distances
+    on distinct quartet splits overlap on an open set. Both population parameters may lie arbitrarily
+    near any positive cut on opposite sides. Known population or k = 1 separates the resolved splits.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62B10
+sources:
+- title: Quartet topology ambiguity from expected k-mer distances
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Derives a common inward velocity on distinct splits, open overlap across population cuts,
+    and full dimension of the intersection. Includes a rational two-mer example.
+- title: Identifiability of phylogenetic parameters from k-mer data under the coalescent
+  authors:
+  - Chris Durden
+  - Seth Sullivant
+  id: doi:10.1007/s11538-018-0399-1
+  type: article
+  location: Bulletin of Mathematical Biology 81 (2019), pp. 431–451
+  relationship: background
+  note: Corollary 2.3 and equation (2) specify the expectation. Definition 4.1 gives the dimension
+    criterion. The question precedes Proposition 4.4.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Failure of generic quartet topology identification from expected distances for each fixed
+    k ≥ 2. Competing fits have positive finite branches, arbitrarily short internal lengths and arbitrarily
+    long pendant lengths. The observation uses a common unknown population within a fit, arbitrary
+    unrooted branch lengths and a single word length.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the exact source image and dimension criterion, derive the population
+      dependence of the strict derivatives, and test the predicted competing fits by rational inversion.
+  notes: Challenge states the definitions directly. Solution imports the proof library.
+fidelity:
+  divergences: Lean starts with the published coalescent expectation in fidelity coordinates and
+    uses dimension by coordinate projection. The paper discusses the logarithmic length conversion,
+    semialgebraicity and permutations of taxon labels. The stochastic derivation belongs to Durden
+    and Sullivant. For the rational example Lean checks inverses, and a separate symbolic calculation
+    checks determinant values.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof library passes the declaration audit. Comparator verifies the exported statements
+    with Lean, verified Con-Ron and NanoDa. Independent symbolic differentiation and rational interval
+    inversion test the example and competing fits.
+alignment:
+  namespace: QuartetKmerChallenge
+  statements:
+  - source: lem:distance
+    lean: QuartetKmerChallenge.source_formula
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:distance
+    lean: QuartetKmerChallenge.expected_distance_eq_iff
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:distance
+    lean: QuartetKmerChallenge.mer_normalized_distance_eq_iff
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:source
+    lean: QuartetKmerChallenge.source_realization
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:paths
+    lean: QuartetKmerChallenge.path_products_positive
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:paths
+    lean: QuartetKmerChallenge.opposite_path_products
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:known
+    lean: QuartetKmerChallenge.merSignal_strictMono
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:known
+    lean: QuartetKmerChallenge.fixed_population_distinct
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:known
+    lean: QuartetKmerChallenge.one_mer_distinct
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:inverse
+    lean: QuartetKmerChallenge.overlap_two_constraints
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:inverse
+    lean: QuartetKmerChallenge.exists_open_overlap_of_inward_direction
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:parameters
+    lean: QuartetKmerChallenge.exists_open_source_ambiguity
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:tangent
+    lean: QuartetKmerChallenge.slopeX_pos
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:tangent
+    lean: QuartetKmerChallenge.population_tangent
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:tangent
+    lean: QuartetKmerChallenge.population_tangent_pos
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:tangent
+    lean: QuartetKmerChallenge.population_ratio_derivative
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:scales
+    lean: QuartetKmerChallenge.small_fidelity_ordering
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:scales
+    lean: QuartetKmerChallenge.exists_positive_population_quotients
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:derivatives
+    lean: QuartetKmerChallenge.mer_star_same_image
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:derivatives
+    lean: QuartetKmerChallenge.merChart12_hasStrictFDerivAt
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:derivatives
+    lean: QuartetKmerChallenge.merChart14_hasStrictFDerivAt
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:derivatives
+    lean: QuartetKmerChallenge.unit_jacobians
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: QuartetKmerChallenge.quotient12
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: QuartetKmerChallenge.quotient14
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: QuartetKmerChallenge.quotient_injectivity
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: QuartetKmerChallenge.quotient_inward_coordinate
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:inward
+    lean: QuartetKmerChallenge.merJacobian12_injective
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:inward
+    lean: QuartetKmerChallenge.merJacobian14_injective
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:inward
+    lean: QuartetKmerChallenge.opposite_population_velocities
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:band
+    lean: QuartetKmerChallenge.band_overlap
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: cor:signals
+    lean: QuartetKmerChallenge.all_k_open_overlap
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: cor:signals
+    lean: QuartetKmerChallenge.all_k_open_parameter_ambiguity
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: cor:signals
+    lean: QuartetKmerChallenge.band_parameter_ambiguity
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:distance
+    lean: QuartetKmerChallenge.all_k_distance_open_overlap
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:distance
+    lean: QuartetKmerChallenge.all_k_distance_collision
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:distance
+    lean: QuartetKmerChallenge.band_expected_distance_overlap
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:distance
+    lean: QuartetKmerChallenge.overlap_iff
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:dimension
+    lean: QuartetKmerChallenge.source_open_overlap
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:dimension
+    lean: QuartetKmerChallenge.dimension_of_open_subset
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: thm:dimension
+    lean: QuartetKmerChallenge.definition_4_1_fails
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:certificate
+    lean: QuartetKmerChallenge.two_mer_charts
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:certificate
+    lean: QuartetKmerChallenge.star_same_image
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:certificate
+    lean: QuartetKmerChallenge.rational_derivatives
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:certificate
+    lean: QuartetKmerChallenge.nonsingular_certificate
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: lem:certificate
+    lean: QuartetKmerChallenge.inward_certificate
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:example
+    lean: QuartetKmerChallenge.two_mer_open_overlap
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:example
+    lean: QuartetKmerChallenge.two_mer_open_parameter_ambiguity
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:example
+    lean: QuartetKmerChallenge.normalized_distance_eq_iff
+    module: QuartetKmer.Solution
+    status: kernel-verified
+  - source: prop:example
+    lean: QuartetKmerChallenge.two_mer_distance_collision
+    module: QuartetKmer.Solution
+    status: kernel-verified
