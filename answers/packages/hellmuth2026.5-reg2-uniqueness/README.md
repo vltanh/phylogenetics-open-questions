@@ -1,21 +1,30 @@
 # When sparse LCA comparisons determine the 2-regularization
 
-The [manuscript](docs/paper.pdf) addresses the question in [Hellmuth, Lindeberg and Moulton, Section 8](https://arxiv.org/abs/2606.16963v1). The input specifies the leaf labels and every observed ancestor comparison between defined pairwise LCAs sharing one leaf. The criterion decides whether all DAGs realizing exactly those observations have the same 2-regularization. A feasible additional pair or a feasible one-leaf cluster expansion gives an ambiguity witness.
+The [paper](docs/paper.pdf) gives a polynomial-time characterization for [hellmuth2026.5](../../../questions/hellmuth2026.5.json). It considers all finite directed acyclic graphs on the given leaves with exactly the observed comparisons. A pairwise least common ancestor (LCA) may be undefined. The sparse relation compares defined pairs sharing one leaf.
 
-The Python implementation uses the standard library. The first example has a unique regularization with an undefined LCA. The second admits distinct regularizations with the same support.
+Construct the least closed cluster table on the observed pairs. The regularization is unique exactly when no absent pair can be added and no forced row can gain a new leaf followed by closure without changing the sparse relation. The same tests decide uniqueness of the full non-strict LCA relation.
 
-```sh
-python3 code/identify.py examples/unique-undefined.json
-python3 code/identify.py examples/ambiguous-membership.json
-python3 checks/verify.py
-```
+Optional pair supports can be chosen independently. If there are $k$ optional pairs, there are $2^k$ supports and at least that many distinct regularizations. The possible leaves in a single row can depend on one another. [Examples](RESEARCH.md) illustrate the distinction.
 
-A unique answer includes its Hasse DAG and a realizing DAG. An ambiguous answer includes an alternative regularization and a DAG that realizes it. A forced but unlisted comparison certifies inconsistent input.
+## Running the test
 
-The [review](docs/REPORT.md) gives the source, mathematical and computational scope. The [Lean package](lean/Regularization/Verified.lean) proves the exact cluster-table criterion and the least table construction. The manuscript supplies the correspondence between tables and DAGs.
+Use Python 3.11 or later and the standard library.
 
 ```sh
-cd lean
-lake build
-lake env lean -DwarningAsError=true scripts/Audit.lean
+python3 -B code/identify.py examples/unique-undefined.json
+python3 -B code/identify.py examples/ambiguous-membership.json
+python3 -B code/identify.py --choices examples/nonjoint-membership.json
+python3 -B checks/verify.py
 ```
+
+The input is JSON. `leaves` lists distinct nonempty strings. Each entry of `comparisons` is an ordered pair of doubletons with exactly one common label. The first LCA is below or equal to the second. All unlisted comparisons are absent.
+
+* A unique result supplies a Hasse DAG and a realizing DAG.
+* An ambiguous result includes an alternative regularization and a DAG that realizes it. The output identifies a feasible new pair or leaf.
+* An inconsistent result gives forced comparisons missing from the input.
+
+With `--choices`, consistent results include the forced pairs with required and individually possible leaf sets, the optional and impossible pairs, and the exponent `support_exponent` of the support count. The [implementation](code/regularization.py) uses bitsets and cached Horn closures.
+
+## Verification
+
+The [proof guide](docs/FORMALIZATION.md) covers reachability orders, DAG witnesses, leaf-fixing isomorphisms, support choices and uniqueness. The paper explains the graph operations and time bounds. The [source review](docs/REPORT.md) discusses the literature and test scope. See [local verification](SUBMISSION.md) for the pinned Lean build, Comparator, declaration audit and archive checks.

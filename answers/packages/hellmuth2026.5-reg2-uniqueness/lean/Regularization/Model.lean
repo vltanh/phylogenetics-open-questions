@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace Regularization
 
@@ -55,5 +55,30 @@ def AddSupport {Leaf : Type*} [DecidableEq Leaf]
 noncomputable def Expand {Leaf : Type*} [Fintype Leaf] [DecidableEq Leaf]
     (table : MaskTable Leaf) (p : PairMask Leaf) (x : Leaf) : MaskTable Leaf :=
   fun q => (table q).map (CloseWith (Enable table p x))
+
+variable {Leaf : Type*} [DecidableEq Leaf]
+
+/-- Extending a table only adds supported rows or enlarges existing masks. -/
+def Extends (small large : MaskTable Leaf) : Prop :=
+  ∀ q a, small q = some a → ∃ b, large q = some b ∧ a ⊆ b
+
+variable [Fintype Leaf]
+
+/-- A pair is forced into the support if it occurs on either side of an observation. -/
+def Observed (view : PairMask Leaf → PairMask Leaf → Prop) (q : PairMask Leaf) : Prop :=
+  ∃ p, view p q ∨ view q p
+
+def seedRow (view : PairMask Leaf → PairMask Leaf → Prop)
+    (q : PairMask Leaf) : Finset Leaf := by
+  classical
+  exact univ.filter (fun x => x ∈ q.val ∨ ∃ p, view p q ∧ x ∈ p.val)
+
+def seedTable (view : PairMask Leaf → PairMask Leaf → Prop) : MaskTable Leaf := by
+  classical
+  exact fun q => if Observed view q then some (seedRow view q) else none
+
+/-- Close the seeds under the implications from every pair in the observed support. -/
+def leastTable (view : PairMask Leaf → PairMask Leaf → Prop) : MaskTable Leaf :=
+  fun q => (seedTable view q).map (CloseWith (Obeys (seedTable view)))
 
 end Regularization

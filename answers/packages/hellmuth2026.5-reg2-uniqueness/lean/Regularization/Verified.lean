@@ -1,7 +1,6 @@
 module
 
-public import Regularization.Model
-import all Regularization.Model
+public import Regularization.ReachDefs
 
 public noncomputable section
 
@@ -166,10 +165,6 @@ private theorem addSupport_closed {table : MaskTable Leaf} {p : PairMask Leaf}
         have he := pair_eq_of_subset (by simpa [← hq] using hsub : r.val ⊆ p.val)
         exact (h he).elim
       · exact valid.2 q b (by simpa [AddSupport, h'] using hq) r a hr' hsub
-
-/-- Extending a table only adds supported rows or enlarges existing masks. -/
-def Extends (small large : MaskTable Leaf) : Prop :=
-  ∀ q a, small q = some a → ∃ b, large q = some b ∧ a ⊆ b
 
 private theorem sparse_of_extends {small large : MaskTable Leaf}
     (h : Extends small large) {p q : PairMask Leaf} (hs : Sparse small p q) :
@@ -342,28 +337,11 @@ theorem exact_sparse_uniqueness_criterion
         (expand_closed leastValid.1 p x) (expand_extends least p x)
         (extends_expand_of_membership hb hexact.1 hp hx))
 
-/-- A pair is forced into the support if it occurs on either side of an observation. -/
-def Observed (view : PairMask Leaf → PairMask Leaf → Prop) (q : PairMask Leaf) : Prop :=
-  ∃ p, view p q ∨ view q p
-
-private def seedRow (view : PairMask Leaf → PairMask Leaf → Prop)
-    (q : PairMask Leaf) : Finset Leaf := by
-  classical
-  exact univ.filter (fun x => x ∈ q.val ∨ ∃ p, view p q ∧ x ∈ p.val)
-
 private theorem mem_seedRow {view : PairMask Leaf → PairMask Leaf → Prop}
     {q : PairMask Leaf} {x : Leaf} :
     x ∈ seedRow view q ↔ x ∈ q.val ∨ ∃ p, view p q ∧ x ∈ p.val := by
   classical
   simp [seedRow]
-
-private def seedTable (view : PairMask Leaf → PairMask Leaf → Prop) : MaskTable Leaf := by
-  classical
-  exact fun q => if Observed view q then some (seedRow view q) else none
-
-/-- Close the seeds under the implications from every pair in the observed support. -/
-def leastTable (view : PairMask Leaf → PairMask Leaf → Prop) : MaskTable Leaf :=
-  fun q => (seedTable view q).map (CloseWith (Obeys (seedTable view)))
 
 private theorem seedTable_of_observed {view : PairMask Leaf → PairMask Leaf → Prop}
     {q : PairMask Leaf} (hq : Observed view q) :
@@ -452,6 +430,121 @@ theorem least_table_uniqueness (view : PairMask Leaf → PairMask Leaf → Prop)
   obtain ⟨_, witness⟩ := consistent
   exact exact_sparse_uniqueness_criterion view (leastTable view)
     (leastTable_exact_of_exists witness) (fun _ h => leastTable_forced h)
+
+/-- Feasibility of adding a support row decides whether that pair can be defined. -/
+theorem support_possible (view : PairMask Leaf → PairMask Leaf → Prop)
+    (p : PairMask Leaf) (missing : leastTable view p = none) :
+    ExactView view (AddSupport (leastTable view) p) ↔
+      ∃ other a, ExactView view other ∧ other p = some a := by
+  constructor
+  · intro h
+    exact ⟨_, p.val, h, by simp [AddSupport]⟩
+  · rintro ⟨other, a, ho, hp⟩
+    exact exact_between (leastTable_exact_of_exists ho) ho
+      (addSupport_closed (p := p) (leastTable_closed view)) (addSupport_extends missing)
+      (extends_addSupport_of_present (leastTable_forced ho) ho.1.1 hp)
+
+/-- Any collection of individually feasible support additions is jointly realizable. -/
+theorem jointly_possible (view : PairMask Leaf → PairMask Leaf → Prop)
+    (hc : ExactView view (leastTable view)) (ps : Finset (PairMask Leaf))
+    (fresh : ∀ p ∈ ps, leastTable view p = none) :
+    ExactView view (addPairs (leastTable view) ps) ↔
+      ∀ p ∈ ps, ExactView view (AddSupport (leastTable view) p) := by
+  constructor
+  · intro h p hp
+    exact (support_possible view p (fresh p hp)).mpr
+      ⟨_,p.val,h,by simp [addPairs,hp]⟩
+  · intro h
+    induction ps using Finset.induction_on with
+    | empty =>
+      have e : addPairs (leastTable view) ∅ = leastTable view := by
+        funext p
+        simp [addPairs]
+      rwa [e]
+    | @insert p ps hp ih =>
+      have old := ih (fun q hq => fresh q (mem_insert_of_mem hq))
+        (fun q hq => h q (mem_insert_of_mem hq))
+      let t := addPairs (leastTable view) ps
+      have missing : t p = none := by
+        simp [t, addPairs,hp,fresh p (mem_insert_self p ps)]
+      have next : addPairs (leastTable view) (insert p ps) = AddSupport t p := by
+        funext q
+        by_cases he : q = p <;> simp [AddSupport,t,addPairs,he]
+      rw [next]
+      refine ⟨addSupport_closed old.1,?_⟩
+      have single := h p (mem_insert_self p ps)
+      have blocked := (missing_support_invisible_iff (fresh p (mem_insert_self p ps))).mp
+        (fun q r => (single.2 q r).trans (hc.2 q r).symm)
+      have clear : ∀ q b, t q = some b → (p.val ∩ q.val).card = 1 → ¬ p.val ⊆ b := by
+        intro q b hq hmeet hs
+        by_cases ha : q ∈ ps
+        · have e : q.val = b := by simpa [t,addPairs,ha] using hq
+          have ep : p = q := pair_eq_of_subset (hs.trans (ge_of_eq e))
+          exact hp (ep.symm ▸ ha)
+        · exact blocked q b (by simpa [t, addPairs,ha] using hq) hmeet hs
+      exact fun q r => ((missing_support_invisible_iff missing).mpr clear q r).trans (old.2 q r)
+
+theorem support_families (view : PairMask Leaf → PairMask Leaf → Prop)
+    (ps qs : Finset (PairMask Leaf))
+    (hp : ∀ p ∈ ps, leastTable view p = none)
+    (hq : ∀ q ∈ qs, leastTable view q = none)
+    (vp : ExactView view (addPairs (leastTable view) ps))
+    (vq : ExactView view (addPairs (leastTable view) qs)) :
+    ClusterFamily (addPairs (leastTable view) ps) =
+      ClusterFamily (addPairs (leastTable view) qs) ↔ ps = qs := by
+  have key (s : Finset (PairMask Leaf)) (hs : ExactView view (addPairs (leastTable view) s))
+      (p : PairMask Leaf) (h : leastTable view p = none) :
+      p.val ∈ ClusterFamily (addPairs (leastTable view) s) ↔ p ∈ s := by
+    constructor
+    · intro hmem
+      by_contra hout
+      exact unsupported_pair_mask_is_new hs.1.1 (p := p) (by simp [addPairs,hout,h]) hmem
+    · intro hin
+      exact Or.inr ⟨p,by simp [addPairs,hin]⟩
+  constructor
+  · intro e
+    ext p
+    constructor
+    · intro h
+      rw [← key qs vq p (hp p h), ← e]
+      exact (key ps vp p (hp p h)).mpr h
+    · intro h
+      rw [← key ps vp p (hq p h),e]
+      exact (key qs vq p (hq p h)).mpr h
+  · rintro rfl
+    rfl
+
+/-- Testing one leaf in a forced row decides whether it occurs in any exact realization. -/
+theorem membership_possible (view : PairMask Leaf → PairMask Leaf → Prop)
+    (p : PairMask Leaf) (a : Finset Leaf) (ha : leastTable view p = some a) (x : Leaf) :
+    ExactView view (Expand (leastTable view) p x) ↔
+      ∃ other b, ExactView view other ∧ other p = some b ∧ x ∈ b := by
+  constructor
+  · intro h
+    exact ⟨_, _, h, expand_row ha, (closeWith_enable (leastTable view) p x a).2
+      (((leastTable_closed view).1 p a ha).trans (seed_subset_closeWith _ _))⟩
+  · rintro ⟨other,b,ho,hp,hx⟩
+    exact exact_between (leastTable_exact_of_exists ho) ho
+      (expand_closed (leastTable_closed view) p x) (expand_extends (leastTable view) p x)
+      (extends_expand_of_membership (leastTable_forced ho) ho.1 hp hx)
+
+theorem no_change_forces_table (view : PairMask Leaf → PairMask Leaf → Prop)
+    (h : NoChange view) (other : MaskTable Leaf) (ho : ExactView view other) :
+    other = leastTable view := by
+  funext p
+  cases hp : leastTable view p with
+  | none =>
+    cases he : other p with
+    | none => rfl
+    | some a =>
+      exact (h.1 p hp ((support_possible view p hp).mpr ⟨_, _, ho, he⟩)).elim
+  | some a =>
+    obtain ⟨b,hb,hab⟩ := leastTable_forced ho p a hp
+    have hba : b ⊆ a := by
+      intro x hx
+      by_contra hfresh
+      exact h.2 p a x hp hfresh ((membership_possible view p a hp x).mpr ⟨_,_,ho,hb,hx⟩)
+    rwa [Subset.antisymm hab hba]
 
 end Uniqueness
 

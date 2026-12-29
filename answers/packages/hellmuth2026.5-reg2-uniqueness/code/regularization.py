@@ -1,4 +1,5 @@
 """Determine 2-regularization from exact triple-like LCA comparisons."""
+
 from functools import cache
 from itertools import combinations
 
@@ -16,8 +17,12 @@ def subset(a, b):
 
 def sparse_rows(rows):
     """Sparse comparisons of a closed system of defined-pair LCA masks."""
-    return {(p, q) for q, target in rows.items() for p in rows
-            if (p & q).bit_count() == 1 and subset(p, target)}
+    return {
+        (p, q)
+        for q, target in rows.items()
+        for p in rows
+        if (p & q).bit_count() == 1 and subset(p, target)
+    }
 
 
 def closure_under(seeds):
@@ -63,11 +68,17 @@ class Observation:
         for source, target in comparisons:
             p, q = self.pair_mask(source), self.pair_mask(target)
             if (p & q).bit_count() != 1:
-                raise ValueError("a sparse comparison must use distinct pairs with one shared leaf")
+                raise ValueError(
+                    "a sparse comparison must use distinct pairs with one shared leaf"
+                )
             self.sparse.add((p, q))
 
     def pair_mask(self, pair):
-        if len(pair) != 2 or len(set(pair)) != 2 or any(x not in self.bits for x in pair):
+        if (
+            len(pair) != 2
+            or len(set(pair)) != 2
+            or any(x not in self.bits for x in pair)
+        ):
             raise ValueError("each pair must contain two distinct named leaves")
         return self.bits[pair[0]] | self.bits[pair[1]]
 
@@ -85,14 +96,20 @@ class Observation:
         for pair in self.pairs:
             if pair in least:
                 continue
-            blocked = any((pair & q).bit_count() == 1 and subset(pair, mask)
-                          for q, mask in least.items())
+            blocked = any(
+                (pair & q).bit_count() == 1 and subset(pair, mask)
+                for q, mask in least.items()
+            )
             if not blocked:
                 yield ("support", pair, None), {**least, pair: pair}
 
         old_close = closure_under(least)
         forbidden_incoming = {
-            q: [p for p in least if (p & q).bit_count() == 1 and (p, q) not in self.sparse]
+            q: [
+                p
+                for p in least
+                if (p & q).bit_count() == 1 and (p, q) not in self.sparse
+            ]
             for q in least
         }
 
@@ -117,6 +134,33 @@ class Observation:
                 else:
                     yield ("membership", q, leaf), {**least, **changed}
 
+    def choices(self):
+        """Give jointly optional support and marginal leaf membership on forced rows."""
+        least = self.least()
+        if sparse_rows(least) != self.sparse:
+            raise ValueError("the observations have no realization")
+        optional = set()
+        possible = least.copy()
+        for (kind, pair, leaf), _ in self.alternatives(least):
+            if kind == "support":
+                optional.add(pair)
+            else:
+                possible[pair] |= leaf
+        impossible = set(self.pairs) - least.keys() - optional
+        return {
+            "forced": [
+                {
+                    "pair": self.labels(pair),
+                    "required": self.labels(least[pair]),
+                    "possible": self.labels(possible[pair]),
+                }
+                for pair in sorted(least)
+            ],
+            "optional": [self.labels(pair) for pair in sorted(optional)],
+            "impossible": [self.labels(pair) for pair in sorted(impossible)],
+            "support_exponent": len(optional),
+        }
+
     def cluster_family(self, rows):
         return frozenset(set(self.bits.values()) | set(rows.values()))
 
@@ -124,22 +168,32 @@ class Observation:
         ordered_leaves = list(self.bits.values())
         internal = sorted(self.cluster_family(rows) - set(ordered_leaves))
         cluster_ids = {mask: i for i, mask in enumerate(ordered_leaves + internal)}
-        edges = {(parent, child) for a, parent in cluster_ids.items()
-                 for b, child in cluster_ids.items() if a != b and subset(b, a)}
+        edges = {
+            (parent, child)
+            for a, parent in cluster_ids.items()
+            for b, child in cluster_ids.items()
+            if a != b and subset(b, a)
+        }
         if reduced:
             below = [0] * len(cluster_ids)
             above = [0] * len(cluster_ids)
             for parent, child in edges:
                 below[parent] |= 1 << child
                 above[child] |= 1 << parent
-            edges = {(parent, child) for parent, child in edges
-                     if not (below[parent] & above[child])}
+            edges = {
+                (parent, child)
+                for parent, child in edges
+                if not (below[parent] & above[child])
+            }
         return cluster_ids, edges
 
     def reg2(self, rows):
         cluster_ids, edges = self.cluster_graph(rows, reduced=True)
-        return {"vertices": list(cluster_ids.values()), "edges": sorted(edges),
-                "leaf_labels": dict(enumerate(self.leaves))}
+        return {
+            "vertices": list(cluster_ids.values()),
+            "edges": sorted(edges),
+            "leaf_labels": dict(enumerate(self.leaves)),
+        }
 
     def realize(self, rows, rooted=False):
         """Exact DAG witness, including two competing LCAs per unsupported pair."""
@@ -149,7 +203,9 @@ class Observation:
         for pair in self.pairs:
             if pair in rows:
                 continue
-            possible_ancestors = [node for cluster, node in cluster_ids.items() if subset(pair, cluster)]
+            possible_ancestors = [
+                node for cluster, node in cluster_ids.items() if subset(pair, cluster)
+            ]
             for _ in range(2):
                 gadget = len(vertices)
                 vertices.append(gadget)
@@ -164,28 +220,49 @@ class Observation:
                 vertices.append(node)
                 edges.update((node, root) for root in roots)
 
-        return {"vertices": vertices, "edges": sorted(edges),
-                "leaf_labels": {i: leaf for i, leaf in enumerate(self.leaves)}}
+        return {
+            "vertices": vertices,
+            "edges": sorted(edges),
+            "leaf_labels": {i: leaf for i, leaf in enumerate(self.leaves)},
+        }
 
-    def analyze(self):
+    def analyze(self, choices=False):
         least = self.least()
         if sparse_rows(least) != self.sparse:
-            return {"status": "inconsistent", "forced_unobserved": [
-                [self.labels(p), self.labels(q)] for p, q in sorted(sparse_rows(least) - self.sparse)]}
+            return {
+                "status": "inconsistent",
+                "forced_unobserved": [
+                    [self.labels(p), self.labels(q)]
+                    for p, q in sorted(sparse_rows(least) - self.sparse)
+                ],
+            }
 
-        result = {"status": "unique",
-                  "regularization_clusters": [self.labels(c) for c in sorted(self.cluster_family(least))],
-                  "regularization": self.reg2(least),
-                  "realization": self.realize(least)}
+        result = {
+            "status": "unique",
+            "regularization_clusters": [
+                self.labels(c) for c in sorted(self.cluster_family(least))
+            ],
+            "regularization": self.reg2(least),
+            "realization": self.realize(least),
+        }
+        if choices:
+            result["choices"] = self.choices()
         next_choice = next(self.alternatives(least), None)
         if next_choice is not None:
             (kind, pair, leaf), other = next_choice
-            result.update({
-                "status": "ambiguous",
-                "difference": {"kind": kind, "pair": self.labels(pair),
-                               "added_leaf": None if leaf is None else self.labels(leaf)[0]},
-                "alternative_clusters": [self.labels(c) for c in sorted(self.cluster_family(other))],
-                "alternative_regularization": self.reg2(other),
-                "alternative_realization": self.realize(other),
-            })
+            result.update(
+                {
+                    "status": "ambiguous",
+                    "difference": {
+                        "kind": kind,
+                        "pair": self.labels(pair),
+                        "added_leaf": None if leaf is None else self.labels(leaf)[0],
+                    },
+                    "alternative_clusters": [
+                        self.labels(c) for c in sorted(self.cluster_family(other))
+                    ],
+                    "alternative_regularization": self.reg2(other),
+                    "alternative_realization": self.realize(other),
+                }
+            )
         return result
