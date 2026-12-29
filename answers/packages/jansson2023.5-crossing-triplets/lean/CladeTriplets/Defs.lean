@@ -2,7 +2,6 @@ module
 public import Mathlib
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace CladeTriplets
 open Finset
 open scoped Classical BigOperators
@@ -141,4 +140,3 @@ def reverseScan (T : Tree n) (C : Fin n → Clade n) : Prop :=
 
 end
 end CladeTriplets
--- END SHARED DEFINITIONS
