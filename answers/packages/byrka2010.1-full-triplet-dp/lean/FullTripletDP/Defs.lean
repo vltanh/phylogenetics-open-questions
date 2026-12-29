@@ -1,8 +1,11 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace FullTripletDP
 
--- BEGIN SHARED DEFINITIONS
 /-- Binomial counts, specified by their elementary counting recurrences. -/
 def choose2 : ℕ → ℕ
   | 0 => 0
@@ -43,9 +46,9 @@ structure Multiplicities where
   two : ℕ → ℕ → ℕ
   three : ℕ → ℕ → ℕ → ℕ
 
-/-- Direct enumeration by disjoint allocation categories: all leaves on the
-first side; all on later sides; two on the first side; two on a later side;
-and three different sides. Inside one attachment the sole cross-attachment
+/-- Direct enumeration by disjoint allocation categories. The leaves may lie all on the
+first side, all on later sides, two on the first side, two on a later side,
+or on three different sides. Inside one attachment the sole cross-attachment
 triplet joins its two leaves. Inside one side, three distinct attachments
 form a caterpillar and contribute one triplet. -/
 def rawCount (c : Multiplicities) : List Side → ℕ
@@ -97,9 +100,7 @@ noncomputable def sideDP (E : ℕ → ℕ) (B n : ℕ) : ℕ :=
   (compositions n).toFinset.sup (sideScore E B)
 
 /-- A root recipe records the sizes of its attachment subnetworks and the
-extra triplets arising across attachments. It does not identify a recipe
-with an arbitrary graph: the graph interpretation is a separately cited
-standard generator representation. -/
+extra triplets arising across attachments. The graph interpretation uses the generator representation. -/
 structure Recipe where
   arity : ℕ
   size : Fin arity → ℕ
@@ -121,12 +122,12 @@ noncomputable def bellman (F : RecipeFamily) (E : ℕ → ℕ) (n : ℕ) : ℕ :
 noncomputable def optimum (F : RecipeFamily) (n : ℕ) : ℕ :=
   if n ≤ 1 then 0 else
     (F.recipes n).sup (recipeValue (fun a =>
-      if h : a < n then optimum F a else 0))
+      if _h : a < n then optimum F a else 0))
 termination_by n
 decreasing_by omega
 
 /-- Finite derivations in the represented class. Every child has its own
-score; equal-size children need not have equal scores. -/
+score. Equal-size children may differ in score. -/
 inductive Derives (F : RecipeFamily) : ℕ → ℕ → Prop
   | base {n : ℕ} (small : n ≤ 1) : Derives F n 0
   | step {n : ℕ} (large : 2 ≤ n) (r : Recipe) (member : r ∈ F.recipes n)
@@ -255,6 +256,5 @@ def probes : List Probe := [probe0, probe1, probe2, probe3, probe4]
 def expectedTables : List (List (List ℕ) × List (ℕ × ℕ × ℕ × ℕ)) :=
   [([[0, 0, 1], [0, 0, 1], [0, 0, 0]], [(0, 1, 2, 1)]), ([[0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0]], [(0, 1, 2, 0), (0, 1, 3, 0), (0, 1, 4, 1), (0, 1, 5, 1), (0, 2, 3, 0), (0, 2, 4, 1), (0, 2, 5, 1), (0, 3, 4, 1), (0, 3, 5, 1), (0, 4, 5, 1), (1, 2, 3, 0), (1, 2, 4, 1), (1, 2, 5, 1), (1, 3, 4, 1), (1, 3, 5, 1), (1, 4, 5, 1), (2, 3, 4, 1), (2, 3, 5, 2), (2, 4, 5, 2), (3, 4, 5, 1)]), ([[0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0]], [(0, 1, 2, 0), (0, 1, 3, 0), (0, 1, 4, 0), (0, 1, 5, 1), (0, 2, 3, 0), (0, 2, 4, 0), (0, 2, 5, 1), (0, 3, 4, 0), (0, 3, 5, 1), (0, 4, 5, 1), (1, 2, 3, 0), (1, 2, 4, 0), (1, 2, 5, 1), (1, 3, 4, 0), (1, 3, 5, 1), (1, 4, 5, 1), (2, 3, 4, 1), (2, 3, 5, 2), (2, 4, 5, 1), (3, 4, 5, 1)]), ([[0, 0, 0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]], [(0, 1, 2, 0), (0, 1, 3, 0), (0, 1, 4, 0), (0, 1, 5, 0), (0, 1, 6, 1), (0, 1, 7, 1), (0, 2, 3, 0), (0, 2, 4, 0), (0, 2, 5, 0), (0, 2, 6, 1), (0, 2, 7, 1), (0, 3, 4, 0), (0, 3, 5, 0), (0, 3, 6, 1), (0, 3, 7, 1), (0, 4, 5, 0), (0, 4, 6, 1), (0, 4, 7, 1), (0, 5, 6, 1), (0, 5, 7, 1), (0, 6, 7, 2), (1, 2, 3, 0), (1, 2, 4, 0), (1, 2, 5, 0), (1, 2, 6, 1), (1, 2, 7, 1), (1, 3, 4, 0), (1, 3, 5, 0), (1, 3, 6, 1), (1, 3, 7, 1), (1, 4, 5, 0), (1, 4, 6, 1), (1, 4, 7, 1), (1, 5, 6, 1), (1, 5, 7, 1), (1, 6, 7, 2), (2, 3, 4, 0), (2, 3, 5, 0), (2, 3, 6, 1), (2, 3, 7, 1), (2, 4, 5, 0), (2, 4, 6, 1), (2, 4, 7, 1), (2, 5, 6, 1), (2, 5, 7, 1), (2, 6, 7, 2), (3, 4, 5, 0), (3, 4, 6, 1), (3, 4, 7, 1), (3, 5, 6, 1), (3, 5, 7, 1), (3, 6, 7, 2), (4, 5, 6, 1), (4, 5, 7, 1), (4, 6, 7, 2), (5, 6, 7, 2)]), ([[0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]], [(0, 1, 2, 0), (0, 1, 3, 0), (0, 1, 4, 0), (0, 1, 5, 0), (0, 1, 6, 1), (0, 1, 7, 0), (0, 2, 3, 0), (0, 2, 4, 0), (0, 2, 5, 0), (0, 2, 6, 1), (0, 2, 7, 0), (0, 3, 4, 0), (0, 3, 5, 0), (0, 3, 6, 1), (0, 3, 7, 0), (0, 4, 5, 0), (0, 4, 6, 1), (0, 4, 7, 0), (0, 5, 6, 1), (0, 5, 7, 0), (0, 6, 7, 1), (1, 2, 3, 0), (1, 2, 4, 0), (1, 2, 5, 0), (1, 2, 6, 1), (1, 2, 7, 0), (1, 3, 4, 0), (1, 3, 5, 0), (1, 3, 6, 1), (1, 3, 7, 0), (1, 4, 5, 0), (1, 4, 6, 1), (1, 4, 7, 0), (1, 5, 6, 1), (1, 5, 7, 0), (1, 6, 7, 1), (2, 3, 4, 0), (2, 3, 5, 0), (2, 3, 6, 1), (2, 3, 7, 1), (2, 4, 5, 0), (2, 4, 6, 1), (2, 4, 7, 1), (2, 5, 6, 1), (2, 5, 7, 1), (2, 6, 7, 2), (3, 4, 5, 0), (3, 4, 6, 1), (3, 4, 7, 1), (3, 5, 6, 1), (3, 5, 7, 1), (3, 6, 7, 1), (4, 5, 6, 1), (4, 5, 7, 1), (4, 6, 7, 1), (5, 6, 7, 1)])]
 
--- END SHARED DEFINITIONS
 
 end FullTripletDP
