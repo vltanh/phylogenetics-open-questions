@@ -52,7 +52,7 @@ theorem collision_to_window_bound {p r u m C : ℝ}
 
 /-- The square-root window preserves a quarter of the logarithm of the taxon parameter. -/
 theorem logarithmic_window_size {m L : ℝ}
-    (hm : 0 < m) (hL : 0 < L) (hpow : m ≤ L^4) :
+    (hm : 0 < m) (_hL : 0 < L) (hpow : m ≤ L^4) :
     Real.log m/4 ≤ Real.log L := by
   have h := Real.log_le_log hm hpow
   rw [Real.log_pow] at h
