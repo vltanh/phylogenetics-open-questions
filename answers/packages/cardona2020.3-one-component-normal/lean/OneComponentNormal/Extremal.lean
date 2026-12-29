@@ -1,5 +1,6 @@
 module
 
+public import OneComponentNormal.CountingDefs
 public import OneComponentNormal.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Finset.Powerset
@@ -10,11 +11,6 @@ public import Mathlib.Data.List.Permutation
 namespace OneComponentNormal.Core
 
 open scoped BigOperators
-
-/-- A chain of reticulation parents above one ordinary leaf. -/
-def chain : List ℕ → ℕ → Core
-  | [], a => leaf a
-  | r :: rs, a => mark r (chain rs a)
 
 @[simp] theorem leaves_chain (rs : List ℕ) (a : ℕ) :
     (chain rs a).leaves = {a} := by
@@ -36,7 +32,7 @@ def chain : List ℕ → ℕ → Core
     (chain rs a).Normal ↔ rs.Nodup := by
   induction rs <;> simp [chain, Normal, *]
 
-/-- A core with one ordinary leaf has no binary branch. -/
+/-- `lem:one` A single ordinary leaf forces a chain. -/
 theorem exists_chain_of_one_leaf {t : Core} (h : t.leaves.card = 1) :
     ∃ rs a, t = chain rs a := by
   induction t with
@@ -57,7 +53,7 @@ theorem not_matches_mark_complete (U D : Finset ℕ) (r : ℕ) (t : Core) :
   have hn : r ∉ t.marks := h.2.2.1.1
   have hc := congrArg (Multiset.count r) h.2.1
   simp only [marks_mark, Multiset.count_add, Multiset.count_singleton_self,
-    Finset.empty_val, Multiset.count_zero, zero_add, Multiset.count_eq_zero.mpr hn] at hc
+    Finset.empty_val, zero_add, Multiset.count_eq_zero.mpr hn] at hc
   omega
 
 /-- Two repetition-free lists jointly containing each label twice each contain
@@ -83,8 +79,7 @@ theorem two_nodup_summands {l r : List ℕ} (D : Finset ℕ)
     have := hr' x
     omega
 
-/-- Complete classification at two ordinary leaves, for every reticulation set.
-The two sides are arbitrary independent permutations of that set. -/
+/-- `thm:classification` The ordered chains run through all pairs of permutations. -/
 theorem matches_two_leaves_iff (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
     Matches {a, b} ∅ D t ↔
       ∃ l r : List ℕ, (l : Multiset ℕ) = D.val ∧ (r : Multiset ℕ) = D.val ∧
@@ -141,7 +136,7 @@ theorem matches_two_leaves_iff (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : C
     · exact ⟨(normal_chain_iff l a).mpr hnl, (normal_chain_iff r b).mpr hnr⟩
     · exact ⟨by simpa using hab, canonical_chain _ _, canonical_chain _ _⟩
 
-/-- Every completed nontrivial normal core needs at least two ordinary leaves. -/
+/-- `lem:one` A reticulated normal network needs at least two ordinary leaves. -/
 theorem two_leaves_le_of_reticulation {U D : Finset ℕ} {t : Core}
     (hD : D.Nonempty) (h : Matches U ∅ D t) : 2 ≤ U.card := by
   have hp : 0 < t.leaves.card := Multiset.card_pos.mpr (leaves_nonempty t)
@@ -193,7 +188,7 @@ theorem two_chain_injective (a b : ℕ) : Function.Injective
   have he := Core.fork.inj h
   exact Prod.ext (chain_injective a he.1) (chain_injective b he.2)
 
-/-- The classification includes uniqueness of the complete permutation pair. -/
+/-- `thm:classification` Two ordinary leaves determine a unique pair of permutation chains. -/
 theorem matches_two_leaves_unique (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
     Matches {a, b} ∅ D t ↔
       ∃! p : List ℕ × List ℕ, (p.1 : Multiset ℕ) = D.val ∧
@@ -207,7 +202,7 @@ theorem matches_two_leaves_unique (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t 
   · rintro ⟨p, hp, _⟩
     exact (matches_two_leaves_iff a b hab D t).mpr ⟨p.1, p.2, hp.1, hp.2.1, hp.2.2⟩
 
-/-- Exact enumerated equality, not merely an upper bound. -/
+/-- The permutation construction enumerates exactly the matching cores. -/
 theorem objects_two_leaves (a b : ℕ) (hab : a < b) (D : Finset ℕ) :
     objects {a,b} ∅ D = (permutations D ×ˢ permutations D).image
       (fun p => fork (chain p.1 a) (chain p.2 b)) := by
@@ -220,7 +215,7 @@ theorem objects_two_leaves (a b : ℕ) (hab : a < b) (D : Finset ℕ) :
   · rintro ⟨⟨l,r⟩, ⟨hl,hr⟩, rfl⟩
     exact ⟨l,r,hl,hr,rfl⟩
 
-/-- The two independent permutations give the square of a factorial. -/
+/-- `cor:count` Fixed ordinary labels give a squared factorial. -/
 theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :
     count U ∅ D = D.card.factorial ^ 2 := by
   have hpair (a b : ℕ) (hlt : a < b) : count {a,b} ∅ D = D.card.factorial ^ 2 := by
@@ -233,11 +228,7 @@ theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :
   · rw [Finset.pair_comm]
     exact hpair b a (by omega)
 
-/-- Independent finite set count, forgetting any choice of an ordinary-leaf pair. -/
-def extremalCount (X : Finset ℕ) : ℕ :=
-  ((X.powersetCard 2).biUnion (fun U => objects U ∅ (X \ U))).card
-
-/-- Different ordinary-leaf sets give disjoint sets of actual core terms. -/
+/-- Different ordinary-leaf sets give disjoint sets of core terms. -/
 theorem extremal_count_eq_sum (X : Finset ℕ) :
     extremalCount X = ∑ U ∈ X.powersetCard 2, count U ∅ (X \ U) := by
   have hd : (↑(X.powersetCard 2) : Set (Finset ℕ)).PairwiseDisjoint
@@ -251,7 +242,7 @@ theorem extremal_count_eq_sum (X : Finset ℕ) :
       ((mem_objects_iff V ∅ (X \ V) t).mp htV).1
   simpa [extremalCount, count] using Finset.card_biUnion hd
 
-/-- Uniform formula for maximally reticulated one-component normal cores. -/
+/-- `cor:count` An ordinary pair contributes the binomial factor. -/
 theorem extremal_count_formula (X : Finset ℕ) :
     extremalCount X = X.card.choose 2 * (X.card - 2).factorial ^ 2 := by
   rw [extremal_count_eq_sum]

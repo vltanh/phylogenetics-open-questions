@@ -3,8 +3,7 @@
 
 The memoized evaluator counts canonical normal marked cores without generating
 core terms. It implements the same leaf/mark/fork sum as profileCount_recurrence.
-The Lean proof covers countDP (the total fuel-bounded reference evaluator), not
-Python's runtime, memoization machinery, or a polynomial complexity claim.
+Lean verifies countDP with an explicit fuel bound. Python evaluation is separate.
 """
 from collections import Counter
 from functools import lru_cache
@@ -24,7 +23,7 @@ def submultisets(marks):
 
 @lru_cache(maxsize=None)
 def count_profile(ordinary, marks):
-    """Both arguments are sorted tuples; ordinary contains distinct labels."""
+    """Both arguments are sorted tuples. The ordinary tuple contains distinct labels."""
     if not ordinary:
         return 0
     answer = int(len(ordinary) == 1 and not marks)
