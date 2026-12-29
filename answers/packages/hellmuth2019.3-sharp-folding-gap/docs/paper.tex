@@ -1,0 +1,987 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{RGB}{20,54,93}
+\definecolor{rust}{RGB}{156,65,28}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Fold}{\mathcal F}
+\newcommand{\Real}{\mathbb R}
+\newcommand{\Reach}{\rightsquigarrow}
+\newcommand{\cost}{\mathbf c}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\spc}{\mathsf s}
+\newcommand{\dup}{\mathsf d}
+\newcommand{\R}{\mathcal R}
+\newcommand{\tip}{\tau}
+\newcommand{\HHM}{Hellmuth, Huber and Moulton}
+\newcommand{\Figo}{Figure~6 of~\cite{HHM}}
+\newcommand{\tr}[3]{#1#2\mid #3}
+\newcommand{\site}{\mathcal P}
+\newcommand{\isp}{\mathbf 1}
+\title{The image and sharp parsimony gaps of terminal-arc folding for gene tree reconciliation}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The construction of \HHM{} folds repeated species labels and removes
+monochromatic regions. Its outputs are precisely the simple planted networks
+in which every hybrid has a leaf child. For such a network on $s$ species with
+indegree excess $r$, the possible input sizes are all integers at least $s+r$.
+A subtree criterion describes every displayed nontrivial cluster.
+For each gene and species count we give sharp additive losses for
+any monotone score of hybrid count, indegree excess, tree vertex count,
+order, size and maximum hybrids per block. A single binary family
+attains these losses and the sharp ratios for scores positive at the
+lower bound, even if hosts must display all informative triples. In the example posed in the source paper, one hybrid
+suffices for reconciliation but display forces two in a common block.
+We determine the Pareto frontier for this example with and without
+parallel arcs.
+\end{abstract}
+
+\section{The question}
+
+Suppose several copies of a gene occur in a species. One way to explain the
+gene tree is to allow the lineages of that species to join at a hybrid
+vertex just above the leaf. When do those joins reflect an actual constraint
+on every reconciliation?
+
+In their Outlook, \HHM{}~\cite{HHM} ask which networks their construction
+produces and how close these networks are to minimal. They point to a block
+with two hybrids in \Figo. The distinction between reconciliation and
+display matters here. For that input there is a smaller reconciling network
+even if hybrids are restricted to lie directly above leaves. With the
+additional display guarantee of the construction, the example is optimal
+for hybrid count, yet a different host can save a tree vertex.
+
+We study the specific multi-arc-free output $N^*$ of Definitions~5, 7, 9
+and~10 in~\cite{HHM}, denoted by $\Fold(T)$. It retains the internal
+branching between mixed subtrees. Folding arbitrary isomorphic subtrees
+would give a different problem. We describe the image, the costs and
+the information retained by $\Fold$, then derive exact worst-case losses.
+A separate family attains the hybrid bound with only a single duplication
+and disjoint child species sets at each speciation. Finally we derive
+the full tradeoffs for \Figo{} using a cut condition for conflicting
+triples.
+
+\section{Model and costs}
+
+Let $S$ be the set of $s\ge2$ species. A network on $S$ is a finite directed
+acyclic graph. The planted root $\rho$ has degree pair
+$(\deg^-,\deg^+)=(0,1)$. Its unique child $\tip$, the top, is a tree
+vertex. The leaves have degree pair $(1,0)$ and are labeled bijectively
+by $S$. Every remaining vertex is either a tree vertex $(1,\ge2)$ or
+a hybrid $(\ge2,1)$. A network is \emph{simple} if it has no parallel arcs
+and \emph{terminal} if every hybrid has a leaf child. Degrees count
+multiplicity. Every vertex is reachable from $\rho$ since tracing parents
+must terminate there. A binary network has all indegrees and outdegrees
+at most two.
+
+Write $x\Reach y$ for directed reachability, including equality.
+A fork at $z$ to $x,y$ consists of distinct children $u,v$ of $z$ with
+$u\Reach x$ and $v\Reach y$. These paths may meet. In particular $x=y$
+is allowed. Two parallel arcs to the same child do not supply distinct
+children.
+
+The input $T$ is a reduced gene tree on $g$ gene occurrences, labeled
+surjectively by $S$. Its root has no parent and every internal vertex has
+at least two children. An internal vertex is labeled speciation ($\spc$)
+or duplication ($\dup$). Write $C_i$ for the species below $i$, including
+the label itself for a leaf. A vertex is \emph{mixed} if $|C_i|\ge2$ and
+\emph{pure} otherwise. The tree is well-behaved if every speciation has
+two children with different species sets. This is equivalent to each child
+having some other child with a different set.
+
+A TreeNet-reconciliation (Definition~2 of~\cite{HHM}) sends each occurrence
+to its species leaf, a speciation to a vertex and a duplication to an arc.
+Represent a vertex by coincident tail and head. For a gene edge $i\to j$,
+the head at $i$ must reach the tail at $j$, strictly if both locations
+are vertices. Duplications may also use the same arc. A speciation must
+admit a fork to the heads of two child locations. The indices in $Q^2$
+satisfy $i\le j$, so the same child may be chosen twice. The order
+test still applies to every child. One may fix a representative of
+each class of parallel arcs for all duplication placements. Replacing an
+arc by its representative preserves the head and tail and preserves all
+required equalities.
+
+\begin{lemma}[Local ancestry]\label{lem:ancestry}
+The edge order enforces the same order on every strict ancestor and
+descendant pair, including pairs ending at a gene leaf.
+\end{lemma}
+\begin{proof}
+Compose consecutive comparisons. Equality of duplication arcs simply
+removes one step. Otherwise concatenate the reachability paths through
+the intermediate location, traversing its arc if it is a duplication.
+A comparison between vertices remains strict since either an arc is
+traversed or a strict vertex comparison occurs. An acyclic graph admits
+no nonempty directed walk from a vertex to itself. For a final gene leaf,
+concatenate with the path to its species in the same way.
+\end{proof}
+
+We measure a network $N$ by its cost vector, ordered coordinatewise,
+\[
+ \cost(N)=(h,r,t,v,e,\ell).
+\]
+Here $h$ counts hybrid vertices, $r=\sum_w\max(0,\deg^-(w)-1)$ is the
+indegree excess, $t$ counts tree vertices including $\tip$, $v$ counts
+all vertices including $\rho$, and $e$ counts arcs with multiplicity.
+For the block parameter $\ell$, ignore arc directions. Two hybrids are
+together if deleting any vertex other than those hybrids leaves them
+connected. Take the largest cardinality of a set of pairwise together
+hybrids. This specifies the block convention also in multigraphs. A
+singleton qualifies, and $\ell=0$ if there are no hybrids.
+
+\begin{lemma}[Degree identities]\label{lem:cost}
+Every network satisfies
+\[
+ v=1+s+t+h,\qquad e=v-1+r,\qquad
+ \isp_{\{h>0\}}\le\ell\le h\le r.
+\]
+\end{lemma}
+\begin{proof}
+Partition the vertices by type. Each nonroot contributes one to the
+indegree sum before counting excess. Each hybrid contributes at least
+one unit of excess, and any hybrid by itself gives a qualifying set.
+\end{proof}
+
+\section{Which networks and which clusters?}
+
+Plant the gene tree and replace gene labels by species labels. For each
+species $a$ with at least two occurrences, redirect all its terminal arcs
+to a common vertex $j_a$ and add $j_a\to a$. This identifies the final
+arcs of the simple subdivision. An occurrence with no other
+copy retains its arc to $a$. At this stage multiplicities matter. For
+each $a$ remove the nonleaf vertices that reach just $a$, if any.
+Take the \emph{distinct} parents outside that region of arcs entering it.
+Connect a unique parent directly to $a$, or join multiple parents to a
+fresh hybrid with child $a$.
+
+Call a mixed vertex $i$ a site for $a$ if it has a child with species set
+$\{a\}$, possibly a gene leaf. Write $\site_a$ for the set of these sites,
+$d_a=|\site_a|$. The mixed vertices and the arcs between them form a
+rooted tree, since a mixed child has a mixed parent.
+
+\begin{lemma}[Boundary of a pure region]\label{lem:boundary}
+Before removal, an internal gene vertex $i$ reaches exactly the species in
+$C_i$. The region removed for $a$ consists of the internal vertices with
+$C_i=\{a\}$ together with $j_a$ if present. Its outside parents are
+$\site_a$. If the region is empty, $\site_a$ consists of the original
+parent of the sole occurrence.
+\end{lemma}
+\begin{proof}
+At an original internal vertex, the reachable labels are the union of
+the child sets. Each redirected path still reaches only its own label
+after the first step. Induction from the leaves proves the first claim.
+The planted root reaches all species, and a joint $j_a$ reaches only $a$.
+An arc entering the region from outside must come from a mixed vertex
+with either a pure child for $a$ or an occurrence redirected to $j_a$.
+Conversely each such child supplies an entering arc. A pure internal
+vertex has at least two leaves below it. Thus if there is a single
+occurrence the region is empty and its parent is mixed.
+\end{proof}
+
+Lemma~\ref{lem:boundary} gives a direct rule for $\Fold(T)$. Keep
+the planted mixed tree. If $a$ has one site, attach $a$ to it. If
+$d_a\ge2$, insert a hybrid $h_a$ with parents $\site_a$ and child
+$a$. Each site contributes a single arc for $a$, regardless of the
+number of copies.
+
+\begin{theorem}[Direct construction]\label{thm:fold}
+For every well-behaved input the output is simple, terminal and reconciles
+the input. Its counts satisfy
+\[
+ h=|\{a:d_a\ge2\}|,\qquad r=\sum_a d_a-s,\qquad
+ t=|\{i:|C_i|\ge2\}|.
+\]
+Put $m=\min(s,g-s)$. Then
+\[
+ \cost(\Fold(T))\le M=(m,g-s,g-1,g+s+m,2g-1+m,m).
+\]
+\end{theorem}
+\begin{proof}
+Every occurrence has a last mixed ancestor, since the root is mixed.
+These ancestors are exactly the sites of its species as the occurrence
+varies. Hence $d_a\ge1$ and $\sum_a d_a\le g$. Each mixed vertex has
+at least two outgoing arcs after replacement. Indeed, if some child is
+mixed, it stays distinct from every other mixed child and every terminal
+attachment. Otherwise at least two different species occur among the
+pure children. The unique parents in the mixed tree, the separate
+attachments for each species and the order from top through mixed
+vertices to hybrids and then leaves give the claimed network degrees,
+simplicity and acyclicity.
+
+Place a speciation at its mixed vertex, a mixed duplication on the
+incoming arc of its vertex, and every pure duplication on the final arc
+to its species. Well-behavedness rules out pure speciations. Below a
+mixed vertex every child head is reached on a nonempty path. For a
+duplication child the path ends with its unique incoming arc. Below a
+pure vertex the internal locations are equal arcs. These are exactly
+the required local comparisons. At a speciation, children with different
+species sets take different first steps, giving a fork.
+
+Only the $h_a$ contribute to $r$. Summing $d_a-1$ gives the formula
+and $r\le g-s$. Each hybrid uses a distinct species and contributes
+at least one to $r$. If there are $n$ internal gene vertices, counting
+edges gives $2n\le n+g-1$. Thus $t\le n\le g-1$, and
+Lemma~\ref{lem:cost} gives the remaining bounds.
+\end{proof}
+
+\begin{theorem}[Image and input sizes]\label{thm:image}
+A simple network $N$ is isomorphic, preserving the root and species,
+to the output of a well-behaved input on $g$ genes if and only if it
+is terminal and $g\ge s+r(N)$. There is a smallest such input with
+only duplications, reconciled by $N$.
+\end{theorem}
+\begin{proof}
+The construction only adds terminal hybrids. Its site count is $s+r$
+and each site for a given label requires a separate occurrence. These
+facts are invariant under isomorphism of simple networks.
+
+Conversely, remove the plant of a simple terminal network and keep
+its tree vertices. Every such vertex other than the top has a unique
+tree parent. For each $a$ call its hybrid parent, if present, its
+attachment point, and otherwise use the leaf $a$ itself. Replace
+each arc from a tree vertex to an attachment point by a separate
+gene leaf of that species. The outgoing degrees are preserved. Every
+tree vertex is mixed by reverse induction. A tree child suffices, and
+in the absence of a tree child, simplicity gives distinct attachment
+points and thus distinct labels. Each incoming arc of an attachment
+point therefore corresponds to a different site. Folding recovers
+$N$, and the number of occurrences is exactly $s+r$. Declare every
+event a duplication and map it to the planted arc. To achieve larger
+$g$, add the requisite number of copies of any gene as siblings of
+that gene. No species set or site changes.
+\end{proof}
+
+A switching chooses an incoming arc at each nonroot vertex. A softwired
+cluster is the set of species reached from a nonroot vertex in some
+switching. For distinct species $a,b,c$, the triple $\tr ab c$ is
+displayed if deleting vertices and arcs leaves a subdivision of
+$((a,b),c)$, as in Section~5 of~\cite{HHM}.
+
+More explicitly, keep a subgraph with at most one parent per vertex.
+Require a fork at $x$ to $y,c$ and a fork at $y$ to $a,b$ within
+the retained arcs. Require each retained arc to lie on a path from
+$x$ to $a,b$ or $c$. This describes a subdivision because distinct
+branches cannot rejoin. The remaining vertices on these paths, apart
+from the forks and the leaves, have one incoming and one outgoing
+arc and are suppressed. One can discard isolated vertices and retain
+a single copy of each chosen arc.
+
+A \emph{side} with start $z$
+assigns a bit $F$ to each vertex, with $F(\rho)=0$, $F(z)=1$, and at
+each other vertex some parent having the same bit. Call a vertex
+\emph{inside} when its bit is one.
+
+\begin{lemma}[Side test]\label{lem:switch}
+Sides with start $z$ are precisely the indicator functions of the
+vertices reached from $z\ne\rho$ in switchings. The network displays
+$ab\mid c$ exactly when a side contains $a,b$ and excludes $c$.
+\end{lemma}
+\begin{proof}
+Follow the selected parent in a switching. Apart from $z$ and $\rho$
+membership agrees with that of this parent. Conversely, select such
+a parent for each vertex other than $z,\rho$, and any parent at $z$.
+Tracing parents from an inside vertex must stop at $z$ before reaching
+$\rho$. Along a selected path out of $z$ all bits stay one.
+
+Given the indicated side, take the associated switching. The paths
+from $z$ to $a,b$ split at a vertex $y$. The paths from the plant to
+$z,c$ split at some $x$, since $z$ does not reach $c$ and $c$ is a
+different leaf from $a,b$. Keep exactly the arcs on the paths from
+$x$ to the three leaves. Unique parents and the two forks give the
+subdivision. Conversely extend the arcs of a subdivision to a switching,
+choosing a parent wherever one is missing, except at the plant. Its
+two forks persist. The upper fork uses distinct children whose selected
+descendants are disjoint, so $y$ cannot reach $c$ in the switching.
+The side starting at $y$ realizes the required test.
+\end{proof}
+
+A triple is informative if some three occurrences with the indicated
+distinct labels have the indicated rooted triple in $T$ and their common
+least ancestor is a speciation. Equivalently, one child of a speciation
+contains $a,b$ and a different child contains $c$. Display requirements
+are individual. The switchings for different triples can differ.
+
+\begin{theorem}[Clusters and triples]\label{thm:clusters}
+Let $|C|\ge2$. The output displays $C$ as a cluster exactly when some
+subtree rooted at $i$ satisfies
+\[
+ C\subseteq C_i,\qquad
+ \text{each }a\notin C\text{ has an occurrence outside the subtree.}
+\]
+It displays $\tr ab c$ exactly when some subtree contains occurrences
+of $a,b$ and has an occurrence of $c$ outside it. In particular it
+displays all informative triples.
+\end{theorem}
+\begin{proof}
+A side containing two species must start at a mixed vertex $i$, since
+a terminal attachment reaches just one species. Inside the mixed tree
+all parents are forced. Thus exactly the mixed descendants of $i$
+(including $i$) are inside. A species takes its bit from one of its
+sites, independently of the other species. The last mixed ancestor of
+an occurrence lies below or at $i$ exactly when the occurrence does.
+This proves necessity and gives the choices for sufficiency. For the
+triple one may take $C=C_i\setminus\{c\}$. A child subtree witnessing
+informativeness gives the required occurrences.
+\end{proof}
+
+\section{Exact losses at fixed gene and species counts}
+
+Fix a class of hosts by independently choosing whether to allow parallel
+arcs, require terminal hybrids and require display of all informative
+triples. Every host must reconcile the given well-behaved input. Put
+$p=1$ when every such host has at least one hybrid and $p=0$ otherwise.
+For a coordinatewise nondecreasing score $f:\mathbb N^6\to\Real$ let
+$\opt_f(T)$ be its minimum over the admissible host vectors.
+In particular $p$ refers to the hybrid optimum even when $f$ is a
+different score.
+
+\begin{lemma}[Lower bounds for hosts]\label{lem:floor}
+Each admissible host $N$ satisfies $\cost(N)\ge L_p$, where
+\[
+ L_0=(0,0,1,s+2,s+1,0),\qquad
+ L_1=(1,1,2,s+4,s+4,1).
+\]
+\end{lemma}
+\begin{proof}
+There is always the top tree vertex. If no speciation has a mixed
+child, the planted star works. Send mixed duplications to its stem,
+speciations to the top and pure duplications to the corresponding
+leaf arcs. All speciation children are pure, and two distinct species
+give a fork by well-behavedness. No triple is informative. The star
+is simple and terminal, so this would force $p=0$.
+
+For $p=1$ take a speciation with a mixed child. Its location is a
+tree vertex, strictly above the head of the child location. That head
+reaches two distinct species by concatenating the parent comparisons.
+Where paths to these species separate there is a tree vertex strictly
+below the speciation. Thus $t\ge2$. Apply Lemma~\ref{lem:cost}, using
+$h\ge1$ in this case.
+\end{proof}
+
+\begin{lemma}[Existence of optima]\label{lem:optimum}
+Every subset of the cost space has finitely many minimal vectors, and
+each vector in the subset lies above a minimal one. Every well-behaved
+input has a host attaining $\opt_f(T)$.
+\end{lemma}
+\begin{proof}
+The product order on $\mathbb N^6$ is a well-quasi-order by Dickson's
+lemma. Indeed one can successively restrict any infinite sequence to
+an infinite nondecreasing subsequence in each coordinate. This precludes
+an infinite antichain of minimal vectors. In the finite box bounded
+above by any given vector of the subset, minimize the coordinate sum.
+The resulting vector is minimal. The fold is a simple terminal
+reconciliation and has the required displays by
+Theorem~\ref{thm:clusters}. Thus the set of minimal host vectors is
+nonempty, and minimizing $f$ on it suffices by monotonicity.
+\end{proof}
+
+Consider $s\ge2$, $g\ge s$, $p\in\{0,1\}$ with $g>s$ if $p=1$. Label
+the species $0,\ldots,s-1$. Start a binary comb with the cherry
+$(0,1)$ at spine index zero. At each following index add a new parent
+of the previous tree and a single occurrence. For $g=s$ append
+$2,\ldots,s-1$. For $g>s$ append the first $g-2$ entries of
+\[
+  0,\quad 2,\ldots,s-1,\quad 1,\ldots,s-1,\quad 0,0,\ldots
+\]
+(empty ranges contribute nothing). The spine runs from $0$ to $g-2$.
+When $p=1$ the events at indices $0,1$ are speciations. All other events
+are duplications. Write $B$ for this tree.
+
+\begin{lemma}[Attaining the upper vector]\label{lem:ceiling}
+The output of $B$ has $\cost(\Fold(B))=M$.
+\end{lemma}
+\begin{proof}
+The comb uses all species, every spine vertex is mixed and each
+occurrence has a distinct site for its label. Thus $t=g-1$,
+$r=g-s$, and the labels repeated are precisely those strictly below
+$g-s$. There are $m$ of them. Lemma~\ref{lem:cost} gives $v,e$ and
+settles $\ell$ if $m\le1$.
+
+For $m\ge2$ delete any vertex other than the two hybrids to be connected.
+Each hybrid has distinct spine neighbors and retains at least one of
+them. It suffices to connect all surviving spine vertices. The only
+possible obstruction is deletion of an interior spine vertex $k$.
+If $k<s$, the hybrid for label $1$ connects spine indices $0$ and $s$.
+If $k\ge s$ and $g>2s$, label $0$ connects $0$ and $g-2$. Otherwise,
+for $k\ge s$ and $g\le2s$, the last label $g-s-1$ occurs at indices
+$g-s-1$ and $g-2$, on opposite sides of $k$. Each bypass connects
+the remaining pieces. Thus all $m$ hybrids are together.
+\end{proof}
+
+\begin{lemma}[A fork obstruction]\label{lem:obstruction}
+If at a speciation some child head shares a reachable species with
+every child head, the reconciling network has a hybrid. In particular
+$B$ cannot reconcile to a tree when $p=1$.
+\end{lemma}
+\begin{proof}
+Without hybrids every nonroot has a unique parent, so parallel arcs are
+impossible. The descendants of distinct children of a vertex are
+disjoint, by uniqueness of the root path. All child heads lie strictly
+below the speciation. The distinguished head lies in exactly one child
+branch of the speciation image, and sharing a reachable species puts
+every head in that same branch. This prevents any fork, even a fork
+to one head twice. In $B$ at index $1$ both children reach label $0$.
+\end{proof}
+
+\begin{lemma}[Simultaneous attainment]\label{lem:sharp}
+The binary comb $B$ is well-behaved and has no informative triple.
+In every class of hosts it has the specified value of $p$, output
+vector $M$ and an admissible host of vector $L_p$.
+\end{lemma}
+\begin{proof}
+If $p=0$, put every duplication on the stem of the planted star.
+If $p=1$, the two speciations have child sets
+$\{0\},\{1\}$ and $\{0,1\},\{0\}$. These differ within each pair,
+and neither speciation has three distinct species below it.
+Lemma~\ref{lem:obstruction} rules out hybrid count zero.
+Use a top $\tip$ with a tree child $w$ and a hybrid child $j$.
+The children of $w$ are $j$ and all species other than $0$, and
+$j\to0$. Map index $1$ to $\tip$, index $0$ to $w$, and all
+duplications to the planted arc. At $\tip$, use $w$ for the lower
+speciation and $j$ for the occurrence of $0$. At $w$, use $j$ and
+leaf $1$. The simple terminal hosts meet the display condition
+vacuously. Lemma~\ref{lem:cost} gives $L_p$, and
+Lemma~\ref{lem:ceiling} gives $M$.
+\end{proof}
+
+\begin{theorem}[Sharp score bounds]\label{thm:scores}
+In each host class the possible budgets are precisely $s\ge2$, $g\ge s$,
+$p\in\{0,1\}$ with $g>s$ if $p=1$. At fixed such budgets,
+\[
+ \max_T\bigl(f(\cost(\Fold(T)))-\opt_f(T)\bigr)=f(M)-f(L_p).
+\]
+When $f(L_p)>0$,
+\[
+ \max_T\frac{f(\cost(\Fold(T)))}{\opt_f(T)}
+ =\frac{f(M)}{f(L_p)}.
+\]
+The maxima range over well-behaved inputs. Restricting to binary inputs
+preserves them.
+\end{theorem}
+\begin{proof}
+Surjectivity gives $g\ge s$. If $g=s$, each label has one site so the
+fold is a simple tree and supplies all displays by
+Theorem~\ref{thm:clusters}. Thus $p=0$ in this case. In general the
+site bounds $h\le s$, $r\le g-s$, $t\le g-1$ and
+Lemma~\ref{lem:cost} give $\cost(\Fold(T))\le M$.
+Lemma~\ref{lem:floor} gives the other inequality $L_p\le\cost(N)$
+for every admitted $N$. The score bounds follow by monotonicity,
+using positivity for division. For $B$ the exact spine calculation
+in Lemma~\ref{lem:ceiling} and the host in Lemma~\ref{lem:sharp}
+attain both ends, so all budgets and equalities are realized.
+\end{proof}
+
+For example, if $p=1$, the maximum hybrid ratio is $\min(s,g-s)$,
+and the maximum excess ratio is $g-s$. Excess can thus have an
+unbounded ratio at fixed species count. If $p=0$, the greatest additive
+hybrid loss is $\min(s,g-s)$ and the corresponding ratio with a
+zero denominator is undefined.
+
+\section{Sharp hybrid loss with a single duplication}
+
+The comb uses overlapping child sets at a speciation when $p=1$.
+The next family gives a sharp hybrid bound when the speciation child
+sets must be disjoint.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=.78cm,>=Stealth,
+ dot/.style={circle,fill=ink,inner sep=1.7pt},
+ joint/.style={circle,fill=rust,inner sep=2.4pt},
+ edge/.style={->,ink,thick,shorten >=1pt}]
+\node[dot,label=right:{$\rho$}] (r) at (0,3.6) {};
+\node[dot,label=right:{$v$}] (v) at (0,2.8) {};
+\node[dot,label=left:{$p$}] (p) at (-1,1.8) {};
+\node[dot,label=right:{$q$}] (q) at (1,1.8) {};
+\node[joint,label=right:{$j$}] (h) at (0,0.9) {};
+\node (a) at (-1,0) {$A$};
+\node (b) at (0,0) {$B$};
+\node (c) at (1,0) {$C$};
+\foreach \u/\w in {r/v,v/p,v/q,p/a,q/c,p/h,q/h,h/b}
+  \draw[edge] (\u)--(\w);
+\node[align=left,anchor=west] at (2,1.8)
+ {$((A,B),C)$ uses $p$ for its cherry.\\[4pt]
+  $(A,(B,C))$ uses $q$ for its cherry.\\[4pt]
+  Both roots use $v$.};
+\end{tikzpicture}
+\caption{A common host for the conflicting core triples. Outgroups
+can be attached in a shared comb above $v$.}
+\label{fig:one}
+\end{figure}
+
+\begin{theorem}[Binary copies]\label{thm:copy}
+For a simple terminal network $F$ and a positive hybrid count $h(N)$
+on $s$ species,
+\[
+ h(F)\le s\,h(N),\qquad h(F)-h(N)\le s-1.
+\]
+For every $s\ge3$ there is a binary well-behaved tree with exactly
+two occurrences of every species, a duplication root and otherwise
+only speciations with disjoint child sets, for which the binary fold
+has $s$ hybrids. A simple terminal binary reconciliation with one
+hybrid is optimal even among reconciling networks allowing parallel arcs.
+\end{theorem}
+\begin{proof}
+The unique leaf child identifies a terminal hybrid, since leaves have
+indegree one. This gives $h(F)\le s$ and both inequalities.
+
+Write $s=k+3$, choose the core trees $((A,B),C)$ and $(A,(B,C))$,
+and pad each with the same outgroups. For $j=k-1,\ldots,0$ replace
+each current tree $P$ by $(D_j,P)$. Declare all these events
+speciations, and put a duplication above the resulting pair. Each
+child of the duplication uses every species once. This proves the
+copy count, disjointness and well-behavedness.
+
+Retain every internal vertex and the plant. Join the two parents for
+each species to its own hybrid and give that hybrid the species as
+child. The parents come from different copies. The children of each
+retained vertex remain distinct, and ranks can increase down the
+combs, through the core roots and cherries, then to hybrids and leaves.
+The network is binary with $s$ terminal hybrids. Opening each terminal
+attachment reads off the indicated pair of gene trees. Every original
+internal vertex is mixed, so the replacement of pure regions simply
+recreates the terminal hybrids. Use the retained speciation vertices
+and put the duplication on the planted arc.
+
+For a smaller host take the network with top $v$, branches $p,q$,
+arcs $p\to A,j$ and $q\to j,C$, and $j\to B$. Pad once by the same
+comb of outgroups, with the plant above the final top. Both copies
+use this comb. Their cherries use $p$ and $q$ respectively and their
+core roots use $v$, giving the required strict comparisons and forks.
+Place the duplication on the planted arc. The host is binary and
+has one terminal hybrid.
+
+In a network without hybrids, every nonroot has a unique parent.
+A fork must use different child heads, and their descendant sets
+are disjoint. Restrict a reconciliation to the core trees. The image
+of the first cherry reaches $A,B$ but cannot reach $C$. That of the
+second reaches $B,C$ but cannot reach $A$. Both images lie on the
+unique path to $B$, so one reaches the other, a contradiction.
+\end{proof}
+
+\section{The example in the Outlook}
+
+With $\spc$ and $\dup$ denoting the event at a subtree root, the
+gene tree in \Figo{} is
+\[
+ \begin{aligned}
+ T_*&=\spc(X,Y,Z),\\
+ X&=\dup(A,B,B),\qquad Y=\spc(B,C,C,D),\\
+ Z&=\spc\bigl(\dup(D,D),\dup(\dup(E,E),E)\bigr).
+ \end{aligned}
+\]
+The root children have species sets $AB,BCD,DE$ in set shorthand.
+The speciation child sets at $Y$ and $Z$ also satisfy well-behavedness.
+For each vector below the order is $(h,r,t,v,e,\ell)$. A Pareto frontier
+is the set of distinct minimal feasible vectors for this order.
+
+\begin{lemma}[Fork to mixed images]\label{lem:pair}
+If a fork reaches heads each of which reaches two different species,
+then $t\ge2$. In a simple network $t\ge3$. If $t=2$ then
+$\ell\ge2$.
+\end{lemma}
+\begin{proof}
+Write $u,v$ for the distinct first children. Each reaches a tree vertex
+where paths to two species split. These vertices are strictly below
+the fork. In a simple network, if both $u,v$ are tree vertices we
+already have three. Otherwise a hybrid precedes a tree vertex.
+A hybrid of least topological rank has two distinct tree parents,
+since no hybrid precedes it and the plant only feeds the top.
+These parents both precede the indicated tree vertex in rank.
+
+Even allowing parallel arcs, if $t=2$ the lower tree vertex $z$ is
+common to both branches. Neither first child can be $z$, since that
+would make its unique parent the fork, unreachable from the other
+child. Thus $u,v$ must be hybrids. They remain connected through
+the fork after any other vertex is removed, and through $z$ if the
+fork is removed.
+\end{proof}
+
+\begin{theorem}[Reconciliation alone]\label{thm:example}
+The output for $T_*$ has vector $(2,2,4,12,13,2)$. The simple host
+frontier consists of $P=(1,1,3,10,10,1)$, attainable with terminal
+hybrids. If parallel arcs are allowed without a terminal restriction,
+the frontier consists of $P$ and $Q=(2,2,2,10,11,2)$.
+\end{theorem}
+\begin{proof}
+The mixed vertices are the gene root and $X,Y,Z$. Only $B,D$ have
+multiple sites, with parents $X,Y$ and $Y,Z$ respectively.
+Their hybrids are together via the paths through $Y$ and through
+$X$, the top and $Z$. The placement on mixed vertices, their incoming
+arcs and the final arcs of pure duplications gives a reconciliation.
+
+For $P$ give the top two tree children $x,y$. Give $x$ children
+$A,B,C,h_D$ and $y$ children $h_D,E$, with $h_D\to D$.
+Place the root at the top, $X$ on $\tip\to x$, $Y$ at $x$ and $Z$
+at $y$. Use the final arcs for all pure duplications. The root fork
+uses $x,y$, and $Y,Z$ can separate $B,C$ and $D,E$ respectively.
+For $Q$ use two parallel arcs $\tip\to u$ and the arcs
+$\tip\to v$, $u\to v$, $v\to z$. Attach all leaves to $z$.
+Use $v\to z$ for $X$ and $z$ for both $Y,Z$. The root at $\tip$
+separates these heads through $u,v$. These are hybrids in one block.
+The degrees and Lemma~\ref{lem:cost} give the stated vectors.
+
+Every root child head reaches its species set. The head for $Y$ shares
+$B$ with $X$ and $D$ with $Z$. Lemma~\ref{lem:obstruction} forces a
+hybrid. Lemma~\ref{lem:pair} applies to any root fork. For $t\ge3$
+the degree identities give the lower vector $P$. For $t=2$ they
+give $Q$ and the host cannot be simple. The vectors are incomparable.
+\end{proof}
+
+\section{What conflicting triples force}
+
+To include display in the optimization, we need lower bounds that
+consider switchings jointly without requiring any single switching to
+display all triples.
+
+For a vertex $r_0$, a \emph{region} $U$ is a union of components
+of the undirected graph with $r_0$ deleted, excluding the plant and
+$r_0$ itself. Call a pair of species \emph{locked} if every region
+containing both leaves contains all leaves. Call a side \emph{proper}
+if it contains a locked pair of distinct species and excludes some
+other species. A \emph{boundary vertex} is the head $v$ of an arc
+whose endpoint bits differ on such a side, with $v$ different from
+the start. Allowing a repeated species in the locked pair would make
+no difference. Deleting its leaf parent isolates the leaf.
+
+A conflict $(a,b,c)$ requests both $\tr ab c$ and $\tr bc a$.
+A set of species is closed under a family $\R$ of conflicts if it
+contains the third species of any request whenever it contains two.
+Say $\R$ spans if the closure of each requested pair $\{a,b\}$ or
+$\{b,c\}$ is all of $S$.
+
+\begin{lemma}[Cuts and boundary vertices]\label{lem:region}
+The leaves of a region are closed under any family of displayed
+conflicts. A boundary vertex belongs to the region exactly when all
+leaves do. All boundary vertices are hybrids in a common block.
+\end{lemma}
+\begin{proof}
+All paths from the plant to a vertex in $U$ pass through $r_0$.
+Thus descendants of vertices in $U$ remain there by acyclicity.
+If the start of a side lies outside $U$, following same-bit parents
+backwards shows that every vertex of $U$ has the bit of $r_0$.
+In particular, unequal bits inside $U$ force the start into $U$,
+and then all inside leaves of that side are in $U$.
+For $\tr ab c,\tr bc a$, if $a,b$ are in $U$, use the second side
+to bring in $c$. If $b,c$ or $a,c$ are in $U$, use the first side
+to bring in the missing leaf.
+
+Let $u\to v$ change bit on a proper side starting at $z$, with
+$v\ne z$. Some parent of $v$ agrees with it, so $v$ is a hybrid.
+If $v\in U$ and $z\notin U$, then $u$ is either in $U$ or equal to
+$r_0$, contradicting the change. Thus $z\in U$, putting the locked
+pair and hence all leaves in $U$. Conversely, if all leaves are in
+$U$, differing bits force $z\in U$. One of $u,v$ is inside the side
+and reached from $z$, so $v$ is reached too. This proves the
+equivalence. If a deletion separated two surviving boundary vertices,
+a component avoiding the plant would contain one and omit the other,
+contradicting the equivalence.
+\end{proof}
+
+\begin{theorem}[A test for level one]\label{thm:certificate}
+If $\ell\le1$ and a network displays a spanning family $\R$ of
+conflicts, there is an assignment $X_a\in\{0,1\}$ to the species with
+\[
+ X_a+X_b+X_c=1\qquad ((a,b,c)\in\R).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:region} and spanning make every requested pair locked.
+All boundary vertices coincide at a vertex $j$, choosing $\rho$ for
+$j$ if there are none. Put $X_a=1$ exactly when $j\Reach a$.
+
+On a witnessing side starting at $z$, arcs can change bit only at
+$z$ or $j$. If $z$ reaches an excluded leaf, a path from $z$ to
+that leaf must pass through $j$. If $z\Reach j$, the entire cone
+of descendants of $j$ has a common bit, since it cannot return to
+$z$ or $j$. Also, for an inside leaf $b$, every ancestor of $b$ is
+comparable to $z$ unless $z\Reach j\Reach b$. Indeed, trace a path
+back from $b$ to the ancestor while the bit stays one. Either we
+encounter $z$, we encounter $j$ inside the side, or the ancestor
+itself is inside and thus reached from $z$.
+
+For a conflict use starts $z,w$ for the sides $ab\mid c$ and
+$bc\mid a$. If $z\Reach w$, then $z$ reaches the excluded $c$,
+so $z\Reach j\Reach c$ and neither $a$ nor $b$ is below $j$.
+If $w\Reach z$, the same reasoning forces just $a$ below $j$.
+When $b$ is outside the cone of $j$, the comparability observation
+applied to $b$ makes one of these cases hold.
+
+Suppose $j\Reach b$. If also $j\Reach a$, the side starting at
+$w$ distinguishes $a,b$ and hence $w$ cannot reach $j$. Apply the
+comparability observation on that side to ancestors $j$ and $z$
+of $b$. It gives $j\Reach w$, hence $j\Reach c$, and makes $w,z$
+comparable. The comparable cases above both exclude $b$ from the
+cone, a contradiction. Interchanging the sides excludes $j\Reach c$
+in the same way. Thus just $b$ is below $j$ in this case.
+\end{proof}
+
+\begin{corollary}[Display cost in the example]\label{cor:forced}
+Even without requiring reconciliation, display of every informative
+triple of $T_*$ forces $\ell,h,r\ge2$. The fold attains all these
+bounds and displays the required triples.
+\end{corollary}
+\begin{proof}
+The informative triples include the conflicts
+\[
+ \R=\{(A,B,C),(A,B,D),(B,C,D),(B,D,E),(C,D,E)\}.
+\]
+For example $AB$ occurs in $X$ and $BC$ in $Y$, with $C$ and $A$
+respectively outside those children of the root. In the same way
+$BD$ and $CD$ come from $Y$, and $DE$ from $Z$.
+Starting from $AB$ adds $C,D$, then $E$. Conversely $BC$ and $BD$
+give $AB$, $CD$ gives $BC$, and $DE$ gives $BD$. Thus $\R$ spans.
+The first two equations of Theorem~\ref{thm:certificate} force
+$X_C=X_D$, the second and third give $X_A=X_C$, and the last two
+give $X_B=X_C$. This would imply $3X_C=1$.
+Hence $\ell\ge2$, and Lemma~\ref{lem:cost} bounds $h,r$.
+In the fold the two terminal hybrids have disjoint connecting routes
+through $Y$ and around the root, and each has indegree two.
+Theorem~\ref{thm:clusters} supplies display.
+\end{proof}
+
+\section{The Pareto frontier with display}
+
+\begin{lemma}[Distinguishable positions]\label{lem:distinct}
+Sample the top and the parent of each species leaf. If for every two
+different sample indices some proper side gives their vertices
+different bits, then $s+1\le t+\ell$.
+\end{lemma}
+\begin{proof}
+The parent of a leaf has the same bit as the leaf on every proper
+side, since the start reaches two different leaves. Trace parents
+backwards from each leaf to the first tree vertex or boundary vertex.
+This must terminate by the top. The skipped vertices cannot be starts
+since they have no branching below them. No bit changes along these
+skipped steps, by the definition of boundary. Thus the representative
+reached for each leaf preserves all its bits. Represent the top by
+itself. The hypothesis makes these $s+1$ representatives distinct.
+At most $t$ are tree vertices and at most $\ell$ are boundary vertices
+by Lemma~\ref{lem:region}.
+\end{proof}
+
+\begin{lemma}[The case of two tree vertices]\label{lem:thin}
+A reconciling network for $T_*$ with $t\le2$ that displays all its
+informative triples satisfies $\ell\ge7$.
+\end{lemma}
+\begin{proof}
+A root fork reaches child heads that each reach two species, so
+there is a lower tree vertex $z$ and the root must use the top.
+The distinct first children $u,v$ of this fork both reach $z$.
+Neither can be $z$ by its unique incoming arc, so both are hybrids.
+In fact every root child head reaches $z$ since it is strictly below
+the top and needs a branching descendant. Before $z$ there is no
+intermediate branch below the top. Thus all species are reached from
+$z$.
+
+Every proper side contains $z$. Indeed, a proper side excludes the
+top since every switching reaches all species from the top. The
+selected paths from its start to the two inside leaves must branch
+below the top, by Lemma~\ref{lem:switch}. Only $z$ can serve.
+The conflicts $\R$ above span, so by Lemma~\ref{lem:region} their
+requested pairs are locked. Each species $a$ is excluded by one of
+their sides or by a side for the informative triples $AB\mid E$ and
+$DE\mid A$, whose pairs are likewise locked. On a path from $z$
+to $a$ the first change to zero enters a boundary hybrid $j_a$.
+These hybrids are distinct since there is no tree vertex strictly
+below $z$.
+
+By Lemma~\ref{lem:region} all $j_a$ are together. Also $u,v$ remain
+connected via the top or $z$ after any third vertex is deleted.
+To separate $u$ from $j_a$, the deleted vertex $r_0$ could be
+neither the plant nor the top, since $u\Reach z\Reach j_a$. The
+component of $j_a$ would exclude the plant and by the region lemma
+contain every species. Choose a proper side with start $w$.
+Its positive and negative leaves put $w$ inside this component.
+There is therefore a path from $r_0$ to $w$. There is also a path
+from $r_0$ to a negative leaf using only zero bits, obtained by tracing
+same-bit parents backwards. These paths diverge at a tree vertex
+strictly below the top and strictly above $w$. Yet $w$ reaches
+a branching vertex itself. This would give at least three tree vertices.
+The argument applies equally to $v$. Hence $u,v$ and the five $j_a$
+all lie in one block.
+\end{proof}
+
+\begin{theorem}[Reconciliation with display]\label{thm:examples}
+For $T_*$ with all informative triples required, the Pareto frontier
+in the class allowing parallel arcs is
+\[
+ \begin{array}{c|rrrrrr}
+   &h&r&t&v&e&\ell\\\hline
+   \Fold(T_*)&2&2&4&12&13&2\\
+   W&3&3&3&12&14&3\\
+   H&7&7&2&15&21&7
+ \end{array}
+\]
+Imposing simplicity or terminal hybrids, or both, gives just the first
+two rows. Even without display, a host for $T_*$ with $t\le2$ cannot
+be simple or terminal.
+\end{theorem}
+\begin{proof}
+For any reconciliation the child with species $BCD$ meets the others
+at $B,D$, so Lemma~\ref{lem:obstruction} forces a hybrid.
+The root fork satisfies Lemma~\ref{lem:pair}, giving $t\ge2$ and
+$t\ge3$ in the simple case. With $t=2$ the fork starts at the top
+and uses distinct first children reaching the sole lower tree vertex.
+Neither can equal that vertex by its indegree. Thus both are hybrids
+above a tree vertex, excluding terminality. This proves the last
+claim and also restricts the frontier without display to $P$ if
+terminality is imposed.
+
+The conflicts $\R$ rule out level one by
+Theorem~\ref{thm:certificate}. By Lemma~\ref{lem:region} their requested
+pairs are locked. Use the sides for these conflicts and those for
+$AB\mid E$ and $DE\mid A$. Each species occurs in a positive pair,
+distinguishing it from the top, and each pair of species is separated
+by at least one of these triples. Indeed within a conflict each of
+its species pairs is separated, and $A,E$ are separated by $AB\mid E$.
+A species and its parent agree on these sides. Lemma~\ref{lem:distinct}
+therefore gives $t+\ell\ge6$. For $t\ge4$ we have $\ell\ge2$.
+For $t=3$ we have $\ell\ge3$, and for $t=2$ Lemma~\ref{lem:thin}
+gives $\ell\ge7$. Lemma~\ref{lem:cost} yields the respective lower
+vectors in the table.
+
+The mixed tree with hybrids at $B,D$ realizes the first row.
+For $W$ use the following children, with each $h_a$ feeding just $a$,
+\[
+ \tip\to x,y,h_A,\qquad x\to h_A,B,h_C,h_D,\qquad y\to h_C,h_D,E.
+\]
+Place the root at $\tip$, $X$ on $\tip\to x$, $Y$ at $x$, $Z$ at
+$y$, and all pure duplications on final leaf arcs.
+The only possible positive pairs of informative triples are
+$AB,BC,BD,CD,DE$, from $X,Y,Z$. For a requested triple choose
+the side starting at $y$ if $E$ is positive or $B$ excluded, and
+at $x$ otherwise. A side at $y$ contains $E$, omits $A,B$ and
+can choose $C,D$ freely. A side at $x$ contains $B$, omits $E$
+and can choose $A,C,D$ freely. In each case include exactly the
+requested positive leaves among the free ones.
+
+For $H$ use $\tip\to u$ twice, $\tip\to v$, $u\to v$, $v\to z$.
+Give every species its own hybrid with parents $\tip,z$. Place
+the root at $\tip$, $X$ on $v\to z$, both $Y,Z$ at $z$ and pure
+duplications on the final arcs. The root fork uses $u,v$, and the
+lower speciations use distinct terminal attachments. Every subset of
+species can be selected at $z$. Both networks have the indicated
+degrees, and the matching lower bounds force equality for $\ell$.
+The displayed vectors are pairwise incomparable.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.74cm,y=.83cm,>=Stealth,
+ tree/.style={circle,fill=ink,inner sep=1.9pt},
+ joint/.style={circle,fill=rust,inner sep=2.6pt},
+ edge/.style={->,ink,thick,shorten >=1pt},
+ feed/.style={->,rust,thick,shorten >=1pt},
+ taxon/.style={inner sep=2pt}]
+\foreach \dx/\id/\lab in {0/0/{P},5.7/7/{\Fold(T_*)},11.4/14/{W}} {
+ \begin{scope}[xshift=\dx cm]
+  \node[ink] at (2,4.28) {$\lab$};
+  \node[tree] (t\id) at (2,3.72) {};
+  \foreach \i/\a in {0/A,1/B,2/C,3/D,4/E}
+     \node[taxon] (\a\id) at (\i,0) {$\a$};
+ \end{scope}}
+\begin{scope}
+ \node[tree] (px) at (1,2.5) {};
+ \node[tree] (py) at (3.75,2.5) {};
+ \node[joint] (pd) at (3,1.14) {};
+ \foreach \a/\b in {t0/px,t0/py,px/A0,px/B0,px/C0,py/E0,pd/D0}
+   \draw[edge] (\a)--(\b);
+ \foreach \a in {px,py}\draw[feed] (\a)--(pd);
+\end{scope}
+\begin{scope}[xshift=5.7cm]
+ \node[tree] (fx) at (.25,2.5) {};
+ \node[tree] (fy) at (2,2.5) {};
+ \node[tree] (fz) at (3.75,2.5) {};
+ \node[joint] (fb) at (1,1.14) {};
+ \node[joint] (fd) at (3,1.14) {};
+ \foreach \a/\b in {t7/fx,t7/fy,t7/fz,fx/A7,fy/C7,fz/E7,fb/B7,fd/D7}
+   \draw[edge] (\a)--(\b);
+ \foreach \a/\b in {fx/fb,fy/fb,fy/fd,fz/fd}
+   \draw[feed] (\a)--(\b);
+\end{scope}
+\begin{scope}[xshift=11.4cm]
+ \node[tree] (wx) at (1.42,2.5) {};
+ \node[tree] (wy) at (3.73,2.5) {};
+ \node[joint] (wa) at (0,1.14) {};
+ \node[joint] (wc) at (2,1.14) {};
+ \node[joint] (wd) at (3,1.14) {};
+ \foreach \a/\b in {t14/wx,t14/wy,wx/B14,wy/E14,wa/A14,wc/C14,wd/D14}
+   \draw[edge] (\a)--(\b);
+ \draw[feed] (t14) to[bend right=23] (wa);
+ \foreach \a/\b in {wx/wa,wx/wc,wx/wd,wy/wc,wy/wd}
+   \draw[feed] (\a)--(\b);
+\end{scope}
+\end{tikzpicture}
+\caption{Simple terminal hosts for $T_*$. Planted arcs are omitted.
+Rust marks hybrids and their incoming arcs. Crossings without dots
+are not vertices. Only the middle and right hosts satisfy all the
+display requests.}
+\label{fig:trade}
+\end{figure}
+
+\begin{corollary}[Scoring the example]\label{cor:table}
+For $T_*$, take simplicity and terminality as the two host restrictions.
+Form a list of rows for a chosen class by the rule
+\[
+\begin{array}{lll}
+\toprule
+ \textnormal{Required displays} & \textnormal{Always include} &
+ \textnormal{Add if both restrictions are lifted}\\
+\midrule
+ \textnormal{None} & P & Q\\
+ \textnormal{Informative triples} & \cost(\Fold(T_*)),\ \cost(W) & \cost(H)\\
+\bottomrule
+\end{array}
+\]
+A vector is Pareto minimal exactly when it is a listed row.
+For every coordinatewise nondecreasing real score, its minimum over
+these rows equals its minimum over all admitted networks.
+\end{corollary}
+\begin{proof}
+The realizations and lower bounds in Theorems~\ref{thm:example}
+and~\ref{thm:examples}, with Corollary~\ref{cor:forced} for display
+by the fold, give feasibility of every listed row and a listed row
+below every feasible vector. In the case without required displays,
+if $Q$ is excluded, every host has $t\ge3$ and hence lies above $P$.
+In each list increasing $h$ strictly decreases $t$, so no row
+dominates another. This proves minimality and exhaustiveness.
+Monotonicity transfers the minimum in both directions, even when
+scores tie.
+\end{proof}
+
+\section{Scope and formal statements}
+
+These are image, worst-case and instance results. Finding a best host
+for an arbitrary input, deciding reconciliation for a given host, and
+folding repeated internal subtrees are separate problems. The class
+allowing parallel arcs concerns alternative hosts. The measured
+construction is the cleaned simple output throughout.
+
+In Lean the internal gene vertices form a finite type. A list at each
+vertex records the species labels of its leaf children, so repeated
+positions count as separate occurrences. Internal child sets, increasing
+ranks and the species-set recursion certify the tree. Networks use
+matching incoming and outgoing lists and increasing ranks. The local
+test is \texttt{Fits}, and \texttt{Side} encodes switching membership.
+The binary-copy argument uses a recursive tree with ordered children and
+the same fork and ancestry rules, specialized to a duplication over two
+all-speciation trees. The file \texttt{docs/FORMALIZATION.md} gives
+the statement correspondence, including the explicit data for $T_*$.
+
+\begin{thebibliography}{9}
+\bibitem{HHM}
+M.~Hellmuth, K.~T.~Huber and V.~Moulton.
+Reconciling event-labeled gene trees with MUL-trees and species networks.
+\emph{Journal of Mathematical Biology} \textbf{79} (2019), 1885--1925.
+\href{https://doi.org/10.1007/s00285-019-01414-8}{doi:10.1007/s00285-019-01414-8}.
+\href{https://arxiv.org/abs/1812.09002}{Author version, arXiv:1812.09002}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A sharp diameter bound for projected tail transfers on semi-directed network tiers}
+\author{The-Anh Vu-Le}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix \(n\ge2\) leaf labels and a reticulation count \(r\). In the
+Linz--Wicke model allowing parallel arcs and the exceptional root
+loop, the semi-directed tier is connected by projected rooted tail
+transfers. Its diameter is \(\Theta(n+r)\), uniformly as \(n+r\)
+grows. The upper bound first removes all parallel arcs in a rooted
+partner while staying in the tier, then uses the rooted tail-move
+bound. Leaf label counts and an obstruction from parallel arcs give
+the matching lower bound.
+Ordinary cut-edge transfers preserve the cycle ranks of the
+components separated by bridges. This makes their graphs
+disconnected on the full tiers with at least two reticulations.
+\end{abstract}
+
+\section{Network and move conventions}
+Van Iersel et al. \cite[Section~4.2, pp.~22--23]{question}
+ask which rearrangements connect semi-directed network spaces and
+what their diameters are. The paper points to Linz and Wicke
+\cite{cet}, who analyze cut-edge transfers (CETs). Their
+Theorem~5.1 gives the fixed-tier result for level-one networks, with
+an almost-level-one qualification in the highest tier, and their
+Theorem~5.4 connects all semi-directed networks when reticulation
+additions and deletions are allowed. We retain their network
+convention and use a fixed-tier move on arbitrary levels.
+
+A rooted partner is a binary directed acyclic multigraph with planted
+root \(\rho\) of indegree zero and outdegree one, named leaves,
+tree vertices of indegree one and outdegree two, and reticulations
+of indegree two and outdegree one. Its semi-directed projection
+removes \(\rho\), suppresses its former child, and keeps the
+orientations of arcs into reticulations. If the former child has
+a double arc to one reticulation, the suppression gives the
+exceptional directed loop counting as one reticulation. These
+are the definitions of \cite[Section~2]{cet}. Directed arc
+multiplicity is part of the input. We use label-preserving
+mixed multigraph isomorphism.
+
+A tail transfer removes one occurrence of an arc \(u\to v\)
+with tree tail \(u\). Suppress \(u\) by joining its parent to
+its remaining child. Choose an arc in the resulting graph,
+subdivide it by a fresh tree vertex \(u'\), and add \(u'\to v\).
+Require the final partner to be binary and acyclic. Parallel
+arcs are allowed in the input, removal, and result. The planted
+root arc may be a recipient. Two distinct semi-directed
+networks are adjacent when they have rooted partners related by
+one tail transfer. Since the root can be chosen anew for each
+move, all sequences of rooted tail transfers project to walks
+of at most the same length. In this definition a transition can
+retain or change the root's location. It always preserves \(r\).
+The move is reversible by reversing the deletion and insertion,
+using the saved suppression arc as recipient.
+
+Janssen et al. \cite[Theorems~4.7 and~4.10]{rooted-tail}
+show that simple rooted partners are connected by
+\(3(n+2r)\) unrestricted tail moves outside the exceptional
+small networks in their Figure~8. They also project the rooted
+move to an undirected SPR move in Corollary~4.20. Our projection
+preserves the reticulation arcs, and the following repair argument
+handles rooted partners with parallel arcs.
+
+\section{The upper bound}
+\begin{lemma}\label{lem:repair}
+A rooted binary partner on \(n\ge2\) leaves with \(d\) parallel
+pairs can be transformed into a rooted partner with none using at
+most \(d+1\) tail transfers. No new parallel pair is introduced.
+\end{lemma}
+
+\begin{proof}
+Let \(t\) be the child of the planted root, and suppose
+\(p\to v\) occurs twice with \(p\ne t\).
+Cut one copy and suppress \(p\). The other copy becomes an arc
+\(a\to v\) from the old parent \(a\) of \(p\). It cannot be
+parallel to an existing arc because both old incoming arcs of \(v\)
+came from \(p\). Regraft the detached copy by subdividing the
+root stem \(\rho\to t\). The new tail has distinct children
+\(t,v\), since \(t\) is a tree vertex and \(v\) a reticulation.
+The placement is above all vertices and cannot make a cycle.
+It removes precisely one parallel pair.
+
+If only \(t\to v\) is parallel, there is a tree vertex \(s\ne t\).
+Indeed, the degree count gives \(n+r-1\) tree vertices, with
+\(r\ge1\) and \(n\ge2\). Choose one of the outgoing arcs of
+\(s\) whose deletion and suppression do not create a parallel pair.
+When the two children are distinct, at most one choice of which
+child to leave can conflict with the other outgoing arc of the
+parent of \(s\). When the children coincide, the head had both
+its parents at \(s\), so there is no conflicting incoming arc.
+Regraft the chosen tail on \(\rho\to t\). Its new child is below
+the old \(t\), so its two children are distinct. The new root
+child is therefore not the tail of a parallel pair, and the
+old \(t\to v\) is now an interior pair to which the first
+operation applies. All other repairs are of the first kind.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+For every fixed set of \(n\ge2\) labels and every \(r\ge0\),
+the semi-directed tier of reticulation count \(r\) is connected
+under projected tail transfers. Its diameter is \(O(n+r)\).
+As \(n+r\) grows, the diameter is \(\Theta(n+r)\) with constants
+independent of the tier.
+\end{theorem}
+
+\begin{proof}[Proof of the upper bound]
+Choose a rooted partner of each endpoint. The repair lemma
+gives simple partners in at most \(r+1\) moves at each end.
+Use the rooted tail theorem between these two simple partners
+and project the concatenated walk, omitting repeats.
+The bound \(3(n+2r)+2r+2\) follows outside the small rooted
+exceptions.
+
+The two-leaf, one-reticulation exceptional rooted partners
+require a separate check, because retaining parallel pairs is
+essential here. Up to leaf renaming their ordinary arcs are
+\(\rho\to s,s\to u,s\to v,u\to v,u\to a,v\to b\).
+Move the tail of \(u\to a\) to the root stem. This gives a
+parallel \(s\to v\), with the new top \(w\) having children
+\(s,a\). Move the tail of \(w\to a\) to \(v\to b\).
+Now the root child is \(s\), and \(v\) leads to a new
+bifurcation with children \(a,b\). Move the tail of its edge
+to \(b\) to the root stem. This leaves \(v\) above \(a\).
+Finally move one tail of the now-interior \(s\to v\) pair
+to the root stem. The result is the original ordinary
+network with \(a,b\) interchanged, in four transfers.
+There is no one-leaf exception within the stated range.
+\end{proof}
+
+\section{Lower bounds uniform in the tier}
+For a semi-directed multigraph let \(D(N)\) be the number of
+parallel copies beyond the first copy of each nonloop edge,
+plus the number of loops. In a rooted transfer the arc multiset
+changes by at most eight deletions and insertions in total.
+When retaining only the reticulation directions before projecting,
+the surviving arcs have the same type as before: only the tree
+vertices at the transfer site are added or lost, and the same
+reticulation vertices retain indegree two. Each projection
+separately deletes three arc occurrences and inserts one edge,
+so the two projected multisets differ by at most sixteen edits.
+These bounds use compatible names for the surviving vertices.
+Adding or removing one edge can change \(D\) by at most one.
+Thus adjacent semi-directed networks satisfy
+\[
+                     |D(N)-D(N')|\le16.
+\]
+
+Start from a planted binary tree and put \(r\) successive parallel
+pairs on the stem. A pair replaces one ordinary branch by a tree
+vertex with twin outgoing arcs to a reticulation, which then
+continues onto the original branch. The projected root pair
+becomes a loop, and the others remain as parallel pairs. Hence
+the projection has \(D=r\). In contrast, a simple rooted
+partner on \(n\ge2\) labels exists at every tier: repeatedly
+subdivide two different pendant branches, one by a tree
+vertex and the other by a reticulation, and add an arc from
+the former to the latter. The branches are distinct and
+incomparable down to their leaves, so this retains acyclicity
+and introduces no parallel arcs. Projecting this partner can
+create at most one duplicate edge by suppressing the root
+child. Comparing the two endpoints gives the diameter lower
+bound \((r-1)/16\).
+
+For a separate lower bound in \(n\), fix a leaf label and insert
+\(r\) serialized parallel pairs on its pendant branch in
+any labelled unrooted binary tree on \(n\ge3\) leaves.
+Choose the rooted partner by rooting away from that branch
+and keeping the added pairs directed towards the chosen leaf.
+The projected graph recovers the original unrooted labelled
+tree by removing the inserted pairs. Thus the tier contains at
+least \((2n-5)!!\) distinct states.
+
+A semi-directed network with \(O(n+r)\) edges has \(O(n+r)\)
+possible rooted partners up to isomorphism. The location where
+the old root child is reinserted is an edge, arc, or the
+exceptional loop. Once that occurrence is specified, the
+orientation of each previously undirected tree is forced
+by the planted root or its single reticulation. Indeed, in
+any rooted partner the formerly undirected arcs form a forest:
+they are acyclic with at most one incoming forest arc per
+vertex. Each component has precisely one entry and so its
+arcs are directed away from it. Repeated edge occurrences
+only multiply the possible insertion positions by their
+multiplicity. Each partner has \(O((n+r)^2)\) possible
+ordered donor and recipient pairs; therefore the tier graph
+has maximum degree \(O((n+r)^3)\). A graph with this degree
+and at least \((2n-5)!!\) vertices has diameter
+\(\Omega(n\log n/\log(n+r))\) by counting the vertices accessible
+from a fixed start. When \(r\le n\) this is \(\Omega(n)\);
+when \(r>n\) the directed-multiplicity bound gives \(\Omega(r)\).
+Together with the upper bound this proves Theorem~\ref{thm:main}.
+
+\paragraph{One-leaf tiers.}
+For \(n=1\) the tier \(r=1\) is a singleton. We also treat the
+one-leaf tree at \(r=0\) as a singleton, extending the suppression
+convention to the case with no internal vertex. For \(r\ge2\)
+there are at least two tree vertices, so the repair argument
+still applies. The only simple rooted partner with \(r=2\)
+has root child \(p\), another tree vertex \(q\), reticulations
+\(u,v\), and arcs \(p\to q,p\to u,q\to u,q\to v,u\to v\),
+followed by \(v\) to the leaf. Indeed, neither tree vertex
+can have the unique leaf as a child, as its other child
+would then have no path to that leaf. The root child cannot
+have two distinct reticulation children in an acyclic rooted
+network: their other parents could be reached only through
+one of those two children. The listed arcs are then forced.
+The simple partner exists for every larger \(r\) by repeatedly
+subdividing the stem and the pendant edge and joining the
+new stem tree vertex to the new pendant reticulation.
+The rooted tail theorem handles the remaining one-leaf tiers.
+The same serial-pair construction and defect bound give
+diameter \(\Theta(r)\) as \(r\) grows.
+
+\section{An obstruction for cut-edge transfers}
+In the underlying multigraph of a semi-directed network, remove
+all bridges and record the multiset of positive cycle ranks of
+the remaining components. The cycle rank of a connected
+component \(C\) is \(|E(C)|-|V(C)|+1\), with loops counted as
+edges. This multiset is invariant under a CET in the sense of
+\cite[Section~3.2]{cet}.
+
+A CET first deletes a bridge. The donor vertex has degree two
+in its remaining component, so its two incident edges either
+are both bridges or lie on a common cycle. Suppressing it
+merges two bridges or replaces a length-two path on cycles by
+one edge. In the second case the cyclic component loses one
+edge and one vertex, with a loop allowed as the replacement
+for a parallel pair. Subdividing the recipient edge likewise
+preserves the positive cycle ranks, and the reconnection is
+itself a bridge.
+
+The serial-pair construction has \(r\) components of cycle
+rank one. For a contrasting network, the simple one-leaf
+partner at \(r=2\) has a cyclic component consisting of the
+triangles on \(p,q,u\) and \(q,u,v\). The stem-to-pendant
+extension for each additional reticulation joins the ends
+of a path through this component. Thus the extended component
+contains every cycle and has rank \(r\). Root suppression
+preserves this rank, and replacing the pendant leaf by a
+rooted tree supplies any desired number of leaf labels using
+only bridges. The two cycle-rank multisets differ for
+\(r\ge2\), so CET alone does not connect the full tier.
+
+\paragraph{Formal scope.}
+Lean checks the repair and projection budgets, defect
+telescoping, and ball growth given the stated local bounds.
+The graph operations, cycle-rank obstruction and asymptotic
+diameter appear in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{question} L.~van Iersel, R.~Janssen, M.~Jones,
+Y.~Murakami and C.~Reichling.
+Metropolis--Hastings sampling of phylogenetic networks: correcting for symmetries.
+\href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}, 2026.
+\bibitem{cet} S.~Linz and K.~Wicke. Exploring spaces of semi-directed
+level-1 networks. \emph{Journal of Mathematical Biology} 87, 2023.
+\href{https://doi.org/10.1007/s00285-023-02004-5}{doi:10.1007/s00285-023-02004-5}.
+\bibitem{rooted-tail} R.~Janssen, M.~Jones, P.~L. Erd\H{o}s,
+L.~van Iersel and C.~Scornavacca. Exploring the tiers of rooted
+phylogenetic network space using tail moves.
+\emph{Bulletin of Mathematical Biology} 80:2177--2208, 2018.
+\href{https://doi.org/10.1007/s11538-018-0452-0}{doi:10.1007/s11538-018-0452-0}.
+\end{thebibliography}
+\end{document}

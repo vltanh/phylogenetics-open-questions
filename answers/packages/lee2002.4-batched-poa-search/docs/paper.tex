@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Exact batched search of prealigned partial-order graphs}
+\author{Formal Phylogenetics project\\Research directed by The-Anh Vu-Le with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A database of prealigned protein families can be stored as directed acyclic graphs. We give a shared index for exact local affine alignment to these graphs. Vertices with equal score vectors and predecessor classes share their dynamic-programming state. Every reported score and traceback is valid in its original family, including paths already allowed by that family's graph. Interning the sets of families that share each state reduces reporting work. On a class of distinct, highly redundant family graphs the index gives an asymptotic reduction in per-query work. Testing whether two graphs give the same local score on every query is coNP-complete even for binary graphs under one fixed scoring rule.
+\end{abstract}
+
+\section{Source question and related methods}
+Lee, Grasso and Sharlow \cite[pp.~454--456, 463]{lee} propose prealigning homologous sequences, then searching the family PO-MSA graphs. They propose using compression to reduce search work and retaining profile scores and recombinant paths to find some matches that individual rows can miss. We study exact family-level rankings by local score for fixed PO-MSAs. In such a graph a vertex stores a residue or a profile score vector, and edges follow the order of residues in the aligned sequences. A path may combine edges from different rows of its family.
+
+In a direct prototype, Žuljević \cite[Algorithm 3, \S\S3.2.2, 3.3 and 4.2.2]{zuljevic} selects a loose cluster by sequence similarity, starts a POA with the query, then adds selected tight-cluster representatives. The associated code also writes the query first and adds selected centroids to a fresh graph. The thesis documents examples of the resulting multiple alignments. Its CD-HIT timings measure clustering. This pipeline builds the selected alignment after seeing the query and its experiments do not compare the speed and sensitivity of prealigned graph database search to FASTA or PSI-BLAST.
+
+Heger et al. \cite[\S\S2.2--2.4 and 3.2]{gtg} search a global graph derived from transitive pairwise residue alignments, with median GTG-DEEP search times reported for Pfam-A and nrdb40 and remote-homology comparisons in Table~2 and Fig.~5. GTG starts from pairs of aligned residues and clusters them using edge consistency weights. Daniels et al. \cite[Fig.~1, \S\S2.1--2.2 and 3]{cabl} run BLASTP variants on a losslessly compressed protein database, expanding candidate sequences from representative segments for fine search. Schulz et al. \cite[\S\S2.2--2.6]{schulz} search local alignments on a compacted colored de Bruijn graph with heuristic seeding and extension. Each shows a related use of compression or graphs. We index prealigned family DAGs themselves and preserve their exact scores and family-specific paths. The structural state interning is related to bottom-up compaction of acyclic automata \cite{sgarbas}. The optimization criterion here evaluates affine alignments to all local paths, with a separate result for every input graph. The repository's faithful branch profiles draft \cite{grasso} instead gives a weighted query-channel mixture over named paths. The exact shuffle calibration draft \cite{shuffle} concerns the conditional null distribution of a fixed graph's optimum.
+
+\section{A shared graph for database queries}
+Let \(G_f=(V_f,E_f)\) be finite directed acyclic graphs for families \(1\le f\le R\), with disjoint tagged vertex sets. Each vertex \(v\) has an integer score vector \(s_v=(s_v(a):a\in\Sigma)\), where \(\Sigma\) is a fixed finite query alphabet. Pairing query letter \(a\) with \(v\) scores \(s_v(a)\). Query-only and graph-only runs of length \(k\ge1\) cost \(o_I+(k-1)e_I\) and \(o_D+(k-1)e_D\), respectively. All costs are nonnegative, common to all families for a given query. A local alignment uses a contiguous query substring and a directed path, with the empty score zero. It can restart at any vertex. The family score \(S_f(x)\) is the maximum over all local alignments. This definition includes ordinary letter matrices and family-specific vertex profiles.
+
+Process the disjoint union in topological order. Assign the same class identifier to precisely the same pair
+\[
+ \left(s_v,\;\{\phi(u):u\to v\}\right).
+\]
+The set of predecessor classes has no repetitions. A new identifier is allocated only when its predecessors already have identifiers. Create the quotient \(Q=(U,F)\) with these predecessor lists and score vectors. For every original vertex \(v\) and predecessor class \(u'\) of \(\phi(v)\), keep any original predecessor \(u\) of \(v\) with \(\phi(u)=u'\). This table is used for traceback.
+
+\begin{theorem}[Family-preserving search]
+Every path in \(G_f\) projects to a path of the same score vectors in \(Q\). Every quotient path ending at \(\phi(v)\) lifts to a path ending at \(v\) in \(G_f\), for every \(v\in V_f\). Thus local alignment scores and the three affine last-operation maxima agree at each corresponding endpoint and query prefix. The quotient is the coarsest partition of the disjoint union whose classes have equal score vectors and equal sets of predecessor classes.
+\end{theorem}
+\begin{proof}
+Projection preserves edges and score vectors by construction. To lift, start at the chosen original endpoint, then follow the stored predecessor for each preceding class in reverse order. Each step is an original edge, so the path stays in the endpoint's family. Projection and lifting preserve query positions and gap operations, with the same paired scores. This proves equality of maxima for each compatible endpoint, including the empty restart. The quotient is acyclic because the newly allocated class identifier strictly exceeds those of all its predecessors.
+
+To prove coarseness, take another partition satisfying the same score-vector and predecessor-set condition. Consider two vertices in a class of that partition. Their profiles agree. Every predecessor of one vertex has a predecessor of the other in the same alternative class, and the converse holds. Induction on the greater of the two endpoint heights shows the matched predecessors have equal canonical classes. At height zero both predecessor sets are empty. At positive height both parents are lower than the induction index. Therefore the endpoints have the same canonical signature. Each alternative class is contained in one canonical class.
+\end{proof}
+
+For each quotient class \(u\), compute \(B(u)\), the best local score ending at \(u\) over all query positions, with zero also allowed. A Smith--Waterman scan with three affine states uses \(O(m(|U|+|F|))\) work for a query of length \(m\): a paired move looks at all predecessor classes in the previous row, a query-only move uses the same class in the previous row, and a graph-only move uses predecessors in the current row. Clipping below at zero preserves the maximizing positive score. Gaps cannot produce a positive score from a zero score, and a paired operation after a restart can start at that vertex. Score-only memory is \(O(|U|)\) besides the database index. To obtain one traceback, retain the maximizing transitions and their endpoints. A quotient traceback can then be lifted backward one original edge at a time. It may use recombinant paths already allowed within that family. Sharing class states creates no new scores or paths within a family.
+
+\section{Posting lists and work}
+Let \(L_u=\{f:u\in\phi(V_f)\}\). Group class identifiers having the same posting list. Write \(\mathcal L\) for the collection of distinct lists and compute \(B_L=\max_{u:L_u=L}B(u)\) by one pass over quotient classes. Then
+\[
+ S_f(x)=\max\left(\{0\}\cup\{B_L:L\in\mathcal L,\ f\in L\}\right).
+\]
+For \(T>0\), scan only lists with \(B_L\ge T\) to report all families with \(S_f(x)\ge T\), together with their exact scores. A witness includes its maximizing quotient class, a stored original representative of that class in the reported family, and the lifted traceback. If the threshold is zero, empty and all-zero families also qualify. Sorted \(B_L\)'s allow a top-\(k\) query: the first list mentioning a family gives its maximum, and the algorithm can continue through the lists tied at the last reported score. Zero scores can be supplied for remaining families when needed.
+
+\begin{theorem}[Work on the quotient]
+All family scores can be reported in \(O((m+1)(|U|+|F|)+R+\sum_{L\in\mathcal L}|L|)\) operations. For a positive threshold, replace \(R+\sum_L|L|\) by \(\sum_{L:B_L\ge T}|L|\). For \(R=2^s\ge2\) distinct binary path graphs with the same prefix of length \(\ell\ge1\) and distinct fixed score vectors for the two labels, with every length-\(s\) suffix represented once, all scores take \(O((m+1)(\ell+R)+R(s+1))\) operations after indexing. Separate scans take \(\Theta(m R(\ell+s))\) for \(m\ge1\).
+\end{theorem}
+\begin{proof}
+The first bound adds the scan, one pass over classes to find the maxima of the posting groups, and visits to the relevant distinct lists. Every original endpoint projects to one class, so a family is retained if and only if one of its classes reaches the threshold. The greatest score among scanned lists is its exact optimum. In the constructed set of paths, the quotient is the common prefix followed by a full binary trie of depth \(s\). Paths have equal signatures exactly when they have equal prefixes to their current positions. There are \(\ell+2R-2\) quotient vertices and one fewer edge. Each of the \(s+1\) depths counting the common-prefix posting group distributes exactly one posting per family across its lists. This gives \(R(s+1)\) stored family memberships. Each separate scan uses \(\ell+s\) vertices per query position.
+\end{proof}
+
+The index can be built with sorted predecessor-class lists and hash-consing of complete keys, verifying equality of vectors and lists on collisions. The total size of the quotient predecessor lists is at most the original edge count. Every original vertex and edge is read during construction, and retaining projection and lift information uses space proportional to the input indexed vertices and edges, besides the stored score vectors. Per-query savings refer to subsequent searches. Reversing all graphs and the query preserves the family maxima because it preserves the paired letters and every affine run length. The same construction can thus be run in either orientation, selected in advance by the quotient and posting-list sizes. This symmetry uses position-independent gap costs and the local start and end convention.
+
+\section{Difficulty of full score equivalence}
+\begin{theorem}[Binary score equivalence]
+Given two binary vertex-labeled acyclic graphs, deciding whether they have identical local scores for every binary query is coNP-complete, even with match score \(1\), mismatch score \(-1\), and both gap opening and extension cost \(1\). Hardness holds for graphs that are unions of layered components with edges only between consecutive layers.
+\end{theorem}
+\begin{proof}
+Let \(\mathcal W(G)\) be the set of words of nonempty directed paths of \(G\), with paths allowed to start and end anywhere. If two graphs have the same \(\mathcal W\), alignment to any query attains the same score because scoring depends only on the query and the spelled word. Conversely, for a nonempty query \(w\), score \(|w|\) is attainable precisely when some path spells \(w\). It needs \(|w|\) paired matches and no negative contributions. Hence a word in the symmetric difference witnesses distinct score functions. Its length is at most the larger vertex count, and occurrence of a given word on a path can be checked in polynomial time by tracking reachable endpoints for each next letter. This gives membership in coNP.
+
+For hardness, reduce unsatisfiability of a conjunctive normal form formula on \(n\ge1\) bits \cite{karp}. One graph has \(n\) layers with both binary labels permitted in each layer and all edges to the next layer. It spells all length-\(n\) words. In the second graph, create a disjoint copy of these layers for each clause, restricting each literal's coordinate to its falsifying value. Omit a component for a tautological clause. An empty clause leaves all coordinates free. The second graph spells exactly the length-\(n\) assignments violating at least one clause. Every path word in either graph has length at most \(n\), and all shorter words of the unrestricted graph occur as substrings of its length-\(n\) words. Therefore if the formula is unsatisfiable the two path-word sets coincide. Otherwise a satisfying assignment of length \(n\) separates them. The construction uses \(O(n(1+\text{number of clauses}))\) vertices and edges.
+\end{proof}
+This result concerns testing equality of the entire score function. Structural state sharing uses only the explicit signatures, with no such equality test.
+
+\section{Checks on prealigned families}
+We used the first six numbered reference alignments in each of BAliBASE 3.0 RV11 and RV12 \cite{balibase}. We held out the first row of each alignment as a query and built each graph by fusing identical residues in the same column of the existing reference alignment and adding edges between consecutive residues of every retained row. With paired scores \(2,-1\) for a match and mismatch and affine costs \(4,1\) for opening and extension, the six queries per panel produced the same 36 family scores by a separate uncompressed family-graph scan and by each orientation of the batch. Table~\ref{tab:work} counts vertex plus edge work units per query position. It includes independent row sizes to measure the structural compression from prealignment. Independent rows allow a different set of paths, so their scores need not equal POA scores.
+
+\begin{table}[ht]
+\centering
+\caption{Database sizes for the retained rows of two BAliBASE panels.}\label{tab:work}
+\begin{tabular}{lrrrr}
+\toprule
+Panel & Independent rows & Family PO-MSA DAGs & Forward batch & Reverse batch \\
+\midrule
+RV11 & 17{,}674 & 14{,}351 & 14{,}336 & 14{,}324 \\
+RV12 & 22{,}717 & 14{,}548 & 14{,}519 & 14{,}511 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The extra graph-scan savings from batching are modest in these small panels. Pooling identical lists in the forward index reduces family memberships read after the graph scan from 6,220 to 24 for RV11 and from 5,935 to 31 for RV12, with one maximum update per quotient vertex. The checks concern exact scoring and operation counts. Measuring throughput and sensitivity against FASTA, PSI-BLAST or profile-family search on a large blind protein database remains an empirical task. The method accepts fixed score vectors and leaves their estimation and significance calibration separate.
+
+\begin{thebibliography}{10}
+\bibitem{lee} C.~Lee, C.~Grasso, M.~F.~Sharlow. Multiple sequence alignment using partial order graphs. \emph{Bioinformatics} 18 (2002), 452--464. \href{https://doi.org/10.1093/bioinformatics/18.3.452}{DOI}.
+\bibitem{zuljevic} P.~Žuljević. Protein Database Search Using Partial Order Alignment. Master's thesis no.~1573, University of Zagreb, 2018. \href{https://bioinfo.zesoi.fer.hr/data/pdf/Diplomski_rad_PetarZuljevic.pdf}{Thesis}.
+\bibitem{gtg} A.~Heger, S.~Mallick, C.~Wilton, L.~Holm. The global trace graph, a novel paradigm for searching protein sequence databases. \emph{Bioinformatics} 23 (2007), 2361--2367. \href{https://doi.org/10.1093/bioinformatics/btm358}{DOI}.
+\bibitem{cabl} N.~M.~Daniels et al. Compressive genomics for protein databases. \emph{Bioinformatics} 29 (2013), i283--i290. \href{https://doi.org/10.1093/bioinformatics/btt214}{DOI}.
+\bibitem{schulz} T.~Schulz, R.~Wittler, S.~Rahmann, F.~Hach, J.~Stoye. Detecting high-scoring local alignments in pangenome graphs. \emph{Bioinformatics} 37 (2021), 2266--2274. \href{https://doi.org/10.1093/bioinformatics/btab077}{DOI}.
+\bibitem{sgarbas} K.~N.~Sgarbas, N.~D.~Fakotakis, G.~K.~Kokkinakis. Incremental construction of compact acyclic NFAs. \emph{ACL} (2001), 482--489. \href{https://doi.org/10.3115/1073012.1073074}{DOI}.
+\bibitem{grasso} Formal Phylogenetics project. When local branch profiles preserve weighted alignment paths. Draft for \texttt{grasso2004.2}. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/9a9dcdfda0b29ae957b74b9d2cb84578dd95317a/answers/packages/grasso2004.2-faithful-branch-profiles/README.md}{Repository package}.
+\bibitem{shuffle} Formal Phylogenetics project. Exact shuffle calibration of local partial-order alignment. Draft for \texttt{lee2002.3}. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/349ea2b98e8a483a94ab0111faae11f7476d1ef3/answers/packages/lee2002.3-exact-shuffle-poa/README.md}{Repository package}.
+\bibitem{karp} R.~M.~Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer Computations}, 1972, pp.~85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+\bibitem{balibase} J.~D.~Thompson, P.~Koehl, R.~Ripp, O.~Poch. BAliBASE 3.0. \emph{Proteins} 61 (2005), 127--136. \href{https://doi.org/10.1002/prot.20527}{DOI}.
+\end{thebibliography}
+\end{document}

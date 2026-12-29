@@ -1,0 +1,11 @@
+import SuccinctGDL.Solution
+
+#print axioms SuccinctGDLChallenge.constant_time_legality
+#print axioms SuccinctGDLChallenge.local_cost_change
+#print axioms SuccinctGDLChallenge.legal_raise_preserves_reconciliation
+#print axioms SuccinctGDLChallenge.weighted_increment_nonnegative
+#print axioms SuccinctGDLChallenge.unit_increment_bounds
+#print axioms SuccinctGDLChallenge.five_coordinate_index_repair
+#print axioms SuccinctGDLChallenge.exact_budget_successor
+#print axioms SuccinctGDLChallenge.zero_cost_termination
+#print axioms SuccinctGDLChallenge.traversal_query_and_repair_counts

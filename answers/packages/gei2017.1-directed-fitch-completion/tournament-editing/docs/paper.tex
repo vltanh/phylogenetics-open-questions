@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Editing directed Fitch graphs on tournaments},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\pref}{\preceq}
+\newcommand{\fast}{\operatorname{FAST}}
+\newcommand{\edit}{\operatorname{edit}}
+\title{Editing directed Fitch graphs on tournaments}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+An ordering of a tournament explains a directed Fitch graph.
+An optimal ordering simultaneously minimizes the sum and the
+maximum of the insertion and deletion costs. The minima are twice
+the feedback arc optimum and the feedback arc optimum, respectively.
+Thus unweighted editing is NP-complete even on tournaments with
+equal separate caps or with a single budget. The identities hold
+with nonnegative symmetric integer prices. They follow by rounding
+each directed cograph to an order without increasing its total cost.
+We give direct constructions relating the marked paths, binary
+trees, cotrees and permutations in the reduction.
+\end{abstract}
+
+\section{Marked paths and cotrees}
+
+In the modification problem of Gei\ss{} et al.~\cite[Section 6,
+Problem 1]{geiss}, fix the leaf set and permit at most $j$ arc
+deletions and $k$ arc insertions. In the total-budget version their
+sum is bounded by $b$. Each input entry is specified. Related models
+involve partial specifications and confidence weights
+\cite{completion,partial}. Here a price $w_{xy}=w_{yx}$ is paid
+on changing the directed entry $(x,y)$, with each price a nonnegative
+integer. Unit prices recover the arc counts. A reversal pays for
+both changed entries.
+
+A finite digraph is \emph{Fitch} if a rooted tree with marked edges
+explains it. The arc $x\to y$ records a transfer, represented by a
+marked edge on the path from the least common ancestor to $y$.
+Use words $P_x$ of child indices as prefix-free leaf addresses.
+A mark is a prefix with marked entering edge. Thus $x\to y$ iff
+some mark on $P_y$ is absent from $P_x$. Off-tree and empty marks
+have no effect. The trie of these addresses gives the corresponding
+tree. Any common initial path can be discarded, and unary vertices
+can be suppressed by disjoining consecutive labels.
+
+\begin{lemma}\label{lem:codes}
+The marked-address graphs on a finite set are precisely those with
+codes $q_x$, finite words over the natural numbers, satisfying
+\[
+ x\to y\quad\Longleftrightarrow\quad q_y\not\pref q_x.
+\]
+The codes may coincide.
+\end{lemma}
+\begin{proof}
+Take $q_y$ to be the longest marked prefix of $P_y$ or the empty
+word. The marked prefixes are nested, and a marked prefix of $P_x$
+must be a prefix of $q_x$. Thus absence of $q_y$ from $q_x$
+is equivalent to the arc. Conversely, increment all code symbols by
+one. Append zero and a distinct vertex identifier to each word,
+and mark the incremented words before appending. The zero delimiter
+makes the leaf paths prefix-free and prevents any marked prefix from
+crossing a delimiter. A mark that occurs on $y$ therefore separates
+it from $x$ exactly when it is absent from $x$. Such a mark exists
+iff the code of $y$ is absent from the code of $x$.
+\end{proof}
+
+A binary cotree has one vertex per leaf. Each fork retains its
+child graphs and adds uniform cross arcs. A parallel fork adds none,
+a series fork both directions, and a forward or backward fork just
+the indicated direction between the ordered children. These cotrees
+describe the directed cographs. A Fitch cotree is a leaf or satisfies
+the following rules recursively. A parallel fork has only parallel
+forks below it. A series fork joins any Fitch children. In a one-way
+join both children are Fitch, and the sending child contains no
+series fork. These are binary forms of the cotree conditions
+in~\cite{geiss,completion}.
+
+\begin{lemma}\label{lem:trees}
+Each edge-marked binary tree and each Fitch cotree gives a code
+representation of its graph.
+\end{lemma}
+\begin{proof}
+For a marked binary tree start with the empty code at a leaf.
+Prepend the child's side symbol to its code exactly when the
+entering edge is marked or the code is nonempty. Thus a nonempty
+code records activity somewhere on the root path. Within a child
+the operation preserves and reflects the prefix test, including the
+empty code. Across children the target code fails to be a prefix
+precisely when the target path is active, which is the required test.
+
+For a Fitch cotree maintain the additional property that, in
+the absence of series forks, all codes extend to one word.
+Leaves and all-parallel trees get empty codes. At a series fork,
+prepend distinct side symbols to the codes of the children, giving
+both cross directions. At a one-way fork, the sending child has
+a common extension $t$. Keep its codes and prepend $t$ followed by
+a zero to each receiving code. Every sending code becomes a proper
+prefix of each receiving code. Within either child the test is
+unchanged. If the whole tree has no series fork, extend the new
+prefix by the common extension for the receiving child.
+\end{proof}
+
+\begin{lemma}\label{lem:build}
+Every nonempty finite code family has a marked binary tree and a
+Fitch cotree explaining the same graph, with bijective leaf labellings.
+\end{lemma}
+\begin{proof}
+Use induction on nonempty subsets. For identical codes use any binary
+tree with all edges unmarked and a parallel cotree of the same shape.
+A singleton starts this construction and adjoining a new leaf at
+the root preserves inactivity.
+
+Otherwise choose a shortest code $q_a$. Let $A$ consist of the
+vertices whose codes extend $q_a$. If $A$ is proper, a code outside
+$A$ cannot be a prefix of a code inside. If it were, comparison
+with $q_a$ on that same path and minimality of $|q_a|$ would make
+it extend $q_a$. The reverse prefix relation is impossible by
+transitivity. Recursively join the parts by a series fork and mark
+both entering edges.
+
+If $A$ is the whole set, split off the vertices with code exactly
+$q_a$. They form a nonempty proper part and send all cross arcs
+to the remaining vertices, with none in reverse. Use the inactive
+parallel construction on this part and recurse on the other part.
+Take a forward join and mark only the edge entering the receiving
+part. Inactivity of the first part excludes every reverse arc.
+In either case the new edges do not affect pairs within a child.
+The disjoint union of the child labellings covers the subset exactly
+once.
+\end{proof}
+
+\begin{theorem}\label{thm:models}
+On a finite nonempty leaf set the marked-address, binary edge-marked
+and Fitch-cotree models define identical graph families.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:codes} marked addresses and codes are equivalent.
+Lemma~\ref{lem:trees} sends the other models to codes, and
+Lemma~\ref{lem:build} constructs both from codes.
+\end{proof}
+
+\section{Orders and rankings}
+
+Call a cotree ordered if every fork is one-way. A permutation
+$p$ assigns each vertex a distinct position from $0$ through
+$|V|-1$. Its relation $O_p$ directs every pair from the earlier to
+the later vertex.
+
+\begin{lemma}\label{lem:comb}
+The right comb with $n$ forks has $n+1$ leaves. Directing each
+fork from its singleton left child towards the right subtree gives
+an ordered cotree. Marking precisely the right entering edges gives
+the same relation by the path rule.
+\end{lemma}
+\begin{proof}
+A singleton has no arcs. Adjoining a new first leaf adds one leaf
+and one fork, with all cross arcs directed into the attached
+subtree by its marked entering edge. Within that subtree apply
+induction.
+\end{proof}
+
+\begin{lemma}\label{lem:order}
+Every ordered cotree contains no series fork, satisfies the Fitch
+rules and defines a transitive tournament.
+\end{lemma}
+\begin{proof}
+At each fork all arcs run from the first block in its prescribed
+order to the second. By induction the child relations are transitive
+tournaments. Their concatenation has exactly one direction on each
+pair and is transitive, since a directed path can only move forward
+between blocks. No sending subtree contains a series fork.
+\end{proof}
+
+\begin{lemma}\label{lem:positions}
+Every $O_p$ has a marked-address witness. On nonempty finite sets
+the permutation relations are precisely the bijectively labelled
+ordered cotree relations.
+\end{lemma}
+\begin{proof}
+Use the codes $0^{p(x)}$ and Lemma~\ref{lem:codes}.
+Theorem~\ref{thm:models} gives a Fitch cotree when the set is
+nonempty. Neither a parallel nor a series fork is possible in a
+tournament, since each child contains a vertex.
+Conversely, by Lemma~\ref{lem:order} order the labelled vertices
+by their numbers of predecessors. On an arc $x\to y$ every
+predecessor of $x$ precedes $y$, and $x$ is one more predecessor
+of $y$. Thus the counts strictly increase, are all distinct by
+the tournament property and fill the available positions.
+\end{proof}
+
+\section{Rounding and total cost}
+
+Write $T$ for the input tournament. For a target $H$ the literal
+cost $C(H)$ sums $w_{xy}$ over ordered entries on which $T$ and
+$H$ differ. At a fork with blocks $A,B$, let $u$ be the price of
+input arcs from $B$ to $A$, $v$ the price from $A$ to $B$, and
+$W=\sum_{x\in A,y\in B}w_{xy}$.
+
+\begin{lemma}\label{lem:price}
+We have $u+v=W$. Recursive evaluation by summing the child costs
+and the following cross contribution gives the literal cost.
+\[
+\begin{array}{c|cccc}
+\text{fork}&\text{parallel}&\text{series}&A\to B&B\to A\\ \hline
+\text{cost}&W&W&2u&2v
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Exactly one input direction exists on each cross pair. A parallel
+fork deletes it and a series fork inserts the other. Symmetry makes
+either charge its pair price. An ordered join reverses exactly
+the opposite input arcs at twice their prices. Partition the
+ordered entries into child squares and the two cross rectangles.
+Induction from the zero cost of a singleton gives the formula.
+\end{proof}
+
+\begin{theorem}\label{thm:round}
+Every cotree rounds to an ordered cotree of no greater total cost,
+on the same shape and labelling.
+\end{theorem}
+\begin{proof}
+Recurse on the children and preserve the direction of any one-way
+fork. At a parallel or series fork use $A$ before $B$ if $u\le v$
+and $B$ before $A$ otherwise. The new cross charge is
+$2\min(u,v)\le u+v=W$ by Lemma~\ref{lem:price}. Child costs
+do not increase by induction.
+\end{proof}
+
+Given a cotree, summing the block prices visits each unordered
+pair at its unique least common ancestor. Rounding uses $O(|V|^2)$
+arithmetic operations. This converts a candidate solution to an
+order without finding a globally optimal cotree.
+
+\begin{lemma}\label{lem:double}
+For an ordered cotree let $B$ be the total price of input arcs
+directed backwards in its order. Then $C=2B$. From an arbitrary
+cotree of cost $C$ one obtains an order with $2B\le C$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:order} ensures there is one output direction on
+every pair. Agreeing pairs cost zero. Each disagreement changes
+both directions at the same price and contributes one backward
+arc. Apply Theorem~\ref{thm:round} for the second assertion.
+\end{proof}
+
+\begin{theorem}\label{thm:budgets}
+For any cotree class containing all ordered cotrees, feasibility
+within $b$ is equivalent to a labelled ordered cotree with
+$B\le\lfloor b/2\rfloor$. If the least $B$ is $m$, the least
+cost is $2m$. In particular the Fitch and directed-cograph
+thresholds at $2k$ are exactly the ranking threshold at $k$.
+\end{theorem}
+\begin{proof}
+Round by Theorem~\ref{thm:round} and apply Lemma~\ref{lem:double}.
+Conversely the class admits the order itself at twice the backward
+weight. These inequalities prove the minimum statement as well.
+Both named classes contain the orders by Lemma~\ref{lem:order}.
+\end{proof}
+
+\begin{corollary}\label{cor:ratio}
+For nonnegative integers $p,q,m$ a cost with $qC\le p(2m)$ gives
+a rounded order with $qB\le pm$. An order satisfying the latter
+inequality gives a candidate satisfying the former.
+\end{corollary}
+\begin{proof}
+Apply the inequality and equality in Lemma~\ref{lem:double},
+respectively, and cancel or multiply by two.
+\end{proof}
+
+\begin{lemma}\label{lem:transport}
+Relabelling by a bijection preserves literal costs and backward
+weights. On nonempty finite sets the ordered cotree and permutation
+ranking thresholds agree, and the marked-address and Fitch-cotree
+editing thresholds agree.
+\end{lemma}
+\begin{proof}
+Reindex both sums over ordered pairs by the labelling. The cotree
+backward sum uses the output direction and the permutation sum
+uses the input direction, so exchange the two indices and use
+symmetry of prices. Apply Lemma~\ref{lem:positions} and
+Theorem~\ref{thm:models} to the respective witness families.
+\end{proof}
+
+Let $F(p)$ be the price of input arcs pointing backwards in $p$
+and let $\fast(T,w)=\min_p F(p)$. This is the minimum price of
+a feedback arc set. Removing the backward arcs leaves an acyclic
+graph. In a topological order after any feedback set is removed,
+all backward arcs must belong to the removed set.
+
+\begin{theorem}\label{thm:total}
+An arbitrary finite tournament admits a Fitch graph within total
+budget $b$ iff $\fast(T,w)\le\lfloor b/2\rfloor$.
+\end{theorem}
+\begin{proof}
+Suppose the input has a vertex. Lemma~\ref{lem:order} lets us
+apply Theorem~\ref{thm:budgets} to the Fitch class. Lemma~\ref{lem:transport}
+then identifies the budgets. On empty input use the permutation
+witness of Lemma~\ref{lem:positions}. Both costs vanish.
+\end{proof}
+
+\section{Separate caps}
+
+Write $D(H)$ for deletion cost and $I(H)$ for insertion cost
+relative to $T$.
+
+\begin{lemma}\label{lem:prices}
+For any relation, $C(H)=D(H)+I(H)$. For an ordering,
+$D(O_p)=I(O_p)=F(p)$.
+\end{lemma}
+\begin{proof}
+A changed entry contributes to exactly one of the two sums.
+Each backwards input arc is deleted and its opposite inserted
+at the same price. No other entries change.
+\end{proof}
+
+\begin{theorem}\label{thm:caps}
+Feasibility with caps $(j,k)$ implies
+$\fast(T,w)\le\lfloor(j+k)/2\rfloor$ and follows from
+$\fast(T,w)\le\min(j,k)$. Hence equal caps $(k,k)$ are feasible
+iff $\fast(T,w)\le k$. When $|j-k|\le1$ the smaller cap is the
+exact ranking threshold.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:prices} to sum the caps and apply
+Theorem~\ref{thm:total}. Conversely choose a qualifying permutation,
+realized by Lemma~\ref{lem:positions}. Its separate charges are
+each at most the smaller cap by Lemma~\ref{lem:prices}. The two
+bounds coincide for equal or adjacent caps.
+\end{proof}
+
+\begin{theorem}\label{thm:attain}
+Some permutation simultaneously attains minimum total cost
+$2\fast(T,w)$ and minimum $\max(D,I)$ equal to $\fast(T,w)$
+over all Fitch targets.
+\end{theorem}
+\begin{proof}
+Choose a permutation of least backward cost. It exists since
+the set of attainable nonnegative integer weights is nonempty.
+Lemma~\ref{lem:positions} gives a realization. Its charges have
+the claimed values by Lemma~\ref{lem:prices}. For any feasible
+target $H$, Theorem~\ref{thm:total} gives
+$2\fast(T,w)\le C(H)=D(H)+I(H)\le2\max(D(H),I(H))$.
+\end{proof}
+
+\section{Complexity and scope}
+
+Tournament feedback arc set is NP-hard~\cite{charbit}. Use the
+same input tournament with unit prices and send threshold $k$
+to $2k$ for total cost or to $(k,k)$ for separate caps. By
+Theorems~\ref{thm:total} and~\ref{thm:caps} both maps are exact.
+A target graph, its costs and its Fitch property can be checked
+in polynomial time~\cite[Theorem 3]{geiss}. Thus both problems
+are NP-complete, even on tournaments. Separate caps are those of
+the source at vertex budget zero. The sum and maximum objectives
+on unit-price tournaments inherit the feedback arc PTAS~\cite{kenyon}
+by using its order. No such approximation premise for arbitrary
+symmetric prices is needed for the cost equalities.
+
+For $0\to1\to2\to0$ a series join of $0$ to the order $1\to2$
+has cost two and is optimal, although it contains bidirected pairs.
+The existence of an optimal order does not force every optimum
+to be ordered. The tournament hypothesis matters. The path
+$0\to1\to2$ has zero feedback cost but needs an edit. Its missing
+arcs $0\to2$ and $2\to1$ would force $0\to1$ missing by prefix
+transitivity. Inserting $0\to2$ gives an order.
+
+The Lean proofs cover the labelled finite results including
+the tree constructions, ranking permutations and budget statements.
+The feedback-set interpretation, complexity bounds, cited hardness
+and approximation results, and unary path suppression are outside
+the kernel proofs. The companion manuscript~\cite{other}
+treats addition and deletion separately.
+
+\small
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{geiss}
+M. Gei\ss{}, J. Anders, P. F. Stadler, N. Wieseke and M. Hellmuth.
+Reconstructing gene trees from Fitch's xenology relation.
+\emph{J. Math. Biol.} 77 (2018), 1459--1491.
+\url{https://doi.org/10.1007/s00285-018-1260-8}.
+\bibitem{completion}
+M. Hellmuth, P. F. Stadler and S. Thekkumpadan Puthiyaveedu.
+Fitch graph completion. \url{https://arxiv.org/abs/2306.06878}.
+\bibitem{partial}
+M. Hellmuth, A. Korchmaros, J. A. Ram\'{\i}rez-Rafael, B. Schmidt,
+P. F. Stadler and S. Thekkumpadan Puthiyaveedu.
+Partial Fitch graphs: characterization, satisfiability and complexity.
+\emph{J. Comb. Optim.} 52 (2026), article 15.
+\url{https://doi.org/10.1007/s10878-026-01452-1}.
+\bibitem{charbit}
+P. Charbit, S. Thomass\'{e} and A. Yeo.
+The minimum feedback arc set problem is NP-hard for tournaments.
+\emph{Combin. Probab. Comput.} 16 (2007), 1--4.
+\url{https://doi.org/10.1017/S0963548306007887}.
+\bibitem{kenyon}
+C. Kenyon-Mathieu and W. Schudy.
+How to rank with few errors. \emph{STOC 2007}, 95--103.
+\url{https://doi.org/10.1145/1250790.1250806}.
+\bibitem{other}
+T.-A. Vu-Le. \emph{Arc addition and deletion for directed Fitch graphs}.
+Companion manuscript, \path{../docs/paper.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Exact fixed-composition null distributions of optimal pairwise alignment scores}
+\author{AI-assisted research draft}
+\date{30 November 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Needleman and Wunsch (1970, Section 3) proposed shuffling one or both protein sequences while retaining each composition to estimate the significance of an optimal match. We give an exact finite counting recursion for both experiments, including arbitrary deterministic scoring. For standard global alignment we merge prefixes having identical score profiles and remaining compositions. The resulting histogram gives exact point and tail probabilities without simulation. Worst-case complexity is exponential.
+\end{abstract}
+\section{Question and prior work}
+Catalogue question needleman1970.1 concerns the maximum score of randomized input sequences, not a distribution over alternative alignments of two fixed sequences. The original authors used simulation \cite{nw}. Later global-score studies used simulation and fitting \cite{global,review}. Newberg and Lawrence \cite{nl} calculate distributions over alignments of fixed inputs. Exact exhaustive enumeration is an old baseline, e.g. \cite{lcs}. We give a general counting theorem and a compressed fixed-composition algorithm, not a claim that enumeration is new or that no previous special case exists.
+\section{Choice trees}
+Let \(A,C,S,R\) be sets of symbols, composition states, score states and outcomes. Each \(c\in C\) has a finite list \(P(c)\) of choices \((a,c')\), retaining multiplicities. Let \(T:S\times A\to S\) be deterministic, \(F:S\to R\) a readout, and \(E:R\to\{0,1\}\) an event. Write \(T_w(s)\) for the left fold along \(w\). Define
+\[
+W_0(c)=[\epsilon],\quad W_{n+1}(c)=\mathop{\|}_{(a,c')\in P(c)}[aw:w\in W_n(c')],
+\]
+where the vertical bars denote concatenation of lists. Define
+\[
+D_0(c,s)=E(F(s)),\quad
+D_{n+1}(c,s)=\sum_{(a,c')\in P(c)}D_n(c',T(s,a)).
+\]
+\begin{theorem}[Exact count; \texttt{count\_exact}]
+\(D_n(c,s)=\sum_{w\in W_n(c)}E(F(T_w(s)))\).
+\end{theorem}
+\begin{proof}
+At zero there is only the empty word. At depth \(n+1\) partition the list by its first choice, retaining multiplicity. Since \(T_{aw}(s)=T_w(T(s,a))\), the induction hypothesis identifies the contribution of each choice. Sum over choices.
+\end{proof}
+Identical triples \((n,c,s)\) have identical continuation counts. Memoization preserves the result. The current terminal score alone is not a sufficient state in general.
+\section{Fixed composition}
+For a remaining list \(c\), choose each position once, emit its letter and delete that occurrence. Repeated letters yield repeated choices. Recursively choose the head, or prepend the head to the remainder of a choice from the tail. This is the Lean function \texttt{picks}; its list of choices has length \(|c|\), and each successor has length \(|c|-1\). In a canonical ordered bag, the \(c_a\) copies of letter \(a\) yield identical successors and can be grouped into one weighted choice.
+\begin{theorem}[Normalization; \texttt{count\_total}]
+If every outcome is accepted and \(n=|c|\), then \(D_n(c,s)=n!\).
+\end{theorem}
+\begin{proof}
+The base is one. At depth \(n+1\) there are \(n+1\) choices, each leading to size \(n\); their counts are \(n!\) by induction.
+\end{proof}
+Uniform labeled permutations induce uniform distinct letter arrangements: every distinct word has exactly \(\prod_a c_a!\) labelings. Thus the one-sided probability is \(D_n(c,s)/n!\).
+For independently randomized compositions \(u,v\), let \(x\) determine the transition \(T^x\), initial state \(s_x\), and readout \(F^x\). Define
+\[
+H_E(u,v)=\sum_{x\in W_{|u|}(u)}D^x_{|v|}(v,s_x).
+\]
+\begin{theorem}[Both sides; \texttt{both\_exact}, \texttt{both\_total}]
+The count is the number of accepted pairs with label multiplicities; the total is \(|u|!|v|!\). The event probability is \(H_E(u,v)/(|u|!|v|!)\).
+\end{theorem}
+\begin{proof}
+Apply Theorem 1 for every \(x\). For the total event each inner count is \(|v|!\), and the outer list has \(|u|!\) entries by Theorems 1 and 2 applied to the always-true event.
+\end{proof}
+\begin{theorem}[Arbitrary scoring; \texttt{oracle\_exact}]
+For any deterministic score \(G(x,y)\), take the second-word prefix as state, \(T(s,a)=sa\), and \(F^x(y)=G(x,y)\). The count equals the exact number of accepted pairs.
+\end{theorem}
+\begin{proof}
+The append-singleton fold starting at the empty prefix returns the word, by induction. Substitute this identity into Theorem 3.
+\end{proof}
+This permits every computable scoring convention of the 1970 algorithm, including context-dependent scores, gap penalties and admissible-path restrictions. The full-prefix oracle can be expensive and need not compress. Ties between optimal alignments do not multiply a sequence pair.
+\section{Compressed profile for standard global alignment}
+Fix \(x=x_1\cdots x_m\), integer substitution scores \(s(a,b)\), and integer linear gap penalty \(g\ge0\). Initially \(r_i=-ig\); when reading letter \(a\), the standard global-alignment row recurrence is
+\[
+r'_0=r_0-g,\quad r'_i=\max\{r_i-g,r'_{i-1}-g,r_{i-1}+s(x_i,a)\}.
+\]
+The readout is \(r_m\). Theorem 1 applies to the entire row, not the whole prefix. Unit-match, zero-mismatch and zero-gap scores give the original LCS maximum match. Other endpoint and gap conventions need their own complete profile or the oracle in Theorem 4; this linear-gap recurrence is not all conventions.
+For each positive remaining count, decrement it, update the row, recurse and multiply the returned histogram by the old count. At an empty bag return a point mass. Memoize by remaining count vector and row. To randomize both sides enumerate distinct arrangements of the first and weight by its label multiplicity; one may swap sides and transpose the substitution matrix.
+Let \(M=\max(0,\max s)\). For fixed remaining counts \(r_0\) is fixed, and adjacent differences belong to \([-g,M+g]\). For the lower bound append a gap. For the upper bound remove the last first-word letter from an optimal alignment, deleting its gap column or replacing its paired column by a gap in the first word. Thus there are at most
+\[
+\prod_a(c_a+1)(M+2g+1)^m
+\]
+memo states, each with at most \(|A|\) transitions of \(O(m)\) elementary row operations, plus histogram aggregation and integer arithmetic. For LCS the bound is \(2^m\prod_a(c_a+1)\). This gives a fixed-pattern bound, not polynomial time in both lengths.
+\section{Exact significance and checks}
+Choose events \(S=z\), \(S\ge z\), or \(S>z\) for point and tail probabilities. For probability ordering, sum masses strictly smaller than the mass of the observed score. The histogram supplies all these ratios of integers. The Python checks compare compressed histograms with independent full-matrix scores over all labeled permutations on 450 binary composition/scoring cases of lengths zero through four, for LCS and for match 2, mismatch -3, gap 1. All comparisons and total mass tests passed. For AABB versus AABB, LCS counts at scores 2,3,4 are 128,352,96 out of 576; the upper-tail probability at 3 is \(7/9\). These are regression checks, not the proof.
+\section{Scope}
+The finite exact-law question is claimed as a finite algorithm for both source null experiments. The practical computational challenge for arbitrary long proteins and the asymptotic distribution remain open in this package. Lean formalizes the four counting theorems using the same inductions; the standard alignment recurrence, complexity discussion and Python implementation are not kernel-certified. The draft was reviewed for agreement but not compiled. No priority or independent review is claimed.
+The pinned Lean build, local axiom audit and default-kernel Comparator passed all five configured counting targets. NanoDa replay is pending.
+
+\begin{thebibliography}{9}
+\bibitem{nw} Needleman and Wunsch. J. Mol. Biol. 48 (1970), 443--453. \url{https://doi.org/10.1016/0022-2836(70)90057-4}.
+\bibitem{global} Statistical distributions of optimal global alignment scores of random protein sequences. BMC Bioinformatics 6 (2005), 257. \url{https://doi.org/10.1186/1471-2105-6-257}.
+\bibitem{review} Statistical significance in biological sequence analysis. Briefings in Bioinformatics 7 (2006), 2--13. \url{https://academic.oup.com/bib/article/7/1/2/262762}.
+\bibitem{nl} Newberg and Lawrence. Exact calculation of distributions on integers, with application to sequence alignment. J. Comput. Biol. 16 (2009), 1--18. \url{https://doi.org/10.1089/cmb.2008.0137}.
+\bibitem{lcs} An iterative approach to determining the length of the longest common subsequence of two strings. Methodology and Computing in Applied Probability 6 (2004). \url{https://doi.org/10.1023/B:MCAP.0000045088.88240.3a}.
+\end{thebibliography}
+\end{document}

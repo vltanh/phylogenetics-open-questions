@@ -1,0 +1,9 @@
+# Sources and interpretation
+
+[Li's thesis](https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content) gives the rooted tree convention on p. 14, the cluster definition and reduction on pp. 83–84, and a restricted search in Algorithm 3 on p. 85. Chapter 8, p. 96, asks for efficient minimum common sibling unions and longest minimal-cluster sequences. Soft polytomies allow a selected group of children on each side. A cluster can be the full current set. All current blocks count as one leaf each. Removing the final whole-set contraction subtracts one for a starting tree with at least two leaves.
+
+The cluster decomposition addresses the number of reductions. Hybridization additivity in Lemma 17 motivates the application. [Li and Zeh](https://doi.org/10.4230/LIPIcs.ESA.2017.56) describe a binary cluster reduction in Section 3.4. The [pair closure treatment](https://github.com/vltanh/phylogenetics-open-questions/pull/51) addresses the same sequence objective by closure and hierarchy exchange.
+
+[Dress, Moulton, Steel and Wu](https://arxiv.org/abs/1202.2460) discuss compatible sets as the adjoint family in Proposition 4.2 and Lemma 4.3. [Charbit, de Montgolfier and Raffinot](https://arxiv.org/abs/0902.1700) give the partitive tree of the orthogonal in Section 2 and a linear bound in expanded incidence size. The directed graph in this package uses tree edges directly. [Bender and Farach-Colton](https://www3.cs.stonybrook.edu/~bender/newpub/BenderFa00-lca.pdf) give the lowest common ancestor preprocessing used in the running-time analysis.
+
+String labels in the Python input use dictionary lookup during indexing. The linear bound for a fixed number of trees uses indexed leaves, constant-time word operations and separately charged weight arithmetic. Writing out the original labels in every contracted block may take quadratic space.
