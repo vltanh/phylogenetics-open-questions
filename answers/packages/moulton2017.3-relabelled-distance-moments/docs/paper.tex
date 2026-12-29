@@ -1,0 +1,550 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Sym}{\mathfrak S}
+\newcommand{\RF}{d_{\mathrm{RF}}}
+\newcommand{\prof}{\operatorname{prof}}
+\title{Trinet and cluster distance moments for random phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The dependence between overlapping triples determines the variance
+of the trinet distance. We compute it by recording which positions
+coincide in two ordered restrictions. Marginal counts and descending
+subtraction give the pair histogram in cubic time from the trinet table.
+For the full Robinson–Foulds distance a threshold on multiplicities
+keeps repeated vertex clusters. The resulting expectations and variances
+hold for fixed network shapes with uniform relative leaf labels and for
+finite mixtures, including independent uniform labelled binary level-1
+networks. A common formula also handles the sum of the binet and trinet
+distances and retains their covariance.
+\end{abstract}
+
+\section{Distances and probability model}
+
+Moulton, Oldman and Wu~\cite[Sections 2, 5 and 6]{mow} define the raw
+distances by symmetric differences and ask for analytical expectations
+and variances. Their plots concern samples from particular generators.
+They specify no single probability law for the question. We give a law
+explicitly in each formula. For tree comparison distributions see Steel
+and Penny~\cite{sp}.
+
+Let $X$ be a taxon set of size $n$. Given shapes, choose any labellings
+$N_1,N_2$ and draw a uniform permutation $\pi$ of $X$. Compare $N_1$
+with $\pi N_2$, meaning that the leaf formerly labelled $x$ has label
+$\pi x$. Independent uniform labellings have the same effect, since
+undoing the first labelling leaves a uniform relative permutation.
+The shape mixture below integrates over this conditional law.
+
+\section{Repeated clusters}
+
+For the multiset Robinson–Foulds distance $D=\RF(N_1,\pi N_2)$ we
+count every vertex, including the root and leaves. For a vertex $v$ of $N_i$, let $C_i(v)$ be the set of taxon labels reachable
+from $v$. Put
+\[
+ c_i(A)=\#\{v:C_i(v)=A\},\qquad M_i=\sum_{A\subseteq X}c_i(A)=|V(N_i)|.
+\]
+The proof works for arbitrary nonnegative integer multiplicity functions $c_i$. The calculation also applies to dissimilarities on classes where clusters do not distinguish all networks.
+
+Use the \emph{threshold feature family}
+\[
+ F_i=\{(A,k):A\subseteq X,\ 0\leq k<c_i(A)\}.
+\]
+These are sets even when the original clusters form a multiset. The level
+$k$ is retained by every taxon permutation. Define
+\begin{align*}
+ H_i(k,a)&=\#\{(A,k)\in F_i:|A|=a\},\\
+ q(A,B)&=(|A\cap B|,|A\setminus B|,|B\setminus A|,
+                         |X\setminus(A\cup B)|),\\
+ G_i(k,\ell,q)&=\#\{((A,k),(B,\ell))\in F_i^2:q(A,B)=q\}.
+\end{align*}
+Pairs in $F_i^2$ are ordered and include equal features. For a nonnegative
+four-vector $q$ with sum $n$, write
+\[
+ p_n(a)=\frac{a!(n-a)!}{n!},\qquad
+ w_n(q)=\frac{\prod_{j=1}^4q_j!}{n!},
+\]
+and take sums only over keys present in an input histogram. In particular,
+all expressions below are finite.
+
+\begin{lemma}[Relabelling actual graph clusters]\label{lem:graph}
+For a finite directed graph, any specified taxon-to-vertex map, and any taxon
+permutation $\pi$, the cluster at every vertex of the relabelled graph is
+$\pi C(v)$. Consequently,
+$c_{\pi N}(A)=c_N(\pi^{-1}A)$.
+\end{lemma}
+\begin{proof}
+The graph edges and hence all directed paths are unchanged. A taxon $x$ is
+reachable from $v$ after relabelling exactly when the taxon
+$\pi^{-1}x$ was reachable. This proves the cluster identity. Counting the
+vertices for which the identity equals $A$ proves the multiplicity identity.
+\end{proof}
+
+\begin{lemma}[Threshold representation]\label{lem:threshold}
+For any $\pi$, let
+\[
+ Z(\pi)=\sum_{(A,k)\in F_1}\sum_{(B,\ell)\in F_2}
+       {\bf1}\{k=\ell,\ A=\pi B\}.
+\]
+Then $|F_i|=M_i$ and
+\[
+ Z(\pi)=\sum_A\min\{c_1(A),c_2(\pi^{-1}A)\},\qquad
+ D(\pi)=M_1+M_2-2Z(\pi).
+\]
+\end{lemma}
+\begin{proof}
+A cluster with multiplicity $r$ contributes exactly the $r$ features
+$(A,0),\ldots,(A,r-1)$. For fixed $(A,k)$, at most one feature of $F_2$
+can match it, namely $(\pi^{-1}A,k)$. It is present precisely when
+$k<c_2(\pi^{-1}A)$. Thus a cluster contributes the minimum of the two
+multiplicities to $Z$. The identity
+$|r-s|=r+s-2\min\{r,s\}$, summed over all clusters, proves the distance
+formula. In particular, counting every equal pair of vertex clusters,
+which would multiply multiplicities, would also be incorrect.
+\end{proof}
+
+\begin{lemma}[Colour-fibre count]\label{lem:fibres}
+Let $f,g:X\to K$ be maps to any finite colour set $K$. The number of
+permutations satisfying $f(\pi x)=g(x)$ for every $x$ is zero unless
+$|f^{-1}(u)|=|g^{-1}(u)|$ for every colour $u$. If these equalities hold,
+the number is $\prod_{u\in K}|g^{-1}(u)|!$.
+\end{lemma}
+\begin{proof}
+Restrict such a permutation to each fibre. This gives an independent
+bijection $g^{-1}(u)\to f^{-1}(u)$ for every $u$. Conversely, the disjoint
+union of any such family of bijections is a permutation of $X$ with the
+required property. Unequal fibre sizes prevent any bijection. Equal sizes
+give $|g^{-1}(u)|!$ choices for each colour.
+\end{proof}
+
+For one subset, use the two membership colours. Lemma~\ref{lem:fibres}
+gives $\Pr(A=\pi B)=p_n(|A|)$ when $|A|=|B|$, and zero otherwise.
+For an ordered pair of subsets, use the four possible membership-bit pairs.
+It gives
+\[
+ \Pr(A=\pi C,\ B=\pi D)=
+ \begin{cases}
+ w_n(q(A,B)),&q(A,B)=q(C,D),\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+Empty cells, equal subsets, empty subsets and the full taxon set are
+included since $0!=1$.
+
+\begin{lemma}[Histogram contraction]\label{lem:dot}
+For finite sets $S,T$, key maps $f,g$ and a weight function $w$,
+\[
+ \sum_{x\in S}\sum_{y\in T}{\bf1}\{f(x)=g(y)\}w(f(x))
+ =\sum_u |f^{-1}(u)\cap S|\,|g^{-1}(u)\cap T|\,w(u).
+\]
+\end{lemma}
+\begin{proof}
+Partition by the common key. For key $u$, every pair of indices
+in the corresponding fibres contributes $w(u)$.
+\end{proof}
+
+Write $S_1$ for the sum of the individual match probabilities in
+$Z$ and $S_2$ for the sum of joint match probabilities over ordered
+pairs of its indicators.
+
+\begin{lemma}[Cluster histograms]\label{lem:hist}
+The two sums have the forms
+\[
+ S_1=\sum_{k,a}H_1(k,a)H_2(k,a)p_n(a),\qquad
+ S_2=\sum_{k,\ell,q}G_1(k,\ell,q)G_2(k,\ell,q)w_n(q).
+\]
+At most $|F_i|^2$ keys in $G_i$ have positive counts.
+\end{lemma}
+\begin{proof}
+The keys consist of the threshold levels and the membership fibre sizes.
+Apply Lemma~\ref{lem:dot} to the single and paired kernels above.
+Every occupied pair key has a preimage in $F_i^2$.
+\end{proof}
+
+\begin{theorem}[Multiset RF moments]\label{thm:main}
+Under uniform relative labels, for arbitrary nonnegative integral
+multiplicities,
+\[
+ \boxed{\E D=M_1+M_2-2S_1,\qquad \Var D=4(S_2-S_1^2).}
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:threshold} it suffices to average $Z$ and $Z^2$.
+Expand each as a sum of indicators, keeping diagonal terms in the
+square. Lemma~\ref{lem:fibres} applied to membership bits and pairs
+of bits gives $S_1$ and $S_2$, respectively. Take the variance of
+the affine expression for $D$.
+\end{proof}
+
+For literal networks Lemma~\ref{lem:graph} supplies precisely the
+permuted multiplicity used here. A cluster mask occupies
+$L=\lceil n/w\rceil$ words of $w$ bits. Reverse topological unions
+take $O((|V|+|E|)L)$ word operations. Given constant-time population
+count per word and expected constant-time dictionary operations,
+the histograms cost $O(|V|^2 L)$ work. The calculator uses
+$\binom{n}{a}\binom{a}{c}\binom{n-a}{b-c}$ as the reciprocal pair
+weight for subset sizes $a,b$ and intersection size $c$. Expanding
+the binomial coefficients gives exactly $1/w_n(q)$. Rational
+arithmetic costs are separate.
+
+\section{Matching coloured rows}
+
+A row $x$ has a tag $a_x$ and a colouring $f_x:X\to K$ with $K$
+finite. Its key consists of $a_x$ and the profile
+$p_x(c)=|f_x^{-1}(c)|$. For indexed families $A,B$, let $T(A,B)$
+count the pairs $(x,y)$ with equal tags and $f_x\circ\pi=f_y$.
+Write $H_A(a,p)$ for the count of rows with key $(a,p)$ and set
+\[
+ C(A,B)=\sum_{a,p} H_A(a,p)H_B(a,p)\frac{\prod_c p(c)!}{n!}.
+\]
+Families may repeat rows. Products below use all ordered pairs of indices.
+
+\begin{theorem}[Mean tally]\label{thm:tally}
+$\E T(A,B)=C(A,B)$.
+\end{theorem}
+\begin{proof}
+For equal tags, Lemma~\ref{lem:fibres} gives zero probability
+unless the profiles agree, and the displayed factorial ratio when
+they do. Apply Lemma~\ref{lem:dot} to the resulting sum.
+\end{proof}
+
+Write $A^{[2]}$ for the rows $(x,x')$ with paired tag
+$(a_x,a_{x'})$ and colouring $z\mapsto(f_x(z),f_{x'}(z))$.
+
+\begin{lemma}[Joint tally]\label{lem:joint}
+$T(A,B)^2=T(A^{[2]},B^{[2]})$ for every permutation.
+\end{lemma}
+\begin{proof}
+Expand the square. The product of two indicators is the indicator
+of the simultaneous tag and colour equalities. Regroup the indices.
+\end{proof}
+
+\begin{theorem}[Tally variance]\label{thm:second}
+$\Var T(A,B)=C(A^{[2]},B^{[2]})-C(A,B)^2$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:joint} for the square and Theorem~\ref{thm:tally}
+for both averages. Subtract the square of the first average.
+\end{proof}
+
+\section{Labelled restrictions}
+
+Let $I$ be a finite set of positions. A tuple $u:I\to X$ marks taxon
+$x$ with $m_u(x)=\{i:u(i)=x\}$. Tables $A,B$ give a tag to each
+tuple. For a set $S$ of queries let $U$ consist of rows $(A(u),m_u)$
+for $u\in S$. Take $V$ to have rows $(B(v),m_v)$ for all $v:I\to X$.
+Define the local distance
+\[
+ L(\pi)=2\sum_{u\in S}{\bf1}\{A(u)\ne B(\pi^{-1}\circ u)\}.
+\]
+
+\begin{lemma}[Position colours]\label{lem:marks}
+$m_u\circ\pi=m_v$ if and only if $v=\pi^{-1}\circ u$.
+\end{lemma}
+\begin{proof}
+Apply the colour equality at $v(i)$ and test membership of $i$.
+Conversely $u(i)=\pi x$ is equivalent to $v(i)=x$ under that tuple identity.
+\end{proof}
+
+\begin{lemma}[Unique partner]\label{lem:local}
+$L=2|S|-2T(U,V)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:marks} each queried row has exactly one candidate
+with matching colours. It contributes to the tally precisely for equal tags.
+\end{proof}
+
+\begin{theorem}[Local moments]\label{thm:local}
+For $c=C(U,V)$ and $d=C(U^{[2]},V^{[2]})$,
+\[
+ \boxed{\E L=2(|S|-c),\qquad \Var L=4(d-c^2).}
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorems~\ref{thm:tally} and~\ref{thm:second} to the tally in
+Lemma~\ref{lem:local}. The variance scales by $(-2)^2$.
+\end{proof}
+
+\begin{lemma}[Tagged differences]\label{lem:tags}
+For functions $A,B$ on a finite set $S$ the difference of their graphs
+in the direction $A$ minus $B$ has cardinality
+$|\{u\in S:A(u)\ne B(u)\}|$.
+\end{lemma}
+\begin{proof}
+The injection $u\mapsto (u,A(u))$ maps the indicated set onto the
+difference, since a matching first coordinate forces the same index.
+\end{proof}
+
+\begin{theorem}[Trinet identity]\label{thm:trinet}
+Take $I=\{1,2,3\}$. The cardinality of the symmetric difference
+between the graph of $A$ on $S$ and that of
+$u\mapsto B(\pi^{-1}\circ u)$ on $S$ equals $L(\pi)$.
+\end{theorem}
+\begin{proof}
+The two directed differences are disjoint. By Lemma~\ref{lem:tags}
+each counts the unequal tags once.
+\end{proof}
+
+\paragraph{From graphs to rows.}
+Choose a total order of the labels and take one increasing tuple
+per triple in $S$. In each input use the trinet on the selected
+leaves with the leaf at position $i$ labelled $i$. This is a
+label-preserving isomorphism class, so permuting the positions can
+change the tag. To obtain the restriction, keep all directed paths
+from the lowest stable ancestor to the selected leaves and suppress
+vertices of indegree and outdegree one, coalescing parallel arcs until
+neither rule applies~\cite[Section 2]{mow}. The ancestor is the last
+vertex common to all root paths to those leaves. Relabelling commutes
+with the construction, since it selects the same paths at the
+inverse images of the queried labels. The increasing tuple and its tag
+recover exactly one labelled displayed trinet. Thus Theorem~\ref{thm:trinet}
+gives the source distance $d_t$ and Theorem~\ref{thm:local} gives its
+moments. No choice of order is required on the second network.
+Only injective tuples can partner the increasing tuples.
+Tags on unused tuples can be arbitrary.
+
+For binets use increasing pairs. For the metric $d_t+d_b$, where
+$d_b$ is the binet symmetric difference, take triples together with
+queries $(x,y,y)$ for $x<y$, tagging their binet separately.
+Only tuples with this same equality pattern can match them.
+The disjoint union of the tagged graphs has distance $d_t+d_b$.
+This is a metric wherever $d_t$ is a metric, since $d_b$ is a
+symmetric-difference pseudometric. The paired tally includes both
+orders of each mixed binet and trinet pair. In computations one may
+drop the repeated position and retain the arity in the tag.
+
+\section{Computing the pair histogram in cubic time}
+
+\begin{lemma}[Free colour]\label{lem:free}
+If a colouring is injective outside its fibre at colour $b$, its
+factorial weight is $|f^{-1}(b)|!/n!$.
+\end{lemma}
+\begin{proof}
+Every other fibre is empty or a singleton, so its factorial equals one.
+\end{proof}
+
+\begin{lemma}[Marked weights]\label{lem:factor}
+For a tuple or an ordered tuple pair, the weight is $(n-j)!/n!$,
+where $j$ is the number of distinct used taxa.
+\end{lemma}
+\begin{proof}
+A nonempty position set identifies the taxon at any one of those
+positions. This applies to either component of a paired colour.
+Use Lemma~\ref{lem:free} at the empty colour or pair of empty colours.
+\end{proof}
+
+For injections $u,v$ put
+$P(u,v)=\{(i,j):u(i)=v(j)\}$. This partial bijection records the
+exact shared positions. Its size alone can lose the label correspondence.
+
+\begin{lemma}[Pattern extension]\label{lem:extend}
+Let $f,g:J\to X$ have finite domain and satisfy
+$f(i)=f(j)\Leftrightarrow g(i)=g(j)$ for all $i,j$. Some permutation
+$e$ of $X$ has $e\circ f=g$.
+\end{lemma}
+\begin{proof}
+Pick one representative of each value of $f$. Map that value to
+the value of $g$ at the representative. The hypothesis gives
+injectivity and agreement at every index. Extend by a bijection of
+the complements.
+\end{proof}
+
+\begin{theorem}[Coincidence test]\label{thm:mask}
+For injections $u,v,w,z:I\to X$ there is a permutation taking
+$(u,v)$ to $(w,z)$ exactly when $P(u,v)=P(w,z)$.
+\end{theorem}
+\begin{proof}
+A permutation preserves all equalities. Conversely, concatenate
+each pair using disjoint copies of the position set. Injectivity
+settles the equalities within one copy, and the mask settles those
+across copies. Apply Lemma~\ref{lem:extend}.
+\end{proof}
+
+Consequently, apart from the ordered tags, the mask is an exact
+key for the paired tally. Indeed, colour profiles agree exactly
+when a permutation matches the rows' colours by Lemma~\ref{lem:fibres},
+and agreement of marks is simultaneous transport by
+Lemma~\ref{lem:marks}. For triples with mask $P$ the weight from
+Lemma~\ref{lem:factor} is $(n-6+|P|)!/n!$. Only occupied masks
+are used. The position argument works for unequal arities $r,h$ by
+using a disjoint union of their index sets, or by repeating a
+position as above. The support size is then $r+h-|P|$ on the
+unrepeated positions.
+
+Fix a family of tuples $S$ of one tag and $T$ of another within a
+single table. For a proposed mask $P$, write
+$\ell_P(u)=(u(i))_{(i,j)\in P}$ and $r_P(v)=(v(j))_{(i,j)\in P}$.
+Let $L_P,R_P$ be their histograms in $S,T$, respectively.
+
+\begin{lemma}[Projection counts]\label{lem:marginal}
+The number of pairs in $S\times T$ satisfying $P\subseteq P(u,v)$
+is $J(P)=\sum_d L_P(d)R_P(d)$.
+\end{lemma}
+\begin{proof}
+The inclusion is equality of the projected values. Apply
+Lemma~\ref{lem:dot} with weight one.
+\end{proof}
+
+\begin{theorem}[Exact coincidence counts]\label{thm:invert}
+The number $H(P)$ with exact mask $P$ satisfies
+\[
+ H(P)=J(P)-\sum_{Q\supsetneq P}H(Q).
+\]
+\end{theorem}
+\begin{proof}
+Separate equality from strict inclusion in the count of
+Lemma~\ref{lem:marginal}. Group the strictly larger masks by their exact
+values. Unoccupied masks contribute zero.
+\end{proof}
+
+For fixed arity and a bounded tag alphabet, there are constantly
+many masks and tag pairs. Process masks in decreasing size. Each
+marginal requires a single pass over its table. Positions have dense
+indices in $X$, so one can use arrays indexed by projections of at
+most three positions. With word size sufficient for indices and counts
+up to $n^6$ this takes $O(n^3)$ time and space for trinet tables.
+The arrays can be replaced by sparse dictionaries in expected time.
+The final contraction uses a bounded number of rational operations.
+The level-1 trinet enumeration algorithm of~\cite{mow} supplies the
+input tables in cubic time. The reference calculator instead extracts
+paths directly. It orders leaves by position and minimizes the directed
+edge list over internal vertex orders within descendant-mask classes.
+Every isomorphism preserves these classes, and identical lists give
+an isomorphism. This test trades speed for a short implementation.
+
+\section{Random shapes and exact examples}
+
+\begin{lemma}[Change of centre]\label{lem:shift}
+On a nonempty finite uniform space,
+$\E[(f-c)^2]=\Var(f)+(\E f-c)^2$.
+\end{lemma}
+\begin{proof}
+Write $f-c=(f-\E f)+(\E f-c)$ and average the square.
+The cross term averages to zero.
+\end{proof}
+
+\begin{theorem}[Shape mixture]\label{thm:shape}
+Let a finite index $i$ select a shape pair with probability $p_i$,
+followed by uniform relative labels. Let $m_i,v_i$ be the conditional
+mean and variance for that pair. The mean $m$ and variance $v$ are
+\[
+ m=\sum_i p_i m_i,\qquad v=\sum_i p_i\bigl(v_i+(m_i-m)^2\bigr).
+\]
+\end{theorem}
+\begin{proof}
+The first formula groups the finite average by index. Apply
+Lemma~\ref{lem:shift} to each conditional average with centre $m$.
+\end{proof}
+
+The statement works for arbitrary finite mixtures of observables
+on a common nonempty finite uniform space. The formal coefficients
+are rational. The same finite algebra holds over the reals. Fixed
+normalization by a positive divisor $b$ divides the mean by $b$ and
+the variance by $b^2$. For a divisor depending on a shape pair,
+normalize its conditional moments before mixing.
+
+\paragraph{Uniform labelled binary level-1 networks.}
+Use a bifurcating root, tree vertices with two children, reticulations
+with two parents and one child, and leaves with one parent. Edges
+are simple and directed away from the root along each branch.
+Cycles of the underlying graph are vertex disjoint and may be triangles.
+Use the singleton leaf as a recursive base. Networks are taken up to
+label-preserving isomorphism.
+
+An unlabelled shape has the following recursive description. At a
+root off cycles the two outgoing arcs are bridges, so take an unordered
+pair of child shapes. At a root on a cycle the two sides are directed
+paths to the same reticulation. Indeed the rest of the graph attaches
+by bridges, directed outwards by reachability, so the cycle has just
+one source. Acyclicity and equality of source and sink counts on an
+oriented cycle give just one sink. Record the shape below it and
+the unordered pair of sequences of shapes along the paths in order
+from the root. The sequences are not both empty, by simplicity.
+Each internal path vertex has exactly one outgoing bridge.
+Conversely assembling either constructor preserves the stated degrees
+and disjoint cycles. The root block and the attached shapes recover
+the constructor up to the indicated exchanges, which proves uniqueness.
+
+Let $a(S)$ be the automorphism order of a shape. It is one for a
+leaf. Multiply the child orders, including the child of the
+reticulation in the cycle case, and multiply by two exactly for
+identical branches or identical side sequences. This follows since
+the root is fixed and the direction fixes the order along each side.
+The action on leaves is faithful by induction. Every possible exchange
+moves leaves since both exchanged parts are nonempty. Therefore
+$S$ has $n!/a(S)$ distinct labellings. Put
+\[
+ p(S)=\frac{1/a(S)}{\sum_{R}1/a(R)}.
+\]
+For independent uniform labelled networks use $p(S)p(R)$ in
+Theorem~\ref{thm:shape}. Uniform permutations give uniform
+labellings within each orbit since all fibres have equal size.
+The same argument allows a prescribed reticulation count by restricting
+the sum and normalizing. Enumeration of all shapes can be exponential.
+
+\paragraph{Checks on three taxa.}
+Consider the arc set
+$\{rv,rh,vh,vc,hu,ua,ub\}$ with leaves $a,b,c$.
+Compare it to a copy exchanging $b$ and $c$, then permute relatively.
+The distinguished taxon agrees with probability $1/3$. Otherwise
+the trinet distance is two and the RF distance is four, since $h,u$
+repeat the same pair cluster. Thus the respective mean and variance
+pairs are $(4/3,8/9)$ and $(8/3,32/9)$. Removing multiplicities
+would halve the RF distance here.
+
+The single histogram does not determine the RF variance. For arbitrary
+cluster multisets on four labels take $F=\{12,34\}$ and $G=\{12,13\}$
+with unit multiplicities, writing $ij$ for $\{i,j\}$. Both have the
+same sizes. Against $F$ the overlap with a random copy of $F$ is two
+with probability $1/3$ and zero otherwise. Against $F$ a random copy
+of $G$ can share at most one cluster, so its overlap is one with
+probability $2/3$ by the common mean. The distance variances are
+$32/9$ and $8/9$ respectively.
+
+For independent uniform labelled networks on three taxa, the root
+recursion gives 36 labelled networks. The trinet is the entire network,
+so its distance is two with probability $35/36$. The shape formula
+and direct enumeration give
+\[
+\begin{array}{lrr}
+\toprule
+\text{distance}&\text{mean}&\text{variance}\\
+\midrule
+ d_t&35/18&35/324\\
+ \RF&53/12&511/144\\
+ d_b&4&10/3\\
+ d_t+d_b&107/18&1259/324\\
+\bottomrule
+\end{array}
+\]
+In particular summing the separate variances misses a positive covariance.
+
+\paragraph{Scope.}
+Lean proves the numbered results for finite colours, tables and rational
+averages. The graph relabelling lemma uses directed reachability.
+For trinets the input is the restriction table. The interpretation of
+the table as labelled restrictions, the root decomposition and orbit
+calculation, and the implementations and cost bounds are paper arguments.
+The source simulations use their own generators. The uniform law above
+is a specified probability model for the analytical question.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{mow} V.~Moulton, J.~Oldman and T.~Wu.
+ A cubic-time algorithm for computing the trinet distance between level-1 networks.
+ \emph{Information Processing Letters} 123 (2017), 36--41.
+ \href{https://doi.org/10.1016/j.ipl.2017.03.002}{doi:10.1016/j.ipl.2017.03.002}.
+
+\bibitem{sp} M.~A. Steel and D.~Penny.
+ Distributions of tree comparison metrics: some new results.
+ \emph{Systematic Biology} 42 (1993), 126--141.
+ \href{https://doi.org/10.1093/sysbio/42.2.126}{doi:10.1093/sysbio/42.2.126}.
+\end{thebibliography}
+\end{document}

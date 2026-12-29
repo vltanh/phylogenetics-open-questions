@@ -1,0 +1,44 @@
+{
+  "id": "literature--pplacer.2-reference-selection-classification",
+  "title": "Automated reference selection and taxonomic assignment with pplacer",
+  "statement": "PhyloSift automates both steps of the pplacer proposal in a marker-gene workflow. Its database updater prunes each candidate reference tree by phylogenetic diversity and minimum sequence separation. Its client maps pplacer placement mass to names in an existing taxonomy by comparing gene-tree and taxonomy splits. The pplacer suite also provides a separate reference-selection objective: the exact ADCL algorithm selects a fixed-size subset minimizing the demand-weighted distance to the closest retained leaf. For individual queries, TIPP assigns taxonomic names by summing alignment-weighted pplacer placement support below each taxon and reporting the supported ranks.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "phylosift",
+      "location": "“Placement on a phylogenetic reference tree” and “Taxonomic summary of read placements,” pp. 9–10, and “Phylogenetic inference and pruning” and “Taxonomic reconciliation,” pp. 11–12",
+      "shows": "PhyloSift automatically recruits and aligns homologs from newly sequenced genomes, infers marker-gene reference trees, and prunes nearly redundant leaves to favor phylogenetic diversity subject to a minimum pair distance, by default 0.01 substitutions/site for the placement reference. This is a separate step from selecting representatives for the initial similarity search. For each gene-tree edge, it identifies the closest NCBI taxonomy splits in Hamming distance over shared leaves. It apportions each read’s pplacer placement weight equally across equally close taxonomic locations, treats highly ambiguous edge mappings as unclassifiable, and sums the resulting taxonomic mass across reads and markers."
+    },
+    {
+      "paper": "matsen2013-closest-leaf",
+      "location": "Problems 1–3 and Figure 1, pp. 825–826, “Exact Algorithm,” pp. 827–829, and “Results,” pp. 829–831",
+      "shows": "Given a branch-length tree $T$ with $n$ candidate leaves and a chosen budget $0<k<n$, the exact algorithm chooses $k$ leaves $X$ minimizing $\\int_T \\min_{\\ell\\in X} d_T(x,\\ell)\\,d\\mu(x)$. The demand mass $\\mu$ can be uniform on candidate leaves or derived from placement locations and their weights. The authors implemented these choices in the pplacer suite’s rppr min_adcl_tree and rppr min_adcl commands. The published implementation uses floating-point comparisons."
+    },
+    {
+      "paper": "tipp",
+      "location": "§2.2, Steps 3–4 and Figure 1, p. 3549",
+      "shows": "For each query assigned to a marker, TIPP combines pplacer likelihood weight ratios across alternative supported alignments to a supplied taxonomy-constrained reference. Each taxon receives the summed weight on and below its incoming edge. TIPP reports names supported at its threshold, by default 0.95, and can abstain at finer ranks."
+    },
+    {
+      "paper": "tipp2",
+      "location": "§§2.1–2.2 and Figure 1, pp. 1840–1841",
+      "shows": "TIPP2 retains the placement-based classification stage and constructs a larger marker reference package using marker retrievability, length filtering and selection of one or two genomes per genus, then fits taxonomy-constrained marker trees."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "codex",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "Frederick A. Matsen IV, Robin B. Kodner and E. Virginia Armbrust posed the question. Aaron E. Darling and colleagues published PhyloSift. Matsen, Aaron Gallagher and Connor O. McCoy published the ADCL algorithms. Nam-phuong Nguyen and colleagues published TIPP, and Nidhi Shah and colleagues published TIPP2. OpenAI Codex compared these sources to the original proposal.",
+  "dependencies": [],
+  "references": [
+    "https://matsen.github.io/pplacer/generated_rst/rppr_min_adcl.html",
+    "https://matsen.github.io/pplacer/generated_rst/rppr_min_adcl_tree.html",
+    "https://matsen.github.io/pplacer/generated_rst/guppy_classify.html",
+    "https://fhcrc.github.io/taxtastic/commands.html#reroot",
+    "https://doi.org/10.1186/1748-7188-7-8"
+  ]
+}

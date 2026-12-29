@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage{lmodern}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\adj}{\mathrel{\sim}}
+\title{Linear-size binary phylogenetic networks\newline with identical leaf-deletion decks}
+\author{The-Anh Vu-Le\thanks{Responsible maintainer. OpenAI Codex developed the argument and prepared the manuscript and Lean source draft. Independent mathematical review is pending.}}
+\date{November 29, 2026\\\small Claimed result with compiled Lean proofs}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+Erd\H{o}s, van Iersel and Jones asked whether nonisomorphic phylogenetic networks with identical leaf-deletion decks can have edge excess bounded linearly in the number of leaves. For every $r\ge4$ we construct a pair of simple binary networks on the same $r$ labels with $10r-20$ vertices, $14r-30$ edges, and hence excess $4r-10$. Every card is formed by deleting its labelled leaf and suppressing the resulting degree-two parent; no parallel-edge merging is involved. The graphs have a single internal edge-biconnected component. The construction uses the classical Cai--F\"urer--Immerman parity gadget along a caterpillar. A direct neighbourhood argument proves nonisomorphism of the uncoloured labelled graphs, and an explicit involution gives each card isomorphism. The Lean proofs use the literal adjacency relation and actual deletion and suppression. All fifteen Solution targets passed the pinned build and axiom audit.
+\end{abstract}
+
+\section{Question and main result}
+An undirected phylogenetic network on a finite label set $X$ is a connected simple graph whose degree-one vertices are identified with $X$, with no degree-two vertices, and whose contraction of edge-biconnected components is a phylogenetic tree. In the binary case every unlabelled vertex has degree three. Isomorphisms fix each label. The card $N_x$ is obtained by deleting $x$ and its incident edge and suppressing its now degree-two parent. Suppression joins the two remaining neighbours; multiplicities, if created, are retained. We give networks for which those neighbours are distinct and nonadjacent, so every card in this paper is simple.
+
+Erd\H{o}s, van Iersel and Jones~\cite{erdos} disproved leaf reconstructibility with a family whose excess is exponential in $r=|X|$. In their concluding remarks they asked for counterexamples with $|E|-|V|$ bounded by a linear function of $r$. We claim the following affirmative answer.
+
+\begin{theorem}\label{thm:main}
+For every integer $r\ge4$ there are simple binary phylogenetic networks $N^0_r,N^1_r$ on the same $r$ labels such that:
+\begin{enumerate}
+\item $N^0_r$ and $N^1_r$ are not isomorphic by any label-preserving graph isomorphism;
+\item $(N^0_r)_x\cong (N^1_r)_x$ by a label-preserving isomorphism for every $x\in X$;
+\item both networks have $10r-20$ vertices and $14r-30$ edges, and thus
+\[
+ |E(N^i_r)|-|V(N^i_r)|=4r-10 \qquad(i=0,1);
+\]
+\item every bridge is a pendant leaf edge, so the internal vertices form a single edge-biconnected blob.
+\end{enumerate}
+\end{theorem}
+
+We do not claim optimality of the coefficient four or of the number of vertices. The theorem settles the asymptotic existence question already for the narrower one-blob binary class. The family is explicit: listing the edges or a single card isomorphism takes linear time in $r$.
+
+The parity gadget is due to Cai, F\"urer and Immerman~\cite{cfi}. Our use of that ingredient is not a claim of a new gadget or new parity obstruction. The point requiring additional proof here is its conversion into ordinary, uncoloured phylogenetic networks with labelled boundary leaves, ordinary suppression in each card, and linear total size. In particular, preservation of the gadgets is not an assumption in our nonisomorphism argument.
+
+\section{Literal construction and admissibility}
+Put $n=r-2\ge2$. Blocks are indexed by $v=0,\ldots,n-1$ and every block has ten actual vertices $(v,s)$, $s=0,\ldots,9$. A charge vector $c\in\F^n$ specifies the graph. Slots $0,1,2,3$ represent states $(a,z)=(0,0),(0,1),(1,0),(1,1)$. The corresponding third bit is $b=a+z+c_v$. Slots $4,5$ form the left port pair, $6,7$ the right pair, and $8$ is the ordinary leaf parent, with leaf $9$.
+
+The following table is the complete list of twelve undirected edges inside a block. Set $L=[v=0]$ and $R=[v=n-1]$. Conditions in the table are literal replacements, not extra edges.
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Index&Endpoint pair\\\midrule
+0&$(0,4)$\\
+1&$(1,4)$\\
+2&$(2,3)$ if $L$, otherwise $(2,5)$\\
+3&$(4,5)$ if $L$, otherwise $(3,5)$\\
+4&$(1,6)$ if $c_v=1$, otherwise $(0,6)$\\
+5&$(2,6)$ if $c_v=1$, otherwise $(3,6)$\\
+6&If $R$: $(0,3)$ for $c_v=1$, $(1,2)$ for $c_v=0$;\\
+ &otherwise: $(0,7)$ for $c_v=1$, $(1,7)$ for $c_v=0$\\
+7&$(6,7)$ if $R$; otherwise $(3,7)$ for $c_v=1$, $(2,7)$ for $c_v=0$\\
+8&$(0,8)$\\
+9&$(2,8)$\\
+10&$(1,3)$\\
+11&$(8,9)$\\\bottomrule
+\end{tabular}
+\end{center}
+For each $v<n-1$ add the two connector edges
+\[
+ (v,6)(v+1,4),\qquad (v,7)(v+1,5).
+\]
+The labels are $Y_v=(v,9)$ for all $v$, together with $A=(0,5)$ and $B=(n-1,7)$. Their parents are $(v,8),(0,4),(n-1,6)$ respectively. Thus there are exactly $n+2=r$ labels. Define $N^0_r$ by $c_v=0$ for every $v$, and $N^1_r$ by $c_{n-1}=1$ and all other charges zero.
+
+For orientation, before boundary modifications the four states and six ports form a subdivision of $K_4$: each of the three port pairs subdivides one opposite-edge pair. At every ordinary boundary, the unmarked port has already been suppressed and the marked port carries the labelled leaf. Slots $5$ and $7$ at the two ends denote the replacement leaves themselves. This explanation is useful for visualizing the construction; the table is its complete definition.
+
+\begin{proposition}\label{prop:network}
+For every charge vector the literal graph is simple and connected. Its degree-one vertices are exactly the labels above, and every other vertex has degree three. It has $10n$ vertices and $14n-2$ edges. Every edge between nonleaves has an alternate path avoiding that edge.
+\end{proposition}
+\begin{proof}
+The twelve local edges are distinct and loop-free for each choice of the three Boolean parameters. Connectors join different blocks, so no local edge coincides with a connector, and the two connectors at any boundary are distinct. There are therefore $12n+2(n-1)=14n-2$ edges. The source proof alternatively obtains this count from the exact degrees and the handshaking identity.
+
+A direct check of the table gives one neighbour at each labelled slot. Each middle vertex has three local neighbours. A port not incident to a leaf has two local neighbours and one connector; a marked leaf parent has three local neighbours. This proves the degree claims. Local blocks are connected: after deleting their pendant leaves, they are subdivisions of $K_4$. Consecutive blocks are joined by connectors, proving global connectedness.
+
+Every nonpendant local edge is on a cycle within its subdivided $K_4$. For a connector, use a local path to the companion port, the other connector, and a local path back to the desired endpoint. This is an alternate route avoiding the chosen connector. The Lean source supplies explicit finite local path lists, checks their edges, and lifts them to the actual global graph and to the graph with the selected edge deleted.
+
+Finally a leaf cannot be an internal vertex of a simple path. Removing all pendant leaves therefore leaves a connected graph, and the alternate routes show it has no bridges. It is the unique internal edge-biconnected component. Contracting it gives the star on the $r$ labels, as required by the network definition.
+\end{proof}
+
+For precise alignment, the formal predicate \texttt{BinaryNetwork} records simple-graph connectedness, injective labels, the degrees just stated, and that every bridge is incident to a label. These explicit sufficient conditions are the formal representation of our one-blob network class. A general graph quotient implementation of blob contraction is not an additional formalized result.
+
+\section{All ordinary leaf-deletion cards agree}
+All addition of bits below is in $\F$. A local switch is specified by bits $(\alpha,\beta,\zeta)$. It sends the middle state $(a,z)$ to $(a+\alpha,z+\zeta)$, swaps slots $4,5$ if $\alpha=1$, swaps $6,7$ if $\beta=1$, and swaps $8,9$ if $\zeta=1$. At a boundary a swap involving the labelled leaf is allowed only when that leaf and its parent are deleted. With this proviso, the switch takes charge $c$ to $d$ when
+\[
+ d=c+\alpha+\beta+\zeta.
+\]
+It is an involution on the ten actual slots and preserves the set of removed slots.
+
+\begin{lemma}\label{lem:switch}
+After either no deletion or deletion and suppression of one of the block's boundary leaves, a local switch satisfying the charge relation above is an isomorphism of the surviving local graphs, provided every undeleted boundary bit is fixed.
+\end{lemma}
+\begin{proof}
+Before suppression, adjacency of a middle state to a port is equality of the corresponding bit, so the displayed charge relation preserves all middle--port incidences. The two edges at a suppressed unmarked port become the edge between the same two images. When a marked leaf is deleted, its port is suppressed as well; switching the two bits merely exchanges which of the two opposite edges is represented by that new edge. Thus adjacency after deletion and suppression is preserved. Equivalently, one can check the literal twelve-edge table in the four deletion cases. The source theorem \texttt{local\_card\_switch} performs exactly this finite check, including the new suppression edge and all surviving vertices; it does not postulate a correspondence of abstract gadgets.
+\end{proof}
+
+For a deleted label $x$, define the switches in block $v$ by
+\[
+\begin{array}{c|cc}
+ x&\alpha_v&\zeta_v\\\hline
+Y_w&[w<v]&[v=w]\\
+A&1&0\\
+B&0&0
+\end{array}
+\qquad
+\beta_v=\alpha_v+\zeta_v+[v=n-1].
+\]
+The charge relation sends the all-zero charge vector to the one charged at the last block. Furthermore $\beta_v=\alpha_{v+1}$ at every connector, so its two matched ports are switched together. At the left end $\alpha_0=0$ unless $A$ is the deleted label; at the right end $\beta_{n-1}=0$ unless $B$ is deleted. The ordinary bit $\zeta_v$ is zero unless $Y_v$ is deleted.
+
+\begin{proposition}\label{prop:cards}
+For every $x$, the switches just specified induce a label-preserving isomorphism $(N^0_r)_x\cong(N^1_r)_x$. Suppression in either card creates neither a loop nor a duplicate edge.
+\end{proposition}
+\begin{proof}
+Delete $x$ and its parent. A vertex survives exactly when its slot is outside the corresponding removed pair, namely $\{8,9\}$, $\{4,5\}$ or $\{6,7\}$. Each local switch preserves that pair and is an involution, so the product of switches restricts to a bijection of actual surviving vertices. Lemma~\ref{lem:switch} handles edges inside blocks. Matching connector flips handle edges between blocks. Every surviving labelled slot is fixed, proving the asserted labelled isomorphism.
+
+The two surviving neighbours of an ordinary leaf parent $8$ are $0,2$, which are distinct and nonadjacent. At the left end the corresponding neighbours of $4$ are $0,1$. At the right end the neighbours of $6$ are $0,3$ when the charge is zero and $1,2$ when it is one. These pairs are again distinct and nonadjacent. There is no connector at any of these leaf parents. Consequently the literal card adjacency relation
+\[
+ u\adj_x v\quad\Longleftrightarrow\quad
+ u\ne v\ \text{and}\ \bigl(u\adj v\ \text{or}\
+ (u\adj p_x\ \text{and}\ p_x\adj v)\bigr)
+\]
+on vertices other than $x,p_x$ is exactly ordinary suppression, including its multiplicity convention. No pre-existing edge is lost or merged. Every other labelled vertex survives because distinct labels are distinct leaves and no leaf parent is labelled.
+\end{proof}
+
+\section{The uncoloured labelled graphs are nonisomorphic}
+\begin{proposition}\label{prop:noniso}
+There is no label-preserving graph isomorphism from $N^0_r$ to $N^1_r$.
+\end{proposition}
+\begin{proof}
+Suppose $f$ is such an isomorphism, with no restriction on how it acts on blocks or slots. Every labelled leaf is fixed; its unique parent must therefore be fixed. We repeatedly use the elementary fact that if a degree-three vertex and two of its neighbours are fixed, then its third neighbour is fixed.
+
+Consider the first block. It has zero charge in both networks because $n\ge2$. Vertices $4$ and $8$ are fixed as leaf parents, and their unique common neighbour is $0$. Since leaf $5$ is fixed, the other neighbour $1$ of $4$ is fixed. Since leaf $9$ is fixed, the other neighbour $2$ of $8$ is fixed. The third neighbour $6$ of $0$ is then fixed. Vertex $3$ is the unique common neighbour of $1,2,6$, so it is fixed; the third neighbour $7$ of $1$ is fixed as well. These uniqueness claims are checked in the actual global graph: middle vertices have no connector edges.
+
+Suppose the four middles and the two right ports of block $v<n-1$ have been fixed. The third neighbours of its right ports force both left ports of block $v+1$ to be fixed, because the other two neighbours are the already fixed middles. In a nonlast next block, its ordinary parent $8$ is fixed. The unique common neighbours of $4,8$ and $5,8$ identify $0$ and $2$, respectively. The left ports then identify $1,3$ as their remaining local neighbours. The third neighbours of $0,1$ identify the right ports $6,7$. Induction fixes these six vertices in every block before the last.
+
+At the last block the preceding block therefore forces vertex $4$ to be fixed. Vertices $8$ and $6$ are fixed as the parents of $Y_{n-1}$ and $B$. The unique common neighbour of $4,8$ is $0$ in both charges, so $0$ is fixed. But $0$ and $6$ are adjacent in the zero-charge last block and are not adjacent in the charge-one last block. This contradicts preservation of adjacency.
+\end{proof}
+
+Propositions~\ref{prop:network}, \ref{prop:cards} and \ref{prop:noniso} prove Theorem~\ref{thm:main}. The proof did not assume gadget colours, block preservation, preservation of port pairs, or reconstruction of an auxiliary skeleton.
+
+\section{Scope, prior work, and formal correspondence}
+The literature and repository audit is recorded in the accompanying files and dated November 30, 2026 (UTC). It included the question row, the original article and its concluding linear-excess question, searches for later answers and for phylogenetic uses of CFI parity gadgets, the repository main tree, branches and pull requests, and the historical \texttt{COMBINATORICS\_ROUND2} material. No prior attempt at this linear construction or a later answer to this question was found. This is a search result, not a guarantee of priority. The elementary CFI component and its even-flip symmetry were already established in~\cite{cfi}; the repository and literature audit therefore distinguish that background from the specific leaf-reconstruction result claimed here.
+
+Only the caterpillar family above is claimed and aligned with the formal source. A general trivalent skeleton also suggests a parity construction, but its graph-recognition argument is not needed for this result and is not a formal theorem in this package. We do not include it as an additional mathematical claim. The case $r=3$, optimal size, optimal excess, and further restrictions such as three-edge connectivity of the core are outside the theorem.
+
+The Lean parameter is $m=n-2=r-4$. Its vertex type is literally
+$\operatorname{Fin}(m+2)\times\operatorname{Fin}(10)$, and its label type is
+$\operatorname{Fin}(m+2)\sqcup\{0,1\}$. The relation \texttt{Adj} is exactly the table and connector rule. The predicates \texttt{LeafIso} and \texttt{CardIso} quantify over unrestricted vertex bijections preserving these relations and the surviving labels. The subtype \texttt{CardVertex} removes the actual leaf and parent. Thus neither a gadget-preserving isomorphism nor a support-transport hypothesis is part of the theorem statement.
+
+\begin{center}\small
+\begin{tabular}{p{.28\textwidth}p{.62\textwidth}}
+\toprule
+Manuscript result&Lean declaration(s) in namespace \texttt{LinearCFI}\\\midrule
+Theorem~\ref{thm:main}&\texttt{every\_leaf\_count}, \texttt{linear\_counterexamples}\\
+Proposition~\ref{prop:network}&\texttt{binary\_network}, \texttt{degree\_by\_label}, \texttt{graph\_connected}, \texttt{internal\_edge\_bypass}, \texttt{vertex\_count}, \texttt{label\_count}, \texttt{edge\_count}, \texttt{linear\_excess}\\
+Lemma~\ref{lem:switch}&\texttt{local\_card\_switch}\\
+Proposition~\ref{prop:cards}&\texttt{all\_leaf\_cards\_isomorphic}, \texttt{suppressed\_edge\_is\_new}, \texttt{other\_label\_survives}\\
+Proposition~\ref{prop:noniso}&\texttt{no\_leaf\_iso}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The package includes an independent Palomar Challenge and an exactly synchronized Solution. Proof files contain no source holes or added axioms. Small local certificates use ordinary Lean \texttt{decide}, not \texttt{native\_decide}; global statements are proved by the explicit maps, finite paths, degree calculation and induction described above. Independent Python checks test the literal finite graphs, exact graph isomorphism and card maps, as described in the README. Such checks do not prove the infinite family.
+
+\textbf{Verification status.} The mathematical result is \emph{Claimed}. The pinned Lean build and standard axiom audit passed for all fifteen Solution targets. Comparator, NanoDa, and external Palomar submission remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{erdos}
+P.~L. Erd\H{o}s, L.~van Iersel and M.~Jones,
+\emph{Not all phylogenetic networks are leaf-reconstructible},
+Journal of Mathematical Biology 79 (2019), 1623--1638.
+\href{https://doi.org/10.1007/s00285-019-01405-9}{doi:10.1007/s00285-019-01405-9}.
+\bibitem{cfi}
+J.-Y. Cai, M.~F\"urer and N.~Immerman,
+\emph{An optimal lower bound on the number of variables for graph identification},
+Combinatorica 12 (1992), 389--410.
+\href{https://doi.org/10.1007/BF01305232}{doi:10.1007/BF01305232}.
+\bibitem{reconstruct}
+L.~van Iersel and V.~Moulton,
+\emph{Leaf-reconstructibility of phylogenetic networks},
+SIAM Journal on Discrete Mathematics 32 (2018), 2047--2066.
+\href{https://doi.org/10.1137/17M1111930}{doi:10.1137/17M1111930}.
+\end{thebibliography}
+\end{document}

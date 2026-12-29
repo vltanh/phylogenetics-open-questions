@@ -1,0 +1,104 @@
+version: v0.4
+project:
+  name: Sequential Monte Carlo for a Poisson indel tree and alignment
+  description: Unique alignment extensions, length-aware conditional likelihoods and pointwise importance weighting for
+    the ordered Poisson indel process.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D15
+  - 65C05
+sources:
+- title: Sequential Monte Carlo for a Poisson indel tree and alignment
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.pdf
+  note: Proves the ordered alignment proposal, target transport and particle limit.
+- title: Evolutionary inference via the Poisson indel process
+  authors:
+  - Alexandre Bouchard-Côté
+  - Michael I. Jordan
+  id: doi:10.1073/pnas.1220450110
+  type: article
+  relationship: background
+  location: Section 3 and p. 1164
+  author_endorsement: not-contacted
+- title: 'Online Bayesian Phylogenetic Inference: Theoretical Foundations via Sequential Monte Carlo'
+  authors:
+  - Vu Dinh
+  - Aaron E. Darling
+  - Frederick A. Matsen IV
+  id: doi:10.1093/sysbio/syx087
+  type: article
+  relationship: background
+  location: Figure 1, Equation (2), and Mutation step
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Ordered alignment extension and path table, likelihood sum and traceback, linear edge split and pointwise density
+    cancellation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    tool_setup: Independent rational column and particle checks, Lean proof, and standalone kernel replay.
+fidelity:
+  divergences: Lean supplies the finite alignment and pointwise weight facts with supplied column intensities. The manuscript
+    derives the marked-process law, continuous transport and the particle results.
+review:
+  status: agent-reviewed
+  notes: Primary PIP and online SMC source check, independent finite arithmetic and standalone kernel replay.
+alignment:
+  namespace: JointPipSMCChallenge
+  statements:
+  - source: Section 2, ordered alignment path bijection
+    lean: JointPipSMCChallenge.unique_extension_path
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Section 2, finite path count class
+    lean: JointPipSMCChallenge.mem_pathsWithPairs
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Section 2, unique enumeration of valid paths
+    lean: JointPipSMCChallenge.paths_nodup
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Lemma 1, table recurrence
+    lean: JointPipSMCChallenge.table_is_path_sum
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Lemma 1, extension mass
+    lean: JointPipSMCChallenge.extension_mass_is_likelihood_sum
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Lemma 1, positive normalizing mass
+    lean: JointPipSMCChallenge.extension_mass_positive
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Lemma 1, traceback proposal
+    lean: JointPipSMCChallenge.traceback_probability
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Section 2, inverse edge split
+    lean: JointPipSMCChallenge.split_join_inverse
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Section 2, edge split Jacobian
+    lean: JointPipSMCChallenge.split_jacobian
+    module: JointPipSMC.Solution
+    status: proved
+  - source: Theorem 3, pointwise density cancellation
+    lean: JointPipSMCChallenge.joint_density_cancellation
+    module: JointPipSMC.Solution
+    status: proved

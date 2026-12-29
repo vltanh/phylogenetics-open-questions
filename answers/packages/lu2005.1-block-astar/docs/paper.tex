@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\astar}{\(A^*\)}
+\begin{document}
+\title{Exact A-star alignment under ordered Hamming-tolerant bands}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+We answer Lu and Huang's question about applying \astar{} to
+constrained multiple sequence alignment. The search handles a sequence
+of gapless bands, each with a per-row Hamming allowance, and exact
+affine sum-of-pairs costs. A band is one transition that resets all gap
+histories. Exact two-row suffix costs for the same remaining bands
+give a consistent heuristic. The maximum total width \(R\) of a
+single layer of feasible row coordinates bounds the number of states
+per layer by \(2^R(R+1)^R\). This gives a fixed-parameter algorithm
+even with arbitrarily many rows or bands.
+\end{abstract}
+
+\section{Problem and preceding algorithms}
+
+Lu and Huang~\cite{lu} define an alignment of rows \(S_1,\dots,S_k\)
+as a sequence of columns, each containing at least one residue,
+which recovers each row after removing its gaps. Their Section~2
+requires an ordered list \(C_1,\dots,C_m\) of nonempty words.
+A witness for \(C_j\) is a run of \(\lambda_j=|C_j|\)
+consecutive columns with no gaps in any row. Each row's word in
+that band is at Hamming distance at most
+\(\lfloor\varepsilon\lambda_j\rfloor\) from \(C_j\), for a shared
+\(0\le\varepsilon<1\). Witness bands are disjoint and ordered.
+The objective is optimum sum-of-pairs score. We minimize its
+negative and use the affine convention from Section~3: in each
+induced two-row alignment discard double-gap columns, use letter
+substitution costs, and charge \(o+e\ell\) for a run of \(\ell\)
+gaps on one side. A letter-letter column resets gap memory.
+The algorithm permits arbitrary rational substitution costs and
+positive rational \(o,e\). Matching permitted letter sets in
+place of single motif letters gives the same construction.
+
+He and Arslan~\cite{he} apply \astar{} inside an exact layered
+algorithm for CMSA with exact singleton constraints. Their Theorem~1 uses
+one layer per required pattern symbol, which all rows match
+exactly in a designated column, with column-additive costs.
+This covers Lu and Huang's exact singleton bands with additive
+costs. He, Arslan and Ling~\cite{fast} restrict each singleton layer
+to a box given by forward and backward occurrence scans
+(Section~2, Algorithm~2). Chung, Lu and Tang~\cite{general}
+provide a pairwise block-transition recurrence for more general
+occurrence lists (Section~3.1, Theorem~1).
+Lu and Huang's own Section~3 gives a
+divide-and-conquer two-row algorithm and uses it in a
+progressive heuristic for multiple rows. Pairwise projected
+bounds in unconstrained MSA go back to Carrillo and
+Lipman~\cite{carrillo}; an affine gap history can be represented by
+a shape, as in Kececioglu and Starrett~\cite{shape}. We combine
+these ideas for Hamming-tolerant bands and exact affine costs.
+The width guarantee exploits the rank reset after every band.
+
+\section{The exact coordinate corridors}
+
+Use zero-based coordinates counting consumed residues.
+For each row \(i\), find the accepted starts for each band by
+sliding its window across the row. A layer \(j\in\{0,\dots,m\}\)
+means precisely \(j\) designated bands have finished. Let
+\(a_{ji}\) be the earliest possible ending coordinate of the
+first \(j\) bands, with \(a_{0i}=0\). Let \(b_{ji}\) be the
+latest possible starting coordinate for band \(j+1\) in a
+complete placement of the remaining bands. Put
+\(b_{mi}=|S_i|\). The left-to-right greedy placement always
+takes the first accepted start at or after the previous end.
+The right-to-left greedy placement always takes the last
+accepted start ending at or before the next start.
+
+\begin{lemma}[Corridor]\label{lem:corridor}
+A coordinate vector \(p\) occurs in layer \(j\) in a feasible
+alignment with a designated witness for each band if and only
+if the greedy chains exist and
+\(a_{ji}\le p_i\le b_{ji}\) for every row \(i\).
+If a row has no complete greedy placement, the instance is infeasible.
+\end{lemma}
+\begin{proof}
+In a row the greedy earliest end is at most the end in any
+valid placement, by induction. Reversing order gives the
+latest suffix start property. This proves necessity. In each
+row independently take an earliest prefix chain and a latest
+suffix chain. Both fit on the prescribed sides of \(p_i\).
+The same indexed bands across rows have the same length and
+can be aligned together. Between consecutive bands, arbitrary
+residues can be emitted using singleton columns, ordered
+within each row. In layer \(j\), first emit its residues
+through \(p\), then finish the gap to the next band. This
+realizes \(p\) and proves sufficiency.
+\end{proof}
+
+Let \(w_{ji}=b_{ji}-a_{ji}\),
+\(A_j=\{i:w_{ji}>0\}\), \(a_j=|A_j|\) and
+\(R=\max_j \sum_i w_{ji}\). This parameter can be smaller than
+the total number \(B=\sum_i(|S_i|-\sum_{h=1}^m\lambda_h)\)
+of letters outside the bands. Indeed each row must leave
+room for the remaining bands starting at \(b_{ji}\) and for
+the earlier bands ending at \(a_{ji}\), so
+\(w_{ji}\le |S_i|-\sum_h\lambda_h\) for each \(j\).
+For a family with \(k\) rows, take \(k-1\) copies of the band
+\(A\) and the row \(A^iBA^{k-1-i}\) for each
+\(i=0,\dots,k-1\). Every \(A\) is forced into a band.
+Each layer has one extra letter in its own row, so
+\(R=1\) while \(B=k\).
+
+\section{Graph and affine memory}
+
+A vertex stores \((j,p,s)\), where \(s\) orders the last
+residue column of each row by time. At the origin and
+immediately after a band all rows have rank zero. In a layer,
+rank zero is reserved for the time at the last band, or the
+initial time. Positive ranks encode only the relative order
+among later times. For a nonempty subset \(D\) of rows whose
+coordinates can increase inside the corridor, emit a column
+with exactly these rows advancing. Give them a common latest
+rank and compact the positive ranks. The cost in a pair
+with exactly one advancing row opens a gap precisely when
+that row's old rank is not strictly larger than its partner's.
+A pair with both rows advancing pays its substitution cost.
+Double gaps contribute zero and leave their pair memory
+unchanged. These rules follow because the last non-double-gap
+column of a pair is the more recent of its two last residue
+columns, or contains both letters when the times tie.
+
+When each \(p_i\) is an accepted start for \(C_{j+1}\),
+optionally emit the entire band. This transition increases
+each coordinate by \(\lambda_{j+1}\), raises \(j\) by one,
+and sets every rank to zero. Its cost is the sum of the
+substitution costs in its columns. If the starts lie in the
+current corridor, their ends lie in the next one. For the
+lower endpoint use the earliest-prefix property. For the
+upper endpoint note that \(p_i\le b_{ji}\) and the latest
+placement starting at \(b_{ji}\) ends at or before \(b_{j+1,i}\).
+An ordinary column may also be emitted at a position where a
+band could start, so the graph chooses the occurrences.
+
+\begin{theorem}[Exactness and width]\label{thm:width}
+Minimum origin-to-terminal path cost on this graph equals the
+optimal constrained affine sum-of-pairs cost. Layer \(j\)
+has at most
+\[
+ V_j=\Bigl(\prod_{i=1}^k(w_{ji}+1)\Bigr)(a_j+1)^{a_j}
+       \le 2^R(R+1)^R
+\]
+reachable vertices. Its outdegree is at most \(2^{a_j}\),
+including the band transition where available.
+\end{theorem}
+\begin{proof}
+Given a feasible alignment and chosen witnesses, compress
+each witnessed band, and preserve each other column. This
+gives a graph path by Lemma~\ref{lem:corridor}. It preserves
+all projected pair costs by the rank rules. Conversely,
+expand the band edges of any complete path into their
+columns. They witness the ordered constraints and the path
+cost is the induced affine score. Multiple witness choices
+for an alignment are permitted and all charge the same score.
+
+A row outside \(A_j\) cannot move in that layer and so keeps
+rank zero. There are at most \(a_j\) positive ranks.
+Thus at most \((a_j+1)^{a_j}\) rank assignments need be
+considered per coordinate. The product counts all coordinate
+choices. For nonnegative integral widths \(w+1\le 2^w\)
+and \(a_j\le R\). Ordinary edges use nonempty subsets of
+\(A_j\) and there is at most one band edge.
+\end{proof}
+
+\section{A consistent heuristic}
+
+For a pair of rows \(i<h\), let \(d_{ih}(j,p_i,p_h,\mu_{ih})\)
+be the exact two-row completion cost with the same remaining
+bands. Use initial gap mode \(\mu_{ih}\) given by the
+comparison of \(s_i\) and \(s_h\). Compute this reverse
+dynamic program on the projected corridors, with three gap
+modes per position, three ordinary moves and one optional
+band move. The bands use the original Hamming test on each
+of the two rows and reset the mode. The projected corridors
+depend only on the retained rows, because the endpoints are
+computed independently. Set
+\[
+ H(j,p,s)=\sum_{i<h}d_{ih}(j,p_i,p_h,\mu_{ih}).
+\]
+
+\begin{theorem}[A-star]\label{thm:astar}
+The function \(H\) is admissible, consistent and zero at every
+terminal state. It is at least as large as the sum of
+unconstrained affine pairwise suffix optima with the same
+incoming gap modes. A-star with \(H\) returns an optimum
+and needs no reopening of expanded vertices.
+\end{theorem}
+\begin{proof}
+Project each suffix onto a pair. Ordinary double-gap
+columns disappear, leaving the pair's coordinate, phase
+and gap mode unchanged. Rank compaction preserves relative order, and the
+two-row state stores the resulting mode. Every other ordinary edge is one
+permitted pair step with the same pair cost. A band always
+projects to one legal band edge. The reverse pair optimum
+therefore satisfies its Bellman inequality against every
+projected edge, including an identity. Summing shows
+\(H(x)\le c(x,y)+H(y)\). The terminal pair costs are zero,
+so telescoping along any completion proves admissibility.
+Removing the bands from a pair's problem enlarges its
+set of suffix alignments, proving dominance. Finally the
+reweighted graph costs \(c(x,y)+H(y)-H(x)\) are nonnegative.
+A-star is Dijkstra's algorithm on these costs, up to an
+additive constant in the keys. In particular, the argument
+allows negative substitution costs.
+\end{proof}
+
+For \(V=\sum_j V_j\), generate successors when expanding
+a vertex. An indexed heap requires \(O(V)\) entries, and
+predecessor pointers give traceback. The Python prototype uses a binary
+heap with stale entries discarded on removal. Its queue size is bounded
+by the number of edge relaxations. The pair tables have
+\(3\sum_j\sum_{i<h}(w_{ji}+1)(w_{jh}+1)\) cells and each cell
+tests at most four edges. A band cost can be computed by
+direct summation in time polynomial in the input length.
+Each accepted window can also be tested directly. The
+overall time is \(2^{O(R\log(R+2))}\) times a polynomial in
+input size, and space is bounded by the same expression.
+These bounds concern the full model and require no bound
+on the number of input rows or bands. Outside narrow
+corridors the worst-case vertex bound can be exponential.
+
+\paragraph{Checks.}
+The prototype uses rational substitution, opening and extension costs
+with exact rational Hamming thresholds. The literal checkers enumerate
+synthetic alignments, test designated band witnesses and recompute
+projected gap runs independently. They compare each reachable state's
+pair suffix values and test rank order across double gaps, mode resets
+across bands, signed asymmetric substitution tables and overlapping
+motif candidates. For rows \texttt{BABBBA}, \texttt{ABBBBA},
+\texttt{AAABBB}, bands \texttt{AB}, \texttt{A}, and tolerance \(1/2\),
+both heuristics find cost 12. The supplied queue order gives 14
+expansions with the constrained pair bound and 46 with the ordinary
+pair bound. Biological benchmark speedups and memory improvements
+independent of corridor width remain empirical questions.
+
+\paragraph{Lean scope.}
+Lean verifies the corridor splice, rank comparison and reset,
+affine concatenation, the arithmetic layer capacity bound, and the
+potential inequalities from pair Bellman bounds, terminal values
+and suffix-family inclusion. The greedy endpoint construction, full
+alignment and path correspondence, reachability bound and concrete
+projected suffix argument are manuscript results.
+
+\begin{thebibliography}{9}
+\bibitem{lu} C. L. Lu and Y. P. Huang.
+A memory-efficient algorithm for multiple sequence alignment with
+constraints. \emph{Bioinformatics}, 21(1):20--30, 2005.
+DOI \href{https://doi.org/10.1093/bioinformatics/bth468}{10.1093/bioinformatics/bth468}.
+\bibitem{he} D. He and A. N. Arslan.
+A parallel algorithm for the constrained multiple sequence alignment
+problem. In \emph{IEEE BIBE}, pp. 258--262, 2005.
+DOI \href{https://doi.org/10.1109/BIBE.2005.9}{10.1109/BIBE.2005.9}.
+\bibitem{fast} D. He, A. N. Arslan and A. C. H. Ling.
+A fast algorithm for the constrained multiple sequence alignment
+problem. \emph{Acta Cybernetica}, 17(4):701--717, 2006.
+\url{https://cyber.bibl.u-szeged.hu/index.php/actcybern/article/view/3693}.
+\bibitem{general} Y.-S. Chung, C. L. Lu and C. Y. Tang.
+Constrained sequence alignment: A general model and the hardness
+results. \emph{Discrete Applied Mathematics}, 155(18):2471--2486, 2007.
+DOI \href{https://doi.org/10.1016/j.dam.2007.06.016}{10.1016/j.dam.2007.06.016}.
+\bibitem{carrillo} H. Carrillo and D. Lipman.
+The multiple sequence alignment problem in biology.
+\emph{SIAM J. Applied Mathematics}, 48(5):1073--1082, 1988.
+DOI \href{https://doi.org/10.1137/0148063}{10.1137/0148063}.
+\bibitem{shape} J. Kececioglu and D. Starrett.
+Aligning alignments exactly. In \emph{RECOMB}, pp. 85--96, 2004.
+\url{https://www2.cs.arizona.edu/~kece/Research/papers/KS04.pdf}.
+\end{thebibliography}
+\end{document}

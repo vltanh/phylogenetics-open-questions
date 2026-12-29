@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\ALG}{\operatorname{ALG}}
+\newcommand{\cut}{\operatorname{cut}}
+\title{Source selection and least-cut obstructions for maximum weight trace}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kececioglu asks whether a minimum-cut choice of successive alignment columns gives a constant approximation for maximum weight trace. The answer is negative on pairwise alignment graphs. With full row precedence, three sequences and edge weights in $\{1,2\}$ suffice. Choosing a direction at each column gives no constant factor. Bounded lookahead fails on a family with weights chosen for the horizon. With immediate succession the source restriction alone can preclude approximation. On unit-weight inputs with rows of length at most three, the best source-restricted score is $4n$ against an optimum of $\max(4n,n^2+2n)$. The bound permits arbitrary source choices and changes of direction. A weighted instance with three short rows gives an unbounded gap at fixed size.
+\end{abstract}
+
+\section{The cut rule}
+
+A character is a position of a sequence. A multiple alignment assigns each character a column rank strictly increasing along each sequence. An input edge is retained when its endpoints have equal rank. Its weight is then counted once. With nonnegative weights, maximizing the sum of these weights gives the maximum weight of a trace, since all edges realized by one alignment may be taken. We require the input edges between each pair of sequences to form an increasing matching. This is the pairwise trace promise of \cite[pp.~108--109]{kececioglu}.
+
+At a frontier, expose the first remaining character of each nonempty sequence. Partition the exposed characters into connected components using edges with both endpoints exposed. Write $X^*$ for a component $X$ together with its unprocessed neighbors. The component graph directs an arc to $Y$ if a character of $X$ precedes one of $Y^*$. We treat both $X$ and $X^*$ as possible tail sets of the arc test. Distinguish the following conventions for precedence.
+\begin{itemize}
+\item \emph{Immediate succession.} The positions must be consecutive in their row. This uses Definition~1 of \cite[p.~108]{kececioglu} in the frontier construction on p.~113.
+\item \emph{Full row order.} Any strictly earlier position suffices. The description in \cite[\S4.1, pp.~35--37]{fauster} uses a character to the right. In the three-row example, incorporating the future matched neighbors when computing the components gives the same partition on the frontier.
+\end{itemize}
+A source supercomponent is a strongly connected component of this directed graph without incoming arcs from outside. For a nonempty candidate column contained in a frontier component, its loss is the weight of edges to other unprocessed characters. This is the boundary of the column after identifying all future characters with a sink. Choosing a column must advance a row. A minimum over nonempty columns is attained on a connected one, since the losses of disconnected pieces add.
+
+The greedy rule of \cite[\S4.2, p.~116]{kececioglu} takes a minimum-loss column within a chosen source supercomponent, treating all exposed characters of the component as free. The selection among distinct sources is left unspecified. Write $G_{\min}$ for taking the cheapest of their candidates. A reverse step uses the same rule at the other end. In a run that alternates ends, the columns extracted from the right are placed in reverse extraction order after the columns extracted from the left.
+
+The distinction between precedence tests matters. A frontier component can have a future neighbor behind an intervening character. Immediate succession can then miss a dependency. The immediate-successor example below tests this literal source restriction directly, without relying on optimality of any branching step in \cite{kececioglu}. The full-order argument uses the cut objective itself. Neither analysis requires that the weights come from one fixed biological substitution matrix.
+
+\section{The three-row family}
+
+Let $p_0,\ldots,p_{n-1},a,b$ be nonnegative integer weights. Use the rows
+\[
+ (a_0,\ldots,a_{n-1},x,A),\qquad (B,y,b_0,\ldots,b_{n-1}),\qquad (C).
+\]
+Give $\{a_i,b_i\}$ weight $p_i$ and the anchors $\{A,C\},\{B,C\}$ weights $a,b$ respectively. These are all the edges. The spacers $x,y$ are isolated. Write $P=\sum_i p_i$.
+
+\begin{proposition}[A pairwise forest]\label{prop:structure}
+The graph is pairwise compatible, has maximum degree at most two and each edge has an endpoint of degree one.
+\end{proposition}
+\begin{proof}
+The pairs $a_i,b_i$ are matched in order. Each remaining row pair has one edge. The only vertex of degree two is $C$, and each edge meets a vertex of degree one.
+\end{proof}
+
+\begin{theorem}[The weighted optimum]\label{thm:opt}
+One has $\OPT=\max\{a+b,P+\max(a,b)\}$.
+\end{theorem}
+\begin{proof}
+Keeping both anchors forces $A,B,C$ into one column. Then every $a_i$ precedes every $b_j$, so the score is $a+b$. Otherwise the indexed edges contribute at most $P$ and the anchors at most $\max(a,b)$.
+
+For $a+b$ use the canonical alignment
+\[
+ a_i\mapsto i,\quad x\mapsto n,\quad A,B,C\mapsto n+1,\quad
+ y\mapsto n+2,\quad b_i\mapsto n+3+i.
+\]
+For $P+a$, put $B$ at rank $0$, $y$ at rank $1$, $a_i,b_i$ together at rank $i+2$, $x$ at rank $n+2$, and $A,C$ together at rank $n+3$. For $P+b$ let $C$ join $B$ instead. All these ranks respect their rows.
+\end{proof}
+
+\paragraph{Frontiers.}
+Suppose the first $i$ left endpoints have been removed and $i<n$. The exposed components are $X=\{a_i\}$ and $Y=\{B,C\}$, with $X^*=\{a_i,b_i\}$ and $Y^*=\{B,C,A\}$. The same front applies after deleting right endpoints $b_j$ with $j>r$ provided $i\le r$.
+
+\begin{lemma}[Precedence and cut weights]\label{lem:cuts}
+There are no immediate arcs. In full order there are arcs both ways. The connected candidate columns have losses
+\[
+\begin{array}{c|cccc}
+\text{column}&\{a_i\}&\{B\}&\{C\}&\{B,C\}\\ \hline
+\text{loss}&p_i&b&a+b&a.
+\end{array}
+\]
+If $p_i<\min(a,b)$ then $\{a_i\}$ is the unique minimum.
+\end{lemma}
+\begin{proof}
+The spacers separate $A$ from every $a_i$ and $B$ from every $b_i$ in the immediate test. In full order $a_i<A$ and $B<b_i$ give both arcs, even with tails restricted to exposed characters. The indexed singleton cuts just its own edge. The singleton $B$ cuts its anchor, $C$ cuts both, and $\{B,C\}$ cuts only $\{A,C\}$. Comparing these losses proves uniqueness. In general one may take the indexed singleton whenever $p_i\le\min(a,b)$, and otherwise take $\{B,C\}$ if $a\le b$ or $\{B\}$ if $b<a$.
+\end{proof}
+
+\begin{theorem}[The forward run]\label{thm:policy}
+Suppose $a,b>0$ and $p_i<\min(a,b)$ for every $i$. Under either convention $G_{\min}$ outputs the canonical alignment and scores $a+b$. In full order this holds under every choice of source.
+\end{theorem}
+\begin{proof}
+With immediate succession both components are sources. With full order they form one source supercomponent. By Lemma~\ref{lem:cuts}, every active indexed singleton is therefore output in turn. Induction on the remaining list of weights gives the prefix $a_0,\ldots,a_{n-1}$.
+
+Next $x$ immediately precedes $A$, a future neighbor of the anchor component. The singleton $x$ is the sole source and its loss is zero. Once $A,B,C$ are exposed the whole set is the unique zero-loss column, since the anchors have positive weights and connect the three characters. The remaining characters lie in a single row and must be output in order. This gives the canonical alignment of Theorem~\ref{thm:opt}.
+\end{proof}
+
+\begin{corollary}[The numerical gap]\label{cor:no-factor}
+For $p_i=1$ and $a=b=2$ the canonical score is $4$ and the optimum is $\max(4,n+2)$. For any integer $K\ge0$, taking $n=4K+1$ makes the optimum strictly greater than $K$ times that score.
+\end{corollary}
+\begin{proof}
+Here $P=n$. Substitute in Theorem~\ref{thm:opt} and use $4K<4K+3$.
+\end{proof}
+
+\begin{corollary}[Reversal]\label{cor:reverse}
+Under the small-weight assumption, the better of the two canonical scan directions still gives $a+b$ and has no constant approximation factor.
+\end{corollary}
+\begin{proof}
+Reverse the rows and exchange the names of the two long rows. This reverses the indexed list and swaps $a,b$, preserving the strict inequalities. Theorem~\ref{thm:opt} gives the same canonical score in both orientations. Apply Corollary~\ref{cor:no-factor}.
+\end{proof}
+
+Under immediate succession other source policies can do better on this family. For instance with unit indexed edges and anchors of weight two, take the anchor component first, choose $B$ at its minimum cut, then $y$. The indexed pairs can then be matched in order, leaving $A,C$ together, with total $n+2$.
+
+\section{Changing ends and planning ahead}
+
+At a live window $[l,r]$, the removed characters are $a_i$ for $i<l$ and $b_j$ for $j>r$. Among the remaining characters, use the least occupied rank for a left step or the greatest for a right step. A \emph{cut walk} begins with the full interval and at each nonempty window takes a minimum from the cut table at its chosen end. At the right end the table uses $p_r$ with the two anchor weights exchanged. An indexed singleton shortens the interval at that end. The walk imposes no further restrictions once it leaves these windows. The final ranks must always give a complete alignment. This formulation covers full row order, $G_{\min}$ under immediate succession and a global least-loss choice without source tests.
+
+\begin{theorem}[Adaptive direction]\label{thm:walk}
+If every $p_i<\min(a,b)$, no cut walk retains an indexed edge. The best score over cut walks with arbitrary continuation is $a+b$. The unit indexed weights and anchors of weight two give no constant factor.
+\end{theorem}
+\begin{proof}
+At the left end apply Lemma~\ref{lem:cuts}. At the right end use the symmetry of Corollary~\ref{cor:reverse} and the same cut table. Only the indexed singleton is allowed. If $a_l$ is taken, its rank is strictly less than the rank of the still present $b_l$. Likewise taking $b_r$ from the right forces $a_r$ strictly earlier. Induction on the remaining interval separates every indexed pair. Only the anchors can score. The canonical alignment of Theorem~\ref{thm:opt} takes each least remaining $a_i$ as a singleton, so gives a walk attaining the bound. Apply Corollary~\ref{cor:no-factor}.
+\end{proof}
+
+\paragraph{A budget on current loss.}
+For integers $1\le H\le D$, take unit indexed weights and $a=b=D+1$. Allow either end at each live window of length greater than $H$. Require only that the next loss be at most $D$. Allow arbitrary continuation at length at most $H$.
+
+\begin{theorem}[Bounded lookahead]\label{thm:horizon}
+On this family with $n\ge1$ the best score subject to the budget is $2(D+1)$. At any window of length at least $d$ there is a plan for $d$ successive columns costing exactly $d$. For any integer $K\ge0$, setting $n=2K(D+1)+1$ defeats factor $K$ under the budget.
+\end{theorem}
+\begin{proof}
+Taking successive indexed singletons from the left gives the required plan by Lemma~\ref{lem:cuts} and the canonical ranks in Theorem~\ref{thm:walk}. Each singleton costs one. At a long window every choice involving an anchor costs at least $D+1$, even if a disconnected piece is added. The indexed singleton is therefore forced at the selected end. The same rank argument as in Theorem~\ref{thm:walk} confines all retained indexed edges to the final interval. There are at most $H$ of them, by subtracting the lower endpoint from each retained index. If both anchors are retained no indexed edge scores by Theorem~\ref{thm:opt}. Otherwise the score is at most $D+1+H$. The canonical walk attains $2(D+1)$. The indexed total is $n$ as in Corollary~\ref{cor:no-factor}, so the optimum is at least $n+D+1>2K(D+1)$.
+\end{proof}
+
+Consider a policy planning $d$ steps ahead, with $1\le d\le H$ chosen anew at each decision. Suppose it executes the first step of a plan whose sum of immediate losses is within a factor $\alpha\ge1$ of minimum. Assume the left singleton plan or its reflection is an available comparison. This includes the full-order rule and planning over all source choices. For $D\ge\alpha H$ the nonnegative first loss is at most $\alpha d\le D$ whenever the window is longer than $H$. The budget theorem applies. It even permits estimates with $D=o(n)$ along a family with anchor prices $D+1$, since then $2(D+1)/(n+D+1)$ tends to zero.
+
+\section{A family for immediate succession}
+
+We next give a family where the source restriction itself destroys all cross edges. For $n\ge1$ use the rows
+\[
+ (a_i,h_i,x_i),\quad (y_i,j_i,b_i)\qquad(0\le i<n),\qquad (c,d).
+\]
+Join every $a_i$ to every $b_j$ with weight $p$. Give each edge from $c$ to $h_i,y_i$ and from $d$ to $x_i,j_i$ weight $w$. These are all the edges. The cross edges form a complete bipartite graph. The rest form disjoint stars. The score formulas allow nonnegative integer weights. All adverse instances below have positive weights.
+
+\begin{proposition}[Order and reflection]\label{prop:pair}
+The family is pairwise compatible. Simultaneous row reversal gives an isomorphic weighted graph with the row orders restored by relabelling.
+\end{proposition}
+\begin{proof}
+Between an $a$-row and a $b$-row there is one cross edge. A long row meets the central row at two distinct characters in order, and no two rows of the same kind are joined. Interchange $a_i,b_i$, then $h_i,j_i$ and $x_i,y_i$, and interchange $c,d$. This involution reverses immediate row order and preserves adjacency and edge type.
+\end{proof}
+
+\begin{theorem}[Exact optimum for the short rows]\label{thm:grid}
+For $n\ge1$ the attained optimum is
+\[
+ \OPT=\max\{4nw,\ n(np+2w)\}.
+\]
+\end{theorem}
+\begin{proof}
+Let $G$ count retained cross edges and $F$ retained star edges. Let $L_i$ count retained star edges incident with row $(a_i,h_i,x_i)$ and $R_j$ the corresponding count in row $(y_j,j_j,b_j)$. Let $g_{ij}$ indicate retention of the cross edge. Then
+\[
+ 2g_{ij}+L_i+R_j\le4.
+\]
+Indeed, if $a_i,b_j$ are together then $y_j$ precedes $h_i$ and $j_j$ precedes $x_i$. Thus at most one of the two corresponding edges through $c$ can score, and likewise for $d$. If the cross edge is absent the inequality follows from $L_i,R_j\le2$. Summation gives $2G+nF\le4n^2$, while $G\le n^2$. Consequently
+\[
+ n(pG+wF)\le4n^2w+(np-2w)G.
+\]
+Take $G=0$ in the right side if $np\le2w$, and $G=n^2$ otherwise.
+
+For $4nw$, place $a_i$ at rank $i$, $h_i,y_i,c$ at $n$, $x_i,j_i,d$ at $n+1$ and $b_i$ at $n+2+i$. For $n(np+2w)$ put every $y_i$ first, every $j_i$ next, then all $a_i,b_i$ together, then the $h_i$ with $c$ and finally the $x_i$ with $d$. All ranks respect their rows.
+\end{proof}
+
+\paragraph{Sources after deletions.}
+Call all characters other than $a_i,b_j$ guards. Time records the order in which columns are extracted. At time $t$ the remaining vertices have extraction time at least $t$. A vertex is exposed if it remains and its immediate predecessor, when present, is gone. This description applies to each current interval in a row, in the orientation selected for that step.
+
+\begin{lemma}[Forced source components]\label{lem:source}
+Use immediate succession. While all guards remain and some $a_i$ remains, the only characters in source supercomponents in the forward direction are the remaining $a_i$. Each forms its own source supercomponent. This holds with either tail convention.
+\end{lemma}
+\begin{proof}
+Each remaining $a_i$ is exposed and forms a singleton component. Every $b_j$ has predecessor $j_j$ still present. A component arc entering that singleton must end at $a_i$ or some $b_j$. The former has no predecessor. For the latter the arc would have to start at $j_j$. This character is behind $y_j$, and its sole neighbor $d$ is behind $c$. Hence it belongs to no extended component. No path enters the singleton from elsewhere.
+
+All other exposed characters are $c$, the $y_j$ and those $h_k$ with $a_k$ gone. They form one component through $c$. Each remaining $a_i$ immediately precedes $h_i$, a neighbor of $c$, giving an arc from the singleton into this component. There is no return path.
+\end{proof}
+
+
+\begin{theorem}[Best source-restricted score]\label{thm:source}
+Under immediate succession in a forward run, source eligibility alone forces every $a_i$ to be extracted before any other kind of character. The largest feasible score under this condition is $4nw$. A run using a minimum cut in a chosen source attains it.
+\end{theorem}
+\begin{proof}
+Consider the first extraction involving any character other than an $a_i$. If any $a_i$ remains just before it, Lemma~\ref{lem:source} excludes that extraction. Thus $G=0$ and $F\le4n$.
+
+Use the first schedule in Theorem~\ref{thm:grid}. Until all $a_i$ have been extracted the selected source is a singleton with no other candidate. Then take the whole first star, the whole second star and each $b_i$ singly. Each of these columns is connected and has no live edge to its complement, hence has loss zero. At these later steps, all neighbors of exposed vertices that are still present are exposed as well. No exposed character immediately precedes another exposed character. There are therefore no component arcs, and the chosen components are sources.
+\end{proof}
+
+\begin{theorem}[Arbitrary changes of direction]\label{thm:flexible}
+Allow a direction and a tail convention to be chosen separately at every extraction. Even permitting a column to combine vertices of different source supercomponents, the best score is $4nw$. No cross edge can be retained.
+\end{theorem}
+\begin{proof}
+As long as both an $a_i$ and a $b_j$ remain, every guard must remain. Otherwise consider the first guard extraction. Lemma~\ref{lem:source} precludes a forward extraction of that guard. Proposition~\ref{prop:pair} gives the same exclusion in reverse. If $a_i,b_j$ were extracted together, both were still present immediately before their extraction. All guards remained. The same source test excludes $b_j$ in the forward direction and $a_i$ in reverse. Hence $G=0$ and the star budget from Theorem~\ref{thm:grid} gives the upper bound. Theorem~\ref{thm:source} supplies attainment.
+\end{proof}
+
+\begin{corollary}[Unit weights and fixed size]\label{cor:gap}
+Under immediate succession no source-restricted policy above gives a constant approximation, even on unit weights with all rows of length at most three. With variable positive weights this already holds on three rows of lengths $3,3,2$.
+\end{corollary}
+\begin{proof}
+For an integer $K\ge0$ use $n=4K+1$ and $p=w=1$. By Theorem~\ref{thm:flexible}, $K\ALG\le4Kn<n(n+2)$. For $n=1$ use $p=4K+1$ and $w=1$. Then $K\ALG\le4K<p+2$. In both cases the rightmost score is attained by aligning the cross edges and the left star leaves with their centers. Integer factors suffice since every real factor is bounded by an integer.
+\end{proof}
+
+For the fixed-size example each edge has an endpoint of degree one and the maximum degree is two. At the initial frontier the forward components are $\{a_0\}$ and $\{y_0,c\}$. The former has no incoming immediate arc but outputting it cuts the positive edge to $b_0$. Full order detects the return dependency $y_0<b_0$. This explains why the immediate test alone cannot justify treating every component without incoming arcs as a zero-loss column. It does not imply a failure of a full-order implementation to find a source.
+
+\section{Scope and verification}
+
+The question on p.~118 of \cite{kececioglu} names the greedy procedure and allows a simple variant. The obstructions apply to the specified least-loss rules and the relaxations above. The immediate example does not use greedy choice within a source. The full-order example exploits the relative losses. These are separate families. A rule that changes the component tests or compares columns by other criteria can behave differently. The existence of a constant approximation by some other simple variant or by an arbitrary polynomial-time algorithm remains unresolved here.
+
+The Lean model represents a complete alignment by increasing column ranks. For the three-row family it proves the optimum, component and cut calculations, recursion on the indexed prefix, uniqueness of the final anchor cut, window bounds, and the comparison plans and estimates for the budget rule. The source interpretation of the exposed components, the concatenation with the spacers, and the reduction of a particular lookahead search to the budget rule are arguments in the text.
+
+For the short rows Lean defines the edges and immediate successor relation, frontier connectivity, directed reachability and source eligibility. The certificate for attainment uses connectivity together with a zero boundary or a singleton source. For changing directions Lean bounds extraction times satisfying only the source condition. Every actual two-ended scan satisfies it, since the remaining positions of each row form an interval and the characters of a column are extracted simultaneously. The checks on literal graphs compare exact alignment dynamic programming with the formulas, enumerate source and direction choices, and test bounded planning.
+
+\begin{thebibliography}{9}
+\bibitem{kececioglu}
+J. D. Kececioglu.
+\emph{The maximum weight trace problem in multiple sequence alignment}.
+Combinatorial Pattern Matching, LNCS 684, pp.~106--119, 1993.
+\href{https://doi.org/10.1007/BFb0029800}{Published paper}.
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author copy}.
+\bibitem{fauster}
+J. Fauster.
+\emph{Ein metaheuristischer L\"osungsansatz f\"ur das Multiple Sequence Alignment Problem}.
+Diploma thesis, Technische Universit\"at Wien, 24 February 2004.
+\href{https://ac.tuwien.ac.at/files/pub/fauster_03.pdf}{Thesis}, \S4.1.
+\end{thebibliography}
+\end{document}
