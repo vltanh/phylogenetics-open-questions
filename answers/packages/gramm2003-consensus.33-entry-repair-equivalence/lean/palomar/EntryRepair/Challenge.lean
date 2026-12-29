@@ -1,117 +1,132 @@
 module
 
-public import Std
+public import EntryRepair.Defs
+public import EntryRepair.DeletionDefs
+public import EntryRepair.PaddingDefs
 
 @[expose] public section
 
-set_option autoImplicit false
-
-namespace EntryRepair
-
-abbrev Matrix (R C A : Type) := R → C → Option A
-
-variable {R C A P : Type}
-
-/-- A row is assigned to one haplotype; every observed allele must agree. -/
-def Fits (M : Matrix R C A) (side : R → P) (hap : P → C → A) : Prop :=
-  ∀ r c a, M r c = some a → hap (side r) c = a
-
-/-- Corrections preserve the set of observed cells. -/
-def SameSupport (M N : Matrix R C A) : Prop :=
-  ∀ r c, M r c = none ↔ N r c = none
-
-/-- Remove exactly those observed entries selected by a Boolean mask. -/
-def erase (M : Matrix R C A) (mask : R → C → Bool) : Matrix R C A :=
-  fun r c => if mask r c then none else M r c
-
-/-- Correct every observed cell to the allele supplied by a proposed assembly. -/
-def repair (M : Matrix R C A) (side : R → P) (hap : P → C → A) : Matrix R C A :=
-  fun r c => (M r c).map (fun _ => hap (side r) c)
-
-def changeMask [DecidableEq A] (M N : Matrix R C A) : R → C → Bool :=
-  fun r c => decide (M r c ≠ N r c)
-
-/-- Cost of actual changed cells in a finite coordinate list. In a matrix
-application this list enumerates each cell once. Repeated cells are also allowed
-and behave as repeated nonnegative weights. -/
-def cost [DecidableEq A] (cells : List (R × C)) (weight : R → C → Nat)
-    (M N : Matrix R C A) : Nat :=
-  match cells with
-  | [] => 0
-  | (r, c) :: rest =>
-      (if M r c = N r c then 0 else weight r c) + cost rest weight M N
-
-def RemovalBudget [DecidableEq A] (cells : List (R × C)) (weight : R → C → Nat)
-    (M : Matrix R C A) (P : Type) (budget : Nat) : Prop :=
-  ∃ mask : R → C → Bool, ∃ side : R → P, ∃ hap : P → C → A,
-    Fits (erase M mask) side hap ∧ cost cells weight M (erase M mask) ≤ budget
-
-def CorrectionBudget [DecidableEq A] (cells : List (R × C)) (weight : R → C → Nat)
-    (M : Matrix R C A) (P : Type) (budget : Nat) : Prop :=
-  ∃ N : Matrix R C A, ∃ side : R → P, ∃ hap : P → C → A,
-    SameSupport M N ∧ Fits N side hap ∧ cost cells weight M N ≤ budget
-
-end EntryRepair
-
-namespace EntryRepair
-
-variable {R C A P : Type}
-
-def ConsistentPartition (M : Matrix R C A) (side : R → P) : Prop :=
-  ∀ r s c a b, M r c = some a → M s c = some b → side r = side s → a = b
-
-abbrev Vertex (R C : Type) := Sum R (R × C)
-
-/-- A simple undirected graph: row anchors join their observed entries, and
-opposite alleles in a column join each other. Missing-cell vertices are isolated. -/
-def GraphAdj (M : Matrix R C Bool) : Vertex R C → Vertex R C → Prop
-  | .inl _, .inl _ => False
-  | .inl r, .inr (s,c) => r = s ∧ (M s c).isSome = true
-  | .inr (r,c), .inl s => r = s ∧ (M r c).isSome = true
-  | .inr (r,c), .inr (s,d) =>
-      c = d ∧ ∃ a b, M r c = some a ∧ M s c = some b ∧ a ≠ b
-
-def TwoColorable (M : Matrix R C Bool) : Prop :=
-  ∃ color : Vertex R C → Bool, ∀ u v, GraphAdj M u v → color u ≠ color v
-
-def Survives (mask : R → C → Bool) : Vertex R C → Prop
-  | .inl _ => True
-  | .inr (r,c) => mask r c = false
-
-end EntryRepair
-
 namespace EntryRepairChallenge
-
 open EntryRepair
 
-variable {R C A P : Type} [DecidableEq A]
-
-theorem weighted_budget_equivalence (cells : List (R × C)) (weight : R → C → Nat)
+theorem weighted_budget_equivalence {R C A : Type} [DecidableEq A] (cells : List (R × C))
+    (weight : R → C → Nat)
     (M : Matrix R C A) (P : Type) (budget : Nat) :
     RemovalBudget cells weight M P budget ↔ CorrectionBudget cells weight M P budget := by
   sorry
 
-omit [DecidableEq A] in
-theorem consistent_iff_fits [Inhabited A] (M : Matrix R C A) (side : R → P) :
+theorem repair_sameSupport {R C A P : Type} (M : Matrix R C A) (side : R → P) (hap : P → C → A) :
+    SameSupport M (repair M side hap) := by
+  sorry
+
+theorem repair_fits {R C A P : Type} (M : Matrix R C A) (side : R → P) (hap : P → C → A) :
+    Fits (repair M side hap) side hap := by
+  sorry
+
+theorem repair_cost_le_erasure {R C A P : Type} [DecidableEq A] (cells : List (R × C))
+    (weight : R → C → Nat)
+    (M : Matrix R C A) (mask : R → C → Bool) (side : R → P) (hap : P → C → A)
+    (fits : Fits (erase M mask) side hap) :
+    cost cells weight M (repair M side hap) ≤ cost cells weight M (erase M mask) := by
+  sorry
+
+theorem erase_changes_fits {R C A P : Type} [DecidableEq A] (M N : Matrix R C A) (side : R → P)
+    (hap : P → C → A)
+    (fits : Fits N side hap) : Fits (erase M (changeMask M N)) side hap := by
+  sorry
+
+theorem erase_changes_cost_eq {R C A : Type} [DecidableEq A] (cells : List (R × C)) (weight : R → C → Nat)
+    (M N : Matrix R C A) (support : SameSupport M N) :
+    cost cells weight M (erase M (changeMask M N)) = cost cells weight M N := by
+  sorry
+
+theorem consistent_iff_fits {R C A P : Type} [Inhabited A] (M : Matrix R C A) (side : R → P) :
     ConsistentPartition M side ↔ ∃ hap : P → C → A, Fits M side hap := by
   sorry
 
-theorem erase_graph_induced (M : Matrix R C Bool) (mask : R → C → Bool)
+theorem erase_graph_induced {R C : Type} (M : Matrix R C Bool) (mask : R → C → Bool)
     (u v : Vertex R C) :
     GraphAdj (erase M mask) u v ↔
       GraphAdj M u v ∧ Survives mask u ∧ Survives mask v := by
   sorry
 
-theorem erased_graph_iff_assembly (M : Matrix R C Bool) (mask : R → C → Bool) :
+theorem graphAdj_symmetric {R C : Type} (M : Matrix R C Bool) :
+    ∀ u v, GraphAdj M u v → GraphAdj M v u := by
+  sorry
+
+theorem graphAdj_irreflexive {R C : Type} (M : Matrix R C Bool) :
+    ∀ u, ¬ GraphAdj M u u := by
+  sorry
+
+theorem erased_graph_iff_assembly {R C : Type} (M : Matrix R C Bool) (mask : R → C → Bool) :
     TwoColorable (erase M mask) ↔
       ∃ side : R → Bool, ∃ hap : Bool → C → Bool, Fits (erase M mask) side hap := by
   sorry
 
-theorem removal_budget_iff_graph (cells : List (R × C)) (weight : R → C → Nat)
+theorem removal_budget_iff_graph {R C : Type} (cells : List (R × C)) (weight : R → C → Nat)
     (M : Matrix R C Bool) (budget : Nat) :
     RemovalBudget cells weight M Bool budget ↔
       ∃ mask : R → C → Bool, TwoColorable (erase M mask) ∧
         cost cells weight M (erase M mask) ≤ budget := by
+  sorry
+
+theorem twoColorable_iff_partition {R C : Type} (M : Matrix R C Bool) :
+    TwoColorable M ↔ ∃ side : R → Bool, ConsistentPartition M side := by
+  sorry
+
+theorem protected_iff_oct {U V : Type} (G : Sum U V → Sum U V → Prop) (items : List V)
+    (distinct : items.Nodup) (cover : ∀ v, v ∈ items) (k : Nat) :
+    Protected G items k ↔ OCT (copies G k) k := by
+  sorry
+
+theorem row_coloring {R C : Type} (M : Matrix R C Bool) (d : R → Bool) :
+    Colored (RowAdj M) d ↔
+      ∃ s : R → Bool, ∃ h : Bool → C → Bool, Fits (erase M (fun r _ => d r)) s h := by
+  sorry
+
+theorem row_budget_oct {R C : Type} (M : Matrix R C Bool) (rows : List R)
+    (distinct : rows.Nodup) (cover : ∀ r, r ∈ rows) (k : Nat) :
+    RowBudget M rows k ↔ OCT (copies (RowAdj M) k) k := by
+  sorry
+
+theorem column_coloring {R C : Type} (M : Matrix R C Bool) (d : C → Bool) :
+    Colored (ColumnAdj M) d ↔
+      ∃ s : R → Bool, ∃ h : Bool → C → Bool, Fits (erase M (fun _ c => d c)) s h := by
+  sorry
+
+theorem column_budget_oct {R C : Type} (M : Matrix R C Bool) (cols : List C)
+    (distinct : cols.Nodup) (cover : ∀ c, c ∈ cols) (k : Nat) :
+    ColumnBudget M cols k ↔ OCT (copies (ColumnAdj M) k) k := by
+  sorry
+
+theorem actual_cost {R C : Type} (M : Matrix R C Bool) (mask : R → C → Bool)
+    (cells : List (R × C)) :
+    cost cells (fun _ _ => 1) M (erase M mask) = (cells.filter (actual M mask)).length := by
+  sorry
+
+theorem entry_coloring {R C : Type} (M : Matrix R C Bool) (mask : R → C → Bool) :
+    Colored (GraphAdj M) (Function.uncurry mask) ↔ TwoColorable (erase M mask) := by
+  sorry
+
+theorem entry_budget_oct {R C : Type} (M : Matrix R C Bool) (cells : List (R × C))
+    (distinct : cells.Nodup) (cover : ∀ p, p ∈ cells) (k : Nat) :
+    RemovalBudget cells (fun _ _ => 1) M Bool k ↔ OCT (copies (GraphAdj M) k) k := by
+  sorry
+
+theorem single_gap {R : Type} (M : Matrix R Nat Bool) (start stop : R → Nat)
+    (nonempty : ∀ r, start r < stop r)
+    (gapless : ∀ r c, (M r c).isSome = true ↔ start r ≤ c ∧ c < stop r)
+    (r : R) (c : Nat) (t : Fin 3) :
+    3 * start r < 3 * start r + 1 ∧ 3 * start r + 1 < 3 * stop r - 1 ∧
+    ((pad M start r (c,t)).isSome = true ↔
+      3 * start r ≤ 3*c+t.val ∧ 3*c+t.val < 3 * stop r ∧
+      3*c+t.val ≠ 3 * start r + 1) := by
+  sorry
+
+theorem pad_budget {R : Type} (M : Matrix R Nat Bool) (start : R → Nat)
+    (cells : List (R × Nat)) (k : Nat) :
+    RemovalBudget (blocks cells) (fun _ _ => 1) (pad M start) Bool k ↔
+      RemovalBudget cells (fun _ _ => 1) M Bool k := by
   sorry
 
 end EntryRepairChallenge
