@@ -1,0 +1,696 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Inferring NANUQ quartets from aligned sequences with finite-sample guarantees},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\near}{\mathrel{\sim_r}}
+\newcommand{\far}{\mathrel{\not\sim_r}}
+\newcommand{\Tc}{\mathcal T}
+\newcommand{\Rc}{\mathcal R}
+\title{Inferring NANUQ quartets from aligned sequences\\with finite-sample guarantees}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A rooted triple can support different pairs under different choices of
+hybrid parents. In a binary level-one network the set of such pairs
+determines every unrooted quartet needed by NANUQ. A local test uses
+pairwise site-pattern frequencies and probabilities of agreement
+to infer these supports. It allows independent alignment blocks with
+arbitrary dependence within each block. Under weak conditions on the
+population tables it gives simultaneous confidence sets for all quartet
+classes. Under strict separation it yields a consistent estimator of
+NANUQ's entire frontier. The conditions are motivated by the ultrametric
+network coalescent. An alternative estimator for polarized binary sites
+derives its support criterion directly from a parent-choice mutation law
+with taxon-specific reading errors.
+\end{abstract}
+
+\section{The sequence question}
+
+NANUQ starts from frequencies of quartet gene trees. Its authors ask
+whether a sequence analysis can supply the quartet calls directly
+\cite[Variants of NANUQ]{NANUQ}. A different proposed approach would
+change the distance itself. Here the distance stays fixed.
+Allman, Ba\~nos and Rhodes \cite{LogDet} identify the relevant
+topology from \emph{population} logDet distances under an ultrametric
+network coalescent mixture. Their proof uses reduced rooted triples
+and a reconstruction of rooted quartets. The estimators below work
+directly with bounded functions of the aligned sites. They do not
+require a determinant, its logarithm, or an estimated gene tree.
+
+The graph argument shows why it suffices to decide individual
+rooted pair supports, without inferring directions in a cycle.
+The statistical argument distinguishes the coverage of a set of
+possibilities from the probability of getting a single topology right.
+The former makes sense even at an exact tie. Identification by the
+pair-table rule requires a separation condition. A second route from
+polarized markers uses a different stochastic model and has a direct
+signal calculation.
+
+\section{From rooted pairs to the NANUQ frontier}
+
+Let $N$ be a finite rooted binary level-one phylogenetic network on
+a taxon set $X$, $n=|X|\ge4$. Each nontrivial blob (component after
+deleting bridges) has at most one hybrid vertex. A parent choice
+keeps one incoming arc at each hybrid and all tree arcs. Write $C(d,v)$
+for the set of labelled leaves below $v$ in the resulting tree for
+choice $d$. Clusters for the same $d$ are laminar. For a pair $P$
+and $x\notin P$ put
+\[
+ T(P,x)\ \Longleftrightarrow\
+   \exists d,v:\ P\subseteq C(d,v),\quad x\notin C(d,v).
+\]
+This is display of the rooted triple $P\mid x$.
+
+For each quartet $q$ let $\Tc(q)$ be its three unordered splits into
+pairs. Say $s\in\Tc(q)$ is \emph{displayed} if one side is a trace
+$C(d,v)\cap q$. This is equivalent to a grove tree displaying $s$.
+An edge split after deleting hybrid arcs comes from the descendant
+cluster or its complement, and the two traces are opposite sides.
+Conversely, a cluster with a two-element quartet trace is nonempty
+and proper and yields an edge split. This is the parent-choice and
+split correspondence in \cite{Library}.
+
+For any relation $H$ on pairs and outside taxa define
+\[
+ R_q(H)=\left\{s\in\Tc(q):
+   \exists P\in s,\ \forall x\in q\setminus P,\ H(P,x)\right\}.
+\]
+For $H=T$ the witnesses $d,v$ can depend on $x$. It is this order
+of quantifiers that makes a converse necessary.
+
+\begin{lemma}\label{lem:anchor}
+For each quartet $q$ there are a pair $B\subset q$, a taxon $z\in q$,
+and an arc $e$ on every root path to each leaf of $B$ such that no
+leaf path to $z$ uses $e$.
+\end{lemma}
+\begin{proof}
+If a cut edge separates the quartet into two pairs, the separating
+arc has the required property. Otherwise use the level-one cycle
+characterization \cite{Library}. There is a blob with hybrid $h$
+for which the four leaves occupy distinct components outside the
+blob, and exactly one leaf $a$ of $q$ is below $h$. Write
+$Y=q\setminus\{a\}$. Use the top of the blob, the vertex from which
+all its vertices are reachable. At most one member of $Y$ is
+unreachable from the top since any two such leaves would be joined
+outside the blob.
+
+If the top reaches exactly two leaves of $Y$, it is not the root.
+Take an incoming arc to it. Otherwise choose a lowest vertex of the
+blob reaching all three leaves of $Y$. Each outgoing arc leaving
+the blob is a bridge and reaches at most one of them. Each outgoing
+arc inside the blob reaches at most two by minimality. Since there
+are at most two outgoing arcs, some arc inside the blob reaches
+exactly two. In either case the arc $e$ ends in the blob. The
+level-one path property for a blob \cite{Library} says that
+a reachable leaf outside the descendants of its hybrid has no
+root path avoiding such an arc. Indeed the only possible merge of
+distinct routes within the blob is at $h$, and a bridge leaving the
+blob precludes reentry. Take the two reached members of $Y$ as $B$
+and the other member as $z$.
+\end{proof}
+
+\begin{theorem}\label{thm:display}
+$R_q(T)$ consists precisely of the displayed splits of $q$.
+\end{theorem}
+\begin{proof}
+A witnessing cluster for a displayed split supplies the same pair for
+both outside taxa. Conversely let $P\in s$ witness $s\in R_q(T)$
+and suppose $s$ is not displayed. Then every cluster containing
+$P$ but missing $x\in q\setminus P$ contains all of $q\setminus\{x\}$,
+since missing both outsiders would display $s$.
+
+Take $B,z,e$ from Lemma~\ref{lem:anchor}. For every choice $d$ the
+cluster $A_d$ at the head of $e$ contains $B$ and misses $z$.
+Some fixed $x\in q\setminus P$ belongs to every $A_d$. Indeed, if
+$B\ne P$ use any member of $B\setminus P$. If $B=P$, then $z$ is
+outside $P$ and the preceding observation forces the other outsider
+into each $A_d$. In particular $x\ne z$.
+Choose $d,v$ witnessing $T(P,x)$. The cluster $C(d,v)$ misses $x$
+and contains $z$ and a member of $B\setminus\{x\}$. Thus it meets
+$A_d$ but neither contains the other. This contradicts laminarity.
+\end{proof}
+
+\begin{lemma}\label{lem:cut}
+A split of $q$ induced by a cut edge equals every displayed split of $q$.
+\end{lemma}
+\begin{proof}
+The cut split occurs in every parent-choice tree by the separating
+arc property. A tree displays at most one resolved quartet split
+on a given taxon set.
+\end{proof}
+
+Call a quartet with such a cut split a tree quartet. In the absence
+of such a split the level-one grove displays exactly two distinct
+members of $\Tc(q)$ \cite{Library}. The missing split pairs the
+opposite corners of the undirected four-cycle. Write $K_q$ for
+the true NANUQ class. For estimates, output a tree when $R_q(H)$ is
+a singleton and a cycle when its complement in $\Tc(q)$ is a
+singleton, using the missing split to encode the cycle. Output a
+star in the remaining cases.
+
+\begin{theorem}\label{thm:resolve}
+If $H(P,x)\iff T(P,x)$ on all pairs and outsiders in $q$, the
+class computed on $q$ is $K_q$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:display} gives the displayed set. On a tree quartet
+a parent choice displays the cut split and Lemma~\ref{lem:cut} gives
+uniqueness. On the other quartets the missing split determines $K_q$.
+\end{proof}
+
+For clarity, define \emph{recovery} of $N$ by a table of class calls
+to mean all the following conclusions. All quartet calls are correct.
+Step 3 gives exactly the network quartet distance. For every
+permitted choice of Neighbor-Net reduction coefficients and positive
+off-diagonal fitting weights the set of outputs of Step 4 is exactly
+$\{2^{-k}\omega_{N^-}\}$, where $k$ counts the cycles of size at
+least four in the induced unrooted network $N^-$ and $\omega_{N^-}$
+is the grove split weight of \cite{NANUQ}. Step 5 admits an output
+and every such output is frontier-minimal for the splits of $N^-$.
+Its outer boundary is isomorphic, preserving taxon labels, to the
+graph of \cite[Theorem 34]{NANUQ}. This graph contracts cycles of
+size two and three, forgets directions on four-cycles, and replaces
+each longer cycle by the corresponding dart frontier, preserving
+the circular attachment order and marking the hybrid by the point
+of the dart. The target does not specify a root.
+
+\begin{theorem}\label{thm:pipeline}
+Agreement of $H$ and $T$ for every pair and outsider implies recovery.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:resolve} each call is correct. For $x\ne y$,
+Step 3 computes
+\[
+ d(x,y)=2n-4+2\sum_{\{x,y\}\subset q,\ |q|=4}\rho_q(x,y),
+ \qquad d(x,x)=0.
+\]
+Here $\rho$ is zero for a tree cherry, $1/2$ for adjacent cycle
+corners, and one otherwise. Substituting the true classes gives
+the network distance. The exact Step 4 and Step 5 theorems in
+\cite{Library} apply to that distance under the stated hypotheses.
+\end{proof}
+
+\begin{lemma}\label{lem:bracket}
+Suppose $L\subseteq T\subseteq U$ on valid pairs and outsiders.
+The following set $\Rc_q(L,U)$ contains $K_q$ for every $q$.
+Include a tree $s$ if $s\in R_q(U)$ and $R_q(L)\subseteq\{s\}$.
+Include a cycle with opposite split $s$ if $s\notin R_q(L)$
+and $\Tc(q)\setminus\{s\}\subseteq R_q(U)$.
+\end{lemma}
+\begin{proof}
+The operation $R_q$ is monotone. Theorem~\ref{thm:display} identifies
+its value at $T$. In the cut case that value is the singleton
+from Lemma~\ref{lem:cut}. In the other case it contains exactly
+the two splits other than the true opposite split. Both claims
+follow by inclusion.
+\end{proof}
+
+\section{Pair features and tolerance rules}
+
+For each ordered pair $a,b$ let $F_{ab}$ be a vector of real means
+with coordinates in a finite set $J$ and primary coordinate $p\in J$.
+For an ordered triple $a,b,c$ of distinct leaves, take the vectors
+$F_{ab},F_{ac},F_{bc}$ and mark each by its support $T$ against the
+remaining leaf. Impose one of the following profiles for every ordered
+triple. In describing a profile, permute the marked vectors so that
+$x$ denotes the exceptional vector and $y,z$ the others.
+\begin{itemize}
+\item In a single-support profile only $x$ is supported. Require
+$y=z$. No ordering of $x_p$ and $y_p$ is imposed.
+\item In a double-support profile only $x$ is missing. Require
+$x_p\le y_p$ and $x_p\le z_p$.
+\end{itemize}
+These are the \emph{weak} conditions. For \emph{separation at radius}
+$r\ge0$ impose in addition
+\[
+\begin{array}{ll}
+ \text{single support} & \|x-y\|_\infty>4r,\\
+ \text{double support} & \min(y_p,z_p)>x_p+4r,\quad
+                              \|y-z\|_\infty>4r .
+\end{array}
+\]
+Call separation at radius zero strict separation.
+
+Given empirical vectors $S$, return to query order
+$A=S_{ab}, B=S_{ac}, C=S_{bc}$. Write $A\near B$ for
+$\|A-B\|_\infty\le2r$ and $A\far B$ for its negation.
+Let $D$ denote $A\far B$ and $A\far C$ jointly, and
+$m=\min(B_p,C_p)$. Evaluate the following predicates for $ab\mid c$:
+\[
+\begin{aligned}
+ L &: D\ \land\ (m+2r<A_p),\\
+ H &: (B\near C)\ \lor\ (D\land m<A_p),\\
+ U &: (B\near C)\ \lor\ (m\le A_p+2r).
+\end{aligned}
+\]
+In forming the relation on an unordered pair, accept if either
+order of that pair passes the predicate. The same $r$ is used
+for every triple.
+
+\begin{lemma}\label{lem:triple}
+Suppose the empirical vectors on an ordered triple differ from their
+population values by at most $r$ in every coordinate.
+Under the weak conditions $L$ implies support of the first pair and
+that support implies $U$. Under separation at $r$, $H$ is equivalent
+to support of the first pair.
+\end{lemma}
+\begin{proof}
+Equality gives empirical closeness. A population gap greater
+than $4r$ gives empirical distance greater than $2r$, and for
+a signed coordinate gap it also preserves the strict order.
+A weak order can reverse by at most $2r$.
+
+With single support, if $A$ comes from the supported pair then
+$B\near C$. Otherwise $A$ is close to one of $B,C$, ruling out $L$.
+Separation in the latter case forces $B\far C$, ruling out $H$.
+With double support, if $A$ comes from the missing pair,
+$m+2r\ge A_p$, ruling out $L$. Under separation the missing pair
+has strictly smallest observed primary coordinate and the other
+two vectors are far apart. This rules out $H$. If $A$ comes from
+a supported pair, the missing pair ensures $m\le A_p+2r$.
+Under separation $A$ is far from each of the others, and its primary
+coordinate exceeds that of the missing pair. Thus $H$ holds.
+\end{proof}
+
+\begin{theorem}\label{thm:decode}
+On the event $\max_{a,b}\|S_{ab}-F_{ab}\|_\infty\le r$ the weak
+conditions imply $K_q\in\Rc_q(L,U)$ for every $q$.
+Under separation at $r$ the point calls from $H$ give recovery.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:triple} to each orientation of each queried
+pair. The weak conclusion follows by Lemma~\ref{lem:bracket}.
+The exact conclusion follows by Theorem~\ref{thm:pipeline}.
+\end{proof}
+
+\section{Simultaneous calibration}
+
+Let $I$ index finitely many sampling units with deterministic weights
+$w_i\ge0$, $\sum_i w_i=1$. For each $a,b,j$ assume that the
+real-valued measurements $Y_{i,abj}$ are measurable, independent
+across $i$, and almost surely in $[0,1]$. They can have different
+distributions. Put
+\[
+ S_{abj}=\sum_i w_iY_{i,abj},\qquad
+ F_{abj}=\sum_i w_i\E Y_{i,abj},\qquad
+ s=\sum_i w_i^2,\qquad B_J(r)=2n^2|J|\exp(-2r^2/s).
+\]
+Events are measured under the sampling probability. The upper bounds
+also hold for outer probability, as used by Lean's measure of a set
+without a measurability premise.
+
+\begin{theorem}\label{thm:uniform}
+The scale $s$ is positive, and for $r\ge0$,
+$\Prb(\max_{a,b}\|S_{ab}-F_{ab}\|_\infty>r)\le B_J(r)$.
+\end{theorem}
+\begin{proof}
+The weights have unit sum, so at least one is positive. At a fixed
+coordinate the centered term $w_i(Y_{i,abj}-\E Y_{i,abj})$ has
+sub-Gaussian variance proxy $w_i^2/4$ by the bounded-variable lemma
+of Hoeffding \cite{Hoeffding}. Independence gives proxy $s/4$
+for the sum, and the upper and lower tails are each bounded by
+$\exp(-2r^2/s)$. Use a union bound over ordered pairs and coordinates.
+No independence between pairs or coordinates is needed.
+\end{proof}
+
+\begin{lemma}\label{lem:calibration}
+For $s>0$, $0<\alpha\le1$ and $n,|J|\ge1$, define
+\[
+ r_\alpha=\sqrt{\tfrac{s}{2}\log(2n^2|J|/\alpha)} .
+\]
+Then $B_J(r_\alpha)=\alpha$.
+\end{lemma}
+\begin{proof}
+The logarithm is positive. Square the radius and substitute it into
+the exponent.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+Under the weak conditions the probability of missing $K_q$ in the
+region for any quartet is at most $B_J(r)$. Under separation at $r$
+the probability of failure of recovery by the point calls is at most
+$B_J(r)$. At $r_\alpha$ the two conditional conclusions hold together
+with probability at least $1-\alpha$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:decode} on the common accuracy event in
+Theorem~\ref{thm:uniform}, then apply Lemma~\ref{lem:calibration}.
+\end{proof}
+
+\begin{lemma}\label{lem:margin}
+For a fixed strictly separated population and any sequence of
+nonnegative radii tending to zero, separation at the given radii
+holds eventually.
+\end{lemma}
+\begin{proof}
+In each single-support profile choose a distinguishing coordinate.
+In each double-support profile choose a distinguishing coordinate
+of the supported vectors and use both strict primary inequalities.
+All the chosen gaps are positive. Their comparisons to four times the
+radius hold eventually, simultaneously since there are only finitely
+many triples.
+\end{proof}
+
+\begin{lemma}\label{lem:rate}
+For fixed $n,J$, as $s\to0$ through positive values,
+$r=s^{1/4}\to0$ and $B_J(r)\to0$.
+\end{lemma}
+\begin{proof}
+The exponent is $-2/\sqrt{s}$ and hence tends to $-\infty$.
+\end{proof}
+
+\begin{theorem}\label{thm:consistent}
+For a fixed strictly separated population, if $s\to0$, the point
+estimator at $r=s^{1/4}$ gives recovery with probability tending to one.
+The sampling units and probability spaces may vary with the experiment.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:uniform} the scales are positive.
+Lemmas~\ref{lem:rate} and~\ref{lem:margin} give vanishing risk
+and eventual separation. Apply Theorem~\ref{thm:finite}.
+\end{proof}
+
+\section{Independent alignment blocks}
+
+Let $\mathcal A$ be a finite alphabet. For an ordered pair of taxa
+let $M_{ab}$ be its population matrix of ordered joint state
+frequencies. Use the feature vector
+\[
+ f(M)=(\tr M,(M_{uv})_{u,v\in\mathcal A}),\qquad F_{ab}=f(M_{ab}).
+\]
+Its primary coordinate is the probability of agreement. Thus
+$|J|=1+|\mathcal A|^2$. At an ordered triple use the same marking
+convention as above for its matrices $x,y,z$. The weak matrix law
+requires $y=z$ in the single-support case and $y-x,z-x$ positive
+semidefinite in the double-support case. In the strict matrix law
+require in addition $x\ne y$ in the first case and pairwise
+distinctness in the second. The laws apply to every ordered triple.
+
+\begin{lemma}\label{lem:trace}
+If $y-x$ is positive semidefinite then $\tr x\le\tr y$, strictly
+if and only if $x\ne y$.
+\end{lemma}
+\begin{proof}
+A positive semidefinite matrix has nonnegative trace and vanishes
+if its trace is zero, by nonnegativity of its eigenvalues.
+\end{proof}
+
+\begin{proposition}\label{prop:matrix}
+The weak matrix law implies the weak profile conditions for $f$.
+The strict matrix law implies strict separation.
+\end{proposition}
+\begin{proof}
+Equality of matrices gives equality of features. Distinct matrices
+differ in a cell, and Lemma~\ref{lem:trace} gives the required
+primary comparisons in a double-support profile.
+\end{proof}
+
+\begin{proposition}\label{prop:mixture}
+For fixed nonzero positive semidefinite matrices $U,V$ and
+$0<\gamma<1$, take the double-support profile
+\[
+ x,\qquad y=x+\gamma U,\qquad z=x+(1-\gamma)V.
+\]
+It satisfies the strict matrix law on this triple exactly when
+$\gamma U\ne(1-\gamma)V$. Failure requires
+$\gamma=\tr V/(\tr U+\tr V)$.
+\end{proposition}
+\begin{proof}
+Both differences from $x$ are positive semidefinite and nonzero.
+Equality of $y$ and $z$ is precisely equality of the scaled matrices.
+Taking traces then gives the stated ratio since both traces are
+positive by the trace criterion for positive semidefinite matrices.
+\end{proof}
+
+\paragraph{Interpretation for the species network coalescent.}
+This application uses the population analysis of \cite{LogDet}.
+In its model $\mathcal M$, the rooted binary level-one network
+is ultrametric. A gene tree follows the network multispecies
+coalescent with population size functions and strictly positive
+inheritance probabilities. Given a substitution class, sampled
+independently of the genealogy, a site follows the class's stationary
+GTR process with its scalar time-dependent rate. Use the metric,
+population size and substitution hypotheses of \cite{LogDet},
+including positive tree edge lengths. The pair matrices are symmetric
+under this model. In particular the joint law conditional on a
+coalescence time and class uses equal substitution time back from
+both leaves and a reversible kernel.
+
+A rooted triple without a four-cycle displays one rooted resolution
+after contraction of small cycles. Lemma 14 of \cite{LogDet} gives
+equality of the two other pair matrices, including in the case of a
+three-cycle with two descendants below the hybrid. The proof of
+Proposition 5 there treats the four-cycle, which displays two
+rooted resolutions. The hybrid with one sampled descendant selects
+a component of weight $\gamma$ or $1-\gamma$. In each component
+the missing pair has the same matrix as the noncherry pair other
+than itself. The cherry advantage over this matrix is positive
+semidefinite and nonzero by the quadratic-form comparisons in that
+proof and Proposition 2 there. A positive mixture over substitution
+classes preserves these properties. Hence the two advantages in
+the overall mixture have the form in Proposition~\ref{prop:mixture}.
+
+For strict separation also exclude exact equalities of the exceptional
+matrix with the repeated one in single-support triples, and equality
+of the two supported matrices in double-support triples. In the
+former case the sign of the trace difference need not be specified.
+For fixed other parameters, equality is exceptional whenever a
+deterministic choice of parents yields a resolved positive-length
+tree with distinct pair matrices. Indeed a finite number of
+lineage choices for a sampled pair gives polynomial dependence
+of each cell on inheritance probabilities. At a boundary choice
+selecting that tree some cell difference is nonzero, so its zero
+set is proper. This argument can be applied to every triple since
+the taxon set is finite. The stochastic derivation and genericity
+argument are applications of the literature outside the Lean
+development. The formal statistical conclusions take the stated
+matrix laws as hypotheses.
+
+\paragraph{Tables from raw alignments.}
+For unit $i$ observe a finite nonempty block $Z_i$ of aligned
+columns. Use deterministic nonnegative site weights $v_{ij}$ with
+$\sum_j v_{ij}=1$ within a block. The random blocks are measurable
+and independent. For alphabet states $u,v$ write $E(u,v)$ for the
+matrix with one in cell $(u,v)$ and zeros elsewhere. Define
+\[
+ B_i(a,b)=\sum_j v_{ij}E(Z_{ij}(a),Z_{ij}(b)),
+ \qquad M_{ab}=\sum_i w_i\E B_i(a,b).
+\]
+A common pair law at every site is sufficient, even if all sites in
+a block share a genealogy. Independence of loci and predetermined
+weights are substantive assumptions. Using the total number of sites
+as the number of independent units can give a spurious precision.
+
+\begin{lemma}\label{lem:raw}
+$\tr E(u,v)=\ind_{\{u=v\}}$, and $\tr B_i(a,b)$ is the weighted
+fraction of agreements in that block. The observations $f(B_i(a,b))$
+satisfy the sampling conditions with means $f(M_{ab})$.
+\end{lemma}
+\begin{proof}
+Sum the diagonal entries of the indicator matrix, then use linearity
+of trace. Every cell and the agreement fraction are convex combinations
+of indicators. They are bounded and measurable and depend on unit $i$
+alone, hence are independent across units and integrable. Taking
+weighted expectations commutes with summing the diagonal, and the
+mean claim for each cell holds by definition.
+\end{proof}
+
+\begin{theorem}\label{thm:sequence}
+For aligned blocks as above, the weak matrix law gives simultaneous
+coverage of all true quartet classes at $r_\alpha$ with probability
+at least $1-\alpha$. Under the strict matrix law for fixed $M$,
+the estimator at $s^{1/4}$ gives recovery with probability tending
+to one as $s\to0$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:raw} gives the measurements and
+Proposition~\ref{prop:matrix} gives the profiles. The scale is
+positive by Theorem~\ref{thm:uniform}. For coverage use
+Theorem~\ref{thm:finite} at the radius in Lemma~\ref{lem:calibration}.
+For consistency use Theorem~\ref{thm:consistent}.
+\end{proof}
+
+\paragraph{Why retain cells?}
+Take a triple of taxa $b,c,d$ with states in $\{0,1,2\}$.
+With probability $1/4$ all three receive one common uniform state.
+Otherwise the probability of a pattern $(i,j,k)$ is
+\[
+ \frac1{27}+\frac{u_i u_k+v_j v_k}{108},
+ \qquad u=(1,-1,0),\quad v=(0,1,-1).
+\]
+Add a fourth taxon $a$ with an independent uniform state.
+The perturbations sum to zero and every probability is positive
+in the second component. The $bd$ and $cd$ tables exceed the
+$bc$ table by $uu^\top/48$ and $vv^\top/48$, respectively.
+Thus their agreement rates tie while their matrices differ. All
+pairs involving $a$ have the common independent table.
+The profile agrees with the cycle in which $d$ can join $b$ or $c$
+under the clade $bcd$. The opposite pairs are $ad$ and $bc$.
+Setting $v=u$ creates an exact table tie. The weak coverage statement
+still applies and the point rule need not be correct.
+This example is a probability table under the matrix law, without a
+claim of membership in $\mathcal M$.
+
+\section{Polarized markers with reading errors}
+
+A different sequence experiment makes it possible to derive the signal
+directly from the graph. Let $d$ range over parent choices and $v$
+over all vertices. For a site draw $D=(d,v)$ with probabilities
+$\theta_D>0$ summing to one. The true state at leaf $a$ is
+$t_a=\ind_{\{a\in C(d,v)\}}$. This is a single polarized change on a
+parent-choice tree, allowing a mark at the root. The model requires
+positive mass even on choices that induce the same set of leaves.
+Neither a coalescent genealogy nor multiple changes on a tree are part
+of this law.
+
+Independently given $D$, read each true bit through a binary channel
+with known false-positive rate $u_a$ and false-negative rate $v_a$,
+where $u_a,v_a\ge0$ and $u_a+v_a<1$. Write $Y$ for the observed
+column. Thus its probability at pattern $y$ is
+\[
+  p(y)=\sum_D\theta_D\prod_{a\in X}p_a(y_a\mid t_a),\qquad
+  p_a(1\mid 0)=u_a,\quad p_a(0\mid 1)=v_a .
+\]
+For an ordered triple define
+\[
+\begin{aligned}
+ B_{abc}(y)&=(y_a-u_a)(y_b-u_b)(1-y_c-v_c),\\
+ G_{abc}(y)&=(1+B_{abc}(y))/2,\\
+ \eta_{abc}&=(1-u_a-v_a)(1-u_b-v_b)(1-u_c-v_c),\\
+ m_{abc}&=\sum_D\theta_D\ind_{\{t_a=t_b=1,\ t_c=0\}} .
+\end{aligned}
+\]
+
+\begin{lemma}\label{lem:emission}
+The function $p$ is a probability mass function and $G_{abc}$ takes
+values in $[0,1]$. For distinct $a,b,c$,
+$\E(B_{abc}(Y)\mid D)=\eta_{abc}\ind_{\{t_a=t_b=1,\ t_c=0\}}$.
+\end{lemma}
+\begin{proof}
+Each reading kernel is nonnegative and sums to one. The sum over
+all observed patterns of its product factors into these row sums.
+Average over $D$ to obtain normalization. Each factor of $B$ has
+absolute value at most one, proving the range claim. For the
+conditional expectation, at taxon $a$ the centered bit has mean
+$(1-u_a-v_a)t_a$. The factor at $b$ is analogous and the last
+factor has mean $(1-u_c-v_c)(1-t_c)$. Multiplication is valid for
+distinct taxa by the product in the conditional law.
+\end{proof}
+
+\begin{proposition}\label{prop:signal}
+For distinct taxa,
+\[
+ \E G_{abc}(Y)=\frac{1+\eta_{abc}m_{abc}}2,\qquad
+ \eta_{abc}m_{abc}>0\quad\Longleftrightarrow\quad T(\{a,b\},c).
+\]
+\end{proposition}
+\begin{proof}
+Sum the identity of Lemma~\ref{lem:emission} with weights $\theta_D$.
+All attenuation factors are positive. The sum defining $m$ has a
+positive summand exactly when a witnessing cluster exists, by full
+support of the latent law.
+\end{proof}
+
+\begin{lemma}\label{lem:sample}
+Given independent measurable columns with common law $p$, the scores
+$G_{abc}$ satisfy the weighted sampling conditions with $J=X$, third
+taxon $c$ as coordinate, and means $\sum_y p(y)G_{abc}(y)$.
+\end{lemma}
+\begin{proof}
+The scores are measurable functions of individual columns and bounded
+by Lemma~\ref{lem:emission}. Composition preserves independence and the
+weights sum to one. Repeated indices enter the uniform probability
+bound, but the signal identity is needed only on distinct triples.
+\end{proof}
+
+Write $S_{abc}$ for the weighted mean of the scores. Define $L=H$
+by $S_{abc}>1/2+r$ and $U$ by $S_{abc}>1/2-r$, accepting either
+order of the pair. The \emph{marker margin} condition is
+$\eta_{abc}m_{abc}>4r$ on every supported triple of distinct leaves.
+
+\begin{theorem}\label{thm:marker}
+On uniform score accuracy to radius $r$, $\Rc_q(L,U)$ covers every
+true class. On the same event the marker margin implies recovery by
+$H$. For independent columns as above the probability that either
+conclusion fails is at most $B_X(r)=2n^3\exp(-2r^2/s)$.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:signal} a strict excess of the empirical
+score over $1/2+r$ requires positive signal. Positive signal implies
+a strict excess over $1/2-r$. Thus Lemma~\ref{lem:bracket} applies.
+The marker margin gives a population mean greater than $1/2+2r$
+on supported triples and hence exact agreement by $H$.
+Apply Theorem~\ref{thm:pipeline}. Lemma~\ref{lem:sample} and
+Theorem~\ref{thm:uniform} control the exceptional event.
+\end{proof}
+
+\begin{theorem}\label{thm:limit}
+For fixed $N,\theta,u,v$, the marker margin holds eventually for
+any nonnegative radii tending to zero. Under independent sampling
+from the stated law with $s\to0$, recovery by the point calls at
+$s^{1/4}$ has probability tending to one.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:signal} each required signal is positive,
+and the set of triples is finite. By Lemma~\ref{lem:sample} and
+Theorem~\ref{thm:uniform} the scales are positive. Lemma~\ref{lem:rate}
+with $J=X$ gives shrinking radii and vanishing risk, so the claim
+follows from Theorem~\ref{thm:marker}.
+\end{proof}
+
+\section{Computation and limits}
+
+For an alphabet of fixed size and $m$ aligned columns, the pair tables
+can be accumulated in $O(mn^2)$ arithmetic operations, the support
+tests in $O(n^3)$ and the class calls and distance in $O(n^4)$.
+Direct marker scoring uses $O(mn^3)$ operations before quartet assembly.
+The executable uses exact rational comparisons and a conservative
+radius. Choose the least integer $k\ge0$ with
+$\alpha(8/3)^k\ge2n^2|J|$ and round $\sqrt{sk/2}$ upward to a rational.
+Since $e>8/3$, the risk at this radius is at most $\alpha$.
+The finite-data point estimate is a separate output from the
+confidence sets. A star is a fallback call when the retention test
+selects none or all of the splits. Confidence sets can contain several
+classes, and a region need not encode a globally feasible network.
+
+The consistency claims fix the network and its population parameters.
+They allow arbitrarily small fixed positive signals, without uniform
+sample-size guarantees over those parameters. A fixed significance
+level controls finite-data risk. The consistency proofs instead use a
+radius whose associated risk tends to zero. Unknown marker error rates,
+unknown linkage between blocks, and inference of a rooted-triple
+distance require separate analyses.
+
+\begin{thebibliography}{9}
+\bibitem{NANUQ}
+E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+NANUQ: a method for inferring species networks from gene trees under
+the coalescent model. \emph{Algorithms for Molecular Biology} 14 (2019).
+\url{https://doi.org/10.1186/s13015-019-0159-2}.
+\bibitem{LogDet}
+E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+Identifiability of species network topologies from genomic sequences
+using the logDet distance. \emph{Journal of Mathematical Biology} (2022).
+\url{https://doi.org/10.1007/s00285-022-01734-2}.
+\bibitem{Library}
+\emph{Lean formalization of NANUQ}.
+\href{https://github.com/formal-phylogenetics/lean4-nanuq/tree/77547226704aebc0654c8eb269e627c98b71276f}{Pinned source tree}.
+See the modules on Proposition 9, the parent-choice grove,
+Step 4 and Theorem 36 in full.
+\bibitem{Hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\url{https://doi.org/10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

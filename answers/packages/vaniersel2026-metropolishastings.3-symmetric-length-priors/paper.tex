@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz,hyperref}
+\hypersetup{pdftitle={Uniform priors on phylogenetic network topologies and their branch lengths},
+pdfauthor={Research note for catalogue question vaniersel2026-metropolishastings.3},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\title{Uniform priors on phylogenetic network topologies\\and their branch lengths}
+\author{Research note for catalogue question vaniersel2026-metropolishastings.3}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An internal symmetry can reduce the volume of metric networks even when a sampled vector of branch lengths almost surely destroys that symmetry. We distinguish two specifications of a prior: prescribe its topology marginal, or prescribe its density on distinct metric networks relative to a reference measure. A selector formula gives their relationship for invariant continuous, discrete and mixed branch-length laws, and the densities needed by a sampler with labelled internal vertices. For a rooted binary network with independent identically distributed lengths, let \(c\) be the probability that two independent lengths agree. After multiplication by the group order, the one-representative mass is \(1+t c^3+u c^4+O(c^5)\). Here \(t\) counts twin vertex pairs and \(u\) counts directed \(K_{2,2}\) configurations formed by two twin pairs. We give an explicit finite bound and examples attaining the cubic, quartic and fifth-order terms.
+\end{abstract}
+
+\section{Which outcomes should have equal prior weight?}
+A Bayesian analysis of a phylogenetic network assigns probabilities to combinatorial topologies and numerical parameters attached to them. A study comparing recovery across a list of topologies may want each topology to occur equally often in the generating experiment. An analysis using a geometric baseline may want equal density per unit of distinct branch-length space. Van Iersel, Janssen, Jones, Murakami and Reichling point out that, for continuous lengths in the unrestricted edge chart, the volume of the distinct branch-length space can be smaller by the order of the topology's automorphism group \cite[\S4.1]{source}. They ask which uniformity is appropriate. The answer depends on the intended experiment and the reference measure. We give the priors for both choices and quantify the difference when equal lengths have positive probability.
+
+For a finite list of topologies with equal chart masses and generic distinct lengths, a topology-first experiment draws a topology uniformly and then its parameters. Uniformity per unit of distinct metric space gives topology mass proportional to \(1/\abs{\Aut(T)}\). Both measures are invariant under renaming internal vertices. A proper scientific prior on topologies, dates or rates can be used in the same equations. There is no uniform probability on an unbounded orthant with Lebesgue reference. When different reticulation numbers give different dimensions, changing the unit of length rescales an \(m\)-dimensional volume by a factor raised to the \(m\)-th power. A prior on reticulation number followed by a normalized conditional prior within each tier makes the tier weights explicit.
+
+\section{Previous work}
+The source derives a quotient Metropolis--Hastings correction on fully labelled topological networks and discusses the almost-sure disappearance of metric automorphisms \cite{source}. Its generic volume observation already gives the reciprocal-group factor in equal-volume continuous charts. Its PhyloNet experiment includes a branch-length-dependent prior, and the authors refrain from interpreting the frequencies as isolating a symmetry effect. Wen, Yu and Nakhleh specify priors involving reticulation count, branch lengths and reticulation diameters under the multispecies network coalescent \cite{wen}. Zhang, Ogilvie, Drummond and Stadler use a birth--hybridization process on time-calibrated species networks \cite{zhang}. These stochastic models illustrate why symmetry alone cannot determine a topology marginal.
+
+Billera, Holmes and Vogtmann glue orthants to form a metric space of phylogenetic trees \cite{bhv}. Gavryushkin and Drummond compare parameterizations of ultrametric trees by event times and inter-event intervals and study their different geometric behavior \cite{time}. We work in each fixed-topology parameter chart and then take the disjoint union of their quotients. Boundary points identified between different topologies, for example through zero-length edge contraction, require an additional specification. Stephens discusses the related use of identifiability constraints to choose representatives of symmetric labelings in mixture models \cite{stephens}. Green gives the reversible-jump proposal and Jacobian factors for moves across dimensions \cite{green}.
+
+For finitely many length values the orbit count specializes P\'olya's cycle index \cite{polya}. Orbit sampling through fixed points also underlies the Burnside process \cite{burnside}. Our rejection sampler uses an independent chart draw and uniform group element at each trial. Batle proves that the leaf-fixing group of a binary network is a \(2\)-group and describes small configurations supporting symmetries \cite{batle}. The correction terms below concern one specified topology as the branch-length collision probability varies.
+
+\section{A reference measure on distinct lengths}
+For each topology \(T\), choose one named copy. The finite group \(G_T=\Aut(T)\) of order \(g_T\) fixes the taxa and preserves arc direction. It acts measurably on a standard Borel parameter space \(X_T\), for example an invariant Borel set of positive lengths indexed by the arcs. Choose a finite, nonzero, invariant measure \(\mu_T\) of total mass \(V_T\). A process, a truncated Lebesgue measure, or a proper mixed prior can furnish the reference. Write \(q_T:X_T\to Y_T=X_T/G_T\) for the metric isomorphism class, \(s_T(x)=\abs{\Stab_{G_T}(x)}\) and \(o_T(x)=g_T/s_T(x)\) for the orbit size.
+
+Within one chart omit the subscript. Choose a measurable set \(D\) meeting each orbit exactly once. Embed the standard Borel chart into a linearly ordered Borel space (for example a Borel subset of the real line), and take the least point in each finite orbit. Its membership is a finite conjunction of measurable comparisons. Define \(\nu=q_*(\mu|_D)\) with total mass \(Z\). This measure counts one representative per distinct outcome. At fixed points it can differ from the alternative \(q_*\mu/g\), which assigns a stabilizer-dependent fraction of a representative's mass.
+
+\begin{theorem}\label{selector}
+For every nonnegative measurable \(h:Y\to[0,\infty]\),
+\[
+ \int_Y h\,d\nu
+ =\int_X \frac{h(qx)}{o(x)}\,d\mu(x)
+ =\frac1g\sum_{\gamma\in G}\int_{\Fix(\gamma)} h(qx)\,d\mu(x).
+\]
+Consequently \(\nu\) is independent of the selector, \(Z=g^{-1}\sum_\gamma\mu(\Fix(\gamma))\), and \(q_*\mu=o\,\nu\) on \(Y\).
+\end{theorem}
+\begin{proof}
+The elements sending \(x\) to its representative form a coset of its stabilizer. Hence \(\sum_\gamma1_D(\gamma x)=s(x)\). Multiply by \(h(qx)\) and integrate. Invariance makes each summand integrate to \(\int_D h(qx)\,d\mu(x)\). Now expand \(s(x)=\sum_\gamma1_{\Fix(\gamma)}(x)\). Finally replace \(h\) by \(oh\) to obtain the pushforward.
+\end{proof}
+
+If almost every length vector has trivial stabilizer, then \(Z=V/g\) and \(q_*(\mu/V)=\nu/Z\). On a simple rooted network without isolated vertices, an automorphism fixing each directed arc fixes its endpoints. Thus distinct lengths imply a trivial stabilizer. Under a joint law absolutely continuous with respect to full-dimensional Lebesgue measure, each equality hyperplane has probability zero. Independent atomless coordinates have the same property by conditioning. Continuous marginals alone do not suffice. Giving every edge the same continuously distributed random length preserves the whole group almost surely. A clock or shared parameter model may have a lower-dimensional chart. If its stabilizer order is almost surely \(h\), then \(Z=hV/g\), including a possible kernel of the group action. Theorem~\ref{selector} handles varying stabilizers as well.
+
+\section{Topology marginals and fully labelled samplers}
+Write \(p_T\) for a prescribed topology probability with \(\sum p_T=1\). The topology collection may be finite or countable whenever normalizing sums are finite.
+\begin{enumerate}
+\item \emph{Topology first, named lengths second.} Draw \(T\sim p\), then \(x\sim\mu_T/V_T\), and forget the names. On \(Y_T\) the density relative to \(\nu_T\) is \(p_T o_T(y)/V_T\).
+\item \emph{Uniform distinct metric density.} Relative to \(\sum_T\nu_T\), density \(1/\sum_T Z_T\) yields \(P(T)=Z_T/\sum_S Z_S\). To prescribe \(P(T)=p_T\) and keep the conditional distinct density constant, use \(p_T/Z_T\) on \(Y_T\). For fixed \(T\), this conditional law agrees with the named-length conditional precisely when \(o_T\) is constant almost everywhere. On a finite list, equal topology probabilities and a globally constant distinct density are compatible precisely when all the \(Z_T\) agree.
+\end{enumerate}
+For an arbitrary desired metric density \(b_T(y)\) relative to \(\nu_T\), its orbit-invariant one-chart lift is \(b_T(q_Tx)/o_T(x)\) relative to \(\mu_T\). This lift is unique up to null sets, since the pushforward of any invariant density \(d_T(q_Tx)\) has density \(o_T d_T\) on the quotient.
+
+Let \(A_T\) be the number of admissible internal namings of one network before identification. Separate pools of labels for tree vertices and reticulations give \(A_T=n_{\rm tree}!\,n_{\rm ret}!\) with the planted root and taxa fixed. The \(G_T\)-action on injective namings is free, so \(C_T=A_T/g_T\) distinct fully labelled topological copies result. With transported \(\mu_T\) on each copy and counting measure across copies, the equivariant per-copy densities are
+\[
+\begin{array}{ll}
+ \text{specified metric density } b_T(y) & b_T(q_Tx)\,s_T(x)/A_T, \\[2pt]
+ \text{topology }p_T,\text{ named lengths }\mu_T/V_T & p_T\,g_T/(A_T V_T),\\[2pt]
+ \text{topology }p_T,\text{ distinct lengths }\nu_T/Z_T & p_T\,s_T(x)/(A_T Z_T).
+\end{array}
+\]
+The total multiplicity is \(C_T o_T(x)=A_T/s_T(x)\). Multiplying the first density by that multiplicity gives \(b_T\); substitution yields the other two. In particular \(s_T=1\) for a generic continuous draw, while the named-length topology-first lift still contains \(g_T\). Even if every sampled metric is rigid, a constant density on labelled copies gives masses proportional to \(1/g_T\) at common \(A_T,V_T\).
+
+For a label-invariant likelihood \(L_T(y)\), multiply the chosen lift by \(L_T(q_Tx)\) in the ordinary Metropolis--Hastings target ratio, including the reverse/forward proposal ratio and any reversible-jump Jacobian. The topology-first unnormalized posterior mass is \(p_T\int L_T(q_Tx)\,d\mu_T(x)/V_T\). Under constant distinct metric density it is proportional to \(\int L_T(q_Tx)/o_T(x)\,d\mu_T(x)\). A sampler operating directly on the quotient has its own proposal law.
+
+For an exact rejection sampler of the globally constant metric density, assume \(\sum_T V_T<\infty\). Propose \(T\) proportional to \(V_T\), \(x\sim\mu_T/V_T\) and an independent uniform \(\gamma\in G_T\). Accept if \(\gamma x=x\). The conditional acceptance probability is \(s_T(x)/g_T\), giving the normalized law \(\sum_T\nu_T/\sum_T Z_T\) on projection, with mean \(\sum_T V_T/\sum_T Z_T\) trials. For prescribed topology mass and normalized distinct lengths, draw \(T\) once and repeat within that chart. In the almost-surely free case, draw \(T\) proportional to \(V_T/g_T\) and project an ordinary chart draw.
+
+\section{The correction when lengths can coincide}
+Fix a binary topology with \(m\) arcs. Its simple directed acyclic graph has a planted root of degrees \((0,1)\), individually labelled leaves of degrees \((1,0)\), tree vertices of degrees \((1,2)\), and reticulations of degrees \((2,1)\). Give the arcs iid positive lengths with atom masses \(p_j\) and an arbitrary atomless remainder. Thus \(V=1\). For \(\ell\ge2\) put \(s_\ell=\sum_j p_j^\ell\) and \(c=s_2\). The latter is the collision probability of two independent lengths. For an arc permutation \(\gamma\), write \(\mathcal C_\gamma\) for its nontrivial cycles. Then
+\begin{equation}\label{cycle}
+ gZ=\sum_{\gamma\in G}\ \prod_{C\in\mathcal C_\gamma} s_{\abs C}.
+\end{equation}
+Lengths must agree within each cycle, an event of mass \(s_{\abs C}\); disjoint cycles use independent coordinates. For the uniform law on \(q\) lengths, this is the cycle index formula
+\[
+ Z=\frac{\#\{\text{distinct metric assignments}\}}{q^m}
+   =\frac1g\sum_\gamma q^{-d(\gamma)},\qquad
+ d(\gamma)=m-\#\{\text{all arc cycles of }\gamma\}.
+\]
+Each fixed arc counts as a singleton cycle in \(d\).
+
+Two distinct internal vertices are \emph{twins} if they have the same parents and the same children. Let \(t\) count unordered twin pairs. Let \(u\) count unordered pairs of disjoint twin pairs such that all four arcs run from one pair to the other, forming a directed \(K_{2,2}\).
+
+\begin{theorem}\label{expansion}
+For every common length law as above,
+\[
+ 0 \ \le\ gZ-1-tc^3-uc^4\ \le\ (g-1-t-u)c^5 .
+\]
+On a uniform \(q\)-point grid the first two correction terms are \(t/q^3\) and \(u/q^4\).
+\end{theorem}
+\begin{proof}
+Let \(M\) be the number of moved arcs of \(\gamma\) and \(d\) its cycle defect. A nontrivial cycle of length \(b\) contributes \(b-1\ge b/2\) to \(d\), hence \(M\le2d\). Every moved vertex has degree three. Orbit mates are incomparable: averaging a strictly increasing topological rank over the group gives an invariant rank still strictly increasing on arcs. All three arcs incident to a moved vertex move, since a fixed directed arc has fixed endpoints. An orbit of \(j\) moved vertices therefore accounts for at least \(3j\) distinct moved arcs.
+
+If \(M\le8\), all nontrivial vertex orbits have size two. The vertex permutation, and consequently the induced arc permutation, has order at most two, so \(M=2d\). Every nonidentity moves at least six arcs. For \(M=6\), the arcs incident to one exchanged pair \(a,b\) exhaust the moved arcs. Any other moved vertex would require three distinct arcs connecting it to \(a\) or \(b\), impossible in a simple DAG. Only \(a,b\) move, so their directed neighborhoods agree. Conversely every twin transposition is an automorphism with three arc transpositions.
+
+For \(M=8\) the number \(v\) of moved vertices is even and \(3v\le16\) by counting incidences. A single exchanged vertex pair moves exactly six arcs: an arc with two fixed endpoints is fixed by simplicity. Hence \(v=4\). Their twelve incidences belong to eight moved arcs, so four arcs have both endpoints moved. No arc joins orbit mates. Simplicity forces all four possible adjacencies between the two pairs, and the invariant ranks force their directions to agree. Each external neighbor is fixed and shared by the two members of its adjacent pair. The two pairs are twins forming a directed \(K_{2,2}\). Conversely, simultaneously transposing two twin pairs forming such a configuration moves eight arcs in four transpositions. The two vertex orbits recover the pair of pairs uniquely. This proves the classification for \(d=3,4\).
+
+The group is a \(2\)-group \cite[Lemma~3.3]{batle}, so all nontrivial arc cycles have even length. Every remaining automorphism has \(M\ge10\). Since \(p_j\le\sqrt{c}\), we have \(s_\ell\le c^{\ell/2}\) for \(\ell\ge2\), including \(c=0\) by direct evaluation. Every remaining term in \eqref{cycle} is therefore at most \(c^{M/2}\le c^5\). Summing proves the bound.
+\end{proof}
+
+\section{Sharp examples and prior probabilities}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.55cm,inner sep=1.35pt,
+ v/.style={circle,draw,fill=white,minimum size=4.1mm,font=\scriptsize},
+ tax/.style={font=\small},dir/.style={->,shorten <=0.4pt,shorten >=0.6pt}]
+\begin{scope}[xshift=0cm]
+\node[v](r) at (0,0){$\rho$};\node[v](t) at (0,-1){$P$};
+\node[v](a) at (-1.2,-2){$a$};\node[v](b) at (1.2,-2){$b$};
+\node[v](h) at (-1.2,-3.6){$h$};\node[v](k) at (1.2,-3.6){$k$};
+\node[tax](A) at (-1.2,-5){$A$};\node[tax](B) at (1.2,-5){$B$};
+\foreach \i/\j in {r/t,t/a,t/b,a/h,a/k,b/h,b/k,h/A,k/B}{\draw[dir](\i)--(\j);}
+\node at (0,-7.35){\(1+c^3\)};
+\end{scope}
+\begin{scope}[xshift=4cm]
+\node[v](r) at (0,0){$\rho$};\node[v](t) at (0,-1){$P$};
+\node[v](a) at (-1.2,-2){$a$};\node[v](b) at (1.2,-2){$b$};
+\node[v](h) at (-1.2,-3.6){$h$};\node[v](k) at (1.2,-3.6){$k$};
+\node[v](z) at (0,-4.6){$z$};\node[v](w) at (0,-5.6){$w$};
+\node[tax](A) at (-1.2,-6.6){$A$};\node[tax](B) at (1.2,-6.6){$B$};
+\foreach \i/\j in {r/t,t/a,t/b,a/h,a/k,b/h,b/k,h/z,k/z,z/w,w/A,w/B}{\draw[dir](\i)--(\j);}
+\node at (0,-7.35){\(1+2c^3+c^4\)};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\node[v](r) at (0,0){$\rho$};\node[v](t) at (0,-1){$P$};
+\node[v](a) at (-1.3,-2){$a$};\node[v](b) at (1.3,-2){$b$};
+\node[v](x) at (-1.4,-3.5){$x$};\node[v](y) at (1.4,-3.5){$y$};
+\node[v](H) at (0,-3.1){$H$};\node[tax](A) at (0,-3.9){$A$};
+\node[v](C) at (-1.4,-5.3){$C$};\node[v](D) at (1.4,-5.3){$D$};
+\node[tax](B) at (-1.4,-6.3){$B$};\node[tax](E) at (1.4,-6.3){$E$};
+\foreach \i/\j in {r/t,t/a,t/b,a/H,b/H,a/x,b/y,H/A,x/C,x/D,y/C,y/D,C/B,D/E}{\draw[dir](\i)--(\j);}
+\node at (0,-7.35){\(1+c^5\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Three binary networks and their exact values of \(gZ\). The uncircled tips have distinct taxa. Arcs cross without a vertex at the crossings.}
+\end{figure}
+Attach a planted root to \(P\), give \(P\) children \(a,b\), and give both \(a,b\) children \(h,k\). Attach differently labelled leaves to \(h,k\). Only \(a,b\) can be exchanged, so \(gZ=1+c^3\). This is Batle's configuration \(\Gamma_1\) \cite{batle}. With two equiprobable lengths on each of its nine arcs, 512 labelled assignments give 288 distinct metrics. For one atom of mass \(p\) and an atomless remainder, \(c=p^2\) and \(Z=(1+p^6)/2\).
+
+For the quartic term, replace those two pendant arcs by \(h\to z\) and \(k\to z\), put a tree vertex below \(z\), and attach the two taxa there. Swapping \(a,b\) and swapping \(h,k\) generate the group of order four. This yields \(gZ=1+2c^3+c^4\), with 1,344 distinct metrics among \(2^{12}\) binary-grid assignments.
+
+For a sharp fifth-order bound, let a planted root lead to \(P\) with children \(a,b\). Give \(a\) children \(H,x\), and \(b\) children \(H,y\). Give \(x,y\) both children \(C,D\). Attach individually labelled leaves to \(H,C,D\). Fixing the three taxa fixes their parents. The pair \(a,b\) is preserved, and \(x,y\) must follow their respective parents. The only nonidentity exchanges \(a,b\) and \(x,y\) simultaneously, giving five arc transpositions. Neither exchanged vertex pair consists of twins. Hence \(gZ=1+c^5\) for every iid length law.
+
+Van Iersel et al.\ report one symmetric topology among the eighteen networks with two taxa and two reticulations \cite[\S4.2 and Fig.~2]{source}. It has order two with the two-twin form above. Give each chart unit mass. With generic free continuous lengths, the topology-first uniform prior assigns that topology \(1/18\); the constant distinct-volume prior gives \((1/2)/(17+1/2)=1/35\). With two equiprobable lengths per arc the latter becomes \((9/16)/(17+9/16)=9/281\). The difference persists under exact sampling of the chosen prior.
+
+\section{Verification}
+Lean proves the measurable-selector change of measure, its fixed-set and almost-surely free specializations, and a pushforward identity on measurable orbit encodings. It proves that absolutely continuous finite-dimensional length vectors have distinct coordinates almost surely. Its finite-grid development counts fixed assignments by the cycles of an edge permutation and uses the finite group action to count actual orbits. For simple directed acyclic graphs it formalizes the six-arc bound, identifies cubic permutations as single exchanged pairs, and characterizes defect four by an oriented \(K_{2,2}\) on two transposed twin pairs. The graph theorems assume that moved vertices have degree three, as follows from the binary-network conventions. A combined theorem proves the fixed-probability sum and its quintic remainder for a faithful finite \(2\)-group action, using the analytic bound on arbitrary summable atom masses. The \(2\)-group property for the phylogenetic automorphism group is supplied by Batle. Lean also verifies the fully labelled lift as an identity of integrals. The iid fixed-set probabilities, the posterior and the rejection sampler are derived above. Exact computational checks independently compare selector and pushforward masses, stabilizer reweighting and direct assignment counts on the examples. A separate census checks every automorphism of 6,396 topologically numbered networks through ten vertices, with 116 cubic, 11 quartic and two quintic nonidentity terms.
+
+\begin{thebibliography}{99}
+\bibitem{source} L.~van Iersel, R.~Janssen, M.~Jones, Y.~Murakami and C.~Reichling. Metropolis--Hastings sampling of phylogenetic networks: correcting for symmetries. 2026. \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}.
+\bibitem{wen} D.~Wen, Y.~Yu and L.~Nakhleh. Bayesian inference of reticulate phylogenies under the multispecies network coalescent. \emph{PLoS Genet.} 12 (2016), e1006006. \href{https://doi.org/10.1371/journal.pgen.1006006}{doi:10.1371/journal.pgen.1006006}.
+\bibitem{zhang} C.~Zhang, H.~A.~Ogilvie, A.~J.~Drummond and T.~Stadler. Bayesian inference of species networks from multilocus sequence data. \emph{Mol.\ Biol.\ Evol.} 35 (2018), 504--517. \href{https://doi.org/10.1093/molbev/msx307}{doi:10.1093/molbev/msx307}.
+\bibitem{bhv} L.~J.~Billera, S.~P.~Holmes and K.~Vogtmann. Geometry of the space of phylogenetic trees. \emph{Adv.\ Appl.\ Math.} 27 (2001), 733--767. \href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{time} A.~Gavryushkin and A.~J.~Drummond. The space of ultrametric phylogenetic trees. \emph{J.\ Theoret.\ Biol.} 403 (2016), 197--208. \href{https://doi.org/10.1016/j.jtbi.2016.05.001}{doi:10.1016/j.jtbi.2016.05.001}.
+\bibitem{stephens} M.~Stephens. Dealing with label switching in mixture models. \emph{J.\ R.\ Stat.\ Soc.\ B} 62 (2000), 795--809. \href{https://stephenslab.uchicago.edu/assets/papers/Stephens2000b.pdf}{Author's copy}.
+\bibitem{green} P.~J.~Green. Reversible jump Markov chain Monte Carlo computation and Bayesian model determination. \emph{Biometrika} 82 (1995), 711--732. \href{https://doi.org/10.1093/biomet/82.4.711}{doi:10.1093/biomet/82.4.711}.
+\bibitem{polya} G.~P\'olya. Kombinatorische Anzahlbestimmungen f\"ur Gruppen, Graphen und chemische Verbindungen. \emph{Acta Math.} 68 (1937), 145--254. \href{https://doi.org/10.1007/BF02546665}{doi:10.1007/BF02546665}.
+\bibitem{burnside} L.~A.~Goldberg and M.~Jerrum. The Burnside process converges slowly. \emph{Proc.\ RANDOM} (1998). \href{https://doi.org/10.1007/3-540-49543-6_26}{doi:10.1007/3-540-49543-6\_26}.
+\bibitem{batle} J.~Batle. Exact and asymptotic enumeration of unrestricted binary phylogenetic networks through automorphism weights. 2026. \href{https://arxiv.org/abs/2610.03856}{arXiv:2610.03856}.
+\end{thebibliography}
+\end{document}

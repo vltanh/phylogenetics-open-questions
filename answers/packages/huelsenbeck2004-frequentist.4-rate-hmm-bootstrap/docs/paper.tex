@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\ind}{\mathbf 1}
+\title{Block resampling for site-pattern contrasts under Markov rates}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a stationary finite-state phylogenetic rate model, we compute the
+sampling variance of a site-pattern contrast by solving one linear system
+on the hidden rate states. We prove mean-square consistency of the
+overlapping-block variance estimator and conditional Gaussian convergence
+for any diverging block length smaller than the sample size in order.
+In a two-rate tree model, resampling individual columns misses an explicit
+positive term in the variance. The result gives confidence intervals for
+fixed contrasts and a simultaneous confidence set of candidate trees
+ranked by expected fixed scores.
+\end{abstract}
+
+\section{Question and model}
+Huelsenbeck and Rannala \cite[p.~905]{hr} observe that independently drawing
+columns destroys the dependence of rates along an alignment. They ask
+whether resampling contiguous blocks can address this. Felsenstein and
+Churchill \cite{fc} describe the finite-state rate model. Holmes
+\cite[Sec.~2.1]{holmes} points to block resampling for phylogenetic columns
+and discusses its relation to parametric simulation. K\"unsch
+\cite[Secs.~3--4]{kuensch} develops the general stationary block bootstrap.
+Here we specialize to the rate model, with an explicit variance, a
+mean-square estimate, and confidence statements about fixed scores.
+
+Let $X_1,X_2,\ldots$ be the rate-state chain on a finite set, with row-stochastic
+transition matrix $P$. Assume $P$ is irreducible and aperiodic and the
+chain starts at its stationary law $\pi$ (a column). Given the state
+sequence, the observations $Y_i$ are independent with
+$\Pp(Y_i=y\mid X_i=a)=e_a(y)$. In the phylogenetic model, $y$ is a
+leaf pattern, and the emission law is evaluated on the fixed generating
+tree at rate $a$. Fix a real-valued contrast $g$ on the finite pattern
+alphabet. Define
+\[
+ \mu=\sum_{a,y}\pi_a e_a(y)g(y),\quad
+ h_a=\sum_y e_a(y)g(y)-\mu,\quad
+ \gamma_0=\sum_{a,y}\pi_a e_a(y)(g(y)-\mu)^2.
+\]
+Write $D_\pi=\operatorname{diag}(\pi)$ and $\Pi=\ind\pi^{\mathsf T}$.
+
+\begin{theorem}[Sampling variation]
+For $j\ge1$, $\gamma_j=\Cov(g(Y_1),g(Y_{1+j}))=h^{\mathsf T}D_\pi P^jh$.
+With $v=(I-P+\Pi)^{-1}h$, set
+\[
+ \sigma^2=\gamma_0+2h^{\mathsf T}D_\pi(v-h).
+\]
+Then $n\Var(n^{-1}\sum_{i=1}^n g(Y_i))\to\sigma^2$ and
+$\sqrt n(\bar g_n-\mu)\Rightarrow N(0,\sigma^2)$, allowing variance zero.
+For a supplied stationary law and emission moments, dense arithmetic
+uses $O(s^3)$ operations on $s$ rate states.
+\end{theorem}
+
+\begin{proof}
+Conditional independence gives the lag formula. Finite irreducible
+aperiodic chains have $\|P^j-\Pi\|\le C\rho^j$ for some $\rho<1$.
+Since $\pi^{\mathsf T}h=0$, the convergent series
+$v=\sum_{j\ge0}P^jh$ solves the stated system. The operator is
+invertible by its restriction to centered vectors and constants.
+The elementary finite variance identity gives the claimed limit.
+
+For the distribution, $Z_i=(X_i,Y_i)$ on the positive-emission pairs is
+a finite stationary chain. Its $j$-step kernel, for $j\ge1$, from
+$(a,y)$ to $(a',y')$ equals $(P^j)_{aa'} e_{a'}(y')$. It has geometric
+mixing by the same bound. Let $R$ denote its kernel, $f(a,y)=g(y)-\mu$,
+and $u=\sum_{j\ge0}R^jf$. This bounded solution of $u-Ru=f$
+gives a decomposition of $\sum_{i=1}^n f(Z_i)$ as
+$\sum_{i=2}^n D_i+u(Z_1)-Ru(Z_n)$, with
+$D_i=u(Z_i)-Ru(Z_{i-1})$. These are bounded martingale differences.
+Their conditional second moments are a function of $Z_{i-1}$, so their
+average converges almost surely by ergodicity. Their limiting average
+is $\sigma^2$, by the previous variance calculation, orthogonality of
+the differences and the bounded remainder. The martingale central
+limit theorem \cite[Thm.~1]{brown} applies for $\sigma^2>0$. The zero
+case follows from convergence of the variance to zero.
+\end{proof}
+
+\section{Calibration by overlapping blocks}
+For a length $b\in\{1,\ldots,n\}$ let $L=n-b+1$ and $k=\lfloor n/b\rfloor$.
+Compute the observed block averages $A_i=b^{-1}\sum_{j=i}^{i+b-1}g(Y_j)$,
+$i=1,\ldots,L$, and their average $\bar A$. Draw $k$ independent
+starts uniformly in $\{1,\ldots,L\}$, and let $\bar g^*$ be the average
+of their $k$ block averages. All contrasts use the same starts.
+The conditional centering is $\bar A$, which accounts for the lower
+sampling frequencies at the two alignment ends.
+
+\begin{theorem}[Block calibration]\label{thm:block}
+Let $\widehat V_b=bL^{-1}\sum_{i=1}^L(A_i-\bar A)^2$. There is a finite
+constant $C$, depending only on the model and $g$, such that for
+$1\le b\le n/2$,
+\[
+ \E(\widehat V_b-\sigma^2)^2 \le C\left(b^{-2}+\frac{b}{n}\right).
+\]
+For any deterministic $b=b_n\to\infty$ with $b_n/n\to0$, the conditional
+law of $\sqrt{kb}(\bar g^*-\bar A)$ converges weakly in probability to
+$N(0,\sigma^2)$. When $b=1$, the conditional variance converges instead
+to $\gamma_0$.
+\end{theorem}
+
+\begin{proof}
+Put $U_i=\sqrt b(A_i-\mu)$. The summability of $j|\gamma_j|$ gives
+\[
+ \left|\E U_i^2-\sigma^2\right|
+ =\left|2\sum_{j=1}^{b-1}\frac{j}{b}\gamma_j
+         +2\sum_{j\ge b}\gamma_j\right|=O(b^{-1}).
+\]
+The bounded martingale decomposition above gives
+$\E U_i^4=O(1)$ uniformly in $b$. Indeed, for a partial sum $M$ of
+the differences and the next bounded difference $D$, expand
+$(M+D)^4$. The expectation of $M^3D$ vanishes. The remaining
+increments are bounded by a constant times
+$1+\E M^2+\E|M|$, and orthogonality gives $\E M^2=O(b)$.
+Summation and the bounded remainder yield a fourth moment $O(b^2)$
+before division by $b^2$.
+
+Overlapping block squares have covariance $O(1)$ by the fourth-moment
+bound. For disjoint blocks with separating lag $d\ge1$, the Markov
+property and geometric mixing bound their covariance by $C b^2\rho^d$
+using $\|U_i^2\|_\infty=O(b)$. The fourth-moment bound still gives
+$O(1)$. The sum of $\min(1,b^2\rho^d)$ over $d\ge1$ is $O(1+\log b)$.
+Thus $\Var(L^{-1}\sum_i U_i^2)=O(b/L)$.
+
+Write $\bar U=\sqrt b\sum_{t=1}^n w_t f(Z_t)$, with $w_t$ equal to the
+number of blocks containing $t$, divided by $bL$. The weights sum to
+one and $0\le w_t\le1/L$. Summing the absolute lag covariances gives
+$\E\bar U^2=O(b/L)$. To bound the fourth moment, apply the same
+martingale decomposition to $\sum_t w_tf(Z_t)$. The weighted
+differences are bounded by $O(1/L)$ and have total variance $O(n/L^2)$.
+Expansion of the fourth power as above gives $O(n^2/L^4)$ for their
+sum. The remaining terms are bounded by $O(1/L)$, since the weights
+first increase, then are constant, then decrease, so their total
+variation is at most $2/L$. Consequently
+$\E\bar U^4=O(b^2/n^2)$ when $b\le n/2$. Combining with the squared
+bias and variance of $L^{-1}\sum_i U_i^2$ proves the displayed bound.
+
+Conditionally on the alignment, the centered bootstrap statistic is
+$k^{-1/2}$ times the sum of $k$ independent draws from the empirical
+distribution of $U_i-\bar U$. Its variance is $\widehat V_b$.
+For every $\delta>0$, the conditional Lindeberg expression is bounded by
+$(\delta^2kL)^{-1}\sum_i(U_i-\bar U)^4$, which tends to zero in
+probability by the uniform fourth moment and $k\to\infty$. Every
+subsequence has a further subsequence along which the variance and
+the Lindeberg expressions for positive rational $\delta$ converge
+almost surely. The independent-array central limit theorem yields
+the conditional conclusion on that subsequence. For zero limiting
+variance, conditional Chebyshev suffices. With $b=1$, the conditional
+variance is the empirical column variance and ergodicity gives
+its limit $\gamma_0$.
+\end{proof}
+
+\begin{corollary}[Fixed trees and scores]\label{cor:trees}
+For a fixed score with $\sigma^2>0$, the interval
+$[\bar g_n-q^*_{1-\alpha}/\sqrt n,\bar g_n+q^*_{1-\alpha}/\sqrt n]$
+has limiting coverage $1-\alpha$ for $\mu$, where $q^*_{1-\alpha}$
+is the conditional $(1-\alpha)$ quantile of
+$|\sqrt{kb}(\bar g^*-\bar A)|$ and $0<\alpha<1$.
+For a fixed finite list of scores, apply this interval to each
+pairwise difference, splitting $\alpha$ by the number of comparisons
+(assume positive asymptotic variance for the differences).
+Discard a candidate only if another has a strictly higher lower
+bound on their expected score difference. The probability of retaining
+every maximizer has limit inferior at least $1-\alpha$.
+\end{corollary}
+
+\begin{proof}
+The Gaussian absolute-value distribution is continuous and strictly
+increasing at the required quantile. Hence the bootstrap quantile
+converges in probability to that Gaussian quantile, and the sampling
+limit gives the stated coverage. The union bound gives simultaneous
+coverage of the pairwise differences; on that event no maximizing
+candidate can be discarded.
+\end{proof}
+
+For instance, use log marginal site-pattern probabilities for
+prespecified fully parameterized candidate trees with positive
+pattern probabilities. If the generating rate-model marginal is
+among the candidates, the divergence inequality guarantees that its
+candidate maximizes the expectation. Other choices include fixed
+split-support indicators and additive site scores. Computing the block
+variance uses rolling sums in linear time in alignment length for one
+contrast. The fourth-root or cube-root growth of $b$ obeys the theorem;
+cube-root growth balances the two terms in its bound. This confidence
+set targets expected scores on a fixed list. Re-estimating and selecting
+an unrestricted topology in every resample, especially near polytomies
+or under nonstationary rates, requires different analysis.
+
+\section{A two-rate example}
+Use a two-tip symmetric binary tree with average probability of a
+mismatch $1/4$, conditional probabilities $1/8$ and $3/8$, and hidden
+transition matrix with diagonal entries $3/4$ and off-diagonal entries
+$1/4$. These two emission probabilities can be obtained at two positive
+rates because the mismatch probability is $(1-e^{-2rt})/2$ for total
+path length $t>0$. For the mismatch indicator, $\gamma_0=3/16$ and
+$\gamma_j=2^{-j}/64$ for $j\ge1$, giving $\sigma^2=7/32$.
+A single-column bootstrap interval with nominal level $1-\alpha$ has
+limiting coverage $2\Phi(z_{1-\alpha/2}\sqrt{6/7})-1$, strictly below
+the nominal level. The block interval attains that level asymptotically.
+
+\section*{Credits}
+John P. Huelsenbeck and Bruce Rannala posed the research direction.
+The-Anh Vu-Le directed the study. OpenAI Codex assisted with the
+derivations, verification code and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{hr} J. P. Huelsenbeck and B. Rannala.
+Frequentist properties of Bayesian posterior probabilities of phylogenetic
+trees under simple and complex substitution models.
+\emph{Syst. Biol.}, 53:904--913, 2004.
+\href{https://doi.org/10.1080/10635150490522629}{DOI}.
+\bibitem{fc} J. Felsenstein and G. A. Churchill.
+A hidden Markov model approach to variation among sites in rate of evolution.
+\emph{Mol. Biol. Evol.}, 13:93--104, 1996.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{DOI}.
+\bibitem{holmes} S. Holmes. Bootstrapping phylogenetic trees.
+\emph{Stat. Sci.}, 18:241--255, 2003.
+\href{https://doi.org/10.1214/ss/1063994979}{DOI}.
+\bibitem{kuensch} H. R. K\"unsch. The jackknife and the bootstrap for
+general stationary observations. \emph{Ann. Statist.}, 17:1217--1241, 1989.
+\href{https://doi.org/10.1214/aos/1176347265}{DOI}.
+\bibitem{brown} B. M. Brown. Martingale central limit theorems.
+\emph{Ann. Math. Statist.}, 42:59--66, 1971.
+\href{https://doi.org/10.1214/aoms/1177693494}{DOI}.
+\end{thebibliography}
+\end{document}

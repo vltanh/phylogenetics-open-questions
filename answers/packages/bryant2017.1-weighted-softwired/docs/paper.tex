@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz,needspace}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\avg}{\operatorname{av}}
+\newcommand{\FE}{\operatorname{feas}}
+\newcommand{\deltaa}{\delta}
+\title{Weighted softwired parsimony with fixed and fitted tree probabilities}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the maximum over displayed trees in the symmetric no-common-mechanism
+model, a tree of probability $w>0$ and parsimony $p$ has effective score
+$p-\log_r w$, with $r$ the alphabet size. This answers the scaling question
+of Bryant, Fischer, Linz and Semple. The correction is additive and
+unique up to a common constant under a repeated-comparison criterion.
+A multiplier on the mutation count cannot work universally, even on
+positive counts. A direct proof on embedded trees constructs maximizing
+network parameters. A quartet gives the precise threshold for a reversal
+under normalized weights. When one distribution is fitted across sites,
+the penalty becomes the entropy of the selected tree frequencies times
+the alignment length.
+\end{abstract}
+
+\section{The choice of likelihood}
+
+A rooted network $N$ displays a rooted tree if a subdivision of that tree
+occurs in $N$ with the prescribed leaf labels. Let $S$ be the nonempty
+finite set of distinct displayed trees. Write $\mathcal E_i(t)$ for the
+embeddings of $t$ with leaf states given by character $i$. In the
+weighted softwired criterion of \cite[\S4.1]{BFLS}, the site objective
+after fitting substitution parameters is
+\[
+  \max_{\theta}\max_{t\in S}
+        w_i(t)\max_{T\in\mathcal E_i(t)} L(T,\theta).
+\]
+Here $L$ sums over internal states and uses a uniform root. The network
+arc parameters $\theta$ are shared by the alternatives at a site.
+The probabilities $w_i(t)$ may depend on the network and character but
+are held fixed in this maximization. The same analysis allows nonnegative
+weights of positive total mass. Parameters at different sites can be
+chosen independently. The alignment criterion multiplies the site
+objectives.
+
+The scaling question in \cite[\S5]{BFLS} concerns this maximum. Summing likelihoods over
+trees, sharing substitution parameters between sites, or tying them to
+inheritance probabilities would give different optimization problems.
+Even a single topology can have multiple embeddings. We first prove
+the tree profile of Tuffley and Steel \cite[Thm.~5]{TS} in a form that
+gives an explicit assignment on the network. The proof allows
+multifurcations. It then suffices to compare weighted profiles.
+
+\section{A tree calculation on network arcs}
+
+Let $A$ be a finite alphabet of size $r\ge2$ and put $c=1/r$.
+For $f:A\to\mathbb R$, write $\avg f=c\sum_s f(s)$. Each arc has
+off-diagonal probability $x\in[0,c]$ and diagonal probability
+$1-(r-1)x$. Its fidelity is $z=1-rx$.
+
+\begin{lemma}[Symmetric channels]\label{lem:channel}
+Fidelity parametrizes the full interval $[0,1]$. The transition acts by
+$B_z f(s)=zf(s)+(1-z)\avg f$. A path acts by $B_{\prod z}$.
+Consecutive off-diagonal probabilities $x,y$ compose to $x+y-rxy$.
+\end{lemma}
+\begin{proof}
+The inverse map is $x=(1-z)/r$. The coefficient of $f(t)$ is $x$ for
+$t\ne s$ and $z+x$ for $t=s$. Since $\avg B_z f=\avg f$,
+$B_z B_w f=B_{zw} f$. Induction gives the product along the path,
+and expanding $(1-(1-rx)(1-ry))/r$ gives the stated probability.
+\end{proof}
+
+Represent a tree by a blank root, a root marked with a letter, or an
+attachment $(T,P,U)$ of the root of $U$ below the root of $T$. Here $P$
+is the finite set of network arcs on the joining path. A tree is observed
+if at least one vertex is marked. It is embedded if every path set is
+nonempty and these sets are pairwise disjoint within that tree.
+A subdivision gives such a representation by attaching child subtrees
+in any fixed order. The embedding supplies the actual paths. Only their
+arc sets enter the calculation. A stem above the displayed root has no
+effect since the uniform distribution is stationary. The path sets in
+different embeddings may intersect.
+
+Let $\FE(T,s,k)$ mean that the root can be assigned $s$ with at most
+$k$ changes on the displayed edges. A blank root permits every $s$ and
+a marked root requires its letter. For $(T,P,U)$ at state $s$ with
+budget $n$ the condition is
+\[
+  \exists k,j,t\quad \FE(T,s,k),\quad\FE(U,t,j),\quad
+                  k+j+\deltaa(s,t)\le n,
+  \qquad \deltaa(s,t)=\mathbf1_{s\ne t}.
+\]
+Write $p(T)$ for the least feasible budget over all root states.
+
+\begin{lemma}[Score by shape]\label{lem:budget}
+The score exists and is invariant under erasing path sets.
+Nonempty families of observed embedded trees of the same ordered
+marked shape therefore admit a score table indexed by their labels.
+\end{lemma}
+\begin{proof}
+At a single vertex choose any permitted state. At an attachment combine
+witnesses, paying at most one extra change. The well-ordering of the
+natural numbers supplies the minimum. The feasibility recursion ignores
+the path sets at every step, so each family's common shape supplies
+its score. A label elsewhere can be given any default value.
+\end{proof}
+
+For $\theta:E\to[0,1]$ on the network arcs, let $F_T$ denote the
+conditional likelihood vector. It is $1$ for a blank root and the
+indicator of the letter for a marked root. At an attachment,
+\[
+ F_{(T,P,U)}=F_T B_{z_P} F_U,\qquad
+ z_P=\prod_{e\in P}\theta(e),\qquad L(T,\theta)=\avg F_T,
+\]
+with pointwise multiplication. To bound this average, call the following
+vectors \emph{certificates} for $T$.
+\begin{itemize}
+\item The zero vector.
+\item A spike $c^k\mathbf1_{s=a}$ with $\FE(T,a,k)$.
+\item A constant $c^k$ with $\FE(T,s,k)$ for every $s$. If $T$ is
+observed, some root state must admit a strictly smaller budget.
+\end{itemize}
+
+\begin{lemma}[Copy and reset]\label{lem:cover}
+For certificates $f,g$ of $T,U$, both $fg$ and $f\avg g$ are certificates
+of $(T,P,U)$. Every certificate of an observed tree of score $p$
+has average at most $c^{p+1}$.
+\end{lemma}
+\begin{proof}
+A zero factor is immediate. For a copy, incompatible spikes give zero.
+If any spike remains, use its state on both ends of the joining edge
+and add the budgets. With two constants this works at every state.
+If a saving is required, use a state giving the saving in an observed
+factor and match it in the other.
+
+For a reset a constant child is unchanged. A spike at $t$ of budget
+$j$ has average $c^{j+1}$. Attach it to any permitted parent state
+with the extra unit paying for a possible change. If the parent vector
+is constant, choose its state $t$ to save that unit. This gives the
+required strict saving regardless of where the observations lie.
+
+A spike has average $c^{k+1}$ with $p\le k$. An observed tree with a constant certificate
+has $p<k$, which gives the bound in that case as well.
+\end{proof}
+
+\begin{lemma}[Conditional upper bound]\label{lem:upper}
+For any real linear functional, some certificate has value at least
+its value on $F_T$. In particular, for an observed tree of score $p$,
+$L(T,\theta)\le c^{p+1}$.
+\end{lemma}
+\begin{proof}
+Write the functional as a dot product with $w$. At a single vertex
+the vector is itself a certificate. At an attachment use induction
+on the stem with weights $w(s) B_{z_P}F_U(s)$ to obtain $f$. Put
+$b(s)=w(s)f(s)$. The resulting functional on the child has weights
+\[
+  z_P b(s)+(1-z_P)c\sum_t b(t)
+\]
+by Lemma~\ref{lem:channel}. Apply induction to obtain $g$ for the child.
+The resulting value is a convex combination of the values on $fg$
+and $f\avg g$, so one of these is at least as good. Use
+Lemma~\ref{lem:cover} here and again with uniform weights to finish.
+\end{proof}
+
+\begin{theorem}[Attainment on the network]\label{thm:tree}
+On any embedded tree, $\FE(T,s,n)$ gives an arc assignment with
+$F_T(s)\ge c^n$. For an observed embedded tree,
+$\max_\theta L(T,\theta)=r^{-(p(T)+1)}$.
+\end{theorem}
+\begin{proof}
+The leaf claim follows from $c^n\le1$. At an attachment splice the
+inductive assignments on the disjoint arc sets. The conditional vectors
+depend only on their own arcs by the recursion. Give every joining arc
+fidelity one if the endpoint states agree and zero otherwise. By
+Lemma~\ref{lem:channel} the first choice copies the child's conditional
+value and the second gives its average, at least $c$ times the chosen
+coordinate by nonnegativity. These are exactly the costs allowed by
+the joining term. Unused arcs may take any admissible value. At an
+optimal root state averaging pays at most one further factor $c$.
+Lemma~\ref{lem:upper} gives equality.
+\end{proof}
+
+\section{Fixed tree weights}
+
+Write
+\[
+  H_r(w,p)=\frac{w}{r^{p+1}},\qquad
+  C_r(w,p)=p-\log_r w\quad(w>0).
+\]
+Zero weights retain value zero in $H_r$ and are excluded from
+cost minimization.
+
+\begin{proposition}[Transfer of a profile]\label{prop:transfer}
+Suppose each label $t$ has a likelihood $L_t$ on a common parameter
+space with upper bound $r^{-(p_t+1)}$ attained somewhere. For
+nonnegative fixed weights, any maximizer of $H_r(w_t,p_t)$ gives
+a joint maximum of $w_t L_t$ with that label.
+\end{proposition}
+\begin{proof}
+Multiply each bound by its weight. The largest resulting bound is
+attained by choosing the parameters for a label attaining that bound.
+This needs no simultaneous maximizer of the separate functions.
+\end{proof}
+
+\begin{theorem}[Weighted parsimony]\label{thm:weighted}
+On a finite label set with nonnegative weights of positive total,
+the maximizers of $H_r$ are exactly the minimizers of $C_r$ on the
+positive support, and exist. For $m$ sites and any sequence of
+positive-weight choices, the product profile is $r^{-(Q+m)}$ where
+$Q$ is the sum of the costs. Cost reverses the full likelihood order,
+ties included. Independent sitewise maximizers maximize the product.
+\end{theorem}
+\begin{proof}
+For $w>0$,
+$\log H_r(w,p)=-(C_r(w,p)+1)\log r$ with $\log r>0$.
+A positive weight exists and every such weight beats any zero weight.
+Finiteness gives attainment. Summing the log identity gives the
+product formula. The product inequality follows by multiplying
+nonnegative sitewise inequalities, even against choices containing
+zero weights.
+\end{proof}
+
+\needspace{11\baselineskip}
+\begin{theorem}[Network optimum]\label{thm:network}
+Suppose each displayed label at each site has a nonempty family of
+observed embedded trees with common site score $p_i(t)$.
+The exact profiled contribution of a label is $H_r(w_i(t),p_i(t))$.
+A label occurs in a maximizing triple of tree, embedding and network
+parameters if and only if it minimizes cost on the positive support.
+The fitted alignment likelihood is
+\[
+  r^{-(m+Q_N)},\qquad
+  Q_N=\sum_i\min_{t\in S:\,w_i(t)>0}
+                 \{p_i(t)-\log_r w_i(t)\}.
+\]
+Every choice of minimizing labels can be realized by embeddings and
+sitewise network assignments. Thus minimizing $Q_N$ ranks networks
+exactly by the stated weighted criterion.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:channel} gives the path transition on every embedding.
+Lemma~\ref{lem:upper} bounds all its parameter choices, and
+Theorem~\ref{thm:tree} attains that bound. Multiplication by the
+nonnegative weight gives the asserted profile. A winning triple must
+beat each attainable label profile, and a maximal profile gives a
+winning triple. Apply Theorem~\ref{thm:weighted} and choose the
+witnesses independently across sites. Nonnegativity of the
+conditional vectors follows by recursion, so the product bounds
+apply to all competitors. The same $r$ and $m$ apply to each network.
+\end{proof}
+
+For example, in the calculation accompanying Fig.~5 of \cite{BFLS},
+$r=2$, the scores are $1,2$ and the weights are $1/4,3/4$.
+The profiles are $1/16,3/32$. The more costly display in ordinary
+parsimony wins because its probability advantage exceeds the factor
+of two needed to pay for one change.
+
+\begin{theorem}[Meaning of scaling]\label{thm:scaling}
+Fix $0<u<v$. There are no real multipliers $a,b$ satisfying
+\[
+  ap\le bq\quad\Longleftrightarrow\quad H_r(v,q)\le H_r(u,p)
+\]
+for all positive integer scores $p,q$. If zero scores are allowed,
+impossibility already holds for every $r>0$.
+
+For any $u,v>0$, suppose additive penalties $a,b$ preserve all the
+comparisons
+\[
+  p+na\le q+nb\quad\Longleftrightarrow\quad
+            H_r(v^n,q)\le H_r(u^n,p)
+\]
+for $n\ge1$ and nonnegative integer totals $p,q$. Then
+$a-b=\log_r(v/u)$.
+\end{theorem}
+\begin{proof}
+Zero scores would force a tie. For positive scores $p=q=1$
+forces $b<a$. Choose an integer $d>\log_r(v/u)$. For $q=p+d$
+Theorem~\ref{thm:weighted} gives $H_r(v,q)\le H_r(u,p)$, so
+$(a-b)p\le bd$ for arbitrarily large $p$, a contradiction.
+
+By the same theorem the second equivalence identifies the upper
+rational cuts of $a-b$ and $\log_r(v/u)$, since every rational is
+$(q-p)/n$ for such $p,q,n$. Density gives equality.
+\end{proof}
+
+This is a universal score-table criterion. The repeated comparison
+has common factors from the other $n-1$ root terms, which cancel.
+It makes no realizability assertion about arbitrary score pairs
+on a given network. The logarithmic penalty works for every table,
+and the repeated comparison fixes it up to a common additive constant.
+
+\section{Normalizing within a network}
+
+\begin{proposition}[Uniform offset]\label{prop:uniform}
+For uniform weights on $q\ge1$ labels, the effective
+score is $p+\log_r q$ per site. The alignment cost adds $m\log_r q$
+to the sum of ordinary scores.
+\end{proposition}
+\begin{proof}
+Substitute $w=1/q$ and sum the constant over the sites.
+\end{proof}
+
+The common-weight comparison in \cite[\S5]{BFLS} is safe when the
+same constant applies across the competitors. If $q$ varies with
+the network, the offset can reverse the ranking.
+
+\begin{center}
+\begin{minipage}{0.43\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.87,
+  internal/.style={circle,draw=ink,inner sep=1.5pt,minimum size=5mm},
+  leaf/.style={font=\small}]
+\node[internal] (r) at (0,3) {$o$};
+\node[internal] (u) at (-2,2) {$u$};
+\node[internal] (v) at (2,2) {$v$};
+\node[internal] (w) at (1.1,1) {$w$};
+\node[internal,fill=rust!18] (h) at (-0.6,0.7) {$h$};
+\node[leaf] (a) at (-2,0) {$1$};
+\node[leaf] (b) at (1.1,-0.2) {$2$};
+\node[leaf] (c) at (3,0) {$3$};
+\node[leaf] (d) at (-0.6,-0.6) {$4$};
+\foreach \x/\y in {r/u,r/v,u/a,v/c,v/w,w/b,h/d}
+  \draw[->,ink] (\x)--(\y);
+\draw[->,thick,rust] (u)--(h);
+\draw[->,thick,rust] (w)--(h);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.55\linewidth}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Character & $T_0$ & $T_1$\\
+\midrule
+$\chi=(0,1,1,0)$ & 1 & 2\\
+$\psi=(1,0,1,0)$ & 2 & 1\\
+\bottomrule
+\end{tabular}
+\par\medskip
+$T_0=((1,4),(2,3))$\\
+$T_1=(1,(3,(2,4)))$
+\end{minipage}
+\end{center}
+
+\begin{proposition}[Binary reversal]\label{prop:example}
+The pictured network has the displayed trees and parsimony table
+shown. In the binary model its ordinary softwired score is $2$
+against $3$ for $T_0$ alone. With uniform probabilities within each
+competitor, its weighted product profile is $1/64$ against $1/32$.
+Both strict inequalities persist for every positive repetition
+of the pair.
+\end{proposition}
+\begin{proof}
+The order $o,u,v,w,h,1,2,3,4$ is topological. Only $h$ has two
+parents. Each parent choice leaves a rooted tree with the prescribed
+leaves. Retaining $uh$ suppresses $w,h$ and gives $T_0$.
+Retaining $wh$ suppresses $u,h$ and gives $T_1$. The latter has a
+root child that is a leaf, which distinguishes the trees. No other
+choice of parent or further pruning can preserve all the leaves.
+
+Suppressing a unary vertex preserves parsimony. Every changed endpoint
+pair requires a change on its path, and copying the upper state to
+the interior suffices. Each character is nonconstant and can be
+realized with two pendant changes. One change requires the corresponding
+split, which occurs only in the indicated tree. Hence each network
+site contributes $(1/2)2^{-2}$, whereas the tree contributes $2^{-2}$
+and $2^{-3}$. Repetition multiplies the mutation counts by a common
+positive integer and raises the positive likelihoods to its power.
+\end{proof}
+
+\begin{theorem}[Threshold for arbitrary alphabet size]\label{thm:reversal}
+Use any distinct letters for the binary observations. Give the
+displays fixed probabilities $u,v$ with $u+v=1$ at both sites. The
+score table is unchanged. The network profile $P$ satisfies
+\[
+  r^5P=\max\{u^2,v^2,ruv\}.
+\]
+The tree $T_0$ has profile $r^{-5}$. At positive weights the network
+loses, ties or wins according as $ruv$ is below, at or above one.
+In particular every strictly positive probability vector
+gives a reversal for $r=2$.
+\end{theorem}
+\begin{proof}
+An injection preserves every binary extension cost. A left inverse
+maps any extension back without increasing changes, so the minima
+in Proposition~\ref{prop:example} persist. Multiply
+$\max\{u/r^2,v/r^3\}$ by $\max\{u/r^3,v/r^2\}$ and scale by $r^5$.
+The additional term $uv/r$ is dominated by $ruv$. For positive
+weights $u^2,v^2<1$, and $2uv\le1/2$.
+\end{proof}
+
+\begin{proposition}[Embedding the witness]\label{prop:routes}
+Each switched tree in the figure admits an observed embedded
+representation whose paths partition its switched arcs. Its
+conditional budget at state $s$ is feasible precisely when the
+sum of changes on the reduced tree, for some states at the other
+internal vertices, is at most that budget. Each profile used above
+is attained on the network.
+\end{proposition}
+\begin{proof}
+For $T_0$ the paths with interior vertices are $uh4$ and $vw2$.
+For $T_1$ they are $ou1$ and $wh4$. All other paths are single
+arcs. At each fork the recurrence adds the changes from the parent
+to the child roots and the budgets in the children. Expanding
+gives exactly the sum on the reduced edges. Conversely those same
+partial sums supply the budgets. Minimizing over the internal
+states thus gives the reduced score. Use the alphabet invariance
+of Theorem~\ref{thm:reversal} and Theorem~\ref{thm:tree} to realize
+the profiles.
+\end{proof}
+
+\section{Switchings and fitted weights}
+
+A probability law on reticulation choices first gives masses to
+switchings. When the label is the tree, its mass sums over all
+switchings yielding that tree, as in \cite[\S2.1]{NR}.
+
+\begin{theorem}[Multiplicity bound]\label{thm:aggregation}
+Let $d:\Omega\to S$ map a nonempty finite switching set onto its
+display labels, with nonnegative masses $w_a$ and at most $M$
+preimages per label. The tree masses $W_t=\sum_{d(a)=t}w_a$
+preserve total mass. For any nonnegative label values $v_t$,
+\[
+   \max_a w_a v_{d(a)}
+   \ \le\ \max_t W_t v_t
+   \ \le\ M\max_a w_a v_{d(a)}.
+\]
+The factor $M$ is sharp for finite maps.
+\end{theorem}
+\begin{proof}
+The fibres partition the switching set. Each weighted label value
+is a sum of at most $M$ nonnegative switching contributions.
+A single fibre of size $M$ with masses $1/M$ and value one attains
+the upper bound.
+\end{proof}
+
+The calculation applies after fitting substitution parameters if
+the per-embedding profile is the same within a fibre. It does not
+identify a sum of embedding likelihoods at fixed parameters with a
+maximum over embeddings.
+
+\begin{proposition}[Free site probabilities]\label{prop:free}
+If a separate distribution on $S$ can be chosen at each site, the
+fitted profile equals the maximum with unit weights.
+\end{proposition}
+\begin{proof}
+Every probability is at most one, so the unit-weight value bounds
+every alternative. A point mass on a winning label attains the bound.
+\end{proof}
+
+Consider instead a single distribution $w$ on $S$ estimated jointly
+with the display choices across $m>0$ sites. For a selection
+$a=(a_i)$ write $n_t=\#\{i:a_i=t\}$, $f_t=n_t/m$ and
+$p(a)=\sum_i p_i(a_i)$.
+
+\begin{theorem}[A fitted shared distribution]\label{thm:shared}
+For a fixed selection $a$, the unique maximizing distribution is
+$f$. A pair $(a,w)$ is jointly optimal for the product of the
+selected profiles exactly when $w=f$ and $a$ minimizes
+\[
+    Q(a)=p(a)-\sum_{t:n_t>0} n_t\log_r f_t.
+\]
+Thus the penalty is $m$ times the entropy of the selected tree
+frequencies in base $r$.
+\end{theorem}
+\begin{proof}
+The frequencies sum to one and each $f_{a_i}$ is positive. The ratio
+of the profile at $w$ to that at $f$ is the product of the
+$x_i=w_{a_i}/f_{a_i}$. Grouping terms gives
+\[
+  \sum_i x_i=m\sum_{t:n_t>0}w_t\le m.
+\]
+A zero ratio loses strictly. Otherwise $\log x_i\le x_i-1$, with
+equality only at one, gives product at most one and forces every
+$x_i=1$ at equality. Normalization then forces zero weights on all
+unused labels. Conversely $w=f$ attains equality. At this distribution,
+Theorem~\ref{thm:weighted} gives $r^{-(m+Q(a))}$ by grouping the
+logarithms. Comparing these attainable values proves the joint claim.
+\end{proof}
+
+\begin{proposition}[Counts as a search state]\label{prop:tally}
+Adding a fresh site increments just the selected label's count.
+At equal count vectors the order of fitted costs is exactly the
+order of mutation totals.
+\end{proposition}
+\begin{proof}
+Each label's fibre receives the fresh site precisely when its label
+is chosen. Equal counts give identical frequency penalties in
+Theorem~\ref{thm:shared}. The common summand cancels.
+\end{proof}
+
+\paragraph{Exact search.}
+Start with score zero at the zero vector. At step $i$ extend each
+retained vector with each label $t$, adding $p_i(t)$ to its score
+and adding one in coordinate $t$. Retain the least score and a
+predecessor for each resulting vector. Induction on the prefix
+length gives the least mutation count among selections with that
+vector, since every last choice is considered. At the end compare
+the exact rationals
+\[
+  \frac{\prod_{t:n_t>0} n_t^{\,n_t}}{m^m r^{p(a)+m}}.
+\]
+Report every maximizing vector divided by $m$ and recover one
+witness per vector. Every fitted optimum occurs this way. There
+are at most $(m+1)^{|S|}$ possible vectors, giving polynomially
+many transitions for fixed $|S|$. The bit lengths of the powers
+depend on the scores.
+
+For the quartet, $\max\{u^2,v^2,ruv\}$ on the probability segment
+has just the endpoints as maximizers for $r=2,3$. At $r=4$ the
+midpoint ties them and for $r>4$ only the midpoint remains.
+The full simplex includes point masses. A constrained model of
+interdependent inheritance parameters need not have this space
+of feasible tree probabilities.
+
+\section{Verification boundary}
+
+The Lean statements in \texttt{docs/theorem-map.tsv} use recursive
+trees with network arc sets, the explicit quartet digraph and
+finite score tables. The general graph interpretation supplies
+the displayed families and their routes. The proofs start from
+these families and the symmetric conditional recursion. They
+include attainment, ranking, duplication bounds and the equivalence
+for fitted weights. The search implementation and its cost
+analysis are separate. The Python checks enumerate internal states,
+compare pruning and direct sums, test the quartet and compare the
+count search with exhaustive selections on small tables.
+
+\begin{thebibliography}{9}
+\bibitem{BFLS}
+C. Bryant, M. Fischer, S. Linz and C. Semple.
+\href{https://doi.org/10.1016/j.jtbi.2017.01.013}{On the quirks of maximum
+parsimony and likelihood on phylogenetic networks}.
+\emph{Journal of Theoretical Biology} 417 (2017), 100\textendash{}108.
+\bibitem{TS}
+C. Tuffley and M. Steel.
+\href{https://doi.org/10.1007/BF02459467}{Links between maximum likelihood
+and maximum parsimony under a simple model of site substitution}.
+\emph{Bulletin of Mathematical Biology} 59 (1997), 581\textendash{}607.
+\bibitem{NR}
+S. Lutteropp, C. Scornavacca, A. M. Kozlov, B. Morel and A. Stamatakis.
+\href{https://doi.org/10.1093/bioinformatics/btac396}{NetRAX: accurate and
+fast maximum likelihood phylogenetic network inference}.
+\emph{Bioinformatics} 38 (2022), 3725\textendash{}3733.
+\end{thebibliography}
+\end{document}

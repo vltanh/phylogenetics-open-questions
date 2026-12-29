@@ -1,0 +1,285 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{Independent pruning schedules across protected splits in Towering space}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact Towering distance and prune schedule for
+trees with several independently movable leaves on a shared
+anchor core. A certificate based on pendant lengths and
+projected split norms guarantees that the anchor separators
+survive every competing short path, including paths using
+other leaf sets. Each module then compares the cost of its
+single incompatible BHV support pair with the cost of
+pruning and regrafting the mobile leaf. The squared distance
+is the sum of the local squared minima. The schedule sorts
+the resulting event times and can require distinct prune
+times even for two modules.
+\end{abstract}
+
+\section{Protected core and endpoint trees}
+
+Valdez-Cabrera and Willis~\cite{tower}, Section~5, ask whether
+Owen and Provan's support-pair algorithm~\cite{op} can classify
+edges that prevent a pruning and identify the underlying
+lower-level trees. We give such a classification for a
+family with a protected common anchor core. We use their
+unrooted BHV strata with exterior lengths and the pruning
+rule in Definitions~6 and~8. For a legal jump the removed
+pendants are zero, and each positive internal split
+restricts to an internal split of the retained leaves.
+The lengths of edges that map to the same split merge by
+their Euclidean norm. The distance is the infimum of the
+lengths of paths made of within-stratum BHV portions joined
+by these zero-length jumps and their inverses.
+
+Take \(k\ge2\) modules. In module \(i\) let \(A_i\) and
+\(B_i\) be disjoint pairs of anchor leaves, and let \(c_i\)
+be a fifth anchor leaf. All names are distinct across
+modules. Write \(Q_i=A_i\cup B_i\cup\{c_i\}\).
+The anchor tree has a hub \(o\), an additional anchor
+pendant \(z\) at \(o\), and a local vertex \(w_i\)
+connected to \(o\) by an edge of length \(M_i>0\).
+At \(w_i\), attach \(c_i\) and the two vertices
+\(u_i,v_i\) supporting the cherries \(A_i,B_i\).
+The edges \(w_iu_i\) and \(w_iv_i\) have lengths
+\(\alpha_i,\beta_i>0\) at the first endpoint and
+\(\bar\alpha_i,\bar\beta_i>0\) at the second.
+All protected
+pendants have one common length \(H>0\).
+The first endpoint attaches a leaf \(x_i\) at \(u_i\)
+with length \(p_i>0\), and the second attaches the same
+label at \(v_i\) with length \(q_i>0\).
+The anchor core has the same topology at both endpoints.
+
+Let \(A=\{z\}\cup\bigcup_i Q_i\). The split
+\(Q_i\mid A\setminus Q_i\) has length \(M_i\) on the
+anchor core. The copies of this split at the endpoints
+put \(x_i\) on the \(Q_i\) side. The template itself
+is allowed to be multifurcating in the usual BHV space.
+
+Define
+\begin{align*}
+ K_i^2&=(\alpha_i+\bar\beta_i)^2+\bar\alpha_i^2+\beta_i^2+(p_i-q_i)^2,\\
+ D_i^2&=(p_i+q_i)^2+(\alpha_i-\bar\alpha_i)^2+(\beta_i-\bar\beta_i)^2,\\
+ U^2&=\sum_{i=1}^k\min\{K_i^2,D_i^2\}.
+\end{align*}
+The certificate required below is
+\[
+             U<2H,\qquad U<2M_i\quad (1\le i\le k).
+\tag{1}
+\]
+It is checked by comparing squared positive quantities.
+
+\section{A lower bound for paths through arbitrary leaf sets}
+
+For a subset \(W\) present at every point of a path and
+an internal split \(s\) of \(W\), put
+\[
+ R_{W,s}(T)=\left(
+     \sum_{e:\,e|_W=s} |e|_T^2
+   \right)^{1/2}.
+\]
+Here \(e|_W\) denotes restriction of its two sides to
+\(W\). This is just a fibre norm, defined even when the
+other leaves cannot legally be pruned from the current
+tree. It is 1-Lipschitz in each stratum: the inequality
+on an orthant is the reverse triangle inequality for
+a Euclidean norm, and it extends along BHV paths.
+It is invariant under jumps that retain \(W\).
+Indeed, every edge in its fibre still restricts to
+an internal split after the jump, restriction composes,
+and the squared lengths add under merging.
+The pendant length of a retained leaf also agrees
+across jumps, since a positive internal edge cannot
+merge into a pendant. Extend the pendant coordinate
+by zero while its leaf is absent to obtain a continuous
+coordinate along every Towering path.
+
+On a competing path of length at most \(U\), each
+anchor leaf must survive. Its pendant starts and ends
+at \(H\); pruning would force variation at least
+\(2H\). Subsequently \(R_{A,Q_i\mid A\setminus Q_i}\)
+starts and ends at \(M_i\) and cannot vanish, since
+it would cost at least \(2M_i\). Thus the restricted
+anchor splits act as certificates of separation, even
+if the full split representing a separator changes.
+At every point some positive edge restricts to each
+anchor separator. Any positive edge that splits the
+anchors of two modules would restrict to a split of
+\(A\) incompatible with one of those separators.
+It cannot occur. This argument uses that restricting
+compatible splits preserves compatibility when the
+restricted splits are nontrivial.
+
+Fix such a path. If \(x_i\) survives, put
+\(W_i=Q_i\cup\{x_i\}\). The four small sides
+\[
+                 A_i,\qquad B_i,\qquad
+                 A_i\cup\{x_i\},\qquad B_i\cup\{x_i\}
+\]
+define internal splits of \(W_i\). Denote their
+fibre norms, respectively, by \(r_i,s_i,a_i,b_i\).
+The last two restricted splits are incompatible, since
+their overlap includes \(x_i\), each has exclusive
+anchors, and \(c_i\) is in neither small side.
+Hence at most one of \(a_i,b_i\) is positive.
+Use the path coordinate vector
+\[
+           (r_i,s_i,a_i-b_i,\theta_i),
+\tag{2}
+\]
+where \(\theta_i\) is the pendant length of \(x_i\).
+It has endpoint values \((0,\beta_i,\alpha_i,p_i)\)
+and \((\bar\alpha_i,0,-\bar\beta_i,q_i)\), giving endpoint
+displacement \(K_i\).
+
+If \(x_i\) is ever pruned, use the two anchor-only
+fibre norms for the splits of \(Q_i\) with small sides
+\(A_i\) and \(B_i\). They run from
+\(\alpha_i,\beta_i\) to \(\bar\alpha_i,\bar\beta_i\).
+Add the signed pendant coordinate, positive until
+the first pruning and negative afterwards, with zero
+while the leaf is absent. This is continuous across
+the first pruning since the pendant is zero. It runs
+from \(p_i\) to \(-q_i\), giving endpoint displacement
+\(D_i\) for the three coordinates.
+
+The concatenation of these vectors is 1-Lipschitz
+along the path in the sense of Euclidean length.
+To see this, work on each orthant portion of the
+path, splitting a portion at any change of sign in a
+pendant convention. Each unsigned norm coordinate
+uses an edge group disjoint from the others in its
+module. In any orthant in which the separators
+are positive along the path, no edge group used by
+two modules can be positive: such an edge would split
+both sets of module anchors. The pendant coordinates
+are separate, and \(a_i-b_i\) is a signed norm on that
+portion because its two underlying splits are
+incompatible. Summing the squared reverse triangle
+inequalities over the disjoint coordinate groups gives
+the claim. All coordinates are continuous across the
+zero-cost jumps. One may take each within-stratum
+portion to be its BHV geodesic, which has finitely many
+orthant portions and does not increase the total length.
+This also shows that the argument applies to the
+infimum over finite chains of arbitrary BHV strata.
+
+The total length is therefore at least the Euclidean
+endpoint displacement of the concatenated vector,
+at least \(U\) by the definition of its local minima.
+A longer competing path already costs more than \(U\).
+
+\section{The optimum and its schedule}
+
+\begin{theorem}\label{thm:main}
+For the endpoint template satisfying~(1), the Towering
+distance is \(U\). There is a shortest path obtained by
+keeping \(x_i\) when \(K_i\le D_i\) and pruning and
+regrafting it otherwise. Each pruned leaf changes
+attachment at time \(p_i/(p_i+q_i)\) in a common
+constant-speed parameter. Computing the mode choices
+and squared distance takes \(O(k)\) arithmetic operations,
+and sorting the event times takes \(O(k\log k)\).
+\end{theorem}
+\begin{proof}
+In a kept module, vary the first, second and fourth
+coordinates of~(2) linearly between their endpoint values.
+Use the positive and negative parts of
+\(\alpha_i-(\alpha_i+\bar\beta_i)t\), for \(0\le t\le1\),
+as the two incompatible lengths. The coordinate
+descriptions here use the full splits that put just the
+indicated small side inside the module. Each of the first
+two such splits is compatible with both alternatives of
+the other pair, and all of them are compatible with
+the fixed separator. This is a BHV path with the
+single incompatible support pair
+at time \(\alpha_i/(\alpha_i+\bar\beta_i)\), in the terminology
+of Owen and Provan~\cite{op}. Its speed is \(K_i\).
+
+In a dropped module vary the two carrier lengths
+linearly and use the absolute value of
+\(p_i-(p_i+q_i)t\) as the pendant length.
+At its zero, prune \(x_i\) and immediately
+regraft it at the other vertex. Every positive internal
+edge still separates at least two anchor leaves on each
+side, so this is a legal jump. The only positive-length
+coordinate that had to move to permit this pruning
+was the mobile pendant. The speed is \(D_i\).
+
+The local split families in distinct modules are
+compatible because their small sides lie in disjoint
+leaf sets. A drop in one module leaves all other local
+coordinates unchanged. The shared anchor pendants and
+separators can remain fixed throughout the construction.
+Driving the chosen local paths with the same time
+parameter gives a path of constant speed
+\(\big(\sum_i\min\{K_i^2,D_i^2\}\big)^{1/2}\).
+At each jump it has zero additional length.
+This gives length \(U\), matching the lower bound.
+All mode comparisons and event times follow directly
+from the input numbers. The runtime bound produces
+an implicit path using those formulas and the ordered
+events.
+\end{proof}
+
+For two modules take \(\alpha_i=\beta_i=\bar\alpha_i=\bar\beta_i=10\) and
+\(H=M_i=5\), with \((p_1,p_2)=(1,3)\) and
+\((q_1,q_2)=(3,1)\). The optimal squared distance is 32,
+and the two chosen pruning times are \(1/4\) and \(3/4\).
+If only one mobile leaf is pruned, the other module pays
+its strictly larger keep cost. If both are pruned in a
+single jump, Theorem~3 of~\cite{tower} gives cost
+\(\sqrt{1^2+3^2}+\sqrt{3^2+1^2}=2\sqrt{10}\), since
+the lower trees coincide. This is larger than \(4\sqrt2\).
+More generally, on an optimal path with both leaves
+pruned, equality of the Euclidean lower bound in the
+signed pendant coordinates forces their displacement
+to follow the line segment, whose two coordinates have
+distinct zero crossings. Thus a joint pruning cannot
+attain the optimum in this example.
+In fact, if both leaves are absent at any point of a
+path, the vector of their two pendant lengths must
+visit zero. Its variation then costs at least
+\(\sqrt{1^2+3^2}+\sqrt{3^2+1^2}\), independent of
+the intermediate topology.
+
+The certificate uses the given module partition and
+positive projected separators. General inputs can have
+separators that vanish or modules that share a moving
+edge. The computation of their optimal partition
+and schedule remains open.
+
+\paragraph{Reproducibility and credits.}
+The implementation compares exact rational squared costs
+and tests the scheduled BHV segments and legal jumps on
+60 weighted inputs. Mar\'ia A. Valdez-Cabrera and Amy D.
+Willis posed the question. The-Anh Vu-Le directed the
+research. OpenAI Codex (GPT-6.2) assisted with the source
+audit, proofs, algorithm, checks and Lean drafting.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{tower}
+M. A. Valdez-Cabrera and A. D. Willis.
+Geometry of the space of phylogenetic trees with non-identical leaves.
+\emph{Advances in Applied Mathematics} 178, 103091, 2026.
+\href{https://doi.org/10.1016/j.aam.2026.103091}{doi:10.1016/j.aam.2026.103091}.
+\bibitem{op}
+M. Owen and J. S. Provan.
+A fast algorithm for computing geodesic distances in tree space.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+8(1):2--13, 2011.
+\href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\end{thebibliography}
+\end{document}
