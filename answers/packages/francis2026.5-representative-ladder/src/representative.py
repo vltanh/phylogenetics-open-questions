@@ -17,6 +17,7 @@ class Template:
     right: dict
     bound: int
     alternative: list | None = None
+    by_group: bool = False
 
     def certified(self, a, b, c):
         if a == b or a == c or b == c:
@@ -28,6 +29,8 @@ class Template:
             other = self.alternative
             return other[a][b] > other[a][c] and other[a][b] > other[b][c]
         i, j, k = self.slots[a], self.slots[b], self.slots[c]
+        if self.by_group:
+            return len({i, j, k}) == 3 and not (i < 0 and j < 0)
         if i < 0 or j < 0 or k < 0 or i == j or i == k or j == k:
             return False
         aa, bb, cc = self.kinds[a], self.kinds[b], self.kinds[c]
@@ -202,12 +205,86 @@ def ladder(early, late):
                     ladder_count(n, early, late))
 
 
+def grouped_graph(n, anchors, sizes):
+    """Two arms with one separately switched pendant tree per positive group."""
+    leaves = [i for i in range(n) if i not in anchors]
+    if len(set(anchors)) != 2 or len(leaves) != n-2 or sum(sizes) != n-2 or any(k < 1 for k in sizes):
+        raise ValueError("invalid anchors or group partition")
+    arcs = {i: [] for i in range(n)}
+    arcs[-1] = []
+    arms = list(anchors)
+    right, slots = {}, [None] * n
+    slots[anchors[0]], slots[anchors[1]] = -1, -2
+    fresh, end = -2, len(leaves)
+    for group in reversed(range(len(sizes))):
+        start = end - sizes[group]
+        tree = leaves[start]
+        slots[tree] = group
+        for x in leaves[start+1:end]:
+            slots[x] = group
+            arcs[fresh] = [tree, x]
+            tree = fresh
+            fresh -= 1
+        join = fresh
+        arcs[join] = [tree]
+        for side in (0, 1):
+            fresh -= 1
+            arcs[fresh] = [arms[side], join]
+            arms[side] = fresh
+        right[join] = arms[1]
+        fresh -= 1
+        end = start
+    arcs[-1] = arms
+    return arcs, right, slots
+
+
+def group_count(n, sizes):
+    different = count_distinct_triples(sizes) + 2 * count_distinct_pairs(sizes)
+    return comb(n, 3) + 2 * different + n - 2
+
+
+def grouped(n, r):
+    sizes = balanced(n-2, r)
+    arcs, right, slots = grouped_graph(n, (0, 1), sizes)
+    return Template(arcs, pair_depths(arcs, n, right), [2]*n, slots, right,
+                    group_count(n, sizes), by_group=True)
+
+
+def cheapest(n, weights):
+    """Return a minimum-weight pair. Unlisted pairs have mass zero."""
+    mass = {}
+    for (a, b, _), w in weights.items():
+        mass[a, b] = mass.get((a, b), 0) + w
+    if len(mass) == comb(n, 2):
+        pair = min(mass, key=lambda p: (mass[p], p))
+        return pair, mass[pair]
+    for a in range(n):
+        for b in range(a + 1, n):
+            if (a, b) not in mass:
+                return (a, b), 0
+    raise AssertionError("no missing pair")
+
+
+def exact_fit(n, weights, unit):
+    if n == 1:
+        return {'children': {0: []}, 'reticulations': 0, 'certified_weight': '0',
+                'input_weight': '0', 'guaranteed_ratio': '1', 'optimal': True}
+    anchors, cost = cheapest(n, weights)
+    graph, _, _ = grouped_graph(n, anchors, [1] * (n-2))
+    total = sum(weights.values())
+    ratio = 1 - Fraction(1, comb(n, 2)) if n >= 3 else Fraction(1)
+    return {'children': graph, 'reticulations': n-2, 'anchors': list(anchors),
+            'omitted_weight': str(Fraction(cost, unit)), 'optimal': True,
+            'certified_weight': str(Fraction(total-cost, unit)),
+            'input_weight': str(Fraction(total, unit)), 'guaranteed_ratio': str(ratio)}
+
+
 def problem_weights(n, rows):
     weights = {}
     for a, b, c, raw in rows:
         if len({a, b, c}) != 3 or any(type(t) is not int or not 0 <= t < n for t in (a, b, c)):
             raise ValueError('a row must use distinct labels from range(taxa)')
-        if isinstance(raw, float):
+        if type(raw) not in (str, int):
             raise ValueError('use integer weights or rational strings')
         weight = Fraction(raw)
         if weight < 0:
@@ -292,12 +369,16 @@ def fit(n, rows, cap=None):
     if cap is not None and (type(cap) is not int or cap < 0):
         raise ValueError('cap must be a nonnegative integer')
     weights, unit = problem_weights(n, rows)
+    if cap is None or cap >= n - 2:
+        return exact_fit(n, weights, unit)
     early, late = choose_slots(n, cap)
     template = ladder(early, late) if early else caterpillar(n)
     if n >= 3 and cap != 0:
         bottom = max(range(1, n - 1), key=lambda b: b * comb(n - b, 2))
         if comb(n, 3) + bottom * comb(n - bottom, 2) > template.bound:
             template = single_gall(n, bottom)
+    if cap and group_count(n, balanced(n-2, cap)) > template.bound:
+        template = grouped(n, cap)
     pos = relabel(template, weights)
     label = {slot: taxon for taxon, slot in enumerate(pos)}
     graph = {label.get(u, u): [label.get(v, v) for v in children]
@@ -307,6 +388,7 @@ def fit(n, rows, cap=None):
     ratio = Fraction(template.bound, 3 * comb(n, 3)) if n >= 3 else Fraction(1)
     assert score >= sum(weights.values()) * ratio
     return {'children': graph, 'reticulations': len(template.right),
+            'optimal': True if score == sum(weights.values()) else None,
             'certified_weight': str(Fraction(score, unit)),
             'input_weight': str(Fraction(sum(weights.values()), unit)),
             'guaranteed_ratio': str(ratio)}

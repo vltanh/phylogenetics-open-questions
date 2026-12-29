@@ -4,22 +4,22 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\rows}{\mathcal R}
-\title{Representing conflicting rooted triples by normal networks}
+\title{Optimal coverage of conflicting rooted triples by binary normal networks}
 \author{The-Anh Vu-Le}
 \date{Draft, December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-A deterministic polynomial-time method represents arbitrary
-nonnegatively weighted rooted triples by a binary normal network.
-A guarded ladder of reticulations displays all three rooted topologies
-on three distinct focal slots when the slots come from both designated
-sides, and at least two when they all lie on the late right side.
-Its explicit full-table certificate, combined with conditional
-expectation, gives a guaranteed input weight fraction approaching
-$(4\sqrt 2-3)/3>0.8856$. The network uses $O(\sqrt n)$ reticulations
-for the displayed asymptotic guarantee. An exact finite certificate and
-an optional reticulation cap describe the fit of the construction.
+A binary normal network can represent conflicting rooted triples by
+maximizing the total weight it displays. Every such network excludes
+all triples with some fixed close pair. Conversely, a network with
+two root arms and independently switchable leaves realizes every
+other triple. Thus the exact optimum is total weight minus the
+smallest close-pair weight. The sharp worst-case coverage fraction
+is $1-1/\binom n2$ on $n\ge3$ taxa. Under a cap of $r$ reticulations,
+$1\le r\le n-2$, balanced pendant groups and conditional expectation
+give at least $1-2/r$ of the input weight. Explicit counts permit
+comparison with a guarded ladder, a gall and a tree.
 \end{abstract}
 
 \section{Objective and prior results}
@@ -44,9 +44,155 @@ proved the general relabelling principle for maximizing covered
 triplet weight on any choice of template. Their level-one template
 is worst-case optimal in its class, and their Theorem 3 attains a
 $0.61$ fraction in the level-two class. Those results do not require
-normality. In their journal Figure 4 gadget, the direct arc from the root to the first reticulation is a shortcut when side B is empty. The guarded normal ladder uses the relabelling principle with explicit finite coverage certificates. Its level can grow with $n$.
+normality. Here the relabelling principle applies to the capped templates.
 
-\section{The ladder}
+\section{Exact weighted coverage}
+Let $W$ be the total input weight. An observation $ab\mid c$ has
+distinct labels, unordered close pair $\{a,b\}$ and outgroup $c$.
+Additional displayed triples incur no penalty. For each pair put
+\[
+ q(u,v)=\sum_{c\in X\setminus\{u,v\}}w_{uv\mid c}.
+\]
+A binary network is a finite acyclic digraph with a unique root of
+outdegree two. Every other vertex is a tree vertex of degrees
+$(1,2)$, a reticulation of degrees $(2,1)$ or a leaf of degrees
+$(1,0)$, with leaves bijectively labelled by $X$. Tree-child means
+that every nonleaf has a child of indegree one. An arc is a shortcut
+precisely when it enters a reticulation and its tail can reach the
+other parent. Thus normality requires incomparable parents.
+
+A switching retains one incoming arc per reticulation and all arcs
+entering vertices of indegree one. The resulting arborescence
+displays $ab\mid c$ if a vertex has $a,b$ below it but not $c$.
+Equivalently, the lowest common ancestor of $a,b$ lies strictly below
+the lowest common ancestor of all three. Suppressing unary vertices
+preserves this condition. Membership in $\rows(N)$ means display by
+some switching, chosen separately for each row.
+
+\begin{lemma}\label{lem:anchor}
+Every binary normal network has distinct leaves $u,v$ for which no
+switching displays $uv\mid c$ for any $c$.
+\end{lemma}
+\begin{proof}
+Each root child has indegree one. A second parent would be reachable
+from the root, giving a shortcut. From each child follow children
+of indegree one to a leaf, using the tree-child property and finiteness.
+The paths cannot meet below the root, since tracing parents backwards
+on either path gives a unique route to the root. Call the leaves
+$u,v$. Both paths persist in every switching, in which their only
+common ancestor is the root. The root reaches every $c$.
+\end{proof}
+
+\begin{lemma}\label{lem:fan}
+For any distinct $u,v$ in $X$ there is a binary normal network
+$F(u,v)$ with $t=n-2$ reticulations that displays exactly the triples
+whose close pair differs from $\{u,v\}$.
+\end{lemma}
+\begin{proof}
+Enumerate the remaining leaves as $x_1,\ldots,x_t$. Form two chains
+from the root, each with $t$ internal vertices, ending in $u$ and $v$
+respectively. Join the $i$th vertices on opposite chains to a
+reticulation with single child $x_i$. For $t=0$ the root has the
+two prescribed leaves as children. The degrees are binary throughout.
+A chain vertex has its next chain child or terminal leaf, and each
+reticulation has a leaf child. The root has two children of indegree
+one. No path from one chain can enter the other, since leaving a
+chain through a reticulation leads only to its leaf. The graph is
+acyclic and all reticulation parents are incomparable.
+
+Each $x_i$ can independently take either side of the root by keeping
+the corresponding incoming arc. Exactly the leaves assigned to a
+side and its terminal leaf are below that side's root child. Thus
+$u,v$ always separate at the root. For any other close pair
+$\{a,b\}$ put $a,b$ on one side and $c$ on the other. Take the
+side of a terminal in the pair if present, and otherwise the side
+opposite $c$ if it is a terminal. With no terminals involved either
+choice works. This gives the requisite witness for $ab\mid c$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+For $n\ge2$ the maximum weight displayed by a binary normal network is
+\[
+ \max_N W(N)= W-\min_{u,v\in X,\ u\ne v}q(u,v).
+\]
+Full coverage is possible exactly when a pair has weight zero.
+For $n\ge3$ the sharp guaranteed fraction of total weight is
+$1-1/\binom n2$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:anchor} every network loses at least the mass
+of a pair. A minimizing pair exists, and Lemma~\ref{lem:fan} attains
+exactly that loss. Nonnegativity gives the full-coverage criterion.
+Each observation contributes to exactly one unordered pair, so the
+minimum cost is at most $W/\binom n2$. Equal pair masses give
+equality. In particular the unit-weight complete table has weight
+$3\binom n3$ and every pair has mass $n-2$.
+\end{proof}
+
+For example, with all three resolutions on $\{a,b,c\}$ of weights
+$5,3,2$ in close-pair order $ab,ac,bc$, take terminals $b,c$.
+Switching $a$ between the two arms covers weight $8$ of $10$.
+A single switching need not realize the entire score.
+
+For $m$ input rows aggregate by unordered pair. If some pair is
+absent, the first absent pair in lexicographic order costs zero
+and takes at most $m+1$ dictionary probes to find. Otherwise take
+a minimum over the table. Building the chains takes linear time.
+This uses $O(n+m)$ space and expected $O(n+m)$ operations with
+constant expected dictionary access. For a deterministic bound of
+the same order, index labels by integers from $0$ to $n-1$ and
+stably counting-sort first by larger endpoint and then by smaller
+endpoint. Scan equal keys together, testing for a gap in pair order
+and recording a minimum. Costs count arithmetic operations, with
+rational bit costs separate. A singleton input has the trivial
+one-leaf tree and no observations.
+
+\section{A reticulation cap}
+For a vector $d$ write $e_j(d)$ for its $j$th elementary symmetric
+sum. Fix $1\le r\le t=n-2$, and partition the $t$ nonterminal leaves
+into $r$ groups of positive sizes $d_i$ differing by at most one.
+In a fan with $r$ reticulations replace each nonterminal leaf by a
+rooted binary tree on its group, identifying the old leaf with the
+tree root. This preserves binary degrees and the tree-child property.
+The pendant trees create no new paths between reticulation parents.
+
+\begin{theorem}\label{thm:groups}
+The grouped fan displays exactly
+\[
+ B_r=\binom n3 + 2D+t,\qquad D=e_3(d)+2e_2(d)
+\]
+triples on the full table. Its density $B_r/(3\binom n3)$ is at
+least $1-2/r$.
+\end{theorem}
+\begin{proof}
+Treat terminals as singleton positions. For three distinct positions
+contract the pendant trees, apply Lemma~\ref{lem:fan} and extend the
+switching back to the given leaves. Contraction preserves the
+branching among those leaves. There are $D$ three-sets in distinct
+positions containing at most one terminal, each with three resolutions.
+The $t$ sets containing both terminals have two resolutions apiece.
+Any repeated group forces a single resolution, either the pair in
+that group or the fixed topology inside its tree. This proves the count.
+
+There are $\binom t3+2\binom t2-D$ sets with a repeated group.
+Each contains a same-group pair, with at most $t$ choices for the
+third leaf. The loss $L=3\binom n3-B_r$ therefore satisfies
+\[
+ L\le t+2t\sum_i\binom{d_i}2=t+t\sum_i d_i(d_i-1).
+\]
+Balance implies $r(d_i-1)\le t$. Multiplying by $d_i$ and summing
+gives $r\sum_i d_i(d_i-1)\le t^2$. Thus
+$rL\le rt+t^3\le (t+2)(t+1)t=6\binom n3$, as required.
+\end{proof}
+
+The relabelling argument of Theorem~\ref{thm:fit} converts this
+density to a weighted guarantee. In particular, a growing budget
+suffices for the fraction to tend to one. A budget of order
+$\sqrt n$ gives a loss fraction of order at most $1/\sqrt n$.
+The bound concerns the weight attained under a cap. It makes no
+optimality assertion for caps below $n-2$.
+
+\section{The guarded ladder}
 For $s\ge1$ make two spines from a common root. The left spine is
 $L_0,\ldots,L_{2s-1}$ and the right spine is
 $R_0,\ldots,R_{2s}$. Add cross arcs $L_i\to R_i$ for
@@ -58,16 +204,13 @@ chain of tree vertices and attach one list leaf to each vertex.
 There are $s$ early slots $C_i$ on the cross arcs $L_i\to R_i$
 for $0\le i<s$, and $s$ late slots $E_j$ on right-spine arcs
 $R_j\to R_{j+1}$ for $s\le j<2s$. Give each slot a nonempty
-list of leaves; let $C$ and $E$ be the vectors of their cardinalities.
+list of leaves. Let $C$ and $E$ be the vectors of their cardinalities.
 Give a single guard leaf to the root arc into $R_0$, to each
 right-spine arc $R_i\to R_{i+1}$ for $i<s$, and to the final
 left cross arc. The terminal leaf below $R_{2s}$ is also a guard.
 This totals $s+3$ guards.
 
-\begin{lemma}\label{lem:normal}
 The ladder is binary normal with exactly $2s+1$ reticulations.
-\end{lemma}
-\begin{proof}
 The subdivisions give each right-spine reticulation a tree child or
 a leaf. Every left-spine vertex has a tree child, via the next spine
 vertex or the guard on its terminal cross arc. The root has two
@@ -81,12 +224,8 @@ right spine at stage $i$ or later. The final left guard chain leads
 only to $R_{2s}$. Hence the parents of every reticulation are
 incomparable. A shortcut in a binary network must enter a
 reticulation and would make its parents comparable. This proves normality.
-\end{proof}
 
-A switching chooses one incoming arc at each reticulation. The
-arborescence after switching displays a rooted triple whenever the
-pair's lowest common ancestor lies properly below the ancestor of
-all three. The baseline is the switching that always chooses the
+The baseline is the switching that always chooses the
 right-spine parent. The left cross paths remain attached to the
 left spine up through their last pendant leaves even when an
 incoming reticulation arc is deleted.
@@ -126,8 +265,7 @@ $x,z$ are then on the left and $y$ is on the root's right side.
 \end{proof}
 
 \section{Finite guarantee}
-For a vector $x$ of positive slot sizes, let $e_j(x)$ denote its
-$j$th elementary symmetric sum. Certify the baseline resolution of
+Certify the baseline resolution of
 every three-set, the first-two resolution on three distinct late
 slots, and all resolutions on distinct mixed slots. Lemma
 \ref{lem:mixed} proves that the resulting certificate is a subset
@@ -160,8 +298,8 @@ balance each total across its $s$ slots. There is a deterministic
 algorithm returning a binary normal network that covers at least
 $B(n,s)/(3\binom n3)$ of the total input weight. The algorithm can
 choose the best available certificate over these ladders, the
-one-reticulation galls and a tree, optionally subject to a
-reticulation cap. Given $m$ distinct input rows, its arithmetic cost is $O(n^3+nm)$ and its working space is $O(n^2+m)$. Duplicate rows can be aggregated in one pass before fitting. In particular, with
+one-reticulation galls, the grouped fan at a positive cap below
+$n-2$, and a tree, subject to the cap. Given $m$ distinct input rows, its arithmetic cost is $O(n^3+nm)$ and its working space is $O(n^2+m)$. Duplicate rows can be aggregated in one pass before fitting. In particular, with
 $s=\lfloor\sqrt n\rfloor$ and $n\ge25$, it attains at least
 \[
 \frac{4\sqrt 2-3}{3}
@@ -239,14 +377,19 @@ For $n<3$ there are no observations and the unique tree suffices.
 \end{proof}
 
 \section{Verification and scope}
-The checker enumerates switchings of small normal templates and verifies
-the certified rows and mixed focal sets. It compares the relabelling procedure
-with direct conditional permutation sums and checks weighted network fits.
-The exact certificate for the selected ladder is at least $0.676143$ at
-$n=100$, $0.818135$ at $n=1000$, and $0.878871$ at $n=100000$.
-These values come from \eqref{eq:count}. The asymptotic claim permits
-growing reticulation count. A certificate can omit triples displayed by
-the returned graph.
+The Lean proofs use natural weights after clearing denominators.
+They establish the obstruction for general binary normal networks,
+the fan construction and its exact optimality, including the
+full-coverage criterion and sharpness for uniform pair masses.
+For the cap they cover switching on contracted positions, the count
+identity and the collision inequalities. For the ladder they supply
+root paths for mixed and late slots. The finite relabelling bound
+and the averaging step hold for arbitrary finite certificates.
+Pendant substitution, the partition of three-sets, ladder normality,
+the gall and ladder counts, asymptotics and running times use the
+arguments above. The executable checks enumerate small switchings
+and compare the conditional choices with permutation sums.
+A ladder certificate can omit triples displayed by the graph.
 
 \begin{thebibliography}{9}
 \bibitem{FS} A. Francis and C. Semple.
