@@ -1,339 +1,481 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype}
+\usepackage{lmodern,microtype,tikz}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\Reach}{\mathrel{\leadsto}}
-\newcommand{\N}{\mathbb N}
-\title{Fixed and free attachment points for SPRTA network summaries}
+\newcommand{\void}{\varnothing}
+\title{Tree-based network summaries of SPRTA placements}
 \author{The-Anh Vu-Le}
-\date{29 November 2026}
-
+\date{Research draft}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-SPRTA reports plausible alternative placements of subtrees and proposes using
-these alternatives to summarize uncertainty by a phylogenetic network. We study
-the combinatorial compatibility of proposed arcs, with their attachment points
-held fixed. A set of arcs can be added to the backbone without a directed cycle
-exactly when a certain interaction digraph on the proposals is acyclic. This
-criterion separates large backbones from small interacting uncertainty regions
-and gives an exact algorithm for maximum retained nonnegative weight. Selecting
-an optimal subset is NP-hard even for individually legal terminal-subtree SPR
-proposals on a binary backbone, with distinct attachment points and unit weights.
-The qualification ``fixed'' is essential: if attachment order is free and all
-sources and targets lie on distinct pendant stems, all proposals can be
-represented together in a binary tree-based network of linear size. Neither the paper nor the
-formalization claims that separately conditional SPRTA weights are calibrated
-joint probabilities.
-
+For a rooted binary maximum-likelihood backbone with $n$ leaves and $m$
+retained SPRTA alternatives, a tree-based network with $m+n-1$
+reticulations displays the backbone and every proposed single subtree
+prune and regraft. The construction covers internal clades even when
+direct proposal arcs would form a cycle. A switching rule displays
+simultaneous moves of disjoint clades to destinations outside their
+union. Independent choices can yield exponentially many distinct trees.
+The network carries the individual support scores. For applications
+that require fixed attachment points on the original tree, an interaction
+digraph instead determines which direct arcs can coexist. Maximum
+weight retention is NP-hard even for pendant placements, and admits
+an exact algorithm parameterized by the largest strong component.
 \end{abstract}
 
-\section{Question, scope, and prior work}
+\section{Which trees should a summary display?}
 
-De Maio et al. introduced SPRTA to assess alternative origins of subtrees by
-comparing their placement likelihoods, and suggested a network formed by adding
-supported alternatives to a maximum-likelihood backbone \cite{sprta}. MAPLE
-already exports these alternatives and describes its output as interpretable as
-a network \cite{maple}. Merely exporting an alternative-placement list is
-therefore existing work. Our question is what happens when several proposed
-arcs are retained \emph{simultaneously} in an ordinary rooted phylogenetic network,
-which must be a directed acyclic graph.
+De Maio et al.\ \cite{sprta} suggest extending a maximum-likelihood
+backbone with branches of substantial alternative support. The input
+here is the rooted backbone and the SPRTA placements. For the branch
+above $x$, the method compares candidate placements of its descendant
+subtree $S_x$. The support of a candidate is its likelihood relative
+to the likelihood sum within that search, including the current
+placement \cite[Fig.~1 and Methods, Eq.~(4)]{sprta}. Each row of
+MAPLE's \texttt{supportTo} column at $y$ lists possible \emph{incoming}
+clades and their scores \cite{maple}. Thus an entry $x$ at $y$
+suggests moving $S_x$ to the branch above $y$.
 
-We distinguish two data models. In the \emph{fixed-point model}, every proposal
-has a specified source and target vertex of a common subdivided backbone. The
-relative order of attachment points on a branch is part of the input. In the
-\emph{free-order pendant model}, only the source and target pendant stems are
-specified; attachment points may be inserted and ordered during construction.
-The two models have different complexity. The distinction matters when a
-visualization preserves inferred ancestral identities or placement coordinates,
-as opposed to representing only alternative branch attachments.
+Fix $\tau>0$. Keep entries of score at least $\tau$ and, when seeking
+strictly lower support, require the score to be below the support
+reported at $x$ for its current placement. Preserve both numbers
+when available. The inference of the tree, candidate search and
+likelihood calculation precede the construction. Arithmetic on the
+reported scores can be exact even if likelihood estimation was approximate.
 
-Tree-based networks formed by adding arcs to a subdivided tree are classical
-\cite{francis}. Cao, Zhu, and Nakhleh studied tree-to-network augmentation under
-deep-coalescence and pseudolikelihood objectives \cite{cao}. Van Iersel et al.
-proved hardness of retaining compatible binets via feedback arc sets in
-tournaments \cite{binets}. Feedback arc and vertex set problems, strong-component
-decomposition, and subset dynamic programming are established graph methods
-\cite{karp}. We do not claim these as new. The contribution here is the precise
-fixed-point formulation for SPRTA proposals, its interaction criterion and
-binary terminal-placement reduction, and the free-order construction showing
-the limit of that hardness claim. A search of the repository and these primary
-sources found no previous treatment of this exact formulation; this is a bounded
-novelty audit, not proof of priority.
+Let $T$ be a rooted binary tree with distinct taxon labels. Fix an
+ordering of the children, name each vertex and add a stem above the root.
+A proposal $e=(x,y)$ is legal if $y\notin S_x$, counting $x$ itself
+in $S_x$. The branch above the root means the stem. A move cuts the
+edge entering $x$ and inserts a fork above $y$ with continuing child
+$y$ and second child $x$. Prune dead branches and suppress unary
+vertices. Using the original branch names before suppression handles
+destinations above ancestors and placements that recreate the same
+topology. Give even coincident records distinct indices.
 
-This is a \textbf{Partial} answer to question \texttt{sprta.2}. We do not solve
-joint likelihood evaluation, uncertainty calibration, optimal compression by
-distinct displayed topologies, or construction of an unrestricted network
-summary from sequence data. Proposal weights are supplied nonnegative rational
-scores. They need not be realizable as SPRTA likelihoods.
+A \emph{batch} is compatible if the moved subtrees are pairwise
+disjoint and every destination lies outside their union. At a shared
+destination put the new forks in input order from top to bottom.
+Apply all cuts and insertions before pruning and suppression.
+This defines a rooted ordered tree, hence also an unordered topology.
 
-\section{Exact compatibility of fixed attachment points}
+In a rooted binary network a tree vertex splits one input into two
+outputs and a reticulation merges two inputs into one output. A
+switching chooses a parent at each merge. Reading the tree discards
+dead branches and suppresses unary vertices. A support tree is a
+spanning subdivision of a phylogenetic tree with exactly the original
+leaves \cite{francis}. The aim is to give $T$ a support tree, assign
+each proposal a scored arc and exhibit switchings for the requested
+trees. The set of all switchings can contain additional trees.
+An individual support score does not assign these trees probabilities.
 
-Let $B=(V,A_B)$ be an acyclic backbone, initially allowing any directed acyclic
-graph. Let $E$ index the proposed arcs. Proposal $e$ has tail $t_e\in V$, head
-$h_e\in V$, and weight $w_e\geq0$. For $F\subseteq E$, write
+\section{A network with a shared lower tree}
+
+Build an upper copy of $T$ with vertices $U_v$. Each upper tip is
+a boundary marker on a path to its taxon. Insert a split $T_e$ for
+each proposal $e=(x,y)$ on the upper branch entering $U_y$ in the
+specified order. Its second output carries the annotation for $e$.
+
+Let $a(v)$ denote the leftmost leaf below $v$. Use lower vertices
+$L_v$ with $L_z$ the terminal for taxon $z$. Write \emph{enter $v$}
+for a chain of merges $H_e$, one per proposal moving $S_v$, followed
+by $L_v$. Place these merges in input order. Each $H_e$ has the
+preceding wire as its support parent and $T_e$ as its extra parent.
+The rest of the wiring is recursive.
+\begin{itemize}
+\item Enter the root from $U_{a(\mathrm{root})}$.
+\item At a fork $v$ with children $l,r$, enter $l$ from $L_v$.
+Create a merge $M_v$ with support parent $U_{a(r)}$ and extra
+parent $L_v$. Enter $r$ from $M_v$.
+\end{itemize}
+The $M_v$ arcs supply internal branching
+within moved clades. They carry no SPRTA score.
+
+\begin{theorem}[Network and size]\label{thm:network}
+For every collection of legal placements the marked graph is acyclic.
+It has $5n+2m-3$ nonstem vertices and $n-1+m$ reticulations.
+Suppressing the upper tip markers gives a planted binary tree-based
+network with support tree a subdivision of $T$.
+\end{theorem}
+\begin{proof}
+List upper vertices in preorder, with each tail chain just before its
+branch vertex. Then list the lower tree in preorder, inserting $M_v$
+just before the right subtree and each head chain just before $L_v$.
+Every parent is earlier in this list. A directed walk of positive
+length therefore cannot return. In the list of gates, uniqueness of
+keys follows from distinct vertex names and proposal indices.
+Each head has a tail because the two endpoint lists are permutations
+of the same indices.
+
+Each tip marker serves exactly once, at the root or at a right child. Indeed, from
+a leaf go up as long as the current vertex is a left child. This ends
+at exactly one root or right child. Thus each $U_z$ at a tip has
+one continuation. Each upper fork has two support outputs. Each
+$T_e$ and lower fork has one support output and one extra output.
+The $H_e$ and $M_v$ have two parents and one support output.
+The $L_z$ at tips have no outputs. These incidences count each
+port once. In particular the first parent and extra parent of each
+merge are distinct. Suppressing a marker cannot identify them.
+For an $H_e$ reached directly from a marker, such identification
+would require its own tail above the leftmost leaf of the moved
+clade, contrary to legality.
+
+There are $2n-1$ vertices in each copy, $n-1$ auxiliary merges
+and $m$ pairs of ports. Deleting every extra arc leaves the upper
+tree with pendant paths continuing along left children to their
+own terminals. All other gates on these paths or the upper branches
+are unary, so the support tree spans the network.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.24cm,y=.67cm,
+  ordinary/.style={circle,fill=black,inner sep=1.5pt},
+  marker/.style={circle,draw=black,fill=white,inner sep=1.55pt},
+  control/.style={rectangle,draw=black!70,fill=white,inner sep=2.2pt},
+  move/.style={blue!70!black,dashed,thick,->},
+  route/.style={red!70!black,densely dotted,very thick,->},
+  every label/.style={font=\small}]
+\node[ordinary,label=above:$U_r$] (r) at (0,5) {};
+\node[ordinary,label=left:$U_x$] (x) at (-2,4) {};
+\node[ordinary,label=right:$U_y$] (y) at (2,4) {};
+\node[ordinary,label=left:$T_f$] (tf) at (-3,3) {};
+\node[ordinary,label=above left:$T_e$] (te) at (1,3) {};
+\node[marker,label=left:$U_a$] (a) at (-3,2) {};
+\node[marker,label=above right:$U_b$] (b) at (-1.4,2) {};
+\node[marker,label=right:$U_c$] (c) at (1,2) {};
+\node[marker,label=right:$U_d$] (d) at (3,2) {};
+\node[ordinary,label=left:$L_r$] (lr) at (-3,.88) {};
+\node[control,label=right:$M_r$] (mr) at (1,.31) {};
+\node[control,label=left:$H_e$] (he) at (-3,-.6) {};
+\node[control,label=right:$H_f$] (hf) at (1,-.6) {};
+\node[ordinary,label=left:$L_x$] (lx) at (-3,-1.6) {};
+\node[ordinary,label=left:$L_y$] (ly) at (1,-1.6) {};
+\node[control,label=right:$M_x$] (mx) at (-1.4,-2.45) {};
+\node[control,label=right:$M_y$] (my) at (3,-2.45) {};
+\foreach \i/\j/\lab in {lx/-3/a,mx/-1.4/b,ly/1/c,my/3/d}{
+\node[ordinary,label=below:$\lab$] (L\lab) at (\j,-3.4) {};
+\draw[->] (\i) to (L\lab);}
+\foreach \i/\j in {r/x,r/y,x/tf,x/b,y/te,y/d,tf/a,te/c,a/lr,lr/he,he/lx,b/mx,c/mr,mr/hf,hf/ly,d/my}
+\draw[->] (\i) to (\j);
+\foreach \i/\j in {lr/mr,lx/mx,ly/my}\draw[route] (\i) to (\j);
+\draw[move] (te) to (he);
+\draw[move] (tf) to (hf);
+\end{tikzpicture}
+\caption{Backbone $((a,b)_x,(c,d)_y)_r$ with $e=(x,c)$ and $f=(y,a)$.
+Solid arcs form the support tree. Dashed arcs carry scores and dotted
+arcs collect clades. Squares are merges. For $e$, choose the extra
+inputs at $H_e$ and $M_x$ to obtain $((c,(a,b)),d)$.
+The stem is omitted.}
+\label{fig:sample}
+\end{figure}
+
+\section{Reading the proposed trees}
+
+For a compatible batch, select the extra input at $H_e$ exactly for
+a chosen proposal. At $M_v$ select the extra input exactly when
+$v$ lies in a chosen clade, including its root. In
+Figure~\ref{fig:sample}, direct arcs from the stem of $c$ to that
+of $x$ and from the stem of $a$ to that of $y$ would form a cycle
+in either port order, since $x$ lies strictly above $a$ and $y$
+strictly above $c$. The lower copy allows both alternatives.
+
+Use the empty value $\void$ for a wire with no surviving leaf.
+Define $P(u,v)$ as the ordered pair of two nonempty children, the
+surviving child if just one is empty, and $\void$ if both are empty.
+Read a split backwards by $P$ and a merge backwards by sending its
+value to the chosen parent and $\void$ to the other. These local
+rules implement pruning and suppression since a switching has only
+one parent per nonstem vertex.
+
+\begin{lemma}[Routing invariant]\label{lem:route}
+At the lower tree, the value sent to $T_e$ is the intact topology of
+the moved clade for every chosen $e$ and is empty otherwise.
+If a subtree is strictly inside a chosen clade, its lead wire
+carries the full subtree. Its original upper copy contributes
+nothing when its leftmost input is empty and unused tails have empty loads.
+Outside chosen ancestors the upper copy, supplied with its own lead
+wire, reads as the recursive cut and insertion of the supplied loads.
+\end{lemma}
+\begin{proof}
+The lead wire enters the local head chain before $L_v$. Reading this
+chain backwards, an unselected merge passes the value up. The unique
+selected merge, if present, diverts it to its tail and leaves the rest
+of the chain empty. This follows by induction from the bottom of the
+chain and includes an empty chain.
+
+Induct on the subtree. The upper continuation at a tip uses its
+supplied leftmost input. At an upper fork it combines the left and
+right continuations by $P$. In both cases it then reads the tail
+chain from bottom to top, wrapping the current value $w$ by
+$P(w,\text{load}_e)$ at each split.
+
+If $v$ is covered, either at a chosen root or below it, its children
+are strictly inside a chosen clade. Their lead values are the intact
+child trees by induction. The right merge sends its lead to $L_v$,
+leaving the upper right input empty. Thus $L_v$ assembles the full
+subtree, with a labelled leaf as the base case. At a chosen root
+the head chain diverts this tree. Strictly below it the lead
+continues uninterrupted. The upper left input is empty when supplied
+as in the assertion. Both upper continuations then vanish because
+no selected tail occurs in a covered subtree.
+
+If $v$ is uncovered, the right lead goes to the upper right input.
+The lower split passes the left lead, since its right contribution
+is empty. No head here diverts it. The upper continuations therefore
+receive their own lead values and the induction hypothesis applies to
+each, with the original label at an uncovered tip. Reading the local
+tail chain performs precisely the prescribed insertions.
+\end{proof}
+
+\begin{theorem}[Display]\label{thm:display}
+The support switching reads as $T$. Every legal placement has a
+switching displaying its single SPR tree, and every compatible batch
+has a switching displaying its simultaneous regraft.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:route} at the root with no chosen ancestor.
+Each proposal has one head and one tail, so looking up the loads
+delivers exactly the detached subtrees. The upper continuation cuts
+the chosen roots and inserts these trees above their destinations.
+With no selection each tail loads the empty value, which leaves
+the original topology unchanged. A singleton satisfies compatibility
+since its head occurs once and its only selected destination is outside
+the clade.
+\end{proof}
+
+\begin{corollary}[Independent choices]\label{cor:blocks}
+With $3k+1$ leaves and $k$ proposals the construction can display
+at least $2^k$ distinct rooted topologies.
+\end{corollary}
+\begin{proof}
+Starting from a guard leaf, put a new triple $((a_i,b_i),c_i)$ beside
+the preceding tree for each $i<k$, using fresh labels. Propose moving
+$a_i$ onto $c_i$. Every subset is compatible. By
+Theorem~\ref{thm:display}, each triple is either unchanged or
+$(b_i,(c_i,a_i))$. Induction down the spine shows equality of outputs
+exactly when all choices agree. Even after forgetting the ordering,
+the cherry on each restricted triple recovers its bit.
+\end{proof}
+
+With indexed labels and unit-cost records, a preorder traversal gives
+subtree intervals for legality tests. A reverse traversal computes
+each $a(v)$. Bucketing proposals by their endpoints builds the port
+lists in linear time. Construction after filtering and a single
+switching readout each require $O(n+m)$ time and space.
+Scanning all candidate scores also takes time proportional to the input.
+There is no need to enumerate the displayed trees.
+
+\section{Direct arcs with fixed ports}
+
+Suppose instead that every proposal must use an exact pair of points
+on the original subdivided backbone. Let $B$ be an acyclic directed
+graph. Proposal $e$ runs from $t_e$ to $h_e$. For $F\subseteq E$,
+write $B+F$ for the augmented graph. Define the interaction graph by
 \[
- B+F=(V,A_B\cup\{(t_e,h_e):e\in F\}).
+ e\longrightarrow_J f\quad\Longleftrightarrow\quad h_e\Reach_B t_f ,
 \]
-The points $t_e,h_e$ are fixed once, before selecting $F$. They are not recomputed
-after a preceding move. Let $x\Reach_B y$ mean that a directed walk, possibly of
-length zero, runs from $x$ to $y$ using only backbone arcs. Define the
-\emph{interaction digraph} $J$ on $E$ by
-\[
- e\longrightarrow_J f\quad\Longleftrightarrow\quad h_e\Reach_B t_f.
-\]
-Reflexive reachability is essential: $h_e=t_f$ also gives an interaction arc.
-A loop $e\to_J e$ identifies a proposal that is individually cyclic.
+where reachability includes a walk of length zero. In particular
+$h_e=t_f$ gives an interaction, and a loop at $e$ records individual
+infeasibility. In the tree model the tail lies on the destination
+branch and the head lies on the branch of the moved clade.
 
 \begin{theorem}[Interaction criterion]\label{thm:interaction}
-For every subset $F$ of proposals, $B+F$ is acyclic if and only if the induced
-interaction digraph $J[F]$ is acyclic. This statement also holds for infinite
-vertex and proposal sets when acyclicity means absence of a nonempty closed
-directed walk.
+For arbitrary $B$ and $E$ as above, $B+F$ is acyclic if and only if
+$J[F]$ is acyclic. Acyclicity excludes nonempty closed directed walks.
 \end{theorem}
-
 \begin{proof}
-Suppose $e_1,\ldots,e_k,e_1$ is a nonempty closed walk in $J[F]$. Replace each
-interaction $e_i\to e_{i+1}$ by the proposal arc $t_{e_i}\to h_{e_i}$ followed by
-a backbone walk from $h_{e_i}$ to $t_{e_{i+1}}$. Concatenation gives a nonempty
-closed walk in $B+F$.
-
-Conversely, a nonempty closed walk in $B+F$ cannot use only backbone arcs, since
-$B$ is acyclic. Read its proposal arcs in cyclic order. Between two successive
-proposals there are only backbone arcs, possibly none. These intervening walks
-give the corresponding interactions and hence a closed walk in $J[F]$.
-
-For completeness, the Lean proof avoids an informal choice of the cyclic
-starting point. It proves by induction that any augmented walk is either a
-backbone walk or a backbone prefix, a first proposal, an interaction walk, a
-last proposal, and a backbone suffix. Applying this decomposition to the return
-walk after the first edge gives both directions above, including one-edge loops.
-
+Replace each step $e\to f$ of an interaction walk by $t_e\to h_e$
+followed by a backbone walk to $t_f$. This expands a nonempty closed
+walk to one in $B+F$. Conversely a nonempty closed walk in $B+F$
+must use a proposal since $B$ is acyclic. Read the proposal edges in
+cyclic order. Between them lie only backbone steps, possibly none.
+These give a nonempty closed interaction walk. Equivalently, induction
+on an augmented walk either finds only backbone edges or splits it at
+the first and last proposal with an interaction walk between them.
+This includes a single proposal followed by a return along $B$.
 \end{proof}
 
-For a rooted tree with $N$ vertices, depth-first entry and exit times test
-$h_e\Reach_B t_f$ in constant time. Thus the entire compatibility instance
-can be extracted in $O(N+m^2)$ time and space $O(N+m^2)$, where $m=|E|$.
-Testing a specified retained set then needs only a topological-sort check in $J$.
-
-Pairwise checks are insufficient. On three pendant stems put the incoming port
-before the outgoing port, and propose $0\to1$, $1\to2$, $2\to0$. Every individual
-proposal and every pair is legal; their union is cyclic. With weights $7,4,6$,
-an optimal compatible set discards $1\to2$ and retains weight $13$. The executable
-example includes a binary backbone with permanent anchor leaves.
-
-\section{A weight-preserving obstruction on binary backbones}
-
-The following explicit port construction encodes an arbitrary finite directed
-graph. Number its arcs by $e\in\{0,\ldots,m-1\}$, with endpoints $s_e,d_e$.
-For each vertex $i$, create an ordered chain with positions $0,\ldots,2m$.
-Put the head port of arc $e$ at $(d_e,e)$ and its tail port at
-$(s_e,m+1+e)$. Add the proposed link
-\[
- (s_e,m+1+e)\longrightarrow(d_e,e).
-\]
-All incoming ports precede all outgoing ports in each chain. Different proposals
-have different heads and different tails; no head is a tail.
+For a finite directed graph on $I$ with arcs $s_e\to d_e$ indexed by
+$0\le e<m$, give each $i$ a forward chain of positions $0,\ldots,2m$.
+Use distinct heads $(d_e,e)$ and distinct tails $(s_e,m+1+e)$.
+All heads precede all tails in each chain.
 
 \begin{theorem}[Port reduction]\label{thm:ports}
-For every selected arc set $F$, the union of the port chains and their selected
-links is acyclic if and only if the original directed graph $(I,F)$ is acyclic.
+For every subset $F$, adding its links to these chains is acyclic
+if and only if the graph $(I,F)$ is acyclic.
 \end{theorem}
-
 \begin{proof}
-A backbone walk from the head of $e$ to the tail of $f$ exists exactly when
-$d_e=s_f$. The forward implication follows because a chain walk never changes
-its chain index. For the reverse implication, $e<m<m+1+f\leq2m$, so the forward
-chain walk exists. The interaction graph is therefore the directed line graph
-of $(I,F)$.
-
-A cycle in $(I,F)$ lists an interaction cycle among its successive arcs. A cycle
-in its directed line graph lists arcs whose successive endpoints match, and
-therefore gives a nonempty closed walk in $(I,F)$. Apply
-Theorem~\ref{thm:interaction} to obtain the result. The Lean proof also derives
-the directed-line-graph fact from Theorem~\ref{thm:interaction}, by taking the
-backbone relation to be empty.
-
+A walk from $h_e$ to $t_f$ exists exactly when $d_e=s_f$.
+Indeed the chain index cannot change and $e<m<m+1+f\le 2m$.
+Thus the interaction graph is the directed line graph on the
+selected arcs. Its closed walks list consecutive arcs of closed
+walks on $I$, and conversely. This last equivalence follows as well
+by applying Theorem~\ref{thm:interaction} to the empty backbone
+on $I$. The same criterion on the chains gives the assertion.
 \end{proof}
 
-\begin{corollary}[Exact threshold reduction]\label{cor:weight}
-For any available set $E_0$, rational weights $w_e$, and threshold $q$, there
-exists $F\subseteq E_0$ of weight at least $q$ whose port augmentation is acyclic
-if and only if there exists $F\subseteq E_0$ of weight at least $q$ for which
-$(I,F)$ is acyclic. In particular, the attainable weights and optimum values
-are identical. Nonnegativity is not needed for this equivalence.
+\begin{corollary}[Weight threshold]\label{cor:threshold}
+For any available subset $E_0$, rational weights and threshold $q$,
+an acyclic port augmentation of weight at least $q$ exists within
+$E_0$ exactly when an acyclic subgraph of $(I,E_0)$ of that weight
+or greater exists.
 \end{corollary}
-
 \begin{proof}
-Use the same subset $F$ in both directions. Its feasibility is preserved by
-Theorem~\ref{thm:ports}, and its weight is the unchanged sum $\sum_{e\in F}w_e$.
-
+Theorem~\ref{thm:ports} preserves feasibility of each particular
+subset. Use that same subset in either direction. Its weight sum
+is unchanged, even with signed weights.
 \end{proof}
 
-\paragraph{Binary phylogenetic realization.}
-Take a rooted binary skeleton on $|I|$ leaves. Replace its leaf $i$ by a cherry
-with two labeled leaves, a permanent anchor $a_i$ and a mobile leaf $x_i$.
-Put the ordered ports for $i$ on the pendant edge leading to $x_i$. The remaining
-backbone, including all anchors, has no arcs leading back from a port into the
-upper skeleton. Consequently, every directed cycle is contained in the port
-chains and the selected proposal arcs. Theorem~\ref{thm:ports} applies.
-The supporting Lean lemma \texttt{acyclic\_of\_acyclic\_phases} formalizes this
-no-return argument: if a phase label never decreases along an arc and the
-relation within each phase is acyclic, the whole relation is acyclic. Label the
-upper skeleton, ports, and terminal leaves by $0,1,2$, respectively.
+For a binary realization, replace each tip $i$ of a rooted binary
+skeleton by a cherry with an anchor $a_i$ and a mobile leaf $x_i$.
+Put chain $i$ on the pendant branch of $x_i$. Give the skeleton,
+ports and terminal leaves phases $0,1,2$. No edge decreases phase,
+so a closed walk stays in one phase. Only the port phase can contain
+a cycle. Suppress unused positions, preserving their order, for
+an $O(|I|+m)$ construction. Each selected tail is a split, each
+selected head a merge. Suppressing unselected ports gives the binary
+degrees, and deleting the links gives the spanning support tree.
 
-The unused positions in the displayed chain formula can be suppressed; retain
-only the $2m$ actual head and tail ports. This gives a construction of size
-$O(|I|+m)$. Each retained head has indegree two and outdegree one, and each
-retained tail has indegree one and outdegree two. Unused degree-two ports are
-suppressed. All other nonleaf vertices have the usual binary degrees. When the
-union is acyclic, it is therefore a binary tree-based phylogenetic network with
-the prescribed backbone as a support tree.
+For a loopless input graph each link individually regrafts $x_{d_e}$
+on the disjoint stem of $x_{s_e}$. The anchors make the change
+nontrivial. Feedback arc set is NP-complete \cite{karp}.
+Loops may be charged as mandatory deletions. Taking unit weights
+and threshold $m-b$ for a deletion budget $b$ in
+Corollary~\ref{cor:threshold} proves NP-hardness for individually
+legal terminal moves on a binary backbone. A subset and a topological
+order certify membership in NP. This reduction concerns supplied
+scores and fixed ports. It requires no likelihood realization.
 
-If the input graph has no loops, each candidate individually is a legal
-terminal-subtree SPR proposal: detach the subtree below its head on the
-$x_{d_e}$ stem and regraft it at its tail on the disjoint $x_{s_e}$ stem.
-All extra degree-two ports disappear under suppression. Permanent anchors make
-these moves nontrivial. This construction concerns fixed locations; it does not
-assume that likelihood optimization selects these positions or weights.
-
-By the classical NP-completeness of feedback arc set, equivalently the threshold
-version of maximum acyclic subgraph \cite{karp}, the fixed-point retention
-decision problem is NP-complete even under the binary realization above, with
-unit weights and individually legal terminal proposals. A chosen subset and a
-topological order certify membership in NP. The new reduction is
-Corollary~\ref{cor:weight}; the classical complexity premise is external to Lean.
-
-\section{Free pendant attachment order removes the obstruction}
-
-For pendant stems, fixed order is not an innocuous assumption. Reverse the two
-blocks of ports: place tail $e$ at $(s_e,e)$ and head $e$ at
-$(d_e,m+1+e)$. All outgoing ports precede all incoming ports.
-
-\begin{theorem}[Free-order pendant construction]\label{thm:free}
-For any set of proposed links between pendant stems, the reversed port
-construction is acyclic with every proposal retained.
+\begin{theorem}[Free pendant order]\label{thm:pendant}
+If $t_e=(s_e,e)$ and $h_e=(d_e,m+1+e)$ instead, every subset
+is acyclic. Legal links between distinct pendant stems therefore
+fit together with just one reticulation per proposal.
 \end{theorem}
-
 \begin{proof}
-No backbone walk can go from a proposal head at position at least $m+1$ to a
-proposal tail at position less than $m$. Hence its interaction graph has no
-arcs. Theorem~\ref{thm:interaction} proves acyclicity.
-
+A backbone walk cannot run from a later position to an earlier
+one or change its chain. The interaction relation is empty, so
+Theorem~\ref{thm:interaction} applies. The same monotone phase
+argument attaches the skeleton and leaves. A choice of one link
+moves the terminal below its head to its tail, since all other
+links are switched off. Distinct ports give the binary degrees.
 \end{proof}
 
-Using the same anchored skeleton and suppressing unused positions gives a binary
-tree-based network with $O(|I|+m)$ vertices. It displays the original backbone
-and each individual proposed terminal SPR alternative: keep its linking arc,
-remove the original incoming backbone arc at its head, remove other linking
-arcs, prune any unlabeled dead ends, and suppress degree-two vertices. Distinct heads and tails ensure binary
-degrees. This provides a constructive summary for all branch-level terminal
-alternatives, without discarding support. It does not assert that every
-combination has a distinct displayed topology, nor that arbitrary internal
-subtree proposals admit the same construction.
+\section{Exact fixed-port retention}
 
-Thus the NP-hardness result cannot be used to claim that constructing
-\emph{any} network representing these alternatives is hard. The representation
-must specify whether attachment identities or their relative order are fixed.
+Three fixed links $0\to1$, $1\to2$, $2\to0$ with heads above
+tails on the mobile stems pass every pairwise test but form a
+cycle together. At weights $7,4,6$ the optimum omits $1\to2$
+and retains weight $13$. For general nonnegative rational weights
+solve separately in each strongly connected component of $J$.
 
-\section{An exact algorithm localized to interacting proposals}
-
-For fixed ports, Theorem~\ref{thm:interaction} reduces maximum-weight retention
-to maximum-weight induced acyclic subgraph on $J$, equivalently minimum-weight
-directed feedback vertex set. Cycles lie wholly within strongly connected
-components. Let these components be $C_1,\ldots,C_s$. Optimize independently
-inside each $C_i$; arcs between components impose no additional cycle constraint.
-An isolated component of one vertex with no loop is retained automatically.
-
-For a component $C$ and $S\subseteq C$, compute a Boolean table
+\begin{lemma}[Sink recurrence]\label{lem:sink}
+Set $A(\void)=\mathrm{true}$ and $W(\void)=0$. For nonempty
+$S$ of a component and any $i\in S$ put
 \[
- A(\varnothing)=\mathrm{true},\qquad
- A(S)=\bigvee_{v\in S}
- \left(A(S\setminus\{v\})\ \land\ N_J^+(v)\cap S=\varnothing\right).
+\begin{aligned}
+ A(S)&=\bigvee_{x\in S}
+ \bigl[(N_J^+(x)\cap S=\void)\land A(S\setminus\{x\})\bigr],\\
+ W(S)&= W(S\setminus\{i\})+w_i .
+\end{aligned}
 \]
-A finite nonempty acyclic graph has a sink: following outgoing edges forever
-would otherwise repeat a vertex and give a cycle. Removing a sink preserves
-acyclicity. Conversely, adjoining a vertex with no outgoing edge into $S$ cannot
-create a cycle. Induction on $|S|$ therefore proves that $A(S)$ is exactly the
-acyclicity predicate. Compute $W(S)=\sum_{e\in S}w_e$ by removing one element,
-and select a true table entry of greatest weight. This is the ordinary subset
-method for directed feedback vertex set, not a new generic graph algorithm.
+Then $A(S)$ tests acyclicity of $J[S]$, including loops, and
+$W(S)$ is the exact weight.
+\end{lemma}
+\begin{proof}
+In a finite nonempty acyclic graph pick a vertex minimizing the size
+of its reachable set, including itself. An outgoing neighbor would
+have a strictly smaller such set since it cannot return to the vertex.
+Hence some sink exists. Removing a sink preserves acyclicity and
+restoring it creates no cycle because a cycle would need an outgoing
+edge. Induct on subset size. Splitting a finite sum at $i$ gives
+the weight identity.
+\end{proof}
 
-The complete procedure uses
-\[
- O\!\left(N+m^2+\sum_{i=1}^s |C_i|^2 2^{|C_i|}\right)
-\]
-arithmetic operations with a direct adjacency representation. Its exponential
-part depends on the largest interacting component, not the number of genomes.
-Exact rational arithmetic is used by the implementation; bit complexity also
-depends on the input weight bit lengths. The routine returns the retained arc
-indices and total weight, not a joint probabilistic interpretation. The provided
-solver uses iterative tree traversal and strong-component decomposition so that
-large backbone depth does not cause recursion failure.
+\begin{theorem}[Optimal retention]\label{thm:optimum}
+Choose in each component a maximum weight mask passing the sink
+test. Their union gives an acyclic augmentation of maximum retained
+weight.
+\end{theorem}
+\begin{proof}
+A maximum exists among the finitely many passing masks, including
+the empty one. A nonempty closed walk in an induced subgraph of
+$J$ lies within a single component of the full graph. Each vertex
+on it reaches its starting vertex and is reached from that vertex,
+using the suffix and prefix of the walk. Thus the union is acyclic
+in $J$ by Lemma~\ref{lem:sink}. Conversely any acyclic selection
+restricts to a passing mask in every component. These components
+are disjoint and cover all indices, so adding the local inequalities
+gives global optimality. Theorem~\ref{thm:interaction} transfers
+feasibility in both directions.
+\end{proof}
 
-\section{Verification boundary and reproducibility}
+On a tree with $N$ vertices, preorder intervals test each interaction
+in constant time. Building $J$ and computing strong components by
+depth-first searches on $J$ and its reverse costs $O(N+m^2)$ time.
+Process masks in increasing order, removing the low bit for the weight.
+For a component of size $c$, the sink tests cost $O(c2^c)$ bit-mask
+operations. The solver keeps a loopless singleton immediately, which
+is optimal by nonnegativity, and breaks other ties by mask value.
+Total time in mask and rational operations is
+$O(N+m^2+\sum_C |C|2^{|C|})$ with
+$O(N+m^2+2^{\max_C |C|})$ storage, using zero for the maximum of
+an empty family. Actual bit costs depend on mask and rational lengths.
 
-Its definition of
-acyclicity excludes actual nonempty closed walks; there is no assumed
-cycle-to-ranking bridge.
+\section{Context and verification}
 
-\begin{center}
-\begin{tabular}{p{0.39\linewidth}p{0.53\linewidth}}
-\toprule
-Manuscript statement & Lean declaration in \texttt{SprtaAugmentation.Main}\\
-\midrule
-Theorem~\ref{thm:interaction} & \texttt{interaction\_criterion}\\
-Theorem~\ref{thm:ports} & \texttt{port\_reduction}\\
-Corollary~\ref{cor:weight} & \texttt{weighted\_threshold\_reduction}\\
-Theorem~\ref{thm:free} & \texttt{free\_pendant\_ports\_acyclic}\\
-Distinct heads/tails and disjoint kinds & \texttt{port\_heads\_injective}, \texttt{port\_tails\_injective}, \texttt{port\_head\_ne\_tail}\\
-\bottomrule
-\end{tabular}
+The MAPLE export provides the placement records \cite{maple}.
+Tree-based networks \cite{francis}, universal networks displaying
+all binary trees \cite{universal}, and hypercubes of displayed
+trees \cite{cubes} give related representations. Here the backbone
+and annotated placements determine the wiring and the designated
+switchings. The retention problem differs from augmentation under
+deep-coalescence or pseudolikelihood scores \cite{cao}. Feedback
+arc reductions for compatible binets \cite{binets} give a related
+complexity precedent.
 
-\end{center}
+The Lean library uses a topological gate list to check acyclicity,
+incidence multisets and size. A compositional reading of the same
+wiring proves the routing invariant and the ordered topology
+equalities. The correspondence between these representations follows
+from the local split and merge rules above. The translation from
+incidences to suppressed binary degrees, the unordered interpretation,
+the planted scaffold, complexity transfer and time analysis are
+paper arguments. Lean verifies the direct-arc reductions and
+optimality for tables and partitions satisfying the stated rules.
 
-These are the exact graph statements and proofs in the manuscript. The
-translation to a binary phylogenetic scaffold, displayed-tree explanation,
-classical NP-completeness premise, and algorithm runtime argument are explicit
-manuscript arguments, not separately formalized tree or complexity libraries.
-This boundary is recorded in the Palomar metadata.
-
-The standard-library Python checker independently constructs the actual binary
-backbones and checks all $4,164$ retained subsets for the complete loopless
-candidate digraphs on two through four modules. It also checks $7,904$ selected
-subsets on generic fixed backbones and compares $75$ weighted exact-solver
-instances with exhaustive search. It checks the free-order construction,
-binary vertex degrees after ignoring suppressible unary ports, and the
-three-cycle example. These finite computations are regression evidence for the
-construction and implementation, not the proof of an unrestricted theorem.
-
-From this directory run
-\begin{verbatim}
-python3 checks/verify.py
-python3 algorithm/retain.py algorithm/example.json
-\end{verbatim}
-The Lean project and Palomar Challenge/Solution layout are in \texttt{lean/}.
-The manuscript status remains \textbf{Partial}; the open statistical and
-representation questions from Section~1 remain open.
-
-\paragraph{Credits.}
-The-Anh Vu-Le set the research goal. No endorsement
-by the authors of the motivating work is implied.
-
-\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+The accompanying Python program reads labelled rooted binary Newick
+and MAPLE metadata. The synthetic example includes the internal
+conflict in Figure~\ref{fig:sample} and terminal moves. Tests compare
+the gate list and displayed trees with Lean, check switchings by
+independent tree surgery, and compare retention against exhaustive
+enumeration. Parsing, likelihood estimation and the Python
+implementations lie outside the proof kernel.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{sprta} N. De Maio, N. Ly-Trong, S. Martin, B. Q. Minh, and N. Goldman.
 Assessing phylogenetic confidence at pandemic scales.
 \emph{Nature} 647 (2025), 472--478.
 \href{https://doi.org/10.1038/s41586-025-09567-x}{doi:10.1038/s41586-025-09567-x}.
-\bibitem{maple} N. De Maio et al. MAPLE repository, README and alternative SPRTA
-placement output. \url{https://github.com/NicolaDM/MAPLE}. Accessed 29 November 2026.
+\bibitem{maple} N. De Maio et al. MAPLE.
+\href{https://github.com/NicolaDM/MAPLE\#sprta}{SPRTA output} and
+\href{https://github.com/NicolaDM/MAPLE/blob/main/MAPLEv0.7.6.py}{version 0.7.6},
+functions \texttt{defineSupportedNodes} and \texttt{tsvForNode} for
+placement annotations.
+\bibitem{universal} M. Bordewich and C. Semple.
+A universal tree-based network with the minimum number of reticulations.
+\href{https://arxiv.org/abs/1707.08274}{arXiv:1707.08274}.
+\bibitem{cubes} J. D\"ocker, S. Linz, and C. Semple.
+Hypercubes and Hamilton cycles of display sets of rooted phylogenetic networks.
+\href{https://doi.org/10.1016/j.aam.2023.102595}{doi:10.1016/j.aam.2023.102595}.
 \bibitem{francis} A. R. Francis and M. Steel.
 Which phylogenetic networks are merely trees with additional arcs?
 \emph{Systematic Biology} 64 (2015), 768--777.

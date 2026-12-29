@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Independent finite checks of the reduction and exact retention algorithm.
 
-These checks supplement the proofs; they do not establish unrestricted
-hardness, statistical calibration, or successful Lean compilation.
+The reductions use actual connected binary backbones.
 """
 
 import importlib.util
@@ -41,10 +40,9 @@ def graph_acyclic(edges, vertices=()):
 
 
 def binary_backbone(n, arcs, outgoing_first=False):
-    """Binary scaffold; each mobile x_i is paired with a permanent anchor a_i.
+    """In the binary scaffold each mobile x_i is paired with a permanent anchor a_i.
 
-    Distinct inbound ports precede all distinct outbound ports on every x_i stem.
-    There are exactly two new port vertices per candidate, hence linear size.
+    Each candidate has its own ports, ordered by direction on every stem.
     """
     assert n >= 2
     edges = []
@@ -173,10 +171,9 @@ def main():
               "weighted_solver_instances": solver_cases,
               "three_cycle_result": result,
     }
-    print(json.dumps(report, indent=2))
-    if "--write-example" in __import__("sys").argv:
-        (ROOT / "algorithm" / "example.json").write_text(json.dumps(document, indent=2) + "\n")
-        (ROOT / "checks" / "results.json").write_text(json.dumps(report, indent=2) + "\n")
+    assert json.loads(json.dumps(document)) == json.loads((ROOT / "algorithm/example.json").read_text())
+    assert report == json.loads((ROOT / "checks/results.json").read_text())
+    print("PASS fixed and free ports, generic backbones and retained weight")
 
 
 if __name__ == "__main__":
