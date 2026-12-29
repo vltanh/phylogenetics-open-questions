@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Positive quartet tests identify every common-composition Tamura-Nei and HKY mixture"
+  description: >-
+    Literature-derived resolution of stefankovic2007-pitfalls.4 in the original
+    common-stationary-distribution model. Explicit TN93 kernels give two
+    disjoint-support eigenvectors. Their quartet expectations have one strictly
+    positive coordinate and two zero coordinates, preserved by all finite
+    same-topology mixtures. Every leaf marginal recovers the common stationary
+    vector. The formalization also supplies deterministic stability and eventual
+    correct selection for convergent empirical laws with vanishing smoothing.
+  authors: ["AI-assisted research contribution for the Formal Phylogenetics catalogue"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62H12"]
+
+sources:
+  - title: "Positive quartet tests identify every common-composition Tamura-Nei and HKY mixture"
+    authors: ["AI-assisted research contribution"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: >-
+      Accompanying research draft. All three numbered theorems have corresponding
+      proof scripts. The general-tree quartet determination theorem and the
+      probabilistic strong law are credited external background, not formal targets.
+  - title: "Pitfalls of Heterogeneous Processes for Phylogenetic Reconstruction"
+    authors: ["Daniel Stefankovic", "Eric Vigoda"]
+    id: "doi:10.1080/10635150701245388"
+    type: article
+    location: "https://www.cs.rochester.edu/~stefanko/Publications-new/J11.pdf"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Original question on Tamura-Nei and HKY same-topology mixture identifiability."
+  - title: "Phylogeny of Mixture Models: Robustness of Maximum Likelihood and Non-Identifiable Distributions"
+    authors: ["Daniel Stefankovic", "Eric Vigoda"]
+    id: "doi:10.1089/cmb.2006.0126"
+    type: article
+    location: "https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Definition1 fixes one stationary distribution for the entire set of permitted edge matrices and mixture components."
+  - title: "A Novel Algebraic Approach to Time-Reversible Evolutionary Models"
+    authors: ["M. Casanellas", "R. Homs", "A. Torres"]
+    id: "doi:10.1137/23M1605302"
+    type: article
+    location: "SIAM Journal on Applied Mathematics84(4),1845-1867 (2024)"
+    relationship: adapts
+    author_endorsement: not-contacted
+    note: >-
+      Proposition5.11, equation5.4 and Remark5.12 give the underlying TN93
+      quartet topology invariants. This package credits that prior result and
+      proves an explicit positive-domain mixture consequence directly from
+      finite-state transition sums; no novelty claim is made for the invariants.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Claimed literature-derived resolution in the original fixed-composition
+    positive TN93/HKY model. All 33 Solution targets passed the pinned build and standard axiom audit. Explicit
+    spectral kernels, CTMC exponential-parameter inclusion, row sums, positivity,
+    detailed balance, eigenvectors, actual hidden-state quartet probabilities,
+    exact score identities, all finite mixtures, unknown common composition,
+    and deterministic pathwise consistency are formal targets. General-tree
+    combinatorial reconstruction and the probabilistic strong law are external
+    existing background. Comparator and NanoDa remain pending.
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TN93MixtureChallenge.quartet_score_exact"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "TN93MixtureChallenge.mixture_detects_of_conditions"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "TN93MixtureChallenge.mixture_topology_identifiable_of_conditions"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "TN93MixtureChallenge.mixture_empirical_eventually"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT (GPT-6 Astra Pro)"]
+      framework: "OpenAI multi-agent workspace"
+      tool_setup: >-
+        Parallel agents screened original definitions and later primary literature,
+        derived the explicit positive contrast, wrote the proof scripts, paper,
+        practical estimator and independent rational checks, then reviewed the
+        mathematics, source-level theorem alignment and pinned Mathlib APIs.
+        The integration ran the pinned Lean build and Solution axiom audit.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "API agents and local Python execution"
+      prompting_notes: >-
+        Choose untouched old theoretical phylogenetics questions, search existing
+        work thoroughly, strengthen results in their original direction, and
+        provide one question directory and PR with a paper, Lean draft and
+        Palomar package. State explicitly when literature already contains the answer.
+  notes: >-
+    AI-assisted draft; independent agent review and exact arithmetic checks are
+    distinguished from machine verification. No human line-by-line review or
+    original-author endorsement is claimed. Only the Challenge has intentional
+    proof placeholders. The axiom audit found only propext, Quot.sound, and Classical.choice among the Solution dependencies.
+
+fidelity:
+  divergences: >-
+    None intended for numbered Theorems1-3. The positive-factor versions have the
+    weak hypotheses stated in the first two theorems; the pathwise theorem uses
+    the explicitly stated strict-edge conditions. The paper's use of existing
+    quartet determination and the probabilistic strong law lies outside the
+    formal target and is disclosed as such. HKY is obtained by specialization
+    alphaR=alphaY in the explicit TN93 definition.
+
+review:
+  status: agent-reviewed
+  reviewers: ["research agent", "independent mathematical reviewer", "independent repository/literature reviewer", "coordinating agent"]
+  notes: >-
+    Source review checked kernel stochasticity and exponential inclusion, eigenvector
+    normalization, Fubini factorization from the actual probability law, all nine
+    topology/test combinations, mixture linearity and positivity, stationary
+    recovery, different-composition identifiability, and deterministic convergence.
+    Concrete source issues found during review were corrected. Definition and
+    Challenge/Solution signature synchronization is checked independently.
+    The pinned Lean build and all 33 Solution axiom checks passed. Comparator and NanoDa remain pending.
+
+alignment:
+  namespace: "TN93MixtureChallenge"
+  statements:
+    - source: "Section2: explicit stochastic TN93 family and ordinary CTMC inclusion"
+      lean: ["TN93MixtureChallenge.kernel_row_sum", "TN93MixtureChallenge.kernel_nonnegative", "TN93MixtureChallenge.detailed_balance", "TN93MixtureChallenge.stationary_kernel", "TN93MixtureChallenge.tn93_edge_admissible", "TN93MixtureChallenge.tn93_edge_strict"]
+      status: proved
+    - source: "Section3: eigenvectors and finite hidden-state law"
+      lean: ["TN93MixtureChallenge.eigen_u", "TN93MixtureChallenge.eigen_v", "TN93MixtureChallenge.disjoint_uv", "TN93MixtureChallenge.internal_moment", "TN93MixtureChallenge.expectation_factor", "TN93MixtureChallenge.quartet_probability_nonnegative", "TN93MixtureChallenge.quartet_probability_sum_one"]
+      status: proved
+    - source: "Theorem1: exact quartet signature and strict positivity"
+      lean: ["TN93MixtureChallenge.quartet_score_exact", "TN93MixtureChallenge.resolvingFactor_pos_of_conditions"]
+      status: proved
+    - source: "Theorem2: all finite same-topology mixtures"
+      lean: ["TN93MixtureChallenge.finite_mixture_score_exact", "TN93MixtureChallenge.mixture_detects_of_conditions", "TN93MixtureChallenge.mixture_topology_identifiable_of_conditions"]
+      status: proved
+    - source: "Section4: unknown common stationary composition"
+      lean: ["TN93MixtureChallenge.quartet_leaf_marginal", "TN93MixtureChallenge.mixture_leaf_marginal", "TN93MixtureChallenge.mixture_pooled_stationary", "TN93MixtureChallenge.mixture_stationary_identifiable"]
+      status: proved
+    - source: "Section5: deterministic score-gap stability"
+      lean: "TN93MixtureChallenge.score_margin_stability"
+      status: proved
+    - source: "Theorem3: pathwise consistency with vanishing smoothing"
+      lean: ["TN93MixtureChallenge.score_tendsto", "TN93MixtureChallenge.pooled_stationary_tendsto", "TN93MixtureChallenge.smoothed_stationary_tendsto", "TN93MixtureChallenge.score_eventual_argmax", "TN93MixtureChallenge.mixture_empirical_eventually"]
+      status: proved
+    - source: "Supporting probability, positive-rate specialization and plug-in convergence lemmas"
+      lean: ["TN93MixtureChallenge.mixture_probability_nonnegative", "TN93MixtureChallenge.mixture_probability_sum_one", "TN93MixtureChallenge.mixture_detects", "TN93MixtureChallenge.mixture_topology_identifiable", "TN93MixtureChallenge.plugin_score_tendsto"]
+      status: proved
+
+acknowledgements: "Lean4, Mathlib, the original question's authors, and the authors of the published TN93 invariants."

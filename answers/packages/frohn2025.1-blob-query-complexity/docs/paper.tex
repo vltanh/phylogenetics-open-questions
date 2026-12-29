@@ -1,0 +1,1048 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ToB}{\mathcal T}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\budget}{B}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\given}{\mathrel{|}}
+\newcommand{\pair}[4]{#1#2\given #3#4}
+\definecolor{ink}{HTML}{143A51}
+\definecolor{accent}{HTML}{067566}
+\definecolor{warm}{HTML}{B34E20}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{1em}
+\title{Quadratic reconstruction of the tree of blobs\\from quarnet splits}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a binary semi-directed phylogenetic network of arbitrary level on
+$n\ge4$ taxa, suppose a query returns the nontrivial split of an induced
+quarnet, or reports that there is none. Its tree of blobs can be reconstructed
+in $O(n^2)$ time with at most $\floor{(n-3)(3n-7)/4}$ such queries at
+unit cost. Every exact deterministic algorithm needs at least
+$\ceil{n(n-1)/12}$ queries in the worst case. The insertion step tests
+one representative per branch at each internal vertex. A local tournament
+shares its final query with a verification test. The algorithm works more
+generally for the common splits of any family of trees. We prove the
+network correspondence by a path argument in a doubled acyclic graph.
+For generic parameters under the network multispecies coalescent,
+strict equality patterns of quartet concordance factors supply the oracle,
+including for anomalous cuts. Reusing the same $M$ independent gene trees,
+a guarded estimator with gap $\gamma$ has error probability at most
+$6Q\exp(-M\gamma^2/8)$, where $Q$ counts the requests in its exact trace.
+A threshold independent of the gap gives pointwise consistency.
+\end{abstract}
+
+\section{Which splits can be queried?}
+
+Contracting the blobs of a network gives its tree of blobs. A blob here
+is a maximal connected region without a cut edge, including a singleton
+where appropriate. A cut edge is also called a bridge. The reduced
+unrooted tree retains the leaf splits induced by the bridges, merging
+repeated copies of the same split. Its interior vertices may have
+arbitrarily high degree.
+
+For each four-element subset of the taxa the oracle gives the unique
+nontrivial bridge split of its induced network, if one exists. All calls
+count, including repetitions and unresolved answers. The oracle concerns
+$\ToB(\NN|q)$ on a quartet $q$. The tree $\ToB(\NN)|q$ can be less
+resolved. Identifying these two trees would give an incorrect search
+rule at higher levels.
+
+Huber et al.~\cite[Theorem 5.1 and Section 7]{huber} show that the
+quarnets determine the blob tree and ask whether quadratic reconstruction
+is possible. Frohn et al.~\cite[Theorem 5 and Proposition 6]{frohn}
+give a cubic algorithm in the split model and a lower bound of
+$\Omega(n\log n+\ell n)$ at level $\ell$. They ask whether a cubic
+worst case is necessary. The quadratic bounds below answer the questions
+\texttt{frohn2025.1} and \texttt{huber2025.2} at unrestricted level.
+In the latter case a full quarnet supplies its split. Time assumes that
+the split is available at unit cost. Reading an arbitrarily large
+four-leaf graph can cost more. The lower bound concerns split responses.
+Full quarnet shapes and real-valued oracle responses can carry more
+information.
+
+Write
+\[
+ B(n)=\floor{\frac{(n-3)(3n-7)}4}\quad(n\ge3),
+ \qquad B(2)=0.
+\]
+The main algorithm uses at most $B(n)$ calls. Its Lean program constructs
+the split system. An adjacency implementation realizes the quadratic time
+bound. A complementary centroid method locates the insertion region
+without visiting every vertex. Its analysis uses compression and an
+edge potential. The final sections treat exact and estimated concordance
+factors, motivated by the identifiability results of
+Allman et al.~\cite{allman2023,tinnik}.
+
+\section{From a rooted graph to common tree splits}
+
+Let $N$ be a finite rooted directed acyclic graph. Every nonroot vertex
+has a parent. Taxa label distinct sinks with a single parent each.
+Every vertex has at most two children, and a vertex with two children
+has at most one parent. Thus binary rooted networks are included.
+Unary vertices, unlabelled sinks and indegrees above two at vertices
+with at most one child cause no problem. Arcs form a relation on
+vertices. Fix any strictly increasing topological numbering.
+
+For a taxon set $Y$, an active vertex reaches a member of $Y$, allowing
+a path of length zero. An arc is active when its child is active.
+The active graph is connected after forgetting directions. We represent
+a split by either side $\varnothing\ne A\subsetneq Y$. It is a
+\emph{bridge split} if the vertices can be coloured so that precisely
+the taxa in $A$ have the first colour among $Y$, and precisely one
+active arc joins different colours. This is exactly the test by deletion
+of an edge in the underlying active graph. The colours on inactive
+vertices are immaterial.
+
+A switching chooses one incoming arc at every nonroot vertex. The
+chosen arcs give a spanning rooted tree by acyclicity. Its unrooted
+splits on $Y$ have a side equal to the descendants in $Y$ of some
+vertex. We may prune unlabelled branches and suppress degree-two
+vertices without changing these splits. We first prove the relationship
+between switching trees and bridge splits. For the binary setting it
+also follows by combining the quartet criteria in
+\cite[Lemma 5.1]{rhodes} and \cite[Lemma 1]{frohn}.
+
+\subsection{Separating directed paths}
+
+For sets of vertices $S,T$ in a directed acyclic graph, a route goes
+from some vertex in $S$ to a specified endpoint. A vertex dominates
+an endpoint if it belongs to every route to that endpoint. Vertices
+at either end count as part of a route.
+
+\begin{lemma}[A common vertex]\label{lem:barrier}
+Suppose $T$ is nonempty, every member is reachable from $S$, and any
+two routes ending in $T$ meet. Some vertex belongs to every such route.
+\end{lemma}
+\begin{proof}
+Dominators of a fixed reachable vertex $w$ are ordered by rank.
+If $d,e$ dominate $w$ and $d$ has rank at most that of $e$, then
+$d$ dominates $e$. Indeed, append a suffix from $e$ to $w$ to any
+route ending at $e$. No vertex strictly past $e$ can be $d$.
+
+First take reachable $x,y$ such that every route to $x$ meets every
+route to $y$. Induct on the sum of their ranks to obtain a common
+dominator. For $x=y$ take $x$. Otherwise let $x$ have greater or equal
+rank. It cannot belong to $S$, since the singleton route would miss a
+route to $y$. For every reachable predecessor $z$ of $x$, all routes to
+$z$ meet all routes to $y$. A disjoint pair would remain disjoint on
+adding the arc to $x$. The induction hypothesis gives a common
+dominator $d_z$ of $z,y$. The earliest $d_z$ dominates all the others,
+hence every reachable predecessor, and therefore $x$ and $y$.
+
+Finally fix $w\in T$. For each $x\in T$ take a common dominator of
+$x,w$. Again the earliest dominates all of them.
+\end{proof}
+
+A \emph{trek} comprises directed arms $P,Q$ from a common top to a
+red and a blue taxon respectively. The colours here specify the two
+sides $A,B$ of a proposed split, where $B=Y\setminus A$.
+
+\begin{lemma}[Splicing arms]\label{lem:splice}
+If every switching separates $A$ from $B$ by an edge, there cannot
+be treks $(P_1,Q_1),(P_2,Q_2)$ with $P_1,P_2$ disjoint and $Q_1,Q_2$
+disjoint.
+\end{lemma}
+\begin{proof}
+Suppose such treks exist. Of all vertices on both a red and a blue
+arm take a last one $x$ in topological order. There is at least one
+such vertex, since each top qualifies. Say $x\in P_i\cap Q_j$.
+Take the two suffixes starting at $x$ as a new trek. Form a second
+trek using the remaining red and blue arms, extending them back to the
+root by arbitrary paths to their respective tops.
+
+The resulting treks are vertex-disjoint. The remaining arms miss $x$
+by disjointness within each colour. They cannot meet the suffixes
+farther down, by that disjointness and the maximality of $x$ among
+intersections of different colours. The paths added above the remaining
+arms end at tops of rank at most that of $x$. They too avoid both
+suffixes, since neither endpoint can be $x$.
+
+Within each new trek, choose a parent in its vertex set for every
+vertex except its top. Such a parent exists along one of its arms.
+The treks have disjoint vertex sets, so these choices extend to a
+single switching. Each trek stays connected, since following parents
+within it must reach its top. Each connected set contains both colours,
+so a separating edge would have to occur in both sets. This is impossible.
+\end{proof}
+
+\begin{lemma}[Control of one colour]\label{lem:control}
+If every switching separates the colours, some vertex $v$ lies on
+the red arm of every trek or on the blue arm of every trek.
+\end{lemma}
+\begin{proof}
+Make two copies of the graph. Reverse the left copy, retain the right
+copy, and add an arc from each left vertex to its corresponding right
+vertex. The graph is acyclic. Routes from red leaves on the left to
+blue leaves on the right correspond exactly to treks, crossing copies
+at the top. All targets are reachable by going through the root.
+Lemma~\ref{lem:splice} excludes disjoint routes, so
+Lemma~\ref{lem:barrier} supplies a vertex on all of them. The copy
+containing it gives the colour.
+\end{proof}
+
+\begin{lemma}[An entering arc]\label{lem:entry}
+Suppose every red arm passes through $v$. Then there is a bridge
+separating $A$ from $B$ in the active graph.
+\end{lemma}
+\begin{proof}
+If $A$ is a singleton, use its pendant arc. Otherwise all root paths
+to red taxa contain $v$ by pairing them with a root path to a blue
+taxon. In particular $v$ is not a leaf. Any child of $v$ leading to
+red is unable to reach blue. A trek with that child as top would
+miss $v$.
+
+If two children lead to red, $v$ has no blue descendant. It is not the
+root and has a unique parent. Set $c=v$. Otherwise let $c$ be the
+unique child leading to red. All root paths to red pass through $c$.
+Its only parent is $v$. Indeed, a path reaching $c$ through another
+parent and continuing to red must pass through $v$ before $c$. The
+first child after $v$ would already have to be $c$, contradicting
+acyclicity.
+
+In either case colour the descendants of $c$, including $c$, red and
+all other vertices blue. There are no outgoing arcs from the red set.
+An active arc entering a strict descendant from outside would extend
+to a root path to red missing $c$. Thus the only active crossing is
+the incoming arc of $c$.
+\end{proof}
+
+\begin{theorem}[Bridge criterion]\label{thm:bridge}
+A split on $Y$ is a bridge split of the active graph if and only if
+it occurs in every switching tree restricted to $Y$.
+\end{theorem}
+\begin{proof}
+For a single crossing arc $uv$, the root and $u$ have the same colour.
+Every root path to a taxon of the opposite colour passes through $v$,
+and any directed path from $v$ to a chosen taxon stays in that colour.
+This holds for every switching, giving the split. Conversely apply
+Lemma~\ref{lem:control} and then Lemma~\ref{lem:entry}, interchanging
+the colours if necessary.
+\end{proof}
+
+\paragraph{Semi-directed conventions.}
+Use a rooting of a binary semi-directed phylogenetic network as in
+\cite[Definitions 2.1 to 2.3]{huber} and \cite[Section 2]{frohn}.
+The root is auxiliary. Inducing on a subset and passing to the
+semi-directed graph commute under these conventions. On the rooted
+side retain ancestors of the chosen leaves. Parts above the lowest
+stable ancestor meet the rest only there and contain no chosen leaf.
+Removing them loses no split. Equivalently, one can take the union of
+up-down paths, as in \cite[Section 5]{rhodes}. A degree-two vertex,
+parallel connection or two-attachment blob that is suppressed in the
+reduction contributes no branch of its own to the reduced unrooted
+tree. Replacing a two-attachment portion by one edge repeats the
+partition at its attachments whenever that partition separates leaves.
+Thus pruning, forgetting orientations and reducing give the same
+nontrivial leaf splits as the active-arc criterion. This identifies
+the four-taxon test with the quarnet-split oracle, and the output on all
+taxa with the reduced tree of blobs. No rooting is requested by the
+algorithm.
+
+\section{A local insertion rule for tree families}
+
+Let $\cF$ be any nonempty family of unrooted trees on the same finite
+taxon set. Only the following properties of the side sets of each tree
+matter. They contain singleton sides and are closed under complements.
+Sides sharing a leaf and excluding a common leaf are nested. Write
+$\cD(Y)$ for the nonempty proper sides on $Y$ that are restrictions
+of sides in every tree. Witnesses can differ between trees. For a
+switching, a side is a clade or its complement. Clades meeting at a
+leaf have comparable roots along its parent path, giving the nesting
+property. Thus the bridge criterion identifies the tree of blobs with
+the strict consensus of the switching trees.
+
+The oracle returns $\pair abcd$ if every tree has a side containing
+$a,b$ and excluding $c,d$. The other pairings are treated in the same
+way. Incompatible responses would violate nesting in any one tree.
+Where there is no unanimous pairing, the answer is unresolved.
+
+\begin{lemma}[Anchored splits]\label{lem:anchors}
+For a partition $A\given B$ of $Y$ into nonempty sets, fix $a\in A$
+and $b\in B$. Then $A\in\cD(Y)$ precisely when every query
+$\{a,a',b,b'\}$ with $a'\in A\setminus\{a\}$ and
+$b'\in B\setminus\{b\}$ returns $aa'\given bb'$.
+\end{lemma}
+\begin{proof}
+Necessity follows by restriction. In any one tree the sides containing
+$a$ and missing $b$ form a chain. For each $a'$ take the smallest side
+that also contains $a'$. It excludes every $b'$, since for each there
+is a witness excluding it. The complement of $\{b\}$ supplies an
+initial side even for singleton $B$. For $a'=a$ one can take $\{a\}$.
+The largest of the selected sides contains all of $A$ and excludes all
+of $B$. Do this independently in each tree.
+\end{proof}
+
+The lemma gives the family version of the anchored network criterion
+in~\cite[Lemma 1]{frohn}. For the insertion algorithm we need a much
+smaller collection of tests.
+
+\subsection{Branches at a vertex}
+
+Fix $r\in Y$, $k=|Y|\ge2$. Orient the old consensus away from the leaf
+$r$. Its clusters are the sides in $\cD(Y)$ missing $r$. They are
+laminar, since they all exclude $r$. A nonsingleton cluster $C$ is a
+pivot. Its children are the maximal proper clusters inside $C$. Its
+\emph{fan} $\cP_C$ consists of its children and its outside branch
+$Y\setminus C$.
+
+\begin{lemma}[Branch accounting]\label{lem:hierarchy}
+Each fan partitions $Y$ into at least three old sides. Every old side
+$A$ with $|A|\ge2$ is the complement of a branch of some fan. Moreover
+\[
+       \sum_C (|\cP_C|-2)\le k-2 .
+\]
+\end{lemma}
+\begin{proof}
+Singletons ensure coverage of $C$ by maximal proper clusters.
+Laminarity makes these children disjoint. A single proper child
+cannot cover $C$. If $r\notin A$, the pivot $A$ itself works. Otherwise
+$Y\setminus A$ is properly inside $Y\setminus\{r\}$ and is a child of
+its smallest strict supercluster. Each cluster appears as a child at
+most once. The cluster $Y\setminus\{r\}$ never does. With $p$ pivots
+there are $p+k-1$ clusters including the singletons, hence at most
+$p+k-2$ children in total. Subtracting one for each pivot gives the
+inequality.
+\end{proof}
+
+This hierarchy is the usual reconstruction of the tree from its
+compatible splits. Join child clusters to their parents and the largest
+cluster to $r$. For $k=2$ this is just an edge.
+
+Let $x\notin Y$ and put $X=Y\cup\{x\}$. A branch $i$ of a fan
+$\cP$ \emph{wins} when $i\cup\{x\}\in\cD(X)$. Choose one leaf $a_i$
+in each branch, independently of the oracle. An arrow toward $i$ at
+the pivot means that $i$ wins.
+
+\begin{lemma}[One taxon per branch]\label{lem:probe}
+Fix $i$ and a different anchor branch $j$. Branch $i$ wins if and
+only if for every $h\in\cP\setminus\{i,j\}$ the oracle gives
+\[
+                x a_i \given a_j a_h .
+\]
+\end{lemma}
+\begin{proof}
+A winning side gives all these answers. Conversely work in one tree.
+The witnesses containing $x,a_i$ and missing $a_j$ are nested. Take
+the smallest of those provided by the answers. This side $S$ misses
+every representative except $a_i$. An old witness $I$ for $i$ also
+contains $a_i$ and excludes $a_j$, so $I$ and $S$ are nested.
+The larger side $U$ contains $x$ and all of $i$, still missing all
+other representatives.
+
+For any other branch $l$ take an old witness $L$ for $l$. Both $U,L$
+miss a representative of a branch distinct from $i,l$. If they meet
+they must be nested, which is impossible since $U$ alone contains
+$a_i$ and $L$ alone contains $a_l$. Thus $U$ excludes the whole of
+$l$. As the branches partition $Y$, $U$ restricts to precisely
+$i\cup\{x\}$. This proves the assertion in every tree.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,font=\small]
+\node[circle,fill=ink,inner sep=2.3pt] (v) at (0,0) {};
+\foreach \a/\i in {155/i,80/j,10/h,-55/l,-125/m} {
+ \draw[ink,thick] (v) to (\a:1.32);
+ \filldraw[fill=accent!9,draw=accent] (\a:1.2) to (\a-13:1.93)
+   to (\a+13:1.93) to cycle;
+ \node at (\a:2.25) {$a_{\i}$};
+ \fill[accent] (\a:1.68) circle (1.5pt);
+}
+\draw[warm,very thick,->] (155:0.12) to (155:1.10);
+\node[align=left,anchor=west,text=ink] at (3,1) {Last vote on $i,j,h$};
+\node[anchor=west,text=warm] at (3,.43) {$x a_i \given a_j a_h$};
+\node[anchor=west,text=ink] at (3,-.48) {Tests using anchor $j$};
+\node[anchor=west,text=accent] at (3,-1.05) {$x a_i\given a_j a_l,\quad x a_i\given a_j a_m$};
+\end{tikzpicture}
+\caption{The final vote certifies one of the required tests. The remaining
+tests include representatives eliminated in earlier votes.}
+\label{fig:fan}
+\end{figure}
+
+\subsection{Voting and verification}
+
+Every program in the query model is a finite decision tree.
+A terminal node returns a value. A query node contains one request
+and a continuation for each response. Running the program produces a
+value and an ordered trace of the requests issued. Sequential composition
+concatenates traces. The insertion order and tie breaking are fixed in
+advance. In Lean, a policy enumerates any branch set without repetition and
+chooses a member of each nonempty branch. Sorting the leaf labels and
+using lexicographic order on their lists gives an executable policy.
+
+At a pivot start with all $d$ branches as candidates.
+While more than three candidates remain, take three distinct
+candidates and query $x$ with their representatives. Remove all three
+and put back only the one paired with $x$, if any. For the final vote
+include all remaining candidates and fill vacant positions with distinct
+discarded branches. Query the triple. On an unresolved answer return no
+arrow. Otherwise call the named branch $i$ and the other branches $j,h$.
+Test $i$ with anchor $j$ against every branch outside the final
+triple. Stop at the first failure. Return the arrow precisely on success.
+
+\begin{lemma}[Cost of a vote]\label{lem:vote}
+The procedure returns exactly the winning branches, a set of size at
+most one. Every request has four distinct labels. It makes at most
+$\floor{3(d-2)/2}$ requests.
+\end{lemma}
+\begin{proof}
+A winning branch always receives the vote in a triple containing it,
+by restriction. Thus it survives every reduction and is named in the
+final vote. The latter supplies the test against $h$. The remaining
+tests complete Lemma~\ref{lem:probe}, proving soundness even when a
+discarded branch fills a vacant position. Distinctness follows from the
+partition and freshness of $x$. A reduction removes at least two
+candidates. Including the final vote, at most $\floor{d/2}$ votes are
+needed. Verification uses at most $d-3$ further calls.
+\end{proof}
+
+\begin{lemma}[One insertion]\label{lem:assemble}
+Run the vote at every pivot. For each arrow toward $i$ report
+$i\cup\{x\}$ and $Y\setminus i$. Include all singleton sides of $X$
+and their complements. The result is exactly $\cD(X)$ and costs at most
+$\floor{3(k-2)/2}$ valid requests.
+\end{lemma}
+\begin{proof}
+Every reported side is valid by Lemma~\ref{lem:vote}. Given any
+nontrivial new split, take its side $A$ avoiding $x$. As both new
+sides have size at least two, $A$ restricts to a nonempty proper old
+side. Its old complement $i=Y\setminus A$ occurs in a fan by
+Lemma~\ref{lem:hierarchy}. It wins there, since $X\setminus A$ is
+the enlarged branch. This recovers both sides. The cost follows by
+summing the vote bounds and applying the degree inequality in
+Lemma~\ref{lem:hierarchy}.
+\end{proof}
+
+\begin{theorem}[Reconstructing a strict consensus]\label{thm:family}
+For any nonempty tree family, the unanimous quartet oracle suffices to
+recover the common splits on $n\ge2$ distinct input labels in at most
+$B(n)$ valid requests.
+\end{theorem}
+\begin{proof}
+Start with the two singleton sides of the first edge.
+Lemma~\ref{lem:assemble} maintains the exact common sides after every
+insertion. For the request count,
+\[
+ \sum_{k=2}^{n-1}\floor{\frac{3(k-2)}2}
+ =B(n).
+\]
+For $n\ge3$, put $t=n-3$. The sum of the unrounded terms is
+$3t(t+1)/4$ and rounding subtracts $\ceil{t/2}/2$. Splitting by the
+parity of $t$ gives $\floor{t(3t+2)/4}$. The case $n=2$ uses no requests.
+\end{proof}
+
+\begin{theorem}[Network reconstruction]\label{thm:network}
+The algorithm recovers every bridge split, including both orientations,
+on any list of $n\ge2$ distinct input labels of the rooted graph.
+It uses at most $B(n)$ quarnet-split requests, all with distinct taxa.
+\end{theorem}
+\begin{proof}
+On four distinct taxa, an edge of a switching separates a given pair
+from the other pair exactly when the switching supports that quartet.
+Theorem~\ref{thm:bridge} makes the graph oracle the unanimous oracle
+on these trees. It implies uniqueness of the response, since each
+switching is a tree. Apply Theorem~\ref{thm:family} and use
+Theorem~\ref{thm:bridge} on the output set. This works for the
+canonical graph test and any oracle agreeing on valid requests.
+\end{proof}
+
+\subsection{A linear implementation of one insertion}
+
+Store the reduced tree by adjacency lists. Every old leaf automatically
+points toward its only neighbour. For an edge $uv$, an arrow from $u$
+to $v$ certifies that the old side at $u$ stays separated from $x$.
+Call an edge \emph{strong} if it receives both arrows, and \emph{weak}
+if it receives neither.
+
+\begin{lemma}[Directions at adjacent vertices]\label{lem:update}
+If $i$ wins at a pivot, each other branch $j$ at that pivot remains
+an unextended side in $\cD(X)$.
+\end{lemma}
+\begin{proof}
+In a fixed tree take a side witnessing $i\cup\{x\}$ and an old side
+witnessing $j$. They exclude a common taxon in a third branch.
+They cannot be nested, because each contains its own branch and
+misses the other one. Hence they are disjoint and the witness for
+$j$ excludes $x$.
+\end{proof}
+
+Consequently an arrow into one branch forces all other neighbours to
+point back. Both ends of each weak edge are vertices with no outgoing
+arrow. Conversely adjacent such vertices give a weak edge. If there
+are $z$ vertices without an arrow, $w$ weak edges and $h$ strong edges,
+counting arrows in a tree with $v$ vertices gives
+$v-z=v-1-w+h$. The subforest on the vertices without arrows has
+$z-w=1-h$ components. Thus either there is one strong edge and every
+vertex has an arrow, or there is a connected nonempty subtree of
+vertices without arrows and no strong edge.
+
+In the first case subdivide the strong edge and attach $x$ at the
+subdivision. In the second, contract the subtree to a vertex and
+attach $x$ there. On all remaining edges the single arrows point
+toward the attachment. Indeed following arrows must lead to the
+subtree or to the unique pair of opposite arrows, since the graph is a
+tree. The new edge splits are exactly the reported extensions, with
+the trivial splits. This verifies the adjacency update directly.
+
+To select representatives, root the adjacency tree temporarily.
+A postorder pass gives a leaf for each descendant branch.
+In preorder, the representative from the parent is already available.
+For each child use an incident branch different from that child to
+supply the outside leaf. The first two incident branches suffice for
+all these choices. At a leaf the leaf itself supplies the outside
+representative for its neighbour. Thus all directed edges get a
+representative in $O(k)$ time. An array of candidates permits constant
+work per elimination by removing from its end. Check the remaining
+branches by one scan. A final pass over the edges performs either
+subdivision or contraction, giving a single new name to all vertices
+of the contracted subtree.
+
+A reduced tree with $k$ leaves has at most $k-2$ internal vertices,
+by summing degrees. Hence this implementation uses $O(k)$ time per
+insertion, $O(n^2)$ time in total and $O(n)$ working space with
+unit-cost split access and indexed labels. It does not materialize
+each split as a list of its taxa. The Lean split-set implementation
+counts primitive requests and retains the trace. Its running time
+and storage need not match the adjacency implementation.
+
+\section{A quadratic obstruction}
+
+\begin{lemma}[Replay on a reference trace]\label{lem:replay}
+If an oracle agrees with a reference oracle on every request of the
+reference execution, their outputs and ordered traces agree. In a
+finite sample space with nonnegative weights, if the mass of an error
+at each reference request is at most $p$, the mass of a different
+output is at most $Qp$, where $Q$ is the reference trace length.
+\end{lemma}
+\begin{proof}
+At a terminal node there are no requests. At any other node the first
+request is in the trace and both answers choose the same continuation.
+Induction gives equality of the runs after prefixing that request.
+Thus different outputs require at least one error on the reference
+trace. A union bound over positions gives the stated mass inequality.
+\end{proof}
+
+\begin{lemma}[Pair coverage]\label{lem:cover}
+Suppose that for each pair of distinct labels there is an alternative
+oracle changing the output and differing from the reference only on
+queries containing both labels. Then $12Q\ge n(n-1)$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:replay} forces every pair to occur in a reference
+request. A quartet contains at most twelve ordered pairs of distinct
+taxa. Counting the union of the covered pairs proves the bound.
+\end{proof}
+
+\begin{theorem}[Worst-case lower bound]\label{thm:lower}
+For $n\ge4$, every deterministic decision tree correct on the network
+class needs at least $\ceil{n(n-1)/12}$ calls on the unresolved
+reference oracle. That oracle is realizable.
+\end{theorem}
+\begin{proof}
+Number the taxa from $0$ to $n-1$. A root starts two parallel directed
+columns, each with a vertex at each index. For each index $i$ there is
+a hybrid with a parent at position $i$ in each column. Its only child
+is a vertex $f_i$. The taxa in group $i$ are children of $f_i$.
+Use singleton groups for the reference. For the alternative associated
+with a pair $a,b$, put both at $f_a$ and leave $f_b$ empty.
+Figure~\ref{fig:lower} gives the construction.
+
+For any restriction with a bridge split, one of the two sides must
+belong to a single group. To see this, colour the active graph with
+one crossing arc. If this arc touches a column, choose the other
+column. If it leaves a hybrid or $f_i$, mark its group $i$ and choose
+either column. Every taxon outside any marked group has a root path
+via the chosen column avoiding the crossing arc, so it has the root
+colour. Thus a quartet with four different groups is unresolved.
+The reference answers are all unresolved. The alternative has a
+bridge above $f_a$ separating the pair, so on all taxa its split
+system differs from the reference. Its oracle can differ only on
+quartets containing both members of the pair. These statements apply
+to switching oracles as well by Theorem~\ref{thm:bridge}.
+Set responses on invalid tuples to unresolved in both oracles.
+Lemma~\ref{lem:cover} concludes the proof.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.76cm,line cap=round,font=\small]
+\node[fill=ink,circle,inner sep=2pt,label=above:root] (r) at (0,0) {};
+\foreach \i in {1,...,4} {
+  \node[circle,fill=ink,inner sep=2pt] (l\i) at (-2,-\i) {};
+  \node[circle,fill=ink,inner sep=2pt] (s\i) at (2,-\i) {};
+  \node[circle,fill=accent,inner sep=2.5pt] (h\i) at (0,-\i) {};
+  \draw[ink,->] (l\i) to (h\i);
+  \draw[ink,->] (s\i) to (h\i);
+  \draw[accent,->] (h\i) to (.46,-\i-.44)
+    node[right,inner sep=2pt] {$f_{\i}$};
+}
+\draw[ink,->] (r) to (l1);
+\draw[ink,->] (r) to (s1);
+\foreach \i/\j in {1/2,2/3,3/4} {
+  \draw[ink,->] (l\i) to (l\j);
+  \draw[ink,->] (s\i) to (s\j);
+}
+\node[anchor=west,text=ink] at (3.35,-.4) {Group below a hybrid};
+\node[circle,fill=accent,inner sep=2pt] (h) at (5.32,-1.35) {};
+\node[circle,fill=warm,inner sep=2pt,label=right:$f_a$] (f) at (5.32,-2.55) {};
+\draw[accent,->] (4.7,-1) to (h);
+\draw[accent,->] (5.94,-1) to (h);
+\draw[warm,very thick,->] (h) to (f);
+\draw[ink,->] (f) to (4.48,-3.7) node[below] {$a$};
+\draw[ink,->] (f) to (6.16,-3.7) node[below] {$b$};
+\end{tikzpicture}
+\caption{Columns with four representative positions and a detail of the
+alternative attachment. A query avoiding either member of the marked
+pair cannot detect its bridge. Arrows below the hybrids lead to the
+group vertices, whose children are omitted on the left.}
+\label{fig:lower}
+\end{figure}
+
+The proof uses graphs with unlabelled sinks and unary subdivisions.
+For the phylogenetic class delete the unused hybrid and its child if
+present, prune unused stubs and suppress unary vertices. There are
+$m\ge3$ occupied groups. In each column the last two occupied hybrids
+then share the final branching parent, and the earlier branching
+positions feed the earlier hybrids one at a time. Suppressing the root
+joins the columns by an edge. The cycles formed by consecutive hybrids
+and the cycle through the top edge cover the whole central component.
+It is a single blob with $m$ attachments. There are no parallel arcs
+or degree-two vertices. These operations preserve all displayed leaf
+splits, including on restrictions, so the lower bound holds in the
+semi-directed class of~\cite{frohn,huber}.
+
+\section{Centroid search and persistent cuts}
+
+The all-vertex scan uses the smaller worst-case bound. There is also a
+way to search for the attachment in a shrinking tree. This section gives
+the geometric argument for the method and the contracts for its counted
+query program.
+
+For an old edge with sides $A,B$, testing whether $A$ remains on the
+side without $x$ uses anchors $a\in B$, $b\in A$ and the requests
+\begin{equation}\label{eq:side}
+             ax \given bz \qquad(z\in A\setminus\{b\}).
+\end{equation}
+This is the full-side form of~\cite[Theorem 2]{frohn}. Alternatively
+Lemma~\ref{lem:anchors} gives the test directly. The old quartets are
+unchanged and only those involving $x$ are missing. The two lists for
+an edge have total length $k-2$ and all four labels of each request are
+distinct.
+
+At a pivot, a strong edge ends the search. An edge pointing from the
+pivot into one branch, with no reverse arrow, is called \emph{away}.
+If neither occurs the pivot belongs to the subtree of vertices with
+no arrows. The attachment region, also called the stem
+in~\cite[Lemma 3]{frohn}, is this subtree or the strong edge.
+Connectivity and the directions follow from Lemma~\ref{lem:update} and
+the counting argument following it.
+
+\begin{lemma}[Tournament certificate]\label{lem:tournament}
+Repeatedly replace three distinct candidates by the one paired with
+$x$, or by none on an unresolved answer. Stop at length at most two.
+For $d$ distinct candidates, a designated candidate retained in every
+triple containing it survives. The trace has length at most $d$.
+The retention condition holds if a triple with that candidate first
+gives the first response and the oracle is cyclically equivariant.
+\end{lemma}
+\begin{proof}
+Each step loses at least two candidates, and a designated candidate
+outside the triple is untouched. For each of the other positions,
+cyclic relabelling moves the candidate to the first position and
+rotates the returned pairing accordingly. On repeated inputs one can
+define the response to be unresolved. The recursive program and the
+list reduction perform exactly the same replacement and charge a
+single request, so induction gives the same list and the same count.
+\end{proof}
+
+A persistent split forces the retention condition for an away or
+strong edge. Classify surviving candidates with the two fixed-side
+lists, stopping each at the first failure. Keep the classification
+with the candidate so a branch is classified just once.
+
+\begin{lemma}[Compressed side test]\label{lem:compression}
+Let $Q(z)$ be the assertion in~\eqref{eq:side}. Choose representatives
+$r(z)\in A$ for $z\in A$ with $r(b)=b$. Suppose tests with $z\ne b$
+and $r(z)=b$ are automatic, and $Q(z)\iff Q(r(z))$ when $r(z)\ne b$.
+Then checking all $z\in A\setminus\{b\}$ is equivalent to checking
+all representatives different from $b$. With $t$ active leaf blocks
+the two compressed lists have total length $t-2$.
+\end{lemma}
+\begin{proof}
+The full test includes every required representative. Conversely
+every test either succeeds automatically or equals its representative
+test. The two disjoint nonempty sides each omit their anchor, giving
+the count. Freshness of $x$ and disjointness of the sides ensure that
+all labels in each request are distinct.
+\end{proof}
+
+After following an away edge, replace its entire discarded complement
+by one original taxon. That complement is a side still separated from
+$x$. In each switching tree it is a pendant subtree. A query with two
+taxa inside it and two outside has its split. A query with one inside
+and three outside is unchanged under substitution of the inside taxon.
+These are precisely the automatic and substitution conditions, using
+anchors among the active representatives. Each subsequent cut facing
+a genuine active edge partitions whole blocks. Compressing an additional
+complement simply makes a new block separated by that edge.
+The boundary of a discarded component is known to point inward only,
+so cannot be a strong edge or an away continuation. This justifies
+the representation throughout the search.
+
+Choose a centroid weighted by active leaves. Moving into an incident
+branch with more than half the leaves, while one exists, never reverses
+an edge and therefore ends at such a vertex. For $t\ge3$ it is internal.
+A continuation retains at most half the leaves and adds one boundary
+representative. With three leaves every edge is pendant or an inward
+boundary, so no continuation is needed. At two leaves attach directly.
+
+\begin{lemma}[Contraction]\label{lem:contraction}
+If $t\ge4$ and $2t'\le t+2$, then $4t'\le3t$.
+\end{lemma}
+\begin{proof}
+Double the second inequality and use $4\le t$.
+\end{proof}
+
+\paragraph{Search contract.}
+A valid state contains the attachment region, has positive integer
+size $t$, a pivot and at most $t$ distinct branches. Each classification
+uses lists of total length at most $t$. Away and strong branches are
+retained in every vote involving them. An away branch gives a valid
+state of size $t'$ with $4t'\le3t$. A strong branch gives a correct
+edge. In the absence of either kind of branch the pivot is a correct
+vertex of the attachment region. These hypotheses are the geometric
+part of the centroid interface.
+
+\begin{theorem}[Counted linear search]\label{thm:linear}
+Under the search contract, the centroid procedure returns a correct
+location using at most $12t$ requests.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:tournament}, checking the survivors detects any
+away or strong branch. A continuing state has strictly smaller positive
+size, so $t+1$ rounds suffice. The reduction costs at most $t$ and
+classification at most $2t$. Induction on the allowed rounds bounds
+a terminating round by $3t$ and a continuing search by
+$3t+12t'\le12t$. The query interpreter appends the classification
+trace to the elimination trace, and the continuation trace only
+when the state changes.
+\end{proof}
+
+If the search ends at a vertex, test only the unvisited sides incident
+there for persistence without $x$. Failure identifies a weak edge since
+the current vertex has no outgoing arrow. Follow precisely these edges
+and repeat. The unvisited sides at a vertex are disjoint and have at
+most $k$ taxa in total.
+
+\begin{lemma}[Counted expansion]\label{lem:expansion}
+For a finite rooted branch plan whose outgoing test lists have total
+length at most $k$ per vertex, the program following failing tests
+returns a list of $s$ edges at cost at most $k(s+1)$.
+\end{lemma}
+\begin{proof}
+A successful test skips the plan below its edge. A failing test records
+the edge and executes its child plan. Apart from the initial vertex,
+every visited vertex is charged to one returned edge. The requests at
+any vertex form prefixes of the lists there, giving the inequality
+by induction on the plan.
+\end{proof}
+
+\begin{lemma}[Internal-edge ledger]\label{lem:ledger}
+Let $e_i$ be the internal-edge count after insertion $i$ and $s_i$
+the number contracted then. If $e_i+s_i=e_{i-1}+c_i$ with
+$c_i\le1$, then $e_m+\sum_i s_i\le e_0+m$.
+\end{lemma}
+\begin{proof}
+Sum the identities over the insertions. Subdivision creates at most
+one net internal edge. Attaching at a vertex creates none, and
+contracting a weak subtree removes its internal edges.
+\end{proof}
+
+\begin{theorem}[Centroid accounting]\label{thm:accounting}
+Consider $m\le n$ adaptive insertions with search size at most $n$,
+valid preparation, the search contract and expansion lists of load at
+most $n$ per vertex. Suppose the update on each correct location and
+its actual list of $s_i$ returned edges preserves validity and satisfies
+$e_i+s_i\le e_{i-1}+1$. The final state is valid and the total request
+count $C$ satisfies
+\[
+              C+n e_m\le 14nm+n e_0.
+\]
+In particular the procedure starting with $e_0=0$ uses at most
+$14n^2$ requests.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:linear} and Lemma~\ref{lem:expansion} bound the
+stage trace by $13n+ns_i$. Adding $ne_i$ gives at most
+$14n+ne_{i-1}$. Induction gives validity and the potential bound.
+Equivalently, with exact ledger balances use Lemma~\ref{lem:ledger}
+to bound the contraction term in the sum of stage costs.
+\end{proof}
+
+In the adjacency implementation the centroid, active representatives
+and side lists for surviving candidates take $O(t)$ time in a round.
+The geometric decrease gives linear search time per insertion.
+An expansion plan can be evaluated lazily in $O(k)$ time per visited
+vertex by traversing its disjoint branches. For a branch $A$, an
+outside anchor can be found in a common taxon list by at most
+$|A|+1$ membership tests. Thus the same ledger gives $O(n^2)$ total
+time. Materializing a complete decision tree or all plans in advance
+would not give this time bound.
+
+\section{Concordance factors and the global quartet table}
+
+For a quartet in the order $a,b,c,d$, let
+$p=(p_{ab\mid cd},p_{ac\mid bd},p_{ad\mid bc})$ be its gene-tree
+concordance factors (CFs), the probabilities of the three unrooted
+pairings. The strict-cut decoder $D$ identifies a pairing by the
+unique coordinate different from the other two, which must agree.
+It returns unresolved if there is no such coordinate.
+
+\begin{lemma}[Equality pattern]\label{lem:pattern}
+The decoder returns the first pairing exactly when $p_1=p_2$ and
+$p_0\ne p_1$, using indices $0,1,2$. Cyclic permutations give the
+other cases.
+\end{lemma}
+\begin{proof}
+If exactly one pair agrees, its missing index determines the output.
+If zero or three pairs agree the equality pattern is unresolved.
+Transitivity excludes exactly two equal pairs.
+\end{proof}
+
+Under the standard network multispecies coalescent on a rooted binary
+species network, TINNiK's Definition 6 and Theorem 1~\cite{tinnik}
+identify this response with the tree of blobs of the induced quartet
+for generic numerical parameters. The exceptional coordinate may be
+smaller than either of the equal coordinates. We use the local
+identification on each quartet. In Lean this hypothesis is represented
+by the predicate \texttt{Strict} on the switching family or by the
+honesty of the exact decoded graph oracle. No analogous CF assumption
+is made for other inheritance models.
+
+A B-quartet is an unresolved quartet of the \emph{global} tree of
+blobs. Recover that tree before testing entries in the table. Let
+$d(a,b)$ count the oriented sides separating $a$ and $b$, hence twice
+their graph distance with unit edge lengths.
+
+\begin{lemma}[Four-point test]\label{lem:point}
+For the common split tree the quartet $a,b,c,d$ is unresolved exactly
+when
+\[
+  d(a,b)+d(c,d)=d(a,c)+d(b,d)=d(a,d)+d(b,c).
+\]
+\end{lemma}
+\begin{proof}
+Each side with zero, one, three or four of the taxa contributes
+equally to the three sums. A side separating $ab$ from $cd$ contributes
+zero to the first sum and two to each other sum. Nesting excludes
+a different pairing supported by another side. Permuting the labels
+proves the criterion for all pairings.
+\end{proof}
+
+\begin{corollary}[Exact CFs and the B table]\label{cor:cf}
+Under the local strict-cut identification, $B(n)$ adaptively requested
+exact CF triples suffice for the tree of blobs. Its complete B-quartet
+indicator table can be produced in $O(n^4)$ time with unit-cost CF access.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:pattern} gives the oracle for Theorem~\ref{thm:family}.
+Compute distances by one tree traversal per leaf in $O(n^2)$ time.
+Lemma~\ref{lem:point} needs constant work at each of the
+$\binom n4$ entries. The factor of two can be omitted throughout.
+\end{proof}
+
+This is a promise on the input CFs. The table addresses the
+network-compatible case relevant to \texttt{allman2023.5}. The least
+closure of arbitrary labels under the B-quartet inference rule
+in~\cite{allman2023,tinnik} is a different computational problem.
+
+\section{Finite samples and a safe request limit}
+
+Fix the deterministic choices of the query program. Let $T$ be its
+trace with the exact decoder and let $Q=|T|$. Suppose $\gamma>0$ is
+a lower bound on every nonzero difference $|p_i-p_j|$ on $T$.
+Declare estimated coordinates equal when their absolute difference is
+at most $\tau$ and require precisely one close pair to report a split.
+Ambiguous patterns give an unresolved answer.
+
+\begin{lemma}[Margin stability]\label{lem:margin}
+If every coordinate on $T$ has error strictly below $\epsilon$ and
+$2\epsilon\le\tau$, $\tau+2\epsilon\le\gamma$, then the estimated
+execution has the same trace and output as the exact one. In
+particular $\epsilon=\gamma/4$ and $\tau=\gamma/2$ suffice.
+\end{lemma}
+\begin{proof}
+A true equality gives an estimated difference strictly below
+$2\epsilon$. A true inequality yields a difference strictly above
+$\gamma-2\epsilon$. Thus every reference response agrees, and
+Lemma~\ref{lem:replay} applies.
+\end{proof}
+
+\begin{lemma}[Request limits]\label{lem:cap}
+Limiting a program to $L$ requests preserves its complete execution
+whenever the reference trace fits. A guarded program additionally
+rejects a tuple with repeated labels before querying it. For the
+consensus program, the guarded run at limit $B(n)$ with the exact
+strict-cut decoder succeeds and preserves its trace.
+\end{lemma}
+\begin{proof}
+Return the value at a terminal node even if the remaining limit is
+zero. At a query node abort if there is no remaining allowance or if
+the guard rejects the tuple. Otherwise issue the query and recurse with
+one unit less. Induction gives the unconditional bound and preservation
+under sufficient allowance and valid tuples. A discrepancy, including
+abortion, requires a reference-trace error under these hypotheses by
+Lemma~\ref{lem:replay}. Lemma~\ref{lem:pattern} and
+Theorem~\ref{thm:family} provide valid requests within $B(n)$ for
+the exact decoder.
+\end{proof}
+
+For each $q\in T$ and coordinate $j$, let the estimate $\widehat p_j(q)$
+average $M\ge1$ measurable observations in $[0,1]$ with common mean
+$p_j(q)$, independent across loci for that particular coordinate and
+quartet. Bernoulli indicators of the restricted gene-tree topology give
+such estimates for independent true gene trees. All requests can use
+the same gene trees.
+
+\begin{lemma}[Simultaneous error]\label{lem:tail}
+For a fixed list of $Q$ quartets, the probability that any coordinate
+error reaches $\epsilon\ge0$ is at most $6Q\exp(-2M\epsilon^2)$.
+\end{lemma}
+\begin{proof}
+A centred observation in this model is sub-Gaussian with variance proxy
+$1/4$ by the bounded-variable inequality of Hoeffding~\cite{hoeffding}.
+The sum of the independent centred observations has proxy $M/4$.
+Bounding each tail at $M\epsilon$ and adding them gives
+$2\exp(-2M\epsilon^2)$ for an individual coordinate. Sum over the
+three coordinates and all positions in the list. The union bound
+allows dependence across estimates.
+\end{proof}
+
+\begin{theorem}[Adaptive execution]\label{thm:generic}
+For any finite decision tree with these estimator hypotheses on every
+request and the margin conditions on the reference trace, the
+probability of disagreeing with the exact output is bounded by
+$6Q\exp(-2M\epsilon^2)$. A cap at least $Q$ permits the same bound on
+disagreement or exhaustion. In particular for a centroid program with
+$Q\le 14n^2$, cap $14n^2$, threshold $\gamma/2$ and error tolerance
+$\gamma/4$, the bound is $84n^2\exp(-M\gamma^2/8)$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:tail} to the exact trace. Outside this error
+event, the coordinate triangle inequality preserves each equality test
+on that trace. Lemma~\ref{lem:replay} gives the exact execution.
+Lemma~\ref{lem:cap} identifies the capped reference output and trace.
+Substitution gives the displayed centroid coefficient.
+\end{proof}
+
+\begin{theorem}[Estimating the network's bridge splits]\label{thm:statistics}
+Assume the exact decoded oracle gives the local bridge splits.
+The guarded consensus estimator issues at most $B(n)$ valid requests
+on every data set. Under the estimator hypotheses on the exact trace
+alone and the margin conditions, it satisfies
+\[
+ \Pr(\text{incorrect bridge splits or abort})\le6Q\exp(-2M\epsilon^2).
+\]
+At threshold $\gamma/2$ this is at most
+$6 B(n)\exp(-M\gamma^2/8)$ with $\epsilon=\gamma/4$.
+For $n\ge4$ and $0<\eta<1$, failure probability at most $\eta$ is
+ensured by
+\[
+      M\ge \frac{8}{\gamma^2}\log\!\left(\frac{6B(n)}{\eta}\right).
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:bridge} identifies the target with the common sides.
+By Lemmas~\ref{lem:pattern} and~\ref{lem:cap} the exact decoder gives
+that target and the reference execution survives the guard. On the
+complement of the error event in Lemma~\ref{lem:tail}, the estimated
+gap of each equal pair is below $\tau$ and that of each unequal pair
+is above $\tau$. Lemma~\ref{lem:replay} gives the same successful
+guarded result. Errors at requests off the exact trace need no separate
+probability estimates. The last two bounds follow by substitution and
+solving for $M$.
+\end{proof}
+
+\begin{corollary}[Unknown margin]\label{cor:consistent}
+For a fixed identifiable input and a fixed policy, the guarded
+estimator with $\tau_M=M^{-1/4}$ is consistent without access to the gap.
+\end{corollary}
+\begin{proof}
+Choose the least positive coordinate difference on the finite reference
+trace, or any positive $\gamma$ if there is none.
+Eventually $2\tau_M\le\gamma$. Set $\epsilon_M=\tau_M/2$.
+Theorem~\ref{thm:statistics} bounds failure by
+$6Q\exp(-\sqrt M/2)$, which tends to zero.
+\end{proof}
+
+These bounds are pointwise in the input parameters. They do not bound
+errors in gene-tree estimation from sequences or the cost of obtaining
+the CFs. With almost-everywhere measurability the formal bounds use the
+real-valued outer measure of each failure set. For the discrete
+gene-tree experiment these are ordinary probabilities.
+
+\section{Formal and computational scope}
+
+The Lean graph is a finite ranked rooted DAG with the degree conditions
+in Section~2. Its oracle tests a one-arc boundary after restriction to
+active ancestors. The program receives only the ordered taxa and oracle
+answers. Lean verifies the graph criterion, consensus reconstruction,
+validity of the trace, integer query budget and the adversarial graph
+construction. The connection to the semi-directed normalization
+conventions and the linear-time adjacency implementation are arguments
+above. The centroid program has the stated geometry and update
+contracts. The consensus theorem is independent of them.
+
+For the statistical application the cited model identification is an
+input. Lean proves the CF decoder, the four-point entry test, bounded
+observation estimates, adaptive and guarded probability bounds, and the
+limit with a shrinking threshold. The arithmetic time for producing the
+table and the rearrangement giving the sufficient sample size are paper
+deductions. The proof map in the accompanying source identifies each
+statement and records its dependencies. The computational checks compare
+an adjacency implementation and the executable Lean program against
+independently computed restrictions, switchings and quartet tables.
+
+\begin{thebibliography}{9}
+\bibitem{frohn} M. Frohn, N. Holtgrefe, L. van Iersel, M. Jones, and S. Kelk.
+Reconstructing semi-directed level-1 networks using few quarnets.
+\emph{Journal of Computer and System Sciences} 152 (2025), 103655.
+\url{https://doi.org/10.1016/j.jcss.2025.103655}.
+\bibitem{huber} K. T. Huber, L. van Iersel, M. Jones, V. Moulton, and
+L. Veenema-Nipius. When are quarnets sufficient to reconstruct
+semi-directed phylogenetic networks? \emph{Bulletin of Mathematical
+Biology} 87 (2025), 136.
+\url{https://doi.org/10.1007/s11538-025-01510-5}.
+\bibitem{allman2023} E. S. Allman, H. Ba\~nos, J. D. Mitchell, and J. A. Rhodes.
+The tree of blobs of a species network: identifiability under the coalescent.
+\emph{Journal of Mathematical Biology} 86 (2023), 10.
+\url{https://doi.org/10.1007/s00285-022-01838-9}.
+\bibitem{tinnik} E. S. Allman, H. Ba\~nos, J. D. Mitchell, and J. A. Rhodes.
+TINNiK: inference of the tree of blobs of a species network under the
+coalescent model. \emph{Algorithms for Molecular Biology} 19 (2024), 23.
+\url{https://doi.org/10.1186/s13015-024-00266-2}.
+\bibitem{rhodes} J. A. Rhodes, H. Ba\~nos, J. Xu, and C. An\'e.
+Identifying circular orders for blobs in phylogenetic networks.
+\emph{Advances in Applied Mathematics} 163 (2025), 102804.
+\url{https://doi.org/10.1016/j.aam.2024.102804}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13\textendash 30.
+\url{https://doi.org/10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

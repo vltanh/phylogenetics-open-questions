@@ -1,0 +1,201 @@
+version: v0.4
+project:
+  name: Direct hardwired Robinson–Foulds distance by forest leaf groups
+  description: Let $M,E$ count vertices and arcs across the inputs. Cut all arcs entering vertices with multiple
+    parents. Let $g$ count components containing labelled sinks across both forests, including an extra group
+    on each side with missing labels. On an address-sized word RAM with $w=\Theta(\log(M+E+2))$ and word-sized
+    labels, exact multiset RF takes deterministic $O((M+E)(1+g/w))$ time and $O(M+E)$ words without building
+    the cluster collections. A reduction from Orthogonal Vectors gives a conditional obstruction to a truly
+    subquadratic general algorithm.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W01
+  - 68R10
+  - 92D15
+sources:
+- title: Direct hardwired Robinson–Foulds distance by forest leaf groups
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: Lean checks reachability within the cut forest, scan certificates under the parent and scan-order
+    conditions, split detection, interval moments, key comparison, total overlap, strict-set pairing, charge
+    preservation and the paths in the Orthogonal Vectors gadget. The paper constructs the certificates, interprets
+    the dominator trees and derives the graph sizes and time bounds.
+- title: Faster computation of the Robinson–Foulds distance between phylogenetic networks
+  type: article
+  relationship: background
+  location: https://doi.org/10.1016/j.ins.2012.01.038
+  note: General packed time bound and the question of direct comparison.
+- title: 'Scan-First Search and Sparse Certificates: An Improved Parallel Algorithm for k-Vertex Connectivity'
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/0222013
+  note: Scan-first forests and sparse certificates.
+- title: An Equivalence Class for Orthogonal Vectors
+  type: article
+  relationship: background
+  location: https://arxiv.org/abs/1811.12017
+  note: Low-dimensional Orthogonal Vectors.
+- title: 'Phylogenetic Networks: Modeling, Reconstructibility, and Accuracy'
+  id: doi:10.1109/TCBB.2004.10
+  location: https://doi.org/10.1109/TCBB.2004.10
+  relationship: background
+  type: article
+  note: Tripartition charges against edge heads.
+  author_endorsement: not-contacted
+- title: Fast algorithms for computing the tripartition-based distance between phylogenetic networks
+  id: doi:10.1007/s10878-006-9025-5
+  location: https://doi.org/10.1007/s10878-006-9025-5
+  relationship: background
+  type: article
+  note: Vertex matching convention and bounds on binary networks.
+  author_endorsement: not-contacted
+- title: Dominators in Linear Time
+  id: doi:10.1137/S0097539797317263
+  location: https://doi.org/10.1137/S0097539797317263
+  relationship: background
+  type: article
+  note: Dominator tree preprocessing bound.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The bound is linear for $g=O(w)$, even with unbounded reticulation indegree. It improves the general
+    packed bound when $g=o(n)$ for $n$ distinct labels. With common labels it also gives the same time for
+    unweighted tripartitions by pairing reachable keys with dominator subtree moments. A strict speedup on
+    every unrestricted input regime remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the scan-order argument, local split tests, shared keys, cell intervals, exact
+      overlap, strict sets and reduction.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks reachability within the cut forest, scan certificates under the parent and scan-order
+    conditions, split detection, interval moments, key comparison, total overlap, strict-set pairing, charge
+    preservation and the paths in the Orthogonal Vectors gadget. The paper constructs the certificates, interprets
+    the dominator trees and derives the graph sizes and time bounds.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The tests use explicit reachable sets, vertex deletion and Orthogonal Vectors instances to compare
+    keys and distances with independent computations.
+alignment:
+  status: lean-verified
+  statements:
+  - source: shape
+    lean: DirectRFChallenge.entry
+    module: DirectRF.Solution
+    status: formalized
+  - source: shape
+    lean: DirectRFChallenge.inside
+    module: DirectRF.Solution
+    status: formalized
+  - source: cert
+    lean: DirectRFChallenge.propagate
+    module: DirectRF.Solution
+    status: formalized
+  - source: cert
+    lean: DirectRFChallenge.certificate
+    module: DirectRF.Solution
+    status: formalized
+  - source: marks
+    lean: DirectRFChallenge.marks
+    module: DirectRF.Solution
+    status: formalized
+  - source: marks
+    lean: DirectRFChallenge.marked
+    module: DirectRF.Solution
+    status: formalized
+  - source: marks
+    lean: DirectRFChallenge.discard
+    module: DirectRF.Solution
+    status: formalized
+  - source: keys
+    lean: DirectRFChallenge.unique
+    module: DirectRF.Solution
+    status: formalized
+  - source: keys
+    lean: DirectRFChallenge.away
+    module: DirectRF.Solution
+    status: formalized
+  - source: keys
+    lean: DirectRFChallenge.expand
+    module: DirectRF.Solution
+    status: formalized
+  - source: keys
+    lean: DirectRFChallenge.interval
+    module: DirectRF.Solution
+    status: formalized
+  - source: keys
+    lean: DirectRFChallenge.compare
+    module: DirectRF.Solution
+    status: formalized
+  - source: agg
+    lean: DirectRFChallenge.multiplicity
+    module: DirectRF.Solution
+    status: formalized
+  - source: agg
+    lean: DirectRFChallenge.total_overlap
+    module: DirectRF.Solution
+    status: formalized
+  - source: agg
+    lean: DirectRFChallenge.distance
+    module: DirectRF.Solution
+    status: formalized
+  - source: refine
+    lean: DirectRFChallenge.refine
+    module: DirectRF.Solution
+    status: formalized
+  - source: trip
+    lean: DirectRFChallenge.paired_key
+    module: DirectRF.Solution
+    status: formalized
+  - source: trip
+    lean: DirectRFChallenge.eligibility
+    module: DirectRF.Solution
+    status: formalized
+  - source: trip
+    lean: DirectRFChallenge.strict_pair
+    module: DirectRF.Solution
+    status: formalized
+  - source: ov
+    lean: DirectRFChallenge.orthogonal
+    module: DirectRF.Solution
+    status: formalized
+  - source: ov
+    lean: DirectRFChallenge.test_path
+    module: DirectRF.Solution
+    status: formalized
+  - source: ov
+    lean: DirectRFChallenge.test_orthogonal
+    module: DirectRF.Solution
+    status: formalized
+  coverage: Let $M,E$ count vertices and arcs across the inputs. Cut all arcs entering vertices with multiple
+    parents. Let $g$ count components containing labelled sinks across both forests, including an extra group
+    on each side with missing labels. On an address-sized word RAM with $w=\Theta(\log(M+E+2))$ and word-sized
+    labels, exact multiset RF takes deterministic $O((M+E)(1+g/w))$ time and $O(M+E)$ words without building
+    the cluster collections. A reduction from Orthogonal Vectors gives a conditional obstruction to a truly
+    subquadratic general algorithm.
+acknowledgements: Lean 4 and Mathlib
+repository:
+  role: substantive-development

@@ -1,0 +1,957 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=24mm,vmargin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\ind}[1]{[\mkern1mu #1 \mkern1mu]}
+\newcommand{\lev}{\ell}
+\newcommand{\pa}{\operatorname{pa}}
+\newcommand{\zone}{\mathcal Z}
+\newcommand{\pin}{\mathcal P}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\definecolor{bluegreen}{RGB}{1,102,113}
+\definecolor{bright}{RGB}{174,65,22}
+\title{An approximation scheme for block parsimony\\on phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{}
+\hypersetup{pdftitle={An approximation scheme for block parsimony on phylogenetic networks},pdfauthor={The-Anh Vu-Le}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+In block parsimony all sites of a block must use the same displayed tree.
+For gap-free alignments on binary phylogenetic networks of any fixed
+level we give an efficient polynomial-time approximation scheme, with
+no bound on the number of sites, states or outgoing arcs of a gall.
+This answers the approximation question of Kelk, Pardi, Scornavacca
+and van Iersel. The proof controls how often two ancestral assignments
+can disagree by the sum of their parsimony costs. It then holds selected
+words fixed and optimizes the intervening regions exactly.
+For narrow blocks we give an exact algorithm taking
+$O(2^k N (b+1)p^b)$ operations at level $k$ on $N$ vertices, with
+$b$ effective columns and $p$ states, after column compression.
+For wider blocks, optimal assignments on batches give both an upper
+bound and a lower bound. Their difference is the sum of local costs
+of conflicting parent choices. These exact methods and a factor
+$k+1$ guarantee allow arbitrary nonempty sets of observed states.
+For transfer selection on a fixed tree, a greedy rule saves at least a
+third of the best savings from a matching of candidate transfers with
+at most one active transfer per block.
+\end{abstract}
+
+\section{One display per block}
+
+Nakhleh et al.~\cite[Definitions 4 and 6]{nak} define the parsimony score
+of a phylogenetic network (PSPN) using a partition into equal-length
+blocks. A block can represent a group of sites with a shared history
+of horizontal transfer. One minimizes the number of changes over the
+trees displayed by the network for each block, then sums over blocks.
+Here the partition may be arbitrary and is supplied with the data.
+For PSPN the network is fixed. The related problem of choosing transfer edges
+on a species tree is FTMPPN~\cite[Definition 5]{nak}.
+
+A direct method, Net2Trees~\cite[Theorem 1 and Fig.~2]{nak}, lists the
+displays. Jin et al.~\cite[Fig.~8]{jin} propose a linear-time heuristic
+for the sitewise score. Wheeler and Washburn~\cite{wheeler} use shared
+subgraphs in a resolution-based algorithm for character blocks.
+Fischer et al.~\cite[Theorem 5.7]{fischer} obtain a level-parameterized
+algorithm for a single character. Kelk et al.~\cite[\S5, p.~542]{kelk}
+describe the extension that stores a sequence of states at each
+component root. They prove that with unrestricted width even gap-free
+binary data on a binary level-one network having at most three exits
+per gall give an NP-hard problem~\cite[Theorem 1]{kelk}. Their
+Corollary 2 gives APX-hardness when gaps are allowed as wildcards.
+
+D\"ocker, Linz and Wicke~\cite[Theorem 4]{docker} give a factor $k+1$
+bound for arbitrary displays of level-$k$ networks on gap-free data.
+Theorem~\ref{thm:scheme} gives a $(1+\varepsilon)$ guarantee in time
+$f(k,1/\varepsilon)$ times a polynomial in the input length. In
+particular this answers the PTAS question in~\cite[\S5]{kelk}.
+The dependence on $1/\varepsilon$ is large. Word evaluation and
+conflict analysis give alternatives with an explicit instance-specific
+certificate.
+
+\paragraph{Network.}
+Let $V$ have $N$ vertices, with the taxa at its leaves. A rooted binary
+network is a simple acyclic digraph with unique root of outdegree two,
+internal tree vertices of indegree one and outdegree two, reticulations
+of indegree two and outdegree one, and leaves of indegree one. A single
+taxon and an artificial root with one child are harmless. Write
+$P_0(v),P_1(v)$ for the parents of $v$, repeating the parent of
+an ordinary vertex and using a marker $\bot\notin V$ twice at the root.
+A switching $s$ selects $P_s(v)=P_{s(v)}(v)$ with $s(v)\in\{0,1\}$.
+Following selected parents always reaches the root.
+The undirected graph is obtained by ignoring the arc directions.
+The level $k$ bounds the number of reticulations in each nontrivial
+biconnected component.
+
+\paragraph{Score.}
+Fix one block, a nonempty alphabet $A$ of size $p$ and a finite set $I$
+of columns. Each column $i$ has a nonnegative integer weight $w_i$,
+usually one. A word $x$ lies in $A^I$. Put
+\[
+ d(x,y)=\sum_{i\in I}w_i\ind{x_i\ne y_i},
+ \qquad E_U(s,X)=\sum_{\substack{v\in U\\P_s(v)\ne\bot}}
+                d(X_v,X_{P_s(v)}).
+\]
+Thus $E=E_V$ counts arcs by their heads. At each taxon one prescribes
+a symbol per site or, more generally, a nonempty set of allowed symbols.
+A wildcard allows all symbols. A gap-free instance fixes every taxon
+word. The block optimum $\opt$ minimizes $E(s,X)$ over switches and
+assignments respecting the observations.
+
+This energy gives the displayed-tree score. In a switching an
+unlabelled terminal branch can copy its attachment at zero cost.
+Prune these branches and suppress unary vertices, dropping a unary
+root if necessary. Each path costs at least its endpoint distance, and
+this bound is attained by copying one endpoint until the last edge.
+These operations produce a displayed tree, and conversely one can
+extend a displayed image to a switching by choosing remaining parents
+arbitrarily. The image already contains every taxon. Any extra branches
+are free, as is a path above its root. The argument allows adjacent
+reticulations.
+
+\begin{lemma}\label{lem:independent}
+If each block $j$ has cost $c_j(s)$ after optimizing its labels, the
+optimum with separate switches is $\sum_j\min_s c_j(s)$. Subdividing
+a common block into independently optimized batches gives a lower
+bound on its optimum.
+\end{lemma}
+\begin{proof}
+Choose a minimizing switching in each block. Conversely, each term in
+any solution dominates its separate minimum. For a subdivision with
+a common switch the original costs add over the batches, since labels
+are chosen independently by site once the switch is fixed.
+\end{proof}
+
+\section{Single-entry parts and distance layers}
+
+Delete all bridges of the undirected graph and use the resulting
+components, including isolated vertices, as \emph{parts}. Each
+nonsingleton part has internal minimum degree at least two, since every
+remaining edge lies on a cycle. It has no cut vertex. Such a vertex
+would need two neighbors in each of at least two components of its
+deletion, since one neighbor would give a bridge. This contradicts the
+degree bound three. Thus a nonsingleton part is a blob and contains
+at most $k$ reticulations. A reticulation and both its parents belong
+to one part. The paths from the root to the two parents followed by
+their arcs into the reticulation give a cycle after their last common
+vertex before the reticulation. The parts contract to a tree. Every
+bridge points away from the root part by reachability.
+
+Write $e_B$ for the entry of part $B$, the head of its incoming
+bridge or the root, and $a_B$ for its unique parent or $\bot$.
+All other vertices have both parents in $B$. In particular every
+switching connects every vertex of $B$ back to $e_B$ within $B$.
+These properties give the single-entry structure used below, as
+in the decomposition of~\cite[Lemmas 5.3 to 5.5]{fischer}.
+The exact algorithms need only an ordered list with children before
+parents, a partition with such entries and the bound on reticulations.
+The order and properties remain meaningful with several roots attached
+to the same marker.
+
+\begin{lemma}\label{lem:survey}
+There are nonnegative integer depths $\lev(v)$ with adjacent depths
+differing by at most one. Each part has its unique minimum at $e_B$,
+with depth zero for a root and $\lev(a_B)+1$ otherwise. Each vertex
+of positive depth has a neighbor of depth one less, in its own part
+unless it is the entry.
+\end{lemma}
+\begin{proof}
+Use shortest undirected path lengths from $e_B$ within $B$ and
+add the entry depth. The internal paths exist by following selected
+parents. Entries can be processed from parents to children since
+each part's entry precedes every other member in topological order.
+Shortest paths give the claimed neighbor and depth inequalities
+inside a part. At a nonroot entry use its external parent. In the
+bridge decomposition these are just breadth-first distances from
+the root.
+\end{proof}
+
+\section{Exact evaluation on words}
+
+Permit an additional nonnegative integer cost $Q_v(x)$ for assigning
+word $x$ to vertex $v$. Include a table for the marker, initially
+zero. Its state never incurs an edge cost. In a threshold test at $K$,
+put cost $K+1$ on a forbidden word and zero elsewhere. For exact
+minimization with nonempty masks, $K=N\sum_i w_i$ suffices.
+
+\begin{lemma}\label{lem:fibres}
+For a table $f$ on words, the transform
+$Tf(x)=\min_y\{f(y)+d(x,y)\}$ takes $O((b+1)p^b)$ operations for
+$b=\abs{I}$. For each coordinate $i$, once in any order, replace
+$f$ by
+\[
+ x\longmapsto \min\{f(x),\,w_i+\min_{\alpha\in A}
+             f(x[i\leftarrow\alpha])\}.
+\]
+\end{lemma}
+\begin{proof}
+After processing a subset, the minimum permits changes only in that
+subset and charges their weights. The next coordinate can remain
+unchanged or change to any other symbol. Including the original
+symbol in the paid minimum cannot improve on keeping it.
+This proves the invariant inductively. For a fixed set of other
+symbols, compute the minimum once and update that entire fibre.
+Each coordinate therefore needs linear work in the table size.
+\end{proof}
+
+\begin{lemma}\label{lem:step}
+For fixed switches, remove the first remaining vertex $v$ in
+child-before-parent order. Add $TQ_v$ to the table at its selected
+parent, or the constant $\min_x Q_v(x)$ at the marker. The minimum
+bill, including the remaining arc costs and all remaining tables,
+is unchanged.
+\end{lemma}
+\begin{proof}
+Condition on all remaining states. Only $Q_v$ and the incoming term of
+$v$ involve its state. Their minimum is the added term, and an
+attaining state can be restored.
+\end{proof}
+
+\begin{lemma}\label{lem:piece}
+Let a consecutive initial piece have $q$ reticulations, with every
+possible parent of its vertices either internal or a single outside
+port. Run elimination separately for its $2^q$ local switchings.
+Take the pointwise minimum of the resulting port tables, leaving
+other surviving tables untouched. The optimal bill over all switches
+is unchanged.
+\end{lemma}
+\begin{proof}
+The $q$ independent bits describe every possible choice of parents in
+the piece. By Lemma~\ref{lem:step}, eliminating them for a fixed
+choice affects no surviving table except at the port. For each fixed
+choice of outside switches and states, the piece's optimum thus
+depends only on the port word. The minimizing local bits for that
+word and the minimizing states extend the outside solution.
+\end{proof}
+
+\begin{theorem}\label{thm:block}
+For a child-before-parent list split into consecutive pieces as
+above, process the pieces in order and return the minimum marker
+table entry. This computes the exact optimal bill. Using the
+threshold tables, the result is at most $K$ if and only if there
+is a feasible switching and extension costing at most $K$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:fibres} implements each transform. Repeated application
+of Lemma~\ref{lem:piece} leaves only the marker to minimize. A forbidden
+assignment already costs more than $K$, while any feasible one pays
+only for selected arcs.
+\end{proof}
+
+\begin{theorem}\label{thm:layout}
+The single-entry parts give a legal schedule with at most $k$
+reticulations in each piece. On a binary network the optimum and a
+witness can be obtained in $O(2^kN(b+1)p^b)$ operations and
+$O(Np^b)$ table space, excluding input and output.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:survey}, a part of maximal entry depth among the
+remaining parts has no remaining child part. Take it first, ordered
+internally by the supplied list, with port $a_B$. Repeating this
+constructs the schedule needed by Theorem~\ref{thm:block}. The
+total cost is unaffected by any reordering of the vertex sum.
+Equivalently process the parts in postorder of the bridge tree.
+Bridge detection by a depth-first search and bucketing vertices by
+part in the supplied order take linear time.
+
+At each local switching work only on the piece and its port.
+Keep each input table with its child-part contributions and store
+a winning bit string for each port word. Once a port word is known,
+rerun the winning elimination in its piece and trace in reverse
+order, minimizing each table plus its distance to the chosen parent.
+This costs at most another pass of the indicated size. Bit strings
+take at most $O(\abs{B}p^b)$ space in part $B$. Words can be
+indexed by base-$p$ integers, iterating over the digits as needed.
+When $p=1$ the unique word requires no table indexing.
+\end{proof}
+
+\begin{theorem}\label{thm:merge}
+Suppose copies of a site differ only by a permutation of the
+alphabet, applied to all unary tables of that site. One representative
+coordinate with weight equal to its multiplicity yields the exact
+common-block optimum. Each copy's symbols can be recovered by the
+inverse permutation.
+\end{theorem}
+\begin{proof}
+For a fixed switching expand the weighted cost by sites. Both distance
+and unary charges are sums of single-site terms, so independent
+minimizers combine to attain the sum of minima. Relabelling any
+one site by a bijection preserves all equality tests and reindexes
+its feasible assignments. Grouping equal costs gives the weighted
+representative sum for every switching. Minimizing it by
+Theorem~\ref{thm:block} gives the claim. The same reasoning applies
+to copies with positive integer weights by summing the weights.
+\end{proof}
+
+For masks, sort the symbols of each column by their incidence vectors
+over taxa. Equal vectors can be ordered arbitrarily. The resulting
+ordered vectors form a canonical key. Comparison sorting with
+$N$-bit vectors takes $O(Np\log(p+1))$ time per column.
+A trie can group the keys in time linear in their length.
+Any column with a common allowed symbol across all taxa can be set
+constant and dropped. Thus $b$ in the exact algorithm can count
+just the remaining classes. This gives fixed-parameter tractability
+in $(k,b,p)$. The $p^b$ factor can be prohibitive even on a tiny
+network, which motivates an alternative.
+
+\section{Conflict certificates for wide blocks}
+
+\begin{lemma}\label{lem:ratio}
+For any assignment $X$ and any switches $s,t$,
+$E(t,X)\le(k+1)E(s,X)$. In particular the best extension on any one
+switching is a $(k+1)$-approximation, even with masks.
+\end{lemma}
+\begin{proof}
+Use the sitewise expansion of Theorem~\ref{thm:merge}. In one part
+and one site, if the selected internal arcs under $s$ cost zero, the
+assignment is constant there by connectivity. All internal choices
+then cost zero. Otherwise the internal cost is at least one and at
+most $k$ new changes can be incurred, one per reticulation. Entry
+charges are unchanged. Sum over parts, weight and sum over sites,
+then take an optimal feasible $(s,X)$ and reoptimize on $t$.
+\end{proof}
+
+This proof applies to a wildcard by keeping its chosen symbol in $X$.
+The APX-hardness cited in~\cite[\S9]{docker} excludes a PTAS with
+wildcards unless $\mathrm{P}=\mathrm{NP}$. It is compatible with the
+constant factor in Lemma~\ref{lem:ratio}.
+
+Divide a block into batches $j$. For any feasible batch words $X^j$
+let $f_{vj}(b)$ be the weighted Hamming cost from $v$ to parent
+$P_b(v)$ in batch $j$, taken as zero at the root. Define
+\[
+ m_{vj}=\min_b f_{vj}(b),\quad
+ D_v=\min_b\sum_j (f_{vj}(b)-m_{vj}),\quad
+ \Delta=\sum_v D_v .
+\]
+Use a common switch $\hat s$ choosing the smaller total offer
+$\sum_j f_{vj}(b)$ at each $v$, with either choice in a tie.
+
+\begin{lemma}\label{lem:vote}
+With these words held fixed, $\hat s$ minimizes the total cost.
+\end{lemma}
+\begin{proof}
+The term at $v$ depends only on its own parent bit and the given
+words. The separate minimizing bits form a legitimate switching.
+\end{proof}
+
+\begin{theorem}\label{thm:regret}
+Let $(s^j,X^j)$ be optimal private batch solutions with total cost $L$.
+Let $X$ concatenate their words and $U$ be the cost of an optimal
+extension on $\hat s$. Then
+\[
+ L\le\opt\le U\le E(\hat s,X)=L+\Delta.
+\]
+In particular $\Delta=0$ certifies optimality.
+\end{theorem}
+\begin{proof}
+The restriction of any shared solution to a batch is feasible there,
+giving the lower bound. Each private solution pays $m_{vj}$ at every
+vertex. Otherwise changing only that vertex's bit strictly improves
+it. Lemma~\ref{lem:vote} thus gives cost $L+\Delta$ by summing the
+minimum totals at all vertices. Reoptimizing labels can only save cost.
+\end{proof}
+
+By Lemma~\ref{lem:ratio}, evaluating each private assignment with the
+common bits costs at most $k+1$ times its private cost. Thus
+$L+\Delta\le(k+1)L$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.82cm,>=Stealth,vertex/.style={circle,fill,inner sep=1.5pt}]
+\node[vertex] (r) at (-1.3,4) {};
+\node[vertex] (b) at (0,3.2) {};
+\node[vertex] (l) at (-1,2.1) {};
+\node[vertex] (u) at (1,2.1) {};
+\node[vertex] (h) at (0,1.0) {};
+\node (o) at (-2.6,0) {$d:00$};
+\node (x) at (-1.35,0) {$a:10$};
+\node (y) at (1.35,0) {$b:01$};
+\node (z) at (0,0) {$c:11$};
+\foreach \from/\to in {r/o,r/b,b/l,b/u,l/x,u/y,h/z}
+ \draw[->] (\from) -- (\to);
+\draw[->,very thick,bluegreen] (l) -- (h);
+\draw[->,very thick,bright] (u) -- (h);
+\node[anchor=west] at (2.5,2) {
+\begin{tabular}{lccc}
+\toprule
+Parent of $h$ & Site 1 & Site 2 & Total\\
+\midrule
+\textcolor{bluegreen}{Left} & 1 & 2 & 3\\
+\textcolor{bright}{Right} & 2 & 1 & 3\\
+\bottomrule
+\end{tabular}};
+\node[anchor=west] at (0.10,1) {$h$};
+\end{tikzpicture}
+\caption{The informative splits are $ac\mid bd$ and $bc\mid ad$.
+Each private optimum costs one. The common block costs three.
+Optimal private extensions disagree on which incoming arc of $h$
+can have zero cost, giving $D_h=1$.}
+\end{figure}
+
+\begin{lemma}\label{lem:branch}
+If $\Delta>0$ there is a vertex with $D_v>0$ having distinct parents.
+Forcing either parent keeps the same legal elimination order and
+pieces and removes one binary choice. The minimum of the two
+restricted optima is the current optimum.
+\end{lemma}
+\begin{proof}
+At an ordinary vertex all differences in the definition of $D_v$
+vanish. Choose a positive summand and repeat the forced parent in
+both slots. This introduces no new parent, so every order and port
+constraint persists. Every switching chooses one of the two parents,
+and each restricted switching extends to the corresponding original
+one with identical cost.
+\end{proof}
+
+\paragraph{Use in search.}
+For a block of $m\ge1$ sites and batch width $1\le c\le m$, the
+batch solves take $O(2^k N m p^c)$ operations before optional
+compression. Voting takes $O(Nm)$ and reoptimization costs
+$O(Npm)$ by a single-site tree recurrence. A budgeted search
+branches on a largest positive $D_v$. Keep a feasible incumbent
+and a queue of subproblems ordered by lower bound. Children inherit
+the parent's bound, as forcing cannot reduce a private minimum.
+Discard bounds at least the incumbent. At interruption the lesser
+of the incumbent and the least remaining bound is a global lower
+bound, taking the incumbent when the queue is empty. With unrestricted
+time, Lemma~\ref{lem:branch} gives exact search of depth at most the
+total number of reticulations. The queue can be exponential. The
+batches are a relaxation only during search. The reported upper
+bound always uses one switching throughout the block.
+
+\section{Counting disagreements}
+
+The approximation scheme uses fixed words at all leaves. A
+preprocessing step ensures that every part containing a free
+vertex branches to at least two child parts.
+
+\begin{lemma}\label{lem:bypass}
+Let a set of unobserved vertices have a single possible external
+parent $a$ (possibly $\bot$) and a single outgoing bridge to $z$.
+Delete the set and give $z$ parent $a$. The minimum cost is
+unchanged, even with the surviving parent choices prescribed.
+For each threshold $K$ the optimum is at most $K$ exactly when
+an extension respecting the fixed words achieves that threshold.
+\end{lemma}
+\begin{proof}
+Follow selected parents from $z$ up to $a$. By the coordinate
+expansion in Theorem~\ref{thm:merge}, the path costs at least
+$d(X_a,X_z)$ for $a\ne\bot$. If $a=\bot$ the replacement makes $z$
+a root with zero incoming charge. Other surviving costs are
+unchanged. Conversely, fill the deleted vertices with $X_a$ or,
+in the root case, with $X_z$. Every deleted internal term is zero
+and the incoming term at $z$ has precisely the replacement cost.
+Any internal parent choices work. The threshold statement follows
+by taking an attaining minimum, since unconstrained words can
+always be overwritten at the fixed vertices with the specified data.
+\end{proof}
+
+Apply this to each part with one child part, including a unary
+artificial root. A leaf lies in a singleton part. Every other part
+has a descendant leaf in another part because the directed graph
+is finite and acyclic. The bypass changes only bridges. In the
+tree of parts it suppresses a unary vertex, so no parallel edge or
+cycle is introduced, and no other part changes its internal degrees.
+A nonroot external parent loses one child and gains one. If the
+deleted part contains the root, its child entry becomes the root.
+The remaining network is binary, possibly a single taxon, and its
+level does not increase. Call it \emph{normalized}.
+
+Fix a normalized network and compare two feasible solutions
+$(s,X)$ and $(t,Y)$ with costs $E$ and $F$ respectively. When
+working with one unweighted site write $x$ and $y$ for its scalar
+assignments and $E,F$ for the corresponding site costs. Put
+$\delta_v=\ind{x_v\ne y_v}$. A part is active if it contains a
+disagreement. Let $A_*$ be the number of active parts.
+
+\begin{lemma}\label{lem:touched}
+At a single site, $A_*\le 2(E+F)$.
+\end{lemma}
+\begin{proof}
+An active part is noisy if either solution has any change on a
+selected internal arc. The number $J$ of noisy active parts is
+at most the combined internal cost $I_*$. In any other active part,
+both assignments are individually constant by the zero-cost argument
+of Lemma~\ref{lem:ratio}. They therefore disagree everywhere there.
+Such a part has at least two outgoing bridges, since it contains
+a free vertex. Each bridge either leads to an active child part or
+carries a change in at least one solution. Each child has only one
+entering bridge. With $B_*$ the combined bridge cost this gives
+\[
+ 2(A_*-J)\le A_*+B_*,\qquad
+ A_*\le 2I_*+B_*\le 2(E+F).
+ \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:loss}
+With $C=4k+1$, the total disagreement of two extensions obeys
+\[
+ \sum_{v\in V} d(X_v,Y_v) \le C(E+F).
+\]
+\end{lemma}
+\begin{proof}
+Consider a single site. Let $r_v$ indicate a reticulation,
+$A_v$ indicate that its part is active, $c_v$ be the combined
+incoming cost at $v$, and $\pa(v)$ be the set of its actual
+parents, excluding the marker. Since a disagreement cannot occur
+at a leaf, $(\deg^+(v)+r_v)\delta_v\ge2\delta_v$. Also
+\[
+ \sum_{u\in\pa(v)}\delta_u+r_v\delta_v
+ \le \delta_v+c_v+2r_v A_v .
+\]
+At an ordinary nonroot vertex a disagreement at the parent must
+either persist at $v$ or meet a change. At a reticulation both
+parents belong to the same part and their indicators sum to at
+most $2A_v$. The root has no incoming term. Summing by incidence
+and writing $D=\sum_v\delta_v$ gives
+\[
+  2D\le\sum_v(\deg^+(v)+r_v)\delta_v
+      \le D+E+F+2k A_* .
+\]
+Apply Lemma~\ref{lem:touched}, then sum with weights by the
+site expansion of Theorem~\ref{thm:merge}.
+\end{proof}
+
+Agreement on the observed words is essential. If every leaf is a
+wildcard, different constant assignments can have positive
+disagreement and zero cost.
+
+\section{Simultaneous improvement with fixed boundary words}
+
+A plan has $h$ shifts. For each shift $r$ it partitions $V$ into
+zones and specifies a set $\pin_r$ of vertices whose words must
+stay fixed during that shift. Call these vertices pinned. Require
+that each vertex is pinned in at most two shifts and that a parent
+in a different zone from its child is pinned. The latter condition
+is required for every possible parent arc. A shift also keeps all
+taxon observations. The marker never needs a word fixed.
+
+\begin{lemma}\label{lem:average}
+Put $\lambda=6(4k+1)$. For each shift let $Y^r$ agree with $X$
+on $\pin_r$ and with $Y$ elsewhere. Then
+\[
+ \sum_r E_V(t,Y^r) \le h F+\lambda(E+F).
+\]
+\end{lemma}
+\begin{proof}
+A selected arc's cost can increase by at most the sum of the
+distances moved by its endpoints. In the switching each vertex
+meets at most three selected arcs, and it moves only when pinned.
+Its total contribution is at most $6d(X_v,Y_v)$. The result
+follows from Lemma~\ref{lem:loss}.
+\end{proof}
+
+\begin{lemma}\label{lem:forest}
+Fix a zone $Z$, a switching and one site. Given the symbols at
+pinned vertices and taxa, a forest recurrence minimizes the sum
+of charges with heads in $Z$, in $O(p\abs Z)$ time.
+\end{lemma}
+\begin{proof}
+If a selected parent is external, its symbol is known. Put the
+mismatch to that symbol into the child's unary table and replace
+the external parent by the marker. The original root has no
+such mismatch. Penalize a violation of a pinned or taxon symbol
+by $\abs Z+1$. A feasible assignment costs at most $\abs Z$,
+so every minimum respects the symbols. Eliminate in the
+restricted child-before-parent order by Lemma~\ref{lem:step}.
+At a site the message from a table $f$ to state $b$ is
+$\min\{f(b),1+\min_a f(a)\}$. A single minimum per vertex
+suffices. The component minima add at the marker.
+\end{proof}
+
+\begin{lemma}\label{lem:island}
+The best zone contribution for a whole block of $m$ sites is
+attained by a switching and a feasible extension. With $q_Z$
+reticulations in $Z$, it takes
+$O(2^{q_Z} \abs Z (1+pm))$ operations.
+\end{lemma}
+\begin{proof}
+Enumerate the independent bits at heads in $Z$ as in
+Lemma~\ref{lem:piece}. For each choice use the scalar forest of
+Lemma~\ref{lem:forest} separately at each site and take their
+weighted sum. The site expansion in Theorem~\ref{thm:merge} shows
+this is the exact minimum for these bits, since the pinned words
+fix each of their coordinates separately. Choose the least sum
+and restore attaining site assignments with the same bits.
+\end{proof}
+
+\begin{lemma}\label{lem:assemble}
+For each shift the zone minimizers assemble into one feasible
+switching and extension minimizing the entire cost subject to the
+pins. They minimize every zone's contribution simultaneously.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:island} in each zone. Copy bits and states by
+head. For a parent outside the zone the symbol is the prescribed
+one in the assembled solution. Thus each charged term retains
+its local value. Any competing pinned solution induces feasible
+choices in every zone, so its cost in each is at least that value.
+\end{proof}
+
+\begin{lemma}\label{lem:terminal}
+Starting from any feasible solution, repeatedly accept any strictly
+improving shift optimized subject to its pins. After at most the
+initial cost in accepted steps, the solution is stable. Its cost
+is at most that of every competitor respecting its pins for any
+one shift.
+\end{lemma}
+\begin{proof}
+Each strict decrease of an integer spends at least one unit of
+the initial cost. No shift can reduce cost below zero. If a
+pin-respecting competitor improved the final cost, the optimized
+shift of Lemma~\ref{lem:assemble} would do at least as well.
+\end{proof}
+
+\begin{theorem}\label{thm:stable}
+For an integer $a\ge1$, if $h\ge\lambda(2a+1)$, this procedure
+returns a solution costing at most $(1+1/a)\opt$.
+\end{theorem}
+\begin{proof}
+Compare the stable solution of Lemma~\ref{lem:terminal}, of cost
+$E$, to an optimum of cost $F$. Each patched optimum respects its
+shift's pins and every observation. Hence by Lemma~\ref{lem:average},
+\[
+ hE\le hF+\lambda(E+F).
+\]
+Since $E\ge F$ and $\lambda>0$, we have
+$(2a+1)(E-F)\le E+F$, equivalently $aE\le(a+1)F$.
+The argument includes $F=0$.
+\end{proof}
+
+\section{A plan of bounded size}
+
+The depth widths in one part control how many vertices a zone can
+have at its shallowest layer. In the full network a single layer
+can have arbitrarily many vertices. Zones therefore need both a
+depth band and a part identifier.
+
+\begin{lemma}\label{lem:slices}
+Within one part, at most $2(k+1)$ vertices have any given depth.
+\end{lemma}
+\begin{proof}
+Take a nonsingleton part $B$. Count internal incidences by heads
+as in Lemma~\ref{lem:loss}. Each vertex has at most one internal
+parent plus one extra for a reticulation. Thus
+$\sum_{v\in B}\deg_B(v)\le2\abs B+2k$. Since every internal degree
+is at least two, any subset $U$ satisfies
+$\sum_{v\in U}\deg_B(v)\le 2\abs U+2k$.
+
+Choose a predecessor one depth shallower for each nonentry in $B$.
+For a depth $n$, let $U$ be the vertices in $B$ of depth below $n$
+and let $T$ consist of the nonentries of depth at most $n$.
+Every member of $T$ uses one neighbor slot at its predecessor in
+$U$. Each nonentry in $U$ also reserves a slot for its own
+predecessor, distinct from any vertex that uses it as predecessor.
+Consequently
+\[
+ \abs T+\abs U\le 1+\sum_{v\in U}\deg_B(v)
+ \le 1+2\abs U+2k.
+\]
+There are at most $\abs T+1-\abs U\le2(k+1)$ vertices at depth $n$.
+The singleton case is immediate.
+\end{proof}
+
+\begin{theorem}\label{thm:cover}
+For any $h\ge1$ a normalized binary network admits a plan of
+$h$ shifts with at most
+\[
+ M=2(k+1)(2^h-1)
+\]
+vertices per zone.
+\end{theorem}
+\begin{proof}
+Use the depths and predecessors from Lemma~\ref{lem:survey}.
+For shift $0\le r<h$ assign band
+$j(v)=\lfloor(\lev(v)+r)/h\rfloor$ and pin vertices with
+$(\lev(v)+r)\bmod h$ equal to $0$ or $h-1$. Each vertex is pinned
+in at most two shifts. Adjacent vertices of different bands are
+both pinned.
+
+Process the parts from the root down. Give entry $e_B$ colour $B$
+if $a_B=\bot$ or $a_B$ belongs to a different band. Otherwise
+inherit the colour of $a_B$. A vertex of $B$ in the entry's band
+receives the entry colour. Every other vertex of $B$ receives
+colour $B$. Group by the pair (band, colour). Adjacent vertices
+in the same band have the same colour, by the within-part rule
+or by inheritance across a bridge. Hence every external parent
+is pinned.
+
+Consider band $j$ with smallest possible depth
+$n=\max\{0,jh-r\}$. Every vertex at this depth has its own part's
+colour. Indeed, if its entry belongs to the band then the vertex
+is the entry, and an external parent cannot be in that band.
+Thus the vertices of depth $n$ in a given zone lie in a single
+part. There are at most $2(k+1)$ by Lemma~\ref{lem:slices}.
+Every deeper vertex has its predecessor in the same band and
+hence in the same zone. At most two vertices choose any given
+vertex as predecessor. A vertex of positive depth uses one of
+its at most three neighbors as its own predecessor, while a root
+has at most two neighbors. There are at most $h$ successive
+depths, giving the stated geometric sum.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.68cm,>=Stealth]
+\foreach \d in {0,...,6} \node[font=\footnotesize,gray] at (-0.7,-\d) {\d};
+\node[font=\footnotesize] at (-0.7,0.72) {Depth};
+\fill[bluegreen!8,rounded corners] (0,0.37) rectangle (5.2,-1.4);
+\fill[bright!11,rounded corners] (0.9,-1.6) rectangle (4.3,-4.4);
+\fill[black!7,rounded corners] (0,-1.6) rectangle (0.82,-2.35);
+\fill[black!7,rounded corners] (4.38,-1.6) rectangle (5.2,-2.35);
+\fill[bluegreen!8,rounded corners] (0.77,-4.6) rectangle (2.46,-6.34);
+\fill[black!7,rounded corners] (2.65,-4.6) rectangle (4.43,-6.34);
+\fill[black!7,rounded corners] (0,-4.6) rectangle (0.69,-5.34);
+\fill[bluegreen!8,rounded corners] (4.51,-4.6) rectangle (5.2,-5.34);
+\foreach \name/\x/\d in {a/2.6/0,b/1.5/1,c/3.7/1,d/0.45/2,e/4.75/2,
+ f/2.6/2,g/2.6/3,h/1.33/4,i/3.86/4,j/1.33/5,k/3.86/5,l/1/6,m/2.06/6,n/3.14/6,o/4.23/6,q/0.35/5,w/4.85/5}
+ {\coordinate (\name) at (\x,-\d);}
+\foreach \from/\to in {a/b,a/c,b/d,c/e,b/f,c/f,f/g,g/h,g/i,h/j,h/q,i/k,i/w,j/l,j/m,k/n,k/o}
+ \draw[->,shorten <=2.5pt,shorten >=3pt] (\from) -- (\to);
+\foreach \v in {a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,q,w}
+ \filldraw[fill=white] (\v) circle (2.3pt);
+\foreach \v in {b,c,d,e,f,h,i,j,k,q,w}
+ \fill (\v) circle (2.3pt);
+\node[anchor=west,align=left] at (5.55,-0.5) {Band $0$};
+\node[anchor=west,align=left] at (5.55,-3) {Band $1$\\one colour inherited at depth $3$};
+\node[anchor=west,align=left] at (5.55,-5.5) {Band $2$\\distinct colours at depth $5$};
+\end{tikzpicture}
+\caption{Bands for $h=3$ and $r=1$. Filled vertices are pinned.
+Each shaded region is a zone. The tips at depth two start their
+own zones because they enter the band by bridges. The reticulation
+at that depth gives its colour to the vertices below it in band $1$.}
+\end{figure}
+
+\section{The approximation scheme}
+
+\begin{theorem}\label{thm:scheme}
+On normalized gap-free instances, for every integer $a\ge1$ there
+is a plan with $h=6(4k+1)(2a+1)$ shifts and zone size at most $M$
+as above for which strict shift improvement preserves the observations
+and returns cost at most $(1+1/a)\opt$. This gives an efficient
+polynomial-time approximation scheme for every fixed level on
+gap-free binary networks.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:cover} constructs the plan independently of the
+words. Apply Theorem~\ref{thm:stable} with these shifts, starting
+from any feasible extension, for example a best extension on any
+display. For an arbitrary input apply the single-exit bypasses
+beforehand and stretch the resulting solution back along them.
+Both its cost and the optimum are preserved. Choose
+$a=\lceil1/\varepsilon\rceil$ and sum over the prescribed blocks.
+\end{proof}
+
+\paragraph{Work bound.}
+For a block of $m$ sites a shift costs
+$O(2^M N(1+pm))$ operations by Lemmas~\ref{lem:island}
+and~\ref{lem:assemble}. The depths are computed once, and band and
+colour labels take linear time per shift. Pairs of labels can be
+bucketed in linear time since they are bounded by $N$ after numbering
+the parts. Only nonempty zones are visited. Evaluate shifts successively,
+keeping the best solution seen in the current round. The space needed
+for input, output, and working tables is $O(N(1+pm))$ words by
+processing local switchings one at a time. With unit weights there
+are at most $Nm$ strict decreases and one final round. This bound
+already gives the claimed running time.
+
+\begin{theorem}[Stopping with binary weights]\label{thm:rounds}
+For a normalized gap-free instance use a plan with $h=\lambda(2a+1)$
+shifts and $a\ge1$. A best shift exists at each round. Let $E_i$
+be the cost after $i$ rounds, each using a best shift or staying
+put if no shift improves the cost. Whenever
+$(2a+1)^i>a E_0$, the observations are preserved and
+$aE_i\le(a+1)\opt$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:assemble} each shift admits simultaneous zone
+minimizers. Take one with least total cost across shifts. This
+preserves the observations. Staying put in a tie also gives a
+cost no greater than any feasible repair of any shift.
+
+Put $F=\opt$. For each shift, a patched optimum is one such
+repair. As the best cost is at most the mean cost of these
+competitors, Lemma~\ref{lem:average} gives
+\[
+ E_{i+1}\le F+\frac{E_i+F}{2a+1}.
+\]
+Set $D_i=\max\{0,aE_i-(a+1)F\}$. Multiplying the last inequality
+by $a(2a+1)$ and rearranging yields $(2a+1)D_{i+1}\le D_i$.
+Induction gives $(2a+1)^iD_i\le D_0\le a E_0$. At the stated
+stopping time $D_i<1$, so the nonnegative integer $D_i$ is zero.
+\end{proof}
+
+The test needs no knowledge of $\opt$. It reduces the round factor to
+$O(1+\log(1+aN\sum_i w_i))$. A round costs
+$O(h2^M N(1+pm))$ arithmetic operations and all costs have polynomial
+bit length. Thus the exponent of the input length is independent
+of $k$ and $\varepsilon$. If $h>\max_v\lev(v)+2$, shift $r=1$
+has no pins and one zone and gives an exact solution immediately.
+For practical local improvement one can choose a smaller $h$.
+Every accepted move remains valid, but the claimed ratio requires
+the stated shift bound.
+
+\section{Choosing transfers on a fixed species tree}
+
+For FTMPPN~\cite[Definition 5]{nak}, the input gives a rooted binary
+species tree $T$ and a budget $B$ of additional arcs. We give a
+polynomial heuristic that returns an augmented network, a displayed
+tree per block, and bounds. The score uses all prescribed blocks as in
+PSPN. Observations are at the tips and may be masks.
+
+\paragraph{Candidate transfers.}
+Choose integer times $\tau$ strictly increasing down $T$. Topological
+order suffices in the absence of dates. Name each original branch by
+its lower endpoint. For $u\to v$ and $p\to q$ with
+$\tau(u)<\tau(p)<\tau(v)$, allow the directed pair $(v,q)$.
+Subdivide the donor branch by $d$, the recipient branch by $r$, and
+insert $d\to r$. Require the chosen pairs to be a matching on original
+branches, so each branch receives at most one subdivision point.
+One may further restrict the candidate list.
+
+This rule satisfies both time conventions. For the coexistence test
+in \cite[\S2]{nak}, assign $d,r$ time $\tau(p)$. Both incoming arcs
+of $r$ have equal endpoint times. Every arc entering a tree vertex
+increases time, and a jump between co-parents preserves time. Thus
+positive-time paths, even concatenated using such jumps, cannot join
+co-parents. For a clock increasing strictly along all vertical arcs
+instead, give $d,r$ the same time strictly between $\tau(p)$ and
+$\min\{\tau(v),\tau(q)\}$. The vertical clock rules out directed cycles
+since the horizontal arcs are disjoint. All degrees are binary.
+These certificates work simultaneously for all chosen pairs.
+
+\paragraph{An objective for the heuristic.}
+Write $C_i$ for the cost of block $i$ on $T$. For each candidate $e$,
+score the tree using the transfer at $e$ alone, obtaining $C_i(e)$.
+Define
+\[
+  g_{ei}=\max\{0,C_i-C_i(e)\},\qquad
+  F(S)=\sum_i \max(\{0\}\cup\{g_{ei}: e\in S\}).
+\]
+A block may take its best transfer in $S$ or keep the original tree.
+The remaining events use vertical arcs, so their subdivisions suppress
+without affecting the minimum. Thus $F(S)$ is exactly the savings with
+at most one active transfer per block. Unrestricted scoring of the
+same network can only save more.
+
+Start with $S=\varnothing$. Repeatedly add an available pair maximizing
+the increment in $F$ until the budget is reached, no pair is available
+or the largest increment is zero. Availability means both branches are
+unused. If the budget is large, cap it at half the number of original
+branches, rounded down.
+
+\begin{theorem}\label{thm:menu}
+The returned network saves at least one third of the largest $F(O)$
+over matchings $O$ in the candidate list with $|O|\le B$.
+\end{theorem}
+\begin{proof}
+The bound holds for arbitrary nonnegative integer gains. Pad an early
+stop to the capped budget by empty steps of increment zero. Let $G_i$
+be the final credit at block $i$ and $p_r$ the greedy increment at step
+$r$. Then $\sum_r p_r=\sum_i G_i=F(S)$. Each rival pair $j\in O$ has
+residual $a_j=\sum_i\max\{0,g_{ji}-G_i\}$. Blockwise comparison gives
+$F(O)\le F(S)+\sum_j a_j$. At any step $r$ before which $j$ is still
+available, its marginal is at least $a_j$ because the credits can only
+grow. Hence $a_j\le p_r$, including at a padded step.
+
+If there are no steps then $O$ is empty. Otherwise let $d=\min_r p_r$.
+For $j$ never hit by a greedy choice, $a_j\le d$. For a pair first hit
+at $r$ we have $a_j\le d+(p_r-d)$. Each step hits at most two members
+of $O$ since they are disjoint and the step uses at most two branches.
+If there are $b$ steps, $|O|\le b$, so
+\[
+  \sum_j a_j\le |O|d+2\sum_r(p_r-d)\le 2F(S).
+\]
+This gives the claim.
+\end{proof}
+
+For $N$ vertices of $T$, $p$ states and $m\ge1$ sites in nonempty
+blocks, the $O(N^2)$ candidate scores take $O(N^3mp)$ total arithmetic
+operations by scalar tree recurrences. A time-sorted list of original vertices permits
+linear-time placement of each pair by inserting its endpoints just
+after the recipient parent. Greedy selection uses $O(\min\{B,N\}N^2m)$ further operations.
+A practical refinement is to retain the best witness over several
+rankings, or to rescore the returned network with the PSPN algorithms.
+Either preserves every savings guarantee attained by those runs.
+
+\paragraph{Interactions and absolute bounds.}
+The comparison concerns a matching and at most one active transfer per
+block. For example, take the tree with child pairs $(1,2),(3,4),(5,6),
+(7,8),(9,10)$ at vertices $0,1,2,3,5$ respectively, ranked in that
+order, with leaves later. On tips $4,6,7,8,9,10$ take a single block
+of columns $001100$ and $001101$. The tree costs $1+2=3$. Enumerating
+the permitted single transfers gives no saving, yet $(3,5)$ and
+$(4,9)$ used together give cost $1+1=2$. A certificate against
+\emph{all} augmentations follows from the budget.
+
+\begin{lemma}\label{lem:budget}
+For fixed words on a network with $R$ reticulations, changing the
+switching can increase energy by at most $R\sum_j w_j$.
+\end{lemma}
+\begin{proof}
+Only arcs entering reticulations can change. Each replacement costs
+at most the total column weight, and each removed charge is nonnegative.
+\end{proof}
+
+For a block of weight $W_i$ in any acyclic binary augmentation by
+at most $B$ transfers, use the optimal words on the vertical display.
+Suppressing its subdivisions recovers $T$. Thus Lemma~\ref{lem:budget}
+gives the lower bound $C_i-BW_i$. By Lemma~\ref{lem:ratio} with all
+vertices in one part, the same argument gives $\lceil C_i/(B+1)\rceil$.
+The sum over blocks of the larger of the two bounds is valid even
+without the ranking, matching or single-active-transfer restrictions.
+
+\paragraph{Scope of verification.}
+The Lean formalization uses ordered parent maps and explicit parts.
+It proves elimination and switching identities, compression,
+conflict bounds and branching, single-exit suppression, the
+disagreement and patch inequalities, exact simultaneous shifts,
+the bounded-zone construction, the ratio for strict descent and
+geometric stopping for best shifts. It proves the budget bound and
+the matching inequality from gain tables and greedy choice conditions.
+The calendar construction, graph interpretation of
+the part hypotheses, the operation and storage counts and
+the executable implementations are separate mathematical and
+computational checks.
+
+\begin{thebibliography}{9}
+\bibitem{nak}
+L. Nakhleh, G. Jin, F. Zhao and J. Mellor-Crummey.
+Reconstructing phylogenetic networks using maximum parsimony.
+\emph{IEEE CSB} (2005), 93--102.
+\href{https://doi.org/10.1109/CSB.2005.47}{DOI}.
+\href{https://www.cs.rice.edu/~nakhleh/Papers/CSB05.pdf}{Author copy}.
+\bibitem{jin}
+G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Parsimony score of phylogenetic networks: hardness results and a linear-time heuristic.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 6 (2009), 495--505.
+\href{https://doi.org/10.1109/TCBB.2008.119}{DOI}.
+\bibitem{fischer}
+M. Fischer, L. van Iersel, S. Kelk and C. Scornavacca.
+On computing the maximum parsimony score of a phylogenetic network.
+\emph{SIAM J. Discrete Math.} 29 (2015), 559--585.
+\href{https://doi.org/10.1137/140959948}{DOI}.
+\bibitem{kelk}
+S. Kelk, F. Pardi, C. Scornavacca and L. van Iersel.
+Finding a most parsimonious or likely tree in a network with respect
+to an alignment. \emph{J. Math. Biol.} 78 (2019), 527--547.
+\href{https://doi.org/10.1007/s00285-018-1282-2}{DOI}.
+\bibitem{wheeler}
+W. C. Wheeler and A. J. Washburn.
+Parsimony optimization of phylogenetic networks.
+\emph{Cladistics} 39 (2023), 456--474.
+\href{https://doi.org/10.1111/cla.12552}{DOI}.
+\bibitem{docker}
+J. D\"ocker, S. Linz and K. Wicke.
+Bounding the softwired parsimony score of a phylogenetic network.
+\emph{Bull. Math. Biol.} 86 (2024), 121.
+\href{https://doi.org/10.1007/s11538-024-01350-9}{DOI}.
+\end{thebibliography}
+\end{document}
