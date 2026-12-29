@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Fixed-parameter tractability of Breakpoint Center by cycle-aware adjacency branching"
+  description: >-
+    A bounded-search-tree algorithm for signed and unsigned Breakpoint Center
+    with radius d. Lean verifies the set inequalities, cycle branching
+    certificate and fuel-bounded search induction in the manuscript.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["68Q25", "05C85", "92D15"]
+sources:
+  - title: "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data"
+    authors: ["Jens Gramm"]
+    type: thesis
+    location: "https://d-nb.info/973911271/34"
+    relationship: background
+    note: "Section 7.5, p.135 asks about fixed-parameter tractability of Breakpoint Center in the distance."
+    author_endorsement: not-contacted
+  - title: "On the parameterized complexity of the median and closest problems under some permutation metrics"
+    authors: ["Luís Cunha", "Ignasi Sau", "Uéverton Souza"]
+    id: "doi:10.1186/s13015-024-00269-z"
+    type: article
+    location: "Algorithms for Molecular Biology 19, 24 (2024)"
+    relationship: background
+    note: "Leaves unsigned Breakpoint Closest in radius open in its conclusion."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Six verified finite-set and search targets for Lemmas 2, 3, 4, 6 and 7.
+    The manuscript proves the graph completion, genome encoding, specialization and runtime.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "ChatGPT"
+      tool_setup: "Mathematical derivation, manuscript, Lean draft and Python exhaustive-oracle checks."
+      prompting_notes: "Solve a long-standing theoretical question and prepare the Palomar layout."
+  notes: "The default Lean kernel accepted all six targets. The shipped Comparator configuration also enables NanoDa."
+fidelity:
+  divergences: >-
+    The set and abstract search lemmas use the manuscript proofs. The concrete graph
+    construction and complexity proof are not formalized; the complete algorithm
+    is a mathematical claim, not a kernel-verified theorem.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: "Checked the original model and ran the pinned build, axiom audit and default-kernel Comparator."
+alignment:
+  namespace: "BreakpointCenterChallenge"
+  statements:
+    - source: "Lemma 2 (diff_triangle)"
+      lean: "BreakpointCenterChallenge.diff_triangle"
+      module: "BreakpointCenter.Solution"
+      status: proved
+    - source: "Lemma 3 (branch_count)"
+      lean: "BreakpointCenterChallenge.branch_count"
+      module: "BreakpointCenter.Solution"
+      status: proved
+    - source: "Lemma 4 (conflict_branch)"
+      lean: "BreakpointCenterChallenge.conflict_branch"
+      module: "BreakpointCenter.Solution"
+      status: proved
+    - source: "Lemma 6 (cycle_branch)"
+      lean: "BreakpointCenterChallenge.cycle_branch"
+      module: "BreakpointCenter.Solution"
+      status: proved
+    - source: "Lemma 7 (search_sound)"
+      lean: "BreakpointCenterChallenge.search_sound"
+      module: "BreakpointCenter.Solution"
+      status: proved
+    - source: "Lemma 7 (search_complete)"
+      lean: "BreakpointCenterChallenge.search_complete"
+      module: "BreakpointCenter.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

@@ -1,0 +1,409 @@
+version: v0.4
+project:
+  name: Sharp noise bounds for reconstructing tree-like originating networks
+  description: For a finite TOM network, let λ be a lower bound on positive originating weights and ε a uniform
+    bound on distance errors. With known root and a base of observations, 4ε < λ guarantees exact topology.
+    A regular originating weight has error at most 2ε and a hybrid weight has error at most 3ε. The sharp
+    support threshold is 6ε < λ. Explicit ambiguities attain the error bounds. The maximum number of vertices
+    on m observed labels is 1 + binomial(m,2).
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 06A06
+  - 92D15
+sources:
+- title: Sharp noise bounds for reconstructing tree-like originating networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the pair representation, rooted contrasts, signature refinement and order tests, preservation
+    of observed labels, parent selection, clipped weight and support bounds, explicit lower bounds and the
+    sharp vertex bound.
+- title: Unique reconstruction of tree-like phylogenetic networks from distances between leaves
+  authors:
+  - Stephen J. Willson
+  id: doi:10.1007/s11538-005-9044-x
+  type: article
+  location: Bulletin of Mathematical Biology 68 (2006), 919-944
+  relationship: background
+  note: The introduction on p. 923 asks about perturbations. Section 5 gives the model, base and exact reconstruction
+    theorem. The interval example tests the bound in Lemma 5.11.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The source for willson2006.1 is a finite proper rooted TOM network. The base contains the root, all
+    leaves and every vertex with one child. Additional observations and zero originating weights at hybrids
+    are permitted. Distances are weighted symmetric differences of ancestor sets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the observed base, zero-weight hybrids, strict endpoints, labelled order, explicit
+      obstructions and extremal interval orders.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean works in the finite ancestry order with arcs defined by covers. The correspondence with
+    the graphical presentation, running time and Python implementation are outside the kernel proofs. The
+    finite examples in the proof use explicit meet and weight tables.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: An axiom audit covers the library and Solution. Independent tests use graph reachability, rational
+    perturbations, asymmetric input and the finite ambiguity examples.
+alignment:
+  namespace: TomCompletionChallenge
+  statements:
+  - source: lem:cover
+    lean: TomCompletionChallenge.inf_upper_covers
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:cover
+    lean: TomCompletionChallenge.inf_four_choices
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:cover
+    lean: TomCompletionChallenge.pair_coverage
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:depth
+    lean: TomCompletionChallenge.rankGap_mono
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:depth
+    lean: TomCompletionChallenge.rankGap_strictMono
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:depth
+    lean: TomCompletionChallenge.originDistance_eq
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:depth
+    lean: TomCompletionChallenge.depth_bot
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:depth
+    lean: TomCompletionChallenge.positive_witness
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:depth
+    lean: TomCompletionChallenge.depth_rankGap
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.min_close
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.minSix_close
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.minSix_eq
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.common_exact
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.common_close
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.completedDistance_close
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.ancestralSlack_close
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.overlap_exact
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:min
+    lean: TomCompletionChallenge.overlap_close
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.inf_lt_of_not_le
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.ancestorCandidate_correct
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.sameCandidate_correct
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.arcCandidate_correct
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.kernel_reconstruction
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.data_reconstruction
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.tom_reconstruction
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: TomCompletionChallenge.observed_labels
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:contrast
+    lean: TomCompletionChallenge.shared_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:contrast
+    lean: TomCompletionChallenge.label_test
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:contrast
+    lean: TomCompletionChallenge.pair_tests
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:radius
+    lean: TomCompletionChallenge.tom_sharp_reconstruction
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:iso
+    lean: TomCompletionChallenge.order_realizations
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:codes
+    lean: TomCompletionChallenge.signature_step
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:codes
+    lean: TomCompletionChallenge.signature_complete
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:scans
+    lean: TomCompletionChallenge.estimated_height_strictMono
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:scans
+    lean: TomCompletionChallenge.maximal_height_parent
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:scans
+    lean: TomCompletionChallenge.second_parent_selection
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:short
+    lean: TomCompletionChallenge.parent_label
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:short
+    lean: TomCompletionChallenge.parent_on_list
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:short
+    lean: TomCompletionChallenge.list_maximum
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:short
+    lean: TomCompletionChallenge.list_second
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:formula
+    lean: TomCompletionChallenge.one_parent_ancestors
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:formula
+    lean: TomCompletionChallenge.two_parent_ancestors
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:formula
+    lean: TomCompletionChallenge.sum_indicator
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:formula
+    lean: TomCompletionChallenge.one_parent_origin
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:formula
+    lean: TomCompletionChallenge.two_parent_origin
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.representative_height_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.clipped_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.one_parent_weight_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.two_parent_weight_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.tom_one_parent_weight_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.tom_two_parent_weight_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:arbitrary
+    lean: TomCompletionChallenge.recovered_positive
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:witness
+    lean: TomCompletionChallenge.witness_meet
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:witness
+    lean: TomCompletionChallenge.witness_intersection
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:witness
+    lean: TomCompletionChallenge.hybrid_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:error
+    lean: TomCompletionChallenge.regular_estimate
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:error
+    lean: TomCompletionChallenge.hybrid_estimate
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:error
+    lean: TomCompletionChallenge.weight_positive
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:error
+    lean: TomCompletionChallenge.support_test
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:scale
+    lean: TomCompletionChallenge.scale_distance
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:scale
+    lean: TomCompletionChallenge.scale_depth
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:scale
+    lean: TomCompletionChallenge.scale_fit
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:lower
+    lean: TomCompletionChallenge.endpoint_models
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:lower
+    lean: TomCompletionChallenge.topology_obstruction
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:weights
+    lean: TomCompletionChallenge.weight_models
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:weights
+    lean: TomCompletionChallenge.weight_values
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:weights
+    lean: TomCompletionChallenge.two_point_error
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:weights
+    lean: TomCompletionChallenge.weight_obstruction
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:count
+    lean: TomCompletionChallenge.vertex_bound
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:segments
+    lean: TomCompletionChallenge.segment_eq
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:segments
+    lean: TomCompletionChallenge.extremes_bijective
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:segments
+    lean: TomCompletionChallenge.endpoint_injective
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:segments
+    lean: TomCompletionChallenge.hull_size
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:segments
+    lean: TomCompletionChallenge.segment_breadth
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:segments
+    lean: TomCompletionChallenge.hull_breadth
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:hull
+    lean: TomCompletionChallenge.segment_order
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:hull
+    lean: TomCompletionChallenge.segment_cover
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:hull
+    lean: TomCompletionChallenge.hull_base
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:hull
+    lean: TomCompletionChallenge.hull_root_parent
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:hull
+    lean: TomCompletionChallenge.hull_parent
+    module: TomCompletion.Solution
+    status: formalized
+  - source: lem:hull
+    lean: TomCompletionChallenge.hull_tom
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:sharp
+    lean: TomCompletionChallenge.sharp_size
+    module: TomCompletion.Solution
+    status: formalized
+  - source: thm:sharp
+    lean: TomCompletionChallenge.linear_bound_counterexample
+    module: TomCompletion.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib.

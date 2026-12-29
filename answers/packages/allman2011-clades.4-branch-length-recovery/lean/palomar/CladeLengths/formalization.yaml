@@ -1,0 +1,291 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Branch lengths from complement-clade probabilities in anchored cherry stars
+  description: For any r>=1 disjoint two-tip clades and s>=1 singleton anchors meeting at a common root,
+    r raw complement-clade marginals globally identify the r split probabilities on the closed cube. An
+    explicit inverse l1 bound gives a residual certificate. This is a partial answer to allman2011-clades.4,
+    not a resolution for arbitrary positive-length binary species trees.
+  authors:
+  - OpenAI Codex agents (automated research draft; human authorship unassigned)
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60J90
+  - 92D15
+  - 62B10
+sources:
+- title: Branch lengths from complement-clade probabilities in anchored cherry stars
+  authors:
+  - OpenAI Codex agents
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/ils-other-questions-20261129/allman2011-clades.4-branch-length-recovery
+  relationship: other
+  note: This directory, docs/paper.tex; seven numbered results with explicit alignment. Automated draft,
+    human authorship unassigned.
+- title: Determining species tree topologies from clade probabilities under the coalescent
+  authors:
+  - Elizabeth S. Allman
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1016/j.jtbi.2011.08.006
+  type: article
+  location: Journal of Theoretical Biology 289 (2011), 96-106
+  relationship: background
+  note: Section 7 asks branch-length identifiability from clade marginals, including multiple sampled
+    individuals. The present restricted topology is a partial answer.
+  author_endorsement: not-contacted
+- title: The coalescent
+  authors:
+  - J. F. C. Kingman
+  id: doi:10.1016/0304-4149(82)90011-4
+  type: article
+  location: Stochastic Processes and their Applications 13 (1982), 235-248
+  relationship: background
+  note: Equal-rate lineage-pair mergers and the continuous-time process interface.
+  author_endorsement: not-contacted
+- title: The probability of monophyly of a sample of gene lineages on a species tree
+  authors:
+  - Rohan S. Mehta
+  - David Bryant
+  - Noah A. Rosenberg
+  type: article
+  location: https://pmc.ncbi.nlm.nih.gov/articles/PMC4961160/
+  relationship: background
+  note: General forward monophyly computation; not treated as a branch-length inverse theorem.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'Lean verifies all seven numbered finite-model results. Main concrete
+    theorem: c*sum |x-y| <= sum |rawDeletion x-rawDeletion y|, with only s>=1 and closed-cube hypotheses.
+    Root recurrence is derived from concrete pair counts. Continuous-time MSC construction and Python
+    computation are outside the formal core. Zero holes in the library and Solution; the standalone Challenge
+    intentionally has 31 theorem holes.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel mathematical development, source-level Lean drafting and review, independent
+      exact rational computations. A subsequent agent repaired elaboration and ran the pinned Lean build,
+      declaration audit and Comparator replay.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Continue with other ILS open problems, write a faithful paper and Lean draft, and
+      prepare a new PR. Compilation was not requested.
+  spend_usd: not tracked
+  notes: Automated original proof draft; no human authorship or original-author endorsement is asserted.
+fidelity:
+  divergences: Every numbered mathematical result has source-aligned targets. The continuous-time coalescent
+    measure, exponential waiting law, and disjoint-population independence are cited process interfaces,
+    not a fully formalized MSC. Prototype optimization, arithmetic-operation counts, and floating-point
+    behavior are explicitly outside Lean coverage.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex research agent
+  - OpenAI Codex parent agent
+  - 'Independent OpenAI Codex agent: RawRecovery module'
+  notes: Mathematical and Lean source review, independent exact checks, pinned Lean build, declaration audit,
+    and all 31 Comparator targets verified in Lean and Nanoda.
+alignment:
+  namespace: CladeLengthsChallenge
+  statements:
+  - source: 'Lemma 1: counted safe-pair ratio'
+    lean: CladeLengthsChallenge.safe_ratio_formula
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RootProcess.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 1: root survival recurrence solution'
+    lean: CladeLengthsChallenge.root_survival_formula
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RootProcess.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 1: positive root survival'
+    lean: CladeLengthsChallenge.root_survival_pos
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RootProcess.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 2: actual root lineage count'
+    lean: CladeLengthsChallenge.root_lineage_count
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RootProcess.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 2: mixture weight'
+    lean: CladeLengthsChallenge.root_weight_formula
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RootProcess.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 2: actual tip-set incompatibility'
+    lean: CladeLengthsChallenge.merged_cherry_blocks_deletion
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RootProcess.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 2: Bernoulli normalization'
+    lean: CladeLengthsChallenge.bernoulli_total
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 2: Bernoulli nonnegativity'
+    lean: CladeLengthsChallenge.bernoulli_nonneg
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 2: subset expectation identity'
+    lean: CladeLengthsChallenge.subset_deletion_expectation
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: rational root weight'
+    lean: CladeLengthsChallenge.root_weight_kingman
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: exact selected vertex difference'
+    lean: CladeLengthsChallenge.kingman_inside_slope
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: exact unselected vertex difference'
+    lean: CladeLengthsChallenge.kingman_outside_slope
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: positive recovery constant'
+    lean: CladeLengthsChallenge.recovery_constant_pos
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: uniform scalar lower bound'
+    lean: CladeLengthsChallenge.scalar_inside_lower_bound
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: selected subset vertex bound'
+    lean: CladeLengthsChallenge.subset_vertex_inside
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 3: unselected subset vertex bound'
+    lean: CladeLengthsChallenge.subset_vertex_outside
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/LocalSlopes.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 4: finite coordinate telescope'
+    lean: CladeLengthsChallenge.finite_coordinate_comparison
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RawRecovery.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 4: signed subset comparison'
+    lean: CladeLengthsChallenge.subset_coordinate_comparison
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RawRecovery.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Lemma 4: exact coordinate decomposition'
+    lean: CladeLengthsChallenge.bernoulli_extension_difference
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Lemma 4: selected coordinate lower bound'
+    lean: CladeLengthsChallenge.subset_coordinate_increase
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Lemma 4: unselected coordinate monotonicity'
+    lean: CladeLengthsChallenge.subset_coordinate_decrease
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Theorem 5: generic finite sign partition'
+    lean: CladeLengthsChallenge.subset_slopes_l1_inverse
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/RawRecovery.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Theorem 5: concrete global inverse bound'
+    lean: CladeLengthsChallenge.raw_deletion_l1_inverse
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Theorem 5: closed-cube injectivity'
+    lean: CladeLengthsChallenge.raw_deletion_injective
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Theorem 5: actual positive coalescent lengths'
+    lean: CladeLengthsChallenge.raw_positive_lengths_identified
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Corollary 6: residual certificate'
+    lean: CladeLengthsChallenge.raw_residual_certificate
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/CoordinateSlopes.lean; Solution forwards to the source
+      proof draft.
+  - source: 'Proposition 7: actual Bernoulli marginal'
+    lean: CladeLengthsChallenge.bernoulli_moment
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 7: positive reweighting preserves zero mass'
+    lean: CladeLengthsChallenge.positive_reweighting_zero_iff
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 7: weighted normalization is positive'
+    lean: CladeLengthsChallenge.weighted_normalizer_pos
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 7: zero endpoint'
+    lean: CladeLengthsChallenge.weighted_mean_zero_iff
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+  - source: 'Proposition 7: one endpoint'
+    lean: CladeLengthsChallenge.weighted_mean_one_iff
+    module: CladeLengths.Solution
+    status: verified by Comparator in Lean and Nanoda
+    note: Exact signature copied from CladeLengths/Boundary.lean; Solution forwards to the source proof
+      draft.
+acknowledgements: 'Lean 4 and Mathlib. Reference layout: fischer2025-perfect.3-fixing-taxon-extremum.'

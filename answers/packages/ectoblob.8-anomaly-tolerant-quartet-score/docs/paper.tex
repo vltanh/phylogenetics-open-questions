@@ -1,0 +1,972 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\CF}{\operatorname{CF}}
+\newcommand{\ToB}{\operatorname{ToB}}
+\newcommand{\scor}{\mathcal S}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\alt}{\operatorname{alt}}
+\newcommand{\disp}{\mathcal D}
+\newcommand{\start}{\operatorname{Start}}
+\newcommand{\fit}{\operatorname{Fit}}
+\newcommand{\near}{\operatorname{Near}}
+\newcommand{\est}{\operatorname{Estimate}}
+\newcommand{\ec}{\operatorname{ECToBlob}_{\rm line}}
+\newcommand{\vt}{\mathrel{\triangleright}}
+\newcommand{\ind}{\mathbf 1}
+\definecolor{ink}{HTML}{143A51}
+\definecolor{accent}{HTML}{067566}
+\definecolor{warm}{HTML}{B34E20}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{1em}
+\title{Centered-square quartet scores for inferring\\the tree of blobs in the anomaly zone}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Across a cut edge, a gene quartet can be less frequent than either
+alternative. The centered square $(3p-1)^2$ assigns the cut topology a
+strict advantage of $3(p-q)^2$ whenever the concordance factors are
+$(p,q,q)$ and $p\ne q$. Using only quartets containing a reference taxon,
+a cubic algorithm constructs a resolution of the tree of blobs. For
+$m$ independent binary gene trees its failure probability is at most
+$2\binom{n-1}{3}\exp(-2m\gamma^2/9)$ when the relevant cut gaps are at
+least $\gamma>0$. The same data can supply this starting tree and the
+line tests of ECToBlob. The resulting estimator consistently recovers the
+exact tree at generic parameters under the network multispecies coalescent
+with independent inheritance, without excluding anomalies. Blob level is
+unrestricted and vertices in nontrivial blobs have degree at most three.
+We give an alternative global score, a graft identity, an optimization
+tolerance and a count correction. The Lean proofs connect the estimators
+to the network gene-tree law.
+\end{abstract}
+
+\section{The starting-tree question}
+
+The tree of blobs records the separations between reticulate regions
+of a phylogenetic network. Contracting the components left after
+deleting the bridges gives this tree, up to suppression of redundant
+vertices and reduction to the sampled leaves. A \emph{resolution} of
+a tree retains all its splits and can add compatible splits. ECToBlob
+contracts edges of a supplied resolution \cite{ectoblob}. The question
+in Section 10 of that paper, catalogued as \texttt{ectoblob.8}, is how
+to obtain the starting resolution and complete the inference when an
+induced cut quartet can be anomalous.
+
+Allman et al. \cite{allman2023} identify the tree of blobs generically
+from quartet concordance factors (CFs) under the network multispecies
+coalescent (NMSC). TINNiK \cite{tinnik} uses cut-model tests and
+B-quartet inference and permits anomalies. An\'e et al. \cite{ane2024}
+analyze the failure of the largest-CF rule. Related approaches use
+quartet support and contraction \cite{tobqmc} or query induced
+quarnet splits \cite{frohn}. The ECToBlob formalization \cite{lean}
+proves consistency of a line-test variant \emph{given} a resolution.
+We construct the input from the sample and use a simultaneous event
+for the contraction step. Theorem~\ref{thm:model} gives the resulting
+network theorem. The cubic bound concerns construction of the input
+from a table, excluding gene-tree processing and subsequent tests.
+
+\paragraph{Conventions.}
+Let $X$ be the finite nonempty set of $n$ taxa. A rooted network $N$ is
+a finite acyclic directed multigraph with an indegree-zero root reaching
+every vertex and the taxa labelling the leaves bijectively, each of
+indegree one. Bridges refer to the underlying undirected multigraph.
+Write $R=\ToB(N)$ for the unrooted tree represented by both nonempty
+sides of every bridge split that separates taxa. More generally an
+unrooted tree is the split family obtained from a hierarchy of nonempty
+clusters containing $X$ and the singletons, with any two clusters nested
+or disjoint. Use each proper cluster and its complement. Thus $T$
+resolves $R$ precisely when $T$ is an unrooted tree and $R\subseteq T$.
+
+A quartet $s=ab|cd$ is an unordered partition of four distinct taxa into
+pairs. Let $\alt(s)$ be the alternative pairings. A tree displays $s$ if
+some split separates its pairs. Write $\disp(T)$ for the set it displays
+and $\disp_r(T)$ for those containing a reference leaf $r$. A quartet
+can have an \emph{induced cut} even when $R$ leaves it unresolved.
+Retain the arcs ancestral to its taxa, then ask whether a bridge of
+this subgraph separates its pairs. Every member of $\disp(R)$ is an
+induced cut because a separating bridge survives restriction. A
+\emph{trivial four-blob} has a common vertex with incident bridges
+separating off the individual taxa in the induced network. It cannot
+have an induced cut.
+
+A table $p=(p_s)$ is normalized if every quartet row sums to one. A row
+is on the \emph{line} of $s$ if the entries of $\alt(s)$ agree. The
+\emph{line conditions} of \cite{lean} are
+\begin{itemize}
+\item the uniform row occurs precisely on a trivial four-blob, and
+\item the line of $s$ holds precisely on an induced cut $s$ or a
+trivial four-blob.
+\end{itemize}
+These are conditions on population CFs. The empirical algorithm need
+not decide any exact equality of real parameters.
+
+\section{Local scores}
+
+Put $w_s(p)=(3p_s-1)^2$. A winner has strictly greater score than both
+alternatives. A tie at the maximum yields no winner.
+
+\begin{lemma}[Cut advantage]\label{lem:gap}
+If $p+2q=1$, then
+\[
+ (3p-1)^2-(3q-1)^2=3(p-q)^2.
+\]
+Thus the distinguished topology has strictly larger score whenever
+$p\ne q$, whether $p>q$ or $p<q$.
+\end{lemma}
+\begin{proof}
+Substitute $p=1-2q$ and expand. Strictness is the positivity of a
+nonzero square.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=1cm,font=\small]
+\draw[ink] (0,0) to (4.1,0);
+\draw[ink] (5.6,0) to (9.7,0);
+\foreach \x/\h/\t/\c in {.6/1.2/{1/5}/accent,2.05/2.4/{2/5}/warm,3.5/2.4/{2/5}/warm,
+6.2/2.4/{4/25}/accent,7.65/.6/{1/25}/warm,9.1/.6/{1/25}/warm}{
+\fill[\c] (\x-.33,0) rectangle (\x+.33,\h);
+\node[above] at (\x,\h) {$\t$};
+}
+\foreach \x/\t in {.6/s,2.05/t,3.5/u,6.2/s,7.65/t,9.1/u}
+\node[below] at (\x,0) {$\t$};
+\draw[ink,dashed] (0,2) to (4.1,2);
+\node[left,ink] at (0,2) {$1/3$};
+\node[ink] at (2.05,-.8) {Concordance factors};
+\node[ink] at (7.65,-.8) {Centered squares};
+\node[ink] at (4.85,1.15) {$\Longrightarrow$};
+\end{tikzpicture}
+\caption{The induced cut $s$ wins despite being the least frequent
+topology. Each panel uses its own scale.}
+\end{figure}
+
+\begin{theorem}[Unique quadratic transform]\label{thm:unique}
+Let $f(x)=Ax^2+Bx+C$. The condition
+\[
+ f(p)>f(q)\quad\text{for every }p,q>0\text{ with }p+2q=1,\ p\ne q
+\]
+holds if and only if $A>0$ and $B=-2A/3$.
+Equivalently, $f$ is a positive multiple of $(x-1/3)^2$ plus a constant.
+\end{theorem}
+\begin{proof}
+For sufficiency, the difference is $A(p-q)^2/3$.
+For necessity, put $D=2A/3+B$. If $D\ne0$, set
+\[
+ k=12(|A|+|D|+1),\quad t=-D/k,\quad
+ p=1/3+2t,\quad q=1/3-t.
+\]
+Then $|t|<1/12$, so $p,q>0$, and $p+2q=1$, $p\ne q$.
+But $k>A$ and
+\[
+ f(p)-f(q)=3t(D+At)=-\frac{3D^2(k-A)}{k^2}<0,
+\]
+a contradiction. Hence $B=-2A/3$. Taking $p=1/2$, $q=1/4$
+forces $A>0$.
+\end{proof}
+
+Only the common scalar polynomials of degree at most two are
+characterized here. Any strictly increasing function of $|p-1/3|$ has
+the same strict cut ranking.
+
+\begin{lemma}[Side test]\label{lem:side}
+For $p+q+u=1$ the first score is the strict winner if and only if
+$q,u$ are both strictly below $1/3$ or both strictly above $1/3$.
+\end{lemma}
+\begin{proof}
+The centered entries $3p-1,3q-1,3u-1$ sum to zero. When the latter two
+have the same strict sign, their absolute values add to the first
+absolute value. Otherwise the latter maximum is at least as large as
+the absolute value of their sum.
+\end{proof}
+
+\begin{lemma}[Induced cuts]\label{lem:strict}
+On a nonuniform normalized row on the line of $s$, each alternative
+value $q$ satisfies $p_s+2q=1$, $p_s\ne q$ and $q\ne1/3$.
+Under the line conditions every induced cut strictly wins.
+\end{lemma}
+\begin{proof}
+Equality of the alternatives gives the equation. Either excluded
+equality would force uniformity. A cut excludes a trivial four-blob,
+so its row is nonuniform by the line conditions. Apply
+Lemma~\ref{lem:gap}.
+\end{proof}
+
+\section{A starting tree from one reference leaf}
+
+Fix $r\in X$. Let $S$ select at most one topology per quartet row,
+possibly none. For a pivot $a\ne r$, form a directed graph on
+$Y_a=X\setminus\{r,a\}$ with $y\vt_a z$ if $S$ selects $ay|rz$.
+Only distinct $a,y,r,z$ are used. Call the votes \emph{exclusive} if
+$y\vt_a z$ excludes $z\vt_a y$, as holds for this construction. Write
+$d_a(y)$ for the outdegree. A nonempty set $A\subseteq X\setminus\{r\}$
+\emph{passes} if
+\begin{equation}\label{eq:pass}
+ y\vt_a z \quad
+ \text{for all }a\in A,\ y\in A\setminus\{a\},\
+ z\in X\setminus(A\cup\{r\}).
+\end{equation}
+The singleton and full nonreference set pass vacuously.
+
+\begin{lemma}[Candidate sets]\label{lem:rank}
+For exclusive votes, if $A$ passes and $a\in A$, then with
+$k=|X\setminus(A\cup\{r\})|$,
+\[
+ A=\{a\}\cup\{y\in Y_a:d_a(y)\ge k\}.
+\]
+Thus enumerating the right-hand side for all pivots and
+$0\le k\le n$, then testing \eqref{eq:pass}, finds exactly the passing
+sets.
+\end{lemma}
+\begin{proof}
+Each $y\in A\setminus\{a\}$ beats all $k$ outsiders. By exclusivity an
+outsider beats none of these $y$, and among outsiders it cannot beat
+itself. Its outdegree is at most $k-1$.
+\end{proof}
+
+\begin{lemma}[Compatibility]\label{lem:tree}
+For exclusive votes the accepted candidates together with $\{r\}$ and
+$X$ form a hierarchy. Its proper clusters and their complements give
+an unrooted tree.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:rank} it suffices to check the passing sets. If $A,B$
+cross, take $a\in A\cap B$, $y\in A\setminus B$ and $z\in B\setminus A$.
+The tests for $A,B$ force both $y\vt_a z$ and $z\vt_a y$. This contradicts
+exclusivity. All required singletons occur and the other hierarchy
+conditions hold by construction.
+\end{proof}
+
+Write $\operatorname{Scan}_r(S)$ for the resulting split family.
+Define $\start_r(p)$ by using the winners of $w(p)$.
+
+\begin{theorem}[Retention of target splits]\label{thm:start}
+If $S$ selects every member of $\disp_r(T)$ for some unrooted $T$,
+then $\operatorname{Scan}_r(S)$ resolves $T$. In particular
+$\start_r(p)$ resolves $T$ if every such member wins. All other
+decisions may be arbitrary, subject to uniqueness.
+\end{theorem}
+\begin{proof}
+For a split of $T$, take its side $A$ avoiding $r$. Every required
+$ay|rz$ in \eqref{eq:pass} is displayed by that split. Hence $A$ passes
+and occurs by Lemma~\ref{lem:rank}. Both sides occur in the unrooted
+tree of Lemma~\ref{lem:tree}. Strict winners are unique.
+\end{proof}
+
+\begin{lemma}[Binary extension]\label{lem:binary}
+Any unrooted tree admits a binary resolution.
+\end{lemma}
+\begin{proof}
+Choose a resolution with maximum split-family cardinality. Such a
+resolution exists by finiteness. A nonbinary tree admits a strict
+refinement by grouping incident branches at a multifurcation, contrary
+to maximality.
+\end{proof}
+
+\begin{lemma}[Integer reconstruction]\label{lem:counts}
+Let the counts encode normalized values $p_{ab|cd}=c(a,b,c,d)/m$
+with $m>0$. For $ay|rz$ let $i=c(a,z,r,y)$ and $j=c(a,r,y,z)$.
+The integer scan voting yes exactly when
+\[
+ (3i<m \text{ and } 3j<m)\quad\text{or}\quad
+ (3i>m \text{ and } 3j>m)
+\]
+returns $\start_r(p)$.
+\end{lemma}
+\begin{proof}
+The counts index the two alternatives. Apply Lemma~\ref{lem:side}
+and clear the positive denominators. This proves equality of the votes
+and hence equality of the outputs.
+\end{proof}
+
+\paragraph{Cubic implementation.}
+Only $\binom{n-1}{3}$ rows are needed. For each pivot $a$, compute the
+graph, sort $Y_a$ in decreasing outdegree with arbitrary tie breaks, and
+scan its prefixes $P$, including the empty prefix. Test whether all
+ordered pairs in $P\times(Y_a\setminus P)$ are arcs. Every set passing
+the tests for just this pivot occurs as $\{a\}\cup P$, since the degree
+argument of Lemma~\ref{lem:rank} used only this pivot. To test a prefix
+maintain the number of arcs from it to the unvisited vertices. Start at
+zero and on adding $y$ increase the number by
+\[
+ d_a(y)-\sum_{z\in P}
+ \big(\ind_{\{y\vt_a z\}}+\ind_{\{z\vt_a y\}}\big).
+\]
+The first subtraction removes wins of $y$ into the old prefix and the
+second removes old wins into $y$. Test for equality with the number of
+possible crossing pairs in the enlarged prefix. For each successful test
+increment the tally of the corresponding set. Distinct prefixes of a
+fixed pivot give distinct sets, so a set passes exactly when its tally
+equals its size.
+
+At unit cost per table lookup and word operation, each pivot takes
+$O(n^2)$ time, including $O(n)$ per tally insertion in a binary trie on
+characteristic vectors. Thus the algorithm takes $O(n^3)$ time. A
+hierarchy has $O(n)$ clusters, since every internal node has at least
+two children. Finding minimal strict supersets by pairwise subset tests
+and resolving multifurcations fits in the same bound. The Python
+implementation uses hash tables for tallies. The Lean count program
+uses the candidate pool of Lemma~\ref{lem:rank} and direct tests.
+The running time analysis applies to the prefix implementation.
+
+\paragraph{Exact population identification.}
+Let $\fit_r(p)$ use winners subject to the additional requirement that
+the row lies on their line. This equality check is for exact CFs.
+
+\begin{theorem}[Identification by anchored quartets]\label{thm:exact}
+If $S$ selects exactly the induced cuts on rows containing $r$, then
+$\operatorname{Scan}_r(S)=R$. Consequently $\fit_r(p)=R$ whenever
+the line conditions hold and induced cuts win.
+\end{theorem}
+\begin{proof}
+Every member of $\disp_r(R)$ is an induced cut, so
+Theorem~\ref{thm:start} gives one inclusion. By Lemma~\ref{lem:rank}
+any additional nontrivial split would have a passing side $A$ avoiding
+$r$. Fix $a\in A$. Corollary 4.2 of \cite{ectoblob} implies that if
+$A$ is not a bridge side, there are $y\in A\setminus\{a\}$ and
+$z\in A^c\setminus\{r\}$ such that $ay|rz$ is not an induced cut.
+This violates \eqref{eq:pass}. Trivial splits already belong to $R$.
+Finally a row on the specified line must have that cut or be a trivial
+four-blob. A trivial four-blob has uniform CFs and cannot give a winner.
+Every induced cut passes both tests by hypothesis.
+\end{proof}
+
+\section{A global score and a graft identity}
+
+The local procedure has an alternative based on global optimization.
+For any table $w$ and unrooted tree $T$, define
+\begin{equation}\label{eq:objective}
+ \scor_w(T)=\sum_{s\in\disp(T)}w_s.
+\end{equation}
+An unresolved quartet contributes zero. For binary trees this is the
+sum of one weight per four-set. We use $w=w(p)$ for centered squares
+and omit the subscript when clear. The next argument allows real
+weights of either sign on binary trees.
+
+Fix a nonempty bipartition $X=A\sqcup B$. A tree-distance representation
+is a symmetric nonnegative function $d$ with zero diagonal and the
+triangle inequality. For four distinct taxa, require exactly one of
+\[
+ d_{wx}+d_{yz},\quad d_{wy}+d_{xz},\quad d_{wz}+d_{xy}
+\]
+to be smaller than the other two, which are equal. We allow zero pendant
+lengths. The usual four-point representation identifies these functions
+with binary tree topologies equipped with appropriate lengths
+\cite{buneman,semple}. The metric statements use the finite
+conditions directly.
+
+For $a\in A,b\in B$, define a new distance by retaining within-block
+distances and setting
+\begin{equation}\label{eq:graft}
+ d^{a,b}(x,y)=d(x,b)+1+d(a,y)\quad(x\in A,y\in B),
+\end{equation}
+with symmetric values for the reversed order. Geometrically, restrict
+the original tree to $A\cup\{b\}$ and $B\cup\{a\}$, join the two proxy
+leaves by an edge of length one, and suppress the resulting degree-two
+vertices.
+
+\begin{lemma}[Literal graft]\label{lem:graft}
+The function $d^{a,b}$ is a tree-distance representation. It preserves
+quartets wholly in one block. For three taxa in $A$ and any $y\in B$,
+it displays the original quartet on the same three taxa and $b$.
+The analogous statement holds with $A,B$ exchanged and proxy $a$.
+Every quartet with two taxa in each block displays that split.
+\end{lemma}
+\begin{proof}
+Nonnegativity, symmetry, and the diagonal property follow immediately.
+The triangle inequalities with two vertices in one block and one in the
+other follow from the original triangle inequalities. When the endpoints
+are in the same block, the detour through the other block adds two
+nonnegative terms and $2$.
+
+For three taxa in $A$ and one in $B$, the three pair sums are those of
+the proxy quartet, each increased by the same constant
+$1+d(a,y)$. For three in $B$, the constant is $d(x,b)+1$.
+Thus the four-point condition and topology are preserved. With
+$x,x'\in A$ and $y,y'\in B$, the two cross sums are equal, while their
+excess over the within-block sum is
+\[
+ [d(x,b)+d(x',b)-d(x,x')]
+ +[d(a,y)+d(a,y')-d(y,y')]+2\ge2.
+\]
+This proves strict resolution in the remaining case.
+\end{proof}
+
+We require the following conditions on a quartet score table for $A|B$.
+\begin{enumerate}
+\item \emph{Singleton replacement.} For a fixed triple in one block,
+the three score entries, indexed by which pair of that triple is
+together, do not change when the singleton in the opposite block is
+replaced.
+\item \emph{Crossing dominance.} Each two-by-two quartet assigns strictly
+larger score to the split separating its two $A$ taxa from its two $B$
+taxa than to either alternative.
+\end{enumerate}
+No restrictions are imposed on quartets wholly within a block or on the
+relative order of the entries of a three-by-one quartet.
+
+Let $C(T)$ be the total score of two-by-two quartets, and let $C^*$ be
+their score if all display $A|B$.
+
+\begin{theorem}[Exact average gain]\label{thm:average}
+For any score table satisfying singleton replacement,
+\begin{equation}\label{eq:average}
+ \sum_{a\in A}\sum_{b\in B}\scor(T^{a,b})
+ =|A||B|\bigl(\scor(T)+C^*-C(T)\bigr).
+\end{equation}
+In particular, some graft has score at least
+$\scor(T)+C^*-C(T)$.
+\end{theorem}
+\begin{proof}
+Partition the quartets by their block sizes. Four-by-zero contributions
+are unchanged. Fix a triple in $A$. For a graft with proxy $b$, each of
+the $|B|$ possible singletons uses its original topology with $b$.
+Summing over $b$ restores exactly $|B|$ times the original total for
+that triple. The additional sum over $a$ multiplies by $|A|$. The same
+holds for triples in $B$. Every two-by-two quartet attains its split
+score in every graft. Adding the classes gives
+\eqref{eq:average}. At least one member of a finite family is no
+smaller than its average.
+\end{proof}
+
+The metric score uses ordered embeddings of four, three, or two taxa per
+block. Normalizing by $4!$, $3!$, or $2!2!$, respectively, gives the
+ordinary unordered score when entries transform with the ordering,
+since each ordering represents the same contribution. The average
+identity holds even for ordered entries without this symmetry.
+
+\begin{corollary}[Every optimum retains the bridge]\label{cor:optimizer}
+Under singleton replacement and crossing dominance, every global
+maximizer of the quartet score over resolved tree distances displays $A|B$.
+\end{corollary}
+\begin{proof}
+A tree fails to display $A|B$ precisely when at least one of its
+two-by-two quartets disagrees with the split. This is the standard
+quartet characterization of a tree split \cite{semple}. It serves
+as the definition of displaying a split in the metric encoding.
+For such a tree, crossing dominance implies $C(T)<C^*$.
+Theorem~\ref{thm:average} supplies a strictly better graft, feasible
+by Lemma~\ref{lem:graft}.
+\end{proof}
+
+\begin{theorem}[Approximate optimization]\label{thm:robust}
+Suppose $|\widehat\scor(T)-\scor(T)|\le E$ for every candidate tree,
+and $T$ is an $\eta$-approximate maximizer of $\widehat\scor$, meaning
+$\widehat\scor(T')\le\widehat\scor(T)+\eta$ for all candidates $T'$.
+Then, for every bipartition satisfying singleton replacement,
+\[
+ C^*-C(T)\le2E+\eta.
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:graft}, the graft $T'$ from Theorem~\ref{thm:average}
+is a candidate. Its true score is at
+least $\scor(T)+C^*-C(T)$ and at most
+$\widehat\scor(T')+E\le\widehat\scor(T)+\eta+E
+\le\scor(T)+2E+\eta$.
+\end{proof}
+
+\section{Near optima for a network}
+
+Call a table \emph{cut exchangeable} if it obeys singleton replacement
+at every bridge split of $N$. To see the reason for this property,
+consider a cut edge directed toward a descendant component. A single
+lineage sampled below that edge joins the upper component in the same
+state regardless of its taxon. In the other direction, with three
+lineages sampled below the edge and one above, the first coalescence
+below the upper endpoint determines the unrooted topology. If all
+three lineages survive to that endpoint, their labels are interchangeable
+\cite{allman2024}. The resulting calculation is as follows.
+
+\begin{lemma}[Completion of the first-hit distribution]\label{lem:exchange}
+If $h_i$ is the mass assigned to topology $i$ by a first coalescence
+below the endpoint, $r_0$ the survival mass, and the equal conditional
+values $v_i$ sum to one, the total entries are
+$h_i+r_0 v_i=h_i+r_0/3$.
+\end{lemma}
+\begin{proof}
+The equality of the conditional values gives $3v_i=1$ for each $i$.
+The formula holds for zero survival mass with any such assignment.
+\end{proof}
+
+The formal model argument below uses the NMSC exchangeability theorem
+from \cite{lean}. The next proofs work directly with split families,
+including multifurcating trees, independently of any distance
+representation.
+
+\begin{theorem}[Population optimization]\label{thm:population}
+A maximizer of $\scor_{w(p)}$ over all unrooted trees exists. If $p$
+is cut exchangeable and all members of $\disp(R)$ win, every such
+maximizer resolves $R$.
+\end{theorem}
+\begin{proof}
+The family is finite and contains $R$. The transformed weights are
+nonnegative, retain the singleton equalities and strictly favor the
+displayed quartets. Apply the nonnegative-weight split theorem
+\cite[Theorem 3.1]{ectoblob} in its deterministic form
+\cite{lean}.
+\end{proof}
+
+Write $\near(w,\eta,T)$ for the assertion that $T$ is an unrooted tree
+and $\scor_w(B)\le\scor_w(T)+\eta$ for every \emph{binary} tree $B$.
+We allow the candidate $T$ to be unresolved. For a real $\delta$, put
+\[
+ f_s=w_s-\delta\ind_{\{s\in\disp(R)\}},\qquad
+ c(T)=|\disp(R)\cap\disp(T)|.
+\]
+
+\begin{lemma}[Discounted weights]\label{lem:discount}
+If $w$ is cut exchangeable, so is $f$. For every tree $T$,
+$\scor_f(T)=\scor_w(T)-\delta c(T)$.
+\end{lemma}
+\begin{proof}
+Across a split of $R$, singleton replacement does not change whether
+$R$ displays the indexed topology. Indeed a split witnessing such a
+display must pair the singleton with one of the triple. If it separated
+the original and replacement singletons it would cross the given
+split, impossible in a tree. Apply the argument in both directions.
+This proves invariance of the indicator. Summing the indicator over
+the displayed quartets of $T$ gives the identity.
+\end{proof}
+
+\begin{theorem}[A strict optimization tolerance]\label{thm:penalty}
+Let $w$ be nonnegative and cut exchangeable, $\delta\ge0$, and
+$w_s>w_t+\delta$ for every $s\in\disp(R)$, $t\in\alt(s)$.
+Then $\near(w,\delta,T)$ implies $T$ resolves $R$.
+\end{theorem}
+\begin{proof}
+The discounted table is nonnegative and strictly prefers each
+$s\in\disp(R)$ since its alternatives are undiscounted. It is cut
+exchangeable by Lemma~\ref{lem:discount}. Thus every maximizer of
+$\scor_f$ resolves $R$ by the deterministic split theorem
+\cite[Theorem 3.1]{ectoblob}. If $T$ fails to do so, then for any
+maximizer $U$ we have $\scor_f(T)<\scor_f(U)$ and $c(U)\ge c(T)+1$.
+Indeed a tree displaying all quartets of $R$ refines $R$ by the
+quartet criterion for splits. Undoing the discount gives
+$\scor_w(T)+\delta<\scor_w(U)$. By Lemma~\ref{lem:binary} extend $U$
+to a binary tree. Nonnegativity guarantees that its score is at least
+$\scor_w(U)$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Support error]\label{lem:support}
+Let $K=\binom n4$. If $|w_s-w'_s|\le\epsilon$ for all $s$ and
+$\epsilon\ge0$, then
+$|\scor_w(T)-\scor_{w'}(T)|\le K\epsilon$ for every unrooted tree $T$.
+\end{lemma}
+\begin{proof}
+Two distinct topologies on a four-set would require incompatible
+splits. Mapping displayed topologies to their four-sets is injective.
+Sum the entrywise bounds.
+\end{proof}
+
+\begin{theorem}[Perturbed near optima]\label{thm:near}
+Let $p$ be normalized and cut exchangeable. Assume each
+$s\in\disp(R)$ lies on its line with
+$|p_s-p_t|\ge\gamma>0$ for $t\in\alt(s)$. For $\epsilon,\eta\ge0$,
+if $\|\widetilde w-w(p)\|_\infty\le\epsilon$ and
+$\near(\widetilde w,\eta,T)$, then
+\[
+ 2K\epsilon+\eta<3\gamma^2\quad\Longrightarrow\quad
+ T\text{ resolves }R.
+\]
+\end{theorem}
+\begin{proof}
+Applying Lemma~\ref{lem:support} to the candidate and each competitor
+gives $\near(w(p),2K\epsilon+\eta,T)$. Lemma~\ref{lem:gap} gives
+margins at least $3\gamma^2$ for the nonnegative, cut exchangeable
+table $w(p)$. Apply Theorem~\ref{thm:penalty}.
+\end{proof}
+
+\section{Sampling and the two objectives}
+
+Let $m>0$ independent binary gene trees have a common law on $X$.
+On each quartet let $p_s$ denote the probability of displaying $s$,
+$k_s$ the sample count and $\widehat p_s=k_s/m$. Quartets within a
+gene tree can be dependent throughout.
+
+\begin{lemma}[Scalar perturbation]\label{lem:lip}
+For $p,q\in[0,1]$,
+\[
+ |(3p-1)^2-(3q-1)^2|\le12|p-q|.
+\]
+\end{lemma}
+\begin{proof}
+The difference factors as $3(p-q)(3(p+q)-2)$, and
+$|3(p+q)-2|\le4$.
+\end{proof}
+
+\begin{proposition}[Count identities]\label{prop:counts}
+For $m>1$ define
+\[
+ U_m(k)=\frac{9k(k-1)}{m(m-1)}-\frac{6k}{m}+1.
+\]
+Then
+\begin{align*}
+ U_m(k)&=\frac{3\,[3k^2-(2m+1)k]}{m(m-1)}+1,\\
+ U_m(k)-(3k/m-1)^2&=-\frac{9(k/m)(1-k/m)}{m-1}.
+\end{align*}
+The ordered-pair kernel sum and its independent Bernoulli expectation are
+\begin{align*}
+ 4k(k-1)-4k(m-k)+(m-k)(m-k-1)
+  &=9k(k-1)-6k(m-1)+m(m-1),\\
+ 4p^2-4p(1-p)+(1-p)^2&=(3p-1)^2.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Expand the polynomials and clear the nonzero denominators.
+\end{proof}
+
+For a display indicator $I_s$, the average of
+$(3I_s(G)-1)(3I_s(H)-1)$ over ordered distinct gene pairs is $U_m(k_s)$
+by counting hits and misses. By independence of the genes in each
+pair and linearity of expectation it is unbiased for $w_s(p)$. No
+independence of overlapping pairs is needed. On binary trees with a
+common sample size the transformation to integer weights
+$3k_s^2-(2m+1)k_s$ preserves the ordering of the aggregate scores
+because all trees display the same number of quartets. With unequal
+sample sizes retain the individual denominators.
+
+\begin{lemma}[Uniform correction]\label{lem:bias}
+For every sample with $m>1$,
+\[
+ |U_m(k_s)-w_s(\widehat p)|\le \frac{9}{4(m-1)}.
+\]
+\end{lemma}
+\begin{proof}
+Use Proposition~\ref{prop:counts} and
+$0\le x(1-x)\le1/4$ for $x=k_s/m$.
+\end{proof}
+
+\begin{lemma}[One-sided deviations]\label{lem:tails}
+Let $\bar f$ average a function with values in $[0,1]$ over $m$
+independent draws from a finite law and let $q$ be its mean.
+For $\epsilon\ge0$, each event $\bar f\ge q+\epsilon$ or
+$\bar f\le q-\epsilon$ has probability at most
+$\exp(-2m\epsilon^2)$. In particular, a CF with $p_s<1/3$ reaches or
+exceeds $1/3$ empirically, or one with $p_s\ge1/3$ reaches or falls
+below $1/3$, with probability at most
+$\exp(-2m(1/3-p_s)^2)$ in the corresponding direction.
+\end{lemma}
+\begin{proof}
+On the product law the centered summands are independent with
+sub-Gaussian variance proxy $1/4$ by Hoeffding's lemma
+\cite{hoeffding}. The sum and its negative have proxy $m/4$.
+Apply the exponential bound at $m\epsilon$. The CF case uses the
+display indicator and distance to $1/3$.
+\end{proof}
+
+\subsection{The reference-leaf algorithm}
+
+\begin{lemma}[Side stability]\label{lem:stable}
+Binary gene trees give normalized empirical rows. If all members of
+$\disp_r(T)$ win at normalized $p$ and a normalized table $x$ keeps
+their alternative entries on their original open sides of $1/3$, then
+$\start_r(x)$ resolves $T$.
+\end{lemma}
+\begin{proof}
+Each gene contributes to exactly one entry per row. For the stability
+claim, Lemma~\ref{lem:side} ensures that the required winners persist.
+Invoke Theorem~\ref{thm:start}.
+\end{proof}
+
+\begin{theorem}[Risk of losing a true split]\label{thm:risk}
+If every member of $\disp_r(T)$ wins at $p$, then
+\begin{align*}
+ \Pr\{\start_r(\widehat p)\text{ fails to resolve }T\}
+ &\le \sum_{s\in\disp_r(T)}\ \sum_{t\in\alt(s)}
+       \exp\bigl(-2m(1/3-p_t)^2\bigr).
+\end{align*}
+If each such $s$ is on its line and $|p_s-p_t|\ge\gamma>0$ for
+$t\in\alt(s)$, the probability is at most
+\[
+ 2\binom{n-1}{3}\exp(-2m\gamma^2/9).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:stable} covers failure by the events that an alternative
+reaches or crosses the threshold. Sum the corresponding one-sided
+bounds from Lemma~\ref{lem:tails}. In the line case,
+$|1/3-p_t|=|p_s-p_t|/3$. Removing $r$ from a displayed four-set
+injects the displayed topologies into triples outside $r$. Each has
+two alternatives.
+\end{proof}
+
+\begin{corollary}[Consistency of the starting resolution]\label{cor:start}
+For fixed $T,r,p$, if each member of $\disp_r(T)$ wins then
+$\Pr\{\start_r(\widehat p)\text{ resolves }T\}\to1$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:side} no required alternative equals $1/3$.
+The finite sum in Theorem~\ref{thm:risk} tends to zero.
+\end{proof}
+
+\subsection{Optimization with noisy data}
+
+\begin{lemma}[Uniform CF error]\label{lem:uniform}
+For $\epsilon\ge0$,
+\[
+ \Pr\{\exists s:\ |\widehat p_s-p_s|\ge\epsilon\}
+ \le 6K\exp(-2m\epsilon^2).
+\]
+\end{lemma}
+\begin{proof}
+Use both tails of Lemma~\ref{lem:tails} on every topology of every
+four-set, then sum.
+\end{proof}
+
+\begin{theorem}[Uniform guarantee for near optima]\label{thm:perturb}
+Suppose $p$ is cut exchangeable and every $s\in\disp(R)$ lies on its
+line with $|p_s-p_t|\ge\gamma>0$ for $t\in\alt(s)$. Let
+$\epsilon,\delta,\eta\ge0$ satisfy
+\[
+ 2K(12\epsilon+\delta)+\eta<3\gamma^2 .
+\]
+With failure probability at most $6K\exp(-2m\epsilon^2)$, every table
+$\widetilde w$ with $\|\widetilde w-w(\widehat p)\|_\infty\le\delta$
+and every $T$ satisfying $\near(\widetilde w,\eta,T)$ give a
+resolution of $R$.
+\end{theorem}
+\begin{proof}
+Outside the exceptional event of Lemma~\ref{lem:uniform},
+Lemma~\ref{lem:lip} bounds the entrywise score error from estimating
+$p$ by $12\epsilon$. Add $\delta$ and apply Theorem~\ref{thm:near}.
+\end{proof}
+
+For $K>0$, a plug-in maximizer permits
+$\epsilon=\gamma^2/(16K)$, $\eta=\delta=0$. This conservative guarantee
+has a worse dependence on $\gamma$ and $K$ than the direct side test.
+
+\begin{corollary}[Simultaneous optimization]\label{cor:opt}
+If $p$ is cut exchangeable and all members of $\disp(R)$ win and lie
+on their lines, then with probability tending to one, every $T$ with
+$\near(w(\widehat p),0,T)$ or $\near((U_m(k_s))_s,0,T)$ resolves $R$.
+\end{corollary}
+\begin{proof}
+A positive gap $\gamma$ exists by strictness and finiteness. If no
+topology is required, take any positive gap. Use
+$\epsilon=\delta=\gamma^2/(24(K+1))$ and $\eta=0$ in
+Theorem~\ref{thm:perturb}. The size condition holds, and by
+Lemma~\ref{lem:bias} both tables fall within the tolerance for large
+$m$. The failure probability tends to zero.
+\end{proof}
+
+\section{ECToBlob without a supplied resolution}
+
+Use the line variant of Algorithm 7.1 of \cite{ectoblob} specified by
+\texttt{ectoblobLine} in \cite{lean}. For fixed topology $s$, the
+alternative counts $i,j$ give the line likelihood-ratio statistic
+\[
+ 2\big[i\log i+j\log j-(i+j)\log(i+j)+(i+j)\log 2\big],
+\]
+where $0\log0=0$. Use its $\chi^2_1$ upper tail. This tests equality
+of the alternative entries without a rank constraint. Retain the
+star step. Denote the output with counts $k$, input $U$ and options
+$o$ by $\ec(o,k,U)$ at the levels
+\[
+ \alpha_m=\Pr\{\chi^2_1>\log m\},\qquad
+ \beta_m=\Pr\{\chi^2_2>\log m\}.
+\]
+The options in \cite{lean} allow quartet choices \texttt{bi},
+\texttt{mul}, \texttt{quad}, combination rules \texttt{bon},
+\texttt{cauchy}, \texttt{bbc}, \texttt{cbc}, early or late selection,
+and likelihood-ratio or Pearson star tests. Define the estimator
+\[
+ \est_{r,o}(k)=\ec\big(o,k,\start_r(\widehat p)\big).
+\]
+The construction of the input only uses rows containing $r$.
+The contraction procedure may use other rows of the same sample.
+
+\begin{lemma}[Uniformity over inputs and options]\label{lem:line}
+For a common binary gene-tree law with positive CFs satisfying the line
+conditions, the event
+\[
+ \mathcal L_m=\{\ec(o,k,U)=R\text{ for all }o
+             \text{ and all resolutions }U\text{ of }R\}
+\]
+has probability tending to one.
+\end{lemma}
+\begin{proof}
+For fixed $U,o$, apply the line-variant consistency theorem
+\texttt{consistency\_line} of \cite{lean}. For fixed $X$ the resolutions
+and options form finite sets. Sum the failure probabilities over their
+product.
+\end{proof}
+
+Let $\mathcal G_m$ require $\mathcal L_m$, validity of every reference
+starting tree, and validity of every candidate in the conclusion of
+Corollary~\ref{cor:opt}, where validity means resolution of $R$.
+
+\begin{theorem}[Shared data]\label{thm:combined}
+Under positivity and the line conditions,
+\[
+ \Pr\{\forall r,o,\ \est_{r,o}(k)=R\}\longrightarrow1.
+\]
+If $p$ is cut exchangeable, then $\Pr(\mathcal G_m)\to1$ as well.
+\end{theorem}
+\begin{proof}
+Each topology displayed by $R$ is an induced cut and wins by
+Lemma~\ref{lem:strict}. Apply Corollary~\ref{cor:start} for each of
+the finitely many $r$ and intersect the resulting simultaneous
+success event with that of Lemma~\ref{lem:line}. On this intersection
+the selected start is among the inputs on which every option succeeds.
+Under exchangeability, intersect also with the event of
+Corollary~\ref{cor:opt}. Each finite intersection has probability
+tending to one by the union bound on its complement.
+\end{proof}
+
+This simultaneous conclusion allows selection of a reference, a
+resolution extending the start, or an option on the same data.
+It gives asymptotic recovery of the tree. Conditional calibration of
+individual $p$-values after selection is a separate question.
+
+\subsection{The network law}
+
+Use one lineage per taxon, Kingman's coalescent along each arc, and
+absorption above the root. Tree arcs have positive lengths, hybrid
+arcs nonnegative lengths. At each hybrid vertex the incoming
+inheritance probabilities are positive and sum to one. In the
+inheritance model of \cite{tobqmc}, the first lineage chooses by
+these probabilities. After $i>0$ choices with $n_e$ using incoming
+arc $e$, the probability of that arc for the next lineage is
+\[
+ \frac{(1-\rho)\theta_e+\rho n_e}{(1-\rho)+\rho i},
+\]
+where $\theta_e$ denotes its inheritance probability.
+Independent inheritance is $\rho=0$. For genericity use the measure
+of \cite[Section 5.1]{ectoblob}, with Lebesgue measure on tree lengths
+and free inheritance coordinates, and on each hybrid length the sum
+of Lebesgue measure on the nonnegative half-line and a unit atom at
+zero, restricted to valid parameters.
+
+\begin{theorem}[Network inference]\label{thm:model}
+At fixed valid parameters and $0\le\rho\le1$ satisfying the line
+conditions, $\fit_r(p)=R$ for every $r$, every population maximizer
+of $\scor_{w(p)}$ resolves $R$, and $\Pr(\mathcal G_m)\to1$ for
+independent samples of the unrooted binary NMSC gene tree.
+
+For $\rho=0$ and vertices of degree at most three within nontrivial
+blobs, all these conclusions hold outside a null set of valid
+parameters. In particular, generically,
+\[
+ \lim_{m\to\infty}
+ \Pr_{N,\theta,0}\{\forall r,o,\ \est_{r,o}(k)=\ToB(N)\}=1 .
+\]
+There is no restriction on blob level or on the sign of the gap of
+an induced cut.
+\end{theorem}
+\begin{proof}
+By the unrooting and marginal results in \cite{lean} the NMSC
+defines a binary gene-tree distribution whose display probabilities
+are the model CFs. The rows are normalized. The model theorems on
+positivity and cut exchangeability in \cite{lean} supply the required
+conditions at these parameters. Lemma~\ref{lem:strict} gives strict winners on induced cuts.
+Use Theorem~\ref{thm:exact} for population identification,
+Theorem~\ref{thm:population} for optimization, and
+Theorem~\ref{thm:combined} for the sample conclusion.
+
+For independent inheritance the theorem \texttt{cutLine\_nmsc} in
+\cite{lean} proves the forward line conditions at every valid
+parameter and their converses off a null set under the stated degree
+condition. This includes the faces of the parameter space with zero
+hybrid lengths. Apply the fixed-parameter result there. On
+$\mathcal G_m$ all the indicated outputs equal $R$.
+\end{proof}
+
+\paragraph{Scope.}
+A uniform row at a true induced cut can destroy strict preference at
+exceptional parameters \cite{lean}. The generic statement permits
+multifurcations outside nontrivial blobs. For correlated inheritance
+the fixed-parameter theorem retains the line conditions. The finite
+error bounds concern the input tree. The contraction conclusion is
+asymptotic for observed independent gene trees. Error in estimating
+those trees from alignments would require a sampling model for that
+extra step.
+
+\paragraph{Implementation and verification.}
+The Lean development uses finite split families for the inference
+theorems and a separate ordered metric score for the graft identity.
+The four-point representation theorem and the counting interpretation
+of the ordered metric score are background mathematics. The count
+proposition gives the kernel algebra for unbiasedness, with the
+pair-count interpretation above. The integer scan runs in Lean.
+The prefix implementation in \texttt{checks/anchor.py} and the exact
+binary optimizer in \texttt{checks/infer.py} are reference programs.
+The latter enumerates trees and is intended for small inputs. The
+network consistency theorem concerns the mathematical line procedure
+of \cite{lean}. The declaration map records the Lean targets.
+
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{.35em}
+\bibitem{allman2023}
+E.~S. Allman, H. Ba\~nos, J.~D. Mitchell, and J.~A. Rhodes.
+The tree of blobs of a species network: identifiability under the coalescent.
+\emph{Journal of Mathematical Biology} 86, 10 (2023).
+\href{https://doi.org/10.1007/s00285-022-01838-9}{doi:10.1007/s00285-022-01838-9}.
+
+\bibitem{tinnik}
+E.~S. Allman, H. Ba\~nos, J.~D. Mitchell, and J.~A. Rhodes.
+TINNiK: inference of the tree of blobs of a species network under the coalescent model.
+\emph{Algorithms for Molecular Biology} 19, 23 (2024).
+\href{https://doi.org/10.1186/s13015-024-00266-2}{doi:10.1186/s13015-024-00266-2}.
+
+\bibitem{ane2024}
+C. An\'e, J. Fogg, E.~S. Allman, H. Ba\~nos, and J.~A. Rhodes.
+Anomalous networks under the multispecies coalescent: theory and prevalence.
+\emph{Journal of Mathematical Biology} 88, 29 (2024).
+\href{https://doi.org/10.1007/s00285-024-02050-7}{doi:10.1007/s00285-024-02050-7}.
+
+\bibitem{allman2024}
+E.~S. Allman, H. Ba\~nos, M. Garrote-L\'opez, and J.~A. Rhodes.
+Identifiability of level-1 species networks from gene tree quartets.
+\emph{Bulletin of Mathematical Biology} 86, 110 (2024).
+\href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+
+\bibitem{ectoblob}
+J.~A. Rhodes, E.~S. Allman, C. An\'e, and H. Ba\~nos.
+Statistical inference of the tree of blobs of a phylogenetic network from quartet concordance factors.
+Preprint (2026).
+\href{https://doi.org/10.64898/2026.05.28.728501}{doi:10.64898/2026.05.28.728501}.
+
+\bibitem{lean}
+T.-A. Vu-Le.
+\href{https://github.com/formal-phylogenetics/lean4-ectoblob/tree/55dc16f1a3d24d1ed8e2681a8537809c21b648ef}{Lean formalization of ECToBlob},
+revision \texttt{55dc16f1a3d2}. See \texttt{Ectoblob.Discussion.Variants},
+\texttt{Ectoblob.Consistency.Remark84}, the cut-edge split and
+resolving theorems, and their dependencies.
+
+\bibitem{tobqmc}
+J. Dai, Y. Han, and E.~K. Molloy.
+Quartet-based species tree methods enable fast and consistent tree of blobs reconstruction under the network multispecies coalescent.
+\emph{Genome Research}, online August 28, 2026.
+\href{https://doi.org/10.1101/gr.282203.126}{doi:10.1101/gr.282203.126}.
+
+\bibitem{frohn}
+M. Frohn, N. Holtgrefe, L. van Iersel, M. Jones, and S. Kelk.
+Reconstructing semi-directed level-1 networks using few quarnets.
+\emph{Journal of Computer and System Sciences} 152, 103655 (2025).
+\href{https://doi.org/10.1016/j.jcss.2025.103655}{doi:10.1016/j.jcss.2025.103655}.
+
+\bibitem{buneman}
+P. Buneman. The recovery of trees from measures of dissimilarity.
+In \emph{Mathematics in the Archaeological and Historical Sciences},
+Edinburgh University Press, 1971, pp. 387--395.
+
+\bibitem{semple}
+C. Semple and M. Steel. \emph{Phylogenetics}.
+Oxford University Press, 2003.
+
+\bibitem{hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58, 13--30 (1963).
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

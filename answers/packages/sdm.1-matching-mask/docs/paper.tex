@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\obs}{\mathcal{O}}
+\newcommand{\miss}{\mathcal{M}}
+\title{Exact and stable tree reconstruction when missing pairs form a matching}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize the observed-pair patterns that determine the topology of every positive unrooted binary tree. These are exactly the patterns whose missing pairs form a matching. Two available pair sums suffice to read each quartet in this case. Inserting taxa from such queries takes quadratic time in the number of taxa. With known uniform entry error at most $\eta$, the same algorithm is correct whenever every internal edge has length greater than $4\eta$. For each such observation pattern that omits a pair, the factor $4$ is optimal. Missing pairs can still hide branch lengths or be compatible with unresolved trees.
+\end{abstract}
+
+\section{Problem and context}
+Criscuolo, Berry, Douzery and Gascuel \cite{sdm} combine rescaled and adjusted locus distances into a supermatrix. If a pair has no available source distance, the pooled entry is missing. Their Conclusion (p.~753) asks for reconstruction from an incomplete supermatrix with speed comparable to NJ or FastME. Criscuolo and Gascuel \cite{phy} introduce NJ*, BIONJ* and MVR*, maintaining classical NJ's cubic running time with a fixed shortlist parameter. They evaluate the algorithms on SDM supermatrices in simulation. Their pair selection is heuristic on incomplete input. Farach, Kannan and Warnow \cite{fkw} study general additive completion. Dress, Huber and Steel \cite{lasso} study lassos for a fixed tree, including recovery of weights and uniqueness against unresolved trees. We ask for a single observation pattern that identifies the topology of \emph{every} positively weighted binary tree, within the binary class.
+
+Let $X$ be a finite taxon set of size $n\ge4$. A tree means an unrooted binary tree with leaves bijectively labelled by $X$, every internal vertex of degree three and all its edge lengths positive. Write $d_T$ for the sum of lengths on the unique path between two leaves. Equal topologies mean label-preserving graph isomorphism with lengths ignored. An observation pattern $\obs\subseteq\binom X2$ specifies the finite distances that are available. Write $\miss=\binom X2\setminus\obs$. An error bound $\eta\ge0$ means that the supplied $\widehat d$ satisfies $|\widehat d(i,j)-d_T(i,j)|\le\eta$ on every pair in $\obs$. The minimum internal length of $T$ is $\lambda(T)>0$. We count real additions, comparisons, and distance table lookups at unit cost.
+
+\section{Reading a quartet}
+For distinct $a,b,c,d$ write
+\[
+S_{ab|cd}=d_T(a,b)+d_T(c,d),\qquad
+S_{ac|bd}=d_T(a,c)+d_T(b,d),\qquad
+S_{ad|bc}=d_T(a,d)+d_T(b,c).
+\]
+Each sum is available precisely when both of its pairs lie in $\obs$. In the induced quartet, suppress degree-two vertices and add the lengths along each suppressed path. Its pendant lengths contribute the same total to all three sums. The split of the quartet gives the smallest sum, and each of the other sums adds twice the quartet's central length $L$ to it. The central path contains at least one internal edge of $T$, so $L\ge\lambda(T)$.
+
+\begin{lemma}[Two-sum decoding]\label{lem:decode}
+If $\miss$ is a matching, any four taxa have at least two available sums. Choose two of them. For exact data, when they differ choose the split of the smaller sum, and when they tie choose the remaining split. For approximate data with $\lambda(T)>4\eta$, use the same rule with a tie whenever the two observed sums differ by at most $4\eta$ in absolute value.
+\end{lemma}
+\begin{proof}
+A quartet can contain two missing pairs only if they are disjoint, and then both pairs belong to the same sum. Thus at most one sum is unavailable. In the true metric the difference of the chosen sums belongs to $\{0,\pm2L\}$. The difference of their errors has absolute value at most $4\eta$. A true zero therefore falls within the tie band. A true nonzero has magnitude at least $2\lambda(T)>8\eta$, so the observed difference has the same sign and magnitude greater than $4\eta$. The four-point calculation gives the stated split in both cases.
+\end{proof}
+
+\section{Universal identifiability and reconstruction}
+\begin{theorem}[Exact masks and quadratic reconstruction]\label{thm:exact}
+The distances on $\obs$ distinguish all positive binary topologies on $X$ if and only if $\miss$ is a matching. When $\miss$ is a matching, the topology can be reconstructed in $O(n^2)$ time. The algorithm also works under the error condition of Lemma~\ref{lem:decode} with $\eta$ supplied as input.
+\end{theorem}
+\begin{proof}
+Start from the unique three-leaf tree on the first three taxa. Insert each subsequent leaf $x$ into the current tree, where insertion subdivides one edge and attaches $x$ at the new vertex. If the current topology is correct, the restriction of the true tree to the current taxa plus $x$ arises this way. Indeed, deleting $x$ from that restriction leaves a degree-two vertex whose two incident edges merge.
+
+At every internal vertex $v$ of the current tree, choose one representative leaf in each component of its deletion, say $a,b,c$. The location of the correct insertion edge in one of those directions is equivalent to the quartet grouping $x$ with the representative in that direction. If the insertion lies in the direction of $a$, the paths from the insertion point and from $a$ meet before $v$ on their way back to $v$. Their common portion toward $v$ is nonempty, while the paths of $b$ and $c$ reach $v$ in different directions. This also applies when the insertion subdivides an edge incident to $v$. Thus one decoded quartet points each internal vertex to its neighbor toward the insertion edge.
+
+Scan edges for the one toward which both its endpoints point, treating a leaf endpoint as pointing to its unique incident edge. For the correct edge both tests hold. For any other edge the endpoint nearer to the correct edge is internal and points away from the tested edge, so that edge fails. Insert $x$ there. This proves correctness by induction, for exact and noise-bounded data. The endpoint argument follows the quartet-insertion method of Zhang, Rao and Warnow \cite{inc}. Since all queried quartets are decodable under the hypotheses here, the two endpoint directions suffice to identify the edge without accumulating vote totals.
+
+For a tree with $k$ current leaves, there are $2k-3$ edges. Representatives for all directed edges can be computed in linear time. Root the graph at an internal vertex, compute a representative below each child in postorder and propagate parent-side or sibling representatives in preorder. All degrees are at most three. There is one quartet query per internal vertex, and scanning all edges and inserting costs $O(k)$. Summing gives $O(n^2)$. The pair mask and input table can be read and checked in $O(n^2)$ as well. Since the output is a function of the supplied distances, this proves identifiability for matching masks.
+
+For necessity, let distinct taxa $x,y,z$ satisfy $xy,xz\in\miss$. The other leaves form a nonempty set $W$. Take a positive binary tree on $X\setminus\{x\}$ with $y,z$ a cherry, meeting at $v$. Use equal pendant lengths 2 for $y,z$ and attach $x$ by a length-1 pendant edge to a new vertex at distance 1 from $v$ on the edge to $y$. In a second tree attach $x$ at distance 1 from $v$ on the edge to $z$. The only distances that can change are $xy$ and $xz$. Indeed, the path from $x$ to any leaf in $W$ goes through $v$ at distance 2 in both trees, and all old leaf distances are preserved. For any $w\in W$ the induced quartet splits are $xy|zw$ and $xz|yw$, so the two topologies differ. This construction includes the case $|W|=1$, where the tree on three leaves is a star.
+\end{proof}
+
+\begin{theorem}[Optimal error constant]\label{thm:sharp}
+For any $n\ge4$ and any observation pattern omitting at least one pair, there exist two distinct positive binary topologies on $X$, both with minimum internal length $\lambda$ for any prescribed $\lambda>0$, and a common observed table within $\lambda/4$ of each. Hence for a nonempty matching of missing pairs, $1/4$ is the sharp uniform error radius in units of minimum internal length.
+\end{theorem}
+\begin{proof}
+Pick an omitted pair $xy$ and two other leaves $a,b$. Take $T_1$ with split $xy|ab$, each pendant edge of length $2\lambda$ and central length $\lambda$. Take $T_2$ with split $xa|yb$, pendant lengths $3\lambda$ at $x,y$ and $3\lambda/2$ at $a,b$, and central length $\lambda$. Their distances in units of $\lambda$ are
+\[
+\begin{array}{c|rrrrrr}
+ &xy&xa&xb&ya&yb&ab\\\hline
+T_1&4&5&5&5&5&4\\
+T_2&7&9/2&11/2&11/2&9/2&4.
+\end{array}
+\]
+If $n>4$, replace leaf $a$ in both trees by an identical rooted binary subtree on the remaining $n-3$ leaves, including $a$. Use the former pendant edge to connect to its root and give all new subtree edges length $\lambda$. The root has two children and then has degree three in the full tree. For two leaves in this subtree the distance is the same in both trees. For a leaf in the subtree and a leaf outside, the original distance to $a$ has the same additive correction in both trees. Thus the sup difference off $xy$ is at most $\lambda/2$, and the two minima are still $\lambda$. On the supplied pairs take the entrywise midpoint. It is within $\lambda/4$ of each of two different topologies. Lemma~\ref{lem:decode} and Theorem~\ref{thm:exact} give the matching lower bound for any error strictly below $\lambda/4$.
+\end{proof}
+
+\section{Scope}
+Allowing a multifurcating explanation changes the identifiability criterion. In a tree with a cherry $xy$ and that pair missing, contract the edge from the cherry vertex to the rest of the tree and add its length to both cherry pendant edges. This preserves all available distances and creates a multifurcation. Varying the length of the same internal edge and compensating on the two pendants also shows that topology recovery among binary trees need not recover all edge lengths. Complete observations permit a larger error radius via the classical four-point comparison \cite{atteson}. The present radius applies to each nonempty matching mask and makes no distributional claim about the errors produced by SDM calibration.
+
+\begin{thebibliography}{9}
+\bibitem{sdm} A. Criscuolo, V. Berry, E. J. P. Douzery and O. Gascuel.
+SDM: A fast distance-based approach for (super)tree building in phylogenomics.
+\emph{Systematic Biology} 55 (2006), 740--755.
+\href{https://doi.org/10.1080/10635150600969872}{doi:10.1080/10635150600969872}.
+\bibitem{phy} A. Criscuolo and O. Gascuel.
+Fast NJ-like algorithms to deal with incomplete distance matrices.
+\emph{BMC Bioinformatics} 9 (2008), 166.
+\href{https://doi.org/10.1186/1471-2105-9-166}{doi:10.1186/1471-2105-9-166}.
+\bibitem{fkw} M. Farach, S. Kannan and T. Warnow.
+A robust model for finding optimal evolutionary trees.
+\emph{Algorithmica} 13 (1995), 155--179.
+\href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}.
+\bibitem{lasso} A. W. M. Dress, K. T. Huber and M. Steel.
+Lassoing a phylogenetic tree I: basic properties, shellings, and covers.
+\emph{Journal of Mathematical Biology} 65 (2012), 77--105.
+\href{https://doi.org/10.1007/s00285-011-0450-4}{doi:10.1007/s00285-011-0450-4}.
+\bibitem{inc} Q. Zhang, S. Rao and T. Warnow.
+Constrained incremental tree building: new absolute fast converging phylogeny estimation methods with improved scalability and accuracy.
+\emph{Algorithms for Molecular Biology} 14 (2019), 2.
+\href{https://doi.org/10.1186/s13015-019-0136-9}{doi:10.1186/s13015-019-0136-9}.
+\bibitem{atteson} K. Atteson.
+The performance of neighbor-joining methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25 (1999), 251--278.
+\href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\end{thebibliography}
+\end{document}

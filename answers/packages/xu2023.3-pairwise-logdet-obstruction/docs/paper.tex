@@ -1,0 +1,992 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\JC}{\mathrm{JC}}
+\newcommand{\BT}{\operatorname{BT}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\sm}{\smallsetminus}
+\newcommand{\T}{T_3}
+\newcommand{\F}{C_4}
+\newcommand{\J}{J_3}
+\newcommand{\snet}{\mathsf S}
+\newcommand{\rnet}{\mathsf R}
+\newcommand{\pvec}{\mathbf p}
+\title{When pairwise distances determine the tree of blobs}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A pair of strictly positive binary level-2 networks has identical distributions
+of path lengths at every pair of taxa, yet one tree of blobs is a star and
+the other has a nontrivial split. The failure is exceptional for distance
+sets on binary networks. With generic internal lengths, equality of cross
+sumsets recovers all bridge splits. With a clock, the upper and lower
+endpoints of the supports suffice whenever internal bridges have positive
+length. Both tests tolerate bounded errors and admit a polynomial search.
+Allowing a hybrid to branch gives a different obstruction that persists
+throughout positive parameter spaces. For population sequence distances,
+a triangle and a four-cycle give identical pairwise Jukes\textendash{}Cantor laws on an
+open set of nonclock triangle parameters. We characterize the overlap for
+fixed pendant lengths in every leaf order. A fourth-order character
+separates every such match.
+\end{abstract}
+
+\section{What is observed}
+
+Xu and An\'e \cite[Introduction]{xu} ask whether distance sets, logDet and
+other distances identify a network's tree of blobs. The answer depends both
+on the data retained for each pair and on restrictions on the network.
+Our counterexamples distinguish actual equality of observations from failure
+of a particular reconstruction algorithm. The binary level-2 example rules out
+an unrestricted distance-set theorem even if the probability masses are supplied.
+The level-1 sequence example rules out a generic claim for triangle sources
+when the competitor can be any admissible four-cycle. For the broad network
+definition of \cite{xu}, a hybrid with a polytomy defeats even the complete
+law of weighted displayed trees.
+
+Use the rooted graphs of \cite[Definitions 1 to 6]{xu}. A finite directed
+acyclic graph has a unique source, and its terminal vertices are labelled by
+the taxa $X$ and have one parent. At a hybrid, select one incoming arc with
+strictly positive probability, independently across hybrids. The retained
+arcs form a rooted tree before any pruning. Call this choice a \emph{switching}.
+A binary network has root outdegree two, tree nodes with one parent and two
+children, and hybrids with two parents and one child. Lengths are nonnegative.
+The \emph{up-down paths} between $a,b$ are pairs of directed arms from
+a peak $t$ to $a,b$ meeting just at $t$. These are exactly the simple paths
+between $a,b$ in switchings. A path fixes compatible parent choices on its
+arms, and these choices extend arbitrarily elsewhere. Write $S_{ab}$ for
+the set of distinct path lengths, as in the set-distance data of
+Bordewich and Tokac \cite{bt}. Write $\dd_{ab}$ for the law of that distance.
+Its support is $S_{ab}$. Multiplicity of unweighted paths, probability mass,
+and a joint law of distances across pairs are different information.
+
+A blob is a component after removing all bridges of the undirected graph,
+including its isolated vertices. Contracting each blob gives the tree
+$\BT$. Its \emph{reduction} suppresses unlabelled degree-two vertices and
+retains only the subtree spanning the labels. The target is its set of
+nontrivial and pendant bipartitions of the labels induced by bridges. This determines the
+reduced tree. For example, orient every split away from a fixed label,
+order the resulting clusters by inclusion, and join each cluster to its
+smallest strict superset, adjoining the full set at the top. Attach the fixed
+label there and suppress any unlabelled degree-two vertex. Repeated copies of the same split cannot
+record how many vertices have been suppressed.
+
+One can use the ancestor graph on any observed subset $Y\subseteq X$.
+Keep exactly the vertices that reach an element of $Y$ and all arcs between
+them. It remains rooted and all paths of interest are unchanged. The target
+in this case is the reduced tree of blobs of that graph. For $Y=X$, passing
+to the semidirected network of \cite[Definition 2]{xu} preserves this target
+and the up-down lengths. The graph above the lowest stable ancestor is
+irrelevant, and suppression at the root adds lengths along the same path.
+All counterexamples below have different reduced trees and have no
+degree-two blobs.
+
+\section{A positive binary collision for distance sets}
+
+The leaves $A,B,C,D$ have vertex numbers $7,8,9,10$. The following graphs
+have root $0$. Each entry $i:\ell$ means an arc from parent $i$ to the indicated child
+of length $\ell$. The table specifies both weighted graphs.
+\begin{center}
+\begin{tabular}{c@{\qquad}l@{\qquad}l}
+\toprule
+Child & Parents and lengths in $\snet$ & Parents and lengths in $\rnet$\\
+\midrule
+$1$ & $0:1$ & $0:2$\\
+$2$ & $1:1$ & $1:1$\\
+$3$ & $1:1$ & $2:1$\\
+$4$ & $3:1,\ 2:1$ & $3:3,\ 1:1$\\
+$5$ & $4:1$ & $2:1$\\
+$6$ & $5:1,\ 0:1$ & $3:3,\ 0:3$\\
+$A$ & $3:1$ & $5:2$\\
+$B$ & $5:3$ & $4:1$\\
+$C$ & $2:1$ & $5:2$\\
+$D$ & $6:4$ & $6:1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At vertex $4$ use equal probabilities. At vertex $6$ use the first parent
+with probability $4/5$ in $\snet$ and $3/5$ in $\rnet$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small},
+ v/.style={circle,draw=ink,fill=white,inner sep=1.6pt,minimum size=15pt},
+ h/.style={circle,draw=rust,fill=rust!10,inner sep=1.6pt,minimum size=15pt}]
+\begin{scope}[xshift=-3.6cm]
+\node[v](r)at(0,3.6){0};\node[v](p)at(-.75,2.7){1};
+\node[v](u)at(-1.65,1.9){3};\node[v](v)at(.15,1.9){2};
+\node[h](w)at(-.75,1.1){4};\node[v](t)at(-.75,.25){5};
+\node[h](s)at(1.55,.25){6};
+\node(a)at(-2.45,1.1){$A$};\node(b)at(-.75,-.55){$B$};
+\node(c)at(.65,1.1){$C$};\node(d)at(1.55,-.55){$D$};
+\draw[->](r)--(p);\draw[->](p)--(u);\draw[->](p)--(v);
+\draw[->](u)--(a);\draw[->](v)--(c);\draw[->](w)--(t);
+\draw[->](t)--(b);\draw[->](s)--(d);
+\draw[->,rust](u)--(w);\draw[->,rust](v)--(w);
+\draw[->,rust](t)--(s);\draw[->,rust](r)to[bend left=17](s);
+\node[ink]at(-.1,-1.05){$\snet$ \quad star};
+\end{scope}
+\begin{scope}[xshift=3.2cm]
+\node[v](r)at(0,3.6){0};\node[v](p)at(-.6,2.7){1};
+\node[v](u)at(-1.2,1.85){2};\node[v](v)at(0,.8){3};
+\node[h](w)at(.95,1.8){4};\node[v](t)at(-2.1,.75){5};
+\node[h](s)at(2.6,.75){6};
+\node(a)at(-2.75,-.3){$A$};\node(c)at(-1.45,-.3){$C$};
+\node(b)at(1.72,1.65){$B$};\node(d)at(2.6,-.3){$D$};
+\draw[->](r)--(p);\draw[->](p)--(u);\draw[->](u)--(v);
+\draw[->,teal,very thick](u)--(t);\draw[->](t)--(a);\draw[->](t)--(c);
+\draw[->](s)--(d);\draw[->](w)--(b);
+\draw[->,rust](v)--(w);\draw[->,rust](p)--(w);
+\draw[->,rust](v)--(s);\draw[->,rust](r)to[bend left=32](s);
+\node[ink]at(-.1,-1.05){$\rnet$ \quad $AC\mid BD$};
+\end{scope}
+\end{tikzpicture}
+\caption{Arrows into hybrids are rust. In $\rnet$ the teal edge separates $A,C$ from $B,D$.}
+\end{figure}
+
+\begin{lemma}[Evaluation by parent choices]\label{lem:menus}
+For a topologically numbered binary network, start at $x,y$. If $x=y$,
+return zero. Otherwise replace the larger endpoint by a parent, adding
+the length of its incoming edge. The possible totals are exactly the
+up-down distances. Mixing over the parents with their inheritance probabilities
+computes the marginal switching law.
+\end{lemma}
+\begin{proof}
+Suppose $x<y$. The arm ending at $y$ must use a final edge $w\to y$,
+since $y$ cannot be the peak. Removing the edge gives a path to $x,w$.
+Conversely that path avoids $y$ by its numbering, so appending the edge
+preserves simplicity. The case $x>y$ follows by exchange. For equal
+endpoints the arms can meet only at their common endpoint, so both are
+empty. The sum of the endpoint numbers decreases at every step. In a
+random switching no parent choice used by a step occurs in the remaining
+calculation. Thus the recursion mixes the conditional laws with the stated
+probabilities. For the graphs in the table, multiplying by ten at each
+step and padding an early return by the unused powers of ten permits an
+integer calculation at depth twenty.
+\end{proof}
+
+\begin{theorem}[Binary networks with identical pair distance laws]\label{thm:binary}
+The graphs $\snet,\rnet$ are binary level-2 networks with positive lengths.
+They have different reduced trees of blobs but
+$\dd_{ab}(\snet)=\dd_{ab}(\rnet)$ for every pair. In particular their
+distance sets and their average path distances are identical.
+\end{theorem}
+\begin{proof}
+The vertex numbers increase along arcs and the degrees give the asserted
+binary shape. In $\snet$ the cycles on $1,2,4,3$ and $0,1,2,4,5,6$ cover all
+internal arcs. In $\rnet$ the cycles on $1,2,3,4$ and $0,1,2,3,6$ leave just
+the bridge $2\to5$. Each nontrivial blob has cycle rank two.
+The split calculation can also be certified by disjoint paths. In $\snet$,
+paths $A,3,4,5,B$ and $C,2,1,0,6,D$ are disjoint, excluding $AC\mid BD$.
+Paths $A,3,1,2,C$ and $B,5,6,D$ are disjoint, excluding both other resolutions.
+In $\rnet$ the side $\{5,A,C\}$ has just the stated boundary arc.
+
+Lemma~\ref{lem:menus} gives the following table. The choices column lists
+the parents of $4,6$, and the weight column is in tenths.
+\begin{center}
+\begin{tabular}{ccccccccc}
+\toprule
+Graph & Choices & Weight & $AB$ & $AC$ & $AD$ & $BC$ & $BD$ & $CD$\\
+\midrule
+$\snet$ & $3,5$ &4&6&4&8&8&8&10\\
+      & $3,0$ &1&6&4&8&8&12&8\\
+      & $2,5$ &4&8&4&10&6&8&8\\
+      & $2,0$ &1&8&4&8&6&12&8\\
+\midrule
+$\rnet$ & $3,3$ &3&8&4&8&8&8&8\\
+      & $3,0$ &2&8&4&10&8&12&10\\
+      & $1,3$ &3&6&4&8&6&8&8\\
+      & $1,0$ &2&6&4&10&6&8&10\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $\delta_t$ denoting unit mass at $t$, either graph gives
+\[
+\begin{aligned}
+ \dd_{AB}=\dd_{BC}&=(\delta_6+\delta_8)/2, &
+ \dd_{AC}&=\delta_4,\\
+ \dd_{AD}=\dd_{CD}&=(3\delta_8+2\delta_{10})/5,&
+ \dd_{BD}&=(4\delta_8+\delta_{12})/5.
+\end{aligned}
+\]
+\end{proof}
+
+The joint switching laws differ. For instance, $AB$ and $BC$ have equal
+length in every row for $\rnet$ and in no row for $\snet$. The example uses coincident path lengths and does not assert equality of the multisets
+obtained by counting each distinct path once.
+
+\section{A graph criterion for recovery}
+
+The recovery arguments allow unary vertices. Branching vertices have at
+most two children and at most one parent, and the remaining internal
+vertices may have any positive indegree. A taxon is a terminal vertex with
+one parent. Parallel arcs, when present, can be distinguished by subdividing
+each at a private unary vertex and preserving its total length. Distinct
+copies or subdivisions of a bridge yield just one reduced split. We work
+on the ancestor graph on $Y$ with a bipartition $A\mid B$,
+$B=Y\sm A$, both sides nonempty.
+
+Call a vertex set \emph{joined} at $t$ if every member other than $t$ has
+a parent in the set. In a finite acyclic graph, every member is then reachable
+from $t$ inside the set. Call the set \emph{mixed} if it contains labels of
+both colours $A,B$. Each mixed joined set contains an up-down path
+between colours. Follow directed paths to the chosen labels from $t$,
+then trim both at their last common vertex.
+
+\begin{lemma}[Separation by a bridge]\label{lem:separation}
+If any two mixed joined sets intersect, then $A\mid B$ is a bridge split.
+\end{lemma}
+\begin{proof}
+We give the doubled graph argument of \cite{graph} in the form needed
+for distance sets. Choose a topological numbering increasing toward the leaves.
+
+\emph{Corresponding arms.}
+Consider two pairs of directed arms $(P_1,Q_1),(P_2,Q_2)$.
+Each pair starts at its own common vertex and ends in $A,B$, respectively.
+Arms in a pair may meet beyond their starting vertex. Suppose
+$P_1\cap P_2=Q_1\cap Q_2=\varnothing$.
+Choose a latest vertex $x$ in
+$(P_1\cup P_2)\cap(Q_1\cup Q_2)$. This set contains both starting
+vertices. Renumber the $P$ and $Q$ arms independently so $x\in P_1\cap Q_1$.
+The suffixes of these arms from $x$ form a mixed set joined at $x$.
+Extend $P_2,Q_2$ backwards to the root, producing another mixed joined set.
+Each added vertex is earlier than or tied in rank with $x$ and cannot be
+$x$ itself. Indeed the starts lie no later than $x$, and neither remaining
+arm contains $x$. Beyond $x$, the suffixes cannot meet a corresponding
+arm by disjointness or an opposite arm by maximality. We have constructed
+disjoint mixed joined sets, a contradiction.
+
+\emph{A common vertex.}
+Take two copies of the vertices, reverse the arcs on the left, retain them
+on the right, and add arcs from each left vertex to its right copy. The
+result is acyclic. Directed routes from the left copies of $A$ to the
+right copies of $B$ encode precisely the arm pairs just considered.
+Any two such routes intersect, since otherwise their corresponding arms
+would be disjoint. Every target is reachable via the root.
+
+Here is the finite domination argument. Say $u$ dominates $v$ if every
+route from the source set to $v$ contains $u$. Dominators of a reachable
+vertex are ordered. The earlier of two such dominators dominates the
+later, since a route avoiding the earlier one could be extended from the
+later one to the vertex. For reachable $x,y$ such that every route to $x$
+meets every route to $y$, there is a common dominator. Induct on the
+sum of their ranks. The case $x=y$ is immediate. Otherwise take $x$ of
+at least as large a rank as $y$. No route to $y$ can contain $x$, so
+$x$ cannot be a source, and every route to a reachable predecessor of
+$x$ must meet every route to $y$. Apply induction at each such predecessor.
+The earliest resulting dominator of $y$ dominates all these predecessors
+and hence $x$. Finally, fix a reachable target and take the earliest of
+its common dominators with the targets. It dominates all targets.
+In the doubled graph this supplies a vertex $v$ occurring on the same
+side of every arm pair. Interchange $A,B$ if necessary, so it occurs on
+every $A$ arm.
+
+\emph{From domination to a cut.}
+Call a vertex required if it lies on every root path to every member of $A$.
+Then $v$ is required, by using arms from the root. No child of $v$ reaching
+$A$ can reach $B$, since arms from such a child would avoid $v$.
+If $A$ is a singleton, use its pendant edge. Otherwise $v$ is internal.
+If two children reach $A$, they exhaust the children, so $v$ reaches
+no member of $B$ and cannot be the root. Branching gives a unique
+parent. If just one child $w$ reaches $A$, then $w$ is required and
+reaches no member of $B$. Any other parent of $w$ would have to be
+below $v$ by requiredness of $v$, via a child reaching $A$. That child
+can only be $w$, producing a directed cycle.
+
+In either case a required vertex $z$ reaches no member of $B$ and has
+a unique incoming arc. Its descendant region has just that entering arc.
+An entry strictly below $z$ from outside would extend to a path to $A$
+avoiding $z$, since every active vertex has a labelled descendant.
+There can be no arc leaving the descendant region. This proves the split.
+\end{proof}
+
+\section{Recovery from distance sets without a clock}
+
+For sets $S,T$ let $S+T=\{s+t:s\in S,\ t\in T\}$. The two distances
+in this sum are chosen independently. Write $l(E)=\sum_{e\in E}l_e$
+for a set of arcs. For a real $\delta\geq 0$, impose the following
+separation condition $G_\delta$. Whenever $U\cup W$ contains an internal
+arc absent from $E\cup F$, require
+\begin{equation}\label{eq:gap}
+ |l(E)+l(F)-l(U)-l(W)|>\delta.
+\end{equation}
+Here $E,F,U,W$ range over subsets of arcs. In a vertex-pair array one may
+set every nonedge coordinate to zero. Separating all distinct multiplicity
+vectors with coordinates in $\{0,1,2\}$ suffices for $G_0$.
+Condition \eqref{eq:gap} allows some equalities, including arbitrary
+coincidences among pendant lengths.
+
+For observations $D_{ij}$ with error at most $\epsilon$, require every
+observed value to be within $\epsilon$ of a true value and conversely.
+This is a support condition. It puts no restrictions on multiplicities.
+At tolerance $\tau$, test every $a,b\in A$, $c,d\in B$ for the property
+\begin{equation}\label{eq:compare}
+ \forall s\in D_{ac}+D_{bd}\quad
+ \exists t\in D_{ad}+D_{bc}\quad |s-t|\leq\tau.
+\end{equation}
+Interchanging $c,d$ tests the reverse direction. Repeated indices on
+the same side are harmless.
+
+\begin{theorem}[Cross sumsets]\label{thm:balance}
+Every bridge split satisfies
+\[
+ S_{ac}+S_{bd}=S_{ad}+S_{bc}\qquad (a,b\in A,\ c,d\in B).
+\]
+Under $G_0$ these equalities characterize the bridge splits.
+Under $G_{8\epsilon}$ the test \eqref{eq:compare} with $\tau=4\epsilon$
+recovers exactly the same splits from observations of error at most
+$\epsilon$.
+\end{theorem}
+\begin{proof}
+Orient a bridge $u\to v$ so the $A$ labels are below $v$, exchanging
+the sides if needed. A path from the root enters this side only via the
+bridge and cannot leave. In a mixed up-down path the peak lies outside,
+and the $A$ arm passes through $v$. In paths for $ac,bd$, exchange the
+suffixes from $v$ to the $A$ endpoints. The new paths are simple.
+A suffix is entirely below the cut and the rest is outside except for
+$v$. This gives $ad,bc$ with the same sum of lengths. Reversal yields
+equality. In particular, neither the hypothesis nor the proof requires
+the two original paths to appear in one switching.
+
+If the split fails, Lemma~\ref{lem:separation} gives disjoint mixed
+joined sets $P,Q$. Choose paths $ac$ in $P$ and $bd$ in $Q$ with arc
+sets $E,F$. For any choice of $ad,bc$ with arc sets $U,W$, the path
+$ad$ leaves $P$. Its crossing arc lies outside $E\cup F$. It must be
+internal, since the unique pendant arcs at $a,d$ already belong to
+$E,F$, respectively, and a terminal vertex cannot occur in the interior
+of a path. Therefore the chosen sum is separated by more than $\delta$
+from every alternative sum under $G_\delta$.
+
+Replacing the four terms of a comparison by approximations costs at
+most $4\epsilon$. True equality implies the observed test. If the
+observed test passes, each true sum has a true alternative within
+$8\epsilon$, contradicting the separated witness to any false split.
+\end{proof}
+
+\begin{theorem}[Genericity and a positive margin]\label{thm:generic}
+On each fixed graph, for any fixed pendant lengths, $G_0$ holds on an
+open dense set of internal lengths. More generally, in a continuous affine
+parametrization by a finite real vector, this holds if for each comparison
+in \eqref{eq:gap} some parameter gives a nonzero contrast. Every point
+satisfying $G_0$ satisfies $G_\delta$ for some $\delta>0$.
+\end{theorem}
+\begin{proof}
+For any comparison, vary an internal coordinate present in $U\cup W$
+and absent from $E\cup F$. Its coefficient is $-1$ or $-2$.
+Thus no contrast vanishes identically. In the affine case this is the
+stated hypothesis. The nonzero locus is open and dense, as one can move
+from a zero by an arbitrarily small step toward any nonzero point.
+Take the finite intersection. Half the minimum of the absolute nonzero
+contrasts is a positive margin, and if there are no comparisons any
+positive margin suffices.
+\end{proof}
+
+Restricting to a nonempty open domain, such as strictly positive internal
+lengths, preserves the generic conclusion. The result compares networks
+satisfying the separation hypothesis. Even without that hypothesis on a
+competitor, each split of the competitor must pass the true-data equalities.
+Thus its splits are contained in the recovered system for a separated
+source. The reverse inclusion for a completely unrestricted competitor
+does not follow from this argument.
+
+\section{Clock distances and the search for splits}
+
+Suppose the length of $x\to y$ is $h(x)-h(y)\geq0$, with height zero at
+each leaf. An up-down distance is twice its peak height. Write $L_\tau(A,B)$
+if for every distinct $a,b\in A$, $c\in A$, $d\in B$, all observed
+$x\in D_{ab}$ and $y\in D_{cd}$ satisfy $x+\tau<y$. This is vacuous for
+a singleton $A$. For finite supports one needs only their extrema.
+
+\begin{theorem}[Clock recovery without generic lengths]\label{thm:clock}
+Under the clock, if all internal bridges have positive length, a split
+exists exactly when $L_0(A,B)$ or $L_0(B,A)$ holds for exact data.
+For observational error at most $\epsilon$ use $L_{2\epsilon}$
+instead if every internal bridge has length greater than $2\epsilon$.
+\end{theorem}
+\begin{proof}
+Orient a true bridge $u\to v$ toward $A$. If $A$ has at least two
+labels, a path between two of them must peak below or at $v$. A peak
+outside would force both arms through $v$, contradicting simplicity.
+A mixed path peaks above or at $u$. Thus the true distance difference
+is at least $2l_{uv}$.
+
+Suppose instead the split fails. By Lemma~\ref{lem:separation} choose
+vertex-disjoint mixed paths $ac,bd$, with peaks $u,v$, respectively,
+and $a,b\in A$. Extend their arms to $a,b$ backwards to the root and
+take their last common vertex $t$. The disjoint arms beyond the peaks cannot
+both contain $t$. Thus $t$ occurs on the extension to $u$
+or the extension to $v$, so $h(t)\geq\min(h(u),h(v))$. The resulting
+within-$A$ path from $a$ to $b$ violates strict separation. The same
+argument works on the other side. Perturbing a difference of two
+distances costs at most $2\epsilon$, giving both noisy implications.
+\end{proof}
+
+\begin{proposition}[Candidate search]\label{prop:search}
+Each recovery method needs only $O(|Y|^2)$ candidate sets before
+validation. In the nonclock case fix a label $a$ and try each $b\ne a$
+on the opposite side. In the clock case try each $a$ on the lower
+side. The ranking rule below includes every true split under the
+corresponding noisy hypotheses.
+\end{proposition}
+\begin{proof}
+For a pool $Z$ containing $A$ and $a\in A$, rank $i\in Z\sm\{a\}$
+by the number of other unanchored labels $j$ for which $i$ precedes $j$.
+If each unanchored insider precedes every outsider and the reverse fails,
+the insiders have score at least $|Z\sm A|$. Every outsider scores
+strictly less, since it cannot count itself. Adjoin $a$ to each upper
+threshold set for the integer scores, trying thresholds from zero
+through $|Z|-1$.
+
+For the nonclock test put $Z=Y\sm\{b\}$ and let $i$ precede $j$ when
+\eqref{eq:compare} holds for the ordered quartet $(a,i,j,b)$ at
+$4\epsilon$. For a true split this holds from the inside out by
+Theorem~\ref{thm:balance}. In reverse, the tested sums start with
+$D_{ai}+D_{jb}$. On the two sides of the bridge one can find disjoint
+paths joining these pairs. The lower side is joined at the bridge head,
+and the upper side at the root. As in the calculation for disjoint paths,
+every cross alternative introduces an internal arc and lies too far away.
+
+For a lower clock side take $Z=Y$ and declare $i$ before $j$ when
+every observed $ai$ distance is less than every observed $aj$ distance.
+The lower-side test implies the required directions. Nonempty supports
+follow from root paths, and approximation preserves nonemptiness. In
+both searches discard empty complements and apply the full validation
+test to each candidate.
+\end{proof}
+
+For finite supports this gives polynomial running time in the explicit
+input size using arithmetic and comparisons. A distance set may itself
+be large as a function of the network size.
+
+\section{A branching hybrid and an invisible bridge}
+
+Consider level-1 graphs on $A,B,C,D$. Arc notation $UV$ means
+$U\to V$. The order in each row gives the arc indices $0,\ldots,8$.
+\[
+\begin{array}{c|lllllllll}
+\F & RU&RV&UA&UX&XB&XH&VC&VH&HD\\
+\T & RU&RV&UB&VC&UH&VH&HW&WA&WD\\
+\J & RJ&RV&UB&VC&UH&VH&JU&HA&HD
+\end{array}
+\]
+The root is $R$. In $\J$ the unary node $J$ merely subdivides $RU$.
+The hybrid $H$ has two children in $\J$, as allowed by \cite[Definition 1]{xu}.
+The symbols $\F,\T$ refer to cycle lengths after suppressing the root.
+In the notation for $\J$ disregard the subdivision as well.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small},
+ v/.style={circle,fill=ink,inner sep=1.9pt},
+ h/.style={circle,fill=rust,inner sep=2.2pt}]
+\begin{scope}[xshift=-5cm]
+\node[v,label=above:$R$](r) at(0,3){};
+\node[v,label=above left:$U$](u) at(-1,2){};
+\node[v,label=above right:$V$](v) at(1,2){};
+\node[v,label=below:$X$](x) at(-1,.65){};
+\node[h,label=right:$H$](h) at(1,.65){};
+\node(a)at(-1.95,2){$A$};\node(b)at(-1.95,.65){$B$};
+\node(c)at(1.95,2){$C$};\node(d)at(1,-.35){$D$};
+\draw[->](r)--(u);\draw[->](r)--(v);\draw[->](u)--(a);\draw[->](u)--(x);
+\draw[->](x)--(b);\draw[->,rust](x)--(h);\draw[->](v)--(c);
+\draw[->,rust](v)--(h);\draw[->](h)--(d);
+\node[ink]at(0,-.9){$\F$ \quad star};
+\end{scope}
+\begin{scope}[xshift=0cm]
+\node[v,label=above:$R$](r)at(0,3){};
+\node[v,label=above left:$U$](u)at(-1,2){};\node[v,label=above right:$V$](v)at(1,2){};
+\node[h,label=right:$H$](h)at(0,1.15){};\node[v,label=right:$W$](w)at(0,.45){};
+\node(b)at(-1.95,2){$B$};\node(c)at(1.95,2){$C$};
+\node(a)at(-.8,-.35){$A$};\node(d)at(.8,-.35){$D$};
+\draw[->](r)--(u);\draw[->](r)--(v);\draw[->](u)--(b);\draw[->](v)--(c);
+\draw[->,rust](u)--(h);\draw[->,rust](v)--(h);
+\draw[->,teal,very thick](h)--(w);\draw[->](w)--(a);\draw[->](w)--(d);
+\node[ink]at(0,-.9){$\T$ \quad $AD\mid BC$};
+\end{scope}
+\begin{scope}[xshift=5cm]
+\node[v,label=above:$R$](r)at(0,3){};
+\node[v,label=above left:$J$](j)at(-.5,2.5){};
+\node[v,label=left:$U$](u)at(-1,2){};\node[v,label=above right:$V$](v)at(1,2){};
+\node[h,label=right:$H$](h)at(0,1.15){};
+\node(b)at(-1.5,.8){$B$};\node(c)at(1.5,.8){$C$};
+\node(a)at(-.8,-.35){$A$};\node(d)at(.8,-.35){$D$};
+\draw[->](r)--(j);\draw[->](j)--(u);\draw[->](r)--(v);
+\draw[->](u)--(b);\draw[->](v)--(c);
+\draw[->,rust](u)--(h);\draw[->,rust](v)--(h);
+\draw[->](h)--(a);\draw[->](h)--(d);
+\node[ink]at(0,-.9){$\J$ \quad star};
+\end{scope}
+\end{tikzpicture}
+\caption{Positive edge lengths suffice throughout. The teal bridge of $\T$
+is absent from both alternatives.}
+\end{figure}
+
+\begin{proposition}[Level-1 graphs]\label{thm:graphs}
+The graphs $\F,\T$ are binary. In $\J$ the hybrid has indegree and
+outdegree two. Every graph is a connected rooted DAG whose two
+switchings are trees. The only nontrivial bridge in these graphs is $HW$
+in $\T$, giving $AD\mid BC$.
+\end{proposition}
+\begin{proof}
+In the displayed arc lists every parent precedes its children when ordered
+from $R$ through $J$ if present, then $U,V$, then $X$ if present, then
+$H$, then $W$ if present, and finally the leaves. The degrees follow by
+inspection. Deleting one incoming arc of $H$ leaves every nonroot vertex
+with one parent. The internal edges of $\F$ and $\J$ lie on the cycles
+$RUXHVR$ and $RJUHVR$, respectively. The cycle $RUHVR$ in $\T$
+excludes exactly the internal edge entering $W$.
+\end{proof}
+
+\begin{lemma}[Root and pair paths]\label{lem:paths}
+In leaf order $A,B,C,D$ the directed root paths in the switchings have
+the following arc words. The unique pair paths are obtained by removing
+the common prefix of two words and reversing the first remaining part.
+\begin{center}
+\begin{tabular}{ccllll}
+\toprule
+Graph & Parent & $A$ & $B$ & $C$ & $D$\\
+\midrule
+$\F$& $X$ &02&034&16&0358\\
+     & $V$ &02&034&16&178\\
+$\T$& $U$ &0467&02&13&0468\\
+     & $V$ &1567&02&13&1568\\
+$\J$& $U$ &0647&062&13&0648\\
+     & $V$ &157&062&13&158\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+Each digit follows the preceding one in the arc list from $R$ to the
+indicated leaf. Each word avoids the deleted arc and has no repeated
+vertex. The common prefix ends at the last common ancestor in the
+switching, so the suffixes meet only at that ancestor.
+\end{proof}
+
+\begin{theorem}[A collision throughout positive length spaces]\label{thm:slide}
+Every positive length assignment on $\T$ admits one on $\J$ giving
+the same path lengths for each pair in corresponding switchings and
+the same total edge length for each descendant cluster in those
+switchings. The converse holds too.
+\end{theorem}
+\begin{proof}
+Use additive lengths. Split the length of $RU$ into two positive summands
+on $RJ,JU$. Add the length $s$ of $HW$ to both entering lengths at $H$,
+retain $RV$ and the pendant lengths, and give $H$ the children of $W$.
+In each switching the unique retained entering arc and the stem have the
+same descendant set $\{A,D\}$. Their lengths add to the replacement
+length. The two segments near the root likewise share their descendant
+set. All other clusters and lengths agree. A pair path uses exactly
+the edges whose descendant sets contain just one endpoint. In reverse,
+take $s$ to be half the smaller entering length, subtract it from both
+and combine the segments of $RU$.
+\end{proof}
+
+With the same inheritance probability, the reduced weighted displayed trees
+agree switching by switching. Thus all pair laws agree, as do the joint
+distance laws. The path lists also give the same unweighted path multisets
+when a path common to the two switchings is counted once. In fact the
+$AD$ and $BC$ paths are common and each other pair has two paths on
+either graph. Stationary substitution with the same transition semigroup
+on every edge gives equal full site laws by suppressing unary vertices.
+Clock assignments are preserved. For example, on $\T$ take the length
+vector $(2,2,5,5,2,2,1,2,2)$, and on $\J$ take $(1,2,5,5,3,3,1,2,2)$.
+All root-to-leaf lengths are seven. This illustrates why the restriction
+on branching hybrids in the recovery theorems matters.
+
+\section{Population pair data in a displayed-tree model}
+
+Use one switching at a site, followed by a stationary Jukes\textendash{}Cantor
+process on its edges. There is no coalescence. Each positive finite
+substitution length $l$ has attenuation $\theta=\exp(-4l/3)\in(0,1)$.
+For a uniform root write
+\[
+ M(z)_{ij}=\begin{cases}(1+3z)/16&i=j,\\ (1-z)/16&i\ne j,\end{cases}
+ \qquad P_z=4M(z).
+\]
+The population law averages over the unobserved switchings.
+
+\begin{lemma}[Pair matrices and logDet]\label{lem:jc}
+Let $z$ be the mean over switchings of the product of attenuations on a
+given pair path. The joint pair matrix is $M(z)$, with uniform marginals
+and determinant $z^3/256$. Its normalized logDet distance is
+$-\tfrac34\log z$.
+\end{lemma}
+\begin{proof}
+Matrix multiplication gives $P_xP_y=P_{xy}$. Symmetry of $P_x$ and
+the uniform stationary law allow a path to be traversed in either
+direction. Marginalizing to the path gives one fourth of its transition
+product, and averaging gives $M(z)$ by affinity. Each marginal is $1/4$
+at every base. The eigenvalues are $1/4$ and $z/4$ on the constant and
+orthogonal spaces, respectively. Writing $\pi,\rho$ for the marginals,
+the normalization is
+\[
+ -\tfrac14\log\!\left(\frac{\det M(z)}
+ {\sqrt{(\prod_i\pi_i)(\prod_j\rho_j)}}\right)
+ =-\tfrac14\log(z^3).
+\]
+\end{proof}
+
+\begin{lemma}[A fourth-order moment]\label{lem:character}
+Label the bases by the Klein group in binary order and let
+$\chi=(1,1,-1,-1)$. Conditional on any root base and on a switching, the
+expected product of the four leaf characters is the product of attenuations
+on edges having an odd number of selected descendants.
+\end{lemma}
+\begin{proof}
+Generate independent edge increments with distributions $P_{\theta_e}(0,\cdot)$
+and add each to the parent base in the group. Translation gives the required
+transition. Multiplicativity of $\chi$ cancels the root factor $\chi^4$.
+The increment on an edge occurs once per selected descendant. Its even
+moments are one and its odd moments equal $\theta_e$. Independence
+gives the product.
+\end{proof}
+
+We use uppercase letters for leaf labels and, when no confusion is possible,
+for alternative pendant attenuations. On $\T$ write $k$ for the product
+of root-edge attenuations, $u_0,v_0$ for the entering attenuations at $H$,
+$s$ for the stem attenuation, $\lambda$ for the probability of choosing $U$,
+and $a,b,c,d$ for pendant attenuations in leaf order. Put
+\[
+ f=s(\lambda u_0+(1-\lambda)kv_0),\qquad
+ g=s(\lambda ku_0+(1-\lambda)v_0),\qquad F=fg.
+\]
+On $\F$ use $x$ for $UX$, $y$ for the root-edge product, $z,w$ for
+$XH,VH$, $\gamma$ for the probability of choosing $X$, and $A,B,C,D$
+for the pendant attenuations. All parameters are in $(0,1)$ unless
+explicitly stated otherwise. We call them interior.
+
+\begin{proposition}[Pair coefficients and fourth moments]\label{prop:pairs}
+In the order $AB,AC,AD,BC,BD,CD$ the two six-vectors are
+\[
+\begin{aligned}
+ T(k,f,g;a,b,c,d)&=(abf,acg,ad,bck,bdf,cdg),\\
+ C(x,y,z,w,\gamma;A,B,C,D)
+ &=(ABx,ACy,AD(\gamma xz+(1-\gamma)yw),BCxy,\\
+ &\hspace{8mm} BD(\gamma z+(1-\gamma)xyw),CD(\gamma xyz+(1-\gamma)w)).
+\end{aligned}
+\]
+The fourth moments are
+\[
+ T_4=abcdk,\qquad C_4^{\chi}=ABCD(\gamma yz+(1-\gamma)xw).
+\]
+The factors $f,g$ are interior, and every interior root product is
+realizable with both root edges interior.
+\end{proposition}
+\begin{proof}
+Multiply attenuations along the paths and average. For example, the
+$AD$ coefficients in the four-cycle switchings are $ADxz$ and $ADyw$.
+For $T_4$ both root edges and all pendants contribute, since the stem
+and its entering edge have two descendants. For $C_4^\chi$ the odd
+internal edge products are $yz$ and $xw$. Convexity followed by
+multiplication by $s$ gives the bounds on $f,g$. Split a root product
+into two equal square roots.
+\end{proof}
+
+\section{An open set of nonclock collisions}
+
+For a coefficient vector $K$ write
+\[
+ \pvec(K)=(K_{AB}K_{CD},K_{AC}K_{BD},K_{AD}K_{BC})
+\]
+and index its entries by $0,1,2$.
+
+\begin{proposition}[Necessary core inequality]\label{prop:minimum}
+For any interior four-cycle, $p_2$ is uniquely smallest. An interior
+four-cycle cannot match a triangle in any order unless $F>k$.
+\end{proposition}
+\begin{proof}
+Expansion gives
+\[
+ p_0-p_2=ABCD(1-\gamma)xw(1-y^2),\qquad
+ p_1-p_2=ABCD\gamma yz(1-x^2).
+\]
+Both differences are positive. The triangle products are $abcd(F,F,k)$.
+If $F\leq k$ the minimum is repeated, a property unchanged by permutation.
+\end{proof}
+
+\begin{proposition}[Balanced construction]\label{prop:construction}
+Suppose $F>k>0$ and $f,g>0$. Set
+\[
+ U=\sqrt{F/k},\qquad q=\sqrt{k/(2F-k)}.
+\]
+For $t>0$ choose
+\[
+ x=y=q,\quad z=w=t,\quad\gamma=1/2,\qquad
+ (A,B,C,D)=\left(aU,\frac{bf}{qU},\frac{cg}{qU},\frac{d}{qtU}\right).
+\]
+Then $C=T$ and $C_4^\chi-T_4=2abcd(F-k)$.
+For $t=1/2$ and positive source pendants the new pendants are interior if
+\begin{equation}\label{eq:open}
+ a^2F<k,\quad b^2 f^2(2F-k)<F,\quad
+ c^2 g^2(2F-k)<F,\quad 4d^2(2F-k)<F.
+\end{equation}
+Every such core admits sufficiently small positive pendant attenuations
+satisfying these bounds.
+\end{proposition}
+\begin{proof}
+The definitions give $U^2 k=F$, $2q^2U^2=1+q^2$,
+$(qU)^2(2F-k)=F$, and $0<q<1$. In fact the matching identities require
+only the first two equations and nonzero $q,U,t$. On substitution the
+first three entries match directly. The fourth becomes $bcF/U^2$,
+and the last two are $bdf,cdg$ times $(1+q^2)/(2q^2U^2)$.
+The fourth moment becomes $abcdF/(q^2U^2)=abcd(2F-k)$.
+Squaring the positive pendants gives \eqref{eq:open}.
+For a common pendant bound take $e=1/(1+\sum_i L_i)$, where $L_i$
+is the positive coefficient multiplying the corresponding squared
+pendant after each inequality is divided by its right-hand side.
+Then $e^2L_i<1$.
+\end{proof}
+
+\begin{theorem}[Open source region]\label{thm:open}
+The interior triangle tuples $(k,u_0,v_0,s,\lambda,a,b,c,d)$
+satisfying $F>k$ and \eqref{eq:open} form a nonempty open set.
+Each has an interior four-cycle match with a strictly larger fourth moment.
+\end{theorem}
+\begin{proof}
+These are strict polynomial conditions. Apply
+Proposition~\ref{prop:construction} with $t=1/2$. A rational example is
+\[
+ (1/196,4/5,4/5,175/197,1/2,1/20,1/2,1/2,5/56).
+\]
+Here $f=g=5/14$, $U=5$, $q=1/7$ and $A=B=C=D=1/4$. Direct substitution
+verifies the strict inequalities. The common vector is
+\[
+ (1/112,1/112,1/224,1/784,25/1568,25/1568).
+\]
+The cycle and triangle fourth moments are $1/3584$ and $1/175616$,
+respectively.
+\end{proof}
+
+\begin{corollary}[Population obstruction]\label{cor:observations}
+On this region no function of the pair coefficient vector can decide
+whether the network has a nontrivial bridge, even against just the
+interior four-cycles. This applies to all population pair matrices and
+their logDet distances. Equal kernels remain equal under common
+pendant decorations.
+\end{corollary}
+\begin{proof}
+The graph targets differ by Proposition~\ref{thm:graphs}. The equal
+inputs in Theorem~\ref{thm:open} must produce equal outputs under any
+map, including componentwise $M$ and $-\tfrac34\log$. For a decoration
+let $p(i)$ denote the block of a new leaf and let $\theta_i$ be its
+attenuation to the attachment. If the within-block coefficients are
+$W_{ij}$, the decorated kernel is
+\[
+ K'_{ij}=
+ \begin{cases}
+ W_{ij}&p(i)=p(j),\\
+ \theta_i\theta_j K_{p(i),p(j)}&p(i)\ne p(j).
+ \end{cases}
+\]
+The same $p,\theta,W$ on both inputs preserve equality.
+\end{proof}
+
+For common nonempty pendant trees this formula follows by splitting
+paths at their attachments. The triangle bridge lifts to the split between
+the $A,D$ blocks and the $B,C$ blocks. No edge inside a single pendant
+tree can create that split on the star side. Hence the obstruction
+extends to arbitrarily many leaves. Equal population pair matrices
+need not give the same joint sampling fluctuations of pair estimators.
+
+\section{Exact overlap with fixed pendant lengths}
+
+The balanced construction does not exhaust the overlap. We first reduce
+a match with opposite label $A$ and hybrid label $D$ to a scalar interval
+problem. Let $k,f,g,a,b,c,d$ be positive. Reserve $U$ for a positive
+unknown scale.
+
+\begin{lemma}[Parameters of a match]\label{lem:fixed}
+There is an interior four-cycle match in the indicated order exactly
+when there exist $U>0$ and $x,y,r\in(0,1)$ with
+\begin{align}
+ U^2k&=fg,& r+(1-r)x^2&=U^2x^2,& 1-r+ry^2&=U^2y^2,\label{eq:shape}\\
+ aU&<1,& bf&<Ux,& cg&<Uy,\notag\\[-2pt]
+  && d\left(\frac r x+\frac{1-r}{y}\right)&<U.\label{eq:bounds}
+\end{align}
+\end{lemma}
+\begin{proof}
+Given a match, let $M=\gamma xz+(1-\gamma)yw$, $U=A/a$ and
+$r=\gamma xz/M$. Then $r\in(0,1)$ and $(1-r)M=(1-\gamma)yw$.
+The first three pairs force
+\[
+ A=aU,\qquad BUx=bf,\qquad CUy=cg,\qquad DUM=d.
+\]
+The $BC$ equality gives $U^2 k=fg$. Multiply the $BD$ equality by
+$x$ and replace $bf,d$ by these expressions. Dividing by $BDM$
+gives the middle shape equation. Multiplying the $CD$ equality by $y$
+gives the last equation in the same way. The bounds on $A,B,C$ are
+immediate. For the last inequality,
+\[
+ d\left(\frac r x+\frac{1-r}{y}\right)
+   = DU\{\gamma z+(1-\gamma)w\}<U.
+\]
+Conversely put $K=r/x+(1-r)/y$. Take $dK/U<t<1$, set
+$z=w=t$, $\gamma=(r/x)/K$, and $M=t/K$.
+The entering contributions are exactly $rM$ and $(1-r)M$.
+The forced pendant equations define interior values, including
+$D=d/(UM)<1$. Reversing the pair calculations gives a match.
+\end{proof}
+
+\begin{theorem}[Strict fixed-pendant criterion]\label{thm:fixed}
+Assume $k,f,g,a,b,c>0$ and $0<d<1$. Put $v=fg/k$. Test first that
+\[
+ 1<v,\qquad a^2v<1,\qquad (bf)^2<v,\qquad (cg)^2<v .
+\]
+If any test fails there is no match in this order. Otherwise set
+\[
+ L(b')=\frac{(b')^2(v-1)}{v-(b')^2},\qquad
+ p=L(bf),\quad q'=L(cg),\quad
+ H(t)=4d^2(d^2v-1)t(1-t).
+\]
+An interior match exists precisely when
+\[
+ p+q'<1,\qquad \min\{H(p),H(q')\}<(1-d^2)^2v .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:fixed}, $v=U^2$ and the shape equations imply $v>1$.
+For a given $0<r<1$ they force
+\[
+ x^2=\frac r{v-1+r},\qquad y^2=\frac{1-r}{v-r}.
+\]
+The positive square roots are interior. Squaring the $B,C$ bounds
+gives the preliminary tests and $p<r<1-q'$. For the remaining bound
+let $X=r/x$, $Y=(1-r)/y$, $z_0=r(1-r)$. Then
+\[
+ X^2=r(v-1+r),\qquad Y^2=(1-r)(v-r),\qquad
+ (X+Y)^2=v-2z_0+2XY.
+\]
+The inequality $d(X+Y)<U$ is equivalent to
+$2d^2XY<(1-d^2)v+2d^2 z_0$. Both sides are positive. The square of
+the right side minus the square of the left is
+$v\big((1-d^2)^2v-H(r)\big)$.
+If $d^2v\leq1$ the strict bound is automatic. Otherwise $H$ is concave,
+so its minimum on the closed interval is attained at an endpoint.
+By symmetry $H(1-q')=H(q')$. A strict endpoint advantage persists
+at a nearby interior point by continuity. Equality at a minimizing
+endpoint is insufficient.
+\end{proof}
+
+\begin{theorem}[All cyclic placements]\label{thm:order}
+For an interior triangle, place distinct labels $i,j,m,n$ in cycle
+roles $A,B,C,D$, respectively. A match requires $F>k$ and the pair
+$i,n$ to be $A,D$ or $B,C$ in either order. Under these requirements
+apply the strict criterion with the following substitution.
+\begin{itemize}
+\item If $i,n$ are $A,D$, use the original parameters with the pendants
+in the chosen order and with $f,g$ exchanged when $j=C$.
+\item If $i,n$ are $B,C$, use $(k',f',g')=(1,U,U)$,
+$U=\sqrt{F/k}$. Use $bf/U,cg/U$ for the pendants of $B,C$
+and $a,d$ for $A,D$, in the chosen order.
+\end{itemize}
+This test is necessary and sufficient in each order. In the rational
+example with $d$ free, $d=4/5$ permits a match in the indicated
+original order although the balanced construction fails for every
+interior $t$. The choice $d=19/20$ permits no match in any order.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:minimum} the minimum pairing in the cycle is
+$i n\mid j m$ and in the matching triangle it must be $AD\mid BC$.
+In the first case the coefficients are just reordered. In the second
+case multiply out the triangle expression with the proposed substitution.
+The coefficient for the $B,C$ pair is
+$(bf/U)(cg/U)=bck$ and the one for $A,D$ is $ad$.
+Each remaining product contains one factor $U$ cancelling the denominator.
+Here $U>1$ by the scale identity in Proposition~\ref{prop:construction},
+so the substituted final pendant is interior. The substituted tuple is an
+algebraic presentation of the data, with no requirement that it itself
+represent a positive triangle. Apply Theorem~\ref{thm:fixed}.
+
+For the example, $v=25$ and in the original order
+$p=q'=24(5/28)^2/(25-(5/28)^2)$.
+At $d=4/5$ the strict tests hold, while the balanced pendant
+$d/(qtU)$ exceeds one for $q=1/7$, $U=5$ and $0<t<1$.
+At $d=19/20$ the last strict test fails in this order. Placing $D$
+opposite the hybrid violates $a^2v<1$ in the reordered data. Placing
+$B,C$ opposite one another violates $p+q'<1$ since the contribution
+from $D$ alone is $(19/20)^2(v-1)/(1-(19/20)^2)>1$.
+\end{proof}
+
+\begin{proposition}[Universal fourth-order gap]\label{prop:gap}
+For any four-cycle in its own order, $C_4^\chi=p_0+p_1-p_2$.
+Every interior match to a triangle therefore satisfies
+\[
+ C_4^\chi-T_4=2abcd(F-k)>0.
+\]
+\end{proposition}
+\begin{proof}
+Expand the pair products. The terms with factors $x^2yz$ and $xy^2w$
+cancel, leaving $ABCD(\gamma yz+(1-\gamma)xw)$.
+An interior match pairs opposite labels according to the unique minimum.
+Thus $p_2=abcdk$ and $p_0=p_1=abcdF$ in cycle order, with $F>k$.
+Subtract $T_4=abcdk$.
+\end{proof}
+
+\section{Scope and related results}
+
+The distance-set counterexample distinguishes the exact tree of blobs
+from a refinement. A refinement from average path lengths under the
+hypotheses of \cite[Theorem 8]{xu} can be correct for both a star and
+a resolved tree. Their Theorem 10 describes the additional refinement
+that a polytomy on a level-1 cycle can produce. The logDet model above
+takes a logarithm after mixing attenuations, whereas average path length
+mixes the lengths themselves. Equality of the full pair distance laws
+in Theorem~\ref{thm:binary} suffices for both observations under the stated
+substitution model.
+
+The clock results for logDet of Allman, Ba\~nos and Rhodes \cite{allman}
+and Rhodes et al.\ \cite[Section 6]{rhodes} use different assumptions.
+The sequence examples do not address a nonclock multispecies coalescent.
+The full site-pattern observable studied, for example, in \cite{gross}
+contains information absent from pair marginals. A strict fourth-order
+gap witnesses that difference for the triangle and four-cycle.
+The negative answer here concerns the named observations in the unrestricted
+setting. It does not preclude other distances designed for a specified model.
+
+\begin{thebibliography}{9}
+\bibitem{xu} J. Xu and C. An\'e.
+\href{https://doi.org/10.1007/s00285-022-01847-8}{Identifiability of local
+and global features of phylogenetic networks from average distances}.
+\emph{Journal of Mathematical Biology} 86, article 12 (2023).
+
+\bibitem{bt} M. Bordewich and N. Tokac.
+\href{https://doi.org/10.1016/j.dam.2016.05.011}{An algorithm for reconstructing
+ultrametric tree-child networks from inter-taxa distances}.
+\emph{Discrete Applied Mathematics} 213, 47\textendash{}59 (2016).
+
+\bibitem{graph} T.-A. Vu-Le.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/3958f816365809628ae813cab9280a4e3cea2cd0/answers/packages/frohn2025.1-blob-query-complexity}{Quadratic
+reconstruction of the tree of blobs from quarnet splits}.
+Research draft and proof library, \texttt{frohn2025.1}.
+
+\bibitem{allman} E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+\href{https://doi.org/10.1007/s00285-022-01734-2}{Identifiability of species
+network topologies from genomic sequences using the logDet distance}.
+\emph{Journal of Mathematical Biology} 84, article 35 (2022).
+
+\bibitem{rhodes} J. A. Rhodes, H. Ba\~nos, J. Xu and C. An\'e.
+\href{https://doi.org/10.1016/j.aam.2024.102804}{Identifying circular orders
+for blobs in phylogenetic networks}. \emph{Advances in Applied Mathematics}
+163, article 102804 (2025).
+
+\bibitem{gross} E. Gross and C. Long.
+\href{https://doi.org/10.1137/17M1134238}{Distinguishing phylogenetic networks}.
+\emph{SIAM Journal on Applied Algebra and Geometry} 2, 72\textendash{}93 (2018).
+\end{thebibliography}
+\end{document}

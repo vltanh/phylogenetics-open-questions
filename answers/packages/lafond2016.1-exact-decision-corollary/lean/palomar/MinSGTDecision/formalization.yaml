@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact decision and chromatic-number recovery for duplication-loss SuperGeneTree
+  description: Exact decision threshold, optimal-cost interval, and optimal coloring extraction from the prior fully sampled loss-amplification reduction.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv: [cs.DS, q-bio.PE]
+  msc2020: ["68Q17", "92D15", "05C15"]
+sources:
+- title: Gene Tree Construction and Correction Using SuperTree and Reconciliation
+  authors: [Manuel Lafond, Cédric Chauve, Nadia El-Mabrouk, Aïda Ouangraoua]
+  id: doi:10.1109/TCBB.2017.2720581
+  type: article
+  location: https://arxiv.org/pdf/1610.05068#page=11
+  relationship: background
+  note: Catalogue question lafond2016.1.
+  author_endorsement: not-contacted
+- title: Almost-linear inapproximability of duplication-loss supergene trees
+  authors: [The-Anh Vu-Le]
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/pull/238
+  relationship: background
+  note: Prior concrete reduction and inherited library. The repaired copies built with the pinned toolchain.
+related_formalizations: []
+status:
+  scope: "All three exact statements and their underlying concrete reduction passed the pinned build and axiom audit. The manuscript proves the polynomial reduction and NP membership."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+  - method: agent
+    models: [GPT-6.2]
+    framework: ChatGPT
+    tool_setup: Repository and literature audit, proof by inequality chaining, source review and synchronized Challenge/Solution generation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: hosted
+    prompting_notes: Exact decision corollary of prior work; avoid duplicate novelty claims.
+  notes: "The default Lean kernel accepted the three targets. The distributed Comparator configuration also enables NanoDa."
+fidelity:
+  divergences: Paper-level complexity and classical background are explicitly outside the finite Lean theorem statements.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "Compared the original DL score with the Lean definition and audited the inherited library and three exact targets."
+acknowledgements: Prior repository PR 238 and the authors of the graph-coloring gadget.
+alignment:
+  namespace: MinSGTDecisionChallenge
+  statements:
+  - source: Theorem 1 (decision equivalence)
+    lean: MinSGTDecisionChallenge.exact_budget_iff
+    module: MinSGTDecision.Solution
+    status: proved
+  - source: Theorem 2 (optimal-cost window)
+    lean: MinSGTDecisionChallenge.optimal_window
+    module: MinSGTDecision.Solution
+    status: proved
+  - source: Theorem 3 (optimal extraction)
+    lean: MinSGTDecisionChallenge.exact_extraction
+    module: MinSGTDecision.Solution
+    status: proved
