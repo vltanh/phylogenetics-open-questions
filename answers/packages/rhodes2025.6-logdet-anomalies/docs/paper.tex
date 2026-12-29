@@ -1,0 +1,445 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\LD}{d_{\mathrm{LD}}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\E}{\mathbb E}
+\title{Which phylogenetic networks admit logDet anomalies?}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A pair of leaves that can be sisters in a displayed tree can have a larger population logDet distance than a pair that cannot. We characterize this reversal on binary ultrametric networks. Two parental choices must route the focal leaf and its rival through a common edge that the displayed sister avoids under the rival's choice. The choices must agree at hybrids with compulsory shared inheritance. A simultaneous walk tests the condition in cubic time. It characterizes positive anomaly probability under every full support joint prior on inheritance probabilities and positive population rates. A region free of anomalies always exists on a rooted triple. The results hold for finite mixtures of stationary reversible clocks. For a $3_2$-cycle under Jukes--Cantor substitution we compute the entire inheritance interval, its correlation threshold and a finite-rate construction making its length arbitrarily close to one.
+\end{abstract}
+
+\section{The question and the model}
+
+Rhodes, Ba\~nos, Xu and An\'e ask which network structures lead to logDet anomalies and how common they can be \cite[Definition 16 and Section 6.3]{Rhodes2025}. For an ordered triple of distinct taxa $a,b,c$ the premise is that $ab\mid c$ is displayed and $ac\mid b$ is absent. An anomaly in this comparison means
+\[
+                 \LD(a,b)>\LD(a,c),
+\]
+using expected genomic pattern frequencies. Permuting the taxa tests all possible orientations. Sampling error in finite alignments is a separate question.
+
+Allman, Ba\~nos and Rhodes \cite[Proposition 9]{Allman2022} constructed $3_2$-cycle anomalies and obtained every normalized sister distance in $(0,1/2)$. Making early coalescence rare gives limiting pair arrays of the forms $q^2F+(1-q^2)G$ and $qF+(1-q)G$. We quantify this mechanism at finite rates and use a route criterion for arbitrary topology.
+
+Fix a finite rooted binary network with strictly increasing ages toward the root, all sampled leaves at age zero, and root age $R$. The root has outdegree two. Tree vertices have one parent and two children, hybrids two parents and one child. Label the incoming choices at each hybrid $h$ by $0,1$. A \emph{switching} selects a parent at each hybrid. Write $P_x(t)$ for the path from leaf $x$ toward the root under switching $t$. Display of $xy\mid z$ means that for some $t$, an edge belongs to both $P_x(t)$ and $P_y(t)$ but lies outside $P_z(t)$. Suppressing unary vertices leaves this test unchanged.
+
+On each population edge $e$ the pair-coalescence hazard $k_e$ is a positive finite constant. The ancestral hazard above the root is fixed at $k_0>0$. At a hybrid $h$ a locus uses a common parental draw with probability $\alpha_h\in[0,1]$, otherwise separate independent draws for the lineages. The probability of parent $1$ is $p_h$. These mechanisms are independent across hybrids. The endpoints $\alpha_h=0,1$ correspond to independent and common inheritance. We fix ages and the $\alpha_h$ and allow the $p_h$ and $k_e$ to vary freely in
+\[
+           \mathcal U=(0,1)^{\mathcal H}\times (0,\infty)^{\mathcal E},
+\]
+where $\mathcal H$ and $\mathcal E$ are the hybrid and edge sets. Fix a positive Jukes--Cantor (JC) clock, or the reversible mixture specified below.
+
+The structural test asks for switchings $t,u$ agreeing wherever $\alpha_h=1$, and an edge
+\begin{equation}\label{eq:edge}
+       e\in P_a(t)\cap\bigl(P_c(u)\setminus P_b(u)\bigr).
+\end{equation}
+In particular, when every $\alpha_h<1$, $e$ need only be reachable from $a$ and simultaneously used by $c$ and avoided by $b$ in some switching. When all $\alpha_h=1$, \eqref{eq:edge} would display the forbidden triple. We first analyze the smallest example to fix the population formulas and then prove the general criterion.
+
+\section{A three-cycle and its pair law}
+
+The vertices are $a,b,c,v,h,u,r$, with directed edges
+\[
+ru,rh,uc,uh,hv,va,vb.
+\]
+The root is $r$, the hybrid is $h$, and $v$ is the parent of $a,b$. The internal ages satisfy
+\[
+0<\tau=\operatorname{age}(v)<H=\operatorname{age}(h)
+ <U=\operatorname{age}(u)<R=\operatorname{age}(r).
+\]
+Every edge length is its parent's age minus its child's age, so every directed root-to-leaf path has length $R$ and every edge has positive length.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.5cm,y=0.9cm,>=Stealth,
+  internal/.style={circle,fill=black,inner sep=1.8pt}]
+\node[internal,label=above left:{$r\;(R)$}] (r) at (0,4) {};
+\node[internal,label=left:{$u\;(U)$}] (u) at (-1,3) {};
+\node[internal,label=right:{$h\;(H)$}] (h) at (1,2) {};
+\node[internal,label=right:{$v\;(\tau)$}] (v) at (1,1) {};
+\node (a) at (0.5,0) {$a$};
+\node (b) at (1.5,0) {$b$};
+\node (c) at (-1.8,0) {$c$};
+\draw[->] (r)--node[left]{$\kappa_s$}(u);
+\draw[->] (r)--node[right]{$\kappa_n,\;1-q$}(h);
+\draw[->] (u)--(c);
+\draw[->] (u)--node[below left]{$\kappa_d,\;q$}(h);
+\draw[->] (h)--node[right]{$\kappa_b$}(v);
+\draw[->] (v)--(a);
+\draw[->] (v)--(b);
+\draw[->] (0,4.8)--node[right]{$\kappa_0$}(r);
+\end{tikzpicture}
+\caption{The $3_2$-cycle. Arrows point toward the leaves. The labels give pair-coalescence rates and parental probabilities. The ancestral population extends above $r$.}
+\end{figure}
+
+\begin{lemma}[Displayed triples]\label{lem:graph}
+The graph is acyclic, binary and rooted at $r$. Both switchings at $h$ display $ab\mid c$, and neither displays $ac\mid b$ or $bc\mid a$.
+\end{lemma}
+\begin{proof}
+Order the vertices as $a,b,c,v,h,u,r$. Every edge points from a higher index to a lower one. The root has indegree zero and outdegree two. $h$ has indegree two and outdegree one. $u,v$ have indegree one and outdegree two. The three leaves have indegree one and outdegree zero. Both switchings connect all vertices to $r$. In either switching, $v$ is ancestral to $a,b$ and not to $c$. Every ancestor common to $a,c$ is ancestral to $b$ as well, and conversely with $a,b$ interchanged.
+\end{proof}
+
+\subsection{Coalescence and inheritance}
+
+The constant positive pair-coalescence rates are
+\[
+hv:\kappa_b,\qquad uh:\kappa_d,\qquad rh:\kappa_n,
+\qquad ru:\kappa_s,\qquad\hbox{above }r:\kappa_0.
+\]
+The mutation rate is a positive constant $\mu$, the same on every lineage. Put $s=8\mu/3>0$. For a pair-coalescence age $T$, write $L(s)=\E[\exp(-sT)]$.
+
+At the hybrid, choose common routing for the locus with probability $\alpha\in[0,1]$, and independent routing with probability $1-\alpha$. A donor route has marginal probability $q$. In the common case all lineages choose the same Bernoulli$(q)$ route. In the independent case they choose independently. Each of the two discordant pair routings has probability
+\[
+z=(1-\alpha)q(1-q),
+\]
+and the probabilities of two donor and two native lineages are $q-z$ and $1-q-z$.
+
+For $a<b$, define the survival and discounted first-merger mass
+\begin{align}
+V_{\kappa}(a,b)&=\e^{-\kappa(b-a)},\label{eq:survival}\\
+J_{s,\kappa}(a,b)&=\int_a^b\e^{-st}\kappa\e^{-\kappa(t-a)}\,dt,
+\label{eq:J}\\
+\Phi_{s,\kappa}(a,b;L)&=J_{s,\kappa}(a,b)+V_{\kappa}(a,b)L.
+\label{eq:stage}
+\end{align}
+The infinite ancestral population has transform
+\[
+O=\e^{-sR}\frac{\kappa_0}{\kappa_0+s}.
+\]
+Indeed its waiting time is exponential with rate $\kappa_0$, and its Laplace transform is the elementary integral
+$\int_0^\infty\kappa_0\e^{-(\kappa_0+s)t}dt=\kappa_0/(\kappa_0+s)$.
+Set
+\begin{align*}
+C&=\Phi_{s,\kappa_s}(U,R;O), &
+D&=\Phi_{s,\kappa_d}(H,U;C),\\
+N&=\Phi_{s,\kappa_n}(H,R;O), &
+B&=J_{s,\kappa_b}(\tau,H),\quad v=V_{\kappa_b}(\tau,H).
+\end{align*}
+The complete pair law is
+\begin{align}
+L_{ab}&=B+v\bigl((q-z)D+(1-q-z)N+2zO\bigr),\label{eq:ab}\\
+L_{ac}=L_{bc}&=qC+(1-q)O.\label{eq:ac}
+\end{align}
+
+To obtain these formulas, first stop $a,b$ at $h$. A merger before $h$ contributes $B$. Conditional on survival, two donor lineages can merge on $hu$ and then $ur$, two native lineages on $hr$, while discordantly routed lineages first share a population at $r$. For the marginal pair $a,c$, only the route of $a$ is randomized. Donor routing first allows coalescence at $u$, native routing at $r$. This uses the standard pairwise sampling consistency of the NMSC \cite[Section 2.2]{Allman2022}. Conditioning on the common/independent choice gives the stated mixture.
+
+\subsection{Bounds and observable distance}
+
+\begin{lemma}[Finite-edge bounds]\label{lem:hazard}
+For $s,\kappa>0$ and $0\leq a<b$,
+\[
+J_{s,\kappa}(a,b)=\e^{-sa}\frac{\kappa}{\kappa+s}
+       \bigl(1-\e^{-(\kappa+s)(b-a)}\bigr).
+\]
+If $0\leq L\leq\e^{-sb}$, then
+\[
+L<\Phi_{s,\kappa}(a,b;L)\leq\e^{-sa},\qquad
+\Phi_{s,\kappa}(a,b;L)-L\leq\kappa(b-a).
+\]
+\end{lemma}
+\begin{proof}
+An antiderivative of the integrand is
+$-\kappa(\kappa+s)^{-1}\exp(-st-\kappa(t-a))$, proving the closed form. The undiscounted first-merger mass is $1-V_{\kappa}(a,b)$. On $[a,b]$ the discount lies between $\e^{-sb}$ and $\e^{-sa}$, with strict inequality above the lower endpoint bound on a set of positive length. Consequently
+\[
+(1-V_{\kappa})\e^{-sb}<J_{s,\kappa}
+\leq(1-V_{\kappa})\e^{-sa}.
+\]
+Adding $V_{\kappa}L$ proves the strict gain and upper transform bound. The gain is at most $1-V_{\kappa}\leq\kappa(b-a)$, the last inequality following from $1+x\leq\e^x$ at $x=-\kappa(b-a)$.
+\end{proof}
+
+\begin{lemma}[Coefficients and logDet]\label{lem:coeff}
+Define
+\[
+E_0=B+vN-O,\qquad E_1=B+vD-C,\qquad K=v(D+N-2O).
+\]
+All three are strictly positive. Put $g=C-O>0$ and
+\[
+b_* =\kappa_b(H-\tau)+\kappa_n(R-H)+\kappa_d(U-H).
+\]
+Then
+\begin{align*}
+E_0&\leq\kappa_b(H-\tau)+\kappa_n(R-H)\leq b_*,\\
+E_1&\leq\kappa_b(H-\tau)+\kappa_d(U-H)\leq b_*,\\
+K&\geq\bigl(1-\kappa_b(H-\tau)\bigr)g\geq(1-b_*)g.
+\end{align*}
+Both pair transforms are positive for $q,\alpha\in[0,1]$. Their population JC/logDet distances satisfy $\LD(x,y)=-\tfrac34\log L_{xy}$. In particular, a logDet anomaly is equivalent to $L_{ab}-L_{ac}<0$.
+\end{lemma}
+\begin{proof}
+The ancestral transform lies strictly between zero and $\e^{-sR}$. Applying Lemma~\ref{lem:hazard} along the shared, donor and native edges gives $0<O<C<D$ and $O<N$, with $D,N\leq\e^{-sH}$. Applying it once more on the stem proves $E_0,E_1>0$. The bounds on their gains follow by adding the stem and parental gain bounds. Since $D\geq C$ and $N\geq O$, we have $K\geq vg$, while $v\geq1-\kappa_b(H-\tau)$.
+
+The three routing weights are nonnegative and sum to one, so \eqref{eq:ab} is positive. \eqref{eq:ac} is a convex combination of positive transforms. For a positive transform $x$, the pair matrix has diagonal entries $(1+3x)/16$ and off-diagonal entries $(1-x)/16$. Its determinant is $x^3/256$ and its common state marginals are $1/4$. Substitution into the logDet definition gives $-3\log(x)/4$. Strict monotonicity of the logarithm gives the final equivalence.
+\end{proof}
+
+\section{The complete inheritance and correlation phase diagram}
+
+Set $H_\alpha=(1-\alpha)K$, and define
+\[
+F(q)=(1-q)E_0+qE_1-H_\alpha q(1-q),\qquad
+\Theta=(\sqrt{E_0}+\sqrt{E_1})^2.
+\]
+Direct expansion of the actual routing law gives
+\begin{equation}\label{eq:contrast}
+L_{ab}-L_{ac}=F(q).
+\end{equation}
+
+\begin{theorem}[Exact phase boundary]\label{thm:phase}
+For every positive finite clock and set of rates above, a logDet anomaly occurs for some $q\in(0,1)$ if and only if
+\begin{equation}\label{eq:criterion}
+(1-\alpha)K>\Theta.
+\end{equation}
+Equivalently it occurs if and only if
+\[
+\alpha<\alpha_*:=1-\frac{\Theta}{K}.
+\]
+If $\alpha_*\leq0$, there is no anomaly for any permitted $\alpha$. Common inheritance ($\alpha=1$) never has an anomaly. For a fixed $q$, increasing $\alpha$ cannot create an anomaly.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:coeff} the sign in \eqref{eq:contrast} decides the anomaly. Write $a=\sqrt{E_0}>0$ and $b=\sqrt{E_1}>0$. The decisive identity is
+\begin{equation}\label{eq:square}
+F(q)=\bigl((1-q)a-qb\bigr)^2+q(1-q)\bigl((a+b)^2-H_\alpha\bigr).
+\end{equation}
+If $H_\alpha\leq(a+b)^2$, both summands are nonnegative on $[0,1]$. If $H_\alpha>(a+b)^2$, choose $q=a/(a+b)$. The square vanishes and the second term is negative. Since $K>0$, rearranging yields the exact correlation threshold. At $\alpha=1$, $F(q)$ is the strictly positive convex combination $(1-q)E_0+qE_1$. Finally
+\[
+F_{\beta}(q)-F_{\alpha}(q)
+ =(\beta-\alpha)Kq(1-q)\geq0\qquad(\beta\geq\alpha).
+\]
+\end{proof}
+
+\begin{theorem}[Exact anomaly interval]\label{thm:interval}
+If \eqref{eq:criterion} holds, put $h=H_\alpha$ and
+\[
+\Delta=(h-E_0-E_1)^2-4E_0E_1,
+\quad
+q_{\pm}=\frac{h+E_0-E_1\ \pm\sqrt{\Delta}}{2h}.
+\]
+Then $0<q_-<q_+<1$, and the complete anomaly set is $(q_-,q_+)$. Its length is
+\begin{equation}\label{eq:width}
+W=\frac{\sqrt{\Delta}}{h}.
+\end{equation}
+Thus $W$ is the conditional probability of anomaly when $q$ alone is uniform on $(0,1)$ and all other parameters are fixed.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:coeff} and Theorem~\ref{thm:phase} the issue is where the quadratic is negative. The factorization
+\[
+\Delta=\bigl(h-(\sqrt{E_0}+\sqrt{E_1})^2\bigr)
+\bigl(h-(\sqrt{E_0}-\sqrt{E_1})^2\bigr)
+\]
+proves $\Delta>0$. Both $h+E_0-E_1$ and $h-E_0+E_1$ are positive. Their squares exceed $\Delta$ by $4hE_0$ and $4hE_1$, respectively, proving the endpoint bounds. Finally
+\[
+F(q)=h(q-q_-)(q-q_+),
+\]
+so its negative set is exactly the stated interval. Subtracting the two roots gives \eqref{eq:width}. The probability under a uniform draw equals the interval length.
+\end{proof}
+
+\section{Uniform finite-rate construction at every clock}
+
+\begin{theorem}[Quantitative conditional coverage]\label{thm:coverage}
+Fix any $0<\tau<H<U<R$, any $s,\kappa_s,\kappa_0>0$, any $0\leq\alpha<1$, and any $0<\varepsilon<1/2$. The quantities $C,O$ are determined independently of the three rates $\kappa_b,\kappa_n,\kappa_d$. Let
+\[
+g=C-O,\quad S=(H-\tau)+(R-H)+(U-H),\quad
+G=(1-\alpha)g\varepsilon(1-\varepsilon).
+\]
+The finite positive choice
+\begin{equation}\label{eq:smallrates}
+\kappa_b=\kappa_n=\kappa_d=\frac{G}{4S}
+\end{equation}
+makes every $q\in[\varepsilon,1-\varepsilon]$ logDet-anomalous. More generally, this holds whenever $b_*\leq1/2$ and $b_*\leq G/4$. In that case the transform contrast satisfies the uniform margin
+\[
+L_{ab}-L_{ac}\leq-G/4<0.
+\]
+Consequently, for every fixed $\alpha<1$ and every fixed positive clock/shared/ancestral rates, the supremum of the conditional anomaly fraction over the other three positive rates is one. The value one is not attained at finite positive rates.
+\end{theorem}
+\begin{proof}
+For $q\in[\varepsilon,1-\varepsilon]$,
+\[
+q(1-q)\geq\varepsilon(1-\varepsilon),
+\]
+as follows by expanding $(q-\varepsilon)(1-\varepsilon-q)\geq0$. Lemma~\ref{lem:coeff} gives $E_0,E_1\leq b_*$ and $K\geq(1-b_*)g\geq g/2$. Hence
+\[
+F(q)\leq b_*-(1-\alpha)\frac g2\varepsilon(1-\varepsilon)
+\leq-G/4.
+\]
+Lemma~\ref{lem:hazard} gives $0<g<1$, and $0<G\leq1$. Under \eqref{eq:smallrates}, $b_*=G/4\leq1/4$, so all hypotheses hold and all selected rates are strictly positive and finite. Taking arbitrarily small $\varepsilon$ makes the interval length at least $1-2\varepsilon$.
+\end{proof}
+
+The endpoint inequalities in Theorem~\ref{thm:interval} exclude length one at finite positive rates.
+
+\subsection{A finite example and a direct evaluator}
+
+Take ages $(\tau,H,U,R)=(1,2,3,4)$, $s=1$ (thus $\mu=3/8$ in the usual JC convention), rates
+\[
+(\kappa_b,\kappa_d,\kappa_n,\kappa_s,\kappa_0)
+=(10^{-4},10^{-4},10^{-4},1,1),\qquad \alpha=1/2.
+\]
+The closed forms give, to the shown precision,
+\[
+q_-\simeq0.0041037333,\quad q_+\simeq0.9965791406,
+\quad W\simeq0.9924754074.
+\]
+Thus about $99.25\%$ of the inheritance coordinate is anomalous conditionally on these fixed parameters. The evaluator uses floating-point arithmetic. A discriminant close to zero can require higher precision.
+
+\section{Shared populations on a network}
+
+For a pair, draw coupled switchings $(t,u)$. At $h$ their joint probability for bits $i,j$ is
+\[
+ w_h(i,j)=(1-\alpha_h)\pi_h(i)\pi_h(j)
+             +\alpha_h\mathbf 1_{i=j}\pi_h(i),
+ \qquad \pi_h(1)=p_h,\quad\pi_h(0)=1-p_h.
+\]
+Let $w$ be the product of these weights. We can preassign the paths until the first pair merger, ignoring unused draws. In particular, this gives the same marginal pair law whether the second leaf is $b$ or $c$. For the comparison we use the same random $u$ for both alternatives. This coupling need only have the correct pair marginals. Indeed the population process restricted to a sampled pair has the stated local law. Within a population a merger of either lineage with an untracked lineage preserves its hazard of merging with the other tracked lineage. At a hybrid the marginal draw for each tracked lineage, and the joint draw if both are present, are unchanged on deleting the other lineages.
+
+For $x=b,c$ put $S_x=P_a(t)\cap P_x(u)$. View the edges in $P_a(t)$ as a list in chronological order. Each edge $f$ spans ages $[a_f,b_f]$, with $a_f<b_f$. The interiors of these intervals are disjoint. Starting from $O=\exp(-sR)k_0/(k_0+s)$, process the list from the oldest edge to the youngest. Apply $\Phi_{s,k_f}(a_f,b_f;\cdot)$ exactly on the edges in $S_x$. Write $X_x$ for the resulting conditional transform, $L_{ax}=\sum wX_x$ for its mean and $m_x(e)$ for the probability that $e\in S_x$. These expressions follow by conditioning on survival on each common edge, including when the paths separate and meet again.
+
+\begin{lemma}[Path comparison and a single distinguished population]\label{lem:paths}
+Every $X_x$ lies in $[O,1]$. Enlarging the shared sublist can only increase $X_x$. Hence $S_c\subseteq S_b$ on every positive-weight draw implies $L_{ac}\le L_{ab}$ and precludes a JC anomaly. Give $e$ rate one and all other finite edges rate $\ell>0$. Then, with $\Gamma_s=\Phi_{s,1}(a_e,b_e;O)-O>0$,
+\[
+   O+m_x(e)\Gamma_s\ \le L_{ax}\le\
+   O+m_x(e)\Gamma_s+\ell R.
+\]
+If $\delta=m_c(e)-m_b(e)>0$, taking $\ell=\delta\Gamma_s/(2R)$ ensures $L_{ac}-L_{ab}\ge\delta\Gamma_s/2$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:hazard}, a suffix beginning no earlier than $t_0$ in age has transform in $[O,\e^{-st_0}]$. Each stage increases a valid tail and is increasing in that tail. Induction along the list proves the ordering, and averaging preserves it. Lemma~\ref{lem:coeff} converts it to JC distance order.
+
+Keeping only $e$ yields $O+\mathbf 1_{e\in S_x}\Gamma_s$, since the list contains it at most once. Each other shared stage adds at most $\ell(b_f-a_f)$ and any intervening stage has slope at most one. The durations sum to at most $R$. Take expectations and subtract the upper bound for $b$ from the lower bound for $c$.
+\end{proof}
+
+\begin{lemma}[Splicing parent choices]\label{lem:pointer}
+Suppose $t,u,e$ satisfy \eqref{eq:edge} and the compulsory agreements. There is a set $D$ of hybrid decisions forcing the $c$ path through $e$ according to $u$. One can change $t$ to agree with $u$ on $D$ while preserving the witness and all compulsory agreements.
+\end{lemma}
+\begin{proof}
+Take the prefix of $P_c(u)$ up to and including $e$ and let $D$ consist of its hybrid decisions. Set $t$ to follow the prefix wherever it meets these decisions. Any successful path reaching the prefix follows it to $e$, while a path avoiding the changed vertices is unaffected.
+
+More explicitly, subdivide the target arc by a success vertex for this reachability test. The root is a failure vertex. At every other vertex, success is determined by following a parent pointer of smaller topological rank. A vertex with a unique parent has identical pointers. Altering one pointer to lead to a successful vertex preserves all successes, by induction in rank. Work backwards from the target along the prefix, so the new parent already succeeds at every edit. The auxiliary vertex changes no population interval. Dummy choices at deterministic vertices can be summed out.
+\end{proof}
+
+\begin{lemma}[A strict sharing advantage]\label{lem:weights}
+For $p$ in the closed cube the weights are a probability law supported on pairs agreeing wherever $\alpha_h=1$. For a spliced witness and its forcing set there is an interior $p$ with $m_c(e)>m_b(e)$.
+\end{lemma}
+\begin{proof}
+Both summands of $w_h$ are nonnegative, the row and column marginals are $\pi_h$, and a compulsory disagreement has zero weight. Multiplication proves the law. At the face choosing $u$ deterministically on $D$ and using fair draws elsewhere, every second route for $c$ reaches $e$. Thus
+\[
+\mathbf 1_{e\in S_c}-\mathbf 1_{e\in S_b}\ge0.
+\]
+The spliced pair has positive weight and gives one. The difference of the means is a polynomial in $p$, so moving a sufficiently short distance toward the center preserves its sign.
+
+For an explicit choice let $h=|\mathcal H|$,
+\[
+       \rho=4^{-h}\prod_{i:\alpha_i<1}(1-\alpha_i),
+       \qquad \eta=\rho/(2(h+1)).
+\]
+Use probability $1-\eta$ for the specified choices on $D$ and fair draws elsewhere. The spliced draw has probability at least $\rho$, by the independent term at noncompulsory vertices and the common term elsewhere. A negative contribution requires the second route to miss a decision in $D$, with probability at most $h\eta$. This gives $\delta\ge\rho/2$.
+\end{proof}
+
+\begin{theorem}[JC structure criterion]\label{thm:witness}
+For the ordered comparison satisfying the display premise and any fixed positive JC clock, some parameters in $\mathcal U$ give an anomaly if and only if \eqref{eq:edge} holds for compatible switchings.
+\end{theorem}
+\begin{proof}
+If the test fails, Lemma~\ref{lem:weights} restricts the support to draws with $S_c\subseteq S_b$, so Lemma~\ref{lem:paths} precludes a reversal. Conversely Lemmas~\ref{lem:pointer} and \ref{lem:weights} give an interior choice and a positive sharing gap. The strict stage gain of Lemma~\ref{lem:hazard} and the rate choice in Lemma~\ref{lem:paths} give a strict reversal.
+\end{proof}
+
+In the example network let the ages of $v,h,u,r$ be $(1,2,3,4)\log 2$, and take $s=k_0=1$, $\alpha=q=1/2$. Choose $e=ru$. The first route uses the donor and the second the native parent. Then $\delta=1/8$, $O=1/32$, and $\Gamma_s=1/32$. Using $4$ as an upper bound for $R$, rate one on $e$ and $1/2048$ elsewhere give $L_{ac}-L_{ab}\ge1/512$.
+
+\subsection{A decision algorithm}
+
+\begin{lemma}[Simultaneous walk]\label{lem:search}
+The structural condition and the display premise can be tested in $O(n^3)$ time and space on a binary network with $n$ vertices.
+\end{lemma}
+\begin{proof}
+Give the vertices distinct ranks decreasing toward the root. A state $(x,y,z)$ starts at $(a,b,c)$, with $x$ using the first switching and $y,z$ the second. At the largest ranked current vertex $v$ choose a parent for each switching, equal when compulsory. A unique parent permits only that choice. Succeed immediately if $x=z=v$, $y\ne v$ and the two selected parents coincide. Otherwise move all coordinates at $v$ by the selected pointers. A state with all vertices at the root fails.
+
+To verify the recurrence, represent an arc by its lower endpoint and parent. The only possible witness with lower endpoint $v$ is precisely the immediate success case. All remaining arcs on these paths have lower endpoints of smaller rank. Changing the pointer at $v$ cannot affect a path from any of the new coordinates, by induction on rank. Thus any subsequent witness extends to a witness from the old state by assigning the chosen bits at $v$. Conversely any witness either uses the current arc or survives in the successor state. There are at most $n^3$ states and at most four choices per state. Memoization or a traversal marking visited states gives the bounds. Requiring identical choices everywhere tests display of $ac\mid b$. Interchanging $b,c$ tests display of $ab\mid c$.
+\end{proof}
+
+\section{Reversible substitution and probability of anomalies}
+
+Consider a fixed finite mixture of time-homogeneous, stationary reversible substitution processes on a common alphabet of size $d$. Each class has positive mixing weight, positive stationary frequencies and the same generator along all lineages, with its clock absorbed in the generator. Require at least one nonzero decay mode. Class choice is independent of the coalescent.
+
+\begin{theorem}[Mixtures]\label{thm:mixture}
+The same route criterion \eqref{eq:edge} characterizes the existence of a logDet anomaly in the specified comparison for every such fixed mixture. When the test succeeds one choice of population rates reverses all its positive-mode transforms simultaneously.
+\end{theorem}
+\begin{proof}
+In a class of weight $w$, write $D$ for the diagonal matrix of its stationary frequencies and $Q$ for its rate matrix. Conditional on pair time $T$, its contribution to the joint matrix is
+\[
+ w\exp(QT)^{\mathsf T}D\exp(QT)=wD\exp(2QT).
+\]
+The real symmetric matrix $D^{1/2}QD^{-1/2}$ has an orthonormal eigenbasis $u_j$ with eigenvalues $-s_j/2\le0$. Concatenate the columns $\sqrt{w}D^{1/2}u_j$ from all classes in $V$. Averaging gives $V\operatorname{diag}(X_j)V^{\mathsf T}$ where $X_j=L_{ax}(s_j)$ for $s_j>0$ and $X_j=1$ otherwise. By Cauchy--Binet its determinant is
+\[
+       F(X)=\sum_{I:\, |I|=d}\det(V_I)^2\prod_{j\in I,\,s_j>0}X_j .
+\]
+Column indices remain distinct at repeated eigenvalues. A basis from a class with a nonzero decay gives a positive coefficient on a nonconstant monomial. Thus on positive coordinates $F$ is positive, preserves weak coordinate order, and increases strictly if every coordinate increases. All pairs have the same marginal frequencies. For marginal products $g_x,g_y$ the population distance is $-(\log F-\tfrac12\log(g_xg_y))/d$, so it decreases with $F$, as for the JC calculation of Lemma~\ref{lem:coeff}.
+
+Without a witness, Lemmas~\ref{lem:weights} and \ref{lem:paths} order every positive-mode transform. With a witness, Lemmas~\ref{lem:pointer} and \ref{lem:weights} give the same $\delta>0$ for all modes. Every $\Gamma_{s_j}$ is positive by Lemma~\ref{lem:hazard}. Use
+\[
+         \ell=\frac{\delta}{2R}\min_{j:\,s_j>0}\Gamma_{s_j}.
+\]
+The path bounds make every required transform inequality strict, proving the claim.
+\end{proof}
+
+\begin{theorem}[Positive probability for a comparison]\label{thm:prevalence}
+Fix a joint probability measure on $\mathcal U$ giving positive mass to every nonempty open subset. The anomaly has positive probability exactly when \eqref{eq:edge} holds for compatible switchings. The strict reverse inequality has positive probability whenever $ab\mid c$ is displayed.
+\end{theorem}
+\begin{proof}
+The closed edge formula of Lemma~\ref{lem:hazard} is continuous at positive rates. Finite compositions, sums over draws and products in Theorem~\ref{thm:mixture} give continuity of both determinant scores, including at boundary inheritance values. The strict inequality cuts out an open set in $\mathcal U$, so its probability is positive precisely when it is nonempty.
+
+At a corner favoring one switching displaying $ab\mid c$, all weight falls on that diagonal draw. The common path of $a,c$ is contained in that of $a,b$, with at least one extra edge for the latter. In Lemma~\ref{lem:paths} the additional stage gives a strict gain and all earlier stages have strictly positive slope. This holds for each positive mode. The determinant comparison is strict at the corner for any fixed positive rates. Move a short distance toward fair inheritance to obtain an interior point, then take an open neighborhood.
+\end{proof}
+
+\begin{theorem}[All orientations on a rooted triple]\label{thm:joint}
+The probability of any logDet anomaly on a fixed rooted triple is zero if every eligible test fails. Otherwise it is strictly between zero and one for every full support prior on $\mathcal U$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:prevalence} gives the zero and positive cases by finite union. It remains to find a common open region of strict reverse inequalities. If every triple is displayed there is no eligible comparison. For a single displayed topology, its corner works simultaneously for both rivals.
+
+Suppose $ab\mid c$ and $bc\mid a$ are displayed and $ac\mid b$ is absent. The switching cube is connected by single-bit flips. Along a path joining switchings with distinct displayed topologies take adjacent switchings where the display changes. At the switched hybrid the set of descendant sample paths reaching it from below is independent of the changed bit. This set consists of exactly one sampled leaf. If empty the paths are unchanged. If it contains a pair alone that pair is the forced cherry, and if it contains all leaves the topology is determined below the hybrid.
+
+Fix the common bits and give the varying bit probability $1/2$. For each pair, at most one path uses the changed pointer. Its transform therefore averages the two endpoint transforms with equal weights regardless of $\alpha$. Equivalently, the local draw has fair marginals and both diagonal outcomes have positive mass. At each endpoint the absent pair $ac$ has transform at most those of $ab$ and $bc$. For each comparison one endpoint is strict. A weighted average of weak inequalities is strict if any positive-weight term is strict. Applying the determinant order, the score of $ac$ is strictly below the minimum of those of $ab,bc$. This minimum is continuous. As in Theorem~\ref{thm:prevalence}, the inequality persists in a nonempty open part of the interior, which has positive probability.
+\end{proof}
+
+There is no unique frequency attached to a susceptible topology. Every probability in $(0,1)$ is possible under a full support prior. Indeed, mix a sufficiently small positive amount of any full support law with point masses at one anomalous and one strictly nonanomalous parameter, choosing their weights to attain the requested probability. One may replace the atoms by densities on small balls inside the respective regions. A distribution on network structures requires a further average over its specified weights.
+
+\begin{theorem}[Inheritance slices]\label{thm:slice}
+Fix all parameters except $p_h=q$. In the JC model let $Y(q)=L_{ab}(q)-L_{ac}(q)$. Then
+\[
+    Y(q)=(1-q)Y(0)+qY(1)
+           -\bigl(2Y(0)+2Y(1)-4Y(1/2)\bigr)q(1-q).
+\]
+Its strict negative set in $(0,1)$ is the anomaly slice. For a reversible mixture the corresponding determinant difference has degree at most $2d$.
+\end{theorem}
+\begin{proof}
+In the product weights of Lemma~\ref{lem:weights} only one factor depends on $q$, and it is quadratic or of lower degree. The conditional values of Lemma~\ref{lem:paths} are independent of $q$. Interpolation at the three displayed arguments gives the formula. Positivity and the logDet calculation of Lemma~\ref{lem:coeff} give the sign test. Each matrix entry for the mixture is a linear combination of transforms, so its determinant has the asserted degree.
+\end{proof}
+
+To compute slice probabilities, split $(0,1)$ at the distinct interior roots of the nonzero difference polynomial, and include just the intervals testing negative. A zero polynomial contributes nothing. Multiple roots and point masses at equality do not satisfy a strict test. For a union of comparisons, take the union of the selected intervals before evaluating its conditional mass. For the mixture, $2d+1$ distinct exact evaluations suffice to interpolate the difference. Integrating the conditional mass over the other coordinates gives the joint probability by disintegration. This procedure allows dependence between coordinates. Polynomial sign tests here concern exact coefficients.
+
+\section{Formal scope and reproducibility}
+
+The Lean interfaces use the graph in the figure and the pair law \eqref{eq:ab} and \eqref{eq:ac} for the cycle. For a general network the inputs are chronological paths, with no repetitions for the rate construction, and a ranked parent-pointer description of reachability. The declaration \texttt{network\_structure\_iff} proves the JC criterion. The search recurrence in \texttt{search\_step} uses arc traces on ranked vertices. The theorem \texttt{mixture\_structure\_iff} takes the positive-mode determinant polynomial with nonnegative coefficients and an active monomial. The declarations \texttt{positive\_anomaly\_iff} and \texttt{positive\_reverse} concern measures positive on nonempty open subsets of the parameter domain. The joint result uses the formal weighted strict inequality, positivity of diagonal draws and continuity of a minimum. The theorem \texttt{slice\_distance} gives the JC sign test.
+
+The interpretation of the pair process, the exponential ancestral tail, conversion from a biological graph to the path inputs, algorithmic cost, spectral decomposition and Cauchy--Binet expansion are mathematical arguments in the text. The switching-cube argument for simultaneous comparisons, construction of priors and conditional integration are likewise paper arguments. The package maps each statement to its proof declarations. Its independent checks compare the walk with exhaustive parental choices, integrate coalescence densities and evaluate the spectral formula.
+
+\begin{thebibliography}{9}
+\bibitem{Allman2022}
+E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+Identifiability of species network topologies from genomic sequences using the logDet distance.
+\emph{Journal of Mathematical Biology} 84 (2022), 35.
+\href{https://doi.org/10.1007/s00285-022-01734-2}{doi:10.1007/s00285-022-01734-2}.
+The standard NMSC and JC/logDet formulas, and the prior three-cycle anomaly construction.
+
+\bibitem{Rhodes2025}
+J. A. Rhodes, H. Ba\~nos, J. Xu and C. An\'e.
+Identifying circular orders for blobs in phylogenetic networks.
+\emph{Advances in Applied Mathematics} 163 (2025), 102804.
+\href{https://doi.org/10.1016/j.aam.2024.102804}{doi:10.1016/j.aam.2024.102804}.
+\href{https://arxiv.org/abs/2402.11693}{arXiv:2402.11693}. Definition 16 and Section 6.3 give the question addressed here.
+\end{thebibliography}
+\end{document}

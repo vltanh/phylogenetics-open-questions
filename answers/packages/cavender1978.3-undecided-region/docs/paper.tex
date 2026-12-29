@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Certified design of noncommittal regions for CFN quartets}
+\author{The-Anh Vu-Le}
+\date{}
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cavender's 1978 question asks how to measure and minimize the region in which a
+phylogenetic confidence procedure makes no commitment. We formulate weighted
+noncommitment for randomized rules based on the four parsimony classes of a
+binary quartet. The original fixed-parameter, independent-site model is retained.
+Minimax regret measures excess abstention relative to the best uniformly
+valid rule for each law. We give its exact one-site optimum. On a squared
+grid the additive error is at most $15N/(1+m^2)$ for regret and
+$5N/(1+m^2)$ for weighted abstention, independent of the error level.
+On a uniform grid the one-site sensitivity constant is exactly $3$.
+A two-site example shows why checking
+only extreme branch parameters is insufficient: the true maximal error is
+$1/12$, whereas all 32 corners give at most $5/64$. Finally, unrestricted
+minimax noncommitment is $1-3\alpha/2$ for $0\leq\alpha\leq2/3$, attained by
+ignoring the data. The scope is partial.
+the chosen objective, randomization and four-class summary are explicit.
+
+\end{abstract}
+
+\section{Question, experiment and objective}
+Cavender introduced confidence tests for the three unrooted binary quartet
+topologies \cite{cavender}. Catalogue question \texttt{cavender1978.3} asks for an
+objective measure of the noncommittal region and a way to choose smaller, less
+probable regions. Felsenstein subsequently corrected and extended numerical
+tables for the classical test \cite{felsenstein}. We do not reuse those tables.
+The full 1978 article and its erratum were not accessible during this audit;
+the question is taken from the repository's transcription, checked against the
+original abstract and the later account. The experiment below is stated in full.
+
+Write $i=1,2,3$ for $12|34$, $13|24$, $14|23$. Under topology 1, let
+$p=(p_a,p_b,p_c,p_d,p_e)\in[0,1/2]^5$ be the four pendant and one internal
+flip probabilities. Independently draw five Bernoulli flips $(A,B,C,D,E)$.
+With the ancestral state fixed to zero, the leaves are
+$(A,B,C\mathbin\oplus E,D\mathbin\oplus E)$. The observation $J$ is 1, 2 or 3
+when the leaves display the corresponding informative split; all constant and
+singleton patterns are pooled into $J=0$. A random ancestral state gives the
+same observation law because complementation preserves $J$.
+For another true topology, permute the informative labels, sending 1 to that
+topology. The same decision rule is used in these common, physical labels.
+
+All $N$ columns have the same parameter $p$ and are independent. Let
+\[
+ \mathcal C_N=\{c\in\mathbb N^4:c_0+c_1+c_2+c_3=N\}.
+\]
+A rule $r$ gives probabilities $r_j(c)\geq0$, with $\sum_jr_j(c)\leq1$, of
+committing to each topology. The remaining probability is noncommitment.
+The error risk under true topology $i$ is
+\[
+ R_i(p;r)=\E_{i,p}\!\left[\sum_{j\ne i}r_j(C)\right].
+\]
+Uniform level $\alpha$ means $R_i(p;r)\leq\alpha$ for every $i,p$.
+Choose, before observing data, nonnegative rational weights $w(c)$ with
+$\sum_cw(c)=1$, and minimize
+\begin{equation}\label{eq:objective}
+ U_w(r)=\sum_{c\in\mathcal C_N}w(c)\left(1-\sum_jr_j(c)\right).
+\end{equation}
+Uniform weights measure normalized count-table volume. A prespecified
+predictive count law measures expected noncommitment. The choice is part of the
+statistical design, not a universal preference supplied by mathematics.
+Data-dependent choices require additional justification.
+
+\section{Literal model and a smallest corner-calibration failure}
+Put $a=1-2p_a$, and similarly $b,c,d,e$. The informative probabilities are
+\begin{align*}
+ 8q_1&=1+ab+cd-e(ac+ad+bc+bd)+abcd,\\
+ 8q_2&=1-ab-cd+e(ac-ad-bc+bd)+abcd,\\
+ 8q_3&=1-ab-cd+e(-ac+ad+bc-bd)+abcd,
+\end{align*}
+and $q_0=1-q_1-q_2-q_3$. These identities follow by summing the 32 independent
+flip histories; the Lean development contains this literal-to-polynomial identity.
+
+\begin{lemma}[Corner interpolation]\label{lem:corners}
+For any real payoff $f$ on the four outcomes, $\E_p f(J)$ is the multilinear
+interpolation of its values at the 32 vectors in $\{0,1/2\}^5$. Thus a
+one-site upper bound holding at every corner holds throughout the parameter box.
+The inequality
+\begin{equation}\label{eq:facet}
+ q_1+2q_2+q_3\leq\tfrac12
+\end{equation}
+holds throughout that box.
+\end{lemma}
+
+\begin{proof}
+An edge with flip probability $p$ is a mixture of the zero-flip and fair-flip
+edges, with weights $1-2p$ and $2p$. Expanding this mixture for all five independent
+edges proves the interpolation identity. The 32 corner laws have only six values:
+\[
+\begin{gathered}
+(1,0,0,0),\quad(1/2,1/2,0,0),\quad(3/4,1/4,0,0),\\
+(3/4,0,1/4,0),\quad(3/4,0,0,1/4),\quad(5/8,1/8,1/8,1/8).
+\end{gathered}
+\]
+Each satisfies \eqref{eq:facet}; interpolation preserves a linear inequality.
+
+\end{proof}
+
+For two columns, let $\mathcal E$ be the event that both columns are informative
+and at least one supports split 2. The rule commits to split 2 exactly on
+$\mathcal E$ and is otherwise noncommittal.
+
+\begin{theorem}[Sharp failure at two sites]\label{thm:failure}
+Under either wrong topology, the maximal probability of $\mathcal E$ is $1/12$.
+At the 32 branch-parameter corners it is at most $5/64$, and this corner bound
+is attained. Consequently corner-only calibration underestimates the maximal
+error by the factor $16/15$. Two is the smallest sample size at which such a
+failure is possible.
+\end{theorem}
+
+\begin{proof}
+Under true topology 1 the probability is
+$F=q_2^2+2q_2(q_1+q_3)$. Since $q_2\geq0$, \eqref{eq:facet} gives
+\[
+ F\leq q_2-3q_2^2
+   =\tfrac1{12}-3(q_2-\tfrac16)^2\leq\tfrac1{12}.
+\]
+The parameter vector $(0,1/2,0,1/2,1/3)$ gives
+$(q_0,q_1,q_2,q_3)=(2/3,1/12,1/6,1/12)$ and attains equality.
+Substitution of the six corner laws gives maximum $5/64$, attained by the last
+law. Exchanging informative labels 1 and 3 preserves $\mathcal E$, which proves
+the assertion for the other wrong topology. If split 2 is true, this rule never
+makes an erroneous commitment. Lemma~\ref{lem:corners} excludes a one-site
+failure. Scaling its commitment probability by $64\alpha/5$ produces, for every
+$0<\alpha\leq5/64$, a rule with corner error at most $\alpha$ but true error
+$16\alpha/15$.
+
+\end{proof}
+
+The example uses boundary pendant edges but an interior internal edge.
+Continuity gives failures with strictly positive pendant edges below $1/2$.
+The exact attainment claims here concern the closed parameter box.
+
+\section{Uniform sensitivity, with a sharp one-site constant}
+For two parameter vectors define
+\[
+ D(p,p')=\tfrac12\sum_{j\in\{a,b,c,d\}}|p_j-p'_j|+|p_e-p'_e|.
+\]
+The total variation convention is $\sup_A|P(A)-Q(A)|$.
+
+\begin{theorem}[Sensitivity]\label{thm:sensitivity}
+For every $f:\{0,1,2,3\}\to[0,1]$,
+\[
+ |\E_p f(J)-\E_{p'}f(J)|\leq D(p,p')\leq3\|p-p'\|_\infty.
+\]
+The constant 3 in the second bound cannot be decreased. For every terminal
+payoff $g$ on $N$ columns with $0\leq g\leq1$,
+\begin{equation}\label{eq:sampleLip}
+ |\E_p g-\E_{p'}g|\leq N D(p,p')\leq3N\|p-p'\|_\infty.
+\end{equation}
+These statements also hold after any fixed permutation of the outcome labels.
+\end{theorem}
+
+\begin{proof}
+For a pendant coordinate, changing that coordinate from 0 to $1/2$ changes a
+bounded payoff expectation by at most $1/4$. For the internal coordinate the
+bound is $1/2$. For each coordinate, the difference is multilinear in the other
+four coordinates, so it suffices to check their 16 corners. The differences
+of the displayed six laws give these bounds exactly. Affineness in the changed
+coordinate therefore gives sensitivity $1/2$ per pendant coordinate and 1 per
+internal coordinate. Telescoping over five changes proves the first bound.
+
+For sharpness compare $p^0=(0,0,0,0,1/2)$ and
+$p^h=(h,h,h,h,1/2-h)$. Direct substitution gives
+\[
+ q_1(p^0)-q_1(p^h)=3h-8h^2+8h^3-2h^4.
+\]
+For any $L<3$, choosing $h=\min\{1/4,(3-L)/16\}>0$ makes this difference
+strictly greater than $Lh$. This uses valid parameters and the payoff
+$f=\mathbf1_{\{J=1\}}$.
+
+Finally expose one column and induct on $N$. Changing the remaining $N-1$
+columns costs at most $(N-1)D$; averaging cannot increase a uniform difference.
+Changing the first-column law costs at most $D$ because the conditional
+remaining payoff lies in $[0,1]$. Their sum gives \eqref{eq:sampleLip}.
+
+\end{proof}
+
+\section{A finite linear program with a proved optimality interval}
+Let $m\geq1$, $G_m=\{0,1/(2m),\ldots,1/2\}^5$, and
+$\Delta=3N/(4m)$. Rounding each coordinate of $p$ to its nearest grid point
+gives $p'\in G_m$ with $\|p-p'\|_\infty\leq1/(4m)$.
+The grid program minimizes \eqref{eq:objective} subject to the rule-simplex
+constraints and $R_i(p;r)\leq\alpha$ for all $i$ and $p\in G_m$.
+Its coefficients are exact rational numbers. Specifically,
+\[
+ \Pp_{i,p}(C=c)=\frac{N!}{\prod_jc_j!}\prod_j q_j(i,p)^{c_j},
+\]
+with $0^0=1$. There are $3\binom{N+3}{3}$ rule variables and at most
+$3(m+1)^5+\binom{N+3}{3}$ inequalities, apart from nonnegativity.
+
+\begin{theorem}[Grid optimum and repair certificate]\label{thm:design}
+Let $\alpha>0$, and let $r^g$ be an optimum of the finite grid program. Put
+$L_g=U_w(r^g)$ and $\widehat r=\alpha r^g/(\alpha+\Delta)$.
+Then $\widehat r$ is uniformly level $\alpha$ on the original fixed-parameter
+independent-site model. If $U^*$ is the infimum among all uniformly valid
+randomized count-based rules, then
+\begin{equation}\label{eq:interval}
+ L_g\leq U^*\leq U_w(\widehat r)
+   =\frac{\Delta+\alpha L_g}{\alpha+\Delta},
+ \qquad
+ U_w(\widehat r)-L_g\leq\frac{\Delta}{\alpha+\Delta}.
+\end{equation}
+In particular, $4m\alpha\varepsilon\geq3N$ suffices for an additive
+$\varepsilon$-optimal uniformly valid rule.
+\end{theorem}
+
+\begin{proof}
+The error payoff of any rule is in $[0,1]$. Rounding and
+Theorem~\ref{thm:sensitivity} show $R_i(p;r^g)\leq\alpha+\Delta$ at every
+parameter. Multiplying all commitment probabilities by
+$\alpha/(\alpha+\Delta)$ scales every error risk by the same factor, giving
+uniform coverage. Every truly valid rule is grid-feasible, so its objective
+is at least $L_g$. Since the weights sum to one, scaling a rule by $t$ changes
+its noncommitment objective to $1-t+tU_w(r)$, proving the identity and the
+upper endpoint. The final gap uses $0\leq L_g\leq1$.
+If $\Delta\leq\alpha\varepsilon$, then
+$\Delta/(\alpha+\Delta)\leq\varepsilon$.
+
+\end{proof}
+
+The feasible grid polytope is nonempty (always abstain) and compact, so its
+optimum exists. Standard rational linear programming supplies an exact optimum
+and has polynomial bit complexity in the explicit LP input. Accordingly the
+construction has polynomial size in $N$, $m$ and the bit lengths of the rational
+input; choosing the stated mesh gives polynomial size in $N$ and
+$1/(\alpha\varepsilon)$. This is not a claim of practical scalability for the
+full five-dimensional grid. Our included reference implementation uses exact
+rational simplex with Bland's rule; simplex itself has no polynomial worst-case
+running-time claim. It emits and independently checks primal and dual feasible
+solutions with equal objectives. No floating-point optimizer is trusted.
+
+\section{Why unrestricted minimax ambiguity is uninformative}
+There is a precise obstacle to minimizing worst-case noncommitment without
+specifying weights or separated alternatives.
+
+\begin{theorem}[Minimax degeneracy]\label{thm:minimax}
+For every $N$ and $0\leq\alpha\leq2/3$, the least possible worst-case
+noncommitment probability of a uniformly level-$\alpha$ randomized rule is
+$1-3\alpha/2$. It is attained by choosing each topology with probability
+$\alpha/2$, independently of the data, and otherwise abstaining.
+\end{theorem}
+
+\begin{proof}
+Set all five flip probabilities to zero. All three topologies then produce the
+same all-noninformative count table. Let $a_1,a_2,a_3$ be the commitment
+probabilities at that table. Uniform validity gives
+$a_2+a_3\leq\alpha$, $a_1+a_3\leq\alpha$ and
+$a_1+a_2\leq\alpha$. Summing yields $\sum_ja_j\leq3\alpha/2$.
+This proves the lower bound at one shared boundary law. The proposed constant
+rule has error exactly $\alpha$ and noncommitment exactly $1-3\alpha/2$ under
+every parameter and topology, proving attainment.
+
+\end{proof}
+
+The same infimum holds when positive edge lengths can approach zero.
+each finite-sample rule's risks and noncommitment probabilities are continuous
+polynomials in $p$. This closure observation is background, not a separate
+formal target. The theorem explains why a useful design needs a specified
+weighting, an alternative class separated from shared distributions, or a
+different loss. The grid method makes the first choice concrete.
+
+\section{A quadratic grid and an objective bound independent of the level}
+Put $C=1+m^{-2}$ and $H_m=\{j^2/(2m^2):0\le j\le m,\ j\in\mathbb Z\}$.
+
+\begin{lemma}[One coordinate]\label{lem:bern}
+For $w_k\ge0$, let $F(p)=\sum_{k=0}^N w_k p^k(1-p)^{N-k}$.
+Every $p\in[0,1/2]$ admits a $q\in H_m$ such that $F(p)\le C^N F(q)$.
+\end{lemma}
+\begin{proof}
+Take $q=0$ if $p=0$. Otherwise set $f_k=w_k p^k(1-p)^{N-k}$,
+$A=\sum kf_k$ and $B=\sum(N-k)f_k$. The case $A+B=0$ is immediate
+since $A+B=NF(p)$ and $F$ is constant if $N=0$. Set $r=A/(A+B)$.
+We seek a single $q>0$ for all summands with
+\[
+ r\,p/q+(1-r)(1-p)/(1-q)
+ = 1+\frac{(r-q)(p-q)}{q(1-q)}\le C.
+\]
+If $z=(p+r)/2>1/2$, take $q=1/2$, since $r>1/2\ge p$.
+Otherwise choose $1\le j\le m$ with $j^2-j\le2m^2z\le j^2+j$.
+These intervals meet consecutively and cover $[0,m^2]$.
+At $q=j^2/(2m^2)$ we have
+\[
+ (r-q)(p-q)\le(z-q)^2\le j^2/(4m^4)
+ =q/(2m^2)\le q(1-q)/m^2 .
+\]
+For $x=p/(qC)$ and $y=(1-p)/((1-q)C)$, the inequality
+$\log u\le u-1$ applied to $x$, $y$ and $(x^ky^{N-k})^{-1}$ gives
+\[
+ 1\le (x^ky^{N-k})^{-1}+k(x-1)+(N-k)(y-1).
+\]
+Multiply by $f_k$ and sum. The reciprocal term contributes $C^N F(q)$
+and $A(x-1)+B(y-1)\le0$ by the choice of $q$.
+\end{proof}
+
+\begin{theorem}[Squared grid]\label{thm:squared}
+Solve the same linear program on $H_m^5$ and denote its optimal rule by
+$r^s$ and objective by $L_s$. Then $t r^s$ for $t=C^{-5N}$ is uniformly
+level $\alpha$, and
+\[
+ L_s\le U^*\le U_w(t r^s)=1-t+tL_s,\qquad
+ U_w(t r^s)-L_s\le1-t\le\frac{5N}{1+m^2}.
+\]
+In particular, $1+m^2\ge5N/\varepsilon$ suffices for additive
+$\varepsilon$ accuracy at every positive level.
+\end{theorem}
+\begin{proof}
+Fix a topology and a nonnegative error payoff. Holding the other parameters
+fixed, condition on the flip history of the chosen edge. Grouping histories
+by the number $k$ of flips gives the polynomial in Lemma~\ref{lem:bern}.
+Its coefficients sum conditional payoffs over histories and are nonnegative.
+The same representation follows by conditioning on the first site and
+shifting the degree for each flip. Apply the lemma successively to the
+five edges. Each step holds the other parameters fixed, including any
+already rounded. Thus the original risk is bounded by $C^{5N}$ times a
+grid risk. The grid witness may depend on the topology and payoff, whereas
+the repair factor is common to all constraints. Scaling and the objective
+comparison follow as in Theorem~\ref{thm:design}. Bernoulli's inequality
+applied to $t=(1-1/(1+m^2))^{5N}$ gives the final estimate.
+\end{proof}
+
+Both grids use rational entries with $O(\log(m+1))$ bits. The squared grid
+needs $O((1+N/\varepsilon)^{5/2})$ parameter vectors per topology.
+The LP still depends on the input bit length of $\alpha$.
+
+\section{Excess noncommitment without count-table weights}
+For $\theta=(i,p)$ write $K_\theta(r)$ for the probability of commitment.
+Let $\mathcal F$ consist of the uniformly valid rules. Define
+\[
+ V(r)=\max_{\theta,\ s\in\mathcal F}
+             \{K_\theta(s)-K_\theta(r)\},\qquad
+ V^*=\min_{r\in\mathcal F} V(r).
+\]
+The benchmark can choose the best rule for each law, but each such rule
+must satisfy the same error constraints at \emph{every} law. Thus this
+criterion charges only avoidable abstention. It uses neither a prior on
+parameters nor weights on tables. The minimax regret principle is a choice
+of loss. It need not agree with a prespecified predictive objective.
+All extrema exist by compactness and continuity.
+
+Use the grid $H_m^5$ in both the feasible set and the objective, obtaining
+$\mathcal F_g$, $V_g$ and $V_g^*$. For each grid law compute the maximum
+commitment $M_\theta$ over $\mathcal F_g$ by linear programming. Minimize
+$R$ over $r\in\mathcal F_g$ subject to
+$M_\theta-K_\theta(r)\le R$ at every grid law. This is another rational
+linear program. The constraint $0\le R\le1$ preserves the optimum.
+
+\begin{theorem}[Regret certificate]\label{thm:regret}
+For a grid minimizer $r_g$, $t=(1+m^{-2})^{-5N}$ and $e=1-t$,
+\[
+  V_g^*-e\le V^*\le V(t r_g)\le V_g^*+2e .
+\]
+In particular $1+m^2\ge15N/\varepsilon$ suffices for additive accuracy
+$\varepsilon$ independently of $\alpha$.
+\end{theorem}
+\begin{proof}
+Scaling any grid-feasible rule by $t$ makes it uniformly valid by the
+risk argument of Theorem~\ref{thm:squared}. Against a true minimizer,
+any grid competitor loses at most $e$ commitment under this scaling.
+Restrict the comparison to grid laws to get the lower bound.
+
+For any $s\in\mathcal F$ and each topology apply the squared-grid argument
+to the nonnegative payoff one plus the commitment of $s$ minus that of
+$r_g$ on the observed table. Its expectation on the grid is at most
+$1+V_g^*$, since $s\in\mathcal F_g$. Thus
+$t(1+K_\theta(s)-K_\theta(r_g))\le1+V_g^*$ everywhere.
+Adding $e K_\theta(s)\le e$ yields the upper bound. The width is at most
+$3e\le15N/(1+m^2)$.
+\end{proof}
+
+\begin{theorem}[Exact one-site regret]\label{thm:onesite}
+For $N=1$ and $0\le\alpha\le2/3$ set
+\[
+ c=3\alpha/2,\qquad
+ H=\min\{5\alpha/2,(5\alpha+1)/4,\alpha+1/3\},\qquad
+ R=\tfrac34(H-c).
+\]
+Then $V^*=R$. A constant rule committing with probability $c$ has regret
+$H-c$, strictly larger for $0<\alpha<2/3$. For $\alpha\ge2/3$ a uniform
+guess has zero regret.
+\end{theorem}
+\begin{proof}
+Validity and each pairwise commitment difference interpolate from the corners.
+Write $D$ for point mass at outcome zero, $S_j=(D+\delta_j)/2$,
+$A_j=(3D+\delta_j)/4$ and $B=(5D+\sum_j\delta_j)/8$, where $\delta_j$
+is point mass at split $j$. The corner list in Lemma~\ref{lem:corners}
+gives $D,A_j,B$ under every true label and $S_j$ only under label $j$.
+At each shared law the sum of the error constraints bounds commitment by $c$,
+attained by the constant rule.
+
+At $S_j$ let the total masses of a competitor's decisions on outcomes
+$0,j$ be $b,u$, and the corresponding wrong-decision masses under label
+$i$ be $d_i,z_i$. Then $\sum_i d_i=2b$, $\sum_i z_i=2u$.
+The constraints $3d_i+z_i\le4\alpha$ and $d_j+z_j\le2\alpha$ imply
+$3b+u\le6\alpha$ and $2b+u\le5\alpha$ (use $d_j\le b$).
+Together with $b\ge0$ and $u\le1$ these give $(b+u)/2\le H$.
+
+For attainment, put label $j$ first in each decision vector. At
+$\alpha=1/5$ abstain except at $j$, where the vector is $(3,1,1)/5$.
+At $\alpha=1/3$ use $(0,1,1)/6$ on zero, $(4,1,1)/6$ on $j$, and
+abstain elsewhere. At $\alpha=0,2/3$ use total abstention and the uniform
+guess respectively. Direct substitution in the corner constraints gives
+validity and commitment $H$ at $S_j$ in each case. Interpolate the rules
+linearly between successive levels. The constraints are affine in rule
+and level, and $H$ is affine on each interval.
+
+For any rule of regret $v$, write $u_j$ for its mass on $j$. Comparing
+at $D$ and $S_j$ gives $b\ge c-v$ and $b+u_j\ge2(H-v)$.
+Validity at $B$ gives $5b+\sum_j u_j\le12\alpha$. Combining yields
+$v\ge3(H-c)/4$.
+
+For equality take $b=c-R$, $u=c+5R/3$, $d=\alpha-2R/3$ and
+$z=\alpha+2R$. On zero distribute $b$ equally. On $j$ assign $u-d$
+to $j$ and $u-z$ to each other label. These are nonnegative with total
+$u\le1$, as follows on each linear piece of $H$. The error constraints
+follow from $d\le\alpha$, $d\le z$, $3d+z\le4\alpha$ and
+$6d+2z\le8\alpha$. On the shared laws the commitment is at least
+$b=c-R$, and at $S_j$ it is $(b+u)/2=H-R$. This attains the lower bound.
+\end{proof}
+
+\section{Prior work, scope and verification}
+The rejection option is classical \cite{chow}; discretization with convergence
+control is standard in semi-infinite programming \cite{still}; optimal
+multinomial confidence regions are also studied \cite{malloy}. Those general
+principles are credited, rather than claimed as new. The proposed contribution
+is the explicit CFN design certificate with sharp one-site sensitivity, the
+minimal two-site failure of corner-only calibration, and the exact minimax
+diagnosis for this stated experiment. Targeted searches found no matching
+published statement, but exhaustive priority certification is not asserted.
+
+This is \textbf{Partial} for the historical question. It solves the stated
+randomized design problem to any positive accuracy after the weights are chosen.
+It does not select uniquely correct weights, solve exact deterministic design,
+use all eight complementary pattern classes, or cover arbitrary substitution
+models, dependent sites or more taxa. Uniform validity always refers to the
+same unknown branch parameters across the independent columns.
+
+Lean derives nonnegative coefficients from the quartet experiment, proves the multiplicative risk and weighted design bounds and transfers each regret comparison. It verifies the one-site envelope inequalities and symmetric witness conditions. The law-by-law reduction, interpolation of oracle witnesses and linear program implementation are outside these targets. The grid design theorems take an optimal grid rule as input.
+The independent Challenge imports Mathlib and states the targets using
+copies of the model definitions. The arithmetic tests compare literal
+flip laws, multinomial tables, primal and dual values, and the one-site
+regret formula at breakpoints and interior levels.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{cavender} J.~A. Cavender.
+Taxonomy with confidence. \emph{Mathematical Biosciences} 40 (1978), 271--280.
+\href{https://doi.org/10.1016/0025-5564(78)90089-5}{doi:10.1016/0025-5564(78)90089-5}.
+Erratum: \emph{Mathematical Biosciences} 44 (1979),
+\href{https://doi.org/10.1016/0025-5564(79)90091-9}{doi:10.1016/0025-5564(79)90091-9}.
+\bibitem{felsenstein} J. Felsenstein.
+Confidence limits on phylogenies with a molecular clock.
+\emph{Systematic Zoology} 34 (1985), 152--161.
+\href{https://doi.org/10.2307/sysbio/34.2.152}{doi:10.2307/sysbio/34.2.152}.
+\bibitem{chow} C.~K. Chow.
+On optimum recognition error and reject tradeoff.
+\emph{IEEE Transactions on Information Theory} 16 (1970), 41--46.
+\href{https://doi.org/10.1109/TIT.1970.1054406}{doi:10.1109/TIT.1970.1054406}.
+\bibitem{still} G. Still.
+Discretization in semi-infinite programming: the rate of convergence.
+\emph{Mathematical Programming} 91 (2001), 53--69.
+\href{https://doi.org/10.1007/s101070100239}{doi:10.1007/s101070100239}.
+\bibitem{malloy} M.~L. Malloy, A. Tripathy and R.~D. Nowak.
+Optimal confidence regions for the multinomial parameter.
+\href{https://arxiv.org/abs/2002.01044}{arXiv:2002.01044}, 2020, revised 2021.
+\end{thebibliography}
+
+\end{document}

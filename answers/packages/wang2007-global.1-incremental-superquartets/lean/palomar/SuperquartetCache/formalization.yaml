@@ -1,0 +1,136 @@
+version: v0.4
+project:
+  name: Exact incremental super-quartet aggregation with quartic oracle complexity
+  description: Only quartets containing the new component need fresh scores. Summing over shrinking active sets
+    gives the initial binomial(n,4) calls plus binomial(n−1,4) births. Subtracting dead contributions and adding
+    births preserves each aggregate. The score must depend only on immutable quartet components. Refitting scores
+    from ambient data or changing tie behavior can change the trace. The oracle lower bound is distinct from
+    a wall-clock result.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+  - 92D15
+sources:
+- title: Exact incremental super-quartet aggregation with quartic oracle complexity
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The execution model uses globally fresh component identifiers. The adversary quantifies over positive
+    normalized scores and the queried support set.
+  author_endorsement: n/a
+- title: A global maximum likelihood super-quartet phylogeny method
+  authors:
+  - P. Wang
+  - B. B. Zhou
+  - M. Tarawneh
+  - D. Chu
+  - C. Wang
+  - A. Y. Zomaya
+  - R. P. Brent
+  id: doi:10.1142/9781860947995_0014
+  type: article
+  location: APBC 2007, pp. 111-120; author preprint pp. 4-5 and 8
+  relationship: background
+  note: Defines super-quartet aggregation and asks for reducing repeated likelihood work; catalogue wang2007-global.1.
+  author_endorsement: not-contacted
+- title: A novel integrative phylogenetic analysis system
+  authors:
+  - P. Wang
+  - B. B. Zhou
+  - C. Wang
+  - A. Y. Zomaya
+  id: doi:10.1504/IJCBDD.2010.034462
+  type: article
+  location: International Journal of Computational Biology and Drug Design 3(1), 1-14 (2010)
+  relationship: background
+  note: Related follow-up found in novelty audit. Abstract inspected; full text not accessible, so priority
+    review remains incomplete.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The execution model uses globally fresh component identifiers. The adversary quantifies over positive
+    normalized scores and the queried support set. The score must depend only on immutable quartet components.
+    Refitting scores from ambient data or changing tie behavior can change the trace. The oracle lower bound
+    is distinct from a wall-clock result.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  compilation: passed
+  axiom_audit: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Exact incremental super-quartet aggregation with quartic oracle complexity
+  spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Mathematical definitions and finite transcript statements match the paper. Primitive arithmetic
+    and memory bounds are paper loop/count consequences, not formalized Python resource semantics. The abstract
+    oracle is quartet-local; numerical optimization is external. The formal lower bound quantifies over sufficient
+    finite uniform-answer transcripts; its interpretation for adaptive exact procedures is explained in the
+    paper. No likelihood-specific hardness claim is made.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: SuperquartetCacheChallenge
+  statements:
+  - source: 'Theorem 1: exact matrix/confidence updates and deterministic merge trace'
+    lean:
+    - incremental_exact
+    - confidence_exact
+    - greedy_trace_exact
+    status: lean-verified
+  - source: 'Lemma 2: birth cardinality and global fresh-key exclusion'
+    lean:
+    - born_membership
+    - born_card
+    - born_not_previously_seen
+    status: lean-verified
+  - source: 'Theorem 3: actual legal-run counts and closed forms'
+    lean:
+    - actual_full_cost
+    - actual_cache_cost
+    - actual_death_cost
+    - actual_recompute_cost
+    - full_calls_closed
+    - birth_calls_closed
+    - death_calls_closed
+    - recompute_calls_closed
+    status: lean-verified
+  - source: 'Lemma 4: positive normalized indistinguishable oracle defeating a proposed pair'
+    lean:
+    - uniform_normalized
+    - signal_normalized
+    - disfavored_split
+    - missing_quartet_changes_decision
+    status: lean-verified
+  - source: 'Theorem 5: distinct-key accumulation and transcript lower bound'
+    lean:
+    - required_keys_card
+    - transcript_lower_bound
+    status: lean-verified
+acknowledgements: Lean 4, Mathlib, and the source authors.

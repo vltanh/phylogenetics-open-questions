@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\title{Published examples of automatically generated bounded search trees\\\large A literature answer to Gramm's question}
+\author{Formal Phylogenetics catalogue note}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm's 2003 dissertation asks for further examples of automatically generated bounded search trees. A family of algorithms of \v{C}erven\'y and Such\'y answers the request for vertex deletion to eliminate paths. We trace one generated rule from their released data to a short, independently checkable proof of its branching guarantee. The rule and the global algorithms are due to the cited authors.
+\end{abstract}
+
+\section{The original requirement}
+Gramm ends \S10.2.2, p.~176, of his thesis \cite{gramm} by asking for examples beyond reference [80]. That reference is the ESA 2003 paper by Gramm, Guo, H\"uffner and Niedermeier. The preceding discussion singles out its Cluster Editing result, where a program generated 108 branching rules. Practical running time is discussed separately. The final question requires examples of computer-generated bounded search trees; it does not ask for faster empirical performance or a general-purpose solver for every problem.
+
+H\"uffner's October 2003 thesis, Table~5.6 \cite{hueffner}, and the four authors' expanded journal article, \S4.3, Table~6 \cite{auto}, record applications to other graph modifications. They include edge deletion to destroy all triangles and vertex deletion to destroy every induced four-vertex path (cograph vertex deletion). The journal table reports branching bases 2.47 and 3.30 for those two examples. These works belong to the same research program as reference [80]. The following later publication gives an independent set of examples.
+
+\section{A published resolution}
+Fix $d$. Given a finite simple undirected graph $G$ and a nonnegative integer $k$, $d$-Path Vertex Cover asks whether deleting at most $k$ vertices leaves no path on $d$ distinct vertices as a subgraph. Edges between nonconsecutive path vertices are allowed. In particular, a triangle contains a three-vertex path. For $d=4$ this differs from cograph vertex deletion.
+
+\v{C}erven\'y and Such\'y \cite{cs} combine polynomial-time hand-designed reductions with automatically generated branching rules. Their Theorem~1 proves correctness and an $O^*(\beta^k)$ running time given exhaustive rules and the stated branching-factor and correctness hypotheses. In \S6.2 they report that the generator terminates for the path-deletion instances of their framework. Their Table~1 gives, respectively, bases $1.708,2.138,2.636,3.334,3.959,5.654$ for $d=3,4,5,6,7,8$. Here $k$ is the solution-size budget; $O^*$ suppresses polynomial input-size factors for fixed $d$. For example, the $d=3$ algorithm has 1,226,384 generated rules. These are bounded search trees for a problem distinct from Cluster Editing. The bound is a worst-case theorem about the resulting solver; the reported generator outputs supply the finite rule systems. No claim of a fully automatic choice of reduction rules is needed.
+
+\section{Reading one generated rule}
+The authors also provide a smaller export for target $1.8107$ in $3$-Path Vertex Cover \cite{data}. It is a different run from the $1.708$ result above. Its graph number~30, ID \texttt{6\_10001001011}, is the six-vertex star with center $0$ and leaves $1,\ldots,5$. No vertex is marked red. The output branches delete the images of the following sets:
+\[
+ \mathcal B=\{\{0\},\ \{1,2,3\},\ \{1,4,5\},\ \{2,3,4,5\}\}.
+\]
+On any induced occurrence of this star, these four deletions and budget decrements form a correct rule. The argument below uses only the star edges, so the same local certificate applies even if the five leaves have additional mutual edges.
+
+\begin{proposition}\label{prop:star}
+Let $f$ embed six distinct vertices in a host graph $G$ with $f(0)$ adjacent to each $f(i)$ for $1\le i\le5$. Every set $S$ meeting every three-vertex path of $G$ contains $f(B)$ for some $B\in\mathcal B$.
+\end{proposition}
+\begin{proof}
+If the center belongs to $S$, choose the first branch. Otherwise at most one of the five leaves can be outside $S$, since two remaining leaves and their center make a path. If the possible survivor is 1, remove $2,3,4,5$; if it is 2 or 3, remove $1,4,5$; if it is 4 or 5, remove $1,2,3$. If all five leaves belong to $S$, any of the last three branches suffices.
+\end{proof}
+
+Thus a feasible deletion set consistent with a branch restricts to a feasible residual set with the budget decreased by the branch size. Conversely adding back the mandatory deleted vertices to any residual solution covers all paths of the original graph. Proposition~\ref{prop:star} ensures at least one branch is consistent with any solution. The branching vector is $(1,3,3,4)$ and the local growth base solves $x^{-1}+2x^{-3}+x^{-4}=1$ for $x>1$. The left side decreases strictly on this domain and is less than one at $x=1.7944$. The code independently enumerates all 64 local deletion subsets, checks the four outputs against the pinned release, and evaluates that inequality over the rationals. The Lean draft covers this local certificate and numerical inequality. The full rule-partition and exhaustiveness arguments for the published global bounds are supplied by \cite{cs}.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, T\"ubingen dissertation (2003), \S10.2.2, p.~176, ref.~[80]. \href{https://d-nb.info/973911271/34}{Dissertation}.
+\bibitem{hueffner} F. H\"uffner, \emph{Graph Modification Problems and Automated Search Tree Generation}, T\"ubingen Diplomarbeit (2003), \S5.4, Table~5.6. \href{https://hueffner.de/falk/hueffner-diplom-search-trees.pdf}{Author's copy}.
+\bibitem{auto} J. Gramm, J. Guo, F. H\"uffner and R. Niedermeier, Automated generation of search tree algorithms for hard graph modification problems. \emph{Algorithmica} 39 (2004), 321--347, Table~6. \href{https://doi.org/10.1007/s00453-004-1090-5}{Article}.
+\bibitem{cs} R. \v{C}erven\'y and O. Such\'y, Generating faster algorithms for $d$-Path Vertex Cover, \emph{WG 2023, pp.~157--171}. \href{https://doi.org/10.1007/978-3-031-43380-1_12}{Proceedings}; \href{https://arxiv.org/pdf/2111.05896v3}{full version}, Theorem~1, Table~1 and \S6.2.
+\bibitem{data} R. \v{C}erven\'y and O. Such\'y, \href{https://github.com/generating-algorithms/generating-dpvc-data/tree/202d45a2dbbb7eb321f7d2597693421fc0aa9c90/3_1.8107_20}{Export for target 1.8107}, graph 30 of 782.
+\end{thebibliography}
+\end{document}

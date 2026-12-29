@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\adj}{\operatorname{Adj}}
+\title{Exact signed-reversal parsimony for guarded blocks}
+\author{OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moret, Tang and Warnow asked for tractable combinatorial formulations of rearrangement medians and fixed-tree ancestral assignment. Suppose terminal signed orders share a layout of arbitrarily long blocks, each either forward or reversed with signs negated, separated by fixed guard markers. The unrestricted signed-reversal small-parsimony optimum is a sum of independent binary parsimony scores. Every optimal reconstruction on a positively weighted connected phylogeny, and every shortest scenario on each of its edges, stays in this block family. The result extends to fixed single-copy DCJ, even with arbitrary ancestral chromosome counts, and gives exact or approximate guarantees under weighted transpositions. The block hypothesis is recognizable from common adjacencies, without an input partition.
+\end{abstract}
+
+\section{The question and prior work}
+Moret, Tang and Warnow \cite[\S12.2.3, p. 14, and \S12.5, p. 24 in the author copy]{chapter} contrast the breakpoint median's traveling-salesperson formulation with inversion and other rearrangement medians. Their fixed-tree extension asks for ancestral orders minimizing the total model-weighted number of events. We address exact optimization on a fixed topology when the observed genomes have the structure below. The median is the special case of a three-leaf star.
+
+Caprara's general exact solver uses the extensive connection with alternating cycles and includes the reversal-specific distance corrections \cite{caprara}. Preserving all common intervals defines the distinct perfect reversal median objective of Bernt, Merkle and Middendorf \cite{perfect}; its histories are constrained from the outset. Conserved-adjacency condensation is already standard in reversal median algorithms \cite[Methods]{commute}. We use it for recognition. The structure-preservation theorem below concerns all unrestricted optima, including those initially allowed to break every conserved interval.
+
+For more general genomic distances, Xu and Sankoff give a decomposition for exact circular DCJ medians \cite{xumedian}, Zhang, Arndt and Tang give a multichromosomal branch-and-bound solver \cite{dcjmedian}, and Bohnenk\"amper and Frolova give an exact integer programming formulation under a natural-genome DCJ-indel objective with dominant marker mismatch costs \cite[\S\S2--3]{natural}. SCJ small parsimony has a published adjacency-wise algorithm \cite{scj}. The SCJ model charges individual changes to adjacencies. Our equality uses the fact that four particular adjacency changes can be accomplished by just one inversion, and gives a certificate that arbitrary cheaper-looking ancestral orders or operation paths cannot improve the optimum.
+
+\section{The family and a bound for all ancestors}
+An oriented linear chromosome is a signed word with each marker appearing once. A circular chromosome is such a word up to rotation and simultaneous reversal of order and signs. In the fixed single-copy DCJ model, a genome is a collection of linear and circular chromosomes with orientation of each chromosome identified with its reverse and sign negation. The extremities of each marker are distinct. Each internal or circular genome joint is an unordered pair of extremities, called an adjacency. Linear telomeres are unmatched extremities, and we exclude them from $\adj(G)$. These conventions give a unique representation of an unoriented signed genome by its marker and adjacency sets.
+
+A reference layout alternates nonempty fixed signed guard words with nonempty designated signed blocks $B_1,\ldots,B_m$. In a linear chromosome there is a fixed guard at each end. On a circle a single guard may separate the two boundaries of its only variable block. For a bit vector $s$, obtain $G(s)$ by using $B_i$ when $s_i=0$ and its reversed, sign-negated word when $s_i=1$. Each guard retains its orientation and place. For the DCJ version the reference may have several such chromosomes, and each designated block belongs to just one. Distinct markers occur throughout. A fixed chromosome with no designated block may also be present.
+
+For block $i$, let $F_i^0$ and $F_i^1$ denote its two boundary adjacencies in its respective orientations. The two block end extremities are distinct, including for a one-marker block, and swapping orientation exchanges them. Thus $F_i^0$ and $F_i^1$ are disjoint two-element sets. The guard extremities at the two boundaries of each block are particular to it, even when different blocks use opposite ends of the same guard. Therefore the sets
+\[
+ F_i=F_i^0\sqcup F_i^1,\qquad F=\bigsqcup_{i=1}^m F_i
+\]
+are disjoint across blocks. The function $z_f(G)=\mathbf1\{f\in\adj(G)\}$ is defined on \emph{every} admissible genome, including genomes outside the block family. On $G(s)$ it gives the indicator of $s_i=t$ for $f\in F_i^t$.
+
+Let $H=(V,E)$ be a fixed finite undirected graph with edge weights $\lambda_e\ge0$. A subset $L\subseteq V$ has observed genomes in the block family. On a phylogeny $H$ is a tree and $L$ is its leaf set. For block $i$ define
+\[
+ p_i=\min_{x:V\to\{0,1\},\ x|L=s_i|L}
+       \sum_{uv\in E}\lambda_{uv}\,|x(u)-x(v)|,
+ \qquad P=\sum_{i=1}^m p_i.
+\]
+A feasible genome assignment has the prescribed terminal genomes and otherwise allows every signed genome in the specified rearrangement model. Its score is the sum of $\lambda_{uv}d(G_u,G_v)$ over edges, where $d$ is the shortest-path cost in the genome operation graph.
+
+\begin{lemma}\label{lem:lower}
+If every unit-cost move changes at most four adjacencies, every feasible genome assignment has score at least $P$.
+\end{lemma}
+\begin{proof}
+In a move at most four indicators $z_f$ change. Along any path of $k$ moves the Hamming separation of its endpoints on these indicators is at most $4k$. Multiply by each $\lambda_e$ and sum. For an adjacency $f\in F_i^t$, the optimal binary score with its observed indicator states is $p_i$, because complementing a binary labeling preserves its score. Thus
+\[
+ \sum_{uv\in E}\lambda_{uv}d(G_u,G_v)\ \,\ge\,
+   \frac14\sum_{f\in F}\sum_{uv\in E}\lambda_{uv}|z_f(G_u)-z_f(G_v)|
+   \ \ge\ \frac14\sum_i4p_i=P.
+\]
+All inequalities also hold when moves have costs at least one quarter of the number of their changed $F$ indicators.
+\end{proof}
+
+A signed reversal preserves the extremity joints internal to the reversed word and changes at most its two old and two new boundary adjacencies. A standard DCJ can cut or create at most two adjacencies \cite[Definition 1]{dcj}. Both satisfy Lemma~\ref{lem:lower}.
+
+\begin{theorem}\label{thm:exact}
+For signed reversals on a single chromosome, or for unrestricted single-copy DCJ, the exact small-parsimony minimum for this family is $P$. There is an optimum assigning only block-family genomes, obtained by solving the independent binary problems for the blocks. On a fixed tree the numerical optimization takes $O(m|V|)$ arithmetic operations after the leaf states are read. For a three-leaf star with unit weights the resulting median uses the majority orientation in every block.
+\end{theorem}
+\begin{proof}
+Take minimizing binary labels $x_i$ independently. Assign $G((x_i(v))_i)$ at $v$. On edge $uv$ one can flip every differing block at cost one per block, because each remains intact in its designated location and acts on a disjoint segment. These flips are single reversals and are also allowed DCJs. The score is at most $P$, hence equals $P$ by Lemma~\ref{lem:lower}. The binary optimization on a tree is the two-state Sankoff--Rousseau recurrence \cite{sankoff}. On a general graph it is a minimum cut with terminal capacities large enough to require their fixed states. The star formula is the binary majority calculation.
+\end{proof}
+
+\section{Every optimum and its scenarios}
+\begin{lemma}\label{lem:exit}
+From a block-family genome, any signed reversal or DCJ changing four informative indicators flips one intact block. Every move taking a block-family genome outside the family changes at most two informative indicators.
+\end{lemma}
+\begin{proof}
+Associate each informative adjacency with the block that owns both its extremities in the feature construction: one is its guard boundary extremity and the other is one of its two block ends. At a block-family genome all extremities used by $F$ are paired by present informative adjacencies. Therefore any newly added informative adjacency uses endpoints from removed informative adjacencies. With no removed informative adjacency, none can be added. With one removed informative adjacency, a new informative adjacency would have to rejoin exactly its same two endpoints, making it unchanged. With two removed informative adjacencies from different blocks, the same reasoning applies within each block. This covers moves involving a telomere because all informative extremities were matched. If two informative adjacencies from one block are removed, the only genuinely new informative joints connect the two guards to the opposite block ends. This reconnection is the whole-block flip and uses both new informative adjacencies. Any other reconnection changes only the two old informative adjacencies. A circular signed reversal using the complementary arc gives the same genome after reversal of the circular representation.
+\end{proof}
+
+\begin{theorem}\label{thm:all}
+Suppose $H$ is connected, all its edge weights are positive, and some vertex is observed. For either model of Theorem~\ref{thm:exact}, every optimal ancestral assignment stays in the block family, and its block assignments minimize their binary scores. Every shortest scenario along every edge of an optimum consists only of intact block flips. In particular the equal-weight three-genome median is unique in its stated genome model.
+\end{theorem}
+\begin{proof}
+Use a shortest scenario on each edge of an optimal solution. Lemma~\ref{lem:lower} has zero aggregate slack. In particular the sum of the number of informative changes along all steps of a scenario is at most four times its length. If a step changed fewer than four indicators, the weighted inequality against $P$ would be strict, since the edge weight is positive. So every step uses four and, by Lemma~\ref{lem:exit}, a scenario starting in the block family stays there. Beginning at any observed vertex and following graph paths proves the claim for all vertices and edges. The same argument works for any choice of shortest scenarios. For structured genomes, each individual pairwise distance is Hamming in the block orientations, by the four-indicator lower bound and the whole-block path. A total score of $P$ thus requires each $x_i$ to have score $p_i$. The binary majority choice is unique on the three-leaf unit star.
+\end{proof}
+
+The optimal ancestral assignments are in bijection with the product of the optimal binary assignments. Such assignments can be counted on a tree by storing counts alongside each of the two dynamic program values, adding over ties and multiplying over children. Distinct block flips commute, so between two chosen ancestral states at Hamming distance $h$ there are $h!$ optimal sequences of intermediate genome states.
+
+There is also a quantitative version. Set $\lambda_{\min}=\min_e \lambda_e>0$ on a graph with at least one edge. Each move changing fewer than four informative indicators contributes at least $\lambda_{\min}/4$ slack to the two inequalities in Lemma~\ref{lem:lower}. Thus scenarios totaling at most $P+\Delta$ contain at most $4\Delta/\lambda_{\min}$ such moves. Any history visiting a genome outside the family must have a first exit along a path from an observed vertex. Lemma~\ref{lem:exit} gives a slack of at least $\lambda_{\min}/2$ for that step.
+
+\section{Recognizing the hypothesis and weakening the move model}
+\paragraph{Recognition.}
+For oriented linear chromosomes take a terminal as reference and form the maximal signed strips between its breaks of unanimously conserved adjacency. Any genuinely variable guarded block has all its internal adjacencies conserved and neither boundary adjacency conserved. Thus its marker interval is exactly one of these maximal strips. Fixed runs between variable blocks may merge into larger strips. For each input check that the strips occur in the reference order and individually as their reference word or its reverse and sign negation. Classify those with constant orientation as fixed, then check that every varying strip is separated from the next by a fixed strip and that both end strips are fixed. If the test passes it supplies a guarded representation. Necessity follows from the strip characterization, with any declared but constant blocks absorbed into fixed runs. For a circle one can try each marker as anchor, normalize its orientation against the reference, and cut the circle at a fixed guard. Equivalently check strip order cyclically and the same separation test including the wraparound boundary. Recognition is polynomial in the observed input size.
+
+\paragraph{Transpositions.}
+If reversals cost one and transpositions cost $t>0$, a transposition changes at most three old and three new adjacencies. Write $\rho=\min\{1,2t/3\}$. The first inequality in Lemma~\ref{lem:lower} implies a lower bound $\rho P$ because every operation costs at least $\rho/4$ times its number of changed indicators. Whole-block flips still give the upper bound $P$. For $t\ge3/2$ this proves exactness, and for unit-cost transpositions it proves a $3/2$ approximation. The same proof works with standard signed transpositions and with inverted transpositions obeying the same three-cut bound. At $t=3/2$, all optima still remain in the family: a transposition would have to change six informative indicators to attain equality. At a structured state three removed informative adjacencies use at least one block exactly once. That block's endpoints cannot both be put into genuinely new informative adjacencies, so at most two informative adjacencies can be added. Thus a transposition has strict slack whenever its starting genome is structured. For $t>3/2$ a transposition always has strict slack. These guarantees require no restriction on the intermediate chromosome order allowed by the stated operation model.
+
+\paragraph{A boundary example without guards.}
+Dropping guards can permit optimal histories that break the reference order. Consider two oriented linear signed words, $A=(1,2,3,4)$ and $B=(-1,-2,-3,-4)$. The path
+\[
+ \begin{gathered} A\to(-3,-2,-1,4)\to(-3,-4,1,2)\\ \to(-1,4,3,2)\to B.\end{gathered}
+\]
+uses four signed reversals. The two capped adjacency matchings have one alternating cycle on five edges of each color. Sorting to $B$ requires at least four moves, since one reversal changes the number of cycles by at most one \cite{caprara}. This is a shortest path through words of altered marker order. On a quartet with one $A$ and one $B$ in each cherry, the sum of pendant lengths under the rearrangement score is at least $2d(A,B)$ by the triangle inequality. Choosing the same intermediate path word at both internal vertices attains the bound. The example breaks rigidity without a claim that the optimum score differs from the block-orientation score on that instance.
+
+\section*{Scope and attribution}
+The guarded model fixes marker content and constrains the observed orders. It leaves unrestricted reversal medians for arbitrary orders and ancestral optimization with duplications and indels outside its guarantees. Bernard M. E. Moret, Jijun Tang and Tandy Warnow posed the question. OpenAI Codex derived and drafted the result under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{20}
+\raggedright
+\bibitem{chapter} B. M. E. Moret, J. Tang and T. Warnow. Reconstructing Phylogenies from Gene-Content and Gene-Order Data. In \emph{Mathematics of Evolution and Phylogeny}, 2005. \href{https://doi.org/10.1093/oso/9780198566106.003.0012}{Chapter DOI} and \href{https://www.cs.unm.edu/~moret/poincare_survey.pdf}{author copy}.
+\bibitem{caprara} A. Caprara. The Reversal Median Problem. \emph{INFORMS Journal on Computing} 15, 93--113, 2003. \href{https://doi.org/10.1287/ijoc.15.1.93.15155}{DOI}.
+\bibitem{perfect} M. Bernt, D. Merkle and M. Middendorf. A Fast and Exact Algorithm for the Perfect Reversal Median Problem. \emph{ISBRA}, 305--316, 2007. \href{https://doi.org/10.1007/978-3-540-72031-7_28}{DOI}.
+\bibitem{commute} W. Arndt and J. Tang. Improving Reversal Median Computation Using Commuting Reversals and Cycle Information. \emph{Journal of Computational Biology} 15, 1079--1092, 2008. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3132066/}{Full text}.
+\bibitem{xumedian} A. W. Xu and D. Sankoff. Decompositions of Multiple Breakpoint Graphs and Rapid Exact Solutions. \emph{WABI}, 25--37, 2008. \href{https://albuquerque.bioinformatics.uottawa.ca/Papers/RefConference/2008_Xu_Sankoff_b.pdf}{Author copy}.
+\bibitem{dcjmedian} M. Zhang, W. Arndt and J. Tang. An Exact Solver for the DCJ Median Problem. \emph{Pacific Symposium on Biocomputing}, 138--149, 2009. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2792274/}{Full text}.
+\bibitem{dcj} A. Bergeron, J. Mixtacki and J. Stoye. A Unifying View of Genome Rearrangements. \emph{WABI}, 163--173, 2006. \href{https://www.techfak.uni-bielefeld.de/~stoye/files/wabi2006final.pdf}{Author copy}.
+\bibitem{natural} L. Bohnenk\"amper and D. Frolova. Towards a Unified Exact Solution of Rearrangement Small Parsimony for Natural Genomes. \emph{WABI}, 15:1--15:21, 2026. \href{https://doi.org/10.4230/LIPIcs.WABI.2026.15}{DOI}.
+\bibitem{scj} P. Feij\~ao and J. Meidanis. SCJ: A Breakpoint-Like Distance that Simplifies Several Rearrangement Problems. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 8, 1318--1329, 2011. \href{https://doi.org/10.1109/TCBB.2011.34}{DOI}.
+\bibitem{sankoff} D. Sankoff and P. Rousseau. Locating the Vertices of a Steiner Tree in an Arbitrary Metric Space. \emph{Mathematical Programming} 9, 240--246, 1975. \href{https://doi.org/10.1007/BF01681346}{DOI}.
+\end{thebibliography}
+\end{document}

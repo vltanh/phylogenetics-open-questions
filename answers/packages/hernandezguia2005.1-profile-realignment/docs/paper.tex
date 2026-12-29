@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\PP}{\mathbb P}
+\title{Reversible profile realignment for multiple-alignment annealing}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine the local gap moves of Hern\'andez-Gu\'ia, Mulet and Rodr\'iguez-P\'erez with a reversible update that realigns two profiles while preserving their internal alignments. An exact conditional sampler uses a quadratic grid computation for additive costs and a finite gap-state computation for isolated-gap surcharges. Identical occupancy patterns compress the latter computation, and removing one row always gives a polynomial sampler even with arbitrary gap patterns. For inputs with at most two distinct words whose self-alignments are pairwise optimal, the augmented move graph has a non-increasing path from every starting alignment to a global optimum. On a PAM250 family with a linear barrier under local moves, a single profile resampling crosses the barrier with high probability in an explicit temperature range.
+\end{abstract}
+
+\section{Question and scoring}
+
+Hern\'andez-Gu\'ia, Mulet and Rodr\'iguez-P\'erez~\cite[Sections I and III and Fig.~3]{hgm} suggest combining their cheap gap insertion, deletion and motion with moves capable of changing large parts of an alignment. They use a sum of pairwise substitution and gap costs in Eqs.~(1)--(2) and explain the annealing acceptance rule in Section III. Godzik and Skolnick~\cite[Fig.~3, pp.~591--592 and Future developments]{godzik} describe local changes and longer lattice updates, and implement a six-bond move in three dimensions. Random two-group realignment is due to Berger and Munson~\cite{berger}, with exact or improved optimization investigated by Gotoh~\cite{gotoh}. Kececioglu and Starrett~\cite[Sections 2 and 4]{ks} establish NP-completeness of general exact induced gap-count optimization and use a gap-shape dynamic program. Allison and Wallace~\cite[Simulated annealing]{allison} resample alignments under a tempered tree message-length criterion. We use profile realignment as a stochastic proposal for the source's sum-of-pairs energy, and prove when adding it eliminates energy barriers.
+
+Write a gap as \(-\). A multiple alignment is an ordered list of nonempty columns in fixed row labels, with the correct ungapped word in each row. In a pair projection delete all columns with two gaps. Charge a symmetric substitution cost \(d(a,b)\) for a residue pair, \(\gamma\) for a one-gap column, and \(\delta\ge0\) separately for each singleton run of one-gap columns of a given orientation. The source specifies an isolated-gap surcharge. This model evaluates it after deleting double-gap columns from each pair projection. If \(\delta=0\), removal of double gaps has no effect on the column costs. We use the unweighted sum over unordered row pairs.
+
+Choose a bipartition \(S,T\) of row labels, and project the current alignment to its two profiles \(U,V\) by dropping columns that become empty in each. A \emph{merge path} successively takes the next column of \(U\), of \(V\), or of both, padding the other side with gaps where needed. All alignments with the given profiles correspond bijectively to such paths. The path can be read from the merged columns by recording which groups are present. Pair costs within \(S\) or within \(T\) are constant over the path set, since group projection preserves each included pair's projected columns. It is sufficient to compute the sum over cross pairs.
+
+\section{A sampler for a profile realignment}
+
+Write \(a,b\) for the lengths of the two profiles, and \(D\) for the total number of rows. For each grid edge, the substitution and one-gap costs are sums of products of the two column letter counts, with gaps included as a symbol and the double-gap charge zero. For example, when only \(U\) advances, the \(V\) column is all gaps. Each edge consumes \((1,0)\), \((0,1)\), or \((1,1)\) input columns.
+
+A \emph{gap pattern} of a profile row is its binary vector of nongap positions within that profile. Group rows with the same pattern, giving \(g\) classes in \(U\) and \(h\) in \(V\). Under any merge, the projected gap orientations agree for every pair of rows in a given pair of classes. Thus a single gap state and its multiplicity suffice for that pair of classes. Its state is neutral, a run of length one in either orientation, or a run of length at least two in either orientation. A double gap leaves the state unchanged. A two-residue column closes a pending run and makes the state neutral. A gap of the same orientation extends the run, and a gap in the opposite orientation closes one and starts the other. At a closure or at the end, charge \(\delta\) if the old run length was one, scaled by the product of the class sizes.
+
+Let \(B(i,j,z)\) denote the sum of residual weights from grid coordinates \(i,j\) and state vector \(z\), at inverse temperature \(\eta\ge0\). Let \(c(s)\) and \(z'(s)\) denote the cost and new state from a possible step \(s=(u,v)\), including the cost of freshly closed runs. Then
+\begin{equation}\label{eq:rec}
+ B(i,j,z)=\sum_{s=(u,v)} e^{-\eta c(s)} B(i+u,j+v,z'(s)).
+\end{equation}
+The terminal value is the exponential weight of any final pending singleton runs. All states at the start are neutral. Traceback chooses \(s\) in proportion to its term in~\eqref{eq:rec}. The product of these probabilities telescopes to a path probability proportional to \(e^{-\eta E}\). A minimum-cost version uses the same state with minimum replacing sum and addition replacing multiplication of weights.
+
+\begin{theorem}[Profile merge and sampling costs]\label{thm:dp}
+The recurrence gives the exact conditional sum of weights and exact draws for the fixed profiles. After reading the profiles and forming column counts, additive costs require \(O((a+1)(b+1)|\mathcal A\cup\{-\}|^2)\) arithmetic operations, where \(\mathcal A\) is the residue alphabet. Projected singleton surcharges require additionally \(O((a+1)(b+1)5^{gh}(gh+1))\). If \(U\) is one row of length \(a\), an alternative computation uses \(O((a+1)(b+1)^3D)\) arithmetic operations for any gap patterns in \(V\).
+\end{theorem}
+\begin{proof}
+For the first two bounds, form all local base costs by column counts. The gap-state evolution is deterministic for each class pair, with exactly one charge for each singleton run. There are at most \(5^{gh}\) vectors, three outgoing grid steps, and \(O(gh+1)\) work per transition beyond the precomputed column cost. With no surcharge the state vector is unnecessary.
+
+For the singleton-by-profile case, precompute every profile row's nongap prefix counts. Along a merge, store the two latest steps that consumed a single-row residue, using a start marker when one or both are absent. For each such step store its profile coordinate immediately after the step and whether it also consumed a profile column. This history recovers all pair states.
+
+Fix a row of \(V\). If it has emitted any residues since the most recent step consuming the single row, its terminal pair run has gaps in the single row, with length given by that interval's prefix-count difference. Such a run cannot continue across a step that consumes the single row. If the difference is zero, the most recent step consuming the single row is the last projected column. A paired residue gives the neutral state. A gap in the profile row gives a gap run of length at least two exactly when the preceding projected column had that same orientation. The preceding column either comes from the interval of profile-only steps between the two stored steps, or, if that interval has no visible residue, is the preceding step consuming the single row. The profile coordinate before the most recent step is its stored coordinate less one if it used both profiles. Thus the interval count and, when needed, the older step determine whether the run is a singleton. If there is no older step, there is no preceding projected gap of that orientation. Before the first single-row step, any visible profile prefix alone determines the gap run. This also handles an empty prefix in either profile.
+
+Each history is one of \(O((b+1)^2)\) possibilities per grid cell. Updating it and recovering the old states and run charges costs \(O(D)\) per edge. Use~\eqref{eq:rec} with this state. Its traceback samples every original path with its exact weight.
+\end{proof}
+
+Costs are arithmetic costs for the weighted recursions. For bounded integer scores and rational \(e^{-\eta}>0\), all weights are rational, and exact sampling can use integer comparisons of their backward weights. For fixed integer score magnitudes the corresponding integer arithmetic has polynomial bit length. Reading and expanding the profiles costs time linear in their representations and in the output alignment.
+
+\section{Combination with the small moves}
+
+At target inverse temperature \(\beta\), first choose a local or profile move with fixed positive mixture probabilities. The canonical-column forms of the Fig.~3 small moves have a symmetric adjacency relation. Sampling each distinct neighbor with the same fixed probability and assigning the unused mass to a self-loop gives a symmetric local proposal with ordinary Metropolis acceptance. For a profile move choose the partition \(S,T\) and draw a new merge from~\eqref{eq:rec} at an inverse temperature \(\eta\) common to that merge set. Let \(p_A(S)\) denote the probability of selecting that partition at a current alignment \(A\). The proposal at both endpoints lies in the same set of merges of the same two profiles. Hastings's acceptance rule~\cite{hastings} for a proposed \(A'\) is
+\begin{equation}\label{eq:mh}
+ \min\left(1,\ \frac{p_{A'}(S)}{p_A(S)}
+                   e^{-(\beta-\eta)(E(A')-E(A))}\right).
+\end{equation}
+An unavailable reverse selection gives rejection. Indeed, conditional on the partition the proposal ratio is \(e^{-\eta(E(A)-E(A'))}\), since both normalizers agree. Multiplying by the target odds gives~\eqref{eq:mh}. For each selected partition the accepted probability flow is the minimum of the two marked proposal flows, hence is symmetric with respect to the target law. Summing over partitions proves reversibility, including when several partitions give the same move.
+
+Choose, for example, all singleton cuts together with a prescribed list of guide-tree cuts or cuts based on observed words. Select them with probabilities independent of the current alignment. A selected large cut can be assigned a self-loop when its two projected profiles exceed a fixed occupancy-class budget. This eligibility is constant over the merge set, so the same simplification of~\eqref{eq:mh} holds. In the additive case no gap-state budget is necessary. For \(\eta=\beta\), this is an exact conditional resampling and always accepts on an eligible cut. For fixed \(\eta\le\beta\) the transition accepts any energy nonincrease, giving warm proposals with full support at every eligible cut. In particular \(\eta=0\) makes the proposal uniform over the merge set. With uniform merge draws, fixed selection, the stated eligibility rule and the symmetric small-move branch give one fixed symmetric proposal kernel with Metropolis acceptance at \(\beta\).
+
+The small moves alone can connect the state space. Split each multi-row column until all columns are singletons, and commute adjacent singleton columns from different rows by merging and splitting in the other order. This can realize any ordering of singleton columns with the same row orders, and hence connect the fully split forms of two arbitrary alignments. Retaining positive proposals for these short moves gives irreducibility independently of the profile eligibility budget. Invalid local selections can be treated as self-loops. Updating a short move needs only its changed pair columns and the adjacent visible gap runs.
+
+\section{A class with no energy barrier}
+
+Assume the input has at most two distinct words. For each word, assume its ungapped alignment with a copy is a minimum of its pairwise score, allowing ties. Include every singleton cut and, when there are two word types, the partition between them. Its profile merge must be eligible when both groups are fully synchronized. This holds even for a budget of one pattern pair, since synchronized rows have identical occupancy patterns in their group profile. Theorem~\ref{thm:dp} handles every singleton cut including in the presence of a surcharge.
+
+\begin{theorem}[Non-increasing paths for duplicates]\label{thm:duplicates}
+With these cuts, every starting alignment of the input reaches a global sum-of-pairs optimum by a non-increasing sequence of profile moves. At most \(D(D-1)+1\) moves are needed. For the fixed symmetric proposal that uses uniform merge draws, there are no positive-depth nonglobal minima. In particular every positive logarithmic cooling constant satisfies Hajek's finite-state schedule criterion in this class.
+\end{theorem}
+\begin{proof}
+Fix one word type and hold the other rows constant. A \emph{placement} records the columns occupied by a copy in the current multiple alignment. Copying another placement of the same word into one row preserves its word and all other rows' relative alignments. It is a valid singleton realignment. For the argument keep a common padded column frame, deleting globally empty columns when reading each state. These deletions leave every projected pair score unchanged.
+
+Choose two distinct occupied placements of this word with \(q\) copies in total. Keep all other rows fixed. Let \(t\) of the \(q\) copies use the first placement. The pair energy has the form
+\[
+   C+t u+(q-t)v+e\,t(q-t),
+\]
+where \(u,v\) are the respective costs of one copy against all other rows, \(C\) includes the common self cost among the \(q\) copies, and \(e\) is the excess of the pair cost between the two placements over that self cost. The self-alignment assumption gives \(e\ge0\). This is a concave function of integer \(t\). At an interior \(t\) at least one adjacent step does not increase the energy. Continuing in that direction keeps all subsequent changes nonpositive. Each such step copies one row and is achieved by a singleton cut. One of the two placements disappears at the end. Repeating this operation synchronizes every copy of this word and then every copy of the other word. There are at most \(D-1\) placement eliminations and at most \(D\) singleton steps per elimination.
+
+If both groups are present, their current profiles now consist of repeated copies of a single gap-free row. The last move takes their best cross-group pair alignment. Its score realizes every pairwise optimum simultaneously: identical rows remain co-aligned, and every intergroup pair shares the optimum of the two words. The sum of these pairwise optima bounds all multiple alignments from below. With only one word type, synchronization already attains the bound. Thus an optimum has been reached without an energy increase.
+
+The uniform rule and the assumed local branch give a fixed symmetric irreducible proposal. A path to lower energy with no increase has depth zero in Hajek's definition~\cite[Theorem 1(c), p.~314]{hajek}. The schedule conclusion follows from that theorem. This is a statement for fixed inputs and does not bound the number of attempts to choose a useful proposal.
+\end{proof}
+
+\section{A direct jump across a local PAM250 barrier}
+
+Consider \(x=\mathrm W^n\mathrm A^{2n}\), \(y=\mathrm A^{2n}\mathrm W^n\), the negative PAM250 substitution cost~\cite{pam}, and \(\gamma=3\). Relative to the all-singleton energy \(18n\), an \(\mathrm{AA}\) pair gives reward 8, a \(\mathrm{WW}\) pair reward 23, and a mixed pair gives zero. The two identical pair types cross and cannot coexist. The unique optimum \(A_*\) has all \(n\) tryptophan matches and energy \(-5n\). Its terminal gap runs each have length \(2n\), so its surcharge is zero for every \(\delta\ge0\). With \(\delta=0\), the original ungapped initializer and the best alanine alignment encounter an energy barrier under the small moves~\cite[Theorem 1]{prior}. We use the same instance to quantify the new jump.
+
+Suppose there are \(c,d\ge1\) copies of \(x,y\) respectively, already synchronized within the two groups. Each pair crossing the cut has the same projected alignment. Put \(\tau=\beta cd\),
+\[
+ B_n=2n(6n+1),\qquad
+ t=B_n^2 e^{-23\tau},\qquad
+ q=(1+\sqrt 2)^{6n}e^{-7\tau n}.
+\]
+
+\begin{theorem}[A cold profile resampling]\label{thm:cold}
+For any \(\delta\ge0\), a heat bath on the type partition samples an alignment with a \(\mathrm{WW}\) match with probability at least \(1-\min(1,q)\). If \(t<1\), its probability of sampling \(A_*\) is at least
+\[
+          \left(1+\frac{t}{1-t}+q\right)^{-1}.
+\]
+In particular \(\tau>6\log(1+\sqrt2)/7\) suffices for entry into the tryptophan register with probability tending to one. A \(\tau\) of order \(\log n\) suffices for probability at least \(1/2\) of sampling the exact optimum.
+\end{theorem}
+\begin{proof}
+A merge at the type split is a two-word path with energy multiplied by \(cd\), up to fixed within-group terms. Every alignment with no \(\mathrm{WW}\) pair has energy at least \(2n\), hence costs at least \(7n\) more than \(A_*\). There are at most \((1+\sqrt2)^{6n}\) paths in total, by induction on the Delannoy recurrence. Their total relative weight on this part is at most \(q\), proving the first assertion.
+
+For \(1\le r<n\), consider paths with exactly \(n-r\) \(\mathrm{WW}\) pairs. They contain no \(\mathrm{AA}\) pairs and cost at least \(23r\) more than \(A_*\). The positions of the retained tryptophans in the two rows have at most \(\binom nr^2\) choices, and their order fixes the partner correspondence. Deleting all the other \(2r\) tryptophans and dropping empty columns leaves a unique reduced alignment. It has the \(2n\) right-row alanines, then the retained pairs, then the \(2n\) left-row alanines. Each deleted tryptophan can be reinserted either as a singleton column at some position or in a gap of an existing column. A fixed order of reinsertion, reversed in the deletion step, suffices to encode every original path. Each insertion offers at most \(2(6n+1)\) locations, since the total length can never exceed \(6n\). Thus the path count at this \(r\) is at most
+\[
+ \binom nr^2[2(6n+1)]^{2r}\le B_n^{2r}.
+\]
+Dividing all weights by the optimum weight and summing over \(r\ge1\) gives the bound \(t/(1-t)\), with \(q\) covering the zero-\(\mathrm{WW}\) paths. For the final claim it suffices to take \(t\le1/4\) and \(q\le1/2\).
+\end{proof}
+
+This one-step result applies whenever the type cut is selected from synchronized profiles. In particular equal-length ungapped initialization has synchronized copies. The frequency of the type cut in a fixed mixture multiplies the probability of this jump on that iteration. The depth statement of Theorem~\ref{thm:duplicates} instead applies from every alignment and uses the positive support of uniform profile proposals. These are separate consequences of the same conditional update.
+
+\section{Scope and credits}
+
+The exact conditional kernel gives an implementation of the proposed combination of large profile moves and small gap moves. It covers arbitrary profile splits under additive costs, unrestricted singleton moves under projected isolated-gap costs, and other splits with a bounded occupancy-class product. An unconditional polynomial merge for arbitrary natural-gap profiles lies outside the result. Empirical selection of move frequencies and cooling schedules on heterogeneous protein families remains open.
+
+M. Hern\'andez-Gu\'ia, R. Mulet and S. Rodr\'iguez-P\'erez posed the question and specified the local move and energy model. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{10}
+\bibitem{hgm}
+M.~Hern\'andez-Gu\'ia, R.~Mulet, and S.~Rodr\'iguez-P\'erez.
+Simulated annealing algorithm for the multiple sequence alignment problem.
+\emph{Physical Review E} 72:031915, 2005.
+\href{https://doi.org/10.1103/PhysRevE.72.031915}{doi:10.1103/PhysRevE.72.031915}.
+
+\bibitem{godzik}
+A.~Godzik and J.~Skolnick.
+Flexible algorithm for direct multiple alignment of protein structures and sequences.
+\emph{Computer Applications in the Biosciences} 10(6):587--596, 1994.
+\href{https://doi.org/10.1093/bioinformatics/10.6.587}{doi:10.1093/bioinformatics/10.6.587}.
+
+\bibitem{berger}
+M.~P. Berger and P.~J. Munson.
+A novel randomized iterative strategy for aligning multiple protein sequences.
+\emph{Computer Applications in the Biosciences} 7(4):479--484, 1991.
+\href{https://doi.org/10.1093/bioinformatics/7.4.479}{doi:10.1093/bioinformatics/7.4.479}.
+
+\bibitem{gotoh}
+O.~Gotoh.
+Optimal alignment between groups of sequences and its application to multiple sequence alignment.
+\emph{Computer Applications in the Biosciences} 9(3):361--370, 1993.
+\href{https://doi.org/10.1093/bioinformatics/9.3.361}{doi:10.1093/bioinformatics/9.3.361}.
+
+\bibitem{ks}
+J.~Kececioglu and D.~Starrett.
+Aligning alignments exactly.
+\emph{Proceedings of RECOMB}, 2004.
+\href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+
+\bibitem{allison}
+L.~Allison and C.~S. Wallace.
+The posterior probability distribution of alignments and its application to parameter estimation of evolutionary trees and to optimization of multiple alignments.
+\emph{Journal of Molecular Evolution} 39(4):418--430, 1994.
+\href{https://doi.org/10.1007/BF00160274}{doi:10.1007/BF00160274}.
+
+\bibitem{hastings}
+W.~K. Hastings.
+Monte Carlo sampling methods using Markov chains and their applications.
+\emph{Biometrika} 57(1):97--109, 1970.
+\href{https://doi.org/10.1093/biomet/57.1.97}{doi:10.1093/biomet/57.1.97}.
+
+\bibitem{hajek}
+B.~Hajek.
+Cooling schedules for optimal annealing.
+\emph{Mathematics of Operations Research} 13(2):311--329, 1988.
+\href{https://doi.org/10.1287/moor.13.2.311}{doi:10.1287/moor.13.2.311}.
+
+\bibitem{pam}
+National Center for Biotechnology Information.
+\emph{PAM250 substitution matrix}.
+\href{https://ftp.ncbi.nlm.nih.gov/blast/matrices/PAM250}{NCBI matrix table}.
+
+\bibitem{prior}
+Formal Phylogenetics research draft.
+A local annealing barrier in two-sequence alignment.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/000ae8b23e11c524074b0c9a525a1434a5247313/answers/packages/hernandezguia2005.3-polymer-crossover/docs/paper.pdf}{Pinned draft, catalogue question hernandezguia2005.3}.
+\end{thebibliography}
+\end{document}

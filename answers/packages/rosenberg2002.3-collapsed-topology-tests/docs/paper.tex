@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\AB}{AB}
+\newcommand{\AC}{AC}
+\newcommand{\BC}{BC}
+\title{Collapsed coalescent likelihood can select the wrong species tree:\\
+exact tests and a boundary obstruction with four sampled copies}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rosenberg's multiple-locus likelihood uses three counts recording the first
+interspecific coalescence. For the fixed sample allocation $(2,1,1)$, we show
+that the sign of a single probability contrast identifies every positive-length
+three-species topology. Nevertheless, unpenalized profile likelihood is
+inconsistent on an open parameter set when the duplicated species is the
+outgroup: the probability of selecting a wrong topology tends to one.
+We give a finite empirical-region certificate for this failure, including a
+strict bound against the entire true-topology likelihood family. We also prove
+that any uniformly level-$\alpha$ test of either sister topology has power at
+most $\alpha$ on this open set of outgroup parameters, for every number of loci.
+A nuisance-free conditional binomial test and a threshold estimator provide
+practical inference with explicit qualifications about uniformity.
+This is a \textbf{Partial} answer to \texttt{rosenberg2002.3}, covering the complete
+smallest unequal-sampling design. Finite algebra, likelihood inequalities,
+threshold stability, and the finite-experiment testing obstruction have matched
+Lean proofs that pass the pinned build and local axiom audit. The separate
+probability-limit consequences use standard iid
+concentration and anti-concentration results.
+\end{abstract}
+
+\section{Question, model, and prior work}
+
+Section 5.3 of Rosenberg~\cite{Rosenberg}, especially likelihood (20), proposes
+extending multiple-locus likelihood-ratio tests beyond one sampled lineage per
+species. We study the smallest unequal design: two copies from $A$, one from
+$B$, and one from $C$, fixed across loci. The unknown rooted topology has cherry
+$AB$, $AC$, or $BC$. Every pair of eligible lineages has coalescence rate one,
+with the same coalescent-unit convention on all populations. The recent
+three-population interval is $T_3>0$, the internal interval is $T_2>0$, and
+$x=e^{-T_3},y=e^{-T_2}$ lie in $(0,1)$. Loci are independent with the same
+parameters, and the ancestral root population runs without a time limit.
+
+At each locus retain the species pair involved in the \emph{chronologically
+first interspecific coalescence}. This is Rosenberg's three-species collapsing
+rule, not an arbitrary resolution of an unranked multi-copy topology. Exact
+categories are assumed observed. Genealogical estimation error, recombination,
+unequal population-size parameters, and finite sequence length are outside
+this model. With counts $(n_{AB},n_{AC},n_{BC})$, the likelihood, up to the common
+multinomial coefficient, is $p_{AB}^{n_{AB}}p_{AC}^{n_{AC}}p_{BC}^{n_{BC}}$.
+
+The finite coalescent formulas and known-topology cubic inverse used below
+are reproduced from the separate repository contribution to
+\texttt{rosenberg2002.2}, PR~305~\cite{Inverse}. They are credited prior work,
+not the novelty claim of this paper. That contribution estimates lengths for
+a \emph{known} topology. Here the topology itself varies, revealing that a
+positive-length law of one topology can be a boundary law of another.
+Mitchell, Allman, and Rhodes~\cite{MAR} analyze likelihood-ratio behavior near
+coalescent model boundaries; their examples use one lineage per species.
+Our claim is the specific four-copy closure overlap, its finite likelihood
+failure certificate, and its testing consequences. Neither exact binomial
+testing nor the general continuity obstruction is claimed as a new statistical
+principle. Repository and literature search details are in \texttt{RESEARCH.md}.
+
+\section{Three model images and a separating contrast}
+
+For cherry $AB$, write $S(x,y)$ for the law
+\begin{align}
+ S_{AB}&=1-U/3-5V/18,&S_{AC}&=U/6+2V/9,&S_{BC}&=U/6+V/18,\label{law}\\
+ U&=y(2-x),&V&=xy^3.\nonumber
+\end{align}
+The $AC$ law is $E S(x,y)$, where $E$ exchanges the first two coordinates.
+For cherry $BC$, the duplicated species $A$ is the outgroup, and its law is
+\begin{equation}\label{outgroup}
+ B(x,y)=\left(W/18,W/18,1-W/9\right),\qquad W=6y+xy^2.
+\end{equation}
+For completeness, the finite derivation of \eqref{law} has two transient
+states in the internal population: two $A$ lineages survive with probability
+$y^3$, and one $A$ lineage survives without an interspecific event with
+probability $(y-y^3)/2$. At the root, the six pair races from $A,A,B,C$
+give $(7/18,7/18,2/9)$. Mixing these states gives \eqref{law}. For
+\eqref{outgroup}, the $B,C$ pair survives the internal interval with probability
+$y$, while the two $A$ copies survive their pendant interval with probability
+$xy$. The same root race then gives \eqref{outgroup}.
+
+For a normalized vector $q$, let
+\[
+ U(q)=8q_{BC}-2q_{AC},\quad V(q)=6(q_{AC}-q_{BC}),\quad D(q)=q_{AB}-q_{AC}.
+\]
+The known-topology inverse~\cite{Inverse} proves that the exact positive-length
+$AB$ image is
+\begin{equation}\label{image}
+ U>0,\quad V>0,\quad V<U^3,\quad U+V<2.
+\end{equation}
+In fact $y$ is the unique root of $2y^3-Uy^2-V=0$ in
+$(U/2,\min(U,1)]$, and $x=2-U/y$. This inverse is included in the standalone
+Lean package. The identity
+\begin{equation}\label{sum}
+ U(q)+V(q)=2-2D(q)
+\end{equation}
+holds for every normalized $q$.
+
+\begin{theorem}[Topology separation and boundary overlap]\label{separation}
+For all $0<x,y<1$,
+\[
+ D(S(x,y))>0,\qquad D(ES(x,y))<0,\qquad D(B(x,y))=0.
+\]
+Thus the three positive-length topology images are pairwise disjoint and the
+sign of $D$ identifies topology. Also $0<W<7$, and
+\begin{equation}\label{alias}
+ S(W-6,1)=ES(W-6,1)=B(x,y).
+\end{equation}
+Consequently, whenever $6<W<7$, the true positive-length $BC$ law belongs to
+the closure of \emph{both} wrong-topology images, approached by holding
+$x'=W-6\in(0,1)$ fixed and letting $y'\uparrow1$.
+\end{theorem}
+\begin{proof}
+For $S$, $D=(2-U-V)/2=(1-y)(2+xy(1+y))/2>0$. Exchanging the first
+two coordinates negates $D$, and \eqref{outgroup} makes it zero. The bound
+$W<7$ follows from $6y<6$ and $xy^2<1$; positivity is immediate.
+Substituting $x'=W-6,y'=1$ in \eqref{law} gives \eqref{alias}.
+All coordinates are polynomial, proving the closure assertion.
+\end{proof}
+
+The overlap concerns the \emph{closure} of a wrong model, not a failure of
+positive-length topology identifiability. The true lengths need not approach
+zero: for example, $(x,y)=(320/361,19/20)$ gives $W=13/2$ and
+\[
+ p=(13/36,13/36,5/18)=S(1/2,1).
+\]
+
+\section{A finite certificate against profile likelihood}
+
+Let $\mathcal N$ consist of positive normalized vectors $q$ satisfying
+$U>0,V>0,V<U^3$ both for $q$ and for $Eq$. This is a relatively open set
+in the probability simplex. The omitted fourth inequality in \eqref{image}
+is precisely the sign constraint in \eqref{sum}. Define
+\[
+ \bar q=((q_{AB}+q_{AC})/2,(q_{AB}+q_{AC})/2,q_{BC}),\qquad
+ \ell_q(p)=\sum_i q_i\log p_i.
+\]
+
+\begin{theorem}[Finite wrong-topology likelihood certificate]\label{failure}
+Every $B(x,y)$ with $6<W<7$ belongs to $\mathcal N$.
+If $q\in\mathcal N$ and $D(q)>0$, then $q=S(x',y')$ for some
+$0<x',y'<1$; if $D(q)<0$, then $q=ES(x',y')$ for such parameters.
+In either case,
+\begin{equation}\label{likelihoodgap}
+ \ell_q(B(a,b))\leq\ell_q(\bar q)<\ell_q(q)\qquad(0<a,b<1).
+\end{equation}
+Thus one wrong topology attains the saturated likelihood and exceeds the
+\emph{supremum} over the entire $BC$ model by a strict positive gap.
+\end{theorem}
+\begin{proof}
+At $p=B(x,y)$, let $s=W-6\in(0,1)$. Then $U(p)=2-s$, $V(p)=s$, and
+\[
+ (2-s)^3-s=(1-s)\bigl((1-s)^2+3(1-s)+4\bigr)>0.
+\]
+Also $Ep=p$, proving membership in $\mathcal N$. If $D(q)>0$, \eqref{sum}
+supplies the last inequality in \eqref{image}, and the cubic inverse produces
+an interior $AB$ point. For negative $D$, apply the same argument to $Eq$.
+
+For positive $u,v$, $u(\log v-\log u)\leq v-u$, with strict inequality if
+$u\ne v$, by $\log z\leq z-1$. Summing over a pair of normalized vectors
+proves $\ell_r(p)\leq\ell_r(r)$. If $p_{AB}=p_{AC}$, then
+$\ell_q(p)=\ell_{\bar q}(p)$. Applying this inequality with $r=\bar q$
+yields $\ell_q(p)\leq\ell_q(\bar q)$. When $D(q)\ne0$, at least the first
+coordinate changes on pooling, so the strict version with $r=q,p=\bar q$
+gives the second inequality. The bound is uniform over $a,b$, establishing
+the statement about the supremum.
+\end{proof}
+
+For an exact finite example, $(n_{AB},n_{AC},n_{BC})=(132,128,100)$ gives
+$q=(11/30,16/45,5/18)\in\mathcal N$ with $D(q)=1/90$.
+It is a possible sample under the positive-length true point above; the
+$AB$ model attains the empirical law while the whole true $BC$ family loses.
+This is a statement about the correctly specified likelihood of the compressed
+observations, not full-genealogy likelihood or concatenated sequence likelihood.
+
+\paragraph{Probability-limit consequence.}
+For any fixed true $BC$ point with $6<W<7$, the empirical law converges into
+$\mathcal N$ with probability tending to one. Put $M=N_{AB}+N_{AC}$.
+Conditionally on $M=m$, $N_{AB}$ is binomial $(m,1/2)$, so the tie probability
+is zero for odd $m$ and $2^{-m}\binom{m}{m/2}$ for even $m$. The latter
+tends to zero; also $M$ tends to infinity in probability because $p_{AB}+p_{AC}>0$.
+Therefore $\Pr(N_{AB}=N_{AC})\to0$. Theorem~\ref{failure} now implies that
+any rule selecting a topology with maximal profile likelihood selects a wrong
+topology with probability tending to one. This asymptotic deduction uses the
+standard multinomial law of large numbers and the elementary central-binomial
+anti-concentration limit; those stochastic limit theorems are not formalized
+in the accompanying finite Lean development.
+
+\section{Uniformly valid testing has an intrinsic limit}
+
+\begin{theorem}[Finite-experiment testing obstruction]\label{testing}
+Fix any number $L$ of loci and any randomized test
+$\phi:\{AB,AC,BC\}^{L}\to[0,1]$. If
+\[
+ \sup_{0<a,b<1}\mathbb E_{S(a,b)}\phi\leq\alpha,
+\]
+then $\mathbb E_{B(x,y)}\phi\leq\alpha$ for every positive-length point
+with $6<W<7$. The same conclusion holds for a test uniformly of level
+$\alpha$ on the $AC$ topology.
+\end{theorem}
+\begin{proof}
+For fixed $L$, the rejection probability is the finite polynomial
+\[
+ F(p)=\sum_{\omega\in\{AB,AC,BC\}^{L}}\phi(\omega)
+          \prod_{j=1}^{L}p_{\omega_j}.
+\]
+For $s=W-6\in(0,1)$, the assumed bound holds at $S(s,b)$ for every
+$b\in(0,1)$. Let $b\uparrow1$. Polynomial continuity and \eqref{alias}
+give $F(B(x,y))\leq\alpha$. Exchange coordinates for the second statement.
+\end{proof}
+
+This theorem includes all tests based on the three counts and even all tests
+on ordered category samples. In particular, any topology confidence set with
+coverage at least $1-\alpha$ uniformly over the positive-length model must
+include $AB$ with probability at least $1-\alpha$ at these true $BC$ points,
+and must do the same for $AC$. It therefore includes \emph{both} wrong topologies
+with probability at least $1-2\alpha$. A singleton confidence set identifying
+$BC$ with high probability is incompatible with uniform coverage in this
+region. This does not prevent a pointwise consistent estimator: its error
+may fail to be uniformly controlled over arbitrarily close wrong topologies.
+
+\section{Conditional tests and a consistent replacement}
+
+\begin{proposition}[Conditional factorization and direction]\label{conditional}
+For every positive law $p$, put $s=p_{AB}+p_{AC}$ and
+$\theta=p_{AB}/s$. Then
+\[
+ p_{AB}^{i}p_{AC}^{j}p_{BC}^{k}
+ =s^{i+j}p_{BC}^{k}\theta^i(1-\theta)^j.
+\]
+Moreover, $\theta>1/2$, $\theta<1/2$, or $\theta=1/2$ exactly when
+$D(p)>0$, $D(p)<0$, or $D(p)=0$, respectively.
+\end{proposition}
+\begin{proof}
+Substitute $p_{AB}=s\theta$, $p_{AC}=s(1-\theta)$ and collect powers.
+Multiplication by the positive $2s$ proves the sign statements.
+\end{proof}
+
+With the multinomial coefficient restored, this is the usual factorization
+into $M\sim\mathrm{Bin}(L,s)$ and $N_{AB}\mid M=m\sim\mathrm{Bin}(m,\theta)$.
+Thus a conditional test of the $BC$ equality has no length nuisance parameter.
+The ordinary binomial likelihood-ratio statistic compares $\theta=1/2$ to
+the saturated binomial fit $\hat\theta=k/m$:
+\[
+ \Lambda=\frac{2^{-m}}{(k/m)^k(1-k/m)^{m-k}},
+\]
+with $0^0=1$ and $\Lambda=1$ when $m=0$. Its exact two-sided null $p$-value
+is the null probability of outcomes at least as far from $m/2$ as $k$.
+This is a \emph{conditional binomial} likelihood-ratio test; it is not claimed
+to equal the full three-category profile likelihood-ratio statistic.
+
+An exact confidence set can retain $AB$ unless the left binomial tail at
+$1/2$ is at most $\alpha$, retain $AC$ unless the right tail is at most
+$\alpha$, and retain $BC$ unless the two-sided tail is at most $\alpha$.
+Monotonicity of binomial tails makes each corresponding true-topology test
+level at most $\alpha$. Consequently, the set has coverage at least
+$1-\alpha$ for every parameter point; no multiple-testing factor is needed
+because only the rejection test for the true topology controls noncoverage.
+Theorem~\ref{testing} explains why the set usually retains several topologies
+in the problematic $BC$ region.
+
+For point estimation, let $\hat D=(N_{AB}-N_{AC})/L$. Choose $BC$ when
+$|\hat D|\leq\tau_L$, $AB$ when $\hat D>\tau_L$, and $AC$ when
+$\hat D<-\tau_L$, with $\tau_L\geq0$.
+
+\begin{proposition}[Exact deterministic threshold guarantees]\label{threshold}
+If $D=0$ and $|\hat D|\leq\tau$, the rule returns $BC$.
+If $D>0$, $\tau<D/2$, and $|\hat D-D|\leq D/2$, it returns $AB$.
+If $D<0$, $\tau<-D/2$, and $|\hat D-D|\leq-D/2$, it returns $AC$.
+\end{proposition}
+\begin{proof}
+In the positive case, $\hat D\geq D/2>\tau$; in the negative case,
+$\hat D\leq D/2<-\tau$. The zero case is the rule's central interval.
+\end{proof}
+
+\paragraph{Statistical consequence and implementation.}
+At each locus let $Z=1,-1,0$ for outcomes $AB,AC,BC$. Then $\mathbb EZ=D$
+and $Z\in[-1,1]$. Hoeffding's inequality~\cite{Hoeffding} gives
+$\Pr(|\hat D-D|\geq t)\leq2e^{-Lt^2/2}$. Taking
+\[
+ \tau_L=\sqrt{2\log(2L^2)/L}
+\]
+makes the error at any true $BC$ point at most $L^{-2}$. At a fixed true
+$AB$ or $AC$ point, once $\tau_L<|D|/2$, the error is at most
+$2e^{-LD^2/8}$. Hence the estimator is pointwise strongly consistent for
+\emph{all} finite positive lengths and all three topologies, by summability.
+The iid concentration and Borel--Cantelli steps are explicit probability
+foundations outside the Lean targets; the exact deterministic implication is
+Proposition~\ref{threshold}. The threshold computation uses ordinary floating
+arithmetic in the supplied Python program, whereas the conditional $p$-values
+and membership certificate use exact rational arithmetic. No floating-point
+rounding certification is asserted for the point estimator.
+
+The command \texttt{python checks/infer.py 132 128 100} returns the
+threshold estimate, an exact confidence set, exact tail probabilities, and the
+finite wrong-topology likelihood certificate. Counts require constant storage;
+the threshold decision uses constant many arithmetic operations. The reference
+exact-tail implementation sums $O(M)$ binomial coefficients with arbitrary-size
+integers; this is not a constant-bit-cost complexity claim.
+
+\section{Verification, fidelity, and remaining scope}
+
+The Lean library reproduces the finite coalescent mixture and cubic inverse
+with attribution. New declarations map to the numbered results as follows.
+\begin{center}\small
+\begin{tabular}{p{.20\linewidth}p{.73\linewidth}}
+\toprule
+Paper & Declarations in \texttt{CollapsedTopology}\\\midrule
+Theorem~\ref{separation} & \texttt{topology\_contrasts}, \texttt{outgroup\_range}, \texttt{boundary\_alias}.\\
+Theorem~\ref{failure} & \texttt{true\_outgroup\_in\_zone}, \texttt{finite\_ml\_failure\_ab}, \texttt{finite\_ml\_failure\_ac}; the latter include a uniform pooled-score upper bound.\\
+Theorem~\ref{testing} & \texttt{uniform\_testing\_obstruction\_ab}, \texttt{uniform\_testing\_obstruction\_ac}, for the explicit finite product experiment.\\
+Proposition~\ref{conditional} & \texttt{conditional\_factorization}, \texttt{conditional\_parameter\_sign}.\\
+Proposition~\ref{threshold} & \texttt{threshold\_bc}, \texttt{threshold\_ab}, \texttt{threshold\_ac}.\\\bottomrule
+\end{tabular}\end{center}
+
+Every numbered assertion has the indicated complete proof draft. The
+conditional multinomial interpretation, binomial-tail validity, iid laws of
+large numbers, anti-concentration, concentration, and almost-sure limit
+arguments are distinguished above as probability consequences, not falsely
+reported as Lean-verified. The finite test obstruction itself is formalized
+on literal finite samples, with no assumed abstract continuity interface.
+The general Kingman process construction and correctness refinement of the
+Python implementation are also outside the Lean development.
+
+An independent labelled-lineage CTMC oracle checks all three fixed-sampling
+laws. Exact rational count enumeration checks finite likelihood-region
+membership and conditional test size, and numerical diagnostics check the
+likelihood gap. The challenge imports only theorem-free definitions, and every
+target header is synchronized with its proved library statement. There are no
+admitted solution proofs or custom axioms. Source review is by AI agents;
+The pinned build and axiom audit passed for all 70 configured Solution
+targets. Comparator, NanoDa, and independent human review are pending. The archive is prepared
+for Palomar submission, not submitted or accepted.
+
+The arbitrary-allocation extension requested by the original question remains
+open here. Our complete four-copy analysis both supplies a test and establishes
+why unpenalized profile maximization and uniformly sharp topology confidence
+cannot be assumed to work for Rosenberg's collapsed counts. Additional
+sampling allocations, direct calibration of the full profile-LR statistic,
+unequal population sizes, and genealogical estimation error require further work.
+
+\begin{thebibliography}{9}
+\bibitem{Rosenberg} N.~A. Rosenberg. The probability of topological concordance of
+gene trees and species trees. \emph{Theoretical Population Biology} 61 (2002),
+225--247. \href{https://doi.org/10.1006/tpbi.2001.1568}{doi:10.1006/tpbi.2001.1568}.
+\bibitem{Inverse} T.-A. Vu-Le. Two coalescent lengths from three collapsed-tree
+counts: an exact inverse and the minimum sampling design. Repository research
+draft, 2026, question \texttt{rosenberg2002.2},
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/305}.
+\bibitem{MAR} J.~D. Mitchell, E.~S. Allman, and J.~A. Rhodes. Hypothesis testing
+near singularities and boundaries. \emph{Electronic Journal of Statistics} 13
+(2019), 2150--2193. \href{https://doi.org/10.1214/19-EJS1576}{doi:10.1214/19-EJS1576}.
+\bibitem{Hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded
+random variables. \emph{Journal of the American Statistical Association} 58
+(1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

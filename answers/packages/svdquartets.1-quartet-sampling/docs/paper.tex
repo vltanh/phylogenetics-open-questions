@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{hidelinks,pdftitle={A fixed-target lower bound for exact phylogeny reconstruction from uniformly sampled quartets},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{A fixed-target lower bound for exact phylogeny reconstruction\newline from uniformly sampled quartets}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many randomly selected quartets are needed as the number of taxa grows? We give an explicit finite lower bound for exact recovery with independent uniform sampling, even when every quartet topology is known without error. For $n=3k\ge6$, put $p=(n-3)/\binom n4$ and $\mu=k(1-p)^m$. Every randomized estimator using $m$ sampled quartets has a fixed binary target tree on which its error probability is at least $2\mu/[3(1+\mu)]$. The target is fixed before the sample. Consequently, error at most $\delta<2/3$ uniformly over targets requires $k(1-p)^m\le3\delta/(2-3\delta)$. An explicit logarithmic inversion gives the $n^3\log n$ obstruction for fixed positive error tolerance. The proof constructs binary phylogenetic hierarchies with independently variable pendant triples and verifies precisely which four-taxon sets can see a resolution. The Lean development includes the tree representation, distinctness of the resulting quartet systems, the observation bridge, randomized decision bound, independent-sampling moments, and finite logarithmic bounds. The formal solution has been accepted by both the Lean and independent NanoDa kernels.
+\end{abstract}
+
+\section{Question and scope}
+Chifman and Kubatko's SVDquartets method estimates quartet topologies directly from site-pattern frequencies and samples four-taxon sets when exhaustive examination is impractical \cite{chifman}. Their sampling question has several different answers depending on the recovery criterion and sampling design. This paper concerns \emph{exact recovery from independent uniform four-taxon samples}, with replacement, under a perfect quartet oracle. The observation consists only of the exact quartet topology. The lower bound also applies to target-independent random postprocessing of these labels. It does not automatically apply to full site data or to error distributions that depend on species parameters beyond the true quartet labels. Our result isolates the coverage budget in this observation model; it does not assert sufficiency for sequence-based estimation or for a particular assembly heuristic.
+
+Recent work obtains optimal linear sample complexity for approximate recovery in quartet distance \cite{arvanitakis}. Its Appendix~E proves a cubic lower bound for nonadaptive exact reconstruction. Designed nonadaptive queries and uniform independent samples are different resources: the former can deliberately cover all local configurations, whereas the latter must wait for every rare informative class to appear. Separately, the threshold for a random quartet collection to determine \emph{every} tree simultaneously follows from the four-way partition characterization of decisiveness \cite{steel} and the random-hypergraph rainbow-colouring threshold \cite{groot}. That universal event is stronger than successful recovery of each fixed target with high probability. Our lower bound addresses the latter quantifier order directly.
+
+The novelty claim is limited to this fixed-target, uniform-sampling lower bound and its explicit finite constants. The tree gadget and second-moment method are elementary. The literature audit, including precise comparison with the 2026 result, is recorded in the repository; absence of an earlier identical theorem cannot be certified by a search alone.
+
+\section{A binary tree family and its observable quartets}
+Let $k\ge2$, and label the taxa by
+\[
+ X=\{0,\ldots,k-1\}\times\{0,1,2\},\qquad C_i=\{i\}\times\{0,1,2\}.
+\]
+A configuration is $r=(r_0,\ldots,r_{k-1})\in\{0,1,2\}^k$. Within $C_i$, the two leaves other than $(i,r_i)$ form a cherry; write $A_i(r)=C_i\setminus\{(i,r_i)\}$. Attach these rooted triples to a fixed rooted caterpillar backbone. More precisely, we use the cluster representation of a rooted binary tree. Its hierarchy is
+\[
+ H_r=\{\{x\}:x\in X\}\ \cup\ \{C_i:i<k\}\ \cup\ \{A_i(r):i<k\}\ \cup\ \{P_i:i<k\},
+ \quad P_i=\bigcup_{j\le i}C_j.
+\]
+Repeated sets are included once. A binary hierarchy contains $X$ and every singleton, has nonempty pairwise nested-or-disjoint clusters, and splits every nonsingleton cluster into two disjoint nonempty member clusters. This is the usual cluster definition of a rooted binary phylogenetic tree. The underlying unrooted tree is obtained by suppressing its degree-two root. An ordered pairing $ab\mid cd$, on four distinct leaves, is displayed when some cluster contains $a,b$ and excludes $c,d$, or conversely.
+
+\begin{lemma}[Realization and identification]\label{lem:trees}
+For every configuration $r$, $H_r$ is a binary hierarchy. Its displayed quartet splits are unchanged if singleton clusters are omitted. If $a,b,c\in C_i$ are distinct and $d\notin C_i$, then $ab\mid cd$ is displayed exactly when $c=(i,r_i)$. In particular, different configurations give different unrooted quartet systems.
+\end{lemma}
+\begin{proof}
+The prefix clusters are nested. Every other nonsingleton cluster is a triple or a cherry within one triple; it is contained in a prefix containing that triple and disjoint from all earlier prefixes. Singletons are nested in or disjoint from every cluster. A cherry splits into its two singletons; $C_i$ splits into $A_i(r)$ and $\{(i,r_i)\}$; $P_i$, for $i>0$, splits into $P_{i-1}$ and $C_i$. Finally $P_0=C_0$, and $P_{k-1}=X$. These facts verify the binary hierarchy definition.
+
+A singleton cannot contain two distinct leaves, so cannot display a quartet split. Every fixed backbone cluster contains either all or none of $a,b,c$, and thus cannot display $ab\mid cd$. A variable cherry can display it only if it is $A_i(r)$ and its excluded leaf is $c$; these conditions are also sufficient. For different configurations choose a coordinate where they differ and one leaf outside its triple. The corresponding four-taxon set distinguishes the two quartet systems.
+\end{proof}
+
+For a four-subset $q\subseteq X$, let its observation be the entire set of displayed ordered quartet pairings on $q$. Define
+\[
+ W_i=\{q\in\tbinom X4:C_i\subseteq q\}.
+\]
+
+\begin{lemma}[Exact witness geometry]\label{lem:witness}
+The sets $W_i$ are pairwise disjoint and each has $n-3$ members. For every $q$, its observation depends only on the coordinates $r_i$ for which $q\in W_i$. If $q\in W_i$, its observation determines $r_i$.
+\end{lemma}
+\begin{proof}
+A member of $W_i$ consists of all three leaves of $C_i$ and one of the $n-3$ outside leaves. A four-set cannot contain two disjoint triples.
+
+Consider a variable cherry that displays a split on $q$ when $C_i\nsubseteq q$. Its two leaves occupy one side of that split. Neither of the two leaves on the other side can lie in $C_i$: otherwise $q$ would contain three distinct members of $C_i$, hence all of $C_i$. Thus the fixed cluster $C_i$ already displays the same split. Consequently changes to an unwitnessed cherry cannot change the observation. The final assertion is Lemma~\ref{lem:trees}.
+\end{proof}
+
+\section{The finite risk bound}
+A query sample is an ordered list $S=(Q_1,\ldots,Q_m)$, where the $Q_t$ are independent and uniform on $\binom X4$. Samples are independent of the target configuration. An estimator may use the entire ordered sample, its quartet observations, and arbitrary additional randomization. Computational cost is unrestricted. For the lower bound it may also be told the entire tree family and its fixed backbone.
+
+For each sample, a randomized decoder assigns a nonnegative probability to every output configuration in the family, with sum at most one for each possible observation. The remaining mass represents outputs outside the family and counts as error. Write $e(r)$ for its error probability on target $r$, averaged over query and decoder randomness. Its uniform-prior average error is $\bar e=3^{-k}\sum_r e(r)$.
+
+\begin{theorem}[Fixed-target uniform-sampling bound]\label{thm:main}
+Let $n=3k\ge6$, $m\ge0$, and
+\[
+ p=\frac{n-3}{\binom n4},\qquad \mu=k(1-p)^m.
+\]
+Every randomized decoder satisfies
+\[
+ \bar e\ge\frac{2\mu}{3(1+\mu)}.
+\]
+Consequently there exists a configuration $r$, fixed before the sample is drawn, such that
+\[
+ e(r)\ge\frac{2\mu}{3(1+\mu)}.
+\]
+These statements hold for the binary trees constructed above. An estimator allowed to output arbitrary trees is no more successful: its probabilities of outputting the represented trees form exactly such a subprobability decoder, with all other outputs counted as errors.
+\end{theorem}
+\begin{proof}
+Let $I_i$ indicate that none of the sampled quartets lies in $W_i$, and put $M=\sum_i I_i$. By Lemma~\ref{lem:witness}, $p$ is the single-query probability of hitting a specified witness class, and different witness classes are disjoint. Independence gives
+\[
+ \E I_i=(1-p)^m=:a,\qquad
+ \E(I_iI_j)=(1-2p)^m\le(1-p)^{2m}=a^2\quad(i\ne j).
+\]
+Here $p\le1/2$, since two disjoint equal-size witness classes fit inside the query universe. Thus
+\[
+ \E M=ka=\mu,\qquad \E M^2\le k a+k^2a^2=\mu+\mu^2.
+\]
+Applying Cauchy--Schwarz to $M\mathbf1_{\{M>0\}}$ yields
+\[
+ \Prb(M>0)\ge\frac{\mu}{1+\mu}.
+\]
+The same conclusion holds when $\mu=0$, directly.
+
+Conditional on any sample with an unseen coordinate $i$, fix all the other coordinates of the uniformly random target. The three choices of $r_i$ give exactly the same observations. For any randomized decoder, the sum of the probabilities it assigns to the three corresponding complete configurations is at most one. Averaging gives conditional success at most $1/3$, hence error at least $2/3$. On samples with no missing coordinate the error is nonnegative. Averaging over samples proves the bound for $\bar e$. At least one fixed target has error at least its average; this choice does not depend on the realized sample.
+\end{proof}
+
+\begin{corollary}[Necessary sample budgets]\label{cor:budget}
+Suppose $0<\delta<2/3$ and the average error, or the error on every fixed target, is at most $\delta$. Put $C=3\delta/(2-3\delta)$. Then
+\begin{align}
+ k(1-p)^m&\le C,\label{eq:necessary}\\
+ m&\ge\frac{\log(k/C)}{-\log(1-p)},\label{eq:log}\\
+ m&\ge\frac{\log(k/C)}{2p}.
+ \label{eq:simpler}
+\end{align}
+\end{corollary}
+\begin{proof}
+Rearrange Theorem~\ref{thm:main} to obtain~\eqref{eq:necessary}. Since $k,C>0$ and $0<1-p<1$, taking logarithms and dividing by $-\log(1-p)>0$ gives~\eqref{eq:log}. The elementary inequality $1-x^{-1}\le\log x$, applied to $x=1-p$, together with $0<p\le1/2$, gives $-\log(1-p)\le2p$. Multiplying the inequality before division by the nonnegative sample count proves~\eqref{eq:simpler}, including the case $\log(k/C)<0$.
+\end{proof}
+
+For fixed $\delta$, the explicit formula has order $n^3\log n$ along $n=3k$: $p=(n-3)/\binom n4=24/[n(n-1)(n-2)]$ and $k=n/3$. This asymptotic description is simply the scaling of the finite inequalities, rather than an extra probabilistic limit theorem. The leading lower-bound denominator in~\eqref{eq:log} is asymptotic to $p$, so its leading coefficient is $1/24$ for $n^3\log n$. The bound is a lower bound, not a claimed sharp threshold or optimal constant.
+
+\section{Interpretation and remaining questions}
+The logarithmic factor comes from the requirement to determine every pendant resolution. A single rare region only forces a cubic budget; a linear number of independent unknown resolutions forces simultaneous coverage. The average-prior argument converts this coverage obstruction into a fixed-target error bound, avoiding the stronger requirement that one sample identify all possible trees at once.
+
+The result answers a concrete exact-recovery aspect of the original SVDquartets sampling question. It does not settle the number of sequence sites, error-tolerant quartet assembly, quartet-distance approximation, or nonuniform adaptive selection. Those distinctions matter: approximate reconstruction has a linear-sampling theory \cite{arvanitakis}, and designed or adaptive queries need not incur the uniform coupon-collection penalty. A natural practical response is to use the early quartets to guide later sampling toward unresolved local structure, but no algorithm or statistical guarantee for that proposal is asserted here.
+
+The proved family uses taxon counts divisible by three. Adding one or two fixed leaves extends the mathematical construction, but that extension is not part of this formal statement. The infinite family already establishes the stated asymptotic obstruction for a uniform worst-case guarantee. We do not claim to have closed every interpretation of catalogue question \texttt{svdquartets.1}.
+
+\section{Formalization and reproducibility}
+The code uses Lean 4.37.0-rc1 and the pinned Mathlib revision in \texttt{lean/lake-manifest.json}. It uses no additional axioms or admitted proofs in the solution library. The independent Palomar challenge has explicit proof placeholders; the solution imports the library and restates the same theorem types. A clean build, a nine-declaration axiom audit, and the independent Challenge--Solution Comparator succeeded on 29 November 2026. The audited declarations use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Comparator accepted the solution with both NanoDa and Lean kernels. Source hashes and the verification transcript are supplied in \texttt{checks/}.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declaration\\
+\midrule
+Binary hierarchy & \texttt{gadget\_binary\_hierarchy}\\
+Singleton omission & \texttt{hierarchy\_displays\_iff}\\
+Witness identification & \texttt{witnessing\_split\_iff}\\
+Distinct quartet systems & \texttt{all\_quartets\_injective}\\
+Witness sizes/disjointness & \texttt{card\_queryWitness}, \texttt{queryWitness\_disjoint}\\
+Observation bridge & \texttt{observations\_depend\_on\_witnesses}\\
+Unseen-coordinate error & \texttt{missing\_coordinate\_error}\\
+Independent-sample moments & \texttt{coupon\_moments}\\
+Average risk & \texttt{quartet\_sampling\_lower\_bound}\\
+Fixed target & \texttt{fixed\_target\_lower\_bound}\\
+Finite/logarithmic budgets & \texttt{necessary\_quartet\_budget},\\
+ & \texttt{necessary\_logarithmic\_budget}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The hierarchy is the definition of a tree used in both paper and code; an independently formalized graph-isomorphism equivalence is not claimed. The inference theorem concerns the resulting unrooted quartet systems, whose distinctness is proved. Exact finite computations check small taxon sets and sampling experiments independently of the Lean source. They are sanity checks and do not replace the unrestricted proof.
+
+\begin{thebibliography}{9}
+\bibitem{chifman} J. Chifman and L. Kubatko. Quartet inference from SNP data under the coalescent model. \emph{Bioinformatics} 30 (2014), 3317--3324. \href{https://doi.org/10.1093/bioinformatics/btu530}{doi:10.1093/bioinformatics/btu530}.
+\bibitem{arvanitakis} D. Arvanitakis, V. Chatziafratis, Y. Luo, and K. Makarychev. Optimal phylogenetic reconstruction from sampled quartets. STOC 2026; \href{https://arxiv.org/abs/2604.17461}{arXiv:2604.17461}. In particular Appendix E, Lemma E.2.
+\bibitem{steel} M. Steel and M. J. Sanderson. Characterizing phylogenetically decisive taxon coverage. \emph{Applied Mathematics Letters} 23 (2010), 82--86. \href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{groot} R. Groot Koerkamp and S. \v Zivn\'y. On rainbow-free colourings of uniform hypergraphs. \emph{Theoretical Computer Science} 885 (2021), 69--76. \href{https://doi.org/10.1016/j.tcs.2021.06.022}{doi:10.1016/j.tcs.2021.06.022}.
+\end{thebibliography}
+\end{document}

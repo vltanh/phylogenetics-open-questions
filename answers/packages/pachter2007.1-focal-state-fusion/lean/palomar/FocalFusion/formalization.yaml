@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Combining pair-HMM posteriors to decode a focal state path"
+  description: "Focal state Markov certification, common-prior fusion and an adjacent-table impossibility witness."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.QM", "stat.ME"]
+  msc2020: ["60J10", "62F15", "92D20"]
+sources:
+  - title: "Combining pair-HMM posteriors to decode a focal state path"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The paper and exact synthetic implementation are bundled."
+  - title: "Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments"
+    authors: ["Ariel Shaul Schwartz"]
+    type: preprint
+    location: "Section 2.4.2, p. 17"
+    relationship: background
+    note: "Poses combination of adjacent pair-HMM state posteriors to decode each focal sequence."
+    author_endorsement: not-contacted
+status:
+  scope: "Adjacent marginal propagation, shared-prior correction, the finite span criterion, tensor and decoding bounds, and a positive parity example."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: "Lean covers the finite span, prior and tensor algebra, expected reward and completion bounds, and the complete finite parity comparison. The manuscript gives the entropy proof, transfer collapse and decoder correctness arguments."
+review:
+  status: self-assessed
+  notes: "Exact path enumeration tests the implementation. The extracted proof declarations are checked by Lean, NanoDa and verified Con-Ron."
+alignment:
+  namespace: "FocalFusion"
+  statements:
+    - source: "Proposition 1, reconstructing compatible adjacent marginals"
+      lean: "FocalFusion.adjacentMarginalPropagation"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Theorem 2, common-prior fusion"
+      lean: "FocalFusion.priorCorrection"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Theorem 4, reachable span test"
+      lean: "FocalFusion.spanCertificate"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Section 5, product of independent weighted transitions"
+      lean: "FocalFusion.independentTensorTransition"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Section 5, expected state or transition reward"
+      lean: "FocalFusion.expectedRewardByMarginals"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Section 5, prefix mass upper bounds"
+      lean: "FocalFusion.completionMassUpperBound"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Proposition 3, identical adjacent state tables"
+      lean: "FocalFusion.identicalParityAdjacencies"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Proposition 3, positive normalized path laws"
+      lean: "FocalFusion.positive_focal_laws"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Proposition 3, differing fused focal probabilities"
+      lean: "FocalFusion.differingFusedNodeMarginals"
+      module: "FocalFusion.Solution"
+      status: formalized
+    - source: "Proposition 3, unique and different decisions for three losses"
+      lean: "FocalFusion.distinctParityDecisions"
+      module: "FocalFusion.Solution"
+      status: formalized
+acknowledgements: "Schwartz, Pachter, Goudie and coauthors, Tzeng, Gurvits, Ledoux, Lean and Mathlib."

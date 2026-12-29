@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{An implicit diagram for high-dimensional local alignment}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A symmetric protein matrix has 210 independent parameters. An explicit
+diagram for local alignment can require at least \(2^{190}\) different
+optimal summaries on strings of length 381. Including ties gives at
+least \(3^{190}\) different sets of optimal paths. For arbitrary strings we give
+a description linear in the size of the alignment graph, using a bit
+per edge and a potential per vertex. The bit vector identifies exactly the
+complete set of optimal alignments, including ties on lower-dimensional
+regions. Fixing the bits gives a linear inverse problem. Leaving them free
+gives a Boolean combination of linear constraints for searching or enumerating
+the diagram under score restrictions.
+\end{abstract}
+
+\section{The parameter question}
+
+Waterman, Eggert and Lander \cite[pp.~6090 and 6093]{WEL} seek the
+optimal alignments at all parameter choices. Their worked protein example
+takes two-dimensional slices in an offset of PAM250 and two gap charges. Their practical question
+concerns variation of all 210 entries of a symmetric protein matrix.
+Take strings \(X,Y\) of lengths \(m,n\) on a finite alphabet and a
+free symmetric real matrix \(s\). A local path begins at any pair of
+prefix lengths and consumes contiguous substrings by paired letters or
+by advancing one string at a time. Each pair contributes \(s(a,b)\).
+A maximal run of \(r\) consecutive advances in the same string without
+a pair costs \(\gamma+\delta r\), with \(\gamma,\delta\ge0\).
+Opposite gap types may follow one another. The empty alignment is allowed.
+Equations (1) and (2) of \cite{WEL} give the linear case \(\gamma=0\).
+
+The diagram labels each parameter by its entire set of optimal paths,
+including start and end positions. A cell consists of all parameters
+having one specified label. The domain can be intersected with linear
+constraints on the scores and charges. Section~2 demonstrates the cost
+of listing. Sections~3 and 4 describe a representation that supports
+point queries, inverse queries and enumeration even when the score
+entries vary independently.
+
+\section{An obstruction to explicit output}
+
+Set \(\gamma=0,\ \delta=1\). The summary records each unordered
+paired-letter count and the total number of gap steps. Paths with this
+summary give the same affine function of the matrix entries.
+
+Let the alphabet have $k$ ordinary letters and one additional marker $\#$, where $k\ge1$. Enumerate all $d=k(k+1)/2$ unordered pairs of ordinary letters, including diagonals, in lexicographic order as $(a_i,b_i)$, $i=1,\dots,d$. Use the two strings
+\[
+ X=\#a_1\#a_2\#\cdots\#a_d\#,\qquad
+ Y=\#b_1\#b_2\#\cdots\#b_d\#.
+\]
+Both have length $2d+1$.
+
+\begin{theorem}\label{thm:regions}
+Assume $M=s(\#,\#)>2d$ and every other substitution score is at most zero. The optimal local alignment score of $X,Y$ is
+\begin{equation}\label{eq:formula}
+ (d+1)M+\sum_{i=1}^d\max\{s(a_i,b_i),-2\}.
+\end{equation}
+Every optimal alignment pairs all markers in order. If no $s(a_i,b_i)$ equals $-2$, the alignment summary is unique, and it uses pair $(a_i,b_i)$ exactly when $s(a_i,b_i)>-2$. There are at least $2^d$ distinct optimal summaries with open full-dimensional optimality regions in the space of symmetric scores. Including ties gives at least $3^d$ distinct sets of optimal paths.
+\end{theorem}
+
+\begin{proof}
+Pair all $d+1$ markers and use two gap steps between successive marker pairs. This is legal and scores $(d+1)M-2d > dM$. Any local alignment missing at least one marker pair scores at most $dM$, because every remaining score contribution is nonpositive. It follows that each optimum pairs all markers. Each row contains exactly $d+1$ markers. The path order forces their $i$th occurrences to pair, and the first and last paired markers force the path to span both strings. Inside each interval the path either pairs its two letters or uses two opposite gap steps. These choices are independent and give \eqref{eq:formula}.
+
+Given any subset of the $d$ pairs, use score $-1$ for its elements, $-3$ for the others, $-3$ for pairs of a marker and an ordinary letter and $M=2d+1$. Each subset defines a nonempty open region by keeping every score other than $M$ strictly negative, imposing $M>2d$, and keeping each ordinary score strictly on its designated side of $-2$. These strict inequalities define a full-dimensional set in the space of symmetric matrix entries. Every parameter in it has the same unique optimal summary. Different subsets give different counts in at least one coordinate. Thus any output that explicitly lists the full diagram must contain at least $2^d$ summaries, even if it lists just one per region.
+
+Allow each ordinary score to take any value in \(\{-3,-2,-1\}\),
+keeping the marker scores fixed as above. At each interval, the
+possibilities are gaps only, either gaps or a pair, and a pair only,
+respectively. All choices at different intervals combine independently.
+In particular, the path pairing letters at every tie and the path using
+gaps at every tie are both optimal, taking the deletion first whenever
+gaps are used. By testing whether a pair occurs in some optimum and
+whether it occurs in every optimum, one recovers the score choice in
+each interval. The resulting \(3^d\) path sets are distinct. The sets
+using a threshold equality may lie in lower-dimensional cells.
+\end{proof}
+
+For $k=19$, there are 20 letters, $d=190$ and $2d+1=381$. The 20-letter matrix has 210 distinct entries, including the marker scores. Formula \eqref{eq:formula} uses only $d$ scalar comparisons within the described parameter region, so the example rules out practical full explicit enumeration on worst-case inputs while allowing compact representations or point queries. The weights need not belong to PAM or to a specified family of evolutionary log-odds matrices. The claim is about independent score entries.
+
+\section{A diagram of optimal edge sets}
+
+For an explicit graph construction use vertices \((i,j,L)\) for prefix
+lengths \(0\le i\le m,\ 0\le j\le n\) with last move \(L\).
+The state \(P\) follows a pair or starts a path. The state \(X\)
+requires \(i>0\) and follows a gap consuming a letter of \(X\).
+The state \(Y\) requires \(j>0\) and follows a gap consuming a letter of \(Y\). A source \(a\) has zero-weight edges
+to all \(P\) states. From any state allow every move staying in bounds.
+A pair goes to \((i+1,j+1,P)\) with weight \(s(X_{i+1},Y_{j+1})\).
+An \(X\) move goes to \((i+1,j,X)\) with weight \(-\delta\) if \(L=X\),
+and \(-\gamma-\delta\) otherwise. Use the analogous \(Y\) rule.
+Every state has a zero-weight edge to a sink \(b\). A local path
+has a unique lift by recording its start, moves and end. Conversely
+these moves read off a local path and the weights give its score.
+In particular an empty path carries its position. The model retains zero-cost terminal gap runs.
+The source and sink edges remove ambiguity in the label at score zero.
+
+More generally take a finite acyclic directed graph with distinct
+source \(a\) and sink \(b\), every vertex on a path from \(a\) to \(b\),
+and affine edge weights \(w_e\). For fixed parameters call an edge
+active if it lies on some maximum-weight complete path from \(a\) to \(b\).
+Let \(A\) be this set and \(W(p)=\sum_{e\in p} w_e\).
+
+\begin{theorem}\label{thm:label}
+A proposed edge set \(A\) is exactly the active set if and only if
+it is nonempty and satisfies the following conditions.
+\begin{enumerate}
+\item At every vertex except \(a,b\), an incoming edge in \(A\) exists
+if and only if an outgoing edge in \(A\) exists.
+\item There are real vertex potentials with \(h_a=0\) and, for each edge
+\(e=(u,v)\),
+\[
+ h_v-h_u-w_e=0\quad(e\in A),\qquad
+ h_v-h_u-w_e>0\quad(e\notin A).
+\]
+\end{enumerate}
+The optimal paths are exactly the complete paths using only \(A\).
+\end{theorem}
+
+\begin{proof}
+The first condition lets each included edge extend in both directions
+using only included edges. Acyclicity forces termination at \(a,b\).
+Conversely a union of complete paths satisfies that condition.
+The slacks telescope along any complete path to \(h_b-h_a-W(p)\).
+Under the displayed constraints a path attains \(h_b-h_a\) exactly
+when it uses only included edges. Such a path exists, and each
+included edge lies on one.
+
+For necessity, fix the true active set and let \(F\) be the optimum.
+For any weights \(w\) define \(H_v\) to be minus the best weight
+of a suffix from \(v\) to \(b\). Then \(H_b=0,\ H_a=-F\) and
+\(H_v\ge H_u+w_e\), by prepending \(e\) to a best suffix.
+Telescoping makes every active edge tight. This also proves that
+every complete path using active edges is optimal. Extra tight edges
+may occur away from all optimal paths.
+
+Increase every inactive weight by the same sufficiently small
+\(\epsilon>0\). The optimal paths retain their scores. Every path
+using any inactive edge had a strictly positive deficit, and there are
+only finitely many paths. Thus one may choose \(\epsilon\) preserving
+all these strict deficits. Take the suffix potentials for the increased
+weights and subtract their value at \(a\). For the original weights
+every inactive edge has slack at least \(\epsilon\), and every active
+edge is tight by telescoping along an optimum.
+\end{proof}
+
+For a fixed nonempty label satisfying the first condition, replacing
+\(>\) by \(\ge\) gives exactly the parameters retaining all labelled
+paths as optima, possibly with extra ties. Necessity follows from the
+ordinary suffix potentials and sufficiency from telescoping. In a
+convex domain where the exact cell is nonempty, each weakly feasible
+point is a limit of exact ones by interpolation of parameters and
+potentials with a strict witness. The weak region is relatively closed
+in that domain since it is given by finitely many path comparisons.
+This establishes the relative closure claim. For an unrealizable label
+the weak system alone does not test realizability.
+
+\section{Queries and enumeration}
+
+Introduce one Boolean per edge. Require their disjunction, and at
+each internal vertex equate the incoming and outgoing disjunctions.
+Use nonnegative slacks and identify each bit with equality to zero of
+its slack. Theorem~\ref{thm:label} proves the following properties.
+
+\begin{itemize}
+\item The formula uses \(O(|V|+|E|)\) symbols counting variable and
+edge-weight references. For the grid this is \(O((m+1)(n+1))\) in
+addition to the input matrix and parameter restrictions. No expansion
+into summaries or list of paths is required. Equal bit vectors give
+equal sets of optima. Different feasible bit vectors give different
+sets because each included edge lies on a maximizing path.
+\item At a point, compute maximum prefix scores \(P_u\) from \(a\) and
+suffix scores \(Q_v\) to \(b\). Keep \(e=(u,v)\) exactly if
+\(P_u+w_e+Q_v=P_b\). Indeed the left side is the best score through
+that edge. These two passes and the edge tests take
+\(O(|V|+|E|)\) arithmetic operations. The retained graph represents
+all ties and admits traceback by following its edges.
+\item For a given label, its full parameter cell is the projection of
+a linear system with strict inequalities. With rational linear input,
+one can replace strict slacks by a common lower bound \(\eta\) with
+\(0\le\eta\le1\), maximize \(\eta\), and require a positive optimum.
+Apply the same device to any strict domain constraints. The problem
+is a rational linear program of polynomial size. This allows a joint
+inverse query on several examples by sharing the scores and using
+separate potentials. Discrete requirements on membership of particular
+edges can instead be imposed directly on the bits.
+\item With free bits, search by Boolean satisfiability with linear
+real arithmetic. To list cells meeting the restrictions, return
+a feasible bit vector, its linear system and a witness, then forbid
+exactly that bit vector. Termination follows from finiteness. Any
+omitted feasible cell would still have a satisfying assignment.
+The bit exclusion applies to every possible choice of the auxiliary
+potentials. For a convex domain each label describes a convex region,
+since positive and zero slacks are preserved by convex combination.
+\item An alternative traversal uses a prefix of the bit vector as
+temporary assumptions. Test whether the prefix has a completion.
+Prune infeasible prefixes and visit both children of every feasible
+proper prefix in depth-first order. Each feasible leaf gives one
+cell. Between outputs, at most \(O(|E|)\) feasibility calls are needed,
+including the initial descent and final backtrack in the corresponding
+endpoint bounds. Indeed each ascent can encounter one failed sibling
+and each descent can encounter one failed child. The traversal stores
+a stack of bit decisions without retaining earlier labels. The oracle
+solves a Boolean combination of linear constraints. The call bound
+does not give a polynomial time delay guarantee.
+\end{itemize}
+
+The representation permits unbounded score ranges and lower-dimensional
+tie cells. Exhaustive listing can still be prohibitive by Theorem~1.
+The implementation uses exact rational arithmetic for point location and
+checks every emitted witness against this calculation. The tests compare
+both traversals with direct path inequalities on short strings, including
+free gap charges. A synthetic inverse test uses the same string
+\(\mathtt{ACDEFGHIKLMNPQRSTVWY}\) in both rows, with every symmetric
+entry available. It requires the complete diagonal path as the unique
+optimum while forcing positive off-diagonal scores for A with C and C
+with D. This tests the full parameter interface. It gives no empirical
+performance guarantee for protein data.
+
+\section{Relation to earlier algorithms}
+
+Pachter and Sturmfels \cite{PS} propagate polytopes by convex hulls
+and Minkowski sums. Their path formulation also permits zero-weight
+edges for local starts and stops. Dewey et al.\ \cite{DHWSP} use
+optimization oracles for hull construction and report alignment
+polytopes through dimension five. Fern\'andez-Baca, Sepp\"al\"ainen
+and Slutzki \cite[Theorem~13]{FSS} give a polynomial region bound
+in length and sequence count for a fixed alphabet in their
+alphabet-dependent model. The exponent depends on alphabet size.
+Theorem~1 varies the alphabet and exhibits a large finite instance
+at protein scale.
+
+Kececioglu and Kim \cite{KK} use linear programming for inverse
+alignment with a full protein scoring model, including variants for
+unique and near-optimal reference alignments. The question here
+is which \emph{entire sets} of paths can occur for local alignment.
+The tight edge constraints are path duality with strict slack outside
+the proposed set. Coupling them to edge incidence gives the compact
+Boolean description used for both search and enumeration.
+
+\begin{thebibliography}{9}
+\bibitem{WEL} M. S. Waterman, M. Eggert and E. Lander. Parametric sequence comparisons. \emph{Proc. Natl. Acad. Sci. USA} 89, 6090 to 6093 (1992).
+\href{https://doi.org/10.1073/pnas.89.13.6090}{doi:10.1073/pnas.89.13.6090}.
+\bibitem{PS} L. Pachter and B. Sturmfels. Parametric inference for biological sequence analysis. \emph{Proc. Natl. Acad. Sci. USA} 101, 16138 to 16143 (2004).
+\href{https://doi.org/10.1073/pnas.0406011101}{doi:10.1073/pnas.0406011101}.
+\bibitem{FSS} D. Fern\'andez-Baca, T. Sepp\"al\"ainen and G. Slutzki. Parametric multiple sequence alignment and phylogeny construction. \emph{J. Discrete Algorithms} 2, 271 to 287 (2004).
+\href{https://doi.org/10.1016/S1570-8667(03)00078-9}{doi:10.1016/S1570-8667(03)00078-9}.
+\bibitem{DHWSP} C. N. Dewey, P. M. Huggins, K. Woods, B. Sturmfels and L. Pachter. Parametric alignment of Drosophila genomes. \emph{PLoS Comput. Biol.} 2, e73 (2006).
+\href{https://doi.org/10.1371/journal.pcbi.0020073}{doi:10.1371/journal.pcbi.0020073}.
+\bibitem{KK} J. Kececioglu and E. Kim.
+\href{https://inversealign.cs.arizona.edu/papers/KK06.pdf}{Simple and fast inverse alignment}.
+RECOMB (2006).
+\end{thebibliography}
+\end{document}
