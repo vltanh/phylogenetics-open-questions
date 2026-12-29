@@ -1,4 +1,9 @@
-import FrequencyUniqueness.Phase
+module
+
+public import FrequencyUniqueness.Phase
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -23,7 +28,7 @@ private def postcompose {X : Type*} (τ : Equiv.Perm X) :
   left_inv σ := by ext x; simp
   right_inv σ := by ext x; simp
 
-private def restrictPermutation {X I : Type*} (e : I ↪ X) (σ : Equiv.Perm X) : I ↪ X :=
+def restrictPermutation {X I : Type*} (e : I ↪ X) (σ : Equiv.Perm X) : I ↪ X :=
   e.trans σ.toEmbedding
 
 /-- Uniform random permutations induce a uniform injection on any fixed labelled subset.
@@ -75,7 +80,7 @@ theorem uniform_restriction {X I : Type*} [Fintype X] [DecidableEq X] [Fintype I
   have hp : (Fintype.card (Equiv.Perm X) : ℚ) ≠ 0 := by
     exact_mod_cast (Fintype.card_ne_zero (α := Equiv.Perm X))
   have hi : (Fintype.card (I ↪ X) : ℚ) ≠ 0 := by
-    haveI : Nonempty (I ↪ X) := ⟨e⟩
+    have : Nonempty (I ↪ X) := ⟨e⟩
     exact_mod_cast (Fintype.card_ne_zero (α := I ↪ X))
   unfold probability
   apply (div_eq_div_iff hp hi).mpr
@@ -140,7 +145,7 @@ theorem matching_no_hit_exact {n : ℕ} (A : Finset (Copy n)) :
     simp only [Finset.mem_image, Finset.mem_univ, true_and, mem_moved]
     constructor
     · rintro ⟨i, rfl⟩
-      simpa [restrictPermutation, e] using i.property
+      simp [restrictPermutation, e]
     · intro hx
       exact ⟨⟨σ.symm x, hx⟩, σ.apply_symm_apply x⟩
   have hevent : badShore A = Finset.univ.filter
