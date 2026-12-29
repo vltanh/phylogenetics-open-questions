@@ -1,1 +1,3 @@
-import GreedyTrace.Main
+module
+
+public import GreedyTrace.Witness

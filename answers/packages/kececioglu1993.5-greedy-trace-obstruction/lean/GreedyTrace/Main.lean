@@ -1,5 +1,8 @@
-import GreedyTrace.Termination
+module
 
+public import GreedyTrace.Termination
+
+@[expose] public section
 namespace GreedyTrace
 
 theorem bounded_matching_weights {n i : ℕ} (hi : i < n) :
@@ -14,17 +17,15 @@ lemma choose_two_ge_pred (n : ℕ) : n - 1 ≤ n.choose 2 := by
     rw [Nat.choose_succ_succ n 1, Nat.choose_one_right]
     omega
 
-/- Theorem 1 of the paper.  The state machine counts literal clique and
-   matching edges gained by legal columns.  A controlled run follows the
-   minimum-loss rule on the forced prefix and is arbitrary afterwards. -/
 theorem quantitative_obstruction (n : ℕ) (hn : 10 ≤ n) :
     (∃ q : ℤ, GreedyRun n (initial n) q) ∧
     (∀ q : ℤ, ControlledRun n (initial n) q → q ≤ 72 * (n : ℤ)) ∧
     cliqueLowerBound n ≤ alignmentScore (cliqueAlignment n) := by
-  exact ⟨initial_greedy_exists n, fun _ h => controlled_bound h, clique_alignment_lower n⟩
+  obtain ⟨q,hq⟩ := greedy_exists n (suffix n 1) (by simp [suffix])
+  have hm := (suffix_minimum (show 0 + 10 ≤ n by omega) (singletonColumn 0)).mpr rfl
+  rw [← singleton_after n 0] at hq
+  exact ⟨⟨_, GreedyRun.step _ _ _ hm hq⟩, fun _ h => controlled_bound h, clique_alignment_lower n⟩
 
-/- A division-free form of ALG/OPT ≤ 72 / choose(n,2).  The displayed
-   comparison uses one explicit feasible alignment, hence also any optimum. -/
 theorem ratio_certificate {n : ℕ} {q : ℤ}
     (hrun : ControlledRun n (initial n) q) :
     q * (n.choose 2 : ℤ) ≤ 72 * alignmentScore (cliqueAlignment n) := by
@@ -34,8 +35,6 @@ theorem ratio_certificate {n : ℕ} {q : ℤ}
   unfold cliqueLowerBound at hf
   nlinarith
 
-/- Every prescribed approximation factor fails on a concrete member of the
-   family.  The existence assertion prevents a vacuous universal run claim. -/
 theorem no_constant_factor (K : ℕ) :
     ∃ n : ℕ, 10 ≤ n ∧ (∃ q : ℤ, GreedyRun n (initial n) q) ∧
       ∀ q : ℤ, ControlledRun n (initial n) q →

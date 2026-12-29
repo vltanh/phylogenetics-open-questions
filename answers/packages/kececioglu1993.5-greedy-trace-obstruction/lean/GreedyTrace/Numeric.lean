@@ -1,9 +1,10 @@
-import GreedyTrace.Base
+module
 
+public import GreedyTrace.Base
+
+@[expose] public section
 namespace GreedyTrace
 
-/- The next lemma is the elementary one-dimensional concavity argument,
-   written as an exact polynomial identity over the integers. -/
 lemma quadratic_endpoints (a b c B x : ℤ) (ha : 0 < a)
     (hx : 0 ≤ x) (hxa : x ≤ a)
     (h0 : B ≤ c) (h1 : B ≤ -a ^ 2 + b * a + c) :
@@ -36,11 +37,13 @@ theorem rectangle_cut_bound (p q s t : ℤ)
   have hzero : p + q + 4 ≤ t * (p + q - t) + 3 * (p + t) := by
     have h := quadratic_endpoints q (p + q + 3) (3 * p) (p + q + 4) t
       (by omega) ht htq h00 (by nlinarith [h01])
-    convert h using 1 <;> ring
+    convert h using 1
+    ring
   have hfull : p + q + 4 ≤ (p + t) * (q - t) + 3 * t := by
     have h := quadratic_endpoints q (q - p + 3) (p * q) (p + q + 4) t
       (by omega) ht htq hpq' (by nlinarith [h11])
-    convert h using 1 <;> ring
+    convert h using 1
+    ring
   have h := quadratic_endpoints p (p + q - 2 * t - 3)
     (t * (p + q - t) + 3 * (p + t)) (p + q + 4) s
     (by omega) hs hsp hzero (by nlinarith [hfull])
